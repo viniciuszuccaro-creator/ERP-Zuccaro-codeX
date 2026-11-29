@@ -207,6 +207,11 @@ export default function CentralVendas360Shell({
   canViewDocumentRef.current = canViewDocument;
   const selectionForView = canViewDocument ? selected : null;
   const clienteForView = canViewDocument ? selectedClienteId : null;
+  const [financeiroSnapshotsByPedido, setFinanceiroSnapshotsByPedido] = useState({});
+  const selectedFinanceiroSnapshot = useMemo(() => {
+    if (!selectionForView?.id || situacao.kind !== 'pedido') return null;
+    return financeiroSnapshotsByPedido[selectionForView.id] || null;
+  }, [selectionForView, situacao.kind, financeiroSnapshotsByPedido]);
   const selectedEmpresaResponsavelNome = useMemo(() => {
     const docEmpId = selectionForView?.empresa_id || empresaId || null;
     if (!docEmpId) return null;
@@ -221,8 +226,9 @@ export default function CentralVendas360Shell({
       empresaId,
       scopeType,
       hasPermission,
+      financeiroSnapshot: selectedFinanceiroSnapshot,
     }),
-    [selectionForView, situacao.kind, groupId, empresaId, scopeType, hasPermission],
+    [selectionForView, situacao.kind, groupId, empresaId, scopeType, hasPermission, selectedFinanceiroSnapshot],
   );
   const handleSelectEmpresaResponsavel = useCallback((targetEmpId) => {
     if (!targetEmpId || typeof selecionarEmpresa !== 'function') return;
@@ -237,6 +243,7 @@ export default function CentralVendas360Shell({
     setSituacaoId(nextId);
     setSelected(null);
     setSelectedClienteId(null);
+    setFinanceiroSnapshotsByPedido({});
   }, []);
   const contextoLabel = empresaAtual?.nome_fantasia
     || empresaAtual?.razao_social
@@ -251,6 +258,20 @@ export default function CentralVendas360Shell({
     setSelectedClienteId(meta.clienteId || row?.cliente_id || null);
   }, []);
 
+  const onFinanceiroSnapshotChange = useCallback((pedidoId, snapshot, meta = {}) => {
+    if (!canViewDocumentRef.current || !pedidoId) return;
+    if (typeof meta.selectionEpoch !== 'number' || meta.selectionEpoch !== selectionEpochRef.current) return;
+    setFinanceiroSnapshotsByPedido((prev) => {
+      if (!snapshot) {
+        if (!(pedidoId in prev)) return prev;
+        const next = { ...prev };
+        delete next[pedidoId];
+        return next;
+      }
+      return { ...prev, [pedidoId]: snapshot };
+    });
+  }, []);
+
   useEffect(() => {
     if (canViewDocument) return;
     // Revogação encerra a geração, mesmo se a permissão voltar no mesmo contexto.
@@ -260,17 +281,48 @@ export default function CentralVendas360Shell({
     setSelected(null);
     setSelectedClienteId(null);
   }, [canViewDocument]);
+
+  useEffect(() => {
+    if (!canViewDocument) setFinanceiroSnapshotsByPedido({});
+  }, [canViewDocument]);
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
+  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo, snapshots financeiros e Cliente360 (≠ só situação).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
     selectionEpochRef.current = nextEpoch;
     setSelectionEpoch(nextEpoch);
     setSelected(null);
     setSelectedClienteId(null);
+    setFinanceiroSnapshotsByPedido({});
   }, [groupId, empresaId, actorId, sessionIdentity]);
+
+  const scopeLiveRef = useRef({ groupId, empresaId, actorId, sessionIdentity });
+  scopeLiveRef.current = { groupId, empresaId, actorId, sessionIdentity };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onHttpContextChanged = () => {
+      setFinanceiroSnapshotsByPedido({});
+      const current = readErpHttpSession();
+      const expected = scopeLiveRef.current;
+      const scopeChanged = !current?.token
+        || (expected.sessionIdentity && current.token !== expected.sessionIdentity)
+        || (expected.groupId && current.groupId && current.groupId !== expected.groupId)
+        || (expected.empresaId && current.empresaId && current.empresaId !== expected.empresaId)
+        || (expected.actorId && current.actorId && current.actorId !== expected.actorId);
+      if (scopeChanged) {
+        const nextEpoch = selectionEpochRef.current + 1;
+        selectionEpochRef.current = nextEpoch;
+        setSelectionEpoch(nextEpoch);
+        setSelected(null);
+        setSelectedClienteId(null);
+      }
+    };
+    window.addEventListener('erp-http-context-changed', onHttpContextChanged);
+    return () => window.removeEventListener('erp-http-context-changed', onHttpContextChanged);
+  }, []);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -358,6 +410,7 @@ export default function CentralVendas360Shell({
             onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
+            onFinanceiroSnapshotChange={onFinanceiroSnapshotChange}
             selectedCentralId={selectionForView?.id || null}
           />
         )}
@@ -371,6 +424,7 @@ export default function CentralVendas360Shell({
           scopeType={scopeType}
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
+          financeiroSnapshot={selectedFinanceiroSnapshot}
           onNavigate={onNavigate}
           onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
           compact
@@ -637,6 +691,14 @@ export default function CentralVendas360Shell({
                 {item.etapa && (
                   <span className="text-[10px] text-slate-500">· {item.etapa}</span>
                 )}
+                {item.motivo && item.motivo !== item.label && (
+                  <span
+                    data-pendencia-motivo-text={item.id}
+                    className="text-[10px] text-slate-600 max-w-[260px] truncate"
+                  >
+                    · {item.motivo}
+                  </span>
+                )}
                 {item.responsavel && (
                   <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
                 )}
@@ -667,12 +729,7 @@ export default function CentralVendas360Shell({
               data-action={`central360-situacao-${s.id}`}
               onClick={() => {
                 if (blocked) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(s.id);
-                setSelected(null);
-                setSelectedClienteId(null);
+                handleChangeSituacao(s.id);
               }}
             >
               {s.label}

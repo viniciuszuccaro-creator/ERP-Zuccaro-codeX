@@ -436,3 +436,59 @@ test("Comercial 360: perfis Comercial, Produção, Expedição e Financeiro iden
   assert.match(paradaBloqueada.motivo, /Sem permissão/i);
 });
 
+test("centralVendas360Flow: titulo estornado com saldo 0.00 permanece estornado (nunca cai em titulo_aberto nem quitado) e summary expoe responsavel + motivo", () => {
+  const pedido = {
+    id: "ped-est-zero",
+    numero: "PED-EST-001",
+    status: "FINALIZADO",
+    group_id: "grp-cpa",
+    empresa_id: "emp-cpa",
+    nota_fiscal_id: "nfe-est-1",
+    numero_nfe: "000501",
+    condicao_pagamento_id: "cp-1",
+    cliente_local_id: "loc-1",
+    vendedor_nome: "Vendedor Sintético Estorno",
+    itens: [{ id: "i1", requer_producao: false }],
+  };
+
+  const summary = resolvePedidoFluxoSummary({
+    document: pedido,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+    financeiroSnapshot: {
+      status: "ready",
+      titulos: [
+        { pedido_id: "ped-est-zero", parcela: 1, valor: "250.00", valor_recebido: "0.00", saldo: "0.00", status: "ESTORNADO" },
+      ],
+    },
+  });
+
+  assert.equal(summary.financeiroEstado, "estornado");
+  assert.notEqual(summary.financeiroEstado, "titulo_aberto");
+  assert.notEqual(summary.financeiroEstado, "quitado");
+  assert.equal(summary.estadoOperacional, "estornado");
+  assert.equal(summary.responsavel, "Vendedor Sintético Estorno");
+  assert.match(summary.motivo || "", /Estorno registrado/i);
+
+  const summaryComRecebidoEEstorno = resolvePedidoFluxoSummary({
+    document: pedido,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+    financeiroSnapshot: {
+      status: "ready",
+      titulos: [
+        { pedido_id: "ped-est-zero", parcela: 1, valor: "250.00", valor_recebido: "250.00", saldo: "0.00", estornado: true },
+      ],
+    },
+  });
+  assert.equal(summaryComRecebidoEEstorno.financeiroEstado, "estornado");
+  assert.notEqual(summaryComRecebidoEEstorno.financeiroEstado, "titulo_aberto");
+  assert.notEqual(summaryComRecebidoEEstorno.financeiroEstado, "quitado");
+});
+

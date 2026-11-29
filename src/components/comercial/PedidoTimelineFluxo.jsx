@@ -129,7 +129,7 @@ export default function PedidoTimelineFluxo({
     hasPermission,
     financeiroSnapshot,
   });
-  const { stages, fluxoTipo, etapaAtual, financeiroEstado, estadoOperacional, pendencia, proximaAcao } = summary;
+  const { stages, fluxoTipo, etapaAtual, financeiroEstado, estadoOperacional, responsavel, motivo, pendencia, proximaAcao } = summary;
   const canSwitchEmpresaForNfe = scopeType === 'grupo'
     && proximaAcao?.stageKey === 'faturamento'
     && !proximaAcao?.allowed
@@ -171,6 +171,15 @@ export default function PedidoTimelineFluxo({
               Empresa: {empresaResponsavelNome}
             </Badge>
           )}
+          {responsavel && (
+            <Badge
+              variant="outline"
+              data-timeline-responsavel={responsavel}
+              className="text-[10px] border-slate-200 bg-slate-50 text-slate-700"
+            >
+              Responsável: {responsavel}
+            </Badge>
+          )}
         </div>
         <span className="text-[11px] text-slate-500">
           Clique na etapa permitida para abrir a tela oficial no mesmo contexto
@@ -181,6 +190,8 @@ export default function PedidoTimelineFluxo({
         data-block="central360-proxima-acao"
         data-estado-operacional={estadoOperacional}
         data-financeiro-estado={financeiroEstado || undefined}
+        data-timeline-motivo={motivo || undefined}
+        data-timeline-responsavel={responsavel || undefined}
       >
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="text-slate-600">

@@ -389,6 +389,11 @@ export default function CadastroEntitySelect(/** @type {any} */ {
               {effectiveFallbackLabel} (legado)
             </SelectItem>
           )}
+          {matchedOption && normalizedSearch && !filteredOptions.some((opt) => opt.id === matchedOption.id) && (
+            <SelectItem key={matchedOption.id} value={matchedOption.id} className="hidden" aria-hidden="true">
+              {formatOptionDisplay(matchedOption)}
+            </SelectItem>
+          )}
           {filteredOptions.map((opt) => (
             <SelectItem key={opt.id} value={opt.id}>
               {formatOptionDisplay(opt)}

@@ -340,7 +340,7 @@ export function resolvePedidoFinanceiroStage({
       } else if (saldo === null && recebido !== null && recebido <= valor) {
         saldo = valor - recebido;
       }
-      if (recebido === null || saldo === null || recebido + saldo !== valor) {
+      if (recebido === null || saldo === null || (recebido + saldo !== valor && !(estornadoFlag && recebido === 0n && saldo === 0n))) {
         invalidData = true;
         break;
       }
@@ -371,8 +371,8 @@ export function resolvePedidoFinanceiroStage({
       };
     }
 
-    if (hasEstornoTitulo && totalSaldo > 0n) {
-      const saldoFmt = formatMicrosBrl(totalSaldo);
+    if (hasEstornoTitulo) {
+      const saldoFmt = totalSaldo > 0n ? formatMicrosBrl(totalSaldo) : null;
       return {
         key: 'financeiro',
         label: 'Títulos / Recebimentos',
@@ -382,7 +382,9 @@ export function resolvePedidoFinanceiroStage({
         badgeLabel: 'Estornado',
         allowed,
         href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
-        hint: `Estorno registrado${saldoFmt ? ` · Saldo em aberto: ${saldoFmt}` : ''} — regularizar no Financeiro`,
+        hint: saldoFmt
+          ? `Estorno registrado · Saldo em aberto: ${saldoFmt} — regularizar no Financeiro`
+          : 'Estorno registrado — regularizar/conferir lançamento no Financeiro',
         officialIds,
       };
     }
@@ -847,12 +849,28 @@ export function resolvePedidoFluxoSummary({
     }
     : null;
 
+  const responsavel = String(
+    document?.responsavel_nome
+    || document?.vendedor_nome
+    || document?.vendedor
+    || document?.responsavel
+    || '',
+  ).trim() || null;
+
+  const motivo = proximaAcao && !proximaAcao.allowed
+    ? proximaAcao.blockedReason
+    : (pendenciasParametrizacao.length > 0
+      ? pendenciasParametrizacao.join(' · ')
+      : (etapaAtual?.hint || null));
+
   return {
     stages,
     fluxoTipo,
     etapaAtual,
     financeiroEstado,
     estadoOperacional,
+    responsavel,
+    motivo,
     pendencia: pendenciasParametrizacao.length > 0 ? pendenciasParametrizacao.join(' · ') : null,
     proximaAcao,
   };

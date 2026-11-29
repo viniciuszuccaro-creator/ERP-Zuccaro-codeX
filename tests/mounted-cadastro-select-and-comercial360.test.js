@@ -164,6 +164,7 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
           inputSetter.call(searchBox, 'inexistente-xyz');
           searchBox.dispatchEvent(new Event('input', { bubbles: true }));
           await wait(() => Boolean(document.querySelector('[data-cadastro-select-empty-search="true"]')), 'busca sem resultado');
+          const triggerTextWhileFiltered = trigger1?.textContent || '';
           const emptySearchText = document.querySelector('[data-cadastro-select-empty-search="true"]')?.textContent || '';
           document.querySelector('[data-action="cadastro-select-clear-search"]').click();
           await wait(() => !document.querySelector('[data-cadastro-select-empty-search="true"]'), 'limpar busca');
@@ -179,6 +180,7 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             state: trigger1?.getAttribute('data-cadastro-select-state'),
             resolved: trigger1?.getAttribute('data-cadastro-select-resolved'),
             text: trigger1?.textContent || '',
+            triggerTextWhileFiltered,
             reopenedPreservesRemote: listboxItemsText.includes('C-205 — Analista Fiscal'),
             emptySearchText,
           };
@@ -695,6 +697,7 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     assert.equal(res.selectRemoteId.resolved, "remote_id");
     assert.equal(res.selectRemoteId.reopenedPreservesRemote, true);
     assert.match(res.selectRemoteId.text, /C-205 — Analista Fiscal/);
+    assert.match(res.selectRemoteId.triggerTextWhileFiltered, /C-205 — Analista Fiscal/);
     assert.doesNotMatch(res.selectRemoteId.text, /C-001/);
     assert.match(res.selectRemoteId.emptySearchText, /Nenhum resultado para "inexistente-xyz"/);
     assert.equal(res.selectErrorRetry.errorStateBefore, "erro");
@@ -1211,10 +1214,18 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           await wait(() => readTimeline().alertText.includes("Contexto"), "409 context changed");
           out.contextChanged409 = readTimeline();
 
-          // 7) 503 FINANCEIRO_SCHEMA_INVALIDO -> indisponivel
+          // 7) 503 FINANCEIRO_SCHEMA_INVALIDO apos 200 aberto -> limpa tabela antiga (tableRows === 0) e marca indisponivel
+          await fetch("/scenario?mode=aberto");
+          await clickConsultar();
+          await wait(() => readTimeline().financeiroEstado === "titulo_aberto" && readTimeline().tableRows === 1, "200 aberto before 503");
           await fetch("/scenario?mode=503");
           await clickConsultar();
-          await wait(() => readTimeline().alertText.includes("indisponível"), "503 unavailable");
+          await wait(
+            () => readTimeline().alertText.includes("indisponível")
+              && readTimeline().financeiroEstado === "indisponivel"
+              && readTimeline().tableRows === 0,
+            "503 clears stale rows",
+          );
           out.unavailable503 = readTimeline();
 
           // 8) Resposta tardia apos troca de Empresa (CPA -> 3Z) descartada
@@ -1365,12 +1376,412 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
     assert.equal(out.revoked403.tableRows, 0);
     assert.equal(out.contextChanged409.financeiroEstado, "indisponivel");
     assert.equal(out.unavailable503.financeiroEstado, "indisponivel");
+    assert.equal(out.unavailable503.tableRows, 0);
 
     // Resposta tardia de quitado apos troca CPA -> 3Z nunca reaparece
     assert.notEqual(out.afterLateSwitch.financeiroEstado, "quitado");
     assert.equal(out.afterLateSwitch.tableRows, 0);
 
     t.diagnostic("Mounted Chrome PedidoTitulosHttp + PedidoTimelineFluxo b618 contract passed (8/8 scenarios)");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});
+
+test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada sem titulo != quitada, Producao, fila pendencias + detalhe com motivo/responsavel/proxima acao e propagacao GET /titulos ao shell)", { timeout: 35000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), "Chrome existente necessario");
+
+  const bundle = await build({
+    stdin: {
+      loader: "jsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import React from "react";
+        import { createRoot } from "react-dom/client";
+        import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+        import CentralVendas360Shell from "./src/components/comercial/CentralVendas360Shell.jsx";
+        import { HTTP_CONTEXT_CHANGED, __setSession } from "@/api/erpHttpSession";
+
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+        const root = createRoot(document.querySelector("#root"));
+        root.render(
+          <QueryClientProvider client={client}>
+            <div style={{ width: 1320, height: 860 }}>
+              <CentralVendas360Shell
+                groupId="grp-cpa"
+                empresaId="emp-cpa"
+                actorId="actor-sintetico"
+                actorEmail="sintetico@exemplo.local"
+                sessionToken="tok-shell-360"
+                hasPermission={() => true}
+                filterInContext={async () => []}
+                empresaAtual={{ id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" }}
+                empresas={[
+                  { id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" },
+                  { id: "emp-3z", group_id: "grp-cpa", nome_fantasia: "3Z Filial" },
+                ]}
+              />
+            </div>
+          </QueryClientProvider>,
+        );
+
+        const wait = async (fn, name) => {
+          for (let i = 0; i < 160; i++) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          throw new Error("Timeout: " + name + " | body=" + (document.body.textContent || "").slice(0, 450));
+        };
+
+        const readShellState = () => {
+          const pendenciasEl = document.querySelector("[data-block='central360-pendencias']");
+          const etapaPendEl = document.querySelector("[data-pendencia-id='etapa_parada']");
+          const timelines = [...document.querySelectorAll("[data-block='central360-timeline-fluxo']")];
+          const compactTimeline = timelines.find((el) => !el.closest("[role='dialog']")) || null;
+          const dialogTimeline = timelines.find((el) => Boolean(el.closest("[role='dialog']"))) || null;
+          const readTl = (tl) => {
+            if (!tl) return null;
+            const prox = tl.querySelector("[data-block='central360-proxima-acao']");
+            const finStage = tl.querySelector("[data-timeline-stage='financeiro']");
+            const prodStage = tl.querySelector("[data-timeline-stage='producao']");
+            return {
+              fluxoTipo: tl.getAttribute("data-fluxo-tipo"),
+              estadoOperacional: prox?.getAttribute("data-estado-operacional") || null,
+              financeiroEstado: prox?.getAttribute("data-financeiro-estado") || null,
+              motivo: prox?.getAttribute("data-timeline-motivo") || null,
+              responsavel: prox?.getAttribute("data-timeline-responsavel") || null,
+              producaoStatus: prodStage?.getAttribute("data-timeline-status") || null,
+              financeiroStatus: finStage?.getAttribute("data-timeline-status") || null,
+              proximaAcaoText: prox?.textContent || "",
+              headerText: tl.textContent || "",
+            };
+          };
+          return {
+            pendenciasText: pendenciasEl?.textContent || "",
+            etapaPendencia: etapaPendEl ? {
+              etapa: etapaPendEl.getAttribute("data-pendencia-etapa"),
+              motivo: etapaPendEl.getAttribute("data-pendencia-motivo"),
+              responsavel: etapaPendEl.getAttribute("data-pendencia-responsavel"),
+              text: etapaPendEl.textContent || "",
+            } : null,
+            compact: readTl(compactTimeline),
+            detail: readTl(dialogTimeline),
+          };
+        };
+
+        const findButton = (label, scope = document) =>
+          [...scope.querySelectorAll("button")].find((b) => (b.textContent || "").includes(label));
+
+        (async () => {
+          const out = {};
+
+          // 1) Abrir aba Producao (visao pedido onde listamos PED-REV-001 e PED-PROD-002)
+          const abaPedidos = await wait(() => document.querySelector("[data-action='central360-situacao-PRODUCAO']"), "aba pedidos");
+          abaPedidos.click();
+
+          // 2) Selecionar pedido de PRODUCAO (PED-PROD-002) -> verificar pendencias + detalhe
+          const rowProd = await wait(
+            () => [...document.querySelectorAll("[data-action='central360-selecionar-pedido']")].find((r) => (r.textContent || "").includes("PED-PROD-002")),
+            "row PED-PROD-002",
+          );
+          rowProd.click();
+          await wait(() => readShellState().compact?.fluxoTipo === "producao", "compact producao");
+          out.prodShell = readShellState();
+
+          rowProd.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+          await wait(() => readShellState().detail?.fluxoTipo === "producao", "detail producao");
+          out.prodDetail = readShellState();
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          await wait(() => !readShellState().detail, "close prod detail");
+
+          // 3) Selecionar pedido de REVENDA (PED-REV-001) com parcelas planejadas e NF-e emitida, SEM titulo criado (404)
+          const rowRev = await wait(
+            () => [...document.querySelectorAll("[data-action='central360-selecionar-pedido']")].find((r) => (r.textContent || "").includes("PED-REV-001")),
+            "row PED-REV-001",
+          );
+          rowRev.click();
+          await wait(() => readShellState().compact?.fluxoTipo === "revenda", "compact revenda");
+          out.revShellBeforeTitulos = readShellState();
+
+          // Abrir detalhe e consultar titulos (404 TITULO_NAO_ENCONTRADO -> parcela_planejada, NUNCA quitado!)
+          await fetch("/scenario?mode=404");
+          rowRev.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+          await wait(() => Boolean(readShellState().detail), "detail revenda");
+          const dialog = document.querySelector("[role='dialog']");
+          const btnConsultar = await wait(() => findButton("Consultar títulos", dialog), "btn consultar 404");
+          btnConsultar.click();
+          await wait(() => readShellState().detail?.financeiroEstado === "parcela_planejada", "detail 404 parcela_planejada");
+          out.revDetail404 = readShellState();
+
+          // Agora backend retorna 200 titulo quitado -> deve propagar do detalhe ATE o shell (Bugbot #1!)
+          await fetch("/scenario?mode=quitado");
+          const btnConsultar2 = await wait(() => {
+            const b = findButton("Consultar títulos", document.querySelector("[role='dialog']"));
+            return b && !b.disabled ? b : null;
+          }, "btn consultar quitado");
+          btnConsultar2.click();
+          await wait(
+            () => readShellState().detail?.financeiroEstado === "quitado"
+              && readShellState().compact?.financeiroEstado === "quitado",
+            "propagated quitado to shell",
+          );
+          out.revDetailQuitadoPropagated = readShellState();
+
+          // Fechar detalhe -> shell mantem estado oficial quitado para o pedido selecionado
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          await wait(() => !readShellState().detail, "close rev detail");
+          out.revShellAfterClose = readShellState();
+
+          // Troca de contexto HTTP (CPA -> 3Z) -> purga snapshot financeiro e selecao fail-closed no shell
+          __setSession({ groupId: "grp-cpa", empresaId: "emp-3z", actorId: "actor-sintetico", token: "tok-shell-360-z" });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          await wait(() => !readShellState().compact, "shell cleared on HTTP_CONTEXT_CHANGED");
+          out.afterContextChange = readShellState();
+
+          await fetch("/result", { method: "POST", body: JSON.stringify({ error: null, out }) });
+        })().catch((e) => {
+          fetch("/result", { method: "POST", body: JSON.stringify({ error: e.message || String(e) }) });
+        });
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: { "import.meta.env": '{"VITE_ERP_API_SAME_ORIGIN":"true"}' },
+    plugins: [{
+      name: "shell-360-fixture",
+      setup(b) {
+        b.onResolve(
+          { filter: /^@\/components\/lib\/(usePermissions|useContextoVisual|useWindow|UserContext)$|^@\/api\/erpHttpSession$/ },
+          (args) => ({ path: args.path, namespace: "shell-stub" }),
+        );
+        b.onLoad({ filter: /.*/, namespace: "shell-stub" }, (args) => {
+          if (args.path.endsWith("usePermissions")) {
+            return { contents: "export default () => ({ hasPermission: () => true, isLoading: false, isAdmin: () => true });" };
+          }
+          if (args.path.endsWith("useContextoVisual")) {
+            return {
+              contents: `
+                export const useContextoVisual = () => ({
+                  contexto: 'empresa',
+                  grupoAtual: { id: 'grp-cpa', nome: 'Grupo CPA' },
+                  empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+                  empresasDoGrupo: [
+                    { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+                    { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+                  ],
+                  selecionarEmpresa: () => {},
+                });
+                export default useContextoVisual;
+              `,
+            };
+          }
+          if (args.path.endsWith("useWindow")) {
+            return { contents: "export const useWindow = () => ({ openWindow: () => {}, closeWindow: () => {} });" };
+          }
+          if (args.path.endsWith("UserContext")) {
+            return { contents: "export const useUser = () => ({ user: { id: 'actor-sintetico', full_name: 'Operador Sintetico' } });" };
+          }
+          return {
+            contents: `
+              export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-sintetico', token: 'tok-shell-360' };
+              export const readErpHttpSession = () => currentSession;
+              export const __setSession = (next) => { currentSession = next; };
+            `,
+          };
+        });
+      },
+    }],
+  });
+
+  const pedidoRevenda = {
+    id: "ped-rev-001",
+    numero: "PED-REV-001",
+    numero_pedido: "PED-REV-001",
+    status: "FINALIZADO",
+    group_id: "grp-cpa",
+    empresa_id: "emp-cpa",
+    cliente_empresa_id: "ce-01",
+    cliente_id: "cli-01",
+    cliente_nome: "Cliente Revenda Sintético",
+    vendedor_nome: "Vendedor Revenda Sintético",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: "cp-30",
+    condicao_pagamento_nome: "30 dias",
+    cliente_local_id: "loc-01",
+    nota_fiscal_id: "nfe-rev-001",
+    numero_nfe: "000901",
+    total: 420.50,
+    created_at: "2026-11-28T14:00:00Z",
+    parcelas: [{ parcela: 1, valor: 420.50, vencimento: "2026-12-28" }],
+    itens: [{ id: "it-r1", descricao: "Chapa Galvanizada Revenda", unidade_sigla: "UN", quantidade: 2, total: 420.50, requer_producao: false }],
+  };
+
+  const pedidoProducao = {
+    id: "ped-prod-002",
+    numero: "PED-PROD-002",
+    numero_pedido: "PED-PROD-002",
+    status: "EM_PRODUCAO",
+    group_id: "grp-cpa",
+    empresa_id: "emp-cpa",
+    cliente_empresa_id: "ce-02",
+    cliente_id: "cli-02",
+    cliente_nome: "Cliente Produção Sintético",
+    vendedor_nome: "Vendedor Produção Sintético",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: "cp-30",
+    condicao_pagamento_nome: "30 dias",
+    cliente_local_id: "loc-02",
+    total: 1850.00,
+    created_at: "2026-11-28T15:00:00Z",
+    itens: [{ id: "it-p1", descricao: "Viga Sob Medida Produção", unidade_sigla: "KG", quantidade: 100, total: 1850.00, requer_producao: true }],
+  };
+
+  let titulosMode = "404";
+  let finish;
+  const result = new Promise((resolve) => { finish = resolve; });
+
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    if (url.pathname === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      return res.end(bundle.outputFiles[0].contents);
+    }
+    if (url.pathname === "/") {
+      res.setHeader("Content-Type", "text/html");
+      return res.end('<div id="root"></div><script src="/bundle.js"></script>');
+    }
+    if (url.pathname === "/favicon.ico") {
+      res.statusCode = 204;
+      return res.end();
+    }
+    if (url.pathname === "/scenario") {
+      titulosMode = url.searchParams.get("mode") || "404";
+      res.setHeader("Content-Type", "application/json");
+      return res.end(JSON.stringify({ ok: true }));
+    }
+    if (url.pathname === "/result") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      res.end();
+      return finish(JSON.parse(body));
+    }
+
+    res.setHeader("Content-Type", "application/json");
+    if (url.pathname === "/api/v1/pedidos") {
+      return res.end(JSON.stringify({
+        data: [pedidoRevenda, pedidoProducao],
+        meta: { total: 2, limit: 20, offset: 0 },
+      }));
+    }
+    if (url.pathname === "/api/v1/pedidos/ped-rev-001") {
+      return res.end(JSON.stringify({ data: pedidoRevenda }));
+    }
+    if (url.pathname === "/api/v1/pedidos/ped-prod-002") {
+      return res.end(JSON.stringify({ data: pedidoProducao }));
+    }
+    if (url.pathname.endsWith("/historico")) {
+      return res.end(JSON.stringify({ data: [] }));
+    }
+    if (url.pathname === "/api/v1/pedidos/ped-rev-001/titulos") {
+      if (titulosMode === "404") {
+        res.statusCode = 404;
+        return res.end(JSON.stringify({ error: { code: "TITULO_NAO_ENCONTRADO" } }));
+      }
+      if (titulosMode === "quitado") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-rev-001", parcela: 1, data_vencimento: "2026-12-28", valor: "420.50", valor_recebido: "420.50", saldo: "0.00" }],
+        }));
+      }
+    }
+    if (url.pathname === "/api/v1/comercial/masters") {
+      return res.end(JSON.stringify({
+        data: {
+          clientesEmpresa: [
+            { id: "ce-01", cliente_id: "cli-01", codigo_cliente: "CLI-01" },
+            { id: "ce-02", cliente_id: "cli-02", codigo_cliente: "CLI-02" },
+          ],
+          clientes: [
+            { id: "cli-01", codigo: "CLI-01", nome: "Cliente Revenda Sintético", cidade: "São Paulo" },
+            { id: "cli-02", codigo: "CLI-02", nome: "Cliente Produção Sintético", cidade: "Campinas" },
+          ],
+          condicoes: [{ id: "cp-30", codigo: "30D", nome: "30 dias" }],
+          produtos: [],
+          unidades: [],
+          tabelas: [],
+        },
+      }));
+    }
+    return res.end(JSON.stringify({ data: [], meta: { total: 0 } }));
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const profile = await mkdtemp(join(tmpdir(), "erp-shell360-mounted-"));
+  const child = spawn(
+    binary,
+    ["--headless", "--no-first-run", "--no-sandbox", "--user-data-dir=" + profile, `http://127.0.0.1:${server.address().port}/`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.once("error", (err) => finish({ error: err.code }));
+  const timer = setTimeout(() => finish({ error: "SHELL_360_MOUNTED_TIMEOUT" }), 30000);
+  try {
+    const payload = await result;
+    assert.equal(payload.error, null, `Chrome shell 360 error: ${payload.error}`);
+    const { out } = payload;
+
+    // 1) Fluxo PRODUCAO: fila pendencias + detalhe com motivo, responsavel, etapa e proxima acao
+    assert.equal(out.prodShell.compact.fluxoTipo, "producao");
+    assert.equal(out.prodShell.etapaPendencia.etapa, "Produção");
+    assert.equal(out.prodShell.etapaPendencia.responsavel, "Vendedor Produção Sintético");
+    assert.ok(out.prodShell.etapaPendencia.motivo, "pendencia producao deve trazer motivo");
+    assert.match(out.prodShell.etapaPendencia.text, /Vendedor Produção Sintético/);
+    assert.match(out.prodShell.etapaPendencia.text, /Abrir Produção|Acompanhar Produção/);
+    assert.equal(out.prodDetail.detail.fluxoTipo, "producao");
+    assert.equal(out.prodDetail.detail.responsavel, "Vendedor Produção Sintético");
+    assert.ok(out.prodDetail.detail.motivo, "detalhe producao deve trazer motivo");
+    assert.match(out.prodDetail.detail.headerText, /Com Produção/);
+    assert.match(out.prodDetail.detail.headerText, /Responsável: Vendedor Produção Sintético/);
+    assert.match(out.prodDetail.detail.proximaAcaoText, /Abrir Produção|Acompanhar Produção/);
+
+    // 2) Fluxo REVENDA com parcela planejada SEM titulo (404): NUNCA aparece como quitada/concluida!
+    assert.equal(out.revShellBeforeTitulos.compact.fluxoTipo, "revenda");
+    assert.equal(out.revShellBeforeTitulos.compact.producaoStatus, "nao_aplicavel");
+    assert.notEqual(out.revShellBeforeTitulos.compact.financeiroEstado, "quitado");
+    assert.notEqual(out.revShellBeforeTitulos.compact.estadoOperacional, "concluido");
+
+    assert.equal(out.revDetail404.detail.financeiroEstado, "parcela_planejada");
+    assert.equal(out.revDetail404.detail.estadoOperacional, "em_andamento");
+    assert.equal(out.revDetail404.detail.responsavel, "Vendedor Revenda Sintético");
+    assert.match(out.revDetail404.detail.motivo || "", /parcela(?:s)? planejada(?:s)?.*sem título oficial/i);
+    assert.match(out.revDetail404.detail.proximaAcaoText, /Gerar\/Consultar Títulos no Financeiro/i);
+    // Propagacao do 404 tambem para o shell (Bugbot #1): jamais quitado na fila nem no shell compacto
+    assert.equal(out.revDetail404.compact.financeiroEstado, "parcela_planejada");
+    assert.equal(out.revDetail404.etapaPendencia.etapa, "Títulos / Recebimentos");
+    assert.equal(out.revDetail404.etapaPendencia.responsavel, "Vendedor Revenda Sintético");
+
+    // 3) Quando backend confirma 200 titulo quitado -> propaga do detalhe ATE o shell e persiste apos fechar o modal
+    assert.equal(out.revDetailQuitadoPropagated.detail.financeiroEstado, "quitado");
+    assert.equal(out.revDetailQuitadoPropagated.detail.estadoOperacional, "concluido");
+    assert.equal(out.revDetailQuitadoPropagated.compact.financeiroEstado, "quitado");
+    assert.equal(out.revDetailQuitadoPropagated.compact.estadoOperacional, "concluido");
+    assert.equal(out.revShellAfterClose.compact.financeiroEstado, "quitado");
+
+    // 4) Troca de contexto HTTP (CPA -> 3Z) purga selecao e snapshot financeiro fail-closed
+    assert.equal(out.afterContextChange.compact, null);
+
+    t.diagnostic("Mounted Chrome CentralVendas360Shell full Revenda + Producao + Bugbot #1 propagation passed");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

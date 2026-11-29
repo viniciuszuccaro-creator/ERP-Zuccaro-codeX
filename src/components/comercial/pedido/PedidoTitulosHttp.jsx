@@ -57,7 +57,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     notifyState({ status: list.length ? 'ready' : 'empty', titulos: list });
   };
 
-  const run = async (execute, accept) => {
+  const run = async (execute, accept, { clearRowsOnError = false } = {}) => {
     if (!allowed || active.current || !sameScope(session, readErpHttpSession())) return;
     const controller = new AbortController();
     active.current = controller;
@@ -72,7 +72,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         if (error?.code === 'TITULO_NAO_ENCONTRADO') {
           applyTitulosRows([]);
         } else {
-          if (error?.status === 401 || error?.status === 403 || error?.status === 409) {
+          if (clearRowsOnError || error?.status === 401 || error?.status === 403 || error?.status === 409) {
             setRows(null);
             pending.current = null;
           }
@@ -110,7 +110,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
   return <section className="space-y-3 border-b pb-4" aria-label="Títulos do pedido">
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="mr-auto font-semibold">Títulos do pedido</h3>
-      {canView && <Button type="button" variant="outline" disabled={busy} onClick={() => run((api, options) => api.titulos(pedido.id, options), applyTitulosRows)}>Consultar títulos</Button>}
+      {canView && <Button type="button" variant="outline" disabled={busy} onClick={() => run((api, options) => api.titulos(pedido.id, options), applyTitulosRows, { clearRowsOnError: true })}>Consultar títulos</Button>}
       {canBill && !rows?.length && <Button type="button" variant="outline" disabled={busy} onClick={loadCatalog}>Selecionar vínculos</Button>}
     </div>
     {canBill && catalog && !rows?.length && <div className="flex flex-wrap items-end gap-2">
