@@ -1,5 +1,139 @@
 ﻿# PLANO_GO_LIVE.md — ERP ZUCCARO
 
+## Operação coordenada de desenvolvimento — 29/11/2026
+
+Esta seção implementa o pedido do proprietário para montar a operação de Codex,
+Cursor, dados e verificação independente. Usa os documentos, a fila e o CI
+existentes; não cria um módulo de agentes dentro do ERP nem antecipa o atendente
+virtual. As decisões de publicação e os gates descritos abaixo continuam vigentes.
+
+### Responsabilidades e configuração
+
+| Papel | Executor | Responsabilidade |
+|---|---|---|
+| Coordenação e integração | Agente primário Codex | Mantém a fila, atribui arquivos, resolve dependências, reúne provas e integra somente entregas aptas. |
+| Backend | Perfil Codex `erp_backend` | Regras no servidor, contratos canônicos, persistência, RBAC, Grupo/Empresa e auditoria. |
+| Dados | Perfil Codex `erp_dados` | Migração e conciliação por entidade/manifesto, preservando códigos, procedência e dados privados. |
+| Testes e segurança | Perfil Codex `erp_qa_seguranca` | Verificação independente de comportamento, acessos, integridade e regressões. |
+| Revisão da composição | Perfil Codex `erp_revisor_integracao` | Parecer somente leitura do SHA exato e das evidências; ocupa uma vaga quando necessário. |
+| Interface | Cursor existente e perfil `erp-frontend` | Telas, navegação, desempenho, seletores e apresentação fiel dos contratos oficiais. |
+
+`.codex/config.toml` limita a três subagentes simultâneos além do agente
+primário. Não é necessário iniciar todos os perfis ao mesmo tempo. Cursor é uma
+sessão separada e não é iniciado por essa configuração. Os perfis herdam o modelo
+da sessão; não configuram planos, provedores, credenciais, permissões ou sandbox.
+
+Não iniciar outro escritor para substituir um agente que já esteja trabalhando
+no mesmo lote. Se a capacidade de delegação não existir no cliente, executar a
+mesma fila em sequência e registrar a limitação; não simular agentes em execução.
+
+### Protocolo de tarefa e continuidade
+
+1. Retomar pela versão atual de STATUS/HANDOFF; conferir repositório, branch,
+   HEAD, alterações locais, reservas e entregas recentes. Não reaplicar um lote
+   apenas porque seu nome continua no histórico.
+2. O coordenador atribui objetivo, responsável, arquivos/recursos, base/HEAD,
+   dependências, critérios de aceite e forma de prova. Backend/API/sessão/banco
+   compartilhados exigem dono explícito.
+3. Cada executor assume um lote delimitado. No checkout compartilhado, somente
+   o coordenador opera o índice Git e faz commits; não fazer checkout, reset,
+   stash, merge ou commit concorrente. Para commits independentes, usar área
+   isolada do repositório canônico e a branch atribuída.
+4. Testar a alteração durante a execução; ao fechar, aplicar os checks pertinentes
+   de AGENTS.md. Revisão independente não pode trocar a expectativa para esconder
+   defeito. Distinguir falha do produto, infraestrutura e cenário não executado.
+5. Reunir evidências no STATUS/HANDOFF existentes e publicar o lote válido na
+   branch correta. Não tratar push ou CI como prova de publicação ou homologação.
+6. Continuar no próximo item autorizado e executável sem aguardar “continue”.
+   Bloqueio vale para a tarefa afetada; seguir apenas em dependências independentes.
+   Não ampliar acesso, inventar contrato ou dispensar backup para prosseguir.
+7. Encerrar o ciclo quando a fila autorizada estiver concluída, restarem somente
+   bloqueios indispensáveis ou houver limite real de execução. Registrar checkpoint
+   retomável. Não prometer execução permanente após a sessão encerrar.
+
+Formato mínimo da atribuição/entrega, dentro dos registros existentes:
+
+- tarefa e objetivo; responsável; branch e HEAD;
+- arquivos ou recursos reservados; dependências;
+- esperado, observado e critério de aceite;
+- comandos/cenários executados e resultado; evidência sanitizada;
+- estado: em execução, bloqueado, implementado, validado, integrado ou homologado;
+- próxima tarefa executável e condição concreta de desbloqueio.
+
+### Distribuição inicial da fila existente
+
+Ponto de partida documental em `35643ea9659625c9e197723b87cfe7f9487a47f5`,
+que registra o fechamento da correção de backend `b61886c0c75d0d5b188df1f71e392c7be5b24581`.
+Conferir atualizações antes de atribuir: esta tabela não congela HEADs nem
+substitui as reservas mais recentes do HANDOFF.
+
+| Frente | Próxima entrega existente | Dependência e prova |
+|---|---|---|
+| Backend / integrador | Revisar independentemente a leitura financeira canônica do Pedido e a composição da interface, aproveitando a correção já registrada. | Conferir CI da candidata exata e o contrato `pedidos.titulos(id)`; revisar as provas de revogação/contexto e preservar os escopos de escrita. |
+| Cursor | Corrigir e comprovar a linha do tempo financeira; continuar Dashboard e Cadastros nos arquivos já reservados. | Distinguir parcela planejada, título aberto, parcial, quitado, estorno e dado ausente com o contrato oficial. Provas montadas e roteiro de HML. |
+| Dados | Continuar a conciliação dos manifestos autorizados de Fornecedores, Produtos/Preços e demais entidades aptas. | Reutilizar recibos e mapeamentos. Base44 exclui Clientes. Não inferir UUID, unidade, empresa, vigência, pagamento ou inatividade. |
+| QA / segurança | Montar e executar a matriz do núcleo operacional sobre a candidata exata, reaproveitando testes existentes. | Fonte/função/componente/API/PG/navegador são provas distintas. HML e operações de teste dependem de ambiente, contas e escopo autorizados. |
+| Integrador / HML | Entregar Cadastros e as versões gerais aptas pelo procedimento existente. | Backup restaurável e cópia externa comprovada, mesmo SHA API/web, checks, destino e retorno. Um bloqueio de HML não impede tarefas de código independentes. |
+
+### Matriz mínima de verificação independente
+
+Aplicar aos fluxos essenciais e às permissões reais existentes, sem criar perfis
+ou cadastros paralelos apenas para acomodar o teste.
+
+| Cenário | Aceite |
+|---|---|
+| Operação permitida | Salva, reabre e apresenta o efeito correto nos módulos seguintes. |
+| Usuário sem a permissão | Servidor nega; nenhuma leitura ou alteração indevida, inclusive por chamada direta. |
+| CPA / 3Z / outro Grupo | Escopo indevido recusado em leitura, escrita, relatório, exportação e anexos. Grupo consolida apenas empresas autorizadas. |
+| Troca CPA → 3Z → CPA e revogação | Resposta tardia não reaparece; ação sensível respeita a política efetiva de sessão e acesso. |
+| Parcela planejada / título / parcial / quitado / estorno | Interface e saldo correspondem à fonte financeira oficial. Ausência de dados ou 403/404/503 não viram quitação ou zero. |
+| Repetição e concorrência | Uma mesma operação não duplica pedido, título, recebimento, reserva ou movimento. |
+| Cadastros sob demanda | Rota completa e Ações Rápidas não listam registros antes do clique; busca/páginas e referência por ID funcionam. |
+| Volume e indicadores | Paginação não transforma amostra em total; indicador e relatório usam mesmo período e escopo. |
+| Importação e sequência | Retomada/replay sem duplicação; código legado literal e vínculos preservados; novos códigos sem colisão. |
+| Recuperação e publicação | Restore e retorno comprovados; API/web e evidências correspondem à mesma versão. |
+
+Registrar versão, ambiente, perfil, Grupo/Empresa, preparação, passos, esperado,
+observado e evidência. Utilizar contas/dados de teste isolados para execuções
+paralelas. Evidências públicas não contêm tokens, cookies, credenciais ou dados
+reais. Testar autenticação, autorização, regras de negócio e integrações durante
+o desenvolvimento; não deixar toda a segurança para o encerramento.
+
+### Ativação e comprovação
+
+Configuração publicada, configuração carregada e agente executando são estados
+distintos. Antes de incorporar arquivos em uma sessão ativa, preservar seu
+trabalho e comparar o delta; não trocar branch ou sobrescrever o checkout inteiro.
+
+- **Codex CLI/IDE compatível:** sincronizar a configuração por integração
+  controlada; conferir os perfis disponíveis no projeto confiável. Usar o primário
+  como coordenador e iniciar uma tarefa delimitada de cada frente independente,
+  até o limite configurado. Políticas administradas continuam prevalecendo.
+- **Codex hospedado ou outro cliente:** conferir a capacidade real de subagentes.
+  Usar AGENTS/esta fila como instruções comuns; não afirmar que os TOML locais
+  foram carregados sem evidência do cliente.
+- **Cursor:** incorporar a regra existente atualizada e o perfil
+  `.cursor/agents/erp-frontend.md` na branch de trabalho preservada. Invocar o
+  perfil pelo nome e confirmar uma tarefa real. Se a sessão não recarregar o
+  perfil, informar a necessidade de nova sessão no mesmo projeto, sem apagar WIP.
+- **Comprovação:** registrar ferramenta, sessão quando disponível, tarefa,
+  responsável, branch/HEAD e a primeira evidência de execução. Configurar arquivos
+  não comprova agentes externos iniciados, HML publicada ou operação 24 horas.
+
+Pedido de retomada para o agente primário:
+
+> Leia AGENTS.md e a seção Operação coordenada de desenvolvimento de
+> PLANO_GO_LIVE.md. Retome a fila e as reservas atuais de STATUS/HANDOFF.
+> Coordene backend, dados e QA independentes com os perfis disponíveis, preserve
+> a frente Cursor, reúna as evidências e continue nos próximos itens autorizados
+> e executáveis. Aplique os gates existentes e registre o que foi efetivamente
+> iniciado, concluído ou bloqueado.
+
+Referências de formato: [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md),
+[Cursor rules](https://cursor.com/docs/rules) e
+[Cursor subagents](https://cursor.com/docs/subagents).
+
+
 
 ## Publicação automática na VPS de teste — decisão do proprietário em 27/11/2026
 
