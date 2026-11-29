@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           BASE="$(mktemp -d "$RUNNER_TEMP/pedido-group-before.XXXXXX")"
-          git archive b12c1b18fae1327bcfd1f95337762c8e6efba9c4 server | tar -x -C "$BASE"
+          git -C "$GITHUB_WORKSPACE" archive b12c1b18fae1327bcfd1f95337762c8e6efba9c4 server | tar -x -C "$BASE"
           cp tests/runtime09-pedido-service.test.ts "$BASE/server/tests/runtime09-pedido-service.test.ts"
           ln -s "$PWD/node_modules" "$BASE/server/node_modules"
           set +e

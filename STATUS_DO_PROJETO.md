@@ -1,3 +1,7 @@
+## 29/11/2026 — correção do caminho do harness de contraprova
+
+0995783b/CI46285873762: typecheck backend e testes frontend passaram. A contraprova não chegou ao teste: job trabalha emserver, e gitarchive...server ficourelativo ao diretório errado. Corrigido apenas git-C$GITHUB_WORKSPACE para extração isolada da fonteb12c1b18. Não atribuir isso a falha de produto nem chamar a contraprova de aprovada antes de executar. Fonte de aplicação e negativos mantidos, sem relaxar guardas. CI corretiva pendente. HMLa305a143/pacote439/backup externo permanecem conforme precheck abaixo; nenhuma implantação.
+
 ## 29/11/2026 — Cadastros pronto para gate externo; resumo Grupo em validação remota
 
 - **Versão efetiva na HML:** API/web a305a143883d497e5d54c996dd711d6ed674d19b, saúde OK pelo canal autorizado. Console Web restabelecido. Pacote439 conferido novamente (ZIP4.445.770bytes e tar4.113.486bytes, hashes idênticos ao recibo28/11;2239arquivos). Disponível na área privada existente, sem reinstalação/extrair em serviço. Nenhuma escrita de negócio/grant/migration/deploy nesta verificação.
