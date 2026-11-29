@@ -10,6 +10,13 @@ na branch de integração `codex/casa-fechamento-hml-20261114`. Leia o topo de
 comprovado. Codex conduz integração e publicação; Cursor trabalha na interface
 em sua branch, para integração.
 
+A operação em quatro frentes está definida em
+[Operação coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).
+O agente primário coordena a fila existente e pode delegar tarefas independentes
+aos perfis de `.codex/agents/`; o Cursor usa `.cursor/agents/erp-frontend.md`.
+Esses arquivos configuram os executores de desenvolvimento, não agentes dentro
+do ERP. Preservar as autorizações e os controles de segurança da sessão.
+
 ## 0. FINALIDADE, ESCOPO E PRIORIDADE
 
 Este arquivo contém as regras permanentes e obrigatórias para Codex, Cursor, agentes de IA, automações e desenvolvedores que alterem este repositório. Seu escopo é todo o repositório, salvo instrução mais específica em `AGENTS.md` localizado em subdiretório.
@@ -81,9 +88,9 @@ Usar o menor contexto e o menor número de operações necessários para resolve
 
 ## 2.3 Unidade de trabalho
 
-Trabalhar em UMA tarefa, Gate, subgate ou defeito por vez, salvo quando dependências inseparáveis exigirem um lote pequeno conjunto.
+Cada executor trabalha em UMA tarefa, Gate, subgate ou defeito por vez, salvo quando dependências inseparáveis exigirem um lote pequeno conjunto. O coordenador pode distribuir tarefas independentes em paralelo, com responsáveis e arquivos reservados.
 
-Não avançar automaticamente para a próxima tarefa.
+Ao concluir, verificar e registrar o lote, continuar no próximo item autorizado e executável da fila vigente. Não depender de uma nova mensagem de “continue”. O coordenador atribui o próximo item aos subagentes; cada subagente devolve sua entrega e não cria uma fila paralela.
 
 Não aproveitar uma tarefa para “melhorar” módulos não relacionados.
 
@@ -154,13 +161,19 @@ Fazer a menor alteração segura que resolva completamente a tarefa. Preservar c
 
 ## 3.3 Quando parar
 
-Parar e marcar `BLOCKED` quando faltar requisito indispensável, credencial, contrato de API, decisão fiscal/financeira, dado de produção, acesso ou quando a única forma de continuar violar segurança/integridade.
+Parar a tarefa afetada e marcar `BLOCKED` quando faltar requisito indispensável, credencial, contrato de API, decisão fiscal/financeira, dado de produção, acesso ou quando a única forma de continuar violar segurança/integridade.
 
-Não inventar comportamento para contornar bloqueio.
+Registrar a dependência exata, a evidência e a condição de desbloqueio. O coordenador continua somente em outro item autorizado e independente. Se não houver item executável, apresentar o bloqueio concreto. Não inventar comportamento, credenciais ou autorizações para contornar bloqueio.
 
 ## 3.4 Concorrência entre agentes
 
 Codex e Cursor podem trabalhar no mesmo repositório, mas não devem editar simultaneamente o mesmo arquivo/lote sem coordenação. Antes de alterar arquivo crítico, verificar estado/commit recente. Evitar sobrescrever trabalho de outro agente. Nunca desfazer mudança desconhecida apenas para fazer a própria solução passar.
+
+Antes de delegar, o coordenador define tarefa, responsável, base/HEAD, arquivos ou recursos reservados, dependências, critérios de aceite e evidência. Reservas externas existentes no HANDOFF e nas PRs devem ser respeitadas. Subagentes não podem remover ou assumir uma reserva alheia por conta própria.
+
+No checkout compartilhado, somente o coordenador opera o índice Git, commits e mudanças de branch; os subagentes devolvem alterações e evidências dos arquivos atribuídos. Escritores que precisem de commits próprios usam áreas de trabalho isoladas e branches atribuídas do mesmo repositório canônico. Não fazer checkout/reset/stash sobre alterações desconhecidas.
+
+O coordenador reúne os resultados e atualiza STATUS/HANDOFF do lote para evitar escritores simultâneos nesses arquivos. Verificação independente pode analisar qualquer área atribuída, mas não concede posse para editar código reservado. Uma tarefa de teste não autoriza operações reais ou destrutivas.
 
 ## 3.5 Repositório canônico, handoff de ferramentas e VPS DEV
 
@@ -468,7 +481,7 @@ Preferir commits pequenos, coerentes e reversíveis. Não misturar vários módu
 
 Não reescrever histórico, fazer force push, reset destrutivo ou apagar branch sem autorização explícita.
 
-Após commit de lote válido: `git push origin main`. Não deixar commits só na máquina local. Não esperar o usuário pedir push. Se as validações do lote falharem, não commitar nem enviar.
+Após commit de lote válido, fazer push somente para a branch de trabalho confirmada. Não usar `main` como destino implícito. A integração segue a branch, os responsáveis e os gates do plano vigente; push não equivale a merge, deploy ou aceite. Não deixar commits só na máquina local. Não esperar o usuário pedir push. Se as validações do lote falharem, não commitar nem enviar.
 
 Mensagem de commit deve descrever a finalidade, não apenas “ajustes”.
 
@@ -504,12 +517,12 @@ Sequência obrigatória:
 3. Se as validações do lote falharem: não fazer commit e não fazer push.
 4. `git add` somente dos arquivos do lote.
 5. `git commit` com mensagem curta em português, no estilo do repositório, explicando o porquê.
-6. `git push origin main`.
+6. Fazer push para a branch de trabalho confirmada, preservando a branch do outro executor.
 7. Informar o hash do commit e confirmar que o push chegou ao remoto.
 
 Regras:
 
-- Trabalhar somente neste clone interno `ERP-Zuccaro-codeX` ligado a `origin`. Nunca no projeto do HD externo.
+- Trabalhar em checkout do repositório canônico `ERP-Zuccaro-codeX`, ligado a `origin`, na localização autorizada pelo plano vigente. Não usar a pasta de backup do legado como projeto nem gravar artefatos da tarefa no C:.
 - Não misturar lotes não relacionados no mesmo commit.
 - Não usar `--no-verify`, force push, amend de commit já enviado, nem alterar `git config`.
 - Se o push falhar (auth, divergência, rede), reportar o erro e o comando; não marcar o lote como entregue no GitHub.
@@ -520,7 +533,7 @@ Regras:
 
 Enquanto o sistema não estiver liberado para operação real, seguir esta ordem sem pular etapa.
 
-Ao concluir um item, seguir automaticamente o próximo da lista, a menos que o usuário peça parar. “Próxima ordem” significa o próximo número ainda aberto em P0, depois P1, depois P2. Consultar `PLANO_GO_LIVE.md` para o Gate correspondente (Gate 1 autenticação, Gate 2 RBAC, Gate 3 multiempresa, Gate 4 auditoria, e assim por diante).
+Ao concluir um item, seguir automaticamente o próximo item autorizado e executável, a menos que o usuário peça parar. Priorizar P0, depois P1 e P2, respeitando dependências, reservas e a ordem vigente em `PLANO_GO_LIVE.md`. Um bloqueio não dispensa seu gate e não paralisa tarefas independentes. Consultar o plano para o Gate correspondente (Gate 1 autenticação, Gate 2 RBAC, Gate 3 multiempresa, Gate 4 auditoria, e assim por diante).
 
 ## P0 — BLOQUEADORES
 1. segurança/autenticação;

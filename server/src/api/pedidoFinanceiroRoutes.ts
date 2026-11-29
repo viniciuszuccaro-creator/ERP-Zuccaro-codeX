@@ -27,7 +27,13 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
     const parsed = params.safeParse(req.params);
     if (!parsed.success) reject(422, 'PEDIDO_INVALIDO');
     const ctx = { groupId: req.groupId, empresaId: req.empresaId, actorId: req.actorId, requestId: req.requestId };
+    const assertReadContext = () => {
+      if (!req.authVerified || req.actorId !== ctx.actorId || req.groupId !== ctx.groupId
+          || req.empresaId !== ctx.empresaId || req.scopeType !== 'empresa')
+        reject(409, 'FINANCEIRO_CONTEXT_CHANGED');
+    };
     return db.withTransaction(async q => {
+      if (action === 'visualizar') await q.query('SET TRANSACTION READ ONLY');
       const { rows: [binding] } = await q.query("SELECT current_schema() AS ns, current_schemas(true)::text[] AS path, rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user");
       if (!binding?.ns || ['public', 'pg_catalog', 'information_schema'].includes(binding.ns)
           || binding.path.length !== 2 || binding.path[0] !== binding.ns || binding.path[1] !== 'pg_catalog'
@@ -35,7 +41,15 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
       await q.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [ctx.groupId, ctx.empresaId]);
       await rbac.assertAllowed(ctx, action === 'faturar' ? 'Comercial' : 'Financeiro',
         action === 'faturar' ? 'pedidos' : 'contas_receber', action, { executor: q, allowGlobalWildcard: false });
-      return work(q, ctx, [parsed.data.id, ctx.groupId, ctx.empresaId]);
+      if (action === 'visualizar') assertReadContext();
+      const result = await work(q, ctx, [parsed.data.id, ctx.groupId, ctx.empresaId]);
+      if (action === 'visualizar') {
+        assertReadContext();
+        await rbac.assertAllowed(ctx, 'Financeiro', 'contas_receber', 'visualizar',
+          { executor: q, allowGlobalWildcard: false });
+        assertReadContext();
+      }
+      return result;
     });
   }
   const scopeWhere = 'pedido_id=$1 AND group_id=$2 AND empresa_id=$3';

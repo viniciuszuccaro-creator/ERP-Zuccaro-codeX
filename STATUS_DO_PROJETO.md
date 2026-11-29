@@ -1,3 +1,84 @@
+## 29/11/2026 — Configuração da operação coordenada Codex e Cursor
+
+**Escopo:** configuração dos executores e protocolo de continuidade solicitados
+pelo proprietário. Base de montagem: `35643ea9659625c9e197723b87cfe7f9487a47f5`.
+Reutilizados AGENTS.md, PLANO_GO_LIVE.md, a regra Cursor, STATUS e HANDOFF;
+a árvore examinada não tinha configuração `.codex` nem agentes personalizados
+Cursor equivalentes. Novos arquivos são configurações nativas desses clientes,
+não módulos ou funcionalidades do ERP.
+
+**Configuração:** primário coordena; perfis Codex backend, dados, QA/segurança e
+revisão, até três subagentes simultâneos. Cursor usa erp-frontend e a regra
+existente alinhada. Modelos herdados, sem credenciais, sandbox ou permissões novas.
+Correções documentais eliminam parada entre tarefas autorizadas e push implícito
+na main; reservam Git e documentos comuns ao coordenador em checkout compartilhado.
+
+**Estado:** configuração preparada para integração controlada. Adoção em cada
+sessão e execução de tarefas exigem recibo real; este registro não certifica
+agentes externos iniciados. Validações locais executadas: cinco TOML parseados,
+quatro perfis com as três chaves obrigatórias, frontmatter YAML do agente e da
+regra Cursor válido e diffcheck limpo. O delta contém somente configurações e
+documentação. A revisão independente dos perfis/protocolo não encontrou defeito
+material; a descoberta e a execução nos clientes continuam pendentes de prova.
+
+**Continuidade:** incorporar o delta de configuração preservando WIP; confirmar
+os perfis e atribuir a fila existente. Aproveitar a correção financeira já
+registrada abaixo e preservar a UI em curso com seus responsáveis. Os estados
+HML/Cadastros/backup e os gates
+abaixo continuam válidos; esta mudança não publica aplicação nem aplica dados.
+
+## 29/11/2026 — Segurança da leitura de títulos concluída; pacote recebido
+
+**Runtime publicado:** `b61886c0c75d0d5b188df1f71e392c7be5b24581`, na mesma integração, altera somente a rota financeira existente e seu teste focal (além dos checkpoints). GET /api/v1/pedidos/:id/titulos agora usa transação somente leitura, valida contexto antes/depois e após revalidação final de RBAC Financeiro/contas_receber/visualizar, sem wildcard global. POST faturar/baixar e modelo de títulos permanecem intactos. Não cria endpoint, módulo, sessão, grant ou migration.
+
+**Causa e contraprova:** antes, revogação durante a consulta ainda devolvia títulos, com um RBAC e sem READ ONLY; corpo real transpilado em memória com dependências sintéticas reproduziu200/divulgação. Depois, mesma contraprova retorna403/sem dados e dois RBAC. Nove testes HTTP reais sobre Express, com contexto verificado/DB/RBAC sintéticos, passaram: positivo com decimais/chave composta/no-store, revogação, contexto alterado durante consulta ou RBAC final, ausência de Auth, Grupo sem Empresa, negação RBAC, papel BYPASS e títulos ausentes. Não equivalem a login Supabase real ou prova específica de enforcement READ ONLY no banco operacional. Nenhuma consulta de negócio ou SQL na VPS foi executado.
+
+**CI terminal:** [46304815836](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46304815836), SUCCESS nos cinco jobs, SHA b618 exato. Frontend3098 PASS/0 FAIL/0 SKIP; backend726 testes/693 PASS/0 FAIL/33 skips locais, incluindo os nove novos; PostgreSQL obrigatório e composição passaram sem os skips locais. Audit/lint/typecheck/build/diffcheck aplicáveis passaram. Revisão cruzada solicitada #601/7261939565; CI não é aprovação independente ou aceite HML.
+
+**Pacote geral recebido, não implantado:** artefato15327885919, ZIP4.483.399 bytes/SHA256 `7e8f4df7dedd0ffb5cf6374528c279c03103c745a24f3899b5c7c67ee217ab42`; tar4.150.965 bytes/SHA256 `71808694746a93e95276791610435cd4b3d264de73f15a23376f8311b48a272b`. Todos2240 arquivos do manifesto conferidos por tamanho/hash; manifesto interno=externo, API/web mesmo SHA, fonte publicada limpa, sem banco/segredos/migrations. Recibo privado em `shared-artifacts/incoming/runtime-b61886c0-ci-46304815836/receive.receipt.private.json`. Verificação sequencial sem extrair ou executar o runtime; pasta0700/arquivos0600/O_EXCL, própria trava liberada. Pacotes439 e b238 preservados, zero arquivos C: ou builds na VPS. Artefato remoto expira02/12/2026 20:14UTC; cópia privada já está conferida.
+
+**Cadastros e serviço reconfirmados em paralelo:** pacote `439802972c99e1ab254a0afd08c67e047c0560a3` permanece íntegro: ZIP4.445.770 bytes/tar4.113.486 bytes conferem com hashes do recibo, manifesto2239 arquivos/PUBLISHED_CLEAN/sem dados ou migrations. Reaproveitada prova do mesmo artefato, sem reconstrução ou transferência. HML https://hml-erp.cpaferroeaco.com.br respondeu saúde200/ok e versão API/web `a305a143883d497e5d54c996dd711d6ed674d19b`. Backup29,47.790.080 bytes, restoreVerified=true/externalVerified=false. Sem ack, deploy, grants ou carga. Cadastros segue primeira entrega independente da correção visual, após cópia externa exata/sucessor fresco e prechecks/retorno; Financeiro/histórico OFF. Login e rota funcional nova ainda não homologados.
+
+**Contrato e próxima ação por frente:** Cursor recebeu #601/7261802977: usar adapter existente pedidos.titulos(id), valores oficiais em strings e chave pedido_id+parcela;404 não significa quitado e403/503 não autorizam zero. UI #601 continua7a108961, sem correção posterior do P1 de parcelas planejadas nesta rodada; não foi portada. Cursor distingue planejamento/título aberto/parcial/quitado/estorno/indisponível por contratos comprovados; Codex revisa novo SHA e integra hunks liberados. Eventos/estorno não podem ser inventados pelo resumo de saldo. Codex tem pacote b618 pronto para o gate HML e revisão independente. Dados: seguir os99 IDs cobertos no manifesto273 para provar UUID destino/unidade/Empresa/estado/vigência, sem inferir e preservando122 literais. Publicação automática HML permanece não comprovada enquanto proteção externa faltar.
+
+Todas as execuções CI/cópia iniciadas nesta rodada terminaram. Checkpoint documental posterior não muda runtime/pacote ou exige repetir suítes estáveis; diffcheck remoto aplicável. Reservas/travas próprias liberadas após publicação, sem escritor persistente, novo agendamento ou recurso pago.
+
+## 29/11/2026 — Leitura financeira do Pedido: correção de revogação em validação
+
+**Pacote independente Codex:** rota existente GET /api/v1/pedidos/:id/titulos, sem endpoint, entidade ou sessão paralela. Contraprova com corpo real TypeScript transpilado nativamente em VM isolada e dependências sintéticas: permissão revogada durante SELECT ainda devolvia dados/HTTP200, apenas um RBAC e transação não marcada somente leitura. Correção mínima: SET TRANSACTION READ ONLY para visualizar, contexto capturado revalidado antes/depois da leitura e após RBAC final, wildcard global desabilitado. Mesma contraprova agora recusa403/sem dados, dois RBAC, somente leitura. POST faturar/baixar preservados; sem ativar Financeiro/HML ou executar SQL real. Isto é prova focal do fluxo, não login/PG real.
+
+**Teste e CI:** novo server/tests/pedido-financeiro-http.test.ts reutiliza mountPedidoFinanceiroRoutes e Express, sem equivalente anterior para esta rota. Exercita HTTP real com middleware/DB/RBAC sintéticos: positivo/decimais/chave composta/no-store, revogação, troca de contexto durante leitura ou RBAC final, ausência de Auth, Grupo sem Empresa, negação, BYPASSRLS e títulos ausentes. Compilação sintática e contraprova em memória passaram; testes HTTP/checks completos e pacote remotos ficam pendentes da CI deste SHA. Não declarar terminal antes de conferir. Reservas: apenas rota/teste e hunks documentais Codex; UI permanece Cursor.
+
+**Contrato entregue ao Cursor:** adapter existente pedidos.titulos(id) usa rota por Pedido/Empresa, Financeiro/contas_receber/visualizar; retorna pedido_id+parcela, vencimento, valor/valor_recebido/saldo como strings.404 não significa quitado;403/503 não autorizam zero. Parcela planejada/conta_receber_id não comprovam recebimento. Coordenação #601/7261802977. Correção UI do P1 #601/7261609695 continua sob Cursor, sem delta posterior a7a108961 nesta retomada.
+
+Cadastros439/pacote b238 recebido/HMLa305 e gates externos permanecem conforme recibo abaixo, sem nova transferência, deploy, grant ou carga. Próximo: conferir CI e corrigir eventual achado; depois registrar resultado e pacote, mantendo cópia externa como requisito da troca HML.
+
+## 29/11/2026 — Pacote geral b238 recebido; revisão incremental601 e HML reconfirmada
+
+**Código recebido e verificado, não implantado:** pacote `b238313c36188a732c998e5a8034b66e535e2a20`, CI `46300016750` SUCCESS 5/5, artefato `15325657389`. ZIP 4.481.761 bytes/SHA-256 `66f6741689d5c8275fedfdfe7afab6eaf5904877cdb28e0b41b26950f4931f4a`; tar 4.149.328 bytes/SHA-256 `c4a9aeff1d6c4a6894d936c919e761a9b882159c9d32ebf1ced5be826392e218`. Todos os 2.240 arquivos do manifesto conferidos por tamanho/hash, manifesto interno igual ao externo, API/web no mesmo SHA, PUBLISHED_CLEAN, sem banco/segredos ou migrations executadas. Recibo privado: `shared-artifacts/incoming/runtime-b238313c-ci-46300016750/receive.receipt.private.json`. Diretório0700/arquivos0600/O_EXCL, somente a própria trava foi liberada. Nenhum arquivo C:, build na VPS, deploy ou SQL. Guard recusou inicialmente a suposição de manifesto na raiz do ZIP; diagnosticado o formato do GitHub e conferidos os três caminhos exatos, sem extração genérica ou relaxamento de hash. Estado anterior “não recebido” fica superado; história preservada.
+
+**Serviço reconfirmado nesta rodada:** https://hml-erp.cpaferroeaco.com.br — GET /health HTTP200/status ok/ambiente hml, versão `a305a143883d497e5d54c996dd711d6ed674d19b`; /.well-known/erp-version.json HTTP200, API e web no mesmo a305. Não é prova de login ou aceite funcional dos novos pacotes. Backup atual `hml-20261129T063407Z-1e3ff97a`, 47.790.080 bytes, restoreVerified=true/externalVerified=false. Não autocertificar cópia externa nem criar destino por inferência. Cadastros439 permanece primeira entrega independente; publicar ao comprovar cópia exata/sucessor fresco e prechecks de destino, manifesto e retorno, aplicando apenas leitura restrita de Produtos aprovada. Financeiro/histórico OFF e produção final sob aceite.
+
+**Delta601 posterior revisado:** HEAD `7a1089612fb6c825fa05cdb74dc46f7c50589c8b`, correção `46ad78856`; fonte anterior c457 já integrada. Positivo: FINALIZADO sem NF deixa Faturamento atual, não concluído falso. Resíduo P1 reproduzido com o corpo real de centralVendas360Flow.js em VM JS isolada e dados sintéticos: pedido FINALIZADO com NF e parcelas=[{numero_parcela:1,valor:100}], sem conta_receber_id/recebimento, retorna financeiro=concluido, hint de títulos/recebimentos vinculados, estadoOperacional=concluido e proximaAcao=null. Parcela planejada não comprova título ou baixa. Imports de política de permissão/data foram stubados; prova focal de função, não React nem navegador/API/PG. Não atribuir regressão nova: resíduo do mecanismo no hunk alterado. Achado e proposta de distinguir planejamento/título aberto/parcial/quitado por IDs/estado oficial publicados #601/7261609695. Cursor corrige na própria branch; novo delta NÃO portado. Teste novo de abertura Cadastros por regex é prova de fonte, não zero-consultas em rede. Sem reabrir P1 de sessão já encerrado.
+
+**Fila executável:** Codex mantém pacote b238 privado pronto; aguarda correção do resíduo para aceite completo da jornada360, sem reconstruir runtime por Markdown. Cursor fornece novo SHA e contraprovas de parcela planejada/título aberto/parcial/quitado/ausência de dados; Codex revisa delta e porta somente trechos liberados com CI própria. Cadastros439 segue assim que proteção externa passar, sem esperar Dashboard. Preços: 99/500 IDs cobertos pelo manifesto histórico273 pinado; obter UUID destino e provas nativas de unidade/Empresa/estado/vigência, mantendo 401 fora da seleção como desconhecidos e 122 literais sem conversão. Sem nova carga ou fonte reescolhida. Publicação automática de pacote foi comprovada; publicação HML ainda não, pois gate externo permanece.
+
+Checkpoint documental posterior: diffcheck remoto, sem nova versão de aplicação/CI repetida. Recebimento terminou, próprios locks/reservas liberados após publicar; sem recurso pago, agendamento novo ou executor permanente.
+
+## 29/11/2026 — #601 integrada; CI e pacote geral concluídos
+
+**Entrega de código:** `b238313c36188a732c998e5a8034b66e535e2a20`, nesta mesma branch. A liberação estava no corpo vigente da #601, seção “Recortes prontos para integrar imediatamente”; não é necessário aguardar outro comentário. Port de 42 arquivos `src/tests` por blob SHA exato de `c457e9f2`, conferido após publicação. Preservados backend/API/workflow e os headers Codex; nenhuma edição na branch Cursor ou merge de branch inteira. Árvores src/tests/server/scripts/.github/package*/base44 conferem com a fonte aprovada. Coordenação #601/7261140852, resultado terminal #601/7261260947.
+
+**CI própria do composto:** [46300016750](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46300016750), SUCCESS nos cinco jobs. Frontend 3.098 PASS / 0 FAIL / 0 SKIP; foco SDK 3/3. Backend 717 testes, 684 PASS / 0 FAIL / 33 skips locais, foco 19/19; PostgreSQL obrigatório e composição passaram sem skips nos respectivos exercícios. Confirmados os marcadores de transporte adapter→HTTP→Auth→PG, Grupo/RLS/read-only e snapshot estável. Audit, lint, typecheck, build e diffcheck aplicáveis passaram. A montagem Dashboard→helper→SDK real→fetch sintético passou no composto; isto continua separado da prova funcional na HML.
+
+**Pacote geral pronto, não implantado:** artefato `15325657389`, `hml-runtime-b238313c36188a732c998e5a8034b66e535e2a20`. ZIP 4.481.761 bytes, SHA-256 `66f6741689d5c8275fedfdfe7afab6eaf5904877cdb28e0b41b26950f4931f4a`, expira 02/12/2026 19:23 UTC. Job verificou manifesto/arquivos, API e web no mesmo SHA, PUBLISHED_CLEAN, sem banco/segredos, sem migrations executadas. Não recebido na VPS nesta rodada; não confundir o pacote geral com versão servida. Evidência sanitizada: docs/vps/evidence/2026-11-29-integracao-601-b238313c.md.
+
+**Cadastros e gate real:** leitura privada atual confirmou backup `hml-20261129T063407Z-1e3ff97a`, 47.790.080 bytes, restoreVerified=true, externalVerified=false. Nenhum ack, grant, SQL, carga ou deploy executado. Cadastros `43980297` permanece primeira entrega independente do Dashboard. Próxima operação, quando cópia externa exata ou sucessor fresco passar: revalidar destino, manifesto, retorno, proteção, publicar API+web juntas e somente leitura restrita de Produtos aprovada; provar login, zero consultas antes do clique, busca/páginas/contextos/tardias e tempos. Financeiro e histórico OFF. Última versão servida comprovada continua `a305a143`, sem nova alegação de saúde/login nesta leitura de recibos.
+
+**Dados independentes executados durante CI:** manifesto existente correto `incoming/base44-reference-0e56e20e/produtos-273.hml-candidate.private.json`. Pin coincide com access-proof e appliedManifestSha256 do relatório histórico. Dos 500 preços, 99 IDs de Produto estão nessa seleção e 401 fora; ausência não comprova inatividade. UUID destino comprovado=0, aptos operacionais=0. Relatório privado `price-product-selection-coverage.private.json`, 89.134 bytes, SHA-256 `a8d14569d327595db1a0d6001c82b160a41cef515bef48320c78b5185f0035ba`, fontes conferidas antes/depois, arquivo relido, trava própria ausente. Não executado runner/importador/SQL. Próximo: obter crosswalk UUID por procedência e provas nativas de unidade/Empresa/estado/vigência; os 122 preços seguem sem conversão aplicada.
+
+**Retomada:** revisão cruzada do port solicitada ao Cursor; não é aceite global. Codex responde por integração/pacote/publicação, Cursor mantém evolução frontend na própria branch. Runtime b238 está fechado e CI terminal, sem operações CI pendentes desta rodada. Checkpoint documental posterior não muda o runtime nem exige reconstruir o pacote; reservas próprias liberadas após publicação. Sem arquivos C:, recurso pago ou execução permanente declarada.
+
 ## Liberação Explícita de Hunks Frontend PR #601 — Dashboard (`c457e9f29`), Comercial 360 (`46ad78856`) e Cadastros/Seletores (2026-11-29)
 
 - **Divisão permanente Cursor ↔ Codex (registrada no HANDOFF para próximas retomadas):** **Cursor** implementa/melhora frontend e visual no PR #601 indicando commit, trechos prontos e testes executados; **Codex** revisa os trechos, integra ao backend, valida o pacote completo, publica na VPS de teste e, em paralelo, publica **Cadastros Gerais** assim que a cópia externa do backup estiver confirmada.
