@@ -60,6 +60,8 @@ jobs:
       - name: Install backend dependencies used by root contract tests
         run: npm ci --prefix server
       - run: npm run audit:baseline
+      - name: Focus Pedido summary transport and preservation before full frontend suite
+        run: node --test --test-name-pattern='Pedido summary (HTTP adapter|client source)' tests/http-api-client.test.js
       - run: npm test -- --test-concurrency=4 'tests/**/*.test.js'
       - run: npm run lint
       - run: npm run typecheck

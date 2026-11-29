@@ -867,3 +867,98 @@ test('canonical masters: exact source guards reject missing, repeated and modifi
     assert.throws(() => clienteConferenciaRemainder(path, source + '\nvoid "SYNTHETIC_OUTSIDE";\n'));
   }
 });
+
+
+test('Pedido summary HTTP adapter preserves exact filters, decimals and metadata without a broad fallback', async () => {
+  const {createHttpApiClient}=await import('../src/api/httpApiClient.js');
+  const period={periodoInicio:'2040-01-01T00:00:00.000Z',periodoFim:'2040-02-01T00:00:00.000Z'};
+  const options={...period,incluirResumo:true,excluirCancelados:true,limit:0,offset:0};
+  const payload={data:[],meta:{limit:0,offset:0,total:203,hasMore:false,modo:'somente_resumo',resumo:{
+    estado:'confirmado',fonte:'Pedido',escopo:'grupo',quantidade:203,valor_total:'0.000208',ticket_medio:'0.000001',
+    periodo:{inicio:period.periodoInicio,fim:period.periodoFim,fim_exclusivo:true},excluir_cancelados:true,natureza:'valor_de_pedidos',
+    empresas:[{empresa_id:'synthetic-company',quantidade:203,valor_total:'0.000208',ticket_medio:'0.000001'}],consistencia:'snapshot_unico'}}};
+  const calls=[];let mode='ok';
+  const api=createHttpApiClient({baseUrl:'https://erp.synthetic.test',
+    getScope:()=>({token:'synthetic-only',actorId:'profile',groupId:'group'}),
+    fetchImpl:async(url,init)=>{
+      calls.push({url:new URL(String(url)),init});
+      if(mode==='denied')return new Response(JSON.stringify({error:{code:'PERMISSION_DENIED'}}),{status:403});
+      return new Response(JSON.stringify(mode==='missing'?{data:[],meta:{total:0}}:payload),{status:200});
+    }});
+  assert.deepEqual(await api.pedidos.list(options),payload);
+  assert.equal(calls[0].url.searchParams.get('limit'),'0');
+  assert.equal(calls[0].url.searchParams.get('incluir_resumo'),'true');
+  assert.equal(calls[0].url.searchParams.get('periodo_inicio'),period.periodoInicio);
+  assert.equal(calls[0].url.searchParams.get('periodo_fim'),period.periodoFim);
+  assert.equal(calls[0].url.searchParams.get('excluir_cancelados'),'true');
+  assert.equal(calls[0].init.headers.Authorization,'Bearer synthetic-only');
+  assert.equal(calls[0].init.headers['X-Empresa-Id'],undefined);
+  for(const bad of [{...options,periodoInicio:[]},{...options,periodoFim:''},{...options,incluirResumo:'yes'},
+    {...options,offset:1},{...options,unknown:'discarded'}, {incluir_resumo:true}, {periodoInicio:period.periodoInicio}]){
+    await assert.rejects(api.pedidos.list(bad),e=>e.status===422);
+  }
+  assert.equal(calls.length,1,'invalid filters must not reach a wide endpoint');
+  mode='missing';await assert.rejects(api.pedidos.list(options),e=>e.code==='PEDIDO_RESUMO_UNAVAILABLE');
+  assert.equal(calls.length,2,'missing report never triggers a fallback list request');
+  mode='denied';await assert.rejects(api.pedidos.list(options),e=>e.status===403&&e.code==='PERMISSION_DENIED');
+  assert.equal(calls.length,3);
+});
+
+test('Pedido summary HTTP adapter discards delayed context/session A-B-A and aborted reads using the canonical event', async () => {
+  const {createHttpApiClient}=await import('../src/api/httpApiClient.js');
+  const {HTTP_CONTEXT_CHANGED}=await import('../src/api/erpHttpSession.js');
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'window');
+  const target=new EventTarget();
+  Object.defineProperty(globalThis,'window',{configurable:true,value:target});
+  try{
+    for(const change of ['aba','company','actor','abort']){
+      let scope={token:'synthetic-A',actorId:'profile',groupId:'group',empresaId:'company-A'};
+      let resolveFetch;const gate=new Promise(resolve=>{resolveFetch=resolve;});
+      let entered;const started=new Promise(resolve=>{entered=resolve;});
+      const api=createHttpApiClient({baseUrl:'https://erp.synthetic.test',getScope:()=>scope,
+        fetchImpl:async()=>{entered();await gate;return new Response(JSON.stringify({data:[],meta:{total:0}}),{status:200});}});
+      const controller=new AbortController();
+      const pending=api.pedidos.list({limit:1,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z',signal:controller.signal});
+      await started;
+      if(change==='aba'){
+        scope={...scope,token:'synthetic-B'};target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+        scope={...scope,token:'synthetic-A'};target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+      }else if(change==='company')scope={...scope,empresaId:'company-B'};
+      else if(change==='actor')scope={...scope,actorId:'another-profile'};
+      else controller.abort();
+      const rejected=assert.rejects(pending,e=>e.code==='CONTEXT_CHANGED');
+      resolveFetch();await rejected;
+    }
+    let network=0;
+    const absent=createHttpApiClient({baseUrl:'https://erp.synthetic.test',getScope:()=>({groupId:'group'}),fetchImpl:async()=>{network++;throw new Error('must not fetch');}});
+    await assert.rejects(absent.pedidos.list({limit:0,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z'}),e=>e.status===401);
+    assert.equal(network,0);
+  }finally{
+    if(descriptor)Object.defineProperty(globalThis,'window',descriptor);
+    else Reflect.deleteProperty(globalThis,'window');
+  }
+});
+
+test('Pedido summary client source peels only exact authorized hunks while retaining every historical byte', async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {execFileSync}=await import('node:child_process');
+  const {pedidoSummaryClientHunks,organizacionalRemainder}=await import('./helpers/organizacionalRemainder.js');
+  const file='src/api/httpApiClient.js';const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
+  const verify=source=>{
+    let previous=source;
+    for(const {before,after}of pedidoSummaryClientHunks){
+      assert.equal(previous.split(after).length,2);
+      previous=previous.replace(after,()=>before);
+    }
+    assert.equal(previous,prior);
+    return organizacionalRemainder(file,source);
+  };
+  assert.equal(verify(raw),organizacionalRemainder(file,prior));
+  for(const {before,after}of pedidoSummaryClientHunks){
+    for(const modified of [raw.replace(after,before),raw.replace(after,after+after),raw.replace(after,after+'\n// inside mutation\n')]){
+      assert.throws(()=>verify(modified));
+    }
+  }
+  assert.throws(()=>verify(raw+'\n// outside mutation\n'));
+});

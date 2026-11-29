@@ -425,6 +425,16 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     assert.equal((await clients.db.query("SELECT NULLIF(current_setting('app.empresa_id',true),'') AS empresa")).rows[0].empresa,null);
     console.log('PEDIDO_GROUP_SUMMARY_AUTH_SCOPE_RLS_READONLY_VERIFIED');
 
+    const { createHttpApiClient } = await import('../../src/api/httpApiClient.js');
+    const sdk = createHttpApiClient({baseUrl:base,getScope:()=>({token:'synthetic-entry-token',actorId:ID.runtimeActorA,groupId:ID.groupA,empresaId:null})});
+    const sdkGroup=await sdk.pedidos.list({limit:0,offset:0,incluirResumo:true,excluirCancelados:true,
+      periodoInicio:'2000-01-01T00:00:00.000Z',periodoFim:'2100-01-01T00:00:00.000Z'});
+    assert.equal(sdkGroup.meta.total,1);assert.equal(sdkGroup.meta.resumo.valor_total,order.total);
+    assert.equal(sdkGroup.meta.modo,'somente_resumo');
+    assert.deepEqual((await admin.query("SELECT (SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM pedidos p) AS pedidos, (SELECT count(*) FROM pedido_itens)::int AS itens, (SELECT count(*) FROM pedido_historico)::int AS historico, (SELECT count(*) FROM audit_logs)::int AS audits")).rows,beforeGroup);
+    console.log('PEDIDO_SUMMARY_ADAPTER_HTTP_AUTH_PG_VERIFIED');
+
+
     const ctx = { groupId: ID.groupA, empresaId: null, actorId: ID.runtimeActorA, requestId: randomUUID() };
     const supplier = new FornecedorService(new PostgresFornecedorRepository(clients.db), new PostgresAuditRepository(clients.db), new PostgresRbacGuard(clients.db));
     const payload = { tipo_pessoa: 'Pessoa Juridica', cpf_cnpj: SEED_DOCS.clientePjA, razao_social: 'SYNTHETIC ENTRY SUPPLIER',
