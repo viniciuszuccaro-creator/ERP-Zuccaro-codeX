@@ -60,7 +60,7 @@ Antes de criar ou excluir, conferir escopo e autorizacoes vigentes. Nao pedir no
 
 ## 10. Ordem obrigatoria de trabalho
 
-Diagnosticar o que ja existe → verificar duplicidades → melhorar somente o existente. Se houver dois com o mesmo proposito: documentar, perguntar, nao apagar o outro automaticamente. Consolidar so no existente aprovado pelo usuario.
+Diagnosticar o que ja existe → verificar duplicidades → reutilizar e melhorar o existente, conforme o item 11. Se houver dois com o mesmo proposito: documentar, conferir consumidores e autorizacao vigente, nao apagar o outro automaticamente. Consolidar no existente aprovado dentro do escopo autorizado; pedir decisao somente quando indispensavel e ainda nao concedida. Preservar equivalencia, migracao, testes e os gates de retirada.
 
 ## 11. Criacao somente quando necessaria e sem equivalente
 

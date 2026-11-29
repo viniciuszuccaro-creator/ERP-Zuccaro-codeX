@@ -1,3 +1,15 @@
+## 29/11/2026 — Operação de agentes integrada e orientações encaminhadas
+
+**Integração comprovada:** [PR #602](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/602) integrada na branch codex/casa-fechamento-hml-20261114 pelo commit `47764211dbe9b54883636b004ff4773939c1ffe2`. A árvore do merge é idêntica à entrega `664f1d644dd8f2a54d5f50ef7bcd68d2dc59c1b2`. O registro de preparação abaixo é histórico; não reintegrar a PR nem recriar a configuração.
+
+**Validação da configuração:** CI de push e da PR concluídos com sucesso; [run da PR 46306901213](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46306901213). Frontend, backend, composição e gate condicional A1 aprovados; passos nativos fora do escopo e empacotamento HML ignorados. Codex Code Review e Bugbot sem achados; Cursor Security e Approval concluídos com sucesso. Isso não representa homologação dos fluxos do ERP.
+
+**Cursor:** orientação com SHA e depois confirmação da integração enviadas à sessão existente pelo comando Direcionar. A atividade mostrou leitura da PR, atualização da regra, criação de erp-frontend.md e continuidade das provas montadas da interface financeira. Incorporação no trabalho em andamento foi observada; commit, descoberta nativa e invocação do perfil devem ser confirmados na entrega do executor. Preservar branch, WIP e reservas.
+
+**Codex:** instruções e perfis estão disponíveis na integração. O envio direto à sessão web foi bloqueado pela política do navegador da sessão de coordenação. A revisão automática no GitHub terminou, mas não comprova ativação dos perfis de desenvolvimento. O primário deve sincronizar com segurança, conferir as capacidades reais do cliente e retomar a fila autorizada.
+
+**Alinhamento complementar:** PLANO_MELHORIA_ERP_ZUCCARO.md e a regra de consolidação do Cursor foram alinhados ao protocolo vigente para eliminar exigências antigas de autorização repetida, local de trabalho fixo e consolidação irrestrita de empresas. Histórico preservado. O delta complementar é exclusivamente documental; não muda runtime, dados, permissões, workflow ou gates de publicação.
+
 ## 29/11/2026 — Configuração da operação coordenada Codex e Cursor
 
 **Escopo:** configuração dos executores e protocolo de continuidade solicitados
