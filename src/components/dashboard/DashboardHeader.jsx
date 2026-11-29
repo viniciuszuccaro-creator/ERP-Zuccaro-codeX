@@ -30,29 +30,47 @@ export default function DashboardHeader({
     ? `${formatBrDate(periodoRange.data_inicio)} – ${formatBrDate(periodoRange.data_fim)}`
     : null;
 
+  const scopeTypeLabel = estaNoGrupo ? "Grupo" : "Empresa";
+  const scopeNameLabel = estaNoGrupo
+    ? (grupoAtual?.nome_do_grupo || grupoAtual?.nome || "Grupo")
+    : (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa");
+
   return (
     <div
       className="w-full flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 bg-white px-4 py-3 rounded-lg border border-slate-200 shadow-sm"
       data-permission="Dashboard.visualizar"
       data-block="dashboard-header"
+      data-dashboard-scope-type={estaNoGrupo ? "grupo" : "empresa"}
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold text-slate-900">Dashboard Executivo</h1>
+          <Badge
+            variant="outline"
+            className={
+              estaNoGrupo
+                ? "bg-indigo-50 text-indigo-800 border-indigo-200 text-[11px] font-medium"
+                : "bg-sky-50 text-sky-800 border-sky-200 text-[11px] font-medium"
+            }
+            data-dashboard-scope-badge={estaNoGrupo ? "grupo" : "empresa"}
+            data-dashboard-scope-label={`${scopeTypeLabel}: ${scopeNameLabel}`}
+          >
+            Escopo: {scopeTypeLabel} • {scopeNameLabel}
+          </Badge>
           {intervalLabel && (
             <Badge
               variant="outline"
               className="bg-slate-50 text-slate-600 border-slate-200 text-[11px] font-medium tabular-nums"
               data-dashboard-period-range={`${periodoRange.data_inicio}:${periodoRange.data_fim}`}
             >
-              {intervalLabel}
+              Período: {intervalLabel}
             </Badge>
           )}
         </div>
         <p className="break-words text-xs sm:text-sm text-slate-600">
           {estaNoGrupo
-            ? `Visão Consolidada • ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || "Grupo"}`
-            : `${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa"}`}
+            ? `Visão Consolidada • ${scopeNameLabel}`
+            : `${scopeNameLabel}`}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">

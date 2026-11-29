@@ -144,15 +144,26 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           }, 'grupo faturamento ok');
 
           const bannerGrupo = rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]');
+          const headerScopeBadge = rootEl.querySelector('[data-dashboard-scope-badge]');
+          const headerPeriodBadge = rootEl.querySelector('[data-dashboard-period-range]');
           const stripFatGrupo = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
           const stripCliGrupo = rootEl.querySelector('[data-kpi-key="clientes_canonico"]');
+          const finSepBlock = rootEl.querySelector('[data-block="dashboard-financial-separation"]');
           results.grupo = {
             bannerScope: bannerGrupo?.getAttribute('data-scope-type'),
             bannerText: bannerGrupo?.textContent || '',
+            headerScopeBadge: headerScopeBadge?.getAttribute('data-dashboard-scope-badge'),
+            headerScopeText: headerScopeBadge?.textContent || '',
+            headerPeriodRange: headerPeriodBadge?.getAttribute('data-dashboard-period-range'),
             faturamentoState: stripFatGrupo?.getAttribute('data-indicator-state'),
+            faturamentoLabel: stripFatGrupo?.textContent || '',
             faturamentoDrillDown: stripFatGrupo?.getAttribute('data-drilldown-url'),
             clientesState: stripCliGrupo?.getAttribute('data-indicator-state'),
             clientesText: stripCliGrupo?.textContent || '',
+            financialCardsCount: finSepBlock ? finSepBlock.querySelectorAll('[data-financial-card]').length : 0,
+            financialDomains: finSepBlock
+              ? Array.from(finSepBlock.querySelectorAll('[data-financial-card]')).map((el) => el.getAttribute('data-financial-card'))
+              : [],
           };
 
           // Clique de drill-down deve navegar para /Relatorios com filtros iguais
@@ -848,7 +859,13 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     // Grupo CPA
     assert.equal(res.grupo.bannerScope, "grupo");
     assert.match(res.grupo.bannerText, /Grupo CPA Sintetico/);
+    assert.equal(res.grupo.headerScopeBadge, "grupo");
+    assert.match(res.grupo.headerScopeText, /Grupo.*Grupo CPA Sintetico/);
+    assert.match(res.grupo.headerPeriodRange, /^\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/);
     assert.equal(res.grupo.faturamentoState, "ok");
+    assert.match(res.grupo.faturamentoLabel, /Valor de Pedidos/);
+    assert.equal(res.grupo.financialCardsCount, 5);
+    assert.deepEqual(res.grupo.financialDomains, ["valor_pedidos", "faturamento_nfe", "titulos_receber", "titulos_pagar", "recebimentos"]);
     assert.equal(res.grupo.clientesState, "ok");
     assert.match(res.grupo.clientesText, /142/);
     assert.match(res.grupo.faturamentoDrillDown, /tab=vendas/);

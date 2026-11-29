@@ -1054,3 +1054,81 @@ test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canôn
     globalThis.fetch = prevFetch;
   }
 });
+
+test("buildDashboardViewModel separa Valor de Pedidos, Faturamento (NF-e), Títulos e Recebimentos sem mascarar parcial/erro", () => {
+  const ref = new Date("2026-11-29T15:00:00Z");
+  const vm = buildDashboardViewModel({
+    periodo: "mes",
+    referenceDate: ref,
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasContextoAtivo: true,
+    permissions: {
+      canSeeComercial: true,
+      canSeeFinanceiro: true,
+      canSeeEstoque: true,
+      canSeeExpedicao: true,
+      canSeeProducao: true,
+      canSeeCRM: true,
+      canSeeFiscal: true,
+      canSeeRH: true,
+    },
+    derived: {
+      totalVendas: 48200,
+      pedidosPeriodo: [{ id: "p1" }, { id: "p2" }],
+      pedidosAguardando: 1,
+      ticketMedio: 24100,
+      receitasPendentes: 15000,
+      despesasPendentes: 4500,
+      fluxoCaixa: 10500,
+      taxaConversao: 40,
+      otd: 95,
+      pesoProduzido: 1200,
+      aproveitamentoBarra: 93,
+      taxaInadimplencia: 3.5,
+      valorVencido: 500,
+      entregasPendentes: 2,
+      produtosBaixoEstoque: 1,
+      nfAutorizadas: 4,
+      cobrancasPagas: 7,
+      totalColaboradores: 12,
+      amostrasLimitadas: {
+        pedidos: false,
+        contasReceber: true,
+        contasPagar: false,
+        notasFiscais: false,
+        cobrancas: false,
+      },
+    },
+    counts: { totalClientes: 80, totalProdutos: 120, totalColaboradores: 12 },
+    queryStates: {
+      pedidosPending: false,
+      pedidosError: false,
+      contasReceberPending: false,
+      contasReceberError: false,
+      contasPagarPending: false,
+      contasPagarError: true,
+      notasFiscaisPending: false,
+      notasFiscaisError: false,
+      cobrancasPending: false,
+      cobrancasError: false,
+    },
+    aggregate: null,
+  });
+
+  const keys = vm.financialSeparation.map((i) => i.key);
+  assert.deepEqual(keys, ["valor_pedidos", "faturamento_nfe", "titulos_receber", "titulos_pagar", "recebimentos"]);
+  assert.equal(vm.stripItems[0].label, "Valor de Pedidos (Este Mês)");
+  assert.equal(vm.stripItems[2].label, "Títulos a Receber");
+  assert.equal(vm.stripItems[3].label, "Títulos a Pagar");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "valor_pedidos").indicatorState.state, "ok");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "faturamento_nfe").formattedValue, "4 NF-e(s)");
+  assert.match(vm.financialSeparation.find((i) => i.key === "faturamento_nfe").drillDownUrl, /^\/Relatorios\?.*kpi=nfe_autorizadas/);
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_receber").indicatorState.state, "parcial");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_receber").formattedValue, "Parcial");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_pagar").indicatorState.state, "erro");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_pagar").formattedValue, "Indisponível");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "recebimentos").formattedValue, "7 baixa(s)");
+});
+
