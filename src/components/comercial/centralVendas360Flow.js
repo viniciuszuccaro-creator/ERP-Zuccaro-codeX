@@ -35,10 +35,30 @@ const checkModuleViewPermission = (hasPermission, moduleNames) => {
 export function matchesCentralPeriodFilter(row, periodo = 'todos', referenceDate = new Date()) {
   if (!periodo || periodo === 'todos') return true;
   if (!row || typeof row !== 'object') return false;
-  const rawDate = row.data_pedido || row.created_at || row.created_date || row.data || row.data_entrega_solicitada;
+  const civilDate = row.data_pedido || row.data || row.data_entrega_solicitada;
+  const rawDate = civilDate || row.created_at || row.created_date;
   if (!rawDate) return false;
   const range = resolveDashboardPeriodRange(periodo, referenceDate);
-  return isDateInCalendarRange(rawDate, range.data_inicio, range.data_fim);
+  return isDateInCalendarRange(rawDate, range.data_inicio, range.data_fim, {
+    fieldKind: civilDate ? 'date' : 'timestamp',
+  });
+}
+
+/**
+ * Filtra uma linha de Pedido/Orçamento pelo responsável/vendedor informado na Central 360.
+ */
+export function matchesCentralResponsavelFilter(row, responsavelQuery = '') {
+  const q = normSearch(responsavelQuery);
+  if (!q) return true;
+  if (!row || typeof row !== 'object') return false;
+  const haystack = normSearch([
+    row.vendedor_nome,
+    row.nome_vendedor,
+    row.responsavel_nome,
+    row.created_by_name,
+    row.created_by,
+  ].filter(Boolean).join(' '));
+  return haystack.includes(q);
 }
 
 /**
@@ -189,10 +209,14 @@ export function buildPedidoFluxoTimeline({
       key: 'producao',
       label: 'Produção',
       moduleLabel: 'Produção',
-      status: isOrcamento ? 'pendente' : stageStatus(3, rank >= 4 && requerProducao, !requerProducao && rank >= 2),
+      status: isOrcamento
+        ? (requerProducao ? 'pendente' : 'nao_aplicavel')
+        : stageStatus(3, rank >= 4 && requerProducao, !requerProducao),
       allowed: hasContext && permProducao,
       href: buildOfficialStageHref('/Producao', baseCtx),
-      hint: requerProducao ? 'Itens com corte/dobra ou fabricação' : 'Sem itens de produção (revenda)',
+      hint: requerProducao
+        ? 'Itens com corte/dobra ou fabricação (OP oficial)'
+        : 'Revenda (sem OP) — segue direto para Expedição/Faturamento',
     },
     {
       key: 'expedicao',
@@ -218,14 +242,101 @@ export function buildPedidoFluxoTimeline({
     },
     {
       key: 'financeiro',
-      label: 'Financeiro',
+      label: 'Títulos / Recebimentos',
       moduleLabel: 'Financeiro',
       status: isOrcamento ? 'pendente' : stageStatus(6, hasTitulos && rank >= 6),
       allowed: hasContext && permFinanceiro,
       href: buildOfficialStageHref('/Financeiro', baseCtx),
-      hint: hasTitulos ? 'Títulos vinculados ao pedido' : 'Consultar contas a receber/baixas',
+      hint: hasTitulos ? 'Títulos e recebimentos vinculados ao pedido' : 'Consultar títulos e recebimentos no Financeiro',
     },
   ];
+}
+
+/**
+ * Resume etapa atual, pendência (incluindo parametrização) e próxima ação permitida ao perfil.
+ * Usado por Comercial, Produção, Expedição e Financeiro para identificar o próximo passo oficial.
+ */
+export function resolvePedidoFluxoSummary({
+  document = null,
+  kind = 'pedido',
+  groupId = null,
+  empresaId = null,
+  scopeType = 'empresa',
+  hasPermission = null,
+} = {}) {
+  const stages = buildPedidoFluxoTimeline({
+    document,
+    kind,
+    groupId,
+    empresaId,
+    scopeType,
+    hasPermission,
+  });
+  const status = String(document?.status || '').toUpperCase();
+  const isCancelado = status === 'CANCELADO';
+  const requerProducao = Array.isArray(document?.itens)
+    ? document.itens.some((it) => Boolean(it?.requer_producao) || /corte|dobra|armado/i.test(String(it?.tipo || '')))
+    : status === 'EM_PRODUCAO';
+  const fluxoTipo = requerProducao ? 'producao' : 'revenda';
+
+  const pendenciasParametrizacao = [];
+  if (document?.id && !document.condicao_pagamento_id) {
+    pendenciasParametrizacao.push('Condição de pagamento pendente');
+  }
+  if (
+    kind === 'pedido'
+    && document?.id
+    && String(document.tipo_operacao || '').toUpperCase() === 'ENTREGA'
+    && !document.cliente_local_id
+  ) {
+    pendenciasParametrizacao.push('Local operacional de entrega pendente');
+  }
+
+  const etapaAtual = stages.find((s) => s.status === 'atual')
+    || (isCancelado ? stages.find((s) => s.status === 'cancelado') : null)
+    || stages[stages.length - 1]
+    || null;
+
+  const nextCandidate = isCancelado
+    ? null
+    : stages.find((s) => s.status === 'atual')
+      || stages.find((s) => s.status === 'pendente')
+      || null;
+
+  let estadoOperacional = 'em_andamento';
+  if (isCancelado) {
+    estadoOperacional = 'cancelado';
+  } else if (pendenciasParametrizacao.length > 0) {
+    estadoOperacional = 'pendencia_parametrizacao';
+  } else if (!nextCandidate && stages.every((s) => s.status === 'concluido' || s.status === 'nao_aplicavel')) {
+    estadoOperacional = 'concluido';
+  } else if (nextCandidate && !nextCandidate.allowed) {
+    estadoOperacional = 'acesso_negado';
+  }
+
+  const proximaAcao = nextCandidate
+    ? {
+      stageKey: nextCandidate.key,
+      label: `Abrir ${nextCandidate.label}`,
+      moduleLabel: nextCandidate.moduleLabel,
+      href: nextCandidate.href,
+      allowed: nextCandidate.allowed,
+      blockedReason: nextCandidate.allowed
+        ? null
+        : (nextCandidate.key === 'faturamento' && scopeType === 'grupo'
+          ? 'Selecione a Empresa responsável para faturar (NF-e bloqueada no Grupo).'
+          : `Sem permissão para acessar ${nextCandidate.moduleLabel}.`),
+    }
+    : null;
+
+  return {
+    stages,
+    fluxoTipo,
+    etapaAtual,
+    estadoOperacional,
+    pendencia: pendenciasParametrizacao.length > 0 ? pendenciasParametrizacao.join(' · ') : null,
+    proximaAcao,
+  };
 }
 
 /**

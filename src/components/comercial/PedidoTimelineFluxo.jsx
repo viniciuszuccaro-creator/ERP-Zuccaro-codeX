@@ -3,7 +3,7 @@
 /** @jsxFrag React.Fragment */
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import { buildPedidoFluxoTimeline } from './centralVendas360Flow';
+import { resolvePedidoFluxoSummary } from './centralVendas360Flow';
 
 function StageGlyph({ kind, className = 'w-3 h-3 shrink-0' }) {
   if (kind === 'lock') {
@@ -84,13 +84,14 @@ export default function PedidoTimelineFluxo({
   groupId = null,
   empresaId = null,
   scopeType = 'empresa',
+  empresaResponsavelNome = null,
   hasPermission = null,
   onNavigate = null,
   compact = false,
 }) {
   if (!document || !document.id) return null;
 
-  const stages = buildPedidoFluxoTimeline({
+  const summary = resolvePedidoFluxoSummary({
     document,
     kind,
     groupId,
@@ -98,9 +99,10 @@ export default function PedidoTimelineFluxo({
     scopeType,
     hasPermission,
   });
+  const { stages, fluxoTipo, etapaAtual, estadoOperacional, pendencia, proximaAcao } = summary;
 
   const handleOpenStage = (stage) => {
-    if (!stage.allowed || !stage.href) return;
+    if (!stage || !stage.allowed || !stage.href) return;
     if (typeof onNavigate === 'function') {
       onNavigate(stage.href, stage);
       return;
@@ -114,15 +116,73 @@ export default function PedidoTimelineFluxo({
     <section
       className="w-full rounded-md border border-sky-100 bg-white px-3 py-2"
       data-block="central360-timeline-fluxo"
+      data-fluxo-tipo={fluxoTipo}
+      data-estado-operacional={estadoOperacional}
       aria-label="Linha do tempo oficial do pedido"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <div className="text-xs font-semibold text-sky-950">
-          Linha do tempo oficial · {document.numero || document.id}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-sky-950">
+          <span>Linha do tempo oficial · {document.numero || document.id}</span>
+          <Badge variant="outline" className="text-[10px] border-sky-200 bg-sky-50 text-sky-800">
+            {fluxoTipo === 'producao' ? 'Com Produção' : 'Revenda'}
+          </Badge>
+          {empresaResponsavelNome && (
+            <Badge
+              variant="outline"
+              data-block="central360-empresa-responsavel"
+              className="text-[10px] border-indigo-200 bg-indigo-50 text-indigo-800"
+            >
+              Empresa: {empresaResponsavelNome}
+            </Badge>
+          )}
         </div>
         <span className="text-[11px] text-slate-500">
           Clique na etapa permitida para abrir a tela oficial no mesmo contexto
         </span>
+      </div>
+      <div
+        className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-[11px]"
+        data-block="central360-proxima-acao"
+        data-estado-operacional={estadoOperacional}
+      >
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="text-slate-600">
+            Etapa atual: <strong className="text-slate-900">{etapaAtual?.label || '—'}</strong>
+          </span>
+          {pendencia ? (
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="pendencia_parametrizacao">
+              Pendência de parametrização: {pendencia}
+            </Badge>
+          ) : estadoOperacional === 'concluido' ? (
+            <Badge variant="outline" className="text-[10px] border-emerald-300 bg-emerald-50 text-emerald-800" data-state="concluido">
+              Fluxo concluído
+            </Badge>
+          ) : null}
+        </div>
+        {proximaAcao && (
+          <div className="flex items-center gap-1.5">
+            {proximaAcao.allowed ? (
+              <button
+                type="button"
+                onClick={() => handleOpenStage(proximaAcao)}
+                data-action="central360-proxima-acao-btn"
+                data-target-stage={proximaAcao.stageKey}
+                className="inline-flex items-center gap-1 rounded border border-sky-600 bg-sky-600 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-sky-700 transition"
+              >
+                <span>Próxima ação: {proximaAcao.label}</span>
+                <StageGlyph kind="arrow" className="w-3 h-3 shrink-0" />
+              </button>
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] text-red-800"
+                data-state="acesso_negado"
+              >
+                <StageGlyph kind="lock" className="w-3 h-3 shrink-0" />
+                <span>{proximaAcao.blockedReason}</span>
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <ol className={`grid gap-1.5 ${compact ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-7'}`}>
         {stages.map((stage, idx) => {

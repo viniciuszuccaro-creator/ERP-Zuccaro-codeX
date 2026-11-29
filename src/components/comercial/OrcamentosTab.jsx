@@ -41,6 +41,7 @@ import SeletorEnderecoEntregaPedido from './SeletorEnderecoEntregaPedido';
 import {
   CENTRAL_VENDAS360_COLUMNS,
   matchesCentralPeriodFilter,
+  matchesCentralResponsavelFilter,
   readCentralColumnHiddenKeys,
   sumCentralPesoKg,
   writeCentralColumnHiddenKeys,
@@ -88,6 +89,7 @@ export default function OrcamentosTab({
   centralSituacao = null,
   centralSearch = '',
   centralPeriodo = 'todos',
+  centralResponsavel = '',
   selectionEpoch = 0,
   onCentralSelect = null,
   selectedCentralId = null,
@@ -931,9 +933,10 @@ const convertToPedido = async () => {
   const rawRows = proposalMode
     ? proposalListaRows
     : listQuery.data?.data || [];
-  const rows = centralPeriodo && centralPeriodo !== 'todos'
-    ? rawRows.filter((row) => matchesCentralPeriodFilter(row, centralPeriodo))
-    : rawRows;
+  const rows = rawRows.filter((row) => (
+    (!centralPeriodo || centralPeriodo === 'todos' || matchesCentralPeriodFilter(row, centralPeriodo))
+    && (!centralResponsavel || matchesCentralResponsavelFilter(row, centralResponsavel))
+  ));
   const meta = proposalMode
     ? { total: proposalListaRows.length, dataBlock: 'proposta-lista-filtrada' }
     : (listQuery.data?.meta || { total: 0 });

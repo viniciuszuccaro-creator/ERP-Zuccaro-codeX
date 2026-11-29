@@ -225,22 +225,58 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             text: rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.textContent || '',
           };
 
+          // 3b) CadastroEntitySelect: revogacao de sessao (HTTP_CONTEXT_CHANGED + sessao nula) bloqueia fail-closed e limpa cache
+          window.__mountSelect({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            sessionRevoked: false,
+            pageData: { Cargo: [{ id: 'cargo-001', codigo: 'C-001', nome: 'Analista Fiscal' }] },
+            remoteById: {},
+          }, { valueId: 'cargo-001', valueLabel: '' }, true);
+
+          await wait(() => {
+            const trigger = rootEl.querySelector('[data-cadastro-select-entity="Cargo"]');
+            return trigger && (trigger.textContent || '').includes('C-001');
+          }, 'cargo ativo antes da revogacao');
+
+          __setTestState({ sessionRevoked: true, pageData: { Cargo: [] }, remoteById: {} });
+          window.dispatchEvent(new Event('erp-http-context-changed'));
+
+          await wait(() => {
+            const trigger = rootEl.querySelector('[data-cadastro-select-state="sessao_revogada"]');
+            const hint = rootEl.querySelector('[data-cadastro-select-hint="sessao_revogada"]');
+            return Boolean(trigger && hint);
+          }, 'sessao revogada no seletor');
+
+          results.selectRevoked = {
+            state: rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.getAttribute('data-cadastro-select-state'),
+            hint: rootEl.querySelector('[data-cadastro-select-hint="sessao_revogada"]')?.textContent || '',
+          };
+          __setTestState({ sessionRevoked: false });
+
           // 4) Comercial 360 real (CentralVendas360Shell + PedidoCanonicoPanel + PedidoTimelineFluxo):
           const pedidosSinteticos = Array.from({ length: 18 }, (_, i) => ({
-            id: i === 0 ? 'ped-2026-501' : 'ped-2026-' + (502 + i),
-            numero: i === 0 ? 'PED-2026-501' : 'PED-2026-' + (502 + i),
-            numero_pedido: i === 0 ? 'PED-2026-501' : 'PED-2026-' + (502 + i),
+            id: i === 0 ? 'ped-2026-501' : i === 1 ? 'ped-2026-502' : 'ped-2026-' + (502 + i),
+            numero: i === 0 ? 'PED-2026-501' : i === 1 ? 'PED-2026-502' : 'PED-2026-' + (502 + i),
+            numero_pedido: i === 0 ? 'PED-2026-501' : i === 1 ? 'PED-2026-502' : 'PED-2026-' + (502 + i),
             orcamento_id: i === 0 ? 'orc-99' : null,
-            status: 'EM_PRODUCAO',
-            cliente_nome: i === 0 ? 'Construtora Horizonte Sintetica' : 'Cliente Sintetico ' + (i + 1),
+            empresa_id: i % 2 === 0 ? 'emp-cpa' : 'emp-3z',
+            status: i === 1 ? 'PRONTO_ENTREGA' : 'EM_PRODUCAO',
+            vendedor_nome: i === 0 ? 'Carla Producao' : i === 1 ? 'Bruno Revenda' : 'Equipe Comercial',
+            cliente_nome: i === 0 ? 'Construtora Horizonte Sintetica' : i === 1 ? 'Deposito Revenda Sintetico' : 'Cliente Sintetico ' + (i + 1),
             cliente_empresa_id: 'ce-1',
             condicao_pagamento_id: i === 0 ? null : 'cp-1',
+            cliente_local_id: i === 0 ? null : 'loc-1',
             endereco_entrega: '',
             total: 12500 + i * 500,
             valor_total: 12500 + i * 500,
             tipo_operacao: 'ENTREGA',
             created_at: new Date().toISOString(),
-            itens: [{ id: 'it-1', descricao: 'Viga I 6m', quantidade: 2, peso_kg: 120, valor_total: 12500 }],
+            itens: i === 1
+              ? [{ id: 'it-rev', descricao: 'Cimento CP-II 50kg', quantidade: 10, requer_producao: false, valor_total: 13000 }]
+              : [{ id: 'it-1', descricao: 'Viga I 6m Corte e Dobra', quantidade: 2, peso_kg: 120, requer_producao: true, valor_total: 12500 }],
           }));
 
           window.__mountComercial({
@@ -267,11 +303,15 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
 
           await wait(() => Boolean(rootEl.querySelector('[data-block="central360-timeline-fluxo"]')), 'timeline 7 etapas visivel');
 
-          // Testar filtro de busca e periodo
+          // Testar filtro de busca, responsavel e periodo
           const searchInput = rootEl.querySelector('[data-block="central360-pesquisa-universal"] input');
           const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
           nativeSetter.call(searchInput, 'PED-2026-501');
           searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+          const responsavelInput = rootEl.querySelector('[data-action="central360-filtro-responsavel"]');
+          nativeSetter.call(responsavelInput, 'Carla');
+          responsavelInput.dispatchEvent(new Event('input', { bubbles: true }));
 
           const periodSelect = rootEl.querySelector('[data-action="central360-filtro-periodo"]');
           const selectSetter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
@@ -283,23 +323,45 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
           openDetailBtn.click();
           await wait(() => Boolean(document.querySelector('[role="dialog"] [data-block="central360-timeline-fluxo"]')), 'detalhe pedido com timeline');
 
+          const dialogTimeline = document.querySelector('[role="dialog"] [data-block="central360-timeline-fluxo"]');
+          const dialogProximaAcao = document.querySelector('[role="dialog"] [data-block="central360-proxima-acao"]');
           const dialogStages = Array.from(document.querySelectorAll('[role="dialog"] [data-timeline-stage]'));
           const finBtn = document.querySelector('[role="dialog"] [data-timeline-stage="financeiro"]');
           finBtn.click();
           await wait(() => window.__getNavCalls().length > 0, 'navegacao etapa financeiro');
 
-          // Fechar detalhe (Escape) e conferir preservacao dos filtros de busca e periodo
+          // Fechar detalhe (Escape) e conferir preservacao dos filtros de busca, responsavel e periodo
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
           await wait(() => !document.querySelector('[role="dialog"]'), 'dialogo detalhe fechado');
 
           results.comercialEmpresa = {
             stageCount: dialogStages.length,
             allAllowed: dialogStages.every((s) => s.getAttribute('data-timeline-allowed') === 'true'),
+            fluxoTipo: dialogTimeline?.getAttribute('data-fluxo-tipo'),
+            estadoOperacional: dialogProximaAcao?.getAttribute('data-estado-operacional'),
+            proximaAcaoText: dialogProximaAcao?.textContent || '',
             hasPendencias: Boolean(rootEl.querySelector('[data-block="central360-pendencias"]')),
             hasEmpresaFilter: Boolean(rootEl.querySelector('[data-action="central360-filtro-empresa"]')),
             navCalls: window.__getNavCalls(),
             preservedSearch: rootEl.querySelector('[data-block="central360-pesquisa-universal"] input')?.value,
+            preservedResponsavel: rootEl.querySelector('[data-action="central360-filtro-responsavel"]')?.value,
             preservedPeriodo: rootEl.querySelector('[data-action="central360-filtro-periodo"]')?.value,
+          };
+
+          // 4b) Cenário Revenda (PED-2026-502, sem OP): limpar filtros, filtrar responsavel Bruno, conferir fluxo Revenda direto para Expedição
+          nativeSetter.call(searchInput, '');
+          searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+          nativeSetter.call(responsavelInput, 'Bruno');
+          responsavelInput.dispatchEvent(new Event('input', { bubbles: true }));
+          await wait(() => Boolean(Array.from(rootEl.querySelectorAll('tbody tr')).find((tr) => (tr.textContent || '').includes('PED-2026-502'))), 'pedido revenda 502 listado');
+          Array.from(rootEl.querySelectorAll('tbody tr')).find((tr) => (tr.textContent || '').includes('PED-2026-502')).click();
+          await wait(() => rootEl.querySelector('[data-block="central360-timeline-fluxo"]')?.getAttribute('data-fluxo-tipo') === 'revenda', 'timeline revenda 502');
+
+          results.comercialRevenda = {
+            fluxoTipo: rootEl.querySelector('[data-block="central360-timeline-fluxo"]')?.getAttribute('data-fluxo-tipo'),
+            producaoStatus: rootEl.querySelector('[data-timeline-stage="producao"]')?.getAttribute('data-timeline-status'),
+            expedicaoStatus: rootEl.querySelector('[data-timeline-stage="expedicao"]')?.getAttribute('data-timeline-status'),
+            proximaAcaoTarget: rootEl.querySelector('[data-action="central360-proxima-acao-btn"]')?.getAttribute('data-target-stage'),
           };
 
           // 5) Comercial 360 em Grupo CPA + perfil restrito (somente Comercial) bloqueia Fiscal/Financeiro/Estoque
@@ -332,6 +394,7 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             faturamentoAllowed: rootEl.querySelector('[data-timeline-stage="faturamento"]')?.getAttribute('data-timeline-allowed'),
             financeiroAllowed: rootEl.querySelector('[data-timeline-stage="financeiro"]')?.getAttribute('data-timeline-allowed'),
             estoqueAllowed: rootEl.querySelector('[data-timeline-stage="estoque"]')?.getAttribute('data-timeline-allowed'),
+            empresaResponsavelText: rootEl.querySelector('[data-block="central360-empresa-responsavel"]')?.textContent || '',
           };
 
           return results;
@@ -404,6 +467,7 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
               export const readErpHttpSession = () => {
                 const s = __getTestState();
+                if (s.sessionRevoked) return null;
                 return {
                   token: 'synthetic-token',
                   groupId: s.grupoAtual?.id || 'grp-cpa',
@@ -522,20 +586,35 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     assert.match(res.selectLateResponse.text, /3Z-10 — Gerente 3Z/);
     assert.doesNotMatch(res.selectLateResponse.text, /CPA-300/);
 
-    // 4) Comercial 360 Empresa: 7 etapas oficiais no detalhe, filtros preservados ao voltar, pendencias e navegacao oficial
+    // 3b) Revogacao de sessao bloqueia fail-closed e purga opcoes cacheadas
+    assert.equal(res.selectRevoked.state, "sessao_revogada");
+    assert.match(res.selectRevoked.hint, /Sessão revogada ou expirada/);
+
+    // 4) Comercial 360 Empresa: 7 etapas oficiais no detalhe, fluxo producao + pendencia parametrizacao, responsavel/periodo preservados ao voltar
     assert.equal(res.comercialEmpresa.stageCount, 7);
     assert.equal(res.comercialEmpresa.allAllowed, true);
+    assert.equal(res.comercialEmpresa.fluxoTipo, "producao");
+    assert.equal(res.comercialEmpresa.estadoOperacional, "pendencia_parametrizacao");
+    assert.match(res.comercialEmpresa.proximaAcaoText, /Condição de pagamento pendente/);
     assert.equal(res.comercialEmpresa.hasPendencias, true);
     assert.equal(res.comercialEmpresa.hasEmpresaFilter, true);
     assert.match(res.comercialEmpresa.navCalls[0], /^\/Financeiro\?.*pedido_id=ped-2026-501.*empresa_id=emp-cpa/);
     assert.equal(res.comercialEmpresa.preservedSearch, "PED-2026-501");
+    assert.equal(res.comercialEmpresa.preservedResponsavel, "Carla");
     assert.equal(res.comercialEmpresa.preservedPeriodo, "mes");
 
-    // 5) Comercial 360 Grupo + perfil restrito: Comercial liberado, Fiscal/Financeiro/Estoque bloqueados
+    // 4b) Cenário Revenda (sem Produção): Produção marcada nao_aplicavel e próxima ação vai direto para Expedição
+    assert.equal(res.comercialRevenda.fluxoTipo, "revenda");
+    assert.equal(res.comercialRevenda.producaoStatus, "nao_aplicavel");
+    assert.equal(res.comercialRevenda.expedicaoStatus, "atual");
+    assert.equal(res.comercialRevenda.proximaAcaoTarget, "expedicao");
+
+    // 5) Comercial 360 Grupo + perfil restrito: Comercial liberado, Fiscal/Financeiro/Estoque bloqueados + badge Empresa responsavel
     assert.equal(res.comercialRestritoGrupo.pedidoAllowed, "true");
     assert.equal(res.comercialRestritoGrupo.faturamentoAllowed, "false");
     assert.equal(res.comercialRestritoGrupo.financeiroAllowed, "false");
     assert.equal(res.comercialRestritoGrupo.estoqueAllowed, "false");
+    assert.match(res.comercialRestritoGrupo.empresaResponsavelText, /CPA Matriz/);
 
     t.diagnostic("Mounted Chrome CadastroEntitySelect + Comercial 360 scenarios passed");
   } finally {

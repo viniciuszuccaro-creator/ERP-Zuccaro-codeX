@@ -173,6 +173,7 @@ export default function CentralVendas360Shell({
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
+  const [responsavelFilter, setResponsavelFilter] = useState('');
   const [clientePanelOpen, setClientePanelOpen] = useState(true);
   const [selected, setSelected] = useState(null);
   const [selectedClienteId, setSelectedClienteId] = useState(null);
@@ -187,6 +188,17 @@ export default function CentralVendas360Shell({
     return raw.filter((e) => e && e.id);
   }, [empresas, empresasDoGrupo]);
 
+  const empresaNomePorId = useMemo(() => {
+    const map = new Map();
+    for (const emp of authorizedEmpresas) {
+      map.set(emp.id, emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id);
+    }
+    if (empresaAtual?.id) {
+      map.set(empresaAtual.id, empresaAtual.nome_fantasia || empresaAtual.razao_social || empresaAtual.id);
+    }
+    return map;
+  }, [authorizedEmpresas, empresaAtual]);
+
   const situacao = situacaoById(proposalMode ? CENTRAL_VENDAS360_DEFAULT_SITUACAO : situacaoId);
   const canViewDocument = situacao.kind === 'orcamento'
     ? canUseOrcamentoAction(hasPermission, 'visualizar')
@@ -195,6 +207,11 @@ export default function CentralVendas360Shell({
   canViewDocumentRef.current = canViewDocument;
   const selectionForView = canViewDocument ? selected : null;
   const clienteForView = canViewDocument ? selectedClienteId : null;
+  const selectedEmpresaResponsavelNome = useMemo(() => {
+    const docEmpId = selectionForView?.empresa_id || empresaId || null;
+    if (!docEmpId) return null;
+    return empresaNomePorId.get(docEmpId) || empresaAtual?.nome_fantasia || docEmpId;
+  }, [selectionForView, empresaId, empresaNomePorId, empresaAtual]);
   const scopeType = contexto === 'grupo' && !empresaId ? 'grupo' : 'empresa';
   const pendencias = useMemo(
     () => buildCentralPendencias({ selectedDocument: selectionForView, kind: situacao.kind, hasPermission }),
@@ -294,6 +311,7 @@ export default function CentralVendas360Shell({
             centralSituacao={situacao.id}
             centralSearch={universalSearch}
             centralPeriodo={periodoFilter}
+            centralResponsavel={responsavelFilter}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
@@ -308,11 +326,13 @@ export default function CentralVendas360Shell({
             hasPermission={hasPermission}
             filterInContext={filterInContext}
             empresaAtual={empresaAtual}
+            empresas={authorizedEmpresas}
             windowMode={windowMode}
             centralLayout
             centralSituacao={situacao.id}
             centralSearch={universalSearch}
             centralPeriodo={periodoFilter}
+            centralResponsavel={responsavelFilter}
             onNavigate={onNavigate}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
@@ -327,6 +347,7 @@ export default function CentralVendas360Shell({
           groupId={groupId}
           empresaId={empresaId}
           scopeType={scopeType}
+          empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
           onNavigate={onNavigate}
           compact
@@ -454,6 +475,15 @@ export default function CentralVendas360Shell({
               maxLength={80}
             />
           </div>
+          <Input
+            value={responsavelFilter}
+            onChange={(e) => setResponsavelFilter(e.target.value.slice(0, 60))}
+            placeholder="Responsável…"
+            aria-label="Filtrar por responsável na Central 360"
+            data-action="central360-filtro-responsavel"
+            maxLength={60}
+            className="w-36 sm:w-44 h-9 bg-white border-sky-200 text-xs"
+          />
           <select
             aria-label="Filtrar por período na Central 360"
             data-action="central360-filtro-periodo"
