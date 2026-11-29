@@ -134,7 +134,8 @@ export function buildPedidoFluxoTimeline({
     : status === 'EM_PRODUCAO';
   const isRetirada = String(document?.tipo_operacao || '').toUpperCase() === 'RETIRADA';
   const hasNotaFiscal = Boolean(document?.nota_fiscal_id || document?.numero_nfe);
-  const hasTitulos = Array.isArray(document?.parcelas) && document.parcelas.length > 0;
+  const hasTitulos = Boolean(document?.conta_receber_id)
+    || (Array.isArray(document?.parcelas) && document.parcelas.length > 0);
 
   const hasContext = Boolean(groupId && (scopeType === 'grupo' || empresaId));
 
@@ -231,20 +232,34 @@ export function buildPedidoFluxoTimeline({
       key: 'faturamento',
       label: 'Faturamento (NF-e)',
       moduleLabel: 'Fiscal',
-      status: isOrcamento ? 'pendente' : stageStatus(5, hasNotaFiscal || rank >= 6),
+      status: isOrcamento || isCancelado
+        ? 'pendente'
+        : hasNotaFiscal
+          ? 'concluido'
+          : rank >= 6
+            ? 'atual'
+            : 'pendente',
       allowed: hasContext && permFiscal && !fiscalBlockedByGroup,
       href: buildOfficialStageHref('/Fiscal', baseCtx),
       hint: fiscalBlockedByGroup
         ? 'Emissão de NF-e exige escopo de Empresa (bloqueado no Grupo)'
         : hasNotaFiscal
           ? `NF-e vinculada${document?.numero_nfe ? ` #${document.numero_nfe}` : ''}`
-          : 'Abrir módulo Fiscal da empresa ativa',
+          : rank >= 6
+            ? 'Pedido finalizado sem NF-e vinculada — emitir no módulo Fiscal da empresa'
+            : 'Abrir módulo Fiscal da empresa ativa',
     },
     {
       key: 'financeiro',
       label: 'Títulos / Recebimentos',
       moduleLabel: 'Financeiro',
-      status: isOrcamento ? 'pendente' : stageStatus(6, hasTitulos && rank >= 6),
+      status: isOrcamento || isCancelado
+        ? 'pendente'
+        : hasTitulos
+          ? 'concluido'
+          : (rank >= 6 && hasNotaFiscal)
+            ? 'atual'
+            : 'pendente',
       allowed: hasContext && permFinanceiro,
       href: buildOfficialStageHref('/Financeiro', baseCtx),
       hint: hasTitulos ? 'Títulos e recebimentos vinculados ao pedido' : 'Consultar títulos e recebimentos no Financeiro',

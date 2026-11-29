@@ -8,6 +8,7 @@ import {
   matchesCentralCodeOrNameSearch,
   matchesCentralPeriodFilter,
   readCentralListState,
+  resolvePedidoFluxoSummary,
   writeCentralListState,
 } from "../src/components/comercial/centralVendas360Flow.js";
 
@@ -128,4 +129,66 @@ test("centralVendas360Flow: filtro por periodo, busca por codigo/nome, pendencia
     applied: { search: "CPA" },
   });
   assert.equal(readCentralListState({ actorId: "u1", groupId: "grp-cpa", empresaId: "emp-3z" }, fakeStorage), null);
+});
+
+test("centralVendas360Flow: FINALIZADO sem NF-e aponta Faturamento como etapa atual (jamais concluido falso) e bloqueia no Grupo", () => {
+  const finalizadoSemNfe = {
+    id: "ped-fin-1",
+    numero_pedido: "PED-2026-701",
+    status: "FINALIZADO",
+    group_id: "grp-cpa",
+    empresa_id: "emp-cpa",
+    condicao_pagamento_id: "cp-1",
+    cliente_local_id: "loc-1",
+    itens: [{ id: "i1", requer_producao: false }],
+  };
+  const resumoEmpresa = resolvePedidoFluxoSummary({
+    document: finalizadoSemNfe,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(resumoEmpresa.stages.find((s) => s.key === "faturamento").status, "atual");
+  assert.equal(resumoEmpresa.stages.find((s) => s.key === "financeiro").status, "pendente");
+  assert.equal(resumoEmpresa.proximaAcao.stageKey, "faturamento");
+  assert.equal(resumoEmpresa.proximaAcao.allowed, true);
+
+  const resumoGrupo = resolvePedidoFluxoSummary({
+    document: finalizadoSemNfe,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: null,
+    scopeType: "grupo",
+    hasPermission: () => true,
+  });
+  assert.equal(resumoGrupo.proximaAcao.stageKey, "faturamento");
+  assert.equal(resumoGrupo.proximaAcao.allowed, false);
+  assert.match(resumoGrupo.proximaAcao.blockedReason, /NF-e bloqueada no Grupo/i);
+
+  const comNfeSemTitulo = { ...finalizadoSemNfe, nota_fiscal_id: "nf-88", numero_nfe: "8801" };
+  const resumoFinanceiro = resolvePedidoFluxoSummary({
+    document: comNfeSemTitulo,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(resumoFinanceiro.stages.find((s) => s.key === "faturamento").status, "concluido");
+  assert.equal(resumoFinanceiro.stages.find((s) => s.key === "financeiro").status, "atual");
+  assert.equal(resumoFinanceiro.proximaAcao.stageKey, "financeiro");
+
+  const completo = { ...comNfeSemTitulo, conta_receber_id: "cr-99" };
+  const resumoConcluido = resolvePedidoFluxoSummary({
+    document: completo,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(resumoConcluido.estadoOperacional, "concluido");
+  assert.equal(resumoConcluido.proximaAcao, null);
 });
