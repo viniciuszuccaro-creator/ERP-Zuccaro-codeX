@@ -29,6 +29,7 @@ import {
   type ComercialAlcadaConfigPort,
 } from './comercialCondicaoAvistaPolicy.js';
 import { z } from 'zod';
+import type { PedidoListOptions, PedidoListResult, PedidoResumoEmpresa } from '../repositories/pedidoTypes.js';
 
 export const conversionSchema = z.object({
   tipo_operacao: z.enum(['ENTREGA', 'RETIRADA']),
@@ -188,9 +189,45 @@ export class PedidoService {
   async get(ctx: RequestContext, id: string) { const scope = await this.prepare(ctx, 'visualizar'); this.assertId(id, 'pedidoId'); return this.requirePedido(scope, id); }
   async history(ctx: RequestContext, id: string) { const scope = await this.prepare(ctx, 'visualizar'); this.assertId(id, 'pedidoId'); await this.requirePedido(scope, id); return this.repo.history(scope, id); }
 
-  async list(ctx: RequestContext, options: { limit?: number; offset?: number; search?: string; status?: string; clienteEmpresaId?: string; clienteId?: string; tipoOperacao?: string; periodoInicio?: unknown; periodoFim?: unknown; excluirCancelados?: unknown; incluirResumo?: unknown } = {}) {
+  async list(ctx: RequestContext, options: PedidoListOptions = {}, executor?: DbQueryExecutor, summaryOnly = false, resolveEmpresas?: () => Promise<readonly string[]>): Promise<PedidoListResult> {
     ctx = Object.freeze({ ...ctx });
-    const scope = await this.prepare(ctx, 'visualizar');
+    options = Object.freeze({ ...options });
+    const groupSummary = !ctx.empresaId && options.limit === 0 && (options.incluirResumo === true || options.incluirResumo === 'true');
+    const parsed = this.parseListOptions(options, summaryOnly || groupSummary);
+    if (groupSummary) {
+      if (options.offset !== undefined && options.offset !== 0) this.validation({ offset: 'group_summary_requires_zero' });
+      return this.listGroupSummary(ctx, options, parsed, resolveEmpresas);
+    }
+    const scope = await this.prepare(ctx, 'visualizar', executor);
+    const { periodoInicio, periodoFim, excluirCancelados, incluirResumo, limit, offset, search } = parsed;
+    const resumoMeta = (value: { valor_total: string; ticket_medio: string } | undefined, quantidade: number) => {
+      if (!incluirResumo) return {};
+      if (!value) throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Complete order summary unavailable');
+      return { resumo: { estado: 'confirmado', fonte: 'Pedido', escopo: 'empresa', quantidade,
+        ...value, periodo: { inicio: periodoInicio, fim: periodoFim, fim_exclusivo: true },
+        excluir_cancelados: excluirCancelados === true, natureza: 'valor_de_pedidos' } };
+    };
+    // clienteId (mestre): resolve vínculo via repositório tenant-scoped — autorizado por
+    // Comercial.Pedido.visualizar. Não exige Cadastros.cliente_empresa.visualizar (Central360).
+    // Leitura histórica: vínculo inativo ainda resolve o id (pedidos passados).
+    // Create/update continuam exigindo vínculo ativo em validateReferences.
+    let clienteEmpresaId = options.clienteEmpresaId;
+    if (options.clienteId) {
+      const link = await this.clientes.getEmpresaLink(scope, options.clienteId, scope.empresaId, executor);
+      if (!link) {
+        if (incluirResumo) await this.prepare(ctx, 'visualizar', executor);
+        return { data: [], meta: { limit, offset, total: 0, hasMore: false, ...resumoMeta({ valor_total: '0.000000', ticket_medio: '0.000000' }, 0) } };
+      }
+      clienteEmpresaId = link.id;
+    }
+    const page = await this.repo.list(scope, limit, offset, executor, { search: search || undefined, status: options.status as PedidoStatus | undefined, clienteEmpresaId, tipoOperacao: options.tipoOperacao as 'ENTREGA' | 'RETIRADA' | undefined,
+      periodoInicio, periodoFim, excluirCancelados, incluirResumo });
+    if (incluirResumo) await this.prepare(ctx, 'visualizar', executor);
+    return { data: page.rows, meta: { limit, offset, total: page.total, hasMore: offset + page.rows.length < page.total,
+      ...resumoMeta(page.resumo, page.total) } };
+  }
+
+  private parseListOptions(options: PedidoListOptions, summaryOnly: boolean) {
     const bool = z.union([z.boolean(), z.enum(['true', 'false'])]).transform(value => value === true || value === 'true').optional();
     const report = z.object({
       periodoInicio: z.string().datetime({ offset: true }).optional(),
@@ -204,14 +241,7 @@ export class PedidoService {
       || (periodoInicio && periodoFim && Date.parse(periodoInicio) >= Date.parse(periodoFim))) {
       this.validation({ periodo: 'inicio_inclusive_e_fim_exclusivo_obrigatorios_em_ordem' });
     }
-    const resumoMeta = (value: { valor_total: string; ticket_medio: string } | undefined, quantidade: number) => {
-      if (!incluirResumo) return {};
-      if (!value) throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Complete order summary unavailable');
-      return { resumo: { estado: 'confirmado', fonte: 'Pedido', escopo: 'empresa', quantidade,
-        ...value, periodo: { inicio: periodoInicio, fim: periodoFim, fim_exclusivo: true },
-        excluir_cancelados: excluirCancelados === true, natureza: 'valor_de_pedidos' } };
-    };
-    const limit = Math.min(200, Math.max(1, Number.isFinite(options.limit) ? Math.trunc(options.limit!) : 50));
+    const limit = summaryOnly ? 0 : Math.min(200, Math.max(1, Number.isFinite(options.limit) ? Math.trunc(options.limit!) : 50));
     const offset = Math.max(0, Number.isFinite(options.offset) ? Math.trunc(options.offset!) : 0);
     const search = options.search?.trim();
     if (search && search.length > 80) this.validation({ search: 'max_length_80' });
@@ -220,24 +250,62 @@ export class PedidoService {
     if (options.clienteId) this.assertId(options.clienteId, 'clienteId');
     if (options.clienteEmpresaId && options.clienteId) this.validation({ clienteId: 'conflito_clienteEmpresaId' });
     if (options.tipoOperacao && !['ENTREGA', 'RETIRADA'].includes(options.tipoOperacao)) this.validation({ tipoOperacao: 'invalid' });
-    // clienteId (mestre): resolve vínculo via repositório tenant-scoped — autorizado por
-    // Comercial.Pedido.visualizar. Não exige Cadastros.cliente_empresa.visualizar (Central360).
-    // Leitura histórica: vínculo inativo ainda resolve o id (pedidos passados).
-    // Create/update continuam exigindo vínculo ativo em validateReferences.
-    let clienteEmpresaId = options.clienteEmpresaId;
-    if (options.clienteId) {
-      const link = await this.clientes.getEmpresaLink(scope, options.clienteId, scope.empresaId);
-      if (!link) {
-        if (incluirResumo) await this.prepare(ctx, 'visualizar');
-        return { data: [], meta: { limit, offset, total: 0, hasMore: false, ...resumoMeta({ valor_total: '0.000000', ticket_medio: '0.000000' }, 0) } };
+    return { periodoInicio, periodoFim, excluirCancelados, incluirResumo, limit, offset, search };
+  }
+
+  private async listGroupSummary(ctx: RequestContext, options: PedidoListOptions,
+    parsed: ReturnType<PedidoService['parseListOptions']>, resolveEmpresas?: () => Promise<readonly string[]>): Promise<PedidoListResult> {
+    if (!ctx.groupId) throw new AppError(400, 'GROUP_ID_REQUIRED', 'groupId is required');
+    this.assertId(ctx.groupId, 'groupId');
+    if (!ctx.actorId) throw new AppError(403, 'ACTOR_REQUIRED', 'actorId is required');
+    const authorize = () => this.rbac.assertAllowed(ctx, 'Comercial', 'pedido', 'visualizar', { allowGlobalWildcard: false });
+    await authorize(); // Active group-scoped profile, not an administrative role assumption.
+    const loadCompanies = async () => {
+      if (!resolveEmpresas) throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Verified Auth company scope unavailable');
+      const ids = [...await resolveEmpresas()];
+      if (ids.length > 100 || new Set(ids).size !== ids.length || ids.some(id => !z.string().uuid().safeParse(id).success)) {
+        throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Authorized company set unavailable');
       }
-      clienteEmpresaId = link.id;
+      return ids.sort();
+    };
+    const ids = await loadCompanies();
+    const snapshot = await this.repo.withTransaction(async q => {
+      if (!q) throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Read snapshot unavailable');
+      await this.rbac.assertAllowed(ctx, 'Comercial', 'pedido', 'visualizar', { allowGlobalWildcard: false, executor: q });
+      const empresas: PedidoResumoEmpresa[] = [];
+      let total = 0; let micro = 0n;
+      for (const empresaId of ids) {
+        // Same read-only snapshot, actual RLS company scope. Never bypass or read orders unscoped.
+        await q.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [ctx.groupId, empresaId]);
+        const page = await this.list(Object.freeze({ ...ctx, empresaId, scopeType: 'empresa' }), options, q, true);
+        const value = page.meta.resumo;
+        if (!value || page.data.length !== 0 || !/^\d+\.\d{6}$/.test(value.valor_total)) {
+          throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Complete company summary unavailable');
+        }
+        total += value.quantidade;
+        if (!Number.isSafeInteger(total)) throw new AppError(503, 'PEDIDO_RESUMO_UNAVAILABLE', 'Count exceeds supported range');
+        micro += BigInt(value.valor_total.replace('.', ''));
+        empresas.push({ empresa_id: empresaId, quantidade: value.quantidade,
+          valor_total: value.valor_total, ticket_medio: value.ticket_medio });
+      }
+      await q.query("SELECT set_config('app.empresa_id','',true)");
+      return { ids, empresas, total, micro };
+    }, { readOnlySnapshot: true });
+    // Fresh checks outside REPEATABLE READ observe revocation/company changes during the read.
+    await authorize();
+    const current = await loadCompanies();
+    if (JSON.stringify(current) !== JSON.stringify(snapshot.ids)) {
+      throw new AppError(409, 'PEDIDO_SCOPE_CHANGED', 'Authorized company set changed; retry in current context');
     }
-    const page = await this.repo.list(scope, limit, offset, undefined, { search: search || undefined, status: options.status as PedidoStatus | undefined, clienteEmpresaId, tipoOperacao: options.tipoOperacao as 'ENTREGA' | 'RETIRADA' | undefined,
-      periodoInicio, periodoFim, excluirCancelados, incluirResumo });
-    if (incluirResumo) await this.prepare(ctx, 'visualizar');
-    return { data: page.rows, meta: { limit, offset, total: page.total, hasMore: offset + page.rows.length < page.total,
-      ...resumoMeta(page.resumo, page.total) } };
+    await authorize();
+    const decimal = (value: bigint) => (value / 1000000n).toString() + '.' + (value % 1000000n).toString().padStart(6, '0');
+    const count = BigInt(snapshot.total);
+    return { data: [], meta: { limit: 0, offset: 0, total: snapshot.total, hasMore: false, modo: 'somente_resumo',
+      resumo: { estado: 'confirmado', fonte: 'Pedido', escopo: 'grupo', quantidade: snapshot.total,
+        valor_total: decimal(snapshot.micro), ticket_medio: decimal(count === 0n ? 0n : (snapshot.micro + count / 2n) / count),
+        periodo: { inicio: parsed.periodoInicio, fim: parsed.periodoFim, fim_exclusivo: true },
+        excluir_cancelados: parsed.excluirCancelados === true, natureza: 'valor_de_pedidos',
+        empresas: snapshot.empresas, consistencia: 'snapshot_unico', detalhe_por_empresa: true } } };
   }
 
   async update(ctx: RequestContext, id: string, payload: unknown) {

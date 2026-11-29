@@ -1,4 +1,4 @@
-import type { DbQueryExecutor } from '../db/client.js';
+import type { DbQueryExecutor, ReadSnapshotOptions } from '../db/client.js';
 import { z } from 'zod';
 import { calculateOrcamento, orcamentoItemSchema } from './orcamentoTypes.js';
 
@@ -75,7 +75,7 @@ export function calculatePedido(items: z.infer<typeof pedidoItemSchema>[]): Pick
 }
 
 export interface PedidoRepository {
-  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
+  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>, options?: ReadSnapshotOptions): Promise<T>;
   lockIdempotency(scope: PedidoScope, key: string, executor?: DbQueryExecutor): Promise<void>;
   getByIdempotencyKey(scope: PedidoScope, key: string, executor?: DbQueryExecutor): Promise<{ row: Pedido; fingerprint: string } | null>;
   create(scope: PedidoScope, data: PedidoCreate, actorId: string, executor?: DbQueryExecutor, fingerprint?: string): Promise<Pedido>;
@@ -87,3 +87,14 @@ export interface PedidoRepository {
   changeStatus(scope: PedidoScope, id: string, status: PedidoStatus, actorId: string, motivo?: string, executor?: DbQueryExecutor): Promise<Pedido | null>;
   history(scope: PedidoScope, id: string, executor?: DbQueryExecutor): Promise<PedidoHistorico[]>;
 }
+
+/** limit=0 explicitly requests a Group summary without a document page. */
+export type PedidoListOptions = { limit?: number; offset?: number; search?: string; status?: string; clienteEmpresaId?: string; clienteId?: string; tipoOperacao?: string; periodoInicio?: unknown; periodoFim?: unknown; excluirCancelados?: unknown; incluirResumo?: unknown };
+export type PedidoResumoEmpresa = { empresa_id: string; quantidade: number; valor_total: string; ticket_medio: string };
+export type PedidoListResult = {
+  data: Pedido[];
+  meta: { limit: number; offset: number; total: number; hasMore: boolean; modo?: 'somente_resumo';
+    resumo?: { estado: string; fonte: string; escopo: string; quantidade: number; valor_total: string; ticket_medio: string;
+      periodo: { inicio?: string; fim?: string; fim_exclusivo: boolean }; excluir_cancelados: boolean; natureza: string;
+      empresas?: PedidoResumoEmpresa[]; consistencia?: 'snapshot_unico'; detalhe_por_empresa?: true } };
+};

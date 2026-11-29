@@ -37,7 +37,7 @@ function fixture(local: unknown = { id: 'local', ativo: true }) {
     {get:async()=>({id:'tabela',ativo:true} as never)},
     {resolveSalePrice:async()=>({preco:'10.000000',tabela_preco_id:'tabela'})},
   );
-  return {service,repo,orcamentos,audit,rbac};
+  return {service,repo,orcamentos,audit,rbac,tenant};
 }
 
 test('PedidoService cria lista consulta atualiza e audita sem aceitar total do cliente',async()=>{const f=fixture();const created=await f.service.create(ctx,direct);assert.equal(created.total,'20.000000');await assert.rejects(f.service.create(ctx,{...direct,total:'999'}),/Invalid Pedido payload/);assert.equal((await f.service.list(ctx)).meta.total,1);assert.equal((await f.service.get(ctx,created.id)).id,created.id);const updated=await f.service.update(ctx,created.id,{...direct,itens:[{...direct.itens[0],quantidade:'3'}]});assert.equal(updated.numero,created.numero);assert.equal(updated.total,'30.000000');assert.deepEqual((await f.audit.listByEntity('Pedido',created.id)).map(row=>row.action),['create','update']);});
@@ -280,4 +280,67 @@ test('Pedido summary reports missing source instead of zero, and revalidates per
   await assert.rejects(f.service.list(caller, period), { code: 'PERMISSION_DENIED' });
   await assert.rejects(f.service.list({ ...ctx, empresaId: null }, period), { code: 'EMPRESA_ID_REQUIRED' });
   assert.equal((await f.audit.listByEntity('Pedido', 'unwritten')).length, 0);
+});
+
+test('Pedido Group summary: exact weighted totals, no page reads, frozen caller and canonical detail', async () => {
+  const f = fixture(); const second='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  f.tenant.link(second,groupId);
+  const caller: RequestContext={...ctx,empresaId:null,scopeType:'grupo'};
+  const ids=[empresaId,second]; let activeCompany=''; let reads=0; let snapshots=0;
+  const executor={query:async(sql:string,params?:unknown[])=>{
+    assert.doesNotMatch(sql,/^\s*(INSERT|UPDATE|DELETE)/i);
+    if(params?.length===2)activeCompany=String(params[1]);
+    return {rows:[],command:'SELECT',rowCount:0,oid:0,fields:[]};
+  }};
+  Object.assign(f.repo,{withTransaction:async(fn:(q?:typeof executor)=>Promise<unknown>,options?:{readOnlySnapshot?:true})=>{
+    assert.equal(options?.readOnlySnapshot,true); snapshots++;return fn(executor);
+  }});
+  f.repo.list=async(scope,limit,offset,q,filters)=>{
+    assert.equal(scope.groupId,groupId);assert.equal(scope.empresaId,activeCompany);
+    assert.equal(limit,0);assert.equal(offset,0);assert.equal(q,executor);
+    assert.equal(filters?.incluirResumo,true);assert.equal(filters?.excluirCancelados,true);
+    reads++;caller.groupId='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    return scope.empresaId===empresaId
+      ? {rows:[],total:201,resumo:{valor_total:'0.000201',ticket_medio:'0.000001'}}
+      : {rows:[],total:2,resumo:{valor_total:'0.000007',ticket_medio:'0.000004'}};
+  };
+  const period={limit:0,offset:0,incluirResumo:true,excluirCancelados:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z'};
+  const result=await f.service.list(caller,period,undefined,false,async()=>ids);
+  assert.deepEqual(result.data,[]);assert.equal(result.meta.modo,'somente_resumo');
+  assert.equal(result.meta.total,203);assert.equal(result.meta.hasMore,false);
+  assert.equal(result.meta.resumo?.valor_total,'0.000208');
+  assert.equal(result.meta.resumo?.ticket_medio,'0.000001','weighted total/count, never average of company averages');
+  assert.equal(result.meta.resumo?.escopo,'grupo');assert.equal(result.meta.resumo?.consistencia,'snapshot_unico');
+  assert.deepEqual(result.meta.resumo?.empresas?.map(r=>r.empresa_id).sort(),ids.sort());
+  assert.equal(reads,2);assert.equal(snapshots,1);assert.equal((await f.audit.listByEntity('Pedido','unused')).length,0);
+});
+
+test('Pedido Group summary: missing verified source, invalid filters and company-only or foreign profiles fail closed', async () => {
+  const f=fixture();const group={...ctx,empresaId:null,scopeType:'grupo' as const};
+  const options={limit:0,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z'};
+  await assert.rejects(f.service.list(group,options),{code:'PEDIDO_RESUMO_UNAVAILABLE'});
+  for(const bad of [{...options,offset:1},{...options,offset:-1},{...options,periodoFim:undefined},{...options,status:'forged'},{...options,excluirCancelados:'maybe'}]){
+    await assert.rejects(f.service.list(group,bad,undefined,false,async()=>[]),{code:'VALIDATION_ERROR'});
+  }
+  await assert.rejects(f.service.list(group,options,undefined,false,async()=>Array(101).fill(empresaId)),{code:'PEDIDO_RESUMO_UNAVAILABLE'});
+  f.rbac.link({actorId,groupId,empresaId,permissions:{Comercial:{pedido:['visualizar']}}});
+  await assert.rejects(f.service.list(group,options,undefined,false,async()=>[empresaId]),{code:'PERMISSION_DENIED'});
+  await assert.rejects(f.service.list({...group,groupId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'},options,undefined,false,async()=>[]),{code:'PERMISSION_DENIED'});
+});
+
+test('Pedido Group summary: post-snapshot permission revocation and changed company set discard the result', async () => {
+  for(const revoked of [true,false]){
+    const f=fixture(); const group={...ctx,empresaId:null,scopeType:'grupo' as const};
+    let done=false;
+    const executor={query:async()=>({rows:[],command:'SELECT',rowCount:0,oid:0,fields:[]})};
+    Object.assign(f.repo,{withTransaction:async(fn:(q?:typeof executor)=>Promise<unknown>)=>{
+      const result=await fn(executor);done=true;
+      if(revoked)f.rbac.link({actorId,groupId,permissions:{Comercial:{pedido:[]}}});
+      return result;
+    }});
+    f.repo.list=async()=>({rows:[],total:0,resumo:{valor_total:'0.000000',ticket_medio:'0.000000'}});
+    const options={limit:0,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z'};
+    await assert.rejects(f.service.list(group,options,undefined,false,async()=>done?[]:[empresaId]),
+      {code:revoked?'PERMISSION_DENIED':'PEDIDO_SCOPE_CHANGED'});
+  }
 });

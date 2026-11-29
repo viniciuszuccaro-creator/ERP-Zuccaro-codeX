@@ -1,6 +1,6 @@
 import { HTTP_PILOT_ENTITIES, resolveErpApiBaseUrl } from './runtimeBackend.js';
 import { toClienteMasterHttpPayload, hydrateClienteHttpRowForUi } from './clienteHttpPayload.js';
-import { readErpHttpSession } from './erpHttpSession.js';
+import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from './erpHttpSession.js';
 import { parseA1CertificateMetadata } from './a1CertificateContract.js';
 import { createBankStatementApi } from './bankStatementHttp.js';
 import { createFinancialMovementApi } from './financialMovementHttp.js';
@@ -745,9 +745,67 @@ SeparacaoConferencia: {
     baixarTitulo(id, body, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/baixa`, { method: 'POST', body, signal }); },
     /** @param {string} id @param {{signal?: AbortSignal}} options */
     vinculosContabeis(id, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/vinculos-contabeis`, { signal }); },
-    /** @param {{ limit?: number, offset?: number, search?: string, status?: string, clienteEmpresaId?: string, clienteId?: string, tipoOperacao?: string, signal?: AbortSignal }} [options] */
-    list({ limit = 50, offset = 0, search, status, clienteEmpresaId, clienteId, tipoOperacao, signal } = {}) {
-      return request('/api/v1/pedidos', { query: { limit, offset, search, status, clienteEmpresaId, clienteId, tipoOperacao }, signal, unwrap: false });
+    /** @param {{ limit?: number, offset?: number, search?: string, status?: string, clienteEmpresaId?: string, clienteId?: string, tipoOperacao?: string, signal?: AbortSignal, incluirResumo?: boolean|'true'|'false', periodoInicio?: string, periodoFim?: string, excluirCancelados?: boolean|'true'|'false' }} [options] */
+    async list(options = {}) {
+      const invalid = () => createHttpError(422, { error: { code: 'VALIDATION_ERROR' } }, undefined);
+      if (!options || typeof options !== 'object' || Array.isArray(options)) throw invalid();
+      const allowed = new Set(['limit','offset','search','status','clienteEmpresaId','clienteId','tipoOperacao','signal',
+        'incluirResumo','periodoInicio','periodoFim','excluirCancelados']);
+      if (Object.keys(options).some(key => !allowed.has(key))) throw invalid();
+      const { limit = 50, offset = 0, search, status, clienteEmpresaId, clienteId, tipoOperacao, signal,
+        incluirResumo, periodoInicio, periodoFim, excluirCancelados } = options;
+      const report = incluirResumo === true || incluirResumo === 'true';
+      for (const value of [incluirResumo, excluirCancelados]) {
+        if (value !== undefined && ![true, false, 'true', 'false'].includes(value)) throw invalid();
+      }
+      if ((periodoInicio !== undefined || periodoFim !== undefined || excluirCancelados !== undefined) && !report) throw invalid();
+      if (report && (typeof periodoInicio !== 'string' || !periodoInicio.trim()
+        || typeof periodoFim !== 'string' || !periodoFim.trim()
+        || !Number.isInteger(limit) || limit < 0 || !Number.isInteger(offset) || offset < 0 || (limit === 0 && offset !== 0))) throw invalid();
+      const query = { limit, offset, search, status, clienteEmpresaId, clienteId, tipoOperacao,
+        incluir_resumo: incluirResumo, periodo_inicio: periodoInicio, periodo_fim: periodoFim, excluir_cancelados: excluirCancelados };
+      if (!report) return request('/api/v1/pedidos', { query, signal, unwrap: false });
+      // Reuse the existing bound-read lifecycle. Canonical context events permanently abort this read, including A->B->A.
+      const controller = new AbortController();
+      const invalidate = () => controller.abort();
+      const target = typeof window === 'undefined' ? null : window;
+      target?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+      signal?.addEventListener('abort', invalidate, { once: true });
+      if (signal?.aborted) invalidate();
+      try {
+        const page = await readFornecedor('/api/v1/pedidos', { query, signal: controller.signal, unwrap: false });
+        const meta = page?.meta, value = meta?.resumo;
+        const group = limit === 0;
+        if (!Array.isArray(page?.data) || !value || value.estado !== 'confirmado' || value.fonte !== 'Pedido'
+          || value.escopo !== (group ? 'grupo' : 'empresa') || value.natureza !== 'valor_de_pedidos'
+          || !Number.isSafeInteger(meta.total) || meta.total < 0 || value.quantidade !== meta.total
+          || typeof value.valor_total !== 'string' || !/^\d{1,30}\.\d{6}$/.test(value.valor_total)
+          || typeof value.ticket_medio !== 'string' || !/^\d{1,30}\.\d{6}$/.test(value.ticket_medio)
+          || value.periodo?.inicio !== periodoInicio || value.periodo?.fim !== periodoFim || value.periodo?.fim_exclusivo !== true
+          || value.excluir_cancelados !== (excluirCancelados === true || excluirCancelados === 'true')
+          || (group && (meta.modo !== 'somente_resumo' || meta.limit !== 0 || meta.offset !== 0 || page.data.length !== 0
+            || !Array.isArray(value.empresas) || value.empresas.length > 100 || value.consistencia !== 'snapshot_unico'))) {
+          throw createHttpError(503, { error: { code: 'PEDIDO_RESUMO_UNAVAILABLE' } }, undefined);
+        }
+        if (group) {
+          const companies = value.empresas;
+          if (new Set(companies.map(row => row?.empresa_id)).size !== companies.length
+            || companies.some(row => !row || typeof row.empresa_id !== 'string' || !row.empresa_id
+              || !Number.isSafeInteger(row.quantidade) || row.quantidade < 0
+              || typeof row.valor_total !== 'string' || !/^\d{1,30}\.\d{6}$/.test(row.valor_total)
+              || typeof row.ticket_medio !== 'string' || !/^\d{1,30}\.\d{6}$/.test(row.ticket_medio))
+            || companies.reduce((sum, row) => sum + row.quantidade, 0) !== meta.total
+            || companies.reduce((sum, row) => sum + BigInt(row.valor_total.replace('.', '')), 0n)
+              !== BigInt(value.valor_total.replace('.', ''))) {
+            throw createHttpError(503, { error: { code: 'PEDIDO_RESUMO_UNAVAILABLE' } }, undefined);
+          }
+        }
+        if (controller.signal.aborted) throw createHttpError(409, { error: { code: 'CONTEXT_CHANGED' } }, undefined);
+        return page;
+      } finally {
+        target?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+        signal?.removeEventListener('abort', invalidate);
+      }
     },
     /** @param {string} id @param {{ signal?: AbortSignal }} [options] */
     get(id, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}`, { signal }); },
