@@ -169,7 +169,7 @@ export default function CentralVendas360Shell({
 }) {
   const { openWindow } = useWindow();
   const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
-  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa } = contextoVisual;
+  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa, selecionarGrupo } = contextoVisual;
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
@@ -212,11 +212,32 @@ export default function CentralVendas360Shell({
     if (!docEmpId) return null;
     return empresaNomePorId.get(docEmpId) || empresaAtual?.nome_fantasia || docEmpId;
   }, [selectionForView, empresaId, empresaNomePorId, empresaAtual]);
-  const scopeType = contexto === 'grupo' && !empresaId ? 'grupo' : 'empresa';
+  const scopeType = contexto === 'grupo' ? 'grupo' : 'empresa';
   const pendencias = useMemo(
-    () => buildCentralPendencias({ selectedDocument: selectionForView, kind: situacao.kind, hasPermission }),
-    [selectionForView, situacao.kind, hasPermission],
+    () => buildCentralPendencias({
+      selectedDocument: selectionForView,
+      kind: situacao.kind,
+      groupId,
+      empresaId,
+      scopeType,
+      hasPermission,
+    }),
+    [selectionForView, situacao.kind, groupId, empresaId, scopeType, hasPermission],
   );
+  const handleSelectEmpresaResponsavel = useCallback((targetEmpId) => {
+    if (!targetEmpId || typeof selecionarEmpresa !== 'function') return;
+    if (!authorizedEmpresas.some((e) => e.id === targetEmpId)) return;
+    selecionarEmpresa(targetEmpId);
+  }, [authorizedEmpresas, selecionarEmpresa]);
+  const handleChangeSituacao = useCallback((nextId) => {
+    if (!nextId) return;
+    const nextEpoch = selectionEpochRef.current + 1;
+    selectionEpochRef.current = nextEpoch;
+    setSelectionEpoch(nextEpoch);
+    setSituacaoId(nextId);
+    setSelected(null);
+    setSelectedClienteId(null);
+  }, []);
   const contextoLabel = empresaAtual?.nome_fantasia
     || empresaAtual?.razao_social
     || grupoAtual?.nome
@@ -334,6 +355,7 @@ export default function CentralVendas360Shell({
             centralPeriodo={periodoFilter}
             centralResponsavel={responsavelFilter}
             onNavigate={onNavigate}
+            onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
@@ -350,6 +372,7 @@ export default function CentralVendas360Shell({
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
           onNavigate={onNavigate}
+          onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
           compact
         />
       )}
@@ -485,6 +508,18 @@ export default function CentralVendas360Shell({
             className="w-36 sm:w-44 h-9 bg-white border-sky-200 text-xs"
           />
           <select
+            aria-label="Filtrar por etapa na Central 360"
+            data-action="central360-filtro-etapa"
+            disabled={proposalMode}
+            value={situacao.id}
+            onChange={(e) => handleChangeSituacao(e.target.value)}
+            className="h-9 max-w-[175px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            {CENTRAL_VENDAS360_SITUACOES.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </select>
+          <select
             aria-label="Filtrar por período na Central 360"
             data-action="central360-filtro-periodo"
             value={periodoFilter}
@@ -495,16 +530,23 @@ export default function CentralVendas360Shell({
               <option key={opt.id} value={opt.id}>{opt.label}</option>
             ))}
           </select>
-          {authorizedEmpresas.length > 1 && typeof selecionarEmpresa === 'function' && (
+          {authorizedEmpresas.length > 0 && (typeof selecionarEmpresa === 'function' || scopeType === 'grupo') && (
             <select
               aria-label="Filtrar empresa autorizada na Central 360"
               data-action="central360-filtro-empresa"
-              value={empresaId || ''}
+              value={scopeType === 'grupo' ? '' : (empresaId || '')}
               onChange={(e) => {
-                if (e.target.value) selecionarEmpresa(e.target.value);
+                if (!e.target.value) {
+                  if (typeof selecionarGrupo === 'function' && groupId) selecionarGrupo(groupId);
+                  return;
+                }
+                if (typeof selecionarEmpresa === 'function') selecionarEmpresa(e.target.value);
               }}
-              className="h-9 max-w-[180px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              className="h-9 max-w-[190px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
+              {(scopeType === 'grupo' || typeof selecionarGrupo === 'function') && (
+                <option value="">Todas as empresas (Grupo)</option>
+              )}
               {authorizedEmpresas.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id}
@@ -557,44 +599,53 @@ export default function CentralVendas360Shell({
           aria-label="Pendências do Comercial 360"
         >
           <span className="font-semibold text-slate-600 mr-1">Pendências:</span>
-          {pendencias.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              disabled={!item.targetSituacao}
-              onClick={() => {
-                if (!item.targetSituacao) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(item.targetSituacao);
-                setSelected(null);
-                setSelectedClienteId(null);
-              }}
-              data-pendencia-id={item.id}
-              data-pendencia-etapa={item.etapa || ''}
-              data-pendencia-responsavel={item.responsavel || ''}
-              title={item.motivo || item.label}
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition ${
-                item.severity === 'warning'
-                  ? 'border-amber-200 bg-amber-50 text-amber-900'
-                  : item.severity === 'info'
-                    ? 'border-sky-200 bg-sky-50 text-sky-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-200'
-              } ${item.targetSituacao ? 'cursor-pointer' : 'cursor-default'}`}
-            >
-              <span>{item.label}</span>
-              {item.etapa && (
-                <span className="text-[10px] text-slate-500">· {item.etapa}</span>
-              )}
-              {item.responsavel && (
-                <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
-              )}
-              {item.targetSituacao && (
-                <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
-              )}
-            </button>
-          ))}
+          {pendencias.map((item) => {
+            const canAct = Boolean(item.targetSituacao || item.targetHref);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={!canAct}
+                onClick={() => {
+                  if (item.targetSituacao) {
+                    handleChangeSituacao(item.targetSituacao);
+                    return;
+                  }
+                  if (item.targetHref) {
+                    if (typeof onNavigate === 'function') {
+                      onNavigate(item.targetHref, item);
+                    } else if (typeof window !== 'undefined' && window.location) {
+                      window.location.assign(item.targetHref);
+                    }
+                  }
+                }}
+                data-pendencia-id={item.id}
+                data-pendencia-etapa={item.etapa || ''}
+                data-pendencia-motivo={item.motivo || ''}
+                data-pendencia-responsavel={item.responsavel || ''}
+                data-pendencia-href={item.targetHref || ''}
+                title={item.motivo || item.label}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition ${
+                  item.severity === 'warning'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : item.severity === 'info'
+                      ? 'border-sky-200 bg-sky-50 text-sky-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-200'
+                } ${canAct ? 'cursor-pointer hover:border-sky-300' : 'cursor-default'}`}
+              >
+                <span>{item.label}</span>
+                {item.etapa && (
+                  <span className="text-[10px] text-slate-500">· {item.etapa}</span>
+                )}
+                {item.responsavel && (
+                  <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
+                )}
+                {canAct && item.actionLabel && (
+                  <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
 

@@ -30,6 +30,23 @@ function StageGlyph({ kind, className = 'w-3 h-3 shrink-0' }) {
       </svg>
     );
   }
+  if (kind === 'indisponivel') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+    );
+  }
+  if (kind === 'estornado') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
+        <path d="M3 7v6h6" />
+        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+      </svg>
+    );
+  }
   if (kind === 'arrow') {
     return (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden>
@@ -61,6 +78,16 @@ const STAGE_STYLE = {
     badge: 'bg-slate-100 text-slate-600 border-slate-200',
     label: 'Pendente',
   },
+  indisponivel: {
+    card: 'border-amber-300 bg-amber-50/70 text-amber-950 ring-1 ring-amber-200',
+    badge: 'bg-amber-100 text-amber-900 border-amber-300',
+    label: 'Indisponível',
+  },
+  estornado: {
+    card: 'border-orange-300 bg-orange-50/80 text-orange-950 ring-1 ring-orange-200',
+    badge: 'bg-orange-100 text-orange-900 border-orange-300',
+    label: 'Estornado',
+  },
   cancelado: {
     card: 'border-red-200 bg-red-50/60 text-red-800',
     badge: 'bg-red-100 text-red-700 border-red-200',
@@ -86,7 +113,9 @@ export default function PedidoTimelineFluxo({
   scopeType = 'empresa',
   empresaResponsavelNome = null,
   hasPermission = null,
+  financeiroSnapshot = null,
   onNavigate = null,
+  onSelectEmpresaResponsavel = null,
   compact = false,
 }) {
   if (!document || !document.id) return null;
@@ -98,8 +127,14 @@ export default function PedidoTimelineFluxo({
     empresaId,
     scopeType,
     hasPermission,
+    financeiroSnapshot,
   });
-  const { stages, fluxoTipo, etapaAtual, estadoOperacional, pendencia, proximaAcao } = summary;
+  const { stages, fluxoTipo, etapaAtual, financeiroEstado, estadoOperacional, pendencia, proximaAcao } = summary;
+  const canSwitchEmpresaForNfe = scopeType === 'grupo'
+    && proximaAcao?.stageKey === 'faturamento'
+    && !proximaAcao?.allowed
+    && Boolean(document.empresa_id)
+    && typeof onSelectEmpresaResponsavel === 'function';
 
   const handleOpenStage = (stage) => {
     if (!stage || !stage.allowed || !stage.href) return;
@@ -118,6 +153,7 @@ export default function PedidoTimelineFluxo({
       data-block="central360-timeline-fluxo"
       data-fluxo-tipo={fluxoTipo}
       data-estado-operacional={estadoOperacional}
+      data-financeiro-estado={financeiroEstado || undefined}
       aria-label="Linha do tempo oficial do pedido"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -144,10 +180,15 @@ export default function PedidoTimelineFluxo({
         className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-[11px]"
         data-block="central360-proxima-acao"
         data-estado-operacional={estadoOperacional}
+        data-financeiro-estado={financeiroEstado || undefined}
       >
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="text-slate-600">
-            Etapa atual: <strong className="text-slate-900">{etapaAtual?.label || '—'}</strong>
+            Parado em: <strong className="text-slate-900">{etapaAtual?.label || '—'}</strong>
+            {etapaAtual?.badgeLabel && etapaAtual?.key === 'financeiro' ? (
+              <span className="text-slate-700 font-medium"> ({etapaAtual.badgeLabel})</span>
+            ) : null}
+            {etapaAtual?.hint ? <span className="text-slate-500"> · {etapaAtual.hint}</span> : null}
           </span>
           {pendencia ? (
             <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="pendencia_parametrizacao">
@@ -157,10 +198,18 @@ export default function PedidoTimelineFluxo({
             <Badge variant="outline" className="text-[10px] border-emerald-300 bg-emerald-50 text-emerald-800" data-state="concluido">
               Fluxo concluído
             </Badge>
+          ) : estadoOperacional === 'estornado' ? (
+            <Badge variant="outline" className="text-[10px] border-orange-300 bg-orange-50 text-orange-900" data-state="estornado">
+              Estorno financeiro registrado
+            </Badge>
+          ) : estadoOperacional === 'dados_indisponiveis' ? (
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="dados_indisponiveis">
+              Dados financeiros indisponíveis
+            </Badge>
           ) : null}
         </div>
         {proximaAcao && (
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {proximaAcao.allowed ? (
               <button
                 type="button"
@@ -173,13 +222,26 @@ export default function PedidoTimelineFluxo({
                 <StageGlyph kind="arrow" className="w-3 h-3 shrink-0" />
               </button>
             ) : (
-              <span
-                className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] text-red-800"
-                data-state="acesso_negado"
-              >
-                <StageGlyph kind="lock" className="w-3 h-3 shrink-0" />
-                <span>{proximaAcao.blockedReason}</span>
-              </span>
+              <>
+                <span
+                  className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] text-red-800"
+                  data-state="acesso_negado"
+                >
+                  <StageGlyph kind="lock" className="w-3 h-3 shrink-0" />
+                  <span>{proximaAcao.blockedReason}</span>
+                </span>
+                {canSwitchEmpresaForNfe && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectEmpresaResponsavel(document.empresa_id)}
+                    data-action="central360-ativar-empresa-responsavel"
+                    data-empresa-id={document.empresa_id}
+                    className="inline-flex items-center gap-1 rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100 transition"
+                  >
+                    Ativar Empresa responsável
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}
@@ -187,6 +249,7 @@ export default function PedidoTimelineFluxo({
       <ol className={`grid gap-1.5 ${compact ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-7'}`}>
         {stages.map((stage, idx) => {
           const st = STAGE_STYLE[stage.status] || STAGE_STYLE.pendente;
+          const badgeText = stage.allowed ? (stage.badgeLabel || st.label) : 'Sem acesso';
           return (
             <li key={stage.key} className="min-w-0">
               <button
@@ -195,6 +258,7 @@ export default function PedidoTimelineFluxo({
                 onClick={() => handleOpenStage(stage)}
                 data-timeline-stage={stage.key}
                 data-timeline-status={stage.status}
+                data-financeiro-estado={stage.financeiroEstado || undefined}
                 data-timeline-allowed={stage.allowed ? 'true' : 'false'}
                 data-timeline-href={stage.href}
                 title={stage.allowed ? `${stage.label}: ${stage.hint}` : `${stage.label}: sem acesso ou bloqueado no contexto (${stage.hint})`}
@@ -214,7 +278,7 @@ export default function PedidoTimelineFluxo({
                 </div>
                 <div className="flex items-center justify-between gap-1">
                   <Badge variant="outline" className={`text-[10px] px-1 py-0 ${st.badge}`}>
-                    {stage.allowed ? st.label : 'Sem acesso'}
+                    {badgeText}
                   </Badge>
                 </div>
                 {!compact && (

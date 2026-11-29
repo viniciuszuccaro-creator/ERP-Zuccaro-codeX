@@ -154,11 +154,19 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
           }, 'remote_id resolved');
 
           const trigger1 = rootEl.querySelector('[data-cadastro-select-entity="Cargo"]');
-          // Abre o seletor via teclado, fecha com Escape e reabre confirmando preservação do ID/código oficial (sem sequestro por C-001)
+          // Abre o seletor via teclado, testa busca sem resultado + limpar busca, fecha com Escape e reabre confirmando preservação do ID/código oficial (sem sequestro por C-001)
           trigger1.focus();
           trigger1.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
           await wait(() => Boolean(document.querySelector('[role="listbox"]')), 'select listbox open');
           const listboxItemsText = document.querySelector('[role="listbox"]')?.textContent || '';
+          const searchBox = document.querySelector('[data-cadastro-select-search="Cargo"]');
+          const inputSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          inputSetter.call(searchBox, 'inexistente-xyz');
+          searchBox.dispatchEvent(new Event('input', { bubbles: true }));
+          await wait(() => Boolean(document.querySelector('[data-cadastro-select-empty-search="true"]')), 'busca sem resultado');
+          const emptySearchText = document.querySelector('[data-cadastro-select-empty-search="true"]')?.textContent || '';
+          document.querySelector('[data-action="cadastro-select-clear-search"]').click();
+          await wait(() => !document.querySelector('[data-cadastro-select-empty-search="true"]'), 'limpar busca');
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
           await wait(() => !document.querySelector('[role="listbox"]'), 'select listbox closed');
           trigger1.focus();
@@ -172,6 +180,27 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             resolved: trigger1?.getAttribute('data-cadastro-select-resolved'),
             text: trigger1?.textContent || '',
             reopenedPreservesRemote: listboxItemsText.includes('C-205 — Analista Fiscal'),
+            emptySearchText,
+          };
+
+          // 1c) CadastroEntitySelect: erro de consulta exibe alerta + botao tentar novamente e recupera apos retry
+          window.__mountSelect({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            failEntity: 'Cargo',
+            pageData: { Cargo: [{ id: 'cargo-001', codigo: 'C-001', nome: 'Analista Fiscal' }] },
+            remoteById: {},
+          }, { valueId: '', valueLabel: '' }, true);
+          await wait(() => Boolean(rootEl.querySelector('[data-cadastro-select-hint="erro"]')), 'select error hint');
+          const errorStateBefore = rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.getAttribute('data-cadastro-select-state');
+          __setTestState({ failEntity: null });
+          rootEl.querySelector('[data-action="cadastro-select-retry"]').click();
+          await wait(() => rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.getAttribute('data-cadastro-select-state') === 'ok', 'select recovered after retry');
+          results.selectErrorRetry = {
+            errorStateBefore,
+            recoveredState: rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.getAttribute('data-cadastro-select-state'),
           };
 
           // 1b) CadastroEntitySelect: lista vazia (busca vazia) abre e mostra aviso orientativo sem erro
@@ -434,6 +463,50 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             financeiroAllowed: rootEl.querySelector('[data-timeline-stage="financeiro"]')?.getAttribute('data-timeline-allowed'),
             estoqueAllowed: rootEl.querySelector('[data-timeline-stage="estoque"]')?.getAttribute('data-timeline-allowed'),
             empresaResponsavelText: rootEl.querySelector('[data-block="central360-empresa-responsavel"]')?.textContent || '',
+            hasEtapaFilter: Boolean(rootEl.querySelector('[data-action="central360-filtro-etapa"]')),
+          };
+
+          // 5b) Grupo CPA com FINALIZADO sem NF-e: bloqueia NF-e no Grupo e oferece botao rapido "Ativar Empresa responsavel"
+          window.__switchedEmpresaIds = [];
+          window.__mountComercial({
+            contexto: 'grupo',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            pedidos: [{
+              id: 'ped-2026-505',
+              numero: 'PED-2026-505',
+              status: 'FINALIZADO',
+              tipo_operacao: 'ENTREGA',
+              condicao_pagamento_id: 'cond-1',
+              cliente_local_id: 'loc-1',
+              empresa_id: 'emp-cpa',
+              vendedor_nome: 'Diana Fiscal',
+              total: 4200,
+              itens: [{ id: 'it-5', descricao: 'Barra Chata 1/2', quantidade: 10, unidade_sigla: 'UN', requer_producao: false, total: 4200 }],
+            }],
+          });
+          await wait(
+            () => Boolean(rootEl.querySelector('[data-action="central360-situacao-ORCAMENTOS_ABERTOS"][aria-selected="true"]'))
+              && Boolean(rootEl.querySelector('[data-action="central360-filtro-empresa"] option[value=""]')),
+            'filtro etapa grupo',
+          );
+          const etapaSel = rootEl.querySelector('[data-action="central360-filtro-etapa"]');
+          selectSetter.call(etapaSel, 'FINALIZADOS');
+          etapaSel.dispatchEvent(new Event('change', { bubbles: true }));
+          await wait(() => Boolean(Array.from(rootEl.querySelectorAll('tbody tr')).find((tr) => (tr.textContent || '').includes('PED-2026-505'))), 'pedido 505 finalizado');
+          Array.from(rootEl.querySelectorAll('tbody tr')).find((tr) => (tr.textContent || '').includes('PED-2026-505')).click();
+          await wait(() => Boolean(rootEl.querySelector('[data-action="central360-ativar-empresa-responsavel"]')), 'botao ativar empresa responsavel');
+          rootEl.querySelector('[data-action="central360-ativar-empresa-responsavel"]').click();
+
+          results.comercialGrupoNfeSwitch = {
+            faturamentoAllowed: rootEl.querySelector('[data-timeline-stage="faturamento"]')?.getAttribute('data-timeline-allowed'),
+            switchedEmpresaIds: window.__switchedEmpresaIds,
+            hasGrupoAllOption: Boolean(rootEl.querySelector('[data-action="central360-filtro-empresa"] option[value=""]')),
           };
 
           return results;
@@ -474,8 +547,15 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
                 empresasDoGrupo: current.empresasDoGrupo || [],
                 estaNoGrupo: current.contexto === 'grupo',
                 alternarContexto: () => {},
-                selecionarEmpresa: () => {},
-                filterInContext: async (entityName) => current.pageData?.[entityName] || [],
+                selecionarEmpresa: (empId) => {
+                  if (Array.isArray(window.__switchedEmpresaIds)) window.__switchedEmpresaIds.push(empId);
+                },
+                filterInContext: async (entityName) => {
+                  if (current.failEntity && current.failEntity === entityName) {
+                    throw new Error('Synthetic error for ' + entityName);
+                  }
+                  return current.pageData?.[entityName] || [];
+                },
                 getInContext: async (entityName, id) => {
                   const key = (current.empresaAtual?.id || 'grupo') + ':' + entityName + ':' + id;
                   const entry = current.remoteById?.[key];
@@ -610,12 +690,15 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     const res = await report;
     assert.equal(res.error, undefined, JSON.stringify(res));
 
-    // 1) ID fora da pagina resolvido por getInContext oficial (sem sequestro por homonimo C-001) + teclado abrir/fechar/reabrir + busca/lista vazia
+    // 1) ID fora da pagina resolvido por getInContext oficial (sem sequestro por homonimo C-001) + busca sem resultado + limpar busca + teclado abrir/fechar/reabrir + lista vazia
     assert.equal(res.selectRemoteId.state, "ok");
     assert.equal(res.selectRemoteId.resolved, "remote_id");
     assert.equal(res.selectRemoteId.reopenedPreservesRemote, true);
     assert.match(res.selectRemoteId.text, /C-205 — Analista Fiscal/);
     assert.doesNotMatch(res.selectRemoteId.text, /C-001/);
+    assert.match(res.selectRemoteId.emptySearchText, /Nenhum resultado para "inexistente-xyz"/);
+    assert.equal(res.selectErrorRetry.errorStateBefore, "erro");
+    assert.equal(res.selectErrorRetry.recoveredState, "ok");
     assert.equal(res.selectEmpty.state, "vazio");
     assert.equal(res.selectEmpty.emptyHintShown, true);
 
@@ -654,14 +737,640 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     assert.equal(res.comercialRevenda.expedicaoStatus, "atual");
     assert.equal(res.comercialRevenda.proximaAcaoTarget, "expedicao");
 
-    // 5) Comercial 360 Grupo + perfil restrito: Comercial liberado, Fiscal/Financeiro/Estoque bloqueados + badge Empresa responsavel
+    // 5) Comercial 360 Grupo + perfil restrito: Comercial liberado, Fiscal/Financeiro/Estoque bloqueados + badge Empresa responsavel + filtro etapa
     assert.equal(res.comercialRestritoGrupo.pedidoAllowed, "true");
     assert.equal(res.comercialRestritoGrupo.faturamentoAllowed, "false");
     assert.equal(res.comercialRestritoGrupo.financeiroAllowed, "false");
     assert.equal(res.comercialRestritoGrupo.estoqueAllowed, "false");
     assert.match(res.comercialRestritoGrupo.empresaResponsavelText, /CPA Matriz/);
+    assert.equal(res.comercialRestritoGrupo.hasEtapaFilter, true);
+
+    // 5b) Grupo CPA + FINALIZADO sem NF-e: NF-e bloqueada no Grupo, filtro Empresa tem opcao Grupo e botao ativa Empresa responsavel
+    assert.equal(res.comercialGrupoNfeSwitch.faturamentoAllowed, "false");
+    assert.equal(res.comercialGrupoNfeSwitch.hasGrupoAllOption, true);
+    assert.deepEqual(res.comercialGrupoNfeSwitch.switchedEmpresaIds, ["emp-cpa"]);
 
     t.diagnostic("Mounted Chrome CadastroEntitySelect + Comercial 360 scenarios passed");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});
+
+test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (sem NF, parcela planejada, titulo aberto, baixa parcial, estorno, quitacao e indisponivel)", { timeout: 30000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  if (!binary) {
+    t.skip("Chromium/Chrome headless nao disponivel neste runner");
+    return;
+  }
+
+  const entry = `
+    import React from "react";
+    import { createRoot } from "react-dom/client";
+    import PedidoTimelineFluxo from "@/components/comercial/PedidoTimelineFluxo";
+    import { buildCentralPendencias } from "@/components/comercial/centralVendas360Flow";
+
+    const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+    const root = createRoot(document.getElementById("root"));
+
+    async function renderCase({ document, scopeType = "empresa", empresaId = "emp-cpa", hasPermission = () => true, financeiroSnapshot = null }) {
+      const navCalls = [];
+      const pendencias = buildCentralPendencias({
+        selectedDocument: document,
+        kind: "pedido",
+        groupId: "grp-cpa",
+        empresaId,
+        scopeType,
+        hasPermission,
+        financeiroSnapshot,
+      });
+      const parada = pendencias.find((p) => p.id === "etapa_parada") || null;
+
+      root.render(
+        <div>
+          <PedidoTimelineFluxo
+            document={document}
+            kind="pedido"
+            groupId="grp-cpa"
+            empresaId={empresaId}
+            scopeType={scopeType}
+            empresaResponsavelNome="CPA Matriz (Sintetico)"
+            hasPermission={hasPermission}
+            financeiroSnapshot={financeiroSnapshot}
+            onNavigate={(href) => navCalls.push(href)}
+          />
+          {parada && (
+            <div data-testid="pendencia-parada">
+              {parada.label} | {parada.motivo} | {parada.actionLabel}
+            </div>
+          )}
+        </div>
+      );
+      await tick(30);
+
+      const timeline = document.querySelector ? null : window.document.querySelector('[data-block="central360-timeline-fluxo"]');
+      const fatBtn = window.document.querySelector('[data-timeline-stage="faturamento"]');
+      const finBtn = window.document.querySelector('[data-timeline-stage="financeiro"]');
+      const proxBox = window.document.querySelector('[data-block="central360-proxima-acao"]');
+      const proxBtn = window.document.querySelector('[data-action="central360-proxima-acao-btn"]');
+      const pendNode = window.document.querySelector('[data-testid="pendencia-parada"]');
+      if (proxBtn) {
+        proxBtn.click();
+        await tick(10);
+      }
+      return {
+        estadoOperacional: timeline?.getAttribute("data-estado-operacional") || null,
+        financeiroEstado: timeline?.getAttribute("data-financeiro-estado") || null,
+        faturamentoStatus: fatBtn?.getAttribute("data-timeline-status") || null,
+        faturamentoAllowed: fatBtn?.getAttribute("data-timeline-allowed") || null,
+        financeiroStatus: finBtn?.getAttribute("data-timeline-status") || null,
+        financeiroStageEstado: finBtn?.getAttribute("data-financeiro-estado") || null,
+        financeiroAllowed: finBtn?.getAttribute("data-timeline-allowed") || null,
+        financeiroHref: finBtn?.getAttribute("data-timeline-href") || null,
+        financeiroText: finBtn?.textContent || "",
+        proximaAcaoText: proxBox?.textContent || "",
+        proximaAcaoTarget: proxBtn?.getAttribute("data-target-stage") || null,
+        pendenciaText: pendNode?.textContent || "",
+        navCalls,
+      };
+    }
+
+    const basePedido = {
+      id: "ped-fin-mounted-1",
+      numero: "PED-2026-880",
+      status: "FINALIZADO",
+      tipo_operacao: "ENTREGA",
+      condicao_pagamento_id: "cp-1",
+      cliente_local_id: "loc-1",
+      empresa_id: "emp-cpa",
+      vendedor_nome: "Diana Financeiro",
+      itens: [{ id: "it-1", requer_producao: false, descricao: "Vergalhao CA-50" }],
+    };
+
+    (async () => {
+      const results = {};
+
+      // 1) Finalizado sem NF-e (Empresa)
+      results.semNfe = await renderCase({ document: basePedido });
+
+      // 2) Finalizado com NF-e e parcela planejada SEM titulo nem recebimento (residuo 7a108961)
+      results.parcelaPlanejada = await renderCase({
+        document: {
+          ...basePedido,
+          nota_fiscal_id: "nfe-880",
+          numero_nfe: "000880",
+          parcelas: [{ numero_parcela: 1, valor: 100 }],
+        },
+      });
+
+      // 3) Titulo oficial em aberto (Financeiro autorizado e perfil restrito)
+      const docTituloAberto = {
+        ...basePedido,
+        nota_fiscal_id: "nfe-880",
+        numero_nfe: "000880",
+        titulos: [{ id: "cr-syn-101", pedido_id: basePedido.id, parcela: 1, valor: "100.00", valor_recebido: "0.00", saldo: "100.00" }],
+      };
+      results.tituloAberto = await renderCase({ document: docTituloAberto });
+      results.tituloAbertoSemPerm = await renderCase({
+        document: docTituloAberto,
+        hasPermission: (mod) => mod === "Comercial",
+      });
+
+      // 4) Baixa parcial com ID oficial de titulo e recebimento
+      results.baixaParcial = await renderCase({
+        document: {
+          ...basePedido,
+          nota_fiscal_id: "nfe-880",
+          numero_nfe: "000880",
+          titulos: [{
+            id: "cr-syn-101",
+            pedido_id: basePedido.id,
+            parcela: 1,
+            valor: "100.00",
+            valor_recebido: "40.00",
+            saldo: "60.00",
+            recebimentos: [{ id: "rec-syn-201", evento: "ev-201", valor: "40.00" }],
+          }],
+        },
+      });
+
+      // 5) Estorno oficial
+      results.estorno = await renderCase({
+        document: {
+          ...basePedido,
+          nota_fiscal_id: "nfe-880",
+          numero_nfe: "000880",
+          titulos: [{
+            id: "cr-syn-101",
+            pedido_id: basePedido.id,
+            parcela: 1,
+            valor: "100.00",
+            valor_recebido: "0.00",
+            saldo: "100.00",
+            estornado: true,
+            recebimentos: [{ id: "rec-syn-201", valor: "40.00", status: "ESTORNADO" }],
+          }],
+        },
+      });
+
+      // 6) Quitacao integral confirmada
+      results.quitado = await renderCase({
+        document: {
+          ...basePedido,
+          nota_fiscal_id: "nfe-880",
+          numero_nfe: "000880",
+          titulos: [{
+            id: "cr-syn-101",
+            pedido_id: basePedido.id,
+            parcela: 1,
+            valor: "100.00",
+            valor_recebido: "100.00",
+            saldo: "0.00",
+            recebimentos: [{ id: "rec-syn-201", valor: "40.00" }, { id: "rec-syn-202", valor: "60.00" }],
+          }],
+        },
+      });
+
+      // 7) Ausencia de dados (NF-e sem titulos/parcelas) + conta_receber_id isolado + erro snapshot
+      results.ausenciaDados = await renderCase({
+        document: { ...basePedido, nota_fiscal_id: "nfe-880", numero_nfe: "000880" },
+      });
+      results.apenasContaId = await renderCase({
+        document: { ...basePedido, nota_fiscal_id: "nfe-880", numero_nfe: "000880", conta_receber_id: "cr-isolado-99" },
+      });
+      results.erroSnapshot = await renderCase({
+        document: { ...basePedido, nota_fiscal_id: "nfe-880", numero_nfe: "000880", parcelas: [{ numero_parcela: 1, valor: 100 }] },
+        financeiroSnapshot: { status: "error", titulos: null, errorMessage: "Consulta de titulos indisponivel (503)" },
+      });
+
+      await fetch("/result", { method: "POST", body: JSON.stringify(results) });
+    })().catch((err) => {
+      fetch("/result", { method: "POST", body: JSON.stringify({ error: String(err?.stack || err) }) });
+    });
+  `;
+
+  const bundle = await build({
+    stdin: { contents: entry, loader: "jsx", resolveDir: process.cwd() },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: { "import.meta.env": "{}" },
+  });
+
+  let finish;
+  const report = new Promise((resolve) => { finish = resolve; });
+  const server = createServer((req, res) => {
+    if (req.url === "/result") {
+      let body = "";
+      req.on("data", (chunk) => { body += chunk; });
+      req.on("end", () => { res.end("ok"); finish(JSON.parse(body)); });
+    } else if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.end('<!doctype html><div id="root"></div><script src="/bundle.js"></script>');
+    }
+  });
+
+  const profile = await mkdtemp(join(tmpdir(), "erp-fin-timeline-"));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const child = spawn(
+    binary,
+    ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.on("error", (error) => finish({ error: error.code }));
+  const timer = setTimeout(() => finish({ error: "FIN_TIMELINE_TIMEOUT" }), 20000);
+
+  try {
+    const res = await report;
+    assert.equal(res.error, undefined, JSON.stringify(res));
+
+    // 1) Finalizado sem NF-e
+    assert.equal(res.semNfe.faturamentoStatus, "atual");
+    assert.equal(res.semNfe.financeiroStatus, "pendente");
+    assert.equal(res.semNfe.financeiroStageEstado, "faturamento_pendente");
+    assert.equal(res.semNfe.proximaAcaoTarget, "faturamento");
+    assert.match(res.semNfe.navCalls[0], /^\/Fiscal\?.*pedido_id=ped-fin-mounted-1/);
+
+    // 2) Parcela planejada (JAMAIS concluido!)
+    assert.equal(res.parcelaPlanejada.estadoOperacional, "em_andamento");
+    assert.equal(res.parcelaPlanejada.financeiroStatus, "atual");
+    assert.equal(res.parcelaPlanejada.financeiroStageEstado, "parcela_planejada");
+    assert.match(res.parcelaPlanejada.financeiroText, /Parcela planejada/);
+    assert.match(res.parcelaPlanejada.pendenciaText, /sem título oficial emitido nem recebimento real/i);
+    assert.equal(res.parcelaPlanejada.proximaAcaoTarget, "financeiro");
+    assert.match(res.parcelaPlanejada.navCalls[0], /^\/Financeiro\?.*pedido_id=ped-fin-mounted-1.*aba=contas_receber/);
+
+    // 3) Titulo aberto + bloqueio para perfil sem permissao
+    assert.equal(res.tituloAberto.estadoOperacional, "em_andamento");
+    assert.equal(res.tituloAberto.financeiroStatus, "atual");
+    assert.equal(res.tituloAberto.financeiroStageEstado, "titulo_aberto");
+    assert.match(res.tituloAberto.financeiroText, /Título aberto/);
+    assert.match(res.tituloAberto.financeiroHref, /conta_receber_id=cr-syn-101/);
+    assert.match(res.tituloAberto.financeiroHref, /parcela=1/);
+    assert.equal(res.tituloAberto.proximaAcaoTarget, "financeiro");
+    assert.equal(res.tituloAbertoSemPerm.estadoOperacional, "acesso_negado");
+    assert.equal(res.tituloAbertoSemPerm.financeiroAllowed, "false");
+    assert.equal(res.tituloAbertoSemPerm.proximaAcaoTarget, null);
+    assert.match(res.tituloAbertoSemPerm.proximaAcaoText, /Sem permissão para acessar Financeiro/i);
+
+    // 4) Baixa parcial
+    assert.equal(res.baixaParcial.estadoOperacional, "em_andamento");
+    assert.equal(res.baixaParcial.financeiroStatus, "atual");
+    assert.equal(res.baixaParcial.financeiroStageEstado, "baixa_parcial");
+    assert.match(res.baixaParcial.financeiroText, /Baixa parcial/);
+    assert.match(res.baixaParcial.financeiroHref, /conta_receber_id=cr-syn-101/);
+    assert.match(res.baixaParcial.financeiroHref, /recebimento_id=rec-syn-201/);
+    assert.match(res.baixaParcial.financeiroHref, /aba=recebimentos/);
+    assert.equal(res.baixaParcial.proximaAcaoTarget, "financeiro");
+
+    // 5) Estorno
+    assert.equal(res.estorno.estadoOperacional, "estornado");
+    assert.equal(res.estorno.financeiroStatus, "estornado");
+    assert.equal(res.estorno.financeiroStageEstado, "estornado");
+    assert.match(res.estorno.financeiroText, /Estornado/);
+    assert.match(res.estorno.proximaAcaoText, /Estorno financeiro registrado/);
+    assert.equal(res.estorno.proximaAcaoTarget, "financeiro");
+
+    // 6) Quitacao integral
+    assert.equal(res.quitado.estadoOperacional, "concluido");
+    assert.equal(res.quitado.financeiroStatus, "concluido");
+    assert.equal(res.quitado.financeiroStageEstado, "quitado");
+    assert.match(res.quitado.financeiroText, /Quitado/);
+    assert.match(res.quitado.proximaAcaoText, /Fluxo concluído/);
+    assert.equal(res.quitado.proximaAcaoTarget, null);
+    assert.match(res.quitado.financeiroHref, /conta_receber_id=cr-syn-101/);
+    assert.match(res.quitado.financeiroHref, /recebimento_ids=rec-syn-201%2Crec-syn-202/);
+
+    // 7) Ausencia de dados / conta_receber_id isolado / erro de consulta
+    assert.equal(res.ausenciaDados.estadoOperacional, "dados_indisponiveis");
+    assert.equal(res.ausenciaDados.financeiroStatus, "indisponivel");
+    assert.equal(res.ausenciaDados.financeiroStageEstado, "indisponivel");
+    assert.match(res.ausenciaDados.proximaAcaoText, /Dados financeiros indisponíveis/);
+
+    assert.equal(res.apenasContaId.estadoOperacional, "dados_indisponiveis");
+    assert.equal(res.apenasContaId.financeiroStatus, "indisponivel");
+    assert.match(res.apenasContaId.financeiroHref, /conta_receber_id=cr-isolado-99/);
+
+    assert.equal(res.erroSnapshot.estadoOperacional, "dados_indisponiveis");
+    assert.equal(res.erroSnapshot.financeiroStatus, "indisponivel");
+    assert.match(res.erroSnapshot.pendenciaText, /Consulta de titulos indisponivel/i);
+
+    t.diagnostic("Mounted Chrome PedidoTimelineFluxo financial states passed (7/7 scenarios)");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});
+
+test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial pedidos.titulos(id) (404 planejada, 200 decimais b618, 403/409/503 fail-closed e descarte de resposta tardia)", { timeout: 30000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), "Chrome existente necessario");
+
+  const bundle = await build({
+    stdin: {
+      loader: "jsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { useState } from "react";
+        import { createRoot } from "react-dom/client";
+        import PedidoTitulosHttp from "@/components/comercial/pedido/PedidoTitulosHttp";
+        import PedidoTimelineFluxo from "@/components/comercial/PedidoTimelineFluxo";
+        import { HTTP_CONTEXT_CHANGED, __setSession } from "@/api/erpHttpSession";
+
+        const pedidoBase = {
+          id: "ped-b618-01",
+          numero_pedido: "PED-B618-001",
+          cliente_id: "cli-b618-01",
+          cliente_nome: "Cliente Sintetico B618",
+          forma_pagamento_id: "fp-1",
+          condicao_pagamento_id: "cp-1",
+          cliente_local_id: "loc-1",
+          vendedor_nome: "Equipe Comercial Sintetica",
+          status: "FINALIZADO",
+          valor_total: 100.01,
+          group_id: "grp-cpa",
+          empresa_id: "emp-cpa",
+          nota_fiscal_id: "nf-b618-01",
+          numero_nfe: "7701",
+          status_nfe: "AUTORIZADA",
+          itens: [{ id: "it-1", requer_producao: false, descricao: "Item Revenda Sintetico" }],
+          parcelas: [{ numero_parcela: 1, valor: 100.01 }],
+        };
+
+        function Harness() {
+          const [snap, setSnap] = useState(null);
+          return (
+            <div>
+              <PedidoTitulosHttp pedido={pedidoBase} onTitulosStateChange={setSnap} />
+              <PedidoTimelineFluxo
+                document={pedidoBase}
+                kind="pedido"
+                scopeType="empresa"
+                groupId="grp-cpa"
+                empresaId="emp-cpa"
+                empresaLabel="CPA Matriz"
+                hasPermission={() => true}
+                financeiroSnapshot={snap}
+              />
+            </div>
+          );
+        }
+
+        createRoot(document.getElementById("root")).render(<Harness />);
+
+        const wait = async (fn, label) => {
+          for (let i = 0; i < 150; i++) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 20));
+          }
+          throw new Error("timeout: " + label + " state=" + JSON.stringify(readTimeline()));
+        };
+
+        const clickConsultar = async () => {
+          const btn = await wait(() => {
+            const b = [...document.querySelectorAll("button")].find((el) => el.textContent === "Consultar títulos");
+            return b && !b.disabled ? b : null;
+          }, "btn consultar");
+          btn.click();
+        };
+
+        const readTimeline = () => {
+          const fin = document.querySelector("[data-timeline-stage='financeiro']");
+          const root = document.querySelector("[data-block='central360-timeline-fluxo']");
+          const tableRows = document.querySelectorAll("tbody tr").length;
+          return {
+            estadoOperacional: root?.getAttribute("data-estado-operacional") || null,
+            financeiroEstado: fin?.getAttribute("data-financeiro-estado") || null,
+            financeiroStatus: fin?.getAttribute("data-timeline-status") || null,
+            financeiroHref: fin?.getAttribute("data-timeline-href") || null,
+            tableRows,
+            sectionText: document.querySelector("section")?.textContent || "",
+            statusText: document.querySelector("[role='status']")?.textContent || "",
+            alertText: document.querySelector("[role='alert']")?.textContent || "",
+          };
+        };
+
+        (async () => {
+          const out = {};
+
+          // 1) 404 TITULO_NAO_ENCONTRADO -> parcela_planejada (NAO quitado/concluido)
+          await fetch("/scenario?mode=404");
+          await clickConsultar();
+          await wait(
+            () => readTimeline().statusText.includes("Nenhum título encontrado")
+              && readTimeline().financeiroEstado === "parcela_planejada",
+            "404 parcela_planejada",
+          );
+          out.notFound404 = readTimeline();
+
+          // 2) 200 payload exato b618 (strings decimais, sem id/status) -> titulo_aberto
+          await fetch("/scenario?mode=aberto");
+          await clickConsultar();
+          await wait(() => readTimeline().financeiroEstado === "titulo_aberto", "200 titulo_aberto");
+          out.aberto200 = readTimeline();
+
+          // 3) 200 baixa parcial -> baixa_parcial
+          await fetch("/scenario?mode=parcial");
+          await clickConsultar();
+          await wait(() => readTimeline().financeiroEstado === "baixa_parcial", "200 baixa_parcial");
+          out.parcial200 = readTimeline();
+
+          // 4) 200 quitado -> quitado
+          await fetch("/scenario?mode=quitado");
+          await clickConsultar();
+          await wait(() => readTimeline().financeiroEstado === "quitado", "200 quitado");
+          out.quitado200 = readTimeline();
+
+          // 5) 403 revogacao -> limpa tabela antiga e marca indisponivel (NUNCA mantem quitado!)
+          await fetch("/scenario?mode=403");
+          await clickConsultar();
+          await wait(() => readTimeline().financeiroEstado === "indisponivel" && readTimeline().tableRows === 0, "403 revogacao");
+          out.revoked403 = readTimeline();
+
+          // 6) 409 FINANCEIRO_CONTEXT_CHANGED -> indisponivel
+          await fetch("/scenario?mode=409");
+          await clickConsultar();
+          await wait(() => readTimeline().alertText.includes("Contexto"), "409 context changed");
+          out.contextChanged409 = readTimeline();
+
+          // 7) 503 FINANCEIRO_SCHEMA_INVALIDO -> indisponivel
+          await fetch("/scenario?mode=503");
+          await clickConsultar();
+          await wait(() => readTimeline().alertText.includes("indisponível"), "503 unavailable");
+          out.unavailable503 = readTimeline();
+
+          // 8) Resposta tardia apos troca de Empresa (CPA -> 3Z) descartada
+          await fetch("/scenario?mode=delayed_quitado");
+          await clickConsultar();
+          await new Promise((r) => setTimeout(r, 40));
+          __setSession({ groupId: "grp-cpa", empresaId: "emp-3z", actorId: "actor-a", token: "tok-b618" });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          await new Promise((r) => setTimeout(r, 260));
+          out.afterLateSwitch = readTimeline();
+
+          await fetch("/result", { method: "POST", body: JSON.stringify({ error: null, out }) });
+        })().catch((e) => {
+          fetch("/result", { method: "POST", body: JSON.stringify({ error: e.message || String(e) }) });
+        });
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: { "import.meta.env": '{"VITE_ERP_API_SAME_ORIGIN":"true"}' },
+    plugins: [{
+      name: "b618-fixture",
+      setup(b) {
+        b.onResolve({ filter: /^@\/components\/lib\/usePermissions$|^@\/api\/erpHttpSession$/ }, (args) => ({
+          path: args.path,
+          namespace: "b618-stub",
+        }));
+        b.onLoad({ filter: /.*/, namespace: "b618-stub" }, (args) => {
+          if (args.path.endsWith("usePermissions")) {
+            return { contents: "export default () => ({ hasPermission: () => true, isLoading: false });" };
+          }
+          return {
+            contents: `
+              export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-a', token: 'tok-b618' };
+              export const readErpHttpSession = () => currentSession;
+              export const __setSession = (next) => { currentSession = next; };
+            `,
+          };
+        });
+      },
+    }],
+  });
+
+  let mode = "404";
+  const seenRequests = [];
+  let finish;
+  const result = new Promise((resolve) => { finish = resolve; });
+  const server = createServer(async (req, res) => {
+    seenRequests.push(`${req.method} ${req.url} mode=${mode}`);
+    if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      return res.end(bundle.outputFiles[0].contents);
+    }
+    if (req.url === "/") {
+      res.setHeader("Content-Type", "text/html");
+      return res.end('<div id="root"></div><script src="/bundle.js"></script>');
+    }
+    if (req.url === "/favicon.ico") {
+      res.statusCode = 204;
+      return res.end();
+    }
+    if (req.url.startsWith("/scenario")) {
+      mode = new URL(req.url, "http://127.0.0.1").searchParams.get("mode") || "404";
+      res.setHeader("Content-Type", "application/json");
+      return res.end(JSON.stringify({ ok: true }));
+    }
+    if (req.url === "/result") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      res.end();
+      return finish(JSON.parse(body));
+    }
+    if (req.url === "/api/v1/pedidos/ped-b618-01/titulos") {
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Cache-Control", "no-store");
+      if (mode === "404") {
+        res.statusCode = 404;
+        return res.end(JSON.stringify({ error: { code: "TITULO_NAO_ENCONTRADO" } }));
+      }
+      if (mode === "403") {
+        res.statusCode = 403;
+        return res.end(JSON.stringify({ error: { code: "FORBIDDEN" } }));
+      }
+      if (mode === "409") {
+        res.statusCode = 409;
+        return res.end(JSON.stringify({ error: { code: "FINANCEIRO_CONTEXT_CHANGED" } }));
+      }
+      if (mode === "503") {
+        res.statusCode = 503;
+        return res.end(JSON.stringify({ error: { code: "FINANCEIRO_SCHEMA_INVALIDO" } }));
+      }
+      if (mode === "aberto") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "0.00", saldo: "100.01" }],
+        }));
+      }
+      if (mode === "parcial") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "40.00", saldo: "60.01" }],
+        }));
+      }
+      if (mode === "quitado") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "100.01", saldo: "0.00" }],
+        }));
+      }
+      if (mode === "delayed_quitado") {
+        await new Promise((r) => setTimeout(r, 150));
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "100.01", saldo: "0.00" }],
+        }));
+      }
+    }
+    res.statusCode = 404;
+    res.end("{}");
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const profile = await mkdtemp(join(tmpdir(), "erp-b618-mounted-"));
+  const child = spawn(
+    binary,
+    ["--headless", "--no-first-run", "--no-sandbox", "--user-data-dir=" + profile, `http://127.0.0.1:${server.address().port}/`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.once("error", (err) => finish({ error: err.code }));
+  const timer = setTimeout(() => finish({ error: "B618_MOUNTED_TIMEOUT" }), 25000);
+  try {
+    const payload = await result;
+    assert.equal(payload.error, null, `Chrome b618 test error: ${payload.error} | reqs=${JSON.stringify(seenRequests)}`);
+    const { out } = payload;
+
+    assert.equal(out.notFound404.financeiroEstado, "parcela_planejada");
+    assert.equal(out.notFound404.estadoOperacional, "em_andamento");
+
+    assert.equal(out.aberto200.financeiroEstado, "titulo_aberto");
+    assert.equal(out.aberto200.tableRows, 1);
+    assert.match(out.aberto200.financeiroHref, /pedido_id=ped-b618-01/);
+    assert.match(out.aberto200.financeiroHref, /parcela=1/);
+
+    assert.equal(out.parcial200.financeiroEstado, "baixa_parcial");
+    assert.equal(out.quitado200.financeiroEstado, "quitado");
+    assert.equal(out.quitado200.estadoOperacional, "concluido");
+
+    assert.equal(out.revoked403.financeiroEstado, "indisponivel");
+    assert.equal(out.revoked403.tableRows, 0);
+    assert.equal(out.contextChanged409.financeiroEstado, "indisponivel");
+    assert.equal(out.unavailable503.financeiroEstado, "indisponivel");
+
+    // Resposta tardia de quitado apos troca CPA -> 3Z nunca reaparece
+    assert.notEqual(out.afterLateSwitch.financeiroEstado, "quitado");
+    assert.equal(out.afterLateSwitch.tableRows, 0);
+
+    t.diagnostic("Mounted Chrome PedidoTitulosHttp + PedidoTimelineFluxo b618 contract passed (8/8 scenarios)");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

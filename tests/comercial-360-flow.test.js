@@ -167,28 +167,272 @@ test("centralVendas360Flow: FINALIZADO sem NF-e aponta Faturamento como etapa at
   assert.equal(resumoGrupo.proximaAcao.allowed, false);
   assert.match(resumoGrupo.proximaAcao.blockedReason, /NF-e bloqueada no Grupo/i);
 
-  const comNfeSemTitulo = { ...finalizadoSemNfe, nota_fiscal_id: "nf-88", numero_nfe: "8801" };
-  const resumoFinanceiro = resolvePedidoFluxoSummary({
-    document: comNfeSemTitulo,
+  const comNfeSemDados = { ...finalizadoSemNfe, nota_fiscal_id: "nf-88", numero_nfe: "8801" };
+  const resumoAusenciaDados = resolvePedidoFluxoSummary({
+    document: comNfeSemDados,
     kind: "pedido",
     groupId: "grp-cpa",
     empresaId: "emp-cpa",
     scopeType: "empresa",
     hasPermission: () => true,
   });
-  assert.equal(resumoFinanceiro.stages.find((s) => s.key === "faturamento").status, "concluido");
-  assert.equal(resumoFinanceiro.stages.find((s) => s.key === "financeiro").status, "atual");
-  assert.equal(resumoFinanceiro.proximaAcao.stageKey, "financeiro");
+  assert.equal(resumoAusenciaDados.stages.find((s) => s.key === "faturamento").status, "concluido");
+  assert.equal(resumoAusenciaDados.stages.find((s) => s.key === "financeiro").status, "indisponivel");
+  assert.equal(resumoAusenciaDados.financeiroEstado, "indisponivel");
+  assert.equal(resumoAusenciaDados.estadoOperacional, "dados_indisponiveis");
+  assert.equal(resumoAusenciaDados.proximaAcao.stageKey, "financeiro");
 
-  const completo = { ...comNfeSemTitulo, conta_receber_id: "cr-99" };
-  const resumoConcluido = resolvePedidoFluxoSummary({
-    document: completo,
+  // Reproducao exata do residuo P1 apontado pelo Codex em 7a108961:
+  // FINALIZADO + NF-e + parcelas planejadas SEM titulo nem recebimento real JAMAIS pode ser concluido!
+  const comParcelaPlanejada = {
+    ...comNfeSemDados,
+    parcelas: [{ numero_parcela: 1, valor: 100 }],
+  };
+  const resumoPlanejada = resolvePedidoFluxoSummary({
+    document: comParcelaPlanejada,
     kind: "pedido",
     groupId: "grp-cpa",
     empresaId: "emp-cpa",
     scopeType: "empresa",
     hasPermission: () => true,
   });
+  const finPlanejada = resumoPlanejada.stages.find((s) => s.key === "financeiro");
+  assert.equal(finPlanejada.status, "atual");
+  assert.equal(finPlanejada.financeiroEstado, "parcela_planejada");
+  assert.equal(finPlanejada.badgeLabel, "Parcela planejada");
+  assert.match(finPlanejada.hint, /parcela planejada.*sem título oficial/i);
+  assert.equal(resumoPlanejada.estadoOperacional, "em_andamento");
+  assert.equal(resumoPlanejada.proximaAcao.stageKey, "financeiro");
+  assert.equal(resumoPlanejada.proximaAcao.allowed, true);
+
+  // conta_receber_id isolado SEM valores/estado oficial tambem NAO comprova quitacao!
+  const apenasContaReceberId = { ...comNfeSemDados, conta_receber_id: "cr-99" };
+  const resumoApenasId = resolvePedidoFluxoSummary({
+    document: apenasContaReceberId,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(resumoApenasId.stages.find((s) => s.key === "financeiro").status, "indisponivel");
+  assert.equal(resumoApenasId.financeiroEstado, "indisponivel");
+  assert.equal(resumoApenasId.estadoOperacional, "dados_indisponiveis");
+  assert.match(resumoApenasId.stages.find((s) => s.key === "financeiro").href, /conta_receber_id=cr-99/);
+
+  // Titulo oficial em aberto (saldo > 0, recebido = 0)
+  const comTituloAberto = {
+    ...comNfeSemDados,
+    titulos: [{ id: "cr-101", pedido_id: "ped-fin-1", parcela: 1, valor: "100.00", valor_recebido: "0.00", saldo: "100.00" }],
+  };
+  const resumoAberto = resolvePedidoFluxoSummary({
+    document: comTituloAberto,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  const finAberto = resumoAberto.stages.find((s) => s.key === "financeiro");
+  assert.equal(finAberto.status, "atual");
+  assert.equal(finAberto.financeiroEstado, "titulo_aberto");
+  assert.equal(finAberto.badgeLabel, "Título aberto");
+  assert.match(finAberto.href, /conta_receber_id=cr-101/);
+  assert.match(finAberto.href, /parcela=1/);
+  assert.equal(resumoAberto.estadoOperacional, "em_andamento");
+  assert.equal(resumoAberto.proximaAcao.stageKey, "financeiro");
+
+  // Baixa parcial (valor_recebido > 0, saldo > 0) com ID oficial do recebimento
+  const comBaixaParcial = {
+    ...comNfeSemDados,
+    titulos: [{
+      id: "cr-101",
+      pedido_id: "ped-fin-1",
+      parcela: 1,
+      valor: "100.00",
+      valor_recebido: "40.00",
+      saldo: "60.00",
+      recebimentos: [{ id: "rec-201", evento: "ev-201", valor: "40.00" }],
+    }],
+  };
+  const resumoParcial = resolvePedidoFluxoSummary({
+    document: comBaixaParcial,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  const finParcial = resumoParcial.stages.find((s) => s.key === "financeiro");
+  assert.equal(finParcial.status, "atual");
+  assert.equal(finParcial.financeiroEstado, "baixa_parcial");
+  assert.equal(finParcial.badgeLabel, "Baixa parcial");
+  assert.match(finParcial.href, /conta_receber_id=cr-101/);
+  assert.match(finParcial.href, /recebimento_id=rec-201/);
+  assert.match(finParcial.href, /aba=recebimentos/);
+  assert.equal(resumoParcial.estadoOperacional, "em_andamento");
+  assert.equal(resumoParcial.proximaAcao.stageKey, "financeiro");
+
+  // Estorno oficial (nao concluido)
+  const comEstorno = {
+    ...comNfeSemDados,
+    titulos: [{
+      id: "cr-101",
+      pedido_id: "ped-fin-1",
+      parcela: 1,
+      valor: "100.00",
+      valor_recebido: "0.00",
+      saldo: "100.00",
+      estornado: true,
+      recebimentos: [{ id: "rec-201", valor: "40.00", status: "ESTORNADO" }],
+    }],
+  };
+  const resumoEstorno = resolvePedidoFluxoSummary({
+    document: comEstorno,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  const finEstorno = resumoEstorno.stages.find((s) => s.key === "financeiro");
+  assert.equal(finEstorno.status, "estornado");
+  assert.equal(finEstorno.financeiroEstado, "estornado");
+  assert.equal(finEstorno.badgeLabel, "Estornado");
+  assert.equal(resumoEstorno.estadoOperacional, "estornado");
+  assert.equal(resumoEstorno.proximaAcao.stageKey, "financeiro");
+
+  // Quitacao integral confirmada (saldo = 0.00 e valor_recebido = valor)
+  const quitado = {
+    ...comNfeSemDados,
+    titulos: [{
+      id: "cr-101",
+      pedido_id: "ped-fin-1",
+      parcela: 1,
+      valor: "100.00",
+      valor_recebido: "100.00",
+      saldo: "0.00",
+      recebimentos: [{ id: "rec-201", valor: "40.00" }, { id: "rec-202", valor: "60.00" }],
+    }],
+  };
+  const resumoConcluido = resolvePedidoFluxoSummary({
+    document: quitado,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  const finQuitado = resumoConcluido.stages.find((s) => s.key === "financeiro");
+  assert.equal(finQuitado.status, "concluido");
+  assert.equal(finQuitado.financeiroEstado, "quitado");
+  assert.equal(finQuitado.badgeLabel, "Quitado");
+  assert.match(finQuitado.href, /conta_receber_id=cr-101/);
+  assert.match(finQuitado.href, /recebimento_id=rec-201/);
+  assert.match(finQuitado.href, /recebimento_ids=rec-201%2Crec-202/);
   assert.equal(resumoConcluido.estadoOperacional, "concluido");
   assert.equal(resumoConcluido.proximaAcao, null);
+
+  // Erro de consulta oficial (dados indisponiveis via financeiroSnapshot)
+  const resumoErroSnapshot = resolvePedidoFluxoSummary({
+    document: comParcelaPlanejada,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+    financeiroSnapshot: { status: "error", titulos: null, errorMessage: "API financeira indisponível (503)" },
+  });
+  assert.equal(resumoErroSnapshot.stages.find((s) => s.key === "financeiro").status, "indisponivel");
+  assert.equal(resumoErroSnapshot.financeiroEstado, "indisponivel");
+  assert.equal(resumoErroSnapshot.estadoOperacional, "dados_indisponiveis");
 });
+
+test("Comercial 360: perfis Comercial, Produção, Expedição e Financeiro identificam pendência e abrem tela oficial em Revenda e Produção", () => {
+  const pedidoProducao = {
+    id: "ped-prod-1",
+    numero: "PED-PROD-001",
+    status: "EM_PRODUCAO",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: "cond-1",
+    cliente_local_id: "loc-1",
+    empresa_id: "emp-cpa",
+    vendedor_nome: "Carla Comercial",
+    itens: [{ id: "i1", requer_producao: true, descricao: "Estribo sob medida" }],
+  };
+  const pedidoRevenda = {
+    id: "ped-rev-1",
+    numero: "PED-REV-001",
+    status: "PRONTO_ENTREGA",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: "cond-1",
+    cliente_local_id: "loc-1",
+    empresa_id: "emp-cpa",
+    vendedor_nome: "Bruno Revenda",
+    itens: [{ id: "i2", requer_producao: false, descricao: "Vergalhão CA-50" }],
+  };
+  const pedidoFinanceiro = {
+    ...pedidoRevenda,
+    id: "ped-fin-1",
+    numero: "PED-FIN-001",
+    status: "FINALIZADO",
+    nota_fiscal_id: "nfe-88",
+    numero_nfe: "000088",
+  };
+
+  // Perfil Produção vê pendência de Produção e abre /Producao
+  const pendProd = buildCentralPendencias({
+    selectedDocument: pedidoProducao,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: (mod) => mod === "Producao",
+  });
+  const paradaProd = pendProd.find((p) => p.id === "etapa_parada");
+  assert.equal(paradaProd.etapa, "Produção");
+  assert.equal(paradaProd.allowed, true);
+  assert.match(paradaProd.targetHref, /^\/Producao\?.*pedido_id=ped-prod-1/);
+
+  // Perfil Expedição vê pendência da Revenda parada em Expedição e abre /Expedicao
+  const pendExp = buildCentralPendencias({
+    selectedDocument: pedidoRevenda,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: (mod) => mod === "Expedicao",
+  });
+  const paradaExp = pendExp.find((p) => p.id === "etapa_parada");
+  assert.equal(paradaExp.etapa, "Expedição");
+  assert.equal(paradaExp.allowed, true);
+  assert.match(paradaExp.targetHref, /^\/Expedicao\?.*pedido_id=ped-rev-1/);
+
+  // Perfil Financeiro vê pendência pós-NF-e e abre /Financeiro; sem permissão de Produção fica bloqueado em pedidoProducao
+  const pendFin = buildCentralPendencias({
+    selectedDocument: pedidoFinanceiro,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: (mod) => mod === "Financeiro",
+  });
+  const paradaFin = pendFin.find((p) => p.id === "etapa_parada");
+  assert.equal(paradaFin.etapa, "Títulos / Recebimentos");
+  assert.equal(paradaFin.allowed, true);
+  assert.match(paradaFin.targetHref, /^\/Financeiro\?.*pedido_id=ped-fin-1/);
+
+  const pendFinEmProducao = buildCentralPendencias({
+    selectedDocument: pedidoProducao,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: (mod) => mod === "Financeiro",
+  });
+  const paradaBloqueada = pendFinEmProducao.find((p) => p.id === "etapa_parada");
+  assert.equal(paradaBloqueada.allowed, false);
+  assert.equal(paradaBloqueada.targetHref, null);
+  assert.match(paradaBloqueada.motivo, /Sem permissão/i);
+});
+

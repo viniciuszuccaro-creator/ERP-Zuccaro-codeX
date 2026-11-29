@@ -97,7 +97,7 @@ const buildOfficialStageHref = (path, { document, groupId, empresaId, scopeType,
     }
   };
   add('pedido_id', document?.id);
-  add('numero', document?.numero);
+  add('numero', document?.numero || document?.numero_pedido);
   add('orcamento_id', document?.orcamento_id);
   add('group_id', groupId);
   if (scopeType === 'grupo') {
@@ -112,10 +112,482 @@ const buildOfficialStageHref = (path, { document, groupId, empresaId, scopeType,
   return pairs.length > 0 ? `${path}?${pairs.join('&')}` : path;
 };
 
+const MICRO_SCALE = 1000000n;
+
+/**
+ * Converte valor decimal oficial (string/number >= 0) em microunidades BigInt exatas.
+ * Retorna null para nulos, vazios, NaN, negativos ou formato inválido (fail-closed: nunca fabrica zero).
+ */
+export function parseOfficialMoneyMicros(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const text = typeof raw === 'number'
+    ? (Number.isFinite(raw) ? String(raw) : '')
+    : String(raw).trim();
+  if (!text || !/^\d+(?:\.\d{1,6})?$/.test(text)) return null;
+  const [intPart, fracPart = ''] = text.split('.');
+  const paddedFrac = (fracPart + '000000').slice(0, 6);
+  try {
+    return BigInt(intPart) * MICRO_SCALE + BigInt(paddedFrac);
+  } catch {
+    return null;
+  }
+}
+
+const formatMicrosBrl = (micros) => {
+  if (typeof micros !== 'bigint') return null;
+  const cents = Number(micros / 10000n) / 100;
+  if (!Number.isFinite(cents)) return null;
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents);
+};
+
+const uniqueNonEmptyStrings = (values) => {
+  const out = [];
+  const seen = new Set();
+  for (const v of values) {
+    if (v === null || v === undefined) continue;
+    const s = String(v).trim();
+    if (!s || seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+  }
+  return out;
+};
+
+/**
+ * Resolve o estágio financeiro oficial do Pedido sem jamais confundir parcela planejada
+ * ou conta_receber_id isolado com quitação.
+ *
+ * Estados oficiais retornados em `financeiroEstado`:
+ * - 'nao_iniciado' | 'cancelado'
+ * - 'faturamento_pendente'
+ * - 'parcela_planejada'
+ * - 'titulo_aberto'
+ * - 'baixa_parcial'
+ * - 'quitado'
+ * - 'estornado'
+ * - 'indisponivel'
+ */
+export function resolvePedidoFinanceiroStage({
+  document = null,
+  isOrcamento = false,
+  isCancelado = false,
+  rank = 1,
+  hasNotaFiscal = false,
+  hasContext = false,
+  permFinanceiro = false,
+  baseCtx = {},
+  financeiroSnapshot = null,
+} = {}) {
+  const buildFinHref = (extra = {}) => buildOfficialStageHref('/Financeiro', { ...baseCtx, extra });
+  const allowed = hasContext && permFinanceiro;
+
+  if (isOrcamento || isCancelado) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'pendente',
+      financeiroEstado: isCancelado ? 'cancelado' : 'nao_iniciado',
+      badgeLabel: isCancelado ? 'Cancelado' : 'Pendente',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber' }),
+      hint: isCancelado
+        ? 'Pedido cancelado — sem movimentação financeira ativa'
+        : 'Aguarda conversão do orçamento e faturamento oficial',
+      officialIds: { tituloIds: [], recebimentoIds: [], parcelas: [] },
+    };
+  }
+
+  const snapStatus = String(financeiroSnapshot?.status || '').toLowerCase();
+  const docFin = document?.financeiro && typeof document.financeiro === 'object' ? document.financeiro : null;
+
+  const rawTitulos = Array.isArray(financeiroSnapshot?.titulos)
+    ? financeiroSnapshot.titulos
+    : Array.isArray(document?.titulos)
+      ? document.titulos
+      : Array.isArray(document?.contas_receber)
+        ? document.contas_receber
+        : Array.isArray(docFin?.titulos)
+          ? docFin.titulos
+          : null;
+
+  const rawRecebimentos = [
+    ...(Array.isArray(financeiroSnapshot?.recebimentos) ? financeiroSnapshot.recebimentos : []),
+    ...(Array.isArray(document?.recebimentos) ? document.recebimentos : []),
+    ...(Array.isArray(docFin?.recebimentos) ? docFin.recebimentos : []),
+    ...(Array.isArray(rawTitulos)
+      ? rawTitulos.flatMap((t) => (Array.isArray(t?.recebimentos) ? t.recebimentos : []))
+      : []),
+  ];
+
+  const rawEstornos = [
+    ...(Array.isArray(financeiroSnapshot?.estornos) ? financeiroSnapshot.estornos : []),
+    ...(Array.isArray(document?.estornos) ? document.estornos : []),
+    ...(Array.isArray(docFin?.estornos) ? docFin.estornos : []),
+  ];
+
+  const plannedParcelas = Array.isArray(document?.parcelas)
+    ? document.parcelas
+    : Array.isArray(document?.parcelas_planejadas)
+      ? document.parcelas_planejadas
+      : [];
+
+  const tituloIds = uniqueNonEmptyStrings([
+    document?.conta_receber_id,
+    document?.titulo_id,
+    ...(Array.isArray(document?.conta_receber_ids) ? document.conta_receber_ids : []),
+    ...(Array.isArray(document?.titulo_ids) ? document.titulo_ids : []),
+    ...(Array.isArray(docFin?.conta_receber_ids) ? docFin.conta_receber_ids : []),
+    ...(Array.isArray(rawTitulos)
+      ? rawTitulos.flatMap((t) => [t?.id, t?.conta_receber_id, t?.titulo_id])
+      : []),
+  ]);
+
+  const recebimentoIds = uniqueNonEmptyStrings([
+    document?.recebimento_id,
+    ...(Array.isArray(document?.recebimento_ids) ? document.recebimento_ids : []),
+    ...(Array.isArray(docFin?.recebimento_ids) ? docFin.recebimento_ids : []),
+    ...rawRecebimentos.flatMap((r) => [r?.id, r?.recebimento_id, r?.evento]),
+  ]);
+
+  const officialParcelaNums = uniqueNonEmptyStrings(
+    Array.isArray(rawTitulos) ? rawTitulos.map((t) => t?.parcela) : [],
+  );
+
+  const linkExtraBase = {};
+  if (tituloIds.length === 1) {
+    linkExtraBase.conta_receber_id = tituloIds[0];
+  } else if (tituloIds.length > 1) {
+    linkExtraBase.conta_receber_id = tituloIds[0];
+    linkExtraBase.conta_receber_ids = tituloIds.join(',');
+  }
+  if (officialParcelaNums.length === 1) {
+    linkExtraBase.parcela = officialParcelaNums[0];
+  } else if (officialParcelaNums.length > 1) {
+    linkExtraBase.parcelas = officialParcelaNums.join(',');
+  }
+  if (recebimentoIds.length === 1) {
+    linkExtraBase.recebimento_id = recebimentoIds[0];
+  } else if (recebimentoIds.length > 1) {
+    linkExtraBase.recebimento_id = recebimentoIds[0];
+    linkExtraBase.recebimento_ids = recebimentoIds.join(',');
+  }
+
+  const officialIds = {
+    tituloIds,
+    recebimentoIds,
+    parcelas: officialParcelaNums,
+  };
+
+  const explicitStateRaw = String(
+    financeiroSnapshot?.estado
+    || docFin?.estado
+    || docFin?.status
+    || document?.financeiro_estado
+    || document?.status_financeiro
+    || '',
+  ).trim().toUpperCase();
+
+  // 1) Falha explícita / estado indisponível na consulta oficial
+  if (
+    snapStatus === 'error'
+    || snapStatus === 'indisponivel'
+    || ['INDISPONIVEL', 'ERRO', 'DESCONHECIDO', 'UNAVAILABLE'].includes(explicitStateRaw)
+  ) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'indisponivel',
+      financeiroEstado: 'indisponivel',
+      badgeLabel: 'Indisponível',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
+      hint: financeiroSnapshot?.errorMessage
+        || 'Dados financeiros indisponíveis — consulte os títulos oficiais diretamente no Financeiro (sem presumir quitação ou zero)',
+      officialIds,
+    };
+  }
+
+  // 2) Análise rigorosa de títulos oficiais carregados (contrato GET /api/v1/pedidos/:id/titulos)
+  const hasOfficialTitulosArray = Array.isArray(rawTitulos) && rawTitulos.length > 0;
+  if (hasOfficialTitulosArray) {
+    let totalValor = 0n;
+    let totalRecebido = 0n;
+    let totalSaldo = 0n;
+    let invalidData = false;
+    let hasEstornoTitulo = rawEstornos.length > 0 || ['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(explicitStateRaw);
+
+    for (const titulo of rawTitulos) {
+      const tStatus = String(titulo?.status || titulo?.estado || '').trim().toUpperCase();
+      const estornadoFlag = Boolean(titulo?.estornado)
+        || ['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(tStatus)
+        || (parseOfficialMoneyMicros(titulo?.valor_estornado) ?? 0n) > 0n;
+      if (estornadoFlag) hasEstornoTitulo = true;
+
+      const valor = parseOfficialMoneyMicros(titulo?.valor);
+      if (valor === null || valor <= 0n) {
+        invalidData = true;
+        break;
+      }
+      const recebidoParsed = parseOfficialMoneyMicros(titulo?.valor_recebido);
+      const saldoParsed = parseOfficialMoneyMicros(titulo?.saldo);
+
+      let recebido = recebidoParsed;
+      let saldo = saldoParsed;
+      if (recebido === null && saldo !== null && saldo <= valor) {
+        recebido = valor - saldo;
+      } else if (saldo === null && recebido !== null && recebido <= valor) {
+        saldo = valor - recebido;
+      }
+      if (recebido === null || saldo === null || recebido + saldo !== valor) {
+        invalidData = true;
+        break;
+      }
+      totalValor += valor;
+      totalRecebido += recebido;
+      totalSaldo += saldo;
+    }
+
+    if (!hasEstornoTitulo) {
+      hasEstornoTitulo = rawRecebimentos.some((r) => {
+        const rs = String(r?.status || r?.estado || '').trim().toUpperCase();
+        return Boolean(r?.estornado) || ['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(rs);
+      });
+    }
+
+    if (invalidData || totalValor <= 0n) {
+      return {
+        key: 'financeiro',
+        label: 'Títulos / Recebimentos',
+        moduleLabel: 'Financeiro',
+        status: 'indisponivel',
+        financeiroEstado: 'indisponivel',
+        badgeLabel: 'Indisponível',
+        allowed,
+        href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
+        hint: 'Títulos oficiais com valores ou saldos incompletos/inconsistentes — verificar no Financeiro',
+        officialIds,
+      };
+    }
+
+    if (hasEstornoTitulo && totalSaldo > 0n) {
+      const saldoFmt = formatMicrosBrl(totalSaldo);
+      return {
+        key: 'financeiro',
+        label: 'Títulos / Recebimentos',
+        moduleLabel: 'Financeiro',
+        status: 'estornado',
+        financeiroEstado: 'estornado',
+        badgeLabel: 'Estornado',
+        allowed,
+        href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+        hint: `Estorno registrado${saldoFmt ? ` · Saldo em aberto: ${saldoFmt}` : ''} — regularizar no Financeiro`,
+        officialIds,
+      };
+    }
+
+    if (totalSaldo === 0n && totalRecebido >= totalValor && !hasEstornoTitulo) {
+      const totalFmt = formatMicrosBrl(totalRecebido);
+      return {
+        key: 'financeiro',
+        label: 'Títulos / Recebimentos',
+        moduleLabel: 'Financeiro',
+        status: 'concluido',
+        financeiroEstado: 'quitado',
+        badgeLabel: 'Quitado',
+        allowed,
+        href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+        hint: `Quitação confirmada (${rawTitulos.length} título${rawTitulos.length > 1 ? 's' : ''}${totalFmt ? ` · ${totalFmt} recebido` : ''})`,
+        officialIds,
+      };
+    }
+
+    if (totalRecebido > 0n && totalSaldo > 0n) {
+      const recFmt = formatMicrosBrl(totalRecebido);
+      const saldoFmt = formatMicrosBrl(totalSaldo);
+      return {
+        key: 'financeiro',
+        label: 'Títulos / Recebimentos',
+        moduleLabel: 'Financeiro',
+        status: 'atual',
+        financeiroEstado: 'baixa_parcial',
+        badgeLabel: 'Baixa parcial',
+        allowed,
+        href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+        hint: `Baixa parcial registrada (${recFmt || 'recebido'} · saldo ${saldoFmt || 'em aberto'}) — concluir quitação no Financeiro`,
+        officialIds,
+      };
+    }
+
+    // totalRecebido === 0n && totalSaldo > 0n
+    const saldoFmt = formatMicrosBrl(totalSaldo);
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'atual',
+      financeiroEstado: 'titulo_aberto',
+      badgeLabel: 'Título aberto',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
+      hint: `${rawTitulos.length} título${rawTitulos.length > 1 ? 's' : ''} oficial${rawTitulos.length > 1 ? 'is' : ''} em aberto${saldoFmt ? ` (${saldoFmt})` : ''} — aguardando recebimento/baixa`,
+      officialIds,
+    };
+  }
+
+  // 3) Sem array de títulos, mas com estado explícito oficial do contrato backend
+  const hasAnyOfficialRef = tituloIds.length > 0 || recebimentoIds.length > 0;
+  if (['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(explicitStateRaw) || rawEstornos.length > 0) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'estornado',
+      financeiroEstado: 'estornado',
+      badgeLabel: 'Estornado',
+      allowed,
+      href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+      hint: 'Recebimento ou título estornado — regularizar cobrança no Financeiro',
+      officialIds,
+    };
+  }
+
+  if (['QUITADO', 'PAGO', 'LIQUIDADO'].includes(explicitStateRaw) && hasAnyOfficialRef) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'concluido',
+      financeiroEstado: 'quitado',
+      badgeLabel: 'Quitado',
+      allowed,
+      href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+      hint: 'Quitação confirmada pelo estado oficial do Financeiro',
+      officialIds,
+    };
+  }
+
+  if (['PARCIAL', 'BAIXA_PARCIAL', 'RECEBIDO_PARCIAL', 'PAGO_PARCIAL'].includes(explicitStateRaw) && hasAnyOfficialRef) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'atual',
+      financeiroEstado: 'baixa_parcial',
+      badgeLabel: 'Baixa parcial',
+      allowed,
+      href: buildFinHref({ aba: 'recebimentos', ...linkExtraBase }),
+      hint: 'Baixa parcial confirmada — saldo restante aguardando quitação no Financeiro',
+      officialIds,
+    };
+  }
+
+  if (['ABERTO', 'TITULO_ABERTO', 'EM_ABERTO', 'VENCIDO', 'PENDENTE_RECEBIMENTO'].includes(explicitStateRaw) && hasAnyOfficialRef) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'atual',
+      financeiroEstado: 'titulo_aberto',
+      badgeLabel: 'Título aberto',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
+      hint: 'Título oficial em aberto — aguardando recebimento/baixa no Financeiro',
+      officialIds,
+    };
+  }
+
+  // 4) conta_receber_id / titulo_id isolado SEM valores nem estado oficial (fail-closed: nunca conclui!)
+  if (hasAnyOfficialRef) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'indisponivel',
+      financeiroEstado: 'indisponivel',
+      badgeLabel: 'Indisponível',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
+      hint: 'Referência financeira vinculada sem confirmação de saldo ou baixa — consultar títulos oficiais no Financeiro',
+      officialIds,
+    };
+  }
+
+  // 5) Sem NF-e vinculada: faturamento pendente (mesmo que existam parcelas planejadas no pedido)
+  if (!hasNotaFiscal) {
+    const hasPlanned = plannedParcelas.length > 0;
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'pendente',
+      financeiroEstado: 'faturamento_pendente',
+      badgeLabel: 'Faturamento pendente',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber' }),
+      hint: hasPlanned
+        ? `Faturamento pendente (${plannedParcelas.length} parcela${plannedParcelas.length > 1 ? 's' : ''} planejada${plannedParcelas.length > 1 ? 's' : ''}) — sem NF-e nem título oficial`
+        : 'Faturamento pendente — emita a NF-e antes de gerar títulos e recebimentos',
+      officialIds,
+    };
+  }
+
+  // 6) Com NF-e vinculada, sem títulos oficiais, com parcelas planejadas (NUNCA concluído!)
+  if (plannedParcelas.length > 0 || ['PARCELA_PLANEJADA', 'PLANEJADO'].includes(explicitStateRaw)) {
+    const count = plannedParcelas.length;
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: rank >= 6 || hasNotaFiscal ? 'atual' : 'pendente',
+      financeiroEstado: 'parcela_planejada',
+      badgeLabel: 'Parcela planejada',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber' }),
+      hint: count > 0
+        ? `Apenas ${count} parcela${count > 1 ? 's' : ''} planejada${count > 1 ? 's' : ''} — sem título oficial emitido nem recebimento real`
+        : 'Apenas parcela planejada — sem título oficial emitido nem recebimento real',
+      officialIds,
+    };
+  }
+
+  // 7) Com NF-e vinculada e consulta oficial confirmou ausência de títulos (404 TITULO_NAO_ENCONTRADO / array vazio)
+  if (snapStatus === 'empty' || (Array.isArray(rawTitulos) && rawTitulos.length === 0)) {
+    return {
+      key: 'financeiro',
+      label: 'Títulos / Recebimentos',
+      moduleLabel: 'Financeiro',
+      status: 'atual',
+      financeiroEstado: 'faturamento_pendente',
+      badgeLabel: 'Sem título',
+      allowed,
+      href: buildFinHref({ aba: 'contas_receber' }),
+      hint: 'NF-e vinculada, mas nenhum título oficial foi gerado no Financeiro',
+      officialIds,
+    };
+  }
+
+  // 8) Com NF-e vinculada, mas sem dados financeiros carregados no payload (ausência de dados -> indisponível)
+  return {
+    key: 'financeiro',
+    label: 'Títulos / Recebimentos',
+    moduleLabel: 'Financeiro',
+    status: 'indisponivel',
+    financeiroEstado: 'indisponivel',
+    badgeLabel: 'Indisponível',
+    allowed,
+    href: buildFinHref({ aba: 'contas_receber' }),
+    hint: 'Dados financeiros indisponíveis neste resumo — consulte títulos e recebimentos oficiais no Financeiro',
+    officialIds,
+  };
+}
+
 /**
  * Monta a linha do tempo oficial de 7 etapas ligando:
  * Orçamento -> Pedido -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
- * Respeita RBAC (fail-closed) e regra multiempresa (NF-e somente em escopo de empresa).
+ * Respeita RBAC (fail-closed), regra multiempresa (NF-e somente em escopo de empresa)
+ * e estados oficiais de títulos/recebimentos (sem fabricar quitação a partir de parcelas planejadas).
  */
 export function buildPedidoFluxoTimeline({
   document = null,
@@ -124,6 +596,7 @@ export function buildPedidoFluxoTimeline({
   empresaId = null,
   scopeType = 'empresa',
   hasPermission = null,
+  financeiroSnapshot = null,
 } = {}) {
   const status = String(document?.status || '').toUpperCase();
   const isCancelado = status === 'CANCELADO';
@@ -134,8 +607,6 @@ export function buildPedidoFluxoTimeline({
     : status === 'EM_PRODUCAO';
   const isRetirada = String(document?.tipo_operacao || '').toUpperCase() === 'RETIRADA';
   const hasNotaFiscal = Boolean(document?.nota_fiscal_id || document?.numero_nfe);
-  const hasTitulos = Boolean(document?.conta_receber_id)
-    || (Array.isArray(document?.parcelas) && document.parcelas.length > 0);
 
   const hasContext = Boolean(groupId && (scopeType === 'grupo' || empresaId));
 
@@ -169,6 +640,18 @@ export function buildPedidoFluxoTimeline({
 
   const baseCtx = { document, groupId, empresaId, scopeType };
   const fiscalBlockedByGroup = scopeType === 'grupo';
+
+  const financeiroStage = resolvePedidoFinanceiroStage({
+    document,
+    isOrcamento,
+    isCancelado,
+    rank,
+    hasNotaFiscal,
+    hasContext,
+    permFinanceiro,
+    baseCtx,
+    financeiroSnapshot,
+  });
 
   return [
     {
@@ -249,26 +732,34 @@ export function buildPedidoFluxoTimeline({
             ? 'Pedido finalizado sem NF-e vinculada — emitir no módulo Fiscal da empresa'
             : 'Abrir módulo Fiscal da empresa ativa',
     },
-    {
-      key: 'financeiro',
-      label: 'Títulos / Recebimentos',
-      moduleLabel: 'Financeiro',
-      status: isOrcamento || isCancelado
-        ? 'pendente'
-        : hasTitulos
-          ? 'concluido'
-          : (rank >= 6 && hasNotaFiscal)
-            ? 'atual'
-            : 'pendente',
-      allowed: hasContext && permFinanceiro,
-      href: buildOfficialStageHref('/Financeiro', baseCtx),
-      hint: hasTitulos ? 'Títulos e recebimentos vinculados ao pedido' : 'Consultar títulos e recebimentos no Financeiro',
-    },
+    financeiroStage,
   ];
 }
 
+const resolveProximaAcaoLabel = (stage) => {
+  if (!stage) return null;
+  if (stage.key === 'financeiro') {
+    switch (stage.financeiroEstado) {
+      case 'parcela_planejada':
+        return 'Gerar/Consultar Títulos no Financeiro';
+      case 'titulo_aberto':
+        return 'Registrar Recebimento no Financeiro';
+      case 'baixa_parcial':
+        return 'Concluir Quitação no Financeiro';
+      case 'estornado':
+        return 'Regularizar Estorno no Financeiro';
+      case 'indisponivel':
+        return 'Consultar Títulos / Recebimentos';
+      default:
+        return `Abrir ${stage.label}`;
+    }
+  }
+  return `Abrir ${stage.label}`;
+};
+
 /**
- * Resume etapa atual, pendência (incluindo parametrização) e próxima ação permitida ao perfil.
+ * Resume etapa atual, pendência (incluindo parametrização e pendência financeira oficial)
+ * e próxima ação permitida ao perfil.
  * Usado por Comercial, Produção, Expedição e Financeiro para identificar o próximo passo oficial.
  */
 export function resolvePedidoFluxoSummary({
@@ -278,6 +769,7 @@ export function resolvePedidoFluxoSummary({
   empresaId = null,
   scopeType = 'empresa',
   hasPermission = null,
+  financeiroSnapshot = null,
 } = {}) {
   const stages = buildPedidoFluxoTimeline({
     document,
@@ -286,6 +778,7 @@ export function resolvePedidoFluxoSummary({
     empresaId,
     scopeType,
     hasPermission,
+    financeiroSnapshot,
   });
   const status = String(document?.status || '').toUpperCase();
   const isCancelado = status === 'CANCELADO';
@@ -307,16 +800,21 @@ export function resolvePedidoFluxoSummary({
     pendenciasParametrizacao.push('Local operacional de entrega pendente');
   }
 
-  const etapaAtual = stages.find((s) => s.status === 'atual')
+  const isActiveStageStatus = (st) => st === 'atual' || st === 'indisponivel' || st === 'estornado';
+
+  const etapaAtual = stages.find((s) => isActiveStageStatus(s.status))
     || (isCancelado ? stages.find((s) => s.status === 'cancelado') : null)
     || stages[stages.length - 1]
     || null;
 
   const nextCandidate = isCancelado
     ? null
-    : stages.find((s) => s.status === 'atual')
+    : stages.find((s) => isActiveStageStatus(s.status))
       || stages.find((s) => s.status === 'pendente')
       || null;
+
+  const financeiroStage = stages.find((s) => s.key === 'financeiro') || null;
+  const financeiroEstado = financeiroStage?.financeiroEstado || null;
 
   let estadoOperacional = 'em_andamento';
   if (isCancelado) {
@@ -327,15 +825,20 @@ export function resolvePedidoFluxoSummary({
     estadoOperacional = 'concluido';
   } else if (nextCandidate && !nextCandidate.allowed) {
     estadoOperacional = 'acesso_negado';
+  } else if (etapaAtual?.status === 'estornado') {
+    estadoOperacional = 'estornado';
+  } else if (etapaAtual?.status === 'indisponivel') {
+    estadoOperacional = 'dados_indisponiveis';
   }
 
   const proximaAcao = nextCandidate
     ? {
       stageKey: nextCandidate.key,
-      label: `Abrir ${nextCandidate.label}`,
+      label: resolveProximaAcaoLabel(nextCandidate),
       moduleLabel: nextCandidate.moduleLabel,
       href: nextCandidate.href,
       allowed: nextCandidate.allowed,
+      financeiroEstado: nextCandidate.key === 'financeiro' ? financeiroEstado : null,
       blockedReason: nextCandidate.allowed
         ? null
         : (nextCandidate.key === 'faturamento' && scopeType === 'grupo'
@@ -348,6 +851,7 @@ export function resolvePedidoFluxoSummary({
     stages,
     fluxoTipo,
     etapaAtual,
+    financeiroEstado,
     estadoOperacional,
     pendencia: pendenciasParametrizacao.length > 0 ? pendenciasParametrizacao.join(' · ') : null,
     proximaAcao,
@@ -360,7 +864,11 @@ export function resolvePedidoFluxoSummary({
 export function buildCentralPendencias({
   selectedDocument = null,
   kind = 'pedido',
+  groupId = null,
+  empresaId = null,
+  scopeType = 'empresa',
   hasPermission = null,
+  financeiroSnapshot = null,
 } = {}) {
   const items = [];
   if (selectedDocument && selectedDocument.id) {
@@ -385,6 +893,8 @@ export function buildCentralPendencias({
         responsavel: responsavelDoc,
         actionLabel: kind === 'orcamento' ? 'Revisar orçamento' : 'Revisar pedido',
         targetSituacao: null,
+        targetHref: null,
+        allowed: false,
       });
     }
     if (
@@ -401,9 +911,47 @@ export function buildCentralPendencias({
         responsavel: responsavelDoc,
         actionLabel: 'Editar pedido',
         targetSituacao: null,
+        targetHref: null,
+        allowed: false,
       });
     }
     if (kind === 'pedido') {
+      const flowSummary = resolvePedidoFluxoSummary({
+        document: selectedDocument,
+        kind,
+        groupId,
+        empresaId,
+        scopeType,
+        hasPermission,
+        financeiroSnapshot,
+      });
+      if (flowSummary.proximaAcao && flowSummary.estadoOperacional !== 'concluido') {
+        const isWarningStage = !flowSummary.proximaAcao.allowed
+          || flowSummary.etapaAtual?.status === 'indisponivel'
+          || flowSummary.etapaAtual?.status === 'estornado'
+          || flowSummary.financeiroEstado === 'parcela_planejada';
+        const stageBadgeSuffix = flowSummary.etapaAtual?.key === 'financeiro' && flowSummary.etapaAtual?.badgeLabel
+          ? ` (${flowSummary.etapaAtual.badgeLabel})`
+          : '';
+        items.push({
+          id: 'etapa_parada',
+          severity: isWarningStage ? 'warning' : 'info',
+          label: `Parado em ${flowSummary.etapaAtual?.label || etapaDoc}${stageBadgeSuffix}`,
+          motivo: flowSummary.proximaAcao.allowed
+            ? (flowSummary.etapaAtual?.hint || `Ação disponível em ${flowSummary.proximaAcao.moduleLabel}`)
+            : flowSummary.proximaAcao.blockedReason,
+          etapa: flowSummary.etapaAtual?.label || etapaDoc,
+          financeiroEstado: flowSummary.etapaAtual?.key === 'financeiro' ? flowSummary.financeiroEstado : null,
+          responsavel: responsavelDoc,
+          actionLabel: flowSummary.proximaAcao.allowed
+            ? flowSummary.proximaAcao.label
+            : 'Bloqueado',
+          targetSituacao: null,
+          targetHref: flowSummary.proximaAcao.allowed ? flowSummary.proximaAcao.href : null,
+          targetModule: flowSummary.proximaAcao.moduleLabel,
+          allowed: flowSummary.proximaAcao.allowed,
+        });
+      }
       const next = nextPedidoStatus(selectedDocument);
       if (next && canUsePedidoAction(hasPermission, 'alterar-status')) {
         items.push({
@@ -415,6 +963,8 @@ export function buildCentralPendencias({
           responsavel: responsavelDoc,
           actionLabel: 'Abrir detalhe',
           targetSituacao: null,
+          targetHref: null,
+          allowed: false,
         });
       }
     }
@@ -429,9 +979,11 @@ export function buildCentralPendencias({
       responsavel: null,
       actionLabel: 'Ver Vencidos',
       targetSituacao: 'VENCIDOS',
+      targetHref: null,
+      allowed: true,
     });
   }
-  if (canUsePedidoAction(hasPermission, 'visualizar')) {
+  if (canUsePedidoAction(hasPermission, 'visualizar') || checkModuleViewPermission(hasPermission, ['Producao'])) {
     items.push({
       id: 'fila_producao',
       severity: 'neutral',
@@ -439,9 +991,15 @@ export function buildCentralPendencias({
       motivo: 'Pedidos aguardando conclusão ou apontamento em Produção',
       etapa: 'Produção',
       responsavel: null,
-      actionLabel: 'Ver Produção',
-      targetSituacao: 'PRODUCAO',
+      actionLabel: canUsePedidoAction(hasPermission, 'visualizar') ? 'Ver Produção' : 'Abrir Produção',
+      targetSituacao: canUsePedidoAction(hasPermission, 'visualizar') ? 'PRODUCAO' : null,
+      targetHref: !canUsePedidoAction(hasPermission, 'visualizar') && groupId
+        ? buildOfficialStageHref('/Producao', { document: selectedDocument, groupId, empresaId, scopeType })
+        : null,
+      allowed: true,
     });
+  }
+  if (canUsePedidoAction(hasPermission, 'visualizar') || checkModuleViewPermission(hasPermission, ['Expedicao'])) {
     items.push({
       id: 'fila_entrega',
       severity: 'neutral',
@@ -449,8 +1007,12 @@ export function buildCentralPendencias({
       motivo: 'Pedidos aguardando separação, conferência ou saída na Expedição',
       etapa: 'Expedição',
       responsavel: null,
-      actionLabel: 'Ver Entrega',
-      targetSituacao: 'ENTREGA',
+      actionLabel: canUsePedidoAction(hasPermission, 'visualizar') ? 'Ver Entrega' : 'Abrir Expedição',
+      targetSituacao: canUsePedidoAction(hasPermission, 'visualizar') ? 'ENTREGA' : null,
+      targetHref: !canUsePedidoAction(hasPermission, 'visualizar') && groupId
+        ? buildOfficialStageHref('/Expedicao', { document: selectedDocument, groupId, empresaId, scopeType })
+        : null,
+      allowed: true,
     });
   }
   return items;
