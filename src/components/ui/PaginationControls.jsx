@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Loader2 } from 'lucide-react';
 
 /**
  * Componente de controles de paginacao reutilizavel.
@@ -55,9 +55,15 @@ export default function PaginationControls({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-white border-t border-slate-200">
+    <div
+      role="navigation"
+      aria-label="Paginação de registros"
+      aria-busy={isLoading ? "true" : undefined}
+      data-pagination-loading={isLoading ? "true" : "false"}
+      className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 bg-white border-t border-slate-200"
+    >
       {/* Informação de paginação */}
-      <div className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="flex items-center gap-2 text-sm text-slate-600 tabular-nums">
         <span className="hidden sm:inline">
           Mostrando <span className="font-semibold text-slate-900">{startItem}</span> a{' '}
           <span className="font-semibold text-slate-900">{endItem}</span> de{' '}
@@ -66,6 +72,16 @@ export default function PaginationControls({
         <span className="sm:hidden">
           {startItem}-{endItem} de {totalItems}
         </span>
+        {isLoading && (
+          <span
+            className="inline-flex items-center gap-1 text-xs text-sky-700 font-medium"
+            role="status"
+            data-pagination-status="loading"
+          >
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+            Carregando...
+          </span>
+        )}
       </div>
 
       {/* Controles centrais */}
@@ -78,7 +94,7 @@ export default function PaginationControls({
             onValueChange={handleItemsPerPageChange}
             disabled={isLoading}
           >
-            <SelectTrigger className="w-20 h-9">
+            <SelectTrigger className="w-20 h-9" aria-label="Registros por página">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -100,6 +116,7 @@ export default function PaginationControls({
             disabled={!canGoPrevious || isLoading}
             className="h-9 w-9"
             title="Primeira página"
+            aria-label="Primeira página"
           >
             <ChevronsLeft className="h-4 w-4" />
           </Button>
@@ -110,11 +127,12 @@ export default function PaginationControls({
             disabled={!canGoPrevious || isLoading}
             className="h-9 w-9"
             title="Página anterior"
+            aria-label="Página anterior"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
           
-          <div className="flex items-center gap-2 px-3">
+          <div className="flex items-center gap-2 px-3 tabular-nums">
             <span className="text-sm text-slate-600">
               Página <span className="font-semibold text-slate-900">{currentPage}</span> de{' '}
               <span className="font-semibold text-slate-900">{totalPages || 1}</span>
@@ -128,6 +146,7 @@ export default function PaginationControls({
             disabled={!canGoNext || isLoading}
             className="h-9 w-9"
             title="Próxima página"
+            aria-label="Próxima página"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -138,6 +157,7 @@ export default function PaginationControls({
             disabled={!canGoNext || isLoading}
             className="h-9 w-9"
             title="Última página"
+            aria-label="Última página"
           >
             <ChevronsRight className="h-4 w-4" />
           </Button>

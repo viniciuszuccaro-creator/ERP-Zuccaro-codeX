@@ -8,7 +8,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger
 } from "@/components/ui/accordion";
 import {
-  Users, Building2, Truck, DollarSign, Package, Cpu, RefreshCw, Keyboard, Layers, ChevronsUpDown, SearchX
+  Users, Building2, Truck, DollarSign, Package, Cpu, RefreshCw, Keyboard, Layers, ChevronsUpDown, SearchX, Loader2
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SearchInput from "@/components/ui/SearchInput";
@@ -301,6 +301,16 @@ export default function Cadastros() {
                   ? "Cadastro aberto em janela flutuante"
                   : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
               </span>
+              {countsLoading && contextoAtivo && (
+                <span
+                  className="inline-flex items-center gap-1 text-sky-700 font-medium"
+                  role="status"
+                  data-cadastros-loading="true"
+                >
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+                  Carregando contagens…
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500">

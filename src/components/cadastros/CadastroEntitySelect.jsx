@@ -1,9 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, RefreshCw, Search, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";
+
+const normalizeQuery = (value) =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 
 const resolveRecordLabel = (record, labelFields) => {
   if (!record || typeof record !== "object") return "";
@@ -48,11 +56,14 @@ export default function CadastroEntitySelect(/** @type {any} */ {
   const { user } = useUser();
   const queryClient = useQueryClient();
   const [contextEpoch, setContextEpoch] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
     const onContextChanged = () => {
       setContextEpoch((prev) => prev + 1);
+      setSearchTerm("");
     };
     window.addEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
     return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
@@ -94,7 +105,7 @@ export default function CadastroEntitySelect(/** @type {any} */ {
   const sessionKey = hasBearerToken ? String(session.token).slice(-12) : "local";
   const normalizedValueId = valueId ? String(valueId).trim() : "";
 
-  const { data: records = [], isLoading, isError } = useQuery({
+  const { data: records = [], isLoading, isError, refetch } = useQuery({
     queryKey: [
       "cadastro-entity-select",
       entityName,
@@ -215,6 +226,18 @@ export default function CadastroEntitySelect(/** @type {any} */ {
     return [resolvedRemoteOption, ...options];
   }, [options, resolvedRemoteOption, sessionRevoked]);
 
+  const normalizedSearch = normalizeQuery(searchTerm);
+  const filteredOptions = useMemo(() => {
+    if (!normalizedSearch) return allOptions;
+    return allOptions.filter((opt) => {
+      const hay = normalizeQuery(`${opt.codigo || ""} ${opt.label || ""} ${opt.id || ""}`);
+      return hay.includes(normalizedSearch);
+    });
+  }, [allOptions, normalizedSearch]);
+  const hasEmptySearchResult = Boolean(
+    normalizedSearch && !sessionRevoked && !isLoading && !isError && filteredOptions.length === 0,
+  );
+
   const isLookingUpReference = needsOfficialLookup && (remoteFetching || (remotePending && !remoteFetched && !remoteError));
   const isReferenceUnavailable = Boolean(
     normalizedValueId && !matchedOption && !isLoading && !isLookingUpReference && contextoValido && !sessionRevoked && (remoteError || remoteFetched),
@@ -283,10 +306,16 @@ export default function CadastroEntitySelect(/** @type {any} */ {
       <Select
         value={currentSelectValue}
         onValueChange={handleChange}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSearchTerm("");
+          }
+        }}
         disabled={disabled || !contextoValido || sessionRevoked}
       >
         <SelectTrigger
           id={id}
+          aria-busy={isLoading || isLookingUpReference ? "true" : undefined}
           data-cadastro-select-entity={entityName}
           data-cadastro-select-state={selectState}
           data-cadastro-select-actor={actorKey}
@@ -299,12 +328,55 @@ export default function CadastroEntitySelect(/** @type {any} */ {
               ? "border-red-300 bg-red-50/50 text-red-900"
               : isReferenceUnavailable
                 ? "border-amber-400 bg-amber-50/50 text-amber-900"
-                : undefined
+                : isError
+                  ? "border-red-300 bg-red-50/30"
+                  : undefined
           }
         >
-          <SelectValue placeholder={resolvedPlaceholder} />
+          <span className="flex items-center gap-1.5 min-w-0 truncate">
+            {(isLoading || isLookingUpReference) && (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600 shrink-0" aria-hidden data-cadastro-select-spinner="true" />
+            )}
+            <SelectValue placeholder={resolvedPlaceholder} />
+          </span>
         </SelectTrigger>
         <SelectContent>
+          {!sessionRevoked && contextoValido && (
+            <div
+              className="sticky top-0 z-10 bg-white border-b border-slate-100 p-1.5 mb-1"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" aria-hidden />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value.slice(0, 80))}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Escape" && e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Tab") {
+                      e.stopPropagation();
+                    }
+                  }}
+                  placeholder={`Buscar por código ou nome (${entityName})...`}
+                  aria-label={`Buscar em ${entityName} por código ou descrição`}
+                  data-cadastro-select-search={entityName}
+                  className="w-full h-7 pl-7 pr-6 rounded border border-slate-200 bg-slate-50/70 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm("")}
+                    aria-label="Limpar busca do seletor"
+                    data-action="cadastro-select-clear-search-icon"
+                    className="absolute right-1.5 text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {unavailableSentinel && (
             <SelectItem value={unavailableSentinel}>
               {effectiveFallbackLabel
@@ -317,11 +389,28 @@ export default function CadastroEntitySelect(/** @type {any} */ {
               {effectiveFallbackLabel} (legado)
             </SelectItem>
           )}
-          {allOptions.map((opt) => (
+          {filteredOptions.map((opt) => (
             <SelectItem key={opt.id} value={opt.id}>
               {formatOptionDisplay(opt)}
             </SelectItem>
           ))}
+          {hasEmptySearchResult && (
+            <div
+              className="px-2 py-2 text-xs text-slate-600 flex items-center justify-between gap-2"
+              role="status"
+              data-cadastro-select-empty-search="true"
+            >
+              <span>Nenhum resultado para &quot;{searchTerm.trim()}&quot;.</span>
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                data-action="cadastro-select-clear-search"
+                className="text-sky-700 hover:underline font-medium shrink-0"
+              >
+                Limpar busca
+              </button>
+            </div>
+          )}
           {!sessionRevoked && !isLoading && !isError && allOptions.length === 0 && !legacySentinel && !unavailableSentinel && (
             <div className="px-2 py-1.5 text-xs text-slate-500">
               Cadastre em Cadastros Gerais ({entityName})
@@ -337,6 +426,24 @@ export default function CadastroEntitySelect(/** @type {any} */ {
         >
           Sessão revogada ou expirada. Faça login novamente para consultar Cadastros Gerais.
         </p>
+      )}
+      {isError && !sessionRevoked && !isLoading && (
+        <div
+          className="flex items-center justify-between gap-2 text-[11px] text-red-700"
+          role="alert"
+          data-cadastro-select-hint="erro"
+        >
+          <span>Erro ao carregar opções de {entityName}.</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            data-action="cadastro-select-retry"
+            className="inline-flex items-center gap-1 text-sky-700 hover:underline font-medium shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" aria-hidden />
+            Tentar novamente
+          </button>
+        </div>
       )}
       {isReferenceUnavailable && (
         <p
