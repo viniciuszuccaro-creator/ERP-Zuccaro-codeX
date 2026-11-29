@@ -3,6 +3,10 @@
  * Extração pura — sem entidade/tela paralela; só composição do Comercial existente.
  */
 
+import { matchesCentralPeriodFilter, matchesCentralResponsavelFilter } from './centralVendas360Flow.js';
+
+export { matchesCentralPeriodFilter, matchesCentralResponsavelFilter };
+
 export const CENTRAL_VENDAS360_TITLE = 'Central de Vendas360°';
 
 /** Situações da faixa — visão inicial = orçamentos em aberto. */
