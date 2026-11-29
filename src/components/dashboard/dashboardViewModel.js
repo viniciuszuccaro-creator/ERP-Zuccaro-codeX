@@ -152,31 +152,42 @@ export function buildDashboardViewModel(/** @type {any} */ {
   const isPartialDomain = (domainKey, isOfficialForDomain) =>
     !isOfficialForDomain && Boolean(amostrasLimitadas ? amostrasLimitadas[domainKey] : derived.amostraLimitada);
 
+  const pedidoResumoDenied = Boolean(q.pedidoResumoDenied);
+  const pedidoResumoFailed = Boolean(q.pedidoResumoError || q.pedidoResumoAuthLost);
+  const pedidoResumoLoading = Boolean(q.pedidoResumoPending);
+  const pedidosHasPermission = Boolean(p.comercial) && !pedidoResumoDenied;
+  const pedidosIsLoading = !officialPedidosActive && !pedidoResumoFailed && Boolean(
+    pedidoResumoLoading || (!q.pedidoResumoActive && q.pedidosPending),
+  );
+  const pedidosIsError = !officialPedidosActive && Boolean(
+    pedidoResumoFailed || (!q.pedidoResumoActive && q.pedidosError),
+  );
+
   const states = {
     vendas: resolveIndicatorState({
       hasContext: hasContextoAtivo,
-      hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
-      isError: !officialPedidosActive && Boolean(q.pedidosError),
-      value: totalVendas,
+      hasPermission: pedidosHasPermission,
+      isLoading: pedidosIsLoading,
+      isError: pedidosIsError,
+      value: pedidoResumoFailed ? null : totalVendas,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
       isAggregateOfficial: officialPedidosActive,
     }),
     pedidosPeriodo: resolveIndicatorState({
       hasContext: hasContextoAtivo,
-      hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
-      isError: !officialPedidosActive && Boolean(q.pedidosError),
-      value: pedidosPeriodoCount,
+      hasPermission: pedidosHasPermission,
+      isLoading: pedidosIsLoading,
+      isError: pedidosIsError,
+      value: pedidoResumoFailed ? null : pedidosPeriodoCount,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
       isAggregateOfficial: officialPedidosActive,
     }),
     ticketMedio: resolveIndicatorState({
       hasContext: hasContextoAtivo,
-      hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
-      isError: !officialPedidosActive && Boolean(q.pedidosError),
-      value: ticketMedio,
+      hasPermission: pedidosHasPermission,
+      isLoading: pedidosIsLoading,
+      isError: pedidosIsError,
+      value: pedidoResumoFailed ? null : ticketMedio,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
       isAggregateOfficial: officialPedidosActive,
     }),

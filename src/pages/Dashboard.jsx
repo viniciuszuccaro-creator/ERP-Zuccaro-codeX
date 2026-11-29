@@ -72,7 +72,11 @@ import QuickAccessModulesGrid from "@/components/dashboard/QuickAccessModulesGri
 import FinancialSummary from "@/components/dashboard/FinancialSummary";
 import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";
 import { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";
-import { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";
+import {
+  buildErpSessionFingerprint,
+  fetchOfficialPedidoResumo,
+  isErpSessionAlignedWithDashboardContext,
+} from "@/components/dashboard/dashboardPedidoResumoClient";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";
 import WidgetEstoqueCritico from "@/components/estoque/WidgetEstoqueCritico";
 const WidgetFechamentoPedidos = React.lazy(() => import("@/components/comercial/WidgetFechamentoPedidos"));
@@ -668,15 +672,30 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     if (typeof window === 'undefined') return undefined;
     const onContextChanged = () => {
       setHttpSessionEpoch((prev) => prev + 1);
-      queryClient.invalidateQueries({ queryKey: ['pedidos-resumo-oficial'] });
+      queryClient.cancelQueries({ queryKey: ['pedidos-resumo-oficial'] });
+      queryClient.removeQueries({ queryKey: ['pedidos-resumo-oficial'] });
     };
     window.addEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
     return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
   }, [queryClient]);
 
-  const erpSessionToken = readErpHttpSession()?.token || null;
+  const erpHttpSession = readErpHttpSession();
+  const hasAlignedHttpSession = isErpSessionAlignedWithDashboardContext(erpHttpSession, {
+    groupId,
+    empresaId: estaNoGrupo ? null : empresaId,
+    scopeType,
+  });
+  const hadHttpSessionRef = React.useRef(false);
+  if (erpHttpSession?.token) {
+    hadHttpSessionRef.current = true;
+  }
+  const pedidoResumoSessionRevoked = Boolean(hadHttpSessionRef.current && !erpHttpSession?.token);
+  const erpSessionFingerprint = buildErpSessionFingerprint(erpHttpSession);
+
   const {
     data: pedidoResumoOficial = null,
+    isError: pedidoResumoQueryError,
+    error: pedidoResumoFailure,
     isFetching: pedidoResumoFetching,
     isFetched: pedidoResumoFetched,
   } = useQuery({
@@ -684,10 +703,9 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       !aggregateOverride
       && hasContextoAtivo
       && canSeeComercial
-      && erpSessionToken
-      && (estaNoGrupo ? Boolean(groupId) : Boolean(empresaId)),
+      && hasAlignedHttpSession,
     ),
-    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken, httpSessionEpoch],
+    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionFingerprint],
     queryFn: async ({ signal }) => fetchOfficialPedidoResumo({
       groupId,
       empresaId: estaNoGrupo ? null : empresaId,
@@ -701,6 +719,29 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     refetchOnReconnect: false,
     retry: false,
   });
+
+  const pedidoResumoFailureStatus = /** @type {{ status?: number } | null} */ (pedidoResumoFailure)?.status ?? null;
+  const pedidoResumoDenied = Boolean(
+    hasAlignedHttpSession && pedidoResumoQueryError && pedidoResumoFailureStatus === 403,
+  );
+  const pedidoResumoAuthLost = Boolean(
+    pedidoResumoSessionRevoked
+    || (hasAlignedHttpSession && pedidoResumoQueryError && pedidoResumoFailureStatus === 401),
+  );
+  const pedidoResumoStaleContext = Boolean(
+    hasAlignedHttpSession
+    && pedidoResumoQueryError
+    && (pedidoResumoFailureStatus === 409 || pedidoResumoFailure?.name === 'AbortError'),
+  );
+  const pedidoResumoError = Boolean(
+    hasAlignedHttpSession
+    && pedidoResumoQueryError
+    && !pedidoResumoDenied
+    && !pedidoResumoStaleContext,
+  );
+  const effectivePedidoResumoOficial = hasAlignedHttpSession && !pedidoResumoQueryError
+    ? pedidoResumoOficial
+    : null;
 
   const dashboardViewModel = buildDashboardViewModel({
     hasContextoAtivo,
@@ -721,7 +762,13 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     queryStates: {
       pedidosPending: pedidosFetching && !pedidosFetched,
       pedidosError,
-      pedidoResumoPending: pedidoResumoFetching && !pedidoResumoFetched,
+      pedidoResumoActive: hasAlignedHttpSession,
+      pedidoResumoPending: hasAlignedHttpSession && (
+        (pedidoResumoFetching && !pedidoResumoFetched) || pedidoResumoStaleContext
+      ),
+      pedidoResumoError,
+      pedidoResumoDenied,
+      pedidoResumoAuthLost,
       contasReceberPending: contasReceberFetching && !contasReceberFetched,
       contasReceberError,
       contasPagarPending: contasPagarFetching && !contasPagarFetched,
@@ -771,7 +818,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       nfAutorizadas,
       cobrancasPagas,
     },
-    aggregatePayload: aggregateOverride || pedidoResumoOficial || null,
+    aggregatePayload: aggregateOverride || effectivePedidoResumoOficial || null,
   });
 
   const vmStates = dashboardViewModel.states;

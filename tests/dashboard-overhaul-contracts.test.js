@@ -20,6 +20,17 @@ import {
 } from "../src/components/lib/dashboardKpiPolicy.js";
 import { buildDashboardViewModel } from "../src/components/dashboard/dashboardViewModel.js";
 import {
+  buildErpSessionFingerprint,
+  fetchOfficialPedidoResumo,
+  isErpSessionAlignedWithDashboardContext,
+} from "../src/components/dashboard/dashboardPedidoResumoClient.js";
+import { httpApiClient } from "../src/api/httpApiClient.js";
+import {
+  clearErpHttpSession,
+  persistErpHttpSession,
+  switchErpHttpSessionEmpresa,
+} from "../src/api/erpHttpSession.js";
+import {
   matchesCentralPeriodFilter,
   matchesCentralResponsavelFilter,
   resolvePedidoFluxoSummary,
@@ -800,4 +811,246 @@ test("Comercial 360 resolvePedidoFluxoSummary diferencia Revenda vs Produção, 
   assert.equal(prodSummary.proximaAcao.allowed, false);
   assert.match(prodSummary.proximaAcao.blockedReason, /Produção/);
   assert.equal(matchesCentralPeriodFilter({ data_pedido: "2026-11-01" }, "todos"), true);
+});
+
+test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canônica (sem alterar httpApiClient global) e bloqueia nulos/A->B->A", async () => {
+  const GRP_UUID = "11111111-1111-4111-8111-111111111111";
+  const EMP_CPA_UUID = "22222222-2222-4222-8222-222222222222";
+  const EMP_3Z_UUID = "33333333-3333-4333-8333-333333333333";
+  const ACTOR_UUID = "44444444-4444-4444-8444-444444444444";
+
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: (k) => { store.delete(k); },
+    clear: () => { store.clear(); },
+  };
+  const prevStorage = globalThis.localStorage;
+  const prevWindow = globalThis.window;
+  const prevFetch = globalThis.fetch;
+  const eventTarget = new EventTarget();
+  Object.defineProperty(globalThis, "localStorage", { value: mockStorage, configurable: true, writable: true });
+  Object.defineProperty(globalThis, "window", {
+    value: {
+      localStorage: mockStorage,
+      addEventListener: eventTarget.addEventListener.bind(eventTarget),
+      removeEventListener: eventTarget.removeEventListener.bind(eventTarget),
+      dispatchEvent: eventTarget.dispatchEvent.bind(eventTarget),
+    },
+    configurable: true,
+    writable: true,
+  });
+
+  const sentCalls = [];
+  let fetchResponder = null;
+  globalThis.fetch = async (url, init = {}) => {
+    sentCalls.push({ url: String(url), headers: { ...(init.headers || {}) }, signal: init.signal });
+    return fetchResponder(String(url), init);
+  };
+
+  try {
+    const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+    persistErpHttpSession({
+      accessToken: "tok-synthetic-secret-value-never-in-key",
+      groupId: GRP_UUID,
+      empresaId: EMP_CPA_UUID,
+      actorId: ACTOR_UUID,
+      profileEmpresaId: null,
+      scopeType: "empresa",
+      expiresAt,
+      empresas: [
+        { id: EMP_CPA_UUID, group_id: GRP_UUID, razao_social: "CPA Matriz" },
+        { id: EMP_3Z_UUID, group_id: GRP_UUID, razao_social: "3Z Filial" },
+      ],
+    });
+
+    // Fingerprint nunca expõe o Bearer literal
+    const fp = buildErpSessionFingerprint({
+      token: "tok-synthetic-secret-value-never-in-key",
+      actorId: ACTOR_UUID,
+      groupId: GRP_UUID,
+      empresaId: EMP_CPA_UUID,
+      scopeType: "empresa",
+      expiresAt,
+    });
+    assert.ok(fp && !fp.includes("tok-synthetic-secret-value-never-in-key"));
+
+    // 1) httpApiClient global continua intocado (default getScope = () => ({}), 401 AUTH_REQUIRED sem fetch)
+    const callsBeforeGlobal = sentCalls.length;
+    await assert.rejects(
+      () => httpApiClient.pedidos.list({
+        limit: 1,
+        offset: 0,
+        incluirResumo: true,
+        periodoInicio: "2026-11-01T00:00:00.000-03:00",
+        periodoFim: "2026-12-01T00:00:00.000-03:00",
+        excluirCancelados: true,
+      }),
+      (err) => err?.status === 401 && err?.code === "AUTH_REQUIRED",
+    );
+    assert.equal(sentCalls.length, callsBeforeGlobal, "httpApiClient global deve preservar comportamento padrão");
+
+    // 2) Empresa CPA: chamada real enviada com Bearer + X-Group-Id + X-Empresa-Id e limit=1
+    fetchResponder = async (url) => {
+      const parsed = new URL(url, "http://same-origin.local");
+      return new Response(JSON.stringify({
+        data: [{ id: "ped-1" }],
+        meta: {
+          total: 201,
+          limit: 1,
+          offset: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            escopo: "empresa",
+            natureza: "valor_de_pedidos",
+            quantidade: 201,
+            valor_total: "251250.500000",
+            ticket_medio: "1250.002488",
+            excluir_cancelados: true,
+            periodo: {
+              inicio: parsed.searchParams.get("periodo_inicio"),
+              fim: parsed.searchParams.get("periodo_fim"),
+              fim_exclusivo: true,
+            },
+          },
+        },
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+
+    const empRes = await fetchOfficialPedidoResumo({
+      groupId: GRP_UUID,
+      empresaId: EMP_CPA_UUID,
+      scopeType: "empresa",
+      startDate: new Date("2026-11-01T12:00:00Z"),
+      endDate: new Date("2026-11-30T12:00:00Z"),
+    });
+    assert.equal(sentCalls.length, 1);
+    assert.equal(sentCalls[0].headers.Authorization, "Bearer tok-synthetic-secret-value-never-in-key");
+    assert.equal(sentCalls[0].headers["X-Group-Id"], GRP_UUID);
+    assert.equal(sentCalls[0].headers["X-Empresa-Id"], EMP_CPA_UUID);
+    assert.match(sentCalls[0].url, /limit=1/);
+    assert.match(sentCalls[0].url, /incluir_resumo=true/);
+    assert.equal(empRes.meta.resumo.quantidade, 201);
+    assert.equal(empRes.meta.resumo.valor_total, "251250.500000");
+
+    // 3) Grupo: modo somente_resumo com limit=0, offset=0, sem X-Empresa-Id e decomposição por empresa
+    switchErpHttpSessionEmpresa({ empresaId: null });
+    assert.equal(isErpSessionAlignedWithDashboardContext(
+      { token: "x", actorId: ACTOR_UUID, groupId: GRP_UUID, empresaId: null, scopeType: "grupo" },
+      { groupId: GRP_UUID, empresaId: null, scopeType: "grupo" },
+    ), true);
+    fetchResponder = async (url) => {
+      const parsed = new URL(url, "http://same-origin.local");
+      return new Response(JSON.stringify({
+        data: [],
+        meta: {
+          modo: "somente_resumo",
+          total: 201,
+          limit: 0,
+          offset: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            escopo: "grupo",
+            natureza: "valor_de_pedidos",
+            consistencia: "snapshot_unico",
+            quantidade: 201,
+            valor_total: "251250.500000",
+            ticket_medio: "1250.002488",
+            excluir_cancelados: true,
+            periodo: {
+              inicio: parsed.searchParams.get("periodo_inicio"),
+              fim: parsed.searchParams.get("periodo_fim"),
+              fim_exclusivo: true,
+            },
+            empresas: [
+              { empresa_id: EMP_CPA_UUID, quantidade: 120, valor_total: "170250.500000", ticket_medio: "1418.754167" },
+              { empresa_id: EMP_3Z_UUID, quantidade: 81, valor_total: "81000.000000", ticket_medio: "1000.000000" },
+            ],
+          },
+        },
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    const grpRes = await fetchOfficialPedidoResumo({
+      groupId: GRP_UUID,
+      empresaId: null,
+      scopeType: "grupo",
+      startDate: new Date("2026-11-01T12:00:00Z"),
+      endDate: new Date("2026-11-30T12:00:00Z"),
+    });
+    assert.equal(sentCalls.length, 2);
+    assert.equal(sentCalls[1].headers["X-Group-Id"], GRP_UUID);
+    assert.equal(sentCalls[1].headers["X-Empresa-Id"], undefined);
+    assert.match(sentCalls[1].url, /limit=0/);
+    assert.match(sentCalls[1].url, /offset=0/);
+    assert.equal(grpRes.meta.modo, "somente_resumo");
+    assert.deepEqual(grpRes.data, []);
+    assert.equal(grpRes.meta.resumo.empresas.length, 2);
+
+    // 4) Campos nulos no contrato -> 503 PEDIDO_RESUMO_UNAVAILABLE
+    switchErpHttpSessionEmpresa({ empresaId: EMP_CPA_UUID });
+    fetchResponder = async () => new Response(JSON.stringify({
+      data: [],
+      meta: { total: 10, limit: 1, offset: 0, resumo: { estado: "confirmado", quantidade: null, valor_total: null, ticket_medio: null } },
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    await assert.rejects(
+      () => fetchOfficialPedidoResumo({
+        groupId: GRP_UUID,
+        empresaId: EMP_CPA_UUID,
+        scopeType: "empresa",
+        startDate: new Date("2026-11-01T12:00:00Z"),
+        endDate: new Date("2026-11-30T12:00:00Z"),
+      }),
+      (err) => err?.status === 503 && err?.code === "PEDIDO_RESUMO_UNAVAILABLE",
+    );
+
+    // 5) CPA -> 3Z -> CPA (A->B->A) com resposta tardia rejeitada com 409 CONTEXT_CHANGED
+    let resolveLateCpa;
+    fetchResponder = (url) => new Promise((resolve) => {
+      const parsed = new URL(url, "http://same-origin.local");
+      resolveLateCpa = () => resolve(new Response(JSON.stringify({
+        data: [],
+        meta: {
+          total: 99,
+          limit: 1,
+          offset: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            escopo: "empresa",
+            natureza: "valor_de_pedidos",
+            quantidade: 99,
+            valor_total: "888888.000000",
+            ticket_medio: "8978.666667",
+            excluir_cancelados: true,
+            periodo: {
+              inicio: parsed.searchParams.get("periodo_inicio"),
+              fim: parsed.searchParams.get("periodo_fim"),
+              fim_exclusivo: true,
+            },
+          },
+        },
+      }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    });
+    const latePromise = fetchOfficialPedidoResumo({
+      groupId: GRP_UUID,
+      empresaId: EMP_CPA_UUID,
+      scopeType: "empresa",
+      startDate: new Date("2026-11-01T12:00:00Z"),
+      endDate: new Date("2026-11-30T12:00:00Z"),
+    });
+    // Troca A -> B -> A enquanto a primeira chamada está pendente
+    switchErpHttpSessionEmpresa({ empresaId: EMP_3Z_UUID });
+    switchErpHttpSessionEmpresa({ empresaId: EMP_CPA_UUID });
+    resolveLateCpa();
+    await assert.rejects(() => latePromise, (err) => err?.status === 409 && err?.code === "CONTEXT_CHANGED");
+
+    clearErpHttpSession();
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { value: prevStorage, configurable: true, writable: true });
+    Object.defineProperty(globalThis, "window", { value: prevWindow, configurable: true, writable: true });
+    globalThis.fetch = prevFetch;
+  }
 });

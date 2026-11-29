@@ -940,3 +940,694 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }
 });
+
+test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboardPedidoResumoClient -> createHttpApiClient -> pedidos.list -> window.fetch, sem aggregateOverride)", { timeout: 30000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), "Chrome existente necessario; nenhum browser sera instalado");
+
+  const bundle = await build({
+    stdin: {
+      loader: "jsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import { MemoryRouter } from 'react-router-dom';
+        import Dashboard from './src/pages/Dashboard.jsx';
+        import { __setDashboardTestScenario } from '@/components/lib/useContextoVisual';
+        import {
+          clearErpHttpSession,
+          HTTP_CONTEXT_CHANGED,
+          persistErpHttpSession,
+          switchErpHttpSessionEmpresa,
+        } from '@/api/erpHttpSession.js';
+
+        const GRP_UUID = '11111111-1111-4111-8111-111111111111';
+        const EMP_CPA_UUID = '22222222-2222-4222-8222-222222222222';
+        const EMP_3Z_UUID = '33333333-3333-4333-8333-333333333333';
+        const ACTOR_UUID = '44444444-4444-4444-8444-444444444444';
+        const SYNTH_TOKEN = 'tok-synthetic-mounted-dashboard-proof';
+
+        const origFetch = window.fetch.bind(window);
+        const sentPedidoFetches = [];
+        let pedidoFetchHandler = null;
+
+        window.fetch = async (input, init = {}) => {
+          const url = typeof input === 'string' ? input : (input && input.url ? input.url : String(input));
+          if (url.includes('/api/v1/pedidos')) {
+            const parsed = new URL(url, window.location.origin);
+            const headersObj = init && init.headers ? { ...init.headers } : {};
+            const entry = {
+              url,
+              pathname: parsed.pathname,
+              limit: parsed.searchParams.get('limit'),
+              offset: parsed.searchParams.get('offset'),
+              incluir_resumo: parsed.searchParams.get('incluir_resumo'),
+              excluir_cancelados: parsed.searchParams.get('excluir_cancelados'),
+              periodo_inicio: parsed.searchParams.get('periodo_inicio'),
+              periodo_fim: parsed.searchParams.get('periodo_fim'),
+              hasAuth: Boolean(headersObj.Authorization),
+              groupHeader: headersObj['X-Group-Id'] || null,
+              empresaHeader: headersObj['X-Empresa-Id'] || null,
+            };
+            sentPedidoFetches.push(entry);
+            if (!pedidoFetchHandler) {
+              return new Response(JSON.stringify({ error: { code: 'UNCONFIGURED_HANDLER' } }), {
+                status: 500,
+                headers: { 'Content-Type': 'application/json' },
+              });
+            }
+            return pedidoFetchHandler(entry, init);
+          }
+          return origFetch(input, init);
+        };
+
+        window.addEventListener('error', (event) => {
+          origFetch('/result', { method: 'POST', body: JSON.stringify({ error: event.message }) });
+        });
+
+        class CatchBoundary extends React.Component {
+          constructor(props) { super(props); this.state = { err: null }; }
+          static getDerivedStateFromError(err) { return { err }; }
+          componentDidCatch(err) { window.__renderError = String(err && err.stack || err); }
+          render() { return this.state.err ? <pre>{String(this.state.err)}</pre> : this.props.children; }
+        }
+
+        function TestHarness() {
+          const [version, setVersion] = useState(0);
+          const [ctxTick, setCtxTick] = useState(0);
+          const sharedClientRef = React.useRef(null);
+          if (!sharedClientRef.current) {
+            sharedClientRef.current = new QueryClient({
+              defaultOptions: { queries: { retry: false, gcTime: 0 } },
+            });
+          }
+          window.__remount = (scenario) => {
+            __setDashboardTestScenario(scenario);
+            sharedClientRef.current = new QueryClient({
+              defaultOptions: { queries: { retry: false, gcTime: 0 } },
+            });
+            setVersion((v) => v + 1);
+          };
+          window.__switchInPlace = (scenario) => {
+            __setDashboardTestScenario(scenario);
+            setCtxTick((t) => t + 1);
+          };
+          return (
+            <CatchBoundary>
+              <QueryClientProvider client={sharedClientRef.current}>
+                <MemoryRouter initialEntries={['/Dashboard']}>
+                  <Dashboard key={version} data-ctx-tick={ctxTick} />
+                </MemoryRouter>
+              </QueryClientProvider>
+            </CatchBoundary>
+          );
+        }
+
+        const rootEl = document.querySelector('#root');
+        createRoot(rootEl).render(<TestHarness />);
+
+        const wait = async (predicate, label) => {
+          for (let i = 0; i < 120; i++) {
+            if (predicate()) return;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          const chip = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+          const state = chip ? chip.getAttribute('data-indicator-state') : 'NO_CHIP';
+          throw new Error('Timeout waiting for: ' + label + ' | state=' + state + ' | text=' + (rootEl.textContent || '').slice(0, 320));
+        };
+
+        const makeJson = (body, status = 200) => new Response(JSON.stringify(body), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        });
+
+        const makeOfficialEmpresaBody = (entry, { quantidade, valorTotal, ticketMedio }) => ({
+          data: quantidade > 0 ? [{ id: 'ped-synthetic-1' }] : [],
+          meta: {
+            total: quantidade,
+            limit: 1,
+            offset: 0,
+            resumo: {
+              estado: 'confirmado',
+              fonte: 'Pedido',
+              escopo: 'empresa',
+              natureza: 'valor_de_pedidos',
+              quantidade,
+              valor_total: valorTotal,
+              ticket_medio: ticketMedio,
+              excluir_cancelados: true,
+              periodo: {
+                inicio: entry.periodo_inicio,
+                fim: entry.periodo_fim,
+                fim_exclusivo: true,
+              },
+            },
+          },
+        });
+
+        const empresasList = [
+          { id: EMP_CPA_UUID, group_id: GRP_UUID, nome_fantasia: 'CPA Matriz', razao_social: 'CPA Matriz' },
+          { id: EMP_3Z_UUID, group_id: GRP_UUID, nome_fantasia: '3Z Filial', razao_social: '3Z Filial' },
+        ];
+
+        const baseScenario = (overrides = {}) => ({
+          contexto: 'empresa',
+          grupoAtual: { id: GRP_UUID, nome_do_grupo: 'Grupo CPA Sintetico' },
+          empresaAtual: { id: EMP_CPA_UUID, group_id: GRP_UUID, nome_fantasia: 'CPA Matriz' },
+          empresasDoGrupo: empresasList,
+          permissions: { all: true },
+          data: {
+            Pedido: Array.from({ length: 200 }, (_, i) => ({
+              id: 'ped-cpa-' + i,
+              empresa_id: EMP_CPA_UUID,
+              data_pedido: new Date().toISOString().slice(0, 10),
+              valor_total: 100,
+              status: 'Aprovado',
+            })),
+            ContaReceber: Array.from({ length: 200 }, (_, i) => ({
+              id: 'cr-cpa-' + i,
+              empresa_id: EMP_CPA_UUID,
+              valor: 50,
+              status: 'Pendente',
+              data_vencimento: new Date().toISOString().slice(0, 10),
+            })),
+            ContaPagar: [],
+            NotaFiscal: [],
+            Cliente: [],
+            Entrega: [],
+            OrdemProducao: [],
+            Oportunidade: [],
+            Produto: [],
+          },
+          counts: { Pedido: 201, Cliente: 20, Produto: 15, Fornecedor: 5 },
+          ...overrides,
+        });
+
+        async function run() {
+          await wait(() => typeof window.__remount === 'function', 'harness ready');
+          const results = {};
+          const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+
+          // 1) EMPRESA CPA (201 pedidos via HTTP real -> Oficial; Financeiro continua Parcial com 200)
+          persistErpHttpSession({
+            accessToken: SYNTH_TOKEN,
+            groupId: GRP_UUID,
+            empresaId: EMP_CPA_UUID,
+            actorId: ACTOR_UUID,
+            profileEmpresaId: null,
+            scopeType: 'empresa',
+            expiresAt,
+            empresas: empresasList,
+          });
+          pedidoFetchHandler = async (entry) => makeJson(makeOfficialEmpresaBody(entry, {
+            quantidade: 201,
+            valorTotal: '251250.500000',
+            ticketMedio: '1250.002488',
+          }));
+          window.__remount(baseScenario());
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            const cr = rootEl.querySelector('[data-kpi-key="contas_receber"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'ok'
+              && /251\.250,50/.test(vendas.textContent || '')
+              && cr && cr.getAttribute('data-indicator-state') === 'parcial';
+          }, 'empresa CPA official HTTP');
+          results.empresaCpa = {
+            fetchCount: sentPedidoFetches.length,
+            lastFetch: sentPedidoFetches[sentPedidoFetches.length - 1],
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+            pedidosText: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]').textContent,
+            financeiroState: rootEl.querySelector('[data-kpi-key="contas_receber"]').getAttribute('data-indicator-state'),
+          };
+
+          // 2) GRUPO CPA (somente_resumo: limit=0, offset=0, data:[], sem X-Empresa-Id, decomposição por Empresa)
+          switchErpHttpSessionEmpresa({ empresaId: null });
+          pedidoFetchHandler = async (entry) => makeJson({
+            data: [],
+            meta: {
+              modo: 'somente_resumo',
+              total: 201,
+              limit: 0,
+              offset: 0,
+              resumo: {
+                estado: 'confirmado',
+                fonte: 'Pedido',
+                escopo: 'grupo',
+                natureza: 'valor_de_pedidos',
+                consistencia: 'snapshot_unico',
+                quantidade: 201,
+                valor_total: '251250.500000',
+                ticket_medio: '1250.002488',
+                excluir_cancelados: true,
+                periodo: {
+                  inicio: entry.periodo_inicio,
+                  fim: entry.periodo_fim,
+                  fim_exclusivo: true,
+                },
+                empresas: [
+                  { empresa_id: EMP_CPA_UUID, quantidade: 120, valor_total: '170250.500000', ticket_medio: '1418.754167' },
+                  { empresa_id: EMP_3Z_UUID, quantidade: 81, valor_total: '81000.000000', ticket_medio: '1000.000000' },
+                ],
+              },
+            },
+          });
+          window.__remount(baseScenario({ contexto: 'grupo', empresaAtual: null }));
+          await wait(() => {
+            const decomp = rootEl.querySelector('[data-block="dashboard-grupo-pedidos-decomposicao"]');
+            return decomp && /CPA Matriz/.test(decomp.textContent || '') && /3Z Filial/.test(decomp.textContent || '');
+          }, 'grupo somente_resumo decomposition');
+          results.grupo = {
+            lastFetch: sentPedidoFetches[sentPedidoFetches.length - 1],
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+            decompText: rootEl.querySelector('[data-block="dashboard-grupo-pedidos-decomposicao"]').textContent,
+          };
+
+          // 3) EMPRESA 3Z (zero confirmado oficial)
+          switchErpHttpSessionEmpresa({ empresaId: EMP_3Z_UUID });
+          pedidoFetchHandler = async (entry) => makeJson(makeOfficialEmpresaBody(entry, {
+            quantidade: 0,
+            valorTotal: '0.000000',
+            ticketMedio: '0.000000',
+          }));
+          window.__remount(baseScenario({
+            empresaAtual: { id: EMP_3Z_UUID, group_id: GRP_UUID, nome_fantasia: '3Z Filial' },
+            data: { Pedido: [], ContaReceber: [], ContaPagar: [], NotaFiscal: [], Cliente: [], Entrega: [], OrdemProducao: [], Oportunidade: [], Produto: [] },
+            counts: { Pedido: 0, Cliente: 0, Produto: 0, Fornecedor: 0 },
+          }));
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'zero_confirmado';
+          }, 'empresa 3Z zero confirmado');
+          results.empresa3z = {
+            lastFetch: sentPedidoFetches[sentPedidoFetches.length - 1],
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+          };
+
+          // 4) CAMPOS NULOS NO CONTRATO (503 PEDIDO_RESUMO_UNAVAILABLE -> Indisponível, nunca R$ 0,00)
+          switchErpHttpSessionEmpresa({ empresaId: EMP_CPA_UUID });
+          pedidoFetchHandler = async () => makeJson({
+            data: [],
+            meta: {
+              total: 10,
+              limit: 1,
+              offset: 0,
+              resumo: {
+                estado: 'confirmado',
+                fonte: 'Pedido',
+                escopo: 'empresa',
+                natureza: 'valor_de_pedidos',
+                quantidade: null,
+                valor_total: null,
+                ticket_medio: null,
+              },
+            },
+          });
+          window.__remount(baseScenario({
+            data: { Pedido: [], ContaReceber: [], ContaPagar: [], NotaFiscal: [], Cliente: [], Entrega: [], OrdemProducao: [], Oportunidade: [], Produto: [] },
+          }));
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'erro';
+          }, 'campos nulos indisponivel');
+          results.camposNulos = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+            pedidosState: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]').getAttribute('data-indicator-state'),
+          };
+
+          // 5) HTTP 403 FORBIDDEN -> Sem acesso
+          pedidoFetchHandler = async () => makeJson({ error: { code: 'FORBIDDEN', message: 'Sem permissão para Pedidos' } }, 403);
+          window.__remount(baseScenario());
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'sem_acesso';
+          }, 'http 403 sem acesso');
+          results.http403 = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+          };
+
+          // 6) PERFIL RESTRITO (sem permissão Comercial -> 0 fetches para /api/v1/pedidos + Sem acesso)
+          const fetchesBeforeRestricted = sentPedidoFetches.length;
+          window.__remount(baseScenario({
+            permissions: { all: false, allowed: ['Dashboard', 'Financeiro'] },
+          }));
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'sem_acesso';
+          }, 'perfil restrito sem acesso');
+          results.perfilRestrito = {
+            fetchesDelta: sentPedidoFetches.length - fetchesBeforeRestricted,
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+          };
+
+          // 7) CPA -> 3Z -> CPA (A -> B -> A) com resposta HTTP tardia da primeira CPA
+          let resolveLateCpa1 = null;
+          let cpaCallIndex = 0;
+          pedidoFetchHandler = (entry) => {
+            if (entry.empresaHeader === EMP_CPA_UUID) {
+              cpaCallIndex += 1;
+              if (cpaCallIndex === 1) {
+                return new Promise((resolve) => {
+                  resolveLateCpa1 = () => resolve(makeJson(makeOfficialEmpresaBody(entry, {
+                    quantidade: 99,
+                    valorTotal: '888888.000000',
+                    ticketMedio: '8978.666667',
+                  })));
+                });
+              }
+              return Promise.resolve(makeJson(makeOfficialEmpresaBody(entry, {
+                quantidade: 10,
+                valorTotal: '55555.000000',
+                ticketMedio: '5555.500000',
+              })));
+            }
+            return Promise.resolve(makeJson(makeOfficialEmpresaBody(entry, {
+              quantidade: 7,
+              valorTotal: '7777.000000',
+              ticketMedio: '1111.000000',
+            })));
+          };
+          window.__remount(baseScenario());
+          await wait(() => typeof resolveLateCpa1 === 'function', 'CPA #1 HTTP request in flight');
+
+          // Troca in-place CPA -> 3Z (dispara HTTP_CONTEXT_CHANGED e aborta CPA #1)
+          switchErpHttpSessionEmpresa({ empresaId: EMP_3Z_UUID });
+          window.__switchInPlace(baseScenario({
+            empresaAtual: { id: EMP_3Z_UUID, group_id: GRP_UUID, nome_fantasia: '3Z Filial' },
+          }));
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && /7\.777/.test(vendas.textContent || '');
+          }, '3Z official loaded during A->B->A');
+
+          // Troca in-place 3Z -> CPA #2 (dispara HTTP_CONTEXT_CHANGED)
+          switchErpHttpSessionEmpresa({ empresaId: EMP_CPA_UUID });
+          window.__switchInPlace(baseScenario());
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && /55\.555/.test(vendas.textContent || '');
+          }, 'CPA #2 official loaded');
+
+          // Agora libera resposta tardia de CPA #1 (888.888,00) -> rejeitada com 409 CONTEXT_CHANGED
+          resolveLateCpa1();
+          await new Promise((r) => setTimeout(r, 150));
+          results.abaTardia = {
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+          };
+
+          // 8) REVOGAÇÃO DA SESSÃO HTTP EM RUNTIME (clearErpHttpSession + HTTP_CONTEXT_CHANGED)
+          clearErpHttpSession();
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'erro';
+          }, 'revogacao sessao HTTP em runtime');
+          results.revogacaoSessao = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+          };
+
+          // 9) 201 ELEGÍVEIS COM PÁGINA DE 200 SEM SESSÃO OFICIAL -> PARCIAL (nunca ok)
+          window.__remount(baseScenario());
+          await wait(() => {
+            const vendas = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return vendas && vendas.getAttribute('data-indicator-state') === 'parcial';
+          }, '201 elegiveis com pagina de 200 sem resumo oficial -> parcial');
+          results.parcial201 = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
+          };
+
+          await origFetch('/result', { method: 'POST', body: JSON.stringify(results) });
+        }
+        run().catch((err) => origFetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err && err.stack || err) }) }));
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    jsx: "automatic",
+    alias: { "@": join(process.cwd(), "src") },
+    define: { "process.env.NODE_ENV": '"test"' },
+    plugins: [
+      {
+        name: "dashboard-real-http-mocks",
+        setup(b) {
+          const modules = {
+            context: `
+              let current = {
+                contexto: 'empresa',
+                grupoAtual: null,
+                empresaAtual: null,
+                empresasDoGrupo: [],
+                permissions: { all: true },
+                data: {},
+                counts: {},
+              };
+              const listeners = new Set();
+              export function __setDashboardTestScenario(next) {
+                current = next;
+                listeners.forEach((fn) => fn());
+              }
+              export function __getDashboardTestScenario() { return current; }
+              import React from 'react';
+              export function useContextoVisual() {
+                const [, setTick] = React.useState(0);
+                React.useEffect(() => {
+                  const fn = () => setTick((t) => t + 1);
+                  listeners.add(fn);
+                  return () => listeners.delete(fn);
+                }, []);
+                const s = current;
+                return {
+                  contexto: s.contexto,
+                  grupoAtual: s.grupoAtual,
+                  empresaAtual: s.empresaAtual,
+                  empresasDoGrupo: s.empresasDoGrupo || [],
+                  estaNoGrupo: s.contexto === 'grupo',
+                  trocarParaEmpresa: () => {},
+                  getFiltroContexto: (campo = 'empresa_id') => {
+                    if (s.contexto === 'grupo' && s.grupoAtual?.id) return { group_id: s.grupoAtual.id };
+                    if (s.empresaAtual?.id) return { group_id: s.grupoAtual?.id, [campo]: s.empresaAtual.id };
+                    return {};
+                  },
+                  filterInContext: async (entityName) => s.data?.[entityName] || [],
+                  createInContext: async () => ({}),
+                };
+              }
+              export default useContextoVisual;
+            `,
+            permissions: `
+              import { __getDashboardTestScenario } from '@/components/lib/useContextoVisual';
+              export function usePermissions() {
+                const s = __getDashboardTestScenario();
+                const all = s.permissions?.all !== false;
+                const allowed = new Set(s.permissions?.allowed || []);
+                return {
+                  user: { id: 'synthetic-user' },
+                  isLoading: false,
+                  isAdmin: () => all,
+                  hasPermission: (mod) => all || allowed.has(mod),
+                };
+              }
+              export default usePermissions;
+            `,
+            base44: `
+              import { __getDashboardTestScenario } from '@/components/lib/useContextoVisual';
+              export const isHttpBackendMode = false;
+              export const isApiKeyMode = false;
+              export const isLocalOnlyMode = false;
+              export const localApiUser = null;
+              export const base44 = {
+                functions: {
+                  async invoke(fn, payload) {
+                    const s = __getDashboardTestScenario();
+                    if (fn === 'entityGuard') {
+                      const all = s.permissions?.all !== false;
+                      const allowedSet = new Set(s.permissions?.allowed || []);
+                      const ok = all || allowedSet.has(payload?.module);
+                      return { data: { allowed: ok } };
+                    }
+                    if (fn === 'entityListSorted') {
+                      const rows = s.data?.[payload?.entityName] || [];
+                      return { data: rows };
+                    }
+                    if (fn === 'countEntities') {
+                      return { data: { count: s.counts?.[payload?.entityName] ?? 0 } };
+                    }
+                    return { data: {} };
+                  },
+                },
+                entities: {},
+              };
+            `,
+            widget: `import React from 'react'; export default function WidgetStub() { return <div data-testid="widget-stub" />; }`,
+            recharts: `
+              import React from 'react';
+              const Box = ({ children }) => <div>{children}</div>;
+              export const ResponsiveContainer = Box;
+              export const BarChart = Box;
+              export const Bar = () => null;
+              export const AreaChart = Box;
+              export const Area = () => null;
+              export const LineChart = Box;
+              export const Line = () => null;
+              export const PieChart = Box;
+              export const Pie = () => null;
+              export const Cell = () => null;
+              export const XAxis = () => null;
+              export const YAxis = () => null;
+              export const CartesianGrid = () => null;
+              export const Tooltip = () => null;
+              export const Legend = () => null;
+            `,
+            toast: `export const useToast = () => ({ toast: () => {} });`,
+            user: `export const useUser = () => ({ user: { id: 'synthetic-user', full_name: 'Operador Sintetico', email: 'sintetico@exemplo.local' } });`,
+            emptyCss: `export default {};`,
+          };
+
+          b.onResolve({ filter: /\.css$/ }, () => ({ namespace: "dash-real", path: "emptyCss" }));
+          b.onResolve({ filter: /^recharts$/ }, () => ({ namespace: "dash-real", path: "recharts" }));
+          b.onResolve(
+            { filter: /(?:^|\/)(useContextoVisual|usePermissions|UserContext|base44Client|use-toast|WidgetFechamentoPedidos|CentralAcoesRapidas|PainelOperacoes3D|DashboardFinanceiroMestre|DashboardBI|DashboardVendas|DashboardLogistico|DashboardProducao|DashboardOperacionalBI|DashboardExecutivo)(?:\.[\w]+)?$/ },
+            ({ path }) => {
+              const name = path.split("/").pop().split(".")[0];
+              const map = {
+                useContextoVisual: "context",
+                usePermissions: "permissions",
+                UserContext: "user",
+                base44Client: "base44",
+                "use-toast": "toast",
+                WidgetFechamentoPedidos: "widget",
+                CentralAcoesRapidas: "widget",
+                PainelOperacoes3D: "widget",
+                DashboardFinanceiroMestre: "widget",
+                DashboardBI: "widget",
+                DashboardVendas: "widget",
+                DashboardLogistico: "widget",
+                DashboardProducao: "widget",
+                DashboardOperacionalBI: "widget",
+                DashboardExecutivo: "widget",
+              };
+              return { namespace: "dash-real", path: map[name] };
+            },
+          );
+          b.onLoad({ filter: /.*/, namespace: "dash-real" }, ({ path }) => ({
+            contents: modules[path],
+            loader: "jsx",
+            resolveDir: process.cwd(),
+          }));
+        },
+      },
+    ],
+  });
+
+  let finish;
+  const done = new Promise((resolve) => { finish = resolve; });
+  const js = bundle.outputFiles[0].text;
+  const server = createServer((req, res) => {
+    if (req.method === "POST" && req.url === "/result") {
+      const chunks = [];
+      req.on("data", (c) => chunks.push(c));
+      req.on("end", () => {
+        res.end("ok");
+        finish(JSON.parse(Buffer.concat(chunks).toString()));
+      });
+      return;
+    }
+    if (req.url === "/app.js") {
+      res.writeHead(200, { "content-type": "application/javascript" });
+      res.end(js);
+      return;
+    }
+    res.writeHead(200, { "content-type": "text/html" });
+    res.end('<!doctype html><html><body><div id="root"></div><script src="/app.js"></script></body></html>');
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const profile = await mkdtemp(join(tmpdir(), "erp-dashboard-real-http-"));
+  const child = spawn(
+    binary,
+    ["--headless=new", "--no-sandbox", "--disable-gpu", `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/`],
+    { stdio: ["ignore", "pipe", "pipe"] },
+  );
+  const timer = setTimeout(() => finish({ error: "Chrome timeout (real HTTP Dashboard test)" }), 25000);
+
+  try {
+    const res = await done;
+    assert.equal(res.error, undefined, `Erro no browser real HTTP: ${res.error}`);
+
+    // 1) Empresa CPA enviou fetch real para /api/v1/pedidos com Bearer + X-Group-Id + X-Empresa-Id
+    assert.ok(res.empresaCpa.fetchCount >= 1, "Deve ter enviado chamada HTTP real");
+    assert.equal(res.empresaCpa.lastFetch.hasAuth, true);
+    assert.equal(res.empresaCpa.lastFetch.groupHeader, "11111111-1111-4111-8111-111111111111");
+    assert.equal(res.empresaCpa.lastFetch.empresaHeader, "22222222-2222-4222-8222-222222222222");
+    assert.equal(res.empresaCpa.lastFetch.limit, "1");
+    assert.equal(res.empresaCpa.lastFetch.incluir_resumo, "true");
+    assert.equal(res.empresaCpa.vendasState, "ok");
+    assert.match(res.empresaCpa.vendasText, /251\.250,50/);
+    assert.match(res.empresaCpa.pedidosText, /201/);
+    assert.equal(res.empresaCpa.financeiroState, "parcial");
+
+    // 2) Grupo enviou somente_resumo (limit=0, offset=0, sem X-Empresa-Id) e renderizou decomposição
+    assert.equal(res.grupo.lastFetch.limit, "0");
+    assert.equal(res.grupo.lastFetch.offset, "0");
+    assert.equal(res.grupo.lastFetch.empresaHeader, null);
+    assert.equal(res.grupo.vendasState, "ok");
+    assert.match(res.grupo.vendasText, /251\.250,50/);
+    assert.match(res.grupo.decompText, /CPA Matriz/);
+    assert.match(res.grupo.decompText, /3Z Filial/);
+
+    // 3) 3Z zero confirmado
+    assert.equal(res.empresa3z.lastFetch.empresaHeader, "33333333-3333-4333-8333-333333333333");
+    assert.equal(res.empresa3z.vendasState, "zero_confirmado");
+    assert.match(res.empresa3z.vendasText, /0,00/);
+
+    // 4) Campos nulos -> 503 -> Indisponível (nunca R$ 0,00)
+    assert.equal(res.camposNulos.vendasState, "erro");
+    assert.match(res.camposNulos.vendasText, /Indisponível/);
+    assert.doesNotMatch(res.camposNulos.vendasText, /R\$\s*0,00/);
+    assert.equal(res.camposNulos.pedidosState, "erro");
+
+    // 5) HTTP 403 -> Sem acesso
+    assert.equal(res.http403.vendasState, "sem_acesso");
+    assert.match(res.http403.vendasText, /Sem acesso/);
+
+    // 6) Perfil restrito -> 0 fetches HTTP + Sem acesso
+    assert.equal(res.perfilRestrito.fetchesDelta, 0);
+    assert.equal(res.perfilRestrito.vendasState, "sem_acesso");
+
+    // 7) CPA -> 3Z -> CPA (A->B->A) com resposta tardia rejeitada
+    assert.match(res.abaTardia.vendasText, /55\.555/);
+    assert.doesNotMatch(res.abaTardia.vendasText, /888\.888/);
+
+    // 8) Revogação da sessão HTTP em runtime purga valor anterior imediatamente
+    assert.equal(res.revogacaoSessao.vendasState, "erro");
+    assert.match(res.revogacaoSessao.vendasText, /Indisponível/);
+    assert.doesNotMatch(res.revogacaoSessao.vendasText, /55\.555/);
+
+    // 9) 201 elegíveis com página de 200 sem sessão oficial -> Parcial
+    assert.equal(res.parcial201.vendasState, "parcial");
+    assert.match(res.parcial201.vendasText, /Parcial/);
+
+    t.diagnostic("Real HTTP mounted Dashboard test passed: Empresa 201, Grupo somente_resumo, 3Z zero, nulos 503, 403, restrito, A->B->A, revogacao sessao, 201/200 parcial");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});
