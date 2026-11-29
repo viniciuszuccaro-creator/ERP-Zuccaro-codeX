@@ -349,11 +349,25 @@ export function buildCentralPendencias({
 } = {}) {
   const items = [];
   if (selectedDocument && selectedDocument.id) {
+    const responsavelDoc = String(
+      selectedDocument.responsavel_nome
+      || selectedDocument.vendedor_nome
+      || selectedDocument.vendedor
+      || selectedDocument.responsavel
+      || '',
+    ).trim() || null;
+    const etapaDoc = kind === 'pedido'
+      ? (PEDIDO_STATUS_LABELS[String(selectedDocument.status || '').toUpperCase()] || String(selectedDocument.status || '').trim() || 'Pedido')
+      : 'Orçamento';
+
     if (!selectedDocument.condicao_pagamento_id) {
       items.push({
         id: 'condicao_pagamento',
         severity: 'warning',
         label: 'Condição de pagamento pendente no documento selecionado',
+        motivo: 'Condição de pagamento não informada no documento selecionado',
+        etapa: etapaDoc,
+        responsavel: responsavelDoc,
         actionLabel: kind === 'orcamento' ? 'Revisar orçamento' : 'Revisar pedido',
         targetSituacao: null,
       });
@@ -367,6 +381,9 @@ export function buildCentralPendencias({
         id: 'local_entrega',
         severity: 'warning',
         label: 'Local operacional de ENTREGA ainda não vinculado',
+        motivo: 'Pedido de ENTREGA sem local operacional vinculado',
+        etapa: etapaDoc,
+        responsavel: responsavelDoc,
         actionLabel: 'Editar pedido',
         targetSituacao: null,
       });
@@ -378,6 +395,9 @@ export function buildCentralPendencias({
           id: 'proximo_passo',
           severity: 'info',
           label: `Próxima etapa disponível: ${PEDIDO_STATUS_LABELS[next] || next}`,
+          motivo: `Avançar pedido da etapa ${etapaDoc} para ${PEDIDO_STATUS_LABELS[next] || next}`,
+          etapa: etapaDoc,
+          responsavel: responsavelDoc,
           actionLabel: 'Abrir detalhe',
           targetSituacao: null,
         });
@@ -389,6 +409,9 @@ export function buildCentralPendencias({
       id: 'fila_vencidos',
       severity: 'neutral',
       label: 'Conferir orçamentos vencidos',
+      motivo: 'Orçamentos com validade vencida na fila comercial',
+      etapa: 'Orçamento',
+      responsavel: null,
       actionLabel: 'Ver Vencidos',
       targetSituacao: 'VENCIDOS',
     });
@@ -398,6 +421,9 @@ export function buildCentralPendencias({
       id: 'fila_producao',
       severity: 'neutral',
       label: 'Acompanhar fila em produção',
+      motivo: 'Pedidos aguardando conclusão ou apontamento em Produção',
+      etapa: 'Produção',
+      responsavel: null,
       actionLabel: 'Ver Produção',
       targetSituacao: 'PRODUCAO',
     });
@@ -405,6 +431,9 @@ export function buildCentralPendencias({
       id: 'fila_entrega',
       severity: 'neutral',
       label: 'Pedidos prontos para entrega',
+      motivo: 'Pedidos aguardando separação, conferência ou saída na Expedição',
+      etapa: 'Expedição',
+      responsavel: null,
       actionLabel: 'Ver Entrega',
       targetSituacao: 'ENTREGA',
     });

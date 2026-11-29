@@ -572,6 +572,9 @@ export default function CentralVendas360Shell({
                 setSelectedClienteId(null);
               }}
               data-pendencia-id={item.id}
+              data-pendencia-etapa={item.etapa || ''}
+              data-pendencia-responsavel={item.responsavel || ''}
+              title={item.motivo || item.label}
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition ${
                 item.severity === 'warning'
                   ? 'border-amber-200 bg-amber-50 text-amber-900'
@@ -581,6 +584,12 @@ export default function CentralVendas360Shell({
               } ${item.targetSituacao ? 'cursor-pointer' : 'cursor-default'}`}
             >
               <span>{item.label}</span>
+              {item.etapa && (
+                <span className="text-[10px] text-slate-500">· {item.etapa}</span>
+              )}
+              {item.responsavel && (
+                <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
+              )}
               {item.targetSituacao && (
                 <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
               )}

@@ -154,10 +154,46 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
           }, 'remote_id resolved');
 
           const trigger1 = rootEl.querySelector('[data-cadastro-select-entity="Cargo"]');
+          // Abre o seletor via teclado, fecha com Escape e reabre confirmando preservação do ID/código oficial (sem sequestro por C-001)
+          trigger1.focus();
+          trigger1.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+          await wait(() => Boolean(document.querySelector('[role="listbox"]')), 'select listbox open');
+          const listboxItemsText = document.querySelector('[role="listbox"]')?.textContent || '';
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await wait(() => !document.querySelector('[role="listbox"]'), 'select listbox closed');
+          trigger1.focus();
+          trigger1.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+          await wait(() => Boolean(document.querySelector('[role="listbox"]')), 'select listbox reopened');
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await wait(() => !document.querySelector('[role="listbox"]'), 'select listbox closed again');
+
           results.selectRemoteId = {
             state: trigger1?.getAttribute('data-cadastro-select-state'),
             resolved: trigger1?.getAttribute('data-cadastro-select-resolved'),
             text: trigger1?.textContent || '',
+            reopenedPreservesRemote: listboxItemsText.includes('C-205 — Analista Fiscal'),
+          };
+
+          // 1b) CadastroEntitySelect: lista vazia (busca vazia) abre e mostra aviso orientativo sem erro
+          window.__mountSelect({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            pageData: { Cargo: [] },
+            remoteById: {},
+          }, { valueId: '', valueLabel: '' });
+          await wait(() => rootEl.querySelector('[data-cadastro-select-entity="Cargo"]')?.getAttribute('data-cadastro-select-state') === 'vazio', 'empty select state');
+          const emptyTrigger = rootEl.querySelector('[data-cadastro-select-entity="Cargo"]');
+          emptyTrigger.focus();
+          emptyTrigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+          await wait(() => Boolean(document.querySelector('[role="listbox"]')), 'empty listbox open');
+          const emptyListboxText = document.querySelector('[role="listbox"]')?.textContent || '';
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await wait(() => !document.querySelector('[role="listbox"]'), 'empty listbox closed');
+          results.selectEmpty = {
+            state: emptyTrigger?.getAttribute('data-cadastro-select-state'),
+            emptyHintShown: emptyListboxText.includes('Cadastre em Cadastros Gerais (Cargo)'),
           };
 
           // 2) CadastroEntitySelect: referencia indisponivel (ID inexistente / bloqueado no escopo)
@@ -341,6 +377,9 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             estadoOperacional: dialogProximaAcao?.getAttribute('data-estado-operacional'),
             proximaAcaoText: dialogProximaAcao?.textContent || '',
             hasPendencias: Boolean(rootEl.querySelector('[data-block="central360-pendencias"]')),
+            pendenciasText: rootEl.querySelector('[data-block="central360-pendencias"]')?.textContent || '',
+            pendenciasEtapa: rootEl.querySelector('[data-pendencia-etapa]')?.getAttribute('data-pendencia-etapa') || null,
+            pendenciasResponsavel: rootEl.querySelector('[data-pendencia-responsavel]')?.getAttribute('data-pendencia-responsavel') || null,
             hasEmpresaFilter: Boolean(rootEl.querySelector('[data-action="central360-filtro-empresa"]')),
             navCalls: window.__getNavCalls(),
             preservedSearch: rootEl.querySelector('[data-block="central360-pesquisa-universal"] input')?.value,
@@ -571,11 +610,14 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     const res = await report;
     assert.equal(res.error, undefined, JSON.stringify(res));
 
-    // 1) ID fora da pagina resolvido por getInContext oficial (sem sequestro por homonimo C-001)
+    // 1) ID fora da pagina resolvido por getInContext oficial (sem sequestro por homonimo C-001) + teclado abrir/fechar/reabrir + busca/lista vazia
     assert.equal(res.selectRemoteId.state, "ok");
     assert.equal(res.selectRemoteId.resolved, "remote_id");
+    assert.equal(res.selectRemoteId.reopenedPreservesRemote, true);
     assert.match(res.selectRemoteId.text, /C-205 — Analista Fiscal/);
     assert.doesNotMatch(res.selectRemoteId.text, /C-001/);
+    assert.equal(res.selectEmpty.state, "vazio");
+    assert.equal(res.selectEmpty.emptyHintShown, true);
 
     // 2) Referencia indisponivel mostra estado claro e preserva ID
     assert.equal(res.selectUnavailable.state, "referencia_indisponivel");
@@ -597,6 +639,9 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     assert.equal(res.comercialEmpresa.estadoOperacional, "pendencia_parametrizacao");
     assert.match(res.comercialEmpresa.proximaAcaoText, /Condição de pagamento pendente/);
     assert.equal(res.comercialEmpresa.hasPendencias, true);
+    assert.ok(res.comercialEmpresa.pendenciasEtapa, 'pendencia deve expor etapa');
+    assert.equal(res.comercialEmpresa.pendenciasResponsavel, 'Carla Producao');
+    assert.match(res.comercialEmpresa.pendenciasText, /Carla Producao/);
     assert.equal(res.comercialEmpresa.hasEmpresaFilter, true);
     assert.match(res.comercialEmpresa.navCalls[0], /^\/Financeiro\?.*pedido_id=ped-2026-501.*empresa_id=emp-cpa/);
     assert.equal(res.comercialEmpresa.preservedSearch, "PED-2026-501");
