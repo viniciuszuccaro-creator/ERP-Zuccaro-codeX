@@ -40,6 +40,7 @@ import ValidadorEstoquePedido, { conversionStockOkFromAvailability } from './Val
 import SeletorEnderecoEntregaPedido from './SeletorEnderecoEntregaPedido';
 import {
   CENTRAL_VENDAS360_COLUMNS,
+  matchesCentralPeriodFilter,
   readCentralColumnHiddenKeys,
   sumCentralPesoKg,
   writeCentralColumnHiddenKeys,
@@ -86,6 +87,7 @@ export default function OrcamentosTab({
   centralLayout = false,
   centralSituacao = null,
   centralSearch = '',
+  centralPeriodo = 'todos',
   selectionEpoch = 0,
   onCentralSelect = null,
   selectedCentralId = null,
@@ -926,9 +928,12 @@ const convertToPedido = async () => {
     }
     return list;
   })();
-  const rows = proposalMode
+  const rawRows = proposalMode
     ? proposalListaRows
     : listQuery.data?.data || [];
+  const rows = centralPeriodo && centralPeriodo !== 'todos'
+    ? rawRows.filter((row) => matchesCentralPeriodFilter(row, centralPeriodo))
+    : rawRows;
   const meta = proposalMode
     ? { total: proposalListaRows.length, dataBlock: 'proposta-lista-filtrada' }
     : (listQuery.data?.meta || { total: 0 });

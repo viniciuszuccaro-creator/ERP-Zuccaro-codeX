@@ -39,6 +39,11 @@ import {
   situacaoById,
   sumCentralPesoKg,
 } from './centralVendas360Layout';
+import {
+  CENTRAL_PERIOD_OPTIONS,
+  buildCentralPendencias,
+} from './centralVendas360Flow';
+import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
 const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
@@ -152,25 +157,35 @@ export default function CentralVendas360Shell({
   empresaId,
   actorId,
   actorEmail,
-  hasPermission,
+  hasPermission = () => false,
   filterInContext,
   empresas,
   empresaAtual,
   windowMode = false,
   proposalMode = false,
   canonicalHttp = true,
+  onNavigate = null,
   ...rest
 }) {
   const { openWindow } = useWindow();
-  const { grupoAtual, contexto } = useContextoVisual();
+  const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
+  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa } = contextoVisual;
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
+  const [periodoFilter, setPeriodoFilter] = useState('todos');
   const [clientePanelOpen, setClientePanelOpen] = useState(true);
   const [selected, setSelected] = useState(null);
   const [selectedClienteId, setSelectedClienteId] = useState(null);
   /** Epoch da seleção na Central: troca de situação invalida GET tardio do painel desmontado. */
   const selectionEpochRef = useRef(0);
   const [selectionEpoch, setSelectionEpoch] = useState(0);
+
+  const authorizedEmpresas = useMemo(() => {
+    const raw = Array.isArray(empresas) && empresas.length > 0
+      ? empresas
+      : (Array.isArray(empresasDoGrupo) ? empresasDoGrupo : []);
+    return raw.filter((e) => e && e.id);
+  }, [empresas, empresasDoGrupo]);
 
   const situacao = situacaoById(proposalMode ? CENTRAL_VENDAS360_DEFAULT_SITUACAO : situacaoId);
   const canViewDocument = situacao.kind === 'orcamento'
@@ -180,6 +195,11 @@ export default function CentralVendas360Shell({
   canViewDocumentRef.current = canViewDocument;
   const selectionForView = canViewDocument ? selected : null;
   const clienteForView = canViewDocument ? selectedClienteId : null;
+  const scopeType = contexto === 'grupo' && !empresaId ? 'grupo' : 'empresa';
+  const pendencias = useMemo(
+    () => buildCentralPendencias({ selectedDocument: selectionForView, kind: situacao.kind, hasPermission }),
+    [selectionForView, situacao.kind, hasPermission],
+  );
   const contextoLabel = empresaAtual?.nome_fantasia
     || empresaAtual?.razao_social
     || grupoAtual?.nome
@@ -273,6 +293,7 @@ export default function CentralVendas360Shell({
             centralLayout
             centralSituacao={situacao.id}
             centralSearch={universalSearch}
+            centralPeriodo={periodoFilter}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
@@ -291,12 +312,26 @@ export default function CentralVendas360Shell({
             centralLayout
             centralSituacao={situacao.id}
             centralSearch={universalSearch}
+            centralPeriodo={periodoFilter}
+            onNavigate={onNavigate}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
           />
         )}
       </Suspense>
+      {selectionForView && (
+        <PedidoTimelineFluxo
+          document={selectionForView}
+          kind={situacao.kind}
+          groupId={groupId}
+          empresaId={empresaId}
+          scopeType={scopeType}
+          hasPermission={hasPermission}
+          onNavigate={onNavigate}
+          compact
+        />
+      )}
       <GradesSimultaneas itens={selectionForView?.itens} hasSelection={Boolean(selectionForView?.id)} />
       {selectionForView && (
         <div
@@ -413,12 +448,40 @@ export default function CentralVendas360Shell({
             <Input
               value={universalSearch}
               onChange={(e) => setUniversalSearch(e.target.value.slice(0, 80))}
-              placeholder="Pesquisar cliente, CNPJ, nº orçamento/pedido…"
+              placeholder="Buscar por código, nome do cliente, CNPJ ou nº orçamento/pedido…"
               className="pl-8 bg-white border-sky-100"
-              aria-label="Pesquisa universal da Central"
+              aria-label="Pesquisa universal da Central por código e nome"
               maxLength={80}
             />
           </div>
+          <select
+            aria-label="Filtrar por período na Central 360"
+            data-action="central360-filtro-periodo"
+            value={periodoFilter}
+            onChange={(e) => setPeriodoFilter(e.target.value)}
+            className="h-9 rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            {CENTRAL_PERIOD_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.label}</option>
+            ))}
+          </select>
+          {authorizedEmpresas.length > 1 && typeof selecionarEmpresa === 'function' && (
+            <select
+              aria-label="Filtrar empresa autorizada na Central 360"
+              data-action="central360-filtro-empresa"
+              value={empresaId || ''}
+              onChange={(e) => {
+                if (e.target.value) selecionarEmpresa(e.target.value);
+              }}
+              className="h-9 max-w-[180px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              {authorizedEmpresas.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id}
+                </option>
+              ))}
+            </select>
+          )}
         </form>
         <Button
           type="button"
@@ -454,6 +517,46 @@ export default function CentralVendas360Shell({
             Proposta visual — situação fixa em Orçamentos em Aberto (sintético). Faixa operacional não grava.
           </AlertDescription>
         </Alert>
+      )}
+
+      {/* Lista de pendências operacionais */}
+      {pendencias.length > 0 && !proposalMode && (
+        <div
+          className="flex flex-wrap items-center gap-1.5 mb-2 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-xs"
+          data-block="central360-pendencias"
+          aria-label="Pendências do Comercial 360"
+        >
+          <span className="font-semibold text-slate-600 mr-1">Pendências:</span>
+          {pendencias.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              disabled={!item.targetSituacao}
+              onClick={() => {
+                if (!item.targetSituacao) return;
+                const nextEpoch = selectionEpochRef.current + 1;
+                selectionEpochRef.current = nextEpoch;
+                setSelectionEpoch(nextEpoch);
+                setSituacaoId(item.targetSituacao);
+                setSelected(null);
+                setSelectedClienteId(null);
+              }}
+              data-pendencia-id={item.id}
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition ${
+                item.severity === 'warning'
+                  ? 'border-amber-200 bg-amber-50 text-amber-900'
+                  : item.severity === 'info'
+                    ? 'border-sky-200 bg-sky-50 text-sky-900'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-200'
+              } ${item.targetSituacao ? 'cursor-pointer' : 'cursor-default'}`}
+            >
+              <span>{item.label}</span>
+              {item.targetSituacao && (
+                <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
+              )}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* Situações */}

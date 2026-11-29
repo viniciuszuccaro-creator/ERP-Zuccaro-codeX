@@ -1,0 +1,337 @@
+import {
+  isDateInCalendarRange,
+  resolveDashboardPeriodRange,
+} from '../lib/dashboardKpiPolicy.js';
+import { canUsePedidoAction, nextPedidoStatus, PEDIDO_STATUS_LABELS } from './pedidoUiPolicy.js';
+import { canUseOrcamentoAction } from './orcamentoUiPolicy.js';
+
+export const CENTRAL_PERIOD_OPTIONS = Object.freeze([
+  { id: 'todos', label: 'Todo período' },
+  { id: 'dia', label: 'Hoje' },
+  { id: 'semana', label: 'Últimos 7 dias' },
+  { id: 'mes', label: 'Mês atual' },
+  { id: 'trimestre', label: 'Trimestre' },
+  { id: 'ano', label: 'Ano atual' },
+]);
+
+const checkModuleViewPermission = (hasPermission, moduleNames) => {
+  if (typeof hasPermission !== 'function') return false;
+  for (const mod of moduleNames) {
+    if (
+      hasPermission(mod, null, 'visualizar')
+      || hasPermission(mod, null, 'ver')
+      || hasPermission(mod, 'visualizar')
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+/**
+ * Filtra uma linha de Pedido/Orçamento pelo período selecionado na Central 360.
+ * Usa o mesmo contrato de datas locais de `dashboardKpiPolicy.js`.
+ */
+export function matchesCentralPeriodFilter(row, periodo = 'todos', referenceDate = new Date()) {
+  if (!periodo || periodo === 'todos') return true;
+  if (!row || typeof row !== 'object') return false;
+  const rawDate = row.data_pedido || row.created_at || row.created_date || row.data || row.data_entrega_solicitada;
+  if (!rawDate) return false;
+  const range = resolveDashboardPeriodRange(periodo, referenceDate);
+  return isDateInCalendarRange(rawDate, range.data_inicio, range.data_fim);
+}
+
+/**
+ * Normalização simples para busca por código e nome na Central 360.
+ */
+const normSearch = (v) =>
+  String(v || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+export function matchesCentralCodeOrNameSearch(row, query, { clientLabel = '', clientCode = '' } = {}) {
+  const q = normSearch(query);
+  if (!q) return true;
+  if (!row || typeof row !== 'object') return false;
+  const haystack = normSearch([
+    row.numero,
+    row.numero_pedido,
+    row.codigo,
+    row.id,
+    clientCode,
+    clientLabel,
+    row.cliente_nome,
+    row.cliente_documento,
+    row.vendedor_nome,
+  ].filter(Boolean).join(' '));
+  return haystack.includes(q);
+}
+
+const buildOfficialStageHref = (path, { document, groupId, empresaId, scopeType, extra = {} }) => {
+  const pairs = [];
+  const add = (k, v) => {
+    if (v !== null && v !== undefined && v !== '') {
+      pairs.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+    }
+  };
+  add('pedido_id', document?.id);
+  add('numero', document?.numero);
+  add('orcamento_id', document?.orcamento_id);
+  add('group_id', groupId);
+  if (scopeType === 'grupo') {
+    add('scope_type', 'grupo');
+  } else {
+    add('scope_type', 'empresa');
+    add('empresa_id', empresaId);
+  }
+  for (const [k, v] of Object.entries(extra)) {
+    add(k, v);
+  }
+  return pairs.length > 0 ? `${path}?${pairs.join('&')}` : path;
+};
+
+/**
+ * Monta a linha do tempo oficial de 7 etapas ligando:
+ * Orçamento -> Pedido -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
+ * Respeita RBAC (fail-closed) e regra multiempresa (NF-e somente em escopo de empresa).
+ */
+export function buildPedidoFluxoTimeline({
+  document = null,
+  kind = 'pedido',
+  groupId = null,
+  empresaId = null,
+  scopeType = 'empresa',
+  hasPermission = null,
+} = {}) {
+  const status = String(document?.status || '').toUpperCase();
+  const isCancelado = status === 'CANCELADO';
+  const isOrcamento = kind === 'orcamento';
+  const hasOrcamentoOrigem = Boolean(isOrcamento || document?.orcamento_id);
+  const requerProducao = Array.isArray(document?.itens)
+    ? document.itens.some((it) => Boolean(it?.requer_producao) || /corte|dobra|armado/i.test(String(it?.tipo || '')))
+    : status === 'EM_PRODUCAO';
+  const isRetirada = String(document?.tipo_operacao || '').toUpperCase() === 'RETIRADA';
+  const hasNotaFiscal = Boolean(document?.nota_fiscal_id || document?.numero_nfe);
+  const hasTitulos = Array.isArray(document?.parcelas) && document.parcelas.length > 0;
+
+  const hasContext = Boolean(groupId && (scopeType === 'grupo' || empresaId));
+
+  const permOrcamento = canUseOrcamentoAction(hasPermission, 'visualizar');
+  const permPedido = canUsePedidoAction(hasPermission, 'visualizar');
+  const permEstoque = checkModuleViewPermission(hasPermission, ['Estoque']);
+  const permProducao = checkModuleViewPermission(hasPermission, ['Producao', 'Produção']);
+  const permExpedicao = checkModuleViewPermission(hasPermission, ['Expedicao', 'Expedição']);
+  const permFiscal = checkModuleViewPermission(hasPermission, ['Fiscal']);
+  const permFinanceiro = checkModuleViewPermission(hasPermission, ['Financeiro']);
+
+  const statusRank = {
+    EM_ABERTO: 1,
+    RASCUNHO: 1,
+    APROVADO: 2,
+    EM_PRODUCAO: 3,
+    PRONTO_ENTREGA: 4,
+    PRONTO_RETIRADA: 4,
+    FINALIZADO: 6,
+    CANCELADO: -1,
+  };
+  const rank = isOrcamento ? 0 : (statusRank[status] ?? 1);
+
+  const stageStatus = (stepRank, doneCondition = false, naCondition = false) => {
+    if (isCancelado) return stepRank <= 1 ? 'cancelado' : 'pendente';
+    if (naCondition) return 'nao_aplicavel';
+    if (doneCondition || rank > stepRank) return 'concluido';
+    if (rank === stepRank) return 'atual';
+    return 'pendente';
+  };
+
+  const baseCtx = { document, groupId, empresaId, scopeType };
+  const fiscalBlockedByGroup = scopeType === 'grupo';
+
+  return [
+    {
+      key: 'orcamento',
+      label: 'Orçamento',
+      moduleLabel: 'Comercial',
+      status: isOrcamento
+        ? (isCancelado ? 'cancelado' : 'atual')
+        : (hasOrcamentoOrigem ? 'concluido' : 'nao_aplicavel'),
+      allowed: hasContext && permOrcamento,
+      href: buildOfficialStageHref('/Comercial', { ...baseCtx, extra: { situacao: 'ORCAMENTOS_ABERTOS' } }),
+      hint: isOrcamento
+        ? 'Documento atual em negociação'
+        : hasOrcamentoOrigem
+          ? 'Convertido a partir do orçamento oficial'
+          : 'Pedido criado diretamente',
+    },
+    {
+      key: 'pedido',
+      label: 'Pedido',
+      moduleLabel: 'Comercial',
+      status: isOrcamento ? 'pendente' : stageStatus(1, rank >= 2),
+      allowed: hasContext && permPedido,
+      href: buildOfficialStageHref('/Comercial', { ...baseCtx, extra: { aba: 'pedidos' } }),
+      hint: isOrcamento
+        ? 'Aguarda fechamento/conversão do orçamento'
+        : `Etapa atual: ${PEDIDO_STATUS_LABELS[status] || status || 'Em aberto'}`,
+    },
+    {
+      key: 'estoque',
+      label: 'Estoque',
+      moduleLabel: 'Estoque',
+      status: isOrcamento ? 'pendente' : stageStatus(2, rank >= 3),
+      allowed: hasContext && permEstoque,
+      href: buildOfficialStageHref('/Estoque', baseCtx),
+      hint: rank >= 2 ? 'Reserva/baixa vinculada aos itens do pedido' : 'Aguarda aprovação do pedido',
+    },
+    {
+      key: 'producao',
+      label: 'Produção',
+      moduleLabel: 'Produção',
+      status: isOrcamento ? 'pendente' : stageStatus(3, rank >= 4 && requerProducao, !requerProducao && rank >= 2),
+      allowed: hasContext && permProducao,
+      href: buildOfficialStageHref('/Producao', baseCtx),
+      hint: requerProducao ? 'Itens com corte/dobra ou fabricação' : 'Sem itens de produção (revenda)',
+    },
+    {
+      key: 'expedicao',
+      label: isRetirada ? 'Retirada' : 'Expedição',
+      moduleLabel: 'Expedição',
+      status: isOrcamento ? 'pendente' : stageStatus(4, rank >= 5),
+      allowed: hasContext && permExpedicao,
+      href: buildOfficialStageHref('/Expedicao', baseCtx),
+      hint: isRetirada ? 'Retirada no balcão/pátio' : 'Romaneio e entrega oficial',
+    },
+    {
+      key: 'faturamento',
+      label: 'Faturamento (NF-e)',
+      moduleLabel: 'Fiscal',
+      status: isOrcamento ? 'pendente' : stageStatus(5, hasNotaFiscal || rank >= 6),
+      allowed: hasContext && permFiscal && !fiscalBlockedByGroup,
+      href: buildOfficialStageHref('/Fiscal', baseCtx),
+      hint: fiscalBlockedByGroup
+        ? 'Emissão de NF-e exige escopo de Empresa (bloqueado no Grupo)'
+        : hasNotaFiscal
+          ? `NF-e vinculada${document?.numero_nfe ? ` #${document.numero_nfe}` : ''}`
+          : 'Abrir módulo Fiscal da empresa ativa',
+    },
+    {
+      key: 'financeiro',
+      label: 'Financeiro',
+      moduleLabel: 'Financeiro',
+      status: isOrcamento ? 'pendente' : stageStatus(6, hasTitulos && rank >= 6),
+      allowed: hasContext && permFinanceiro,
+      href: buildOfficialStageHref('/Financeiro', baseCtx),
+      hint: hasTitulos ? 'Títulos vinculados ao pedido' : 'Consultar contas a receber/baixas',
+    },
+  ];
+}
+
+/**
+ * Monta lista prática de pendências operacionais para o documento/contexto na Central 360.
+ */
+export function buildCentralPendencias({
+  selectedDocument = null,
+  kind = 'pedido',
+  hasPermission = null,
+} = {}) {
+  const items = [];
+  if (selectedDocument && selectedDocument.id) {
+    if (!selectedDocument.condicao_pagamento_id) {
+      items.push({
+        id: 'condicao_pagamento',
+        severity: 'warning',
+        label: 'Condição de pagamento pendente no documento selecionado',
+        actionLabel: kind === 'orcamento' ? 'Revisar orçamento' : 'Revisar pedido',
+        targetSituacao: null,
+      });
+    }
+    if (
+      String(selectedDocument.tipo_operacao || '').toUpperCase() === 'ENTREGA'
+      && !selectedDocument.cliente_local_id
+      && kind === 'pedido'
+    ) {
+      items.push({
+        id: 'local_entrega',
+        severity: 'warning',
+        label: 'Local operacional de ENTREGA ainda não vinculado',
+        actionLabel: 'Editar pedido',
+        targetSituacao: null,
+      });
+    }
+    if (kind === 'pedido') {
+      const next = nextPedidoStatus(selectedDocument);
+      if (next && canUsePedidoAction(hasPermission, 'alterar-status')) {
+        items.push({
+          id: 'proximo_passo',
+          severity: 'info',
+          label: `Próxima etapa disponível: ${PEDIDO_STATUS_LABELS[next] || next}`,
+          actionLabel: 'Abrir detalhe',
+          targetSituacao: null,
+        });
+      }
+    }
+  }
+  if (canUseOrcamentoAction(hasPermission, 'visualizar')) {
+    items.push({
+      id: 'fila_vencidos',
+      severity: 'neutral',
+      label: 'Conferir orçamentos vencidos',
+      actionLabel: 'Ver Vencidos',
+      targetSituacao: 'VENCIDOS',
+    });
+  }
+  if (canUsePedidoAction(hasPermission, 'visualizar')) {
+    items.push({
+      id: 'fila_producao',
+      severity: 'neutral',
+      label: 'Acompanhar fila em produção',
+      actionLabel: 'Ver Produção',
+      targetSituacao: 'PRODUCAO',
+    });
+    items.push({
+      id: 'fila_entrega',
+      severity: 'neutral',
+      label: 'Pedidos prontos para entrega',
+      actionLabel: 'Ver Entrega',
+      targetSituacao: 'ENTREGA',
+    });
+  }
+  return items;
+}
+
+export function centralListStateStorageKey(scope = {}) {
+  const { actorId, groupId, empresaId } = /** @type {any} */ (scope || {});
+  if (!actorId || !groupId) return null;
+  return `central360.list-state:${String(actorId)}:${String(groupId)}:${String(empresaId || 'grupo')}`;
+}
+
+export function readCentralListState(scope, storage) {
+  const key = centralListStateStorageKey(scope);
+  if (!key) return null;
+  const store = storage || (typeof window !== 'undefined' ? window.sessionStorage : null);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCentralListState(scope, state, storage) {
+  const key = centralListStateStorageKey(scope);
+  if (!key || !state || typeof state !== 'object') return false;
+  const store = storage || (typeof window !== 'undefined' ? window.sessionStorage : null);
+  if (!store) return false;
+  try {
+    store.setItem(key, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
