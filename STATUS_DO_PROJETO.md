@@ -1,3 +1,32 @@
+## 29/11/2026 — Configuração da operação coordenada Codex e Cursor
+
+**Escopo:** configuração dos executores e protocolo de continuidade solicitados
+pelo proprietário. Base de montagem: `35643ea9659625c9e197723b87cfe7f9487a47f5`.
+Reutilizados AGENTS.md, PLANO_GO_LIVE.md, a regra Cursor, STATUS e HANDOFF;
+a árvore examinada não tinha configuração `.codex` nem agentes personalizados
+Cursor equivalentes. Novos arquivos são configurações nativas desses clientes,
+não módulos ou funcionalidades do ERP.
+
+**Configuração:** primário coordena; perfis Codex backend, dados, QA/segurança e
+revisão, até três subagentes simultâneos. Cursor usa erp-frontend e a regra
+existente alinhada. Modelos herdados, sem credenciais, sandbox ou permissões novas.
+Correções documentais eliminam parada entre tarefas autorizadas e push implícito
+na main; reservam Git e documentos comuns ao coordenador em checkout compartilhado.
+
+**Estado:** configuração preparada para integração controlada. Adoção em cada
+sessão e execução de tarefas exigem recibo real; este registro não certifica
+agentes externos iniciados. Validações locais executadas: cinco TOML parseados,
+quatro perfis com as três chaves obrigatórias, frontmatter YAML do agente e da
+regra Cursor válido e diffcheck limpo. O delta contém somente configurações e
+documentação. A revisão independente dos perfis/protocolo não encontrou defeito
+material; a descoberta e a execução nos clientes continuam pendentes de prova.
+
+**Continuidade:** incorporar o delta de configuração preservando WIP; confirmar
+os perfis e atribuir a fila existente. Aproveitar a correção financeira já
+registrada abaixo e preservar a UI em curso com seus responsáveis. Os estados
+HML/Cadastros/backup e os gates
+abaixo continuam válidos; esta mudança não publica aplicação nem aplica dados.
+
 ## 29/11/2026 — Segurança da leitura de títulos concluída; pacote recebido
 
 **Runtime publicado:** `b61886c0c75d0d5b188df1f71e392c7be5b24581`, na mesma integração, altera somente a rota financeira existente e seu teste focal (além dos checkpoints). GET /api/v1/pedidos/:id/titulos agora usa transação somente leitura, valida contexto antes/depois e após revalidação final de RBAC Financeiro/contas_receber/visualizar, sem wildcard global. POST faturar/baixar e modelo de títulos permanecem intactos. Não cria endpoint, módulo, sessão, grant ou migration.

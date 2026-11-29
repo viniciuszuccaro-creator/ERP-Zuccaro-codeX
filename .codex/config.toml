@@ -1,0 +1,4 @@
+# Limite de subagentes; o coordenador primário não entra nesta contagem.
+# Modelos, permissões, sandbox e provedores continuam herdados da sessão.
+[agents]
+max_concurrent_threads_per_session = 3
