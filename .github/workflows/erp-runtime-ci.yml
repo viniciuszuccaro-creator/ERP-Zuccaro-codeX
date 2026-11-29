@@ -90,6 +90,23 @@ jobs:
         working-directory: .
       - run: npm install
       - run: npm run typecheck
+      - name: Prove Group summary regression against the published pre-implementation source
+        run: |
+          set -euo pipefail
+          BASE="$(mktemp -d "$RUNNER_TEMP/pedido-group-before.XXXXXX")"
+          git archive b12c1b18fae1327bcfd1f95337762c8e6efba9c4 server | tar -x -C "$BASE"
+          cp tests/runtime09-pedido-service.test.ts "$BASE/server/tests/runtime09-pedido-service.test.ts"
+          ln -s "$PWD/node_modules" "$BASE/server/node_modules"
+          set +e
+          node --import tsx --test --test-name-pattern='Pedido Group summary:' "$BASE/server/tests/runtime09-pedido-service.test.ts" > "$BASE/counterproof.tap" 2>&1
+          EC=$?
+          set -e
+          if [ "$EC" -eq 0 ]; then
+            echo "::error::Pre-implementation Group source unexpectedly passed"
+            exit 1
+          fi
+          grep -q 'empresaId is required' "$BASE/counterproof.tap"
+          echo 'PEDIDO_GROUP_BASELINE_COUNTERPROOF_VERIFIED'
       - name: Focus canonical Pedido read-summary contract before full backend suite
         run: node --import tsx --test tests/runtime09-pedido-service.test.ts
       - run: npm test

@@ -1,5 +1,5 @@
 import { AppError } from '../api/errors.js';
-import type { DbClient, DbQueryExecutor } from '../db/client.js';
+import type { DbClient, DbQueryExecutor, ReadSnapshotOptions } from '../db/client.js';
 import { calculatePedido, type Pedido, type PedidoCreate, type PedidoHistorico, type PedidoListFilters, type PedidoRepository, type PedidoScope, type PedidoStatus } from './pedidoTypes.js';
 
 type Row = Record<string, unknown>;
@@ -52,7 +52,7 @@ function publicRow(row: Row): Pedido {
 
 export class PostgresPedidoRepository implements PedidoRepository {
   constructor(private readonly db: DbClient) {}
-  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T> { return this.db.withTransaction(fn); }
+  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>, options?: ReadSnapshotOptions): Promise<T> { return this.db.withTransaction(fn, options); }
   private run<T>(executor: DbQueryExecutor | undefined, fn: (query: DbQueryExecutor) => Promise<T>): Promise<T> { return executor ? fn(executor) : this.db.withTransaction(fn); }
 
   async lockIdempotency(scope: PedidoScope, key: string, executor?: DbQueryExecutor): Promise<void> {
@@ -124,7 +124,7 @@ export class PostgresPedidoRepository implements PedidoRepository {
       AND (NOT $9::boolean OR p.status <> 'CANCELADO')`;
     const filterParams = [scope.groupId, scope.empresaId, filters.search || null, filters.status || null, filters.clienteEmpresaId || null, filters.tipoOperacao || null,
       filters.periodoInicio ?? null, filters.periodoFim ?? null, filters.excluirCancelados === true];
-    const params = [...filterParams, Math.min(200, Math.max(1, Math.trunc(limit))), Math.max(0, Math.trunc(offset))];
+    const params = [...filterParams, Math.min(200, Math.max(filters.incluirResumo && limit === 0 ? 0 : 1, Math.trunc(limit))), Math.max(0, Math.trunc(offset))];
     if (filters.incluirResumo) {
       // A single statement gives count, exact NUMERIC totals and page the same snapshot.
       // The totals carrier preserves confirmed zero and totals beyond the final page.

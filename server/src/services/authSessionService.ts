@@ -119,24 +119,28 @@ function mapProfileRows(rows: ProfileRow[]): AuthSessionProfile[] {
     }));
 }
 
-async function loadEmpresasForProfile(
+export function loadEmpresasForProfile(db: Pick<DbClient, 'query'>, profile: Pick<AuthSessionProfile, 'groupId'>, empresaIdRaw: string | null, identityOnly: true): Promise<Array<Pick<EmpresaRow, 'id' | 'group_id' | 'status'>>>;
+export function loadEmpresasForProfile(db: Pick<DbClient, 'query'>, profile: Pick<AuthSessionProfile, 'groupId'>, empresaIdRaw: string | null, identityOnly?: false): Promise<AuthSessionProfile['empresas']>;
+export async function loadEmpresasForProfile(
   db: Pick<DbClient, 'query'>,
-  profile: AuthSessionProfile,
+  profile: Pick<AuthSessionProfile, 'groupId'>,
   empresaIdRaw: string | null,
-): Promise<AuthSessionProfile['empresas']> {
+  identityOnly = false,
+): Promise<Array<Pick<EmpresaRow, 'id' | 'group_id' | 'status'>> | AuthSessionProfile['empresas']> {
+  const columns = identityOnly ? 'id, group_id, status' : 'id, group_id, razao_social, nome_fantasia, cnpj, status';
   const lockedToEmpresa = Boolean(empresaIdRaw && UUID_RE.test(empresaIdRaw));
   // Role não amplia tenant; mesmo contrato do middleware.
   const listAll = !lockedToEmpresa;
   try {
     if (listAll) {
       const result = await db.query<EmpresaRow>(
-        `SELECT id, group_id, razao_social, nome_fantasia, cnpj, status
+        `SELECT ${columns}
          FROM empresas
          WHERE group_id = $1 AND status = 'Ativa'
-         ORDER BY COALESCE(nome_fantasia, razao_social) ASC`,
+         ORDER BY ${identityOnly ? 'id' : 'COALESCE(nome_fantasia, razao_social)'} ASC`,
         [profile.groupId],
       );
-      return result.rows.map((row) => ({
+      return result.rows.map((row) => identityOnly ? ({ id: row.id, group_id: row.group_id, status: row.status }) : ({
         id: row.id,
         group_id: row.group_id,
         razao_social: row.razao_social,
@@ -146,13 +150,13 @@ async function loadEmpresasForProfile(
       }));
     }
     const result = await db.query<EmpresaRow>(
-      `SELECT id, group_id, razao_social, nome_fantasia, cnpj, status
+      `SELECT ${columns}
        FROM empresas
        WHERE group_id = $1 AND id = $2 AND status = 'Ativa'
        LIMIT 1`,
       [profile.groupId, empresaIdRaw],
     );
-    return result.rows.map((row) => ({
+    return result.rows.map((row) => identityOnly ? ({ id: row.id, group_id: row.group_id, status: row.status }) : ({
       id: row.id,
       group_id: row.group_id,
       razao_social: row.razao_social,

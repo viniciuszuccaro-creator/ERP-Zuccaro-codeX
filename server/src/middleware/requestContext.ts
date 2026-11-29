@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { loadEmpresasForProfile } from '../services/authSessionService.js';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError } from '../api/errors.js';
 import type { AuthDbClient, DbQueryExecutor } from '../db/client.js';
@@ -13,6 +15,7 @@ declare global {
       actorEmail?: string;
       scopeType?: 'grupo' | 'empresa';
       authVerified?: boolean;
+      resolveAuthorizedPedidoEmpresas?: () => Promise<readonly string[]>;
     }
   }
 }
@@ -79,6 +82,7 @@ export function createSupabaseAuthMiddleware({
       return;
     }
     let profileId: string | undefined;
+    let resolveAuthorizedPedidoEmpresas: (() => Promise<readonly string[]>) | undefined;
     try {
       const lookup = (q: DbQueryExecutor) => q.query<{ id: string }>(
         `SELECT p.id
@@ -93,6 +97,28 @@ export function createSupabaseAuthMiddleware({
       if (requireAuthContext && !db.withAuthIdentity) throw new Error('AUTH_IDENTITY_CONTEXT_REQUIRED');
       const result = requireAuthContext ? await db.withAuthIdentity!(id, lookup) : await lookup(db);
       profileId = result.rows[0]?.id;
+      if (!empresaId && req.method === 'GET' && req.path === '/api/v1/pedidos'
+        && req.query.incluir_resumo === 'true' && req.query.limit === '0'
+        && requireAuthContext && db.withAuthIdentity) {
+        // Capture the existing Auth boundary before the data Tenant envelope is installed.
+        // This capability only revalidates the bound principal/profile and returns company IDs.
+        const atAuthBoundary = AsyncLocalStorage.snapshot();
+        const boundProfile = profileId;
+        resolveAuthorizedPedidoEmpresas = () => atAuthBoundary(async () => {
+          try {
+            return await db.withAuthIdentity!(id, async q => {
+              const current = await lookup(q);
+              if (!boundProfile || current.rows[0]?.id !== boundProfile) {
+                throw new AppError(403, 'ACTOR_SCOPE_DENIED', 'User is not authorized for this scope');
+              }
+              return (await loadEmpresasForProfile(q, { groupId }, null, true)).map(row => row.id);
+            });
+          } catch (error) {
+            if (error instanceof AppError) throw error;
+            throw new AppError(503, 'PROFILE_UNAVAILABLE', 'User profile service unavailable');
+          }
+        });
+      }
     } catch {
       next(new AppError(503, 'PROFILE_UNAVAILABLE', 'User profile service unavailable'));
       return;
@@ -108,6 +134,7 @@ export function createSupabaseAuthMiddleware({
     }
     req.actorId = profileId;
     if (email) req.actorEmail = email;
+    req.resolveAuthorizedPedidoEmpresas = resolveAuthorizedPedidoEmpresas;
     req.authVerified = true;
     next();
   };

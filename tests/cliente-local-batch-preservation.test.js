@@ -80,3 +80,17 @@ test('Pedido summary preserves the full prior router and rejects missing repeate
     assert.equal(rejected, true);
   }
 });
+
+test('Group summary route projection cannot accept company limit-zero or a missing verified scope capability', () => {
+  const file='server/src/api/router.ts';
+  const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const expected=organizacionalRemainder(file,raw);
+  for(const mutated of [
+    raw.replace("value === '0' && !req.empresaId","value === '0'"),
+    raw.replace('undefined, false, req.resolveAuthorizedPedidoEmpresas','undefined, false, undefined'),
+  ]) {
+    assert.notEqual(mutated,raw);
+    assert.throws(()=>organizacionalRemainder(file,mutated));
+  }
+  assert.equal(typeof expected,'string');
+});

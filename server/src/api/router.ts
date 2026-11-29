@@ -1217,7 +1217,7 @@ function mountPedidoRoutes(router: Router, service: PedidoService) {
         }
         for (const key of ['limit', 'offset']) {
           const value = req.query[key];
-          if (value !== undefined && (!/^\d{1,9}$/.test(String(value)) || (key === 'limit' && Number(value) < 1))) {
+          if (value !== undefined && (!/^\d{1,9}$/.test(String(value)) || (key === 'limit' && Number(value) < 1 && !(value === '0' && !req.empresaId && req.query.incluir_resumo === 'true')))) {
             throw new AppError(422, 'VALIDATION_ERROR', 'Invalid order summary pagination');
           }
         }
@@ -1239,7 +1239,7 @@ function mountPedidoRoutes(router: Router, service: PedidoService) {
         tipoOperacao: typeof req.query.tipoOperacao === 'string' ? req.query.tipoOperacao : undefined,
         periodoInicio: req.query.periodo_inicio, periodoFim: req.query.periodo_fim,
         excluirCancelados: req.query.excluir_cancelados, incluirResumo: req.query.incluir_resumo,
-      }));
+      }, undefined, false, req.resolveAuthorizedPedidoEmpresas));
     } catch (error) { next(error); }
   });
   router.post(base, requireTenantScope, async (req, res, next) => {
