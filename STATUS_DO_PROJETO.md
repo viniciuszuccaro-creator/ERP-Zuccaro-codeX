@@ -1,3 +1,23 @@
+## Frontend Dashboard, Comercial 360 e Seletores Oficiais — fechamento PR #601 (2026-11-29)
+
+- **Branch / Base:** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `codex/casa-fechamento-hml-20261114` (merge `8a912ad1e`, preservando históricos); zero alterações em `server/*`, `src/api/*` e `VisualizadorUniversalEntidadeV24.jsx`; HML preservada em `a305a143`.
+- **O que foi corrigido e entregue:**
+  1. **Dashboard (`amostraLimitada` → `parcial` + resumo oficial de Pedidos do Codex):**
+     - `dashboardKpiPolicy.js`, `dashboardViewModel.js`, `Dashboard.jsx` (espelhado em `tests/helpers/restoreDashboardCadastroCounts.js`) e componentes (`DashboardKPIStrip`, `DashboardMultiempresaBanner`, `DashboardExecutiveTopSection`, `StatsSection`, `KPIsOperacionaisSection`, `SecondaryKPIsSection`) propagam `amostrasLimitadas` por domínio até a interface real. Conjunto parcial exibe estado explícito `parcial` (`Parcial` / `"Amostra parcial (totalização indisponível)"`) e nunca confirma total ou zero sobre amostra truncada.
+     - Novo cliente somente leitura `src/components/dashboard/dashboardPedidoResumoClient.js` consome `GET /api/v1/pedidos?incluir_resumo=true&periodo_inicio=...&periodo_fim=...&excluir_cancelados=true&limit=1` (escopo `empresa`, fail-closed sem bearer/escopo ou em `grupo`, com `AbortSignal` e `normalizePedidoResumoContract`). Quando confirmado, Pedidos recebe selo `"Oficial"` (`Pedidos oficiais • Demais derivados`) sem promover Financeiro/Estoque/Produção.
+  2. **Seletor oficial de Cadastros Gerais (`CadastroEntitySelect.jsx`):**
+     - `queryKey` escopada por ator/sessão/contexto/grupo/empresa/limite; `valueId` salvo resolve exclusivamente por ID sem sequestro por rótulo homônimo; lookup oficial fora da página via `getInContext(entityName, id)` (com fallback `filterInContext`); exibe `codigo — descricao` e estado claro `referencia_indisponivel` (`Referência indisponível (ID ...)`) preservando o ID salvo.
+  3. **Comercial 360 prático na tela existente:**
+     - `centralVendas360Flow.js`, `PedidoTimelineFluxo.jsx`, `CentralVendas360Shell.jsx`, `PedidoCanonicoPanel.jsx` e `OrcamentosTab.jsx`: busca por código e nome, filtro por Empresa autorizada, etapa e período, faixa de pendências operacionais, detalhe do pedido com linha do tempo oficial de 7 etapas (`Orçamento → Pedido → Estoque → Produção → Expedição/Retirada → Faturamento (NF-e) → Financeiro`) respeitando RBAC fail-closed e bloqueio de NF-e no Grupo, e preservação de filtros/página/scroll ao voltar do detalhe.
+- **Testes montados no Chrome real (dados 100% sintéticos):**
+  - `tests/dashboard-mounted-states.test.js`: 9 cenários (Grupo CPA, CPA, 3Z, perfil restrito, erro, zero confirmado, `amostraLimitada` → `parcial`, `meta.resumo` oficial de Pedidos + Financeiro parcial, resposta atrasada CPA → 3Z e drill-down para `/Relatorios`).
+  - `tests/mounted-cadastro-select-and-comercial360.test.js` + `tests/comercial-360-flow.test.js` + `tests/dashboard-overhaul-contracts.test.js`: ID fora da página sem homônimo, referência indisponível, resposta atrasada CPA → 3Z, filtros/pendências/timeline/detalhe/retorno e bloqueios Grupo + perfil restrito.
+- **Validação final:** `TZ=America/Sao_Paulo npm test` **3.088/3.088 PASS (0 FAIL)**, `npm run audit:baseline` PASS, `npm run typecheck` PASS, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` limpo.
+- **Dependências de API pendentes no Codex (sem inventar zero):**
+  - Agregado consolidado de Pedidos no escopo `grupo` (hoje fail-closed em derivado/parcial).
+  - Contratos oficiais de agregados de Financeiro (`contas_receber`, `contas_pagar`, `inadimplencia`, `fluxo_caixa`), Estoque, Produção e Expedição (enquanto pendentes, permanecem em derivado/parcial com selo honesto).
+- **Próximo passo:** Codex revisar/integrar PR #601 na branch de integração e incluir na próxima versão geral da VPS; Vinícius validar Dashboard (Grupo/CPA/3Z + drill-down), Comercial 360 (busca/filtros/pendências/linha do tempo/detalhe) e Cadastros Gerais/seletores na VPS.
+
 ## Frontend Dashboard: rodada 5 da revisao Bugbot no PR #601 (2026-11-28)
 
 - **Objetivo:** corrigir a regressao de datas em meia-noite UTC introduzida pela rodada 4 (Bugbot `8d6dcb8f`).
