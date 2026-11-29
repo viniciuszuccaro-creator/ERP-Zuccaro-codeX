@@ -237,3 +237,47 @@ test('Pedido.list por clienteId preserva histórico quando vínculo ClienteEmpre
     service.list({ ...ctx, empresaId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' }, { clienteId }),
   );
 });
+
+test('Pedido summary preserves exact metadata and rejects invalid filters before reading orders', async () => {
+  const f = fixture();
+  const period = { periodoInicio: '2040-01-01T00:00:00.000Z', periodoFim: '2040-02-01T00:00:00.000Z', incluirResumo: 'true', excluirCancelados: 'true' };
+  let calls = 0; let filters: unknown;
+  f.repo.list = async (_scope, _limit, _offset, _executor, received) => {
+    calls++; filters = received;
+    return { rows: [], total: 201, resumo: { valor_total: '0.000201', ticket_medio: '0.000001' } };
+  };
+  const result = await f.service.list(ctx, period);
+  assert.equal(calls, 1);
+  assert.equal(result.meta.total, 201);
+  assert.equal(result.meta.resumo?.quantidade, 201);
+  assert.equal(result.meta.resumo?.valor_total, '0.000201');
+  assert.equal(result.meta.resumo?.ticket_medio, '0.000001');
+  assert.equal(result.meta.resumo?.natureza, 'valor_de_pedidos');
+  assert.deepEqual(filters, { search: undefined, status: undefined, clienteEmpresaId: undefined, tipoOperacao: undefined,
+    periodoInicio: period.periodoInicio, periodoFim: period.periodoFim, incluirResumo: true, excluirCancelados: true });
+  for (const invalid of [
+    { incluirResumo: true }, { ...period, periodoFim: undefined }, { ...period, periodoInicio: 'not-a-date' },
+    { ...period, periodoFim: period.periodoInicio }, { ...period, incluirResumo: 'maybe' },
+    { ...period, excluirCancelados: ['true'] }, { ...period, periodoInicio: ['2040-01-01'] },
+  ]) {
+    await assert.rejects(f.service.list(ctx, invalid), error => error instanceof Error && 'code' in error && error.code === 'VALIDATION_ERROR');
+  }
+  assert.equal(calls, 1, 'invalid report filters must never fall back to a wide order read');
+});
+
+test('Pedido summary reports missing source instead of zero, and revalidates permission after read', async () => {
+  const period = { periodoInicio: '2040-01-01T00:00:00.000Z', periodoFim: '2040-02-01T00:00:00.000Z', incluirResumo: true };
+  const absent = fixture();
+  await assert.rejects(absent.service.list(ctx, period), { code: 'PEDIDO_RESUMO_UNAVAILABLE', statusCode: 503 });
+  const f = fixture();
+  const caller = { ...ctx };
+  f.repo.list = async () => {
+    caller.groupId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    caller.actorId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    f.rbac.link({ actorId, groupId, permissions: { Comercial: { pedido: [] } } });
+    return { rows: [], total: 0, resumo: { valor_total: '0.000000', ticket_medio: '0.000000' } };
+  };
+  await assert.rejects(f.service.list(caller, period), { code: 'PERMISSION_DENIED' });
+  await assert.rejects(f.service.list({ ...ctx, empresaId: null }, period), { code: 'EMPRESA_ID_REQUIRED' });
+  assert.equal((await f.audit.listByEntity('Pedido', 'unwritten')).length, 0);
+});
