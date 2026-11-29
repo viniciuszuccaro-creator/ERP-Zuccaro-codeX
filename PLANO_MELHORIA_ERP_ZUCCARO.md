@@ -1,8 +1,16 @@
 # Plano de Melhoria Geral do ERP Zuccaro
 
-Atualizado em: 2026-10-26 (repriorizacao; backlog e provas historicas preservados)
+Atualizado em: 2026-11-29 (instrucoes operacionais alinhadas; backlog e provas historicas preservados)
 
 ## Prioridade vigente
+
+As instrucoes de execucao deste plano seguem `AGENTS.md` e a secao vigente
+[Operacao coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).
+Continuidade, reservas, criacao necessaria, branch e local de trabalho devem
+respeitar esse protocolo e as autorizacoes atuais. Nao pedir novamente uma
+permissao ja concedida para a mesma acao e escopo. Gates de acesso, dados,
+exclusao, backup, publicacao e aceite permanecem vigentes. Registros de lotes
+encerrados abaixo sao historico, nao uma nova fila nem revogacao das decisoes atuais.
 
 Seguir as cinco etapas de entrada em uso registradas em PLANO_GO_LIVE.md,
 secao "Prioridade vigente: entrada em uso". A lista unica de estado fica no
@@ -13,7 +21,7 @@ Recuperacao funcional/visual azul-clara e registros do ERP novo fazem parte
 da homologacao, com equivalencia/procedencia e sem substituir o ERP atual.
 A ordem de evolucao abaixo e historica e nao supera essa decisao nem os gates.
 
-Este plano organiza o que deve ser feito para melhorar o ERP Zuccaro respeitando a regra-mae: melhorar o existente, nao duplicar, nao apagar funcionalidades, perguntar antes de incluir ou excluir, manter multiempresa, RBAC, seguranca e auditoria.
+Este plano organiza o que deve ser feito para melhorar o ERP Zuccaro respeitando a regra-mae: melhorar o existente, nao duplicar, nao apagar funcionalidades, conferir escopo e autorizacoes vigentes antes de incluir ou excluir, manter multiempresa, RBAC, seguranca e auditoria.
 
 ## Plano Mestre incorporado
 
@@ -34,7 +42,7 @@ Regras de entrega por lote:
 1. Atualizar `STATUS_DO_PROJETO.md` com concluido, pendencias, testes e proximo passo.
 2. Executar `npm run audit:baseline`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check` conforme o escopo do lote.
 3. Fazer commit separado e push no GitHub depois das validacoes obrigatorias.
-4. Nunca trabalhar no projeto do HD externo; usar somente o clone interno vinculado ao GitHub.
+4. Trabalhar em checkout do repositorio canonico vinculado ao GitHub, na localizacao autorizada pelo plano vigente. Nao usar a pasta de backup como projeto nem gravar artefatos da tarefa no C:.
 
 ### Baseline reproduzivel - Lote 1
 
@@ -54,8 +62,8 @@ Transformar o ERP em um sistema mais seguro, ramificado por grupo/empresa, audit
 
 1. Diagnosticar o que ja existe.
 2. Verificar duplicidades.
-3. Melhorar somente o existente.
-4. Perguntar antes de criar ou excluir.
+3. Reutilizar e melhorar o existente; criar somente se necessario e sem equivalente viavel, conforme AGENTS.md.
+4. Conferir escopo e autorizacoes vigentes antes de criar ou excluir; pedir decisao somente quando indispensavel e ainda nao concedida. Preservar os gates de exclusao e operacoes destrutivas.
 5. Corrigir persistencia e funcionamento.
 6. Aplicar multiempresa.
 7. Aplicar RBAC.
@@ -253,12 +261,12 @@ Objetivo: consolidar a regra operacional entre `GRUPO CPA`, `CPA FERRO E ACO` e 
 
 Regras:
 
-1. O grupo consolida tudo.
+1. O grupo consolida somente as empresas e operacoes autorizadas ao usuario, preservando a empresa proprietaria e o RBAC.
 2. As empresas operam individualmente.
-3. Cadastro feito no grupo deve poder ser usado pelas empresas quando for cadastro compartilhado.
-4. Cadastro feito na empresa deve aparecer na visao do grupo.
+3. Cadastro compartilhavel do grupo fica disponivel somente para empresas autorizadas, conforme a entidade e com referencia ao mestre.
+4. Cadastro feito na empresa aparece na visao autorizada do grupo conforme a entidade; isso nao concede acesso irrestrito entre empresas.
 5. Operacao fiscal sempre deve sair pela empresa, mesmo se iniciada no grupo.
-6. Relatorio no grupo deve consolidar empresas.
+6. Relatorio no grupo deve consolidar somente empresas autorizadas, com o mesmo periodo e escopo dos indicadores.
 7. Relatorio na empresa deve mostrar apenas a empresa.
 
 Tarefas:
@@ -419,8 +427,8 @@ Tarefas:
 3. Se houver duplicidade:
    - nao excluir automaticamente;
    - documentar;
-   - perguntar;
-   - consolidar no existente aprovado.
+   - conferir a autorizacao vigente e os consumidores; solicitar decisao apenas se faltar autorizacao indispensavel;
+   - consolidar no existente aprovado, preservando equivalencia, migracao, testes e os gates de retirada.
 4. Dar prioridade ao componente mais usado e mais integrado.
 5. Migrar comportamento sem perder funcionalidade.
 
@@ -442,7 +450,7 @@ Checklist por alteracao:
 6. Botao/toggle/select salva e recarrega.
 7. Auditoria e gerada quando necessario.
 8. Build passa.
-9. O usuario aprovou inclusao ou exclusao, se houver.
+9. Escopo e autorizacoes aplicaveis conferidos, reutilizando a autorizacao vigente quando suficiente.
 
 ## Primeira frente recomendada para executar agora
 
