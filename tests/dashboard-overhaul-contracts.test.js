@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  CANONICAL_API_LIST_CAP,
+  isCappedListUnreliable,
   isDateInCalendarRange,
   computeDashboardDerivedKpis,
   isDashboardReceivableOverdue,
@@ -17,6 +19,11 @@ import {
   buildKpiDrillDownUrl,
 } from "../src/components/lib/dashboardKpiPolicy.js";
 import { buildDashboardViewModel } from "../src/components/dashboard/dashboardViewModel.js";
+import {
+  matchesCentralPeriodFilter,
+  matchesCentralResponsavelFilter,
+  resolvePedidoFluxoSummary,
+} from "../src/components/comercial/centralVendas360Flow.js";
 
 test("computeDashboardDerivedKpis calcula ticketMedio apenas sobre pedidos válidos (exclui cancelados)", () => {
   const hojeIso = new Date().toISOString();
@@ -432,17 +439,97 @@ test("resolveIndicatorState e buildDashboardViewModel propagam amostraLimitada c
   const codexPayload = {
     data: [],
     meta: {
+      total: 14,
       resumo: {
         estado: "confirmado",
+        fonte: "Pedido",
+        natureza: "valor_de_pedidos",
         escopo: "empresa",
         quantidade: 14,
-        valor_total: 35000,
-        ticket_medio: 2500,
+        valor_total: "35000.000000",
+        ticket_medio: "2500.000000",
+        periodo: {
+          inicio: bounds.periodo_inicio,
+          fim: bounds.periodo_fim,
+          fim_exclusivo: true,
+        },
+        excluir_cancelados: true,
       },
     },
   };
   assert.ok(normalizePedidoResumoContract(codexPayload, { scopeType: "empresa" }));
   assert.equal(normalizePedidoResumoContract(codexPayload, { scopeType: "grupo" }), null);
+
+  // Contraprova Codex: null/vazio/ausência NUNCA pode ser promovido a zero confirmado
+  assert.equal(
+    normalizePedidoResumoContract(
+      {
+        data: [],
+        meta: {
+          total: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            natureza: "valor_de_pedidos",
+            escopo: "empresa",
+            quantidade: null,
+            valor_total: null,
+            ticket_medio: null,
+            periodo: { inicio: bounds.periodo_inicio, fim: bounds.periodo_fim, fim_exclusivo: true },
+            excluir_cancelados: true,
+          },
+        },
+      },
+      { scopeType: "empresa" },
+    ),
+    null,
+  );
+  // Contraprova Codex: ausência de fonte/natureza/periodo/excluir_cancelados ou número solto falha fechado
+  assert.equal(
+    normalizePedidoResumoContract(
+      {
+        data: [],
+        meta: {
+          total: 0,
+          resumo: {
+            estado: "confirmado",
+            escopo: "empresa",
+            quantidade: 0,
+            valor_total: "0.000000",
+            ticket_medio: "0.000000",
+          },
+        },
+      },
+      { scopeType: "empresa" },
+    ),
+    null,
+  );
+
+  // Contrato operational incompleto com campo null exibe 'Indisponível', nunca 'R$ 0,00'
+  const vmIncompleteNull = buildDashboardViewModel({
+    hasContextoAtivo: true,
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    periodo: "mes",
+    permissions: { canSeeComercial: true, canSeeFinanceiro: true },
+    queryStates: {},
+    counts: {},
+    derived: { totalVendas: 0, pedidosPeriodo: [], ticketMedio: 0 },
+    aggregatePayload: {
+      operational: {
+        totalVendas: null,
+        pedidosPeriodoCount: null,
+        ticketMedio: null,
+      },
+    },
+  });
+  assert.equal(vmIncompleteNull.states.vendas.state, "erro");
+  assert.equal(vmIncompleteNull.states.pedidosPeriodo.state, "erro");
+  assert.equal(vmIncompleteNull.states.ticketMedio.state, "erro");
+  assert.equal(vmIncompleteNull.effectiveValues.ticketMedio, null);
+  assert.equal(vmIncompleteNull.stripItems.find((i) => i.key === "vendas_periodo").formattedValue, "Indisponível");
+  assert.equal(vmIncompleteNull.stripItems.find((i) => i.key === "pedidos_periodo").formattedValue, "Indisponível");
 
   const vmPartial = buildDashboardViewModel({
     hasContextoAtivo: true,
@@ -531,4 +618,186 @@ test("resolveIndicatorState e buildDashboardViewModel propagam amostraLimitada c
   assert.equal(vmWithCodexResumo.states.vendas.state, "ok");
   assert.equal(vmWithCodexResumo.effectiveValues.totalVendas, 35000);
   assert.equal(vmWithCodexResumo.states.receber.state, "parcial");
+});
+
+test("limite canônico de 200 registros (cenário 201 elegíveis / 200 retornados) marca amostraLimitada e Parcial", () => {
+  assert.equal(CANONICAL_API_LIST_CAP, 200);
+  const page199 = Array.from({ length: 199 }, (_, idx) => ({ id: `p-${idx}`, status: "Faturado", valor_total: 100 }));
+  const page200 = Array.from({ length: 200 }, (_, idx) => ({ id: `p-${idx}`, status: "Faturado", valor_total: 100 }));
+  assert.equal(isCappedListUnreliable(page199), false);
+  assert.equal(isCappedListUnreliable(page200), true);
+  assert.equal(isCappedListUnreliable({ data: page199, meta: { total: 201, hasMore: true } }), true);
+  assert.equal(isCappedListUnreliable({ data: page199, meta: { total: 199, hasMore: false } }), false);
+});
+
+test("normalizePedidoResumoContract valida modo somente_resumo no Grupo com reconciliação exata por Empresa", () => {
+  const validGrupo = normalizePedidoResumoContract(
+    {
+      data: [],
+      meta: {
+        modo: "somente_resumo",
+        total: 201,
+        limit: 0,
+        offset: 0,
+        resumo: {
+          estado: "confirmado",
+          fonte: "Pedido",
+          natureza: "valor_de_pedidos",
+          escopo: "grupo",
+          consistencia: "snapshot_unico",
+          quantidade: 201,
+          valor_total: "250000.500000",
+          ticket_medio: "1243.783582",
+          periodo: {
+            inicio: "2026-11-01T00:00:00-03:00",
+            fim: "2026-11-30T00:00:00-03:00",
+            fim_exclusivo: true,
+          },
+          excluir_cancelados: true,
+          empresas: [
+            { empresa_id: "emp-cpa", quantidade: 150, valor_total: "200000.250000", ticket_medio: "1333.335000" },
+            { empresa_id: "emp-3z", quantidade: 51, valor_total: "50000.250000", ticket_medio: "980.397059" },
+          ],
+        },
+      },
+    },
+    { scopeType: "grupo" },
+  );
+  assert.ok(validGrupo);
+  assert.equal(validGrupo.quantidade, 201);
+  assert.equal(validGrupo.totalVendas, 250000.5);
+  assert.equal(validGrupo.totalVendasRaw, "250000.500000");
+  assert.equal(validGrupo.empresas.length, 2);
+
+  // Rejeita se data não vier vazio em somente_resumo
+  assert.equal(
+    normalizePedidoResumoContract(
+      {
+        data: [{ id: "vazamento" }],
+        meta: {
+          modo: "somente_resumo",
+          total: 1,
+          limit: 0,
+          offset: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            natureza: "valor_de_pedidos",
+            escopo: "grupo",
+            consistencia: "snapshot_unico",
+            quantidade: 1,
+            valor_total: "100.000000",
+            ticket_medio: "100.000000",
+            periodo: { inicio: "2026-11-01T00:00:00-03:00", fim: "2026-11-30T00:00:00-03:00", fim_exclusivo: true },
+            excluir_cancelados: true,
+            empresas: [{ empresa_id: "emp-cpa", quantidade: 1, valor_total: "100.000000", ticket_medio: "100.000000" }],
+          },
+        },
+      },
+      { scopeType: "grupo" },
+    ),
+    null,
+  );
+
+  // Rejeita se soma das empresas divergir em 1 microcentavo do total do grupo
+  assert.equal(
+    normalizePedidoResumoContract(
+      {
+        data: [],
+        meta: {
+          modo: "somente_resumo",
+          total: 2,
+          limit: 0,
+          offset: 0,
+          resumo: {
+            estado: "confirmado",
+            fonte: "Pedido",
+            natureza: "valor_de_pedidos",
+            escopo: "grupo",
+            consistencia: "snapshot_unico",
+            quantidade: 2,
+            valor_total: "200.000001",
+            ticket_medio: "100.000000",
+            periodo: { inicio: "2026-11-01T00:00:00-03:00", fim: "2026-11-30T00:00:00-03:00", fim_exclusivo: true },
+            excluir_cancelados: true,
+            empresas: [
+              { empresa_id: "emp-cpa", quantidade: 1, valor_total: "100.000000", ticket_medio: "100.000000" },
+              { empresa_id: "emp-3z", quantidade: 1, valor_total: "100.000000", ticket_medio: "100.000000" },
+            ],
+          },
+        },
+      },
+      { scopeType: "grupo" },
+    ),
+    null,
+  );
+});
+
+test("fieldKind distingue DATE civil de TIMESTAMPTZ real na fronteira 00:00:00.000Z em fuso negativo", () => {
+  // Em America/Sao_Paulo (UTC-3), 2026-11-01T00:00:00.000Z como TIMESTAMPTZ real cai em 2026-10-31 21:00
+  const utcMidnight = "2026-11-01T00:00:00.000Z";
+  assert.equal(isDateInCalendarRange(utcMidnight, "2026-11-01", "2026-11-07", { fieldKind: "date" }), true);
+  const localMidnightCheck = new Date(utcMidnight);
+  const isNegativeOffset = localMidnightCheck.getTimezoneOffset() > 0;
+  if (isNegativeOffset) {
+    assert.equal(isDateInCalendarRange(utcMidnight, "2026-11-01", "2026-11-07", { fieldKind: "timestamp" }), false);
+    assert.equal(isDateInCalendarRange(utcMidnight, "2026-10-31", "2026-10-31", { fieldKind: "timestamp" }), true);
+  }
+});
+
+test("Comercial 360 resolvePedidoFluxoSummary diferencia Revenda vs Produção, pendência de parametrização e RBAC", () => {
+  const allowAll = () => true;
+  const onlyComercial = (mod) => mod === "Comercial";
+
+  const pedidoRevenda = {
+    id: "ped-rev-1",
+    numero: "PED-REV-1",
+    status: "PRONTO_ENTREGA",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: "cp-1",
+    cliente_local_id: "loc-1",
+    vendedor_nome: "Carla Comercial",
+    itens: [{ id: "it-1", descricao: "Cimento CP-II", requer_producao: false }],
+  };
+  const revSummary = resolvePedidoFluxoSummary({
+    document: pedidoRevenda,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  assert.equal(revSummary.fluxoTipo, "revenda");
+  assert.equal(revSummary.stages.find((s) => s.key === "producao").status, "nao_aplicavel");
+  assert.equal(revSummary.etapaAtual.key, "expedicao");
+  assert.equal(revSummary.proximaAcao.stageKey, "expedicao");
+  assert.equal(revSummary.proximaAcao.allowed, true);
+  assert.equal(matchesCentralResponsavelFilter(pedidoRevenda, "carla"), true);
+  assert.equal(matchesCentralResponsavelFilter(pedidoRevenda, "outro"), false);
+
+  const pedidoProducaoPendente = {
+    id: "ped-prod-1",
+    numero: "PED-PROD-1",
+    status: "EM_PRODUCAO",
+    tipo_operacao: "ENTREGA",
+    condicao_pagamento_id: null,
+    cliente_local_id: null,
+    itens: [{ id: "it-2", descricao: "Viga cortada", requer_producao: true }],
+  };
+  const prodSummary = resolvePedidoFluxoSummary({
+    document: pedidoProducaoPendente,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: onlyComercial,
+  });
+  assert.equal(prodSummary.fluxoTipo, "producao");
+  assert.equal(prodSummary.estadoOperacional, "pendencia_parametrizacao");
+  assert.match(prodSummary.pendencia, /Condição de pagamento pendente/);
+  assert.match(prodSummary.pendencia, /Local operacional de entrega pendente/);
+  assert.equal(prodSummary.proximaAcao.stageKey, "producao");
+  assert.equal(prodSummary.proximaAcao.allowed, false);
+  assert.match(prodSummary.proximaAcao.blockedReason, /Produção/);
+  assert.equal(matchesCentralPeriodFilter({ data_pedido: "2026-11-01" }, "todos"), true);
 });

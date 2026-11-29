@@ -48,7 +48,11 @@ export default function RelatorioDRE() {
   });
 
   const filtrar = (lista, campo) => {
-    return lista.filter(i => isDateInCalendarRange(i[campo]||i.created_date, filtros.data_inicio, filtros.data_fim));
+    return lista.filter((i) => {
+      const hasCivilDate = Boolean(i[campo]);
+      const rawDate = hasCivilDate ? i[campo] : (i.created_at || i.created_date);
+      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
+    });
   };
 
   const pedidosFiltrados = useMemo(() => filtrar(pedidos.filter(p=>p.status!=='Cancelado'), 'data_pedido'), [pedidos, filtros]);

@@ -78,7 +78,9 @@ export default function RelatorioEstoque() {
   const movMensais = useMemo(() => {
     const m = {};
     movimentacoes.filter(mv => {
-      return isDateInCalendarRange(mv.data_movimentacao || mv.created_date, filtros.data_inicio, filtros.data_fim);
+      const hasCivilDate = Boolean(mv.data_movimentacao);
+      const rawDate = hasCivilDate ? mv.data_movimentacao : (mv.created_at || mv.created_date);
+      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
     }).forEach(mv => {
       const mes = (mv.data_movimentacao||'').slice(0,7); if(!mes) return;
       if(!m[mes]) m[mes] = { mes, entradas: 0, saidas: 0 };

@@ -296,8 +296,8 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
           };
 
-          // 7) Amostra limitada (9999 pedidos) propaga estado 'parcial' ate o componente real (nunca 'ok' ou 'zero_confirmado')
-          const cappedPedidos = Array.from({ length: 9999 }, (_, idx) => ({
+          // 7) Limite canônico de 200 registros (201 elegiveis / 200 retornados) propaga estado 'parcial' ate o componente real
+          const cappedPedidos = Array.from({ length: 200 }, (_, idx) => ({
             id: 'cap-' + idx,
             status: 'Faturado',
             valor_total: 100,
@@ -339,8 +339,8 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             hasPartialBannerBadge: Boolean(rootEl.querySelector('[data-dashboard-partial="true"]')),
           };
 
-          // 8) Contrato oficial de Pedidos do Codex (meta.resumo em escopo empresa) supera amostra parcial em Pedidos mas mantem Financeiro parcial/derivado
-          const cappedContasReceber = Array.from({ length: 9999 }, (_, idx) => ({
+          // 8) Contrato oficial de Pedidos do Codex (meta.resumo em escopo empresa: 201 elegiveis) supera pagina de 200 mas mantem Financeiro parcial
+          const cappedContasReceber = Array.from({ length: 200 }, (_, idx) => ({
             id: 'cr-cap-' + idx,
             status: 'Pendente',
             valor: 50,
@@ -365,12 +365,21 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           }, {
             data: [],
             meta: {
+              total: 201,
               resumo: {
                 estado: 'confirmado',
+                fonte: 'Pedido',
+                natureza: 'valor_de_pedidos',
                 escopo: 'empresa',
-                quantidade: 19,
-                valor_total: 42500,
-                ticket_medio: 2236.84,
+                quantidade: 201,
+                valor_total: '42500.000000',
+                ticket_medio: '211.442786',
+                periodo: {
+                  inicio: '2026-11-01T00:00:00-03:00',
+                  fim: '2026-11-30T00:00:00-03:00',
+                  fim_exclusivo: true,
+                },
+                excluir_cancelados: true,
               },
             },
           });
@@ -394,7 +403,78 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
             faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
             faturamentoSource: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-source'),
+            pedidosText: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]')?.textContent || '',
             contasReceberState: rootEl.querySelector('[data-kpi-key="contas_receber"]')?.getAttribute('data-indicator-state'),
+          };
+
+          // 8b) Contrato oficial de Pedidos no GRUPO (meta.modo='somente_resumo', data:[], decomposicao por Empresa)
+          window.__switchedEmpresas = [];
+          window.__rerender({
+            contexto: 'grupo',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: null,
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 142, Produto: 512, Colaborador: 28 },
+            failEntities: [],
+            data: {
+              Pedido: [],
+              ContaReceber: [],
+              ContaPagar: [],
+              Produto: [],
+              Entrega: [],
+              OrdemProducao: [],
+              Oportunidade: [],
+            },
+          }, {
+            data: [],
+            meta: {
+              modo: 'somente_resumo',
+              total: 201,
+              limit: 0,
+              offset: 0,
+              resumo: {
+                estado: 'confirmado',
+                fonte: 'Pedido',
+                natureza: 'valor_de_pedidos',
+                escopo: 'grupo',
+                consistencia: 'snapshot_unico',
+                quantidade: 201,
+                valor_total: '250000.500000',
+                ticket_medio: '1243.783582',
+                periodo: {
+                  inicio: '2026-11-01T00:00:00-03:00',
+                  fim: '2026-11-30T00:00:00-03:00',
+                  fim_exclusivo: true,
+                },
+                excluir_cancelados: true,
+                empresas: [
+                  { empresa_id: 'emp-cpa', quantidade: 150, valor_total: '200000.250000', ticket_medio: '1333.335000' },
+                  { empresa_id: 'emp-3z', quantidade: 51, valor_total: '50000.250000', ticket_medio: '980.397059' },
+                ],
+              },
+            },
+          });
+
+          await wait(() => {
+            const decomp = rootEl.querySelector('[data-block="dashboard-grupo-pedidos-decomposicao"]');
+            const fat = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return Boolean(decomp && fat && fat.getAttribute('data-indicator-state') === 'ok' && (fat.textContent || '').includes('250.000'));
+          }, 'resumo oficial de Pedidos do Grupo com decomposicao por empresa');
+
+          const btn3z = rootEl.querySelector('[data-grupo-empresa-resumo="emp-3z"]');
+          if (btn3z) btn3z.click();
+
+          results.grupoPedidosOficial = {
+            faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            faturamentoSource: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-source'),
+            faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+            decomposicaoCount: rootEl.querySelectorAll('[data-grupo-empresa-resumo]').length,
+            decomposicaoText: rootEl.querySelector('[data-block="dashboard-grupo-pedidos-decomposicao"]')?.textContent || '',
+            switchedTo3z: window.__switchedEmpresas.includes('emp-3z'),
           };
 
           // 9) Resposta atrasada na troca CPA -> 3Z (mesma instancia React Query) nao sobrescreve 3Z
@@ -449,6 +529,132 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
           };
 
+          // 9b) CPA -> 3Z -> CPA (A -> B -> A) com resposta tardia da primeira CPA nao sobrescreve a segunda CPA
+          let resolveFirstCpa;
+          const firstCpaPromise = new Promise((resolve) => { resolveFirstCpa = resolve; });
+          window.__rerender({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            delayedByEmpresa: { 'emp-cpa:Pedido': firstCpaPromise },
+            data: { Pedido: [], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+          await new Promise((r) => setTimeout(r, 30));
+
+          // B: troca para 3Z + dispara HTTP_CONTEXT_CHANGED (como o switcher real faz)
+          window.dispatchEvent(new Event('erp-http-context-changed'));
+          window.__switchContextInPlace({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 12, Produto: 40, Colaborador: 6 },
+            failEntities: [],
+            delayedByEmpresa: {},
+            data: { Pedido: [{ id: 'p-3z-aba', status: 'Faturado', valor_total: 3333, data_pedido: new Date().toISOString() }], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+          await wait(() => (rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '').includes('3.333'), '3Z na ida A->B');
+
+          // Volta para A (CPA) com nova geracao de contexto e dados frescos 55.555
+          window.dispatchEvent(new Event('erp-http-context-changed'));
+          window.__switchContextInPlace({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            delayedByEmpresa: {},
+            data: { Pedido: [{ id: 'p-cpa-fresh', status: 'Faturado', valor_total: 55555, data_pedido: new Date().toISOString() }], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+          await wait(() => (rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '').includes('55.555'), 'CPA fresca no retorno A->B->A');
+
+          // Resposta tardia da PRIMEIRA CPA chega agora com 888.888 e NAO pode contaminar
+          resolveFirstCpa([{ id: 'p-cpa-stale', status: 'Faturado', valor_total: 888888, data_pedido: new Date().toISOString() }]);
+          await new Promise((r) => setTimeout(r, 120));
+
+          results.abaAtrasada = {
+            faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+          };
+
+          // 9c) Revogacao do perfil em runtime: Comercial revogado -> fail-closed imediato para sem_acesso sem vazar 55.555
+          window.__switchContextInPlace({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            permissions: { all: false, allowed: ['Dashboard', 'Estoque'] },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            delayedByEmpresa: {},
+            data: { Pedido: [{ id: 'p-cpa-fresh', status: 'Faturado', valor_total: 55555, data_pedido: new Date().toISOString() }], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+          await wait(() => rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state') === 'sem_acesso', 'revogacao perfil Comercial');
+
+          results.revogacaoPerfil = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+          };
+
+          // 9c2) Revogacao total do Dashboard -> ProtectedSection oculta tudo sem vazar indicadores
+          window.__switchContextInPlace({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            permissions: { all: false, allowed: [] },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            delayedByEmpresa: {},
+            data: { Pedido: [{ id: 'p-cpa-fresh', status: 'Faturado', valor_total: 55555, data_pedido: new Date().toISOString() }], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+          await wait(() => !rootEl.querySelector('[data-kpi-key="vendas_periodo"]'), 'revogacao total do Dashboard');
+          results.revogacaoTotal = {
+            hasVendasKpi: Boolean(rootEl.querySelector('[data-kpi-key="vendas_periodo"]')),
+            textLength: (rootEl.textContent || '').trim().length,
+          };
+
+          // 9d) Contrato incompleto com campos nulos (contraprova Codex): rejeitado fail-closed, exibe Indisponivel e NUNCA R$ 0,00
+          window.__rerender({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            data: { Pedido: [], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          }, {
+            operational: {
+              totalVendas: null,
+              pedidosPeriodoCount: null,
+              ticketMedio: null,
+            },
+          });
+          await wait(() => rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state') === 'erro', 'campos nulos exibem Indisponivel');
+
+          results.camposNulos = {
+            vendasState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+            pedidosState: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]')?.getAttribute('data-indicator-state'),
+            pedidosText: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]')?.textContent || '',
+          };
+
           return results;
         }
 
@@ -486,7 +692,11 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
                 empresaAtual: current.empresaAtual,
                 empresasDoGrupo: current.empresasDoGrupo || [],
                 estaNoGrupo: current.contexto === 'grupo',
-                alternarContexto: () => {},
+                alternarContexto: (ctx, emp) => {
+                  if (ctx === 'empresa' && emp?.id && Array.isArray(window.__switchedEmpresas)) {
+                    window.__switchedEmpresas.push(emp.id);
+                  }
+                },
                 getFiltroContexto: () => (current.contexto === 'grupo' ? { group_id: current.grupoAtual?.id } : { group_id: current.grupoAtual?.id, empresa_id: current.empresaAtual?.id }),
                 filterInContext: async (entityName) => {
                   const snapEmpresaId = current.empresaAtual?.id || '';
@@ -676,17 +886,46 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.equal(res.parcial.contasReceberState, "ok");
     assert.equal(res.parcial.hasPartialBannerBadge, true);
 
-    // Resumo oficial de Pedidos do Codex (meta.resumo) convive com Financeiro parcial
+    // Resumo oficial de Pedidos do Codex (meta.resumo: 201 pedidos) supera pagina de 200 e convive com Financeiro parcial
     assert.equal(res.pedidosOficialCodex.aggregateSource, "pedidos-official-plus-derived");
     assert.equal(res.pedidosOficialCodex.faturamentoState, "ok");
     assert.equal(res.pedidosOficialCodex.faturamentoSource, "official");
     assert.match(res.pedidosOficialCodex.faturamentoText, /42\.500/);
+    assert.match(res.pedidosOficialCodex.pedidosText, /201/);
     assert.equal(res.pedidosOficialCodex.contasReceberState, "parcial");
+
+    // Resumo oficial de Pedidos no GRUPO (meta.modo='somente_resumo', data:[], decomposicao por Empresa)
+    assert.equal(res.grupoPedidosOficial.faturamentoState, "ok");
+    assert.equal(res.grupoPedidosOficial.faturamentoSource, "official");
+    assert.match(res.grupoPedidosOficial.faturamentoText, /250\.000/);
+    assert.equal(res.grupoPedidosOficial.decomposicaoCount, 2);
+    assert.match(res.grupoPedidosOficial.decomposicaoText, /CPA Matriz/);
+    assert.match(res.grupoPedidosOficial.decomposicaoText, /3Z Filial/);
+    assert.equal(res.grupoPedidosOficial.switchedTo3z, true);
 
     // Resposta atrasada da CPA nao contamina 3Z
     assert.match(res.respostaAtrasada.bannerText, /3Z Filial/);
     assert.match(res.respostaAtrasada.faturamentoText, /7\.777/);
     assert.doesNotMatch(res.respostaAtrasada.faturamentoText, /999\.999/);
+
+    // CPA -> 3Z -> CPA (A -> B -> A) com resposta tardia da primeira CPA nao sobrescreve a segunda CPA
+    assert.match(res.abaAtrasada.faturamentoText, /55\.555/);
+    assert.doesNotMatch(res.abaAtrasada.faturamentoText, /888\.888/);
+
+    // Revogacao de perfil em runtime transiciona imediatamente para sem_acesso sem vazar 55.555
+    assert.equal(res.revogacaoPerfil.vendasState, "sem_acesso");
+    assert.match(res.revogacaoPerfil.vendasText, /Sem acesso/);
+    assert.doesNotMatch(res.revogacaoPerfil.vendasText, /55\.555/);
+
+    // Revogacao total de Dashboard oculta o painel inteiro (ProtectedSection fail-closed)
+    assert.equal(res.revogacaoTotal.hasVendasKpi, false);
+
+    // Contrato incompleto com campos nulos mostra Indisponivel, nunca R$ 0,00
+    assert.equal(res.camposNulos.vendasState, "erro");
+    assert.match(res.camposNulos.vendasText, /Indisponível/);
+    assert.doesNotMatch(res.camposNulos.vendasText, /R\$\s*0,00/);
+    assert.equal(res.camposNulos.pedidosState, "erro");
+    assert.match(res.camposNulos.pedidosText, /Indisponível/);
 
     t.diagnostic("Mounted Dashboard browser scenarios passed: Grupo, CPA, 3Z, restrito, erro, zero_confirmado, parcial, pedidos_oficial_codex, resposta_atrasada, agregado, drill-down");
   } finally {

@@ -16,10 +16,19 @@ import {
   resolveIndicatorState,
 } from "../lib/dashboardKpiPolicy.js";
 
-const formatBRL = (value) =>
-  `R$ ${Number(value || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const formatBRL = (value) => {
+  if (value === null || value === undefined || value === "") return "Indisponível";
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "Indisponível";
+  return `R$ ${num.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
-const formatInt = (value) => Number(value || 0).toLocaleString("pt-BR");
+const formatInt = (value) => {
+  if (value === null || value === undefined || value === "") return "Indisponível";
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "Indisponível";
+  return num.toLocaleString("pt-BR");
+};
 
 const formatDisplayByState = (indicatorState, formatter, rawValue) => {
   const st = indicatorState?.state;
@@ -57,6 +66,10 @@ export function buildDashboardViewModel(/** @type {any} */ {
   });
   const officialAggregateActive = Boolean(official?.operational);
   const officialPedidosActive = officialAggregateActive || Boolean(official?.operationalPedidos);
+  const officialPedidosEmpresas = Array.isArray(official?.operationalPedidos?.empresas)
+    ? official.operationalPedidos.empresas
+    : [];
+  const officialPedidosModo = official?.operationalPedidos?.modo || null;
   const periodoRange = resolveDashboardPeriodRange(periodo, referenceDate);
 
   const reportUrl = (tab, kpi, status = "") =>
@@ -101,24 +114,32 @@ export function buildDashboardViewModel(/** @type {any} */ {
 
   const q = queryStates || {};
 
-  // Valores efetivos (prioriza agregado oficial quando disponível; nunca inventa zero em erro ou amostra parcial)
-  const totalVendas = official?.operational?.totalVendas ?? official?.operationalPedidos?.totalVendas ?? derived.totalVendas;
-  const pedidosPeriodoCount =
-    official?.operational?.pedidosPeriodoCount ??
-    official?.operationalPedidos?.pedidosPeriodoCount ??
-    (Array.isArray(derived.pedidosPeriodo) ? derived.pedidosPeriodo.length : null);
-  const pedidosAguardando = official?.operational?.pedidosAguardandoAprovacao ?? derived.pedidosAguardandoAprovacao ?? null;
-  const ticketMedio = official?.operational?.ticketMedio ?? official?.operationalPedidos?.ticketMedio ?? derived.ticketMedio;
-  const receitasPendentes = official?.operational?.receitasPendentes ?? derived.receitasPendentes;
-  const despesasPendentes = official?.operational?.despesasPendentes ?? derived.despesasPendentes;
-  const fluxoCaixa = official?.operational?.fluxoCaixa ?? derived.fluxoCaixa;
-  const produtosBaixoEstoque = official?.operational?.produtosBaixoEstoque ?? derived.produtosBaixoEstoque;
-  const entregasPendentes = official?.operational?.entregasPendentes ?? derived.entregasPendentes;
-  const otd = official?.operational?.otd ?? derived.otd;
-  const pesoProduzido = official?.operational?.pesoProduzido ?? derived.pesoProduzido;
-  const aproveitamentoBarra = official?.operational?.aproveitamentoBarra ?? derived.aproveitamentoBarra;
-  const taxaInadimplencia = official?.operational?.taxaInadimplencia ?? derived.taxaInadimplencia;
-  const valorVencido = official?.operational?.valorVencido ?? derived.valorVencido;
+  // Valores efetivos: quando contrato oficial está presente, preserva null (Indisponível) em vez de cair para 0
+  const hasOfficialOp = Boolean(official?.operational);
+  const totalVendas = hasOfficialOp
+    ? official.operational.totalVendas
+    : (official?.operationalPedidos ? official.operationalPedidos.totalVendas : derived.totalVendas);
+  const pedidosPeriodoCount = hasOfficialOp
+    ? official.operational.pedidosPeriodoCount
+    : (official?.operationalPedidos
+      ? official.operationalPedidos.pedidosPeriodoCount
+      : (Array.isArray(derived.pedidosPeriodo) ? derived.pedidosPeriodo.length : null));
+  const pedidosAguardando = hasOfficialOp
+    ? official.operational.pedidosAguardandoAprovacao
+    : (derived.pedidosAguardandoAprovacao ?? null);
+  const ticketMedio = hasOfficialOp
+    ? official.operational.ticketMedio
+    : (official?.operationalPedidos ? official.operationalPedidos.ticketMedio : derived.ticketMedio);
+  const receitasPendentes = hasOfficialOp ? official.operational.receitasPendentes : derived.receitasPendentes;
+  const despesasPendentes = hasOfficialOp ? official.operational.despesasPendentes : derived.despesasPendentes;
+  const fluxoCaixa = hasOfficialOp ? official.operational.fluxoCaixa : derived.fluxoCaixa;
+  const produtosBaixoEstoque = hasOfficialOp ? official.operational.produtosBaixoEstoque : derived.produtosBaixoEstoque;
+  const entregasPendentes = hasOfficialOp ? official.operational.entregasPendentes : derived.entregasPendentes;
+  const otd = hasOfficialOp ? official.operational.otd : derived.otd;
+  const pesoProduzido = hasOfficialOp ? official.operational.pesoProduzido : derived.pesoProduzido;
+  const aproveitamentoBarra = hasOfficialOp ? official.operational.aproveitamentoBarra : derived.aproveitamentoBarra;
+  const taxaInadimplencia = hasOfficialOp ? official.operational.taxaInadimplencia : derived.taxaInadimplencia;
+  const valorVencido = hasOfficialOp ? official.operational.valorVencido : derived.valorVencido;
 
   const totalClientes = official?.counts?.Cliente ?? counts.totalClientes ?? null;
   const totalProdutos = official?.counts?.Produto ?? counts.totalProdutos ?? null;
@@ -135,7 +156,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
     vendas: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
       isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: totalVendas,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
@@ -144,7 +165,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
     pedidosPeriodo: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
       isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: pedidosPeriodoCount,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
@@ -153,7 +174,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
     ticketMedio: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isLoading: !officialPedidosActive && Boolean(q.pedidoResumoPending || q.pedidosPending),
       isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: ticketMedio,
       isPartial: isPartialDomain("pedidos", officialPedidosActive),
@@ -453,6 +474,8 @@ export function buildDashboardViewModel(/** @type {any} */ {
   return {
     officialAggregateActive,
     officialPedidosActive,
+    officialPedidosEmpresas,
+    officialPedidosModo,
     aggregateBadgeMode,
     hasPartialOperational,
     periodoRange,

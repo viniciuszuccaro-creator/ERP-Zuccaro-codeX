@@ -58,7 +58,9 @@ export default function RelatorioProducao() {
 
   const orsFiltrados = useMemo(() => {
     return ordens.filter(o => {
-      return isDateInCalendarRange(o.data_inicio || o.created_date, filtros.data_inicio, filtros.data_fim);
+      const hasCivilDate = Boolean(o.data_inicio);
+      const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
+      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
     });
   }, [ordens, filtros]);
 

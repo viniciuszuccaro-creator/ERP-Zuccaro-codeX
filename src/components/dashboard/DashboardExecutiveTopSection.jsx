@@ -59,6 +59,8 @@ export default function DashboardExecutiveTopSection({
         canSeeDashboard={canSeeDashboard}
         officialAggregateActive={Boolean(viewModel?.officialAggregateActive)}
         officialPedidosActive={Boolean(viewModel?.officialPedidosActive)}
+        officialPedidosEmpresas={viewModel?.officialPedidosEmpresas || []}
+        officialPedidosModo={viewModel?.officialPedidosModo || null}
         hasPartialOperational={Boolean(viewModel?.hasPartialOperational)}
         hasQueryError={(viewModel?.failedSources || []).length > 0}
       />

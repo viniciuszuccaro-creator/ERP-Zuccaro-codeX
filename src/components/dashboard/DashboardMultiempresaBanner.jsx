@@ -18,10 +18,14 @@ export default function DashboardMultiempresaBanner({
   canSeeDashboard = true,
   officialAggregateActive = false,
   officialPedidosActive = false,
+  officialPedidosEmpresas = [],
+  officialPedidosModo = null,
   hasPartialOperational = false,
   hasQueryError = false,
 }) {
   const empresasLista = Array.isArray(empresasDoGrupo) ? empresasDoGrupo.filter((e) => e && e.id) : [];
+  const empresasPorId = new Map(empresasLista.map((e) => [String(e.id), e]));
+  const decomposicaoEmpresas = Array.isArray(officialPedidosEmpresas) ? officialPedidosEmpresas : [];
   const nomeGrupo = grupoAtual?.nome_do_grupo || grupoAtual?.nome || "Grupo";
   const nomeEmpresa = empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa";
 
@@ -164,6 +168,46 @@ export default function DashboardMultiempresaBanner({
               </Button>
             );
           })}
+        </div>
+      )}
+
+      {estaNoGrupo && decomposicaoEmpresas.length > 0 && (
+        <div
+          className="w-full pt-2 mt-1 border-t border-indigo-200/70 flex flex-col gap-1.5"
+          data-block="dashboard-grupo-pedidos-decomposicao"
+          data-resumo-modo={officialPedidosModo || "somente_resumo"}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-indigo-900/80">
+            <span className="font-semibold">
+              Decomposição oficial de Pedidos por Empresa (valor de pedidos • não receita fiscal)
+            </span>
+            <span className="text-slate-500">
+              Modo: {officialPedidosModo || "somente_resumo"} • Clique na empresa para detalhar
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {decomposicaoEmpresas.map((row) => {
+              const empObj = empresasPorId.get(String(row.empresa_id));
+              const nome = empObj?.nome_fantasia || empObj?.razao_social || empObj?.codigo || row.empresa_id;
+              const valorFmt = `R$ ${Number(row.valor_total || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+              return (
+                <button
+                  key={row.empresa_id}
+                  type="button"
+                  disabled={!canSeeDashboard || !empObj || typeof alternarContexto !== "function"}
+                  onClick={() => empObj && alternarContexto?.("empresa", empObj)}
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs text-slate-800 transition-colors disabled:opacity-70"
+                  data-grupo-empresa-resumo={row.empresa_id}
+                  data-grupo-empresa-qtd={String(row.quantidade)}
+                >
+                  <Building2 className="w-3 h-3 text-indigo-600 shrink-0" aria-hidden />
+                  <span className="font-medium truncate max-w-[160px]">{nome}</span>
+                  <span className="text-slate-500">· {row.quantidade} ped.</span>
+                  <span className="font-semibold text-emerald-700">{valorFmt}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

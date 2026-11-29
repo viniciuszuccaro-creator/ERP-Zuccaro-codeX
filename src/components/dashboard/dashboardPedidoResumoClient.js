@@ -1,4 +1,4 @@
-import { resolveErpApiBaseUrl } from '@/api/runtimeBackend.js';
+import { httpApiClient } from '@/api/httpApiClient.js';
 import { readErpHttpSession } from '@/api/erpHttpSession.js';
 import {
   buildIsoPeriodBoundsWithOffset,
@@ -6,13 +6,17 @@ import {
 } from '@/components/lib/dashboardKpiPolicy';
 
 /**
- * Consulta somente-leitura do agregado oficial de Pedidos no backend Codex:
- * GET /api/v1/pedidos?incluir_resumo=true&periodo_inicio=...&periodo_fim=...&excluir_cancelados=true&limit=1
+ * Consumidor somente-leitura do contrato canônico `httpApiClient.pedidos.list` (Codex):
+ * - Empresa: `incluirResumo: true, limit: 1, offset: 0, periodoInicio, periodoFim, excluirCancelados: true`
+ * - Grupo:   `incluirResumo: true, limit: 0, offset: 0, periodoInicio, periodoFim, excluirCancelados: true`
+ *            (`meta.modo === 'somente_resumo'`, `data: []` significa página suprimida, nunca zero)
+ *
+ * Reutiliza integralmente o ciclo de sessão e cancelamento por `HTTP_CONTEXT_CHANGED` / `AbortSignal`
+ * (inclusive A→B→A) já implementado no SDK canônico `httpApiClient.js`, sem criar store ou fetch paralelo.
  *
  * Fail-closed:
- * - Ativo somente em escopo de empresa (`scopeType === 'empresa'` com `groupId` e `empresaId`).
- * - Em escopo de Grupo ou sem sessão HTTP válida, retorna null (sem fabricar zero).
- * - Em 401/403/503/erro de rede, retorna null (Dashboard preserva estado derivado/parcial/indisponível).
+ * - Sem contexto válido ou sem sessão HTTP ativa, retorna null (sem fabricar zero).
+ * - Em 401/403/409/503/erro de contrato, retorna null (Dashboard preserva estado derivado/parcial/indisponível).
  */
 /**
  * @param {object} [params]
@@ -21,7 +25,7 @@ import {
  * @param {string} [params.scopeType]
  * @param {string} [params.periodo]
  * @param {AbortSignal} [params.signal]
- * @param {typeof fetch} [params.fetchImpl]
+ * @param {{ pedidos?: { list?: Function } }} [params.apiClient]
  */
 export async function fetchOfficialPedidoResumo({
   groupId = null,
@@ -29,9 +33,10 @@ export async function fetchOfficialPedidoResumo({
   scopeType = 'empresa',
   periodo = 'mes',
   signal = undefined,
-  fetchImpl = undefined,
+  apiClient = undefined,
 } = {}) {
-  if (scopeType === 'grupo' || !groupId || !empresaId) {
+  const isGrupo = scopeType === 'grupo';
+  if (!groupId || (!isGrupo && !empresaId)) {
     return null;
   }
 
@@ -41,49 +46,43 @@ export async function fetchOfficialPedidoResumo({
     return null;
   }
 
-  const fetchFn = fetchImpl || (typeof fetch === 'function' ? fetch : null);
-  if (!fetchFn) {
+  const client = apiClient || httpApiClient;
+  const listFn = client?.pedidos?.list;
+  if (typeof listFn !== 'function') {
     return null;
   }
 
   const bounds = buildIsoPeriodBoundsWithOffset(periodo);
-  const qs = new URLSearchParams({
-    incluir_resumo: 'true',
-    excluir_cancelados: 'true',
-    limit: '1',
-    offset: '0',
-    group_id: String(groupId),
-    empresa_id: String(empresaId),
-    periodo_inicio: bounds.periodo_inicio,
-    periodo_fim: bounds.periodo_fim,
-  });
-
-  const baseUrl = String(resolveErpApiBaseUrl() || '').replace(/\/+$/, '');
-  const url = `${baseUrl}/api/v1/pedidos?${qs.toString()}`;
-
-  const res = await fetchFn(url, {
-    method: 'GET',
-    signal,
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${bearerToken}`,
-      'X-Group-Id': String(groupId),
-      'X-Empresa-Id': String(empresaId),
-    },
-  });
-
-  if (!res || !res.ok) {
+  try {
+    const page = await listFn({
+      incluirResumo: true,
+      limit: isGrupo ? 0 : 1,
+      offset: 0,
+      periodoInicio: bounds.periodo_inicio,
+      periodoFim: bounds.periodo_fim,
+      excluirCancelados: true,
+      signal,
+    });
+    const normalized = normalizePedidoResumoContract(page, {
+      scopeType: isGrupo ? 'grupo' : 'empresa',
+      empresaId: isGrupo ? null : empresaId,
+      periodoInicio: bounds.periodo_inicio,
+      periodoFim: bounds.periodo_fim,
+      excluirCancelados: true,
+    });
+    if (!normalized) {
+      return null;
+    }
+    return page;
+  } catch (error) {
+    if (error?.name === 'AbortError' || error?.status === 409) {
+      throw error;
+    }
+    console.warn('[Dashboard] Resumo oficial de pedidos indisponível (fail-closed):', {
+      scopeType: isGrupo ? 'grupo' : 'empresa',
+      status: error?.status || null,
+      code: error?.body?.error?.code || error?.code || 'UNKNOWN',
+    });
     return null;
   }
-
-  const body = await res.json().catch(() => null);
-  const normalized = normalizePedidoResumoContract(body, {
-    scopeType: 'empresa',
-    empresaId,
-  });
-  if (!normalized) {
-    return null;
-  }
-
-  return body;
 }

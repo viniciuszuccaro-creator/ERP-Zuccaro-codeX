@@ -5,10 +5,37 @@ export function restoreDashboardCadastroCounts(text) {
     assert.equal(text.split(change).length, 2, `Hunk not uniquely matched: ${change.slice(0, 80)}`);
     text = text.replace(change, previous);
   };
-  restoreCountHunk('import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";\nimport { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";\nimport { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";\nimport { readErpHttpSession } from "@/api/erpHttpSession.js";\n', '');
+  restoreCountHunk('import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";\nimport { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";\nimport { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";\nimport { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";\n', '');
   restoreCountHunk('export default function Dashboard({ aggregateOverride = null } = {}) {', 'export default function Dashboard() {');
   restoreCountHunk(`  const canSeeCadastros = hasPermission('Cadastros', null, 'ver') || hasPermission('Cadastros', null, 'visualizar');
   const canSeeRelatorios = hasPermission('Relatorios', null, 'ver') || hasPermission('Relatorios', null, 'visualizar') || hasPermission('Relatórios', null, 'ver');\n`, '');
+  restoreCountHunk(`  const [httpSessionEpoch, setHttpSessionEpoch] = useState(0);
+  const scopeSignature = \`\${userId || 'anon'}:\${groupId || 'none'}:\${scopeType}:\${estaNoGrupo ? 'grupo' : (empresaId || 'none')}\`;
+  const scopeTransitionRef = React.useRef({ signature: scopeSignature, epoch: 0 });
+  if (scopeTransitionRef.current.signature !== scopeSignature) {
+    scopeTransitionRef.current = {
+      signature: scopeSignature,
+      epoch: scopeTransitionRef.current.epoch + 1,
+    };
+  }
+  const activeScopeEpoch = scopeTransitionRef.current.epoch;
+  const contextQueryKey = [
+    ...buildDashboardQueryKey({
+      prefix: 'dash',
+      userId,
+      groupId,
+      empresaId,
+      scopeType,
+    }),
+    activeScopeEpoch,
+    httpSessionEpoch,
+  ];`, `  const contextQueryKey = buildDashboardQueryKey({
+    prefix: 'dash',
+    userId,
+    groupId,
+    empresaId,
+    scopeType,
+  });`);
   restoreCountHunk('const { data: pedidos = [], isError: pedidosError, isFetching: pedidosFetching, isFetched: pedidosFetched } = useQuery({', 'const { data: pedidos = [] } = useQuery({');
   text = text.replaceAll('    refetchOnReconnect: false,\n    retry: false\n  });', '    refetchOnReconnect: false,\n    retry: false,\n    initialData: []\n  });');
   restoreCountHunk('const { data: contasReceber = [], isError: contasReceberError, isFetching: contasReceberFetching, isFetched: contasReceberFetched } = useQuery({', 'const { data: contasReceber = [] } = useQuery({');
@@ -93,13 +120,33 @@ export function restoreDashboardCadastroCounts(text) {
     });
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onContextChanged = () => {
+      setHttpSessionEpoch((prev) => prev + 1);
+      queryClient.invalidateQueries({ queryKey: ['pedidos-resumo-oficial'] });
+    };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
+  }, [queryClient]);
+
   const erpSessionToken = readErpHttpSession()?.token || null;
-  const { data: pedidoResumoOficial = null } = useQuery({
-    enabled: Boolean(!aggregateOverride && hasContextoAtivo && canSeeComercial && !estaNoGrupo && empresaId && erpSessionToken),
-    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken],
+  const {
+    data: pedidoResumoOficial = null,
+    isFetching: pedidoResumoFetching,
+    isFetched: pedidoResumoFetched,
+  } = useQuery({
+    enabled: Boolean(
+      !aggregateOverride
+      && hasContextoAtivo
+      && canSeeComercial
+      && erpSessionToken
+      && (estaNoGrupo ? Boolean(groupId) : Boolean(empresaId)),
+    ),
+    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken, httpSessionEpoch],
     queryFn: async ({ signal }) => fetchOfficialPedidoResumo({
       groupId,
-      empresaId,
+      empresaId: estaNoGrupo ? null : empresaId,
       scopeType,
       periodo,
       signal,
@@ -130,6 +177,7 @@ export function restoreDashboardCadastroCounts(text) {
     queryStates: {
       pedidosPending: pedidosFetching && !pedidosFetched,
       pedidosError,
+      pedidoResumoPending: pedidoResumoFetching && !pedidoResumoFetched,
       contasReceberPending: contasReceberFetching && !contasReceberFetched,
       contasReceberError,
       contasPagarPending: contasPagarFetching && !contasPagarFetched,

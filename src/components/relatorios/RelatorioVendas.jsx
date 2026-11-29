@@ -54,7 +54,9 @@ export default function RelatorioVendas() {
 
   const pedidosFiltrados = useMemo(() => {
     return pedidos.filter(p => {
-      if (!(isDateInCalendarRange(p.data_pedido || p.created_date, filtros.data_inicio, filtros.data_fim) && p.status !== 'Cancelado')) return false;
+      const hasCivilDate = Boolean(p.data_pedido);
+      const rawDate = hasCivilDate ? p.data_pedido : (p.created_at || p.created_date);
+      if (!(isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' }) && p.status !== 'Cancelado')) return false;
       if (filtros.status && String(p.status || '').toLowerCase() !== String(filtros.status).toLowerCase()) return false;
       return true;
     });

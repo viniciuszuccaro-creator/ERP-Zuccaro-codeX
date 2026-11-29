@@ -73,7 +73,7 @@ import FinancialSummary from "@/components/dashboard/FinancialSummary";
 import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";
 import { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";
 import { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";
-import { readErpHttpSession } from "@/api/erpHttpSession.js";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";
 import WidgetEstoqueCritico from "@/components/estoque/WidgetEstoqueCritico";
 const WidgetFechamentoPedidos = React.lazy(() => import("@/components/comercial/WidgetFechamentoPedidos"));
 import ResizableRow from "@/components/dashboard/ResizableRow";
@@ -117,13 +117,27 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
   const hasContextoAtivo = Boolean(groupId && (scopeType === 'grupo' || empresaId));
   const userId = user?.id || null;
-  const contextQueryKey = buildDashboardQueryKey({
-    prefix: 'dash',
-    userId,
-    groupId,
-    empresaId,
-    scopeType,
-  });
+  const [httpSessionEpoch, setHttpSessionEpoch] = useState(0);
+  const scopeSignature = `${userId || 'anon'}:${groupId || 'none'}:${scopeType}:${estaNoGrupo ? 'grupo' : (empresaId || 'none')}`;
+  const scopeTransitionRef = React.useRef({ signature: scopeSignature, epoch: 0 });
+  if (scopeTransitionRef.current.signature !== scopeSignature) {
+    scopeTransitionRef.current = {
+      signature: scopeSignature,
+      epoch: scopeTransitionRef.current.epoch + 1,
+    };
+  }
+  const activeScopeEpoch = scopeTransitionRef.current.epoch;
+  const contextQueryKey = [
+    ...buildDashboardQueryKey({
+      prefix: 'dash',
+      userId,
+      groupId,
+      empresaId,
+      scopeType,
+    }),
+    activeScopeEpoch,
+    httpSessionEpoch,
+  ];
 
   const auditDashboardAction = async (acao, detalhes = {}) => {
     if (!hasContextoAtivo) {
@@ -650,13 +664,33 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     });
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onContextChanged = () => {
+      setHttpSessionEpoch((prev) => prev + 1);
+      queryClient.invalidateQueries({ queryKey: ['pedidos-resumo-oficial'] });
+    };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, onContextChanged);
+  }, [queryClient]);
+
   const erpSessionToken = readErpHttpSession()?.token || null;
-  const { data: pedidoResumoOficial = null } = useQuery({
-    enabled: Boolean(!aggregateOverride && hasContextoAtivo && canSeeComercial && !estaNoGrupo && empresaId && erpSessionToken),
-    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken],
+  const {
+    data: pedidoResumoOficial = null,
+    isFetching: pedidoResumoFetching,
+    isFetched: pedidoResumoFetched,
+  } = useQuery({
+    enabled: Boolean(
+      !aggregateOverride
+      && hasContextoAtivo
+      && canSeeComercial
+      && erpSessionToken
+      && (estaNoGrupo ? Boolean(groupId) : Boolean(empresaId)),
+    ),
+    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken, httpSessionEpoch],
     queryFn: async ({ signal }) => fetchOfficialPedidoResumo({
       groupId,
-      empresaId,
+      empresaId: estaNoGrupo ? null : empresaId,
       scopeType,
       periodo,
       signal,
@@ -687,6 +721,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     queryStates: {
       pedidosPending: pedidosFetching && !pedidosFetched,
       pedidosError,
+      pedidoResumoPending: pedidoResumoFetching && !pedidoResumoFetched,
       contasReceberPending: contasReceberFetching && !contasReceberFetched,
       contasReceberError,
       contasPagarPending: contasPagarFetching && !contasPagarFetched,

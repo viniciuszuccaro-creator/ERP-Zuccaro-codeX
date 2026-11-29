@@ -2,6 +2,8 @@ const firstText = (...values) => values.map((value) => String(value || '').trim(
 
 /** Soft cap used by list-based KPI loads — totals from a full page are unreliable when hit. */
 export const DASHBOARD_LIST_SOFT_LIMIT = 9999;
+/** Canonical HTTP API list cap (`GET /api/v1/*` limits pages to 200 items). */
+export const CANONICAL_API_LIST_CAP = 200;
 export const DASHBOARD_REALTIME_LIMIT = 500;
 
 /**
@@ -75,12 +77,27 @@ export const buildDashboardQueryKey = ({
   ...(Array.isArray(extra) ? extra : []),
 ]);
 
-export const isCappedListUnreliable = (list = [], softLimit = DASHBOARD_LIST_SOFT_LIMIT) => (
-  Array.isArray(list) && list.length >= softLimit
-);
+/** @param {any} [list] @param {number} [softLimit] */
+export const isCappedListUnreliable = (list = [], softLimit = CANONICAL_API_LIST_CAP) => {
+  const numericLimit = Number(softLimit);
+  const effectiveCap = Number.isFinite(numericLimit) && numericLimit > 0
+    ? Math.min(numericLimit, CANONICAL_API_LIST_CAP)
+    : CANONICAL_API_LIST_CAP;
+
+  if (list && typeof list === 'object' && !Array.isArray(list)) {
+    const items = Array.isArray(list.data) ? list.data : [];
+    const meta = list.meta;
+    if (meta?.hasMore === true) return true;
+    const total = Number(meta?.total);
+    if (Number.isFinite(total) && total >= 0 && items.length < total) return true;
+    return items.length >= effectiveCap;
+  }
+
+  return Array.isArray(list) && list.length >= effectiveCap;
+};
 
 /** @param {{ countValue?: unknown, list?: any[], softLimit?: number }} [input] */
-export const resolveDashboardCount = ({ countValue, list = [], softLimit = DASHBOARD_LIST_SOFT_LIMIT } = {}) => {
+export const resolveDashboardCount = ({ countValue, list = [], softLimit = CANONICAL_API_LIST_CAP } = {}) => {
   const counted = typeof countValue === 'number' || (typeof countValue === 'string' && countValue.trim())
     ? Number(countValue) : NaN;
   if (Number.isFinite(counted) && counted >= 0) {
@@ -94,11 +111,11 @@ export const resolveDashboardCount = ({ countValue, list = [], softLimit = DASHB
   };
 };
 
-export const filtrarPorPeriodoDashboard = (data, periodo = 'mes', referenceDate = new Date()) => {
+export const filtrarPorPeriodoDashboard = (data, periodo = 'mes', referenceDate = new Date(), options = {}) => {
   if (!data) return false;
   const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
   const hoje = Number.isNaN(ref.getTime()) ? new Date() : ref;
-  const dataIso = toComparableLocalIsoDate(data);
+  const dataIso = toComparableLocalIsoDate(data, options);
   if (!dataIso) return false;
 
   if (periodo === 'dia') {
@@ -275,33 +292,143 @@ export const buildIsoPeriodBoundsWithOffset = (periodo = 'mes', referenceDate = 
   };
 };
 
+const DECIMAL_6_RE = /^\d{1,30}\.\d{6}$/;
+
+const parseStrictDecimal6 = (raw) => {
+  if (typeof raw !== 'string') return null;
+  if (!DECIMAL_6_RE.test(raw)) return null;
+  const numeric = Number(raw);
+  return Number.isFinite(numeric) && numeric >= 0 ? { raw, numeric } : null;
+};
+
+const isStrictNonNegativeInt = (raw) =>
+  typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0;
+
 /**
- * Normaliza o bloco `meta.resumo` de GET /api/v1/pedidos?incluir_resumo=true (backend Codex).
- * Fail-closed: só aceita escopo 'empresa' confirmado com números finitos.
+ * Normaliza o bloco `meta.resumo` de GET /api/v1/pedidos?incluir_resumo=true (backend Codex / SDK d1efa9b5).
+ * Suporta escopo 'empresa' (lista + resumo) e 'grupo' (`meta.modo === 'somente_resumo'`, `limit=0`, `offset=0`, `data=[]`, `empresas[]`).
+ * Fail-closed estrito: rejeita null/string vazia/ausência (nunca promove null a 0), exige `fonte === 'Pedido'`,
+ * `natureza === 'valor_de_pedidos'`, decimais canônicos de 6 casas, `periodo` explícito com `fim_exclusivo === true`,
+ * `excluir_cancelados` booleano explícito e reconciliação exata por Empresa (contagem + BigInt) no Grupo.
  * @param {any} payload
- * @param {{ scopeType?: string, empresaId?: string | null }} [expectedScope]
+ * @param {{ scopeType?: string, empresaId?: string | null, periodoInicio?: string | null, periodoFim?: string | null, excluirCancelados?: boolean }} [expectedScope]
  */
 export const normalizePedidoResumoContract = (payload, expectedScope = {}) => {
   if (!payload || typeof payload !== 'object') return null;
-  if (expectedScope.scopeType === 'grupo') return null;
-  const resumo = payload.meta?.resumo || payload.resumo;
+  const meta = payload.meta && typeof payload.meta === 'object' ? payload.meta : null;
+  const resumo = meta?.resumo;
   if (!resumo || typeof resumo !== 'object') return null;
-  if (resumo.estado !== 'confirmado' || resumo.escopo !== 'empresa') return null;
-  const quantidade = Number(resumo.quantidade);
-  const totalVendas = Number(resumo.valor_total);
-  const ticketMedio = Number(resumo.ticket_medio);
-  if (!Number.isFinite(quantidade) || !Number.isFinite(totalVendas) || !Number.isFinite(ticketMedio)) {
+  if (resumo.estado !== 'confirmado') return null;
+  if (resumo.fonte !== 'Pedido') return null;
+  if (resumo.natureza !== 'valor_de_pedidos') return null;
+
+  const expectedScopeType = expectedScope.scopeType === 'grupo' ? 'grupo' : 'empresa';
+  if (resumo.escopo !== expectedScopeType) return null;
+
+  if (!isStrictNonNegativeInt(resumo.quantidade)) return null;
+  if (!isStrictNonNegativeInt(meta.total) || meta.total !== resumo.quantidade) return null;
+  const quantidade = resumo.quantidade;
+
+  const totalVendasParsed = parseStrictDecimal6(resumo.valor_total);
+  const ticketMedioParsed = parseStrictDecimal6(resumo.ticket_medio);
+  if (!totalVendasParsed || !ticketMedioParsed) return null;
+
+  if (
+    !resumo.periodo
+    || typeof resumo.periodo !== 'object'
+    || typeof resumo.periodo.inicio !== 'string'
+    || !resumo.periodo.inicio.trim()
+    || typeof resumo.periodo.fim !== 'string'
+    || !resumo.periodo.fim.trim()
+    || resumo.periodo.fim_exclusivo !== true
+  ) {
     return null;
   }
+  if (expectedScope.periodoInicio && resumo.periodo.inicio !== expectedScope.periodoInicio) return null;
+  if (expectedScope.periodoFim && resumo.periodo.fim !== expectedScope.periodoFim) return null;
+
+  if (typeof resumo.excluir_cancelados !== 'boolean') return null;
+  if (expectedScope.excluirCancelados !== undefined && resumo.excluir_cancelados !== expectedScope.excluirCancelados) {
+    return null;
+  }
+
+  if (expectedScopeType === 'grupo') {
+    if (meta.modo !== 'somente_resumo') return null;
+    if (meta.limit !== 0 || meta.offset !== 0) return null;
+    if (!Array.isArray(payload.data) || payload.data.length !== 0) return null;
+    if (resumo.consistencia !== 'snapshot_unico') return null;
+    if (!Array.isArray(resumo.empresas) || resumo.empresas.length > 100) return null;
+
+    const seenEmpresaIds = new Set();
+    let sumQtd = 0;
+    let sumMicros = 0n;
+    const empresas = [];
+    for (const row of resumo.empresas) {
+      if (!row || typeof row !== 'object') return null;
+      if (typeof row.empresa_id !== 'string' || !row.empresa_id.trim()) return null;
+      const eid = row.empresa_id.trim();
+      if (seenEmpresaIds.has(eid)) return null;
+      seenEmpresaIds.add(eid);
+      if (!isStrictNonNegativeInt(row.quantidade)) return null;
+      const q = row.quantidade;
+      const rowTotal = parseStrictDecimal6(row.valor_total);
+      const rowTicket = parseStrictDecimal6(row.ticket_medio);
+      if (!rowTotal || !rowTicket) return null;
+      sumQtd += q;
+      sumMicros += BigInt(rowTotal.raw.replace('.', ''));
+      empresas.push({
+        empresa_id: eid,
+        quantidade: q,
+        valor_total: rowTotal.numeric,
+        valor_total_raw: rowTotal.raw,
+        ticket_medio: rowTicket.numeric,
+        ticket_medio_raw: rowTicket.raw,
+      });
+    }
+    if (sumQtd !== quantidade) return null;
+    if (sumMicros !== BigInt(totalVendasParsed.raw.replace('.', ''))) return null;
+
+    return {
+      source: 'pedido_resumo_canonico',
+      escopo: 'grupo',
+      modo: 'somente_resumo',
+      consistencia: 'snapshot_unico',
+      quantidade,
+      totalVendas: totalVendasParsed.numeric,
+      totalVendasRaw: totalVendasParsed.raw,
+      ticketMedio: ticketMedioParsed.numeric,
+      ticketMedioRaw: ticketMedioParsed.raw,
+      empresas,
+      empresasCount: empresas.length,
+      periodo: {
+        inicio: resumo.periodo.inicio,
+        fim: resumo.periodo.fim,
+        fim_exclusivo: true,
+      },
+      excluirCancelados: resumo.excluir_cancelados,
+      natureza: 'valor_de_pedidos',
+    };
+  }
+
   return {
     source: 'pedido_resumo_canonico',
     escopo: 'empresa',
+    modo: meta.modo || 'lista_e_resumo',
+    consistencia: resumo.consistencia || null,
     quantidade,
-    totalVendas,
-    ticketMedio,
-    periodo: resumo.periodo || null,
-    excluirCancelados: resumo.excluir_cancelados === true,
-    natureza: firstText(resumo.natureza, 'valor_de_pedidos'),
+    totalVendas: totalVendasParsed.numeric,
+    totalVendasRaw: totalVendasParsed.raw,
+    ticketMedio: ticketMedioParsed.numeric,
+    ticketMedioRaw: ticketMedioParsed.raw,
+    empresas: null,
+    empresasCount: 1,
+    periodo: {
+      inicio: resumo.periodo.inicio,
+      fim: resumo.periodo.fim,
+      fim_exclusivo: true,
+    },
+    excluirCancelados: resumo.excluir_cancelados,
+    natureza: 'valor_de_pedidos',
   };
 };
 
@@ -347,9 +474,15 @@ export const normalizeDashboardAggregateContract = (payload, expectedScope = {})
     } : null,
     operationalPedidos: pedidoResumo ? {
       totalVendas: pedidoResumo.totalVendas,
+      totalVendasRaw: pedidoResumo.totalVendasRaw,
       pedidosPeriodoCount: pedidoResumo.quantidade,
       ticketMedio: pedidoResumo.ticketMedio,
+      ticketMedioRaw: pedidoResumo.ticketMedioRaw,
       natureza: pedidoResumo.natureza,
+      escopo: pedidoResumo.escopo,
+      modo: pedidoResumo.modo,
+      empresas: pedidoResumo.empresas,
+      empresasCount: pedidoResumo.empresasCount,
     } : null,
     operational: operational ? {
       totalVendas: numOrNull(operational.totalVendas ?? operational.total_vendas),
@@ -525,27 +658,30 @@ const parseValidIsoDateOnly = (value) => {
 const SQL_UTC_MIDNIGHT_RE = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?Z$/;
 
 // Colunas `date` do SQL chegam como meia-noite UTC: o dia de calendario e a propria data, nao o dia anterior em UTC-3.
+// Para colunas `timestamptz` reais (`fieldKind: 'timestamp'`), `2026-11-01T00:00:00Z` e um instante real (31/10 21h em UTC-3).
 const parseSqlUtcMidnightDate = (value) => {
   const match = SQL_UTC_MIDNIGHT_RE.exec(String(value || '').trim());
   return match ? parseValidIsoDateOnly(match[1]) : null;
 };
 
-const toComparableLocalIsoDate = (raw) => {
+const toComparableLocalIsoDate = (raw, { fieldKind = 'date' } = {}) => {
   if (!raw) return null;
   const dateOnly = parseValidIsoDateOnly(String(raw));
   if (dateOnly) return dateOnly;
-  const sqlDate = parseSqlUtcMidnightDate(raw);
-  if (sqlDate) return sqlDate;
+  if (fieldKind !== 'timestamp') {
+    const sqlDate = parseSqlUtcMidnightDate(raw);
+    if (sqlDate) return sqlDate;
+  }
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return null;
   return toIsoDate(d);
 };
 
-export const isDateInCalendarRange = (raw, dataInicio, dataFim) => {
-  const itemIso = toComparableLocalIsoDate(raw);
+export const isDateInCalendarRange = (raw, dataInicio, dataFim, options = {}) => {
+  const itemIso = toComparableLocalIsoDate(raw, options);
   if (!itemIso) return false;
-  const iniIso = parseValidIsoDateOnly(dataInicio) || toComparableLocalIsoDate(dataInicio);
-  const fimIso = parseValidIsoDateOnly(dataFim) || toComparableLocalIsoDate(dataFim);
+  const iniIso = parseValidIsoDateOnly(dataInicio) || toComparableLocalIsoDate(dataInicio, { fieldKind: 'date' });
+  const fimIso = parseValidIsoDateOnly(dataFim) || toComparableLocalIsoDate(dataFim, { fieldKind: 'date' });
   if (iniIso && itemIso < iniIso) return false;
   if (fimIso && itemIso > fimIso) return false;
   return true;
@@ -597,8 +733,9 @@ export const filterFinancialReportItems = (
   const expectedStatus = statusDoLedger ? String(statusDoLedger).toLowerCase() : null;
 
   return rows.filter((item) => {
-    const rawDate = item?.[campo] || item?.created_date;
-    const itemIso = toComparableLocalIsoDate(rawDate);
+    const hasCivilDate = Boolean(item?.[campo]);
+    const rawDate = hasCivilDate ? item[campo] : (item?.created_at || item?.created_date);
+    const itemIso = toComparableLocalIsoDate(rawDate, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
     if (iniIso && (!itemIso || itemIso < iniIso)) return false;
     if (fimIso && (!itemIso || itemIso > fimIso)) return false;
     if (expectedStatus && String(item?.status || '').toLowerCase() !== expectedStatus) return false;
