@@ -5,19 +5,27 @@ alwaysApply: true
 
 # REGRA-MAE (OBRIGATORIA E INVIOLAVEL)
 
-Fonte: `PLANO_MELHORIA_ERP_ZUCCARO.md`. Melhorar o existente. Nao duplicar. Nao apagar. Perguntar antes de incluir ou excluir.
+Fontes: `AGENTS.md`, a secao vigente de `PLANO_GO_LIVE.md` e `PLANO_MELHORIA_ERP_ZUCCARO.md`. Melhorar o existente. Nao duplicar. Nao apagar. Conferir as autorizacoes ja concedidas e os gates aplicaveis antes de incluir ou excluir.
 
-## 1. Proibicao absoluta de criacao nova
+## Operacao coordenada Cursor
+
+Leia o topo de `STATUS_DO_PROJETO.md` e `docs/HANDOFF_ATUAL.md` na branch de integracao confirmada. A fila e as reservas sao comuns ao Codex e ao Cursor. Use o agente `erp-frontend` para tarefas delimitadas de interface, usabilidade e desempenho. Codex mantem backend, integracao e publicacao; respeite as reservas e os contratos oficiais.
+
+Conclua, valide e registre cada lote; depois continue no proximo item autorizado e independente. Se uma tarefa estiver bloqueada, registre causa e dependencia e avance em outro item executavel. Nao interrompa trabalho existente nem reinicie uma implementacao ja entregue.
+
+No checkout compartilhado, o agente primario e o unico responsavel pelo indice Git, commits e atualizacoes consolidadas de STATUS/HANDOFF. Subagentes editam somente os arquivos atribuidos e devolvem evidencias. Escritores com commits proprios precisam de areas isoladas. Os arquivos de configuracao nao iniciam uma sessao por si: registrar separadamente configurado, carregado e executando.
+
+## 1. Nao duplicar o existente
 
 Proibido criar modulo, tela, funcionalidade, componente ou arquivo novo quando ja existir algo com o mesmo proposito, nome igual ou similar. Atender somente melhorando o existente.
 
 ## 2. Melhoria sempre no existente
 
-Toda alteracao, otimizacao ou correcao deve ser feita exclusivamente no modulo, tela, arquivo ou funcionalidade ja existente.
+Toda alteracao, otimizacao ou correcao deve priorizar o modulo, tela, arquivo ou funcionalidade existente. Se nao houver equivalente viavel, aplicar os criterios de criacao necessaria do item 11 e de AGENTS.md, dentro do escopo autorizado.
 
 ## 3. Refatoracao obrigatoria quando grande
 
-Se o arquivo/componente passar de 400–600 linhas, ou a legibilidade ficar comprometida, refatorar em arquivos, funcoes, hooks, componentes ou submodulos reutilizaveis, mantendo logica e comportamento originais.
+Arquivos/componentes acima de aproximadamente 400–600 linhas, ou cuja complexidade comprometa manutencao/testes, devem ser divididos quando forem tocados e quando isso for seguro, conforme AGENTS.md. Extrair logica reutilizavel preservando interface publica e comportamento, sem ampliar o lote para arquivos nao relacionados.
 
 ## 4. Nunca apagar funcionalidades
 
@@ -44,19 +52,19 @@ Toda melhoria deve se integrar ao fluxo existente (ex.: pedido criar → ajustar
 
 ## 9. Ramificacao Grupo x Empresas
 
-- Tudo feito no **grupo** passa para as empresas cadastradas, mas o cadastro/operacao deve **especificar a empresa**.
-- Tudo feito em **cada empresa** deve aparecer no consolidado do **grupo**.
+- Cadastros compartilhaveis do **grupo** ficam disponiveis somente para empresas autorizadas, conforme a regra da entidade e com referencia ao mestre; nao copiar operacoes para todas as empresas.
+- Operacoes de **cada empresa** aparecem no consolidado autorizado do **grupo**, preservando a empresa proprietaria e as permissoes. Empresa A nao acessa operacoes da B por pertencer ao mesmo grupo.
 - Faturamento pode iniciar no grupo; **emissao da nota fiscal somente na empresa**.
 
-Antes de criar ou excluir qualquer coisa, perguntar ao usuario.
+Antes de criar ou excluir, conferir escopo e autorizacoes vigentes. Nao pedir novamente uma autorizacao ja concedida para a mesma acao e escopo. Exclusoes, alteracoes destrutivas e ampliacao de acesso conservam seus gates.
 
 ## 10. Ordem obrigatoria de trabalho
 
 Diagnosticar o que ja existe → verificar duplicidades → melhorar somente o existente. Se houver dois com o mesmo proposito: documentar, perguntar, nao apagar o outro automaticamente. Consolidar so no existente aprovado pelo usuario.
 
-## 11. Arquivo novo so na extracao
+## 11. Criacao somente quando necessaria e sem equivalente
 
-Arquivo, hook ou submodulo novo so e permitido para extrair logica ja existente de um arquivo grande (item 3). Proibido criar tela, rota, modulo, fluxo ou funcionalidade nova.
+Antes de criar arquivo, hook, submodulo ou configuracao, procurar equivalente viavel e reutiliza-lo. Criar somente se nao houver equivalente ou se for necessario a uma extracao segura, dentro do escopo autorizado e com justificativa conforme AGENTS.md. As configuracoes dos executores nao autorizam novos modulos, rotas ou fluxos no ERP.
 
 ## 12. Contrato canonico multiempresa
 
@@ -72,9 +80,9 @@ Botao, toggle, select e formulario devem salvar de verdade e recarregar com o va
 
 ## 15. Entrega por lote
 
-Atualizar `STATUS_DO_PROJETO.md` com concluido, pendencias, testes e proximo passo. Validar conforme o escopo: `npm run audit:baseline`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check`. Trabalhar somente neste clone interno vinculado ao GitHub; nunca no projeto do HD externo.
+Atualizar `STATUS_DO_PROJETO.md` com concluido, pendencias, testes e proximo passo. Validar conforme o escopo: `npm run audit:baseline`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check`. Trabalhar em checkout do repositorio canonico ligado ao GitHub, na localizacao autorizada pelo plano vigente. Nao usar a pasta do backup como projeto nem gravar artefatos da tarefa no C:.
 
-Depois das validacoes do lote: `git commit` e `git push origin main` imediatamente. Nao deixar commit so local. Nao esperar o usuario pedir push. Se o teste do lote falhar, nao commitar nem enviar.
+Depois das validacoes do lote: o responsavel faz commit e push na branch de trabalho confirmada. Nao usar main implicitamente nem alterar a branch do Codex. O Codex revisa e integra os trechos liberados conforme o plano. Nao deixar commit so local. Nao esperar o usuario pedir push. Se o teste do lote falhar, nao commitar nem enviar.
 
 ## 16. Checklist por alteracao
 
@@ -86,4 +94,4 @@ Depois das validacoes do lote: `git commit` e `git push origin main` imediatamen
 6. Botao/toggle/select salva e recarrega.
 7. Auditoria e gerada quando necessario.
 8. Build passa.
-9. O usuario aprovou inclusao ou exclusao, se houver.
+9. O escopo e as autorizacoes aplicaveis foram conferidos, reutilizando autorizacao vigente quando suficiente.
