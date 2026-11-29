@@ -89,7 +89,7 @@ export function matchesCentralCodeOrNameSearch(row, query, { clientLabel = '', c
   return haystack.includes(q);
 }
 
-const buildOfficialStageHref = (path, { document, groupId, empresaId, scopeType, extra = {} }) => {
+const buildOfficialStageHref = (path, { document = null, groupId = null, empresaId = null, scopeType = null, extra = {} } = {}) => {
   const pairs = [];
   const add = (k, v) => {
     if (v !== null && v !== undefined && v !== '') {
