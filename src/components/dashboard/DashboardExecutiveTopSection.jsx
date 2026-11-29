@@ -58,6 +58,8 @@ export default function DashboardExecutiveTopSection({
         alternarContexto={alternarContexto}
         canSeeDashboard={canSeeDashboard}
         officialAggregateActive={Boolean(viewModel?.officialAggregateActive)}
+        officialPedidosActive={Boolean(viewModel?.officialPedidosActive)}
+        hasPartialOperational={Boolean(viewModel?.hasPartialOperational)}
         hasQueryError={(viewModel?.failedSources || []).length > 0}
       />
 

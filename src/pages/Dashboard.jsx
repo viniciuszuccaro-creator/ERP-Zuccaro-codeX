@@ -72,6 +72,8 @@ import QuickAccessModulesGrid from "@/components/dashboard/QuickAccessModulesGri
 import FinancialSummary from "@/components/dashboard/FinancialSummary";
 import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";
 import { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";
+import { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";
+import { readErpHttpSession } from "@/api/erpHttpSession.js";
 import WidgetEstoqueCritico from "@/components/estoque/WidgetEstoqueCritico";
 const WidgetFechamentoPedidos = React.lazy(() => import("@/components/comercial/WidgetFechamentoPedidos"));
 import ResizableRow from "@/components/dashboard/ResizableRow";
@@ -426,6 +428,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const {
     pedidosPeriodo,
     amostraLimitada,
+    amostrasLimitadas,
     totalVendas,
     ticketMedio,
     receitasPendentes,
@@ -638,7 +641,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const handleRefreshAll = () => {
     auditDashboardAction('atualizar_indicadores', { periodo, scopeType, groupId, empresaId });
     const dashboardKeys = new Set([
-      'pedidos', 'contasReceber', 'contasPagar', 'entregas', 'colaboradores',
+      'pedidos', 'pedidos-resumo-oficial', 'contasReceber', 'contasPagar', 'entregas', 'colaboradores',
       'produtos', 'clientes', 'ordensProducao', 'notasFiscais', 'cobrancas',
       'produtos-count-dash', 'clientes-count', 'colaboradores-count-dash',
     ]);
@@ -646,6 +649,24 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       predicate: (q) => Array.isArray(q.queryKey) && dashboardKeys.has(q.queryKey[0]),
     });
   };
+
+  const erpSessionToken = readErpHttpSession()?.token || null;
+  const { data: pedidoResumoOficial = null } = useQuery({
+    enabled: Boolean(!aggregateOverride && hasContextoAtivo && canSeeComercial && !estaNoGrupo && empresaId && erpSessionToken),
+    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken],
+    queryFn: async ({ signal }) => fetchOfficialPedidoResumo({
+      groupId,
+      empresaId,
+      scopeType,
+      periodo,
+      signal,
+    }),
+    staleTime: 120000,
+    gcTime: 300000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  });
 
   const dashboardViewModel = buildDashboardViewModel({
     hasContextoAtivo,
@@ -698,6 +719,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       pedidosPeriodo,
       pedidosAguardandoAprovacao: totalAguardandoAprovacaoPeriodo,
       amostraLimitada,
+      amostrasLimitadas,
       totalVendas,
       ticketMedio,
       receitasPendentes,
@@ -714,7 +736,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       nfAutorizadas,
       cobrancasPagas,
     },
-    aggregatePayload: aggregateOverride,
+    aggregatePayload: aggregateOverride || pedidoResumoOficial || null,
   });
 
   const vmStates = dashboardViewModel.states;

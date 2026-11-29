@@ -11,6 +11,8 @@ import {
   resolveDashboardReportFiltersFromSearch,
   resolveIndicatorState,
   normalizeDashboardAggregateContract,
+  normalizePedidoResumoContract,
+  buildIsoPeriodBoundsWithOffset,
   buildKpiDrillDownParams,
   buildKpiDrillDownUrl,
 } from "../src/components/lib/dashboardKpiPolicy.js";
@@ -405,4 +407,128 @@ test("Dashboard usa um único predicado de aguardando aprovação para chip, lis
   assert.match(src, /const pedidosAguardandoAprovacao = pedidosAguardandoAprovacaoPeriodo\.slice\(0, 8\);/);
   assert.match(src, /<Badge className="bg-red-100 text-red-700">\{totalAguardandoAprovacaoPeriodo\}<\/Badge>/);
   assert.match(src, /Exibindo \{pedidosAguardandoAprovacao\.length\} de \{totalAguardandoAprovacaoPeriodo\} no período\./);
+});
+
+test("resolveIndicatorState e buildDashboardViewModel propagam amostraLimitada como 'parcial' e aceitam resumo oficial de Pedidos do Codex", () => {
+  const partialZero = resolveIndicatorState({
+    hasContext: true,
+    hasPermission: true,
+    isLoading: false,
+    isError: false,
+    value: 0,
+    isPartial: true,
+    isAggregateOfficial: false,
+  });
+  assert.equal(partialZero.state, "parcial");
+  assert.equal(partialZero.isPartial, true);
+  assert.equal(partialZero.isZeroConfirmed, false);
+
+  const bounds = buildIsoPeriodBoundsWithOffset("mes", new Date(2026, 10, 29, 12, 0, 0));
+  assert.match(bounds.periodo_inicio, /^2026-11-01T00:00:00[+-]\d{2}:\d{2}$/);
+  assert.match(bounds.periodo_fim, /^2026-11-30T00:00:00[+-]\d{2}:\d{2}$/);
+  assert.equal(bounds.data_inicio, "2026-11-01");
+  assert.equal(bounds.data_fim, "2026-11-29");
+
+  const codexPayload = {
+    data: [],
+    meta: {
+      resumo: {
+        estado: "confirmado",
+        escopo: "empresa",
+        quantidade: 14,
+        valor_total: 35000,
+        ticket_medio: 2500,
+      },
+    },
+  };
+  assert.ok(normalizePedidoResumoContract(codexPayload, { scopeType: "empresa" }));
+  assert.equal(normalizePedidoResumoContract(codexPayload, { scopeType: "grupo" }), null);
+
+  const vmPartial = buildDashboardViewModel({
+    hasContextoAtivo: true,
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    periodo: "mes",
+    permissions: {
+      canSeeComercial: true,
+      canSeeFinanceiro: true,
+      canSeeEstoque: true,
+      canSeeExpedicao: true,
+      canSeeProducao: true,
+      canSeeCRM: true,
+      canSeeRH: true,
+      canSeeFiscal: true,
+    },
+    queryStates: {},
+    counts: { totalClientes: 10, totalProdutos: 20, totalColaboradores: 5 },
+    derived: {
+      totalVendas: 999900,
+      pedidosPeriodoCount: 9999,
+      ticketMedio: 100,
+      receitasPendentes: 2000,
+      despesasPendentes: 500,
+      fluxoCaixa: 1500,
+      estoqueBaixo: 2,
+      opsAtivas: 1,
+      entregasPendentes: 1,
+      otd: 100,
+      pesoProduzido: 100,
+      aproveitamentoBarra: 95,
+      taxaInadimplencia: 0,
+      valorVencido: 0,
+      amostraLimitada: true,
+      amostrasLimitadas: { pedidos: true, contasReceber: false, contasPagar: false, entregas: false, ordensProducao: false, produtos: false },
+    },
+    aggregatePayload: null,
+  });
+  assert.equal(vmPartial.states.vendas.state, "parcial");
+  assert.equal(vmPartial.hasPartialOperational, true);
+  assert.equal(vmPartial.stripItems.find((i) => i.key === "vendas_periodo").formattedValue, "Parcial");
+  assert.equal(vmPartial.states.fluxoCaixa.state, "ok");
+
+  const vmWithCodexResumo = buildDashboardViewModel({
+    hasContextoAtivo: true,
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    periodo: "mes",
+    permissions: {
+      canSeeComercial: true,
+      canSeeFinanceiro: true,
+      canSeeEstoque: true,
+      canSeeExpedicao: true,
+      canSeeProducao: true,
+      canSeeCRM: true,
+      canSeeRH: true,
+      canSeeFiscal: true,
+    },
+    queryStates: {},
+    counts: { totalClientes: 10, totalProdutos: 20, totalColaboradores: 5 },
+    derived: {
+      totalVendas: 999900,
+      pedidosPeriodoCount: 9999,
+      ticketMedio: 100,
+      receitasPendentes: 2000,
+      despesasPendentes: 500,
+      fluxoCaixa: 1500,
+      estoqueBaixo: 2,
+      opsAtivas: 1,
+      entregasPendentes: 1,
+      otd: 100,
+      pesoProduzido: 100,
+      aproveitamentoBarra: 95,
+      taxaInadimplencia: 0,
+      valorVencido: 0,
+      amostraLimitada: true,
+      amostrasLimitadas: { pedidos: true, contasReceber: true, contasPagar: false, entregas: false, ordensProducao: false, produtos: false },
+    },
+    aggregatePayload: codexPayload,
+  });
+  assert.equal(vmWithCodexResumo.officialPedidosActive, true);
+  assert.equal(vmWithCodexResumo.officialAggregateActive, false);
+  assert.equal(vmWithCodexResumo.aggregateBadgeMode, "pedidos_official");
+  assert.equal(vmWithCodexResumo.states.vendas.state, "ok");
+  assert.equal(vmWithCodexResumo.effectiveValues.totalVendas, 35000);
+  assert.equal(vmWithCodexResumo.states.receber.state, "parcial");
 });

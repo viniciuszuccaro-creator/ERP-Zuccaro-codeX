@@ -17,6 +17,8 @@ export default function DashboardMultiempresaBanner({
   alternarContexto,
   canSeeDashboard = true,
   officialAggregateActive = false,
+  officialPedidosActive = false,
+  hasPartialOperational = false,
   hasQueryError = false,
 }) {
   const empresasLista = Array.isArray(empresasDoGrupo) ? empresasDoGrupo.filter((e) => e && e.id) : [];
@@ -84,6 +86,16 @@ export default function DashboardMultiempresaBanner({
             <CheckCircle2 className="w-3 h-3" aria-hidden />
             Agregados oficiais
           </Badge>
+        ) : officialPedidosActive ? (
+          <Badge
+            variant="outline"
+            className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] flex items-center gap-1"
+            title="Pedidos usam resumo oficial do backend (GET /api/v1/pedidos?incluir_resumo=true); Cadastros Gerais usam countEntities canônico; Financeiro e demais operacionais aguardam endpoint oficial."
+            data-aggregate-source="pedidos-official-plus-derived"
+          >
+            <CheckCircle2 className="w-3 h-3" aria-hidden />
+            Pedidos oficiais • Demais derivados
+          </Badge>
         ) : (
           <Badge
             variant="outline"
@@ -93,6 +105,16 @@ export default function DashboardMultiempresaBanner({
           >
             <Info className="w-3 h-3" aria-hidden />
             Contagens canônicas • Operacional derivado
+          </Badge>
+        )}
+        {hasPartialOperational && (
+          <Badge
+            variant="outline"
+            className="bg-amber-50 text-amber-800 border-amber-200 text-[11px]"
+            data-dashboard-partial="true"
+            title="Uma ou mais listas atingiram o limite de amostra e estão marcadas como Parcial (indisponível para totalização)."
+          >
+            Amostra parcial (totalização indisponível)
           </Badge>
         )}
         {hasQueryError && (

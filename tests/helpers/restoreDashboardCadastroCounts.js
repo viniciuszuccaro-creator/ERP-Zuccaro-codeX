@@ -5,7 +5,7 @@ export function restoreDashboardCadastroCounts(text) {
     assert.equal(text.split(change).length, 2, `Hunk not uniquely matched: ${change.slice(0, 80)}`);
     text = text.replace(change, previous);
   };
-  restoreCountHunk('import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";\nimport { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";\n', '');
+  restoreCountHunk('import DashboardExecutiveTopSection from "@/components/dashboard/DashboardExecutiveTopSection";\nimport { buildDashboardViewModel } from "@/components/dashboard/dashboardViewModel";\nimport { fetchOfficialPedidoResumo } from "@/components/dashboard/dashboardPedidoResumoClient";\nimport { readErpHttpSession } from "@/api/erpHttpSession.js";\n', '');
   restoreCountHunk('export default function Dashboard({ aggregateOverride = null } = {}) {', 'export default function Dashboard() {');
   restoreCountHunk(`  const canSeeCadastros = hasPermission('Cadastros', null, 'ver') || hasPermission('Cadastros', null, 'visualizar');
   const canSeeRelatorios = hasPermission('Relatorios', null, 'ver') || hasPermission('Relatorios', null, 'visualizar') || hasPermission('Relatórios', null, 'ver');\n`, '');
@@ -84,7 +84,7 @@ export function restoreDashboardCadastroCounts(text) {
   const handleRefreshAll = () => {
     auditDashboardAction('atualizar_indicadores', { periodo, scopeType, groupId, empresaId });
     const dashboardKeys = new Set([
-      'pedidos', 'contasReceber', 'contasPagar', 'entregas', 'colaboradores',
+      'pedidos', 'pedidos-resumo-oficial', 'contasReceber', 'contasPagar', 'entregas', 'colaboradores',
       'produtos', 'clientes', 'ordensProducao', 'notasFiscais', 'cobrancas',
       'produtos-count-dash', 'clientes-count', 'colaboradores-count-dash',
     ]);
@@ -92,6 +92,24 @@ export function restoreDashboardCadastroCounts(text) {
       predicate: (q) => Array.isArray(q.queryKey) && dashboardKeys.has(q.queryKey[0]),
     });
   };
+
+  const erpSessionToken = readErpHttpSession()?.token || null;
+  const { data: pedidoResumoOficial = null } = useQuery({
+    enabled: Boolean(!aggregateOverride && hasContextoAtivo && canSeeComercial && !estaNoGrupo && empresaId && erpSessionToken),
+    queryKey: ['pedidos-resumo-oficial', ...contextQueryKey, periodo, erpSessionToken],
+    queryFn: async ({ signal }) => fetchOfficialPedidoResumo({
+      groupId,
+      empresaId,
+      scopeType,
+      periodo,
+      signal,
+    }),
+    staleTime: 120000,
+    gcTime: 300000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  });
 
   const dashboardViewModel = buildDashboardViewModel({
     hasContextoAtivo,
@@ -144,6 +162,7 @@ export function restoreDashboardCadastroCounts(text) {
       pedidosPeriodo,
       pedidosAguardandoAprovacao: totalAguardandoAprovacaoPeriodo,
       amostraLimitada,
+      amostrasLimitadas,
       totalVendas,
       ticketMedio,
       receitasPendentes,
@@ -160,7 +179,7 @@ export function restoreDashboardCadastroCounts(text) {
       nfAutorizadas,
       cobrancasPagas,
     },
-    aggregatePayload: aggregateOverride,
+    aggregatePayload: aggregateOverride || pedidoResumoOficial || null,
   });
 
   const vmStates = dashboardViewModel.states;
@@ -692,6 +711,7 @@ export function restoreDashboardCadastroCounts(text) {
       value: clientesAtivos,`);
   restoreCountHunk(`    pedidosPeriodo,
     amostraLimitada,
+    amostrasLimitadas,
     totalVendas,`, `     pedidosPeriodo,
     totalVendas,`);
   restoreCountHunk(`  const pedidosAguardandoAprovacaoPeriodo = pedidosPeriodo.filter(p => p?.status === 'Aguardando Aprovação');

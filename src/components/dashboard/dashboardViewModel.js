@@ -27,14 +27,15 @@ const formatDisplayByState = (indicatorState, formatter, rawValue) => {
   if (st === "sem_acesso") return "Sem acesso";
   if (st === "carregando") return "Carregando...";
   if (st === "erro") return "Indisponível";
+  if (st === "parcial") return "Parcial";
   return formatter(rawValue);
 };
 
 /**
  * Monta o view-model completo do Dashboard Executivo combinando:
  * - contagens canônicas (countEntities: Cliente, Produto, Colaborador)
- * - agregados oficiais de período (quando disponíveis no backend Codex) ou derivados com transparência
- * - estados fail-closed (sem_contexto | sem_acesso | carregando | erro | zero_confirmado | ok)
+ * - agregados oficiais de período (GET /api/v1/pedidos?incluir_resumo=true ou contrato completo) ou derivados com transparência
+ * - estados fail-closed (sem_contexto | sem_acesso | carregando | erro | parcial | zero_confirmado | ok)
  * - URLs de drill-down para Relatórios preservando período, data_inicio, data_fim e escopo multiempresa
  */
 export function buildDashboardViewModel(/** @type {any} */ {
@@ -50,8 +51,12 @@ export function buildDashboardViewModel(/** @type {any} */ {
   aggregatePayload = null,
   referenceDate = new Date(),
 } = {}) {
-  const official = normalizeDashboardAggregateContract(aggregatePayload);
+  const official = normalizeDashboardAggregateContract(aggregatePayload, {
+    scopeType,
+    empresaId: scopeType === "grupo" ? null : empresaId,
+  });
   const officialAggregateActive = Boolean(official?.operational);
+  const officialPedidosActive = officialAggregateActive || Boolean(official?.operationalPedidos);
   const periodoRange = resolveDashboardPeriodRange(periodo, referenceDate);
 
   const reportUrl = (tab, kpi, status = "") =>
@@ -96,11 +101,14 @@ export function buildDashboardViewModel(/** @type {any} */ {
 
   const q = queryStates || {};
 
-  // Valores efetivos (prioriza agregado oficial quando disponível; nunca inventa zero em erro)
-  const totalVendas = official?.operational?.totalVendas ?? derived.totalVendas;
-  const pedidosPeriodoCount = official?.operational?.pedidosPeriodoCount ?? (Array.isArray(derived.pedidosPeriodo) ? derived.pedidosPeriodo.length : null);
+  // Valores efetivos (prioriza agregado oficial quando disponível; nunca inventa zero em erro ou amostra parcial)
+  const totalVendas = official?.operational?.totalVendas ?? official?.operationalPedidos?.totalVendas ?? derived.totalVendas;
+  const pedidosPeriodoCount =
+    official?.operational?.pedidosPeriodoCount ??
+    official?.operationalPedidos?.pedidosPeriodoCount ??
+    (Array.isArray(derived.pedidosPeriodo) ? derived.pedidosPeriodo.length : null);
   const pedidosAguardando = official?.operational?.pedidosAguardandoAprovacao ?? derived.pedidosAguardandoAprovacao ?? null;
-  const ticketMedio = official?.operational?.ticketMedio ?? derived.ticketMedio;
+  const ticketMedio = official?.operational?.ticketMedio ?? official?.operationalPedidos?.ticketMedio ?? derived.ticketMedio;
   const receitasPendentes = official?.operational?.receitasPendentes ?? derived.receitasPendentes;
   const despesasPendentes = official?.operational?.despesasPendentes ?? derived.despesasPendentes;
   const fluxoCaixa = official?.operational?.fluxoCaixa ?? derived.fluxoCaixa;
@@ -116,35 +124,40 @@ export function buildDashboardViewModel(/** @type {any} */ {
   const totalProdutos = official?.counts?.Produto ?? counts.totalProdutos ?? null;
   const totalColaboradores = official?.counts?.Colaborador ?? counts.totalColaboradores ?? null;
 
-  const isPartialOperational = !officialAggregateActive && Boolean(derived.amostraLimitada);
+  const amostrasLimitadas =
+    derived.amostrasLimitadas && typeof derived.amostrasLimitadas === "object"
+      ? derived.amostrasLimitadas
+      : null;
+  const isPartialDomain = (domainKey, isOfficialForDomain) =>
+    !isOfficialForDomain && Boolean(amostrasLimitadas ? amostrasLimitadas[domainKey] : derived.amostraLimitada);
 
   const states = {
     vendas: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialAggregateActive && Boolean(q.pedidosPending),
-      isError: !officialAggregateActive && Boolean(q.pedidosError),
+      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: totalVendas,
-      isPartial: isPartialOperational,
-      isAggregateOfficial: officialAggregateActive,
+      isPartial: isPartialDomain("pedidos", officialPedidosActive),
+      isAggregateOfficial: officialPedidosActive,
     }),
     pedidosPeriodo: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialAggregateActive && Boolean(q.pedidosPending),
-      isError: !officialAggregateActive && Boolean(q.pedidosError),
+      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: pedidosPeriodoCount,
-      isPartial: isPartialOperational,
-      isAggregateOfficial: officialAggregateActive,
+      isPartial: isPartialDomain("pedidos", officialPedidosActive),
+      isAggregateOfficial: officialPedidosActive,
     }),
     ticketMedio: resolveIndicatorState({
       hasContext: hasContextoAtivo,
       hasPermission: p.comercial,
-      isLoading: !officialAggregateActive && Boolean(q.pedidosPending),
-      isError: !officialAggregateActive && Boolean(q.pedidosError),
+      isLoading: !officialPedidosActive && Boolean(q.pedidosPending),
+      isError: !officialPedidosActive && Boolean(q.pedidosError),
       value: ticketMedio,
-      isPartial: isPartialOperational,
-      isAggregateOfficial: officialAggregateActive,
+      isPartial: isPartialDomain("pedidos", officialPedidosActive),
+      isAggregateOfficial: officialPedidosActive,
     }),
     receber: resolveIndicatorState({
       hasContext: hasContextoAtivo,
@@ -152,7 +165,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.contasReceberPending),
       isError: !officialAggregateActive && Boolean(q.contasReceberError),
       value: receitasPendentes,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("contasReceber", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     pagar: resolveIndicatorState({
@@ -161,7 +174,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.contasPagarPending),
       isError: !officialAggregateActive && Boolean(q.contasPagarError),
       value: despesasPendentes,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("contasPagar", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     fluxoCaixa: resolveIndicatorState({
@@ -170,7 +183,9 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.contasReceberPending || q.contasPagarPending),
       isError: !officialAggregateActive && Boolean(q.contasReceberError || q.contasPagarError),
       value: fluxoCaixa,
-      isPartial: isPartialOperational,
+      isPartial:
+        isPartialDomain("contasReceber", officialAggregateActive) ||
+        isPartialDomain("contasPagar", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     entregas: resolveIndicatorState({
@@ -179,7 +194,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.entregasPending),
       isError: !officialAggregateActive && Boolean(q.entregasError),
       value: entregasPendentes,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("entregas", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     otd: resolveIndicatorState({
@@ -188,7 +203,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.entregasPending),
       isError: !officialAggregateActive && Boolean(q.entregasError),
       value: otd,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("entregas", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     producao: resolveIndicatorState({
@@ -197,7 +212,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.producaoPending),
       isError: !officialAggregateActive && Boolean(q.producaoError),
       value: pesoProduzido,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("ordensProducao", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     aproveitamento: resolveIndicatorState({
@@ -206,7 +221,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.producaoPending),
       isError: !officialAggregateActive && Boolean(q.producaoError),
       value: aproveitamentoBarra,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("ordensProducao", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     inadimplencia: resolveIndicatorState({
@@ -215,7 +230,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.contasReceberPending),
       isError: !officialAggregateActive && Boolean(q.contasReceberError),
       value: taxaInadimplencia,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("contasReceber", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     estoqueBaixo: resolveIndicatorState({
@@ -224,7 +239,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: !officialAggregateActive && Boolean(q.produtosListPending),
       isError: !officialAggregateActive && Boolean(q.produtosListError),
       value: produtosBaixoEstoque,
-      isPartial: isPartialOperational,
+      isPartial: isPartialDomain("produtos", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     clientesCount: resolveIndicatorState({
@@ -257,7 +272,9 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: Boolean(q.pedidosPending || q.clientesListPending),
       isError: Boolean(q.pedidosError || q.clientesListError),
       value: derived.taxaConversao,
-      isPartial: isPartialOperational,
+      isPartial:
+        isPartialDomain("pedidos", officialAggregateActive) ||
+        isPartialDomain("clientes", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     nfAutorizadas: resolveIndicatorState({
@@ -278,8 +295,15 @@ export function buildDashboardViewModel(/** @type {any} */ {
     }),
   };
 
+  const hasPartialOperational = Object.values(states).some((s) => s?.state === "parcial");
+  const aggregateBadgeMode = officialAggregateActive
+    ? "official"
+    : officialPedidosActive
+      ? "pedidos_official"
+      : "derived";
+
   const failedSources = [
-    p.comercial && q.pedidosError && "Pedidos",
+    p.comercial && !officialPedidosActive && q.pedidosError && "Pedidos",
     p.financeiro && (q.contasReceberError || q.contasPagarError) && "Financeiro",
     p.expedicao && q.entregasError && "Entregas",
     p.producao && q.producaoError && "Produção",
@@ -318,11 +342,13 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-emerald-700",
       bgColor: "bg-emerald-50",
       formattedValue: formatDisplayByState(states.vendas, formatBRL, totalVendas),
-      sublabel: states.pedidosPeriodo.state === "ok" || states.pedidosPeriodo.state === "zero_confirmado"
-        ? `${formatInt(pedidosPeriodoCount)} pedido(s)`
-        : periodoRange.label,
+      sublabel: states.vendas.state === "parcial"
+        ? "Indisponível p/ total"
+        : states.pedidosPeriodo.state === "ok" || states.pedidosPeriodo.state === "zero_confirmado"
+          ? `${formatInt(pedidosPeriodoCount)} pedido(s)`
+          : periodoRange.label,
       indicatorState: states.vendas,
-      source: officialAggregateActive ? "official" : "derived",
+      source: officialPedidosActive ? "official" : "derived",
       permission: "Comercial.visualizar",
       drillDownUrl: drillDownUrls.vendas,
     },
@@ -333,9 +359,13 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-blue-700",
       bgColor: "bg-blue-50",
       formattedValue: formatDisplayByState(states.pedidosPeriodo, formatInt, pedidosPeriodoCount),
-      sublabel: Number(pedidosAguardando) > 0 ? `${pedidosAguardando} em aprovação` : periodoRange.label,
+      sublabel: states.pedidosPeriodo.state === "parcial"
+        ? "Indisponível p/ total"
+        : Number(pedidosAguardando) > 0 && !isPartialDomain("pedidos", false)
+          ? `${pedidosAguardando} em aprovação`
+          : periodoRange.label,
       indicatorState: states.pedidosPeriodo,
-      source: officialAggregateActive ? "official" : "derived",
+      source: officialPedidosActive ? "official" : "derived",
       permission: "Comercial.visualizar",
       drillDownUrl: drillDownUrls.pedidos,
     },
@@ -346,7 +376,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-teal-700",
       bgColor: "bg-teal-50",
       formattedValue: formatDisplayByState(states.receber, formatBRL, receitasPendentes),
-      sublabel: "Títulos pendentes",
+      sublabel: states.receber.state === "parcial" ? "Indisponível p/ total" : "Títulos pendentes",
       indicatorState: states.receber,
       source: officialAggregateActive ? "official" : "derived",
       permission: "Financeiro.visualizar",
@@ -359,7 +389,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-orange-700",
       bgColor: "bg-orange-50",
       formattedValue: formatDisplayByState(states.pagar, formatBRL, despesasPendentes),
-      sublabel: "Despesas pendentes",
+      sublabel: states.pagar.state === "parcial" ? "Indisponível p/ total" : "Despesas pendentes",
       indicatorState: states.pagar,
       source: officialAggregateActive ? "official" : "derived",
       permission: "Financeiro.visualizar",
@@ -372,7 +402,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-sky-700",
       bgColor: "bg-sky-50",
       formattedValue: formatDisplayByState(states.entregas, formatInt, entregasPendentes),
-      sublabel: "Expedição ativa",
+      sublabel: states.entregas.state === "parcial" ? "Indisponível p/ total" : "Expedição ativa",
       indicatorState: states.entregas,
       source: officialAggregateActive ? "official" : "derived",
       permission: "Expedicao.visualizar",
@@ -385,9 +415,9 @@ export function buildDashboardViewModel(/** @type {any} */ {
       color: "text-red-700",
       bgColor: "bg-red-50",
       formattedValue: formatDisplayByState(states.estoqueBaixo, formatInt, produtosBaixoEstoque),
-      sublabel: "Abaixo do mínimo",
+      sublabel: states.estoqueBaixo.state === "parcial" ? "Indisponível p/ total" : "Abaixo do mínimo",
       indicatorState: states.estoqueBaixo,
-      alert: Number(produtosBaixoEstoque) > 0,
+      alert: states.estoqueBaixo.state !== "parcial" && Number(produtosBaixoEstoque) > 0,
       source: officialAggregateActive ? "official" : "derived",
       permission: "Estoque.visualizar",
       drillDownUrl: drillDownUrls.estoque,
@@ -422,6 +452,9 @@ export function buildDashboardViewModel(/** @type {any} */ {
 
   return {
     officialAggregateActive,
+    officialPedidosActive,
+    aggregateBadgeMode,
+    hasPartialOperational,
     periodoRange,
     states,
     failedSources,

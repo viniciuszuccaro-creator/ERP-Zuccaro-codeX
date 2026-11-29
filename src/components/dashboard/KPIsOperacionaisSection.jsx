@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 const STATE_LABELS = {
   carregando: { text: "Carregando", cls: "bg-sky-50 text-sky-700 border-sky-200" },
   erro: { text: "Indisponível", cls: "bg-red-50 text-red-700 border-red-200" },
+  parcial: { text: "Parcial", cls: "bg-amber-50 text-amber-800 border-amber-200" },
   sem_acesso: { text: "Sem acesso", cls: "bg-slate-100 text-slate-600 border-slate-200" },
   sem_contexto: { text: "Sem contexto", cls: "bg-amber-50 text-amber-800 border-amber-200" },
   zero_confirmado: { text: "Zero confirmado", cls: "bg-slate-100 text-slate-700 border-slate-200" },

@@ -58,21 +58,33 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
 
         function TestHarness() {
           const [version, setVersion] = useState(0);
+          const [ctxTick, setCtxTick] = useState(0);
           const [aggregate, setAggregate] = useState(null);
+          const sharedClientRef = React.useRef(null);
+          if (!sharedClientRef.current) {
+            sharedClientRef.current = new QueryClient({
+              defaultOptions: { queries: { retry: false, gcTime: 0 } },
+            });
+          }
           window.__rerender = (scenario, agg = null) => {
             __setDashboardTestScenario(scenario);
             setAggregate(agg);
+            sharedClientRef.current = new QueryClient({
+              defaultOptions: { queries: { retry: false, gcTime: 0 } },
+            });
             setVersion((v) => v + 1);
           };
-          const client = React.useMemo(() => new QueryClient({
-            defaultOptions: { queries: { retry: false, gcTime: 0 } },
-          }), [version]);
+          window.__switchContextInPlace = (scenario, agg = null) => {
+            __setDashboardTestScenario(scenario);
+            setAggregate(agg);
+            setCtxTick((t) => t + 1);
+          };
           return (
             <CatchBoundary>
-              <QueryClientProvider client={client}>
+              <QueryClientProvider client={sharedClientRef.current}>
                 <MemoryRouter initialEntries={['/Dashboard']}>
                   <LocationTracker />
-                  <Dashboard key={version} aggregateOverride={aggregate} />
+                  <Dashboard key={version} data-ctx-tick={ctxTick} aggregateOverride={aggregate} />
                 </MemoryRouter>
               </QueryClientProvider>
             </CatchBoundary>
@@ -284,6 +296,159 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
           };
 
+          // 7) Amostra limitada (9999 pedidos) propaga estado 'parcial' ate o componente real (nunca 'ok' ou 'zero_confirmado')
+          const cappedPedidos = Array.from({ length: 9999 }, (_, idx) => ({
+            id: 'cap-' + idx,
+            status: 'Faturado',
+            valor_total: 100,
+            data_pedido: new Date().toISOString(),
+          }));
+          window.__rerender({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            data: {
+              Pedido: cappedPedidos,
+              ContaReceber: [{ id: 'cr-ok', status: 'Pendente', valor: 4500 }],
+              ContaPagar: [],
+              Produto: [],
+              Entrega: [],
+              OrdemProducao: [],
+              Oportunidade: [],
+            },
+          });
+
+          await wait(() => {
+            const fat = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            const partialBadge = rootEl.querySelector('[data-dashboard-partial="true"]');
+            return fat && fat.getAttribute('data-indicator-state') === 'parcial' && Boolean(partialBadge);
+          }, 'amostra parcial no Dashboard real');
+
+          results.parcial = {
+            faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+            pedidosState: rootEl.querySelector('[data-kpi-key="pedidos_periodo"]')?.getAttribute('data-indicator-state'),
+            contasReceberState: rootEl.querySelector('[data-kpi-key="contas_receber"]')?.getAttribute('data-indicator-state'),
+            hasPartialBannerBadge: Boolean(rootEl.querySelector('[data-dashboard-partial="true"]')),
+          };
+
+          // 8) Contrato oficial de Pedidos do Codex (meta.resumo em escopo empresa) supera amostra parcial em Pedidos mas mantem Financeiro parcial/derivado
+          const cappedContasReceber = Array.from({ length: 9999 }, (_, idx) => ({
+            id: 'cr-cap-' + idx,
+            status: 'Pendente',
+            valor: 50,
+          }));
+          window.__rerender({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [{ id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' }],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            data: {
+              Pedido: cappedPedidos,
+              ContaReceber: cappedContasReceber,
+              ContaPagar: [],
+              Produto: [],
+              Entrega: [],
+              OrdemProducao: [],
+              Oportunidade: [],
+            },
+          }, {
+            data: [],
+            meta: {
+              resumo: {
+                estado: 'confirmado',
+                escopo: 'empresa',
+                quantidade: 19,
+                valor_total: 42500,
+                ticket_medio: 2236.84,
+              },
+            },
+          });
+
+          await wait(() => {
+            const aggBadge = rootEl.querySelector('[data-aggregate-source]');
+            const fat = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            const cr = rootEl.querySelector('[data-kpi-key="contas_receber"]');
+            return (
+              aggBadge &&
+              aggBadge.getAttribute('data-aggregate-source') === 'pedidos-official-plus-derived' &&
+              fat &&
+              fat.getAttribute('data-indicator-state') === 'ok' &&
+              cr &&
+              cr.getAttribute('data-indicator-state') === 'parcial'
+            );
+          }, 'resumo oficial de Pedidos do Codex');
+
+          results.pedidosOficialCodex = {
+            aggregateSource: rootEl.querySelector('[data-aggregate-source]')?.getAttribute('data-aggregate-source'),
+            faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+            faturamentoSource: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-source'),
+            contasReceberState: rootEl.querySelector('[data-kpi-key="contas_receber"]')?.getAttribute('data-indicator-state'),
+          };
+
+          // 9) Resposta atrasada na troca CPA -> 3Z (mesma instancia React Query) nao sobrescreve 3Z
+          let resolveLateCpa;
+          const lateCpaPromise = new Promise((resolve) => { resolveLateCpa = resolve; });
+          window.__rerender({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 90, Produto: 300, Colaborador: 18 },
+            failEntities: [],
+            delayedByEmpresa: { 'emp-cpa:Pedido': lateCpaPromise },
+            data: { Pedido: [], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
+          });
+
+          await new Promise((r) => setTimeout(r, 40));
+
+          window.__switchContextInPlace({
+            contexto: 'empresa',
+            grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
+            empresaAtual: { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            empresasDoGrupo: [
+              { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
+              { id: 'emp-3z', group_id: 'grp-cpa', nome_fantasia: '3Z Filial' },
+            ],
+            permissions: { all: true },
+            counts: { Cliente: 12, Produto: 40, Colaborador: 6 },
+            failEntities: [],
+            delayedByEmpresa: {},
+            data: {
+              Pedido: [{ id: 'p-3z', status: 'Faturado', valor_total: 7777, data_pedido: new Date().toISOString() }],
+              ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [],
+            },
+          });
+
+          await wait(() => {
+            const fat = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            return fat && fat.getAttribute('data-indicator-state') === 'ok' && (fat.textContent || '').includes('7.777');
+          }, '3Z carregado antes da resposta atrasada da CPA');
+
+          // Agora chega a resposta atrasada da CPA com 999.999
+          resolveLateCpa([{ id: 'p-cpa-late', status: 'Faturado', valor_total: 999999, data_pedido: new Date().toISOString() }]);
+          await new Promise((r) => setTimeout(r, 150));
+
+          results.respostaAtrasada = {
+            bannerText: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.textContent || '',
+            faturamentoText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+          };
+
           return results;
         }
 
@@ -324,6 +489,11 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
                 alternarContexto: () => {},
                 getFiltroContexto: () => (current.contexto === 'grupo' ? { group_id: current.grupoAtual?.id } : { group_id: current.grupoAtual?.id, empresa_id: current.empresaAtual?.id }),
                 filterInContext: async (entityName) => {
+                  const snapEmpresaId = current.empresaAtual?.id || '';
+                  const delayedKey = snapEmpresaId + ':' + entityName;
+                  if (current.delayedByEmpresa && current.delayedByEmpresa[delayedKey]) {
+                    return await current.delayedByEmpresa[delayedKey];
+                  }
                   if ((current.failEntities || []).includes(entityName)) {
                     throw new Error('Synthetic query error for ' + entityName);
                   }
@@ -499,7 +669,26 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.agregado.bannerText, /Agregados oficiais/);
     assert.match(res.agregado.faturamentoText, /98\.765/);
 
-    t.diagnostic("Mounted Dashboard browser scenarios passed: Grupo, CPA, 3Z, restrito, erro, zero_confirmado, agregado, drill-down");
+    // Amostra limitada propaga estado 'parcial' ate o componente real
+    assert.equal(res.parcial.faturamentoState, "parcial");
+    assert.match(res.parcial.faturamentoText, /Parcial/);
+    assert.equal(res.parcial.pedidosState, "parcial");
+    assert.equal(res.parcial.contasReceberState, "ok");
+    assert.equal(res.parcial.hasPartialBannerBadge, true);
+
+    // Resumo oficial de Pedidos do Codex (meta.resumo) convive com Financeiro parcial
+    assert.equal(res.pedidosOficialCodex.aggregateSource, "pedidos-official-plus-derived");
+    assert.equal(res.pedidosOficialCodex.faturamentoState, "ok");
+    assert.equal(res.pedidosOficialCodex.faturamentoSource, "official");
+    assert.match(res.pedidosOficialCodex.faturamentoText, /42\.500/);
+    assert.equal(res.pedidosOficialCodex.contasReceberState, "parcial");
+
+    // Resposta atrasada da CPA nao contamina 3Z
+    assert.match(res.respostaAtrasada.bannerText, /3Z Filial/);
+    assert.match(res.respostaAtrasada.faturamentoText, /7\.777/);
+    assert.doesNotMatch(res.respostaAtrasada.faturamentoText, /999\.999/);
+
+    t.diagnostic("Mounted Dashboard browser scenarios passed: Grupo, CPA, 3Z, restrito, erro, zero_confirmado, parcial, pedidos_oficial_codex, resposta_atrasada, agregado, drill-down");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

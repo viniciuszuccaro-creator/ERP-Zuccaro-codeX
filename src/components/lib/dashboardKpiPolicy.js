@@ -232,23 +232,92 @@ export const resolveIndicatorState = ({
   if (!Number.isFinite(numeric)) {
     return { state: 'erro', label: 'Indisponível', isZeroConfirmed: false, isPartial: false, isAggregateOfficial: false };
   }
+  if (isPartial && !isAggregateOfficial) {
+    return {
+      state: 'parcial',
+      label: 'Parcial (amostra limitada)',
+      isZeroConfirmed: false,
+      isPartial: true,
+      isAggregateOfficial: false,
+    };
+  }
   if (numeric === 0) {
     return { state: 'zero_confirmado', label: 'Zero confirmado', isZeroConfirmed: true, isPartial: Boolean(isPartial), isAggregateOfficial: Boolean(isAggregateOfficial) };
   }
   return { state: 'ok', label: 'Confirmado', isZeroConfirmed: false, isPartial: Boolean(isPartial), isAggregateOfficial: Boolean(isAggregateOfficial) };
 };
 
+const formatLocalOffset = (date) => {
+  const offsetMin = -date.getTimezoneOffset();
+  const sign = offsetMin >= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMin);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${sign}${hh}:${mm}`;
+};
+
+/**
+ * Converte o período do Dashboard para o contrato ISO com offset (fim exclusivo)
+ * exigido por GET /api/v1/pedidos?incluir_resumo=true no backend Codex.
+ * @param {string} [periodo]
+ * @param {Date | string | number} [referenceDate]
+ */
+export const buildIsoPeriodBoundsWithOffset = (periodo = 'mes', referenceDate = new Date()) => {
+  const range = resolveDashboardPeriodRange(periodo, referenceDate);
+  const [sy, sm, sd] = range.data_inicio.split('-').map(Number);
+  const [ey, em, ed] = range.data_fim.split('-').map(Number);
+  const startLocal = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
+  const endExclusiveLocal = new Date(ey, em - 1, ed + 1, 0, 0, 0, 0);
+  return {
+    ...range,
+    periodo_inicio: `${toIsoDate(startLocal)}T00:00:00${formatLocalOffset(startLocal)}`,
+    periodo_fim: `${toIsoDate(endExclusiveLocal)}T00:00:00${formatLocalOffset(endExclusiveLocal)}`,
+  };
+};
+
+/**
+ * Normaliza o bloco `meta.resumo` de GET /api/v1/pedidos?incluir_resumo=true (backend Codex).
+ * Fail-closed: só aceita escopo 'empresa' confirmado com números finitos.
+ * @param {any} payload
+ * @param {{ scopeType?: string, empresaId?: string | null }} [expectedScope]
+ */
+export const normalizePedidoResumoContract = (payload, expectedScope = {}) => {
+  if (!payload || typeof payload !== 'object') return null;
+  if (expectedScope.scopeType === 'grupo') return null;
+  const resumo = payload.meta?.resumo || payload.resumo;
+  if (!resumo || typeof resumo !== 'object') return null;
+  if (resumo.estado !== 'confirmado' || resumo.escopo !== 'empresa') return null;
+  const quantidade = Number(resumo.quantidade);
+  const totalVendas = Number(resumo.valor_total);
+  const ticketMedio = Number(resumo.ticket_medio);
+  if (!Number.isFinite(quantidade) || !Number.isFinite(totalVendas) || !Number.isFinite(ticketMedio)) {
+    return null;
+  }
+  return {
+    source: 'pedido_resumo_canonico',
+    escopo: 'empresa',
+    quantidade,
+    totalVendas,
+    ticketMedio,
+    periodo: resumo.periodo || null,
+    excluirCancelados: resumo.excluir_cancelados === true,
+    natureza: firstText(resumo.natureza, 'valor_de_pedidos'),
+  };
+};
+
 /**
  * Adaptador para o contrato oficial de agregados de período do backend Codex
- * (ex.: GET /api/v1/dashboard/aggregates ou invoke('dashboardAggregates')).
+ * (ex.: GET /api/v1/dashboard/aggregates ou GET /api/v1/pedidos?incluir_resumo=true).
  * Retorna null quando ausente ou inválido (mantendo modo fail-closed / derivado transparente).
  * @param {any} payload
+ * @param {{ scopeType?: string, empresaId?: string | null }} [expectedScope]
  */
-export const normalizeDashboardAggregateContract = (payload) => {
+export const normalizeDashboardAggregateContract = (payload, expectedScope = {}) => {
   if (!payload || typeof payload !== 'object') return null;
   const operational = payload.operational && typeof payload.operational === 'object' ? payload.operational : null;
   const counts = payload.counts && typeof payload.counts === 'object' ? payload.counts : null;
-  if (!operational && !counts) return null;
+  const pedidoResumo = normalizePedidoResumoContract(payload, expectedScope);
+  if (!operational && !counts && !pedidoResumo) return null;
 
   const numOrNull = (v) => {
     if (v === null || v === undefined || v === '') return null;
@@ -257,8 +326,8 @@ export const normalizeDashboardAggregateContract = (payload) => {
   };
 
   return {
-    contractVersion: firstText(payload.contractVersion, payload.version, 'v1'),
-    source: 'backend_aggregate',
+    contractVersion: firstText(payload.contractVersion, payload.version, pedidoResumo ? 'pedido-resumo-v1' : 'v1'),
+    source: pedidoResumo && !operational ? 'pedido_resumo_canonico' : 'backend_aggregate',
     generatedAt: firstText(payload.generatedAt, payload.generated_at) || null,
     scope: payload.scope && typeof payload.scope === 'object' ? {
       groupId: firstText(payload.scope.groupId, payload.scope.group_id) || null,
@@ -269,12 +338,18 @@ export const normalizeDashboardAggregateContract = (payload) => {
       periodo: firstText(payload.period.periodo) || 'mes',
       data_inicio: firstText(payload.period.data_inicio) || null,
       data_fim: firstText(payload.period.data_fim) || null,
-    } : null,
+    } : (pedidoResumo?.periodo || null),
     counts: counts ? {
       Cliente: numOrNull(counts.Cliente ?? counts.clientes),
       Produto: numOrNull(counts.Produto ?? counts.produtos),
       Colaborador: numOrNull(counts.Colaborador ?? counts.colaboradores),
       Fornecedor: numOrNull(counts.Fornecedor ?? counts.fornecedores),
+    } : null,
+    operationalPedidos: pedidoResumo ? {
+      totalVendas: pedidoResumo.totalVendas,
+      pedidosPeriodoCount: pedidoResumo.quantidade,
+      ticketMedio: pedidoResumo.ticketMedio,
+      natureza: pedidoResumo.natureza,
     } : null,
     operational: operational ? {
       totalVendas: numOrNull(operational.totalVendas ?? operational.total_vendas),
@@ -724,6 +799,17 @@ export const computeDashboardDerivedKpis = ({
     });
   })();
 
+  const amostrasLimitadas = {
+    pedidos: isCappedListUnreliable(pedidos),
+    contasReceber: isCappedListUnreliable(contasReceber),
+    contasPagar: isCappedListUnreliable(contasPagar),
+    entregas: isCappedListUnreliable(entregas),
+    ordensProducao: isCappedListUnreliable(ordensProducao),
+    produtos: isCappedListUnreliable(produtos),
+    clientes: isCappedListUnreliable(clientes),
+    colaboradores: isCappedListUnreliable(colaboradores),
+  };
+
   return {
     pedidosPeriodo,
     pedidosValidosPeriodo,
@@ -753,6 +839,7 @@ export const computeDashboardDerivedKpis = ({
     top5ClientesData,
     statusPedidosDataAll,
     fluxoCaixaMensalData,
-    amostraLimitada: isCappedListUnreliable(pedidos) || isCappedListUnreliable(contasReceber),
+    amostrasLimitadas,
+    amostraLimitada: Object.values(amostrasLimitadas).some(Boolean),
   };
 };

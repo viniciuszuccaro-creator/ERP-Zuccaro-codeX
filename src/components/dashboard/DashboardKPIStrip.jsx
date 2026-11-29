@@ -19,6 +19,10 @@ const STATE_STYLES = {
     badge: "bg-red-50 text-red-700 border-red-200",
     valueClass: "text-red-700 text-sm",
   },
+  parcial: {
+    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    valueClass: "text-amber-800 text-sm",
+  },
   zero_confirmado: {
     badge: "bg-slate-100 text-slate-700 border-slate-200",
     valueClass: "text-slate-800 text-lg",
@@ -72,6 +76,7 @@ export default function DashboardKPIStrip({ items = [], onNavigate }) {
           else if (state === "sem_acesso") displayValue = "Sem acesso";
           else if (state === "sem_contexto") displayValue = "Sem contexto";
           else if (state === "erro") displayValue = "Indisponível";
+          else if (state === "parcial") displayValue = "Parcial";
 
           return (
             <Card
@@ -125,20 +130,27 @@ export default function DashboardKPIStrip({ items = [], onNavigate }) {
                   <span className="text-slate-500 truncate">
                     {state === "zero_confirmado"
                       ? "Zero confirmado"
-                      : state === "erro"
-                        ? "Erro de consulta"
-                        : state === "sem_acesso"
-                          ? "Restrito RBAC"
-                          : state === "carregando"
-                            ? "Consultando..."
-                            : item.sublabel || ""}
+                      : state === "parcial"
+                        ? "Amostra limitada"
+                        : state === "erro"
+                          ? "Erro de consulta"
+                          : state === "sem_acesso"
+                            ? "Restrito RBAC"
+                            : state === "carregando"
+                              ? "Consultando..."
+                              : item.sublabel || ""}
                   </span>
                   {item.source === "canonical" && (state === "ok" || state === "zero_confirmado") && (
                     <span className="px-1 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
                       Canônico
                     </span>
                   )}
-                  {item.indicatorState?.isPartial && state === "ok" && (
+                  {item.source === "official" && (state === "ok" || state === "zero_confirmado") && (
+                    <span className="px-1 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                      Oficial
+                    </span>
+                  )}
+                  {(state === "parcial" || item.indicatorState?.isPartial) && (
                     <span className="px-1 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                       Parcial
                     </span>
