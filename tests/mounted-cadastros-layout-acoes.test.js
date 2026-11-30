@@ -572,8 +572,8 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
 
           // Busca por nome ('Horizonte')
           setInputVal(cliSearch, 'Horizonte');
-          await wait(() => networkLog.some((n) => n.path.includes('/clientes') && n.search === 'Horizonte'), 'cli search by name');
-          out.clienteSearchByNameOk = (document.body.textContent || '').includes('Construtora Horizonte CPA');
+          await wait(() => networkLog.some((n) => n.path.includes('/clientes') && n.search === 'Horizonte') && (document.body.textContent || '').includes('Construtora Horizonte CPA'), 'cli search by name');
+          out.clienteSearchByNameOk = true;
 
           // Estado de erro (persistente durante retries do Visualizador) + Tentar novamente
           failNextCliente = true;
@@ -618,8 +618,8 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
           await wait(() => (document.body.textContent || '').includes('Chapa Galvanizada Especial') && (document.body.textContent || '').includes('1 total'), 'prod search by code');
           out.produtoSearchByCodeOk = true;
           setInputVal(prodSearch, 'Chapa');
-          await wait(() => networkLog.some((n) => n.path.includes('/produtos') && n.search === 'Chapa'), 'prod search by name');
-          out.produtoSearchByNameOk = (document.body.textContent || '').includes('PRD-204');
+          await wait(() => networkLog.some((n) => n.path.includes('/produtos') && n.search === 'Chapa') && (document.body.textContent || '').includes('PRD-204'), 'prod search by name');
+          out.produtoSearchByNameOk = true;
 
           // Reabertura de Produto
           window.__closeAllWindows();
