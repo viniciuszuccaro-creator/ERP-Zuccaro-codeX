@@ -381,3 +381,496 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(() => {});
   }
 });
+
+test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO fetch inicial, Cliente e Produto sob demanda (busca codigo/nome, paginacao, total filtrado, erro/retry, reabertura e troca CPA -> 3Z)", { timeout: 35000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  if (!binary || !existsSync(binary)) {
+    t.skip("Chromium/Chrome indisponível neste ambiente");
+    return;
+  }
+
+  const bundle = await esbuild.build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: "jsx",
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import { MemoryRouter } from 'react-router-dom';
+        import Cadastros from '@/pages/Cadastros';
+        import AcoesRapidasGlobal from '@/components/AcoesRapidasGlobal';
+        import { WindowProvider, useWindowManager } from '@/components/lib/WindowManager';
+        import WindowRenderer from '@/components/lib/WindowRenderer';
+        import { __setCtx } from '@/components/lib/useContextoVisual';
+        import { __setHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
+
+        const GRP = '11111111-1111-4111-8111-111111111111';
+        const EMP_CPA = '22222222-2222-4222-8222-222222222222';
+        const EMP_3Z = '33333333-3333-4333-8333-333333333333';
+        const ACTOR = '44444444-4444-4444-8444-444444444444';
+
+        const origFetch = window.fetch.bind(window);
+        const networkLog = [];
+        let failNextCliente = false;
+
+        const CLIENTES_CPA = Array.from({ length: 25 }, (_, i) => ({
+          id: 'cli-cpa-' + (i + 1),
+          codigo: 'CLI-' + String(i + 1).padStart(3, '0'),
+          nome: i === 21 ? 'Construtora Horizonte CPA' : 'Cliente CPA ' + (i + 1),
+          status: 'Ativo',
+          group_id: GRP,
+          empresa_id: EMP_CPA,
+        }));
+        const CLIENTES_3Z = [
+          { id: 'cli-3z-1', codigo: 'CLI-3Z1', nome: 'Metalurgica 3Z Exclusiva', status: 'Ativo', group_id: GRP, empresa_id: EMP_3Z },
+        ];
+        const PRODUTOS_CPA = Array.from({ length: 24 }, (_, i) => ({
+          id: 'prd-cpa-' + (i + 1),
+          codigo: 'PRD-' + String(200 + i),
+          descricao: i === 4 ? 'Chapa Galvanizada Especial' : 'Produto CPA ' + (i + 1),
+          status: 'Ativo',
+          preco_venda: 120 + i,
+          estoque_atual: 10 + i,
+          group_id: GRP,
+          empresa_id: EMP_CPA,
+        }));
+
+        window.fetch = async (input, init = {}) => {
+          const url = typeof input === 'string' ? input : (input?.url || String(input));
+          if (url.includes('/api/v1/')) {
+            const u = new URL(url, window.location.origin);
+            const headers = init?.headers || {};
+            const empHeader = headers['X-Empresa-Id'] || headers['x-empresa-id'] || null;
+            networkLog.push({
+              path: u.pathname,
+              search: u.searchParams.get('search') || u.searchParams.get('q') || '',
+              limit: u.searchParams.get('limit'),
+              offset: u.searchParams.get('offset'),
+              empresaId: empHeader,
+            });
+            if (u.pathname.includes('/clientes')) {
+              if (failNextCliente) {
+                return new Response(JSON.stringify({ error: { code: 'TEMP_ERROR', message: 'Indisponivel' } }), {
+                  status: 503,
+                  headers: { 'Content-Type': 'application/json' },
+                });
+              }
+              const pool = empHeader === EMP_3Z ? CLIENTES_3Z : CLIENTES_CPA;
+              const term = (u.searchParams.get('search') || u.searchParams.get('q') || '').trim().toLowerCase();
+              const filtered = term
+                ? pool.filter((c) => c.codigo.toLowerCase().includes(term) || c.nome.toLowerCase().includes(term))
+                : pool;
+              const limit = Number(u.searchParams.get('limit') || 20);
+              const offset = Number(u.searchParams.get('offset') || 0);
+              const pageItems = filtered.slice(offset, offset + limit);
+              return new Response(JSON.stringify({
+                data: pageItems,
+                meta: { total: filtered.length, hasMore: offset + pageItems.length < filtered.length },
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }
+            if (u.pathname.includes('/produtos')) {
+              const term = (u.searchParams.get('search') || u.searchParams.get('q') || '').trim().toLowerCase();
+              const filtered = term
+                ? PRODUTOS_CPA.filter((p) => p.codigo.toLowerCase().includes(term) || p.descricao.toLowerCase().includes(term))
+                : PRODUTOS_CPA;
+              const limit = Number(u.searchParams.get('limit') || 20);
+              const offset = Number(u.searchParams.get('offset') || 0);
+              const pageItems = filtered.slice(offset, offset + limit);
+              return new Response(JSON.stringify({
+                data: pageItems,
+                meta: { total: filtered.length, hasMore: offset + pageItems.length < filtered.length },
+              }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }
+          }
+          return origFetch(input, init);
+        };
+
+        const errors = [];
+        window.addEventListener('error', (e) => errors.push(String(e?.message || e)));
+        window.addEventListener('unhandledrejection', (e) => errors.push(String(e?.reason || e)));
+
+        function CloseAllButton() {
+          const { windows, closeWindow } = useWindowManager();
+          window.__closeAllWindows = () => windows.forEach((w) => closeWindow(w.id));
+          return null;
+        }
+
+        function Harness() {
+          const [tick, setTick] = useState(0);
+          window.__rerenderCtx = () => setTick((n) => n + 1);
+          return (
+            <div data-tick={tick}>
+              <header><AcoesRapidasGlobal /></header>
+              <main><Cadastros /></main>
+              <WindowRenderer />
+              <CloseAllButton />
+            </div>
+          );
+        }
+
+        const rootEl = document.getElementById('root');
+        const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+        createRoot(rootEl).render(
+          <MemoryRouter initialEntries={['/Cadastros']}>
+            <QueryClientProvider client={qc}>
+              <WindowProvider>
+                <Harness />
+              </WindowProvider>
+            </QueryClientProvider>
+          </MemoryRouter>,
+        );
+
+        const wait = async (fn, label, timeoutMs = 5000) => {
+          const start = Date.now();
+          while (Date.now() - start < timeoutMs) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          throw new Error('TIMEOUT:' + label + ' | net=' + JSON.stringify(networkLog) + ' | err=' + JSON.stringify(errors) + ' | text=' + (document.body.textContent || '').slice(0, 350));
+        };
+
+        const setInputVal = (input, val) => {
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(input, val);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+
+        async function run() {
+          const out = {};
+          await wait(() => rootEl.querySelector('[data-cadastros-status-bar="true"]'), 'cadastros ready');
+          await new Promise((r) => setTimeout(r, 120));
+
+          // 1) Entrada com todas as entidades fechadas + AcoesRapidasGlobal -> ZERO rede
+          out.networkBeforeAnyClick = networkLog.slice();
+
+          // Expandir Bloco 1 (Pessoas) -> ainda ZERO fetch de entidades
+          const bloco1 = rootEl.querySelectorAll('[data-cadastros-tile="true"]')[0];
+          bloco1.click();
+          const btnCli = await wait(() => rootEl.querySelector('button[data-action="Cadastros.Cliente.abrir"]'), 'btn cliente');
+          await new Promise((r) => setTimeout(r, 80));
+          out.networkAfterExpandBloco1 = networkLog.slice();
+
+          // 2) Clicar em Cliente -> carrega SOMENTE /api/v1/clientes pagina 1 (limit=20, offset=0)
+          btnCli.closest('div[data-action="Cadastros.Cliente.abrir"]').click();
+          await wait(() => (document.body.textContent || '').includes('25 total'), 'cliente total 25');
+          out.clientePage1Net = networkLog.slice();
+          out.clientePage1HasCodigoAndNome = (document.body.textContent || '').includes('CLI-001') && (document.body.textContent || '').includes('Cliente CPA 1');
+
+          // Paginacao para Pagina 2
+          const nextCli = await wait(() => document.querySelector('[data-action="Cadastros.Cliente.proxima-pagina"]'), 'next cli');
+          nextCli.click();
+          await wait(() => (document.body.textContent || '').includes('CLI-021'), 'cliente page 2');
+          out.clientePage2Offset = networkLog[networkLog.length - 1]?.offset;
+
+          // Busca por codigo (CLI-022 -> Construtora Horizonte CPA, total filtrado = 1)
+          const cliSearch = await wait(() => document.querySelector('[data-action="Cadastros.Cliente.buscar"]'), 'cli search');
+          setInputVal(cliSearch, 'CLI-022');
+          await wait(() => networkLog.some((n) => n.path.includes('/clientes') && n.search === 'CLI-022') && (document.body.textContent || '').includes('Construtora Horizonte CPA') && (document.body.textContent || '').includes('1 total'), 'cli search by code');
+          out.clienteSearchByCodeOk = true;
+
+          // Busca por nome ('Horizonte')
+          setInputVal(cliSearch, 'Horizonte');
+          await wait(() => networkLog.some((n) => n.path.includes('/clientes') && n.search === 'Horizonte'), 'cli search by name');
+          out.clienteSearchByNameOk = (document.body.textContent || '').includes('Construtora Horizonte CPA');
+
+          // Estado de erro (persistente durante retries do Visualizador) + Tentar novamente
+          failNextCliente = true;
+          setInputVal(cliSearch, 'ERRO-503');
+          await wait(() => Boolean(document.querySelector('[data-fonte-estado="erro-api"]')), 'cli error state', 7000);
+          out.clienteErrorStateVisible = true;
+          failNextCliente = false;
+          setInputVal(cliSearch, '');
+          const retryBtn = [...document.querySelectorAll('button')].find((b) => (b.textContent || '').includes('Tentar novamente'));
+          if (retryBtn) retryBtn.click();
+          await wait(() => (document.body.textContent || '').includes('25 total') && !document.querySelector('[data-fonte-estado="erro-api"]'), 'cli recovered after retry', 6000);
+          out.clienteRecoveredAfterRetry = true;
+
+          // Troca de contexto CPA -> 3Z com janela aberta -> recarrega com X-Empresa-Id=3Z sem vazar CPA
+          __setHttpSession({ token: 'tok-3z', actorId: ACTOR, groupId: GRP, empresaId: EMP_3Z });
+          __setCtx({ empresaId: EMP_3Z, nome: '3Z Filial' });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerenderCtx();
+          await wait(() => (document.body.textContent || '').includes('Metalurgica 3Z Exclusiva') && !(document.body.textContent || '').includes('Cliente CPA 1'), 'cliente 3Z isolated');
+          out.cliente3zIsolated = true;
+
+          // Fechar janela de Cliente e reabrir para CPA + abrir Produto (VisualizadorProdutos real)
+          window.__closeAllWindows();
+          __setHttpSession({ token: 'tok-cpa-2', actorId: ACTOR, groupId: GRP, empresaId: EMP_CPA });
+          __setCtx({ empresaId: EMP_CPA, nome: 'CPA Matriz' });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerenderCtx();
+
+          const bloco2 = rootEl.querySelectorAll('[data-cadastros-tile="true"]')[1];
+          bloco2.click();
+          const btnProd = await wait(() => rootEl.querySelector('button[data-action="Cadastros.Produto.abrir"]'), 'btn produto');
+          const netCountBeforeProd = networkLog.length;
+          btnProd.closest('div[data-action="Cadastros.Produto.abrir"]').click();
+          await wait(() => (document.body.textContent || '').includes('24 total') && (document.body.textContent || '').includes('PRD-200'), 'produto page 1');
+          const prodRequests = networkLog.slice(netCountBeforeProd);
+          out.produtoOnlyRequestedProdutos = prodRequests.length >= 1 && prodRequests.every((r) => r.path.includes('/produtos'));
+          out.produtoHasCodigoAndDescricao = (document.body.textContent || '').includes('PRD-200') && (document.body.textContent || '').includes('Produto CPA 1');
+
+          // Busca Produto por codigo PRD-204 e por nome Chapa
+          const prodSearch = await wait(() => document.querySelector('[data-action="Cadastros.Produto.buscar"]'), 'prod search');
+          setInputVal(prodSearch, 'PRD-204');
+          await wait(() => (document.body.textContent || '').includes('Chapa Galvanizada Especial') && (document.body.textContent || '').includes('1 total'), 'prod search by code');
+          out.produtoSearchByCodeOk = true;
+          setInputVal(prodSearch, 'Chapa');
+          await wait(() => networkLog.some((n) => n.path.includes('/produtos') && n.search === 'Chapa'), 'prod search by name');
+          out.produtoSearchByNameOk = (document.body.textContent || '').includes('PRD-204');
+
+          // Reabertura de Produto
+          window.__closeAllWindows();
+          await wait(() => !document.querySelector('[data-action="Cadastros.Produto.buscar"]'), 'prod closed');
+          btnProd.closest('div[data-action="Cadastros.Produto.abrir"]').click();
+          await wait(() => (document.body.textContent || '').includes('24 total'), 'prod reopened');
+          out.produtoReopenOk = true;
+
+          return out;
+        }
+
+        run()
+          .then((res) => origFetch('/result', { method: 'POST', body: JSON.stringify(res) }))
+          .catch((err) => origFetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err && err.stack || err) }) }));
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: {
+      "import.meta.env": JSON.stringify({
+        VITE_ERP_BACKEND_MODE: "http",
+        VITE_ERP_HTTP_CLIENTE_READ: "true",
+        VITE_ERP_HTTP_PRODUTO_READ: "true",
+        VITE_ERP_HTTP_BASE_URL: "",
+      }),
+    },
+    plugins: [
+      {
+        name: "cadastros-http-network-mocks",
+        setup(b) {
+          const modules = {
+            context: `
+              let currentEmpresa = { id: '22222222-2222-4222-8222-222222222222', group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: 'CPA Matriz' };
+              export const __setCtx = ({ empresaId, nome }) => {
+                currentEmpresa = { id: empresaId, group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: nome };
+              };
+              export const useContextoVisual = () => ({
+                contexto: 'empresa',
+                estaNoGrupo: false,
+                grupoAtual: { id: '11111111-1111-4111-8111-111111111111', nome_do_grupo: 'Grupo CPA' },
+                empresaAtual: currentEmpresa,
+                empresasDoGrupo: [
+                  { id: '22222222-2222-4222-8222-222222222222', group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: 'CPA Matriz' },
+                  { id: '33333333-3333-4333-8333-333333333333', group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: '3Z Filial' },
+                ],
+                contextoCanonico: { groupId: '11111111-1111-4111-8111-111111111111', empresaId: currentEmpresa.id, scopeType: 'empresa' },
+                createInContext: async () => ({ id: 'audit-1' }),
+                updateInContext: async () => ({}),
+                deleteInContext: async () => ({}),
+                getInContext: async () => null,
+                filterInContext: async (entityName) => {
+                  if (entityName === 'SetorAtividade') throw new Error('SETOR_ATIVIDADE_MUST_NOT_LOAD_ON_OPEN');
+                  return [];
+                },
+              });
+              export default useContextoVisual;
+            `,
+            httpSession: `
+              export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              let sess = {
+                token: 'tok-cpa-1',
+                actorId: '44444444-4444-4444-8444-444444444444',
+                groupId: '11111111-1111-4111-8111-111111111111',
+                empresaId: '22222222-2222-4222-8222-222222222222',
+              };
+              export const __setHttpSession = (next) => { sess = next; };
+              export const readErpHttpSession = () => sess;
+              export const getErpHttpSession = () => sess;
+            `,
+            permissions: `
+              export default function usePermissions() {
+                return {
+                  user: { id: '44444444-4444-4444-8444-444444444444', full_name: 'Operador Cadastros' },
+                  isLoading: false,
+                  isAdmin: () => true,
+                  hasPermission: () => true,
+                  hasPermissionKey: () => true,
+                  canCreate: () => true,
+                  canEdit: () => true,
+                  canDelete: () => true,
+                };
+              }
+            `,
+            user: `export const useUser = () => ({ user: { id: '44444444-4444-4444-8444-444444444444', full_name: 'Operador Cadastros' } });`,
+            base44: `
+              import { readErpHttpSession } from '@/api/erpHttpSession';
+              export const isHttpBackendMode = true;
+              export const isLocalOnlyMode = false;
+              export const isApiKeyMode = false;
+              export const localApiUser = null;
+              export const erpBackendMode = 'http';
+              export const isHttpProdutoEnabled = true;
+              export const isHttpClienteListMode = true;
+              export const isHttpCliente360Enabled = false;
+              export const invokeErpIa = async () => ({});
+              const headersForSession = () => {
+                const s = readErpHttpSession() || {};
+                const h = { Authorization: 'Bearer ' + (s.token || '') };
+                if (s.groupId) h['X-Group-Id'] = s.groupId;
+                if (s.empresaId) h['X-Empresa-Id'] = s.empresaId;
+                return h;
+              };
+              export const getHttpProdutoApi = () => ({
+                listCatalogPage: async ({ search, limit, offset, signal } = {}) => {
+                  const qs = new URLSearchParams();
+                  if (search) qs.set('search', search);
+                  if (limit != null) qs.set('limit', String(limit));
+                  if (offset != null) qs.set('offset', String(offset));
+                  const resp = await window.fetch('/api/v1/produtos?' + qs.toString(), { headers: headersForSession(), signal });
+                  if (!resp.ok) throw new Error('HTTP_' + resp.status);
+                  return await resp.json();
+                },
+              });
+              export const listHttpClientePage = async (req, signal) => {
+                const qs = new URLSearchParams();
+                if (req?.search) qs.set('search', req.search);
+                if (req?.limit != null) qs.set('limit', String(req.limit));
+                if (req?.skip != null) qs.set('offset', String(req.skip));
+                const resp = await window.fetch('/api/v1/clientes?' + qs.toString(), { headers: headersForSession(), signal });
+                if (!resp.ok) throw new Error('HTTP_' + resp.status);
+                return await resp.json();
+              };
+              export const base44 = { functions: { invoke: async () => ({ data: {} }) }, entities: {} };
+            `,
+            countsHook: `
+              export default function useCadastrosAllCounts() {
+                return { counts: {}, totals: { bloco1: null, bloco2: null, bloco3: null, bloco4: null, bloco5: null, bloco6: null }, isLoading: false, countsUnavailable: false, countsPartial: false, missing: [] };
+              }
+            `,
+            toast: `export const useToast = () => ({ toast: () => {} }); export const toast = Object.assign(() => {}, { error: () => {}, success: () => {} });`,
+            noopComp: `import React from 'react'; export default function Noop() { return null; }`,
+          };
+
+          b.onResolve({ filter: /^@\// }, (args) => {
+            const rel = args.path.slice(2);
+            if (rel === "components/lib/useContextoVisual") return { namespace: "ch-mock", path: "context" };
+            if (rel === "api/erpHttpSession") return { namespace: "ch-mock", path: "httpSession" };
+            if (rel === "components/lib/usePermissions") return { namespace: "ch-mock", path: "permissions" };
+            if (rel === "components/lib/UserContext") return { namespace: "ch-mock", path: "user" };
+            if (rel === "api/base44Client") return { namespace: "ch-mock", path: "base44" };
+            if (rel === "components/cadastros/hooks/useCadastrosAllCounts") return { namespace: "ch-mock", path: "countsHook" };
+            if (rel === "components/ui/use-toast") return { namespace: "ch-mock", path: "toast" };
+            if (
+              rel.includes("CadastroClienteCompleto")
+              || rel.includes("CadastroFornecedorCompleto")
+              || rel.includes("ProdutoFormV22_Completo")
+              || rel.includes("TabelaPrecoFormCompleto")
+              || rel.includes("PedidoFormCompleto")
+              || rel.includes("ContaReceberForm")
+              || rel.includes("ContaPagarForm")
+              || rel.includes("OportunidadeForm")
+              || rel.includes("EventoForm")
+              || rel.includes("ExternalAppsHub")
+              || rel.includes("Bloco3")
+              || rel.includes("Bloco4")
+              || rel.includes("Bloco5")
+              || rel.includes("Bloco6")
+            ) {
+              return { namespace: "ch-mock", path: "noopComp" };
+            }
+            return null;
+          });
+
+          b.onResolve({ filter: /(?:^|\/)(UserContext|usePermissions|useContextoVisual)(?:\.jsx?)?$/ }, (args) => {
+            if (args.path.includes("UserContext")) return { namespace: "ch-mock", path: "user" };
+            if (args.path.includes("usePermissions")) return { namespace: "ch-mock", path: "permissions" };
+            if (args.path.includes("useContextoVisual")) return { namespace: "ch-mock", path: "context" };
+            return null;
+          });
+
+          b.onResolve({ filter: /(?:Form(?:Completo)?|Tab|Modal|Detalhes|CadastroClienteCompleto|CadastroFornecedorCompleto|ProdutoFormV22_Completo)(?:\.jsx)?$/ }, (args) => {
+            if (args.path.includes("Visualizador") || args.path.includes("ui/") || args.path.includes("lib/")) return null;
+            if (args.path.includes("cadastros/") || args.path.includes("/rh/") || args.path.includes("/comercial/") || args.path.includes("/financeiro/")) {
+              return { namespace: "ch-mock", path: "noopComp" };
+            }
+            return null;
+          });
+
+          b.onLoad({ filter: /.*/, namespace: "ch-mock" }, ({ path }) => ({
+            contents: modules[path],
+            loader: "jsx",
+            resolveDir: process.cwd(),
+          }));
+        },
+      },
+    ],
+  });
+
+  let finish;
+  const report = new Promise((resolve) => { finish = resolve; });
+  const server = createServer((req, res) => {
+    if (req.url === "/result") {
+      let body = "";
+      req.on("data", (chunk) => { body += chunk; });
+      req.on("end", () => { res.end("ok"); finish(JSON.parse(body)); });
+    } else if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.end('<!doctype html><div id="root"></div><script src="/bundle.js"></script>');
+    }
+  });
+
+  const profile = await mkdtemp(join(tmpdir(), "erp-cl-http-browser-"));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const child = spawn(
+    binary,
+    ["--headless", "--disable-gpu", "--no-sandbox", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.on("error", (error) => finish({ error: error.code }));
+  const timer = setTimeout(() => finish({ error: "CADASTROS_HTTP_BROWSER_TIMEOUT" }), 30000);
+
+  try {
+    const res = await report;
+    assert.equal(res.error, undefined, JSON.stringify(res));
+    assert.deepEqual(res.networkBeforeAnyClick, [], "ZERO chamadas de rede antes de escolher entidade");
+    assert.deepEqual(res.networkAfterExpandBloco1, [], "ZERO chamadas de rede ao expandir bloco");
+    assert.ok(res.clientePage1Net.length >= 1 && res.clientePage1Net.every((r) => r.path.includes("/clientes")), "Apos clique em Cliente carrega apenas /clientes");
+    assert.equal(res.clientePage1HasCodigoAndNome, true);
+    assert.equal(res.clientePage2Offset, "20");
+    assert.equal(res.clienteSearchByCodeOk, true);
+    assert.equal(res.clienteSearchByNameOk, true);
+    assert.equal(res.clienteErrorStateVisible, true);
+    assert.equal(res.clienteRecoveredAfterRetry, true);
+    assert.equal(res.cliente3zIsolated, true);
+    assert.equal(res.produtoOnlyRequestedProdutos, true, "Apos clique em Produto carrega apenas /produtos e ZERO SetorAtividade");
+    assert.equal(res.produtoHasCodigoAndDescricao, true);
+    assert.equal(res.produtoSearchByCodeOk, true);
+    assert.equal(res.produtoSearchByNameOk, true);
+    assert.equal(res.produtoReopenOk, true);
+
+    t.diagnostic("Mounted Chrome Cadastros HTTP network test passed (0 net before click, Cliente + Produto search/pagination/error/retry/reopen + CPA->3Z)");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      const outcome = await Promise.race([
+        exited.then(() => "exited"),
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 2000)),
+      ]);
+      if (outcome === "timeout" && child.exitCode === null) {
+        child.kill("SIGKILL");
+        await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 1000))]);
+      }
+    }
+    server.closeAllConnections?.();
+    server.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(() => {});
+  }
+});
