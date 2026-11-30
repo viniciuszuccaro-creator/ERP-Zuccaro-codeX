@@ -1979,3 +1979,377 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }
 });
+
+test("Chrome real: PedidoTitulosHttp (modalidade, boleto/cartao aberto, parcial, quitacao, estorno, planejamento, indisponivel) + Comercial 360 em tela pequena (390px), teclado, Esc e retorno com filtros/foco/posicao", { timeout: 35000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), "Chrome existente necessario");
+
+  const bundle = await build({
+    stdin: {
+      loader: "jsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { useState } from "react";
+        import { createRoot } from "react-dom/client";
+        import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+        import { MemoryRouter } from "react-router-dom";
+        import PedidoTitulosHttp from "@/components/comercial/pedido/PedidoTitulosHttp";
+        import CentralVendas360Shell from "@/components/comercial/CentralVendas360Shell";
+
+        const GRP = "grp-cpa";
+        const EMP_CPA = "emp-cpa";
+        const PED_FIN = {
+          id: "ped-fin-modalidades",
+          numero_pedido: "PED-MOD-2026",
+          cliente_id: "cli-1",
+          cliente_nome: "Cliente Sintetico Modalidades",
+          condicao_pagamento_id: "cp-30-60",
+          forma_pagamento: "Boleto",
+          status: "FINALIZADO",
+          valor_total: 2500.00,
+          group_id: GRP,
+          empresa_id: EMP_CPA,
+          parcelas: [{ numero_parcela: 1, valor: 1250 }, { numero_parcela: 2, valor: 1250 }],
+        };
+
+        const PEDIDOS_LISTA = Array.from({ length: 18 }, (_, idx) => ({
+          id: "ped-mob-" + (idx + 1),
+          numero: "PED-M" + String(idx + 1).padStart(3, "0"),
+          cliente_id: "cli-m-" + (idx + 1),
+          cliente_nome: idx === 11 ? "Obra Mobile Especial" : "Cliente Mobile " + (idx + 1),
+          vendedor_nome: "Equipe Mobile",
+          status: idx === 11 ? "EM_PRODUCAO" : "APROVADO",
+          data_pedido: "2026-11-28",
+          valor_total: 1000 + idx * 50,
+          group_id: GRP,
+          empresa_id: EMP_CPA,
+          itens: [{ id: "it-" + idx, requer_producao: idx === 11, descricao: "Item " + idx }],
+        }));
+
+        let nextTitulosMode = "planejado";
+        window.__setTitulosMode = (m) => { nextTitulosMode = m; };
+
+        class EB extends React.Component {
+          constructor(p) { super(p); this.state = { err: null }; }
+          static getDerivedStateFromError(err) { return { err }; }
+          render() { return this.state.err ? <pre data-eb="1">{String(this.state.err?.stack || this.state.err)}</pre> : this.props.children; }
+        }
+
+        function App() {
+          const [view, setView] = useState("titulos");
+          const [snap, setSnap] = useState(null);
+          window.__setView = setView;
+          window.__getSnap = () => snap;
+          return (
+            <EB>
+            <div className="w-full">
+              {view === "titulos" ? (
+                <PedidoTitulosHttp pedido={PED_FIN} onTitulosStateChange={setSnap} />
+              ) : (
+                <div data-mobile-viewport="390" style={{ width: 390, height: 844, overflow: "auto" }}>
+                  <CentralVendas360Shell
+                    groupId={GRP}
+                    empresaId={EMP_CPA}
+                    actorId="act-1"
+                    actorEmail="operador@sintetico.local"
+                    sessionToken="tok-fin"
+                    hasPermission={() => true}
+                    filterInContext={async () => []}
+                    empresaAtual={{ id: EMP_CPA, group_id: GRP, nome_fantasia: "CPA Matriz" }}
+                    empresas={[
+                      { id: EMP_CPA, group_id: GRP, nome_fantasia: "CPA Matriz" },
+                      { id: "emp-3z", group_id: GRP, nome_fantasia: "3Z Filial" },
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
+            </EB>
+          );
+        }
+
+        const origFetch = window.fetch.bind(window);
+        window.fetch = async (input, init = {}) => {
+          const url = typeof input === "string" ? input : (input?.url || String(input));
+          if (url.includes("/titulos")) {
+            if (url.includes("ped-mob-")) {
+              return new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            if (nextTitulosMode === "planejado") {
+              return new Response(JSON.stringify({ error: { code: "TITULO_NAO_ENCONTRADO", message: "Sem títulos" } }), { status: 404, headers: { "Content-Type": "application/json" } });
+            }
+            if (nextTitulosMode === "estados_mistos") {
+              return new Response(JSON.stringify({
+                data: [
+                  { pedido_id: PED_FIN.id, parcela: 1, modalidade: "Boleto", data_vencimento: "2026-12-10", valor: "500.00", valor_recebido: "0.00", saldo: "500.00" },
+                  { pedido_id: PED_FIN.id, parcela: 2, forma_pagamento: "Cartão de crédito", data_vencimento: "2026-12-15", valor: "500.00", valor_recebido: "0.00", saldo: "500.00" },
+                  { pedido_id: PED_FIN.id, parcela: 3, modalidade: "PIX", data_vencimento: "2026-12-20", valor: "500.00", valor_recebido: "200.00", saldo: "300.00" },
+                  { pedido_id: PED_FIN.id, parcela: 4, modalidade: "Boleto", data_vencimento: "2026-12-25", valor: "500.000000", valor_recebido: "500.000000", saldo: "0.000000" },
+                  { pedido_id: PED_FIN.id, parcela: 5, data_vencimento: "2026-12-30", valor: "500.00", valor_recebido: "0.00", saldo: "500.00", estornado: true },
+                ],
+              }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            if (nextTitulosMode === "outro_pedido") {
+              return new Response(JSON.stringify({
+                data: [
+                  { pedido_id: "ped-OUTRO-999", parcela: 1, modalidade: "Boleto", data_vencimento: "2026-12-10", valor: "500.00", valor_recebido: "0.00", saldo: "500.00" },
+                ],
+              }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            if (nextTitulosMode === "duplicada") {
+              return new Response(JSON.stringify({
+                data: [
+                  { pedido_id: PED_FIN.id, parcela: 1, valor: "250.00", valor_recebido: "0.00", saldo: "250.00" },
+                  { pedido_id: PED_FIN.id, parcela: 1, valor: "250.00", valor_recebido: "0.00", saldo: "250.00" },
+                ],
+              }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            if (nextTitulosMode === "campos_nulos") {
+              return new Response(JSON.stringify({
+                data: [
+                  { pedido_id: PED_FIN.id, parcela: 1, data_vencimento: "2026-12-10", valor: "500.00", valor_recebido: null, saldo: null },
+                ],
+              }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+          }
+          if (url.includes("/api/v1/pedidos/ped-mob-")) {
+            const id = url.split("/api/v1/pedidos/")[1].split("?")[0];
+            const found = PEDIDOS_LISTA.find((p) => p.id === id) || PEDIDOS_LISTA[0];
+            return new Response(JSON.stringify({ data: found }), { status: 200, headers: { "Content-Type": "application/json" } });
+          }
+          if (url.includes("/api/v1/pedidos")) {
+            return new Response(JSON.stringify({
+              data: PEDIDOS_LISTA,
+              meta: { total: PEDIDOS_LISTA.length, page: 1, page_size: 20 },
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
+          }
+          if (url.includes("/api/v1/orcamentos")) {
+            return new Response(JSON.stringify({
+              data: [],
+              meta: { total: 0, page: 1, page_size: 20 },
+            }), { status: 200, headers: { "Content-Type": "application/json" } });
+          }
+          return origFetch(input, init);
+        };
+
+        const rootEl = document.getElementById("root");
+        const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        createRoot(rootEl).render(
+          <MemoryRouter initialEntries={["/Comercial"]}>
+            <QueryClientProvider client={qc}>
+              <App />
+            </QueryClientProvider>
+          </MemoryRouter>,
+        );
+
+        const wait = async (fn, label, timeoutMs = 4000) => {
+          const start = Date.now();
+          while (Date.now() - start < timeoutMs) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          throw new Error("TIMEOUT:" + label + " | text=" + (document.body.textContent || "").slice(0, 400));
+        };
+
+        const clickConsultar = async () => {
+          const btn = await wait(
+            () => Array.from(document.querySelectorAll("button")).find((b) => (b.textContent || "").includes("Consultar títulos") && !b.disabled),
+            "consultar titulos button",
+          );
+          btn.click();
+        };
+
+        async function run() {
+          const out = {};
+
+          // 1) Planejamento financeiro (404 + parcelas planejadas)
+          window.__setTitulosMode("planejado");
+          await clickConsultar();
+          await wait(() => Boolean(document.querySelector('[data-titulos-planejamento="true"]')), "planejamento financeiro");
+          out.planejamentoEstado = document.querySelector('[aria-label="Títulos do pedido"]')?.getAttribute("data-titulos-estado");
+
+          // 2) Todos os estados distintos na tabela oficial (Boleto aberto, Cartao aberto, Baixa parcial, Quitacao, Estorno + modalidade ausente)
+          window.__setTitulosMode("estados_mistos");
+          await clickConsultar();
+          await wait(() => document.querySelectorAll('tbody tr').length === 5, "5 parcelas renderizadas");
+          out.estadosRenderizados = Array.from(document.querySelectorAll('[data-titulo-estado]')).map((el) => ({
+            estado: el.getAttribute("data-titulo-estado"),
+            label: el.textContent?.trim(),
+          }));
+          out.headers = Array.from(document.querySelectorAll("thead th")).map((th) => th.textContent?.trim());
+          out.hasModalidadeNote = Boolean(document.querySelector('[data-titulos-contrato-nota="modalidade"]'));
+          // Estornado (parcela 5) e Quitado (parcela 4) NAO aparecem no select de baixa!
+          const baixaSelect = document.querySelector('select');
+          out.parcelasAptasBaixa = Array.from(baixaSelect?.querySelectorAll("option") || []).map((o) => o.value).filter(Boolean);
+
+          // 3) Rejeicoes fail-closed: titulo de outro pedido, parcela duplicada, campos nulos
+          window.__setTitulosMode("outro_pedido");
+          await clickConsultar();
+          const alertOutro = await wait(() => document.querySelector('[role="alert"]'), "outro pedido alert");
+          out.outroPedidoAlert = alertOutro.textContent;
+          out.outroPedidoEstado = document.querySelector('[aria-label="Títulos do pedido"]')?.getAttribute("data-titulos-estado");
+
+          window.__setTitulosMode("duplicada");
+          await clickConsultar();
+          await wait(() => (document.querySelector('[role="alert"]')?.textContent || "").includes("duplicadas"), "duplicada alert");
+          out.duplicadaRejeitada = true;
+
+          window.__setTitulosMode("campos_nulos");
+          await clickConsultar();
+          await wait(() => Boolean(document.querySelector('[data-titulo-estado="indisponivel"]')), "campos nulos indisponivel");
+          out.camposNulosIndisponivel = document.querySelector('[aria-label="Títulos do pedido"]')?.getAttribute("data-titulos-estado") === "indisponivel";
+
+          // 4) Comercial 360 em tela pequena (390px): busca, scroll, abertura por teclado, Esc fecha e restaura filtro/foco/posicao
+          window.__setView("shell");
+          const abaPedidos = await wait(() => document.querySelector("[data-action='central360-situacao-PRODUCAO']"), "aba pedidos mobile");
+          abaPedidos.click();
+          const searchInput = await wait(
+            () => document.querySelector('input[aria-label="Pesquisa universal da Central por código e nome"]'),
+            "central search mobile",
+          );
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+          setter.call(searchInput, "Obra Mobile 12");
+          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+          const targetRow = await wait(() => document.querySelector('[data-row-id="ped-mob-12"]'), "row mobile filtered");
+          targetRow.focus();
+          targetRow.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+          await wait(() => Boolean(document.querySelector('[role="dialog"] [data-block="central360-timeline-fluxo"]')), "detalhe aberto por Enter");
+
+          // Fechar com Esc
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await wait(() => !document.querySelector('[role="dialog"] [data-block="central360-timeline-fluxo"]'), "detalhe fechado por Esc");
+          await new Promise((r) => setTimeout(r, 120));
+
+          out.mobile360 = {
+            viewportWidth: window.innerWidth,
+            containerWidth: Math.round(document.querySelector('[data-mobile-viewport="390"]')?.getBoundingClientRect?.().width || 0),
+            filterPreservedAfterEsc: document.querySelector('input[aria-label="Pesquisa universal da Central por código e nome"]')?.value === "Obra Mobile 12",
+            focusRestoredId: document.activeElement?.getAttribute?.("data-row-id") || null,
+          };
+
+          return out;
+        }
+
+        run()
+          .then((res) => origFetch("/result", { method: "POST", body: JSON.stringify(res) }))
+          .catch((err) => origFetch("/result", { method: "POST", body: JSON.stringify({ error: String(err?.stack || err) }) }));
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: { "import.meta.env": '{"VITE_ERP_API_SAME_ORIGIN":"true"}' },
+    plugins: [
+      {
+        name: "fin-modalidades-mobile-mocks",
+        setup(b) {
+          const modules = {
+            session: `
+              export const HTTP_CONTEXT_CHANGED = "erp-http-context-changed";
+              const sess = { token: "tok-fin", actorId: "act-1", groupId: "grp-cpa", empresaId: "emp-cpa" };
+              export const readErpHttpSession = () => sess;
+              export const getErpHttpSession = () => sess;
+            `,
+            perms: `
+              export default function usePermissions() {
+                return {
+                  isLoading: false,
+                  isAdmin: () => true,
+                  hasPermission: () => true,
+                  hasPermissionKey: () => true,
+                };
+              }
+            `,
+            contexto: `
+              export const useContextoVisual = () => ({
+                contexto: "empresa",
+                estaNoGrupo: false,
+                grupoAtual: { id: "grp-cpa", nome_do_grupo: "Grupo CPA" },
+                empresaAtual: { id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" },
+                empresasDoGrupo: [{ id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" }],
+                selecionarEmpresa: () => {},
+              });
+              export default useContextoVisual;
+            `,
+            win: `export const useWindow = () => ({ openWindow: () => {}, closeWindow: () => {} });`,
+            user: `export const useUser = () => ({ user: { id: "act-1", full_name: "Operador Sintético" } });`,
+          };
+          b.onResolve({ filter: /^@\// }, (args) => {
+            const rel = args.path.slice(2);
+            if (rel === "api/erpHttpSession") return { namespace: "fm-mock", path: "session" };
+            if (rel === "components/lib/usePermissions") return { namespace: "fm-mock", path: "perms" };
+            if (rel === "components/lib/useContextoVisual") return { namespace: "fm-mock", path: "contexto" };
+            if (rel === "components/lib/useWindow") return { namespace: "fm-mock", path: "win" };
+            if (rel === "components/lib/UserContext") return { namespace: "fm-mock", path: "user" };
+            return null;
+          });
+          b.onLoad({ filter: /.*/, namespace: "fm-mock" }, ({ path }) => ({
+            contents: modules[path],
+            loader: "jsx",
+            resolveDir: process.cwd(),
+          }));
+        },
+      },
+    ],
+  });
+
+  let finish;
+  const report = new Promise((resolve) => { finish = resolve; });
+  const server = createServer((req, res) => {
+    if (req.url === "/result") {
+      let body = "";
+      req.on("data", (chunk) => { body += chunk; });
+      req.on("end", () => { res.end("ok"); finish(JSON.parse(body)); });
+    } else if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.end('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script src="/bundle.js"></script>');
+    }
+  });
+
+  const profile = await mkdtemp(join(tmpdir(), "erp-fin-mob-browser-"));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const child = spawn(
+    binary,
+    ["--headless", "--disable-gpu", "--no-sandbox", "--window-size=390,844", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.on("error", (error) => finish({ error: error.code }));
+  const timer = setTimeout(() => finish({ error: "FIN_MOBILE_BROWSER_TIMEOUT" }), 30000);
+
+  try {
+    const out = await report;
+    assert.equal(out.error, undefined, JSON.stringify(out));
+    assert.equal(out.planejamentoEstado, "planejado");
+    assert.deepEqual(out.headers, ["Parcela", "Modalidade", "Situação", "Vencimento", "Valor original", "Valor recebido", "Saldo"]);
+    assert.deepEqual(
+      out.estadosRenderizados.map((e) => e.estado),
+      ["boleto_aberto", "cartao_aberto", "baixa_parcial", "quitado", "estornado"],
+    );
+    assert.equal(out.hasModalidadeNote, true);
+    assert.deepEqual(out.parcelasAptasBaixa, ["1", "2", "3"], "Estornado (5) e Quitado (4) nao podem aceitar baixa");
+    assert.match(out.outroPedidoAlert, /pedido_id divergente/i);
+    assert.equal(out.outroPedidoEstado, "indisponivel");
+    assert.equal(out.duplicadaRejeitada, true);
+    assert.equal(out.camposNulosIndisponivel, true);
+    assert.ok(out.mobile360.viewportWidth <= 500, "Chrome headless narrow viewport <= 500px");
+    assert.equal(out.mobile360.containerWidth, 390, "Container mobile montado em 390px");
+    assert.equal(out.mobile360.filterPreservedAfterEsc, true);
+    assert.equal(out.mobile360.focusRestoredId, "ped-mob-12");
+
+    t.diagnostic("Mounted Chrome PedidoTitulosHttp financial states + Comercial 360 mobile 390px keyboard/Esc/focus passed");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      await exited;
+    }
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});

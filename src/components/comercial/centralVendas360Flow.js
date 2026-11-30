@@ -140,6 +140,68 @@ const formatMicrosBrl = (micros) => {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents);
 };
 
+/**
+ * Resolve a modalidade oficial de um título (Boleto, Cartão, PIX, etc.) somente
+ * quando presente no payload oficial; nunca inventa modalidade ausente.
+ */
+export function resolveTituloModalidade(row) {
+  const raw = [
+    row?.modalidade,
+    row?.forma_pagamento,
+    row?.forma_cobranca,
+    row?.meio_pagamento,
+    row?.tipo_cobranca,
+    row?.tipo_titulo,
+  ].find((v) => typeof v === 'string' && v.trim() !== '');
+  if (!raw) return { kind: 'indisponivel', label: null };
+  const text = raw.trim();
+  if (/boleto/i.test(text)) return { kind: 'boleto', label: 'Boleto' };
+  if (/cart[aã]o|cr[eé]dito|d[eé]bito/i.test(text)) {
+    if (/d[eé]bito/i.test(text)) return { kind: 'cartao', label: 'Cartão de débito' };
+    if (/cr[eé]dito/i.test(text)) return { kind: 'cartao', label: 'Cartão de crédito' };
+    return { kind: 'cartao', label: 'Cartão' };
+  }
+  if (/pix/i.test(text)) return { kind: 'pix', label: 'PIX' };
+  return { kind: 'outro', label: text };
+}
+
+/**
+ * Classifica uma linha individual de título oficial de forma fail-closed usando BigInt exato.
+ * Estados possíveis: estornado | indisponivel | quitado | baixa_parcial | boleto_aberto | cartao_aberto | titulo_aberto.
+ */
+export function resolveTituloRowSummary(row) {
+  const modalidade = resolveTituloModalidade(row);
+  if (!row || typeof row !== 'object') {
+    return { estado: 'indisponivel', label: 'Indisponível', tone: 'amber', modalidade };
+  }
+  const tStatus = String(row.status || row.estado || '').trim().toUpperCase();
+  const estornadoFlag = Boolean(row.estornado)
+    || ['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(tStatus)
+    || (parseOfficialMoneyMicros(row.valor_estornado) ?? 0n) > 0n;
+  if (estornadoFlag) {
+    return { estado: 'estornado', label: 'Estornado', tone: 'rose', modalidade };
+  }
+  const valor = parseOfficialMoneyMicros(row.valor);
+  const recebido = parseOfficialMoneyMicros(row.valor_recebido);
+  const saldo = parseOfficialMoneyMicros(row.saldo);
+  if (valor === null || valor <= 0n || recebido === null || saldo === null || recebido + saldo !== valor) {
+    return { estado: 'indisponivel', label: 'Indisponível', tone: 'amber', modalidade };
+  }
+  if (saldo === 0n && recebido >= valor) {
+    return { estado: 'quitado', label: 'Quitado', tone: 'emerald', modalidade };
+  }
+  if (recebido > 0n && saldo > 0n) {
+    return { estado: 'baixa_parcial', label: 'Baixa parcial', tone: 'indigo', modalidade };
+  }
+  if (modalidade.kind === 'boleto') {
+    return { estado: 'boleto_aberto', label: 'Boleto em aberto', tone: 'sky', modalidade };
+  }
+  if (modalidade.kind === 'cartao') {
+    return { estado: 'cartao_aberto', label: 'Cartão em aberto', tone: 'violet', modalidade };
+  }
+  return { estado: 'titulo_aberto', label: 'Título em aberto', tone: 'blue', modalidade };
+}
+
 const uniqueNonEmptyStrings = (values) => {
   const out = [];
   const seen = new Set();
@@ -469,16 +531,29 @@ export function resolvePedidoFinanceiroStage({
 
     // totalRecebido === 0n && totalSaldo > 0n
     const saldoFmt = formatMicrosBrl(totalSaldo);
+    const openKinds = new Set(rawTitulos.map((t) => resolveTituloModalidade(t).kind));
+    const allBoleto = openKinds.size === 1 && openKinds.has('boleto');
+    const allCartao = openKinds.size === 1 && openKinds.has('cartao');
+    const openBadgeLabel = allBoleto
+      ? 'Boleto em aberto'
+      : allCartao
+        ? 'Cartão em aberto'
+        : 'Título aberto';
+    const openHintPrefix = allBoleto
+      ? `${rawTitulos.length} boleto${rawTitulos.length > 1 ? 's' : ''} oficial${rawTitulos.length > 1 ? 'is' : ''} em aberto`
+      : allCartao
+        ? `${rawTitulos.length} lançamento${rawTitulos.length > 1 ? 's' : ''} em cartão em aberto`
+        : `${rawTitulos.length} título${rawTitulos.length > 1 ? 's' : ''} oficial${rawTitulos.length > 1 ? 'is' : ''} em aberto`;
     return {
       key: 'financeiro',
       label: 'Títulos / Recebimentos',
       moduleLabel: 'Financeiro',
       status: 'atual',
       financeiroEstado: 'titulo_aberto',
-      badgeLabel: 'Título aberto',
+      badgeLabel: openBadgeLabel,
       allowed,
       href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
-      hint: `${rawTitulos.length} título${rawTitulos.length > 1 ? 's' : ''} oficial${rawTitulos.length > 1 ? 'is' : ''} em aberto${saldoFmt ? ` (${saldoFmt})` : ''} — aguardando recebimento/baixa`,
+      hint: `${openHintPrefix}${saldoFmt ? ` (${saldoFmt})` : ''} — aguardando recebimento/baixa`,
       officialIds,
     };
   }

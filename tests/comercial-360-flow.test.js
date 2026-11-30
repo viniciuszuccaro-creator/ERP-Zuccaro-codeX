@@ -9,6 +9,8 @@ import {
   matchesCentralPeriodFilter,
   readCentralListState,
   resolvePedidoFluxoSummary,
+  resolveTituloModalidade,
+  resolveTituloRowSummary,
   writeCentralListState,
 } from "../src/components/comercial/centralVendas360Flow.js";
 
@@ -739,5 +741,61 @@ test("Bugbot PR #601: linha da lista sem itens hidratados não fabrica Revenda, 
   });
   assert.equal(explicitRev.fluxoTipo, "revenda");
   assert.equal(explicitRev.stages.find((s) => s.key === "producao")?.status, "nao_aplicavel");
+});
+
+test("Financeiro na Comercial 360: modalidade oficial e estados distintos (boleto/cartao em aberto, baixa parcial, quitacao, estorno, indisponivel)", () => {
+  const allowAll = () => true;
+  const pedidoBase = {
+    id: "ped-mod-1",
+    numero: "PED-MOD-001",
+    status: "FINALIZADO",
+    condicao_pagamento_id: "cp-1",
+    nota_fiscal_id: "nf-mod-1",
+    numero_nfe: "9001",
+    itens: [{ id: "i1", requer_producao: false }],
+  };
+
+  assert.deepEqual(resolveTituloModalidade({ modalidade: "Boleto bancário" }), { kind: "boleto", label: "Boleto" });
+  assert.deepEqual(resolveTituloModalidade({ forma_pagamento: "Cartão de Crédito" }), { kind: "cartao", label: "Cartão de crédito" });
+  assert.deepEqual(resolveTituloModalidade({ forma_cobranca: "Cartão de Débito" }), { kind: "cartao", label: "Cartão de débito" });
+  assert.deepEqual(resolveTituloModalidade({ modalidade: "PIX" }), { kind: "pix", label: "PIX" });
+  assert.deepEqual(resolveTituloModalidade({ valor: "100.00" }), { kind: "indisponivel", label: null });
+
+  assert.equal(resolveTituloRowSummary({ parcela: 1, modalidade: "Boleto", valor: "500.00", valor_recebido: "0.00", saldo: "500.00" }).estado, "boleto_aberto");
+  assert.equal(resolveTituloRowSummary({ parcela: 1, forma_pagamento: "Cartão de crédito", valor: "500.00", valor_recebido: "0.00", saldo: "500.00" }).estado, "cartao_aberto");
+  assert.equal(resolveTituloRowSummary({ parcela: 1, valor: "500.00", valor_recebido: "200.00", saldo: "300.00" }).estado, "baixa_parcial");
+  assert.equal(resolveTituloRowSummary({ parcela: 1, valor: "500.000000", valor_recebido: "500.000000", saldo: "0.000000" }).estado, "quitado");
+  assert.equal(resolveTituloRowSummary({ parcela: 1, estornado: true, valor: "500.00", valor_recebido: "0.00", saldo: "500.00" }).estado, "estornado");
+  assert.equal(resolveTituloRowSummary({ parcela: 1, valor: "500.00", valor_recebido: null, saldo: "500.00" }).estado, "indisponivel");
+
+  const boletoStage = resolvePedidoFluxoSummary({
+    document: pedidoBase,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+    financeiroSnapshot: {
+      status: "ready",
+      titulos: [{ pedido_id: "ped-mod-1", parcela: 1, modalidade: "Boleto", valor: "800.00", valor_recebido: "0.00", saldo: "800.00" }],
+    },
+  }).stages.find((s) => s.key === "financeiro");
+  assert.equal(boletoStage.financeiroEstado, "titulo_aberto");
+  assert.equal(boletoStage.badgeLabel, "Boleto em aberto");
+
+  const cartaoStage = resolvePedidoFluxoSummary({
+    document: pedidoBase,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+    financeiroSnapshot: {
+      status: "ready",
+      titulos: [{ pedido_id: "ped-mod-1", parcela: 1, forma_pagamento: "Cartão de crédito", valor: "800.00", valor_recebido: "0.00", saldo: "800.00" }],
+    },
+  }).stages.find((s) => s.key === "financeiro");
+  assert.equal(cartaoStage.financeiroEstado, "titulo_aberto");
+  assert.equal(cartaoStage.badgeLabel, "Cartão em aberto");
 });
 

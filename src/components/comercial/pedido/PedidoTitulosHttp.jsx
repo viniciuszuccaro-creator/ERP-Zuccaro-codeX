@@ -4,7 +4,17 @@ import { Input } from '@/components/ui/input';
 import { createHttpApiClient } from '@/api/httpApiClient';
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 import usePermissions from '@/components/lib/usePermissions';
-import { parseOfficialMoneyMicros } from '../centralVendas360Flow';
+import { parseOfficialMoneyMicros, resolveTituloRowSummary } from '../centralVendas360Flow';
+
+const ROW_BADGE_TONE = {
+  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  indigo: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  sky: 'bg-sky-50 text-sky-800 border-sky-200',
+  violet: 'bg-violet-50 text-violet-800 border-violet-200',
+  blue: 'bg-blue-50 text-blue-800 border-blue-200',
+  rose: 'bg-rose-50 text-rose-800 border-rose-200',
+  amber: 'bg-amber-50 text-amber-800 border-amber-200',
+};
 
 const money = (value) => {
   if (value === null || value === undefined || value === '') return '—';
@@ -26,6 +36,10 @@ const parseParcelaKey = (raw) => {
 };
 
 const hasOpenOfficialSaldo = (row) => {
+  const summary = resolveTituloRowSummary(row);
+  if (summary.estado === 'estornado' || summary.estado === 'indisponivel' || summary.estado === 'quitado') {
+    return false;
+  }
   const micros = parseOfficialMoneyMicros(row?.saldo);
   return micros !== null && micros > 0n;
 };
@@ -170,7 +184,27 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       applyTitulosRows(result.titulos);
     });
   };
-  return <section className="space-y-3 border-b pb-4" aria-label="Títulos do pedido">
+  const hasPlannedFinanceiro = Boolean(
+    (Array.isArray(pedido?.parcelas) && pedido.parcelas.length > 0)
+    || (Array.isArray(pedido?.parcelas_planejadas) && pedido.parcelas_planejadas.length > 0)
+    || pedido?.condicao_pagamento_id
+    || pedido?.forma_pagamento
+  );
+  const titulosSummaries = Array.isArray(rows) ? rows.map((row) => ({ row, summary: resolveTituloRowSummary(row) })) : [];
+  const hasMissingModalidade = titulosSummaries.some(({ summary }) => summary.modalidade.kind === 'indisponivel');
+  const sectionEstado = busy
+    ? 'loading'
+    : message && !rows
+      ? 'indisponivel'
+      : rows === null
+        ? 'idle'
+        : rows.length === 0
+          ? (hasPlannedFinanceiro ? 'planejado' : 'vazio')
+          : titulosSummaries.some(({ summary }) => summary.estado === 'indisponivel')
+            ? 'indisponivel'
+            : 'pronto';
+
+  return <section className="space-y-3 border-b pb-4" aria-label="Títulos do pedido" data-titulos-estado={sectionEstado}>
     <div className="flex flex-wrap items-center gap-2">
       <h3 className="mr-auto font-semibold">Títulos do pedido</h3>
       {canView && <Button type="button" variant="outline" disabled={busy} onClick={() => run((api, options) => api.titulos(pedido.id, options), applyTitulosRows, { clearRowsOnError: true })}>Consultar títulos</Button>}
@@ -187,10 +221,53 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       <Button type="button" disabled={busy || !vinculos.centro_custo_id || !vinculos.plano_contas_id}
         onClick={() => run((api, options) => api.faturar(pedido.id, vinculos, options), result => applyTitulosRows(result.titulos))}>Gerar títulos</Button>
     </div>}
-    {canView && rows && (rows.length ? <table className="w-full text-left text-sm">
-      <thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Recebido</th><th>Saldo</th></tr></thead>
-      <tbody>{rows.map(row => <tr key={`${row.pedido_id || pedido.id}-${row.parcela}`}><td>{row.parcela}</td><td>{row.data_vencimento || '—'}</td><td>{money(row.valor)}</td><td>{money(row.valor_recebido)}</td><td>{money(row.saldo)}</td></tr>)}</tbody>
-    </table> : <p role="status">Nenhum título encontrado.</p>)}
+    {canView && rows && (rows.length ? <div className="space-y-2 overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b text-xs text-slate-600">
+            <th className="py-1.5 pr-2">Parcela</th>
+            <th className="py-1.5 pr-2">Modalidade</th>
+            <th className="py-1.5 pr-2">Situação</th>
+            <th className="py-1.5 pr-2">Vencimento</th>
+            <th className="py-1.5 pr-2">Valor original</th>
+            <th className="py-1.5 pr-2">Valor recebido</th>
+            <th className="py-1.5">Saldo</th>
+          </tr>
+        </thead>
+        <tbody>{titulosSummaries.map(({ row, summary }) => (
+          <tr key={`${row.pedido_id || pedido.id}-${row.parcela}`} className="border-b last:border-b-0" data-titulo-parcela={String(row.parcela)}>
+            <td className="py-1.5 pr-2 font-mono">{row.parcela}</td>
+            <td className="py-1.5 pr-2" data-titulo-modalidade={summary.modalidade.kind}>
+              {summary.modalidade.label || <span className="text-xs text-slate-400">Não informada</span>}
+            </td>
+            <td className="py-1.5 pr-2">
+              <span
+                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium ${ROW_BADGE_TONE[summary.tone] || ROW_BADGE_TONE.amber}`}
+                data-titulo-estado={summary.estado}
+              >
+                {summary.label}
+              </span>
+            </td>
+            <td className="py-1.5 pr-2">{row.data_vencimento || '—'}</td>
+            <td className="py-1.5 pr-2">{money(row.valor)}</td>
+            <td className="py-1.5 pr-2">{money(row.valor_recebido)}</td>
+            <td className="py-1.5 font-medium">{money(row.saldo)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      {hasMissingModalidade && (
+        <p className="text-[11px] text-slate-500" data-titulos-contrato-nota="modalidade">
+          Modalidade exibida apenas quando informada pelo contrato oficial do título; “Não informada” indica campo ausente no endpoint atual.
+        </p>
+      )}
+    </div> : <div className="space-y-1">
+      <p role="status">Nenhum título encontrado.</p>
+      {hasPlannedFinanceiro && (
+        <p className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900" data-titulos-planejamento="true">
+          Planejamento financeiro: condição/parcelas previstas no pedido, aguardando faturamento e emissão dos títulos oficiais (nenhum recebimento ou quitação confirmado).
+        </p>
+      )}
+    </div>)}
     {canView && canPay && rows?.some(hasOpenOfficialSaldo) && <div className="flex flex-wrap items-end gap-2">
       <label className="grid gap-1 text-sm">Parcela<select className="rounded border p-2" disabled={busy} value={payment.parcela}
         onChange={e => setPayment({ ...payment, parcela: e.target.value })}>
