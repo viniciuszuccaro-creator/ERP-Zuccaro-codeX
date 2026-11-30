@@ -340,7 +340,7 @@ export default function CadastroEntitySelect(/** @type {any} */ {
             <SelectValue placeholder={resolvedPlaceholder} />
           </span>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="max-w-[calc(100vw-1rem)]">
           {!sessionRevoked && contextoValido && (
             <div
               className="sticky top-0 z-10 bg-white border-b border-slate-100 p-1.5 mb-1"

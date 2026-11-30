@@ -124,17 +124,24 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
           searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
           await wait(() => searchInput.value === '', 'escape limpa busca');
 
-          // Navegacao por teclado no primeiro bloco (Enter expande)
+          // Navegacao por teclado no primeiro bloco (Enter expande, Enter fecha, Enter reabre) — ainda ZERO consultas de lista antes de escolher entidade!
           const firstTile = rootEl.querySelector('[data-cadastros-tile="true"]');
           firstTile.focus();
           firstTile.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
           await wait(() => firstTile.getAttribute('aria-expanded') === 'true', 'bloco expandido por teclado');
+          const callsAfterExpandBlock = __getCalls().slice();
+          // Fechar e reabrir o bloco por teclado
+          firstTile.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          await wait(() => firstTile.getAttribute('aria-expanded') === 'false', 'bloco fechado por teclado');
+          firstTile.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          await wait(() => firstTile.getAttribute('aria-expanded') === 'true', 'bloco reaberto por teclado');
 
           results.keyboardAndSearch = {
             focusedBySlash,
             hadEmptySearch,
             clearedByEscape: searchInput.value === '',
             expandedByKeyboard: firstTile.getAttribute('aria-expanded') === 'true',
+            callsAfterExpandBlock,
           };
 
           // 3) AcoesRapidasGlobal no Layout: abre menu -> dispara consulta de Cliente sob demanda + loading visual
@@ -337,11 +344,12 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     assert.equal(res.initialEntry.expandedBlocks, 0);
     assert.deepEqual(res.initialEntry.callsBeforeClick, []);
 
-    // 2) Foco '/', busca sem resultado, Escape restaura, teclado expande bloco
+    // 2) Foco '/', busca sem resultado, Escape restaura, teclado expande/fecha/reabre bloco mantendo 0 consultas de lista
     assert.equal(res.keyboardAndSearch.focusedBySlash, true);
     assert.equal(res.keyboardAndSearch.hadEmptySearch, true);
     assert.equal(res.keyboardAndSearch.clearedByEscape, true);
     assert.equal(res.keyboardAndSearch.expandedByKeyboard, true);
+    assert.deepEqual(res.keyboardAndSearch.callsAfterExpandBlock, []);
 
     // 3) AcoesRapidasGlobal carrega Cliente apenas apos clique, com indicacao visual de carregamento
     assert.match(res.acoesRapidas.loadingText, /Carregando clientes/);
@@ -359,9 +367,17 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     if (child.pid && child.exitCode === null && child.signalCode === null) {
       const exited = new Promise((resolve) => child.once("exit", resolve));
       child.kill();
-      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2000))]);
+      const outcome = await Promise.race([
+        exited.then(() => "exited"),
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 2000)),
+      ]);
+      if (outcome === "timeout" && child.exitCode === null) {
+        child.kill("SIGKILL");
+        await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 1000))]);
+      }
     }
+    server.closeAllConnections?.();
     server.close();
-    await rm(profile, { recursive: true, force: true });
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(() => {});
   }
 });

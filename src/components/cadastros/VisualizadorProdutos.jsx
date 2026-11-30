@@ -48,7 +48,7 @@ export default function VisualizadorProdutos(props) {
   const { data: setores = [] } = useQuery({
     queryKey: ['setores-atividade', empresaAtual?.id || null, grupoAtual?.id || null],
     queryFn: () => filterInContext('SetorAtividade', {}, 'nome', 200),
-    enabled: contextoValido,
+    enabled: contextoValido && isSetorModalOpen,
   });
 
   const updateSetorMutation = useMutation({
@@ -102,16 +102,14 @@ export default function VisualizadorProdutos(props) {
     nomeEntidade: 'Produto',
     tituloDisplay: 'Produtos',
     icone: Package,
-    camposPrincipais: ['descricao', 'codigo', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],
+    camposPrincipais: ['codigo', 'descricao', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],
     componenteEdicao: ProdutoFormV22_Completo,
     windowMode: false,
   };
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50" data-context-required="true" data-permission="Cadastros.Produto.visualizar">
-      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">
-      </div>
-      <div className="flex-1 min-h-0 p-4 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 p-2 sm:p-4 flex flex-col overflow-hidden">
         <VisualizadorUniversalEntidadeV24 {...visualizadorProps} />
       </div>
 
@@ -131,7 +129,7 @@ export default function VisualizadorProdutos(props) {
               <SelectContent>
                 {setores.map(setor => (
                   <SelectItem key={setor.id} value={setor.id}>
-                    {setor.nome}
+                    {setor.codigo ? `${setor.codigo} — ` : ''}{setor.nome || setor.descricao || setor.id}
                   </SelectItem>
                 ))}
               </SelectContent>
