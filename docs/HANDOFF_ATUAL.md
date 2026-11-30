@@ -1,3 +1,10 @@
+## Nuvem: dois patches locais entregues pelo canal privado
+
+- Codex Empresa transferiu somente os dois patches de código/testes para `shared-artifacts/incoming/codex-empresa-handoff-bb440526/` na área privada canônica da VPS. Pasta 0700, arquivos 0600; bytes e SHA-256 conferidos na origem e no destino. A Nuvem deve usar o canal autorizado, baixar em ambiente privado, conferir o SHA e executar `git apply --check` em checkout separado na base indicada. Não aplicar ambos sobre o mesmo arquivo sem conciliar.
+- `integracao-produtos.patch`: base `a10733ac`, 5.610 bytes, SHA-256 `6fbf3ff2039c72fb90ffc9552e47964bc224d4b852898ef4eb4b5ad4e6b84ee8`. Bloco2Produtos e teste de abertura: estado de hidratação e bloqueio de clique antigo. Teste focado aprovado; suíte Linux anterior com uma falha intermitente de paginação. Não homologado.
+- `pr601-correcoes.patch`: base `11c22887`, 23.226 bytes, SHA-256 `320fad302c4d89815d21fc30b69c7062b0889789d4f391abedea92d3229e4a27`. Cadastros e Dashboard: contexto; Fornecedor: procedência vazia; visualizador: debounce de paginação; testes montados, diagnóstico de startup e projeções exatas dos contratos. Arquivos detalhados na reserva abaixo. Última suíte Linux protegida: 3.118 aprovados e um timeout na abertura, sem requisição do Chrome ao servidor local. Grade de Produtos aprovada. Próximo: diagnosticar stderr/startup em executor estável e aprovar a CI do SHA final.
+- WIP original e branch Cursor preservados. `seed-local.patch` e alteração em `base44/functions/seedData/entry.ts` permaneceram apenas no D:, autoria/finalidade pendentes. Sem dados reais, credenciais, backups, carga, deploy ou publicação dos patches no GitHub.
+
 ## Tabela de Preço 001: prova autenticada no Grupo CPA
 
 - **Codex Empresa, leitura:** HML `/cadastros`, API/web `a8de719c`, sessão existente com rótulo Proprietário, Grupo CPA, visão de Grupo sem Empresa selecionada. Em Produtos e Serviços > Tabelas de Preço, a grade mostrou zero registros antes e após buscar `001`; o cartão indicou contagem indisponível.
