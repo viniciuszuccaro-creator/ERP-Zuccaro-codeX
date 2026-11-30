@@ -310,13 +310,27 @@ export function resolvePedidoFinanceiroStage({
   }
 
   // 2) Análise rigorosa de títulos oficiais carregados (contrato GET /api/v1/pedidos/:id/titulos)
+  const expectedPedidoId = document?.id != null && String(document.id).trim() !== ''
+    ? String(document.id).trim()
+    : null;
+  const parseOfficialParcela = (raw) => {
+    if (typeof raw === 'number') return Number.isInteger(raw) && raw >= 1 ? raw : null;
+    if (typeof raw === 'string' && /^[1-9]\d*$/.test(raw.trim())) {
+      const n = Number(raw.trim());
+      return Number.isSafeInteger(n) && n >= 1 ? n : null;
+    }
+    return null;
+  };
   const hasOfficialTitulosArray = Array.isArray(rawTitulos) && rawTitulos.length > 0;
   if (hasOfficialTitulosArray) {
     let totalValor = 0n;
     let totalRecebido = 0n;
     let totalSaldo = 0n;
     let invalidData = false;
+    let invalidReason = null;
     let hasEstornoTitulo = rawEstornos.length > 0 || ['ESTORNADO', 'ESTORNO', 'REVERTIDO'].includes(explicitStateRaw);
+    const seenCompositeKeys = new Set();
+    const availableInfoParts = [];
 
     for (const titulo of rawTitulos) {
       const tStatus = String(titulo?.status || titulo?.estado || '').trim().toUpperCase();
@@ -325,23 +339,53 @@ export function resolvePedidoFinanceiroStage({
         || (parseOfficialMoneyMicros(titulo?.valor_estornado) ?? 0n) > 0n;
       if (estornadoFlag) hasEstornoTitulo = true;
 
-      const valor = parseOfficialMoneyMicros(titulo?.valor);
-      if (valor === null || valor <= 0n) {
+      // Validação estrita de pedido_id e chave composta (pedido_id + parcela)
+      const tituloPedidoId = titulo?.pedido_id != null ? String(titulo.pedido_id).trim() : '';
+      if (expectedPedidoId && (!tituloPedidoId || tituloPedidoId !== expectedPedidoId)) {
         invalidData = true;
+        invalidReason = tituloPedidoId
+          ? `Título oficial divergente do pedido selecionado (pedido_id ${tituloPedidoId} ≠ ${expectedPedidoId}) — dados descartados (sem inferir quitação)`
+          : 'Título oficial sem pedido_id vinculável ao pedido selecionado — verificar no Financeiro (sem inferir quitação)';
         break;
       }
-      const recebidoParsed = parseOfficialMoneyMicros(titulo?.valor_recebido);
-      const saldoParsed = parseOfficialMoneyMicros(titulo?.saldo);
 
-      let recebido = recebidoParsed;
-      let saldo = saldoParsed;
-      if (recebido === null && saldo !== null && saldo <= valor) {
-        recebido = valor - saldo;
-      } else if (saldo === null && recebido !== null && recebido <= valor) {
-        saldo = valor - recebido;
-      }
-      if (recebido === null || saldo === null || (recebido + saldo !== valor && !(estornadoFlag && recebido === 0n && saldo === 0n))) {
+      const parcelaNum = parseOfficialParcela(titulo?.parcela);
+      if (parcelaNum === null) {
         invalidData = true;
+        invalidReason = 'Título oficial sem número de parcela válido (chave Pedido + parcela incompleta) — verificar no Financeiro';
+        break;
+      }
+      const compositeKey = `${tituloPedidoId || expectedPedidoId || ''}:${parcelaNum}`;
+      if (seenCompositeKeys.has(compositeKey)) {
+        invalidData = true;
+        invalidReason = `Parcela #${parcelaNum} duplicada na resposta oficial de títulos (chave Pedido + parcela violada) — verificar no Financeiro`;
+        break;
+      }
+      seenCompositeKeys.add(compositeKey);
+
+      const valor = parseOfficialMoneyMicros(titulo?.valor);
+      const recebido = parseOfficialMoneyMicros(titulo?.valor_recebido);
+      const saldo = parseOfficialMoneyMicros(titulo?.saldo);
+
+      if (valor === null || valor <= 0n || recebido === null || saldo === null) {
+        invalidData = true;
+        const missingFields = [];
+        if (valor === null || valor <= 0n) missingFields.push('valor');
+        if (recebido === null) missingFields.push('valor_recebido');
+        if (saldo === null) missingFields.push('saldo');
+        const infoParts = [`Parcela ${parcelaNum}`];
+        if (valor !== null && valor > 0n) infoParts.push(`valor ${formatMicrosBrl(valor)}`);
+        if (recebido !== null) infoParts.push(`recebido ${formatMicrosBrl(recebido)}`);
+        if (saldo !== null) infoParts.push(`saldo ${formatMicrosBrl(saldo)}`);
+        if (titulo?.data_vencimento) infoParts.push(`venc. ${titulo.data_vencimento}`);
+        availableInfoParts.push(infoParts.join(' · '));
+        invalidReason = `Campos financeiros oficiais ausentes (${missingFields.join(', ')}) em ${availableInfoParts.join('; ')} — sem inferir quitação`;
+        break;
+      }
+
+      if (recebido + saldo !== valor && !(estornadoFlag && recebido === 0n && saldo === 0n)) {
+        invalidData = true;
+        invalidReason = `Valores financeiros oficiais inconsistentes na parcela ${parcelaNum} — verificar no Financeiro (sem inferir quitação)`;
         break;
       }
       totalValor += valor;
@@ -366,7 +410,8 @@ export function resolvePedidoFinanceiroStage({
         badgeLabel: 'Indisponível',
         allowed,
         href: buildFinHref({ aba: 'contas_receber', ...linkExtraBase }),
-        hint: 'Títulos oficiais com valores ou saldos incompletos/inconsistentes — verificar no Financeiro',
+        hint: invalidReason
+          || 'Títulos oficiais com valores ou saldos incompletos/inconsistentes — verificar no Financeiro (sem inferir quitação)',
         officialIds,
       };
     }
@@ -586,8 +631,8 @@ export function resolvePedidoFinanceiroStage({
 }
 
 /**
- * Monta a linha do tempo oficial de 7 etapas ligando:
- * Orçamento -> Pedido -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
+ * Monta a linha do tempo oficial de 8 etapas ligando:
+ * Orçamento -> Pedido -> Aprovação -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
  * Respeita RBAC (fail-closed), regra multiempresa (NF-e somente em escopo de empresa)
  * e estados oficiais de títulos/recebimentos (sem fabricar quitação a partir de parcelas planejadas).
  */
@@ -614,6 +659,7 @@ export function buildPedidoFluxoTimeline({
 
   const permOrcamento = canUseOrcamentoAction(hasPermission, 'visualizar');
   const permPedido = canUsePedidoAction(hasPermission, 'visualizar');
+  const permAprovacao = canUsePedidoAction(hasPermission, 'aprovar') || permPedido;
   const permEstoque = checkModuleViewPermission(hasPermission, ['Estoque']);
   const permProducao = checkModuleViewPermission(hasPermission, ['Producao', 'Produção']);
   const permExpedicao = checkModuleViewPermission(hasPermission, ['Expedicao', 'Expedição']);
@@ -623,6 +669,7 @@ export function buildPedidoFluxoTimeline({
   const statusRank = {
     EM_ABERTO: 1,
     RASCUNHO: 1,
+    AGUARDANDO_APROVACAO: 1.5,
     APROVADO: 2,
     EM_PRODUCAO: 3,
     PRONTO_ENTREGA: 4,
@@ -675,12 +722,27 @@ export function buildPedidoFluxoTimeline({
       key: 'pedido',
       label: 'Pedido',
       moduleLabel: 'Comercial',
-      status: isOrcamento ? 'pendente' : stageStatus(1, rank >= 2),
+      status: isOrcamento ? 'pendente' : stageStatus(1, rank >= 1.5),
       allowed: hasContext && permPedido,
       href: buildOfficialStageHref('/Comercial', { ...baseCtx, extra: { aba: 'pedidos' } }),
       hint: isOrcamento
         ? 'Aguarda fechamento/conversão do orçamento'
         : `Etapa atual: ${PEDIDO_STATUS_LABELS[status] || status || 'Em aberto'}`,
+    },
+    {
+      key: 'aprovacao',
+      label: 'Aprovação',
+      moduleLabel: 'Comercial',
+      status: isOrcamento ? 'pendente' : stageStatus(1.5, rank >= 2),
+      allowed: hasContext && permAprovacao,
+      href: buildOfficialStageHref('/Comercial', { ...baseCtx, extra: { aba: 'aprovacoes' } }),
+      hint: isOrcamento
+        ? 'Aguarda conversão do orçamento para aprovação do pedido'
+        : rank >= 2
+          ? 'Aprovação comercial confirmada no pedido'
+          : status === 'AGUARDANDO_APROVACAO'
+            ? 'Aguardando aprovação comercial/gerencial'
+            : 'Aguarda submissão/aprovação do pedido',
     },
     {
       key: 'estoque',

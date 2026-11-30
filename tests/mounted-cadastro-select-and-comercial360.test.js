@@ -718,8 +718,8 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
     assert.equal(res.selectRevoked.state, "sessao_revogada");
     assert.match(res.selectRevoked.hint, /Sessão revogada ou expirada/);
 
-    // 4) Comercial 360 Empresa: 7 etapas oficiais no detalhe, fluxo producao + pendencia parametrizacao, responsavel/periodo preservados ao voltar
-    assert.equal(res.comercialEmpresa.stageCount, 7);
+    // 4) Comercial 360 Empresa: 8 etapas oficiais no detalhe (incluindo Aprovacao), fluxo producao + pendencia parametrizacao, responsavel/periodo preservados ao voltar
+    assert.equal(res.comercialEmpresa.stageCount, 8);
     assert.equal(res.comercialEmpresa.allAllowed, true);
     assert.equal(res.comercialEmpresa.fluxoTipo, "producao");
     assert.equal(res.comercialEmpresa.estadoOperacional, "pendencia_parametrizacao");
@@ -1228,6 +1228,40 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           );
           out.unavailable503 = readTimeline();
 
+          // 7b) P1 QA: campo valor_recebido nulo com saldo 0.00 -> mostra informacao disponivel sem NaN e NUNCA infere quitacao!
+          await fetch("/scenario?mode=null_recebido");
+          await clickConsultar();
+          await wait(
+            () => readTimeline().financeiroEstado === "indisponivel"
+              && readTimeline().tableRows === 1
+              && readTimeline().sectionText.includes("—")
+              && !readTimeline().sectionText.includes("NaN"),
+            "null_recebido indisponivel sem NaN",
+          );
+          out.nullRecebido = readTimeline();
+
+          // 7c) P2 QA: pedido_id divergente (de outro pedido) -> rejeitado fail-closed (limpa tabela + alerta + indisponivel)
+          await fetch("/scenario?mode=foreign_pedido");
+          await clickConsultar();
+          await wait(
+            () => readTimeline().financeiroEstado === "indisponivel"
+              && readTimeline().tableRows === 0
+              && readTimeline().alertText.includes("pedido_id"),
+            "foreign_pedido rejeitado",
+          );
+          out.foreignPedido = readTimeline();
+
+          // 7d) P2 QA: parcela duplicada (chave Pedido + parcela violada) -> rejeitada fail-closed
+          await fetch("/scenario?mode=dup_parcela");
+          await clickConsultar();
+          await wait(
+            () => readTimeline().financeiroEstado === "indisponivel"
+              && readTimeline().tableRows === 0
+              && readTimeline().alertText.includes("duplicadas"),
+            "dup_parcela rejeitada",
+          );
+          out.dupParcela = readTimeline();
+
           // 8) Resposta tardia apos troca de Empresa (CPA -> 3Z) descartada
           await fetch("/scenario?mode=delayed_quitado");
           await clickConsultar();
@@ -1335,6 +1369,24 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "100.01", saldo: "0.00" }],
         }));
       }
+      if (mode === "null_recebido") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: null, saldo: "0.00" }],
+        }));
+      }
+      if (mode === "foreign_pedido") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-estrangeiro-999", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "100.01", saldo: "0.00" }],
+        }));
+      }
+      if (mode === "dup_parcela") {
+        return res.end(JSON.stringify({
+          data: [
+            { pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "50.00", valor_recebido: "50.00", saldo: "0.00" },
+            { pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-12-29", valor: "50.01", valor_recebido: "50.01", saldo: "0.00" },
+          ],
+        }));
+      }
       if (mode === "delayed_quitado") {
         await new Promise((r) => setTimeout(r, 150));
         return res.end(JSON.stringify({
@@ -1378,11 +1430,22 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
     assert.equal(out.unavailable503.financeiroEstado, "indisponivel");
     assert.equal(out.unavailable503.tableRows, 0);
 
+    // P1/P2 QA: campos nulos nunca inferem quitacao; pedido_id divergente e parcela duplicada sao rejeitados fail-closed
+    assert.equal(out.nullRecebido.financeiroEstado, "indisponivel");
+    assert.equal(out.nullRecebido.tableRows, 1);
+    assert.ok(!out.nullRecebido.sectionText.includes("NaN"), "campos nulos nao podem renderizar NaN");
+    assert.equal(out.foreignPedido.financeiroEstado, "indisponivel");
+    assert.equal(out.foreignPedido.tableRows, 0);
+    assert.match(out.foreignPedido.alertText, /pedido_id/i);
+    assert.equal(out.dupParcela.financeiroEstado, "indisponivel");
+    assert.equal(out.dupParcela.tableRows, 0);
+    assert.match(out.dupParcela.alertText, /duplicadas/i);
+
     // Resposta tardia de quitado apos troca CPA -> 3Z nunca reaparece
     assert.notEqual(out.afterLateSwitch.financeiroEstado, "quitado");
     assert.equal(out.afterLateSwitch.tableRows, 0);
 
-    t.diagnostic("Mounted Chrome PedidoTitulosHttp + PedidoTimelineFluxo b618 contract passed (8/8 scenarios)");
+    t.diagnostic("Mounted Chrome PedidoTitulosHttp + PedidoTimelineFluxo b618 contract passed (11/11 scenarios)");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {
@@ -1498,11 +1561,15 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           await wait(() => readShellState().compact?.fluxoTipo === "producao", "compact producao");
           out.prodShell = readShellState();
 
-          rowProd.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+          // Abrir detalhe de producao via teclado (Enter na linha focada) e fechar via Escape -> restaura foco na linha!
+          rowProd.focus();
+          rowProd.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
           await wait(() => readShellState().detail?.fluxoTipo === "producao", "detail producao");
           out.prodDetail = readShellState();
           document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           await wait(() => !readShellState().detail, "close prod detail");
+          await wait(() => document.activeElement?.getAttribute?.("data-row-id") === "ped-prod-002", "focus restored to prod row");
+          out.prodFocusRestored = document.activeElement?.getAttribute?.("data-row-id") || null;
 
           // 3) Selecionar pedido de REVENDA (PED-REV-001) com parcelas planejadas e NF-e emitida, SEM titulo criado (404)
           const rowRev = await wait(
@@ -1537,10 +1604,13 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           );
           out.revDetailQuitadoPropagated = readShellState();
 
-          // Fechar detalhe -> shell mantem estado oficial quitado para o pedido selecionado
-          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          // Fechar detalhe via botao explicito Fechar -> shell mantem estado oficial quitado e restaura foco na linha
+          const btnFecharRev = await wait(() => document.querySelector("[data-testid='pedido-detail-close']"), "btn fechar rev detail");
+          btnFecharRev.click();
           await wait(() => !readShellState().detail, "close rev detail");
+          await wait(() => document.activeElement?.getAttribute?.("data-row-id") === "ped-rev-001", "focus restored to rev row");
           out.revShellAfterClose = readShellState();
+          out.revFocusRestored = document.activeElement?.getAttribute?.("data-row-id") || null;
 
           // Troca de contexto HTTP (CPA -> 3Z) -> purga snapshot financeiro e selecao fail-closed no shell
           __setSession({ groupId: "grp-cpa", empresaId: "emp-3z", actorId: "actor-sintetico", token: "tok-shell-360-z" });
@@ -1755,6 +1825,8 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     assert.match(out.prodDetail.detail.headerText, /Responsável: Vendedor Produção Sintético/);
     assert.match(out.prodDetail.detail.proximaAcaoText, /Abrir Produção|Acompanhar Produção/);
 
+    assert.equal(out.prodFocusRestored, "ped-prod-002");
+
     // 2) Fluxo REVENDA com parcela planejada SEM titulo (404): NUNCA aparece como quitada/concluida!
     assert.equal(out.revShellBeforeTitulos.compact.fluxoTipo, "revenda");
     assert.equal(out.revShellBeforeTitulos.compact.producaoStatus, "nao_aplicavel");
@@ -1777,6 +1849,7 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     assert.equal(out.revDetailQuitadoPropagated.compact.financeiroEstado, "quitado");
     assert.equal(out.revDetailQuitadoPropagated.compact.estadoOperacional, "concluido");
     assert.equal(out.revShellAfterClose.compact.financeiroEstado, "quitado");
+    assert.equal(out.revFocusRestored, "ped-rev-001");
 
     // 4) Troca de contexto HTTP (CPA -> 3Z) purga selecao e snapshot financeiro fail-closed
     assert.equal(out.afterContextChange.compact, null);

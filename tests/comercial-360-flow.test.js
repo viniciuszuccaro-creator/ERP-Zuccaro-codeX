@@ -12,7 +12,7 @@ import {
   writeCentralListState,
 } from "../src/components/comercial/centralVendas360Flow.js";
 
-test("centralVendas360Flow: buildPedidoFluxoTimeline liga 7 etapas oficiais e respeita RBAC e regra NF-e no Grupo", () => {
+test("centralVendas360Flow: buildPedidoFluxoTimeline liga 8 etapas oficiais (com Aprovacao) e respeita RBAC e regra NF-e no Grupo", () => {
   const pedido = {
     id: "ped-101",
     numero_pedido: "PED-2026-101",
@@ -31,18 +31,32 @@ test("centralVendas360Flow: buildPedidoFluxoTimeline liga 7 etapas oficiais e re
     scopeType: "empresa",
     hasPermission: () => true,
   });
-  assert.equal(full.length, 7);
+  assert.equal(full.length, 8);
   assert.deepEqual(
     full.map((s) => s.key),
-    ["orcamento", "pedido", "estoque", "producao", "expedicao", "faturamento", "financeiro"],
+    ["orcamento", "pedido", "aprovacao", "estoque", "producao", "expedicao", "faturamento", "financeiro"],
   );
   assert.equal(full.every((s) => s.allowed), true);
   assert.match(full[0].href, /^\/Comercial\?.*orcamento_id=orc-55.*empresa_id=emp-cpa.*situacao=ORCAMENTOS_ABERTOS/);
-  assert.match(full[2].href, /^\/Estoque\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
-  assert.match(full[3].href, /^\/Producao\?.*pedido_id=ped-101/);
-  assert.match(full[4].href, /^\/Expedicao\?.*pedido_id=ped-101/);
-  assert.match(full[5].href, /^\/Fiscal\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
-  assert.match(full[6].href, /^\/Financeiro\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
+  assert.match(full[2].href, /^\/Comercial\?.*pedido_id=ped-101.*empresa_id=emp-cpa.*aba=aprovacoes/);
+  assert.equal(full[2].status, "concluido");
+  assert.match(full[3].href, /^\/Estoque\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
+  assert.match(full[4].href, /^\/Producao\?.*pedido_id=ped-101/);
+  assert.match(full[5].href, /^\/Expedicao\?.*pedido_id=ped-101/);
+  assert.match(full[6].href, /^\/Fiscal\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
+  assert.match(full[7].href, /^\/Financeiro\?.*pedido_id=ped-101.*empresa_id=emp-cpa/);
+
+  // Pedido aguardando aprovacao marca etapa aprovacao como atual
+  const aguardando = buildPedidoFluxoTimeline({
+    document: { ...pedido, status: "AGUARDANDO_APROVACAO" },
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(aguardando.find((s) => s.key === "pedido").status, "concluido");
+  assert.equal(aguardando.find((s) => s.key === "aprovacao").status, "atual");
 
   // Grupo bloqueia emissao de NF-e (regra multiempresa inviolavel)
   const grupo = buildPedidoFluxoTimeline({
@@ -490,5 +504,90 @@ test("centralVendas360Flow: titulo estornado com saldo 0.00 permanece estornado 
   assert.equal(summaryComRecebidoEEstorno.financeiroEstado, "estornado");
   assert.notEqual(summaryComRecebidoEEstorno.financeiroEstado, "titulo_aberto");
   assert.notEqual(summaryComRecebidoEEstorno.financeiroEstado, "quitado");
+});
+
+test("centralVendas360Flow (P1/P2 QA): campos nulos/ausentes NUNCA inferem quitacao; pedido_id divergente/ausente e parcela invalida/duplicada sao rejeitados", () => {
+  const pedido = {
+    id: "ped-qa-strict",
+    numero_pedido: "PED-2026-QA",
+    status: "FINALIZADO",
+    group_id: "grp-cpa",
+    empresa_id: "emp-cpa",
+    condicao_pagamento_id: "cp-1",
+    tipo_operacao: "RETIRADA",
+    nota_fiscal_id: "nf-qa",
+    numero_nfe: "000999",
+    itens: [{ id: "i1", requer_producao: false }],
+  };
+  const run = (titulos) => resolvePedidoFluxoSummary({
+    document: pedido,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+    financeiroSnapshot: { status: "ready", titulos },
+  });
+
+  // P1a) valor_recebido ausente com saldo 0.00 -> NUNCA quitado!
+  const missingRecebido = run([
+    { pedido_id: "ped-qa-strict", parcela: 1, data_vencimento: "2026-12-20", valor: "100.00", saldo: "0.00" },
+  ]);
+  assert.equal(missingRecebido.financeiroEstado, "indisponivel");
+  assert.notEqual(missingRecebido.estadoOperacional, "concluido");
+  assert.ok(missingRecebido.proximaAcao, "deve manter proxima acao");
+  assert.match(missingRecebido.motivo || "", /valor_recebido/i);
+  assert.match(missingRecebido.motivo || "", /100,00/);
+
+  // P1b) valor_recebido explicitamente null -> NUNCA quitado!
+  const nullRecebido = run([
+    { pedido_id: "ped-qa-strict", parcela: 1, valor: "100.00", valor_recebido: null, saldo: "0.00" },
+  ]);
+  assert.equal(nullRecebido.financeiroEstado, "indisponivel");
+
+  // P1c) saldo ausente/null com valor_recebido = valor -> NUNCA quitado!
+  const missingSaldo = run([
+    { pedido_id: "ped-qa-strict", parcela: 1, valor: "100.00", valor_recebido: "100.00" },
+  ]);
+  assert.equal(missingSaldo.financeiroEstado, "indisponivel");
+  assert.match(missingSaldo.motivo || "", /saldo/i);
+
+  // P2a) pedido_id de outro pedido -> rejeitado (NUNCA quita pedido selecionado!)
+  const foreignPedido = run([
+    { pedido_id: "ped-estrangeiro", parcela: 1, valor: "100.00", valor_recebido: "100.00", saldo: "0.00" },
+  ]);
+  assert.equal(foreignPedido.financeiroEstado, "indisponivel");
+  assert.notEqual(foreignPedido.estadoOperacional, "concluido");
+  assert.match(foreignPedido.motivo || "", /pedido_id/i);
+
+  // P2b) pedido_id ausente -> rejeitado
+  const missingPedidoId = run([
+    { parcela: 1, valor: "100.00", valor_recebido: "100.00", saldo: "0.00" },
+  ]);
+  assert.equal(missingPedidoId.financeiroEstado, "indisponivel");
+
+  // P2c) parcela invalida (0 / null / negativa / decimal) -> rejeitado
+  for (const badParcela of [null, undefined, 0, -1, 1.5, "", "abc"]) {
+    const res = run([
+      { pedido_id: "ped-qa-strict", parcela: badParcela, valor: "100.00", valor_recebido: "100.00", saldo: "0.00" },
+    ]);
+    assert.equal(res.financeiroEstado, "indisponivel", `parcela=${String(badParcela)} deveria ser indisponivel`);
+  }
+
+  // P2d) chave composta (pedido_id + parcela) duplicada -> rejeitada
+  const dupParcela = run([
+    { pedido_id: "ped-qa-strict", parcela: 1, valor: "50.00", valor_recebido: "50.00", saldo: "0.00" },
+    { pedido_id: "ped-qa-strict", parcela: 1, valor: "50.00", valor_recebido: "50.00", saldo: "0.00" },
+  ]);
+  assert.equal(dupParcela.financeiroEstado, "indisponivel");
+  assert.match(dupParcela.motivo || "", /duplicada/i);
+
+  // Controle positivo: pedido_id igual + parcelas 1 e 2 unicas + todos os 3 campos preenchidos -> quitado!
+  const validMulti = run([
+    { pedido_id: "ped-qa-strict", parcela: 1, valor: "50.00", valor_recebido: "50.00", saldo: "0.00" },
+    { pedido_id: "ped-qa-strict", parcela: 2, valor: "50.00", valor_recebido: "50.00", saldo: "0.00" },
+  ]);
+  assert.equal(validMulti.financeiroEstado, "quitado");
+  assert.equal(validMulti.estadoOperacional, "concluido");
 });
 

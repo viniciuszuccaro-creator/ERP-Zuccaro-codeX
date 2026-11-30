@@ -257,7 +257,7 @@ export default function PedidoTimelineFluxo({
           </div>
         )}
       </div>
-      <ol className={`grid gap-1.5 ${compact ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-7' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-7'}`}>
+      <ol className={`grid gap-1.5 ${compact ? 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-8' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-8'}`}>
         {stages.map((stage, idx) => {
           const st = STAGE_STYLE[stage.status] || STAGE_STYLE.pendente;
           const badgeText = stage.allowed ? (stage.badgeLabel || st.label) : 'Sem acesso';
