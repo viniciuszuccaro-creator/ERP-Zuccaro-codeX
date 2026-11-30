@@ -563,17 +563,24 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   const baseUrl = (input.baseUrl ?? resolveErpApiBaseUrl(import.meta.env) ?? '').replace(/\/$/, '');
   const fetchImpl = input.fetchImpl ?? fetch;
   let response;
-  try {
-    response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${local.token}`,
-      },
-    });
-  } catch {
-    if (initialContextStillCurrent()) clearErpHttpSession(storage);
-    return null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${local.token}`,
+        },
+      });
+      break;
+    } catch {
+      if (!initialContextStillCurrent()) return null;
+      // Retry one transport interruption, without reusing stale authorization.
+      if (attempt === 1) {
+        clearErpHttpSession(storage);
+        return null;
+      }
+    }
   }
   let body = null;
   try {

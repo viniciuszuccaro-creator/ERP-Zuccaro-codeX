@@ -504,6 +504,38 @@ test('falha de refresh antigo não apaga a Empresa escolhida enquanto ele aguard
   assert.equal(readErpHttpSession(storage)?.empresaId, EMPRESA_A);
 });
 
+test('revalidação interrompida na nova Empresa tenta novamente sem perder o escopo', async () => {
+  const storage = memoryStorage();
+  const empresas = [EMPRESA_A, EMPRESA_B].map(id => ({ id, group_id: GROUP, status: 'Ativa' }));
+  persistErpHttpSession({ accessToken: 'synthetic-token', actorId: ACTOR, groupId: GROUP,
+    empresaId: EMPRESA_A, role: 'user', empresas, scopeType: 'empresa', storage });
+  switchErpHttpSessionEmpresa({ storage, empresaId: EMPRESA_B });
+  let calls = 0;
+  const session = await refreshErpHttpSessionFromServer({ storage, baseUrl: '', fetchImpl: async () => {
+    if (++calls === 1) throw new TypeError('transporte interrompido');
+    return { ok: true, json: async () => ({ data: { profiles: [{
+      id: ACTOR, group_id: GROUP, empresa_id: null, role: 'user', empresas, permissoes: {},
+    }] } }) };
+  } });
+  assert.equal(calls, 2);
+  assert.equal(session?.empresaId, EMPRESA_B);
+  assert.equal(readErpHttpSession(storage)?.empresaId, EMPRESA_B);
+});
+
+test('duas interrupções da sessão ativa permanecem fail-closed', async () => {
+  const storage = memoryStorage();
+  persistErpHttpSession({ accessToken: 'synthetic-token', actorId: ACTOR, groupId: GROUP,
+    empresaId: EMPRESA_B, role: 'user', storage });
+  let calls = 0;
+  const session = await refreshErpHttpSessionFromServer({ storage, baseUrl: '', fetchImpl: async () => {
+    calls++;
+    throw new TypeError('transporte indisponível');
+  } });
+  assert.equal(calls, 2);
+  assert.equal(session, null);
+  assert.equal(readErpHttpSession(storage), null);
+});
+
 test('401 do Bearer ativo revoga sessão mesmo após troca de Empresa', async () => {
   const storage = memoryStorage();
   const empresas = [EMPRESA_A].map(id => ({ id, group_id: GROUP, status: 'Ativa' }));
