@@ -1,3 +1,8 @@
+## Clientes: histórico EXETPS sem evidência documental direta (30/11)
+
+- **Consulta em cópia READ_ONLY, sem rede:** `ClientesHistoricoAjustes` encontrou 6.743 eventos para todos os 4.275 códigos ativos da fila. Zero tipo de alteração identificado por CPF/CNPJ/CGC, inclusive busca por rótulo parcial, e zero evento com tipo explícito e valor em formato candidato. `ClientesRevisaoCadastro`: zero linha para o recorte. Não reaproveitar valores de texto livre como documento.
+- **Próxima ação:** sem nova fonte com identidade comprovada, preservar fila e avançar em outra frente. O candidato fiscal único já tem pacote independente `a3710bc5` aguardando aprovação. O leitor reutilizado também contém cópias READ_ONLY de EMP01–EMP05; consultar essas antes de materializar pares novamente. Leitor desligado; nenhuma escrita ou transferência.
+
 ## Clientes: reconciliação dos 18 documentos repetidos (30/11)
 
 - **Sobreposição comprovada:** os 16 candidatos em colisão no recorte fiscal fazem parte dos 18 já marcados como `DOCUMENTO_REPETIDO_FONTE`, não são casos adicionais. Os 16 usam seis CNPJs; 14 têm nome divergente sob outro código e dois têm nome normalizado igual, o que não prova identidade. Em 13 há evidência fiscal e do cadastro de origem; três têm evidência do cadastro de origem.
