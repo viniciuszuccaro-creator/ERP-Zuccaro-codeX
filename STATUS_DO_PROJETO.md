@@ -1,7 +1,7 @@
 
 ## Nuvem — checkpoint de 30/11/2026
 
-Nuvem assumiu a revisão da PR #601 e o inventário visual. O job frontend falhou na suíte de testes do SHA `11c22887`; HML reconfirmada em `a8de719c`. Próximo: validar Cadastros na candidata e repetir com perfil autenticado em HML.
+Nuvem assumiu a revisão da PR #601 e o inventário visual. O job frontend falhou na suíte de testes do SHA `11c22887`; HML reconfirmada em `a8de719c`. O recorte do alias em Cadastros passou em três testes locais com Chromium no commit `f1701a27`, em branch da Nuvem. Próximo: fechar a revisão de Dashboard e Fornecedor, validar no CI e repetir Cadastros com perfil autenticado em HML.
 
 ## PR #601: revisão dos recortes no SHA exato
 

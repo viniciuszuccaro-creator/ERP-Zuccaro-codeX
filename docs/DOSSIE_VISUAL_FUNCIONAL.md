@@ -48,6 +48,12 @@ Origens azul e Base44 e visibilidade autenticada em HML pendentes por item. As r
 | Chatbot de Atendimento | `/ChatbotAtendimento` | Conferir acesso, ações e registros com o perfil da equipe. |
 
 
+## Primeira melhoria validada localmente
+
+A [correção em Cadastros](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f1701a27) aceita `grupo_id` quando a Empresa usa esse alias e a sessão HTTP já confirma o Grupo. Três testes em Chromium com dados sintéticos passaram: entrada com zero consultas de listas, busca e paginação sob demanda, e troca entre Grupo CPA, CPA e 3Z com descarte de resposta atrasada.
+
+O teste de alias valida a confirmação da sessão na página. Durante a investigação, o visualizador universal de Produtos ainda aguardou a confirmação quando o objeto de Grupo estava ausente. O fluxo normal de Produtos com Grupo resolvido passou. Conferir esse cenário com o responsável pelo visualizador antes de ampliar o recorte.
+
 ## Próximas verificações
 
 - **Nuvem:** revisar a PR #601 em branch própria e preservar os recortes do Cursor. A suíte frontend parou em npm test no SHA `11c22887`, antes de lint, typecheck e build. O acesso ao conteúdo do log retornou 403.
