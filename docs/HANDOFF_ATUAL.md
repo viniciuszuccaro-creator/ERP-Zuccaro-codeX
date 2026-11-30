@@ -1,3 +1,9 @@
+## Clientes: pacote de complemento de IE reconferido
+
+- Manifesto privado de 1.217 bytes: SHA-256 `03994dc8d6dff301fe54f363ce797bde5c3f92981211b98f594f755dce93bff0`, operação canônica de IE, um cadastro existente. Pré-validação derivada do manifesto `7586f3b8` reconferida. O ensaio canônico anterior no clone comprovou aplicação, replay sem escrita, retorno e proteção de edição posterior; não foi repetido.
+- Backup previamente restaurado `hml-20261130T114443Z-4a10a720`: tar de 47.790.080 bytes relido na VPS e no HD externo, SHA-256 idêntico. Esta reconferência não comprova frescor no momento de uma futura execução.
+- Próximo: aprovação específica de `03994dc8` para HML e revalidação de destino, backup, perfil e fingerprint antes da escrita. Não incluir e-mail (PATCH genérico não oferece CAS para o escalar), RG, promoção ou contato. Saldo financeiro segue pendente; nenhuma carga ou deploy.
+
 ## Recebíveis: sinais de modalidade e risco de dupla contagem na EMP03
 
 - Entre 238.790 duplicatas, 7.130 não têm data de baixa. Nenhuma das 7.130 encontrou modalidade explícita em ClientesDuplicatasFormasRecbto por pedido + sequência. Banco e número bancário positivo aparecem em 1.164 desse grupo: indício, não prova de boleto. Seis títulos encontraram sete eventos de retirada de baixa ou exclusão pela chave pedido + sequência + nota.
