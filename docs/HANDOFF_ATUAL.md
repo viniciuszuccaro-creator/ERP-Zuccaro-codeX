@@ -1,3 +1,9 @@
+## Clientes: referências EMP03 e checkpoint na auditoria existente (30/11)
+
+- **Referências comerciais, recorte EMP03:** extrato privado com SHA conferido, 33.844 linhas. Correspondência por código literal do manifesto `93a8f8dc`: 1.497/1.500 clientes encontrados, 2.288 linhas de notas e 6 de pedidos. Os seis clientes dos pedidos já aparecem nas notas. Zero correspondência adicional por normalização numérica. Os três ausentes no recorte não estão comprovadamente sem histórico. Não inferir empresa proprietária, entrega ou abrangência das demais bases.
+- **Checkpoint sem DDL:** não apareceu tabela canônica de checkpoint no schema da API; `audit_logs` já é usado por operações canônicas para recibos. No clone, o repositório existente gravou um recibo sintético sob papel restrito, descartou um recibo por rollback e recuperou exatamente um após saída forçada pós-commit e novo processo. Prova de infraestrutura, ainda não integrada à transação de 500 clientes. Clone desligado. Sem mudança de schema, grants, carga ou deploy na HML.
+- **Próxima ação:** ensaiar checkpoint em `audit_logs` na mesma transação da reativação, com manifesto/ordinal, fingerprints, unicidade lógica e correlação de auditoria; preparar pacote de decisão após conferir o alcance das referências. IE `03994dc8` continua independente.
+
 ## Clientes: retomada pós-commit comprovada no clone (30/11)
 
 - **Manifesto `93a8f8dc`, somente clone:** novo banco restaurado confirmou 17.472 mestres. Checkpoint de ensaio com SHA, ordinal, correlação e fingerprints foi gravado na mesma transação das 500 restaurações e respectivas auditorias. Executor saiu com código 75 depois do commit, antes da confirmação externa.
