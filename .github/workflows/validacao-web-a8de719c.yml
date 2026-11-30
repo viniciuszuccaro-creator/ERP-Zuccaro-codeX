@@ -26,7 +26,7 @@ jobs:
             jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .name == "erp-runtime-ci" and .conclusion == "success"'
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.SOURCE_SHA }}
+          ref: codex/validacao-ubuntu-sessao-3z-20261130
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -56,3 +56,23 @@ jobs:
             ${{ runner.temp }}/web-a8de719c.tar.gz.sha256
           if-no-files-found: error
           retention-days: 3
+      - name: Package API and web together for HML preflight
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          npm ci --prefix server --no-audit --no-fund
+          package="$RUNNER_TEMP/runtime"
+          node scripts/vps/package-hml-runtime.mjs "$package"
+          jq -e --arg sha "$SOURCE_SHA" '.sha == $sha and .sourceState == "PUBLISHED_CLEAN" and .databaseOrSecretsIncluded == false and .migrationsExecuted == false' "$package/manifest.json"
+          jq -e --arg sha "$SOURCE_SHA" '.apiSha == $sha and .webSha == $sha and .environment == "hml"' "$package/web/.well-known/erp-version.json"
+          tar -czf "$RUNNER_TEMP/hml-runtime-a8de719c.tar.gz" -C "$package" .
+          cd "$RUNNER_TEMP"
+          sha256sum hml-runtime-a8de719c.tar.gz > hml-runtime-a8de719c.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hml-runtime-a8de719c
+          path: |
+            ${{ runner.temp }}/hml-runtime-a8de719c.tar.gz
+            ${{ runner.temp }}/hml-runtime-a8de719c.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 7
