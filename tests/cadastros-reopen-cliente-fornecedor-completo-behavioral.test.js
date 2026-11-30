@@ -316,6 +316,16 @@ async function mountCompleto(relPath, {
       __esModule: true,
       default: (p) => ({ type: 'ClienteLocaisRevisao', props: p, children: [] }),
     },
+    './ClienteDadosImportadosSection': {
+      __esModule: true,
+      default: (p) => ({ type: 'ClienteDadosImportadosSection', props: p, children: [] }),
+      prepareClienteImportedMasterFields: (payload) => payload,
+      formatClienteSaveError: (error, sameScope = true) => ({
+        title: sameScope ? 'Erro ao salvar cliente' : 'Contexto alterado',
+        description: sameScope ? (error?.message || String(error)) : 'A operação anterior falhou. Reabra o cadastro no contexto atual.',
+        code: error?.code || null,
+      }),
+    },
     './clienteSugestaoVinculoUi': {
       buildClienteSugestaoVinculoBanner: () => ({ visible: false }),
       buildClienteSugestaoVinculoRaceKey: () => '',

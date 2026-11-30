@@ -54,6 +54,10 @@ import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReope
 import GerenciarContatosClienteForm from "./GerenciarContatosClienteForm";
 import GerenciarEnderecosClienteForm from "./GerenciarEnderecosClienteForm";
 import ClienteLocaisRevisao from "./ClienteLocaisRevisao";
+import ClienteDadosImportadosSection, {
+  prepareClienteImportedMasterFields,
+  formatClienteSaveError,
+} from "./ClienteDadosImportadosSection";
 import {
   buildClienteSugestaoVinculoBanner,
   buildClienteSugestaoVinculoRaceKey,
@@ -551,6 +555,17 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     },
   });
 
+  const [saveError, setSaveError] = useState(null);
+  const isReadOnlyMode = Boolean(
+    contextoValido
+    && !isLoadingRecord
+    && !loadIncomplete
+    && (clienteBoundId ? !podeEditar : !podeCriar)
+  );
+  useEffect(() => {
+    setSaveError(null);
+  }, [clienteBoundId, cliente?.id]);
+
   const saveMutation = useMutation({
     /** @param {Record<string, unknown>} data */
     mutationFn: async (data) => {
@@ -571,6 +586,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         }
         if (data.rg !== undefined) payload.rg = data.rg;
         else delete payload.rg;
+        prepareClienteImportedMasterFields(payload, data, cliente);
       }
       // Write canônico: locais via /clientes/:id/locais — não empurrar no MASTER.
       let locaisDraft = Object.prototype.hasOwnProperty.call(payload, 'locais_entrega')
@@ -969,21 +985,31 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         ? summary.ops.map((op) => op?.localId).filter(Boolean).slice(0, 8)
         : [];
       const idsLabel = ids.length ? ` IDs gravados (amostra): ${ids.join(', ')}.` : '';
+      const formattedSaveError = formatClienteSaveError(error, sameScope);
+      setSaveError(partial ? {
+        title: "Endereços parcialmente sincronizados — rascunho preservado",
+        description: `${err?.message || String(error)} ${done}${idsLabel} Catálogo operacional atualizado; edições pendentes no formulário foram mantidas.`,
+        code: CLIENTE_LOCAIS_SYNC_PARTIAL,
+      } : formattedSaveError);
       toast({
         title: !sameScope
           ? "Contexto alterado"
-          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : formattedSaveError.title),
         description: !sameScope
           ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
           : partial
             ? `${err?.message || String(error)} ${done}${idsLabel} `
               + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
-            : (err?.message || String(error)),
+            : formattedSaveError.description,
         variant: "destructive"
       });
       if (partial) lastLocaisSyncSummaryRef.current = null;
     }
   });
+
+  useEffect(() => {
+    if (saveMutation.isPending || saveMutation.isSuccess) setSaveError(null);
+  }, [saveMutation.isPending, saveMutation.isSuccess]);
 
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
@@ -1523,6 +1549,35 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         </div>
       )}
 
+      {isReadOnlyMode && (
+        <Alert
+          className="mx-6 mt-3 border-slate-300 bg-slate-50 shrink-0"
+          data-cliente-readonly="true"
+          role="status"
+        >
+          <AlertCircle className="h-4 w-4 text-slate-600" />
+          <AlertDescription className="text-xs text-slate-700">
+            Modo somente leitura — seu perfil permite consultar este cadastro, mas não editar nem salvar alterações.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {saveError && (
+        <Alert
+          variant="destructive"
+          className="mx-6 mt-3 shrink-0"
+          data-cliente-save-error="true"
+          data-error-code={saveError.code || ""}
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            <p className="font-semibold">{saveError.title}</p>
+            <p className="mt-0.5">{saveError.description}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
         <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50">
             <TabsTrigger value="dados-gerais" className="text-xs">
@@ -1585,6 +1640,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 action="codigo-registro-cliente-completo"
               />
               <div className="grid grid-cols-2 gap-4">
+                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
                 <div>
                   <Label htmlFor="tipo">Tipo de Pessoa *</Label>
                   <Select
@@ -1743,6 +1802,15 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   </>
                 )}
 
+                <ClienteDadosImportadosSection
+                  formData={formData}
+                  setFormData={setFormData}
+                  originalRecord={cliente}
+                  readOnly={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  isHttpMode={isHttpBackendMode}
+                />
+                </fieldset>
+
                 <div className="col-span-2 pt-4 border-t">
                   {isHttpBackendMode ? (
                     <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">
@@ -1870,6 +1938,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   </div>
                 </div>
 
+                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
                 <div>
                   <Label htmlFor="regiao_atendimento_id">Região de Atendimento</Label>
                   <Select 
@@ -2027,6 +2099,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     rows={3}
                   />
                 </div>
+                </fieldset>
               </div>
             </TabsContent>
 

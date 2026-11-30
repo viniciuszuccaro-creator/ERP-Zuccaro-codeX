@@ -61,8 +61,10 @@ export default function GerenciarContatosClienteForm({
   const [novoContato, setNovoContato] = useState({
     nome: "",
     cargo: "",
+    departamento: "",
     tipo: "Telefone",
     valor: "",
+    ramal: "",
     principal: false,
     observacao: ""
   });
@@ -71,8 +73,10 @@ export default function GerenciarContatosClienteForm({
     setNovoContato({
       nome: "",
       cargo: "",
+      departamento: "",
       tipo: "Telefone",
       valor: "",
+      ramal: "",
       principal: false,
       observacao: ""
     });
@@ -165,7 +169,17 @@ export default function GerenciarContatosClienteForm({
       return;
     }
     setContatoEditando(index);
-    setNovoContato({ ...contatos[index] });
+    setNovoContato({
+      nome: "",
+      cargo: "",
+      departamento: "",
+      tipo: "Telefone",
+      valor: "",
+      ramal: "",
+      principal: false,
+      observacao: "",
+      ...contatos[index],
+    });
     setDialogAberto(true);
   };
 
@@ -237,10 +251,15 @@ export default function GerenciarContatosClienteForm({
                       <p className="font-semibold">{contato.nome || 'Sem nome'}</p>
                       {contato.principal && <Badge className="bg-green-600 text-xs">Principal</Badge>}
                     </div>
-                    {contato.cargo && (
-                      <p className="text-xs text-slate-600">{contato.cargo}</p>
+                    {(contato.cargo || contato.departamento) && (
+                      <p className="text-xs text-slate-600">
+                        {[contato.cargo, contato.departamento].filter(Boolean).join(" • ")}
+                      </p>
                     )}
-                    <p className="text-sm text-slate-700 mt-1">{contato.valor}</p>
+                    <p className="text-sm text-slate-700 mt-1">
+                      {contato.valor}
+                      {contato.ramal ? <span className="text-xs text-slate-500 ml-1.5">(Ramal {contato.ramal})</span> : null}
+                    </p>
                     <Badge variant="outline" className="text-xs mt-1">{contato.tipo}</Badge>
                     {contato.observacao && (
                       <p className="text-xs text-slate-600 mt-1 italic">{contato.observacao}</p>
@@ -318,14 +337,27 @@ export default function GerenciarContatosClienteForm({
               />
             </div>
 
-            <div>
-              <Label>Cargo / Departamento</Label>
-              <Input
-                value={novoContato.cargo}
-                onChange={(e) => setNovoContato({ ...novoContato, cargo: e.target.value })}
-                placeholder="Ex: Gerente de Compras"
-                disabled={bloqueado || !podeEditar}
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Cargo</Label>
+                <Input
+                  value={novoContato.cargo || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, cargo: e.target.value })}
+                  placeholder="Ex: Gerente de Compras"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-cargo"
+                />
+              </div>
+              <div>
+                <Label>Departamento</Label>
+                <Input
+                  value={novoContato.departamento || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, departamento: e.target.value })}
+                  placeholder="Ex: Financeiro"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-departamento"
+                />
+              </div>
             </div>
 
             <div>
@@ -348,14 +380,27 @@ export default function GerenciarContatosClienteForm({
               </p>
             </div>
 
-            <div>
-              <Label>Valor (Telefone/E-mail) *</Label>
-              <Input
-                value={novoContato.valor}
-                onChange={(e) => setNovoContato({ ...novoContato, valor: e.target.value })}
-                placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com' : '(11) 99999-9999'}
-                disabled={bloqueado || !podeEditar}
-              />
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <Label>Valor (Telefone/E-mail) *</Label>
+                <Input
+                  value={novoContato.valor || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, valor: e.target.value })}
+                  placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com' : '(11) 99999-9999'}
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-valor"
+                />
+              </div>
+              <div>
+                <Label>Ramal</Label>
+                <Input
+                  value={novoContato.ramal || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, ramal: e.target.value })}
+                  placeholder="Opcional"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-ramal"
+                />
+              </div>
             </div>
 
             <div>
