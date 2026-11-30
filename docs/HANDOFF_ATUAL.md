@@ -1,3 +1,8 @@
+## Clientes: proposta documental canônica ensaiada (30/11)
+
+- **Clone isolado, manifesto `52f4c599`:** uma proposta salva como `PENDING_CANONICAL_REVALIDATION` pelo serviço canônico, repetição sem nova escrita, rejeição de fingerprint desatualizado e proposta concorrente, um evento de auditoria. Registro original intacto, nenhuma promoção ou escrita em mestre. Clone desligado. O fingerprint esperado pelo serviço é `record.sourceFingerprint`, não o hash separado do ledger.
+- **Gate na HML:** principal atual tem SELECT na fila e não tem UPDATE em `correction` nem policy UPDATE aplicável para a proposta. O ensaio usou autorização limitada exclusivamente no clone, por ID e Grupo. Próximo: preparar delta mínimo e reversão auditada da própria proposta para uma decisão separada; não conceder acesso ou aplicar a correção na HML sem aprovação. Os outros 16 permanecem em conflito.
+
 ## Clientes: os 17 candidatos fiscais conciliados (30/11)
 
 - **Leitor destravado:** inicializar sem os pares montados, copiar e verificar os arquivos dentro do container isolado, anexar somente as cópias de trabalho e pesquisar com collation explícita. EMP01/02/04 consultadas com base READ_ONLY. Sem nova transferência do HD.
