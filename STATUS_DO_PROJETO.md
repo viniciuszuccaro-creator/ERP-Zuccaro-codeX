@@ -1,5 +1,7 @@
 ## 30/11/2026 — Retorno de Cadastros após negativa na 3Z
 
+- **Contraprova após login do proprietário:** no Chrome anônimo, a versão restaurada `a305a143` autenticou e permitiu trocar para 3Z. Após hidratar o contexto, Clientes abriu com 20 exibidos e 15.972 no total. Sem alteração de permissões ou registros. Comparar autorização e hidratação na candidata; a contraprova não estabelece a causa da negativa anterior nem resolve o perfil normal do Chrome.
+
 - **Em serviço: `a305a143`**, API e web confirmadas no HTTPS e readiness HTTP 200. Retorno conjunto e reversão verificada do SELECT/policy temporário de Produtos. Backup externo protegido e nenhum dado cadastral ou operacional alterado.
 - **Aceite de `43980297` não passou:** sessão anônima autenticada; Clientes abriu no Grupo e na CPA, duas páginas e 15.972 na CPA. Após selecionar 3Z, a rota exibiu “Acesso negado a este módulo” (Cadastros/ver); ao recarregar, voltou ao login. Produtos na 3Z não pôde ser testado. Captura inicial truncada, sem prova conclusiva de zero consultas. Chrome normal não abriu segundo o proprietário; não houve limpeza do perfil.
 - **Próxima ação:** comparar sessão/perfil e autorização de Cadastros na 3Z entre as revisões, sem alterar grants, antes de republicar. Manter o defeito do perfil normal separado até reproduzir a mensagem exata.
