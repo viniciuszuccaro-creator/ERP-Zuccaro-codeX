@@ -1,3 +1,10 @@
+## Leitor isolado: cobertura financeira por base
+
+- Consultas agregadas nas cópias SQL somente leitura: EMP01 tem 141.963 duplicatas, 139.593 notas e 28 pedidos; EMP02 tem 7.901 duplicatas, 8.281 notas e zero pedidos; EMP03 tem 238.790 duplicatas, 231.601 notas, 250 pedidos e 78.634 parcelas de cartão. EMP04 e EMP05: zero nas tabelas correspondentes das cópias. Identidade jurídica por base segue pendente de conciliação.
+- Faixas brutas de movimento dos títulos: EMP01 77107–82414; EMP02 77135–82385; EMP03 77048–82414. Datas armazenadas como inteiros; não publicar períodos civis ou saldo até conferir a conversão com o relatório nativo. Na EMP03, 238.789 títulos estão rotulados Em ser, mas apenas 7.130 deles não têm data de baixa. Rótulo e ausência de baixa não certificam saldo.
+- EXETPS: 22.895 Clientes, 48.568 linhas de telefones, 35.309 Obras e 1.061 Fornecedores no catálogo; não equivalem a linhas elegíveis. Próximo: conciliar cobertura dos fornecedores com o export e cruzar campos de Clientes com o destino sem repetir canais ou promover identidades não comprovadas. Novo ensaio de complemento e valores por modalidade ainda pendentes.
+- Leitor sem rede ou portas, acesso SQL pelo loopback interno e desligado ao fim. Nenhuma escrita na HML ou no operacional.
+
 ## Retomada: cobertura do legado e versão em teste
 
 - **HML em serviço:** API e web responderam em `a8de719c`. Integração e PR #601 reconferidas no remoto: `4c615ebd` e `5fdbdf34`, respectivamente. [CI da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46456499196) passou; sem integração nesta rodada.
