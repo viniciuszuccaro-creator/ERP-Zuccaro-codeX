@@ -1,3 +1,10 @@
+## Retomada: cobertura do legado e versão em teste
+
+- **HML em serviço:** API e web responderam em `a8de719c`. Integração e PR #601 reconferidas no remoto: `4c615ebd` e `5fdbdf34`, respectivamente. [CI da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46456499196) passou; sem integração nesta rodada.
+- **Legado:** inventário do HD confirma os seis pares EXETPS/EMP01–05 em `01_ORIGINAL_COPY`, 1.857 arquivos e 21.102.245.906 bytes. Recibo anterior confirma saldo zero de transporte desse conjunto. Variantes mantidas separadas; inventário físico não prova cobertura de tabelas ou períodos.
+- **Próxima ação:** no leitor isolado, levantar cobertura e períodos por base para Clientes, Fornecedores, Revenda e Contas a Receber. Conciliar o export de 1.208 candidatos de Revenda com os 273 ativos por chave de origem e empresa; não inferir o saldo por subtração. Para recebíveis, estabelecer a data de corte e comprovar título, modalidade, eventos e saldo na fonte; o recorte histórico da EMP03 não representa saldo em aberto.
+- **Gates preservados:** 789 Fornecedores já ensaiados, pendentes de decisão de compartilhamento e autorização do delta. Nenhum novo complemento de Clientes ensaiado ou gravado. Correção de Produtos preservada como WIP: 3.097 aprovações e uma falha de paginação na suíte Linux; o teste isolado passou com e sem o patch. Repetir a suíte antes de publicar código. Sem transporte, carga, deploy ou mudança de acesso nesta retomada.
+
 ## Cadastros: Produtos validados com login na HML (30/11)
 
 - **Aceite funcional em `a8de719c`:** sessão autenticada renovada no Chrome. Em Grupo CPA, CPA e 3Z, botão Abrir habilitou após a hidratação; 273 produtos, primeira e segunda páginas distintas, busca por código e descrição com o item esperado e total filtrado 1 nas amostras. Nenhuma permissão, configuração ou cadastro foi alterado.
