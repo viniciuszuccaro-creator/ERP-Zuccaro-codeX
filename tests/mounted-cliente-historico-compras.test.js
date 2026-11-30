@@ -130,6 +130,31 @@ async function run() {
     }
   }
 
+  // 4b) Período na página 2 deve resetar para página 1 e nunca esconder PaginationControls quando página atual não tem matches mas existem outras páginas
+  check('date_civil_no_tz_shift', (sec.textContent || '').includes(window.__expectedD5Br), 'expected ' + window.__expectedD5Br);
+  if (nextPageBtn) {
+    // Ir para página 2 (onde só há pedidos antigos fora de 30d) e trocar período
+    await act(async () => { nextPageBtn.click(); });
+    await act(async () => { await sleep(60); });
+    const per30Btn = [...document.querySelectorAll('[data-block="historico-compras-filtros"] button')].find((b) => /Últimos 30 dias/i.test(b.textContent || ''));
+    check('filter_periodo_30d_btn_exists', Boolean(per30Btn));
+    await act(async () => { per30Btn.click(); });
+    await act(async () => { await sleep(60); });
+    check('periodo_resets_to_page_1', window.__pedidosCalls.at(-1).offset === 0, JSON.stringify(window.__pedidosCalls.at(-1)));
+    // Avançar para página 2 com Últimos 30 dias ativo: página 2 tem 0 matches mas paginação deve permanecer visível!
+    const nextBtnForPer = [...document.querySelectorAll('[data-pagination="true"] button')].find((b) => /próxima/i.test(b.textContent || ''));
+    if (nextBtnForPer) {
+      await act(async () => { nextBtnForPer.click(); });
+      await act(async () => { await sleep(60); });
+      check('periodo_empty_page_keeps_pagination', Boolean(document.querySelector('[data-historico-mensagem="pagina-sem-periodo"]')) && Boolean(document.querySelector('[data-pagination="true"]')));
+    }
+    const todosPerBtn = [...document.querySelectorAll('[data-block="historico-compras-filtros"] button')].find((b) => /Todos os períodos/i.test(b.textContent || ''));
+    if (todosPerBtn) {
+      await act(async () => { todosPerBtn.click(); });
+      await act(async () => { await sleep(40); });
+    }
+  }
+
   // 4) Filtros (busca + situação + período) -> abrir detalhe oficial -> voltar preservando tudo
   await setInput(document.querySelector('[data-filter="historico-busca"]'), 'PED-2026-009');
   await act(async () => { await sleep(60); });
@@ -157,9 +182,20 @@ async function run() {
   check('detail_opened_official_panel', document.querySelector('[data-section="cliente-historico-compras"]')?.getAttribute('data-historico-estado') === 'detalhe');
   check('detail_panel_received_id', window.__openedDetailIds.includes('ped-sint-009'));
 
-  // Voltar via Escape e validar preservação de filtros e foco
+  // 1o Escape com diálogo filho (ex.: pedido-cancel-dialog) aberto NÃO fecha o detalhe do Histórico
+  const childCancelEl = document.createElement('div');
+  childCancelEl.setAttribute('data-testid', 'pedido-cancel-dialog');
+  document.body.appendChild(childCancelEl);
   await act(async () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await sleep(40);
+  });
+  check('escape_with_child_dialog_keeps_detail_open', document.querySelector('[data-section="cliente-historico-compras"]')?.getAttribute('data-historico-estado') === 'detalhe');
+  childCancelEl.remove();
+
+  // Voltar via Escape sem diálogo filho e validar preservação de filtros e foco
+  await act(async () => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await sleep(60);
   });
   check('return_from_detail_back_to_list', document.querySelector('[data-section="cliente-historico-compras"]')?.getAttribute('data-historico-estado') === 'ok');
@@ -266,16 +302,27 @@ run()
             resolveDir: process.cwd(),
             contents: `
               export const isHttpApiError = (e) => Boolean(e && typeof e === 'object' && 'status' in e);
+              const civilIsoDaysAgo = (days) => {
+                const d = new Date();
+                d.setHours(0, 0, 0, 0);
+                d.setDate(d.getDate() - days);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return { iso: y + '-' + m + '-' + day + 'T00:00:00Z', br: day + '/' + m + '/' + y };
+              };
+              const D5 = civilIsoDaysAgo(5);
+              window.__expectedD5Br = D5.br;
               const BASE_ROWS = [
-                { id: 'ped-sint-009', numero: 'PED-2026-009', empresa_id: 'emp-cpa', status: 'EM_PRODUCAO', total: 14850.5, data_pedido: new Date(Date.now() - 5 * 86400000).toISOString() },
-                { id: 'ped-sint-008', numero: 'PED-2026-008', empresa_id: 'emp-cpa', status: 'FINALIZADO', total: 0, data_pedido: new Date(Date.now() - 12 * 86400000).toISOString() },
-                { id: 'ped-sint-007', numero: 'PED-2026-007', empresa_id: 'emp-cpa', status: 'APROVADO', total: null, data_pedido: new Date(Date.now() - 25 * 86400000).toISOString() },
+                { id: 'ped-sint-009', numero: 'PED-2026-009', empresa_id: 'emp-cpa', status: 'EM_PRODUCAO', total: 14850.5, data_pedido: D5.iso },
+                { id: 'ped-sint-008', numero: 'PED-2026-008', empresa_id: 'emp-cpa', status: 'FINALIZADO', total: 0, data_pedido: civilIsoDaysAgo(12).iso },
+                { id: 'ped-sint-007', numero: 'PED-2026-007', empresa_id: 'emp-cpa', status: 'APROVADO', total: null, data_pedido: civilIsoDaysAgo(25).iso },
               ];
               const PAGE2_ROWS = [
-                { id: 'ped-sint-021', numero: 'PED-2026-021', empresa_id: 'emp-cpa', status: 'FINALIZADO', total: 6320.0, data_pedido: new Date(Date.now() - 110 * 86400000).toISOString() },
+                { id: 'ped-sint-021', numero: 'PED-2026-021', empresa_id: 'emp-cpa', status: 'FINALIZADO', total: 6320.0, data_pedido: civilIsoDaysAgo(110).iso },
               ];
               const EMP3Z_ROWS = [
-                { id: 'ped-3z-001', numero: 'PED-3Z-001', empresa_id: 'emp-3z', status: 'FINALIZADO', total: 9120.0, data_pedido: new Date(Date.now() - 3 * 86400000).toISOString() },
+                { id: 'ped-3z-001', numero: 'PED-3Z-001', empresa_id: 'emp-3z', status: 'FINALIZADO', total: 9120.0, data_pedido: civilIsoDaysAgo(3).iso },
               ];
               export const createHttpApiClient = ({ getScope } = {}) => ({
                 clientes: {

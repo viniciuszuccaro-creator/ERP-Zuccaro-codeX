@@ -73,11 +73,40 @@ const STATUS_BADGE_CLASS = {
   CANCELADO: "bg-rose-100 text-rose-800 border-rose-200",
 };
 
+const CIVIL_DATE_ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s]00:00:00(?:\.\d+)?(?:Z|[+-]00:00)?$)/i;
+
+function parseCivilDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value;
+  }
+  const text = String(value).trim();
+  const civilMatch = CIVIL_DATE_ISO_RE.exec(text);
+  if (civilMatch) {
+    const year = Number(civilMatch[1]);
+    const month = Number(civilMatch[2]);
+    const day = Number(civilMatch[3]);
+    const localDate = new Date(year, month - 1, day);
+    if (
+      localDate.getFullYear() === year
+      && localDate.getMonth() === month - 1
+      && localDate.getDate() === day
+    ) {
+      return localDate;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 function formatDatePtBr(value) {
-  if (!value) return "—";
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString("pt-BR");
+  const parsed = parseCivilDate(value);
+  if (!parsed) return "—";
+  const dd = String(parsed.getDate()).padStart(2, "0");
+  const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+  const yyyy = String(parsed.getFullYear());
+  return `${dd}/${mm}/${yyyy}`;
 }
 
 function formatMoneyPtBr(value) {
@@ -87,20 +116,22 @@ function formatMoneyPtBr(value) {
   return numeric.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-function resolvePedidoDateMs(pedido) {
+function resolvePedidoCivilDayMs(pedido) {
   const raw = pedido?.data_pedido || pedido?.created_at || pedido?.data_entrega_solicitada || null;
-  if (!raw) return null;
-  const ms = new Date(raw).getTime();
-  return Number.isFinite(ms) ? ms : null;
+  const parsed = parseCivilDate(raw);
+  if (!parsed) return null;
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
 }
 
 function filterPedidosByPeriodo(rows, periodo) {
   if (!Array.isArray(rows) || periodo === "todos") return Array.isArray(rows) ? rows : [];
   const days = periodo === "30d" ? 30 : (periodo === "90d" ? 90 : (periodo === "365d" ? 365 : 0));
   if (!days) return rows;
-  const cutoff = Date.now() - days * 86_400_000;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cutoff = today.getTime() - days * 86_400_000;
   return rows.filter((row) => {
-    const ms = resolvePedidoDateMs(row);
+    const ms = resolvePedidoCivilDayMs(row);
     return ms !== null && ms >= cutoff;
   });
 }
@@ -357,16 +388,22 @@ export default function ClienteHistoricoPedidosSection({
   }, [openedPedido]);
 
   useEffect(() => {
-    if (!openedPedido) return undefined;
+    if (!openedPedido || typeof document === "undefined") return undefined;
     const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        handleCloseDetail();
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        document.querySelector(
+          '[data-testid="pedido-cancel-dialog"], [data-testid="pedido-status-dialog"], [data-testid="pedido-form-dialog"], [data-testid="pedido-detail-dialog"], [role="listbox"]',
+        )
+      ) {
+        return;
       }
+      event.preventDefault();
+      event.stopPropagation();
+      handleCloseDetail();
     };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [openedPedido, handleCloseDetail]);
 
   if (!isOpen || !clienteId) {
@@ -376,6 +413,7 @@ export default function ClienteHistoricoPedidosSection({
   const rawRows = Array.isArray(pedidosPage?.data) ? pedidosPage.data : [];
   const meta = pedidosPage?.meta || { limit: itemsPerPage, offset, total: 0, hasMore: false };
   const visibleRows = filterPedidosByPeriodo(rawRows, periodoFilter);
+  const hasOtherPagesForPeriodo = periodoFilter !== "todos" && (meta.total > itemsPerPage || currentPage > 1 || meta.hasMore);
   const periodoFiltradoNaPagina = periodoFilter !== "todos" && (meta.hasMore || meta.total > rawRows.length);
   const hasActiveFilters = Boolean(normalizedSearch || normalizedStatus || periodoFilter !== "todos");
 
@@ -403,7 +441,7 @@ export default function ClienteHistoricoPedidosSection({
     estado = "carregando";
   } else if (isError || !pedidosPage) {
     estado = "indisponivel";
-  } else if (visibleRows.length === 0) {
+  } else if (visibleRows.length === 0 && !hasOtherPagesForPeriodo) {
     estado = "vazio";
   }
 
@@ -601,7 +639,10 @@ export default function ClienteHistoricoPedidosSection({
               <Label className="text-xs text-slate-600">Período</Label>
               <Select
                 value={periodoFilter}
-                onValueChange={(value) => setPeriodoFilter(value)}
+                onValueChange={(value) => {
+                  setPeriodoFilter(value);
+                  setCurrentPage(1);
+                }}
               >
                 <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-periodo">
                   <Calendar className="w-3.5 h-3.5 mr-1.5 text-slate-400" />
@@ -750,6 +791,29 @@ export default function ClienteHistoricoPedidosSection({
 
         {estado === "ok" && (
           <div className="space-y-3">
+            {visibleRows.length === 0 ? (
+              <div
+                className="py-6 px-4 text-center border border-dashed border-amber-200 rounded-lg bg-amber-50/60 space-y-2"
+                role="status"
+                data-historico-mensagem="pagina-sem-periodo"
+              >
+                <p className="text-sm text-amber-900 font-medium">
+                  Nenhum pedido nesta página corresponde ao período selecionado.
+                </p>
+                <p className="text-xs text-amber-800">
+                  Navegue pelas páginas abaixo para conferir outros pedidos ou limpe o filtro de período.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleClearFilters}
+                  data-action="historico-limpar-filtros"
+                >
+                  Limpar filtros
+                </Button>
+              </div>
+            ) : (
             <div ref={listContainerRef} className="overflow-x-auto border rounded-lg bg-white">
               <Table>
                 <TableHeader>
@@ -813,8 +877,9 @@ export default function ClienteHistoricoPedidosSection({
                 </TableBody>
               </Table>
             </div>
+            )}
 
-            {meta.total > itemsPerPage && (
+            {(meta.total > itemsPerPage || currentPage > 1) && (
               <PaginationControls
                 currentPage={currentPage}
                 totalItems={meta.total}
