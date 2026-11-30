@@ -1,3 +1,8 @@
+## Clientes: piloto de recuperação dos revertidos (30/11)
+
+- **Próxima ação:** conferir referências comerciais na fonte disponível e preparar um manifesto próprio dos 1.500, com fingerprints e checkpoints antes de ensaiar o volume completo. Não autoriza reativação na HML.
+- **Ensaio executado no clone restaurado:** 10 IDs de cada lote, serviço canônico `a8de719c` e papel restrito de ensaio, sem alterar permissões do perfil copiado. 20 restaurações, 20 repetições recusadas sem escrita, 20 inativações de retorno, 40 eventos de auditoria; todos os demais campos preservados. O executor de ensaio conferiu o fingerprint bloqueado dentro da transação e recusou reversão após edição sintética. O clone voltou a 1.500 inativos e foi parado. As tabelas de pedidos/orçamentos/títulos não estavam no schema do clone; não concluir que não existem referências comerciais. Sem escrita na HML/operacional. IE `03994dc8` continua independente e pendente de autorização.
+
 ## Clientes: pacote IE separado, aguardando aprovação (30/11)
 
 - **Decisão pendente:** manifesto privado IE-only `03994dc8`, 1.217 bytes, um cliente existente do Grupo CPA no schema `hml344_cpa_20261104` de `hml344_restore_20261104`. Sem e-mail, DDL, grants, novo cliente, alteração de estado ou deploy. Revalidar fingerprint, backup e destino no ato; executar só pela operação canônica e preservar replay/auditoria/reversão.
