@@ -1,3 +1,9 @@
+## Recebíveis: vínculo fiscal EMP01 e EMP02
+
+- Chave estrita nota + pedido + cliente: EMP01 3.353/141.963 vinculados (3.268 código 1, 85 código 3); EMP02 381/7.901 (código 2). Nota + cliente não adicionou casos nessas bases; na EMP03 retornou nove candidatos e 18 com múltiplas notas, ainda sem promoção.
+- Para títulos sem número de nota positivo, cruzamento auxiliar único por pedido + duplicata + sequência, com valor idêntico, seguido de nota única por pedido + cliente: EMP01 138.335 candidatos (138.334 código 1 e um código 2), EMP02 4.740 (código 2). Em 3.466 controles com nota presente, a mesma trilha concordou com o número explícito e não houve divergência no recorte. Restam 275 na EMP01 e 2.780 na EMP02 fora das duas trilhas. Não atribuir por nome da base.
+- Próximo: validar a trilha auxiliar no relatório nativo e resolver data de corte, modalidades e sequência de eventos. Saldo aberto e novo ensaio de complemento de Clientes não concluídos. Leitor isolado desligado; sem escrita na HML ou no operacional.
+
 ## Recebíveis: vínculo nativo de empresa no recorte EMP03
 
 - Em `EXETPS.Empresas`, a comparação por documento confirmou códigos 1 e 3 para CPA e 2 para 3Z; não atribuir 4/5. Em EMP03, cruzamento por nota de saída, pedido e cliente vinculou 224.131 títulos ao código 1, 8.363 ao 2 e 132 ao 3; 6.164 sem prova nessa chave e zero ambiguidades entre códigos positivos. A associação de credor não certifica saldo, baixa ou modalidade.
