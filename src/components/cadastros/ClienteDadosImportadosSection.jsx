@@ -310,14 +310,15 @@ export default function ClienteDadosImportadosSection({
           <div>
             <Label htmlFor="origem">Origem do Cadastro</Label>
             <Select
-              value={formData?.origem || ""}
-              onValueChange={(value) => setFormData((prev) => ({ ...prev, origem: value }))}
+              value={formData?.origem || "__none__"}
+              onValueChange={(value) => setFormData((prev) => ({ ...prev, origem: value === "__none__" ? "" : value }))}
               disabled={disableProvenance}
             >
               <SelectTrigger id="origem" disabled={disableProvenance} data-campo="origem">
                 <SelectValue placeholder="Não informada" />
               </SelectTrigger>
               <SelectContent className="z-[99999]">
+                <SelectItem value="__none__">Não informada</SelectItem>
                 {CLIENTE_ORIGEM_OPTIONS.map((opt) => (
                   <SelectItem key={opt} value={opt}>
                     {opt}

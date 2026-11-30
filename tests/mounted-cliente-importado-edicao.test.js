@@ -283,6 +283,7 @@ async function run() {
   check('save_wire_edited_fields', wirePj.nome_fantasia === 'ALPHA ACO EDITADA' && wirePj.nome_social === 'Alpha Comercial Revisado' && wirePj.email === 'financeiro@alpha-sintetico.test' && wirePj.numero_caixa_postal === 'CP-0099');
   check('save_wire_omits_absent_extra', !Object.prototype.hasOwnProperty.call(wirePj, 'caixa_postal_cobranca'), JSON.stringify(wirePj));
   check('save_wire_contatos_depto_ramal', Array.isArray(wirePj.contatos) && wirePj.contatos.length === 3 && wirePj.contatos[0]?.departamento === 'Compras Corporativas' && wirePj.contatos[0]?.ramal === '305' && wirePj.contatos[2]?.nome === 'Fernanda Logistica', JSON.stringify(wirePj.contatos));
+  check('save_wire_contatos_omit_absent_optional_keys', wirePj.contatos[0]?.observacao === 'Horario comercial' && !Object.prototype.hasOwnProperty.call(wirePj.contatos[2], 'observacao') && !Object.prototype.hasOwnProperty.call(wirePj.contatos[2], 'principal'), JSON.stringify(wirePj.contatos));
   check('save_synced_multiple_locais', window.__locaisWrites.length >= 1 && window.__locaisStore.some((l) => l.nome === 'Galpão Sul Entrega'), JSON.stringify(window.__locaisWrites));
 
   // 6) Reabrir com o registro persistido e confirmar reidratação fiel (incluindo múltiplos contatos e múltiplos endereços de entrega)

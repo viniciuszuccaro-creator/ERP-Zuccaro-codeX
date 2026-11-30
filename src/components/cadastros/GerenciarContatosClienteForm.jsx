@@ -118,17 +118,34 @@ export default function GerenciarContatosClienteForm({
       return;
     }
 
+    const original = contatoEditando !== null ? contatos[contatoEditando] : null;
+    const sanitizedContato = { ...novoContato };
+    const optionalTextFields = ["nome", "cargo", "departamento", "ramal", "observacao"];
+    for (const field of optionalTextFields) {
+      const val = sanitizedContato[field];
+      const isEmpty = val === undefined || val === null || String(val).trim() === "";
+      if (isEmpty && (!original || !Object.prototype.hasOwnProperty.call(original, field) || original[field] === undefined || original[field] === null || String(original[field]).trim() === "")) {
+        delete sanitizedContato[field];
+      }
+    }
+    if (
+      sanitizedContato.principal === false
+      && (!original || !Object.prototype.hasOwnProperty.call(original, "principal"))
+    ) {
+      delete sanitizedContato.principal;
+    }
+
     const contatosAtualizados = [...contatos];
 
     if (contatoEditando !== null) {
-      contatosAtualizados[contatoEditando] = novoContato;
+      contatosAtualizados[contatoEditando] = sanitizedContato;
     } else {
-      contatosAtualizados.push(novoContato);
+      contatosAtualizados.push(sanitizedContato);
     }
 
     if (novoContato.principal) {
       contatosAtualizados.forEach((cont, idx) => {
-        if (idx !== contatoEditando) {
+        if (idx !== contatoEditando && (cont.principal || Object.prototype.hasOwnProperty.call(cont, "principal"))) {
           cont.principal = false;
         }
       });
@@ -170,14 +187,6 @@ export default function GerenciarContatosClienteForm({
     }
     setContatoEditando(index);
     setNovoContato({
-      nome: "",
-      cargo: "",
-      departamento: "",
-      tipo: "Telefone",
-      valor: "",
-      ramal: "",
-      principal: false,
-      observacao: "",
       ...contatos[index],
     });
     setDialogAberto(true);
@@ -330,7 +339,7 @@ export default function GerenciarContatosClienteForm({
             <div>
               <Label>Nome do Contato</Label>
               <Input
-                value={novoContato.nome}
+                value={novoContato.nome || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, nome: e.target.value })}
                 placeholder="Ex: João Silva"
                 disabled={bloqueado || !podeEditar}
@@ -406,7 +415,7 @@ export default function GerenciarContatosClienteForm({
             <div>
               <Label>Observação</Label>
               <Input
-                value={novoContato.observacao}
+                value={novoContato.observacao || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, observacao: e.target.value })}
                 placeholder="Ex: Ligar somente após 14h"
                 disabled={bloqueado || !podeEditar}
@@ -416,7 +425,7 @@ export default function GerenciarContatosClienteForm({
             <div className="flex items-center gap-2 p-3 bg-green-50 rounded border">
               <input
                 type="checkbox"
-                checked={novoContato.principal}
+                checked={Boolean(novoContato.principal)}
                 onChange={(e) => setNovoContato({ ...novoContato, principal: e.target.checked })}
                 className="w-4 h-4"
                 disabled={bloqueado || !podeEditar}
