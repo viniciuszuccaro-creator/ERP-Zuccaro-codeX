@@ -1,3 +1,9 @@
+## Recebíveis: controle de crédito bancário versus baixa na EMP03
+
+- Em 14.665 chaves únicas de títulos com baixa e retorno tipo 6 com crédito e valor positivos, 14.208 têm exatamente um retorno: 14.205 datas de crédito coincidem com a data de baixa e três divergem. Outras 457 chaves têm múltiplos retornos e exigem conciliação antes de somar valores.
+- A busca dirigida no catálogo SQL de EXETPS/EMP03/FinanceTemp e por nomes de arquivos no original e relatórios do HD não localizou dicionário ou relatório nativo de carteira. Apenas binários de boletos no HD; não executados. O controle empírico não substitui a regra por banco ou o relatório da data de corte.
+- Próximo: conferir o relatório na cópia isolada do ERP antigo e resolver os retornos múltiplos, divergências e estornos. Nenhum saldo apurado, IE não aplicada, leitor desligado e sem escrita na HML ou operacional.
+
 ## Recebíveis: perfil dos tipos de retorno bancário EMP03
 
 - Os 78 eventos dos 23 títulos sem baixa ocorreram nos tipos 2 (12), 9 (24), 10 (1), 19 (12), 23 (10), 28 (9) e 98 (10). Nenhum desses sete tipos teve evento com data de crédito e valor pago positivos no universo de 139.414 itens. O campo de ocorrência estava preenchido em 67/78; preenchido não prova erro sem dicionário.
