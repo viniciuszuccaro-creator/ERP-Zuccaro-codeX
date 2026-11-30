@@ -595,8 +595,9 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
           await wait(() => (document.body.textContent || '').includes('Metalurgica 3Z Exclusiva') && !(document.body.textContent || '').includes('Cliente CPA 1'), 'cliente 3Z isolated');
           out.cliente3zIsolated = true;
 
-          // Fechar janela de Cliente e reabrir para CPA + abrir Produto (VisualizadorProdutos real)
+          // Fechar janela de Cliente e aguardar desmontagem completa antes de retornar o contexto para CPA
           window.__closeAllWindows();
+          await wait(() => !document.querySelector('[data-action="Cadastros.Cliente.buscar"]'), 'cliente closed before CPA restore');
           __setHttpSession({ token: 'tok-cpa-2', actorId: ACTOR, groupId: GRP, empresaId: EMP_CPA });
           __setCtx({ empresaId: EMP_CPA, nome: 'CPA Matriz' });
           window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
@@ -609,6 +610,7 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
           btnProd.closest('div[data-action="Cadastros.Produto.abrir"]').click();
           await wait(() => (document.body.textContent || '').includes('24 total') && (document.body.textContent || '').includes('PRD-200'), 'produto page 1');
           const prodRequests = networkLog.slice(netCountBeforeProd);
+          out.prodRequestsPaths = prodRequests.map((r) => r.path);
           out.produtoOnlyRequestedProdutos = prodRequests.length >= 1 && prodRequests.every((r) => r.path.includes('/produtos'));
           out.produtoHasCodigoAndDescricao = (document.body.textContent || '').includes('PRD-200') && (document.body.textContent || '').includes('Produto CPA 1');
 
@@ -848,7 +850,7 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
     assert.equal(res.clienteErrorStateVisible, true);
     assert.equal(res.clienteRecoveredAfterRetry, true);
     assert.equal(res.cliente3zIsolated, true);
-    assert.equal(res.produtoOnlyRequestedProdutos, true, "Apos clique em Produto carrega apenas /produtos e ZERO SetorAtividade");
+    assert.equal(res.produtoOnlyRequestedProdutos, true, `Apos clique em Produto carrega apenas /produtos e ZERO SetorAtividade (recebido: ${JSON.stringify(res.prodRequestsPaths)})`);
     assert.equal(res.produtoHasCodigoAndDescricao, true);
     assert.equal(res.produtoSearchByCodeOk, true);
     assert.equal(res.produtoSearchByNameOk, true);
