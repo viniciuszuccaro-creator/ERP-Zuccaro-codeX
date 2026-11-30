@@ -1,3 +1,9 @@
+## Clientes: executor exato da HML comprovado no clone (30/11)
+
+- **Ensaio do SHA `1aca05e8`, sem modificar o arquivo:** backup verificado restaurado em banco de mesmo nome, dentro do PostgreSQL isolado, sem rede/portas e sem caminho de dados em comum com a HML. Configuração sintética e papel restrito; a leitura inicial do perfil foi reproduzida com policy limitada no clone. Nenhuma credencial real foi montada.
+- **Resultado:** preflight 1.500/1.500, aplicação 3x500, repetição dos três grupos sem nova escrita, reversão 3x500 e repetição do retorno sem novos recibos. Seis checkpoints em `audit_logs` e 1.500 inativos ao fim. Clone desligado. Somente o clone recebeu escrita.
+- **Próxima ação:** aguardar autorização explícita do pacote `bfc22dee` antes de aplicar na HML; revalidar no ato destino, SHA, backup e margem. IE `03994dc8` e uso comercial permanecem fora. Não repetir o ensaio sem mudança material.
+
 ## Clientes: decisão HML para os 1.500 revertidos (30/11)
 
 - **Pacote privado `bfc22dee`**, 1.762 bytes; coorte `93a8f8dc`, 3x500. Destino `hml344_restore_20261104.hml344_cpa_20261104`, Grupo CPA. Só reativar mestres existentes, por ID, com auditoria e checkpoints em `audit_logs`. Permanecem 17.472 mestres; expectativa de 15.972 → 17.472 ativos, sem novos cadastros, vínculos, locais, entregas, pedidos, DDL, grants ou deploy. Retorno canônico somente com pós-imagem do próprio lote; preservar edições posteriores.
