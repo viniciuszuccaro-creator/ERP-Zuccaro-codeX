@@ -1,3 +1,9 @@
+## Base44: primeira contraprova de origem dos cadastros
+
+- HML API/web `a8de719c` confirmadas por HTTP. PR #601 em `11c22887`; a consulta de execuções por SHA não retornou CI de pull request, portanto aprovação não confirmada.
+- Base44 ERP Integra, leitura pela conexão autorizada: TabelaPreco retornou um cadastro, código literal `001`, sem empresa associada. Clientes não consultados. No código exato da HML, TabelaPreco não integra as entidades piloto HTTP; a grade existente pode ler o cliente local, embora haja rota canônica de tabelas de preço. O GET sem sessão respondeu 401. Isso comprova caminhos diferentes, não a origem do registro visto em Casa.
+- Próximo: comparar o mesmo código em sessão autenticada na HML e no Base44, com Grupo/Empresa/perfil/filtros iguais em Casa e Empresa. Sem aba HML autenticada observada nesta rodada; a tentativa de leitura direta do banco sem credencial não executou SQL. Não limpar armazenamento, alterar acesso, publicar ou importar até comprovar a causa e respeitar o gate de carga. IE e carteira de recebíveis continuam pendentes.
+
 ## Recebíveis: controle de crédito bancário versus baixa na EMP03
 
 - Em 14.665 chaves únicas de títulos com baixa e retorno tipo 6 com crédito e valor positivos, 14.208 têm exatamente um retorno: 14.205 datas de crédito coincidem com a data de baixa e três divergem. Outras 457 chaves têm múltiplos retornos e exigem conciliação antes de somar valores.
