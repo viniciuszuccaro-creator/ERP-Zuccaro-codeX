@@ -83,12 +83,15 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     }
     const expectedPedidoId = String(pedido?.id || '').trim();
     const seenKeys = new Set();
+    const requireRowPedidoId = typeof onTitulosStateChange === 'function';
     for (const row of nextRows) {
       const rowPedidoId = row?.pedido_id != null ? String(row.pedido_id).trim() : '';
-      if (rowPedidoId && expectedPedidoId && rowPedidoId !== expectedPedidoId) {
+      if ((requireRowPedidoId && !rowPedidoId) || (rowPedidoId && expectedPedidoId && rowPedidoId !== expectedPedidoId)) {
         setRows(null);
         pending.current = null;
-        const msg = 'Títulos recebidos não pertencem ao pedido selecionado (pedido_id divergente).';
+        const msg = !rowPedidoId
+          ? 'Títulos recebidos sem pedido_id (chave Pedido + parcela violada).'
+          : 'Títulos recebidos não pertencem ao pedido selecionado (pedido_id divergente).';
         setMessage(msg);
         notifyState({ status: 'error', titulos: null, errorMessage: msg });
         return;

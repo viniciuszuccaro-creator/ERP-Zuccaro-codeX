@@ -608,3 +608,51 @@ test("centralVendas360Flow (P1/P2 QA): campos nulos/ausentes NUNCA inferem quita
   assert.equal(validMulti.estadoOperacional, "concluido");
 });
 
+test("Bugbot PR #601: CANCELADO marca Aprovação como cancelado, local_entrega pertence a Comercial e fila_financeiro não usa orçamento como pedido_id", () => {
+  const allowAll = () => true;
+
+  const cancelledStages = buildPedidoFluxoTimeline({
+    document: { id: "ped-canc-01", numero: "PED-CANC-01", status: "CANCELADO" },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  const aprovStage = cancelledStages.find((s) => s.key === "aprovacao");
+  assert.equal(aprovStage?.status, "cancelado", "pedido cancelado não pode manter Aprovação como pendente");
+
+  const pendEntrega = buildCentralPendencias({
+    selectedDocument: {
+      id: "ped-sem-local",
+      numero: "PED-NO-LOC",
+      status: "RASCUNHO",
+      tipo_operacao: "ENTREGA",
+      cliente_local_id: null,
+    },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  const localItem = pendEntrega.find((p) => p.id === "local_entrega");
+  assert.equal(localItem?.area, "Comercial", "pendência local_entrega deve aparecer na fila Comercial");
+
+  const pendOrc = buildCentralPendencias({
+    selectedDocument: {
+      id: "orc-uuid-999",
+      numero: "ORC-999",
+      status: "ABERTO",
+    },
+    kind: "orcamento",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  const finItem = pendOrc.find((p) => p.id === "fila_financeiro");
+  assert.ok(finItem?.targetHref, "fila_financeiro deve continuar acessível");
+  assert.doesNotMatch(finItem.targetHref, /pedido_id=orc-uuid-999/, "fila_financeiro não pode enviar UUID de orçamento como pedido_id");
+});
+

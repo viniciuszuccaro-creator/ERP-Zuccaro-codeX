@@ -680,7 +680,7 @@ export function buildPedidoFluxoTimeline({
   const rank = isOrcamento ? 0 : (statusRank[status] ?? 1);
 
   const stageStatus = (stepRank, doneCondition = false, naCondition = false) => {
-    if (isCancelado) return stepRank <= 1 ? 'cancelado' : 'pendente';
+    if (isCancelado) return stepRank <= 1.5 ? 'cancelado' : 'pendente';
     if (naCondition) return 'nao_aplicavel';
     if (doneCondition || rank > stepRank) return 'concluido';
     if (rank === stepRank) return 'atual';
@@ -1013,7 +1013,7 @@ export function buildCentralPendencias({
     ) {
       items.push({
         id: 'local_entrega',
-        area: 'Expedição',
+        area: 'Comercial',
         severity: 'warning',
         codigo: codigoDoc,
         clienteNome: clienteDoc,
@@ -1143,6 +1143,7 @@ export function buildCentralPendencias({
     });
   }
   if (checkModuleViewPermission(hasPermission, ['Financeiro']) && groupId) {
+    const pedidoForFinanceiro = kind === 'pedido' ? selectedDocument : null;
     items.push({
       id: 'fila_financeiro',
       area: 'Financeiro',
@@ -1151,10 +1152,10 @@ export function buildCentralPendencias({
       motivo: 'Conferir títulos abertos, parcelas planejadas, baixas parciais e estornos no Financeiro',
       etapa: 'Financeiro',
       responsavel: null,
-      empresaResponsavelNome: docEmpresaNome,
+      empresaResponsavelNome: pedidoForFinanceiro ? docEmpresaNome : null,
       actionLabel: 'Abrir Financeiro',
       targetSituacao: null,
-      targetHref: buildOfficialStageHref('/Financeiro', { document: selectedDocument, groupId, empresaId, scopeType }),
+      targetHref: buildOfficialStageHref('/Financeiro', { document: pedidoForFinanceiro, groupId, empresaId, scopeType }),
       allowed: true,
     });
   }
