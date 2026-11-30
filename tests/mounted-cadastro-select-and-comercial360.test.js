@@ -1674,6 +1674,30 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
           await wait(() => !readShellState().detail, "close reopened rev detail");
 
+          // Bugbot PR #601: troca de situacao (epoch bump) durante api.get em voo NAO pode ressuscitar selecao limpa no shell
+          await fetch("/scenario?mode=404&delayDetail=1");
+          const rowRevAgain = document.querySelector("[data-row-id='ped-rev-001']");
+          rowRevAgain.focus();
+          rowRevAgain.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+          const btnEntregaSit = document.querySelector("[data-action='central360-situacao-ENTREGA']");
+          if (btnEntregaSit) btnEntregaSit.click();
+          await new Promise((r) => setTimeout(r, 320));
+          out.afterStaleDetailGet = {
+            clickedSituacao: Boolean(btnEntregaSit),
+            compact: readShellState().compact,
+          };
+          // Fecha modal se aberto e restaura filtro + selecao para testar troca Empresa -> Grupo
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await fetch("/scenario?mode=404&delayDetail=0");
+          const btnProdSit = document.querySelector("[data-action='central360-situacao-PRODUCAO']");
+          if (btnProdSit) btnProdSit.click();
+          const rowRevRestored = await wait(
+            () => [...document.querySelectorAll("[data-action='central360-selecionar-pedido']")].find((r) => (r.textContent || "").includes("PED-REV-001")),
+            "rev row restored",
+          );
+          rowRevRestored.click();
+          await wait(() => Boolean(readShellState().compact), "compact restored before Grupo switch");
+
           // Troca de contexto HTTP Empresa -> Grupo (empresaId '') com props congeladas no shell deve limpar selecao
           __setSession({ groupId: "grp-cpa", empresaId: "", actorId: "actor-sintetico", token: "tok-shell-360" });
           window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
@@ -1788,6 +1812,7 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
   };
 
   let titulosMode = "404";
+  let delayDetailGet = false;
   let finish;
   const result = new Promise((resolve) => { finish = resolve; });
 
@@ -1807,6 +1832,9 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     }
     if (url.pathname === "/scenario") {
       titulosMode = url.searchParams.get("mode") || "404";
+      if (url.searchParams.has("delayDetail")) {
+        delayDetailGet = url.searchParams.get("delayDetail") === "1";
+      }
       res.setHeader("Content-Type", "application/json");
       return res.end(JSON.stringify({ ok: true }));
     }
@@ -1825,6 +1853,7 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
       }));
     }
     if (url.pathname === "/api/v1/pedidos/ped-rev-001") {
+      if (delayDetailGet) await new Promise((r) => setTimeout(r, 180));
       return res.end(JSON.stringify({ data: pedidoRevenda }));
     }
     if (url.pathname === "/api/v1/pedidos/ped-prod-002") {
@@ -1928,6 +1957,10 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     // 3b) Reabrir o detalhe descarta cache financeiro do shell junto ao detalhe (sem divergência quitado vs parcela_planejada)
     assert.equal(out.revReopenSync.detail.financeiroEstado, "parcela_planejada");
     assert.equal(out.revReopenSync.compact.financeiroEstado, "parcela_planejada");
+
+    // 3c) Troca de situação (epoch bump) durante api.get em voo não ressuscita seleção limpa no shell
+    assert.equal(out.afterStaleDetailGet.clickedSituacao, true, "botão de situação deve existir e ser clicado");
+    assert.equal(out.afterStaleDetailGet.compact, null, "api.get tardio não pode ressuscitar seleção limpa após epoch bump");
 
     // 4) Troca de contexto HTTP (Empresa -> Grupo e CPA -> 3Z) purga selecao e snapshot financeiro fail-closed
     assert.equal(out.afterGrupoSwitch.compact, null);

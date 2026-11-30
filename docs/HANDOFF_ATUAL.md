@@ -1,10 +1,10 @@
 ## 30/11/2026 — Handoff PR #601: Bugbot 6/6 Medium Fechados (Comercial 360, Clientes e Produtos)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex.
-- **Delta adicional sobre `a899dfb96` (6 achados Medium do Bugbot fechados + testes):**
-  1. **`centralVendas360Flow.js` + `PedidoTimelineFluxo.jsx`:** `resolvePedidoProducaoState` distingue `producao`, `revenda` e `indefinido` (linhas sem `itens` hidratados exibem `Itens pendentes` / `Itens não carregados` em vez de fabricar `Revenda`/`N/A`).
+- **Delta adicional sobre `a899dfb96` (todos os achados Medium do Bugbot fechados + testes):**
+  1. **`centralVendas360Flow.js` + `PedidoTimelineFluxo.jsx`:** `resolvePedidoProducaoState` distingue `producao`, `revenda` e `indefinido` e delega `indefinido` a `stageStatus(3, rank >= 4, false)`: linhas anteriores à Produção exibem `Itens pendentes` sem fabricar `Revenda`/`N/A`, e linhas já avançadas (`PRONTO_ENTREGA`/`FINALIZADO`) não bloqueiam pedidos concluídos (`status: 'concluido'`, badge `Itens não carregados`).
   2. **`CentralVendas360Shell.jsx`:** `onHttpContextChanged` normaliza `groupId`/`empresaId`/`token`/`actorId`, tratando transições `Grupo ↔ Empresa` (`'' ↔ uuid`) para invalidar seleção/snapshots obsoletos.
-  3. **`PedidoCanonicoPanel.jsx`:** `show(row)` limpa também o snapshot financeiro do shell (`onFinanceiroSnapshotChange(row.id, null, ...)`) e republica o detalhe hidratado (`api.get`) para o shell.
+  3. **`PedidoCanonicoPanel.jsx`:** `show(row)` captura `epochAtOpen`, limpa o snapshot financeiro do shell com `epochAtOpen` e só republica o detalhe hidratado (`api.get`) se `selectionEpochLiveRef.current === epochAtOpen` (zero ressurreição de seleção limpa durante `api.get` em voo).
   4. **`CadastroClienteCompleto.jsx`:** `formFieldsLocked` desabilita campos/ações em todas as abas (`Dados Gerais`, `Endereço Principal (Fiscal)`, `Contatos`, `Endereços`, `Financeiro`, `Fiscal` e `Anexos`) em modo somente leitura/carregamento/incompleto, preservando `ClienteLocaisRevisao` sob RBAC próprio `cliente_local` e integridade SHA-256 (`tests/helpers/clienteLocalOperationalRemainder.js`).
   5. **`ClienteDadosImportadosSection.jsx`:** escalares `nome_social`, `email`, `telefone`, `celular` e `codigo_legado` passam a ser omitidos do payload quando originalmente ausentes (enviam `null` somente em limpeza explícita de valor pré-existente).
   6. **`VisualizadorProdutos.jsx`:** modal de setor exibe estados de carregamento/erro/vazio de `SetorAtividade`, desabilita envio sem setor resolvido e feedback via toast (preservando `tests/production-command-types.test.js` via `tests/helpers/iaResponseValidationRemainder.js`).

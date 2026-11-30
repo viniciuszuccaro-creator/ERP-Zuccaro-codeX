@@ -784,15 +784,19 @@ export function buildPedidoFluxoTimeline({
       label: 'Produção',
       moduleLabel: 'Produção',
       status: producaoState === 'indefinido'
-        ? 'pendente'
+        ? (isOrcamento ? 'pendente' : stageStatus(3, rank >= 4, false))
         : isOrcamento
           ? (requerProducao ? 'pendente' : 'nao_aplicavel')
           : stageStatus(3, rank >= 4 && requerProducao, !requerProducao),
-      badgeLabel: producaoState === 'indefinido' ? 'Itens pendentes' : undefined,
+      badgeLabel: producaoState === 'indefinido'
+        ? (rank >= 4 ? 'Itens não carregados' : 'Itens pendentes')
+        : undefined,
       allowed: hasContext && permProducao,
       href: buildOfficialStageHref('/Producao', baseCtx),
       hint: producaoState === 'indefinido'
-        ? 'Itens não hidratados neste resumo — abra o documento para confirmar se requer Produção ou Revenda'
+        ? (rank >= 4
+          ? 'Etapa superada sem itens hidratados neste resumo — abra o documento para confirmar se houve OP ou Revenda'
+          : 'Itens não hidratados neste resumo — abra o documento para confirmar se requer Produção ou Revenda')
         : requerProducao
           ? 'Itens com corte/dobra ou fabricação (OP oficial)'
           : 'Revenda (sem OP) — segue direto para Expedição/Faturamento',

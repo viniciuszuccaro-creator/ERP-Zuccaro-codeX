@@ -656,10 +656,25 @@ test("Bugbot PR #601: CANCELADO marca Aprovação como cancelado, local_entrega 
   assert.doesNotMatch(finItem.targetHref, /pedido_id=orc-uuid-999/, "fila_financeiro não pode enviar UUID de orçamento como pedido_id");
 });
 
-test("Bugbot PR #601: linha da lista sem itens hidratados não fabrica Revenda e respeita sinalização de produção", () => {
+test("Bugbot PR #601: linha da lista sem itens hidratados não fabrica Revenda, não bloqueia pedido concluído e respeita sinalização de produção", () => {
   const allowAll = () => true;
 
-  // Pedido PRONTO_ENTREGA sem itens carregados e sem flag explícita -> indefinido (jamais fabrica Revenda/N/A)
+  // Pedido APROVADO (antes da Produção) sem itens carregados -> indefinido/pendente (jamais fabrica Revenda/N/A)
+  const unhydratedEarly = resolvePedidoFluxoSummary({
+    document: { id: "ped-no-items-early", numero: "PED-EARLY", status: "APROVADO", tipo_operacao: "ENTREGA", condicao_pagamento_id: "cp-1", cliente_local_id: "loc-1" },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  assert.equal(unhydratedEarly.fluxoTipo, "indefinido");
+  const prodEarly = unhydratedEarly.stages.find((s) => s.key === "producao");
+  assert.equal(prodEarly?.status, "pendente");
+  assert.equal(prodEarly?.badgeLabel, "Itens pendentes");
+  assert.equal(unhydratedEarly.etapaAtual?.key, "estoque");
+
+  // Pedido PRONTO_ENTREGA sem itens carregados e sem flag explícita -> etapa Produção superada (não bloqueia Expedição)
   const unhydrated = resolvePedidoFluxoSummary({
     document: { id: "ped-no-items", numero: "PED-NO-ITEMS", status: "PRONTO_ENTREGA", tipo_operacao: "ENTREGA", condicao_pagamento_id: "cp-1", cliente_local_id: "loc-1" },
     kind: "pedido",
@@ -670,9 +685,36 @@ test("Bugbot PR #601: linha da lista sem itens hidratados não fabrica Revenda e
   });
   assert.equal(unhydrated.fluxoTipo, "indefinido");
   const prodStageUnhydrated = unhydrated.stages.find((s) => s.key === "producao");
-  assert.notEqual(prodStageUnhydrated?.status, "nao_aplicavel");
-  assert.equal(prodStageUnhydrated?.badgeLabel, "Itens pendentes");
+  assert.equal(prodStageUnhydrated?.status, "concluido");
+  assert.equal(prodStageUnhydrated?.badgeLabel, "Itens não carregados");
   assert.equal(unhydrated.etapaAtual?.key, "expedicao");
+  assert.equal(unhydrated.proximaAcao?.stageKey, "expedicao");
+
+  // Pedido FINALIZADO com NF vinculada e título quitado, mas sem itens hidratados -> concluído (nunca travado em Produção)
+  const unhydratedFinalizado = resolvePedidoFluxoSummary({
+    document: {
+      id: "ped-fin-no-items",
+      numero: "PED-FIN-01",
+      status: "FINALIZADO",
+      tipo_operacao: "RETIRADA",
+      condicao_pagamento_id: "cp-1",
+      nota_fiscal_id: "nfe-1",
+      numero_nfe: "1001",
+    },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+    financeiroSnapshot: {
+      status: "loaded",
+      titulos: [{ id: "t1", pedido_id: "ped-fin-no-items", parcela: 1, status: "LIQUIDADO", valor: "100.00", valor_recebido: "100.00", saldo: "0.00" }],
+    },
+  });
+  assert.equal(unhydratedFinalizado.fluxoTipo, "indefinido");
+  assert.equal(unhydratedFinalizado.stages.find((s) => s.key === "producao")?.status, "concluido");
+  assert.equal(unhydratedFinalizado.proximaAcao, null);
+  assert.equal(unhydratedFinalizado.estadoOperacional, "concluido");
 
   // Pedido PRONTO_ENTREGA sem itens mas com flag requer_producao: true -> producao concluida
   const explicitProd = resolvePedidoFluxoSummary({
