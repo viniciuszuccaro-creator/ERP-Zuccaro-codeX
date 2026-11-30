@@ -1,3 +1,9 @@
+## Clientes: documento fiscal candidato em EMP01/EMP02 (30/11)
+
+- **Cópia de trabalho:** seis MDF/LDF de EMP01, EMP02 e EMP04 recuperados do original cifrado já na VPS; 4.135.452.672 bytes, SHA conferido após leitura, zero retransmissão do HD. Restauro SQL só sobre cópias descartáveis, leitor sem rede/portas. Pares recuperados preservados na área privada. Leitores desligados.
+- **Resultado da fila de 4.275:** cruzamento fiscal por pedido com um único código de cliente encontrou 7.480 linhas EMP01, 498 EMP02 e zero EMP04; EMP03 e EMP05 também zero no mesmo recorte. Das 896 identidades com linhas nas duas primeiras bases, 17 têm um documento válido por cliente e ausente nos mestres, 879 sem documento válido, zero com documentos concorrentes no recorte. Não é validação de unicidade entre clientes nem de identidade definitiva.
+- **Próxima ação:** registrar a evidência por chave em manifesto privado, conferir se algum documento dos 17 aparece para outro código nas fontes e validar a identidade, vínculo fiscal e posição na fila antes de qualquer proposta assistida. Sem promoção ou escrita na HML; pacotes `bfc22dee` e `03994dc8` independentes.
+
 ## Clientes: triagem dos 4.275 ativos em revisão (30/11)
 
 - **Origem EXETPS e validador do backend:** 4.253 pendências estruturais + quatro documentos inválidos continuam sem CPF/CNPJ válido; 18 têm documento válido repetido na origem. Zero correções assistidas gravadas e zero candidatos com documento válido único na fonte e ausente nos mestres. Nenhuma promoção.
