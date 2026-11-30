@@ -1,3 +1,9 @@
+## Clientes: retomada pós-commit comprovada no clone (30/11)
+
+- **Manifesto `93a8f8dc`, somente clone:** novo banco restaurado confirmou 17.472 mestres. Checkpoint de ensaio com SHA, ordinal, correlação e fingerprints foi gravado na mesma transação das 500 restaurações e respectivas auditorias. Executor saiu com código 75 depois do commit, antes da confirmação externa.
+- **Segundo processo:** reencontrou o grupo 1 durável, reconferiu 500 pós-imagens e reaplicou zero. Gravou 500 nos grupos 2 e 3. Reverteu os 1.500 com guarda de pós-imagem e estado de reversão transacional; 3.000 eventos de auditoria e 1.500 inativos no final. Clone desligado; nenhum banco ou privilégio real alterado.
+- **Próxima ação:** conferir referências comerciais fora do schema do clone e decidir como persistir os checkpoints no fluxo aprovado, reaproveitando a estrutura canônica disponível. A tabela de ensaio não é um delta autorizado para HML. Não solicitar nova aprovação por grupo nem aplicar manifesto do clone. IE `03994dc8` permanece independente.
+
 ## Clientes: ensaio integral dos 1.500 revertidos (30/11)
 
 - **Manifesto privado apenas para clone:** `93a8f8dc`, 295.823 bytes; 3 grupos de 500, IDs/códigos/lotes conciliados com recibos, origem ativa e documento correspondente. Fingerprints originais obtidos em leitura na HML com o principal efetivo.
