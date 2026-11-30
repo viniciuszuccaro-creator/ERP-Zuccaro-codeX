@@ -876,3 +876,471 @@ test("Chrome montado (rede real HTTP): Cadastros + AcoesRapidasGlobal com ZERO f
     await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(() => {});
   }
 });
+
+test("Chrome montado (rede real HTTP): troca de Empresa (loading sem mensagem enganosa + descarte atrasada), tela vazia e Produtos de Revenda (unidade, classificacao, indisponibilidade em Grupo CPA, CPA e 3Z)", { timeout: 35000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  if (!binary || !existsSync(binary)) {
+    t.skip("Chromium/Chrome indisponível neste ambiente");
+    return;
+  }
+
+  const bundle = await esbuild.build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: "jsx",
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import { MemoryRouter } from 'react-router-dom';
+        import Cadastros from '@/pages/Cadastros';
+        import VisualizadorProdutos from '@/components/cadastros/VisualizadorProdutos';
+        import { __setCtxState } from '@/components/lib/useContextoVisual';
+        import { __setHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
+
+        const GRP = '11111111-1111-4111-8111-111111111111';
+        const EMP_CPA = '22222222-2222-4222-8222-222222222222';
+        const EMP_3Z = '33333333-3333-4333-8333-333333333333';
+        const ACTOR = '44444444-4444-4444-8444-444444444444';
+
+        const origFetch = window.fetch.bind(window);
+        const requests = [];
+        let delayCpaResolve = null;
+
+        // Catálogo oficial: retorna codigo, descricao, unidade_medida, tipo_item, grupo_legado, status
+        // SEM estoque_atual, preco_venda, setor_atividade_nome, marca_nome -> deve exibir "—" (indisponível)
+        const PRODUTOS_GRUPO = Array.from({ length: 23 }, (_, i) => ({
+          id: 'prd-grp-' + (i + 1),
+          codigo: 'REV-' + String(100 + i).padStart(4, '0'),
+          descricao: i === 2 ? 'Vergalhao CA-50 10mm Barra 12m' : 'Produto Revenda Grupo ' + (i + 1),
+          unidade_medida: i % 2 === 0 ? 'BR' : 'KG',
+          tipo_item: 'Revenda',
+          grupo_legado: i === 2 ? 'FERRO CA-50' : 'ACO CONSTRUCAO',
+          status: 'Ativo',
+          group_id: GRP,
+          empresa_id: i % 2 === 0 ? EMP_CPA : EMP_3Z,
+        }));
+        const PRODUTOS_CPA = [
+          {
+            id: 'prd-cpa-1',
+            codigo: 'CPA-0088',
+            descricao: 'Tela Soldada Q138 CPA',
+            unidade_medida: 'PN',
+            tipo_item: 'Revenda',
+            grupo_legado: 'TELA SOLDADA',
+            status: 'Ativo',
+            group_id: GRP,
+            empresa_id: EMP_CPA,
+          },
+        ];
+        const PRODUTOS_3Z = [
+          {
+            id: 'prd-3z-1',
+            codigo: 'TRZ-0099',
+            descricao: 'Arame Recozido 18 3Z',
+            unidade_medida: 'KG',
+            tipo_item: 'Revenda',
+            grupo_legado: 'ARAMES 3Z',
+            status: 'Ativo',
+            group_id: GRP,
+            empresa_id: EMP_3Z,
+          },
+        ];
+
+        window.fetch = async (input, init = {}) => {
+          const url = typeof input === 'string' ? input : (input?.url || String(input));
+          if (url.includes('/api/v1/produtos')) {
+            const u = new URL(url, window.location.origin);
+            const headers = init?.headers || {};
+            const empHeader = headers['X-Empresa-Id'] || headers['x-empresa-id'] || null;
+            const search = (u.searchParams.get('search') || u.searchParams.get('q') || '').trim();
+            requests.push({ empresaId: empHeader, search, offset: u.searchParams.get('offset') || '0' });
+
+            if (empHeader === EMP_CPA && delayCpaResolve === 'ARMED') {
+              await new Promise((resolve) => { delayCpaResolve = resolve; });
+            }
+
+            const pool = !empHeader ? PRODUTOS_GRUPO : empHeader === EMP_3Z ? PRODUTOS_3Z : PRODUTOS_CPA;
+            const term = search.toLowerCase();
+            const filtered = term
+              ? pool.filter((p) => p.codigo.toLowerCase().includes(term) || p.descricao.toLowerCase().includes(term))
+              : pool;
+            const limit = Number(u.searchParams.get('limit') || 20);
+            const offset = Number(u.searchParams.get('offset') || 0);
+            const pageItems = filtered.slice(offset, offset + limit);
+            return new Response(JSON.stringify({
+              data: pageItems,
+              meta: { total: filtered.length, hasMore: offset + pageItems.length < filtered.length },
+            }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+          }
+          return origFetch(input, init);
+        };
+
+        const errors = [];
+        window.addEventListener('error', (e) => errors.push(String(e?.message || e)));
+        window.addEventListener('unhandledrejection', (e) => errors.push(String(e?.reason || e)));
+
+        function Harness() {
+          const [tick, setTick] = useState(0);
+          const [showProdutos, setShowProdutos] = useState(false);
+          window.__rerender = () => setTick((n) => n + 1);
+          window.__setShowProdutos = setShowProdutos;
+          return (
+            <div data-tick={tick}>
+              {!showProdutos ? <Cadastros /> : <VisualizadorProdutos />}
+            </div>
+          );
+        }
+
+        const rootEl = document.getElementById('root');
+        const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+        createRoot(rootEl).render(
+          <MemoryRouter initialEntries={['/Cadastros']}>
+            <QueryClientProvider client={qc}>
+              <Harness />
+            </QueryClientProvider>
+          </MemoryRouter>,
+        );
+
+        const wait = async (fn, label, timeoutMs = 5000) => {
+          const start = Date.now();
+          while (Date.now() - start < timeoutMs) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          throw new Error('TIMEOUT:' + label + ' | reqs=' + JSON.stringify(requests) + ' | err=' + JSON.stringify(errors) + ' | text=' + (document.body.textContent || '').slice(0, 400));
+        };
+
+        const setInputVal = (input, val) => {
+          const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+          setter.call(input, val);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+
+        async function run() {
+          const out = {};
+          await wait(() => rootEl.querySelector('[data-cadastros-status-bar="true"]'), 'cadastros ready');
+
+          // 1) Troca de Empresa em curso (isLoading=true e empresaAtual ainda null):
+          // deve mostrar "Carregando contexto" e NUNCA "Selecione um grupo ou empresa"
+          __setCtxState({ isLoading: true, contexto: 'empresa', grupoAtual: null, empresaAtual: null });
+          window.__rerender();
+          await wait(() => Boolean(rootEl.querySelector('[data-cadastros-contexto-loading="true"]')), 'cadastros context loading banner');
+          out.loadingShowsClearState = (rootEl.textContent || '').includes('Carregando contexto da empresa');
+          out.loadingSuppressesMisleadingWarning = !(rootEl.textContent || '').includes('Selecione um grupo ou empresa');
+
+          // Restaurar contexto Grupo CPA e abrir VisualizadorProdutos
+          __setHttpSession({ token: 'tok-grp', actorId: ACTOR, groupId: GRP, empresaId: null });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'grupo',
+            grupoAtual: { id: GRP, nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: null,
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__setShowProdutos(true);
+          window.__rerender();
+
+          // 2) Produtos de Revenda no Grupo CPA: paginacao, unidade, classificacao e indisponibilidade
+          await wait(() => (rootEl.textContent || '').includes('23 total') && (rootEl.textContent || '').includes('Vergalhao CA-50 10mm Barra 12m'), 'produtos grupo page 1');
+          const headerText = Array.from(rootEl.querySelectorAll('thead th')).map((th) => th.textContent?.trim() || '').join(' | ');
+          const bodyTextGrupo = rootEl.textContent || '';
+          out.grupoHeadersHaveUnidadeAndClassificacao = headerText.includes('Unidade') && headerText.includes('Classificação');
+          out.grupoShowsUnidadeAndClassificacao = bodyTextGrupo.includes('BR') && bodyTextGrupo.includes('FERRO CA-50');
+          out.grupoShowsIndisponibilidadeNote = Boolean(rootEl.querySelector('[data-produto-indisponibilidade="operacional"]'));
+          // Campos sem evidencia (estoque_atual, preco_venda) devem renderizar '—'
+          const vergalhaoRow = Array.from(rootEl.querySelectorAll('tbody tr')).find((tr) => (tr.textContent || '').includes('REV-0102'));
+          out.vergalhaoCellsContainUnavailableDash = Boolean(vergalhaoRow && (vergalhaoRow.textContent || '').includes('—'));
+
+          // Paginacao no Grupo CPA -> pagina 2 (REV-0120)
+          const nextBtn = await wait(() => rootEl.querySelector('[data-action="Cadastros.Produto.proxima-pagina"]'), 'produtos next page');
+          nextBtn.click();
+          await wait(() => (rootEl.textContent || '').includes('REV-0120'), 'produtos grupo page 2');
+          out.grupoPaginationPage2Ok = true;
+
+          // Busca por codigo + descricao + tela vazia (0 total)
+          const searchInput = await wait(() => rootEl.querySelector('[data-action="Cadastros.Produto.buscar"]'), 'produtos search');
+          setInputVal(searchInput, 'REV-0102');
+          await wait(() => (rootEl.textContent || '').includes('1 total') && (rootEl.textContent || '').includes('Vergalhao CA-50'), 'produto busca codigo');
+          out.grupoBuscaCodigoOk = true;
+
+          setInputVal(searchInput, 'INEXISTENTE-9999');
+          await wait(() => (rootEl.textContent || '').includes('0 total') && (rootEl.textContent || '').includes('Nenhum resultado para "INEXISTENTE-9999"'), 'produto tela vazia');
+          out.telaVaziaOk = true;
+
+          setInputVal(searchInput, '');
+          await wait(() => (rootEl.textContent || '').includes('23 total'), 'produto limpa busca');
+
+          // 3) Troca rapida de contexto: Grupo CPA -> CPA (resposta atrasada!) -> 3Z (resposta rapida)
+          delayCpaResolve = 'ARMED';
+          __setHttpSession({ token: 'tok-cpa', actorId: ACTOR, groupId: GRP, empresaId: EMP_CPA });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'empresa',
+            grupoAtual: { id: GRP, nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: EMP_CPA, group_id: GRP, nome_fantasia: 'CPA Matriz' },
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerender();
+
+          // Aguarda requisicao CPA entrar em voo
+          await wait(() => typeof delayCpaResolve === 'function', 'cpa request in flight');
+
+          // Antes de CPA responder, usuario troca rapido para 3Z!
+          __setHttpSession({ token: 'tok-3z', actorId: ACTOR, groupId: GRP, empresaId: EMP_3Z });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'empresa',
+            grupoAtual: { id: GRP, nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: EMP_3Z, group_id: GRP, nome_fantasia: '3Z Filial' },
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerender();
+
+          await wait(() => (rootEl.textContent || '').includes('Arame Recozido 18 3Z') && (rootEl.textContent || '').includes('ARAMES 3Z'), '3Z loaded');
+
+          // Agora libera a resposta ATRASADA de CPA — ela DEVE ser descartada!
+          const releaseStaleCpa = delayCpaResolve;
+          delayCpaResolve = null;
+          releaseStaleCpa();
+          await new Promise((r) => setTimeout(r, 150));
+
+          const finalText3z = rootEl.textContent || '';
+          out.staleCpaDiscardedIn3z = finalText3z.includes('Arame Recozido 18 3Z') && !finalText3z.includes('Tela Soldada Q138 CPA');
+
+          // Por fim, troca para CPA sem atraso e confirma dados CPA isolados
+          __setHttpSession({ token: 'tok-cpa-final', actorId: ACTOR, groupId: GRP, empresaId: EMP_CPA });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'empresa',
+            grupoAtual: { id: GRP, nome_do_grupo: 'Grupo CPA' },
+            empresaAtual: { id: EMP_CPA, group_id: GRP, nome_fantasia: 'CPA Matriz' },
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerender();
+          await wait(() => (rootEl.textContent || '').includes('Tela Soldada Q138 CPA') && (rootEl.textContent || '').includes('TELA SOLDADA'), 'CPA loaded cleanly');
+          out.cpaFinalIsolated = !(rootEl.textContent || '').includes('Arame Recozido 18 3Z');
+
+          return out;
+        }
+
+        run()
+          .then((res) => origFetch('/result', { method: 'POST', body: JSON.stringify(res) }))
+          .catch((err) => origFetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err && err.stack || err) }) }));
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: {
+      "import.meta.env": JSON.stringify({
+        VITE_ERP_BACKEND_MODE: "http",
+        VITE_ERP_HTTP_PRODUTO_READ: "true",
+        VITE_ERP_HTTP_BASE_URL: "",
+      }),
+    },
+    plugins: [
+      {
+        name: "produtos-context-switch-mocks",
+        setup(b) {
+          const modules = {
+            context: `
+              let state = {
+                isLoading: false,
+                contexto: 'grupo',
+                grupoAtual: { id: '11111111-1111-4111-8111-111111111111', nome_do_grupo: 'Grupo CPA' },
+                empresaAtual: null,
+              };
+              export const __setCtxState = (next) => { state = { ...state, ...next }; };
+              export const useContextoVisual = () => ({
+                ...state,
+                estaNoGrupo: state.contexto === 'grupo',
+                empresasDoGrupo: [
+                  { id: '22222222-2222-4222-8222-222222222222', group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: 'CPA Matriz' },
+                  { id: '33333333-3333-4333-8333-333333333333', group_id: '11111111-1111-4111-8111-111111111111', nome_fantasia: '3Z Filial' },
+                ],
+                contextoCanonico: {
+                  groupId: state.grupoAtual?.id || state.empresaAtual?.group_id || null,
+                  empresaId: state.empresaAtual?.id || null,
+                  scopeType: state.contexto,
+                },
+                createInContext: async () => ({ id: 'audit-1' }),
+                updateInContext: async () => ({}),
+                deleteInContext: async () => ({}),
+                getInContext: async () => null,
+                filterInContext: async () => [],
+              });
+              export default useContextoVisual;
+            `,
+            httpSession: `
+              export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              let sess = {
+                token: 'tok-grp',
+                actorId: '44444444-4444-4444-8444-444444444444',
+                groupId: '11111111-1111-4111-8111-111111111111',
+                empresaId: null,
+              };
+              export const __setHttpSession = (next) => { sess = next; };
+              export const readErpHttpSession = () => sess;
+              export const getErpHttpSession = () => sess;
+            `,
+            permissions: `
+              export default function usePermissions() {
+                return {
+                  user: { id: '44444444-4444-4444-8444-444444444444', full_name: 'Operador Cadastros' },
+                  isLoading: false,
+                  isAdmin: () => true,
+                  hasPermission: () => true,
+                  hasPermissionKey: () => true,
+                  canCreate: () => true,
+                  canEdit: () => true,
+                  canDelete: () => true,
+                };
+              }
+            `,
+            user: `export const useUser = () => ({ user: { id: '44444444-4444-4444-8444-444444444444', full_name: 'Operador Cadastros' } });`,
+            windowManager: `
+              export const useWindow = () => ({ windows: [], activeWindowId: null, openWindow: () => {}, closeWindow: () => {} });
+              export const useWindowManager = useWindow;
+            `,
+            base44: `
+              import { readErpHttpSession } from '@/api/erpHttpSession';
+              export const isHttpBackendMode = true;
+              export const isLocalOnlyMode = false;
+              export const isApiKeyMode = false;
+              export const localApiUser = null;
+              export const erpBackendMode = 'http';
+              export const isHttpProdutoEnabled = true;
+              export const isHttpClienteListMode = false;
+              export const isHttpCliente360Enabled = false;
+              export const invokeErpIa = async () => ({});
+              const headersForSession = () => {
+                const s = readErpHttpSession() || {};
+                const h = { Authorization: 'Bearer ' + (s.token || '') };
+                if (s.groupId) h['X-Group-Id'] = s.groupId;
+                if (s.empresaId) h['X-Empresa-Id'] = s.empresaId;
+                return h;
+              };
+              export const getHttpProdutoApi = () => ({
+                listCatalogPage: async ({ search, limit, offset, signal } = {}) => {
+                  const qs = new URLSearchParams();
+                  if (search) qs.set('search', search);
+                  if (limit != null) qs.set('limit', String(limit));
+                  if (offset != null) qs.set('offset', String(offset));
+                  const resp = await window.fetch('/api/v1/produtos?' + qs.toString(), { headers: headersForSession(), signal });
+                  if (!resp.ok) throw new Error('HTTP_' + resp.status);
+                  return await resp.json();
+                },
+              });
+              export const listHttpClientePage = async () => ({ data: [], meta: { total: 0, hasMore: false } });
+              export const base44 = { functions: { invoke: async () => ({ data: {} }) }, entities: {} };
+            `,
+            countsHook: `
+              export default function useCadastrosAllCounts() {
+                return { counts: {}, totals: { bloco1: null, bloco2: null, bloco3: null, bloco4: null, bloco5: null, bloco6: null }, isLoading: false, countsUnavailable: false, countsPartial: false, missing: [] };
+              }
+            `,
+            toast: `export const useToast = () => ({ toast: () => {} }); export const toast = Object.assign(() => {}, { error: () => {}, success: () => {} });`,
+            noopComp: `import React from 'react'; export default function Noop() { return null; }`,
+          };
+
+          b.onResolve({ filter: /^@\// }, (args) => {
+            const rel = args.path.slice(2);
+            if (rel === "components/lib/useContextoVisual") return { namespace: "pc-mock", path: "context" };
+            if (rel === "api/erpHttpSession") return { namespace: "pc-mock", path: "httpSession" };
+            if (rel === "components/lib/usePermissions") return { namespace: "pc-mock", path: "permissions" };
+            if (rel === "components/lib/UserContext") return { namespace: "pc-mock", path: "user" };
+            if (rel === "components/lib/useWindow" || rel === "components/lib/WindowManager") return { namespace: "pc-mock", path: "windowManager" };
+            if (rel === "api/base44Client") return { namespace: "pc-mock", path: "base44" };
+            if (rel === "components/cadastros/hooks/useCadastrosAllCounts") return { namespace: "pc-mock", path: "countsHook" };
+            if (rel === "components/ui/use-toast") return { namespace: "pc-mock", path: "toast" };
+            if (
+              rel.includes("ProdutoFormV22_Completo")
+              || rel.includes("ExternalAppsHub")
+              || rel.startsWith("components/cadastros/blocks/Bloco")
+            ) {
+              return { namespace: "pc-mock", path: "noopComp" };
+            }
+            return null;
+          });
+
+          b.onResolve({ filter: /(?:^|\/)(UserContext|usePermissions|useContextoVisual|GerenciadorJanelas)(?:\.jsx?)?$/ }, (args) => {
+            if (args.path.includes("UserContext")) return { namespace: "pc-mock", path: "user" };
+            if (args.path.includes("usePermissions")) return { namespace: "pc-mock", path: "permissions" };
+            if (args.path.includes("useContextoVisual")) return { namespace: "pc-mock", path: "context" };
+            if (args.path.includes("GerenciadorJanelas")) return { namespace: "pc-mock", path: "noopComp" };
+            return null;
+          });
+
+          b.onLoad({ filter: /.*/, namespace: "pc-mock" }, ({ path }) => ({
+            contents: modules[path],
+            loader: "jsx",
+            resolveDir: process.cwd(),
+          }));
+        },
+      },
+    ],
+  });
+
+  let finish;
+  const report = new Promise((resolve) => { finish = resolve; });
+  const server = createServer((req, res) => {
+    if (req.url === "/result") {
+      let body = "";
+      req.on("data", (chunk) => { body += chunk; });
+      req.on("end", () => { res.end("ok"); finish(JSON.parse(body)); });
+    } else if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.end('<!doctype html><div id="root"></div><script src="/bundle.js"></script>');
+    }
+  });
+
+  const profile = await mkdtemp(join(tmpdir(), "erp-prod-ctx-browser-"));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const child = spawn(
+    binary,
+    ["--headless", "--disable-gpu", "--no-sandbox", "--no-first-run", "--no-default-browser-check", `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}`],
+    { stdio: "ignore", windowsHide: true },
+  );
+  child.on("error", (error) => finish({ error: error.code }));
+  const timer = setTimeout(() => finish({ error: "PRODUTOS_CTX_BROWSER_TIMEOUT" }), 30000);
+
+  try {
+    const res = await report;
+    assert.equal(res.error, undefined, JSON.stringify(res));
+    assert.equal(res.loadingShowsClearState, true, "Troca de empresa deve exibir estado de carregamento claro");
+    assert.equal(res.loadingSuppressesMisleadingWarning, true, "Troca de empresa nao pode exibir mensagem enganosa de selecionar contexto");
+    assert.equal(res.grupoHeadersHaveUnidadeAndClassificacao, true, "Produtos de Revenda deve exibir colunas Unidade e Classificação");
+    assert.equal(res.grupoShowsUnidadeAndClassificacao, true, "Produtos de Revenda deve exibir valores oficiais de Unidade e Classificação");
+    assert.equal(res.grupoShowsIndisponibilidadeNote, true, "Produtos de Revenda deve exibir nota explicita de indisponibilidade");
+    assert.equal(res.vergalhaoCellsContainUnavailableDash, true, "Campos sem evidencia devem exibir '—' (nao zero)");
+    assert.equal(res.grupoPaginationPage2Ok, true, "Paginacao de Produtos no Grupo CPA");
+    assert.equal(res.grupoBuscaCodigoOk, true, "Busca de Produtos por codigo");
+    assert.equal(res.telaVaziaOk, true, "Tela vazia com 0 total");
+    assert.equal(res.staleCpaDiscardedIn3z, true, "Resposta atrasada de CPA deve ser descartada apos troca rapida para 3Z");
+    assert.equal(res.cpaFinalIsolated, true, "Volta para CPA exibe somente registros da CPA");
+
+    t.diagnostic("Mounted Chrome Cadastros context loading + empty state + Produtos de Revenda (Grupo CPA/CPA/3Z + rapid switch stale discard) passed");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill();
+      const outcome = await Promise.race([
+        exited.then(() => "exited"),
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 2000)),
+      ]);
+      if (outcome === "timeout" && child.exitCode === null) {
+        child.kill("SIGKILL");
+        await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 1000))]);
+      }
+    }
+    server.closeAllConnections?.();
+    server.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(() => {});
+  }
+});

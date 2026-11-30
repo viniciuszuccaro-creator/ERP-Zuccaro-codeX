@@ -27,6 +27,8 @@ import { useUser } from "@/components/lib/UserContext";
 import { useWindowManager } from "@/components/lib/WindowManager";
 import { useToast } from "@/components/ui/use-toast";
 import ExternalAppsHub from "@/components/administracao-sistema/ExternalAppsHub";
+import * as base44Client from "@/api/base44Client";
+import * as erpHttpSession from "@/api/erpHttpSession";
 
 const ALL_BLOCOS = ["bloco1", "bloco2", "bloco3", "bloco4", "bloco5", "bloco6"];
 
@@ -51,18 +53,38 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : []);
-  const { empresaAtual, grupoAtual, contexto, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
+  const [, setHttpContextEpoch] = useState(0);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const eventName = erpHttpSession.HTTP_CONTEXT_CHANGED || "erp-http-context-changed";
+    const onContextChanged = () => setHttpContextEpoch((prev) => prev + 1);
+    window.addEventListener(eventName, onContextChanged);
+    return () => window.removeEventListener(eventName, onContextChanged);
+  }, []);
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
   const contextoAtivo = Boolean(empresaAtual?.id || grupoAtual?.id);
-  const escopoLabel = contexto === "grupo"
-    ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
-    : empresaAtual
-      ? `Empresa: ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.id}`
-      : "Sem contexto selecionado";
+  const activeHttpSession = base44Client.isHttpBackendMode ? erpHttpSession.readErpHttpSession?.() : null;
+  const httpSessionSwitching = Boolean(
+    base44Client.isHttpBackendMode
+    && activeHttpSession?.token
+    && (
+      (activeHttpSession.groupId || null) !== (groupId || null)
+      || (activeHttpSession.empresaId || null) !== (empresaId || null)
+    )
+  );
+  const contextoCarregando = Boolean(loadingContexto || httpSessionSwitching);
+  const escopoLabel = contextoCarregando
+    ? "Carregando contexto…"
+    : contexto === "grupo"
+      ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
+      : empresaAtual
+        ? `Empresa: ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.id}`
+        : "Sem contexto selecionado";
   const searchCatalog = useMemo(() => matchCadastrosCatalog(searchTerm), [searchTerm]);
 
   const handleRetryCounts = () => {
@@ -162,14 +184,14 @@ export default function Cadastros() {
   }, [podeVerCadastros, groupId, empresaId]);
 
   useEffect(() => {
-    if (!podeVerCadastros || contextoAtivo) return;
+    if (!podeVerCadastros || contextoAtivo || contextoCarregando) return;
     void registrarAuditoriaCadastros("Cadastros Gerais aberto sem contexto multiempresa selecionado", {
       acao: "Alerta contexto incompleto",
       tipo_auditoria: "seguranca",
       sucesso: false,
       dados_novos: { motivo: "contexto_obrigatorio" },
     });
-  }, [podeVerCadastros, contextoAtivo, groupId, empresaId]);
+  }, [podeVerCadastros, contextoAtivo, contextoCarregando, groupId, empresaId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -292,8 +314,22 @@ export default function Cadastros() {
           {/* BARRA COMPACTA DE CONTEXTO E CARREGAMENTO SOB DEMANDA */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-sm border border-slate-200 bg-slate-50/90 text-xs text-slate-700" data-cadastros-status-bar="true">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className={contextoAtivo ? "bg-white border-sky-200 text-sky-900" : "bg-amber-50 border-amber-300 text-amber-900"}>
-                <Layers className="w-3 h-3 mr-1" aria-hidden />
+              <Badge
+                variant="outline"
+                data-cadastros-contexto-estado={contextoCarregando ? "carregando" : contextoAtivo ? "ativo" : "sem-contexto"}
+                className={
+                  contextoCarregando
+                    ? "bg-sky-50 border-sky-300 text-sky-900"
+                    : contextoAtivo
+                      ? "bg-white border-sky-200 text-sky-900"
+                      : "bg-amber-50 border-amber-300 text-amber-900"
+                }
+              >
+                {contextoCarregando ? (
+                  <Loader2 className="w-3 h-3 mr-1 animate-spin" aria-hidden />
+                ) : (
+                  <Layers className="w-3 h-3 mr-1" aria-hidden />
+                )}
                 {escopoLabel}
               </Badge>
               <span className="text-slate-600" data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}>
@@ -331,7 +367,16 @@ export default function Cadastros() {
             </div>
           </div>
 
-          {!contextoAtivo && (
+          {contextoCarregando && (
+            <Card className="rounded-sm border border-sky-200 bg-sky-50" data-cadastros-contexto-loading="true" role="status">
+              <CardContent className="p-3 text-sm text-sky-900 flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
+                <span>Carregando contexto da empresa… Aguarde a sincronização do escopo multiempresa para consultar cadastros.</span>
+              </CardContent>
+            </Card>
+          )}
+
+          {!contextoAtivo && !contextoCarregando && (
             <Card className="rounded-sm border border-amber-200 bg-amber-50" data-context-required="true">
               <CardContent className="p-3 text-sm text-amber-900">
                 Selecione um grupo ou empresa para aplicar o filtro multiempresa nos cadastros.
