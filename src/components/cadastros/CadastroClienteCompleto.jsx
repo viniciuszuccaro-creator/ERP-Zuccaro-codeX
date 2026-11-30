@@ -67,6 +67,7 @@ import {
 
 import { BotaoBuscaAutomatica } from "@/components/lib/BuscaDadosPublicos";
 const HistoricoOrigemCliente = React.lazy(() => import("@/components/comercial/HistoricoOrigemCliente"));
+const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));
 
 const TimelineCliente = React.lazy(() => import("@/components/cliente/TimelineCliente").then(m => ({ default: m.default })));
 const ResumoHistorico = React.lazy(() => import("@/components/cliente/TimelineCliente").then(m => ({ default: m.ResumoHistorico })));
@@ -2500,6 +2501,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
             <TabsContent value="historico" className="m-0 mt-4">
               {cliente?.id ? (
                 <div className="space-y-6">
+                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
+                    <ClienteHistoricoPedidosSection
+                      clienteId={clienteBoundId || cliente?.id}
+                      clienteNome={formData.nome || formData.razao_social || ""}
+                      isOpen={activeTab === "historico"}
+                    />
+                  </Suspense>
                   <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
                     <ResumoHistorico clienteId={clienteBoundId || cliente?.id} />
                   </Suspense>

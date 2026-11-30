@@ -106,6 +106,15 @@ export const clienteImportedEditableHunks = [
                 >
 `, ''],
   ['                </fieldset>\n              </div>\n            </TabsContent>', '              </div>\n            </TabsContent>'],
+  ['const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));\n', ''],
+  [`                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
+                    <ClienteHistoricoPedidosSection
+                      clienteId={clienteBoundId || cliente?.id}
+                      clienteNome={formData.nome || formData.razao_social || ""}
+                      isOpen={activeTab === "historico"}
+                    />
+                  </Suspense>
+`, ''],
 ];
 
 // Exact document fix layer; historical pins and all non-document bytes stay unchanged.
