@@ -1,3 +1,11 @@
+## Clientes: conciliação do extrato EXETPS (30/11)
+
+- **Próxima ação:** cruzar lacunas dos mestres por campo e preparar manifesto novo, sem repetir contatos nem reativar clientes. Validar identidade/documento dos 4.275 ativos em revisão. O export existente da EXETPS não comprova cobertura de todas as bases EMP.
+- **HML em leitura:** 22.895 códigos nativos únicos, com correspondência literal em 17.472 mestres e 5.423 na fila, sem chaves faltantes ou sobrepostas. Dos ativos na origem, 15.972 estão ativos na HML, 1.500 inativos na HML e 4.275 em revisão. Há ainda 1.109 potenciais em revisão e 39 inativos só no histórico. A grade filtra `ativo=true`; os 15.972 IDs coincidiram no Grupo, CPA e 3Z sob o principal da API. Isso não comprova habilitação comercial por empresa.
+- **Fila:** 4.253 ativos com documento estrutural pendente, 18 com documento repetido na fonte e 4 com documento inválido. Sem promoção automática.
+- **Campos:** identificação, CPF/CNPJ, RG, IE e e-mail têm destino cadastral. Fiscal, cobrança e entrega exigem classificação por evidência; contatos múltiplos usam estrutura própria. Auxiliares: 48.568 linhas de telefones e 35.309 de Obras, sem presumir entrega. Vendedor, tabela, região, pagamento, transportadora e crédito precisam de vínculo ou contrato de persistência verificado.
+- **Contatos já ensaiados:** `92848c8f` percorreu 32 grupos no clone, com 14.370 aplicações, 1.500 em quarentena do ensaio, 37.888 canais auditados e retomada comprovada. Recibo posterior da HML: 15.870 clientes e 41.737 canais conciliados. Não repetir. Nenhum novo lote ensaiado ou aplicado nesta conferência.
+
 ## 30/11/2026 — Correção de sessão publicada; aceite HML pendente
 
 - **Em serviço na HML:** `a8de719cd7911b6eaa214c11bb7c81c1e66b7f8c`, API/web no mesmo SHA e readiness HTTP 200. [CI 46410099945](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46410099945) verde e [pacote completo 46412285776](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46412285776), 2.239 arquivos verificados. Somente leitura de Produtos já aprovada restaurada, sem escrita ou alteração de perfil. Financeiro/histórico desligados. Retorno `a305a143` preservado.
