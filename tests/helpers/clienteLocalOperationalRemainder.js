@@ -1,5 +1,230 @@
 import assert from 'node:assert/strict';
 
+// Exact imported-client editable fields, read-only and save-error feedback layer.
+export const clienteImportedEditableHunks = [
+  [`import ClienteDadosImportadosSection, {
+  prepareClienteImportedMasterFields,
+  formatClienteSaveError,
+} from "./ClienteDadosImportadosSection";
+`, ''],
+  [`  const [saveError, setSaveError] = useState(null);
+  const isReadOnlyMode = Boolean(
+    contextoValido
+    && !isLoadingRecord
+    && !loadIncomplete
+    && (clienteBoundId ? !podeEditar : !podeCriar)
+  );
+  const formFieldsLocked = Boolean(isReadOnlyMode || isLoadingRecord || loadIncomplete);
+  useEffect(() => {
+    setSaveError(null);
+  }, [clienteBoundId, cliente?.id]);
+
+`, ''],
+  ['        prepareClienteImportedMasterFields(payload, data, cliente);\n', ''],
+  [`      const formattedSaveError = formatClienteSaveError(error, sameScope);
+      setSaveError(partial ? {
+        title: "Endereços parcialmente sincronizados — rascunho preservado",
+        description: \`\${err?.message || String(error)} \${done}\${idsLabel} Catálogo operacional atualizado; edições pendentes no formulário foram mantidas.\`,
+        code: CLIENTE_LOCAIS_SYNC_PARTIAL,
+      } : formattedSaveError);
+      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : formattedSaveError.title),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : formattedSaveError.description,
+        variant: "destructive"
+      });`,
+    `      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : (err?.message || String(error)),
+        variant: "destructive"
+      });`],
+  [`
+  useEffect(() => {
+    if (saveMutation.isPending || saveMutation.isSuccess) setSaveError(null);
+  }, [saveMutation.isPending, saveMutation.isSuccess]);
+`, ''],
+  [`      {isReadOnlyMode && (
+        <Alert
+          className="mx-6 mt-3 border-slate-300 bg-slate-50 shrink-0"
+          data-cliente-readonly="true"
+          role="status"
+        >
+          <AlertCircle className="h-4 w-4 text-slate-600" />
+          <AlertDescription className="text-xs text-slate-700">
+            Modo somente leitura — seu perfil permite consultar este cadastro, mas não editar nem salvar alterações.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {saveError && (
+        <Alert
+          variant="destructive"
+          className="mx-6 mt-3 shrink-0"
+          data-cliente-save-error="true"
+          data-error-code={saveError.code || ""}
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            <p className="font-semibold">{saveError.title}</p>
+            <p className="mt-0.5">{saveError.description}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+`, ''],
+  [`                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`, ''],
+  [`
+                <ClienteDadosImportadosSection
+                  formData={formData}
+                  setFormData={setFormData}
+                  originalRecord={cliente}
+                  readOnly={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  isHttpMode={isHttpBackendMode}
+                />
+                </fieldset>
+`, ''],
+  [`                <fieldset
+                  disabled={formFieldsLocked}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`, ''],
+  ['                </fieldset>\n              </div>\n            </TabsContent>', '              </div>\n            </TabsContent>'],
+  [`  const applyContatosDraft = (novosContatos) => {
+    if (formFieldsLocked) return;`, `  const applyContatosDraft = (novosContatos) => {`],
+  [`  const applyEnderecosDraft = (novosEnderecos) => {
+    if (formFieldsLocked) return;`, `  const applyEnderecosDraft = (novosEnderecos) => {`],
+  [`  const openLocalDraftFromReview = (payload) => {
+    if (formFieldsLocked) return;`, `  const openLocalDraftFromReview = (payload) => {`],
+  [`                  <fieldset
+                    disabled={isHttpBackendMode || formFieldsLocked}
+                    className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                  >`,
+    `                  <div className="grid grid-cols-4 gap-4">`],
+  [`                        maxLength={2}
+                      />
+                    </div>
+                  </fieldset>
+                </div>`,
+    `                        maxLength={2}
+                      />
+                    </div>
+                  </div>
+                </div>`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarContatosClienteForm
+                  contatos={contatosViewForUi}
+                  onChange={applyContatosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                />
+              </fieldset>`,
+    `              <GerenciarContatosClienteForm
+                contatos={contatosViewForUi}
+                onChange={applyContatosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+              />`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarEnderecosClienteForm
+                  enderecos={locaisViewForUi}
+                  onChange={applyEnderecosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                  loadStatus={locaisOperacionalLoadStatus}
+                  reviewPendingHint={revisaoEntregaTotal}
+                />
+              </fieldset>
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`,
+    `              <GerenciarEnderecosClienteForm
+                enderecos={locaisViewForUi}
+                onChange={applyEnderecosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+                loadStatus={locaisOperacionalLoadStatus}
+                reviewPendingHint={revisaoEntregaTotal}
+              />
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="limite_credito">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="limite_credito">`],
+  [`                  </>
+                )}
+              </fieldset>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`,
+    `                  </>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="regime_tributario">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="regime_tributario">`],
+  [`                    rows={3}
+                  />
+                </div>
+              </fieldset>
+            </TabsContent>`,
+    `                    rows={3}
+                  />
+                </div>
+              </div>
+            </TabsContent>`],
+  [`                <Button variant="outline" disabled={isHttpBackendMode || formFieldsLocked} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : formFieldsLocked ? 'Modo somente leitura' : undefined}>`,
+    `                <Button variant="outline" disabled={isHttpBackendMode} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : undefined}>`],
+  ['const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));\n', ''],
+  [`                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
+                    <ClienteHistoricoPedidosSection
+                      clienteId={clienteBoundId || cliente?.id}
+                      clienteNome={formData.nome || formData.razao_social || ""}
+                      isOpen={activeTab === "historico"}
+                    />
+                  </Suspense>
+`, ''],
+];
+
 // Exact document fix layer; historical pins and all non-document bytes stay unchanged.
 export const clienteDocumentoHunks = [
   ['  hydrateClienteHttpRowForUi,\n', ''],
@@ -17,6 +242,21 @@ export const clienteDocumentoHunks = [
 
 export function clienteDocumentoRemainder(text) {
   let source = text.replace(/\r\n/g, '\n');
+  if (clienteImportedEditableHunks.some(([after]) => source.includes(after))) {
+    for (const [after, before] of clienteImportedEditableHunks) {
+      if (after === `                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`) {
+        assert.ok(source.includes(after), 'exact imported-client fieldset hunk');
+        source = source.replace(after, () => before);
+      } else {
+        assert.equal(source.split(after).length, 2, 'exact imported-client editable hunk');
+        source = source.replace(after, () => before);
+      }
+    }
+  }
   if (!clienteDocumentoHunks.some(([after]) => source.includes(after))) return text;
   for (const [after, before] of clienteDocumentoHunks) {
     assert.equal(source.split(after).length, 2, 'exact document hydration/save hunk');

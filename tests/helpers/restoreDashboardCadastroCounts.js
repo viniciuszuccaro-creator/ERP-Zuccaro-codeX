@@ -287,9 +287,9 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
   const statsCards = [
     {
       key: "vendas_periodo",
-      title: "Vendas do Período",
+      title: "Valor de Pedidos",
       value: dashboardViewModel.formatDisplayByState(vmStates.vendas, dashboardViewModel.formatBRL, vmEffective.totalVendas),
-      subtitle: dashboardViewModel.formatDisplayByState(vmStates.pedidosPeriodo, (n) => \`\${n} pedidos\`, vmEffective.pedidosPeriodoCount ?? pedidosPeriodo.length),
+      subtitle: dashboardViewModel.formatDisplayByState(vmStates.pedidosPeriodo, (n) => \`\${n} pedido(s) • ≠ NF-e\`, vmEffective.pedidosPeriodoCount ?? pedidosPeriodo.length),
       icon: DollarSign,
       color: "from-green-500 to-green-600",
       bgColor: "bg-green-50",
@@ -468,18 +468,18 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
     },
     {
       key: "nfe_autorizadas",
-      title: "NF-e Autorizadas",
+      title: "Faturamento (NF-e)",
       value: dashboardViewModel.formatDisplayByState(vmStates.nfAutorizadas, dashboardViewModel.formatInt, nfAutorizadas),
       icon: FileText,
       color: "text-emerald-600",
       bgColor: "bg-emerald-50",
       indicatorState: vmStates.nfAutorizadas,
-      drillDownUrl: createPageUrl("Fiscal"),
+      drillDownUrl: dashboardViewModel.financialSeparation.find((item) => item.key === "faturamento_nfe")?.drillDownUrl || createPageUrl("Fiscal"),
       drillDown: () => handleDrillDown(createPageUrl("Fiscal"), { kpi: 'nfe_autorizadas' })
     },
     {
       key: "cobrancas_pagas",
-      title: "Cobranças Pagas",
+      title: "Recebimentos (Pagas)",
       value: dashboardViewModel.formatDisplayByState(vmStates.cobrancasPagas, dashboardViewModel.formatInt, cobrancasPagas),
       icon: DollarSign,
       color: "text-green-600",
@@ -658,7 +658,78 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       drillDown: () => handleDrillDown(createPageUrl("Financeiro"))
     }
   ];`);
-  restoreCountHunk(`      <div className="flex-1 overflow-hidden p-4 sm:p-6 space-y-4">
+  restoreCountHunk(`  const isExactState = (st) => st?.state === "ok" || st?.state === "zero_confirmado";
+  const quickAccessBase = [
+    {
+      title: "Comercial e Vendas",
+      description: "Gestão de Clientes e Vendas",
+      icon: ShoppingCart,
+      color: "from-blue-500 to-blue-600",
+      url: createPageUrl("Comercial"),
+      permission: "Comercial.visualizar",
+      count: isExactState(vmStates.pedidosPeriodo) ? (vmEffective.pedidosPeriodoCount ?? pedidosPeriodo.length) : null
+    },
+    {
+      title: "Estoque e Almoxarifado",
+      description: "Produtos e Movimentações",
+      icon: Box,
+      color: "from-indigo-500 to-indigo-600",
+      url: createPageUrl("Estoque"),
+      permission: "Estoque.visualizar",
+      count: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0 ? vmEffective.produtosBaixoEstoque : null,
+      alert: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0
+    },
+    {
+      title: "Expedição e Logística",
+      description: "Entregas e Logística",
+      icon: Truck,
+      color: "from-orange-500 to-orange-600",
+      url: createPageUrl("Expedicao"),
+      permission: "Expedicao.visualizar",
+      count: isExactState(vmStates.entregas) ? vmEffective.entregasPendentes : null
+    },`, `  const quickAccessBase = [
+    {
+      title: "Comercial e Vendas",
+      description: "Gestão de Clientes e Vendas",
+      icon: ShoppingCart,
+      color: "from-blue-500 to-blue-600",
+      url: createPageUrl("Comercial"),
+      permission: "Comercial.visualizar",
+      count: pedidosPeriodo.length
+    },
+    {
+      title: "Estoque e Almoxarifado",
+      description: "Produtos e Movimentações",
+      icon: Box,
+      color: "from-indigo-500 to-indigo-600",
+      url: createPageUrl("Estoque"),
+      permission: "Estoque.visualizar",
+      count: produtosBaixoEstoque > 0 ? produtosBaixoEstoque : null,
+      alert: produtosBaixoEstoque > 0
+    },
+    {
+      title: "Expedição e Logística",
+      description: "Entregas e Logística",
+      icon: Truck,
+      color: "from-orange-500 to-orange-600",
+      url: createPageUrl("Expedicao"),
+      permission: "Expedicao.visualizar",
+      count: entregasPendentes
+    },`);
+  restoreCountHunk(`          {/* Separação Comercial × Fiscal × Financeiro */}
+          {(canSeeFinanceiro || canSeeComercial || canSeeFiscal) && (
+          <FinancialSummary
+            receitasPendentes={vmEffective.receitasPendentes}
+            despesasPendentes={vmEffective.despesasPendentes}
+            fluxoCaixa={vmEffective.fluxoCaixa}
+            viewModel={dashboardViewModel}
+            onNavigate={handleNavigateDirect}
+          />
+          )}`, `          {/* Resumo Financeiro */}
+          {canSeeFinanceiro && (
+          <FinancialSummary receitasPendentes={receitasPendentes} despesasPendentes={despesasPendentes} fluxoCaixa={fluxoCaixa} />
+          )}`);
+  restoreCountHunk(`      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
       <DashboardHeader
         empresaAtual={empresaAtual}
         estaNoGrupo={estaNoGrupo}

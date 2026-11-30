@@ -45,11 +45,18 @@ export default function VisualizadorProdutos(props) {
     }
   };
 
-  const { data: setores = [] } = useQuery({
+  const {
+    data: setores = [],
+    isLoading: isLoadingSetores,
+    isFetching: isFetchingSetores,
+    isError: isErrorSetores,
+  } = useQuery({
     queryKey: ['setores-atividade', empresaAtual?.id || null, grupoAtual?.id || null],
     queryFn: () => filterInContext('SetorAtividade', {}, 'nome', 200),
-    enabled: contextoValido,
+    enabled: contextoValido && isSetorModalOpen,
   });
+  const setoresLoading = isLoadingSetores || (isFetchingSetores && setores.length === 0);
+  const setorSelecionado = setores.find(s => s.id === targetSetorId) || null;
 
   const updateSetorMutation = useMutation({
     mutationFn: async (/** @type {{setorId: string, setorNome?: string}} */ { setorId, setorNome }) => {
@@ -91,10 +98,17 @@ export default function VisualizadorProdutos(props) {
       toast({ title: 'Atenção', description: 'Por favor, selecione um setor de destino.', variant: 'destructive' });
       return;
     }
-    const setorSelecionado = setores.find(s => s.id === targetSetorId);
-    if (setorSelecionado) {
-      updateSetorMutation.mutate({ setorId: setorSelecionado.id, setorNome: setorSelecionado.nome });
+    if (!setorSelecionado) {
+      toast({
+        title: 'Setores indisponíveis',
+        description: setoresLoading
+          ? 'Aguarde o carregamento da lista de setores antes de atualizar.'
+          : 'O setor selecionado não está disponível neste contexto.',
+        variant: 'destructive',
+      });
+      return;
     }
+    updateSetorMutation.mutate({ setorId: setorSelecionado.id, setorNome: setorSelecionado.nome });
   };
 
   const visualizadorProps = {
@@ -102,16 +116,14 @@ export default function VisualizadorProdutos(props) {
     nomeEntidade: 'Produto',
     tituloDisplay: 'Produtos',
     icone: Package,
-    camposPrincipais: ['descricao', 'codigo', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],
+    camposPrincipais: ['codigo', 'descricao', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],
     componenteEdicao: ProdutoFormV22_Completo,
     windowMode: false,
   };
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50" data-context-required="true" data-permission="Cadastros.Produto.visualizar">
-      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">
-      </div>
-      <div className="flex-1 min-h-0 p-4 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 p-2 sm:p-4 flex flex-col overflow-hidden">
         <VisualizadorUniversalEntidadeV24 {...visualizadorProps} />
       </div>
 
@@ -124,24 +136,53 @@ export default function VisualizadorProdutos(props) {
             <p className="mb-4 text-sm text-slate-600">
               Você está prestes a alterar o setor de <span className="font-bold">{selectedProdutos.size}</span> produtos selecionados.
             </p>
-            <Select onValueChange={setTargetSetorId} value={targetSetorId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione o novo setor..." />
+            <Select
+              onValueChange={setTargetSetorId}
+              value={targetSetorId}
+              disabled={setoresLoading || isErrorSetores}
+            >
+              <SelectTrigger data-setor-loading={setoresLoading ? 'true' : 'false'}>
+                <SelectValue
+                  placeholder={
+                    setoresLoading
+                      ? 'Carregando setores...'
+                      : isErrorSetores
+                        ? 'Erro ao carregar setores'
+                        : setores.length === 0
+                          ? 'Nenhum setor disponível'
+                          : 'Selecione o novo setor...'
+                  }
+                />
               </SelectTrigger>
               <SelectContent>
                 {setores.map(setor => (
                   <SelectItem key={setor.id} value={setor.id}>
-                    {setor.nome}
+                    {setor.codigo ? `${setor.codigo} — ` : ''}{setor.nome || setor.descricao || setor.id}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {setoresLoading && (
+              <p className="mt-2 text-xs text-slate-500" role="status">
+                Carregando setores de atividade...
+              </p>
+            )}
+            {isErrorSetores && (
+              <p className="mt-2 text-xs text-red-600" role="alert">
+                Não foi possível carregar os setores de atividade. Tente reabrir o modal.
+              </p>
+            )}
+            {!setoresLoading && !isErrorSetores && setores.length === 0 && (
+              <p className="mt-2 text-xs text-amber-700" role="status">
+                Nenhum setor de atividade cadastrado neste contexto.
+              </p>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsSetorModalOpen(false)}>Cancelar</Button>
             <Button
               onClick={handleUpdateSetor}
-              disabled={!targetSetorId || updateSetorMutation.isPending || !contextoValido || !podeEditarProduto}
+              disabled={!setorSelecionado || setoresLoading || updateSetorMutation.isPending || !contextoValido || !podeEditarProduto}
               data-permission="Cadastros.Produto.editar"
               data-action="Cadastros.Produto.atualizar-setor-massa"
               data-context-required="group-or-company"

@@ -40,6 +40,7 @@ import {
   sumCentralPesoKg,
 } from './centralVendas360Layout';
 import {
+  CENTRAL_PENDENCIA_AREAS,
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
@@ -169,11 +170,12 @@ export default function CentralVendas360Shell({
 }) {
   const { openWindow } = useWindow();
   const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
-  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa } = contextoVisual;
+  const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa, selecionarGrupo } = contextoVisual;
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
   const [responsavelFilter, setResponsavelFilter] = useState('');
+  const [pendenciaAreaFilter, setPendenciaAreaFilter] = useState('todas');
   const [clientePanelOpen, setClientePanelOpen] = useState(true);
   const [selected, setSelected] = useState(null);
   const [selectedClienteId, setSelectedClienteId] = useState(null);
@@ -207,16 +209,54 @@ export default function CentralVendas360Shell({
   canViewDocumentRef.current = canViewDocument;
   const selectionForView = canViewDocument ? selected : null;
   const clienteForView = canViewDocument ? selectedClienteId : null;
+  const [financeiroSnapshotsByPedido, setFinanceiroSnapshotsByPedido] = useState({});
+  const selectedFinanceiroSnapshot = useMemo(() => {
+    if (!selectionForView?.id || situacao.kind !== 'pedido') return null;
+    return financeiroSnapshotsByPedido[selectionForView.id] || null;
+  }, [selectionForView, situacao.kind, financeiroSnapshotsByPedido]);
   const selectedEmpresaResponsavelNome = useMemo(() => {
     const docEmpId = selectionForView?.empresa_id || empresaId || null;
     if (!docEmpId) return null;
     return empresaNomePorId.get(docEmpId) || empresaAtual?.nome_fantasia || docEmpId;
   }, [selectionForView, empresaId, empresaNomePorId, empresaAtual]);
-  const scopeType = contexto === 'grupo' && !empresaId ? 'grupo' : 'empresa';
+  const scopeType = contexto === 'grupo' ? 'grupo' : 'empresa';
   const pendencias = useMemo(
-    () => buildCentralPendencias({ selectedDocument: selectionForView, kind: situacao.kind, hasPermission }),
-    [selectionForView, situacao.kind, hasPermission],
+    () => buildCentralPendencias({
+      selectedDocument: selectionForView,
+      kind: situacao.kind,
+      groupId,
+      empresaId,
+      scopeType,
+      empresaResponsavelNome: selectedEmpresaResponsavelNome,
+      hasPermission,
+      financeiroSnapshot: selectedFinanceiroSnapshot,
+    }),
+    [selectionForView, situacao.kind, groupId, empresaId, scopeType, selectedEmpresaResponsavelNome, hasPermission, selectedFinanceiroSnapshot],
   );
+  const pendenciasFiltradas = useMemo(() => {
+    if (pendenciaAreaFilter === 'todas') return pendencias;
+    return pendencias.filter((item) => item.area === pendenciaAreaFilter);
+  }, [pendencias, pendenciaAreaFilter]);
+  useEffect(() => {
+    if (pendenciaAreaFilter !== 'todas' && !pendencias.some((item) => item.area === pendenciaAreaFilter)) {
+      setPendenciaAreaFilter('todas');
+    }
+  }, [pendencias, pendenciaAreaFilter]);
+  const handleSelectEmpresaResponsavel = useCallback((targetEmpId) => {
+    if (!targetEmpId || typeof selecionarEmpresa !== 'function') return;
+    if (!authorizedEmpresas.some((e) => e.id === targetEmpId)) return;
+    selecionarEmpresa(targetEmpId);
+  }, [authorizedEmpresas, selecionarEmpresa]);
+  const handleChangeSituacao = useCallback((nextId) => {
+    if (!nextId) return;
+    const nextEpoch = selectionEpochRef.current + 1;
+    selectionEpochRef.current = nextEpoch;
+    setSelectionEpoch(nextEpoch);
+    setSituacaoId(nextId);
+    setSelected(null);
+    setSelectedClienteId(null);
+    setFinanceiroSnapshotsByPedido({});
+  }, []);
   const contextoLabel = empresaAtual?.nome_fantasia
     || empresaAtual?.razao_social
     || grupoAtual?.nome
@@ -230,6 +270,20 @@ export default function CentralVendas360Shell({
     setSelectedClienteId(meta.clienteId || row?.cliente_id || null);
   }, []);
 
+  const onFinanceiroSnapshotChange = useCallback((pedidoId, snapshot, meta = {}) => {
+    if (!canViewDocumentRef.current || !pedidoId) return;
+    if (typeof meta.selectionEpoch !== 'number' || meta.selectionEpoch !== selectionEpochRef.current) return;
+    setFinanceiroSnapshotsByPedido((prev) => {
+      if (!snapshot) {
+        if (!(pedidoId in prev)) return prev;
+        const next = { ...prev };
+        delete next[pedidoId];
+        return next;
+      }
+      return { ...prev, [pedidoId]: snapshot };
+    });
+  }, []);
+
   useEffect(() => {
     if (canViewDocument) return;
     // Revogação encerra a geração, mesmo se a permissão voltar no mesmo contexto.
@@ -239,17 +293,49 @@ export default function CentralVendas360Shell({
     setSelected(null);
     setSelectedClienteId(null);
   }, [canViewDocument]);
+
+  useEffect(() => {
+    if (!canViewDocument) setFinanceiroSnapshotsByPedido({});
+  }, [canViewDocument]);
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
+  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo, snapshots financeiros e Cliente360 (≠ só situação).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
     selectionEpochRef.current = nextEpoch;
     setSelectionEpoch(nextEpoch);
     setSelected(null);
     setSelectedClienteId(null);
+    setFinanceiroSnapshotsByPedido({});
   }, [groupId, empresaId, actorId, sessionIdentity]);
+
+  const scopeLiveRef = useRef({ groupId, empresaId, actorId, sessionIdentity });
+  scopeLiveRef.current = { groupId, empresaId, actorId, sessionIdentity };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onHttpContextChanged = () => {
+      setFinanceiroSnapshotsByPedido({});
+      const current = readErpHttpSession();
+      const expected = scopeLiveRef.current;
+      const norm = (value) => String(value || '').trim();
+      const scopeChanged = !current?.token
+        || (norm(expected.sessionIdentity) && norm(current.token) !== norm(expected.sessionIdentity))
+        || norm(current.groupId) !== norm(expected.groupId)
+        || norm(current.empresaId) !== norm(expected.empresaId)
+        || (norm(expected.actorId) && norm(current.actorId) !== norm(expected.actorId));
+      if (scopeChanged) {
+        const nextEpoch = selectionEpochRef.current + 1;
+        selectionEpochRef.current = nextEpoch;
+        setSelectionEpoch(nextEpoch);
+        setSelected(null);
+        setSelectedClienteId(null);
+      }
+    };
+    window.addEventListener('erp-http-context-changed', onHttpContextChanged);
+    return () => window.removeEventListener('erp-http-context-changed', onHttpContextChanged);
+  }, []);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -334,8 +420,10 @@ export default function CentralVendas360Shell({
             centralPeriodo={periodoFilter}
             centralResponsavel={responsavelFilter}
             onNavigate={onNavigate}
+            onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
+            onFinanceiroSnapshotChange={onFinanceiroSnapshotChange}
             selectedCentralId={selectionForView?.id || null}
           />
         )}
@@ -349,7 +437,9 @@ export default function CentralVendas360Shell({
           scopeType={scopeType}
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
+          financeiroSnapshot={selectedFinanceiroSnapshot}
           onNavigate={onNavigate}
+          onSelectEmpresaResponsavel={typeof selecionarEmpresa === 'function' ? handleSelectEmpresaResponsavel : null}
           compact
         />
       )}
@@ -460,11 +550,11 @@ export default function CentralVendas360Shell({
           </div>
         </div>
         <form
-          className="flex-1 min-w-[200px] flex items-center gap-2"
+          className="flex-1 min-w-[200px] flex flex-wrap items-center gap-2"
           onSubmit={(e) => { e.preventDefault(); }}
           data-block="central360-pesquisa-universal"
         >
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-[180px]">
             <Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
             <Input
               value={universalSearch}
@@ -482,29 +572,48 @@ export default function CentralVendas360Shell({
             aria-label="Filtrar por responsável na Central 360"
             data-action="central360-filtro-responsavel"
             maxLength={60}
-            className="w-36 sm:w-44 h-9 bg-white border-sky-200 text-xs"
+            className="w-full sm:w-44 h-9 bg-white border-sky-200 text-xs"
           />
+          <select
+            aria-label="Filtrar por etapa na Central 360"
+            data-action="central360-filtro-etapa"
+            disabled={proposalMode}
+            value={situacao.id}
+            onChange={(e) => handleChangeSituacao(e.target.value)}
+            className="h-9 w-full sm:w-auto sm:max-w-[175px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          >
+            {CENTRAL_VENDAS360_SITUACOES.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </select>
           <select
             aria-label="Filtrar por período na Central 360"
             data-action="central360-filtro-periodo"
             value={periodoFilter}
             onChange={(e) => setPeriodoFilter(e.target.value)}
-            className="h-9 rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            className="h-9 w-full sm:w-auto rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
             {CENTRAL_PERIOD_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>{opt.label}</option>
             ))}
           </select>
-          {authorizedEmpresas.length > 1 && typeof selecionarEmpresa === 'function' && (
+          {authorizedEmpresas.length > 0 && (typeof selecionarEmpresa === 'function' || scopeType === 'grupo') && (
             <select
               aria-label="Filtrar empresa autorizada na Central 360"
               data-action="central360-filtro-empresa"
-              value={empresaId || ''}
+              value={scopeType === 'grupo' ? '' : (empresaId || '')}
               onChange={(e) => {
-                if (e.target.value) selecionarEmpresa(e.target.value);
+                if (!e.target.value) {
+                  if (typeof selecionarGrupo === 'function' && groupId) selecionarGrupo(groupId);
+                  return;
+                }
+                if (typeof selecionarEmpresa === 'function') selecionarEmpresa(e.target.value);
               }}
-              className="h-9 max-w-[180px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              className="h-9 w-full sm:w-auto sm:max-w-[190px] rounded-md border border-sky-200 bg-white px-2.5 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
+              {(scopeType === 'grupo' || typeof selecionarGrupo === 'function') && (
+                <option value="">Todas as empresas (Grupo)</option>
+              )}
               {authorizedEmpresas.map((emp) => (
                 <option key={emp.id} value={emp.id}>
                   {emp.nome_fantasia || emp.razao_social || emp.codigo || emp.id}
@@ -552,49 +661,136 @@ export default function CentralVendas360Shell({
       {/* Lista de pendências operacionais */}
       {pendencias.length > 0 && !proposalMode && (
         <div
-          className="flex flex-wrap items-center gap-1.5 mb-2 px-2.5 py-1.5 rounded-md border border-slate-200 bg-white text-xs"
+          className="flex flex-col gap-1.5 mb-2 px-2.5 py-2 rounded-md border border-slate-200 bg-white text-xs"
           data-block="central360-pendencias"
           aria-label="Pendências do Comercial 360"
         >
-          <span className="font-semibold text-slate-600 mr-1">Pendências:</span>
-          {pendencias.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              disabled={!item.targetSituacao}
-              onClick={() => {
-                if (!item.targetSituacao) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(item.targetSituacao);
-                setSelected(null);
-                setSelectedClienteId(null);
-              }}
-              data-pendencia-id={item.id}
-              data-pendencia-etapa={item.etapa || ''}
-              data-pendencia-responsavel={item.responsavel || ''}
-              title={item.motivo || item.label}
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition ${
-                item.severity === 'warning'
-                  ? 'border-amber-200 bg-amber-50 text-amber-900'
-                  : item.severity === 'info'
-                    ? 'border-sky-200 bg-sky-50 text-sky-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-200'
-              } ${item.targetSituacao ? 'cursor-pointer' : 'cursor-default'}`}
-            >
-              <span>{item.label}</span>
-              {item.etapa && (
-                <span className="text-[10px] text-slate-500">· {item.etapa}</span>
-              )}
-              {item.responsavel && (
-                <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
-              )}
-              {item.targetSituacao && (
-                <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
-              )}
-            </button>
-          ))}
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar pendências por equipe">
+              <span className="font-semibold text-slate-600 mr-1">Pendências:</span>
+              <button
+                type="button"
+                onClick={() => setPendenciaAreaFilter('todas')}
+                data-pendencias-area-filter="todas"
+                aria-pressed={pendenciaAreaFilter === 'todas'}
+                className={`px-2 py-0.5 rounded border text-[11px] font-medium transition ${
+                  pendenciaAreaFilter === 'todas'
+                    ? 'border-sky-600 bg-sky-600 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-sky-50'
+                }`}
+              >
+                Todas ({pendencias.length})
+              </button>
+              {CENTRAL_PENDENCIA_AREAS.map((area) => {
+                const count = pendencias.filter((p) => p.area === area).length;
+                if (count === 0) return null;
+                const active = pendenciaAreaFilter === area;
+                return (
+                  <button
+                    key={area}
+                    type="button"
+                    onClick={() => setPendenciaAreaFilter(area)}
+                    data-pendencias-area-filter={area}
+                    aria-pressed={active}
+                    className={`px-2 py-0.5 rounded border text-[11px] font-medium transition ${
+                      active
+                        ? 'border-sky-600 bg-sky-600 text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-sky-50'
+                    }`}
+                  >
+                    {area} ({count})
+                  </button>
+                );
+              })}
+            </div>
+            {scopeType === 'grupo' && selectedEmpresaResponsavelNome && (
+              <span
+                className="inline-flex items-center px-2 py-0.5 rounded border border-indigo-200 bg-indigo-50 text-[11px] font-medium text-indigo-800"
+                data-pendencia-empresa-grupo={selectionForView?.empresa_id || ''}
+              >
+                Empresa responsável: {selectedEmpresaResponsavelNome}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+          {pendenciasFiltradas.map((item) => {
+            const canAct = Boolean(item.targetSituacao || item.targetHref);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={!canAct}
+                onClick={() => {
+                  if (item.targetSituacao) {
+                    handleChangeSituacao(item.targetSituacao);
+                    return;
+                  }
+                  if (item.targetHref) {
+                    if (typeof onNavigate === 'function') {
+                      onNavigate(item.targetHref, item);
+                    } else if (typeof window !== 'undefined' && window.location) {
+                      window.location.assign(item.targetHref);
+                    }
+                  }
+                }}
+                data-pendencia-id={item.id}
+                data-pendencia-area={item.area || 'Comercial'}
+                data-pendencia-codigo={item.codigo || ''}
+                data-pendencia-cliente={item.clienteNome || ''}
+                data-pendencia-etapa={item.etapa || ''}
+                data-pendencia-motivo={item.motivo || ''}
+                data-pendencia-responsavel={item.responsavel || ''}
+                data-pendencia-empresa={item.empresaResponsavelNome || ''}
+                data-pendencia-href={item.targetHref || ''}
+                title={item.motivo || item.label}
+                className={`inline-flex flex-wrap items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] transition text-left ${
+                  item.severity === 'warning'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : item.severity === 'info'
+                      ? 'border-sky-200 bg-sky-50 text-sky-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-200'
+                } ${canAct ? 'cursor-pointer hover:border-sky-300' : 'cursor-default'}`}
+              >
+                {item.area && (
+                  <span className="px-1 py-0 rounded bg-white/80 border border-current/20 text-[10px] font-semibold">
+                    {item.area}
+                  </span>
+                )}
+                {item.codigo && (
+                  <span data-pendencia-codigo-text={item.id} className="font-mono text-[10px] font-semibold text-slate-800">
+                    #{item.codigo}
+                  </span>
+                )}
+                {item.clienteNome && (
+                  <span data-pendencia-cliente-text={item.id} className="text-[10px] font-medium text-slate-700 max-w-[160px] truncate">
+                    · {item.clienteNome}
+                  </span>
+                )}
+                <span>{item.label}</span>
+                {item.etapa && (
+                  <span className="text-[10px] text-slate-500">· {item.etapa}</span>
+                )}
+                {item.motivo && item.motivo !== item.label && (
+                  <span
+                    data-pendencia-motivo-text={item.id}
+                    className="text-[10px] text-slate-600 max-w-[260px] truncate"
+                  >
+                    · {item.motivo}
+                  </span>
+                )}
+                {item.responsavel && (
+                  <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
+                )}
+                {item.empresaResponsavelNome && (
+                  <span className="text-[10px] font-medium text-indigo-800">· Emp.: {item.empresaResponsavelNome}</span>
+                )}
+                {canAct && item.actionLabel && (
+                  <span className="font-semibold text-sky-700">· {item.actionLabel}</span>
+                )}
+              </button>
+            );
+          })}
+          </div>
         </div>
       )}
 
@@ -616,12 +812,7 @@ export default function CentralVendas360Shell({
               data-action={`central360-situacao-${s.id}`}
               onClick={() => {
                 if (blocked) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(s.id);
-                setSelected(null);
-                setSelectedClienteId(null);
+                handleChangeSituacao(s.id);
               }}
             >
               {s.label}

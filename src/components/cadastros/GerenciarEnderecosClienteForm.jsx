@@ -249,6 +249,38 @@ export default function GerenciarEnderecosClienteForm({
     }
   };
 
+  const resolveFinalidadesEndereco = (endereco) => {
+    const detalhadas = Array.isArray(endereco?._finalidades_detalhadas)
+      ? endereco._finalidades_detalhadas.filter((item) => item && typeof item.finalidade === "string" && item.finalidade.trim())
+      : [];
+    const labelMap = {
+      ENTREGA: "Entrega",
+      COBRANCA: "Cobrança",
+      CADASTRAL: "Cadastral",
+      FISCAL: "Fiscal",
+      CORRESPONDENCIA: "Correspondência",
+      MATRIZ: "Matriz",
+      OBRA: "Obra",
+      OUTRO: "Outro",
+    };
+    if (detalhadas.length > 0) {
+      return detalhadas.map((item) => {
+        const key = String(item.finalidade).trim().toUpperCase();
+        return {
+          key,
+          label: labelMap[key] || item.finalidade,
+          principal: Boolean(item.principal),
+        };
+      });
+    }
+    const fallback = String(endereco?.tipo_endereco || "Entrega").trim() || "Entrega";
+    return [{
+      key: fallback.toUpperCase(),
+      label: fallback,
+      principal: Boolean(endereco?.principal),
+    }];
+  };
+
   const titleCount = countKnown ? ` (${enderecos.length})` : "";
   let emptyMessage = "Nenhum endereço operacional disponível.";
   if (loadStatus === "loading") emptyMessage = "Carregando endereços operacionais…";
@@ -263,11 +295,16 @@ export default function GerenciarEnderecosClienteForm({
 
   return (
     <div className="space-y-4" data-locais-load={loadStatus}>
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">
-          Endereços de Entrega{titleCount}
-          {!countKnown && <span className="text-sm font-normal text-amber-800 ml-2">(contagem não confirmada)</span>}
-        </h3>
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 className="text-lg font-semibold">
+            Endereços de Entrega{titleCount}
+            {!countKnown && <span className="text-sm font-normal text-amber-800 ml-2">(contagem não confirmada)</span>}
+          </h3>
+          <p className="text-xs text-slate-500">
+            Suporta múltiplos endereços de entrega, cobrança e obra vinculados ao cliente, com finalidade explícita.
+          </p>
+        </div>
         <Button
           onClick={abrirNovo}
           size="sm"
@@ -284,18 +321,31 @@ export default function GerenciarEnderecosClienteForm({
 
       {enderecos.length > 0 ? (
         <div className="space-y-2">
-          {enderecos.map((endereco, idx) => (
-            <div 
-              key={idx} 
+          {enderecos.map((endereco, idx) => {
+            const finalidadesExibicao = resolveFinalidadesEndereco(endereco);
+            return (
+            <div
+              key={endereco.id || idx}
               className="p-3 border rounded-lg hover:border-blue-500 transition-all bg-white"
+              data-endereco-card={endereco.id || String(idx)}
+              data-endereco-finalidade={finalidadesExibicao.map((f) => f.label).join(", ")}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-blue-600" />
                     <p className="font-semibold">{endereco.apelido || `Endereço ${idx + 1}`}</p>
                     {endereco.principal && <Badge className="bg-green-600 text-xs">Principal</Badge>}
-                    <Badge variant="outline" className="text-xs">{endereco.tipo_endereco || 'Entrega'}</Badge>
+                    {finalidadesExibicao.map((fin) => (
+                      <Badge
+                        key={`${fin.key}-${fin.principal ? "p" : "s"}`}
+                        variant="outline"
+                        className="text-xs"
+                        data-finalidade-badge={fin.key}
+                      >
+                        Finalidade: {fin.label}{fin.principal && finalidadesExibicao.length > 1 ? " (Principal)" : ""}
+                      </Badge>
+                    ))}
                   </div>
                   <p className="text-sm text-slate-700">
                     {endereco.logradouro}, {endereco.numero}
@@ -364,7 +414,8 @@ export default function GerenciarEnderecosClienteForm({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg bg-slate-50">
@@ -424,7 +475,7 @@ export default function GerenciarEnderecosClienteForm({
               </div>
 
               <div>
-                <Label>Tipo de Endereço</Label>
+                <Label>Finalidade / Tipo de Endereço</Label>
                 <Select
                   value={novoEndereco.tipo_endereco || ""}
                   disabled={enderecoEditando !== null && !podePrincipal}
