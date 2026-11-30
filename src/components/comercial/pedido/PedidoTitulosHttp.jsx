@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { createHttpApiClient } from '@/api/httpApiClient';
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 import usePermissions from '@/components/lib/usePermissions';
+import { parseOfficialMoneyMicros } from '../centralVendas360Flow';
 
 const money = (value) => {
   if (value === null || value === undefined || value === '') return '—';
@@ -25,9 +26,8 @@ const parseParcelaKey = (raw) => {
 };
 
 const hasOpenOfficialSaldo = (row) => {
-  if (row?.saldo === null || row?.saldo === undefined || row?.saldo === '') return false;
-  const s = String(row.saldo).trim();
-  return s !== '0' && s !== '0.0' && s !== '0.00';
+  const micros = parseOfficialMoneyMicros(row?.saldo);
+  return micros !== null && micros > 0n;
 };
 
 export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null }) {

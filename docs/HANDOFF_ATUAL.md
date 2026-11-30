@@ -1,3 +1,10 @@
+## 30/11/2026 — Handoff PR #601: Bugbot `562ed9c87` (Saldo `"0.000000"` em `PedidoTitulosHttp` + `origem` Persistível em Clientes)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada com `origin/codex/casa-fechamento-hml-20261114` via `562ed9c87`). Zero diff em caminhos reservados ao Codex.
+- **Delta adicional (2 achados Medium do Bugbot):**
+  1. **`PedidoTitulosHttp.jsx`:** `hasOpenOfficialSaldo` passa a usar `parseOfficialMoneyMicros` (`BigInt` 6 casas decimais), tratando `"0.000000"` como quitado (sem botão `Registrar baixa`), alinhado ao `PedidoTimelineFluxo`. Validado em Chrome real (`tests/mounted-cadastro-select-and-comercial360.test.js`, cenário `quitado6`).
+  2. **`ClienteDadosImportadosSection.jsx`:** removida a opção selecionável `Não informada` (`__none__`) que não persistia no contrato HTTP não-nulável de `clientes.origem`; o `Select` mantém placeholder `"Não informada (padrão ERP)"` quando vazio e lista somente os valores válidos de `CLIENTE_ORIGEM_OPTIONS`. Validado em Chrome real (`tests/mounted-cliente-importado-edicao.test.js`).
+
 ## 30/11/2026 — Handoff PR #601: Sincronização Limpa com Base + Bugbot `detailOnly`/Editar + Estabilidade CI
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada sem conflitos com `origin/codex/casa-fechamento-hml-20261114` via `a96aef0bd`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).

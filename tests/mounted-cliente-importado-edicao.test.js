@@ -316,10 +316,15 @@ async function run() {
   };
   await renderForm(nonImportedPf, '-pf');
   check('pf_codigo_legado_editable_when_not_imported', document.getElementById('codigo_legado')?.disabled === false);
+  const origemContainer = document.getElementById('origem')?.parentElement;
+  const origemOptions = [...(origemContainer?.querySelectorAll('button') || [])].map((b) => (b.textContent || '').trim());
+  check('pf_origem_no_unpersistable_clear_option', !origemOptions.includes('Não informada'), JSON.stringify(origemOptions));
+  await clickBtn((b) => origemContainer?.contains(b) && (b.textContent || '').trim() === 'SITE_CPA', 'select_origem_site_cpa');
   await setInput(document.getElementById('codigo_legado'), '00987');
   await clickBtn((b) => /Salvar Cliente/i.test(b.textContent || ''), 'save_pf');
   const wirePf = window.__writes.at(-1)?.wire;
   check('pf_wire_codigo_legado_leading_zero', wirePf?.codigo_legado === '00987', JSON.stringify(wirePf));
+  check('pf_wire_origem_persisted', wirePf?.origem === 'SITE_CPA', JSON.stringify(wirePf));
   check('pf_wire_rg_preserved', wirePf?.rg === '00123456-7', JSON.stringify(wirePf));
   check('pf_wire_absent_extras_omitted', !('numero_caixa_postal' in wirePf) && !('cep_caixa_postal' in wirePf));
 

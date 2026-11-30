@@ -1159,12 +1159,16 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           const fin = document.querySelector("[data-timeline-stage='financeiro']");
           const root = document.querySelector("[data-block='central360-timeline-fluxo']");
           const tableRows = document.querySelectorAll("tbody tr").length;
+          const hasSettleButton = [...document.querySelectorAll("button")].some(
+            (el) => el.textContent === "Registrar baixa",
+          );
           return {
             estadoOperacional: root?.getAttribute("data-estado-operacional") || null,
             financeiroEstado: fin?.getAttribute("data-financeiro-estado") || null,
             financeiroStatus: fin?.getAttribute("data-timeline-status") || null,
             financeiroHref: fin?.getAttribute("data-timeline-href") || null,
             tableRows,
+            hasSettleButton,
             sectionText: document.querySelector("section")?.textContent || "",
             statusText: document.querySelector("[role='status']")?.textContent || "",
             alertText: document.querySelector("[role='alert']")?.textContent || "",
@@ -1201,6 +1205,15 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           await clickConsultar();
           await wait(() => readTimeline().financeiroEstado === "quitado", "200 quitado");
           out.quitado200 = readTimeline();
+
+          // 4b) 200 quitado com 6 casas decimais ("0.000000") -> quitado SEM botao Registrar baixa
+          await fetch("/scenario?mode=quitado6");
+          await clickConsultar();
+          await wait(
+            () => readTimeline().financeiroEstado === "quitado" && readTimeline().hasSettleButton === false,
+            "200 quitado 6 decimais sem Registrar baixa",
+          );
+          out.quitado6 = readTimeline();
 
           // 5) 403 revogacao -> limpa tabela antiga e marca indisponivel (NUNCA mantem quitado!)
           await fetch("/scenario?mode=403");
@@ -1369,6 +1382,11 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: "100.01", saldo: "0.00" }],
         }));
       }
+      if (mode === "quitado6") {
+        return res.end(JSON.stringify({
+          data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.010000", valor_recebido: "100.010000", saldo: "0.000000" }],
+        }));
+      }
       if (mode === "null_recebido") {
         return res.end(JSON.stringify({
           data: [{ pedido_id: "ped-b618-01", parcela: 1, data_vencimento: "2026-11-29", valor: "100.01", valor_recebido: null, saldo: "0.00" }],
@@ -1417,12 +1435,18 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
 
     assert.equal(out.aberto200.financeiroEstado, "titulo_aberto");
     assert.equal(out.aberto200.tableRows, 1);
+    assert.equal(out.aberto200.hasSettleButton, true);
     assert.match(out.aberto200.financeiroHref, /pedido_id=ped-b618-01/);
     assert.match(out.aberto200.financeiroHref, /parcela=1/);
 
     assert.equal(out.parcial200.financeiroEstado, "baixa_parcial");
+    assert.equal(out.parcial200.hasSettleButton, true);
     assert.equal(out.quitado200.financeiroEstado, "quitado");
     assert.equal(out.quitado200.estadoOperacional, "concluido");
+    assert.equal(out.quitado200.hasSettleButton, false);
+    assert.equal(out.quitado6.financeiroEstado, "quitado");
+    assert.equal(out.quitado6.estadoOperacional, "concluido");
+    assert.equal(out.quitado6.hasSettleButton, false, "saldo 0.000000 (6 casas) nao pode exibir Registrar baixa");
 
     assert.equal(out.revoked403.financeiroEstado, "indisponivel");
     assert.equal(out.revoked403.tableRows, 0);

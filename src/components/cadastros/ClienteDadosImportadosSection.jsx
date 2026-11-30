@@ -310,15 +310,22 @@ export default function ClienteDadosImportadosSection({
           <div>
             <Label htmlFor="origem">Origem do Cadastro</Label>
             <Select
-              value={formData?.origem || "__none__"}
-              onValueChange={(value) => setFormData((prev) => ({ ...prev, origem: value === "__none__" ? "" : value }))}
+              value={formData?.origem || ""}
+              onValueChange={(value) => {
+                if (!value) return;
+                setFormData((prev) => ({ ...prev, origem: value }));
+              }}
               disabled={disableProvenance}
             >
               <SelectTrigger id="origem" disabled={disableProvenance} data-campo="origem">
-                <SelectValue placeholder="Não informada" />
+                <SelectValue placeholder="Não informada (padrão ERP)" />
               </SelectTrigger>
               <SelectContent className="z-[99999]">
-                <SelectItem value="__none__">Não informada</SelectItem>
+                {formData?.origem && !CLIENTE_ORIGEM_OPTIONS.includes(formData.origem) ? (
+                  <SelectItem value={formData.origem} disabled>
+                    {formData.origem}
+                  </SelectItem>
+                ) : null}
                 {CLIENTE_ORIGEM_OPTIONS.map((opt) => (
                   <SelectItem key={opt} value={opt}>
                     {opt}
