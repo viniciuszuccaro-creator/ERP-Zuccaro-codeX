@@ -2,6 +2,7 @@
 
 - **Decisão pendente:** manifesto privado IE-only `03994dc8`, 1.217 bytes, um cliente existente do Grupo CPA no schema `hml344_cpa_20261104` de `hml344_restore_20261104`. Sem e-mail, DDL, grants, novo cliente, alteração de estado ou deploy. Revalidar fingerprint, backup e destino no ato; executar só pela operação canônica e preservar replay/auditoria/reversão.
 - **Pré-validação em leitura:** código literal, escopo, IE anterior e versão do cadastro conferem; guard efetivo permite editar/importar e ACL necessária já existe. Backup `hml-20261130T114443Z-4a10a720`, previamente restaurado, 47.790.080 bytes; SHA-256 relido e igual na VPS e no HD externo. Nenhuma escrita na HML ou no operacional.
+- **Frente independente, 1.500 divergências de estado:** consulta READ ONLY confirmou 1.500 mestres com `ativo=false` e `status=Inativo`. Dos 31 lotes na HML, apenas dois contêm inativos, integralmente: 1.000 e 500, com zero ativos em ambos. A consulta agregada de auditoria excedeu o timeout (`57014`); investigar por manifesto/recibo ou no clone antes de concluir se o estado veio da carga ou de ação posterior. Não reativar. A IE `03994dc8` continua aguardando autorização específica.
 
 ## Clientes: prova canônica de IE concluída no clone (30/11)
 
