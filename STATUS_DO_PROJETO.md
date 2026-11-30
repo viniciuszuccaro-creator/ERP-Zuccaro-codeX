@@ -1,4 +1,10 @@
-## 30/11/2026 — Cadastros publicado na HML; aceite autenticado pendente
+## 30/11/2026 — Retorno de Cadastros após negativa na 3Z
+
+- **Em serviço: `a305a143`**, API e web confirmadas no HTTPS e readiness HTTP 200. Retorno conjunto e reversão verificada do SELECT/policy temporário de Produtos. Backup externo protegido e nenhum dado cadastral ou operacional alterado.
+- **Aceite de `43980297` não passou:** sessão anônima autenticada; Clientes abriu no Grupo e na CPA, duas páginas e 15.972 na CPA. Após selecionar 3Z, a rota exibiu “Acesso negado a este módulo” (Cadastros/ver); ao recarregar, voltou ao login. Produtos na 3Z não pôde ser testado. Captura inicial truncada, sem prova conclusiva de zero consultas. Chrome normal não abriu segundo o proprietário; não houve limpeza do perfil.
+- **Próxima ação:** comparar sessão/perfil e autorização de Cadastros na 3Z entre as revisões, sem alterar grants, antes de republicar. Manter o defeito do perfil normal separado até reproduzir a mensagem exata.
+
+## 30/11/2026 — Cadastros publicado na HML; registro histórico da troca
 
 - **HD da Empresa:** volume USB `Novo volume` (`D:` nesta sessão); `01_ORIGINAL_COPY`, `02_SQL_WORK` e `ARQUIVO_PC_EMPRESA_2026-11-23` preservados. Os 14 arquivos `ERPZLEGACY_DATA` isolados conferiram por tamanho e SHA-256 com o recibo (18.895.077.376 bytes). EXETPS MDF/LDF e Auditoria MDF diferem por SHA das duas outras pastas; Auditoria LDF difere por tamanho. Não intercambiar pares. Sem arquivos de trabalho, builds, dumps ou temporários de transporte no C:.
 
