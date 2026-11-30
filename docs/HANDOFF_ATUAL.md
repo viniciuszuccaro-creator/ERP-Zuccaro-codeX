@@ -1,3 +1,8 @@
+## Recebíveis: prova de retorno bancário na EMP03
+
+- A cópia isolada contém 5.538 cabeçalhos e 139.414 itens em HistoricoRetornoBancos. Dos 1.164 títulos sem data de baixa com indício bancário, 23 chaves únicas encontraram 78 eventos por banco, pedido, duplicata, sequência e número bancário literal; nenhum evento teve simultaneamente data de crédito e valor pago positivos.
+- Trata-se de evidência de retorno, não de emissão, pagamento ou saldo aberto. Próximo: confirmar tipos de retorno e data de corte no relatório nativo, separar outros títulos sem prova e reconciliar com estornos e cartão. IE `03994dc8` segue sem autorização específica. Leitor isolado desligado; nenhuma escrita na HML ou operacional.
+
 ## Clientes: pacote de complemento de IE reconferido
 
 - Manifesto privado de 1.217 bytes: SHA-256 `03994dc8d6dff301fe54f363ce797bde5c3f92981211b98f594f755dce93bff0`, operação canônica de IE, um cadastro existente. Pré-validação derivada do manifesto `7586f3b8` reconferida. O ensaio canônico anterior no clone comprovou aplicação, replay sem escrita, retorno e proteção de edição posterior; não foi repetido.
