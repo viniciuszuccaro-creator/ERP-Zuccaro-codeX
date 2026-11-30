@@ -1,5 +1,7 @@
 ## 30/11/2026 — Retorno de Cadastros após negativa na 3Z
 
+- **Triagem da negativa 3Z:** no proxy preservado de `43980297`, Cadastros/ver chegou ao BFF no Grupo e CPA, mas não na 3Z durante o aceite. No conjunto observado houve 54 consultas de guard HTTP 200, 351 respostas de sessão HTTP 200 e 10 cancelamentos HTTP 499 (sessão). `ProtectedSection`, `UserContext`, `usePermissions` e o serviço Auth do servidor são idênticos entre `a305a143` e `43980297`. Isso aponta para investigar a decisão anterior ao guard, sem atribuir causa aos cancelamentos. Próximo ensaio: registrar apenas estados de carregamento, sessão atual, correspondência de empresa e decisão local antes do guard em clone do SHA exato. Sem correção ou republicação nesta triagem.
+
 - **Contraprova após login do proprietário:** no Chrome anônimo, a versão restaurada `a305a143` autenticou e permitiu trocar para 3Z. Após hidratar o contexto, Clientes abriu com 20 exibidos e 15.972 no total. Sem alteração de permissões ou registros. Comparar autorização e hidratação na candidata; a contraprova não estabelece a causa da negativa anterior nem resolve o perfil normal do Chrome.
 
 - **Em serviço: `a305a143`**, API e web confirmadas no HTTPS e readiness HTTP 200. Retorno conjunto e reversão verificada do SELECT/policy temporário de Produtos. Backup externo protegido e nenhum dado cadastral ou operacional alterado.
