@@ -1,3 +1,9 @@
+## Clientes: ensaio integral dos 1.500 revertidos (30/11)
+
+- **Manifesto privado apenas para clone:** `93a8f8dc`, 295.823 bytes; 3 grupos de 500, IDs/códigos/lotes conciliados com recibos, origem ativa e documento correspondente. Fingerprints originais obtidos em leitura na HML com o principal efetivo.
+- **Resultado no clone:** 1.500 restaurações por ID, 1.500 postimages reconferidas após commit, 1.500 reversões com fingerprint e 3.000 eventos de auditoria; demais campos preservados. Grupos em 22,281 s / 23,210 s / 24,019 s incluindo aplicação, conferência e retorno. Total final 1.500 inativos, clone parado. O ensaio não simula interrupção real após commit nem prova referências em tabelas comerciais ausentes.
+- **Próxima ação:** conferir referências comerciais nas fontes disponíveis e implementar checkpoint durável vinculado aos commits, com retomada e ensaio de interrupção, antes de propor carga. Nenhuma reativação, deploy ou alteração operacional. IE `03994dc8` segue aguardando aprovação independente.
+
 ## Clientes: piloto de recuperação dos revertidos (30/11)
 
 - **Próxima ação:** conferir referências comerciais na fonte disponível e preparar um manifesto próprio dos 1.500, com fingerprints e checkpoints antes de ensaiar o volume completo. Não autoriza reativação na HML.
