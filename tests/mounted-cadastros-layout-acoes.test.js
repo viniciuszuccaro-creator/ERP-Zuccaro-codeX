@@ -1030,6 +1030,20 @@ test("Chrome montado (rede real HTTP): troca de Empresa (loading sem mensagem en
           out.loadingShowsClearState = (rootEl.textContent || '').includes('Carregando contexto da empresa');
           out.loadingSuppressesMisleadingWarning = !(rootEl.textContent || '').includes('Selecione um grupo ou empresa');
 
+          __setHttpSession({ token: 'tok-cpa', actorId: ACTOR, groupId: GRP, empresaId: EMP_CPA });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'empresa',
+            grupoAtual: null,
+            empresaAtual: { id: EMP_CPA, grupo_id: GRP, nome_fantasia: 'CPA Matriz' },
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerender();
+          await wait(
+            () => rootEl.querySelector('[data-cadastros-contexto-estado="ativo"]')?.textContent.includes('CPA Matriz'),
+            'sessão confirmada com alias grupo_id',
+          );
+
           // Restaurar contexto Grupo CPA e abrir VisualizadorProdutos
           __setHttpSession({ token: 'tok-grp', actorId: ACTOR, groupId: GRP, empresaId: null });
           __setCtxState({

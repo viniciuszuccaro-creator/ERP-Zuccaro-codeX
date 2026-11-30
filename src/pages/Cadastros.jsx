@@ -64,7 +64,7 @@ export default function Cadastros() {
     window.addEventListener(eventName, onContextChanged);
     return () => window.removeEventListener(eventName, onContextChanged);
   }, []);
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
   const contextoAtivo = Boolean(empresaAtual?.id || grupoAtual?.id);
