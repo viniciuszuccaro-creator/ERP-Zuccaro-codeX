@@ -19,6 +19,29 @@ const entries = {
 };
 
 export function iaResponseValidationRemainder(file, source) {
+  if (file === 'src/components/cadastros/VisualizadorProdutos.jsx') {
+    const hunks = [
+      ['enabled: contextoValido && isSetorModalOpen,', 'enabled: contextoValido,'],
+      [
+        "camposPrincipais: ['codigo', 'descricao', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],",
+        "camposPrincipais: ['descricao', 'codigo', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],",
+      ],
+      [
+        '      <div className="flex-1 min-h-0 p-2 sm:p-4 flex flex-col overflow-hidden">',
+        '      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">\n      </div>\n      <div className="flex-1 min-h-0 p-4 flex flex-col overflow-hidden">',
+      ],
+      [
+        "{setor.codigo ? `${setor.codigo} — ` : ''}{setor.nome || setor.descricao || setor.id}",
+        '{setor.nome}',
+      ],
+    ];
+    let normalized = source.replaceAll('\r\n', '\n');
+    for (const [current, previous] of hunks) {
+      assert.equal(normalized.split(current).length, 2, `${file}: exact VisualizadorProdutos peel`);
+      normalized = normalized.replace(current, previous);
+    }
+    return normalized;
+  }
   const entry = entries[file]; if (!entry) return source;
   source=partialInputRemainder(file,source);
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
