@@ -181,6 +181,7 @@ async function run() {
   await act(async () => { await sleep(60); });
   check('detail_opened_official_panel', document.querySelector('[data-section="cliente-historico-compras"]')?.getAttribute('data-historico-estado') === 'detalhe');
   check('detail_panel_received_id', window.__openedDetailIds.includes('ped-sint-009'));
+  check('detail_panel_received_detail_only', window.__lastDetailOnly === true);
 
   // 1o Escape com diálogo filho (ex.: pedido-cancel-dialog) aberto NÃO fecha o detalhe do Histórico
   const childCancelEl = document.createElement('div');
@@ -413,14 +414,15 @@ run()
             resolveDir: process.cwd(),
             contents: `
               import React, { useEffect, useState } from 'react';
-              export default function PedidoCanonicoPanelMock({ initialSelectedId, onDetailClosed }) {
+              export default function PedidoCanonicoPanelMock({ initialSelectedId, onDetailClosed, detailOnly }) {
                 const [detailOpen, setDetailOpen] = useState(Boolean(initialSelectedId));
                 useEffect(() => {
+                  window.__lastDetailOnly = detailOnly;
                   if (initialSelectedId) {
                     window.__openedDetailIds.push(initialSelectedId);
                     setDetailOpen(true);
                   }
-                }, [initialSelectedId]);
+                }, [initialSelectedId, detailOnly]);
                 useEffect(() => {
                   if (!detailOpen) return undefined;
                   const onEscape = (event) => {
@@ -609,6 +611,233 @@ run()
     }
     assert.equal(report.error, undefined, JSON.stringify(report));
     assert.ok(Array.isArray(report.checks) && report.checks.length >= 25, `Expected >= 25 checks, got ${report.checks?.length}`);
+  } finally {
+    clearTimeout(timer);
+    child.kill('SIGKILL');
+    await Promise.race([exitDone, new Promise((r) => setTimeout(r, 1000))]);
+    await new Promise((r) => server.close(r));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }).catch(() => {});
+  }
+});
+
+test('Chrome montado: PedidoCanonicoPanel REAL com detailOnly=true (sem listagem geral/flash, fechar Editar retorna ao detalhe, Escape fecha detalhe via onDetailClosed)', { timeout: 60000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  if (!binary || !existsSync(binary)) { t.skip('no chrome binary'); return; }
+
+  const PEDIDO_UUID = '11111111-1111-4111-8111-111111111111';
+  const GRP_UUID = '22222222-2222-4222-8222-222222222222';
+  const EMP_UUID = '33333333-3333-4333-8333-333333333333';
+  const ACT_UUID = '44444444-4444-4444-8444-444444444444';
+  const CLI_EMP_UUID = '55555555-5555-4555-8555-555555555555';
+  const PROD_UUID = '66666666-6666-4666-8666-666666666666';
+  const UN_UUID = '77777777-7777-4777-8777-777777777777';
+  const COND_UUID = '88888888-8888-4888-8888-888888888888';
+
+  const entry = `
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { act } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import PedidoCanonicoPanel from '@/components/comercial/PedidoCanonicoPanel';
+
+window.__listCalls = 0;
+window.__detailClosedCount = 0;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const check = (name, cond, detail = '') => {
+  checks.push({ name, ok: Boolean(cond), detail });
+  if (!cond) throw new Error('FAIL:' + name + (detail ? ' -> ' + detail : ''));
+};
+
+async function run() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const root = createRoot(document.getElementById('root'));
+
+  await act(async () => {
+    root.render(
+      <QueryClientProvider client={qc}>
+        <PedidoCanonicoPanel
+          groupId="${GRP_UUID}"
+          empresaId="${EMP_UUID}"
+          actorId="${ACT_UUID}"
+          actorEmail="op@cpa.test"
+          sessionToken="tok-detail-only"
+          hasPermission={() => true}
+          filterInContext={async () => []}
+          empresaAtual={{ id: "${EMP_UUID}", nome_fantasia: 'CPA Matriz' }}
+          empresas={[{ id: "${EMP_UUID}", nome_fantasia: 'CPA Matriz' }]}
+          initialSelectedId="${PEDIDO_UUID}"
+          detailOnly={true}
+          onDetailClosed={() => { window.__detailClosedCount += 1; }}
+        />
+      </QueryClientProvider>
+    );
+  });
+
+  // Aguarda detalhe abrir
+  for (let i = 0; i < 40; i++) {
+    if (document.querySelector('[data-testid="pedido-detail-dialog"]')) break;
+    await act(async () => { await sleep(30); });
+  }
+  check('detail_dialog_opened', Boolean(document.querySelector('[data-testid="pedido-detail-dialog"]')));
+  check('detail_only_zero_list_calls', window.__listCalls === 0, 'listCalls=' + window.__listCalls);
+  check('detail_only_no_novo_pedido_btn', !(document.body.textContent || '').includes('Novo pedido'));
+  check('detail_only_no_company_table', !document.querySelector('[data-block="central360-pedidos-tabela"]'));
+
+  // Clicar Editar -> abre pedido-form-dialog sem disparar onDetailClosed
+  const editBtn = [...document.querySelectorAll('[data-testid="pedido-detail-dialog"] button')].find((b) => /Editar/i.test(b.textContent || ''));
+  check('edit_btn_exists', Boolean(editBtn));
+  await act(async () => { editBtn.click(); });
+  await act(async () => { await sleep(60); });
+  check('form_dialog_opened', Boolean(document.querySelector('[data-testid="pedido-form-dialog"]')));
+  check('open_edit_did_not_fire_onDetailClosed', window.__detailClosedCount === 0, 'count=' + window.__detailClosedCount);
+
+  // Fechar pedido-form-dialog (botão Fechar) -> retorna ao pedido-detail-dialog SEM sair do histórico!
+  const closeFormBtn = [...document.querySelectorAll('[data-testid="pedido-form-dialog"] button')].find((b) => /^Fechar$/i.test((b.textContent || '').trim()));
+  check('form_close_btn_exists', Boolean(closeFormBtn));
+  await act(async () => { closeFormBtn.click(); });
+  await act(async () => { await sleep(60); });
+  check('form_close_keeps_detail_open', Boolean(document.querySelector('[data-testid="pedido-detail-dialog"]')));
+  check('form_close_did_not_fire_onDetailClosed', window.__detailClosedCount === 0, 'count=' + window.__detailClosedCount);
+
+  // Agora pressionar Escape no detalhe -> fecha detalhe, dispara onDetailClosed=1 e nunca exibe listagem geral da empresa
+  await act(async () => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await sleep(60);
+  });
+  check('escape_closes_detail_dialog', !document.querySelector('[data-testid="pedido-detail-dialog"]'));
+  check('escape_fires_onDetailClosed_once', window.__detailClosedCount === 1, 'count=' + window.__detailClosedCount);
+  check('after_close_zero_company_list_flash', !(document.body.textContent || '').includes('Novo pedido') && !document.querySelector('[data-block="central360-pedidos-tabela"]'));
+  check('after_close_still_zero_list_calls', window.__listCalls === 0, 'listCalls=' + window.__listCalls);
+
+  fetch('/result', { method: 'POST', body: JSON.stringify({ ok: true, checks }) });
+}
+run().catch((err) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err?.stack || err), checks }) }));
+`;
+
+  const aliasPlugin = {
+    name: 'pedido-detail-only-mocks',
+    setup(b) {
+      b.onResolve({ filter: /^@\/api\/httpApiClient$/ }, () => ({ path: 'httpApiClient', namespace: 'mock' }));
+      b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'erpHttpSession', namespace: 'mock' }));
+      b.onResolve({ filter: /PedidoTitulosHttp(?:\.jsx?)?$/ }, () => ({ path: 'titulosHttp', namespace: 'mock' }));
+      b.onResolve({ filter: /usePermissions(?:\.jsx?)?$/ }, () => ({ path: 'permissions', namespace: 'mock' }));
+      b.onResolve({ filter: /UserContext(?:\.jsx?)?$/ }, () => ({ path: 'userCtx', namespace: 'mock' }));
+      b.onResolve({ filter: /^sonner$/ }, () => ({ path: 'sonner', namespace: 'mock' }));
+
+      b.onLoad({ filter: /.*/, namespace: 'mock' }, (args) => {
+        if (args.path === 'erpHttpSession') {
+          return {
+            loader: 'js',
+            resolveDir: process.cwd(),
+            contents: `
+              export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const readErpHttpSession = () => ({
+                token: 'tok-detail-only',
+                groupId: '${GRP_UUID}',
+                empresaId: '${EMP_UUID}',
+                actorId: '${ACT_UUID}',
+                email: 'op@cpa.test',
+              });
+            `,
+          };
+        }
+        if (args.path === 'httpApiClient') {
+          return {
+            loader: 'js',
+            resolveDir: process.cwd(),
+            contents: `
+              export const central360SessionKey = (token) => token || 'anon';
+              const PEDIDO_ROW = {
+                id: '${PEDIDO_UUID}',
+                numero: 'PED-DETAIL-001',
+                status: 'EM_ABERTO',
+                tipo_operacao: 'RETIRADA',
+                empresa_id: '${EMP_UUID}',
+                cliente_empresa_id: '${CLI_EMP_UUID}',
+                condicao_pagamento_id: '${COND_UUID}',
+                data_entrega_solicitada: '2026-12-05',
+                created_at: '2026-11-28T10:00:00Z',
+                total: '1500.00',
+                itens: [{ id: 'it-1', produto_id: '${PROD_UUID}', unidade_id: '${UN_UUID}', descricao: 'Item Teste', unidade_sigla: 'UN', quantidade: '1', preco_unitario: '1500', desconto: '0', total: '1500', requer_producao: false }],
+              };
+              export const createHttpApiClient = () => ({
+                pedidos: {
+                  list: async () => { window.__listCalls += 1; return { data: [], meta: { total: 0 } }; },
+                  get: async () => PEDIDO_ROW,
+                  history: async () => [],
+                },
+                comercialMasters: {
+                  list: async () => ({
+                    clientesEmpresa: [{ id: '${CLI_EMP_UUID}', cliente_id: 'cli-1', group_id: '${GRP_UUID}', empresa_id: '${EMP_UUID}' }],
+                    clientes: [{ id: 'cli-1', razao_social: 'Cliente Teste DetailOnly', codigo: '000999' }],
+                    condicoes: [{ id: '${COND_UUID}', codigo: '30D', nome: '30 Dias' }],
+                    produtos: [{ id: '${PROD_UUID}', codigo: 'PRD-1', descricao: 'Item Teste', unidade_medida_id: '${UN_UUID}' }],
+                    unidades: [{ id: '${UN_UUID}', sigla: 'UN' }],
+                    tabelas: [],
+                  }),
+                  resolveClienteEmpresa: async () => ({ clientesEmpresa: [], clientes: [] }),
+                  listClienteLocais: async () => [],
+                  listObras: async () => [],
+                },
+              });
+            `,
+          };
+        }
+        if (args.path === 'titulosHttp') {
+          return { loader: 'jsx', resolveDir: process.cwd(), contents: `export default function PedidoTitulosHttpMock() { return null; }` };
+        }
+        if (args.path === 'permissions') {
+          return { loader: 'js', resolveDir: process.cwd(), contents: `export default function usePermissions() { return { isLoading: false, hasPermission: () => true, canCreate: () => true, canEdit: () => true, canDelete: () => true }; }` };
+        }
+        if (args.path === 'userCtx') {
+          return { loader: 'js', resolveDir: process.cwd(), contents: `export const useUser = () => ({ user: { id: '${ACT_UUID}', email: 'op@cpa.test' } });` };
+        }
+        if (args.path === 'sonner') {
+          return { loader: 'js', resolveDir: process.cwd(), contents: `export const toast = { error: () => {}, success: () => {}, info: () => {} };` };
+        }
+        return null;
+      });
+    },
+  };
+
+  const bundle = await build({
+    stdin: { contents: entry, resolveDir: process.cwd(), loader: 'jsx' },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    platform: 'browser',
+    plugins: [aliasPlugin],
+    define: { 'import.meta.env': '{}' },
+  });
+
+  let finish;
+  const result = new Promise((r) => { finish = r; });
+  const server = createServer((req, res) => {
+    if (req.url === '/result') {
+      let body = '';
+      req.on('data', (d) => { body += d; });
+      req.on('end', () => { res.end('ok'); finish(JSON.parse(body)); });
+    } else if (req.url === '/bundle.js') {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end('<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>');
+    }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const profile = await mkdtemp(path.join(os.tmpdir(), 'erp-pedido-detail-only-'));
+  const child = spawn(binary, ['--headless', '--disable-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check', '--user-data-dir=' + profile, url], { stdio: 'ignore', windowsHide: true });
+  const exitDone = new Promise((r) => child.on('exit', r));
+  child.on('error', (e) => finish({ error: e.code }));
+  const timer = setTimeout(() => finish({ error: 'PEDIDO_DETAIL_ONLY_TIMEOUT' }), 30000);
+  try {
+    const report = await result;
+    assert.equal(report.error, undefined, JSON.stringify(report));
+    assert.ok(Array.isArray(report.checks) && report.checks.length >= 12, `Expected >= 12 checks, got ${report.checks?.length}`);
   } finally {
     clearTimeout(timer);
     child.kill('SIGKILL');

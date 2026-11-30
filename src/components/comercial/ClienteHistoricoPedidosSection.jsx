@@ -558,6 +558,7 @@ export default function ClienteHistoricoPedidosSection({
               initialSelectedId={openedPedido.id}
               reopenRequestId={reopenSeq}
               windowMode={false}
+              detailOnly={true}
               onDetailClosed={handleCloseDetail}
             />
           </Suspense>
