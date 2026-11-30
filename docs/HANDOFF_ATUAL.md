@@ -1,3 +1,9 @@
+## Tabela de Preço 001: prova autenticada no Grupo CPA
+
+- **Codex Empresa, leitura:** HML `/cadastros`, API/web `a8de719c`, sessão existente com rótulo Proprietário, Grupo CPA, visão de Grupo sem Empresa selecionada. Em Produtos e Serviços > Tabelas de Preço, a grade mostrou zero registros antes e após buscar `001`; o cartão indicou contagem indisponível.
+- **Rede:** abrir a categoria, abrir a grade e buscar `001` não dispararam `/api/v1/tabelas-preco` na captura. Outras rotas autenticadas responderam 200. GET explícito à rota oficial com `search=001&limit=20&offset=0`, mesma autenticação e mesmo escopo de Grupo, retornou HTTP 400 `EMPRESA_ID_REQUIRED`, sem total. Não é uma resposta de lista vazia nem prova de ausência no banco.
+- **Próximo (Nuvem, com apoio Empresa/Casa):** reproduzir com o mesmo perfil, Grupo e filtro nos dois computadores. Se necessário, conferir a API sob CPA e 3Z autorizadas separadamente e revisar o contrato de leitura no Grupo antes de ligar a grade e a gravação à API. Não atribuir Empresa à tabela Base44 por inferência. Sem limpeza do navegador, edição, carga, alteração de acesso ou deploy.
+
 ## Passagem para ERP Zuccaro - Nuvem
 
 - **Coordenação:** ERP Zuccaro - Nuvem assume fila, integração e CI. Codex Empresa mantém HD, navegador, SSH autorizado e provas locais; Cursor mantém seu trabalho na PR #601. Um responsável por arquivo/recorte: confirmar antes de editar áreas reservadas. Sem merge ou deploy nesta passagem.
