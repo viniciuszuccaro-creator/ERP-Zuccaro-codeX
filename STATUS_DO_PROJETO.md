@@ -1,3 +1,9 @@
+## Clientes: prova canônica de IE concluída no clone (30/11)
+
+- **Próxima ação:** separar a IE do e-mail no pacote para decisão. Para a IE, revalidar proteção de backup atual, identidade do destino, ACL efetiva e prova da fonte antes de solicitar escrita na HML. Para e-mail, ainda falta operação escalar com CAS e auditoria; não usar PATCH genérico.
+- **Causa comprovada, supera o diagnóstico anterior:** a versão PostgreSQL da linha era posterior ao recibo; substituir apenas `updated_at` na cópia em memória pelo timestamp da auditoria reproduziu exatamente o fingerprint do recibo. O gatilho de atualização elevou a versão após a edição sintética; a recusa era a proteção correta, não defeito de serialização.
+- **Contraprova em restauração limpa, sem rede:** serviço canônico de `a8de719c`, 17.472 mestres, papel restrito somente no clone e manifesto de pré-validação `2d6241c1`. 1 IE aplicada, replay sem escrita, reversão recusada após edição sintética (transação revertida), 1 reversão efetiva, replay de reversão sem escrita, 2 eventos de auditoria e campos originais restaurados. Clone parado. E-mail não gravado. Sem mudança HML ou operacional.
+
 ## Clientes: ensaio canônico da IE bloqueou no replay (30/11)
 
 - **Próxima ação:** reproduzir a divergência do fingerprint pós-commit com snapshots sanitizados e revisar sua serialização/normalização. Manter o manifesto fora de escrita HML; não substituir o CAS por PATCH genérico. Validar replay, reversão e auditoria antes do gate de carga.
