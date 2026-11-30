@@ -1,3 +1,13 @@
+## 30/11/2026 — Rodada Bugbot PR #601 + Sincronização Limpa com Base `codex/casa-fechamento-hml-20261114`
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada com `origin/codex/casa-fechamento-hml-20261114` em `a96aef0bd`, preservando integralmente o histórico do Codex). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).
+- **Correções adicionais pós-revisão Bugbot + estabilidade CI (`f3d03df39` + `c3674bfd0`):**
+  1. **Bugbot Medium (`f3d03df39`) — `PedidoCanonicoPanel.jsx` + `ClienteHistoricoPedidosSection.jsx` + `tests/mounted-cliente-historico-compras.test.js`:**
+     - **Sem flash nem fetch da listagem geral no Histórico (`detailOnly={true}`):** `ClienteHistoricoPedidosSection` abre `PedidoCanonicoPanel` com `detailOnly={true}`, desabilitando o fetch de `pedidos.list` e suprimindo cabeçalho `Novo pedido`, filtros, tabela geral da empresa e paginação geral; elimina qualquer flash de pedidos de outros clientes ao abrir ou fechar o detalhe.
+     - **Fechar `Editar` retorna ao detalhe (`returnToDetailOnFormCloseRef`):** ao abrir `Editar` a partir do detalhe do pedido, fechar o formulário (`Fechar` ou `Escape`) reabre `pedido-detail-dialog` em vez de chamar `onDetailClosed` e expulsar o usuário do Histórico. `onDetailClosed` dispara apenas quando o detalhe fecha sem `formOpen`. Validado em novo teste montado no Chrome com `PedidoCanonicoPanel` real.
+  2. **Estabilidade CI (`c3674bfd0`) — `tests/mounted-cadastros-layout-acoes.test.js`:** aguarda desmontagem completa de `VisualizadorClientes` (`!document.querySelector('[data-action="Cadastros.Cliente.buscar"]')`) após `window.__closeAllWindows()` antes de restaurar sessão/contexto CPA e disparar `HTTP_CONTEXT_CHANGED`, eliminando o fetch `/clientes` tardio que interferia na contagem de requests de `/produtos` no job `erp-runtime-ci / frontend` (5/5 rodadas consecutivas PASS).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.113/3.113 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+
 ## 30/11/2026 — Rodada Bugbot PR #601 (10/10 Achados Resolvidos: Histórico de Compras, Clientes e Comercial 360)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`).

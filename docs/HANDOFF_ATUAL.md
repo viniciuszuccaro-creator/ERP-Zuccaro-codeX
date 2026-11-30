@@ -1,3 +1,11 @@
+## 30/11/2026 — Handoff PR #601: Sincronização Limpa com Base + Bugbot `detailOnly`/Editar + Estabilidade CI
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada sem conflitos com `origin/codex/casa-fechamento-hml-20261114` via `a96aef0bd`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).
+- **Delta adicional (`f3d03df39` + `c3674bfd0`):**
+  1. **`PedidoCanonicoPanel` `detailOnly={true}` + retorno ao detalhe ao fechar `Editar` (`f3d03df39`):** no Histórico de Compras do Cliente, `PedidoCanonicoPanel` não consulta nem renderiza a listagem geral da empresa (`Novo pedido`/tabela de outros clientes — zero flash na abertura/fechamento); fechar `pedido-form-dialog` (`Fechar`/`Escape`) após abrir `Editar` pelo detalhe retorna ao `pedido-detail-dialog` sem expulsar o usuário do Histórico; 1 `Escape` no detalhe fecha via `onDetailClosed`. Comprovado em teste montado no Chrome com `PedidoCanonicoPanel` real (`tests/mounted-cliente-historico-compras.test.js`).
+  2. **Race em `tests/mounted-cadastros-layout-acoes.test.js` (`c3674bfd0`):** aguarda desmontagem da janela de Clientes antes de restaurar CPA e disparar `HTTP_CONTEXT_CHANGED`, eliminando `/clientes` residual durante o passo de Produto no CI `frontend` (5/5 rodadas PASS).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.113/3.113 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+
 ## 30/11/2026 — Handoff PR #601: 10/10 Achados Bugbot Resolvidos (Histórico, Clientes e Comercial 360)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`.
