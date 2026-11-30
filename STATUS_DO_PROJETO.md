@@ -1,3 +1,9 @@
+## Clientes: decisão HML da proposta documental única (30/11)
+
+- **Pacote privado `a3710bc5`**, 2.912 bytes, vinculado à evidência `52f4c599` e ao fingerprint lido no banco HML, sem correção anterior. Apenas proposta na fila para um ID do Grupo CPA; sem promoção, escrita em mestre ou deploy.
+- **Delta ensaiado:** a fila tem policy permissiva `ALL`; outra permissiva não limitaria o grant. Em clone limpo, UPDATE temporário só em `correction` com policy `AS RESTRICTIVE` limitada ao ID/Grupo, não arquivado e JSON exato ou NULL. Aplicação e retorno auditados, dois eventos, reexecução sem escrita, postimage divergente e valor fora do pacote rejeitados. Original preservado, zero escrita em mestres.
+- **Próxima ação:** aprovação específica, backup fresco restaurável com cópia externa e nova leitura do destino antes de escrever. Aplicar apenas o delta e a proposta exata, revogar o grant antes de retirar a policy restritiva e conferir ACL final. Nenhuma alteração na HML ou no operacional.
+
 ## Clientes: proposta documental canônica ensaiada (30/11)
 
 - **Clone isolado, manifesto `52f4c599`:** uma proposta salva como `PENDING_CANONICAL_REVALIDATION` pelo serviço canônico, repetição sem nova escrita, rejeição de fingerprint desatualizado e proposta concorrente, um evento de auditoria. Registro original intacto, nenhuma promoção ou escrita em mestre. Clone desligado. O fingerprint esperado pelo serviço é `record.sourceFingerprint`, não o hash separado do ledger.
