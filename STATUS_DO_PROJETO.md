@@ -1,3 +1,9 @@
+## Base44: controles de origem e persistência da tabela de preço
+
+- Base44 reconferido em leitura: seis Marcas, 14 Unidades, 91 Grupos e 11 Setores; são controles de contagem, não comparação por ID com HML. O export privado de uma TabelaPreco na VPS teve o SHA reconferido e coincide com a consulta atual em quantidade, código literal 001 e ausência de Empresa. Não repetir a transferência nem atribuir Empresa.
+- Na versão servida, a grade de TabelaPreco usa o caminho genérico local e o formulário também usa esse caminho para criar, editar ou apagar cabeçalho e itens. Não ligar apenas a lista e deixar gravações locais aparentarem sucesso: provar leitura oficial no contexto e tratar ações de escrita pelo contrato canônico, sem alterar RBAC e sem apagar dados do navegador.
+- Próximo: sessão autenticada e amostra do código conhecido para comparar grade, API e origem em Casa e Empresa. Não houve correção de código, carga, alteração de acesso ou deploy.
+
 ## Base44: primeira contraprova de origem dos cadastros
 
 - HML API/web `a8de719c` confirmadas por HTTP. PR #601 em `11c22887`; a consulta de execuções por SHA não retornou CI de pull request, portanto aprovação não confirmada.
