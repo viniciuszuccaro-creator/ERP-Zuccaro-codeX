@@ -191,9 +191,9 @@ async function run() {
     await sleep(40);
   });
   check('escape_with_child_dialog_keeps_detail_open', document.querySelector('[data-section="cliente-historico-compras"]')?.getAttribute('data-historico-estado') === 'detalhe');
-  childCancelEl.remove();
+  check('escape_with_child_dialog_closed_child', !document.querySelector('[data-testid="pedido-cancel-dialog"]'));
 
-  // Voltar via Escape sem diálogo filho e validar preservação de filtros e foco
+  // 2o Escape com pedido-detail-dialog aberto fecha o detalhe e retorna imediatamente à lista via onDetailClosed preservando filtros e foco
   await act(async () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await sleep(60);
@@ -412,12 +412,38 @@ run()
             loader: 'jsx',
             resolveDir: process.cwd(),
             contents: `
-              import React, { useEffect } from 'react';
-              export default function PedidoCanonicoPanelMock({ initialSelectedId }) {
+              import React, { useEffect, useState } from 'react';
+              export default function PedidoCanonicoPanelMock({ initialSelectedId, onDetailClosed }) {
+                const [detailOpen, setDetailOpen] = useState(Boolean(initialSelectedId));
                 useEffect(() => {
-                  if (initialSelectedId) window.__openedDetailIds.push(initialSelectedId);
+                  if (initialSelectedId) {
+                    window.__openedDetailIds.push(initialSelectedId);
+                    setDetailOpen(true);
+                  }
                 }, [initialSelectedId]);
-                return <div data-official-pedido-panel={initialSelectedId}>Painel Oficial do Pedido {initialSelectedId}</div>;
+                useEffect(() => {
+                  if (!detailOpen) return undefined;
+                  const onEscape = (event) => {
+                    if (event.key !== 'Escape' || event.defaultPrevented) return;
+                    const child = document.querySelector('[data-testid="pedido-cancel-dialog"]');
+                    if (child) {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      child.remove();
+                      return;
+                    }
+                    event.preventDefault();
+                    setDetailOpen(false);
+                    onDetailClosed?.();
+                  };
+                  window.addEventListener('keydown', onEscape, true);
+                  return () => window.removeEventListener('keydown', onEscape, true);
+                }, [detailOpen, onDetailClosed]);
+                return (
+                  <div data-official-pedido-panel={initialSelectedId}>
+                    {detailOpen && <div data-testid="pedido-detail-dialog">Painel Oficial do Pedido {initialSelectedId}</div>}
+                  </div>
+                );
               }
             `,
           };

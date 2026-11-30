@@ -95,7 +95,7 @@ const date = (value) => value ? new Intl.DateTimeFormat('pt-BR').format(new Date
 const message = (error) => explainPedidoPersistenceError(error)
   || (error?.status===403?'Seu perfil não possui permissão para esta ação.':error?.status===404?'Pedido não encontrado neste contexto.':error?.status===409?'O estado atual não permite esta ação.':error?.body?.error?.message||error?.message||'Não foi possível concluir a operação.');
 
-export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actorEmail, sessionToken=undefined, hasPermission, filterInContext, windowMode=false, empresaAtual=null, empresas=[], initialSelectedId=null, reopenRequestId=null, initialCreateClienteEmpresaId=null, createRequestId=null, centralLayout=false, centralSituacao=null, centralSearch='', centralPeriodo='todos', centralResponsavel='', onNavigate=null, onSelectEmpresaResponsavel=null, selectionEpoch=0, onCentralSelect=null, selectedCentralId=null, onFinanceiroSnapshotChange=null }) {
+export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actorEmail, sessionToken=undefined, hasPermission, filterInContext, windowMode=false, empresaAtual=null, empresas=[], initialSelectedId=null, reopenRequestId=null, initialCreateClienteEmpresaId=null, createRequestId=null, centralLayout=false, centralSituacao=null, centralSearch='', centralPeriodo='todos', centralResponsavel='', onNavigate=null, onSelectEmpresaResponsavel=null, selectionEpoch=0, onCentralSelect=null, selectedCentralId=null, onFinanceiroSnapshotChange=null, onDetailClosed=null }) {
   const queryClient=useQueryClient();
   const detailGate=useRef(createPedidoDetailGate());
   const listScrollRef=useRef(null);
@@ -293,12 +293,19 @@ export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actor
       applyRestore();
     }
   };
+  const prevFormOpenRef=useRef(false);
   useEffect(()=>{
-    if(prevDetailOpenRef.current&&!detailOpen){
+    const detailClosed = prevDetailOpenRef.current && !detailOpen;
+    const formClosed = prevFormOpenRef.current && !formOpen;
+    if(detailClosed){
       restoreListPositionAndFocus();
     }
+    if((detailClosed && !formOpen) || (formClosed && !detailOpen)){
+      onDetailClosed?.();
+    }
     prevDetailOpenRef.current=detailOpen;
-  },[detailOpen,actorId,groupId,empresaId]);
+    prevFormOpenRef.current=formOpen;
+  },[detailOpen,formOpen,actorId,groupId,empresaId,onDetailClosed]);
   useEffect(()=>{
     if(!detailOpen&&!pendingCancel&&!pendingTransition)return undefined;
     const onEscape=(event)=>{
