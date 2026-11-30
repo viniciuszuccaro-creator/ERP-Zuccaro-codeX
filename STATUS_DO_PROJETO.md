@@ -1,3 +1,8 @@
+## Fornecedores: escopo dos 789 reconferido
+
+- Manifesto privado `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d` relido na VPS. Recibo confirma 1.061 linhas de origem: 789 conferidas por código nativo e documento, 271 em histórico e uma exclusão por e-mail inválido no recorte de 790. Não somar as 25 divergências da análise EMP como um novo universo de origem.
+- Manifesto ainda marcado não executável, zero linhas autorizadas para escrita. Próxima decisão: compartilhamento no Grupo CPA sem Empresa proprietária de origem, revisão do delta de schema/ACL/perfil, executor final e backup restaurável atualizado. Sem repetir ensaio, carga ou deploy. Contraprova Base44 ainda depende de uma sessão HML autenticada.
+
 ## Base44: controles de origem e persistência da tabela de preço
 
 - Base44 reconferido em leitura: seis Marcas, 14 Unidades, 91 Grupos e 11 Setores; são controles de contagem, não comparação por ID com HML. O export privado de uma TabelaPreco na VPS teve o SHA reconferido e coincide com a consulta atual em quantidade, código literal 001 e ausência de Empresa. Não repetir a transferência nem atribuir Empresa.
