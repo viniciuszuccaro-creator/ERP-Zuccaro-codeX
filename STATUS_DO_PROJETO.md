@@ -1,3 +1,9 @@
+## PR #601: revisão dos recortes no SHA exato
+
+- HEAD remoto `11c22887` conferido e buscado sem checkout. Conector não retornou CI de PR para esse SHA; não equivale a falha ou CI verde. Diff da PR também aponta duas linhas vazias no EOF em testes de Comercial e Dashboard.
+- Três threads atuais confirmadas no código: Cadastros usa group_id sem alias grupo_id na comparação da sessão; Dashboard pode exibir seleção quando a troca limpa o contexto visual; payload de Fornecedor espalha campos vazios de procedência antes da inclusão condicional. Não integrar esses recortes sem regressões para os três casos e CI do SHA final.
+- Próximo: corrigir/revisar os recortes separadamente sem sobrepor o WIP de Produtos. Nenhum merge, deploy, carga ou alteração operacional. Base44 continua pendente de contraprova autenticada.
+
 ## Fornecedores: escopo dos 789 reconferido
 
 - Manifesto privado `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d` relido na VPS. Recibo confirma 1.061 linhas de origem: 789 conferidas por código nativo e documento, 271 em histórico e uma exclusão por e-mail inválido no recorte de 790. Não somar as 25 divergências da análise EMP como um novo universo de origem.
