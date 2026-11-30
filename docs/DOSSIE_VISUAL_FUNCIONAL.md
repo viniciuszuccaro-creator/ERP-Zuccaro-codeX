@@ -24,6 +24,34 @@ A PR #601 indexa quatro capturas sintéticas de 30/11/2026 no Cursor. Os links f
 
 Faltam capturas identificadas da versão azul anterior, incluindo menu completo, Dashboard, módulos e submódulos, formulários, filtros e relatórios. Para cada diferença, registrar origem, data, versão, rota, perfil, contexto, registros afetados, causa comprovada e critério de homologação. Conferir permissões, flags e filtros antes de classificar uma tela como removida.
 
+## Referência Base44 e azul aprovada
+
+O código de referência foi conferido em [`2d8afca3`](https://github.com/viniciuszuccaro-creator/erp-integra-novo/tree/2d8afca3aadaa0488d9bdba1822004956d478345). O formulário ProdutoFormV22_Completo e os campos de liquidação V22.0 em ContaReceber demonstram nomenclatura de recursos. A revisão ou publicação do aplicativo sob número 22 ainda depende de evidência do Base44. A [referência azul aprovada em 09/10](vps/evidence/ref-visual-azul-aprovado-proprietario-20261009.txt) documenta janelas de Cadastros, launchpad Comercial e distinção no Financeiro. As capturas originais citadas ainda estão pendentes.
+
+O menu de referência aplica direito de visualização quando o item é associado a um módulo. Contexto por Empresa/Grupo, perfil efetivo, flags e dados em execução seguem pendentes para cada linha.
+
+| Menu Base44 | Rota de referência | Estado na integração atual |
+| --- | --- | --- |
+| Dashboard | `/Dashboard` | Entrada presente no menu; comparar comportamento e dados. |
+| Relatórios e Análises | `/Relatorios` | Entrada presente no menu; comparar comportamento e dados. |
+| Agenda e Calendário | `/Agenda` | Entrada presente no menu; comparar comportamento e dados. |
+| CRM - Relacionamento | `/CRM` | Entrada presente no menu; comparar comportamento e dados. |
+| Cadastros Gerais | `/Cadastros` | Entrada presente no menu; comparar comportamento e dados. |
+| Comercial e Vendas | `/Comercial` | Entrada presente no menu; comparar comportamento e dados. |
+| Estoque e Almoxarifado | `/Estoque` | Entrada presente no menu; comparar comportamento e dados. |
+| Compras e Suprimentos | `/Compras` | Entrada presente no menu; comparar comportamento e dados. |
+| Expedição e Logística | `/Expedicao` | Entrada presente no menu; comparar comportamento e dados. |
+| Produção e Manufatura | `/Producao` | Entrada presente no menu; comparar comportamento e dados. |
+| Financeiro e Contábil | `/Financeiro` | Entrada presente no menu; comparar comportamento e dados. |
+| Recursos Humanos | `/RH` | Entrada presente no menu; comparar comportamento e dados. |
+| Fiscal e Tributário | `/Fiscal` | Entrada presente no menu; comparar comportamento e dados. |
+| Gestão de Contratos | `/Contratos` | Entrada presente no menu; comparar comportamento e dados. |
+| Documentação | `/Documentacao` | Entrada e rota dedicadas ausentes no código atual. Mapear o conteúdo e localizar equivalentes antes de restaurar. |
+| Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | Entrada presente no menu; comparar comportamento e dados. |
+| Hub de Atendimento | `/HubAtendimento` | Entrada presente no menu; comparar comportamento e dados. |
+
+Dashboard Corporativo e Chatbot de Atendimento aparecem no menu atual e estão ausentes do menu da referência examinada.
+
 ## Inventário do menu
 
 Origens azul e Base44 e visibilidade autenticada em HML pendentes por item. As rotas abaixo foram confirmadas no código da integração. O menu aplica o direito de visualização do módulo quando há mapeamento em titleToModule. Conferir perfil, Grupo, Empresa, flags e filtros na execução.

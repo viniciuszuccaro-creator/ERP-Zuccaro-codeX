@@ -1,3 +1,10 @@
+## Finalização — referência Base44 e fila de integração
+
+- Integração `dce372b6` com frontend, backend, A1, composição e pacote HML verdes. O diff desde `a10733ac` é documental. API e web continuam em `a8de719c`; PR #601 em `11c22887`, frontend falho.
+- Patches Empresa ainda restritos ao D: conforme a passagem abaixo. Comparar ambos com os respectivos SHAs e com `f1701a27` e `8edcd386` da Nuvem antes de integrar. O primeiro recorte candidato é Cadastros; juntar o recorte de Produtos pertinente e obter CI do SHA final, com evidência do startup do Chrome. Preservar seedData até confirmação da autoria.
+- Tabela 001: o serviço de tabelas de preço exige Empresa em listagem e detalhe. A grade não chamou essa API na sessão autenticada no Grupo CPA. A origem em Casa e o contrato para leitura consolidada precisam de prova separada. Nenhuma Empresa inferida para a 001.
+- Inventário inicial do Base44 no [dossiê visual](DOSSIE_VISUAL_FUNCIONAL.md), incluindo a referência azul aprovada em 09/10 e a diferença de navegação de Documentação. O número de publicação da versão 22 ainda não foi comprovado.
+
 
 ## Nuvem — checkpoint de 30/11/2026
 
@@ -6,6 +13,36 @@
 - GitHub confirmou leitura e push na branch da Nuvem. API e web da HML ainda servem `a8de719c`. Acesso privado da VPS e sessão HML autenticada seguem sem confirmação. PR #601 ainda em `11c22887`, com frontend falho.
 
 O [dossiê visual e funcional](DOSSIE_VISUAL_FUNCIONAL.md) reúne o índice das imagens, rotas atuais, evidências pendentes e responsáveis.
+
+## Tabela de Preço 001: prova autenticada no Grupo CPA
+
+- **Codex Empresa, leitura:** HML `/cadastros`, API/web `a8de719c`, sessão existente com rótulo Proprietário, Grupo CPA, visão de Grupo sem Empresa selecionada. Em Produtos e Serviços > Tabelas de Preço, a grade mostrou zero registros antes e após buscar `001`; o cartão indicou contagem indisponível.
+- **Rede:** abrir a categoria, abrir a grade e buscar `001` não dispararam `/api/v1/tabelas-preco` na captura. Outras rotas autenticadas responderam 200. GET explícito à rota oficial com `search=001&limit=20&offset=0`, mesma autenticação e mesmo escopo de Grupo, retornou HTTP 400 `EMPRESA_ID_REQUIRED`, sem total. Não é uma resposta de lista vazia nem prova de ausência no banco.
+- **Próximo (Nuvem, com apoio Empresa/Casa):** reproduzir com o mesmo perfil, Grupo e filtro nos dois computadores. Se necessário, conferir a API sob CPA e 3Z autorizadas separadamente e revisar o contrato de leitura no Grupo antes de ligar a grade e a gravação à API. Não atribuir Empresa à tabela Base44 por inferência. Sem limpeza do navegador, edição, carga, alteração de acesso ou deploy.
+
+## Passagem para ERP Zuccaro - Nuvem
+
+- **Coordenação:** ERP Zuccaro - Nuvem assume fila, integração e CI. Codex Empresa mantém HD, navegador, SSH autorizado e provas locais; Cursor mantém seu trabalho na PR #601. Um responsável por arquivo/recorte: confirmar antes de editar áreas reservadas. Sem merge ou deploy nesta passagem.
+- **Base confirmada:** integração local/remota `a10733ac` antes deste registro; PR #601 remota `11c22887`; API e web da [HML](https://hml-erp.cpaferroeaco.com.br/cadastros) `a8de719c`, verificadas separadamente por HTTP. Nenhuma suíte, transferência ou carga local nossa ficou em execução; leitor/VM de teste desligados. Não encerrar processos de terceiros.
+- **Reserva Codex Empresa, integração:** alterações sem commit em `Bloco2Produtos.jsx` e `cadastros-abertura-mounted.test.js`, base `a10733ac`. Patch `integracao-produtos.patch`, SHA-256 `6fbf3ff2039c72fb90ffc9552e47964bc224d4b852898ef4eb4b5ad4e6b84ee8`. Não sobrepor ao recorte da PR sem comparar.
+- **Reserva Codex Empresa, PR #601, checkout separado:** base `11c22887`; arquivos em trabalho: `CadastroFornecedorCompleto.jsx`, `VisualizadorUniversalEntidadeV24.jsx`, `Cadastros.jsx`, `Dashboard.jsx`, `cadastro-query-payload-boundaries.test.js`, `cadastros-abertura-mounted.test.js`, `dashboard-mounted-states.test.js`, `fornecedor-grade-mounted.test.js`, `produtoCatalogoRemainder.js`, `restoreDashboardCadastroCounts.js`, `mounted-cadastros-layout-acoes.test.js` e `mounted-fornecedor-edicao.test.js`. Patch `pr601-correcoes.patch`, SHA-256 `320fad302c4d89815d21fc30b69c7062b0889789d4f391abedea92d3229e4a27`. Sem commit/push de código. A última suíte Linux protegida teve 3.118 aprovados e um timeout: Chrome não chamou o servidor local. Grade de Produtos passou com a corrida do debounce corrigida. Próximo: coletar stderr/eventos de startup em executor estável, sem aumentar limites, e validar o SHA final.
+- **Reserva de autoria não confirmada:** `base44/functions/seedData/entry.ts` modificado no worktree de validação `release-cadastros-3f06be54` (base `a8de719c`); preservado, não validar, publicar ou mesclar sem identificar responsável e finalidade. Worktree web `ae3bb193` limpo. Os três patches estão somente no D: em `ERP-Validacao-Temporaria/checkpoint-nuvem-20261130`; solicitar o recorte ao Codex Empresa antes de reproduzir. Não confundir com código GitHub ou candidato aprovado.
+
+### Migração: origem, prova, ensaio e escrita
+
+- **Originais:** `01_ORIGINAL_COPY`, 1.857 arquivos/21.102.245.906 bytes, já conferido HD/VPS por recibo; saldo de transporte zero. Preservar EXETPS/EMP01–05 em pares e as variantes separadas. Novas leituras apenas em cópias isoladas; transferir somente faltantes verificados.
+- **Clientes:** EXETPS 22.895 códigos; HML já conciliada com 17.472 mestres e 5.423 em revisão/histórico, 15.972 ativos na grade; 15.870 clientes e 41.737 canais já conciliados. IE `03994dc8` ensaiada com replay/retorno, não aplicada. Proposta documental e reativação são gates separados; completar somente lacunas comprovadas e verificar histórico das EMP.
+- **Fornecedores:** EXETPS 1.061; manifesto privado `4905483e` com 789 vinculados, ensaiados com retomada/replay/retorno; 271 no histórico, um excluído por e-mail inválido. Zero carga em HML desse lote. Confirmar compartilhamento no Grupo, executor, schema/acesso e backup antes de decisão de escrita.
+- **Revenda:** export histórico com 1.208 candidatos; manifesto privado dos 273 Produtos já conciliados e ativos na HML, com leitura ensaiada e aceite nos três contextos. Não subtrair os totais como saldo: cruzar chaves, unidades, classificação e Empresa.
+- **Obras:** 35.309 e 3.096 ajustes, exports privados conferidos. 1.536 pares candidatos por cliente/item, zero pela chave completa de ajuste no recorte. Sem novo lote apto ou carregado; comprovar Empresa, Cliente e sequência antes do ensaio. Não converter Obra em entrega por inferência.
+- **Preços:** export privado conferido de uma tabela Base44 001 e recorte de 500 itens; este recorte tem zero operacionalmente apto e não foi carregado. Confirmar UUID Produto, unidade do preço, Empresa, estado e vigência; não arredondar 122 valores nem inferir Empresa. Se seis tabelas/5.162 itens do legado entrarem na próxima onda, conciliar como fonte distinta.
+- **Contas a Receber:** cópias isoladas EMP01/02/03 com 141.963/7.901/238.790 títulos; EMP04/05 vazias nas tabelas amostradas. Vínculos estritos e candidatos auxiliares documentados abaixo; classificação de retorno bancário não comprova saldo. Recorte EMP03 de 12.621 títulos inclui 12.514 baixas históricas sem comprovante e 107 pendências; histórico ensaiado no clone, sem carga ou saldo confirmado. Próximo: relatório nativo de carteira na data de corte, eventos, modalidades e sobreposição de cartão.
+
+### Dossiê visual e contraprova local
+
+- **Referência azul:** ver `docs/vps/evidence/ref-visual-azul-aprovado-proprietario-20261009.txt` e o complemento Financeiro (09/10, evidências de `677b1ab1`/`99ee35b0`). Referências: janelas azuis de Cadastros, launchpad Comercial azul e diferenciação Financeiro/Regua. Preservar sem reverter comportamento. Comercial: imagens já versionadas em `docs/evidence/comercial360-e670c1a2/` (desktop, tablet, novo orçamento) e propostas de 23/10; não confundir proposta com versão servida. Capturas privadas de 11/11, `de189e0d`, estão referenciadas em `docs/evidence/c360-visual-privado-de189e0d-20261111.txt`.
+- **Lacunas:** não localizadas novas capturas originais verificáveis de menu completo, Dashboard, módulos ausentes e relatórios/formulários fora das referências acima. Diretório histórico de capturas do Cursor não existe na VPS consultada; procurar no acervo privado do Cursor/computador de Casa e nos anexos do proprietário. Referência textual sanitizada acima; nenhuma imagem nova foi publicada ou inventada. Manter originais privados e sanitizar antes de distribuir.
+- **Tabela 001:** nenhuma aba HML autenticada no navegador disponível; Grupo, Empresa, perfil, filtro e origem de resposta não medidos nesta rodada. Em Casa e Empresa, usar a URL oficial, mesma conta/perfil, Grupo CPA primeiro e mesmos filtros, abrir Tabelas de Preço e buscar 001. Registrar somente contexto, código, status/rota da rede e se o registro veio da API ou do navegador; preservar armazenamento e comparar com sessão nova. Base44 confirmou 001 sem Empresa; leitura e escrita legadas locais explicam uma hipótese, não o caso real.
 
 ## PR #601: revisão dos recortes no SHA exato
 
