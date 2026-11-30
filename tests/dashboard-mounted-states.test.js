@@ -582,7 +582,38 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             delayedByEmpresa: { 'emp-cpa:Pedido': firstCpaPromise },
             data: { Pedido: [], ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [] },
           });
-          await new Promise((r) => setTimeout(r, 30));
+          await wait(() => {
+            const kpi = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+            const sep = rootEl.querySelector('[data-executive-domain="valor_pedidos"]');
+            return (
+              kpi && kpi.getAttribute('data-indicator-state') === 'carregando' &&
+              sep && sep.getAttribute('data-indicator-state') === 'carregando'
+            );
+          }, 'estado carregando visivel enquanto requisicao esta pendente');
+
+          results.carregando = {
+            kpiState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
+            kpiText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.textContent || '',
+            sepState: rootEl.querySelector('[data-executive-domain="valor_pedidos"]')?.getAttribute('data-indicator-state'),
+            sepText: rootEl.querySelector('[data-executive-domain="valor_pedidos"]')?.textContent || '',
+          };
+
+          // Validar layout responsivo em tela menor (390px) sem estouro horizontal
+          rootEl.style.width = '390px';
+          rootEl.style.maxWidth = '390px';
+          rootEl.style.overflowX = 'auto';
+          await new Promise((r) => setTimeout(r, 40));
+          const headerEl = rootEl.querySelector('[data-block="dashboard-header"]');
+          const sepEl = rootEl.querySelector('[data-block="dashboard-executive-separation"]');
+          results.narrowViewport = {
+            containerWidth: Math.round(rootEl.getBoundingClientRect().width),
+            headerWidth: headerEl ? Math.round(headerEl.getBoundingClientRect().width) : 0,
+            sepWidth: sepEl ? Math.round(sepEl.getBoundingClientRect().width) : 0,
+            scrollWidth: rootEl.scrollWidth,
+          };
+          rootEl.style.width = '';
+          rootEl.style.maxWidth = '';
+          rootEl.style.overflowX = '';
 
           // B: troca para 3Z + dispara HTTP_CONTEXT_CHANGED (como o switcher real faz)
           window.dispatchEvent(new Event('erp-http-context-changed'));
@@ -956,6 +987,15 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.respostaAtrasada.bannerText, /3Z Filial/);
     assert.match(res.respostaAtrasada.faturamentoText, /7\.777/);
     assert.doesNotMatch(res.respostaAtrasada.faturamentoText, /999\.999/);
+
+    // Estado carregando explicito (distinto de zero, erro, parcial e sem_acesso) + tela menor 390px
+    assert.equal(res.carregando.kpiState, "carregando");
+    assert.match(res.carregando.kpiText, /Carregando/i);
+    assert.equal(res.carregando.sepState, "carregando");
+    assert.match(res.carregando.sepText, /Carregando/i);
+    assert.ok(res.narrowViewport.containerWidth <= 395, "viewport estreito deve medir ~390px");
+    assert.ok(res.narrowViewport.headerWidth <= 395, "DashboardHeader deve caber em 390px");
+    assert.ok(res.narrowViewport.sepWidth <= 395, "Separacao Pedidos/NF-e/Recebimentos deve caber em 390px");
 
     // CPA -> 3Z -> CPA (A -> B -> A) com resposta tardia da primeira CPA nao sobrescreve a segunda CPA
     assert.match(res.abaAtrasada.faturamentoText, /55\.555/);

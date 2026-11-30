@@ -120,12 +120,27 @@ export default function DashboardExecutiveTopSection({
         <section
           aria-label="Separação executiva entre pedidos, faturamento e recebimentos"
           data-block="dashboard-executive-separation"
+          data-scope-mode={estaNoGrupo ? "grupo" : "empresa"}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 shadow-sm"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-semibold text-slate-800">
-              Pedidos × Faturamento (NF-e) × Recebimentos
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span className="text-xs font-semibold text-slate-800">
+                Pedidos × Faturamento (NF-e) × Recebimentos
+              </span>
+              <span
+                className={`px-1.5 py-0.5 rounded border text-[10px] font-medium ${
+                  estaNoGrupo
+                    ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                    : "bg-sky-50 text-sky-700 border-sky-200"
+                }`}
+                data-executive-scope-chip={estaNoGrupo ? "grupo" : "empresa"}
+              >
+                {estaNoGrupo
+                  ? `Grupo • ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || "Consolidado"}`
+                  : `Empresa • ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Isolado"}`}
+              </span>
+            </div>
             <span className="text-[11px] text-slate-500">
               Indicadores distintos por natureza (sem misturar comercial, fiscal e caixa)
             </span>
