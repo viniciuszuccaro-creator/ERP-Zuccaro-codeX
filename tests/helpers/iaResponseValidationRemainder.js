@@ -21,7 +21,54 @@ const entries = {
 export function iaResponseValidationRemainder(file, source) {
   if (file === 'src/components/cadastros/VisualizadorProdutos.jsx') {
     const hunks = [
-      ['enabled: contextoValido && isSetorModalOpen,', 'enabled: contextoValido,'],
+      [
+        `  const {
+    data: setores = [],
+    isLoading: isLoadingSetores,
+    isFetching: isFetchingSetores,
+    isError: isErrorSetores,
+  } = useQuery({
+    queryKey: ['setores-atividade', empresaAtual?.id || null, grupoAtual?.id || null],
+    queryFn: () => filterInContext('SetorAtividade', {}, 'nome', 200),
+    enabled: contextoValido && isSetorModalOpen,
+  });
+  const setoresLoading = isLoadingSetores || (isFetchingSetores && setores.length === 0);
+  const setorSelecionado = setores.find(s => s.id === targetSetorId) || null;`,
+        `  const { data: setores = [] } = useQuery({
+    queryKey: ['setores-atividade', empresaAtual?.id || null, grupoAtual?.id || null],
+    queryFn: () => filterInContext('SetorAtividade', {}, 'nome', 200),
+    enabled: contextoValido,
+  });`,
+      ],
+      [
+        `  const handleUpdateSetor = () => {
+    if (!targetSetorId) {
+      toast({ title: 'Atenção', description: 'Por favor, selecione um setor de destino.', variant: 'destructive' });
+      return;
+    }
+    if (!setorSelecionado) {
+      toast({
+        title: 'Setores indisponíveis',
+        description: setoresLoading
+          ? 'Aguarde o carregamento da lista de setores antes de atualizar.'
+          : 'O setor selecionado não está disponível neste contexto.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    updateSetorMutation.mutate({ setorId: setorSelecionado.id, setorNome: setorSelecionado.nome });
+  };`,
+        `  const handleUpdateSetor = () => {
+    if (!targetSetorId) {
+      toast({ title: 'Atenção', description: 'Por favor, selecione um setor de destino.', variant: 'destructive' });
+      return;
+    }
+    const setorSelecionado = setores.find(s => s.id === targetSetorId);
+    if (setorSelecionado) {
+      updateSetorMutation.mutate({ setorId: setorSelecionado.id, setorNome: setorSelecionado.nome });
+    }
+  };`,
+      ],
       [
         "camposPrincipais: ['codigo', 'descricao', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],",
         "camposPrincipais: ['descricao', 'codigo', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],",
@@ -31,8 +78,71 @@ export function iaResponseValidationRemainder(file, source) {
         '      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">\n      </div>\n      <div className="flex-1 min-h-0 p-4 flex flex-col overflow-hidden">',
       ],
       [
-        "{setor.codigo ? `${setor.codigo} — ` : ''}{setor.nome || setor.descricao || setor.id}",
-        '{setor.nome}',
+        `            <Select
+              onValueChange={setTargetSetorId}
+              value={targetSetorId}
+              disabled={setoresLoading || isErrorSetores}
+            >
+              <SelectTrigger data-setor-loading={setoresLoading ? 'true' : 'false'}>
+                <SelectValue
+                  placeholder={
+                    setoresLoading
+                      ? 'Carregando setores...'
+                      : isErrorSetores
+                        ? 'Erro ao carregar setores'
+                        : setores.length === 0
+                          ? 'Nenhum setor disponível'
+                          : 'Selecione o novo setor...'
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {setores.map(setor => (
+                  <SelectItem key={setor.id} value={setor.id}>
+                    {setor.codigo ? \`\${setor.codigo} — \` : ''}{setor.nome || setor.descricao || setor.id}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {setoresLoading && (
+              <p className="mt-2 text-xs text-slate-500" role="status">
+                Carregando setores de atividade...
+              </p>
+            )}
+            {isErrorSetores && (
+              <p className="mt-2 text-xs text-red-600" role="alert">
+                Não foi possível carregar os setores de atividade. Tente reabrir o modal.
+              </p>
+            )}
+            {!setoresLoading && !isErrorSetores && setores.length === 0 && (
+              <p className="mt-2 text-xs text-amber-700" role="status">
+                Nenhum setor de atividade cadastrado neste contexto.
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSetorModalOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={handleUpdateSetor}
+              disabled={!setorSelecionado || setoresLoading || updateSetorMutation.isPending || !contextoValido || !podeEditarProduto}`,
+        `            <Select onValueChange={setTargetSetorId} value={targetSetorId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o novo setor..." />
+              </SelectTrigger>
+              <SelectContent>
+                {setores.map(setor => (
+                  <SelectItem key={setor.id} value={setor.id}>
+                    {setor.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsSetorModalOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={handleUpdateSetor}
+              disabled={!targetSetorId || updateSetorMutation.isPending || !contextoValido || !podeEditarProduto}`,
       ],
     ];
     let normalized = source.replaceAll('\r\n', '\n');

@@ -71,6 +71,15 @@ export function isImportedProvenanceLocked(record) {
   return Boolean(sourceSystem && codigoLegado);
 }
 
+function hasOriginalNonEmptyValue(originalRecord, key) {
+  return Boolean(
+    originalRecord
+    && typeof originalRecord === "object"
+    && originalRecord[key] != null
+    && String(originalRecord[key]).trim() !== ""
+  );
+}
+
 /**
  * Normaliza e aplica ao payload HTTP os campos MASTER de clientes importados
  * sem descartar zeros à esquerda de `codigo_legado`, sem fabricar campos
@@ -84,21 +93,24 @@ export function prepareClienteImportedMasterFields(payload, data, originalRecord
     return payload;
   }
 
-  if (Object.prototype.hasOwnProperty.call(data, "nome_social")) {
-    const cleaned = cleanMasterText(data.nome_social, 300);
-    if (cleaned === undefined) delete payload.nome_social;
-    else payload.nome_social = cleaned;
-  }
-
   for (const [key, max] of /** @type {const} */ ([
+    ["nome_social", 300],
     ["email", 180],
     ["telefone", 40],
     ["celular", 40],
   ])) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) {
-      const cleaned = cleanMasterText(data[key], max);
-      if (cleaned === undefined) delete payload[key];
-      else payload[key] = cleaned;
+    if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+    const cleaned = cleanMasterText(data[key], max);
+    if (cleaned === undefined) {
+      delete payload[key];
+    } else if (cleaned === null) {
+      if (hasOriginalNonEmptyValue(originalRecord, key)) {
+        payload[key] = null;
+      } else {
+        delete payload[key];
+      }
+    } else {
+      payload[key] = cleaned;
     }
   }
 
@@ -114,13 +126,21 @@ export function prepareClienteImportedMasterFields(payload, data, originalRecord
   } else {
     if (Object.prototype.hasOwnProperty.call(data, "codigo_legado")) {
       const raw = data.codigo_legado;
-      if (raw === null) {
-        payload.codigo_legado = null;
-      } else if (raw === undefined) {
+      const hadOriginalLegacy = hasOriginalNonEmptyValue(originalRecord, "codigo_legado");
+      if (raw === undefined) {
         delete payload.codigo_legado;
+      } else if (raw === null) {
+        if (hadOriginalLegacy) payload.codigo_legado = null;
+        else delete payload.codigo_legado;
       } else {
         const preserved = stripControlAndAngles(raw);
-        payload.codigo_legado = preserved ? preserved.slice(0, 80) : null;
+        if (preserved) {
+          payload.codigo_legado = preserved.slice(0, 80);
+        } else if (hadOriginalLegacy) {
+          payload.codigo_legado = null;
+        } else {
+          delete payload.codigo_legado;
+        }
       }
     }
     if (Object.prototype.hasOwnProperty.call(data, "origem")) {
@@ -248,7 +268,7 @@ export default function ClienteDadosImportadosSection({
 
   const updateScalarField = (key, rawValue) => {
     const hadValue = originalRecord?.[key] != null && String(originalRecord[key]).trim() !== "";
-    const nextValue = rawValue === "" ? (hadValue ? null : "") : rawValue;
+    const nextValue = rawValue === "" ? (hadValue ? null : undefined) : rawValue;
     setFormData((prev) => ({
       ...prev,
       [key]: nextValue,

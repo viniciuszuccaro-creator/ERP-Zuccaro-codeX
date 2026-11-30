@@ -563,6 +563,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     && !loadIncomplete
     && (clienteBoundId ? !podeEditar : !podeCriar)
   );
+  const formFieldsLocked = Boolean(isReadOnlyMode || isLoadingRecord || loadIncomplete);
   useEffect(() => {
     setSaveError(null);
   }, [clienteBoundId, cliente?.id]);
@@ -1227,6 +1228,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
   })();
 
   const applyContatosDraft = (novosContatos) => {
+    if (formFieldsLocked) return;
     setFormData((prev) => {
       const quarantine = Array.isArray(prev.contatos)
         ? partitionContatosByCanal(prev.contatos).quarentena
@@ -1236,6 +1238,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     });
   };
   const applyEnderecosDraft = (novosEnderecos) => {
+    if (formFieldsLocked) return;
     // Mesma guarda do openDraft: owned parcial antes do catálogo soft-deleta o restante no save.
     // Throw: Gerenciar trata onChange rejeitado como falha e mantém o diálogo aberto.
     if (isHttpBackendMode) {
@@ -1260,6 +1263,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
    */
   const reviewDraftSurfaceAtRender = formSurfaceKeyRef.current;
   const openLocalDraftFromReview = (payload) => {
+    if (formFieldsLocked) return;
     const {
       finalidade,
       ui,
@@ -1822,7 +1826,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   ) : null}
                   <h3 className="font-semibold mb-3">Endereço Principal (Fiscal)</h3>
                   {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="FISCAL" allowReviewEdit />}
-                  <div className="grid grid-cols-4 gap-4">
+                  <fieldset
+                    disabled={isHttpBackendMode || formFieldsLocked}
+                    className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                  >
                     <div>
                       <Label htmlFor="cep">CEP</Label>
                       <Input
@@ -1936,11 +1943,11 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                         maxLength={2}
                       />
                     </div>
-                  </div>
+                  </fieldset>
                 </div>
 
                 <fieldset
-                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  disabled={formFieldsLocked}
                   className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
                 >
                 <div>
@@ -2133,13 +2140,18 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   não exibidos como contato válido.
                 </p>
               )}
-              <GerenciarContatosClienteForm
-                contatos={contatosViewForUi}
-                onChange={applyContatosDraft}
-                commitMode="draft"
-                assertScopeCurrent={assertFormScopeCurrent}
-                persistBusy={isSaving || saveMutation.isPending}
-              />
+              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarContatosClienteForm
+                  contatos={contatosViewForUi}
+                  onChange={applyContatosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                />
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="enderecos" className="m-0 mt-4" data-cadastro-commit="draft">
@@ -2149,15 +2161,20 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   ao Salvar, grava via `/locais` (não no MASTER). Entrega ≠ cadastral.
                 </p>
               )}
-              <GerenciarEnderecosClienteForm
-                enderecos={locaisViewForUi}
-                onChange={applyEnderecosDraft}
-                commitMode="draft"
-                assertScopeCurrent={assertFormScopeCurrent}
-                persistBusy={isSaving || saveMutation.isPending}
-                loadStatus={locaisOperacionalLoadStatus}
-                reviewPendingHint={revisaoEntregaTotal}
-              />
+              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarEnderecosClienteForm
+                  enderecos={locaisViewForUi}
+                  onChange={applyEnderecosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                  loadStatus={locaisOperacionalLoadStatus}
+                  reviewPendingHint={revisaoEntregaTotal}
+                />
+              </fieldset>
               {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}
             </TabsContent>
 
@@ -2185,7 +2202,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 </CardContent>
               </Card>
 
-              <div className="grid grid-cols-2 gap-4">
+              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
                 <div>
                   <Label htmlFor="limite_credito">Limite de Crédito (R$)</Label>
                   <Input
@@ -2355,7 +2375,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     </div>
                   </>
                 )}
-              </div>
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="fiscal" className="space-y-6 m-0 mt-4">
@@ -2377,7 +2397,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 </Card>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
                 <div>
                   <Label htmlFor="regime_tributario">Regime Tributário</Label>
                   <Select
@@ -2495,7 +2518,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     rows={3}
                   />
                 </div>
-              </div>
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="historico" className="m-0 mt-4">
@@ -2545,7 +2568,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 <p className="text-sm text-slate-500 mb-4">
                   Arraste arquivos ou clique para fazer upload
                 </p>
-                <Button variant="outline" disabled={isHttpBackendMode} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : undefined}>
+                <Button variant="outline" disabled={isHttpBackendMode || formFieldsLocked} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : formFieldsLocked ? 'Modo somente leitura' : undefined}>
                   Selecionar Arquivos
                 </Button>
               </div>

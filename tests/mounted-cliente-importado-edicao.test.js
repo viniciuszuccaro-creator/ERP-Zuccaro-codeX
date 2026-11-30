@@ -327,8 +327,13 @@ async function run() {
   check('pf_wire_origem_persisted', wirePf?.origem === 'SITE_CPA', JSON.stringify(wirePf));
   check('pf_wire_rg_preserved', wirePf?.rg === '00123456-7', JSON.stringify(wirePf));
   check('pf_wire_absent_extras_omitted', !('numero_caixa_postal' in wirePf) && !('cep_caixa_postal' in wirePf));
+  check(
+    'pf_wire_absent_scalars_omitted',
+    !('nome_social' in wirePf) && !('email' in wirePf) && !('telefone' in wirePf) && !('celular' in wirePf),
+    JSON.stringify(wirePf),
+  );
 
-  // 8) Modo somente leitura: perfil sem permissão editar bloqueia campos e gravação
+  // 8) Modo somente leitura: perfil sem permissão editar bloqueia campos e gravação em todas as abas
   window.__canEdit = false;
   window.__canCreate = false;
   const writesBeforeReadOnly = window.__writes.length;
@@ -338,6 +343,10 @@ async function run() {
   check('readonly_nome_social_disabled', document.getElementById('nome_social')?.disabled === true);
   check('readonly_email_disabled', document.getElementById('email')?.disabled === true);
   check('readonly_caixa_postal_disabled', document.getElementById('numero_caixa_postal')?.disabled === true);
+  await clickBtn((b) => /Financeiro/i.test(b.textContent || ''), 'readonly_tab_financeiro');
+  check('readonly_financeiro_limite_disabled', document.getElementById('limite_credito')?.matches(':disabled') === true);
+  await clickBtn((b) => /Fiscal/i.test(b.textContent || ''), 'readonly_tab_fiscal');
+  check('readonly_fiscal_cfop_disabled', document.getElementById('cfop_padrao_venda')?.matches(':disabled') === true);
   const saveBtnRo = [...document.querySelectorAll('button')].find((b) => /Salvar Cliente/i.test(b.textContent || ''));
   check('readonly_save_disabled', saveBtnRo?.disabled === true);
   await act(async () => { saveBtnRo?.click(); });

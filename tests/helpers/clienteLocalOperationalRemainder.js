@@ -14,6 +14,7 @@ export const clienteImportedEditableHunks = [
     && !loadIncomplete
     && (clienteBoundId ? !podeEditar : !podeCriar)
   );
+  const formFieldsLocked = Boolean(isReadOnlyMode || isLoadingRecord || loadIncomplete);
   useEffect(() => {
     setSaveError(null);
   }, [clienteBoundId, cliente?.id]);
@@ -101,11 +102,118 @@ export const clienteImportedEditableHunks = [
                 </fieldset>
 `, ''],
   [`                <fieldset
-                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  disabled={formFieldsLocked}
                   className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
                 >
 `, ''],
   ['                </fieldset>\n              </div>\n            </TabsContent>', '              </div>\n            </TabsContent>'],
+  [`  const applyContatosDraft = (novosContatos) => {
+    if (formFieldsLocked) return;`, `  const applyContatosDraft = (novosContatos) => {`],
+  [`  const applyEnderecosDraft = (novosEnderecos) => {
+    if (formFieldsLocked) return;`, `  const applyEnderecosDraft = (novosEnderecos) => {`],
+  [`  const openLocalDraftFromReview = (payload) => {
+    if (formFieldsLocked) return;`, `  const openLocalDraftFromReview = (payload) => {`],
+  [`                  <fieldset
+                    disabled={isHttpBackendMode || formFieldsLocked}
+                    className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                  >`,
+    `                  <div className="grid grid-cols-4 gap-4">`],
+  [`                        maxLength={2}
+                      />
+                    </div>
+                  </fieldset>
+                </div>`,
+    `                        maxLength={2}
+                      />
+                    </div>
+                  </div>
+                </div>`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarContatosClienteForm
+                  contatos={contatosViewForUi}
+                  onChange={applyContatosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                />
+              </fieldset>`,
+    `              <GerenciarContatosClienteForm
+                contatos={contatosViewForUi}
+                onChange={applyContatosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+              />`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarEnderecosClienteForm
+                  enderecos={locaisViewForUi}
+                  onChange={applyEnderecosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                  loadStatus={locaisOperacionalLoadStatus}
+                  reviewPendingHint={revisaoEntregaTotal}
+                />
+              </fieldset>
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`,
+    `              <GerenciarEnderecosClienteForm
+                enderecos={locaisViewForUi}
+                onChange={applyEnderecosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+                loadStatus={locaisOperacionalLoadStatus}
+                reviewPendingHint={revisaoEntregaTotal}
+              />
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="limite_credito">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="limite_credito">`],
+  [`                  </>
+                )}
+              </fieldset>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`,
+    `                  </>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="regime_tributario">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="regime_tributario">`],
+  [`                    rows={3}
+                  />
+                </div>
+              </fieldset>
+            </TabsContent>`,
+    `                    rows={3}
+                  />
+                </div>
+              </div>
+            </TabsContent>`],
+  [`                <Button variant="outline" disabled={isHttpBackendMode || formFieldsLocked} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : formFieldsLocked ? 'Modo somente leitura' : undefined}>`,
+    `                <Button variant="outline" disabled={isHttpBackendMode} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : undefined}>`],
   ['const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));\n', ''],
   [`                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
                     <ClienteHistoricoPedidosSection
