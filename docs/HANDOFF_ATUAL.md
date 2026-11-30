@@ -1,3 +1,8 @@
+## Cadastros: Produtos validados com login na HML (30/11)
+
+- **Aceite funcional em `a8de719c`:** sessão autenticada renovada no Chrome. Em Grupo CPA, CPA e 3Z, botão Abrir habilitou após a hidratação; 273 produtos, primeira e segunda páginas distintas, busca por código e descrição com o item esperado e total filtrado 1 nas amostras. Nenhuma permissão, configuração ou cadastro foi alterado.
+- **Pendência de experiência:** o seletor pode mostrar o contexto novo antes de o bloco hidratá-lo, deixando Abrir temporariamente desabilitado com mensagem de selecionar contexto. Uma tentativa precoce na CPA não abriu a grade; ao aguardar o novo contexto, abriu. Não é uma negativa de RBAC persistente. Próximo: medir a janela e garantir estado de carregamento explícito e operação associada ao contexto selecionado, sem reduzir as proteções. Prova de rede integral e latência fria/quente ainda pendentes.
+
 ## Cadastros: retomada de Produtos depende de sessão renovada (30/11)
 
 - **HML `a8de719c` reconfirmada:** DOM do botão específico `Cadastros.Produto.abrir` mostrou texto Abrir e atributo nativo disabled, não o substituto Acesso negado do Button. O seletor da sessão antiga listava somente Grupo CPA; recarga levou ao login. Não inferir a causa da negativa em sessão renovada. Próximo: proprietário entrar novamente e comparar Grupo/CPA/3Z, contexto no card e GET autenticado; sem alterar permissões.
