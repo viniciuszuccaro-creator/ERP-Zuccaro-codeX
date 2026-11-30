@@ -1561,11 +1561,39 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           await wait(() => readShellState().compact?.fluxoTipo === "producao", "compact producao");
           out.prodShell = readShellState();
 
-          // Abrir detalhe de producao via teclado (Enter na linha focada) e fechar via Escape -> restaura foco na linha!
+          // Testar filtro de equipe na fila de pendências (Produção -> Financeiro -> Todas)
+          const btnAreaProd = await wait(() => document.querySelector("[data-pendencias-area-filter='Produção']"), "area filter Producao");
+          btnAreaProd.click();
+          await wait(() => {
+            const items = [...document.querySelectorAll("[data-pendencia-id]")];
+            return items.length > 0 && items.every((el) => el.getAttribute("data-pendencia-area") === "Produção");
+          }, "only Producao pendencias");
+          out.pendenciasFilteredProdAreas = [...document.querySelectorAll("[data-pendencia-id]")].map((el) => el.getAttribute("data-pendencia-area"));
+          const btnAreaFin = await wait(() => document.querySelector("[data-pendencias-area-filter='Financeiro']"), "area filter Financeiro");
+          btnAreaFin.click();
+          await wait(() => {
+            const items = [...document.querySelectorAll("[data-pendencia-id]")];
+            return items.length > 0 && items.every((el) => el.getAttribute("data-pendencia-area") === "Financeiro");
+          }, "only Financeiro pendencias");
+          out.pendenciasFilteredFinAreas = [...document.querySelectorAll("[data-pendencia-id]")].map((el) => el.getAttribute("data-pendencia-area"));
+          document.querySelector("[data-pendencias-area-filter='todas']")?.click();
+          await wait(() => Boolean(document.querySelector("[data-pendencia-id='etapa_parada']")), "reset pendencias area filter");
+
+          // Abrir detalhe de producao via teclado (Enter na linha focada), abrir diálogo filho e testar Escape em 2 etapas
           rowProd.focus();
           rowProd.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
           await wait(() => readShellState().detail?.fluxoTipo === "producao", "detail producao");
           out.prodDetail = readShellState();
+
+          // Abrir diálogo filho de transição (Avançar) -> 1º Escape fecha SOMENTE o diálogo filho, mantendo detalhe aberto!
+          const btnAdvance = await wait(() => document.querySelector("[data-testid='pedido-status-advance']"), "btn advance child dialog");
+          btnAdvance.click();
+          await wait(() => Boolean(document.querySelector("[data-testid='pedido-status-dialog']")), "child status dialog open");
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          await wait(() => !document.querySelector("[data-testid='pedido-status-dialog']"), "child dialog closed by Escape");
+          out.detailStillOpenAfterChildEscape = Boolean(document.querySelector("[data-testid='pedido-detail-dialog']"));
+
+          // 2º Escape fecha o detalhe pai e restaura foco na linha ped-prod-002!
           document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
           await wait(() => !readShellState().detail, "close prod detail");
           await wait(() => document.activeElement?.getAttribute?.("data-row-id") === "ped-prod-002", "focus restored to prod row");
@@ -1825,6 +1853,9 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     assert.match(out.prodDetail.detail.headerText, /Responsável: Vendedor Produção Sintético/);
     assert.match(out.prodDetail.detail.proximaAcaoText, /Abrir Produção|Acompanhar Produção/);
 
+    assert.ok(out.pendenciasFilteredProdAreas.length > 0 && out.pendenciasFilteredProdAreas.every((a) => a === "Produção"));
+    assert.ok(out.pendenciasFilteredFinAreas.length > 0 && out.pendenciasFilteredFinAreas.every((a) => a === "Financeiro"));
+    assert.equal(out.detailStillOpenAfterChildEscape, true, "1o Escape deve fechar apenas o dialogo filho mantendo detalhe aberto");
     assert.equal(out.prodFocusRestored, "ped-prod-002");
 
     // 2) Fluxo REVENDA com parcela planejada SEM titulo (404): NUNCA aparece como quitada/concluida!

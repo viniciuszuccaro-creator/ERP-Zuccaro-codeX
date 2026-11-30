@@ -938,6 +938,15 @@ export function resolvePedidoFluxoSummary({
   };
 }
 
+export const CENTRAL_PENDENCIA_AREAS = ['Comercial', 'Produção', 'Expedição', 'Financeiro'];
+
+function resolvePendenciaAreaByStageKey(stageKey) {
+  if (stageKey === 'producao') return 'Produção';
+  if (stageKey === 'expedicao') return 'Expedição';
+  if (stageKey === 'financeiro' || stageKey === 'faturamento') return 'Financeiro';
+  return 'Comercial';
+}
+
 /**
  * Monta lista prática de pendências operacionais para o documento/contexto na Central 360.
  */
@@ -947,10 +956,12 @@ export function buildCentralPendencias({
   groupId = null,
   empresaId = null,
   scopeType = 'empresa',
+  empresaResponsavelNome = null,
   hasPermission = null,
   financeiroSnapshot = null,
 } = {}) {
   const items = [];
+  const docEmpresaNome = empresaResponsavelNome || selectedDocument?.empresa_nome || null;
   if (selectedDocument && selectedDocument.id) {
     const responsavelDoc = String(
       selectedDocument.responsavel_nome
@@ -966,11 +977,13 @@ export function buildCentralPendencias({
     if (!selectedDocument.condicao_pagamento_id) {
       items.push({
         id: 'condicao_pagamento',
+        area: 'Comercial',
         severity: 'warning',
         label: 'Condição de pagamento pendente no documento selecionado',
         motivo: 'Condição de pagamento não informada no documento selecionado',
         etapa: etapaDoc,
         responsavel: responsavelDoc,
+        empresaResponsavelNome: docEmpresaNome,
         actionLabel: kind === 'orcamento' ? 'Revisar orçamento' : 'Revisar pedido',
         targetSituacao: null,
         targetHref: null,
@@ -984,11 +997,13 @@ export function buildCentralPendencias({
     ) {
       items.push({
         id: 'local_entrega',
+        area: 'Expedição',
         severity: 'warning',
         label: 'Local operacional de ENTREGA ainda não vinculado',
         motivo: 'Pedido de ENTREGA sem local operacional vinculado',
         etapa: etapaDoc,
         responsavel: responsavelDoc,
+        empresaResponsavelNome: docEmpresaNome,
         actionLabel: 'Editar pedido',
         targetSituacao: null,
         targetHref: null,
@@ -1015,6 +1030,7 @@ export function buildCentralPendencias({
           : '';
         items.push({
           id: 'etapa_parada',
+          area: resolvePendenciaAreaByStageKey(flowSummary.etapaAtual?.key),
           severity: isWarningStage ? 'warning' : 'info',
           label: `Parado em ${flowSummary.etapaAtual?.label || etapaDoc}${stageBadgeSuffix}`,
           motivo: flowSummary.proximaAcao.allowed
@@ -1023,6 +1039,7 @@ export function buildCentralPendencias({
           etapa: flowSummary.etapaAtual?.label || etapaDoc,
           financeiroEstado: flowSummary.etapaAtual?.key === 'financeiro' ? flowSummary.financeiroEstado : null,
           responsavel: responsavelDoc,
+          empresaResponsavelNome: docEmpresaNome,
           actionLabel: flowSummary.proximaAcao.allowed
             ? flowSummary.proximaAcao.label
             : 'Bloqueado',
@@ -1036,11 +1053,13 @@ export function buildCentralPendencias({
       if (next && canUsePedidoAction(hasPermission, 'alterar-status')) {
         items.push({
           id: 'proximo_passo',
+          area: next === 'EM_PRODUCAO' ? 'Produção' : (next === 'FINALIZADO' ? 'Expedição' : 'Comercial'),
           severity: 'info',
           label: `Próxima etapa disponível: ${PEDIDO_STATUS_LABELS[next] || next}`,
           motivo: `Avançar pedido da etapa ${etapaDoc} para ${PEDIDO_STATUS_LABELS[next] || next}`,
           etapa: etapaDoc,
           responsavel: responsavelDoc,
+          empresaResponsavelNome: docEmpresaNome,
           actionLabel: 'Abrir detalhe',
           targetSituacao: null,
           targetHref: null,
@@ -1052,11 +1071,13 @@ export function buildCentralPendencias({
   if (canUseOrcamentoAction(hasPermission, 'visualizar')) {
     items.push({
       id: 'fila_vencidos',
+      area: 'Comercial',
       severity: 'neutral',
       label: 'Conferir orçamentos vencidos',
       motivo: 'Orçamentos com validade vencida na fila comercial',
       etapa: 'Orçamento',
       responsavel: null,
+      empresaResponsavelNome: null,
       actionLabel: 'Ver Vencidos',
       targetSituacao: 'VENCIDOS',
       targetHref: null,
@@ -1066,11 +1087,13 @@ export function buildCentralPendencias({
   if (canUsePedidoAction(hasPermission, 'visualizar') || checkModuleViewPermission(hasPermission, ['Producao'])) {
     items.push({
       id: 'fila_producao',
+      area: 'Produção',
       severity: 'neutral',
       label: 'Acompanhar fila em produção',
       motivo: 'Pedidos aguardando conclusão ou apontamento em Produção',
       etapa: 'Produção',
       responsavel: null,
+      empresaResponsavelNome: null,
       actionLabel: canUsePedidoAction(hasPermission, 'visualizar') ? 'Ver Produção' : 'Abrir Produção',
       targetSituacao: canUsePedidoAction(hasPermission, 'visualizar') ? 'PRODUCAO' : null,
       targetHref: !canUsePedidoAction(hasPermission, 'visualizar') && groupId
@@ -1082,16 +1105,34 @@ export function buildCentralPendencias({
   if (canUsePedidoAction(hasPermission, 'visualizar') || checkModuleViewPermission(hasPermission, ['Expedicao'])) {
     items.push({
       id: 'fila_entrega',
+      area: 'Expedição',
       severity: 'neutral',
       label: 'Pedidos prontos para entrega',
       motivo: 'Pedidos aguardando separação, conferência ou saída na Expedição',
       etapa: 'Expedição',
       responsavel: null,
+      empresaResponsavelNome: null,
       actionLabel: canUsePedidoAction(hasPermission, 'visualizar') ? 'Ver Entrega' : 'Abrir Expedição',
       targetSituacao: canUsePedidoAction(hasPermission, 'visualizar') ? 'ENTREGA' : null,
       targetHref: !canUsePedidoAction(hasPermission, 'visualizar') && groupId
         ? buildOfficialStageHref('/Expedicao', { document: selectedDocument, groupId, empresaId, scopeType })
         : null,
+      allowed: true,
+    });
+  }
+  if (checkModuleViewPermission(hasPermission, ['Financeiro']) && groupId) {
+    items.push({
+      id: 'fila_financeiro',
+      area: 'Financeiro',
+      severity: 'neutral',
+      label: 'Acompanhar títulos e recebimentos',
+      motivo: 'Conferir títulos abertos, parcelas planejadas, baixas parciais e estornos no Financeiro',
+      etapa: 'Financeiro',
+      responsavel: null,
+      empresaResponsavelNome: docEmpresaNome,
+      actionLabel: 'Abrir Financeiro',
+      targetSituacao: null,
+      targetHref: buildOfficialStageHref('/Financeiro', { document: selectedDocument, groupId, empresaId, scopeType }),
       allowed: true,
     });
   }

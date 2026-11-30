@@ -448,6 +448,23 @@ test("Comercial 360: perfis Comercial, Produção, Expedição e Financeiro iden
   assert.equal(paradaBloqueada.allowed, false);
   assert.equal(paradaBloqueada.targetHref, null);
   assert.match(paradaBloqueada.motivo, /Sem permissão/i);
+  assert.equal(paradaBloqueada.area, "Produção");
+  assert.equal(pendFinEmProducao.some((p) => p.id === "fila_financeiro" && p.area === "Financeiro"), true);
+  assert.equal(pendProd.some((p) => p.id === "fila_financeiro"), false);
+
+  // Visão de Grupo propaga empresaResponsavelNome nas pendências do documento selecionado
+  const pendGrupo = buildCentralPendencias({
+    selectedDocument: pedidoProducao,
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: null,
+    scopeType: "grupo",
+    empresaResponsavelNome: "CPA Matriz",
+    hasPermission: () => true,
+  });
+  const paradaGrupo = pendGrupo.find((p) => p.id === "etapa_parada");
+  assert.equal(paradaGrupo.empresaResponsavelNome, "CPA Matriz");
+  assert.equal(paradaGrupo.area, "Produção");
 });
 
 test("centralVendas360Flow: titulo estornado com saldo 0.00 permanece estornado (nunca cai em titulo_aberto nem quitado) e summary expoe responsavel + motivo", () => {
