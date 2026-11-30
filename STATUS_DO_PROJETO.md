@@ -1,3 +1,22 @@
+## 30/11/2026 — Rodada Bugbot PR #601 (10/10 Achados Resolvidos: Histórico de Compras, Clientes e Comercial 360)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`).
+- **Correções cirúrgicas em 3 commits independentes sobre `0ac551bb0`:**
+  1. **Histórico de Compras (`f5581b242`) — `ClienteHistoricoPedidosSection.jsx` + `tests/mounted-cliente-historico-compras.test.js`:**
+     - **High (`Escape` sobre diálogos filhos):** listener `Escape` movido para `document` capture (strictly após `window` capture do `PedidoCanonicoPanel`) + guarda para `event.defaultPrevented` e diálogos abertos (`pedido-cancel-dialog`, `pedido-status-dialog`, `pedido-form-dialog`, `pedido-detail-dialog`, `[role="listbox"]`), garantindo que o 1º `Escape` feche apenas o diálogo filho sem perder `motivo` nem desmontar o detalhe.
+     - **Medium (filtro de período + paginação):** trocar `periodoFilter` reseta `currentPage` para `1`; quando a página atual fica sem resultados no período mas existem outras páginas (`meta.total > itemsPerPage || currentPage > 1 || meta.hasMore`), mantém `PaginationControls` visível com aviso `data-historico-mensagem="pagina-sem-periodo"` e botão `Limpar filtros`.
+     - **Medium (fuso horário Brasil `America/Sao_Paulo`):** `parseCivilDate` / `formatDatePtBr` / `resolvePedidoCivilDayMs` tratam datas ISO civis (`YYYY-MM-DD` / `YYYY-MM-DDT00:00:00Z`) sem deslocamento UTC-3 e comparam o cutoff de 30/90/365 dias por meia-noite civil local.
+  2. **Formulário oficial de Clientes (`371cf255f`) — `GerenciarContatosClienteForm.jsx` + `ClienteDadosImportadosSection.jsx` + `tests/mounted-cliente-importado-edicao.test.js`:**
+     - **Medium (omit-aware em contatos):** edição/criação de contatos preserva semântica omit-aware, sem injetar `""` em `departamento`, `ramal`, `cargo`, `observacao` ou `principal: false` quando estavam ausentes.
+     - **Low (limpar `origem`):** adicionada opção explícita `Não informada` (`__none__`) no `Select` de `origem` para cliente não-importado.
+  3. **Central Comercial 360 (`b2ef8704b`) — `PedidoTitulosHttp.jsx`, `centralVendas360Flow.js`, `PedidoCanonicoPanel.jsx` + `tests/comercial-360-flow.test.js`:**
+     - **Medium (`Enter` na linha):** tecla `Enter` sempre abre o detalhe read-only (`show(row)`), alinhado ao fluxo de teclado HML (edição permanece no botão explícito / duplo-clique); adicionado `data-testid="pedido-form-dialog"` no diálogo de edição.
+     - **Medium (`CANCELADO` na etapa Aprovação):** `stageStatus` passa a marcar `stepRank <= 1.5` como `cancelado` quando `isCancelado`, evitando que pedido cancelado mostre `Aprovação` como `pendente`.
+     - **Medium (`pedido_id` ausente em títulos):** `PedidoTitulosHttp.jsx` rejeita `pedido_id` ausente na tabela e no `notifyState` quando integrado ao timeline (`typeof onTitulosStateChange === 'function'`), eliminando divergência tabela vs timeline e mantendo compatibilidade com `tests/pedido-titulos-http-mounted.test.js`.
+     - **Medium (`local_entrega` na fila por equipe):** classificado em `area: 'Comercial'` (dono da edição do pedido).
+     - **Medium (`fila_financeiro` em orçamentos):** não envia UUID de orçamento como `pedido_id` no link `/Financeiro`.
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.112/3.112 PASS (0 FAIL, 0 SKIP, 0 CANCELLED)**, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+
 ## 30/11/2026 — Recortes 5, 6 e 1C PR #601 (Clientes Múltiplos Endereços/Contatos, Histórico de Compras sob Demanda e Fila Comercial 360)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`).

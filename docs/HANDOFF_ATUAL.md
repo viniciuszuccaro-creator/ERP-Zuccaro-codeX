@@ -1,3 +1,13 @@
+## 30/11/2026 — Handoff PR #601: 10/10 Achados Bugbot Resolvidos (Histórico, Clientes e Comercial 360)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`.
+- **Rodada de hardening pós-Bugbot sobre `0ac551bb0`:**
+  1. **Histórico de Compras (`f5581b242`):** 1º `Escape` respeita diálogos filhos (`pedido-cancel-dialog`, `pedido-status-dialog`, `pedido-form-dialog`, `pedido-detail-dialog`) antes de fechar o detalhe; filtro de período reseta `currentPage=1` e mantém `PaginationControls` visível quando outra página ainda pode ter resultados; datas `YYYY-MM-DD` / `T00:00:00Z` formatadas e filtradas por dia civil local sem deslocamento em `America/Sao_Paulo`.
+  2. **Clientes (`371cf255f`):** edição/criação de contatos preserva semântica omit-aware (sem injetar `""` nem `principal: false` ausente); `origem` aceita retorno a `Não informada`.
+  3. **Comercial 360 (`b2ef8704b`):** `Enter` abre detalhe read-only (`show(row)`); pedido `CANCELADO` marca `Aprovação` como `cancelado`; `PedidoTitulosHttp` exige `pedido_id` consistente quando integrado ao timeline (preservando `tests/pedido-titulos-http-mounted.test.js`); `local_entrega` listado sob equipe `Comercial`; `fila_financeiro` não envia UUID de orçamento como `pedido_id`.
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.112/3.112 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Dependências de contratos para o Codex (inalteradas, prontas para coordenação):** período server-side e listagem paginada em Grupo no `GET /api/v1/pedidos` para Histórico de Compras; alinhamento RBAC singular/plural do botão `Produtos` em `Cadastros`; campos HTTP pendentes de Clientes e agregados oficiais de Dashboard Base44.
+
 ## 30/11/2026 — Handoff PR #601: Recortes 5, 6 e 1C (Clientes Múltiplos Endereços, Histórico de Compras e Comercial 360)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`.
