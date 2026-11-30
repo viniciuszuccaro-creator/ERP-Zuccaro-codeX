@@ -1,3 +1,9 @@
+## Recebíveis: perfil dos tipos de retorno bancário EMP03
+
+- Os 78 eventos dos 23 títulos sem baixa ocorreram nos tipos 2 (12), 9 (24), 10 (1), 19 (12), 23 (10), 28 (9) e 98 (10). Nenhum desses sete tipos teve evento com data de crédito e valor pago positivos no universo de 139.414 itens. O campo de ocorrência estava preenchido em 67/78; preenchido não prova erro sem dicionário.
+- Controle de contraste: tipo 6 tem sinal de crédito em 62.551/62.551, mas o campo de ocorrência está preenchido em 31.458. Tipos 21 e 999 misturam eventos com e sem sinal. Não tratar código ou ocorrência isolados como liquidação.
+- Próximo: conferir dicionário/relatório nativo por banco e data de corte, deduplicar eventos e cruzar estornos. Saldo aberto não apurado; IE `03994dc8` não aplicada. Leitor isolado desligado; sem escrita na HML ou operacional.
+
 ## Recebíveis: prova de retorno bancário na EMP03
 
 - A cópia isolada contém 5.538 cabeçalhos e 139.414 itens em HistoricoRetornoBancos. Dos 1.164 títulos sem data de baixa com indício bancário, 23 chaves únicas encontraram 78 eventos por banco, pedido, duplicata, sequência e número bancário literal; nenhum evento teve simultaneamente data de crédito e valor pago positivos.
