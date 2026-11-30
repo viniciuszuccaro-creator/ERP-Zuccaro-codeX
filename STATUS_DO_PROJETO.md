@@ -1,3 +1,9 @@
+## Clientes: pré-validação pelo contrato da API (30/11)
+
+- **Próxima ação:** ensaiar o único registro no clone pelo serviço canônico, com papel restrito, auditoria e CAS. Reusar a operação específica de IE; o PATCH genérico aplica `expectedVersion` somente ao substituir contatos, portanto não serve como CAS do e-mail escalar.
+- **Triagem:** 222 RGs excluídos (218 compostos só por zeros, 4 sem dígitos); 14 dos 15 e-mails rejeitados pelo schema compilado do SHA servido. O ensaio SQL anterior aceitou um e-mail a mais que o contrato da API; não usar seu manifesto para escrita.
+- **Manifesto privado de pré-validação:** `2d6241c1`, 1 cliente, 1 e-mail e 1 IE aceitos no schema, derivado de `7586f3b8`. Malha de identidade preservada. Sem novo ensaio de gravação, deploy, mudança de permissões ou escrita na HML.
+
 ## Clientes: primeiro complemento ensaiado em PostgreSQL (30/11)
 
 - **Próxima ação:** discriminar o saldo por motivo e repetir o recorte apto pelo serviço canônico, com ACL efetiva e auditoria, antes de propor escrita na HML.
