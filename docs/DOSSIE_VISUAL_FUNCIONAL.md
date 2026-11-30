@@ -14,6 +14,8 @@ Proposta Comercial 360 de 26/10/2026, SHA `e670c1a2`, runner Cursor/Vite, dados 
 
 A imagem do DOCX original permanece no pacote privado de passagem, com origem e ambiente pendentes.
 
+A proposta Comercial 360 de 23/10/2026 tem duas referências anteriores: [desktop](evidence/comercial360-proposta-desktop-20261023.png) e [tablet](evidence/comercial360-proposta-tablet-20261023.png). Evidência registrada em `7615691a`, base `0409d3f7`, Codespace com dados sintéticos e aceite visual pendente. A [ficha técnica](evidence/comercial360-proposta-smoke-20261023.json) registra as dimensões e os controles do ensaio.
+
 A PR #601 indexa quatro capturas sintéticas de 30/11/2026 no Cursor. Os links foram localizados na descrição da PR. O conteúdo desses links ainda precisa ser aberto no executor com acesso.
 [Cadastros Gerais — Produtos de Revenda (Unidade, Tipo, Classificação e Indisponibilidade)](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Fcadastros-produtos-revenda-20261130.png)
 [Fornecedor Importado — Código Legado com Zeros à Esquerda e Procedência](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Ffornecedor-importado-edicao-20261130.png)

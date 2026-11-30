@@ -1,6 +1,10 @@
 
 ## Nuvem — checkpoint de 30/11/2026
 
+- **Verificação da Nuvem:** a revisão de [Fornecedor em `8edcd386`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/8edcd386) passou em 20 testes locais. Campos vazios de procedência ficam fora do envio; o registro importado mantém a procedência original. Cadastros mantém os três testes verdes de `f1701a27`.
+- Dashboard passou em três testes locais de Chromium, incluindo o banner com carregamento explícito. Continua pendente testar a transição real que limpa o contexto visual antes de a sessão se alinhar.
+- GitHub confirmou leitura e push na branch da Nuvem. API e web da HML ainda servem `a8de719c`. Acesso privado da VPS e sessão HML autenticada seguem sem confirmação. PR #601 ainda em `11c22887`, com frontend falho.
+
 Nuvem assumiu a revisão da PR #601 e o inventário visual. O job frontend falhou na suíte de testes do SHA `11c22887`; HML reconfirmada em `a8de719c`. O recorte do alias em Cadastros passou em três testes locais com Chromium no commit `f1701a27`, em branch da Nuvem. Próximo: fechar a revisão de Dashboard e Fornecedor, validar no CI e repetir Cadastros com perfil autenticado em HML.
 
 ## PR #601: revisão dos recortes no SHA exato
