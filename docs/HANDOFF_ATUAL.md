@@ -1,3 +1,9 @@
+## Recebíveis: vínculo nativo de empresa no recorte EMP03
+
+- Em `EXETPS.Empresas`, a comparação por documento confirmou códigos 1 e 3 para CPA e 2 para 3Z; não atribuir 4/5. Em EMP03, cruzamento por nota de saída, pedido e cliente vinculou 224.131 títulos ao código 1, 8.363 ao 2 e 132 ao 3; 6.164 sem prova nessa chave e zero ambiguidades entre códigos positivos. A associação de credor não certifica saldo, baixa ou modalidade.
+- EMP03 tem 3.036 eventos Retira Baixa e 1.266 Exclui Duplicata; reconciliar sequência e efeito antes do saldo. Conversão Clarion candidata para movimento 77048–82414 resulta em 10/12/2011–19/08/2026, ainda sem confirmação no relatório nativo. Nenhum valor aberto divulgado.
+- Próximo: repetir a chave fiscal em EMP01 e EMP02, separar títulos sem prova e conferir no relatório nativo data de corte, modalidade e efeito de cada evento. Complemento de Cliente ainda sem novo ensaio. Leitor isolado desligado; sem escrita na HML ou operacional.
+
 ## Leitor isolado: cobertura financeira por base
 
 - Consultas agregadas nas cópias SQL somente leitura: EMP01 tem 141.963 duplicatas, 139.593 notas e 28 pedidos; EMP02 tem 7.901 duplicatas, 8.281 notas e zero pedidos; EMP03 tem 238.790 duplicatas, 231.601 notas, 250 pedidos e 78.634 parcelas de cartão. EMP04 e EMP05: zero nas tabelas correspondentes das cópias. Identidade jurídica por base segue pendente de conciliação.
