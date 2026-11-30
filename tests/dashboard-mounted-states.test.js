@@ -1720,3 +1720,121 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   }
 });
+
+test("Dashboard montado no Chrome: troca de empresa exibe estado de carregamento claro sem mensagem enganosa de selecionar contexto", { timeout: 20000 }, async (t) => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), "Chrome existente necessario");
+
+  const bundle = await build({
+    stdin: {
+      loader: "jsx",
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { useState } from "react";
+        import { createRoot } from "react-dom/client";
+        import DashboardMultiempresaBanner from "./src/components/dashboard/DashboardMultiempresaBanner.jsx";
+
+        function Harness() {
+          const [mode, setMode] = useState("loading_empty");
+          window.__setMode = setMode;
+          if (mode === "loading_empty") {
+            return <DashboardMultiempresaBanner hasContextoAtivo={false} isLoadingContexto={true} />;
+          }
+          if (mode === "switching_active") {
+            return (
+              <DashboardMultiempresaBanner
+                hasContextoAtivo={true}
+                isLoadingContexto={true}
+                estaNoGrupo={false}
+                grupoAtual={{ id: "grp-cpa", nome_do_grupo: "Grupo CPA" }}
+                empresaAtual={{ id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" }}
+                empresasDoGrupo={[
+                  { id: "emp-cpa", group_id: "grp-cpa", nome_fantasia: "CPA Matriz" },
+                  { id: "emp-3z", group_id: "grp-cpa", nome_fantasia: "3Z Filial" },
+                ]}
+                alternarContexto={() => {}}
+              />
+            );
+          }
+          return <DashboardMultiempresaBanner hasContextoAtivo={false} isLoadingContexto={false} />;
+        }
+
+        createRoot(document.getElementById("root")).render(<Harness />);
+        const wait = async (fn) => {
+          for (let i = 0; i < 60; i++) {
+            const v = fn();
+            if (v) return v;
+            await new Promise((r) => setTimeout(r, 20));
+          }
+          throw new Error("timeout");
+        };
+
+        (async () => {
+          const loadingBanner = await wait(() => document.querySelector('[data-context-state="carregando"]'));
+          const loadingText = loadingBanner.textContent || "";
+          window.__setMode("switching_active");
+          const switchingBadge = await wait(() => document.querySelector('[data-context-switching="true"]'));
+          const switchingText = switchingBadge.textContent || "";
+          window.__setMode("no_context");
+          const noCtxBanner = await wait(() => document.querySelector('[data-context-state="sem-contexto"]'));
+          const noCtxText = noCtxBanner.textContent || "";
+          await fetch("/result", {
+            method: "POST",
+            body: JSON.stringify({ loadingText, switchingText, noCtxText }),
+          });
+        })().catch((e) => fetch("/result", { method: "POST", body: JSON.stringify({ error: String(e) }) }));
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+    platform: "browser",
+    define: { "import.meta.env": "{}" },
+    alias: { "@": join(process.cwd(), "src") },
+    plugins: [{
+      name: "dash-banner-mock",
+      setup(b) {
+        b.onResolve({ filter: /^@\/components\/lib\/usePermissions$/ }, () => ({ path: "perms", namespace: "dbm" }));
+        b.onLoad({ filter: /.*/, namespace: "dbm" }, () => ({
+          contents: "export default () => ({ hasPermission: () => true, isLoading: false, isAdmin: () => true });",
+        }));
+      },
+    }],
+  });
+
+  let finish;
+  const done = new Promise((resolve) => { finish = resolve; });
+  const server = createServer((req, res) => {
+    if (req.url === "/result") {
+      let body = "";
+      req.on("data", (c) => { body += c; });
+      req.on("end", () => { res.end("ok"); finish(JSON.parse(body)); });
+    } else if (req.url === "/bundle.js") {
+      res.setHeader("Content-Type", "application/javascript");
+      res.end(bundle.outputFiles[0].contents);
+    } else {
+      res.setHeader("Content-Type", "text/html");
+      res.end('<!doctype html><html><body><div id="root"></div><script src="/bundle.js"></script></body></html>');
+    }
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const profile = await mkdtemp(join(tmpdir(), "erp-dash-ctx-load-"));
+  const child = spawn(binary, ["--headless=new", "--no-sandbox", "--disable-gpu", `--user-data-dir=${profile}`, `http://127.0.0.1:${port}/`], { stdio: "ignore" });
+  const timer = setTimeout(() => finish({ error: "timeout" }), 15000);
+  try {
+    const res = await done;
+    assert.equal(res.error, undefined);
+    assert.match(res.loadingText, /Carregando contexto da empresa/);
+    assert.doesNotMatch(res.loadingText, /selecione um Grupo ou Empresa/i);
+    assert.match(res.switchingText, /Atualizando contexto/);
+    assert.match(res.noCtxText, /selecione um Grupo ou Empresa/i);
+    t.diagnostic("Mounted Chrome Dashboard context-loading banner passed");
+  } finally {
+    clearTimeout(timer);
+    if (child.pid && child.exitCode === null) child.kill();
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  }
+});

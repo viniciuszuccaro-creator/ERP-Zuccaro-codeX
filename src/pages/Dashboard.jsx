@@ -101,7 +101,7 @@ const reportDashboardFailure = (operation, error, context = {}) => {
 
 export default function Dashboard({ aggregateOverride = null } = {}) {
   const navigate = useNavigate();
-  const { empresaAtual, estaNoGrupo, grupoAtual, empresasDoGrupo, filterInContext, getFiltroContexto, alternarContexto, createInContext } = useContextoVisual();
+  const { empresaAtual, estaNoGrupo, grupoAtual, empresasDoGrupo, filterInContext, getFiltroContexto, alternarContexto, createInContext, isLoading: loadingContexto = false } = useContextoVisual();
   const { hasPermission, user } = usePermissions();
   const canSeeFinanceiro = hasPermission('Financeiro', null, 'ver');
   const canSeeCRM = hasPermission('CRM', null, 'ver');
@@ -1108,6 +1108,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       <DashboardExecutiveTopSection
         estaNoGrupo={estaNoGrupo}
         hasContextoAtivo={hasContextoAtivo}
+        isLoadingContexto={Boolean(loadingContexto || (erpHttpSession?.token && !hasAlignedHttpSession && hasContextoAtivo))}
         groupId={groupId}
         empresaId={empresaId}
         grupoAtual={grupoAtual}

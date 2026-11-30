@@ -31,6 +31,7 @@ const SEPARATION_STATE_BADGE = {
 export default function DashboardExecutiveTopSection({
   estaNoGrupo = false,
   hasContextoAtivo = false,
+  isLoadingContexto = false,
   groupId = null,
   empresaId = null,
   grupoAtual = null,
@@ -76,6 +77,7 @@ export default function DashboardExecutiveTopSection({
       <DashboardMultiempresaBanner
         estaNoGrupo={estaNoGrupo}
         hasContextoAtivo={hasContextoAtivo}
+        isLoadingContexto={isLoadingContexto}
         grupoAtual={grupoAtual}
         empresaAtual={empresaAtual}
         empresasDoGrupo={empresasDoGrupo}
