@@ -963,6 +963,20 @@ export function buildCentralPendencias({
   const items = [];
   const docEmpresaNome = empresaResponsavelNome || selectedDocument?.empresa_nome || null;
   if (selectedDocument && selectedDocument.id) {
+    const codigoDoc = String(
+      selectedDocument.numero
+      || selectedDocument.numero_pedido
+      || selectedDocument.codigo
+      || selectedDocument.id
+      || '',
+    ).trim() || null;
+    const clienteDoc = String(
+      selectedDocument.cliente_nome
+      || selectedDocument.cliente_razao_social
+      || selectedDocument.cliente?.nome
+      || selectedDocument.cliente?.razao_social
+      || '',
+    ).trim() || null;
     const responsavelDoc = String(
       selectedDocument.responsavel_nome
       || selectedDocument.vendedor_nome
@@ -979,6 +993,8 @@ export function buildCentralPendencias({
         id: 'condicao_pagamento',
         area: 'Comercial',
         severity: 'warning',
+        codigo: codigoDoc,
+        clienteNome: clienteDoc,
         label: 'Condição de pagamento pendente no documento selecionado',
         motivo: 'Condição de pagamento não informada no documento selecionado',
         etapa: etapaDoc,
@@ -999,6 +1015,8 @@ export function buildCentralPendencias({
         id: 'local_entrega',
         area: 'Expedição',
         severity: 'warning',
+        codigo: codigoDoc,
+        clienteNome: clienteDoc,
         label: 'Local operacional de ENTREGA ainda não vinculado',
         motivo: 'Pedido de ENTREGA sem local operacional vinculado',
         etapa: etapaDoc,
@@ -1032,6 +1050,8 @@ export function buildCentralPendencias({
           id: 'etapa_parada',
           area: resolvePendenciaAreaByStageKey(flowSummary.etapaAtual?.key),
           severity: isWarningStage ? 'warning' : 'info',
+          codigo: codigoDoc,
+          clienteNome: clienteDoc,
           label: `Parado em ${flowSummary.etapaAtual?.label || etapaDoc}${stageBadgeSuffix}`,
           motivo: flowSummary.proximaAcao.allowed
             ? (flowSummary.etapaAtual?.hint || `Ação disponível em ${flowSummary.proximaAcao.moduleLabel}`)
@@ -1055,6 +1075,8 @@ export function buildCentralPendencias({
           id: 'proximo_passo',
           area: next === 'EM_PRODUCAO' ? 'Produção' : (next === 'FINALIZADO' ? 'Expedição' : 'Comercial'),
           severity: 'info',
+          codigo: codigoDoc,
+          clienteNome: clienteDoc,
           label: `Próxima etapa disponível: ${PEDIDO_STATUS_LABELS[next] || next}`,
           motivo: `Avançar pedido da etapa ${etapaDoc} para ${PEDIDO_STATUS_LABELS[next] || next}`,
           etapa: etapaDoc,

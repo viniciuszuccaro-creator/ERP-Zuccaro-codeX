@@ -734,6 +734,8 @@ export default function CentralVendas360Shell({
                 }}
                 data-pendencia-id={item.id}
                 data-pendencia-area={item.area || 'Comercial'}
+                data-pendencia-codigo={item.codigo || ''}
+                data-pendencia-cliente={item.clienteNome || ''}
                 data-pendencia-etapa={item.etapa || ''}
                 data-pendencia-motivo={item.motivo || ''}
                 data-pendencia-responsavel={item.responsavel || ''}
@@ -753,6 +755,16 @@ export default function CentralVendas360Shell({
                     {item.area}
                   </span>
                 )}
+                {item.codigo && (
+                  <span data-pendencia-codigo-text={item.id} className="font-mono text-[10px] font-semibold text-slate-800">
+                    #{item.codigo}
+                  </span>
+                )}
+                {item.clienteNome && (
+                  <span data-pendencia-cliente-text={item.id} className="text-[10px] font-medium text-slate-700 max-w-[160px] truncate">
+                    · {item.clienteNome}
+                  </span>
+                )}
                 <span>{item.label}</span>
                 {item.etapa && (
                   <span className="text-[10px] text-slate-500">· {item.etapa}</span>
@@ -768,7 +780,7 @@ export default function CentralVendas360Shell({
                 {item.responsavel && (
                   <span className="text-[10px] text-slate-600">· Resp.: {item.responsavel}</span>
                 )}
-                {scopeType === 'grupo' && item.empresaResponsavelNome && (
+                {item.empresaResponsavelNome && (
                   <span className="text-[10px] font-medium text-indigo-800">· Emp.: {item.empresaResponsavelNome}</span>
                 )}
                 {canAct && item.actionLabel && (

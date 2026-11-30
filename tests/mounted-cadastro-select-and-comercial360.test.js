@@ -1532,6 +1532,9 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           return {
             pendenciasText: pendenciasEl?.textContent || "",
             etapaPendencia: etapaPendEl ? {
+              codigo: etapaPendEl.getAttribute("data-pendencia-codigo"),
+              cliente: etapaPendEl.getAttribute("data-pendencia-cliente"),
+              empresa: etapaPendEl.getAttribute("data-pendencia-empresa"),
               etapa: etapaPendEl.getAttribute("data-pendencia-etapa"),
               motivo: etapaPendEl.getAttribute("data-pendencia-motivo"),
               responsavel: etapaPendEl.getAttribute("data-pendencia-responsavel"),
@@ -1839,12 +1842,15 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     assert.equal(payload.error, null, `Chrome shell 360 error: ${payload.error}`);
     const { out } = payload;
 
-    // 1) Fluxo PRODUCAO: fila pendencias + detalhe com motivo, responsavel, etapa e proxima acao
+    // 1) Fluxo PRODUCAO: fila pendencias + detalhe com codigo, cliente, empresa, motivo, responsavel, etapa e proxima acao
     assert.equal(out.prodShell.compact.fluxoTipo, "producao");
+    assert.ok(out.prodShell.etapaPendencia.codigo, "pendencia producao deve trazer codigo do documento");
+    assert.ok(out.prodShell.etapaPendencia.empresa, "pendencia producao deve trazer empresa responsavel");
     assert.equal(out.prodShell.etapaPendencia.etapa, "Produção");
     assert.equal(out.prodShell.etapaPendencia.responsavel, "Vendedor Produção Sintético");
     assert.ok(out.prodShell.etapaPendencia.motivo, "pendencia producao deve trazer motivo");
     assert.match(out.prodShell.etapaPendencia.text, /Vendedor Produção Sintético/);
+    assert.match(out.prodShell.etapaPendencia.text, /Emp\.:/);
     assert.match(out.prodShell.etapaPendencia.text, /Abrir Produção|Acompanhar Produção/);
     assert.equal(out.prodDetail.detail.fluxoTipo, "producao");
     assert.equal(out.prodDetail.detail.responsavel, "Vendedor Produção Sintético");
