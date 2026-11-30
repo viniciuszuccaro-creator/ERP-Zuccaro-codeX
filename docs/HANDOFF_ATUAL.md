@@ -1,3 +1,9 @@
+## Clientes: reconciliação dos 18 documentos repetidos (30/11)
+
+- **Sobreposição comprovada:** os 16 candidatos em colisão no recorte fiscal fazem parte dos 18 já marcados como `DOCUMENTO_REPETIDO_FONTE`, não são casos adicionais. Os 16 usam seis CNPJs; 14 têm nome divergente sob outro código e dois têm nome normalizado igual, o que não prova identidade. Em 13 há evidência fiscal e do cadastro de origem; três têm evidência do cadastro de origem.
+- **Dois restantes:** ambos têm um outro código na EXETPS com o mesmo documento e nome divergente. Preservar os 18 em revisão manual, sem mesclar registros. Manifesto privado dos 16 `a589149a`, sem dados pessoais no GitHub.
+- **Decisões independentes continuam pendentes:** proposta documental `a3710bc5`, reativação `bfc22dee` e IE `03994dc8`. Nenhuma escrita ou concessão.
+
 ## Clientes: decisão HML da proposta documental única (30/11)
 
 - **Pacote privado `a3710bc5`**, 2.912 bytes, vinculado à evidência `52f4c599` e ao fingerprint lido no banco HML, sem correção anterior. Apenas proposta na fila para um ID do Grupo CPA; sem promoção, escrita em mestre ou deploy.
