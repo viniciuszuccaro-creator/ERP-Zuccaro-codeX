@@ -1,3 +1,8 @@
+
+## Nuvem — checkpoint de 30/11/2026
+
+O [dossiê visual e funcional](DOSSIE_VISUAL_FUNCIONAL.md) reúne o índice das imagens, rotas atuais, evidências pendentes e responsáveis.
+
 ## PR #601: revisão dos recortes no SHA exato
 
 - HEAD remoto `11c22887` conferido e buscado sem checkout. Conector não retornou CI de PR para esse SHA; não equivale a falha ou CI verde. Diff da PR também aponta duas linhas vazias no EOF em testes de Comercial e Dashboard.

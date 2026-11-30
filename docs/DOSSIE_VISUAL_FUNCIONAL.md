@@ -1,0 +1,57 @@
+# Dossiê visual e funcional do ERP Zuccaro
+
+Checkpoint Nuvem de 30/11/2026. Integração examinada em `a10733ac`.
+
+## Índice visual
+
+Proposta Comercial 360 de 26/10/2026, SHA `e670c1a2`, runner Cursor/Vite, dados sintéticos e ações reais bloqueadas. As capturas abaixo documentam a proposta dessa data.
+
+![Comercial 360 no desktop](evidence/comercial360-e670c1a2/desktop.png)
+
+![Comercial 360 no tablet](evidence/comercial360-e670c1a2/tablet.png)
+
+![Diálogo de novo orçamento](evidence/comercial360-e670c1a2/novo-orcamento-dialog.png)
+
+A imagem do DOCX original permanece no pacote privado de passagem, com origem e ambiente pendentes.
+
+A PR #601 indexa quatro capturas sintéticas de 30/11/2026 no Cursor. Os links foram localizados na descrição da PR. O conteúdo desses links ainda precisa ser aberto no executor com acesso.
+[Cadastros Gerais — Produtos de Revenda (Unidade, Tipo, Classificação e Indisponibilidade)](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Fcadastros-produtos-revenda-20261130.png)
+[Fornecedor Importado — Código Legado com Zeros à Esquerda e Procedência](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Ffornecedor-importado-edicao-20261130.png)
+[Comercial 360 — Financeiro Oficial com Modalidade e Estados Distintos](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Fcomercial360-financeiro-estados-20261130.png)
+[Dashboard Executivo Base44 — Contexto Grupo CPA e Métricas Distintas](https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd/artifacts?path=%2Fopt%2Fcursor%2Fartifacts%2Fdashboard-contexto-metricas-20261130.png)
+
+Faltam capturas identificadas da versão azul anterior, incluindo menu completo, Dashboard, módulos e submódulos, formulários, filtros e relatórios. Para cada diferença, registrar origem, data, versão, rota, perfil, contexto, registros afetados, causa comprovada e critério de homologação. Conferir permissões, flags e filtros antes de classificar uma tela como removida.
+
+## Inventário do menu
+
+Origens azul e Base44 e visibilidade autenticada em HML pendentes por item. As rotas abaixo foram confirmadas no código da integração. O menu aplica o direito de visualização do módulo quando há mapeamento em titleToModule. Conferir perfil, Grupo, Empresa, flags e filtros na execução.
+
+| Item atual | Rota | Aceite inicial |
+| --- | --- | --- |
+| Dashboard | `/Dashboard` | Conferir pedidos, NF-e e recebimentos por período e contexto. |
+| Dashboard Corporativo | `/DashboardCorporativo` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Relatórios e Análises | `/Relatorios` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Agenda e Calendário | `/Agenda` | Conferir acesso, ações e registros com o perfil da equipe. |
+| CRM - Relacionamento | `/CRM` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Cadastros Gerais | `/Cadastros` | Abrir Produtos e conferir busca/paginação. Rastrear Tabela 001, cabeçalho e itens. |
+| Comercial e Vendas | `/Comercial` | Percorrer orçamento, aprovação, revenda ou produção, expedição, faturamento de teste e baixa. |
+| Estoque e Almoxarifado | `/Estoque` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Compras e Suprimentos | `/Compras` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Expedição e Logística | `/Expedicao` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Produção e Manufatura | `/Producao` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Financeiro e Contábil | `/Financeiro` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Recursos Humanos | `/RH` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Fiscal e Tributário | `/Fiscal` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Gestão de Contratos | `/Contratos` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Hub de Atendimento | `/HubAtendimento` | Conferir acesso, ações e registros com o perfil da equipe. |
+| Chatbot de Atendimento | `/ChatbotAtendimento` | Conferir acesso, ações e registros com o perfil da equipe. |
+
+
+## Próximas verificações
+
+- **Nuvem:** revisar a PR #601 em branch própria e preservar os recortes do Cursor. A suíte frontend parou em npm test no SHA `11c22887`, antes de lint, typecheck e build. O acesso ao conteúdo do log retornou 403.
+- **Primeiro ensaio em HML:** Cadastros em Grupo CPA, CPA e 3Z. Registrar perfil, tempo e chamadas de rede da entrada com tudo fechado, depois clique, busca e paginação. HML serve API e web em `a8de719c`. A revisão da PR e o ensaio autenticado precedem o aceite da candidata.
+- **HD Externo:** localizar menu e telas da versão azul em cópias locais, registrar o SHA e arquivos em trabalho e executar somente as etapas que exigem USB, Windows ou acesso local à VPS.
+- **Tabela 001:** o checkpoint anterior registra export Base44 sem Empresa. Falta observar a origem da linha visível em Casa, comparar em sessão equivalente na Empresa e verificar a persistência oficial de cabeçalho e itens. Excluir Clientes do inventário Base44.
+- **Migração:** reaproveitar o manifesto do original na VPS. Registrar arquivo conferido, restauração, conciliação e carga por fonte e modalidade. Acesso privado não comprovado neste executor. O aceite da HML precede a promoção dos mesmos bytes à VPS final.

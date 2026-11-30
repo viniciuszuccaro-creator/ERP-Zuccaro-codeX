@@ -1,3 +1,8 @@
+
+## Nuvem — checkpoint de 30/11/2026
+
+Nuvem assumiu a revisão da PR #601 e o inventário visual. O job frontend falhou na suíte de testes do SHA `11c22887`; HML reconfirmada em `a8de719c`. Próximo: validar Cadastros na candidata e repetir com perfil autenticado em HML.
+
 ## PR #601: revisão dos recortes no SHA exato
 
 - HEAD remoto `11c22887` conferido e buscado sem checkout. Conector não retornou CI de PR para esse SHA; não equivale a falha ou CI verde. Diff da PR também aponta duas linhas vazias no EOF em testes de Comercial e Dashboard.
