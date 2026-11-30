@@ -14,6 +14,10 @@ import {
 } from "@/components/dashboard/dashboardPedidoResumoClient";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";\n`, '');
   restoreCountHunk('export default function Dashboard({ aggregateOverride = null } = {}) {', 'export default function Dashboard() {');
+  restoreCountHunk(
+    '  const { empresaAtual, estaNoGrupo, grupoAtual, empresasDoGrupo, filterInContext, getFiltroContexto, alternarContexto, createInContext, isLoading: loadingContexto = false } = useContextoVisual();',
+    '  const { empresaAtual, estaNoGrupo, grupoAtual, empresasDoGrupo, filterInContext, getFiltroContexto, alternarContexto, createInContext } = useContextoVisual();',
+  );
   restoreCountHunk(`  const canSeeCadastros = hasPermission('Cadastros', null, 'ver') || hasPermission('Cadastros', null, 'visualizar');
   const canSeeRelatorios = hasPermission('Relatorios', null, 'ver') || hasPermission('Relatorios', null, 'visualizar') || hasPermission('Relatórios', null, 'ver');\n`, '');
   restoreCountHunk(`  const [httpSessionEpoch, setHttpSessionEpoch] = useState(0);
@@ -755,6 +759,7 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       <DashboardExecutiveTopSection
         estaNoGrupo={estaNoGrupo}
         hasContextoAtivo={hasContextoAtivo}
+        isLoadingContexto={Boolean(loadingContexto || (erpHttpSession?.token && !hasAlignedHttpSession && hasContextoAtivo))}
         groupId={groupId}
         empresaId={empresaId}
         grupoAtual={grupoAtual}

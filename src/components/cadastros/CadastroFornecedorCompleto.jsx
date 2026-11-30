@@ -263,7 +263,6 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     },
     onSuccess: () => {
       if (!isFormScopeCurrent()) return;
-      setSaveError(null);
       queryClient.invalidateQueries({ queryKey: ['fornecedores'] });
       toast({ title: `✅ Fornecedor ${formData?.id ? 'atualizado' : 'criado'} com sucesso!` });
       if (onSuccess) onSuccess();
@@ -272,11 +271,9 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     },
     onError: (error) => {
       if (!isFormScopeCurrent()) return;
-      const message = error?.message || "Falha ao salvar fornecedor.";
-      setSaveError(message);
       toast({ 
         title: "❌ Erro ao salvar fornecedor", 
-        description: message,
+        description: error.message,
         variant: "destructive"
       });
     }
@@ -400,6 +397,8 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     }
   };
 
+  const displayedSaveError = saveError || (saveMutation.isError ? (saveMutation.error?.message || "Falha ao salvar fornecedor.") : null);
+
   const content = (
     <>
       <div className="border-b pb-4 px-6 pt-6 flex-shrink-0 bg-white sticky top-0 z-10">
@@ -486,14 +485,14 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
             <span>Modo somente leitura: seu perfil pode visualizar este fornecedor, mas não possui permissão para alterar dados.</span>
           </div>
         )}
-        {saveError && (
+        {displayedSaveError && (
           <div
             className="mt-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
             role="alert"
             data-fornecedor-save-error="true"
           >
             <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" aria-hidden />
-            <span>Não foi possível salvar o fornecedor: {saveError}</span>
+            <span>Não foi possível salvar o fornecedor: {displayedSaveError}</span>
           </div>
         )}
       </div>

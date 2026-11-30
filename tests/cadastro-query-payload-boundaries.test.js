@@ -728,6 +728,145 @@ function clienteContactPresenceRemainder(source) {
     '      documentos: record.documentos || [],');
 }
 
+function fornecedorLegacyAndReadOnlyRemainder(source) {
+  source = once(source, '  PowerOff,\n  Lock,\n  AlertCircle\n} from "lucide-react";', '  PowerOff\n} from "lucide-react";');
+  source = once(source, '  const [saveError, setSaveError] = useState(null);\n\n  const [formData', '\n  const [formData');
+  source = once(
+    source,
+    '    nome_fantasia: "",\n    codigo_legado: "",\n    source_system: "",\n    legacy_id: "",\n    migration_batch: "",\n    tipo_pessoa:',
+    '    nome_fantasia: "",\n    tipo_pessoa:',
+  );
+  source = once(
+    source,
+    '      nome_fantasia: "",\n      codigo_legado: "",\n      source_system: "",\n      legacy_id: "",\n      migration_batch: "",\n      tipo_pessoa:',
+    '      nome_fantasia: "",\n      tipo_pessoa:',
+  );
+  source = once(
+    source,
+    '      ...record,\n      codigo_legado: record.codigo_legado != null ? String(record.codigo_legado) : "",\n      avaliacoes: record.avaliacoes || [],',
+    '      ...record,\n      avaliacoes: record.avaliacoes || [],',
+  );
+  source = once(
+    source,
+    `  useEffect(() => {
+    setSaveError(null);
+  }, [fornecedorBoundId]);
+
+  const isReadOnlyMode = fornecedorBoundId ? !podeEditar : !podeCriar;
+  const isLegacyImported = Boolean(
+    (fornecedor?.source_system || formData.source_system)
+    && (fornecedor?.codigo_legado || formData.codigo_legado || fornecedor?.legacy_id || formData.legacy_id)
+  );
+
+  const buildPayload`,
+    '  const buildPayload',
+  );
+  source = once(
+    source,
+    `    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);
+    const codigoLegadoPreservado = isLegacyImported && fornecedor?.codigo_legado != null
+      ? String(fornecedor.codigo_legado)
+      : (data.codigo_legado != null && String(data.codigo_legado).trim() !== ""
+        ? String(data.codigo_legado).replace(/[<>]/g, "").slice(0, 60).trim()
+        : undefined);
+    const payload = {`,
+    '    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);\n    const payload = {',
+  );
+  source = once(
+    source,
+    `    nome_fantasia: sanitizeText(data.nome_fantasia, 180),
+    ...(codigoLegadoPreservado !== undefined ? { codigo_legado: codigoLegadoPreservado } : {}),
+    ...(isLegacyImported && fornecedor?.source_system ? { source_system: fornecedor.source_system } : {}),
+    ...(isLegacyImported && fornecedor?.legacy_id ? { legacy_id: fornecedor.legacy_id } : {}),
+    ...(isLegacyImported && fornecedor?.migration_batch ? { migration_batch: fornecedor.migration_batch } : {}),
+    tipo_pessoa:`,
+    '    nome_fantasia: sanitizeText(data.nome_fantasia, 180),\n    tipo_pessoa:',
+  );
+  source = once(
+    source,
+    `  const handleSave = () => {
+    setSaveError(null);
+    try { assertFormScopeCurrent(); }
+    catch (error) {
+      setSaveError(error.message);
+      toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' });
+      return;
+    }
+    try {
+      const payload = buildPayload(formData);
+      saveMutation.mutate(payload);
+    } catch (error) {
+      const message = error?.message || "Dados inválidos no cadastro do fornecedor.";
+      setSaveError(message);
+      toast({ title: "❌ Erro ao validar fornecedor", description: message, variant: "destructive" });
+    }
+  };`,
+    `  const handleSave = () => {
+    try { assertFormScopeCurrent(); }
+    catch (error) { toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' }); return; }
+    saveMutation.mutate(buildPayload(formData));
+  };`,
+  );
+  source = once(source, '  const displayedSaveError = saveError || (saveMutation.isError ? (saveMutation.error?.message || "Falha ao salvar fornecedor.") : null);\n\n  const content = (', '  const content = (');
+  source = once(source, '              {fornecedorBoundId && (\n                <div className="flex flex-wrap items-center gap-2 mt-2">', '              {fornecedorBoundId && (\n                <div className="flex items-center gap-2 mt-2">');
+  source = once(
+    source,
+    `                  {formData.codigo_legado ? (
+                    <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-300 font-mono text-xs" data-fornecedor-codigo-legado={String(formData.codigo_legado)}>
+                      Legado: {String(formData.codigo_legado)}
+                    </Badge>
+                  ) : null}
+                  <span className="text-sm text-slate-600">{formData.cnpj || formData.cpf_cnpj}</span>`,
+    '                  <span className="text-sm text-slate-600">{formData.cnpj}</span>',
+  );
+  source = once(
+    source,
+    `        {isReadOnlyMode && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            role="status"
+            data-fornecedor-readonly="true"
+          >
+            <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden />
+            <span>Modo somente leitura: seu perfil pode visualizar este fornecedor, mas não possui permissão para alterar dados.</span>
+          </div>
+        )}
+        {displayedSaveError && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+            role="alert"
+            data-fornecedor-save-error="true"
+          >
+            <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" aria-hidden />
+            <span>Não foi possível salvar o fornecedor: {displayedSaveError}</span>
+          </div>
+        )}
+      </div>`,
+    '      </div>',
+  );
+  source = once(
+    source,
+    '          <div className="px-6 pb-6">\n            <fieldset disabled={isReadOnlyMode || saveMutation.isPending} className="min-w-0 border-0 p-0 m-0">\n            <TabsContent value="dados-gerais"',
+    '          <div className="px-6 pb-6">\n            <TabsContent value="dados-gerais"',
+  );
+  source = once(
+    source,
+    '                canEditDocument={podeEditarDocumento && !isReadOnlyMode}\n                isLegacyImported={isLegacyImported}',
+    '                canEditDocument={podeEditarDocumento}',
+  );
+  source = once(
+    source,
+    '                canEditRg={podeEditarRg && !isReadOnlyMode}\n                canEditSimplesNacional={podeEditarSimplesNacional && !isReadOnlyMode}\n                canEditBankData={podeEditarDadosBancarios && !isReadOnlyMode}',
+    '                canEditRg={podeEditarRg}\n                canEditSimplesNacional={podeEditarSimplesNacional}\n                canEditBankData={podeEditarDadosBancarios}',
+  );
+  source = once(
+    source,
+    '                canEditContact={podeEditarContato && !isReadOnlyMode}\n                canEditBilling={podeEditarEnderecoCobranca && !isReadOnlyMode}\n              />\n            </TabsContent>\n            </fieldset>',
+    '                canEditContact={podeEditarContato}\n                canEditBilling={podeEditarEnderecoCobranca}\n              />\n            </TabsContent>',
+  );
+  return source;
+}
+
 // previousHash: stage48 + P1 reopen + boundId coorte (#353 Banco/Cargo/+; switch-reject).
 const forms = [
   ['CadastroClienteCompleto', 'cliente', 'Cliente', 'ca11c17b05ad058b0b490214694da82c2c9aa73ba978732ab4fa7905a43412a3'], // #591 contatos[] MASTER (a) + cadastral≠entrega
@@ -740,6 +879,7 @@ for (const [name, recordKey, entity, previousHash] of forms) {
     let source = once(read(path), '    /** @param {Record<string, unknown>} data */\n    mutationFn: async (data) => {', '    mutationFn: async (data) => {');
     if (name === 'CadastroClienteCompleto') source = once(source, 'default: m.default }', 'default: m.default || m.TimelineCliente }');
     if (name === 'CadastroClienteCompleto') source = clienteContactPresenceRemainder(source);
+    if (name === 'CadastroFornecedorCompleto') source = fornecedorLegacyAndReadOnlyRemainder(source);
     assert.match(source, /useCadastroReopenOnIdentity/);
     assert.equal(createHash('sha256').update(source).digest('hex'), previousHash);
   });
