@@ -1,3 +1,9 @@
+## Recebíveis: sinais de modalidade e risco de dupla contagem na EMP03
+
+- Entre 238.790 duplicatas, 7.130 não têm data de baixa. Nenhuma das 7.130 encontrou modalidade explícita em ClientesDuplicatasFormasRecbto por pedido + sequência. Banco e número bancário positivo aparecem em 1.164 desse grupo: indício, não prova de boleto. Seis títulos encontraram sete eventos de retirada de baixa ou exclusão pela chave pedido + sequência + nota.
+- Cartão: 367 das 78.634 parcelas não têm data de baixa; 319 compartilham pedido + cliente com duplicatas e uma das 367 está marcada para exclusão. Não somar saldo de cliente e recebível de operadora por essa correspondência ampla. Borderô traz modalidades nos eventos de recebimento, mas não classifica automaticamente a carteira em aberto.
+- Próximo: conferir modalidade em relatório nativo ou vínculo bancário inequívoco, validar data de corte, conciliar eventos e deduplicar cartão antes de calcular saldos. Data civil de detecção das 59 pendências é 16/07/2026, não data de corte nem âncora direta da data de emissão. Novo complemento de Clientes ainda sem ensaio. Leitor isolado desligado, sem escrita na HML ou operacional.
+
 ## Recebíveis: vínculo fiscal EMP01 e EMP02
 
 - Chave estrita nota + pedido + cliente: EMP01 3.353/141.963 vinculados (3.268 código 1, 85 código 3); EMP02 381/7.901 (código 2). Nota + cliente não adicionou casos nessas bases; na EMP03 retornou nove candidatos e 18 com múltiplas notas, ainda sem promoção.
