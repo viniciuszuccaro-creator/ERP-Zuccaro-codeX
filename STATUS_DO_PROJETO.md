@@ -1,3 +1,8 @@
+## Clientes: pacote IE separado, aguardando aprovação (30/11)
+
+- **Decisão pendente:** manifesto privado IE-only `03994dc8`, 1.217 bytes, um cliente existente do Grupo CPA no schema `hml344_cpa_20261104` de `hml344_restore_20261104`. Sem e-mail, DDL, grants, novo cliente, alteração de estado ou deploy. Revalidar fingerprint, backup e destino no ato; executar só pela operação canônica e preservar replay/auditoria/reversão.
+- **Pré-validação em leitura:** código literal, escopo, IE anterior e versão do cadastro conferem; guard efetivo permite editar/importar e ACL necessária já existe. Backup `hml-20261130T114443Z-4a10a720`, previamente restaurado, 47.790.080 bytes; SHA-256 relido e igual na VPS e no HD externo. Nenhuma escrita na HML ou no operacional.
+
 ## Clientes: prova canônica de IE concluída no clone (30/11)
 
 - **Próxima ação:** separar a IE do e-mail no pacote para decisão. Para a IE, revalidar proteção de backup atual, identidade do destino, ACL efetiva e prova da fonte antes de solicitar escrita na HML. Para e-mail, ainda falta operação escalar com CAS e auditoria; não usar PATCH genérico.
