@@ -1,3 +1,8 @@
+## Clientes: ensaio canônico da IE bloqueou no replay (30/11)
+
+- **Próxima ação:** reproduzir a divergência do fingerprint pós-commit com snapshots sanitizados e revisar sua serialização/normalização. Manter o manifesto fora de escrita HML; não substituir o CAS por PATCH genérico. Validar replay, reversão e auditoria antes do gate de carga.
+- **Executado:** no PostgreSQL restaurado e sem rede, o serviço canônico do pacote `a8de719c` aplicou a IE do manifesto privado `2d6241c1` com papel de ensaio sem superusuário/BYPASSRLS. Um evento de aplicação ficou visível. A IE atual coincide com o valor no recibo, mas o fingerprint da releitura não coincide com o fingerprint auditado. Replay e reversão retornaram `LEGACY_ENRICHMENT_CONFLICT`; não forçar. Clone parado, IE de ensaio permanece apenas no clone. E-mail não ensaiado. Sem deploy, grants reais ou escrita na HML/operacional.
+
 ## Clientes: pré-validação pelo contrato da API (30/11)
 
 - **Próxima ação:** ensaiar o único registro no clone pelo serviço canônico, com papel restrito, auditoria e CAS. Reusar a operação específica de IE; o PATCH genérico aplica `expectedVersion` somente ao substituir contatos, portanto não serve como CAS do e-mail escalar.
