@@ -148,6 +148,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           const headerPeriodBadge = rootEl.querySelector('[data-dashboard-period-range]');
           const stripFatGrupo = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
           const stripCliGrupo = rootEl.querySelector('[data-kpi-key="clientes_canonico"]');
+          const execSepBlock = rootEl.querySelector('[data-block="dashboard-executive-separation"]');
           const finSepBlock = rootEl.querySelector('[data-block="dashboard-financial-separation"]');
           results.grupo = {
             bannerScope: bannerGrupo?.getAttribute('data-scope-type'),
@@ -160,6 +161,11 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             faturamentoDrillDown: stripFatGrupo?.getAttribute('data-drilldown-url'),
             clientesState: stripCliGrupo?.getAttribute('data-indicator-state'),
             clientesText: stripCliGrupo?.textContent || '',
+            executiveSeparationDomains: execSepBlock
+              ? Array.from(execSepBlock.querySelectorAll('[data-executive-domain]')).map((el) => el.getAttribute('data-executive-domain'))
+              : [],
+            executiveNfeDrillDown: execSepBlock?.querySelector('[data-executive-domain="faturamento_nfe"]')?.getAttribute('data-drilldown-url') || '',
+            executiveRecebDrillDown: execSepBlock?.querySelector('[data-executive-domain="recebimentos"]')?.getAttribute('data-drilldown-url') || '',
             financialCardsCount: finSepBlock ? finSepBlock.querySelectorAll('[data-financial-card]').length : 0,
             financialDomains: finSepBlock
               ? Array.from(finSepBlock.querySelectorAll('[data-financial-card]')).map((el) => el.getAttribute('data-financial-card'))
@@ -171,8 +177,9 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           await wait(() => String(window.__lastLocation || '').startsWith('/Relatorios?'), 'drilldown navigation');
           results.drillDownLocation = window.__lastLocation;
 
-          // 2) Troca de contexto para Empresa CPA
-          window.__rerender({
+          // 2) Troca de contexto para Empresa CPA + preservação de período na ida ao Relatório e volta ao Dashboard
+          window.localStorage.setItem('dashboard_periodo', 'trimestre');
+          const cpaScenario = {
             contexto: 'empresa',
             grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
             empresaAtual: { id: 'emp-cpa', group_id: 'grp-cpa', nome_fantasia: 'CPA Matriz' },
@@ -187,17 +194,35 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
               Pedido: [{ id: 'p1', status: 'Faturado', valor_total: 12000, data_pedido: new Date().toISOString() }],
               ContaReceber: [], ContaPagar: [], Produto: [], Entrega: [], OrdemProducao: [], Oportunidade: [],
             },
-          });
+          };
+          window.__rerender(cpaScenario);
 
           await wait(() => {
             const b = rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]');
             return b && b.getAttribute('data-scope-type') === 'empresa' && b.textContent.includes('CPA Matriz');
           }, 'empresa CPA');
 
+          const cpaVendasCard = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
+          const cpaDrillDownBefore = cpaVendasCard?.getAttribute('data-drilldown-url') || '';
+          cpaVendasCard.click();
+          await wait(() => String(window.__lastLocation || '').includes('periodo=trimestre'), 'cpa drilldown trimestre');
+          const cpaReportLocation = window.__lastLocation;
+
+          // Volta para /Dashboard: deve preservar periodo=trimestre e contexto emp-cpa
+          window.__rerender(cpaScenario);
+          await wait(() => {
+            const b = rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]');
+            return b && b.getAttribute('data-scope-type') === 'empresa' && b.textContent.includes('CPA Matriz');
+          }, 'volta dashboard preserva filtros');
+
           results.cpa = {
             bannerScope: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.getAttribute('data-scope-type'),
-            drillDown: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-drilldown-url'),
+            drillDown: cpaDrillDownBefore,
+            reportLocation: cpaReportLocation,
+            preservedDrillDownAfterReturn: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-drilldown-url') || '',
+            preservedPeriodBadge: rootEl.querySelector('[data-dashboard-period-range]')?.getAttribute('data-dashboard-period-range') || '',
           };
+          window.localStorage.setItem('dashboard_periodo', 'mes');
 
           // 3) Troca de contexto para Empresa 3Z com zero confirmado em vendas e clientes
           window.__rerender({
@@ -864,6 +889,9 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.grupo.headerPeriodRange, /^\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/);
     assert.equal(res.grupo.faturamentoState, "ok");
     assert.match(res.grupo.faturamentoLabel, /Valor de Pedidos/);
+    assert.deepEqual(res.grupo.executiveSeparationDomains, ["valor_pedidos", "faturamento_nfe", "recebimentos"]);
+    assert.match(res.grupo.executiveNfeDrillDown, /tab=fiscal.*scopeType=grupo/);
+    assert.match(res.grupo.executiveRecebDrillDown, /tab=financeiro.*scopeType=grupo/);
     assert.equal(res.grupo.financialCardsCount, 5);
     assert.deepEqual(res.grupo.financialDomains, ["valor_pedidos", "faturamento_nfe", "titulos_receber", "titulos_pagar", "recebimentos"]);
     assert.equal(res.grupo.clientesState, "ok");
@@ -872,9 +900,13 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.grupo.faturamentoDrillDown, /scopeType=grupo/);
     assert.match(res.drillDownLocation, /^\/Relatorios\?.*tab=vendas.*group_id=grp-cpa/);
 
-    // Troca para Empresa CPA
+    // Troca para Empresa CPA + ida a /Relatorios e volta preservando periodo=trimestre e contexto
     assert.equal(res.cpa.bannerScope, "empresa");
     assert.match(res.cpa.drillDown, /empresa_id=emp-cpa/);
+    assert.match(res.cpa.drillDown, /periodo=trimestre/);
+    assert.match(res.cpa.reportLocation, /^\/Relatorios\?.*periodo=trimestre.*empresa_id=emp-cpa/);
+    assert.match(res.cpa.preservedDrillDownAfterReturn, /periodo=trimestre/);
+    assert.match(res.cpa.preservedDrillDownAfterReturn, /empresa_id=emp-cpa/);
 
     // Troca para Empresa 3Z + zero confirmado
     assert.match(res.empresa3z.bannerText, /3Z Filial/);
