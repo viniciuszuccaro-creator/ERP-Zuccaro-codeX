@@ -160,7 +160,11 @@ export default function PedidoTimelineFluxo({
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-sky-950">
           <span>Linha do tempo oficial · {document.numero || document.id}</span>
           <Badge variant="outline" className="text-[10px] border-sky-200 bg-sky-50 text-sky-800">
-            {fluxoTipo === 'producao' ? 'Com Produção' : 'Revenda'}
+            {fluxoTipo === 'producao'
+              ? 'Com Produção'
+              : fluxoTipo === 'revenda'
+                ? 'Revenda'
+                : 'Itens não carregados'}
           </Badge>
           {empresaResponsavelNome && (
             <Badge

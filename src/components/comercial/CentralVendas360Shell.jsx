@@ -319,11 +319,12 @@ export default function CentralVendas360Shell({
       setFinanceiroSnapshotsByPedido({});
       const current = readErpHttpSession();
       const expected = scopeLiveRef.current;
+      const norm = (value) => String(value || '').trim();
       const scopeChanged = !current?.token
-        || (expected.sessionIdentity && current.token !== expected.sessionIdentity)
-        || (expected.groupId && current.groupId && current.groupId !== expected.groupId)
-        || (expected.empresaId && current.empresaId && current.empresaId !== expected.empresaId)
-        || (expected.actorId && current.actorId && current.actorId !== expected.actorId);
+        || (norm(expected.sessionIdentity) && norm(current.token) !== norm(expected.sessionIdentity))
+        || norm(current.groupId) !== norm(expected.groupId)
+        || norm(current.empresaId) !== norm(expected.empresaId)
+        || (norm(expected.actorId) && norm(current.actorId) !== norm(expected.actorId));
       if (scopeChanged) {
         const nextEpoch = selectionEpochRef.current + 1;
         selectionEpochRef.current = nextEpoch;

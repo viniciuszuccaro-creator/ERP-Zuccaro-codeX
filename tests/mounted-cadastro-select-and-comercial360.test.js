@@ -1667,7 +1667,20 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           out.revShellAfterClose = readShellState();
           out.revFocusRestored = document.activeElement?.getAttribute?.("data-row-id") || null;
 
-          // Troca de contexto HTTP (CPA -> 3Z) -> purga snapshot financeiro e selecao fail-closed no shell
+          // Reabrir detalhe via Enter deve limpar o cache financeiro do shell junto com o detalhe (sem divergencia quitado vs parcela_planejada)
+          document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+          await wait(() => Boolean(readShellState().detail), "reopen rev detail via Enter");
+          out.revReopenSync = readShellState();
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await wait(() => !readShellState().detail, "close reopened rev detail");
+
+          // Troca de contexto HTTP Empresa -> Grupo (empresaId '') com props congeladas no shell deve limpar selecao
+          __setSession({ groupId: "grp-cpa", empresaId: "", actorId: "actor-sintetico", token: "tok-shell-360" });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          await wait(() => !readShellState().compact, "shell cleared on Empresa -> Grupo HTTP_CONTEXT_CHANGED");
+          out.afterGrupoSwitch = readShellState();
+
+          // Restaura sessao de empresa para validar tambem CPA -> 3Z
           __setSession({ groupId: "grp-cpa", empresaId: "emp-3z", actorId: "actor-sintetico", token: "tok-shell-360-z" });
           window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
           await wait(() => !readShellState().compact, "shell cleared on HTTP_CONTEXT_CHANGED");
@@ -1912,7 +1925,12 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
     assert.equal(out.revShellAfterClose.compact.financeiroEstado, "quitado");
     assert.equal(out.revFocusRestored, "ped-rev-001");
 
-    // 4) Troca de contexto HTTP (CPA -> 3Z) purga selecao e snapshot financeiro fail-closed
+    // 3b) Reabrir o detalhe descarta cache financeiro do shell junto ao detalhe (sem divergência quitado vs parcela_planejada)
+    assert.equal(out.revReopenSync.detail.financeiroEstado, "parcela_planejada");
+    assert.equal(out.revReopenSync.compact.financeiroEstado, "parcela_planejada");
+
+    // 4) Troca de contexto HTTP (Empresa -> Grupo e CPA -> 3Z) purga selecao e snapshot financeiro fail-closed
+    assert.equal(out.afterGrupoSwitch.compact, null);
     assert.equal(out.afterContextChange.compact, null);
 
     t.diagnostic("Mounted Chrome CentralVendas360Shell full Revenda + Producao + Bugbot #1 propagation passed");

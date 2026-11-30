@@ -656,3 +656,46 @@ test("Bugbot PR #601: CANCELADO marca Aprovação como cancelado, local_entrega 
   assert.doesNotMatch(finItem.targetHref, /pedido_id=orc-uuid-999/, "fila_financeiro não pode enviar UUID de orçamento como pedido_id");
 });
 
+test("Bugbot PR #601: linha da lista sem itens hidratados não fabrica Revenda e respeita sinalização de produção", () => {
+  const allowAll = () => true;
+
+  // Pedido PRONTO_ENTREGA sem itens carregados e sem flag explícita -> indefinido (jamais fabrica Revenda/N/A)
+  const unhydrated = resolvePedidoFluxoSummary({
+    document: { id: "ped-no-items", numero: "PED-NO-ITEMS", status: "PRONTO_ENTREGA", tipo_operacao: "ENTREGA", condicao_pagamento_id: "cp-1", cliente_local_id: "loc-1" },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  assert.equal(unhydrated.fluxoTipo, "indefinido");
+  const prodStageUnhydrated = unhydrated.stages.find((s) => s.key === "producao");
+  assert.notEqual(prodStageUnhydrated?.status, "nao_aplicavel");
+  assert.equal(prodStageUnhydrated?.badgeLabel, "Itens pendentes");
+  assert.equal(unhydrated.etapaAtual?.key, "expedicao");
+
+  // Pedido PRONTO_ENTREGA sem itens mas com flag requer_producao: true -> producao concluida
+  const explicitProd = resolvePedidoFluxoSummary({
+    document: { id: "ped-flag-prod", numero: "PED-FLAG-PROD", status: "PRONTO_ENTREGA", requer_producao: true },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  assert.equal(explicitProd.fluxoTipo, "producao");
+  assert.equal(explicitProd.stages.find((s) => s.key === "producao")?.status, "concluido");
+
+  // Pedido PRONTO_ENTREGA sem itens mas com flag requer_producao: false -> revenda (N/A)
+  const explicitRev = resolvePedidoFluxoSummary({
+    document: { id: "ped-flag-rev", numero: "PED-FLAG-REV", status: "PRONTO_ENTREGA", requer_producao: false },
+    kind: "pedido",
+    groupId: "grp-1",
+    empresaId: "emp-1",
+    scopeType: "empresa",
+    hasPermission: allowAll,
+  });
+  assert.equal(explicitRev.fluxoTipo, "revenda");
+  assert.equal(explicitRev.stages.find((s) => s.key === "producao")?.status, "nao_aplicavel");
+});
+

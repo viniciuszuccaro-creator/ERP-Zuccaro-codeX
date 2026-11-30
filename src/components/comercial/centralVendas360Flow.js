@@ -630,6 +630,33 @@ export function resolvePedidoFinanceiroStage({
   };
 }
 
+const resolvePedidoProducaoState = (document, status) => {
+  if (Array.isArray(document?.itens)) {
+    const hasProd = document.itens.some(
+      (it) => Boolean(it?.requer_producao) || /corte|dobra|armado/i.test(String(it?.tipo || '')),
+    );
+    return hasProd ? 'producao' : 'revenda';
+  }
+  if (
+    status === 'EM_PRODUCAO'
+    || document?.requer_producao === true
+    || document?.tem_producao === true
+    || document?.possui_producao === true
+    || Boolean(document?.ordem_producao_id)
+    || (Array.isArray(document?.ordens_producao) && document.ordens_producao.length > 0)
+  ) {
+    return 'producao';
+  }
+  if (
+    document?.requer_producao === false
+    || document?.tem_producao === false
+    || document?.possui_producao === false
+  ) {
+    return 'revenda';
+  }
+  return 'indefinido';
+};
+
 /**
  * Monta a linha do tempo oficial de 8 etapas ligando:
  * Orçamento -> Pedido -> Aprovação -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
@@ -649,9 +676,8 @@ export function buildPedidoFluxoTimeline({
   const isCancelado = status === 'CANCELADO';
   const isOrcamento = kind === 'orcamento';
   const hasOrcamentoOrigem = Boolean(isOrcamento || document?.orcamento_id);
-  const requerProducao = Array.isArray(document?.itens)
-    ? document.itens.some((it) => Boolean(it?.requer_producao) || /corte|dobra|armado/i.test(String(it?.tipo || '')))
-    : status === 'EM_PRODUCAO';
+  const producaoState = resolvePedidoProducaoState(document, status);
+  const requerProducao = producaoState === 'producao';
   const isRetirada = String(document?.tipo_operacao || '').toUpperCase() === 'RETIRADA';
   const hasNotaFiscal = Boolean(document?.nota_fiscal_id || document?.numero_nfe);
 
@@ -757,14 +783,19 @@ export function buildPedidoFluxoTimeline({
       key: 'producao',
       label: 'Produção',
       moduleLabel: 'Produção',
-      status: isOrcamento
-        ? (requerProducao ? 'pendente' : 'nao_aplicavel')
-        : stageStatus(3, rank >= 4 && requerProducao, !requerProducao),
+      status: producaoState === 'indefinido'
+        ? 'pendente'
+        : isOrcamento
+          ? (requerProducao ? 'pendente' : 'nao_aplicavel')
+          : stageStatus(3, rank >= 4 && requerProducao, !requerProducao),
+      badgeLabel: producaoState === 'indefinido' ? 'Itens pendentes' : undefined,
       allowed: hasContext && permProducao,
       href: buildOfficialStageHref('/Producao', baseCtx),
-      hint: requerProducao
-        ? 'Itens com corte/dobra ou fabricação (OP oficial)'
-        : 'Revenda (sem OP) — segue direto para Expedição/Faturamento',
+      hint: producaoState === 'indefinido'
+        ? 'Itens não hidratados neste resumo — abra o documento para confirmar se requer Produção ou Revenda'
+        : requerProducao
+          ? 'Itens com corte/dobra ou fabricação (OP oficial)'
+          : 'Revenda (sem OP) — segue direto para Expedição/Faturamento',
     },
     {
       key: 'expedicao',
@@ -846,10 +877,7 @@ export function resolvePedidoFluxoSummary({
   });
   const status = String(document?.status || '').toUpperCase();
   const isCancelado = status === 'CANCELADO';
-  const requerProducao = Array.isArray(document?.itens)
-    ? document.itens.some((it) => Boolean(it?.requer_producao) || /corte|dobra|armado/i.test(String(it?.tipo || '')))
-    : status === 'EM_PRODUCAO';
-  const fluxoTipo = requerProducao ? 'producao' : 'revenda';
+  const fluxoTipo = resolvePedidoProducaoState(document, status);
 
   const pendenciasParametrizacao = [];
   if (document?.id && !document.condicao_pagamento_id) {
