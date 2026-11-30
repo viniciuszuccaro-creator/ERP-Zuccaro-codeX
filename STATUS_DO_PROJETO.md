@@ -1,3 +1,9 @@
+## Clientes: triagem dos 4.275 ativos em revisão (30/11)
+
+- **Origem EXETPS e validador do backend:** 4.253 pendências estruturais + quatro documentos inválidos continuam sem CPF/CNPJ válido; 18 têm documento válido repetido na origem. Zero correções assistidas gravadas e zero candidatos com documento válido único na fonte e ausente nos mestres. Nenhuma promoção.
+- **Fonte fiscal alternativa ensaiada:** no leitor SQL da cópia EMP03, sem rede/portas e base READ_ONLY, `NotaFiscalSaidasDadosClientes` cruzada por `NRPEDIDO` com notas/pedidos apenas quando a chave apontava para um único código de cliente. Para os 4.275, nenhum resultado com candidato documental no formato buscado. Leitor desligado. Não é prova de ausência nas demais empresas ou em vínculos sem número de pedido.
+- **Próxima ação:** avaliar EMP01, EMP02, EMP04 e EMP05 ou outra fonte com identidade comprovada, sem usar CPF de cônjuge ou dados de entrega como documento mestre. Manter o pacote `bfc22dee` e a IE `03994dc8` aguardando decisões explícitas; nenhum dado, acesso ou operacional alterado.
+
 ## Clientes: executor exato da HML comprovado no clone (30/11)
 
 - **Ensaio do SHA `1aca05e8`, sem modificar o arquivo:** backup verificado restaurado em banco de mesmo nome, dentro do PostgreSQL isolado, sem rede/portas e sem caminho de dados em comum com a HML. Configuração sintética e papel restrito; a leitura inicial do perfil foi reproduzida com policy limitada no clone. Nenhuma credencial real foi montada.
