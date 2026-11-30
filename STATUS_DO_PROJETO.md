@@ -138,6 +138,27 @@
 - **Validação completa (dados 100% sintéticos — não substitui homologação real em HML `a305a143`):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.105/3.105 PASS (0 FAIL, 0 SKIP)** (inclui prova montada em Chrome real de `PedidoTitulosHttp` + `PedidoTimelineFluxo` + `createHttpApiClient` sobre os 8 cenários do contrato `b618`, `Dashboard` e `Cadastros` + `Layout` + `AcoesRapidasGlobal`), `npm run typecheck` PASS (0 erros), `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` PASS. Capturas sanitizadas com dados sintéticos anexadas na PR #601 (`comercial360-timeline-financeira-20261129.png` e `dashboard-separacao-oficial-20261129.png`).
 - **Dependências de API (Codex):** agregados oficiais do período para Financeiro (Faturamento NF-e, Contas a Receber, Contas a Pagar, Inadimplência, Fluxo de Caixa, Recebimentos), Estoque, Produção e Expedição; eventos oficiais de estorno de recebimento quando expostos pelo backend (não inventados pelo resumo de saldo).
 - **Próxima tarefa independente autorizada (frontend):** evoluir a tela existente de **Financeiro** (`/Financeiro`: leitura de `pedido_id`/`parcela`/`conta_receber_id` vindos do Comercial 360, estados fail-closed vazio/parcial/erro/sem acesso, busca/filtros por Empresa/período/status e prova montada em Chrome real com dados sintéticos).
+## Cadastros: retomada de Produtos depende de sessão renovada (30/11)
+
+- **HML `a8de719c` reconfirmada:** DOM do botão específico `Cadastros.Produto.abrir` mostrou texto Abrir e atributo nativo disabled, não o substituto Acesso negado do Button. O seletor da sessão antiga listava somente Grupo CPA; recarga levou ao login. Não inferir a causa da negativa em sessão renovada. Próximo: proprietário entrar novamente e comparar Grupo/CPA/3Z, contexto no card e GET autenticado; sem alterar permissões.
+- **PR #601:** HEAD `cebadfd2`, com ajustes de Histórico/Comercial e estabilização do teste de Cadastros documentados. Consulta ao GitHub não retornou execução de PR no SHA exato. Sem integração ou deploy; operação intacta.
+
+## Clientes: histórico EXETPS sem evidência documental direta (30/11)
+
+- **Consulta em cópia READ_ONLY, sem rede:** `ClientesHistoricoAjustes` encontrou 6.743 eventos para todos os 4.275 códigos ativos da fila. Zero tipo de alteração identificado por CPF/CNPJ/CGC, inclusive busca por rótulo parcial, e zero evento com tipo explícito e valor em formato candidato. `ClientesRevisaoCadastro`: zero linha para o recorte. Não reaproveitar valores de texto livre como documento.
+- **Próxima ação:** sem nova fonte com identidade comprovada, preservar fila e avançar em outra frente. O candidato fiscal único já tem pacote independente `a3710bc5` aguardando aprovação. O leitor reutilizado também contém cópias READ_ONLY de EMP01–EMP05; consultar essas antes de materializar pares novamente. Leitor desligado; nenhuma escrita ou transferência.
+
+## Clientes: reconciliação dos 18 documentos repetidos (30/11)
+
+- **Sobreposição comprovada:** os 16 candidatos em colisão no recorte fiscal fazem parte dos 18 já marcados como `DOCUMENTO_REPETIDO_FONTE`, não são casos adicionais. Os 16 usam seis CNPJs; 14 têm nome divergente sob outro código e dois têm nome normalizado igual, o que não prova identidade. Em 13 há evidência fiscal e do cadastro de origem; três têm evidência do cadastro de origem.
+- **Dois restantes:** ambos têm um outro código na EXETPS com o mesmo documento e nome divergente. Preservar os 18 em revisão manual, sem mesclar registros. Manifesto privado dos 16 `a589149a`, sem dados pessoais no GitHub.
+- **Decisões independentes continuam pendentes:** proposta documental `a3710bc5`, reativação `bfc22dee` e IE `03994dc8`. Nenhuma escrita ou concessão.
+
+## Clientes: decisão HML da proposta documental única (30/11)
+
+- **Pacote privado `a3710bc5`**, 2.912 bytes, vinculado à evidência `52f4c599` e ao fingerprint lido no banco HML, sem correção anterior. Apenas proposta na fila para um ID do Grupo CPA; sem promoção, escrita em mestre ou deploy.
+- **Delta ensaiado:** a fila tem policy permissiva `ALL`; outra permissiva não limitaria o grant. Em clone limpo, UPDATE temporário só em `correction` com policy `AS RESTRICTIVE` limitada ao ID/Grupo, não arquivado e JSON exato ou NULL. Aplicação e retorno auditados, dois eventos, reexecução sem escrita, postimage divergente e valor fora do pacote rejeitados. Original preservado, zero escrita em mestres.
+- **Próxima ação:** aprovação específica, backup fresco restaurável com cópia externa e nova leitura do destino antes de escrever. Aplicar apenas o delta e a proposta exata, revogar o grant antes de retirar a policy restritiva e conferir ACL final. Nenhuma alteração na HML ou no operacional.
 
 ## Clientes: proposta documental canônica ensaiada (30/11)
 
