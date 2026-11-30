@@ -1,3 +1,9 @@
+## Clientes: retomada integral com checkpoint em audit_logs (30/11)
+
+- **Ensaio sem tabela nova:** PostgreSQL restaurado e isolado, serviço canônico `a8de719c`, executor sob papel restrito de clone. Manifesto `93a8f8dc` em 3 grupos de 500. Cada transação gravou reativações e o recibo de auditoria, com SHA, ordinal, fingerprints e trava transacional. Saída forçada após commit do primeiro grupo; novo processo validou as 500 pós-imagens e reaplicou zero. Grupos 2 e 3 concluídos.
+- **Retorno concluído:** 1.500 reversões protegidas por pós-imagem, 3.000 eventos de clientes, seis recibos de checkpoint e 1.500 inativos ao fim. Clone desligado. Executor privado de ensaio conferido com `bash -n`, SHA `90e7f4e1`. Sem novas tabelas ou privilégios na HML.
+- **Próxima ação:** preparar pacote específico para aplicação na HML, separado do executor que simula a interrupção e reverte no clone. Revalidar ACL/RLS efetiva, proteção restaurável, hashes, escopo e autorização. Preservar referências e não habilitar uso comercial. Não confundir com a aprovação da IE `03994dc8`.
+
 ## Clientes: referências EMP03 e checkpoint na auditoria existente (30/11)
 
 - **Referências comerciais, recorte EMP03:** extrato privado com SHA conferido, 33.844 linhas. Correspondência por código literal do manifesto `93a8f8dc`: 1.497/1.500 clientes encontrados, 2.288 linhas de notas e 6 de pedidos. Os seis clientes dos pedidos já aparecem nas notas. Zero correspondência adicional por normalização numérica. Os três ausentes no recorte não estão comprovadamente sem histórico. Não inferir empresa proprietária, entrega ou abrangência das demais bases.
