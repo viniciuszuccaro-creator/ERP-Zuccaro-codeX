@@ -187,6 +187,12 @@ test("Chrome montado: CadastroFornecedorCompleto (editar, erro preservando rascu
           findSaveBtn().click();
           await wait(() => __getSavedPayloads().length === 1, 'saved payload 1');
           const persisted = __getStoreRecord();
+          const [savedPayload] = __getSavedPayloads();
+          out.savedProvenance = {
+            source_system: savedPayload.source_system,
+            legacy_id: savedPayload.legacy_id,
+            migration_batch: savedPayload.migration_batch,
+          };
           out.savedPayloadLegado = persisted?.codigo_legado;
           out.savedPayloadWhatsapp = persisted?.whatsapp;
 
@@ -349,6 +355,7 @@ test("Chrome montado: CadastroFornecedorCompleto (editar, erro preservando rascu
     });
     assert.match(res.saveErrorText, /503/);
     assert.equal(res.draftPreservedAfterError, true, "Rascunho preservado apos falha de salvamento");
+    assert.deepEqual(res.savedProvenance, { source_system: "erp-legado", legacy_id: "LEG-FOR-000456", migration_batch: "lote-sint-01" });
     assert.equal(res.savedPayloadLegado, "000456", "Payload salvo preserva zeros a esquerda no codigo_legado");
     assert.equal(res.savedPayloadWhatsapp, "(11) 97777-2222");
     assert.equal(res.reopenedLegadoValue, "000456");

@@ -186,8 +186,9 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
       : (data.codigo_legado != null && String(data.codigo_legado).trim() !== ""
         ? String(data.codigo_legado).replace(/[<>]/g, "").slice(0, 60).trim()
         : undefined);
+    const { source_system, legacy_id, migration_batch, ...editableData } = data;
     const payload = {
-    ...data,
+    ...editableData,
     nome: sanitizeText(data.nome, 180),
     razao_social: sanitizeText(data.razao_social, 180),
     nome_fantasia: sanitizeText(data.nome_fantasia, 180),

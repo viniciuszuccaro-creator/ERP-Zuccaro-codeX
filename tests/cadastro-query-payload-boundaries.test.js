@@ -769,8 +769,10 @@ function fornecedorLegacyAndReadOnlyRemainder(source) {
       : (data.codigo_legado != null && String(data.codigo_legado).trim() !== ""
         ? String(data.codigo_legado).replace(/[<>]/g, "").slice(0, 60).trim()
         : undefined);
-    const payload = {`,
-    '    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);\n    const payload = {',
+    const { source_system, legacy_id, migration_batch, ...editableData } = data;
+    const payload = {
+    ...editableData,`,
+    '    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);\n    const payload = {\n    ...data,',
   );
   source = once(
     source,
