@@ -1,6 +1,7 @@
 ## Cadastros: retomada de Produtos depende de sessão renovada (30/11)
 
 - **HML `a8de719c` reconfirmada:** DOM do botão específico `Cadastros.Produto.abrir` mostrou texto Abrir e atributo nativo disabled, não o substituto Acesso negado do Button. O seletor da sessão antiga listava somente Grupo CPA; recarga levou ao login. Não inferir a causa da negativa em sessão renovada. Próximo: proprietário entrar novamente e comparar Grupo/CPA/3Z, contexto no card e GET autenticado; sem alterar permissões.
+- **Contraprova backend da HML, somente leitura:** serviço e repositório compilados, perfil real e papel efetivo. Modo catálogo (o cliente HTTP envia `catalogo=true`): 273 em Grupo/CPA/3Z, duas páginas não sobrepostas de 20 e um teste de busca por código e descrição em cada contexto. Modo padrão com Empresa: zero próprios, esperado; no Grupo, 273. Isto prova consulta/RBAC/RLS, não GET autenticado pelo navegador nem aceite do botão. Nenhuma escrita ou mudança de acesso.
 - **PR #601:** HEAD `cebadfd2`, com ajustes de Histórico/Comercial e estabilização do teste de Cadastros documentados. Consulta ao GitHub não retornou execução de PR no SHA exato. Sem integração ou deploy; operação intacta.
 
 ## Clientes: histórico EXETPS sem evidência documental direta (30/11)
