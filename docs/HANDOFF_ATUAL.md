@@ -1,3 +1,9 @@
+## Clientes: os 17 candidatos fiscais conciliados (30/11)
+
+- **Leitor destravado:** inicializar sem os pares montados, copiar e verificar os arquivos dentro do container isolado, anexar somente as cópias de trabalho e pesquisar com collation explícita. EMP01/02/04 consultadas com base READ_ONLY. Sem nova transferência do HD.
+- **Resultado:** 17 candidatos, sete documentos distintos; 16 colidem com outro código no cruzamento fiscal/EXETPS e permanecem em revisão. Manifesto privado do recorte `181e18be`. Para o único restante, consulta dirigida à EMP03/05 retornou zero linhas; não houve colisão ou pedido desvinculado encontrado no recorte consultado. Manifesto individual privado `52f4c599`, 759 bytes, somente para revisão assistida. Não equivale a autorização de promoção ou identidade comprovada fora das fontes consultadas.
+- **Próxima ação:** conferir fingerprint e documento do candidato no fluxo canônico de proposta assistida, ensaiar no clone e separar aprovação da correção de qualquer futura promoção. Leitores desligados; nenhuma escrita de cliente na HML/operacional. Pacotes `bfc22dee` e `03994dc8` não mudaram.
+
 ## Clientes: documento fiscal candidato em EMP01/EMP02 (30/11)
 
 - **Cópia de trabalho:** seis MDF/LDF de EMP01, EMP02 e EMP04 recuperados do original cifrado já na VPS; 4.135.452.672 bytes, SHA conferido após leitura, zero retransmissão do HD. Restauro SQL só sobre cópias descartáveis, leitor sem rede/portas. Pares recuperados preservados na área privada. Leitores desligados.
