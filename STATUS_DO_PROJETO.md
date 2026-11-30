@@ -1,3 +1,10 @@
+## Clientes: cobertura SQL e candidatos a complemento (30/11)
+
+- **Próxima ação:** validar 15 e-mails, 222 RGs e uma IE com origem preenchida e destino vazio, por formato, identidade e procedência, antes de preparar manifesto CAS para clone. São 238 campos, não necessariamente 238 clientes. Não sobrescrever os três e-mails e 11 RGs divergentes nem repetir o lote de contatos.
+- **Cobertura por base:** catálogo SQL restaurado e arquivado encontra Clientes, ClientesTelefones e ClientesObras na EXETPS, não em EMP01–EMP05. As cinco EMP têm PedidoVenda, NotaFiscalSaidas e PropostaComercial; o catálogo não informa contagens. Na cópia EMP03 ensaiada havia 250 pedidos e 231.601 notas; as três tabelas da cópia EMP05 ensaiada estavam vazias. Falta conciliar período, documentos, Empresa, itens e clientes nas fontes comerciais. Reutilizar HistoricoComprasCliente e seu contrato existente; histórico legado não deve gerar operações novas.
+- **Campos:** EMAIL e RG/IE do mestre são candidatos a complemento quando o destino estiver vazio. Telefones e contatos múltiplos requerem confronto com o lote já conciliado. Fiscal e cobrança têm campos distintos na origem; Obra não prova entrega. Não preencher número ou Empresa sem evidência. Nenhum lote novo ensaiado ou gravado.
+- **Produtos e PR #601:** HML API/web `a8de719c`. Perfil efetivo contém `Cadastros.produto` com visualizar e também o objeto `Cadastros.produtos`, sem wildcard; a hipótese de perfil somente plural não explica o estado persistido. Conferir payload da sessão real e toda a decisão do botão antes de alterar aliases. HEAD `62f9b04e`, recorte de formulário `022f684e`; GitHub não retornou execução PR no SHA conferido. Sem integração ou publicação.
+
 ## Clientes: conciliação do extrato EXETPS (30/11)
 
 - **Próxima ação:** cruzar lacunas dos mestres por campo e preparar manifesto novo, sem repetir contatos nem reativar clientes. Validar identidade/documento dos 4.275 ativos em revisão. O export existente da EXETPS não comprova cobertura de todas as bases EMP.
