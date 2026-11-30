@@ -12,7 +12,7 @@ const empresaId = '22222222-2222-4222-8222-222222222222';
 const actorId = '33333333-3333-4333-8333-333333333333';
 const pedidoId = '44444444-4444-4444-8444-444444444444';
 const otherId = '55555555-5555-4555-8555-555555555555';
-type Mode = 'stable' | 'revoke' | 'context' | 'final-context' | 'missing-auth' | 'group' | 'cross-company' | 'bypass' | 'empty';
+type Mode = 'stable' | 'revoke' | 'context' | 'final-context' | 'missing-auth' | 'group' | 'cross-company' | 'cross-group' | 'bypass' | 'empty';
 
 // Real HTTP route with synthetic verified middleware flags and a transaction double.
 // This does not claim Supabase login, PostgreSQL READ ONLY enforcement or operational RBAC.
@@ -48,13 +48,18 @@ async function fixture(mode: Mode) {
     assert.deepEqual([module, entity, action], ['Financeiro', 'contas_receber', 'visualizar']);
     assert.equal(options.executor, executor);
     assert.equal(options.allowGlobalWildcard, false);
-    if (!allowed || mode === 'cross-company') throw new AppError(403, 'FORBIDDEN', 'Synthetic denial');
+    const scope = _ctx as { groupId: string; empresaId: string };
+    assert.equal(scope.groupId, mode === 'cross-group' ? otherId : groupId);
+    assert.equal(scope.empresaId, mode === 'cross-company' ? otherId : empresaId);
+    if (!allowed || scope.groupId !== groupId || scope.empresaId !== empresaId)
+      throw new AppError(403, 'FORBIDDEN', 'Synthetic denial');
     if (mode === 'final-context' && checks === 2 && currentRequest) currentRequest.groupId = otherId;
   } } as unknown as RbacGuard;
   const app = express();
   app.use((req, _res, next) => {
     req.authVerified = mode !== 'missing-auth'; req.actorId = actorId;
-    req.groupId = groupId; req.empresaId = mode === 'group' ? undefined : empresaId;
+    req.groupId = mode === 'cross-group' ? otherId : groupId;
+    req.empresaId = mode === 'group' ? undefined : mode === 'cross-company' ? otherId : empresaId;
     req.scopeType = mode === 'group' ? 'grupo' : 'empresa'; req.requestId = 'synthetic-finance-read';
     currentRequest = req; next();
   });
@@ -101,7 +106,7 @@ for (const mode of ['revoke', 'context', 'final-context'] as const) {
 
 for (const [mode, status, code] of [
   ['missing-auth', 401, 'AUTH_REQUIRED'], ['group', 403, 'EMPRESA_REQUIRED'],
-  ['cross-company', 403, 'FORBIDDEN'], ['bypass', 503, 'FINANCEIRO_SCHEMA_INVALIDO'],
+  ['cross-company', 403, 'FORBIDDEN'], ['cross-group', 403, 'FORBIDDEN'], ['bypass', 503, 'FINANCEIRO_SCHEMA_INVALIDO'],
   ['empty', 404, 'TITULO_NAO_ENCONTRADO'],
 ] as const) {
   test(`Pedido titulos: ${mode} remains fail-closed without a manufactured zero`, async () => {
