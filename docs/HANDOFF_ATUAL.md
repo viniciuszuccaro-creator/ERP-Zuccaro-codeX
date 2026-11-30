@@ -1,3 +1,9 @@
+## Clientes: decisão HML para os 1.500 revertidos (30/11)
+
+- **Pacote privado `bfc22dee`**, 1.762 bytes; coorte `93a8f8dc`, 3x500. Destino `hml344_restore_20261104.hml344_cpa_20261104`, Grupo CPA. Só reativar mestres existentes, por ID, com auditoria e checkpoints em `audit_logs`. Permanecem 17.472 mestres; expectativa de 15.972 → 17.472 ativos, sem novos cadastros, vínculos, locais, entregas, pedidos, DDL, grants ou deploy. Retorno canônico somente com pós-imagem do próprio lote; preservar edições posteriores.
+- **Pré-validação somente leitura:** 1.500/1.500 fingerprints intactos; ACL das 21 colunas exigidas pelo repositório existente, SELECT/INSERT na auditoria, política de ator e RBAC restaurar/inativar conferidos. Zero vínculos e zero locais para a coorte sob o principal efetivo. Folga medida: 25.555.345.408 bytes. Backup `hml-20261130T114443Z-4a10a720` restaurado no ensaio; 47.790.080 bytes, SHA-256 reconferido na VPS e no HD externo.
+- **Próxima ação:** aprovação explícita do pacote e revisão do executor exclusivo de HML (o executor do clone não serve para escrita real); revalidar destino, hashes, folga e proteção do backup antes da execução. Sem gravação nesta rodada. A IE `03994dc8` fica fora.
+
 ## Clientes: retomada integral com checkpoint em audit_logs (30/11)
 
 - **Ensaio sem tabela nova:** PostgreSQL restaurado e isolado, serviço canônico `a8de719c`, executor sob papel restrito de clone. Manifesto `93a8f8dc` em 3 grupos de 500. Cada transação gravou reativações e o recibo de auditoria, com SHA, ordinal, fingerprints e trava transacional. Saída forçada após commit do primeiro grupo; novo processo validou as 500 pós-imagens e reaplicou zero. Grupos 2 e 3 concluídos.
