@@ -9,7 +9,7 @@ import { BotaoBuscaAutomatica } from "@/components/lib/BuscaDadosPublicos";
 
 const documentValue = (data) => data.cpf_cnpj || data.cpf || data.cnpj || "";
 
-export function FornecedorDadosGeraisSection({ formData, setFormData, fornecedor, handleDadosCNPJ, handleDadosRNTRC, canEditDocument }) {
+export function FornecedorDadosGeraisSection({ formData, setFormData, fornecedor, handleDadosCNPJ, handleDadosRNTRC, canEditDocument, isLegacyImported = false }) {
   const pessoaFisica = formData.tipo_pessoa === "Pessoa Fisica";
   const documento = documentValue(formData);
   const updateDocumento = (value) => setFormData({ ...formData, cpf_cnpj: value, cpf: pessoaFisica ? value : "", cnpj: pessoaFisica ? "" : value });
@@ -19,6 +19,26 @@ export function FornecedorDadosGeraisSection({ formData, setFormData, fornecedor
       <div className="md:col-span-2"><Label htmlFor="nome">Nome / Razão Social *</Label><Input id="nome" value={formData.nome || ""} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required /></div>
       <div><Label htmlFor="razao_social">Razão Social</Label><Input id="razao_social" value={formData.razao_social || ""} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} /></div>
       <div><Label htmlFor="nome_fantasia">Nome Fantasia</Label><Input id="nome_fantasia" value={formData.nome_fantasia || ""} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} /></div>
+
+      <div>
+        <Label htmlFor="fornecedor_codigo_legado">Código Legado</Label>
+        <Input
+          id="fornecedor_codigo_legado"
+          data-fornecedor-codigo-legado-input="true"
+          value={formData.codigo_legado != null ? String(formData.codigo_legado) : ""}
+          onChange={(e) => setFormData({ ...formData, codigo_legado: e.target.value })}
+          placeholder="Preserva zeros à esquerda (ex.: 000456)"
+          readOnly={isLegacyImported}
+          disabled={isLegacyImported}
+          className={isLegacyImported ? "bg-slate-50 font-mono text-slate-700" : "font-mono"}
+        />
+        {isLegacyImported && (
+          <p className="mt-1 text-[11px] text-slate-500" data-fornecedor-legado-provenance="true">
+            Importado ({formData.source_system || fornecedor?.source_system})
+            {formData.migration_batch || fornecedor?.migration_batch ? ` • Lote ${formData.migration_batch || fornecedor?.migration_batch}` : ""} — código preservado somente leitura.
+          </p>
+        )}
+      </div>
 
       <div>
         <Label htmlFor="tipo_pessoa">Tipo de pessoa</Label>
@@ -71,7 +91,8 @@ export function FornecedorContatoEnderecoSection({ formData, setFormData, handle
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div><Label htmlFor="email">E-mail</Label><Input id="email" type="email" value={formData.email || ""} onChange={(e) => setFormData({ ...formData, email: e.target.value })} /></div>
       <div><Label htmlFor="telefone">Telefone</Label><Input id="telefone" value={formData.telefone || ""} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} /></div>
-      <div className="md:col-span-2"><Label htmlFor="contato_responsavel">Contato Responsável</Label><Input id="contato_responsavel" value={formData.contato_responsavel || ""} onChange={(e) => setFormData({ ...formData, contato_responsavel: e.target.value })} placeholder="Nome do responsável" /></div>
+      <div><Label htmlFor="whatsapp">WhatsApp</Label><Input id="whatsapp" value={formData.whatsapp || ""} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 90000-0000" /></div>
+      <div><Label htmlFor="contato_responsavel">Contato Responsável</Label><Input id="contato_responsavel" value={formData.contato_responsavel || ""} onChange={(e) => setFormData({ ...formData, contato_responsavel: e.target.value })} placeholder="Nome do responsável" /></div>
       <div className="md:col-span-2"><Label htmlFor="website">Website</Label><Input id="website" type="url" value={formData.website || ""} onChange={(e) => setFormData({ ...formData, website: e.target.value })} placeholder="https://empresa.com.br" maxLength={240} disabled={!canEditContact} data-permission="Cadastros.Pessoas.Fornecedor.contato.editar" /></div>
       <div><Label htmlFor="cep">CEP</Label><Input id="cep" value={formData.cep || ""} onChange={(e) => setFormData({ ...formData, cep: e.target.value })} placeholder="00000-000" /></div>
       <div><Label>&nbsp;</Label><BotaoBuscaAutomatica tipo="cep" valor={formData.cep} onDadosEncontrados={handleDadosCEP} disabled={!formData.cep || formData.cep.replace(/\D/g, "").length < 8} /></div>
