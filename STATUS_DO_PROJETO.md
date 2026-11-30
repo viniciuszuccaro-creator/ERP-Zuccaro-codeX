@@ -1,3 +1,9 @@
+## Clientes: primeiro complemento ensaiado em PostgreSQL (30/11)
+
+- **Próxima ação:** discriminar o saldo por motivo e repetir o recorte apto pelo serviço canônico, com ACL efetiva e auditoria, antes de propor escrita na HML.
+- **Execução no clone:** backup `hml-20261130T114443Z-4a10a720` reconferido e restaurado com 17.472 mestres em container sem rede, 1,5 GiB e 0,65 vCPU. O clone anterior falhou no socket; a nova restauração exigiu recriar os nomes de papéis das policies, sem credenciais. Ensaio SQL direto, não comprova a API, auditoria ou ACL final.
+- **Resultado:** validação conservadora por código nativo, documento, formato e campo vazio no clone admitiu 2 e-mails e 1 IE em 2 clientes, nenhum RG. Aplicou 2, repetição zero; reversão de 1 e preservação do outro após edição sintética. Rollback integral confirmado em nova consulta e container parado. Manifesto privado `7586f3b8`, 776 bytes, somente clone. Nenhuma mudança na HML, no operacional ou em permissões reais.
+
 ## Clientes: cobertura SQL e candidatos a complemento (30/11)
 
 - **Próxima ação:** validar 15 e-mails, 222 RGs e uma IE com origem preenchida e destino vazio, por formato, identidade e procedência, antes de preparar manifesto CAS para clone. São 238 campos, não necessariamente 238 clientes. Não sobrescrever os três e-mails e 11 RGs divergentes nem repetir o lote de contatos.
