@@ -1,3 +1,24 @@
+## Nuvem — checkpoint de 01/12/2026
+
+- Integração `0a0eb459`, PR #601 em `11c22887`, API e web da HML em `a8de719c`. O HANDOFF comprova entrega dos dois patches na área privada. Este executor não encontrou cópias no workspace, identidade SSH configurada ou agente SSH disponível. Os hashes e `git apply --check` seguem pendentes de acesso aos bytes. Nenhum recorte sobreposto foi refeito.
+- **Dependência HD Externo:** disponibilizar somente `integracao-produtos.patch` e `pr601-correcoes.patch` sanitizados por canal privado que a Nuvem consiga abrir. Preservar as bases, os hashes e o seed local. O chat não foi localizado na listagem disponível.
+- **Preços:** migration 013 confirmada na árvore do SHA servido. Ela cria relações com nomes sem schema explícito e exige Empresa no cabeçalho. A presença do arquivo no Git não confirma execução na HML. O próximo diagnóstico está no dossiê visual.
+- **Candidata:** Cadastros sob demanda, condicionada à conciliação dos patches, ao teste de startup do Chrome, à medição dos perfis e ao CI do SHA exato. Nenhum pacote apto foi instalado nesta rodada.
+
+## Tabela 001: contraprova nas empresas CPA e 3Z
+
+- Codex Empresa, sessão real na HML `a8de719c`: CPA e 3Z foram selecionadas separadamente, no mesmo Grupo/perfil. Nas duas, a grade mostrou zero para `001` e não usou a consulta oficial para a busca observada. A consulta autenticada direta com contexto de Empresa devolveu HTTP 500 nas duas (CPA: INTERNAL_ERROR no corpo; corpo de 3Z não capturado).
+- Log da API de teste registra `relation "tabelas_preco" does not exist` nesse intervalo. Isso comprova falha de resolução da relação no runtime, não ausência do registro 001. Existe migração canônica `server/migrations/013_tabelas_preco.sql`; confirmar schema/search_path/ACL e ensaiar antes de propor delta. A visão Grupo continua com 400 EMPRESA_ID_REQUIRED. Restaurada a visão Grupo CPA sem limpeza ou edição. Casa ainda não acessível para comparar a origem local.
+- Visual: permanecem as cinco referências rastreadas do Comercial 360 (desktop/tablet/novo orçamento e proposta de 23/10) e a referência textual azul de 09/10. Busca dirigida no HD não encontrou imagem adicional com versão 22 comprovada. Procurar menu inteiro, Dashboard, módulos, Cadastros e Financeiro/relatórios no acervo privado de Casa/Cursor, com URL e versão ao lado da captura. Nenhuma imagem privada publicada.
+- Dados: SHA reconferido na VPS para IE `03994dc8` (um cliente, ensaio canônico concluído) e Fornecedores `4905483e` (789 ensaiados, pacote em revisão). Ambos seguem sem autorização de escrita para o escopo exato. Leitor isolado desligado; zero cargas ou deploys. Não repetir o transporte do original já conferido.
+
+## Nuvem: dois patches locais entregues pelo canal privado
+
+- Codex Empresa transferiu somente os dois patches de código/testes para `shared-artifacts/incoming/codex-empresa-handoff-bb440526/` na área privada canônica da VPS. Pasta 0700, arquivos 0600; bytes e SHA-256 conferidos na origem e no destino. A Nuvem deve usar o canal autorizado, baixar em ambiente privado, conferir o SHA e executar `git apply --check` em checkout separado na base indicada. Não aplicar ambos sobre o mesmo arquivo sem conciliar.
+- `integracao-produtos.patch`: base `a10733ac`, 5.610 bytes, SHA-256 `6fbf3ff2039c72fb90ffc9552e47964bc224d4b852898ef4eb4b5ad4e6b84ee8`. Bloco2Produtos e teste de abertura: estado de hidratação e bloqueio de clique antigo. Teste focado aprovado; suíte Linux anterior com uma falha intermitente de paginação. Não homologado.
+- `pr601-correcoes.patch`: base `11c22887`, 23.226 bytes, SHA-256 `320fad302c4d89815d21fc30b69c7062b0889789d4f391abedea92d3229e4a27`. Cadastros e Dashboard: contexto; Fornecedor: procedência vazia; visualizador: debounce de paginação; testes montados, diagnóstico de startup e projeções exatas dos contratos. Arquivos detalhados na reserva abaixo. Última suíte Linux protegida: 3.118 aprovados e um timeout na abertura, sem requisição do Chrome ao servidor local. Grade de Produtos aprovada. Próximo: diagnosticar stderr/startup em executor estável e aprovar a CI do SHA final.
+- WIP original e branch Cursor preservados. `seed-local.patch` e alteração em `base44/functions/seedData/entry.ts` permaneceram apenas no D:, autoria/finalidade pendentes. Sem dados reais, credenciais, backups, carga, deploy ou publicação dos patches no GitHub.
+
 ## Finalização — referência Base44 e fila de integração
 
 - Integração `dce372b6` com frontend, backend, A1, composição e pacote HML verdes. O diff desde `a10733ac` é documental. API e web continuam em `a8de719c`; PR #601 em `11c22887`, frontend falho.

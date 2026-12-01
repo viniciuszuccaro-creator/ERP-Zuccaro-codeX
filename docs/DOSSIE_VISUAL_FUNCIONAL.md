@@ -91,3 +91,14 @@ O teste de alias valida a confirmação da sessão na página. Durante a investi
 - **HD Externo:** localizar menu e telas da versão azul em cópias locais, registrar o SHA e arquivos em trabalho e executar somente as etapas que exigem USB, Windows ou acesso local à VPS.
 - **Tabela 001:** o checkpoint anterior registra export Base44 sem Empresa. Falta observar a origem da linha visível em Casa, comparar em sessão equivalente na Empresa e verificar a persistência oficial de cabeçalho e itens. Excluir Clientes do inventário Base44.
 - **Migração:** reaproveitar o manifesto do original na VPS. Registrar arquivo conferido, restauração, conciliação e carga por fonte e modalidade. Acesso privado não comprovado neste executor. O aceite da HML precede a promoção dos mesmos bytes à VPS final.
+
+## Tabela de Preço 001 — diagnóstico de runtime
+
+A sessão Empresa registrou HTTP 500 em CPA e 3Z e o runtime registrou que não resolveu `tabelas_preco`. Grupo CPA retornou 400 por contrato. A grade não consultou a rota oficial durante a busca observada. A migration `013_tabelas_preco.sql` consta no SHA servido e cria tabelas com nomes não qualificados. O cabeçalho oficial exige Empresa, enquanto o export Base44 de `001` não a informa. A origem exibida em Casa ainda precisa de contraprova autenticada.
+
+Executar pelo canal autorizado, em leitura, usando o banco e papel efetivos da API. Registrar somente metadados sanitizados:
+
+1. Confirmar identidade do banco, papel e `search_path` efetivo da conexão usada pela API.
+2. Resolver `to_regclass('tabelas_preco')`, `to_regclass('tabela_preco_empresas')` e `to_regclass('tabela_preco_itens')`. Buscar as três relações em `pg_class`/ `pg_namespace` e conferir visibilidade, USAGE no schema e SELECT no papel efetivo.
+3. Confirmar a migration 013 no ledger `schema_migrations` do schema esperado. Relação em outro schema com ledger presente pede conciliação de schema/caminho. Ledger ausente e relações ausentes pedem avaliação da sequência de migrations. Ledger presente com relação ausente pede explicar divergência antes de reaplicar.
+4. Reproduzir em clone, testar listagem e detalhe por Empresa, e validar escopo de Grupo separadamente. Atribuição de Empresa e gravação de cabeçalho/itens dependem da conciliação da origem. Nenhuma carga, alteração de permissões ou DDL realizada.
