@@ -17,6 +17,8 @@
 
 ## Precos: identidade de destino do recorte historico
 
+- Codex Empresa, base 375667e7: relidas do HD duas copias HML de 30/11, 47.790.080 bytes cada. hml-20261130T063216Z-be61c582 (SHA 45ba2825) e hml-20261130T114443Z-4a10a720 (SHA 4973ea4a) conferem com seus recibos externos locais. Ubuntu 24.04 consta parado. Proximo: conferir identidade do dump 4a10a720, destino isolado com dados e temporarios no D:, restaurar e consultar dois Produtos e unidades. A leitura do HD nao comprova nova restauracao nem permissao do historico. Nenhuma transferencia ou escrita.
+
 - Codex Empresa, base 4f7d1e57: 8/8 unidades historicas iguais, literalmente, a unidade principal da pos-imagem; 8/8 com ID de unidade gravado e Produto ativo no momento da carga. A Empresa historica coincide em 8/8 com a referencia para evidencia do recibo; nenhum Produto tem Empresa proprietaria nessa pos-imagem. Isso nao prova permissao nem estado atual. Proximo: verificar os dois Produtos e unidades em copia restaurada e validar acesso autorizado e negado ao historico. Nenhum novo clone, SQL, transferencia ou carga.
 
 - Codex Empresa, base 8e6cd66e: os 273 recibos individuais de aplicacao na VPS privada referenciam o manifesto 8cfcc611. Cruzamento exato por sourceId: 8/8 eventos com um unico recibo e UUID na pos-imagem, correspondendo a dois Produtos distintos; zero com Empresa proprietaria na pos-imagem. Esta prova substitui a pendencia de identidade nos recibos agregados, sem confirmar o estado atual, unidade ou escopo do historico. Proximo: conferir os dois UUIDs e unidades no clone restaurado e provar leitura por Empresa sem ativar precos. Nenhum SQL novo, transferencia ou carga.
