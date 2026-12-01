@@ -1,3 +1,8 @@
+## Nuvem — roteiro de aceite autenticado de Preços
+
+- Nuvem consolidou no dossiê os critérios de schema, pacote, leitura, gravação, recarga e procedência da 001. PR #609 em `59ad0919`: checks A1 e composição aprovados, suítes frontend e backend em execução na consulta.
+- Último recibo do HD Externo continua em `2f3eee8e`, com runtime publicado preparado no clone. O pacote padrão conferido tem as opções de Preços desativadas. O ensaio de permissões no clone e o CI do SHA candidato precedem a habilitação.
+
 ## Nuvem — verificação do pacote API/web da PR #609
 
 - Nuvem gerou o pacote local de `59ad091930c07d848f715c54b4838f9c557a2efb` pelo empacotador oficial e recalculou os hashes de 2.240 arquivos, 18.135.670 bytes. SHA-256 do inventário: `a05eedbd530d82529461f43d006068c7cda08c69787359b9c268eec0b1949f9a`. Marcador web confirma o mesmo SHA para API e web.

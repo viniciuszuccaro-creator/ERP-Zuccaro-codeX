@@ -193,3 +193,17 @@ A grade e o formulário genéricos de Preços e os seletores comerciais percorre
 Antes de conectar a gravação da grade ao contrato oficial, validar a operação completa em clone. O formulário atual salva o cabeçalho, exclui os itens anteriores e cria os novos em chamadas separadas. A validação precisa demonstrar que uma falha ao salvar um item preserva o estado anterior e que a recarga em nova sessão lê cabeçalho e itens da API. Usar dados sintéticos e manter o código legado literal; a atribuição da `001` depende da evidência de escopo.
 
 O [recibo da Empresa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/6a74ad36) confirmou que as três relações e a migration 013 estão em `public` e ausentes no schema HML. O papel da API não tem SELECT em `public.tabelas_preco`. Em ensaio isolado do handler de `73a38f00`, uma falha no segundo item deixou o cabeçalho atualizado, o item antigo excluído e apenas o primeiro novo item gravado. O ensaio usou armazenamento em memória e dados sintéticos.
+
+### Aceite autenticado de Preços na HML
+
+A PR #609 tem prova de interface em Chromium e de persistência HTTP em banco sintético após reiniciar a aplicação. O pacote padrão de `59ad0919` foi verificado localmente, com as opções de Preços desativadas. O ensaio na HML deve usar a candidata com o schema, o papel efetivo e as opções registrados no recibo de instalação.
+
+| Etapa | Executor | Evidência esperada |
+| --- | --- | --- |
+| Schema e permissões | HD Externo | API autenticada no clone, relações no schema correto, leitura por Empresa, negação entre Empresas e permissões efetivas para cabeçalho, itens, vínculos e auditoria. |
+| Pacote web e API | Nuvem | Mesmo SHA para os dois componentes, indicação das opções de leitura e escrita, hashes e roteiro de retorno conjunto. |
+| Leitura na grade | Nuvem | Em CPA e 3Z, abrir Cadastros Gerais → Produtos & Serviços → Tabelas de Preço, buscar pelo código legado, abrir cabeçalho e página 2 dos itens, trocar de Empresa e confirmar que o detalhe anterior fecha. Em Grupo CPA, confirmar a solicitação para selecionar uma Empresa. |
+| Escrita de teste | Nuvem | Com uma tabela sintética, alterar o nome, reajustar um item, incluir outro com os IDs mestres e inativar um terceiro. Conferir um único PATCH, auditoria e releitura em nova sessão. Repetir uma tentativa com conflito e confirmar que cabeçalho e itens anteriores foram preservados. |
+| Escopo e procedência da 001 real | HD Externo | Comparar Casa e Empresa na mesma versão, rota, contexto e perfil. Registrar presença no armazenamento, chamada oficial e escopo do export. Usar o código legado literal quando a conciliação comprovar o vínculo. |
+
+Se a candidata falhar no aceite, registrar o SHA servido e a etapa que falhou. Usar o procedimento de retorno já descrito no plano de entrada em produção e reconfirmar saúde, versão e login. A tabela sintética tem identificação própria para que o ensaio preserve os dados da `001` real.
