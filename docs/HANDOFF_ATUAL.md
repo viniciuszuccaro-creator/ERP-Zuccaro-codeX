@@ -1,3 +1,9 @@
+## Nuvem — causa imediata da falha de CI da PR #601
+
+- Log original do [job frontend](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46479592109/attempts/1) recuperado pelo conector GitHub. A única falha da suíte no SHA `11c22887` foi `CADASTROS_BROWSER_TIMEOUT`, em `cadastros-abertura-mounted.test.js`. A causa de o navegador não completar o teste ainda não foi provada.
+- Reexecução local no SHA exato, com Chromium instalado, passou: zero consultas antes do clique, uma listagem após abrir, uma janela. Disparada nova tentativa do mesmo job no GitHub, sem alterar código, tempo limite ou branch. Próximo: conferir o resultado e reconciliar patches antes de integrar.
+- HML segue em `a8de719c`; pacote `73a38f00` ainda sem recibo de instalação. Patches ausentes no workspace.
+
 ## Nuvem — abertura do pacote em navegador isolado
 
 - Pacote original `73a38f00`, artefato 15488949393. O Chromium carregou a tela de login a partir de `/Dashboard` e `/Relatorios`, com HTTP 200 para as rotas e os recursos da web. Servidor local em loopback, sem sessão e com chamadas de API respondidas por simulador local que nega autenticação. A tentativa por dump de DOM expirou; a leitura direta do DOM via CDP conseguiu confirmar os dois formulários.
