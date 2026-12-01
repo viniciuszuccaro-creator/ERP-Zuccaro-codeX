@@ -1,3 +1,35 @@
+## HML: pacote 73a38f00 recebido, instalacao bloqueada pelo backup
+
+- Codex Empresa, base 1fa6dd09. Artefato 15488949393 recebido do GitHub autenticado no HD; ZIP SHA 6c601a5e conferido com digest remoto, tar SHA 8aaf8a90 conferido com recibo e334abc6. Manifesto do SHA 73a38f00 teve 2.240 arquivos conferidos, sem dados/segredos ou migracoes executadas. Run 46650741023 e cinco checks verdes. PR 607 aberta, sem sucessor integrado encontrado nesta verificacao.
+- HML segue saudavel, API/web a8de719c (versao de retorno a preservar), sem troca. Backup 4a10a720 ja restaurado no clone e copia local conferida, mas o agendado atual falhou FREE_SPACE_RESERVE. Medidos 20.982.329.344 bytes livres, pelo menos 760.942.593 bytes abaixo do primeiro limite, antes da margem de recuperacao. Nao reduzir a reserva nem remover arquivos sem verificar equivalencia e uso. Proximo: liberar margem comprovada, gerar/restaurar backup fresco, copiar ao HD e confirmar ACK, fixar retorno API/web e executar aceite Dashboard/Relatorios nos tres contextos.
+- Patches reconferidos na VPS: integracao-produtos base a10733ac SHA 6fbf3ff2 e pr601-correcoes base 11c22887 SHA 320fad30. Recebimento do pacote comunicado a Nuvem; solicitado recibo individual de leitura dos patches. Sem retransmissao, ACK dos patches ainda pendente nesta verificacao.
+- Entregas: insumos addresses99/100/10 do piloto anterior nao trazem a chave tripla no objeto de origem ou em campo explicito. Nao usar como mapa dos 117 locais. Proximo: recuperar entrada ou recibo por registro da carga real. Fornecedores 4905483e segue com 789 no manifesto nao executavel; compartilhar sem Empresa de origem e escrita exigem decisoes proprias. Nenhuma carga, acesso ou deploy nesta rodada.
+
+## Empresa: recepcao da Nuvem e retomada do legado
+
+- Base 1487a44e, Codex Empresa. HML respondeu health ok e API/web a8de719c no endpoint oficial de versao. Pacote 73a38f00 ou sucessor identificado pela Nuvem nao localizado na area privada de entrada consultada; sem manifesto/hash de entrega, nao instalar. Proximo: Nuvem indicar artefato e recibo no canal privado existente; Empresa revalidar pacote, backup externo e retorno.
+- Patches no destino privado conferem: integracao-produtos (base a10733ac, SHA 6fbf3ff2) e pr601-correcoes (base 11c22887, SHA 320fad30); sem retransmissao. O ultimo retorno da Nuvem ainda informa que nao recebeu os patches. O HANDOFF ja esta acessivel via GitHub; nao publicar o WIP nem ampliar acesso SSH.
+- Entregas: localizados insumos do piloto de outubro (99, 100 e 10 linhas) e revisao de origem 611002d0 (99 aprovadas na revisao, uma falha, 100 chaves de piloto isolado, import_authorized=false). Os insumos contem key, fingerprint e payload. Proximo: verificar se ha chave nativa e pos-imagem por registro correspondentes ao lote que gerou os 117 locais; os logs resumidos nao sao mapa de destino. Sem repetir SQL anterior.
+- Lote independente: manifesto Fornecedores 4905483e ainda indica 789 payloads e executable=false. Falta decisao de compartilhamento no Grupo sem Empresa de origem, perfil/policies/flag exatos, backup revalidado e autorizacao do manifesto. Sem nova transferencia, ensaio, escrita, deploy ou mudanca operacional.
+
+## Clientes: recorte de conciliacao de entregas existentes
+
+- Codex Empresa, base e02f7a35: auditoria READ ONLY no clone 4a10a720 encontrou 117 eventos create para 117 locais distintos, todos com legacy_id igual ao atual e zero com a chave nativa completa nos campos examinados (sourceIdentity/nativeKey e variantes, ITEM/SEQUENCIA). Auditoria comprova criacao e continuidade do identificador, nao pareamento com Obra. Proximo: localizar mapa de entrada do piloto ou fonte nativa oficial. Clone desligado, sem carga, ativacao ou escrita HML.
+
+- Codex Empresa, base 96f51495: plano privado anterior c6325ed1 tem 117 propostas, zero prontas e zero aplicadas. Cruzamento literal Cliente UUID + trio nativo com o recorte atual retornou zero coincidencias. O recibo de metadados 3857e99c tambem declara joinProven=false. Nao usar esse plano como mapa da carga piloto. Proximo: localizar pos-imagens/auditoria do lote original que gravou os locais; se nao houver chave de origem, preservar o backlog sem conciliar por contagem. Nenhuma escrita ou transferencia.
+
+- Codex Empresa, base b29ecb47: confronto READ ONLY no clone 4a10a720 das 117 chaves triplas nativas com locais no mesmo Grupo/Cliente produziu 165 pares candidatos e zero igualdade literal do trio (colon, pipe, JSON ou sufixo) no legacy_id. O destino do piloto usa identificador de dois segmentos. Proximo: obter regra ou recibo do importador original que mapeie a chave tripla para esse identificador e o ID do local. Nao parear por contagem ou texto de endereco. Clone desligado, zero escrita ou ativacao.
+
+- Codex Empresa, base df24f7f7: as 117 linhas de revisao apontam para 100 IDs distintos. Consulta READ ONLY no clone 4a10a720: 100/100 sao IDs de Clientes, zero IDs de locais. Esses Clientes tem 117 locais com finalidade Entrega vinculada, zero locais ativos, 117 incompletos e 117 com legacy_id e source_system preenchidos. A coincidencia de contagens nao prova pareamento por linha. Proximo: conferir chave nativa versus procedencia de cada local e preservar edicoes e inatividade; nenhuma ativacao, nova carga ou escrita HML.
+
+- Codex Empresa, base b35d7f9b: export de revisao de Obras (SHA 30e98ea0) tem 27.765 linhas: 117 marcadas para conciliar entregas existentes em mestres ativos, 25.353 com componentes pendentes em mestres ativos e 2.295 em mestres inativos. E um recorte historico, nao quantidade atual de locais nem manifesto de ativacao.
+- Proximo: cruzar as 117 linhas com os locais no clone e conferir chave, ID, tipo, estado e procedencia para preservar edicoes posteriores. O export de revisao de telefones (SHA 92a379c6, 37.177 linhas) e anterior/independente do recibo de carga 92848c8f; nao reaplicar nem calcular saldo por subtracao. IE, proposta documental e reativacao mantem gates separados. Nenhuma transferencia, escrita ou novo ensaio nesta leitura.
+
+## Financeiro: carteira a receber separada do historico de Fornecedores
+
+- Codex Empresa, base 8fe2d620: SHA ba29c9c8 do pacote privado de Fornecedores conferido na VPS. Ele registra 12.514 baixas historicas incluidas, 107 excluidas, 14 lotes ensaiados no clone, zero escritas HML e executable=false. A rota de leitura existente e exclusiva de historico de baixas de Fornecedores. Corrige a classificacao do recorte de 12.621 na nota anterior de Contas a Receber: nao e carteira de Clientes, pagamento confirmado ou saldo.
+- Contas a Receber: nenhum relatorio nativo com data de corte localizado nas pastas consultadas. Proximo insumo: export oficial de carteira da copia isolada, com Empresa, titulo, parcela, modalidade, vencimento, baixas, estornos e saldo; conciliar cartoes e duplicatas antes de somar. Nenhum valor de saldo declarado, novo ensaio, carga ou alteracao na HML.
+
 ## Nuvem — HD Externo confirmou recebimento do pacote de Relatórios
 
 - HD Externo confirmou recebimento no D: do artefato 15488949393, run 46650741023, SHA `73a38f00`. O ZIP confere com o digest do GitHub; o tar confere com o recibo `e334abc6`. Recebimento e integridade confirmados. Instalação pendente. A Nuvem reconferiu o endpoint da HML e API/web ainda servem `a8de719c`.
@@ -37,6 +69,10 @@
 - Integração `7da7e226` traz comprovantes documentais de Obras e Preços. A HML ainda serve `a8de719c`, sem recibo de instalação novo. O pacote `73a38f00` e os patches privados seguem em trilhas distintas. Próximo: fechar a reexecução do frontend da PR #601 e receber os patches para conciliação.
 
 ## Obras: diferencial de transporte e recorte historico
+
+- Codex Empresa, base 695a34c9: VirtualBox usa NEM/WHP; teste isolado com PIIX3, 2 vCPUs, Secure Boot e vTPM reproduziu ultima marca DXE_AP e tela 0x0 aos 42 s. VM desligada e ICH9 restaurado. QEMU Windows existente rejeita -tpmdev; sem VMMS/cmdlets Hyper-V disponiveis nesta sessao. Nao alterar protecoes do host. Proximo: executor Windows isolado com TPM 2.0 e Secure Boot confirmados ou export oficial de instalacao isolada existente. Nenhum original conectado, export ou carga.
+
+- Codex Empresa, base c09b434c: VM Windows ERP Legado Obras no D: com 2 vCPUs, 4 GiB, EFI/Secure Boot e vTPM 2.0 agora confirmado no arquivo da VM. Sem rede/pasta compartilhada; apenas VDI de trabalho e ISO anexados. Boot headless reproduziu parada apos DXE_AP: captura 0x0 ainda no segundo 39, sem instalador confirmado. VM desligada ao final. Proximo: outro executor Windows isolado ou diagnostico dirigido de firmware, sem retirar protecoes. Nenhum original conectado, export ou carga.
 
 - Codex Empresa, base 653dc224: a copia OBRAS.TPS em 05_QUARANTINE tem os mesmos 2.048 bytes e SHA 56c1ac14 do original e do piloto. Busca dirigida no HD e em dois diretorios locais de auditoria nao encontrou export nativo adicional de Obras. Pasta exports da VM legada sem arquivos; discos de trabalho presentes, mas estado de instalacao nao confirmado. Proximo: retomar boot da VM Windows isolada ou localizar outra instalacao legada isolada que gere export oficial. Nao repetir leitura do mesmo TPS. Nenhuma transferencia ou carga.
 
