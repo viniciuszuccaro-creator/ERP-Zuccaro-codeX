@@ -354,6 +354,25 @@ export default function VisualizadorUniversalEntidadeV24({
     window.addEventListener(HTTP_CONTEXT_CHANGED, reset);
     return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, reset);
   }, [scopedPageRead]);
+  const [priceDetail, setPriceDetail] = useState(null);
+  const showPriceDetail = priceTableHttp && empresaId && supplierMatches && canViewCadastro
+    && priceDetail?.scope === supplierScope;
+  const priceDetailQuery = useQuery({
+    queryKey: ['tabela-preco-http-detalhe', supplierScope, priceDetail?.id, priceDetail?.page],
+    enabled: Boolean(showPriceDetail),
+    queryFn: async ({ signal }) => {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+      const [header, page] = await Promise.all([
+        api.get(priceDetail.id, { signal }),
+        api.listItens(priceDetail.id, { ativo: true, limit: 20, offset: priceDetail.page * 20 }, { signal }),
+      ]);
+      assertSupplierScope();
+      if (header?.id !== priceDetail.id || !Array.isArray(page?.data)
+          || typeof page.meta?.hasMore !== 'boolean') throw new Error('TABELA_PRECO_DETAIL_INVALID');
+      return { header, items: page.data, hasMore: page.meta.hasMore };
+    },
+  });
   const showSupplierDetail = fornecedorHttp && supplierMatches && canViewCadastro && supplierDetail?.scope === supplierScope;
   const supplierDetailQuery = useQuery({
     queryKey: ['fornecedor-http-detalhe', supplierScope, supplierDetail?.id],
@@ -1370,6 +1389,13 @@ export default function VisualizadorUniversalEntidadeV24({
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                     )}
+                    {priceTableHttp && (
+                      <button type="button" aria-label="Visualizar tabela de preço"
+                        onClick={e => { e.stopPropagation(); setPriceDetail({ id: item.id, scope: supplierScope, page: 0 }); }}
+                        className="h-7 w-7 flex items-center justify-center rounded-sm text-slate-600 hover:bg-blue-50">
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {fornecedorHttp && (
                       <button type="button" title="Visualizar fornecedor" aria-label="Visualizar fornecedor"
                         onClick={e => { e.stopPropagation(); setSupplierDetail({ id: item.id, scope: supplierScope }); }}
@@ -1653,6 +1679,43 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       </div>
 
+      {showPriceDetail && (
+        <Dialog open onOpenChange={open => { if (!open) setPriceDetail(null); }}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Tabela de Preço</DialogTitle></DialogHeader>
+            {priceDetailQuery.isPending && <p role="status">Carregando tabela e itens...</p>}
+            {priceDetailQuery.isError && <p role="alert">Não foi possível consultar a tabela e seus itens.</p>}
+            {!priceDetailQuery.isError && priceDetailQuery.data && (
+              <div className="space-y-3">
+                <p className="font-semibold">{priceDetailQuery.data.header.codigo} · {priceDetailQuery.data.header.nome}</p>
+                <p>{priceDetailQuery.data.header.descricao}</p>
+                <p>Vigência: {priceDetailQuery.data.header.vigencia_inicio} a {priceDetailQuery.data.header.vigencia_fim || 'sem término'}</p>
+                {priceDetailQuery.data.items.length === 0 ? <p>Nenhum item nesta página.</p> : (
+                  <div className="max-h-64 overflow-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead><tr><th>ID do produto</th><th>ID da unidade</th><th>Preço (BRL)</th></tr></thead>
+                      <tbody>{priceDetailQuery.data.items.map(item => (
+                        <tr key={item.id} className="border-t">
+                          <td className="break-all">{item.produto_id}</td>
+                          <td className="break-all">{item.unidade_medida_id}</td>
+                          <td>{item.preco}</td>
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-2">
+              <Button type="button" variant="outline" disabled={priceDetail.page === 0}
+                onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page - 1 }))}>Anterior</Button>
+              <span>Página {priceDetail.page + 1}</span>
+              <Button type="button" variant="outline" disabled={priceDetailQuery.isError || !priceDetailQuery.data?.hasMore}
+                onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page + 1 }))}>Próxima</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
       {showSupplierDetail && (
         <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>
           <DialogContent>

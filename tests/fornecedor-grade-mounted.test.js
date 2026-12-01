@@ -48,6 +48,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
     httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
+      get:async id=>({id,codigo:'001',nome:'Cabeçalho oficial'}),
+      listItens:async (id,{offset})=>({data:[{id,produto_id:'produto-'+offset,unidade_medida_id:'unidade',preco:'19.00'}],meta:{hasMore:offset===0}}),
       list:async ({offset,search},{signal})=>{
         if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
         return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
@@ -102,10 +104,16 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.company=null;window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('Grupo-page-0'));
       } else if (${preco}) {
+        root.querySelector('[aria-label="Visualizar tabela de preço"]').click();
+        await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0'));
+        const detailNext=[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent==='Próxima');
+        detailNext.click();
+        await wait(()=>document.body.textContent.includes('produto-20'));
+
         if (!root.textContent.includes('21 total')) throw Error('TOTAL_NOT_FROM_API');
         window.company=null;window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('Selecione uma Empresa para consultar preços oficiais.'));
-        if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
+        if(root.textContent.includes('CPA-page-')||document.querySelector('[role="dialog"]'))throw Error('STALE_COMPANY');
       } else {
         root.querySelector('[aria-label="Visualizar fornecedor"]').click();
         await wait(()=>document.body.textContent.includes('Detalhe oficial'));

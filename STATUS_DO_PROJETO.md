@@ -1,3 +1,9 @@
+## Nuvem — detalhe oficial de Tabelas de Preço
+
+- PR #609. A grade oficial abre o cabeçalho e os itens ativos em páginas de 20, com sessão autenticada e fechamento do detalhe ao trocar de contexto. O teste Chromium leu o cabeçalho, avançou à página 2 de itens e confirmou o fechamento ao sair da Empresa. Quatro grades montadas e 235 regressões passaram.
+- O detalhe exibe IDs de produto e unidade fornecidos pelo contrato. Nuvem mantém a ligação da edição ao contrato oficial e a resolução dos rótulos como próximos recortes. A flag de leitura ainda está desativada na HML.
+- Empresa registrou isolamento SQL de Pedidos no clone em `f2fba443` e os marcadores de prova HTTP do CI em `591688d0`. Falta combinar o runtime publicado com o schema e as permissões específicas do clone. Nenhuma carga da Tabela 001.
+
 ## Nuvem — grade oficial de Tabelas de Preço
 
 - PR #609. A entrada existente em Cadastros usa a API oficial quando `VITE_ERP_HTTP_TABELA_PRECO_READ=true` no build HTTP. A grade exige Empresa, usa busca e paginação do servidor e bloqueia comandos de escrita legados neste modo. A flag segue sem ativação na HML.
