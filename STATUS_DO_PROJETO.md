@@ -1,3 +1,8 @@
+## Nuvem — Agenda integrada com o Dashboard
+
+- PR #612 integrada em `42c1746e` após sucesso do run `46724304388` no HEAD exato `1d12ae34`. O merge inclui o Dashboard já integrado. Nuvem acompanha o CI e o pacote geral do SHA combinado. Evitar duas instalações sucessivas para os runs anteriores de Dashboard.
+- A web da HML ainda retorna `73a38f00`. HD Externo confere manifesto, hash, retorno e SHA de API/web antes do aceite. Roteiro: Dashboard Corporativo compara o total do catálogo em Grupo CPA, CPA e 3Z; Agenda troca os mesmos contextos com consulta pendente e valida compromissos sintéticos.
+
 ## Nuvem — bases dos patches e conflito de documentação
 
 - As bases `a10733ac` e `11c22887` estão disponíveis no checkout. A PR #601 permanece em `11c22887` e o GitHub indica conflito com a integração. Os arquivos `integracao-produtos.patch` e `pr601-correcoes.patch` não apareceram na busca da área compartilhada. HD Externo confirma a entrega privada; Nuvem valida hashes e aplica cada patch à sua base em seguida.
