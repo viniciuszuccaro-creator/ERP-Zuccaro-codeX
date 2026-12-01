@@ -1,5 +1,6 @@
 ## Nuvem — identidade dos cadastros mestres
 
+- Prova adicional no PostgreSQL 16 descartável: 8/8, sem skips. Cobriu sequências organizacionais concorrentes, replay e reversão, autenticação com papel restrito, leitura consolidada de pedidos, isolamento entre empresas e reuso seguro de conexão. Nenhum banco HML usado.
 - Nuvem validou a árvore de código e testes equivalente à integração `572d6f91`: 26/26 testes do frontend sobre contratos de Cadastros e escopo de Grupo, e 27/27 do backend sobre persistência, sequência de códigos, identidade legada, importação de Fornecedores e atomicidade. Sem skips. Dados sintéticos.
 - Aceite ainda pendente na HML: comprovar o mesmo ID no Grupo e nas Empresas autorizadas, nos dois sentidos, inclusive em seletores e relatórios. HML ainda serve `a8de719c`; instalação depende do recibo do HD Externo para a limpeza autorizada e o backup.
 
