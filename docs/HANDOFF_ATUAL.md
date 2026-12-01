@@ -1,3 +1,9 @@
+## Nuvem — verificação das candidatas e recibo da VPS
+
+- Dashboard, PR #610 em `cf02bc45`: suíte local de contratos da interface 28/28. CI da PR enfileirado no run `46722988515`.
+- Agenda, PR #612 em `5269ffbe`: build web e typecheck locais aprovados após a combinação dos recortes. CI da PR enfileirado no run `46722932096`. A Nuvem controla a integração; o HD Externo valida as rotas publicadas. Pacote oficial, SHA servido e aceite permanecem pendentes.
+- Fornecedores, integração `ea821a97`: HD Externo registrou remoção autorizada do clone descartável e 22.908.317.696 bytes livres após a operação. A carga depende de ligar o executor ao destino HML com fechamento recuperável e revalidar a margem no ato.
+
 ## Nuvem — integração das candidatas de Dashboard e Agenda
 
 - PR #610: frontend, backend, A1 e composição aprovados no run `46721397401`, SHA `34bd8e1d`. A integração avançou e os conflitos de documentação foram resolvidos preservando os registros do HD Externo. Novo HEAD `cf02bc45` aguarda CI do SHA exato.
