@@ -1,3 +1,8 @@
+## Nuvem — integração das candidatas de Dashboard e Agenda
+
+- PR #610: frontend, backend, A1 e composição aprovados no run `46721397401`, SHA `34bd8e1d`. A integração avançou e os conflitos de documentação foram resolvidos preservando os registros do HD Externo. Novo HEAD `cf02bc45` aguarda CI do SHA exato.
+- PR #612: HEAD `5269ffbe` combina o cache da PR #611 e a retirada da sincronização simulada. Oito testes locais passaram no conjunto. Nuvem acompanha CI e mantém uma única integração da Agenda. Aceite da rota autenticada segue com o HD Externo após publicação.
+
 ## Nuvem — Agenda operacional e espaço da HML
 
 - PR #612 em rascunho, `1c31dd70`, base `2691830e`. Retira a ação simulada de Google Calendar e a indicação derivada da flag de Maps. Sete testes locais passaram. Nuvem revisará em sequência com a PR #611 e repetirá os testes no SHA combinado.
