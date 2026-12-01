@@ -322,3 +322,5 @@ Unidade principal é UN nos 828 Produtos e corresponde a uma única sigla sem Gr
 Nos nove pares com código repetido, quatro coincidem em todos os campos após excluir ID e metadados de criação e atualização. Nos outros cinco, só varia estoque_disponivel. A conciliação precisa preservar referências por ID e verificar movimentos oficiais antes de decidir sobre os pares.
 
 A busca literal nos três exports e dois snapshots, fora de Produto e Cliente, retornou zero referências aos 18 IDs e aos nove códigos em campos de código ou produto. O resultado se limita à cobertura dos arquivos. A conferência no destino e nos itens de Preços do recorte privado continua pendente.
+
+O export amplo de 04/05 contém seis títulos manuais Pendentes de duas Empresas. Valor e vencimento estão presentes em todos. Pedido, parcela, modalidade e evidência de recebimento estão em branco. Para apurar saldo, confrontar cada documento com o razão do destino por fonte, Empresa, corte e modalidade e verificar baixas, estornos e duplicidade.

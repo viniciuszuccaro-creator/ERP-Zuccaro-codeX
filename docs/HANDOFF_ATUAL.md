@@ -1,3 +1,8 @@
+## Nuvem — classificação inicial de Contas a Receber Base44
+
+- O export amplo de 04/05 contém seis títulos distintos de duas Empresas, todos marcados como Pendentes, de origem manual, com valor e vencimento. Os seis estão sem pedido, parcela, modalidade de pagamento ou evidência de recebimento preenchidos. Classificação atual: pendência informada pela fonte, saldo em aberto ainda sem conciliação.
+- HD Externo confere documento de origem, titularidade, corte, modalidade e ocorrências de baixa ou estorno no destino. A Nuvem mantém o recorte fora de carga até essa prova. Web HML ainda em `73a38f00`, sem recibo de instalação de `42c1746e`.
+
 ## Nuvem — referências aos Produtos de código repetido
 
 - Nos três exports e dois snapshots locais, a busca de valores exatos em entidades fora de Produto e Cliente não encontrou referências aos 18 IDs, nem aos nove códigos em campos de código ou produto. A cobertura tem lacunas, inclusive em itens de Preço.
