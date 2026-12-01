@@ -1,3 +1,8 @@
+## Fornecedores: recibos de reversao recuperados
+
+- Codex HD Externo, base `9d25f336`: acervo privado da VPS contem prova integral anterior: uma reutilizacao, 788 insercoes, 789 eventos de criacao e 789 reversoes; 17.472 clientes e seis Marcas preservados. Prova separada: 787 reversoes, um ja inativo e uma edicao posterior preservada; repeticao recusada.
+- Esses recibos nao comprovam execucao no backup `32139f89`. Nao localizado o executor original na busca dirigida do acervo. Proximo: reconstruir um runner privado sobre FornecedorService, PostgresFornecedorRepository e RbacGuard, com banco descartavel do backup atual, ACL pinada e reinicio apos commit. Verificar recusa por pos-imagem alterada e conciliar reversoes e auditoria. Manifesto `4905483e` segue nao executavel; sem escrita na HML ou operacional.
+
 ## Fornecedores: backup pos-Pedidos restaurado
 
 - Codex HD Externo, base `3c8e104e`: servico oficial da HML saiu 0 no backup `hml-20261201T174923Z-32139f89`. Restauracao em base temporaria isolada e comparacao das 37 tabelas passaram. Tar de 47.902.720 bytes relido no HD, SHA-256 `9c334e997ae2178d2c15578e3d925fc8d2e0a4b9e769fe296ab0bf686e6eb4e3`; ACK externo oficial conferido. Preserve o backup anterior.
