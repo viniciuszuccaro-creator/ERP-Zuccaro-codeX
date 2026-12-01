@@ -13,6 +13,31 @@
 - A contagem consolidada de Produtos preserva zero retornado pela fonte e exibe indisponibilidade se a consulta falhar ou devolver valor inválido. O cartão consolidado passa a dizer Produtos Cadastrados, pois a consulta não filtra ativos. Removida a consulta de Clientes cujo resultado não alimentava o cartão.
 - Os cartões derivados de listas exibem carregamento e indisponibilidade quando a consulta falha ou a lista atinge o teto solicitado. A migração das fontes de Clientes e Produtos para contagens oficiais por escopo segue pendente. O teste isolado da consulta confirmou zero e rejeição de valores inválidos; passaram 53 testes locais no conjunto.
 - Nuvem mantém a unificação de fontes; HD Externo confirma os valores por perfil e contexto na HML. Sem publicação.
+## Fornecedores: reserva de disco bloqueia a gravacao
+
+- Codex HD Externo, base `0d3d2ef1`: VPS com 19.949.662.208 bytes livres; guarda exige mais de 21.743.271.936 bytes antes da margem adicional por tamanho. Deficit inicial de 1.793.609.728 bytes. Backup `32139f89` relido no HD, 47.902.720 bytes e SHA confirmados.
+- Candidato de liberacao: somente container parado `cpa-fornecedor-32139f89` e seu volume descartavel `cpa-fornecedor-32139f89-pg`, 2.958.761.984 bytes medidos, sem outro container associado. Roteiros e recibos privados ficam fora do volume. Aguardar autorizacao especifica de limpeza ou localizar alternativa autorizada, depois medir de novo. Nao apagar backups, volumes de servico ou retornos, nem reduzir reserva.
+- Autorizacao de carga `d92c451c`/`4905483e` permanece. Nenhuma remocao, DDL, carga, deploy ou alteracao operacional.
+
+## Fornecedores: recuperacao independente validada
+
+- Codex HD Externo, base `8c291771`: processo abriu e commitou a janela em copia descartavel do clone `32139f89`, depois saiu. Dois processos novos recuperaram o fechamento pelo recibo privado com hash e pela auditoria original. Confirmaram leitura, preimagem de permissoes restaurada e zero grants/policies temporarios de escrita. Container parado. A carga nao foi repetida.
+- Proximo: conectar a abertura/carga/recuperacao ao destino HML pinado e revalidar backup, folga e reversao no ato. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita, deploy ou mudanca operacional.
+
+## Fornecedores: recibo persistente de recuperacao ensaiado
+
+- Codex HD Externo, base `5c60c620`: roteiro integrado gravou recibo privado com alvo, preimagem do perfil e referencia da abertura antes do grant; releu e validou hash e alvo para fechar. Clone isolado conciliou 1 + 788, replay conferiu 789 checkpoints e criou zero; fechou com dois eventos de auditoria, leitura preservada e zero policies de escrita. Container parado.
+- Proximo: conectar esse roteiro as duas conexoes ja conferidas da HML, checar a recuperacao com processo independente e revalidar backup/folga antes de abrir janela. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma carga, DDL, deploy ou alteracao operacional.
+
+## Fornecedores: executor confirmou conexao HML em leitura
+
+- Codex HD Externo, base `7e2297ed`: o executor privado `836ba5ed` rodou em modo hml-preflight com transacao somente leitura forcada, conferindo socket, banco, schema, papel restrito e hash do manifesto dos 789. Sem checkpoint ou mutacao na HML.
+- Falta vincular o modo de escrita ao orquestrador de abertura/fechamento auditado e a recuperacao persistente antes de executar `d92c451c` / `4905483e`. Autorizacao vigente; sem carga, deploy ou mudanca operacional.
+
+## Fornecedores: carga e fechamento integrados no clone
+
+- Codex HD Externo, base `3f19dcdf`: copia isolada do clone `32139f89` executou no mesmo roteiro abertura auditada, carga pelo servico canonico, retomada e fechamento. Processos criaram 1 e 788; terceira execucao validou 789 checkpoints sem novas insercoes. Conciliados 789 ativos. Fechamento recuperado apos falha simulada, leitura preservada, zero policies de escrita e dois eventos de auditoria. Container parado.
+- Esta prova usa banco, role e socket de clone. Proximo: adaptar o orquestrador para os alvos e credenciais ja conferidos na HML, registrar recuperacao privada antes de abrir a janela e revalidar backup/folga no ato. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
 
 ## Fornecedores: fechamento auditado inclui as policies
 
