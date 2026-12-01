@@ -1,3 +1,8 @@
+## Fornecedores: recibo persistente de recuperacao ensaiado
+
+- Codex HD Externo, base `5c60c620`: roteiro integrado gravou recibo privado com alvo, preimagem do perfil e referencia da abertura antes do grant; releu e validou hash e alvo para fechar. Clone isolado conciliou 1 + 788, replay conferiu 789 checkpoints e criou zero; fechou com dois eventos de auditoria, leitura preservada e zero policies de escrita. Container parado.
+- Proximo: conectar esse roteiro as duas conexoes ja conferidas da HML, checar a recuperacao com processo independente e revalidar backup/folga antes de abrir janela. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma carga, DDL, deploy ou alteracao operacional.
+
 ## Fornecedores: executor confirmou conexao HML em leitura
 
 - Codex HD Externo, base `7e2297ed`: o executor privado `836ba5ed` rodou em modo hml-preflight com transacao somente leitura forcada, conferindo socket, banco, schema, papel restrito e hash do manifesto dos 789. Sem checkpoint ou mutacao na HML.
