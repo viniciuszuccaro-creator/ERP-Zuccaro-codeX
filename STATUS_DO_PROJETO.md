@@ -1,3 +1,11 @@
+## Nuvem — aceite parcial da HML e retomada de Cadastros
+
+- HML: manifesto externo confirma API e web em `73a38f00`. Empresa comprovou navegação, período e contexto em `6a74ad36` e, após aplicar o delta somente leitura, registrou Pedidos no Período como **zero confirmado, oficial** em Grupo CPA, CPA e 3Z em `9440bfde`. Dados de Pedidos e fluxo Comercial seguem pendentes de homologação.
+- Cadastros: PR #601 em `11c22887`, check frontend falho e estado de integração com conflitos. Nuvem repetiu quatro testes em Chromium no SHA exato, incluindo a rota montada com rede HTTP sintética. Confirmou zero listas antes da escolha, Clientes e Produtos com busca por código/nome, paginação, erro/reabertura, Grupo CPA/CPA/3Z e descarte de resposta atrasada. Comparativo local anterior com três execuções: Produtos CPA 40,8 ms na abertura e 27,7 ms na reabertura; Clientes CPA 96,5 ms na abertura. Falta medição autenticada da HML.
+- Patches: os recibos da Empresa confirmam as bases e hashes registrados para `integracao-produtos.patch` e `pr601-correcoes.patch`. Nuvem ainda sem leitura dos bytes do canal privado, portanto integrabilidade não conferida. Aguardar acesso aos dois arquivos para hash e aplicação contra as bases exatas.
+- Preços: Nuvem encaminhou referência, hash e roteiro do clone ao HD Externo no [comentário da PR #609](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/609#issuecomment-7319739319). Recibo pendente. A Tabela 001 real permanece em conciliação de origem e escopo.
+- Frente independente Comercial 360: passaram nove testes sintéticos de frontend, incluindo Chrome montado, timeline, escopo e RBAC, e quinze testes locais de composição e alçadas HTTP. Essa evidência cobre os recortes testados. A homologação por Empresa de revenda e produção, incluindo expedição, faturamento de teste e quitação, segue pendente.
+
 ## Nuvem — CI de Preços aprovado e prova de Pedidos no clone
 
 - CI da PR #609 no SHA exato `59ad091930c07d848f715c54b4838f9c557a2efb`, run `46696653075`: frontend, backend, A1 e composição aprovados. O job de pacote HML foi ignorado pelo workflow da PR. O tar existente segue exclusivo de validação no clone.
