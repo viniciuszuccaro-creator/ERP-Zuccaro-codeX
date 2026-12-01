@@ -1,3 +1,8 @@
+## Nuvem — Dashboard Base44 e filtros dos relatórios
+
+- Na integração `db6d4691`, 35/35 testes focados de Dashboard passaram, sem skips. A comparação com Base44 `2d8afca3` mostrou que o Dashboard atual envia datas/período nos links, mas Relatórios inicializa datas padrão. O dossiê registra o ponto exato e o aceite proposto.
+- Próximo: combinar a correção do consumidor com o recorte dos proprietários de Dashboard/Relatórios. Os patches privados seguem sem recepção; nenhuma mudança de runtime ou publicação nesta rodada.
+
 ## Nuvem — verificação financeira isolada
 
 - Backend equivalente à integração `375667e7`. Nuvem executou cinco suítes focadas em parcelamento de faturamento, consolidação, movimentos e leitura de títulos do Pedido: 35/35, sem skips. Cobertura: precisão e conservação de centavos, replay de lançamento/conciliação, auditoria, revogação de acesso e isolamento entre Empresas e Grupos. São verificações separadas da jornada completa autenticada.

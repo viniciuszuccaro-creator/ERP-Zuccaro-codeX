@@ -102,3 +102,14 @@ Executar pelo canal autorizado, em leitura, usando o banco e papel efetivos da A
 2. Resolver `to_regclass('tabelas_preco')`, `to_regclass('tabela_preco_empresas')` e `to_regclass('tabela_preco_itens')`. Buscar as três relações em `pg_class`/ `pg_namespace` e conferir visibilidade, USAGE no schema e SELECT no papel efetivo.
 3. Confirmar a migration 013 no ledger `schema_migrations` do schema esperado. Relação em outro schema com ledger presente pede conciliação de schema/caminho. Ledger ausente e relações ausentes pedem avaliação da sequência de migrations. Ledger presente com relação ausente pede explicar divergência antes de reaplicar.
 4. Reproduzir em clone, testar listagem e detalhe por Empresa, e validar escopo de Grupo separadamente. Atribuição de Empresa e gravação de cabeçalho/itens dependem da conciliação da origem. Nenhuma carga, alteração de permissões ou DDL realizada.
+
+## Dashboard Base44 × integração db6d4691
+
+| Área | Referência Base44 2d8afca3 | Integração e ação |
+| --- | --- | --- |
+| Entrada e identidade | Fundo azul suave com cabeçalho, faixa de alertas, resumo e KPIs. | Preservar a rota Dashboard e a divisão executiva atual. Comparar hierarquia visual com captura original da V22 quando disponível. |
+| Indicadores | O resumo deriva vendas, caixa e entregas de listas consultadas pelos hooks do Dashboard. | Usar o resumo oficial de Pedidos quando disponível e manter Faturamento e Recebimentos como fontes e valores distintos. Conservar estados de indisponibilidade, parcial e acesso restrito. |
+| Contexto | Cabeçalho usa Empresa/Grupo ativo e salva o período localmente. | Manter a separação de Empresa/Grupo e a associação com a sessão oficial. Validar contexto visual vazio durante a troca quando o recorte reservado chegar. |
+| Relatórios | O clique navega para a rota indicada. | O produtor de links já inclui datas, período, Grupo e Empresa. A página Relatórios lê somente a aba da URL na inicialização e usa datas padrão. Ligar o consumidor aos filtros válidos sem usar a URL como autorização. Testar ida, volta e URL com outro escopo. |
+
+Os 35 testes focados do Dashboard passaram na árvore de runtime equivalente a `db6d4691`. Eles verificam estados de indicadores e o transporte do resumo de Pedidos, incluindo troca de Empresa com dados sintéticos. A prova dos links emitidos não cobre o consumo das datas pela página Relatórios. Nenhum acesso autenticado ou captura V22 foi obtido nesta rodada.
