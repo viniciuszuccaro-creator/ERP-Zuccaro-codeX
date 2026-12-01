@@ -984,3 +984,32 @@ test('Tabela de Preço exige Empresa e envia edição conjunta ao contrato ofici
   assert.equal(calls[0].headers['X-Empresa-Id'], 'empresa');
   assert.deepEqual(JSON.parse(calls[0].body), body);
 });
+
+test('Tabela de Preço descarta leitura iniciada antes de sair e voltar à Empresa', async (t) => {
+  const { HTTP_CONTEXT_CHANGED } = await import('../src/api/erpHttpSession.js');
+  const target = new EventTarget();
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: target });
+  t.after(() => previousWindow
+    ? Object.defineProperty(globalThis, 'window', previousWindow)
+    : Reflect.deleteProperty(globalThis, 'window'));
+  let resolve;
+  let requestedSignal;
+  const scope = { token: 'synthetic', actorId: 'actor', groupId: 'grupo', empresaId: 'CPA' };
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.synthetic.test',
+    getScope: () => scope,
+    fetchImpl: (_url, options) => {
+      requestedSignal = options.signal;
+      return new Promise((done) => { resolve = done; });
+    },
+  });
+  const reading = client.tabelasPreco.listItens('table', { limit: 50, offset: 0 });
+  for (const empresaId of ['3Z', 'CPA']) {
+    scope.empresaId = empresaId;
+    target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+  }
+  assert.equal(requestedSignal.aborted, true);
+  resolve(Response.json({ data: [{ id: 'late' }], meta: { total: 1 } }));
+  await assert.rejects(reading, { code: 'CONTEXT_CHANGED' });
+});

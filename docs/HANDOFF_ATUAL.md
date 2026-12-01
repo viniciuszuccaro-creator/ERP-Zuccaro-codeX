@@ -1,3 +1,9 @@
+## Nuvem — isolamento de contexto em Preços
+
+- PR #609. O cliente de Preços cancela a requisição ao receber um evento de mudança de sessão ou contexto. O teste CPA → 3Z → CPA confirmou o descarte da resposta antiga mesmo quando o transporte retorna após o cancelamento. Suítes HTTP de Preços e Fornecedores em 46/46.
+- A entrada existente é Cadastros Gerais → Produtos & Serviços → Tabelas de Preço. O próximo recorte da Nuvem é conectar essa entrada à lista oficial por Empresa e encaminhar ao formulário somente registros identificados como oficiais. O formulário legado ainda usa o armazenamento anterior.
+- Recibo da Empresa `0d09e54e`: as migrations 012/013/016/017 passaram no clone com caminho restrito ao schema HML e pg_catalog; a 014 já estava presente. O rollback encerrou o ensaio. HD Externo mantém a validação de leitura e isolamento pelo papel da API. Sem publicação ou carga da 001.
+
 ## Nuvem — cliente HTTP de Tabelas de Preço
 
 - PR #609. O cliente HTTP expõe listagem paginada, detalhe, itens, criação e edição conjunta no contrato oficial. Exige Empresa na sessão, reaproveita o transporte autenticado e rejeita resposta após mudança de contexto detectada. Os testes HTTP de Preços e Fornecedores passaram em 45/45.

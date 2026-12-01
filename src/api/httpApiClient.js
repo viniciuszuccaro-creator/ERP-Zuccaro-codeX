@@ -1227,7 +1227,19 @@ SeparacaoConferencia: {
         if (!getScope()?.empresaId) {
           throw createHttpError(400, { error: { code: 'EMPRESA_ID_REQUIRED' } }, undefined);
         }
-        return readFornecedor(path, options);
+        const controller = new AbortController();
+        const invalidate = () => controller.abort();
+        const target = typeof window === 'undefined' ? null : window;
+        const signal = options?.signal;
+        target?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+        signal?.addEventListener('abort', invalidate, { once: true });
+        if (signal?.aborted) invalidate();
+        try {
+          return await readFornecedor(path, { ...options, signal: controller.signal });
+        } finally {
+          target?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          signal?.removeEventListener('abort', invalidate);
+        }
       }
       return {
         list(query, { signal } = {}) {
