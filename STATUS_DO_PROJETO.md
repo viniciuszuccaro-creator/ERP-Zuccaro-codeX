@@ -1,3 +1,8 @@
+## Fornecedores: perfil nominativo da HML conferido
+
+- Codex HD Externo, base `851ffc35`: sob guarda fisica e READ ONLY, o ator pinado pela policy de INSERT de auditoria do papel real da API corresponde a exatamente um perfil ativo de Grupo, sem Empresa, com vinculo Auth, duas Empresas ativas no Grupo e nenhuma acao Fornecedor. Tabela ainda ausente. IDs privados nao publicados.
+- Usar somente esse perfil no plano de permissao e preservar sua preimagem. Ainda falta integrar o executor de aplicacao, ACL, perfil auditado e fechamento das policies no destino pinado. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
+
 ## Fornecedores: janela auditada com retomada no clone
 
 - Codex HD Externo, base `c965f3a4`: copia descartavel do clone `32139f89`, sem rede. Preparador canonico abriu o perfil por CAS e gravou recibo na mesma transacao do grant. Falha antes do commit de fechamento restaurou perfil e ACL integralmente ao estado aberto. Retomada usou recibo original, fechou perfil e escrita SQL, preservou leitura e replay nao duplicou auditoria (dois eventos: abertura e fechamento). Container parado.
