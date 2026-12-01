@@ -1,3 +1,9 @@
+## Fornecedores: 789 conciliados na HML, janela encerrada
+
+- Codex HD Externo, base `ea821a97`, 01/12/2026: carga autorizada `4905483e` e delta `d92c451c` aplicados exclusivamente na HML. Preflight sob trava conferiu 37 tabelas identicas ao backup restaurado `32139f89` e ACK externo. Folga passou na reserva de 20 GiB mais margem calculada pelo tamanho do banco. Sem deploy ou mudanca operacional.
+- Servico canonico com papel restrito criou 789, conciliados por ID, fonte, chave e codigo de origem; zero duplicatas. Grupo CPA, todos ativos, sem Empresa de origem ou proprietaria. Os 271 historicos e a exclusao por e-mail ficaram fora. 17.472 clientes preservados. Checkpoint privado por commit, SHA-256 `b717f34f55a146ac1df33aa9aa8e5dfdca942fe9026651f664b5f696b28ce0ec`; 789 auditorias de criacao.
+- Fechamento conferido em nova leitura: dois eventos de abertura/fechamento, perfil restaurado ao estado de leitura, SELECT mantido, zero privilegios ou policies temporarios de escrita em Fornecedores. Recibo de recuperacao em area privada. Nao reaplicar o lote. Proximo: aceite da consulta autenticada se a funcionalidade estiver habilitada; nao alterar flag nesta rodada.
+
 ## Fornecedores: margem recuperada com limpeza autorizada
 
 - Codex HD Externo, base `2691830e`: proprietario autorizou remover apenas clone parado `cpa-fornecedor-32139f89` e volume `cpa-fornecedor-32139f89-pg`. Identidade, rede none, montagem exclusiva e recibo externo ao volume confirmados antes da remocao. Livre de 19.949.395.968 para 22.908.317.696 bytes (+2.958.921.728). Backups e recibos preservados.
