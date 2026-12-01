@@ -160,6 +160,40 @@ test('criação conjunta reverte cabeçalho e itens se o segundo item falhar', a
   }
 });
 
+test('edição conjunta preserva cabeçalho e itens se uma inclusão falhar', async () => {
+  const pg = await boot();
+  const svc = service(dbClient(pg));
+  try {
+    const item = {
+      produto_id: SEED_IDS.produtoA,
+      unidade_medida_id: SEED_IDS.unidadeA,
+      preco: '12.34',
+    };
+    const created = await svc.create(ctxA, {
+      nome: 'Original', vigencia_inicio: '2024-01-01', itens: [item],
+    });
+    const [original] = (await svc.listItens(ctxA, created.id)).data;
+
+    await assert.rejects(() => svc.update(ctxA, created.id, {
+      nome: 'Editada',
+      itens: { inativar: [original.id], criar: [item, item] },
+    }), /CONFLICT|unique/i);
+    assert.equal((await svc.get(ctxA, created.id)).nome, 'Original');
+    assert.deepEqual((await svc.listItens(ctxA, created.id)).data, [original]);
+
+    await svc.update(ctxA, created.id, {
+      nome: 'Editada',
+      itens: { atualizar: [{ id: original.id, preco: '15.25' }] },
+    });
+    assert.equal((await svc.get(ctxA, created.id)).nome, 'Editada');
+    const [updated] = (await svc.listItens(ctxA, created.id)).data;
+    assert.equal(updated.id, original.id);
+    assert.equal(Number(updated.preco), 15.25);
+  } finally {
+    await pg.close();
+  }
+});
+
 test('CRUD + padrão único + fallback + item produto/unidade + monetário', async () => {
   const pg = await boot();
   const db = dbClient(pg);

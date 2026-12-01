@@ -1,3 +1,9 @@
+## Nuvem — edição conjunta de Tabela de Preço
+
+- A API aceita inclusão, atualização de preço e inativação explícita de itens junto com a edição do cabeçalho. Reutiliza as permissões, o escopo e a auditoria existentes. O modo sem armazenamento transacional rejeita o comando conjunto antes de gravar.
+- A suíte local runtime07b passou em 15/15. Após a inclusão da guarda de armazenamento, os dois cenários conjuntos e a verificação de tipos passaram novamente. A edição com falha preservou cabeçalho e item original; a tentativa válida manteve o ID do item.
+- Nuvem mantém a ligação do formulário ao contrato oficial como próximo recorte. HD Externo mantém o ensaio do schema da HML. Nenhuma carga da tabela 001 ou publicação.
+
 ## Nuvem — criação conjunta de Tabela de Preço
 
 - Base `a5fdef79`. A criação oficial aceita itens no mesmo comando, na mesma transação do cabeçalho e da auditoria, com a permissão existente de gerenciar itens. O teste sintético reproduz conflito no segundo item, verifica que o cabeçalho não ficou gravado e confirma a leitura após tentativa válida.

@@ -21,6 +21,7 @@ import {
   type TabelaPreco,
   type TabelaPrecoItem,
   type TabelaPrecoItemCreate,
+  type TabelaPrecoItemUpdate,
 } from '../repositories/tabelaPrecoTypes.js';
 
 export type TabelaPrecoListOptions = {
@@ -86,6 +87,7 @@ export class TabelaPrecoService {
     if (itens.length) await this.assertPermission(ctx, 'gerenciar-itens');
     try {
       const tabela = await this.repo.withTransaction(async (executor) => {
+        if (itens.length && !executor) this.requireAtomicStorage();
         const created = await this.repo.create(
           { groupId: ctx.groupId, empresaId: ctx.empresaId! },
           cabecalho,
@@ -109,20 +111,34 @@ export class TabelaPrecoService {
     await this.prepare(ctx, 'editar', { requireEmpresa: true, tabelaId });
     const parsed = tabelaPrecoUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
+    const { itens, ...cabecalho } = parsed.data;
+    if (itens) {
+      await this.assertPermission(ctx, 'gerenciar-itens');
+      const ids = [...itens.inativar, ...itens.atualizar.map(({ id }) => id)];
+      if (new Set(ids).size !== ids.length) this.validationError({ itens: 'duplicate_item_id' });
+    }
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
+        if (itens && !executor) this.requireAtomicStorage();
         const before = await this.requireActive(ctx, tabelaId, executor);
         if (
-          parsed.data.vigencia_inicio
-          && parsed.data.vigencia_fim === undefined
+          cabecalho.vigencia_inicio
+          && cabecalho.vigencia_fim === undefined
           && before.vigencia_fim
-          && before.vigencia_fim < parsed.data.vigencia_inicio
+          && before.vigencia_fim < cabecalho.vigencia_inicio
         ) {
           this.validationError({ vigencia_fim: 'vigencia_fim_before_inicio' });
         }
-        const after = await this.repo.update(this.scope(ctx), tabelaId, parsed.data, ctx.actorId, executor);
+        const after = await this.repo.update(this.scope(ctx), tabelaId, cabecalho, ctx.actorId, executor);
         if (!after) this.notFound();
         await this.appendTabelaAudit(ctx, 'update', before, after, executor);
+        if (itens) {
+          for (const id of itens.inativar) await this.inactivateAuditedItem(ctx, tabelaId, id, executor);
+          for (const { id, preco } of itens.atualizar) {
+            await this.updateAuditedItem(ctx, tabelaId, id, { preco }, executor);
+          }
+          for (const item of itens.criar) await this.createAuditedItem(ctx, tabelaId, item, executor);
+        }
         return after;
       });
       return publicTabelaPreco(updated, { empresaId: ctx.empresaId });
@@ -296,15 +312,7 @@ export class TabelaPrecoService {
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const item = await this.repo.withTransaction(async (executor) => {
       await this.requireActive(ctx, tabelaId, executor);
-      const before = await this.repo.getItem(this.scope(ctx), tabelaId, itemId, executor);
-      if (!before || !before.ativo) this.notFound();
-      await this.assertProdutoUnidade(ctx, before.produto_id, before.unidade_medida_id, executor);
-      const after = await this.repo.updateItem(
-        this.scope(ctx), tabelaId, itemId, parsed.data, ctx.actorId, executor,
-      );
-      if (!after) this.notFound();
-      await this.appendItemAudit(ctx, 'update', before, after, executor);
-      return after;
+      return this.updateAuditedItem(ctx, tabelaId, itemId, parsed.data, executor);
     });
     return publicTabelaPrecoItem(item);
   }
@@ -313,14 +321,7 @@ export class TabelaPrecoService {
     await this.prepare(ctx, 'gerenciar-itens', { requireEmpresa: true, tabelaId });
     const item = await this.repo.withTransaction(async (executor) => {
       await this.requireActive(ctx, tabelaId, executor);
-      const before = await this.repo.getItem(this.scope(ctx), tabelaId, itemId, executor);
-      if (!before || !before.ativo) this.notFound();
-      const after = await this.repo.softDeleteItem(
-        this.scope(ctx), tabelaId, itemId, ctx.actorId, executor,
-      );
-      if (!after) this.notFound();
-      await this.appendItemAudit(ctx, 'inactivate', before, after, executor);
-      return after;
+      return this.inactivateAuditedItem(ctx, tabelaId, itemId, executor);
     });
     return publicTabelaPrecoItem(item);
   }
@@ -466,6 +467,44 @@ export class TabelaPrecoService {
     if (!principalOk && !secondaryOk) {
       throw new AppError(422, 'UNIDADE_NOT_ALLOWED', 'Unidade not allowed for produto');
     }
+  }
+
+  private requireAtomicStorage(): never {
+    throw new AppError(503, 'TRANSACTION_REQUIRED', 'Price table and item changes require transactional storage');
+  }
+
+  private async updateAuditedItem(
+    ctx: RequestContext,
+    tabelaId: string,
+    itemId: string,
+    data: TabelaPrecoItemUpdate,
+    executor: DbQueryExecutor | undefined,
+  ) {
+    const before = await this.repo.getItem(this.scope(ctx), tabelaId, itemId, executor);
+    if (!before || !before.ativo) this.notFound();
+    await this.assertProdutoUnidade(ctx, before.produto_id, before.unidade_medida_id, executor);
+    const after = await this.repo.updateItem(
+      this.scope(ctx), tabelaId, itemId, data, ctx.actorId, executor,
+    );
+    if (!after) this.notFound();
+    await this.appendItemAudit(ctx, 'update', before, after, executor);
+    return after;
+  }
+
+  private async inactivateAuditedItem(
+    ctx: RequestContext,
+    tabelaId: string,
+    itemId: string,
+    executor: DbQueryExecutor | undefined,
+  ) {
+    const before = await this.repo.getItem(this.scope(ctx), tabelaId, itemId, executor);
+    if (!before || !before.ativo) this.notFound();
+    const after = await this.repo.softDeleteItem(
+      this.scope(ctx), tabelaId, itemId, ctx.actorId, executor,
+    );
+    if (!after) this.notFound();
+    await this.appendItemAudit(ctx, 'inactivate', before, after, executor);
+    return after;
   }
 
   private async createAuditedItem(

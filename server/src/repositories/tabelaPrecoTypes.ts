@@ -84,7 +84,16 @@ export const tabelaPrecoCreateSchema = z.object({
   }
 });
 
+export const tabelaPrecoItemUpdateSchema = z.object({
+  preco: precoSchema,
+}).strict();
+
 export const tabelaPrecoUpdateSchema = z.object({
+  itens: z.object({
+    criar: z.array(tabelaPrecoItemCreateSchema).max(1000).default([]),
+    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: uuid })).max(1000).default([]),
+    inativar: z.array(uuid).max(1000).default([]),
+  }).strict().optional(),
   nome: text(160).optional(),
   descricao: nullableText(500),
   vigencia_inicio: dateOnly.optional(),
@@ -105,12 +114,8 @@ export const tabelaPrecoUpdateSchema = z.object({
   }
 });
 
-export const tabelaPrecoItemUpdateSchema = z.object({
-  preco: precoSchema,
-}).strict();
-
 export type TabelaPrecoCreate = Omit<z.infer<typeof tabelaPrecoCreateSchema>, 'itens'>;
-export type TabelaPrecoUpdate = z.infer<typeof tabelaPrecoUpdateSchema>;
+export type TabelaPrecoUpdate = Omit<z.infer<typeof tabelaPrecoUpdateSchema>, 'itens'>;
 export type TabelaPrecoItemCreate = z.infer<typeof tabelaPrecoItemCreateSchema>;
 export type TabelaPrecoItemUpdate = z.infer<typeof tabelaPrecoItemUpdateSchema>;
 
