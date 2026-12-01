@@ -1,3 +1,9 @@
+## Nuvem — build da Agenda e verificação do Google Calendar
+
+- PR #611, SHA `99683fca`: build web local concluído. Checks do GitHub ainda em execução na consulta. Nuvem acompanha o CI antes da integração e o HD Externo mantém o aceite da rota na HML.
+- O dossiê registra que o botão de sincronização da Agenda em `73a38f00` usa uma flag de Maps e grava um evento de demonstração. A verificação da integração real com Google Calendar permanece pendente.
+- Integração `0d3d2ef1`: HD Externo comprovou recuperação da janela de escrita em processos independentes no clone de Fornecedores. A validação prévia no destino HML e a execução da carga permanecem com o HD Externo.
+
 ## Nuvem — cache da Agenda por contexto
 
 - Nuvem abriu a PR #611 em rascunho no SHA `99683fca`, base `8c291771`. Eventos, clientes e pedidos passam a usar Grupo, modo e Empresa na chave. Oito testes locais passaram, incluindo resposta atrasada e contexto inválido.
