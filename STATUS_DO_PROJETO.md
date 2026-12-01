@@ -1,3 +1,8 @@
+## Nuvem — identidade de Marcas e Unidades nos arquivos históricos
+
+- As 15 Marcas são idênticas por ID e conteúdo nos dois exports de 04/05 e nos dois snapshots locais. As 15 Unidades do export parcial também são idênticas às do snapshot core. Assim, esses arquivos históricos não explicam as diferenças para a leitura posterior de seis Marcas e 14 Unidades.
+- HD Externo cruza o manifesto aplicado e a seleção posterior por ID e escopo. Nuvem mantém a diferença sem classificação de carga. A integração segue em `42c1746e`, e a web da HML permanece em `73a38f00`.
+
 ## Nuvem — comparação dos controles de cadastros Base44
 
 - Dossiê compara a coleta histórica com controles posteriores. Grupo de Produto e Setor mantêm 91 e 11, respectivamente. Marca varia de 15 para 6 e Unidade de 15 para 14. Export histórico tem dois Grupos em Unidades, além de linhas sem Grupo, portanto as diferenças exigem cruzamento de escopo e ID.

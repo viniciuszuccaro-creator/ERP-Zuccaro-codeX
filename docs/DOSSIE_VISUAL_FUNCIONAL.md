@@ -312,3 +312,5 @@ As seis divergências correspondem a três SegmentoCliente, um Colaborador, uma 
 | Setor de Atividade | 11 ativos, com um Grupo e sem Empresa preenchida | 11 na leitura Base44 posterior. |
 
 Os totais vieram de datas e recortes distintos. Para a conciliação por identidade, usar o manifesto já aplicado de Marcas e o recibo de Unidades, junto com o filtro de escopo de cada coleta. O HD Externo fornece a evidência do destino e a Nuvem registra as diferenças por ID.
+
+Os dois exports de maio e os dois snapshots devolvem exatamente as mesmas 15 Marcas quando há cobertura da entidade. Nas Unidades, o export parcial e o snapshot core devolvem os mesmos 15 IDs e conteúdos. A diferença em relação à leitura posterior permanece aberta e exige o recorte correspondente.
