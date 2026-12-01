@@ -1,3 +1,9 @@
+## Nuvem — bases dos patches e conflito de documentação
+
+- As bases `a10733ac` e `11c22887` estão disponíveis no checkout. A PR #601 permanece em `11c22887` e o GitHub indica conflito com a integração. Os arquivos `integracao-produtos.patch` e `pr601-correcoes.patch` não apareceram na busca da área compartilhada. HD Externo confirma a entrega privada; Nuvem valida hashes e aplica cada patch à sua base em seguida.
+- A simulação de merge da candidata `72df3aec` com a integração `44df2665` apontou conflito apenas no STATUS e no HANDOFF. A candidata também inclui recortes de Dashboard e Comercial, então a integração de Cadastros deve selecionar as mudanças pertinentes após a comparação dos patches.
+- CI de Dashboard e Agenda seguia em execução; sem pacote confirmado nesta consulta.
+
 ## Nuvem — abertura de Cadastros em Chromium
 
 - Candidata `72df3aec`: a prova montada `cadastros-abertura-mounted.test.js` passou em Chromium com zero consultas de lista e de contagem antes da seleção. Menu levou 163,4 ms e a sondagem da página 75,9 ms nesta execução com sessão sintética. Os valores não medem a HML nem a reabertura.
