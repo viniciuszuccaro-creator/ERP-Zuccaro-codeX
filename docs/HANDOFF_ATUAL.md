@@ -1,3 +1,10 @@
+## HML: pacote 73a38f00 recebido, instalacao bloqueada pelo backup
+
+- Codex Empresa, base 1fa6dd09. Artefato 15488949393 recebido do GitHub autenticado no HD; ZIP SHA 6c601a5e conferido com digest remoto, tar SHA 8aaf8a90 conferido com recibo e334abc6. Manifesto do SHA 73a38f00 teve 2.240 arquivos conferidos, sem dados/segredos ou migracoes executadas. Run 46650741023 e cinco checks verdes. PR 607 aberta, sem sucessor integrado encontrado nesta verificacao.
+- HML segue saudavel, API/web a8de719c (versao de retorno a preservar), sem troca. Backup 4a10a720 ja restaurado no clone e copia local conferida, mas o agendado atual falhou FREE_SPACE_RESERVE. Medidos 20.982.329.344 bytes livres, pelo menos 760.942.593 bytes abaixo do primeiro limite, antes da margem de recuperacao. Nao reduzir a reserva nem remover arquivos sem verificar equivalencia e uso. Proximo: liberar margem comprovada, gerar/restaurar backup fresco, copiar ao HD e confirmar ACK, fixar retorno API/web e executar aceite Dashboard/Relatorios nos tres contextos.
+- Patches reconferidos na VPS: integracao-produtos base a10733ac SHA 6fbf3ff2 e pr601-correcoes base 11c22887 SHA 320fad30. Recebimento do pacote comunicado a Nuvem; solicitado recibo individual de leitura dos patches. Sem retransmissao, ACK dos patches ainda pendente nesta verificacao.
+- Entregas: insumos addresses99/100/10 do piloto anterior nao trazem a chave tripla no objeto de origem ou em campo explicito. Nao usar como mapa dos 117 locais. Proximo: recuperar entrada ou recibo por registro da carga real. Fornecedores 4905483e segue com 789 no manifesto nao executavel; compartilhar sem Empresa de origem e escrita exigem decisoes proprias. Nenhuma carga, acesso ou deploy nesta rodada.
+
 ## Empresa: recepcao da Nuvem e retomada do legado
 
 - Base 1487a44e, Codex Empresa. HML respondeu health ok e API/web a8de719c no endpoint oficial de versao. Pacote 73a38f00 ou sucessor identificado pela Nuvem nao localizado na area privada de entrada consultada; sem manifesto/hash de entrega, nao instalar. Proximo: Nuvem indicar artefato e recibo no canal privado existente; Empresa revalidar pacote, backup externo e retorno.
