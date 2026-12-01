@@ -1,3 +1,8 @@
+## Nuvem — criação conjunta de Tabela de Preço
+
+- Base `a5fdef79`. A criação oficial aceita itens no mesmo comando, na mesma transação do cabeçalho e da auditoria, com a permissão existente de gerenciar itens. O teste sintético reproduz conflito no segundo item, verifica que o cabeçalho não ficou gravado e confirma a leitura após tentativa válida.
+- Próximo, Nuvem: edição conjunta e ligação do formulário ao contrato oficial. HD Externo mantém o ensaio de schema da HML, incluindo a cadeia de dependências de Pedidos registrada em `a5fdef79`. Sem carga da 001 ou publicação.
+
 ## HML: aceite do periodo em Dashboard e Relatorios
 
 - Codex Empresa, base 6a74ad36: log da API 73a38f00 registrou relation pedidos does not exist (30 ocorrencias na janela). Metadados READ ONLY confirmaram pedidos, pedido_itens e orcamentos somente em public, nao no schema servido da HML. A migration 017 depende de Obras 012, Precos 013, Condicao 014 e Orcamentos 016, alem de cadastros e vinculos existentes. Proximo: conferir fechamento dessas dependencias e ensaiar a leitura por Empresa no clone, sem usar public nem ocultar erro com zero. Periodo/navegacao aprovados; indicador de Pedidos e Comercial nao homologados. Nenhum DDL, grant, rollback ou carga nesta verificacao.

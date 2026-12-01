@@ -137,6 +137,29 @@ test('013 migration + seed 2x + RLS FORCE + nome ATACADO A/A2', async () => {
   }
 });
 
+test('criação conjunta reverte cabeçalho e itens se o segundo item falhar', async () => {
+  const pg = await boot();
+  const svc = service(dbClient(pg));
+  try {
+    const header = { nome: 'TABELA SINTETICA', vigencia_inicio: '2024-01-01' };
+    const item = {
+      produto_id: SEED_IDS.produtoA,
+      unidade_medida_id: SEED_IDS.unidadeA,
+      preco: '12.34',
+    };
+
+    await assert.rejects(() => svc.create(ctxA, { ...header, itens: [item, item] }), /CONFLICT|unique/i);
+    assert.equal((await svc.list(ctxA, { search: header.nome })).meta.total, 0);
+
+    const created = await svc.create(ctxA, { ...header, itens: [item] });
+    const saved = await svc.listItens(ctxA, created.id);
+    assert.equal(saved.meta.total, 1);
+    assert.equal(saved.data[0].produto_id, item.produto_id);
+  } finally {
+    await pg.close();
+  }
+});
+
 test('CRUD + padrão único + fallback + item produto/unidade + monetário', async () => {
   const pg = await boot();
   const db = dbClient(pg);

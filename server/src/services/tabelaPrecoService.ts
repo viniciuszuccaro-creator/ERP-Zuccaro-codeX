@@ -20,6 +20,7 @@ import {
   tabelaPrecoUpdateSchema,
   type TabelaPreco,
   type TabelaPrecoItem,
+  type TabelaPrecoItemCreate,
 } from '../repositories/tabelaPrecoTypes.js';
 
 export type TabelaPrecoListOptions = {
@@ -81,15 +82,20 @@ export class TabelaPrecoService {
     await this.prepare(ctx, 'criar', { requireEmpresa: true });
     const parsed = tabelaPrecoCreateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
+    const { itens = [], ...cabecalho } = parsed.data;
+    if (itens.length) await this.assertPermission(ctx, 'gerenciar-itens');
     try {
       const tabela = await this.repo.withTransaction(async (executor) => {
         const created = await this.repo.create(
           { groupId: ctx.groupId, empresaId: ctx.empresaId! },
-          parsed.data,
+          cabecalho,
           ctx.actorId,
           executor,
         );
         await this.appendTabelaAudit(ctx, 'create', null, created, executor);
+        for (const item of itens) {
+          await this.createAuditedItem(ctx, created.id, item, executor);
+        }
         return created;
       });
       return publicTabelaPreco(tabela, { empresaId: ctx.empresaId });
@@ -275,12 +281,7 @@ export class TabelaPrecoService {
     try {
       const item = await this.repo.withTransaction(async (executor) => {
         await this.requireActive(ctx, tabelaId, executor);
-        await this.assertProdutoUnidade(ctx, parsed.data.produto_id, parsed.data.unidade_medida_id, executor);
-        const created = await this.repo.createItem(
-          this.scope(ctx), tabelaId, parsed.data, ctx.actorId, executor,
-        );
-        await this.appendItemAudit(ctx, 'create', null, created, executor);
-        return created;
+        return this.createAuditedItem(ctx, tabelaId, parsed.data, executor);
       });
       return publicTabelaPrecoItem(item);
     } catch (error) {
@@ -465,6 +466,18 @@ export class TabelaPrecoService {
     if (!principalOk && !secondaryOk) {
       throw new AppError(422, 'UNIDADE_NOT_ALLOWED', 'Unidade not allowed for produto');
     }
+  }
+
+  private async createAuditedItem(
+    ctx: RequestContext,
+    tabelaId: string,
+    item: TabelaPrecoItemCreate,
+    executor: DbQueryExecutor | undefined,
+  ) {
+    await this.assertProdutoUnidade(ctx, item.produto_id, item.unidade_medida_id, executor);
+    const created = await this.repo.createItem(this.scope(ctx), tabelaId, item, ctx.actorId, executor);
+    await this.appendItemAudit(ctx, 'create', null, created, executor);
+    return created;
   }
 
   private async prepare(

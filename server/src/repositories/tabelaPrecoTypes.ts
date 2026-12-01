@@ -52,7 +52,14 @@ const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) =
   return raw.includes('.') ? raw.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.$/, '') : raw;
 });
 
+export const tabelaPrecoItemCreateSchema = z.object({
+  produto_id: uuid,
+  unidade_medida_id: uuid,
+  preco: precoSchema,
+}).strict();
+
 export const tabelaPrecoCreateSchema = z.object({
+  itens: z.array(tabelaPrecoItemCreateSchema).max(1000).optional(),
   nome: text(160),
   descricao: nullableText(500),
   vigencia_inicio: dateOnly,
@@ -98,17 +105,11 @@ export const tabelaPrecoUpdateSchema = z.object({
   }
 });
 
-export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
-  unidade_medida_id: uuid,
-  preco: precoSchema,
-}).strict();
-
 export const tabelaPrecoItemUpdateSchema = z.object({
   preco: precoSchema,
 }).strict();
 
-export type TabelaPrecoCreate = z.infer<typeof tabelaPrecoCreateSchema>;
+export type TabelaPrecoCreate = Omit<z.infer<typeof tabelaPrecoCreateSchema>, 'itens'>;
 export type TabelaPrecoUpdate = z.infer<typeof tabelaPrecoUpdateSchema>;
 export type TabelaPrecoItemCreate = z.infer<typeof tabelaPrecoItemCreateSchema>;
 export type TabelaPrecoItemUpdate = z.infer<typeof tabelaPrecoItemUpdateSchema>;
