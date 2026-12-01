@@ -144,7 +144,7 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     }
     if (filter.search) {
       params.push(`%${filter.search.toLowerCase()}%`);
-      where.push(`(lower(t.nome) LIKE $${params.length} OR t.codigo LIKE $${params.length})`);
+      where.push(`(lower(t.nome) LIKE $${params.length} OR t.codigo LIKE $${params.length} OR lower(t.codigo_tabela_legado) LIKE $${params.length})`);
     }
     const orderCol = filter.orderBy === 'nome'
       ? 't.nome'

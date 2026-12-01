@@ -1070,3 +1070,85 @@ test('HTTP preco-cliente usa vinculo tenant e rejeita escolha de tabela', async 
     await pg.close();
   }
 });
+
+test('HTTP releitura oficial preserva código 001 e edição conjunta após reiniciar a aplicação', async () => {
+  const pg = await boot();
+  const tenant = new InMemoryTenantGuard();
+  tenant.link(SEED_IDS.empresaA, SEED_IDS.groupA);
+  tenant.link(SEED_IDS.empresaA2, SEED_IDS.groupA);
+  const rbac = new InMemoryRbacGuard();
+  rbac.link({
+    actorId: SEED_IDS.runtimeActorA,
+    groupId: SEED_IDS.groupA,
+    permissions: { Cadastros: { tabela_preco: ['visualizar', 'criar', 'editar', 'gerenciar-itens'] } },
+  });
+  const config = loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false',
+    DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_test',
+  });
+  const headers = {
+    'content-type': 'application/json',
+    'x-group-id': SEED_IDS.groupA,
+    'x-empresa-id': SEED_IDS.empresaA,
+    'x-actor-id': SEED_IDS.runtimeActorA,
+  };
+  async function withApi<T>(run: (url: string) => Promise<T>): Promise<T> {
+    const { app } = createApp({ config, db: dbClient(pg), useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
+    const server = app.listen(0, '127.0.0.1');
+    try {
+      await new Promise<void>(resolve => server.once('listening', resolve));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      return await run(`http://127.0.0.1:${address.port}/api/v1/tabelas-preco`);
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  }
+  try {
+    const saved = await withApi(async url => {
+      const item = {
+        produto_id: SEED_IDS.produtoA, unidade_medida_id: SEED_IDS.unidadeA, preco: '12.34',
+      };
+      const created = await fetch(url, {
+        method: 'POST', headers,
+        body: JSON.stringify({ nome: 'Original sintética', codigo_tabela_legado: '001', vigencia_inicio: '2024-01-01', itens: [item] }),
+      });
+      assert.equal(created.status, 201, await created.clone().text());
+      const { data: tabela } = await created.json() as { data: { id: string } };
+      const path = `${url}/${tabela.id}`;
+      const before = await fetch(`${path}/itens`, { headers });
+      assert.equal(before.status, 200);
+      const { data: [original] } = await before.json() as { data: Array<{ id: string }> };
+      const patched = await fetch(path, {
+        method: 'PATCH', headers,
+        body: JSON.stringify({ nome: 'Editada sintética', itens: { atualizar: [{ id: original.id, preco: '21.500001' }] } }),
+      });
+      assert.equal(patched.status, 200, await patched.clone().text());
+      return { tabelaId: tabela.id, itemId: original.id };
+    });
+
+    await withApi(async url => {
+      const path = `${url}/${saved.tabelaId}`;
+      const detail = await fetch(path, { headers });
+      assert.equal(detail.status, 200);
+      const { data: tabela } = await detail.json() as { data: { codigo: string; codigo_tabela_legado: string; nome: string } };
+      assert.match(tabela.codigo, /^\d{6}$/);
+      assert.equal(tabela.codigo_tabela_legado, '001');
+      const list = await fetch(`${url}?search=001`, { headers });
+      assert.equal(list.status, 200);
+      const { data: found } = await list.json() as { data: Array<{ id: string; codigo_tabela_legado: string }> };
+      assert.equal(found.find(row => row.id === saved.tabelaId)?.codigo_tabela_legado, '001');
+      assert.equal(tabela.nome, 'Editada sintética');
+      const items = await fetch(`${path}/itens`, { headers });
+      assert.equal(items.status, 200);
+      const { data } = await items.json() as { data: Array<{ id: string; preco: string }> };
+      assert.equal(data.length, 1);
+      assert.equal(data[0]!.id, saved.itemId);
+      assert.equal(data[0]!.preco, '21.500001');
+      const otherCompany = await fetch(path, { headers: { ...headers, 'x-empresa-id': SEED_IDS.empresaA2 } });
+      assert.equal(otherCompany.status, 404);
+    });
+  } finally {
+    await pg.close();
+  }
+});

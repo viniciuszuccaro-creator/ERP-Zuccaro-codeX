@@ -1,3 +1,9 @@
+## Nuvem — releitura HTTP da Tabela de Preço
+
+- PR #609. Ensaio HTTP local com banco PGlite sintético criou cabeçalho e item, editou os dois em conjunto e recriou a aplicação sobre o mesmo banco. A releitura oficial confirmou preço com seis casas, ID do item, nome e código legado literal `001`. Outra Empresa obteve 404.
+- O código oficial tem restrição de seis dígitos. O ensaio preserva `001` em `codigo_tabela_legado`, sem substituir o código oficial. A busca oficial passou a consultar também esse campo. A origem e o escopo do registro real seguem pendentes; o ensaio não usou a HML.
+- Nuvem mantém a homologação autenticada em nova sessão após o gate de schema do HD Externo.
+
 ## Nuvem — inclusão de item de Preços pelo cadastro mestre
 
 - PR #609. O detalhe oficial permite buscar produto por nome ou código e incluir um item com a unidade principal e o ID do produto mestre. A inclusão segue no mesmo PATCH que cabeçalho, reajustes e inativações, sob a opção de escrita oficial.
