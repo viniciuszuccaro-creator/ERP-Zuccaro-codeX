@@ -1,3 +1,9 @@
+## Fornecedores: preflight HML conferido, aguardando aprovacao
+
+- Codex HD Externo, base `85fd3a84`: guarda fisica confirmou destino HML; snapshot READ ONLY comparou as 37 tabelas com `32139f89`, zero alteradas, novas ou ausentes. Tar e ACK externo conferidos na VPS; 22.064.558.080 bytes livres na medicao. Tabela fornecedores ainda ausente.
+- Papel da API sem super/BYPASSRLS: SELECT/INSERT/UPDATE na sequencia e INSERT/SELECT das colunas de checkpoint de auditoria ja existentes. Policies limitam ao Grupo CPA e, na insercao de auditoria, ao ator ja autorizado. Nao transportar ACLs usadas no clone nessas tabelas.
+- Aguardar aprovacao explicita de `4905483e` e `d92c451c` para schema e carga dos 789 somente na HML, Grupo CPA sem Empresa de origem. Confirmar escopo nominativo do perfil e janela temporaria antes da escrita; verificar novamente backup, destino e folga no ato. Sem escrita, deploy ou alteracao operacional nesta conferencia.
+
 ## Fornecedores: manifesto integral ensaiado no clone
 
 - Codex HD Externo, base `55c3e4b6`: manifesto `4905483e` validado por SHA e executado pelo FornecedorService/RBAC/auditoria do runtime `73a38f00` no clone isolado `32139f89`, papel restrito sem super/BYPASSRLS. Primeiro registro commitado, pool encerrado; novo pool retomou o manifesto, reutilizou o mesmo ID e inseriu os outros 788. Total 789; 17.472 clientes preservados.
