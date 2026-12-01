@@ -1,3 +1,8 @@
+## Fornecedores: contrato HTTP validado em ambiente sintetico
+
+- Codex HD Externo, base `67286753`: teste canonico do servidor no SHA `73a38f00` rodou em Linux privado com Auth/PGlite sinteticos, 9 aprovados. Leitura nas Empresas, busca por codigo/nome, paginacao, detalhe e negacao entre escopos. Quatro testes de contrato de cliente/preservacao passaram, incluindo descarte apos troca de contexto.
+- Nenhuma candidata foi publicada. Encaixar os opt-ins somente leitura no pacote geral, confirmar backup/retorno e provar em navegador com login. Nao repetir os 789, habilitar escrita ou tocar no operacional.
+
 ## Fornecedores: leitura direta validada nos tres contextos
 
 - Codex HD Externo, base `969b70df`: FornecedorService do runtime `73a38f00`, papel real restrito, socket privado e transacoes somente leitura. Grupo CPA e as duas Empresas autorizadas retornaram os mesmos 789 IDs, sem duplicatas entre paginas; busca por codigo e detalhe passaram em cada contexto. Nenhum dado pessoal emitido.
