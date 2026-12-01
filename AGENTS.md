@@ -44,6 +44,8 @@ Antes de criar algo:
 4. melhorar/refatorar o existente;
 5. criar somente se não houver equivalente viável ou se a extração for necessária à refatoração.
 
+Toda proposta de módulo deve identificar a finalidade, a rota e a fonte oficial de dados e registrar a busca por funções equivalentes, com as entradas e consumidores existentes. Na revisão, executar teste de navegação por perfil e contexto para verificar uma entrada de gestão por finalidade e a resolução de atalhos legados para a mesma rota.
+
 Se for indispensável criar arquivo/componente auxiliar, registrar por que não havia equivalente, o que foi reutilizado e como se integra ao fluxo atual.
 
 Não criar versões como `ComercialV2`, `FinanceiroNovo`, `DashboardNovo`, `PortalCliente2`, `RoteirizadorNovo`, `ChatbotNovo` para evitar corrigir o existente.

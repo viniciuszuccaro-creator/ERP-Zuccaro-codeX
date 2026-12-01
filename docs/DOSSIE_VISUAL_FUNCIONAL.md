@@ -65,31 +65,39 @@ A [página de referência](https://github.com/viniciuszuccaro-creator/erp-integr
 
 A causa da ausência da rota dedicada permanece sem comprovação. O aceite deve verificar se a equipe consegue consultar os quatro assuntos a partir do ERP com o perfil autorizado, sem expor documentação restrita a outros perfis. Comparar os tópicos do Base44 com as referências atuais antes de decidir o que incorporar.
 
-## Inventário do menu
+## Matriz inicial por seção
 
-Origens azul e Base44 e visibilidade autenticada em HML pendentes por item. As rotas abaixo foram confirmadas no código da integração. O menu aplica o direito de visualização do módulo quando há mapeamento em titleToModule. Conferir perfil, Grupo, Empresa, flags e filtros na execução.
+O conector Base44 identificou ERP Integra, branch main ativa, status ready e revisão `2d8afca3aadaa0488d9bdba1822004956d478345` em 01/12/2026. O commit tem data de 30/11/2026 às 14h47 de Brasília. A identificação **V22.1** vem do título de Documentação. A identificação **V22.0** aparece nos campos de liquidação e compensação de ContaReceber. O conector não retornou captura. Falta um evento de publicação do domínio de produção com data e revisão, ou uma captura autenticada do histórico de publicação com esses dados. O export de Preços comprova a presença de 001 na fonte exportada, com Empresa em branco, e não determina a versão publicada. A aprovação do azul de 09/10 orienta a revisão visual. Ainda falta ligar as imagens originais à revisão publicada.
 
-| Item atual | Rota | Aceite inicial |
-| --- | --- | --- |
-| Dashboard | `/Dashboard` | Conferir pedidos, NF-e e recebimentos por período e contexto. |
-| Dashboard Corporativo | `/DashboardCorporativo` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Relatórios e Análises | `/Relatorios` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Agenda e Calendário | `/Agenda` | Conferir acesso, ações e registros com o perfil da equipe. |
-| CRM - Relacionamento | `/CRM` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Cadastros Gerais | `/Cadastros` | Abrir Produtos e conferir busca/paginação. Rastrear Tabela 001, cabeçalho e itens. |
-| Comercial e Vendas | `/Comercial` | Percorrer orçamento, aprovação, revenda ou produção, expedição, faturamento de teste e baixa. |
-| Estoque e Almoxarifado | `/Estoque` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Compras e Suprimentos | `/Compras` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Expedição e Logística | `/Expedicao` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Produção e Manufatura | `/Producao` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Financeiro e Contábil | `/Financeiro` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Recursos Humanos | `/RH` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Fiscal e Tributário | `/Fiscal` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Gestão de Contratos | `/Contratos` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Hub de Atendimento | `/HubAtendimento` | Conferir acesso, ações e registros com o perfil da equipe. |
-| Chatbot de Atendimento | `/ChatbotAtendimento` | Conferir acesso, ações e registros com o perfil da equipe. |
+No quadro, “presente” significa declarado no menu do código de `73a38f00`, SHA conferido no manifesto público da HML. A coluna de acesso indica o módulo associado à página, quando identificado. Perfil efetivo, escopo, filtros, fonte ativa e contagem permanecem pendentes de confirmação autenticada onde indicada. Para cada leitura, registrar Empresa ou Grupo, perfil, flag, período e filtro aplicado junto com total ou estado exibido.
 
+| Seção | Entrada e rota | Finalidade e acesso no código | Fonte, filtro e contagem a conferir |
+| --- | --- | --- | --- |
+| Principal | Dashboard · /Dashboard | Indicadores executivos; Dashboard; presente nas duas referências | Resumo oficial de Pedidos; Este Ano; zero oficial comprovado em Grupo CPA, CPA e 3Z. Conciliar demais indicadores com relatórios. |
+| Principal | Dashboard Corporativo · /DashboardCorporativo | Indicadores corporativos; Dashboard; presente na HML | Conferir fontes, consolidação e métricas exclusivas; entrada ausente do menu Base44 examinado. |
+| Principal | Relatórios e Análises · /Relatorios | Relatórios por assunto; Relatórios; presente nas duas referências | Período, retorno e contexto confirmados nos três escopos. Fontes e totais por aba pendentes. |
+| Principal | Agenda e Calendário · /Agenda | Acompanhar compromissos; Agenda; presente nas duas referências | Conferir origem dos eventos, período, responsável e total visível. |
+| Principal | CRM · /CRM | Acompanhar relacionamento e oportunidades; CRM; presente nas duas referências | Conferir origem, responsável, etapa, Empresa e total. |
+| Principal | Hub de Atendimento · /HubAtendimento | Atender e acompanhar conversas; CRM; presente nas duas referências | Conferir canais, estado e volume por contexto. |
+| Principal | Chatbot de Atendimento · /ChatbotAtendimento | Operar automação de atendimento; CRM; presente na HML | Conferir configuração, conversas e escopo; entrada ausente do menu Base44 examinado. |
+| Cadastros | Cadastros Gerais · /Cadastros | Gerir mestres, códigos e vínculos; Cadastros; presente nas duas referências | Conferir HTTP, flags e paginação por entidade; zero consultas antes do clique provado na candidata sintética. |
+| Operacional | Comercial e Vendas · /Comercial | Orçar, aprovar e acompanhar vendas; Comercial; presente nas duas referências | Conferir API de Orçamentos e Pedidos, etapa, modalidade, período e totais por Empresa. |
+| Operacional | Estoque e Almoxarifado · /Estoque | Acompanhar saldos e movimentos; Estoque; presente nas duas referências | Conferir fonte, Empresa, local, produto e saldo por filtro. |
+| Operacional | Compras e Suprimentos · /Compras | Acompanhar compras e recebimentos; Compras; presente nas duas referências | Conferir fonte de cada etapa, fornecedor, situação e total. |
+| Operacional | Expedição e Logística · /Expedicao | Separar, expedir e acompanhar entregas; Expedição; presente nas duas referências | Conferir fonte, Empresa, status, período e total por etapa. |
+| Operacional | Produção e Manufatura · /Producao | Acompanhar ordens e execução; Produção; presente nas duas referências | Conferir fonte, produto, situação, Empresa e total. |
+| Administrativo | Financeiro e Contábil · /Financeiro | Gerir títulos, caixa e conciliação; Financeiro; presente nas duas referências | Conferir fontes separadas por modalidade, vencimento, Empresa e saldo. |
+| Administrativo | Recursos Humanos · /RH | Gerir rotinas de pessoal; RH; presente nas duas referências | Conferir fontes, lotação, situação, perfil e contagens. |
+| Administrativo | Fiscal e Tributário · /Fiscal | Consultar documentos e configurações fiscais; Fiscal; presente nas duas referências | Conferir fontes, Empresa, série, situação e total em leitura. |
+| Administrativo | Gestão de Contratos · /Contratos | Acompanhar contratos; Contratos; presente nas duas referências | Conferir fontes, parte, vigência, situação e total por Empresa. |
+| Sistema | Administração · /AdministracaoSistema?tab=integracoes | Configurar integrações e administração; Sistema; presente nas duas referências | Conferir abas, permissões granulares, flags e contagem de integrações visíveis. |
+| Sistema | Documentação · /Documentacao | Consultar guias do ERP; Sistema na referência | Quatro abas no código Base44. Rota e entrada dedicadas ausentes no código HML. Causa e acesso autenticado pendentes. |
+
+### Primeira duplicação confirmada — entrada Tabelas de Preço
+
+Em `73a38f00`, Comercial oferece uma janela “Tabelas de Preço” descrita como gestão. Seu componente `TabelasPrecoTab` exibe orientação e um link para `/Cadastros`. O cadastro efetivo está em **Cadastros Gerais → Produtos & Serviços → Tabelas de Preço**, no `Bloco2Produtos`, com grade e `TabelaPrecoFormCompleto`. É uma duplicação de navegação. A consulta de preço em Orçamentos e Pedidos continua pertencendo ao fluxo comercial.
+
+Proposta da Nuvem: manter a gestão oficial em Cadastros, aproveitar a PR #609 para o contrato HTTP e encaminhar o atalho antigo à entidade específica, conservando permissões, filtros, IDs e o código 001. Antes de retirar a janela redundante, provar que o atalho antigo abre a mesma grade no contexto autorizado e que a seleção de preço nos documentos permanece funcional. Com perfil sem acesso, verificar que nem o menu nem o atalho dispararam consultas da entidade. Em CPA e 3Z, validar busca por 001, página seguinte, troca de contexto e reabertura. A origem e o vínculo da tabela real continuam pendentes. [PR #609](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/609)
 
 ## Primeira melhoria validada localmente
 

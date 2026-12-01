@@ -1,3 +1,10 @@
+## Nuvem — recuperação V22 e unificação de módulos
+
+- **Nuvem, identificação e matriz.** ERP Integra main ativa, revisão Base44 `2d8afca3`, status ready. V22.1 identificada na página Documentação, V22.0 nos campos de liquidação de ContaReceber. Publicação histórica pendente de registro com revisão, data e ambiente. A matriz das seções e a primeira duplicação de navegação comprovada estão no [dossiê](DOSSIE_VISUAL_FUNCIONAL.md).
+- **HD Externo, conferência autenticada.** Na HML `73a38f00`, confirmar as entradas da matriz com perfil autorizado e restrito em Grupo CPA, CPA e 3Z. Registrar rota, perfil, contexto, flag, fonte, filtro, contagem e motivo de ausência quando demonstrável. Recuperar também o histórico de publicação Base44 e as capturas azul-claro datadas, se disponíveis no acervo local. Somente leitura.
+- **Nuvem, unificação.** Tabelas de Preço é a primeira duplicação de entrada. Cadastros fica como gestor oficial; Comercial preserva o consumo e o atalho para a grade oficial. Implementação depende de validar navegação e disponibilidade do contrato da PR #609. A regra de revisão para novos módulos consta em AGENTS.md.
+- **Nuvem, frentes independentes.** Cadastros continua aguardando a leitura privada dos dois patches. Comercial 360 tem provas sintéticas parciais, com ciclo completo por modalidade e Empresa ainda pendente. Excluir Clientes da importação Base44. Nenhuma carga ou publicação nesta revisão.
+
 ## Nuvem — CI da candidata sincronizada de Cadastros
 
 - Run `46711569781` concluiu com frontend, backend (incluindo PostgreSQL), A1 e composição aprovados no SHA `72df3aec69ebb9484ed9bdf6fcd0b2bf18876a3a`. O empacotamento oficial só roda na integração. A candidata segue isolada.
