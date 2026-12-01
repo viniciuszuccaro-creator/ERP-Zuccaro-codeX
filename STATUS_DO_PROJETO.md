@@ -1,3 +1,8 @@
+## Nuvem — tempos da candidata de Cadastros
+
+- Pré-integração `ee1cd0f6` em branch isolada. Em três execuções Chromium com HTTP local sintético, medianas do clique à grade em CPA: Clientes primeira abertura 84,0 ms, Produtos primeira abertura 65,2 ms e reabertura 38,4 ms. As três execuções confirmaram zero consultas iniciais. A medição não inclui reabertura de Clientes nem latência da HML.
+- CI `46709605872`: A1 e composição concluídos com sucesso; frontend e backend em execução na consulta. Os dois patches privados continuam pendentes de leitura pela Nuvem. Cadastros permanece a etapa atual.
+
 ## Nuvem — execução na ordem Cadastros, Preços e Comercial
 
 - Cadastros: o recibo `76abb0e6` confirma o diretório privado com os dois patches. Nuvem não tem acesso a esse destino e os arquivos não estão no workspace. ACK por arquivo, confronto das bases e integração seguem pendentes.
