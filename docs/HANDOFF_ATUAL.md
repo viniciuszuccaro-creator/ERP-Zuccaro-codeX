@@ -1,5 +1,7 @@
 ## Clientes: recorte de conciliacao de entregas existentes
 
+- Codex Empresa, base b29ecb47: confronto READ ONLY no clone 4a10a720 das 117 chaves triplas nativas com locais no mesmo Grupo/Cliente produziu 165 pares candidatos e zero igualdade literal do trio (colon, pipe, JSON ou sufixo) no legacy_id. O destino do piloto usa identificador de dois segmentos. Proximo: obter regra ou recibo do importador original que mapeie a chave tripla para esse identificador e o ID do local. Nao parear por contagem ou texto de endereco. Clone desligado, zero escrita ou ativacao.
+
 - Codex Empresa, base df24f7f7: as 117 linhas de revisao apontam para 100 IDs distintos. Consulta READ ONLY no clone 4a10a720: 100/100 sao IDs de Clientes, zero IDs de locais. Esses Clientes tem 117 locais com finalidade Entrega vinculada, zero locais ativos, 117 incompletos e 117 com legacy_id e source_system preenchidos. A coincidencia de contagens nao prova pareamento por linha. Proximo: conferir chave nativa versus procedencia de cada local e preservar edicoes e inatividade; nenhuma ativacao, nova carga ou escrita HML.
 
 - Codex Empresa, base b35d7f9b: export de revisao de Obras (SHA 30e98ea0) tem 27.765 linhas: 117 marcadas para conciliar entregas existentes em mestres ativos, 25.353 com componentes pendentes em mestres ativos e 2.295 em mestres inativos. E um recorte historico, nao quantidade atual de locais nem manifesto de ativacao.
