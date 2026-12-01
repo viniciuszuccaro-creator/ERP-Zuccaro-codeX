@@ -1,3 +1,9 @@
+## Nuvem — recibo de Relatórios e reprodução da gravação parcial em Preços
+
+- Recibo da Empresa `6a74ad36`: em `73a38f00`, o período Este Ano (01/01/2026 a 01/12/2026) e o contexto foram preservados em Dashboard → Relatórios → Dashboard nos três contextos. O indicador de Pedidos exibiu indisponibilidade em CPA. Estado: navegação aceita; totais e fluxo Comercial pendentes. Promoção final aguarda decisão do proprietário.
+- HD Externo confirmou a migration 013 e as três relações de Preços em `public`, ausentes no schema HML. O papel da API não tem SELECT em `public.tabelas_preco`. HD Externo conduz o ensaio da migration e das permissões mínimas no clone.
+- Nuvem executou o handler de salvamento do SHA `73a38f00` isoladamente com dependências em memória. Na falha injetada no segundo item, o cabeçalho já estava alterado, o item anterior removido e apenas o primeiro novo item persistido. Nuvem assume a correção da gravação conjunta em branch própria; a procedência e o escopo da Tabela 001 continuam pendentes de contraprova. O ensaio não acessou HML.
+
 ## Nuvem — Tabela 001 e seletores comerciais
 
 - A árvore de código foi comparada com a versão servida `73a38f00`. Os seletores canônicos de Orçamentos e Pedidos carregam Preços junto aos outros cadastros oficiais. Uma falha da rota de Preços interrompe esse carregamento. O dossiê registra o teste necessário em CPA e 3Z e o risco de gravação parcial do formulário atual.
