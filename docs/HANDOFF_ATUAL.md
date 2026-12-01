@@ -1,3 +1,9 @@
+## Nuvem — verificação do pacote de Fornecedores
+
+- Recalculados diretamente do tar os hashes e tamanhos dos 2.240 arquivos. Manifesto e marcador web confirmam API/web `a5d56771`, opt-in de leitura e classificação `UNPUBLISHED_VALIDATION`. O recebimento privado pelo HD Externo ainda não consta no HANDOFF da integração.
+- HD Externo registrou em `91a52c11` nove testes de servidor e quatro de cliente/preservação com dados sintéticos em `73a38f00`. O ensaio antecede o pacote da PR #613. Próximo passo do HD Externo: conferir o tar recebido e executar o aceite da grade autenticada no clone.
+- Integração `44df2665` contém o Dashboard `702932e3` e acrescenta apenas o recibo de Fornecedores ao STATUS e HANDOFF. CI da integração `46724968168` na fila. O run `46724827034` e o CI da Agenda `46724304388` ainda não haviam concluído.
+
 ## Nuvem — pacote de validação da consulta de Fornecedores
 
 - PR #613, SHA `a5d56771`: opt-in web explícito apenas em validação. Dois testes do empacotador passaram; a chamada sem modo de validação foi recusada. API/web no mesmo SHA; o manifesto marca `UNPUBLISHED_VALIDATION`.
