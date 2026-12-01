@@ -1,3 +1,10 @@
+## Nuvem — execução na ordem Cadastros, Preços e Comercial
+
+- Cadastros: o recibo `76abb0e6` confirma o diretório privado com os dois patches. Nuvem não tem acesso a esse destino e os arquivos não estão no workspace. ACK por arquivo, confronto das bases e integração seguem pendentes.
+- Preços: o HD Externo informou em `76abb0e6` que o tar não estava no HD. O arquivo e o SHA-256 conferido estão na área compartilhada da Nuvem; referência, hash e roteiro constam na PR #609. O acesso ao tar pelo executor e o recibo de leitura ainda precisam ser confirmados. Repositório público, pacote permanece na área privada.
+- Comercial: Nuvem executou 19 testes sintéticos de títulos por pedido e movimentos HTTP. Em Chromium, passou o cenário de baixa parcial que retoma o mesmo evento e reabre quitada. Falta a execução consecutiva de revenda CPA, produção CPA e os recortes 3Z com dados sintéticos em ambiente autorizado.
+- Backup posterior ao delta de Pedidos: HD Externo registrou em `9d25f336` restauração isolada, comparação de 37 tabelas e cópia externa conferida. HML servindo `73a38f00` conforme recibo anterior.
+
 ## Nuvem — aceite parcial da HML e retomada de Cadastros
 
 - HML: manifesto externo confirma API e web em `73a38f00`. Empresa comprovou navegação, período e contexto em `6a74ad36` e, após aplicar o delta somente leitura, registrou Pedidos no Período como **zero confirmado, oficial** em Grupo CPA, CPA e 3Z em `9440bfde`. Dados de Pedidos e fluxo Comercial seguem pendentes de homologação.
