@@ -1,3 +1,10 @@
+## Nuvem — pacote geral de Relatórios disponível para HML
+
+- O [run 46650741023](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46650741023) concluiu com sucesso em frontend, backend, A1, composição e empacotamento. O log confirma `HML_RUNTIME_PACKAGE_VERIFIED=73a38f0086faf14fe74c7763747fbe0d116b9d50`, incluindo correspondência do manifesto, da API e da web.
+- [Artefato 15488949393](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46650741023/artifacts/15488949393): 4.484.349 bytes, digest ZIP informado pelo GitHub `sha256:6c601a5e27ecd5c6ebf2f171f36fe56edad0ec42fa055086f6186bbb0722623f`. Expira em 04/12 às 10h de Brasília. O download na Nuvem recebeu HTTP 403 no armazenamento de artefatos. Digest interno do tar e conteúdo ainda não reconferidos neste executor.
+- **Próxima ação, executor HML com acesso ao artefato e VPS:** reaproveitar exatamente esse artefato. Conferir o ZIP, executar `sha256sum -c` no arquivo de hash interno e validar o manifesto. Cumprir os gates de backup restaurável, proteção externa e retorno antes da instalação. Depois conferir SHA API/web, saúde, login e o [aceite de Dashboard → Relatórios](docs/DOSSIE_VISUAL_FUNCIONAL.md) no contexto autorizado.
+- A HML ainda informa `a8de719c` para API e web. Sem transferência privada, instalação ou homologação nesta rodada.
+
 ## Nuvem — PR #606 integrada e pacote em validação
 
 - [PR #606](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/606): CI de push e de PR passaram no SHA `7324fd42`. Integrada em `73a38f0086faf14fe74c7763747fbe0d116b9d50`; o diff entre candidata e integração em src/tests é vazio.
