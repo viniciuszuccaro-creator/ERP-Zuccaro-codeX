@@ -1,3 +1,8 @@
+## HML: 73a38f00 em servico, aceite autenticado pendente
+
+- Codex Empresa, base 2b81c109. Precheck e publicacao somente API/web passaram com backup 5769b0e7 restaurado e ACK externo, 2.240 arquivos conferidos, executor privado SHA 382548d8 e retorno a8de719c preservado em dois containers parados. HTTP externo confirmou API/web 73a38f00 e health ok. Sem ajuste de acesso, DDL ou carga.
+- Chrome abriu Entrar no ERP, sem sessao autenticada disponivel. Proximo: proprietario entrar, devolver controle, conferir Dashboard/Relatorios/Dashboard com periodo e contexto em Grupo CPA, CPA e 3Z. Falha do aceite aciona retorno conjunto para a8de719c e nova prova de saude e login. Sem promocao final ou mudanca operacional.
+
 ## HML: margem liberada, backup fresco confirmado e pacote em staging
 
 - Codex Empresa, base 572d6f91. Autorizacao cc2357e9 conferida; backup anterior 4a10a720 confirmado no HD e na VPS por SHA, bytes, restore e ACK. Removidas somente as nove arvores recriaveis de b350a8c3 apos checar realpath, montagens, handles, lockfiles e ZIP Chrome. Livre de 20.981.305.344 para 22.955.651.072 bytes (+1.974.345.728). Backups, par EMP03, leitor, volumes e retornos preservados.
