@@ -1,3 +1,8 @@
+## Nuvem — verificação prévia do Dashboard e prazo do pacote
+
+- A árvore de `42c1746e` passou em 21/21 testes de Dashboard. Chromium montou a tela e o cliente HTTP com respostas sintéticas, cobrindo zero oficial, indisponibilidade, acesso restrito e troca de contexto.
+- Artefato oficial `15531725732` vigente até 04/12/2026 às 16h34 de Brasília. Marcador web em `73a38f00` e nenhum recibo de instalação encontrado na integração. HD Externo responde pela instalação e pelo aceite; o teste local não substitui login e conferência das fontes na HML.
+
 ## Nuvem — pacote geral oficial liberado para HML
 
 - CI aprovado para `42c1746e758931ade7c0dd96d7a46775300ea9f1`, run `46726238672`, incluindo verificação do manifesto e do inventário no job de pacote. Artefato `15531725732`; digest do ZIP do GitHub `30249fc57b6cec31b0a3403f645b989405d0a22a3c61ddb45fe3a5c0987a3550`. O download retornou 403 no ambiente Nuvem.
