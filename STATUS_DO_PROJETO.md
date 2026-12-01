@@ -1,3 +1,8 @@
+## Fornecedores: fechamento auditado inclui as policies
+
+- Codex HD Externo, base `c83e5464`: em copia descartavel do clone `32139f89`, abertura auditada instalou as duas policies de escrita. Processo filho saiu 42; falha antes do commit de fechamento deixou perfil, grants e policies integralmente recuperaveis. Retomada fechou tudo em uma transacao, preservou leitura, deixou zero policies de escrita e repeticao manteve dois eventos de auditoria. Container parado.
+- Prova ainda usa processo filho de falha simulada. Proximo: ligar esse fechamento ao processo real de carga e ao alvo HML pinado, com recibo persistente e revalidacao final. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita na HML, deploy ou alteracao operacional.
+
 ## Fornecedores: perfil nominativo da HML conferido
 
 - Codex HD Externo, base `851ffc35`: sob guarda fisica e READ ONLY, o ator pinado pela policy de INSERT de auditoria do papel real da API corresponde a exatamente um perfil ativo de Grupo, sem Empresa, com vinculo Auth, duas Empresas ativas no Grupo e nenhuma acao Fornecedor. Tabela ainda ausente. IDs privados nao publicados.
