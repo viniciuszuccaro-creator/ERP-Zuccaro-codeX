@@ -1,3 +1,8 @@
+## Obras: diferencial de transporte e recorte historico
+
+- Codex Empresa, base 07b40248: os dois exports ClientesObrasHistoricoAjustes na VPS sao identicos, 3.096 linhas, 2.522.659 bytes, SHA e2997049. Tar de auditoria relido no HD e na VPS, 336.964.519 bytes, mesmo SHA 534a5b8a. Zero faltantes nesses conjuntos e zero retransmissao.
+- O recibo do manifesto de ajuste classifica 1.535 candidatos exclusivamente historicos (1.214 Obras distintas no recibo), um ambiguo por regiao e 1.560 sem Obra. Esse recibo nao prova Empresa nem autorizacao de escrita; provas PostgreSQL anteriores eram de staging, nao da API. Proximo: localizar regra nativa de titularidade/compartilhamento e semantica dos eventos antes de montar lote. Nao promover como entrega, nao reextrair esses arquivos. Nenhum ensaio novo ou carga.
+
 ## Precos: identidade de destino do recorte historico
 
 - Codex Empresa, base 73ea8c6a: revisados router, TabelaPrecoService, repositorio e migration 013. A API existente exige Empresa e le tabelas/itens operacionais; nao foi localizada rota canonica para os eventos importados. Nao carregar historico nessas tabelas nem reaproveitar o ledger financeiro como destino. Para a Nuvem: definir armazenamento historico e leitura dentro do modulo de Precos, tomando como referencia isolada o padrao de supplierSettlementHistoryRead (contexto autenticado, RBAC, filtro por Empresa, RLS forcada, schema sem public). Ensaio seguinte no clone: oito eventos visiveis no escopo permitido, nenhum em escopo cruzado, escrita negada e nenhum efeito na resolucao do preco de venda. Sem contrato aprovado ou prova HTTP nesta rodada.
