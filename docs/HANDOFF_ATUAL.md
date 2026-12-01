@@ -1,3 +1,8 @@
+## Fornecedores: janela auditada com retomada no clone
+
+- Codex HD Externo, base `c965f3a4`: copia descartavel do clone `32139f89`, sem rede. Preparador canonico abriu o perfil por CAS e gravou recibo na mesma transacao do grant. Falha antes do commit de fechamento restaurou perfil e ACL integralmente ao estado aberto. Retomada usou recibo original, fechou perfil e escrita SQL, preservou leitura e replay nao duplicou auditoria (dois eventos: abertura e fechamento). Container parado.
+- Prova cobre perfil e grants no clone; falta acoplar ao executor HML pinado com fechamento das policies, preflight fresco e conciliacao final. A autorizacao `d92c451c` / `4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
 ## Fornecedores: fechamento apos falha confirmado no clone
 
 - Codex HD Externo, base `11361308`: processo simulado saiu 42; fechamento confirmou commit no clone `32139f89`. Conexao nova verificou SELECT preservado, INSERT e UPDATE revogados, acoes temporarias removidas do perfil, e 789 fornecedores ainda ativos. Container parado com janela fechada.
