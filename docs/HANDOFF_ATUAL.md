@@ -11,6 +11,8 @@
 
 ## Obras: diferencial de transporte e recorte historico
 
+- Codex Empresa, base 7da7e226: auditoria.tar.gz contem somente o par TID_AUDITORIA MDF/LDF, nao manual ou mapa. Relatorios TPS em 04_REPORTS registram zero linhas tanto em CONSOBRA quanto em PRODOBRA. Copia de OBRAS.TPS do piloto localizada no HD: 2.048 bytes, SHA 56c1ac14, sem relatorio de leitura localizado nesta busca; tamanho nao prova ausencia de linhas. Proximo: usar o leitor TPS existente nessa copia ou obter tela/export oficial de Obras que explicite escopo. Nenhuma Empresa atribuida, nenhum arquivo transferido e nenhuma carga.
+
 - Codex Empresa, base 07b40248: os dois exports ClientesObrasHistoricoAjustes na VPS sao identicos, 3.096 linhas, 2.522.659 bytes, SHA e2997049. Tar de auditoria relido no HD e na VPS, 336.964.519 bytes, mesmo SHA 534a5b8a. Zero faltantes nesses conjuntos e zero retransmissao.
 - O recibo do manifesto de ajuste classifica 1.535 candidatos exclusivamente historicos (1.214 Obras distintas no recibo), um ambiguo por regiao e 1.560 sem Obra. Esse recibo nao prova Empresa nem autorizacao de escrita; provas PostgreSQL anteriores eram de staging, nao da API. Proximo: localizar regra nativa de titularidade/compartilhamento e semantica dos eventos antes de montar lote. Nao promover como entrega, nao reextrair esses arquivos. Nenhum ensaio novo ou carga.
 
