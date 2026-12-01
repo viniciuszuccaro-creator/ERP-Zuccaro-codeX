@@ -1,3 +1,8 @@
+## Nuvem — preflight de metadados de Preços
+
+- Consulta de leitura acrescentada ao dossiê e validada em PostgreSQL 16 descartável. Distinguiu relação fora do `search_path`, relação sem SELECT e relação ausente, sem consultar linhas comerciais. Próximo: rodar o mesmo preflight no executor autorizado com a identidade da API HML, registrar metadados e conferir a entrada 013 no ledger.
+- HML ainda serve `a8de719c`; sem nova instalação ou recepção dos patches neste executor.
+
 ## Nuvem — contraprova da Tabela 001 no navegador
 
 - Confirmado no SHA servido `a8de719c`: a grade e o formulário genéricos de Preços usam o cliente local. O [dossiê](DOSSIE_VISUAL_FUNCIONAL.md) registra a chave do armazenamento e uma verificação restrita à presença do código literal 001. Próximo: executar em Casa e Empresa com perfil e contexto equivalentes e correlacionar com a rede.

@@ -139,3 +139,36 @@ Na mesma origem da HML e antes de abrir a grade, o executor de Casa pode consult
 ```
 
 Anotar os dois booleanos, SHA, contexto e perfil equivalente. Abrir a grade, buscar 001 e registrar apenas se ela mostra o código e se a rede chamou a rota oficial. Repetir na Empresa. Presença local, linha visível e ausência de chamada oficial são evidências distintas. A origem histórica do dado local continua a depender de procedência. A consulta não cria ou edita registros.
+
+### Consulta de metadados para a API de Preços
+
+Rodar pelo executor autorizado no banco, papel e caminho de schema efetivos da API, sem elevar privilégios. A consulta só devolve metadados e desfaz a transação. Se o executor não puder reproduzir a identidade da API, registrar a diferença antes de interpretar o resultado.
+
+```sql
+BEGIN READ ONLY;
+SET LOCAL statement_timeout = '5s';
+
+SELECT current_database() AS banco,
+       current_user AS papel,
+       current_setting('search_path') AS search_path,
+       current_schemas(false) AS schemas_efetivos;
+
+WITH expected(nome) AS (
+  VALUES ('tabelas_preco'), ('tabela_preco_empresas'), ('tabela_preco_itens'), ('schema_migrations')
+)
+SELECT e.nome,
+       n.nspname AS schema_encontrado,
+       coalesce(c.oid = to_regclass(e.nome), false) AS resolvida_sem_schema,
+       has_schema_privilege(n.oid, 'USAGE') AS pode_usar_schema,
+       has_table_privilege(c.oid, 'SELECT') AS pode_ler,
+       c.relrowsecurity AS rls,
+       c.relforcerowsecurity AS rls_forcada
+FROM expected e
+LEFT JOIN pg_class c ON c.relname = e.nome AND c.relkind IN ('r', 'p')
+LEFT JOIN pg_namespace n ON n.oid = c.relnamespace
+ORDER BY e.nome, n.nspname;
+
+ROLLBACK;
+```
+
+Verificação em PostgreSQL 16 descartável confirmou três leituras distintas: relação presente fora do caminho, relação resolvida sem permissão de SELECT e relação ausente. RLS habilitada não prova visibilidade de registros. Se o ledger estiver visível, ainda é necessário verificar a entrada 013 no schema esperado e reconciliar com o inventário acima.
