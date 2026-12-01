@@ -1,3 +1,8 @@
+## Nuvem — versão web servida e ensaio HTTP da candidata
+
+- Marcador web público da HML conferido por HTTPS. Continua em `73a38f00`. O run `46724827034` do Dashboard ainda estava em execução, sem artefato listado. A integração `44df2665` e a PR #612 continuam em CI; sem recibo novo de instalação.
+- PR #613, SHA `a5d56771`: nove testes canônicos de Fornecedores passaram no servidor em PGlite sintético, incluindo leitura das Empresas autorizadas e negativa de escrita. A Nuvem validou o contrato no código do pacote; o HD Externo ainda precisa confirmar recebimento e executar o aceite autenticado no clone.
+
 ## Nuvem — verificação do pacote de Fornecedores
 
 - Recalculados diretamente do tar os hashes e tamanhos dos 2.240 arquivos. Manifesto e marcador web confirmam API/web `a5d56771`, opt-in de leitura e classificação `UNPUBLISHED_VALIDATION`. O recebimento privado pelo HD Externo ainda não consta no HANDOFF da integração.
