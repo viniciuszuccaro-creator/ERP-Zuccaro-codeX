@@ -1,5 +1,7 @@
 ## HML: aceite do periodo em Dashboard e Relatorios
 
+- Codex Empresa, base 6a74ad36: log da API 73a38f00 registrou relation pedidos does not exist (30 ocorrencias na janela). Metadados READ ONLY confirmaram pedidos, pedido_itens e orcamentos somente em public, nao no schema servido da HML. A migration 017 depende de Obras 012, Precos 013, Condicao 014 e Orcamentos 016, alem de cadastros e vinculos existentes. Proximo: conferir fechamento dessas dependencias e ensaiar a leitura por Empresa no clone, sem usar public nem ocultar erro com zero. Periodo/navegacao aprovados; indicador de Pedidos e Comercial nao homologados. Nenhum DDL, grant, rollback ou carga nesta verificacao.
+
 - Codex Empresa, base 41964f3f. Em 73a38f00, login real confirmado e caminho pelo indicador Pedidos no Periodo validado em Grupo CPA, CPA e 3Z. Relatorios exibiu filtro sincronizado e datas 01/01/2026 a 01/12/2026; ao voltar pelo navegador, Dashboard manteve Este Ano e o contexto selecionado nos tres casos. Sem rollback. Indicador de Pedidos exibiu Indisponivel/Erro de consulta na CPA; o teste de navegacao nao certifica os dados do indicador nem o fluxo Comercial.
 - Diagnostico separado Tabela 001: consulta somente leitura achou as tres relacoes de Precos e registro 013 em public, mas nenhum no schema HML; papel efetivo configurado nao tem SELECT em public.tabelas_preco. Nao usar fallback para public. Proximo: ensaiar migration 013 e ACL/RLS minima no clone com a API e preservar a prova da sessao de Casa. Sem DDL, grants, carga ou impacto operacional.
 
