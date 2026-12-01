@@ -119,3 +119,23 @@ Os 35 testes focados do Dashboard passaram na árvore de runtime equivalente a `
 - Na versão candidata, escolher trimestre no Dashboard em CPA e abrir o indicador de Pedidos. Conferir no relatório as datas inicial e final do link e o período selecionado. Voltar ao Dashboard e conferir o período e o contexto.
 - Repetir na 3Z e no Grupo CPA. Usar identificadores sintéticos para distinguir o que pertence a cada Empresa. Usar uma URL com Empresa divergente e confirmar que as consultas continuam no escopo da sessão. Repetir com perfil restrito e verificar a negação esperada.
 - Testar o período Hoje e um intervalo inválido. Confirmar a opção Hoje para o primeiro e o intervalo padrão para o segundo. Registrar apenas SHA servido, perfil, filtros, resultado e evidência sanitizada.
+
+### Contraprova em Casa — armazenamento da Tabela 001
+
+No código servido em `a8de719c`, o cliente HTTP encaminha a leitura genérica de entidades ao backend somente quando a entidade faz parte do piloto. `TabelaPreco` e `TabelaPrecoItem` permanecem no cliente local. O formulário usa `filterInContext` e os comandos genéricos de criação, edição e exclusão. A chave do banco no navegador é `erp_integra_local_db_v1`, e as tabelas de cabeçalho ficam no array `TabelaPreco`. O caminho HTTP direto segue separado.
+
+Na mesma origem da HML e antes de abrir a grade, o executor de Casa pode consultar somente a presença do código literal, sem listar registros, exportar o storage ou alterar o navegador:
+
+```js
+(() => {
+  const raw = localStorage.getItem('erp_integra_local_db_v1');
+  if (!raw) return { bancoLocalPresente: false, tabela001Presente: false };
+  const rows = JSON.parse(raw).TabelaPreco;
+  return {
+    bancoLocalPresente: true,
+    tabela001Presente: Array.isArray(rows) && rows.some(row => row?.codigo === '001'),
+  };
+})()
+```
+
+Anotar os dois booleanos, SHA, contexto e perfil equivalente. Abrir a grade, buscar 001 e registrar apenas se ela mostra o código e se a rede chamou a rota oficial. Repetir na Empresa. Presença local, linha visível e ausência de chamada oficial são evidências distintas. A origem histórica do dado local continua a depender de procedência. A consulta não cria ou edita registros.

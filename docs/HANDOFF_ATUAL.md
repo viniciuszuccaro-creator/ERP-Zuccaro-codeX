@@ -1,3 +1,8 @@
+## Nuvem — contraprova da Tabela 001 no navegador
+
+- Confirmado no SHA servido `a8de719c`: a grade e o formulário genéricos de Preços usam o cliente local. O [dossiê](DOSSIE_VISUAL_FUNCIONAL.md) registra a chave do armazenamento e uma verificação restrita à presença do código literal 001. Próximo: executar em Casa e Empresa com perfil e contexto equivalentes e correlacionar com a rede.
+- Integração `c09b434c` traz provas documentais de Obras. Sem acesso aos patches ou recibo de instalação da HML nesta rodada.
+
 ## Nuvem — amostra de latência de Cadastros
 
 - `11c22887`, Chromium local, três execuções independentes do teste montado com transporte e dados sintéticos. Medianas até a grade: Clientes/CPA abertura 96,5 ms; Produtos/CPA abertura 40,8 ms e reabertura 27,7 ms; Cliente na troca CPA → 3Z, 28,4 ms até exibir apenas dados de 3Z. A reabertura fez uma requisição em todas as execuções. Não é prova de cache quente sem rede nem de latência da HML.
