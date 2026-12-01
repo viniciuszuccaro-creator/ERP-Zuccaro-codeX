@@ -109,7 +109,45 @@ const funilAvancadoScopeEdits = [
   ],
 ];
 
+const corporateCountEdits = [
+  [
+    "  });\n\n  const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({\n    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Cliente.list('-created_date', 9999),\n  });\n\n",
+    "  });\n\n  const { data: clientes = [] } = useQuery({\n    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Cliente.list('-created_date', 9999),\n  });\n\n  const { data: totalClientes = 0 } = useQuery({\n    queryKey: ['clientes-count-corp', grupoAtual?.id],\n    queryFn: async () => {\n      try {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Cliente',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}\n        });\n        return response.data?.count || clientes.length;\n      } catch {\n        return clientes.length;\n      }\n    },\n    staleTime: 60000,\n    retry: 1\n  });\n\n"
+  ],
+  [
+    "  });\n\n  const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n",
+    "  });\n\n  const { data: produtos = [] } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n"
+  ],
+  [
+    "  });\n\n  const { data: totalProdutos, isError: erroTotalProdutos, isPending: carregandoTotalProdutos } = useQuery({\n    queryKey: ['produtos-count-corp', grupoAtual?.id, estaNoGrupo],\n    queryFn: async () => {\n      const response = await base44.functions.invoke('countEntities', {\n        entityName: 'Produto',\n        filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},\n      });\n      const count = response?.data?.count;\n      if (!Number.isSafeInteger(count) || count < 0) throw new Error('READ_COUNT_UNAVAILABLE');\n      return count;\n    },\n    staleTime: 60000,\n    retry: 1,\n  });\n\n",
+    "  });\n\n  const { data: totalProdutos = 0 } = useQuery({\n    queryKey: ['produtos-count-corp', grupoAtual?.id],\n    queryFn: async () => {\n      try {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Produto',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}\n        });\n        return response.data?.count || produtos.length;\n      } catch {\n        return produtos.length;\n      }\n    },\n    staleTime: 60000,\n    retry: 1\n  });\n\n"
+  ],
+  [
+    "\n  // KPIs Operacionais Consolidados\n  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {\n    const daEmpresa = empresaSelecionada === \"todas\" || c.empresa_id === empresaSelecionada;\n    return c.status === 'Ativo' && daEmpresa;\n",
+    "\n  // KPIs Operacionais Consolidados\n  const clientesAtivos = clientes.filter(c => {\n    const daEmpresa = empresaSelecionada === \"todas\" || c.empresa_id === empresaSelecionada;\n    return c.status === 'Ativo' && daEmpresa;\n"
+  ],
+  [
+    "\n  const produtosAtivos = empresaSelecionada === \"todas\" \n    ? erroTotalProdutos ? null : totalProdutos\n    : erroProdutos || produtos.length >= 9999\n      ? null\n      : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;\n  const carregandoContagemProdutos = empresaSelecionada === \"todas\" ? carregandoTotalProdutos : carregandoProdutos;\n\n  const valorEstoqueTotal = produtos\n",
+    "\n  const produtosAtivos = empresaSelecionada === \"todas\" \n    ? totalProdutos \n    : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;\n\n  const valorEstoqueTotal = produtos\n"
+  ],
+  [
+    "                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-blue-600\">{carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>\n                </CardContent>\n",
+    "                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-blue-600\">{clientesAtivos}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>\n                </CardContent>\n"
+  ],
+  [
+    "              <Card className=\"border-0 shadow-md\">\n                <CardHeader className=\"flex flex-row items-center justify-between pb-2\">\n                  <CardTitle className=\"text-sm font-medium text-slate-600\">{empresaSelecionada === \"todas\" ? \"Produtos Cadastrados\" : \"Produtos Ativos\"}</CardTitle>\n                  <Box className=\"w-5 h-5 text-indigo-600\" />\n                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-indigo-600\">{carregandoContagemProdutos ? \"Carregando\" : produtosAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">no catálogo consolidado</p>\n                </CardContent>\n",
+    "              <Card className=\"border-0 shadow-md\">\n                <CardHeader className=\"flex flex-row items-center justify-between pb-2\">\n                  <CardTitle className=\"text-sm font-medium text-slate-600\">Produtos Ativos</CardTitle>\n                  <Box className=\"w-5 h-5 text-indigo-600\" />\n                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-indigo-600\">{produtosAtivos}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">no catálogo consolidado</p>\n                </CardContent>\n"
+  ]
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('carregandoTotalProdutos')) {
+    for (const [after, before] of corporateCountEdits) {
+      if (source.split(after).length !== 2) throw new Error('Exact corporate count edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+
   if (file === 'src/components/comercial/MonitoramentoCanaisRealtime.jsx') {
     source = monitoramentoCanaisScopeRemainder(source);
   }

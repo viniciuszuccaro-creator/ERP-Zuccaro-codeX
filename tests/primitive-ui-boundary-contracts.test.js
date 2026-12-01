@@ -114,3 +114,19 @@ test('#348 recovery exclusions reject missing/duplicated hunks and preserve the 
   }
   assert.notEqual(hash(primitiveUiBoundaryRemainder(file,source+'\nthrow new Error("synthetic unauthorized edit");')),beforeHash);
 });
+
+test('Dashboard Corporativo preserva zero de Produtos e rejeita contagem inválida', async () => {
+  const file = 'src/pages/DashboardCorporativo.jsx';
+  const { tree, found } = find(file, node => ts.isObjectLiteralExpression(node)
+    && node.properties.some(prop => prop.name?.getText() === 'queryKey' && prop.getText().includes('produtos-count-corp')));
+  assert.equal(found.length, 1);
+  const query = found[0].properties.find(prop => prop.name?.getText() === 'queryFn').initializer.getText(tree);
+  const run = count => evaluate(query, {
+    base44: { functions: { invoke: async () => ({ data: { count } }) } },
+    estaNoGrupo: true,
+    grupoAtual: { id: 'synthetic' },
+  })();
+  assert.equal(await run(0), 0);
+  assert.equal(await run(12), 12);
+  for (const value of [null, undefined, '0', -1, 1.5]) await assert.rejects(run(value), /READ_COUNT_UNAVAILABLE/);
+});

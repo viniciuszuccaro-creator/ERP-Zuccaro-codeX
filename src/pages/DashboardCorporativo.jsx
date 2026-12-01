@@ -93,28 +93,11 @@ export default function DashboardCorporativo() {
       : base44.entities.Pedido.list('-created_date', 9999),
   });
 
-  const { data: clientes = [] } = useQuery({
+  const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({
     queryKey: ['clientes-dashboard', grupoAtual?.id],
     queryFn: () => estaNoGrupo
       ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Cliente.list('-created_date', 9999),
-  });
-
-  const { data: totalClientes = 0 } = useQuery({
-    queryKey: ['clientes-count-corp', grupoAtual?.id],
-    queryFn: async () => {
-      try {
-        const response = await base44.functions.invoke('countEntities', {
-          entityName: 'Cliente',
-          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}
-        });
-        return response.data?.count || clientes.length;
-      } catch {
-        return clientes.length;
-      }
-    },
-    staleTime: 60000,
-    retry: 1
   });
 
   const { data: empresas = [] } = useQuery({
@@ -122,28 +105,26 @@ export default function DashboardCorporativo() {
     queryFn: () => base44.entities.Empresa.list(),
   });
 
-  const { data: produtos = [] } = useQuery({
+  const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({
     queryKey: ['produtos-dashboard', grupoAtual?.id],
     queryFn: () => estaNoGrupo
       ? base44.entities.Produto.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Produto.list('-created_date', 9999),
   });
 
-  const { data: totalProdutos = 0 } = useQuery({
-    queryKey: ['produtos-count-corp', grupoAtual?.id],
+  const { data: totalProdutos, isError: erroTotalProdutos, isPending: carregandoTotalProdutos } = useQuery({
+    queryKey: ['produtos-count-corp', grupoAtual?.id, estaNoGrupo],
     queryFn: async () => {
-      try {
-        const response = await base44.functions.invoke('countEntities', {
-          entityName: 'Produto',
-          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}
-        });
-        return response.data?.count || produtos.length;
-      } catch {
-        return produtos.length;
-      }
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'Produto',
+        filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},
+      });
+      const count = response?.data?.count;
+      if (!Number.isSafeInteger(count) || count < 0) throw new Error('READ_COUNT_UNAVAILABLE');
+      return count;
     },
     staleTime: 60000,
-    retry: 1
+    retry: 1,
   });
 
   const { data: contasReceber = [] } = useQuery({
@@ -211,14 +192,17 @@ export default function DashboardCorporativo() {
     .slice(-6);
 
   // KPIs Operacionais Consolidados
-  const clientesAtivos = clientes.filter(c => {
+  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
     const daEmpresa = empresaSelecionada === "todas" || c.empresa_id === empresaSelecionada;
     return c.status === 'Ativo' && daEmpresa;
   }).length;
 
   const produtosAtivos = empresaSelecionada === "todas" 
-    ? totalProdutos 
-    : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
+    ? erroTotalProdutos ? null : totalProdutos
+    : erroProdutos || produtos.length >= 9999
+      ? null
+      : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
+  const carregandoContagemProdutos = empresaSelecionada === "todas" ? carregandoTotalProdutos : carregandoProdutos;
 
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
@@ -671,18 +655,18 @@ export default function DashboardCorporativo() {
                   <Users className="w-5 h-5 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">{clientesAtivos}</div>
+                  <div className="text-3xl font-bold text-blue-600">{carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}</div>
                   <p className="text-xs text-slate-500 mt-1">em todas as empresas</p>
                 </CardContent>
               </Card>
 
               <Card className="border-0 shadow-md">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-slate-600">Produtos Ativos</CardTitle>
+                  <CardTitle className="text-sm font-medium text-slate-600">{empresaSelecionada === "todas" ? "Produtos Cadastrados" : "Produtos Ativos"}</CardTitle>
                   <Box className="w-5 h-5 text-indigo-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-indigo-600">{produtosAtivos}</div>
+                  <div className="text-3xl font-bold text-indigo-600">{carregandoContagemProdutos ? "Carregando" : produtosAtivos ?? "Indisponível"}</div>
                   <p className="text-xs text-slate-500 mt-1">no catálogo consolidado</p>
                 </CardContent>
               </Card>

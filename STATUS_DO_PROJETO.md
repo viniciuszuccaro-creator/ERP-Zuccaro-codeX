@@ -1,3 +1,9 @@
+## Nuvem — contagens no Dashboard Corporativo
+
+- A contagem consolidada de Produtos preserva zero retornado pela fonte e exibe indisponibilidade se a consulta falhar ou devolver valor inválido. O cartão consolidado passa a dizer Produtos Cadastrados, pois a consulta não filtra ativos. Removida a consulta de Clientes cujo resultado não alimentava o cartão.
+- Os cartões derivados de listas exibem carregamento e indisponibilidade quando a consulta falha ou a lista atinge o teto solicitado. A migração das fontes de Clientes e Produtos para contagens oficiais por escopo segue pendente. O teste isolado da consulta confirmou zero e rejeição de valores inválidos; passaram 53 testes locais no conjunto.
+- Nuvem mantém a unificação de fontes; HD Externo confirma os valores por perfil e contexto na HML. Sem publicação.
+
 ## Fornecedores: conexao HML e fechamento SQL conferidos
 
 - Codex HD Externo, base `9bd9cbc0`: login do papel efetivo pelo socket privado da API conectou em somente leitura ao banco/schema HML pinados, sem super/BYPASSRLS. Nenhuma credencial exposta.
