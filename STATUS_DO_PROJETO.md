@@ -1,3 +1,11 @@
+## Fornecedores: escopo aprovado, escrita pendente
+
+- Codex HD Externo, base `76abb0e6`, 01/12/2026: proprietario aprovou compartilhar os 789 Fornecedores pelo Grupo CPA, sem Empresa de origem. Isso nao autoriza schema, ACL, perfil ou carga na HML.
+- Manifesto para revisao `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d`, pacote `d92c451c`, destino candidato `hml344_restore_20261104.hml344_cpa_20261104`. Somente 789 registros EXETPS, sem os 271 historicos, a exclusao por e-mail ou os casos EMP em revisao. Manifesto continua executable=false.
+- Delta candidato: tabela canonica e RLS forcada (`6680471c`), leitura limitada ao Grupo e Empresas autorizadas (`ef09aea4`), janela de importacao separada (`8435fab3`), sem grant de escrita permanente, sem alterar permissoes de outras entidades. Vincular somente ao papel restrito do destino e separar o aceite do perfil nominativo. Reutilizar o plano de perfil com CAS e auditoria (`79e2a53b`); preservar visualizar ao fechar a janela de carga. Sem deploy ou ativacao de flag neste gate.
+- Reversao: evidencia anterior do clone registra retomada/replay dos 789, rollback da policy e retorno do perfil com CAS. Nao equivale a reensaio pos-Pedidos. Proximo: no backup atual restaurado, reconfirmar identidade, concessoes efetivas e retorno do lote sem sobrescrever edicoes posteriores, antes de solicitar autorizacao de escrita.
+- Backup `5769b0e7`: 47.790.080 bytes no HD, SHA-256 `ca004a94e5a4fe86b5a23b23424254b4d16fbe4c76ff91ea88311a3e215bdd5f` recalculado; metadado confirma restauracao anterior. E pre-Pedidos e nao cobre o estado atual. Nenhum sucessor pos-Pedidos localizado no arquivo externo de 01/12. Gate bloqueado ate backup posterior, restauracao isolada e copia externa conferida. Nenhuma escrita na HML ou no operacional.
+
 ## Integracao local: recibos e proximos gates
 
 - Codex HD Externo, base `9440bfde`, 01/12/2026: recibo HML fechado no checkpoint abaixo. Referencias de retorno: `5b26ca44` para schema e `a8de719c` para API/web. Prova com pedidos diferentes de zero fica no clone, coordenada com a Nuvem; nao popular a HML.
