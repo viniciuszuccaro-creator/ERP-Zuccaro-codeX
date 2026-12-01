@@ -1,3 +1,9 @@
+## Fornecedores: backup pos-Pedidos restaurado
+
+- Codex HD Externo, base `3c8e104e`: servico oficial da HML saiu 0 no backup `hml-20261201T174923Z-32139f89`. Restauracao em base temporaria isolada e comparacao das 37 tabelas passaram. Tar de 47.902.720 bytes relido no HD, SHA-256 `9c334e997ae2178d2c15578e3d925fc8d2e0a4b9e769fe296ab0bf686e6eb4e3`; ACK externo oficial conferido. Preserve o backup anterior.
+- VPS privada: manifesto `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d`, recibo de ensaio `216bbf6f` e pacote `d92c451c` revalidados por SHA-256; os quatro arquivos do pacote passaram no inventario. Prova anterior: Grupo CPA, CPA e 3Z leram 789; escopo alheio leu zero; sem DELETE, alteracao de codigo ou UPDATE em Empresa; rollback das policies confirmado.
+- Pendente antes do gate de escrita: restaurar o dump em clone para ensaio de Fornecedores, reaplicar o delta candidato apenas no clone e conferir papel efetivo, retomada, reversao e protecao contra sobrescrita posterior. A restauracao oficial do backup nao executa esse ensaio. Manifesto ainda em revisao e nao executavel. Sem carga, alteracao de acesso ou deploy na HML, nem mudanca operacional.
+
 ## Fornecedores: escopo aprovado, escrita pendente
 
 - Codex HD Externo, base `76abb0e6`, 01/12/2026: proprietario aprovou compartilhar os 789 Fornecedores pelo Grupo CPA, sem Empresa de origem. Isso nao autoriza schema, ACL, perfil ou carga na HML.
