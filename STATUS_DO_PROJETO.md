@@ -1,3 +1,9 @@
+## Nuvem — deduplicação dos exports Base44
+
+- Nuvem cruzou os três exports locais pela chave entidade/ID, excluindo Clientes: 3.086 linhas, 2.851 identidades, 235 ocorrências repetidas e seis identidades com conteúdo divergente. Nenhuma linha sem ID. GrupoProduto tem 91 identidades comuns aos dois exports de maio e KitProduto tem uma.
+- Os resultados medem sobreposição entre fontes. HD Externo fornece o recorte do destino por contexto para conciliação. As seis divergências precisam de tratamento antes de elegibilidade e nenhuma carga decorre desta prova.
+- HML web em `73a38f00`, sem recibo novo da instalação do artefato `15531725732`.
+
 ## Nuvem — verificação prévia do Dashboard e prazo do pacote
 
 - A árvore de `42c1746e` passou em 21/21 testes de Dashboard. Chromium montou a tela e o cliente HTTP com respostas sintéticas, cobrindo zero oficial, indisponibilidade, acesso restrito e troca de contexto.
