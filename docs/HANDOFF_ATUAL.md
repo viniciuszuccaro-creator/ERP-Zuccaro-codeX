@@ -1,3 +1,9 @@
+## Nuvem — Dashboard integrado e leitura de Fornecedores comprovada
+
+- PR #610 integrada em `702932e3`, após quatro checks aprovados no HEAD `97e83465` (run `46723383344`). Run da integração `46724827034` na fila. Nuvem acompanha CI e artefato único; HD Externo valida SHA servido e compara o cartão de Produtos com o catálogo no mesmo contexto, incluindo zero e paginação.
+- Integração `67286753`: HD Externo comprovou leitura pelo serviço, busca por código e detalhe, com os mesmos 789 IDs em Grupo CPA, CPA e 3Z. Rota HTTP e grade autenticada continuam pendentes de candidata somente leitura. Nenhuma repetição de carga.
+- PR #612 em `1d12ae34` aplica sem conflito em `702932e3` e aguarda CI. Avaliar integração após o pacote do Dashboard.
+
 ## Nuvem — leitura de Fornecedores e candidatas de versão
 
 - Integração `969b70df`: o HD Externo confirmou a carga conciliada e encontrou a API servida com `ENABLE_FORNECEDOR_HTTP` desligado. A web depende de `VITE_ERP_HTTP_FORNECEDOR_READ`, ausente da configuração do empacotador oficial atual. A Nuvem deve preparar candidata de leitura com os dois opt-ins verificáveis. HD Externo executa a publicação autorizada e o aceite em Grupo CPA, CPA e 3Z. Não repetir a carga.
