@@ -15,6 +15,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$GITHUB_WORKSPACE/piloto"
+          git init --quiet "$GITHUB_WORKSPACE/piloto"
           printf 'ERP_NUVEM_LEITURA_%s_%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$GITHUB_WORKSPACE/piloto/entrada.txt"
 
       - name: Executar Codex em modo somente leitura
