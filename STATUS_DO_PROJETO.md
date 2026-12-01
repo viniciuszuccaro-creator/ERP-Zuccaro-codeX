@@ -1,3 +1,10 @@
+## Empresa: recepcao da Nuvem e retomada do legado
+
+- Base 1487a44e, Codex Empresa. HML respondeu health ok e API/web a8de719c no endpoint oficial de versao. Pacote 73a38f00 ou sucessor identificado pela Nuvem nao localizado na area privada de entrada consultada; sem manifesto/hash de entrega, nao instalar. Proximo: Nuvem indicar artefato e recibo no canal privado existente; Empresa revalidar pacote, backup externo e retorno.
+- Patches no destino privado conferem: integracao-produtos (base a10733ac, SHA 6fbf3ff2) e pr601-correcoes (base 11c22887, SHA 320fad30); sem retransmissao. O ultimo retorno da Nuvem ainda informa que nao recebeu os patches. O HANDOFF ja esta acessivel via GitHub; nao publicar o WIP nem ampliar acesso SSH.
+- Entregas: localizados insumos do piloto de outubro (99, 100 e 10 linhas) e revisao de origem 611002d0 (99 aprovadas na revisao, uma falha, 100 chaves de piloto isolado, import_authorized=false). Os insumos contem key, fingerprint e payload. Proximo: verificar se ha chave nativa e pos-imagem por registro correspondentes ao lote que gerou os 117 locais; os logs resumidos nao sao mapa de destino. Sem repetir SQL anterior.
+- Lote independente: manifesto Fornecedores 4905483e ainda indica 789 payloads e executable=false. Falta decisao de compartilhamento no Grupo sem Empresa de origem, perfil/policies/flag exatos, backup revalidado e autorizacao do manifesto. Sem nova transferencia, ensaio, escrita, deploy ou mudanca operacional.
+
 ## Clientes: recorte de conciliacao de entregas existentes
 
 - Codex Empresa, base e02f7a35: auditoria READ ONLY no clone 4a10a720 encontrou 117 eventos create para 117 locais distintos, todos com legacy_id igual ao atual e zero com a chave nativa completa nos campos examinados (sourceIdentity/nativeKey e variantes, ITEM/SEQUENCIA). Auditoria comprova criacao e continuidade do identificador, nao pareamento com Obra. Proximo: localizar mapa de entrada do piloto ou fonte nativa oficial. Clone desligado, sem carga, ativacao ou escrita HML.
