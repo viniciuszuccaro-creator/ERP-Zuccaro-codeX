@@ -1,3 +1,9 @@
+## Nuvem — pacote de validação de Preços para o clone
+
+- Nuvem implementou `--validation-precos` em `e288bb60`, branch `codex/nuvem-pacote-validacao-precos-20261201`. O modo exige validação e marca manifesto e marcador web como `UNPUBLISHED_VALIDATION`, com leitura e escrita de Preços habilitadas. O modo padrão mantém o contrato anterior.
+- Ensaio local com runtime `59ad0919` e empacotador de validação gerou API/web com 2.240 arquivos conferidos. SHA-256 do inventário `20dae73c89a799eb1d658448dc85a1454ea48e899968786ae93019c75ab2fbc5`. Duas verificações de empacotamento passaram. O comando rejeitou habilitar Preços fora do modo de validação.
+- Artefato local para ensaio em clone, sem instalação. A PR #609 mantém o SHA em CI. O HD Externo conserva a execução do ensaio com schema e permissões da HML.
+
 ## Nuvem — roteiro de aceite autenticado de Preços
 
 - Nuvem consolidou no dossiê os critérios de schema, pacote, leitura, gravação, recarga e procedência da 001. PR #609 em `59ad0919`: checks A1 e composição aprovados, suítes frontend e backend em execução na consulta.
