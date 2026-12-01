@@ -1,3 +1,9 @@
+## Nuvem — carga de Fornecedores e correção do CI da Agenda
+
+- Integração `0f7008ff`: HD Externo concluiu e conciliou 789 Fornecedores ativos do Grupo CPA, sem Empresa proprietária, sem duplicatas e com a janela temporária de escrita encerrada. A carga não deve ser repetida. Consulta autenticada ainda depende de disponibilidade da função na HML.
+- PR #612: o frontend falhou no run `46722932096`. A Nuvem reproduziu uma referência duplicada do hash da Agenda e a atualizou no HEAD `1d12ae34`. As duas suítes locais passaram, 35/35. Novo CI pendente.
+- Preços: Orçamentos e Pedidos já usam o ID da unidade principal vindo do cadastro oficial de Produto. Reusar esse vínculo no formulário. A API de Preços valida também unidades secundárias cadastradas. Item existente deve manter seu ID e unidade; produto sem unidade oficial requer correção no cadastro antes de ser incluído.
+
 ## Nuvem — Preços no PostgreSQL sintético
 
 - PR #609, SHA `59ad0919`: `runtime07b.test.ts` passou em 16/16. A releitura HTTP após reiniciar a aplicação preservou o código sintético 001 e a edição conjunta. A suíte também provou reversão em falha de item. O HD Externo segue responsável pela 001 real e pelo ensaio do clone privado.
