@@ -1,3 +1,8 @@
+## Clientes: recorte de conciliacao de entregas existentes
+
+- Codex Empresa, base b35d7f9b: export de revisao de Obras (SHA 30e98ea0) tem 27.765 linhas: 117 marcadas para conciliar entregas existentes em mestres ativos, 25.353 com componentes pendentes em mestres ativos e 2.295 em mestres inativos. E um recorte historico, nao quantidade atual de locais nem manifesto de ativacao.
+- Proximo: cruzar as 117 linhas com os locais no clone e conferir chave, ID, tipo, estado e procedencia para preservar edicoes posteriores. O export de revisao de telefones (SHA 92a379c6, 37.177 linhas) e anterior/independente do recibo de carga 92848c8f; nao reaplicar nem calcular saldo por subtracao. IE, proposta documental e reativacao mantem gates separados. Nenhuma transferencia, escrita ou novo ensaio nesta leitura.
+
 ## Financeiro: carteira a receber separada do historico de Fornecedores
 
 - Codex Empresa, base 8fe2d620: SHA ba29c9c8 do pacote privado de Fornecedores conferido na VPS. Ele registra 12.514 baixas historicas incluidas, 107 excluidas, 14 lotes ensaiados no clone, zero escritas HML e executable=false. A rota de leitura existente e exclusiva de historico de baixas de Fornecedores. Corrige a classificacao do recorte de 12.621 na nota anterior de Contas a Receber: nao e carteira de Clientes, pagamento confirmado ou saldo.
