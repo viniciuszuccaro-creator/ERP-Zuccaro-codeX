@@ -1,3 +1,8 @@
+## Nuvem — Preços no PostgreSQL sintético
+
+- PR #609, SHA `59ad0919`: `runtime07b.test.ts` passou em 16/16. A releitura HTTP após reiniciar a aplicação preservou o código sintético 001 e a edição conjunta. A suíte também provou reversão em falha de item. O HD Externo segue responsável pela 001 real e pelo ensaio do clone privado.
+- No formulário de Preços, custo e margem alimentam recálculo e aparecem na grade de itens, e markup de IA aparece após a aplicação de sugestões. A Nuvem segue responsável pela adaptação da interface. O dossiê registra os pontos a preservar.
+
 ## Nuvem — contrato do formulário oficial de Preços
 
 - Comparação de `TabelaPrecoFormCompleto.jsx` com a API da PR #609 (`59ad0919`) identificou duas diferenças que impedem trocar o cliente diretamente. O formulário carrega até 1.000 itens e grava em etapas, enquanto a API usa operações explícitas por ID e requer unidade oficial em cada inclusão. O [dossiê](docs/DOSSIE_VISUAL_FUNCIONAL.md#ligação-do-formulário-ao-contrato-oficial) registra o mapeamento e o aceite.

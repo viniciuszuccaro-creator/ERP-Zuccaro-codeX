@@ -279,3 +279,5 @@ A PR #612 (`1c31dd70`) retira a demonstração da Agenda operacional. Após publ
 | Código e Empresa | Código enviado como texto na criação de importação ou gerado pelo servidor. A Empresa vem do contexto HTTP oficial. | Validar código com zeros à esquerda em dados sintéticos e manter o vínculo da 001 real pendente da evidência de origem. |
 
 A Nuvem valida a ligação com dados sintéticos, incluindo uma gravação malsucedida no meio do lote, nova sessão e troca de contexto. O HD Externo valida o pacote do clone com schema e permissões de homologação.
+
+O rastreio do formulário atual confirmou que custo e margem alimentam o recálculo e reaparecem na grade. A ação de IA aplica markup e exibe o percentual no item. A grade de Cadastros mostra tipo e situação. Componentes auxiliares exibem tipo, situação ou vigência, com montagem ainda a confirmar antes de incluí-los no aceite. A suíte PostgreSQL do SHA `59ad0919` passou em 16/16, incluindo releitura HTTP da 001 sintética após reinício e reversão de gravações conjuntas.
