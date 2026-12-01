@@ -128,6 +128,12 @@ No código `73a38f00`, o cartão Produtos Cadastrados invoca `countEntities` par
 
 Aceite de correção: em Grupo CPA, CPA e 3Z, comparar a grade e o cartão no mesmo escopo e com o mesmo filtro de ativos. Registrar se o cartão mede ativos ou todos os cadastrados antes de confrontar os totais. Conferir carregamento, retorno zero pela API, indisponibilidade e perfil sem acesso. A Nuvem mantém o recorte de código; o HD Externo reúne a evidência autenticada.
 
+### Principal — Hub de Atendimento e Chatbot
+
+A referência `2d8afca3` tem Hub no menu e no código de páginas. O HML `73a38f00` oferece também Chatbot de Atendimento. O Chatbot usa `ChatbotIntent` ativo e histórico `ChatbotInteracao` por sessão e Empresa. O Hub usa `ConversaOmnicanal` e `MensagemOmnicanal` para fila humana e continuidade, com filtros de status, canal e atribuição. A fila solicita até 50 conversas e carrega até 200 mensagens por conversa. Métricas baseadas em lista de até 500 conversas precisam de prova de cobertura antes de serem tratadas como totais. As contagens efetivas ainda dependem de sessão autenticada.
+
+O Chatbot já encaminha ao Hub pela política de conversa. Preservar a automação e a operação humana, usando no Hub a fila e o histórico canônicos. Aceite: em CPA e 3Z, provocar um encaminhamento sintético duas vezes e verificar uma única conversa no contexto correto, identificação da sessão, mensagens e atribuição. Com perfil de atendente, conferir a fila atribuída; com perfil restrito, conferir a negação. Manter canais externos desligados nesse ensaio. Nuvem mantém o contrato; HD Externo comprova navegação e contagens em HML. Passaram 13 testes sintéticos de política e navegação.
+
 ## Primeira melhoria validada localmente
 
 A [correção em Cadastros](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f1701a27) aceita `grupo_id` quando a Empresa usa esse alias e a sessão HTTP já confirma o Grupo. Três testes em Chromium com dados sintéticos passaram: entrada com zero consultas de listas, busca e paginação sob demanda, e troca entre Grupo CPA, CPA e 3Z com descarte de resposta atrasada.

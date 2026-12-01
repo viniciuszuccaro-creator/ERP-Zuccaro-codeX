@@ -1,3 +1,8 @@
+## Nuvem — percurso Chatbot e Hub de Atendimento
+
+- O dossiê registra as fontes e permissões do Chatbot e do Hub, com 13 testes locais aprovados. O encaminhamento já existe. Falta prova autenticada de continuidade em CPA e 3Z e conferência do alcance das contagens.
+- Integração `7e2297ed`: Empresa comprovou carga e fechamento integrados de Fornecedores no clone, com 789 registros conciliados e zero inserções na repetição. Execução HML permanece com o HD Externo. CI da PR #610 em `34bd8e1d`: A1 e composição aprovados; frontend e backend seguiam em execução na consulta.
+
 ## Nuvem — fonte de Produtos no Dashboard principal
 
 - Em `73a38f00`, `countEntities(Produto)` do Dashboard consulta armazenamento local. A grade HTTP de Produtos consulta catálogo oficial quando habilitada. O dossiê registra a divergência e o roteiro para comparar as fontes; o zero observado em Grupo CPA ainda precisa da evidência de rede da sessão.
