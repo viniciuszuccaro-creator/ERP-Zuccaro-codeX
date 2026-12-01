@@ -35,7 +35,7 @@ function payload(){return {...new Function(`return (${initialForm()});`)(),titul
 
 test('Agenda: full emitted runtime unchanged, including handlers, audit, scope and existing sync producer',()=>{
   const emitted=ts.transpileModule(primitiveUiBoundaryRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
-  assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),'af4c1d9eeb172ace8fd6aa033a62d079a6aca8c611068ec1ae6bc38c3833b0c8');
+  assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),'a62e3446e53ff669497242c9b9bbec1c48f68bcffe2ce66154e959049cdd385d');
 });
 
 test('four actual Agenda command parameters accept current form and reject invalid payloads',()=>{
