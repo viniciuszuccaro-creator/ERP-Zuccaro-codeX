@@ -1,3 +1,8 @@
+## Nuvem — reprodução controlada do reset de paginação
+
+- Na base `11c22887`, um checkout descartável reteve o callback inicial do debounce de busca até a consulta de página 2. Liberá-lo reproduziu `offset 0 → 20 → 0` na mesma Empresa, com busca vazia. O efeito agenda reset mesmo quando a busca atual e a aplicada são iguais.
+- Em ensaio descartável, não agendar o reset quando as buscas coincidem preservou a página 2. Os três testes montados de Cadastros passaram, incluindo busca efetiva e troca de Empresa. Nenhuma alteração de runtime foi publicada. Próximo: confrontar a prova com o patch privado e manter um único recorte de correção.
+
 ## Nuvem — prova concorrente no SHA exato da PR #601
 
 - A [segunda tentativa do CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46479592109/attempts/2) falhou em outro cenário: `TIMEOUT:cliente page 2` no teste montado com Layout e Ações Rápidas. A rede registrou offsets `0 → 20 → 0` para a mesma Empresa, sem busca, após o clique de próxima página. O timeout de abertura original não reapareceu. Investigar o reset de paginação na conciliação do patch Empresa antes de integrar, sem ampliar limites.
