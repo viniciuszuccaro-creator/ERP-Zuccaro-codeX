@@ -1,3 +1,8 @@
+## Nuvem — empacotamento da versão geral
+
+- Runs anteriores `46724827034` e `46724968168` falharam na etapa de empacotamento após avanço da integração. No segundo, a guarda registrou `PACKAGE_SHA_MISMATCH`: esperava `44df2665` e encontrou o novo HEAD `42c1746e`. Manter como referência apenas o run da versão combinada.
+- Em `46726238672` (`42c1746e`), frontend, A1 e composição passaram. Backend em execução e artefato ainda ausente. A Nuvem mantém o HEAD estável durante a geração. Marcador web HML em `73a38f00`; HD Externo aguarda pacote verificado.
+
 ## Nuvem — reabertura de título e repetição de baixa
 
 - Árvore da versão geral `42c1746e`: 12/12 testes locais de Financeiro e Pedido, incluindo Chromium. A prova montada retomou o mesmo evento após baixa parcial e reabriu o título quitado. As provas locais também cobriram isolamento de Empresa, bloqueio de exclusão e reuso da parcela.
