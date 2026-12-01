@@ -1223,6 +1223,7 @@ SeparacaoConferencia: {
       });
     },
     tabelasPreco: (() => {
+      /** @param {string} path @param {Parameters<typeof request>[1]} options */
       async function requestPrice(path, options) {
         if (!getScope()?.empresaId) {
           throw createHttpError(400, { error: { code: 'EMPRESA_ID_REQUIRED' } }, undefined);
@@ -1242,18 +1243,23 @@ SeparacaoConferencia: {
         }
       }
       return {
+        /** @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */
         list(query, { signal } = {}) {
           return requestPrice('/api/v1/tabelas-preco', { query, signal, unwrap: false });
         },
+        /** @param {string} id @param {{signal?: AbortSignal}} [options] */
         get(id, { signal } = {}) {
           return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { signal });
         },
+        /** @param {string} id @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */
         listItens(id, query, { signal } = {}) {
           return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}/itens`, { query, signal, unwrap: false });
         },
+        /** @param {unknown} body @param {{signal?: AbortSignal}} [options] */
         create(body, { signal } = {}) {
           return requestPrice('/api/v1/tabelas-preco', { method: 'POST', body, signal });
         },
+        /** @param {string} id @param {unknown} body @param {{signal?: AbortSignal}} [options] */
         update(id, body, { signal } = {}) {
           return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { method: 'PATCH', body, signal });
         },

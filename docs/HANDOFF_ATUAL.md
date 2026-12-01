@@ -1,3 +1,8 @@
+## Nuvem — correção da tipagem na PR #609
+
+- O CI de `4dc4d02d` falhou na verificação de tipos do frontend. Nuvem anotou as opções e o sinal de cancelamento do cliente HTTP de Preços. Os 46 testes HTTP focados passaram após a correção.
+- O build local HTTP com as duas opções de Preços habilitadas compilou. O empacotador oficial limpa variáveis Vite externas e ainda não habilita essas opções. A habilitação precisa ser incorporada ao pacote candidato após a prova de schema e permissões do HD Externo.
+
 ## Nuvem — código legado visível em Preços
 
 - PR #609. A grade oficial mostra Código e Código legado em colunas distintas. O detalhe também mostra o código legado quando presente. O teste Chromium validou a exibição do código oficial sintético `000842` e do legado literal `001`, incluindo zeros à esquerda. Passaram os 23 testes locais.
