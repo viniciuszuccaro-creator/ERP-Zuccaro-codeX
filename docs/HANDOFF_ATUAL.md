@@ -1,3 +1,9 @@
+## Nuvem — Comercial 360 na árvore da versão geral
+
+- Nuvem executou 9/9 testes sinteticos de Comercial 360 e seletor de cadastros na árvore idêntica a `42c1746e`. Chromium confirmou timeline de sete etapas, detalhe, permissões, filtros e seletor de IDs fora da página, homônimos e resposta atrasada.
+- O ensaio cobre navegação, regras de interface e proteções da canária. HD Externo mantém o aceite do ciclo transacional em HML em CPA e 3Z, incluindo auditoria, saldo e reenvio de baixa com dados sintéticos.
+- CI oficial `46726238672`: A1 e composição aprovados; frontend e backend em execução na consulta. Sem artefato listado.
+
 ## Nuvem — evidência histórica da 001 e limite do teste
 
 - O recibo `dce372b6` comprova a busca autenticada da 001 na Empresa, Grupo CPA e HML `a8de719c`. A grade não chamou a API oficial e o GET explícito devolveu 400 `EMPRESA_ID_REQUIRED`. O HANDOFF canônico também registra o SHA reconferido do export privado da 001 na VPS. Reusar esse recibo. Falta ligar a identidade à sessão de Casa e repetir em versão equivalente.
