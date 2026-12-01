@@ -1,3 +1,8 @@
+## Nuvem — ensaio de integração da Agenda com o Dashboard
+
+- PR #612, `1d12ae34`, combinada localmente com `44df2665`: merge sem conflito e 36/36 testes focados em Agenda e contratos de interface, incluindo o Dashboard. Frontend, A1 e composição passaram no run `46724304388`; backend ainda rodava na consulta.
+- Run oficial `46724827034` do Dashboard ainda sem artefato listado. Nuvem acompanha o pacote e mantém uma publicação por vez. HD Externo valida SHA servido e aceite na HML depois de receber o pacote.
+
 ## Nuvem — versão web servida e ensaio HTTP da candidata
 
 - Marcador web público da HML conferido por HTTPS. Continua em `73a38f00`. O run `46724827034` do Dashboard ainda estava em execução, sem artefato listado. A integração `44df2665` e a PR #612 continuam em CI; sem recibo novo de instalação.
