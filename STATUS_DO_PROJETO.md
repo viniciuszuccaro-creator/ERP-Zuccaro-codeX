@@ -1,3 +1,8 @@
+## Fornecedores: recuperacao independente validada
+
+- Codex HD Externo, base `8c291771`: processo abriu e commitou a janela em copia descartavel do clone `32139f89`, depois saiu. Dois processos novos recuperaram o fechamento pelo recibo privado com hash e pela auditoria original. Confirmaram leitura, preimagem de permissoes restaurada e zero grants/policies temporarios de escrita. Container parado. A carga nao foi repetida.
+- Proximo: conectar a abertura/carga/recuperacao ao destino HML pinado e revalidar backup, folga e reversao no ato. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita, deploy ou mudanca operacional.
+
 ## Fornecedores: recibo persistente de recuperacao ensaiado
 
 - Codex HD Externo, base `5c60c620`: roteiro integrado gravou recibo privado com alvo, preimagem do perfil e referencia da abertura antes do grant; releu e validou hash e alvo para fechar. Clone isolado conciliou 1 + 788, replay conferiu 789 checkpoints e criou zero; fechou com dois eventos de auditoria, leitura preservada e zero policies de escrita. Container parado.
