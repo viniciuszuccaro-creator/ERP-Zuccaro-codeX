@@ -570,6 +570,17 @@ test('API Produto pagination + tenant isolation + search no leak', async () => {
   const catalog = await fetchOk(app, '/api/v1/produtos?catalogo=true&search=SYN-MESTRE', { headers: companyHeaders });
   assert.equal(catalog.meta.total, 1);
   assert.equal(catalog.data[0].codigo, 'SYN-MESTRE');
+  const countOnlyPage = await fetchOk(app, '/api/v1/produtos?catalogo=true&search=SYN-MESTRE&limit=1&offset=0', {
+    headers: companyHeaders,
+  });
+  assert.equal(countOnlyPage.meta.total, catalog.meta.total);
+  assert.deepEqual(countOnlyPage.data.map(product => product.id), catalog.data.map(product => product.id));
+  const groupCountPage = await fetchOk(app, '/api/v1/produtos?catalogo=true&limit=1&offset=0', {
+    headers: { 'x-group-id': GROUP_A },
+  });
+  assert.equal(groupCountPage.meta.total, 4);
+  assert.equal(groupCountPage.data.length, 1);
+  assert.equal(groupCountPage.meta.hasMore, true);
   const outside = await fetchOk(app, '/api/v1/produtos?catalogo=true&search=SYN-MESTRE', {
     headers: { 'x-group-id': GROUP_B, 'x-empresa-id': EMPRESA_B },
   });

@@ -1,3 +1,8 @@
+## Nuvem — total do catálogo para o Dashboard Corporativo
+
+- PR #610. A API calcula `meta.total` com o mesmo filtro da listagem, antes de paginação. No recorte de Empresa, catálogo reúne produtos ativos compartilhados no Grupo e produtos da Empresa. O conjunto de produtos liberados para operação tem outro filtro.
+- A suíte HTTP sintética passou em 17/17. A página de tamanho 1 retornou um item e total 4 no Grupo. Na Empresa, o produto compartilhado e o total coincidiram entre os tamanhos de página; o grupo alheio retornou zero para a busca e a Empresa incompatível foi rejeitada. HD Externo ainda precisa conferir os valores autenticados na HML.
+
 ## Nuvem — contagem HTTP de Produtos no Dashboard Corporativo
 
 - No modo HTTP, o cartão de Produtos usa `meta.total` da primeira página do catálogo oficial, no contexto confirmado da sessão, e mostra indisponibilidade quando o filtro local exige outra Empresa. A troca de sessão/contexto muda a chave da consulta e respostas fora do contexto são descartadas. A contagem HTTP usa os produtos ativos do contrato do catálogo.
