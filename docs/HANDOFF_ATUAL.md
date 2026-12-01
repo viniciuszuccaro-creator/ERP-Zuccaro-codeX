@@ -1,3 +1,8 @@
+## Nuvem — CI da candidata de Cadastros aprovado
+
+- Run `46709605872` concluiu com sucesso no SHA `ee1cd0f6e9386209f4039904b6714ab9bee325aa`: frontend, backend, A1 e composição aprovados. O job de pacote oficial só roda após push na integração e foi ignorado nesta branch.
+- A integração remota continua em `9d25f336`. A candidata segue isolada. A validação dos dois patches aguarda leitura dos arquivos privados pela Nuvem. Depois, conferir hash, base e diff, rodar CI no SHA resultante e só então preparar a publicação HML para o HD Externo.
+
 ## Nuvem — contratos de Cadastros na pré-integração
 
 - Em `ee1cd0f6`, passaram 49 testes de contratos de Cadastros e 13 testes locais do servidor. A suíte do servidor cobriu reserva de código, preservação de identidade na reabertura e no replay, atomicidade da auditoria e negativas de escopo e perfil.
