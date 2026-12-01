@@ -1,3 +1,10 @@
+## Integracao local: recibos e proximos gates
+
+- Codex HD Externo, base `9440bfde`, 01/12/2026: recibo HML fechado no checkpoint abaixo. Referencias de retorno: `5b26ca44` para schema e `a8de719c` para API/web. Prova com pedidos diferentes de zero fica no clone, coordenada com a Nuvem; nao popular a HML.
+- Precos PR #609: ref remoto `59ad091930c07d848f715c54b4838f9c557a2efb` confirmado por Git. A busca no HD nao localizou o pacote identificado pela PR/SHA. Nuvem deve informar a localizacao privada e fornecer o manifesto com SHA da versao, tamanho e SHA-256 do pacote, mais o roteiro de leitura/persistencia e de procedencia da 001. Sem recibo de artefato ou ensaio ate a entrega.
+- Patches de Cadastros: preservar copias ja conferidas em `shared-artifacts/incoming/codex-empresa-handoff-bb440526/` na VPS privada. Falta ACK da Nuvem por arquivo (nome, base e SHA-256 lido no destino). Sem retransmissao ou ampliacao de acesso.
+- Fornecedores: proposta para decisao, pacote `d92c451c`, manifesto `4905483e` (nao executavel): compartilhar 789 no Grupo CPA sem atribuir empresa de origem, visiveis a CPA e 3Z autorizadas; manter 271 historicos e uma exclusao fora. Reutilizar prova de clone da leitura e da reversao, schema `6680471c`, policy de importacao `8435fab3` e de leitura `ef09aea4`. Antes do pedido de escrita, fechar papel, delta e retorno exatos e revalidar backup. Nenhuma nova transferencia, conciliacao por registro, ensaio ou gravacao nesta rodada.
+
 ## HML: delta de Pedidos aplicado e leitura autenticada validada
 
 - 01/12/2026, 14:13:37 (Brasilia), Codex HD Externo: migrations 012/013/016/017 de `73a38f0086faf14fe74c7763747fbe0d116b9d50` registradas em uma transacao, somente na HML. API e web permaneceram no mesmo SHA, sem deploy.
