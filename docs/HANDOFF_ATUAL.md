@@ -1,3 +1,13 @@
+## Nuvem — prova concorrente no SHA exato da PR #601
+
+- `11c22887`: 8/8 testes de Chromium em quatro arquivos concorrentes, incluindo abertura de Cadastros, Layout/Ações Rápidas, Dashboard e Fornecedor. O teste do timeout original passou em 4,24 s nessa execução. Esta amostra não equivale à carga da suíte completa em CI.
+- Integração `7da7e226` traz comprovantes documentais de Obras e Preços. A HML ainda serve `a8de719c`, sem recibo de instalação novo. O pacote `73a38f00` e os patches privados seguem em trilhas distintas. Próximo: fechar a reexecução do frontend da PR #601 e receber os patches para conciliação.
+
+## Obras: diferencial de transporte e recorte historico
+
+- Codex Empresa, base 07b40248: os dois exports ClientesObrasHistoricoAjustes na VPS sao identicos, 3.096 linhas, 2.522.659 bytes, SHA e2997049. Tar de auditoria relido no HD e na VPS, 336.964.519 bytes, mesmo SHA 534a5b8a. Zero faltantes nesses conjuntos e zero retransmissao.
+- O recibo do manifesto de ajuste classifica 1.535 candidatos exclusivamente historicos (1.214 Obras distintas no recibo), um ambiguo por regiao e 1.560 sem Obra. Esse recibo nao prova Empresa nem autorizacao de escrita; provas PostgreSQL anteriores eram de staging, nao da API. Proximo: localizar regra nativa de titularidade/compartilhamento e semantica dos eventos antes de montar lote. Nao promover como entrega, nao reextrair esses arquivos. Nenhum ensaio novo ou carga.
+
 ## Nuvem — causa imediata da falha de CI da PR #601
 
 - Log original do [job frontend](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46479592109/attempts/1) recuperado pelo conector GitHub. A única falha da suíte no SHA `11c22887` foi `CADASTROS_BROWSER_TIMEOUT`, em `cadastros-abertura-mounted.test.js`. A causa de o navegador não completar o teste ainda não foi provada.
@@ -50,6 +60,10 @@
 - Integração documental trazida até `8cfb57cf`. A recepção dos dois patches segue dependente de canal privado acessível à Nuvem. Próximo na Comercial 360: conciliar a candidata, verificar CI do SHA final e ensaiar a cadeia integral por Empresa em HML.
 
 ## Precos: identidade de destino do recorte historico
+
+- Codex Empresa, base 73ea8c6a: revisados router, TabelaPrecoService, repositorio e migration 013. A API existente exige Empresa e le tabelas/itens operacionais; nao foi localizada rota canonica para os eventos importados. Nao carregar historico nessas tabelas nem reaproveitar o ledger financeiro como destino. Para a Nuvem: definir armazenamento historico e leitura dentro do modulo de Precos, tomando como referencia isolada o padrao de supplierSettlementHistoryRead (contexto autenticado, RBAC, filtro por Empresa, RLS forcada, schema sem public). Ensaio seguinte no clone: oito eventos visiveis no escopo permitido, nenhum em escopo cruzado, escrita negada e nenhum efeito na resolucao do preco de venda. Sem contrato aprovado ou prova HTTP nesta rodada.
+
+- Codex Empresa, base d6cce832: backup 4a10a720 restaurado em transacao unica no banco local hml_restore_prices_r2, via socket privado. Nove nomes examinados do globals; papeis ausentes recriados sem login ou credenciais. Baseline: 17.472 clientes, 273 produtos e 29 policies no schema. Consulta READ ONLY confirmou os dois UUIDs, duas unidades esperadas, ambos ativos e sem Empresa proprietaria. Restauracao sem ACLs originais; nao prova autorizacao da API. Proximo: ensaiar contrato historico e acesso permitido/negado por Empresa com ACL efetiva no clone, sem ativar precos. Nenhuma transferencia nova, escrita na HML ou mudanca operacional.
 
 - Codex Empresa, base db6d4691: executor QEMU no D: iniciado e SSH local confirmado. Backup 4a10a720 copiado do HD para a VM, 47.790.080 bytes, SHA 4973ea4a conferido no destino. Header PostgreSQL 16.15 CUSTOM, origem hml344_restore_20261104. Restauracao somente no banco hml_restore_proof via socket privado parou na policy a1_change porque seu papel nao existe no clone. PostgreSQL desligado; copia parcial nao e prova de restauracao. Proximo: extrair apenas nomes dos papeis necessarios do globals, recriar como papeis locais sem login em banco isolado novo e reaplicar sem omitir policies; depois conferir contagens e os dois Produtos. HML e operacional nao acessados por essa restauracao.
 
