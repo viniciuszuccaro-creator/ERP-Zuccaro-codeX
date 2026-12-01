@@ -299,3 +299,5 @@ Os três cabeçalhos da coleta de 04/05 às 10:51 têm Empresa preenchida e não
 O recibo histórico `dce372b6` registra perfil Proprietário no Grupo CPA em `a8de719c`: a busca 001 não chamou a rota oficial, e o GET direto retornou 400 `EMPRESA_ID_REQUIRED`. O HANDOFF canônico registra a conferência SHA do export privado na VPS. Resta comparar a identidade com a origem observada em Casa sob versão e filtros equivalentes.
 
 O cruzamento das três coletas por entidade e ID encontrou 2.851 identidades em 3.086 linhas sem Clientes. Há 235 ocorrências repetidas e seis identidades com diferenças de conteúdo. GrupoProduto tem 91 IDs comuns às duas coletas de maio e KitProduto tem um. Esses controles antecedem a comparação com a HML e a classificação de elegibilidade.
+
+As seis divergências correspondem a três SegmentoCliente, um Colaborador, uma Região de Atendimento e um Representante. Os campos variam entre descrição, nome, tipo, atribuições comercial/logística, remuneração e comissão. Confrontar as versões com o destino antes de definir precedência.

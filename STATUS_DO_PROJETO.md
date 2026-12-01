@@ -1,3 +1,8 @@
+## Nuvem — divergências de conteúdo nos exports Base44
+
+- A Nuvem conferiu as seis identidades divergentes. Três são SegmentoCliente (descrição, nome ou tipo), uma é Região de Atendimento (nome e flags comercial/logística), uma é Representante (nome, tipo de pessoa, comissão e regiões) e uma é Colaborador (salário). Somente os nomes dos campos foram registrados.
+- A precedência da fonte e o estado no destino ficam pendentes. HD Externo confere as versões por identidade no canal privado. Nuvem mantém as seis fora de qualquer proposta de carga enquanto a divergência estiver aberta. HML web em `73a38f00`, sem recibo de `42c1746e`.
+
 ## Nuvem — deduplicação dos exports Base44
 
 - Nuvem cruzou os três exports locais pela chave entidade/ID, excluindo Clientes: 3.086 linhas, 2.851 identidades, 235 ocorrências repetidas e seis identidades com conteúdo divergente. Nenhuma linha sem ID. GrupoProduto tem 91 identidades comuns aos dois exports de maio e KitProduto tem uma.
