@@ -1,3 +1,8 @@
+## Nuvem — período de Dashboard em Relatórios
+
+- Responsável pela validação: Codex Nuvem. A árvore de `src` e `tests` é idêntica à do SHA HML `73a38f00`. A suíte `node --test tests/dashboard-overhaul-contracts.test.js` passou em 25/25. A leitura do código confirmou que as abas Vendas e Financeiro também inicializam seus próprios filtros com os parâmetros da URL e aplicam o intervalo aos registros.
+- Proprietário informou que já entrou na HML. A ferramenta de controle falhou antes de listar as abas. O aceite funcional segue pendente de acesso à sessão para comparar períodos e totais em Grupo CPA, CPA e 3Z e verificar o retorno ao Dashboard.
+
 ## Nuvem — verificação externa da publicação 73a38f00
 
 - Nuvem confirmou API e web no SHA `73a38f0086faf14fe74c7763747fbe0d116b9d50`. Saúde, Dashboard e Relatórios responderam HTTP 200 externamente. Recibo de instalação do HD Externo em `ce23dae2`, com retorno conjunto para `a8de719c`.
