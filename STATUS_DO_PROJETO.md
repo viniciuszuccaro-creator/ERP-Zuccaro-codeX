@@ -1,3 +1,8 @@
+## Nuvem — indicadores comuns dos dois Dashboards
+
+- No código de `73a38f00`, Dashboard usa resumo oficial de Pedidos; Corporativo agrega a lista de Pedidos e tem ranking, ordens e estoque por Empresa. Contagens corporativas de Clientes/Produtos recorrem ao tamanho da lista, inclusive após zero retornado pela API. O dossiê registra as fontes e o plano de validação.
+- Nuvem: unificar a fonte dos indicadores comuns preservando as visões corporativas. HD Externo: comparar filtros, totais, permissões e troca de contexto na HML. Suíte local do Dashboard aprovada em 25/25. Sem mudança de runtime.
+
 ## Nuvem — caminhos de Integrações
 
 - A aba da Administração e a rota direta montam o mesmo índice em `73a38f00`. O dossiê registra oito abas, filtro da configuração por Grupo/Empresa e diferença dos controles de acesso. A rota direta preserva a entrada granular para a função.

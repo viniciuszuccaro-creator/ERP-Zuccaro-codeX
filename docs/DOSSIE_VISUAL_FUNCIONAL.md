@@ -111,6 +111,17 @@ A referência Base44 `2d8afca3` oferece a aba de Integrações na Administraçã
 
 A Administração exige permissão geral de Sistema e protege a aba de Integrações. O acesso direto aplica a permissão granular de Integrações. Manter os dois caminhos sobre o componente já compartilhado enquanto houver perfil com acesso apenas à função. Antes de qualquer redirecionamento, testar os caminhos com perfil administrador, perfil exclusivo de Integrações e perfil restrito, em Grupo CPA, CPA e 3Z. Confirmar as mesmas configurações por escopo e as oito abas permitidas, com escrita e testes de provedores desligados no ensaio. HD Externo executa a leitura autenticada; Nuvem mantém o componente e o teste de navegação.
 
+### Principal — Dashboard e Dashboard Corporativo
+
+| Indicador ou função | /Dashboard | /DashboardCorporativo | Próxima validação |
+| --- | --- | --- | --- |
+| Pedidos e valor | Resumo HTTP oficial e seleção de período. O valor é de pedidos. | Soma `Pedido.valor_total` da lista, com filtro em memória por data e Empresa. | Reutilizar o resumo oficial no Corporativo. Confrontar quantidade e valor decimal por Empresa e consolidado com o mesmo período e exclusão de cancelados. |
+| Clientes e Produtos | Indicadores executivos; recibo HML mostra contagens exibidas no Grupo CPA. | Consulta `countEntities`, com fallback para tamanho da lista inclusive quando o total retornado é zero. | Usar contagem autoritativa. Validar zero confirmado, consulta indisponível e perfil restrito. |
+| Financeiro e operação | Indicadores separados de faturamento, recebimentos e entregas. | Abas de Financeiro e Operacional, com listas de títulos, entregas e ordens. | Preservar a separação de etapas e conciliar cada série com o relatório da mesma fonte. |
+| Análise por Empresa | Contexto da sessão e resumo autorizado. | Ranking de performance, ordens de produção por Empresa e estoque consolidado. | Preservar essas visões e conferir usuário com uma única Empresa e Grupo autorizado. |
+
+O Dashboard Corporativo tem proteção granular `Dashboard.Corporativo.visualizar`. Seu código atual usa listas genéricas no modo sem Grupo e inclui chaves de cache sem Empresa. A comparação foi estática no código servido. O HD Externo deve confirmar o comportamento com login e troca de contexto em Grupo CPA, CPA e 3Z. A Nuvem conduz a unificação das fontes comuns; as rotas ficam disponíveis até provar equivalência de acesso e navegação. Os 25 testes locais do contrato de Dashboard passaram.
+
 ## Primeira melhoria validada localmente
 
 A [correção em Cadastros](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f1701a27) aceita `grupo_id` quando a Empresa usa esse alias e a sessão HTTP já confirma o Grupo. Três testes em Chromium com dados sintéticos passaram: entrada com zero consultas de listas, busca e paginação sob demanda, e troca entre Grupo CPA, CPA e 3Z com descarte de resposta atrasada.
