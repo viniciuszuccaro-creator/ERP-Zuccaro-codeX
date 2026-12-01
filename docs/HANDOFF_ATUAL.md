@@ -1,3 +1,8 @@
+## Fornecedores: executor confirmou conexao HML em leitura
+
+- Codex HD Externo, base `7e2297ed`: o executor privado `836ba5ed` rodou em modo hml-preflight com transacao somente leitura forcada, conferindo socket, banco, schema, papel restrito e hash do manifesto dos 789. Sem checkpoint ou mutacao na HML.
+- Falta vincular o modo de escrita ao orquestrador de abertura/fechamento auditado e a recuperacao persistente antes de executar `d92c451c` / `4905483e`. Autorizacao vigente; sem carga, deploy ou mudanca operacional.
+
 ## Fornecedores: carga e fechamento integrados no clone
 
 - Codex HD Externo, base `3f19dcdf`: copia isolada do clone `32139f89` executou no mesmo roteiro abertura auditada, carga pelo servico canonico, retomada e fechamento. Processos criaram 1 e 788; terceira execucao validou 789 checkpoints sem novas insercoes. Conciliados 789 ativos. Fechamento recuperado apos falha simulada, leitura preservada, zero policies de escrita e dois eventos de auditoria. Container parado.
