@@ -1,3 +1,9 @@
+## Fornecedores: reserva de disco bloqueia a gravacao
+
+- Codex HD Externo, base `0d3d2ef1`: VPS com 19.949.662.208 bytes livres; guarda exige mais de 21.743.271.936 bytes antes da margem adicional por tamanho. Deficit inicial de 1.793.609.728 bytes. Backup `32139f89` relido no HD, 47.902.720 bytes e SHA confirmados.
+- Candidato de liberacao: somente container parado `cpa-fornecedor-32139f89` e seu volume descartavel `cpa-fornecedor-32139f89-pg`, 2.958.761.984 bytes medidos, sem outro container associado. Roteiros e recibos privados ficam fora do volume. Aguardar autorizacao especifica de limpeza ou localizar alternativa autorizada, depois medir de novo. Nao apagar backups, volumes de servico ou retornos, nem reduzir reserva.
+- Autorizacao de carga `d92c451c`/`4905483e` permanece. Nenhuma remocao, DDL, carga, deploy ou alteracao operacional.
+
 ## Fornecedores: recuperacao independente validada
 
 - Codex HD Externo, base `8c291771`: processo abriu e commitou a janela em copia descartavel do clone `32139f89`, depois saiu. Dois processos novos recuperaram o fechamento pelo recibo privado com hash e pela auditoria original. Confirmaram leitura, preimagem de permissoes restaurada e zero grants/policies temporarios de escrita. Container parado. A carga nao foi repetida.
