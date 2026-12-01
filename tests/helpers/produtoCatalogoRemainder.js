@@ -169,7 +169,48 @@ const clientePageHunks = {
   ]
 };
 
+const priceTableGridHunks = [
+  [
+    "import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';\nimport { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';\nimport { createHttpApiClient, fornecedorReadApi } from '@/api/httpApiClient';\nimport { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\n",
+    "import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';\nimport { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';\nimport { fornecedorReadApi } from '@/api/httpApiClient';\nimport { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\n"
+  ],
+  [
+    "  const fornecedorHttp = ENTITY === \"Fornecedor\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';\n  const produtoHttp = ENTITY === \"Produto\" && isHttpProdutoEnabled;\n  const priceTableHttp = ENTITY === \"TabelaPreco\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_READ === 'true';\n  const canonicalRead = fornecedorHttp || produtoHttp || priceTableHttp;\n  const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);\n  const _camposPrincipais = priceTableHttp ? [\"codigo\", \"nome\", \"ativo\"] : camposPrincipais || [];\n  const _extraColors      = extraColors || {};\n  const _pageSizeProp     = pageSizeProp || 20;\n",
+    "  const fornecedorHttp = ENTITY === \"Fornecedor\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';\n  const produtoHttp = ENTITY === \"Produto\" && isHttpProdutoEnabled;\n  const canonicalRead = fornecedorHttp || produtoHttp;\n  const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);\n  const _camposPrincipais = camposPrincipais || [];\n  const _extraColors      = extraColors || {};\n  const _pageSizeProp     = pageSizeProp || 20;\n"
+  ],
+  [
+    "  };\n  const canViewCadastro = hasCadastroEntityPermission(ENTITY, \"visualizar\", permCheckers);\n  const canCreateCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n  const [supplierEpoch, setSupplierEpoch] = useState(0);\n  const [supplierDetail, setSupplierDetail] = useState(null);\n",
+    "  };\n  const canViewCadastro = hasCadastroEntityPermission(ENTITY, \"visualizar\", permCheckers);\n  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n  const [supplierEpoch, setSupplierEpoch] = useState(0);\n  const [supplierDetail, setSupplierDetail] = useState(null);\n"
+  ],
+  [
+    "        return { items: data, total: meta.total, hasMore: meta.hasMore };\n      }\n      if (priceTableHttp) {\n        assertSupplierScope();\n        const orderBy = ['nome', 'codigo'].includes(sortField) ? sortField : 'created_at';\n        const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;\n        const result = await api.list({\n          search: debouncedSearch?.trim(), limit: pageSize, offset: skip, order_by: orderBy, order_dir: sortDir,\n        }, { signal });\n        assertSupplierScope();\n        const { data, meta } = result || {};\n        if (!Array.isArray(data) || !Number.isSafeInteger(meta?.total) || meta.total < data.length ||\n            typeof meta.hasMore !== 'boolean') throw new Error('TABELA_PRECO_PAGE_INVALID');\n        return { items: data, total: meta.total, hasMore: meta.hasMore };\n      }\n      if (fornecedorHttp) {\n        assertSupplierScope();\n",
+    "        return { items: data, total: meta.total, hasMore: meta.hasMore };\n      }\n      if (fornecedorHttp) {\n        assertSupplierScope();\n"
+  ],
+  [
+    "    },\n    // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).\n    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!priceTableHttp || !!empresaId),\n  });\n  const canonicalCatalogTotal = (produtoHttp || priceTableHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n",
+    "    },\n    // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).\n    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),\n  });\n  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n"
+  ],
+  [
+    "      );\n    }\n    if (priceTableHttp && !empresaId) {\n      return <p role=\"status\" className=\"p-4\">Selecione uma Empresa para consultar preços oficiais.</p>;\n    }\n    if (scopedPageRead && !supplierMatches) {\n      return <p role=\"status\" className=\"p-4\" data-fonte-estado=\"aguardando-contexto\">Aguarde a confirmação do contexto.</p>;\n",
+    "      );\n    }\n    if (scopedPageRead && !supplierMatches) {\n      return <p role=\"status\" className=\"p-4\" data-fonte-estado=\"aguardando-contexto\">Aguarde a confirmação do contexto.</p>;\n"
+  ],
+  [
+    "            data-counts-unavailable={countsUnavailable ? \"true\" : \"false\"}\n          >\n            {canonicalCatalogTotal !== undefined ? canonicalCatalogTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n",
+    "            data-counts-unavailable={countsUnavailable ? \"true\" : \"false\"}\n          >\n            {produtoTotal !== undefined ? produtoTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n"
+  ],
+  [
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : canonicalCatalogTotal !== undefined ? canonicalCatalogTotal + \" total\" : countsUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n",
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : produtoTotal !== undefined ? produtoTotal + \" total\" : countsUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n"
+  ]
+];
+
 export function produtoCatalogoRemainder(file, source) {
+  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const priceTableHttp')) {
+    for (const [after, before] of priceTableGridHunks) {
+      assert.equal(source.split(after).length, 2, 'Exact price table grid hunk');
+      source = source.replace(after, () => before);
+    }
+  }
   const pageMarker = { 'src/api/base44Client.js': 'export async function listHttpClientePage',
     'src/api/httpApiClient.js': 'CLIENTE_PAGE_INVALID',
     'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx': 'const clienteHttpPage' };
@@ -183,7 +224,7 @@ export function produtoCatalogoRemainder(file, source) {
     source = crlf ? projected.replace(/\n/g, '\r\n') : projected;
   }
   if (file === 'tests/perfil-pedido-contract-reconciliation.test.js' && source.includes('produtoHttp: false')) {
-    const binding = "ENTITY: 'PerfilAcesso', produtoHttp: false, hasCadastroEntityPermission";
+    const binding = "ENTITY: 'PerfilAcesso', produtoHttp: false, priceTableHttp: false, hasCadastroEntityPermission";
     assert.equal(source.split(binding).length, 2);
     return source.replace(binding, "ENTITY: 'PerfilAcesso', hasCadastroEntityPermission");
   }

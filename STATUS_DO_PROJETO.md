@@ -1,3 +1,9 @@
+## Nuvem — grade oficial de Tabelas de Preço
+
+- PR #609. A entrada existente em Cadastros usa a API oficial quando `VITE_ERP_HTTP_TABELA_PRECO_READ=true` no build HTTP. A grade exige Empresa, usa busca e paginação do servidor e bloqueia comandos de escrita legados neste modo. A flag segue sem ativação na HML.
+- O teste montado em Chromium com dados sintéticos validou página 2, busca pelo código literal 001, troca CPA → Grupo → 3Z e bloqueio de escrita. Passaram as quatro grades montadas e os 235 testes relacionados ao visualizador e ao bloco Produtos.
+- Nuvem mantém o detalhe e a integração do formulário como próximos recortes. O HD Externo mantém o ensaio do schema e das permissões da HML.
+
 ## Nuvem — isolamento de contexto em Preços
 
 - PR #609. O cliente de Preços cancela a requisição ao receber um evento de mudança de sessão ou contexto. O teste CPA → 3Z → CPA confirmou o descarte da resposta antiga mesmo quando o transporte retorna após o cancelamento. Suítes HTTP de Preços e Fornecedores em 46/46.

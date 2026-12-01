@@ -8,9 +8,10 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const entity of ['Fornecedor', 'Produto', 'Cliente']) {
+for (const entity of ['Fornecedor', 'Produto', 'Cliente', 'TabelaPreco']) {
 test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout: 30000 }, async () => {
   const produto = entity === 'Produto';
+  const preco = entity === 'TabelaPreco';
   const cliente = entity === 'Cliente';
   const binary = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
@@ -46,7 +47,14 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     useClienteCadastroNavigation: `export default()=>({});`,
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
-    httpApiClient: `export const fornecedorReadApi={
+    httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
+      list:async ({offset,search},{signal})=>{
+        if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
+        return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
+          meta:{total:search?1:21,hasMore:offset===0&&!search}};
+      }
+    }});
+    export const fornecedorReadApi={
       list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
     empty: `export default()=>null;`,
@@ -93,6 +101,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         if (!root.textContent.includes('21 total')) throw Error('TOTAL_NOT_FROM_API');
         window.company=null;window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('Grupo-page-0'));
+      } else if (${preco}) {
+        if (!root.textContent.includes('21 total')) throw Error('TOTAL_NOT_FROM_API');
+        window.company=null;window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('Selecione uma Empresa para consultar preços oficiais.'));
+        if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
       } else {
         root.querySelector('[aria-label="Visualizar fornecedor"]').click();
         await wait(()=>document.body.textContent.includes('Detalhe oficial'));
@@ -128,7 +141,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_READ":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
     b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));

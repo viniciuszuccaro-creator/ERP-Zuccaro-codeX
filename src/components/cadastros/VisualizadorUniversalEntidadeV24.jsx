@@ -8,7 +8,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
-import { fornecedorReadApi } from '@/api/httpApiClient';
+import { createHttpApiClient, fornecedorReadApi } from '@/api/httpApiClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -287,9 +287,10 @@ export default function VisualizadorUniversalEntidadeV24({
   const TITULO   = tituloDisplay || ENTITY;
   const fornecedorHttp = ENTITY === "Fornecedor" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';
   const produtoHttp = ENTITY === "Produto" && isHttpProdutoEnabled;
-  const canonicalRead = fornecedorHttp || produtoHttp;
+  const priceTableHttp = ENTITY === "TabelaPreco" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_READ === 'true';
+  const canonicalRead = fornecedorHttp || produtoHttp || priceTableHttp;
   const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
-  const _camposPrincipais = camposPrincipais || [];
+  const _camposPrincipais = priceTableHttp ? ["codigo", "nome", "ativo"] : camposPrincipais || [];
   const _extraColors      = extraColors || {};
   const _pageSizeProp     = pageSizeProp || 20;
 
@@ -331,9 +332,9 @@ export default function VisualizadorUniversalEntidadeV24({
     isLoading: permissionsLoading,
   };
   const canViewCadastro = hasCadastroEntityPermission(ENTITY, "visualizar", permCheckers);
-  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
-  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
-  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
+  const canCreateCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
+  const canEditCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const canDeleteCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
   const [supplierEpoch, setSupplierEpoch] = useState(0);
   const [supplierDetail, setSupplierDetail] = useState(null);
   const scopedPageRead = canonicalRead || clienteHttpPage;
@@ -608,6 +609,19 @@ export default function VisualizadorUniversalEntidadeV24({
             typeof meta.hasMore !== 'boolean') throw new Error('PRODUTO_PAGE_INVALID');
         return { items: data, total: meta.total, hasMore: meta.hasMore };
       }
+      if (priceTableHttp) {
+        assertSupplierScope();
+        const orderBy = ['nome', 'codigo'].includes(sortField) ? sortField : 'created_at';
+        const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+        const result = await api.list({
+          search: debouncedSearch?.trim(), limit: pageSize, offset: skip, order_by: orderBy, order_dir: sortDir,
+        }, { signal });
+        assertSupplierScope();
+        const { data, meta } = result || {};
+        if (!Array.isArray(data) || !Number.isSafeInteger(meta?.total) || meta.total < data.length ||
+            typeof meta.hasMore !== 'boolean') throw new Error('TABELA_PRECO_PAGE_INVALID');
+        return { items: data, total: meta.total, hasMore: meta.hasMore };
+      }
       if (fornecedorHttp) {
         assertSupplierScope();
         const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });
@@ -649,9 +663,9 @@ export default function VisualizadorUniversalEntidadeV24({
       return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);
     },
     // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).
-    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),
+    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!priceTableHttp || !!empresaId),
   });
-  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const canonicalCatalogTotal = (produtoHttp || priceTableHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
   const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
 
   // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão
@@ -1239,6 +1253,9 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       );
     }
+    if (priceTableHttp && !empresaId) {
+      return <p role="status" className="p-4">Selecione uma Empresa para consultar preços oficiais.</p>;
+    }
     if (scopedPageRead && !supplierMatches) {
       return <p role="status" className="p-4" data-fonte-estado="aguardando-contexto">Aguarde a confirmação do contexto.</p>;
     }
@@ -1410,7 +1427,7 @@ export default function VisualizadorUniversalEntidadeV24({
             title={countsUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
             data-counts-unavailable={countsUnavailable ? "true" : "false"}
           >
-            {produtoTotal !== undefined ? produtoTotal.toLocaleString("pt-BR") : countsUnavailable
+            {canonicalCatalogTotal !== undefined ? canonicalCatalogTotal.toLocaleString("pt-BR") : countsUnavailable
               ? <span aria-label="Contagem indisponível">—</span>
               : !countKnown
                 ? <span className="animate-pulse text-[10px]" data-counts-unknown-during-load="true" aria-label="Contagem carregando">···</span>
@@ -1604,7 +1621,7 @@ export default function VisualizadorUniversalEntidadeV24({
           Pág. {page} · {items.length} exibidos ·{" "}
           {scopedPageRead && !supplierMatches ? "aguardando contexto" : clienteHttpPage
             ? clientePageTotal !== undefined ? clientePageTotal + " total" : isError ? "total indisponível" : "total …"
-            : produtoTotal !== undefined ? produtoTotal + " total" : countsUnavailable
+            : canonicalCatalogTotal !== undefined ? canonicalCatalogTotal + " total" : countsUnavailable
             ? "total indisponível"
             : !countKnown
               ? "total …"
