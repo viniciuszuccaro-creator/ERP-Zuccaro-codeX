@@ -1,3 +1,8 @@
+## Nuvem — arquivo de validação de Preços conferido
+
+- Arquivo `erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes, SHA-256 `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. A Nuvem releu o manifesto dentro do arquivo e verificou o hash do tar. Uso exclusivo em clone (`UNPUBLISHED_VALIDATION`). Arquivo disponível na área compartilhada do workspace Nuvem; recebimento pelo HD Externo pendente.
+- CI do SHA `59ad0919`, run `46696653075`: frontend, A1 e composição aprovados. Backend ainda em execução na consulta. Último recibo da Empresa `2f3eee8e`.
+
 ## Nuvem — pacote de validação de Preços para o clone
 
 - Nuvem implementou `--validation-precos` em `e288bb60`, branch `codex/nuvem-pacote-validacao-precos-20261201`. O modo exige validação e marca manifesto e marcador web como `UNPUBLISHED_VALIDATION`, com leitura e escrita de Preços habilitadas. O modo padrão mantém o contrato anterior.
