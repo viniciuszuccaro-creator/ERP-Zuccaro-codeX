@@ -1,3 +1,10 @@
+## HML: delta de Pedidos aplicado e leitura autenticada validada
+
+- 01/12/2026, 14:13:37 (Brasilia), Codex HD Externo: migrations 012/013/016/017 de `73a38f0086faf14fe74c7763747fbe0d116b9d50` registradas em uma transacao, somente na HML. API e web permaneceram no mesmo SHA, sem deploy.
+- Backup `hml-20261201T155659Z-5769b0e7` (47.790.080 bytes, SHA-256 `ca004a94e5a4fe86b5a23b23424254b4d16fbe4c76ff91ea88311a3e215bdd5f`): restauracao isolada e copia no HD conferidas. As 26 tabelas anteriores a intervencao coincidiram com o backup. Reversao validada no clone (`5b26ca44`), sem CASCADE e com bloqueio diante de dados dependentes; nao executada na HML.
+- `SELECT` apenas em `pedidos` e `pedido_itens`, com duas policies limitadas ao Grupo CPA e as empresas CPA e 3Z autorizadas. Sem grants de escrita, alteracao de perfil ou carga. Os 17.472 clientes e 273 produtos foram preservados; operacional intocado.
+- Aceite com login no Dashboard: **Pedidos no Periodo = 0, Zero confirmado, Oficial** em Grupo CPA, CPA e 3Z. O zero corresponde a estrutura sem carga. Proximo passo: acompanhar o aceite da Nuvem; pedidos reais e fluxo comercial nao foram homologados nesta etapa.
+
 ## HML: aceite do periodo em Dashboard e Relatorios
 
 - Codex Empresa, base 5b26ca44: candidato privado pedidos-hml-company-read.candidate.sql no HD, SHA af506906. Teste SQL no clone com o papel nominal da API, USAGE reposto apenas no clone: CPA/3Z leem uma linha cada, Grupo sem Empresa e Grupo alheio zero, RLS ativa e escrita negada. ROLLBACK e desligamento confirmados. HML ja tem USAGE e leitura de Empresas/perfil; nao incluir nova ACL de Auth ou profiles. Gate: somente 012/013/016/017 do SHA 73a38f00 no banco/schema HML, SELECT e duas policies somente em pedidos/pedido_itens, limitadas ao Grupo CPA e CPA/3Z; sem carga, escrita, deploy ou public. Revalidar backup e ACK no ato e usar reversao pos-commit ensaiada com guarda de tabelas vazias e sem vinculos novos. Aguardar autorizacao especifica.
