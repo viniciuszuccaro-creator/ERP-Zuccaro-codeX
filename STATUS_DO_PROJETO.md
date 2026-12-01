@@ -1,3 +1,9 @@
+## Nuvem — contraprova da Tabela 001 nos exports locais
+
+- No export parcial Base44 de 04/05 às 10:51, os três cabeçalhos de Preços têm Empresa preenchida e estão sem campo de código. Nenhum apresenta 001. Os dois snapshots locais da revisão também não apresentam 001 em código ou código legado. O export amplo tem falha de coleta em Preços.
+- A evidência anterior da 001 sem Empresa corresponde a outro recorte. HD Externo deve recuperar o arquivo específico e comparar identidade com a grade autenticada antes de atribuir Empresa. Nuvem preserva o código literal e mantém a carga pendente.
+- Dashboard isolado passou nos checks, e o pacote da versão combinada `42c1746e` ainda não estava listado no run `46726238672`. HML web em `73a38f00`.
+
 ## Nuvem — inventário dos exports Base44 e andamento do pacote
 
 - Nuvem inventariou três exports da referência `2d8afca3`, excluindo Cliente. O dossiê registra cobertura, linhas e erros por arquivo. A coleta parcial tem 828 Produtos e 3 cabeçalhos de Preços; a coleta ampla registrou erros nessas entidades. HD Externo fornece contagens do destino para a conciliação, sem carga decorrente deste inventário.

@@ -293,3 +293,5 @@ Contagens por arquivo da revisão de referência `2d8afca3`, sem a entidade Clie
 | 08/05/2026 11:13, pessoas e parceiros | 7 | 4 | 7 | Sem mapa de erros no arquivo |
 
 A leitura parcial tem 828 Produtos e 3 cabeçalhos de Tabela de Preço. Na leitura ampla, as listas vazias de Produto, TabelaPreco e TabelaPrecoItem têm erro de coleta associado. ContaReceber tem seis linhas na coleta ampla. Para conciliar, usar o recorte bem-sucedido de cada entidade, deduplicar por identidade e cruzar escopo e corte antes de classificar os registros. A ligação da 001 e a classificação financeira seguem pendentes.
+
+Os três cabeçalhos da coleta de 04/05 às 10:51 têm Empresa preenchida e não trazem o campo de código. Os dois snapshots locais da revisão também não apresentam 001 em código ou código legado. O recibo anterior da 001 sem Empresa precisa ser reconciliado com o seu export específico e a sessão autenticada.
