@@ -1,3 +1,8 @@
+## Nuvem — comparação dos controles de cadastros Base44
+
+- Dossiê compara a coleta histórica com controles posteriores. Grupo de Produto e Setor mantêm 91 e 11, respectivamente. Marca varia de 15 para 6 e Unidade de 15 para 14. Export histórico tem dois Grupos em Unidades, além de linhas sem Grupo, portanto as diferenças exigem cruzamento de escopo e ID.
+- Reaproveitar o manifesto e o recibo de seis Marcas na HML. HD Externo confere o destino por identidade. A web permanece em `73a38f00`; ainda sem recibo de instalação da versão combinada.
+
 ## Nuvem — divergências de conteúdo nos exports Base44
 
 - A Nuvem conferiu as seis identidades divergentes. Três são SegmentoCliente (descrição, nome ou tipo), uma é Região de Atendimento (nome e flags comercial/logística), uma é Representante (nome, tipo de pessoa, comissão e regiões) e uma é Colaborador (salário). Somente os nomes dos campos foram registrados.

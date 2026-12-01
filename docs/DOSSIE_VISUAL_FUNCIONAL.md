@@ -301,3 +301,14 @@ O recibo histórico `dce372b6` registra perfil Proprietário no Grupo CPA em `a8
 O cruzamento das três coletas por entidade e ID encontrou 2.851 identidades em 3.086 linhas sem Clientes. Há 235 ocorrências repetidas e seis identidades com diferenças de conteúdo. GrupoProduto tem 91 IDs comuns às duas coletas de maio e KitProduto tem um. Esses controles antecedem a comparação com a HML e a classificação de elegibilidade.
 
 As seis divergências correspondem a três SegmentoCliente, um Colaborador, uma Região de Atendimento e um Representante. Os campos variam entre descrição, nome, tipo, atribuições comercial/logística, remuneração e comissão. Confrontar as versões com o destino antes de definir precedência.
+
+### Conciliação preliminar dos cadastros mestres
+
+| Cadastro | Export Base44 de 04/05, 10:51 UTC | Referência posterior registrada no HANDOFF canônico |
+| --- | --- | --- |
+| Marca | 15 ativas, sem Grupo ou Empresa preenchidos nas linhas | 6 na leitura Base44 posterior. A HML tem recibo independente de seis Marcas compartilhadas. |
+| Unidade de Medida | 15 ativas, dez com vínculo a um de dois Grupos e cinco sem Grupo preenchido | 14 na leitura Base44 posterior. Um controle HML registrou 14 unidades ativas visíveis. |
+| Grupo de Produto | 91 ativos, com um Grupo e sem Empresa preenchida | 91 na leitura Base44 posterior. |
+| Setor de Atividade | 11 ativos, com um Grupo e sem Empresa preenchida | 11 na leitura Base44 posterior. |
+
+Os totais vieram de datas e recortes distintos. Para a conciliação por identidade, usar o manifesto já aplicado de Marcas e o recibo de Unidades, junto com o filtro de escopo de cada coleta. O HD Externo fornece a evidência do destino e a Nuvem registra as diferenças por ID.
