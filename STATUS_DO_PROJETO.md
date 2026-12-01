@@ -1,3 +1,8 @@
+## Nuvem — CI da candidata sincronizada de Cadastros
+
+- Run `46711569781` concluiu com frontend, backend (incluindo PostgreSQL), A1 e composição aprovados no SHA `72df3aec69ebb9484ed9bdf6fcd0b2bf18876a3a`. O empacotamento oficial só roda na integração. A candidata segue isolada.
+- Próxima operação de Cadastros: ler os dois patches no canal privado, conferir hashes e bases e validar o resultado. Os arquivos continuam indisponíveis no workspace da Nuvem. Sem publicação.
+
 ## Nuvem — CI da candidata de Cadastros aprovado
 
 - Run `46709605872` concluiu com sucesso no SHA `ee1cd0f6e9386209f4039904b6714ab9bee325aa`: frontend, backend, A1 e composição aprovados. O job de pacote oficial só roda após push na integração e foi ignorado nesta branch.
