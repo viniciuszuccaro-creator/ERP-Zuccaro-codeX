@@ -1,6 +1,6 @@
 ## Nuvem — piloto Codex e ensaio de Preços
 
-- [PR #605](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/605), SHA `0235b6d7`: piloto manual em modo somente leitura, com entrada sintética por execução e sem checkout do ERP. Validação local do YAML e da comparação da resposta passou. CI pendente no momento deste registro. A execução remota depende da integração e do segredo referenciado por `OPENAI_API_KEY`.
+- [PR #605](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/605), SHA `0235b6d7`: piloto manual em modo somente leitura, com entrada sintética por execução e sem checkout do ERP. Validação local do YAML e da comparação da resposta passou. CI frontend/backend aprovado no SHA exato; integração em `20299239`. O [run 46648184975](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46648184975) chegou à chamada, que retornou `Quota exceeded`. Sem confirmação da resposta. Próximo: restabelecer a cota do projeto da credencial existente e reexecutar o piloto.
 - Em base local isolada, `server/tests/runtime07b.test.ts` passou 13/13. Cobriu migration 013, CRUD, precisão, RLS, escopo de Empresa, auditoria e concorrência. Prova local não confirma o banco em execução na HML. Próximo: diagnóstico de metadados no papel da API através do executor autorizado.
 - Os dois patches privados continuam pendentes de recepção pela Nuvem. A HML ainda serve API e web em `a8de719c`. Nenhum pacote novo instalado.
 
