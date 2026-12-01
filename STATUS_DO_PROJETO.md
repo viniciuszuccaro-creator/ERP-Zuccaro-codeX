@@ -1,3 +1,8 @@
+## Nuvem — cache da Agenda por contexto
+
+- Nuvem abriu a PR #611 em rascunho no SHA `99683fca`, base `8c291771`. Eventos, clientes e pedidos passam a usar Grupo, modo e Empresa na chave. Oito testes locais passaram, incluindo resposta atrasada e contexto inválido.
+- Próximo passo: CI e revisão da Nuvem. Quando a versão estiver em serviço, o HD Externo verifica a rota completa com alternância Grupo CPA → CPA → 3Z. Aceite autenticado e publicação pendentes.
+
 ## Nuvem — Agenda e CRM na recuperação V22
 
 - Revisões comparadas: Base44 `2d8afca3` e código HML `73a38f00`. A análise do [dossiê](docs/DOSSIE_VISUAL_FUNCIONAL.md#agenda-e-crm) confirmou funções distintas. A Agenda mantém compromissos em `Evento` e o CRM mantém relacionamento em `Oportunidade`, `Interacao` e `Campanha`.
