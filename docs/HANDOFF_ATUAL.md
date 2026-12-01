@@ -1,3 +1,9 @@
+## Nuvem — piloto Codex e ensaio de Preços
+
+- [PR #605](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/605), SHA `0235b6d7`: piloto manual em modo somente leitura, com entrada sintética por execução e sem checkout do ERP. Validação local do YAML e da comparação da resposta passou. CI pendente no momento deste registro. A execução remota depende da integração e do segredo referenciado por `OPENAI_API_KEY`.
+- Em base local isolada, `server/tests/runtime07b.test.ts` passou 13/13. Cobriu migration 013, CRUD, precisão, RLS, escopo de Empresa, auditoria e concorrência. Prova local não confirma o banco em execução na HML. Próximo: diagnóstico de metadados no papel da API através do executor autorizado.
+- Os dois patches privados continuam pendentes de recepção pela Nuvem. A HML ainda serve API e web em `a8de719c`. Nenhum pacote novo instalado.
+
 ## Nuvem — gatilho manual e validação de Cadastros
 
 - Nuvem revisou a PR #604, cujo único arquivo acrescenta o gatilho manual com `contents: read`. Integrada em `main` no SHA `46edbb4c`. O [run 46647165031](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46647165031) concluiu com sucesso e imprimiu o SHA lido `b4c5edfa00daa0aca9905232c20bc8d7818b33cd`. Esta prova cobre disparo e leitura. A etapa de chamada ao Codex ainda não existe no workflow; a consulta aos metadados de segredos retornou 403. Próximo: confirmar o contrato da chamada e o nome da referência de segredo pelo canal autorizado.
