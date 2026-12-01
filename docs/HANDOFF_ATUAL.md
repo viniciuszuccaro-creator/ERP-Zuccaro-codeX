@@ -1,3 +1,8 @@
+## Nuvem — composição de Comercial e Expedição em banco isolado
+
+- Backend equivalente à integração `8e6cd66e`. Nuvem executou quatro testes da composição em PGlite e um em PostgreSQL 16 descartável, 5/5, sem skips. As migrations comerciais foram buscadas pelos SHAs fixados no CI. A composição confirmou as migrations 025–044, incluindo a trava 026, e o ensaio persistido cobriu Cliente → Orçamento → Pedido → Expedição, rollback, replay, parcial, devolução e cancelamento.
+- Próximo: completar o roteiro autenticado de HML até faturamento de teste, baixa e saldo zero por Empresa. O ensaio local não cobre esse aceite. Patches ainda pendentes de recepção; nenhuma mudança de runtime, emissão real ou publicação.
+
 ## Nuvem — teste independente da Comercial 360
 
 - Nuvem, 01/12/2026: quatro arquivos focados da Comercial 360 e padrão visual executados com `CHROME_BIN=/usr/bin/chromium`. Na branch documental `73087f48` (runtime igual à integração), 9/9 passaram. Na revisão Nuvem da PR #601, `8edcd386`, 20/20 passaram com dados sintéticos.
