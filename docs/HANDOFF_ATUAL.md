@@ -1,3 +1,9 @@
+## Nuvem — coordenação principal e prova independente da Comercial 360
+
+- Nuvem coordena a integração; HD Externo executa Windows, dados reais e operação privada da VPS. Integração conferida em `1fa6dd09`; PR #601 aberta em `11c22887`, CI falho na paginação de Clientes. Patches conferidos pelo executor Empresa no destino privado, ainda sem recebimento pela Nuvem.
+- Nuvem, [PR #607](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/607), `c1aa6fba`: teste de baixa parcial agora detecta Chromium quando CHROME_BIN está ausente. 4/4 testes focados, incluindo reabertura quitada, passaram sem CHROME_BIN. CI da PR pendente; alteração somente em teste.
+- HD Externo: conferir artefato 15488949393 do run 46650741023 e recibo `e334abc6`. HML ainda serve `a8de719c`; aguardar recibo de instalação da API/web antes de homologar. Prosseguir na validação independente da Comercial 360 enquanto os recortes reservados estão indisponíveis.
+
 ## Nuvem — preflight de metadados de Preços
 
 - Consulta de leitura acrescentada ao dossiê e validada em PostgreSQL 16 descartável. Distinguiu relação fora do `search_path`, relação sem SELECT e relação ausente, sem consultar linhas comerciais. Próximo: rodar o mesmo preflight no executor autorizado com a identidade da API HML, registrar metadados e conferir a entrada 013 no ledger.
