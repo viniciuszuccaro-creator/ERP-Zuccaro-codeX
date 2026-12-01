@@ -295,3 +295,5 @@ Contagens por arquivo da revisão de referência `2d8afca3`, sem a entidade Clie
 A leitura parcial tem 828 Produtos e 3 cabeçalhos de Tabela de Preço. Na leitura ampla, as listas vazias de Produto, TabelaPreco e TabelaPrecoItem têm erro de coleta associado. ContaReceber tem seis linhas na coleta ampla. Para conciliar, usar o recorte bem-sucedido de cada entidade, deduplicar por identidade e cruzar escopo e corte antes de classificar os registros. A ligação da 001 e a classificação financeira seguem pendentes.
 
 Os três cabeçalhos da coleta de 04/05 às 10:51 têm Empresa preenchida e não trazem o campo de código. Os dois snapshots locais da revisão também não apresentam 001 em código ou código legado. O recibo anterior da 001 sem Empresa precisa ser reconciliado com o seu export específico e a sessão autenticada.
+
+O recibo histórico `dce372b6` registra perfil Proprietário no Grupo CPA em `a8de719c`: a busca 001 não chamou a rota oficial, e o GET direto retornou 400 `EMPRESA_ID_REQUIRED`. O HANDOFF canônico registra a conferência SHA do export privado na VPS. Resta comparar a identidade com a origem observada em Casa sob versão e filtros equivalentes.

@@ -1,3 +1,8 @@
+## Nuvem — evidência histórica da 001 e limite do teste
+
+- O recibo `dce372b6` comprova a busca autenticada da 001 na Empresa, Grupo CPA e HML `a8de719c`. A grade não chamou a API oficial e o GET explícito devolveu 400 `EMPRESA_ID_REQUIRED`. O HANDOFF canônico também registra o SHA reconferido do export privado da 001 na VPS. Reusar esse recibo. Falta ligar a identidade à sessão de Casa e repetir em versão equivalente.
+- CI `46726238672` da versão geral: A1 e composição aprovados; frontend e backend em execução. Sem artefato listado na consulta.
+
 ## Nuvem — contraprova da Tabela 001 nos exports locais
 
 - No export parcial Base44 de 04/05 às 10:51, os três cabeçalhos de Preços têm Empresa preenchida e estão sem campo de código. Nenhum apresenta 001. Os dois snapshots locais da revisão também não apresentam 001 em código ou código legado. O export amplo tem falha de coleta em Preços.
