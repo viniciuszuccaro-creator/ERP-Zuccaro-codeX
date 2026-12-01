@@ -1,5 +1,6 @@
 ## Nuvem — prova concorrente no SHA exato da PR #601
 
+- A [segunda tentativa do CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46479592109/attempts/2) falhou em outro cenário: `TIMEOUT:cliente page 2` no teste montado com Layout e Ações Rápidas. A rede registrou offsets `0 → 20 → 0` para a mesma Empresa, sem busca, após o clique de próxima página. O timeout de abertura original não reapareceu. Investigar o reset de paginação na conciliação do patch Empresa antes de integrar, sem ampliar limites.
 - `11c22887`: 8/8 testes de Chromium em quatro arquivos concorrentes, incluindo abertura de Cadastros, Layout/Ações Rápidas, Dashboard e Fornecedor. O teste do timeout original passou em 4,24 s nessa execução. Esta amostra não equivale à carga da suíte completa em CI.
 - Integração `7da7e226` traz comprovantes documentais de Obras e Preços. A HML ainda serve `a8de719c`, sem recibo de instalação novo. O pacote `73a38f00` e os patches privados seguem em trilhas distintas. Próximo: fechar a reexecução do frontend da PR #601 e receber os patches para conciliação.
 
