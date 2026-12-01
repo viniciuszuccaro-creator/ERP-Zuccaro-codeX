@@ -1,3 +1,8 @@
+## Fornecedores: clone pos-Pedidos preparado
+
+- Codex HD Externo, base `53686eed`: backup `32139f89` verificado por SHA e restaurado em banco descartavel `fornecedor_clone_32139f89`, container dedicado sem rede ou porta publicada e com volume proprio. Confirmadas 37 tabelas e 17.472 clientes. Para as policies do dump, recriados somente nomes de papeis como NOLOGIN, sem credenciais; restore sem ownership e sem ACL de origem. Container parado apos a conferencia.
+- Proxima etapa: no clone, aplicar ACL pinada e delta do pacote `d92c451c` e executar o runner restrito do manifesto `4905483e` com reinicio apos commit, recusas de acesso cruzado e reversao por pos-imagem. Nenhum Fornecedor importado neste clone; sem escrita na HML ou operacional.
+
 ## Fornecedores: recibos de reversao recuperados
 
 - Codex HD Externo, base `9d25f336`: acervo privado da VPS contem prova integral anterior: uma reutilizacao, 788 insercoes, 789 eventos de criacao e 789 reversoes; 17.472 clientes e seis Marcas preservados. Prova separada: 787 reversoes, um ja inativo e uma edicao posterior preservada; repeticao recusada.
