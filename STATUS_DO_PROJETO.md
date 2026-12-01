@@ -1,3 +1,15 @@
+## Nuvem — revisão da troca API/web 73a38f00
+
+- HD Externo comprovou limpeza das nove árvores, ganho de 1.974.345.728 bytes, backup fresco com 26 tabelas restauradas e ACK externo. Tar do pacote já está verificado no staging privado. HML ainda serve `a8de719c`.
+- A PR #606 altera Relatórios, mas o pacote é geral: o diff entre `a8de719c` e `73a38f00` também inclui Cadastros, Dashboard, Comercial e API de pedidos/sessão. Nenhum arquivo de migration mudou. A troca deve manter configuração e flags vigentes, sem executar migrations, seed, ajustes de catálogo ou permissões.
+- Próximo, HD Externo: revisar o procedimento de retorno conjunto API/web em `a8de719c`; na troca, conferir login, escopo de sessão, leitura de Cadastros e Pedidos e o período Dashboard → Relatórios em Grupo CPA, CPA e 3Z. Somente depois registrar SHA servido e aceite funcional separadamente.
+
+## HML: margem liberada, backup fresco confirmado e pacote em staging
+
+- Codex Empresa, base 572d6f91. Autorizacao cc2357e9 conferida; backup anterior 4a10a720 confirmado no HD e na VPS por SHA, bytes, restore e ACK. Removidas somente as nove arvores recriaveis de b350a8c3 apos checar realpath, montagens, handles, lockfiles e ZIP Chrome. Livre de 20.981.305.344 para 22.955.651.072 bytes (+1.974.345.728). Backups, par EMP03, leitor, volumes e retornos preservados.
+- Backup oficial hml-20261201T155659Z-5769b0e7: servico saiu 0, restore verificado de 26 tabelas, 47.790.080 bytes, SHA ca004a94; copia no HD relida e ACK oficial EXTERNAL_ACK_VERIFIED. Tar 73a38f00 enviado ao staging privado hml-runtime-73a38f00-15488949393, 4.151.915 bytes, SHA 8aaf8a90 conferido na VPS.
+- Sem troca: API/web a8de719c e retorno a preservar. Proximo: preparar e revisar procedimento exclusivo API/web 73a38f00 com rollback a8de719c e sem o ajuste catalog do executor anterior; confirmar destino/identidade/saude antes da troca e aceite autenticado Dashboard/Relatorios em Grupo CPA, CPA e 3Z. Sem DDL, grants, cargas ou operacional. Nuvem ainda sem recibo observado dos patches.
+
 ## Nuvem — identidade dos cadastros mestres
 
 - Prova adicional no PostgreSQL 16 descartável: 8/8, sem skips. Cobriu sequências organizacionais concorrentes, replay e reversão, autenticação com papel restrito, leitura consolidada de pedidos, isolamento entre empresas e reuso seguro de conexão. Nenhum banco HML usado.
@@ -33,6 +45,12 @@
 - Lote independente: manifesto Fornecedores 4905483e ainda indica 789 payloads e executable=false. Falta decisao de compartilhamento no Grupo sem Empresa de origem, perfil/policies/flag exatos, backup revalidado e autorizacao do manifesto. Sem nova transferencia, ensaio, escrita, deploy ou mudanca operacional.
 
 ## Clientes: recorte de conciliacao de entregas existentes
+
+- Codex Empresa, base 3b0d8af7: export ClientesObras de 18 e 25/11 tem SHA identico 6a8e2a64. Cruzamento da chave tripla com plano af4003dc: 117 unicos, zero ausentes/ambiguos, zero alteracoes nos campos brutos comparados, inclusive CEP. O export nao tem coluna explicita de numero/pais. O contrato 8cedd3c6 distingue caixa postal e CEP de cobranca, que nao provam endereco de entrega. Nao reextrair snapshots iguais; buscar documento/export nativo de entrega ligado pela chave, sem promover sufixos ou defaults. Zero complemento elegivel, carga ou ativacao.
+
+- Codex Empresa, base 8f116ec2: consulta READ ONLY no clone 4a10a720 comparou mapa e4595fa5 com 117 UUIDs encontrados, 117 Grupo/Cliente corretos, 117 procedencias iguais, 117 finalidades Entrega e todos inativos/incompletos. Nove campos de endereco comparados sem divergencias; updated_at posterior nos 117, nao prova edicao manual. Plano original sem numero/pais para todos e um CEP invalido preservado em bruto. Nenhum complemento comprovado nessa fonte; buscar fonte nativa adicional e, se elegivel, usar CAS fresco e reversao por pos-imagem. Clone desligado. Sem ativacao, gravacao HML ou deploy; gate da limpeza e backup preservado.
+
+- Codex Empresa, base b350a8c3: localizada a carga original de 12/11 em scale-validation-efbde32d. Plano privado af4003dc, mapa e4595fa5 e recibo COMMIT_CONFIRMED 3de1a928 (117 entregas, zero escrita operacional). Join por Grupo, Cliente, trio nativo, source_key e fingerprint comprovou 117 unicos, zero ambiguos, zero ausentes, 117 UUIDs distintos, legacy_id igual ao payload e 117 inativos na pos-imagem. A evidência substitui a falta de mapa anterior, nao certifica estado atual. Proximo: comparar os 117 UUIDs e pos-imagens com o clone 4a10a720, identificar edicoes posteriores e separar apenas complementos de origem comprovada. Nenhuma ativacao, transferencia ou escrita. Limpeza VPS e ACK da Nuvem seguem pendentes.
 
 - Codex Empresa, base e02f7a35: auditoria READ ONLY no clone 4a10a720 encontrou 117 eventos create para 117 locais distintos, todos com legacy_id igual ao atual e zero com a chave nativa completa nos campos examinados (sourceIdentity/nativeKey e variantes, ITEM/SEQUENCIA). Auditoria comprova criacao e continuidade do identificador, nao pareamento com Obra. Proximo: localizar mapa de entrada do piloto ou fonte nativa oficial. Clone desligado, sem carga, ativacao ou escrita HML.
 
