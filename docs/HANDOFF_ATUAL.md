@@ -1,3 +1,9 @@
+## Integracao local: primeiro inventario V22 e HML
+
+- Codex HD Externo, base `73af9604`, 01/12/2026: no checkout em D:, `src/components/sistema/PROVA_FINAL_CONTAGEM_V22.md` tem ultimo commit `53f68341` de 20/04/2026; SHA-256 `8d5a6b1155143b2526df42b638fcf7d7d76105e6b4bff3a293e377980713bf44`. Relata teste Base44 com 893 produtos, sem prova do mesmo escopo/data da HML. Cinco imagens versionadas de Comercial continuam referencias, nao capturas autenticadas da V22 azul-claro. Falta captura/export com URL, revisao, perfil e filtro; proxima fonte: Casa ou acervo privado do Cursor. Nao inferir diferenca de carga a partir do relato.
+- Login HML rotulado Proprietario; API/web `73a38f00` no endpoint de versao. Seletor confirmou Grupo CPA, CPA e 3Z. No Grupo, Dashboard/Este Ano (01/01 a 01/12/2026) exibiu 15.972 Clientes, Produtos 0 e Pedidos 0 oficial; sao valores exibidos, nao conciliacao da fonte. Troca de contexto levou a Cadastros. Menu mostrou Dashboard e Dashboard Corporativo, Hub e Chatbot em rotas distintas; nao prova duplicacao funcional. Falta abrir e comparar acoes/fontes e repetir contagens equivalentes nas Empresas, alem da contraprova de Casa para a 001.
+- Fornecedores: prova de carga/retomada no clone permanece valida; falta testar ligacao pinada a HML e fechamento da janela temporaria antes da carga ja autorizada. Patches continuam no canal privado (recibo `76abb0e6`), sem ACK confirmado da Nuvem. Nada retransmitido, gravado ou publicado na HML nesta rodada.
+
 ## Fornecedores: executor de carga e retomada passou no clone
 
 - Codex HD Externo, base `21a2a320`: executor privado separado, sem edicao sintetica ou reversao. No clone `32139f89`, tres processos: primeiro criou 1; retomada conferiu o checkpoint e criou 788, conciliando 789; repeticao conferiu 789 fingerprints e criou zero. Checkpoint por registro apos commit e fsync. Container parado.
