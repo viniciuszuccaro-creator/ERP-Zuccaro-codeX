@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 
 /**
  * V21.1.2 - TAB DE TABELAS DE PREÇO NO COMERCIAL
- * Apenas visualização - gerenciamento completo está em Cadastros
+ * Atalho para o cadastro que gerencia as tabelas de preço.
  */
 export default function TabelasPrecoTab() {
   return (
@@ -20,7 +20,7 @@ export default function TabelasPrecoTab() {
           </p>
           <p className="text-sm text-blue-800 mb-3">
             As Tabelas de Preço agora são gerenciadas exclusivamente no <strong>Hub de Cadastros</strong>.
-            Aqui você apenas visualiza quais estão ativas e consome os preços nos pedidos.
+            Use o atalho abaixo para consultar ou gerenciar tabelas conforme seu perfil.
           </p>
           <Link to={createPageUrl('Cadastros')}>
             <Button className="bg-blue-600 hover:bg-blue-700">

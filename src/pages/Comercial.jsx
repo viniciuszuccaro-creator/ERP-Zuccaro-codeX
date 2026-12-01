@@ -202,17 +202,6 @@ function ComercialContent() {
     enabled: !bloqueadoSemEmpresa && canSeeComercial
   });
 
-  const { data: tabelasPreco = [] } = useQuery({
-    queryKey: ['tabelas-preco', ...contextQueryKey],
-    queryFn: async () => {
-      if (!contextoValido) return [];
-      return await filterInContext('TabelaPreco', {}, '-updated_date', 50);
-    },
-    staleTime: 30000,
-    retry: 1,
-    enabled: !bloqueadoSemEmpresa && canSeeComercial
-  });
-
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas', ...contextQueryKey],
     queryFn: async () => {
@@ -422,14 +411,13 @@ function ComercialContent() {
     },
     {
       title: 'Tabelas de Preço',
-      description: 'Gestão de preços',
+      description: 'Acesso às tabelas em Cadastros Gerais',
       icon: TrendingUp,
       color: 'blue',
       component: TabelasPrecoTab,
       windowTitle: ' Tabelas de Preço',
       width: 1400,
-      height: 800,
-      props: { tabelasPreco }
+      height: 800
     },
     {
       title: 'Canais Realtime',

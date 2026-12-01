@@ -1,3 +1,9 @@
+## Nuvem — Tabelas de Preço no Comercial
+
+- Base `9bd9cbc0`. O atalho Comercial recebia um resultado de `TabelaPreco` que o componente não consumia. Removida essa consulta automática da página. A janela continua encaminhando à gestão em Cadastros, e os seletores oficiais de documentos mantêm as consultas próprias.
+- Passaram 15 testes de Comercial 360, seletores montados em Chromium e contratos de orçamento. Próximo: ligar o atalho à entidade específica quando o caminho autorizado de navegação de Cadastros estiver validado. O parâmetro existente seleciona a aba. A grade oficial depende do ensaio da PR #609.
+- HD Externo em `9bd9cbc0`: confirmou o menu com perfil Proprietário e o Dashboard em Grupo CPA, Este Ano. Exibidos 15.972 Clientes, Produtos 0 e Pedidos 0 oficial. O relato V22 de 893 Produtos não tem o mesmo escopo e corte comprovados. Manter a contagem como observação até conciliar as fontes.
+
 ## Integracao local: primeiro inventario V22 e HML
 
 - Codex HD Externo, base `73af9604`, 01/12/2026: no checkout em D:, `src/components/sistema/PROVA_FINAL_CONTAGEM_V22.md` tem ultimo commit `53f68341` de 20/04/2026; SHA-256 `8d5a6b1155143b2526df42b638fcf7d7d76105e6b4bff3a293e377980713bf44`. Relata teste Base44 com 893 produtos, sem prova do mesmo escopo/data da HML. Cinco imagens versionadas de Comercial continuam referencias, nao capturas autenticadas da V22 azul-claro. Falta captura/export com URL, revisao, perfil e filtro; proxima fonte: Casa ou acervo privado do Cursor. Nao inferir diferenca de carga a partir do relato.
