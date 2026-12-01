@@ -290,7 +290,7 @@ export default function VisualizadorUniversalEntidadeV24({
   const priceTableHttp = ENTITY === "TabelaPreco" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_READ === 'true';
   const canonicalRead = fornecedorHttp || produtoHttp || priceTableHttp;
   const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
-  const _camposPrincipais = priceTableHttp ? ["codigo", "nome", "ativo"] : camposPrincipais || [];
+  const _camposPrincipais = priceTableHttp ? ["codigo", "codigo_tabela_legado", "nome", "ativo"] : camposPrincipais || [];
   const _extraColors      = extraColors || {};
   const _pageSizeProp     = pageSizeProp || 20;
 
@@ -487,12 +487,12 @@ export default function VisualizadorUniversalEntidadeV24({
         return {
           field: c,
           label: FIELD_LABELS[c] || c.replace(/_/g, " ").replace(/\b\w/g, function(x) { return x.toUpperCase(); }),
-          sortable: true,
+          sortable: !priceTableHttp || c === "codigo" || c === "nome",
         };
       });
     }
     return [{ field: "nome", label: "Nome", sortable: true }, { field: "status", label: "Status", sortable: false }];
-  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais), fornecedorHttp]);
+  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais), fornecedorHttp, priceTableHttp]);
 
   // ── estado ──────────────────────────────────────────────────────────────────
   const [sortField, setSortField] = useState("updated_date");
@@ -1758,6 +1758,9 @@ export default function VisualizadorUniversalEntidadeV24({
                     <Input name="nome" required maxLength={160} disabled={priceSaving}
                       defaultValue={priceDetailQuery.data.header.nome} />
                   </label>
+                )}
+                {priceDetailQuery.data.header.codigo_tabela_legado && (
+                  <p>Código legado: {priceDetailQuery.data.header.codigo_tabela_legado}</p>
                 )}
                 <p>{priceDetailQuery.data.header.descricao}</p>
                 <p>Vigência: {priceDetailQuery.data.header.vigencia_inicio} a {priceDetailQuery.data.header.vigencia_fim || 'sem término'}</p>

@@ -1,3 +1,8 @@
+## Nuvem — código legado visível em Preços
+
+- PR #609. A grade oficial mostra Código e Código legado em colunas distintas. O detalhe também mostra o código legado quando presente. O teste Chromium validou a exibição do código oficial sintético `000842` e do legado literal `001`, incluindo zeros à esquerda. Passaram os 23 testes locais.
+- O CI de `04046aca` ainda executava frontend e backend na consulta anterior ao push. HML e origem da Tabela 001 real continuam pendentes de homologação autenticada.
+
 ## Nuvem — releitura HTTP da Tabela de Preço
 
 - PR #609. Ensaio HTTP local com banco PGlite sintético criou cabeçalho e item, editou os dois em conjunto e recriou a aplicação sobre o mesmo banco. A releitura oficial confirmou preço com seis casas, ID do item, nome e código legado literal `001`. Outra Empresa obteve 404.

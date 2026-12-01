@@ -51,7 +51,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       preparedEntities:{Produto:{listCatalogPage:async ({search})=>({data:search==='SKU-03'?
         [{id:'novo',codigo:'SKU-03',descricao:'Produto mestre',ativo:true,unidade_medida_id:'mestre-KG'}]:[]})}},
       tabelasPreco:{
-      get:async id=>({id,codigo:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
+      get:async id=>({id,codigo:'000842',codigo_tabela_legado:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
       update:async (id,body)=>{window.savedPrice={id,...body};},
       listItens:async (id,{offset})=>{
         const first={id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:window.savedPrice?.itens?.atualizar?.[0]?.preco || '19.00'};
@@ -60,7 +60,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       },
       list:async ({offset,search},{signal})=>{
         if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
-        return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
+        return {data:[{id:'price',codigo:'000842',codigo_tabela_legado:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
           meta:{total:search?1:21,hasMore:offset===0&&!search}};
       }
     }});
@@ -112,8 +112,12 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.company=null;window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('Grupo-page-0'));
       } else if (${preco}) {
+        const cells=[...root.querySelectorAll('td')].map(cell=>cell.textContent.trim());
+        if(!cells.includes('000842')||!cells.includes('001'))throw Error('LEGACY_CODE_NOT_VISIBLE');
+
         root.querySelector('[aria-label="Visualizar tabela de preço"]').click();
         await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0')&&document.body.textContent.includes('KG'));
+        if(!document.body.textContent.includes('Código legado: 001'))throw Error('LEGACY_CODE_NOT_VISIBLE_IN_DETAIL');
         const detailNext=[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent==='Próxima');
         const dialog=document.querySelector('[role="dialog"]');
         dialog.querySelector('[name="nome"]').value='Tabela atualizada';
