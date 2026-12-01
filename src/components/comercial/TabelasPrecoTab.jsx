@@ -22,13 +22,13 @@ export default function TabelasPrecoTab() {
             As Tabelas de Preço agora são gerenciadas exclusivamente no <strong>Hub de Cadastros</strong>.
             Use o atalho abaixo para consultar ou gerenciar tabelas conforme seu perfil.
           </p>
-          <Link to={createPageUrl('Cadastros')}>
-            <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button asChild className="bg-blue-600 hover:bg-blue-700">
+            <Link to={createPageUrl('Cadastros') + '?tab=cadastros'}>
               <DollarSign className="w-4 h-4 mr-2" />
               Ir para Cadastros - Tabelas de Preço
               <ChevronRight className="w-4 h-4 ml-2" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </AlertDescription>
       </Alert>
 

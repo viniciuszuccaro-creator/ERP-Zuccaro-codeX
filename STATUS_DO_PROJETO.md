@@ -1,3 +1,8 @@
+## Nuvem — atalho de Preços para a aba Cadastros
+
+- O link antigo do Comercial abre `/cadastros?tab=cadastros`, usando o parâmetro já reconhecido pela página, inclusive quando outra aba estava selecionada. O link usa um único elemento interativo. Sete testes locais de Comercial passaram.
+- A abertura direta da grade ainda requer integração nos arquivos Cadastros e Bloco2Produtos, afetados pelos patches privados pendentes. A Nuvem mantém o recorte de navegação separado até confrontar esses arquivos. Sem publicação.
+
 ## Nuvem — Tabelas de Preço no Comercial
 
 - Base `9bd9cbc0`. O atalho Comercial recebia um resultado de `TabelaPreco` que o componente não consumia. Removida essa consulta automática da página. A janela continua encaminhando à gestão em Cadastros, e os seletores oficiais de documentos mantêm as consultas próprias.
