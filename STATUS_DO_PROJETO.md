@@ -1,3 +1,8 @@
+## Nuvem — reabertura de título e repetição de baixa
+
+- Árvore da versão geral `42c1746e`: 12/12 testes locais de Financeiro e Pedido, incluindo Chromium. A prova montada retomou o mesmo evento após baixa parcial e reabriu o título quitado. As provas locais também cobriram isolamento de Empresa, bloqueio de exclusão e reuso da parcela.
+- HD Externo verifica o ciclo completo e a auditoria em HML com dados sintéticos de CPA e 3Z. Nuvem acompanha o run oficial `46726238672`, ainda sem artefato na consulta.
+
 ## Nuvem — Comercial 360 na árvore da versão geral
 
 - Nuvem executou 9/9 testes sinteticos de Comercial 360 e seletor de cadastros na árvore idêntica a `42c1746e`. Chromium confirmou timeline de sete etapas, detalhe, permissões, filtros e seletor de IDs fora da página, homônimos e resposta atrasada.
