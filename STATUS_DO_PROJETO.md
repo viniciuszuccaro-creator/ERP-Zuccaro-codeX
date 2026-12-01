@@ -1,3 +1,8 @@
+## Fornecedores: fechamento conjunto ensaiado em SQL
+
+- Codex HD Externo, base `ee202b6a`: no clone `32139f89`, revogacao SQL e reducao do perfil por CAS ocorreram na mesma transacao; leitura preservada, INSERT e UPDATE removidos. Rollback ate savepoint apos revogacao parcial restaurou a janela inteira, sem perda parcial. A transacao de ensaio foi revertida e o container parado. Seis testes do preparador canonico de permissoes passaram.
+- Falta integrar no executor real a reversao auditada com recibo original, fechamento automatico apos falha da carga e revalidacao do destino no ato. A prova SQL no clone nao certifica essa orquestracao. Autorizacao `d92c451c`/`4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
 ## Fornecedores: conexao HML e fechamento SQL conferidos
 
 - Codex HD Externo, base `9bd9cbc0`: login do papel efetivo pelo socket privado da API conectou em somente leitura ao banco/schema HML pinados, sem super/BYPASSRLS. Nenhuma credencial exposta.
