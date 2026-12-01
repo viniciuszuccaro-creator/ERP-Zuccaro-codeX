@@ -1,0 +1,24 @@
+name: ERP Nuvem - Teste de gatilho
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Baixar a branch de integração
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: codex/casa-fechamento-hml-20261114
+          persist-credentials: false
+
+      - name: Conferir o HANDOFF e mostrar o commit lido
+        run: |
+          test -s docs/HANDOFF_ATUAL.md
+          printf 'HANDOFF encontrado. Commit lido: '
+          git rev-parse HEAD
