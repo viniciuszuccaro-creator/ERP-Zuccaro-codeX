@@ -267,3 +267,15 @@ A candidata da PR #611 (`99683fca`) amplia a chave de cache das três listas da 
 Na revisão HML `73a38f00`, `src/pages/Agenda.jsx` usa `ConfiguracaoSistema.list()[0].integracao_maps.ativa` para a indicação de sincronização. A ação espera dois segundos, monta um evento de exemplo e tenta gravá-lo como `Evento`. O próprio diálogo identifica o modo simulado. A página Agenda da referência Base44 `2d8afca3` não apresenta essa ação. Para conferir a HML com segurança, o HD Externo registra a presença e o estado do botão sem acioná-lo com dados reais. Uma validação de sincronização exige evidência de configuração própria, chamada ao Google Calendar, vínculo do evento externo e repetição sem duplicação, com calendário de teste.
 
 A PR #612 (`1c31dd70`) retira a demonstração da Agenda operacional. Após publicação, o aceite verifica a rota com Maps ligado e desligado e confirma a operação de compromissos sintéticos nos contextos autorizados.
+
+### Ligação do formulário ao contrato oficial
+
+| Entrada do formulário atual | Contrato da PR #609 | Evidência para aceite |
+| --- | --- | --- |
+| `data_inicio`, `data_fim` | `vigencia_inicio`, `vigencia_fim` | Abrir, salvar e reabrir datas no mesmo contexto, incluindo fim em branco. |
+| Cadastro de item por `produto_id` e preço | Inclusão também exige `unidade_medida_id` oficial. | Selecionar unidade oficial, manter preço decimal e rejeitar unidade ausente antes de enviar. |
+| Exclusão e recriação de itens | PATCH recebe `itens.criar`, `itens.atualizar` e `itens.inativar`. Preço é o campo permitido na atualização de item. | Preservar o ID do item ao mudar preço. Enviar inativação apenas para remoção explícita. Verificar paginação antes de editar. |
+| Tipo, custos, descontos, markup e outros campos auxiliares | Fora dos esquemas estritos de cabeçalho e itens da candidata. | Identificar onde cada campo é usado e confirmar preservação dos fluxos correspondentes antes de usar a rota oficial no formulário completo. |
+| Código e Empresa | Código enviado como texto na criação de importação ou gerado pelo servidor. A Empresa vem do contexto HTTP oficial. | Validar código com zeros à esquerda em dados sintéticos e manter o vínculo da 001 real pendente da evidência de origem. |
+
+A Nuvem valida a ligação com dados sintéticos, incluindo uma gravação malsucedida no meio do lote, nova sessão e troca de contexto. O HD Externo valida o pacote do clone com schema e permissões de homologação.

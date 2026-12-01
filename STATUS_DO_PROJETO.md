@@ -1,3 +1,8 @@
+## Nuvem — contrato do formulário oficial de Preços
+
+- Comparação de `TabelaPrecoFormCompleto.jsx` com a API da PR #609 (`59ad0919`) identificou duas diferenças que impedem trocar o cliente diretamente. O formulário carrega até 1.000 itens e grava em etapas, enquanto a API usa operações explícitas por ID e requer unidade oficial em cada inclusão. O [dossiê](docs/DOSSIE_VISUAL_FUNCIONAL.md#ligação-do-formulário-ao-contrato-oficial) registra o mapeamento e o aceite.
+- Nuvem responde pelo formulário e pela prova sintética. HD Externo responde pelo ensaio privado do pacote e pela procedência da 001. Até esta consulta, a integração `ea821a97` ainda não registrava recebimento. CI da Agenda em execução; CI do Dashboard na fila.
+
 ## Nuvem — contraprova do catálogo e localização do pacote de Preços
 
 - PR #610, SHA `97e83465`: 17/17 na suíte HTTP do catálogo (`runtime03.test.ts`), incluindo total estável sob paginação. CI exato no run `46723383344` ainda na fila na consulta.
