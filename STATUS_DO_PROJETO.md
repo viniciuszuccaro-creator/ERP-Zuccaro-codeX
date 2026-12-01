@@ -1,5 +1,7 @@
 ## Clientes: recorte de conciliacao de entregas existentes
 
+- Codex Empresa, base df24f7f7: as 117 linhas de revisao apontam para 100 IDs distintos. Consulta READ ONLY no clone 4a10a720: 100/100 sao IDs de Clientes, zero IDs de locais. Esses Clientes tem 117 locais com finalidade Entrega vinculada, zero locais ativos, 117 incompletos e 117 com legacy_id e source_system preenchidos. A coincidencia de contagens nao prova pareamento por linha. Proximo: conferir chave nativa versus procedencia de cada local e preservar edicoes e inatividade; nenhuma ativacao, nova carga ou escrita HML.
+
 - Codex Empresa, base b35d7f9b: export de revisao de Obras (SHA 30e98ea0) tem 27.765 linhas: 117 marcadas para conciliar entregas existentes em mestres ativos, 25.353 com componentes pendentes em mestres ativos e 2.295 em mestres inativos. E um recorte historico, nao quantidade atual de locais nem manifesto de ativacao.
 - Proximo: cruzar as 117 linhas com os locais no clone e conferir chave, ID, tipo, estado e procedencia para preservar edicoes posteriores. O export de revisao de telefones (SHA 92a379c6, 37.177 linhas) e anterior/independente do recibo de carga 92848c8f; nao reaplicar nem calcular saldo por subtracao. IE, proposta documental e reativacao mantem gates separados. Nenhuma transferencia, escrita ou novo ensaio nesta leitura.
 
