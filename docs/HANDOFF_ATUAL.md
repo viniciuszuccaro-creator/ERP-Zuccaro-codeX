@@ -1,3 +1,9 @@
+## Nuvem — PR #606 integrada e pacote em validação
+
+- [PR #606](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/606): CI de push e de PR passaram no SHA `7324fd42`. Integrada em `73a38f0086faf14fe74c7763747fbe0d116b9d50`; o diff entre candidata e integração em src/tests é vazio.
+- O [run de integração 46650741023](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46650741023) executa o CI e a geração do pacote API/web para esse SHA. Próximo: conferir artefato e hash e entregar pelo canal privado ao executor de instalação. O workflow empacota; instalação mantém os gates de backup, cópia externa e retorno. A HML ainda serve `a8de719c`.
+- Roteiro de aceite de ida e volta do Dashboard em Relatórios no dossiê visual. Patches privados de Cadastros em trilha independente.
+
 ## Nuvem — período do Dashboard em Relatórios
 
 - [PR #606](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/606), SHA `7324fd42`: Relatórios inicializa o intervalo do link do Dashboard e preserva a Empresa e o Grupo da sessão. Intervalos inválidos usam o padrão anterior. 66 testes focados passaram, incluindo a montagem e os contratos existentes.
