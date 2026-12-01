@@ -1,3 +1,9 @@
+## Fornecedores: manifesto integral ensaiado no clone
+
+- Codex HD Externo, base `55c3e4b6`: manifesto `4905483e` validado por SHA e executado pelo FornecedorService/RBAC/auditoria do runtime `73a38f00` no clone isolado `32139f89`, papel restrito sem super/BYPASSRLS. Primeiro registro commitado, pool encerrado; novo pool retomou o manifesto, reutilizou o mesmo ID e inseriu os outros 788. Total 789; 17.472 clientes preservados.
+- Reversao pelo servico: 788 inativados com 788 eventos, uma edicao posterior preservada e repeticao recusada. Executor privado SHA `0d027910`, recibo privado `7e792d5a`. Container parado, sem rede. Nenhuma carga, alteracao de acesso ou deploy na HML; operacional intocado.
+- Gate: solicitar aprovacao especifica de `4905483e` / `d92c451c` somente para HML, Grupo CPA sem Empresa de origem, fora 271 historicos e uma exclusao. Antes de aplicar: revalidar backup e identidade, confirmar ACL efetiva da API para sequencia e checkpoint de auditoria. Clone sem ACL de origem precisou de permissao da sequencia limitada a Grupo/Fornecedor; nao transportar os grants de fixture. Aplicar apenas delta aprovado, fechar janela de escrita e manter leitura restrita e reversao auditada.
+
 ## Fornecedores: ACL candidata testada no clone pos-Pedidos
 
 - Codex HD Externo, base `ca39e3ee`: checksums do pacote `d92c451c` conferidos. No clone `32139f89`, schema, import-policy e read-policy executados em transacao com papel sintetico NOLOGIN/NOBYPASSRLS e um registro sintetico. Grupo e duas Empresas autorizadas leram uma linha cada; Grupo alheio leu zero; UPDATE em contexto Empresa afetou zero linhas; DELETE e UPDATE de codigo nao concedidos. ROLLBACK removeu tabela e papel; container parado.
