@@ -1,3 +1,8 @@
+## Nuvem — contratos de Cadastros na pré-integração
+
+- Em `ee1cd0f6`, passaram 49 testes de contratos de Cadastros e 13 testes locais do servidor. A suíte do servidor cobriu reserva de código, preservação de identidade na reabertura e no replay, atomicidade da auditoria e negativas de escopo e perfil.
+- A candidata segue em CI. Os dois patches ainda estão no canal privado da VPS, sem acesso de leitura pela Nuvem. A conferência de hash e a aplicação nas bases indicadas continuam como a próxima etapa de Cadastros.
+
 ## Nuvem — tempos da candidata de Cadastros
 
 - Pré-integração `ee1cd0f6` em branch isolada. Em três execuções Chromium com HTTP local sintético, medianas do clique à grade em CPA: Clientes primeira abertura 84,0 ms, Produtos primeira abertura 65,2 ms e reabertura 38,4 ms. As três execuções confirmaram zero consultas iniciais. Em três execuções adicionais com o mesmo cenário, a mediana de reabertura de Clientes foi 49,8 ms (42,0 a 53,5 ms). As medições usam HTTP local sintético e não incluem latência da HML.
