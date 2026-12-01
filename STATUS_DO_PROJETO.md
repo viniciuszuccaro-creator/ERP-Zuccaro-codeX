@@ -1,3 +1,8 @@
+## Fornecedores: fechamento apos falha confirmado no clone
+
+- Codex HD Externo, base `11361308`: processo simulado saiu 42; fechamento confirmou commit no clone `32139f89`. Conexao nova verificou SELECT preservado, INSERT e UPDATE revogados, acoes temporarias removidas do perfil, e 789 fornecedores ainda ativos. Container parado com janela fechada.
+- Prova usa perfil/SQL de fixture, nao o recibo auditado do preparador canonico na HML. Proximo: ligar abertura e fechamento nominativos auditados ao executor pinado, com recuperacao se o processo de fechamento nao concluir; nao repetir o ensaio de carga ja validado. Nenhuma mudanca na HML ou no operacional.
+
 ## Fornecedores: fechamento conjunto ensaiado em SQL
 
 - Codex HD Externo, base `ee202b6a`: no clone `32139f89`, revogacao SQL e reducao do perfil por CAS ocorreram na mesma transacao; leitura preservada, INSERT e UPDATE removidos. Rollback ate savepoint apos revogacao parcial restaurou a janela inteira, sem perda parcial. A transacao de ensaio foi revertida e o container parado. Seis testes do preparador canonico de permissoes passaram.
