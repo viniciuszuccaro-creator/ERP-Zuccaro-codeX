@@ -113,3 +113,9 @@ Executar pelo canal autorizado, em leitura, usando o banco e papel efetivos da A
 | Relatórios | O clique navega para a rota indicada. | O produtor de links já inclui datas, período, Grupo e Empresa. A página Relatórios lê somente a aba da URL na inicialização e usa datas padrão. Ligar o consumidor aos filtros válidos sem usar a URL como autorização. Testar ida, volta e URL com outro escopo. |
 
 Os 35 testes focados do Dashboard passaram na árvore de runtime equivalente a `db6d4691`. Eles verificam estados de indicadores e o transporte do resumo de Pedidos, incluindo troca de Empresa com dados sintéticos. A prova dos links emitidos não cobre o consumo das datas pela página Relatórios. Nenhum acesso autenticado ou captura V22 foi obtido nesta rodada.
+
+### Aceite em HML — Dashboard → Relatórios
+
+- Na versão candidata, escolher trimestre no Dashboard em CPA e abrir o indicador de Pedidos. Conferir no relatório as datas inicial e final do link e o período selecionado. Voltar ao Dashboard e conferir o período e o contexto.
+- Repetir na 3Z e no Grupo CPA. Usar identificadores sintéticos para distinguir o que pertence a cada Empresa. Usar uma URL com Empresa divergente e confirmar que as consultas continuam no escopo da sessão. Repetir com perfil restrito e verificar a negação esperada.
+- Testar o período Hoje e um intervalo inválido. Confirmar a opção Hoje para o primeiro e o intervalo padrão para o segundo. Registrar apenas SHA servido, perfil, filtros, resultado e evidência sanitizada.
