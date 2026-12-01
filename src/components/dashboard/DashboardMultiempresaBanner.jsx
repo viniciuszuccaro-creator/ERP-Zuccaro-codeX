@@ -1,5 +1,5 @@
 import React from "react";
-import { Building2, Layers, ShieldAlert, CheckCircle2, Info } from "lucide-react";
+import { Building2, Layers, ShieldAlert, CheckCircle2, Info, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 export default function DashboardMultiempresaBanner({
   estaNoGrupo = false,
   hasContextoAtivo = false,
+  isLoadingContexto = false,
   grupoAtual = null,
   empresaAtual = null,
   empresasDoGrupo = [],
@@ -28,6 +29,26 @@ export default function DashboardMultiempresaBanner({
   const decomposicaoEmpresas = Array.isArray(officialPedidosEmpresas) ? officialPedidosEmpresas : [];
   const nomeGrupo = grupoAtual?.nome_do_grupo || grupoAtual?.nome || "Grupo";
   const nomeEmpresa = empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa";
+
+  if (!hasContextoAtivo && isLoadingContexto) {
+    return (
+      <div
+        className="w-full flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg border border-sky-200 bg-sky-50 text-sky-900"
+        role="status"
+        aria-live="polite"
+        data-block="dashboard-multiempresa-banner"
+        data-context-state="carregando"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Loader2 className="w-4 h-4 text-sky-600 animate-spin shrink-0" aria-hidden />
+          <div className="text-xs sm:text-sm">
+            <span className="font-semibold">Carregando contexto da empresa…</span>{" "}
+            Aguardando confirmação do grupo e empresa ativos antes de consultar indicadores.
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!hasContextoAtivo) {
     return (
@@ -109,6 +130,16 @@ export default function DashboardMultiempresaBanner({
           >
             <Info className="w-3 h-3" aria-hidden />
             Contagens canônicas • Operacional derivado
+          </Badge>
+        )}
+        {isLoadingContexto && (
+          <Badge
+            variant="outline"
+            className="bg-sky-50 text-sky-800 border-sky-200 text-[11px] flex items-center gap-1"
+            data-context-switching="true"
+          >
+            <Loader2 className="w-3 h-3 animate-spin" aria-hidden />
+            Atualizando contexto…
           </Badge>
         )}
         {hasPartialOperational && (

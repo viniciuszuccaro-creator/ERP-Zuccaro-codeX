@@ -155,6 +155,21 @@ export default function DashboardKPIStrip({ items = [], onNavigate }) {
                       Parcial
                     </span>
                   )}
+                  {state === "erro" && (
+                    <span className="px-1 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 shrink-0">
+                      Indisponível
+                    </span>
+                  )}
+                  {state === "sem_acesso" && (
+                    <span className="px-1 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                      Sem acesso
+                    </span>
+                  )}
+                  {state === "carregando" && (
+                    <span className="px-1 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                      Carregando
+                    </span>
+                  )}
                 </div>
               </CardContent>
             </Card>

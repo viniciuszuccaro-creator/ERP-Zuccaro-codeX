@@ -72,7 +72,7 @@ run().then(r=>fetch('/result',{method:'POST',body:JSON.stringify(r)})).catch(e=>
     b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'session', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'context', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/usePermissions$/ }, () => ({ path: 'permissions', namespace: 'boundary' }));
-    b.onResolve({ filter: /(?:GerenciarContatosClienteForm|GerenciarEnderecosClienteForm|ClienteLocaisRevisao|HistoricoOrigemCliente|TimelineCliente|BuscaDadosPublicos)$/ }, () => ({ path: 'child', namespace: 'boundary' }));
+    b.onResolve({ filter: /(?:GerenciarContatosClienteForm|GerenciarEnderecosClienteForm|ClienteLocaisRevisao|HistoricoOrigemCliente|ClienteHistoricoPedidosSection|TimelineCliente|BuscaDadosPublicos)$/ }, () => ({ path: 'child', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/ui\// }, args => ({ path: args.path.split('/').at(-1), namespace: 'boundary' }));
     b.onLoad({ filter: /.*/, namespace: 'boundary' }, args => ({ loader: 'jsx', resolveDir: process.cwd(), contents:
       args.path === 'api' ? `export const isHttpBackendMode=true;export const base44={auth:{me:async()=>({id:'actor'})}};`
