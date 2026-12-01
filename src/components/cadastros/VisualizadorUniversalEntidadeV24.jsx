@@ -379,6 +379,20 @@ export default function VisualizadorUniversalEntidadeV24({
   const priceSaveLock = useRef(false);
   const priceEditKey = JSON.stringify([supplierScope, priceDetail?.id, priceDetail?.page]);
   const priceSaving = priceSave?.key === priceEditKey && priceSave.pending;
+  const [priceProductSearch, setPriceProductSearch] = useState(null);
+  const productSearch = priceProductSearch?.key === priceEditKey ? priceProductSearch.term : '';
+  const priceProducts = useQuery({
+    queryKey: ['tabela-preco-produtos', priceEditKey, productSearch],
+    enabled: Boolean(canSavePriceDetail && productSearch),
+    queryFn: async ({ signal }) => {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} });
+      const result = await api.preparedEntities.Produto.listCatalogPage({ search: productSearch, limit: 20, offset: 0, signal });
+      assertSupplierScope();
+      if (!Array.isArray(result?.data)) throw new Error('PRODUTO_PAGE_INVALID');
+      return result.data.filter(product => product.ativo && product.unidade_medida_id);
+    },
+  });
   const savePriceDetail = async event => {
     event.preventDefault();
     const detail = priceDetailQuery.data;
@@ -386,15 +400,23 @@ export default function VisualizadorUniversalEntidadeV24({
     const fields = new FormData(event.currentTarget);
     const nome = String(fields.get('nome') ?? '').trim();
     const inativar = fields.getAll('inativar');
+    const productId = fields.get('novo-produto');
+    const newPrice = String(fields.get('novo-preco') ?? '').trim().replace(',', '.');
+    const product = priceProducts.data?.find(row => row.id === productId);
+    if ((productId || newPrice) && (!product || !newPrice)) {
+      setPriceSave({ key: priceEditKey, error: true, message: 'Selecione o produto e informe o preço do novo item.' });
+      return;
+    }
+    const criar = product ? [{ produto_id: product.id, unidade_medida_id: product.unidade_medida_id, preco: newPrice }] : [];
     const atualizar = detail.items.flatMap(item => {
       if (inativar.includes(item.id)) return [];
       const preco = String(fields.get(item.id) ?? '').trim().replace(',', '.');
       return preco === String(item.preco) ? [] : [{ id: item.id, preco }];
     });
-    if (nome === detail.header.nome && !atualizar.length && !inativar.length) return;
+    if (nome === detail.header.nome && !atualizar.length && !inativar.length && !criar.length) return;
     const body = {
       ...(nome !== detail.header.nome ? { nome } : {}),
-      ...(atualizar.length || inativar.length ? { itens: { atualizar, inativar } } : {}),
+      ...(atualizar.length || inativar.length || criar.length ? { itens: { atualizar, inativar, criar } } : {}),
     };
     priceSaveLock.current = true;
     setPriceSave({ key: priceEditKey, pending: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined });
@@ -406,6 +428,7 @@ export default function VisualizadorUniversalEntidadeV24({
         queryClient.invalidateQueries({ queryKey: ['tabela-preco-http-detalhe', supplierScope, detail.header.id] }),
         queryClient.invalidateQueries({ queryKey: ['viz-v33', ENTITY] }),
       ]);
+      setPriceProductSearch(null);
       setPriceSave({ key: priceEditKey, savedAt: Date.now(), message: 'Alterações salvas.' });
     } catch (error) {
       setPriceSave({ key: priceEditKey, error: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined, message: error?.status === 403
@@ -1761,6 +1784,35 @@ export default function VisualizadorUniversalEntidadeV24({
                       ))}</tbody>
                     </table>
                   </div>
+                )}
+                {canSavePriceDetail && (
+                  <fieldset className="space-y-2" disabled={priceSaving}>
+                    <legend className="text-sm font-medium">Incluir item</legend>
+                    <label className="block text-sm">Buscar produto por nome ou código
+                      <Input maxLength={120} onChange={() => setPriceProductSearch(null)}
+                        onKeyDown={event => {
+                          if (event.key !== 'Enter') return;
+                          event.preventDefault();
+                          setPriceProductSearch({ key: priceEditKey, term: event.currentTarget.value.trim() });
+                        }} />
+                    </label>
+                    <p className="text-xs text-slate-600">Pressione Enter para buscar. O item usa a unidade principal do produto.</p>
+                    {productSearch && priceProducts.isFetching && <p role="status">Buscando produtos...</p>}
+                    {productSearch && priceProducts.isError && <p role="alert">Não foi possível consultar produtos.</p>}
+                    {productSearch && priceProducts.data && (
+                      <label className="block text-sm">Produto do novo item
+                        <select key={productSearch} name="novo-produto" className="block w-full rounded border p-2">
+                          <option value="">Selecione um produto</option>
+                          {priceProducts.data.map(product => (
+                            <option key={product.id} value={product.id}>{product.codigo} · {product.descricao}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <label className="block text-sm">Preço do novo item (BRL)
+                      <Input name="novo-preco" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,6})?" />
+                    </label>
+                  </fieldset>
                 )}
                 {canSavePriceDetail && <Button type="submit" disabled={priceSaving || priceDetailQuery.isFetching}>Salvar alterações</Button>}
               </form>

@@ -47,7 +47,10 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     useClienteCadastroNavigation: `export default()=>({});`,
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
-    httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
+    httpApiClient: `export const createHttpApiClient=()=>({
+      preparedEntities:{Produto:{listCatalogPage:async ({search})=>({data:search==='SKU-03'?
+        [{id:'novo',codigo:'SKU-03',descricao:'Produto mestre',ativo:true,unidade_medida_id:'mestre-KG'}]:[]})}},
+      tabelasPreco:{
       get:async id=>({id,codigo:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
       update:async (id,body)=>{window.savedPrice={id,...body};},
       listItens:async (id,{offset})=>{
@@ -116,10 +119,18 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         dialog.querySelector('[name="nome"]').value='Tabela atualizada';
         dialog.querySelector('[aria-label="Preço de produto-0"]').value='21,500001';
         dialog.querySelector('[aria-label="Inativar produto-inativar"]').click();
+        const lookup=dialog.querySelector('fieldset input');
+        lookup.value='SKU-03';
+        lookup.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+        await wait(()=>dialog.textContent.includes('Produto mestre'));
+        dialog.querySelector('[name="novo-produto"]').value='novo';
+        dialog.querySelector('[name="novo-preco"]').value='35,90';
         dialog.querySelector('[type="submit"]').click();
         await wait(()=>dialog.textContent.includes('Alterações salvas.')&&dialog.textContent.includes('Tabela atualizada'));
         if(window.savedPrice?.itens?.atualizar?.[0]?.preco!=='21.500001')throw Error('PRICE_DELTA_NOT_SENT');
         if(window.savedPrice?.itens?.inativar?.[0]!=='extra'||dialog.textContent.includes('produto-inativar'))throw Error('PRICE_INACTIVATION_NOT_CONFIRMED');
+        const added=window.savedPrice?.itens?.criar?.[0];
+        if(added?.produto_id!=='novo'||added?.unidade_medida_id!=='mestre-KG'||added?.preco!=='35.90')throw Error('PRICE_ITEM_MASTER_IDS_NOT_SENT');
         detailNext.click();
         await wait(()=>document.body.textContent.includes('produto-20'));
 

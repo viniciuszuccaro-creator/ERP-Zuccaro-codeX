@@ -1,3 +1,8 @@
+## Nuvem — inclusão de item de Preços pelo cadastro mestre
+
+- PR #609. O detalhe oficial permite buscar produto por nome ou código e incluir um item com a unidade principal e o ID do produto mestre. A inclusão segue no mesmo PATCH que cabeçalho, reajustes e inativações, sob a opção de escrita oficial.
+- Passaram 23 testes locais, incluindo o cenário montado em Chromium que envia as quatro alterações juntas e confere os dois IDs mestres e o preço decimal. O seletor consulta os primeiros 20 resultados por busca; a inclusão usa a unidade principal. A homologação com persistência em nova sessão da HML segue pendente.
+
 ## Nuvem — inativação de itens pelo detalhe de Preços
 
 - PR #609. No modo de escrita oficial, o operador marca os itens a inativar e confirma junto com nome e preços no mesmo PATCH. Itens marcados não são enviados também para atualização. Após o salvamento, a tela relê a página de itens ativos.
