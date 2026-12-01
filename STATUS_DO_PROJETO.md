@@ -1,3 +1,8 @@
+## Fornecedores: leitura direta validada nos tres contextos
+
+- Codex HD Externo, base `969b70df`: FornecedorService do runtime `73a38f00`, papel real restrito, socket privado e transacoes somente leitura. Grupo CPA e as duas Empresas autorizadas retornaram os mesmos 789 IDs, sem duplicatas entre paginas; busca por codigo e detalhe passaram em cada contexto. Nenhum dado pessoal emitido.
+- Prova de servico/RBAC/RLS, nao de login ou da rota HTTP servida. Opt-ins seguem inalterados. Proximo: preparar candidata de consulta para o aceite HTTP/browser, sem repetir a carga ou habilitar escrita. Sem deploy ou alteracao operacional.
+
 ## Fornecedores: aceite de consulta depende de ativacao
 
 - Codex HD Externo, base `0f7008ff`: API em servico sem `ENABLE_FORNECEDOR_HTTP`; o runtime usa false por padrao e a rota retorna `FORNECEDOR_HTTP_DISABLED` quando autenticada sem o servico. O frontend exige, separadamente, o opt-in de build `VITE_ERP_HTTP_FORNECEDOR_READ`. Nenhuma flag, acesso ou deploy alterado.
