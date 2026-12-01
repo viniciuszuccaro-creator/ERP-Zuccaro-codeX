@@ -1,3 +1,8 @@
+## Nuvem — linha de base pública antes da instalação
+
+- HML em `73a38f00`: `/ready` retornou 200, `/api/v1/clientes` sem sessão retornou 401 e o marcador web retornou 200. Registrar novamente após instalar ou retornar a versão. O recibo do HD Externo deve confirmar o SHA efetivo de API e web separadamente e o login.
+- Run `46726238672` em `42c1746e`: frontend, A1 e composição concluídos. Backend na etapa PostgreSQL. O GitHub ainda não listava o artefato.
+
 ## Nuvem — empacotamento da versão geral
 
 - Runs anteriores `46724827034` e `46724968168` falharam na etapa de empacotamento após avanço da integração. No segundo, a guarda registrou `PACKAGE_SHA_MISMATCH`: esperava `44df2665` e encontrou o novo HEAD `42c1746e`. Manter como referência apenas o run da versão combinada.
