@@ -185,3 +185,9 @@ ROLLBACK;
 ```
 
 Verificação em PostgreSQL 16 descartável confirmou três leituras distintas: relação presente fora do caminho, relação resolvida sem permissão de SELECT e relação ausente. RLS habilitada não prova visibilidade de registros. Se o ledger estiver visível, ainda é necessário verificar a entrada 013 no schema esperado e reconciliar com o inventário acima.
+
+### Impacto em Orçamentos e Pedidos no SHA 73a38f00
+
+A grade e o formulário genéricos de Preços e os seletores comerciais percorrem caminhos diferentes. Orçamentos e Pedidos canônicos chamam `comercialMasters.list`, que busca cinco cadastros oficiais em paralelo, incluindo `GET /api/v1/tabelas-preco`. Uma falha nessa rota rejeita o carregamento conjunto. Assim, além de comparar a presença literal de `001` em Casa e Empresa, o aceite deve testar a abertura dos dois seletores em CPA e 3Z e correlacionar eventual falha com o status da chamada oficial. O erro anterior ainda precisa ser reproduzido na versão atualmente servida.
+
+Antes de conectar a gravação da grade ao contrato oficial, validar a operação completa em clone. O formulário atual salva o cabeçalho, exclui os itens anteriores e cria os novos em chamadas separadas. A validação precisa demonstrar que uma falha ao salvar um item preserva o estado anterior e que a recarga em nova sessão lê cabeçalho e itens da API. Usar dados sintéticos e manter o código legado literal; a atribuição da `001` depende da evidência de escopo.

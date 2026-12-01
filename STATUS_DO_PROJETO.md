@@ -1,3 +1,8 @@
+## Nuvem — Tabela 001 e seletores comerciais
+
+- A árvore de código foi comparada com a versão servida `73a38f00`. Os seletores canônicos de Orçamentos e Pedidos carregam Preços junto aos outros cadastros oficiais. Uma falha da rota de Preços interrompe esse carregamento. O dossiê registra o teste necessário em CPA e 3Z e o risco de gravação parcial do formulário atual.
+- Nuvem executou os testes `runtime07b` e `runtime-onda2-preco-snapshot`: 22/22 em ambiente local, com PGlite e dados sintéticos. Próximo, HD Externo: verificar o schema e o papel efetivo da API pelo roteiro de metadados existente. A origem da `001` e seu escopo continuam pendentes de evidência autenticada em Casa e na Empresa.
+
 ## Nuvem — inventário da Documentação Base44
 
 - Nuvem conferiu `/Documentacao` em `2d8afca3`. A página se identifica como V22.1 e tem quatro abas. O dossiê mapeia os assuntos e as referências atuais, com critério de aceite pelo perfil do módulo Sistema. Publicação e aparência da versão azul ainda dependem de evidência.
