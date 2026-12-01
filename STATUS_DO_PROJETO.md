@@ -1,3 +1,8 @@
+## Nuvem — identidade dos cadastros mestres
+
+- Nuvem validou a árvore de código e testes equivalente à integração `572d6f91`: 26/26 testes do frontend sobre contratos de Cadastros e escopo de Grupo, e 27/27 do backend sobre persistência, sequência de códigos, identidade legada, importação de Fornecedores e atomicidade. Sem skips. Dados sintéticos.
+- Aceite ainda pendente na HML: comprovar o mesmo ID no Grupo e nas Empresas autorizadas, nos dois sentidos, inclusive em seletores e relatórios. HML ainda serve `a8de719c`; instalação depende do recibo do HD Externo para a limpeza autorizada e o backup.
+
 ## Autorização do proprietário — limpeza delimitada da VPS, 01/12/2026
 
 - **Executor: HD Externo.** O proprietário autorizou remover as nove árvores recriáveis inventariadas em `b350a8c3`, desde que o backup já esteja no HD Externo. Confirmar a cópia externa e sua integridade antes de remover, e reconfirmar que cada árvore está fora de uso e pode ser recriada. Se a condição do backup não puder ser comprovada, manter os arquivos.
