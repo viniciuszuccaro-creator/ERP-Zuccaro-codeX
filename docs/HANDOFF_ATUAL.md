@@ -1,3 +1,8 @@
+## Nuvem — grades de Cadastros na candidata isolada
+
+- `72df3aec`: 3/3 testes montados em Chromium para Fornecedor, Produto e Cliente com leitura HTTP paginada. Prova sintética da candidata; o aceite autenticado da rota completa em Grupo CPA, CPA e 3Z segue com o HD Externo. Os patches privados continuam pendentes.
+- O CI oficial de `42c1746e` seguia em teste PostgreSQL e ainda não listava o pacote. Nuvem mantém a integração nesse SHA durante o empacotamento.
+
 ## Nuvem — linha de base pública antes da instalação
 
 - HML em `73a38f00`: `/ready` retornou 200, `/api/v1/clientes` sem sessão retornou 401 e o marcador web retornou 200. Registrar novamente após instalar ou retornar a versão. O recibo do HD Externo deve confirmar o SHA efetivo de API e web separadamente e o login.
