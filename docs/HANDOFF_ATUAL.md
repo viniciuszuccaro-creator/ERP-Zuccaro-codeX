@@ -1,5 +1,7 @@
 ## Precos: identidade de destino do recorte historico
 
+- Codex Empresa, base b939f796: cruzamento literal por ID Base44, 8/8 eventos presentes na selecao dos 273 Produtos do manifesto 8cfcc611. O recibo produto-reconciliation-v2 referencia o mesmo SHA do manifesto, mas registra apenas a contagem agregada, nao o par ID de origem e UUID persistido. Proxima prova: consultar a procedencia por esses oito IDs com papel de leitura autorizado em copia restaurada, validando unidade e escopo. Nenhum lote apto, transferencia ou escrita.
+
 - Codex Empresa, base 0d4bd704: relidos por SHA-256 na VPS o recorte historico 0e1f390e e o recibo adaccaf5. Oito eventos, oito chaves nativas distintas, uma Empresa historica e uma unidade na fonte; nenhum evento traz UUID do Produto de destino. O recibo prova somente prototipo, sem aprovacao do acesso por Empresa nem consolidacao no Grupo.
 - Proximo: cruzar o ID de origem com a procedencia do Produto no destino, validar Empresa e unidade e ensaiar o contrato canonico de leitura no clone restaurado, com ACL efetiva. Sem ativar preco, repetir o prototipo ou inferir vinculo por codigo. Nenhuma transferencia, ensaio ou escrita nesta verificacao.
 
