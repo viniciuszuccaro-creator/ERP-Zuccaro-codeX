@@ -1,3 +1,13 @@
+## Nuvem — verificação externa da publicação 73a38f00
+
+- Nuvem confirmou API e web no SHA `73a38f0086faf14fe74c7763747fbe0d116b9d50`. Saúde, Dashboard e Relatórios responderam HTTP 200 externamente. Recibo de instalação do HD Externo em `ce23dae2`, com retorno conjunto para `a8de719c`.
+- CI, pacote verificado e SHA servido comprovados. Aceite funcional autenticado pendente: login do proprietário, ida e volta Dashboard → Relatórios com período e escopo mantidos em Grupo CPA, CPA e 3Z. Nenhuma promoção ao ambiente final.
+
+## HML: 73a38f00 em servico, aceite autenticado pendente
+
+- Codex Empresa, base 2b81c109. Precheck e publicacao somente API/web passaram com backup 5769b0e7 restaurado e ACK externo, 2.240 arquivos conferidos, executor privado SHA 382548d8 e retorno a8de719c preservado em dois containers parados. HTTP externo confirmou API/web 73a38f00 e health ok. Sem ajuste de acesso, DDL ou carga.
+- Chrome abriu Entrar no ERP, sem sessao autenticada disponivel. Proximo: proprietario entrar, devolver controle, conferir Dashboard/Relatorios/Dashboard com periodo e contexto em Grupo CPA, CPA e 3Z. Falha do aceite aciona retorno conjunto para a8de719c e nova prova de saude e login. Sem promocao final ou mudanca operacional.
+
 ## Nuvem — revisão da troca API/web 73a38f00
 
 - HD Externo comprovou limpeza das nove árvores, ganho de 1.974.345.728 bytes, backup fresco com 26 tabelas restauradas e ACK externo. Tar do pacote já está verificado no staging privado. HML ainda serve `a8de719c`.
