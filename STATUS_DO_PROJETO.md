@@ -1,3 +1,8 @@
+## Fornecedores: aceite de consulta depende de ativacao
+
+- Codex HD Externo, base `0f7008ff`: API em servico sem `ENABLE_FORNECEDOR_HTTP`; o runtime usa false por padrao e a rota retorna `FORNECEDOR_HTTP_DISABLED` quando autenticada sem o servico. O frontend exige, separadamente, o opt-in de build `VITE_ERP_HTTP_FORNECEDOR_READ`. Nenhuma flag, acesso ou deploy alterado.
+- 789 ja conciliados; nao repetir a carga. Proxima entrega: candidata somente leitura com os opt-ins verificados e escrita negada pelo banco/perfil, seguida do aceite de busca, paginacao e detalhe em Grupo CPA, CPA e 3Z. Nenhum teste autenticado nova grade nesta rodada.
+
 ## Fornecedores: 789 conciliados na HML, janela encerrada
 
 - Codex HD Externo, base `ea821a97`, 01/12/2026: carga autorizada `4905483e` e delta `d92c451c` aplicados exclusivamente na HML. Preflight sob trava conferiu 37 tabelas identicas ao backup restaurado `32139f89` e ACK externo. Folga passou na reserva de 20 GiB mais margem calculada pelo tamanho do banco. Sem deploy ou mudanca operacional.
