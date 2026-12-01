@@ -1,3 +1,8 @@
+## Nuvem — caminhos de Integrações
+
+- A aba da Administração e a rota direta montam o mesmo índice em `73a38f00`. O dossiê registra oito abas, filtro da configuração por Grupo/Empresa e diferença dos controles de acesso. A rota direta preserva a entrada granular para a função.
+- HD Externo: confirmar o acesso efetivo de administrador, perfil exclusivo de Integrações e perfil restrito. Nuvem: manter o índice compartilhado e condicionar eventual redirecionamento ao teste de equivalência. Sem alteração de código ou publicação neste lote.
+
 ## Nuvem — recuperação V22 e unificação de módulos
 
 - **Nuvem, identificação e matriz.** ERP Integra main ativa, revisão Base44 `2d8afca3`, status ready. V22.1 identificada na página Documentação, V22.0 nos campos de liquidação de ContaReceber. Publicação histórica pendente de registro com revisão, data e ambiente. A matriz das seções e a primeira duplicação de navegação comprovada estão no [dossiê](DOSSIE_VISUAL_FUNCIONAL.md).

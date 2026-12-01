@@ -105,6 +105,12 @@ Proposta da Nuvem: manter a gestão oficial em Cadastros, aproveitar a PR #609 p
 
 Primeiro recorte implementado: retirada da consulta automática de Preços na abertura de Comercial. A janela de orientação não consumia seu resultado. O atalho existente segue para Cadastros e os seletores comerciais mantêm suas consultas próprias. Quinze testes locais passaram; resta validar o atalho direto com autorização na entidade. [Commit](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/c71eeb61)
 
+### Sistema — Integrações
+
+A referência Base44 `2d8afca3` oferece a aba de Integrações na Administração. Na HML `73a38f00`, a aba e a rota direta `/integracoes` montam o mesmo `IntegracoesIndex`, com Gerenciamento, Status, NF-e, Boletos/PIX, WhatsApp, Transportadoras, Maps e Marketplaces. O índice consulta `ConfiguracaoSistema` pela chave `integracoes_<escopo>`, com filtro de Grupo e Empresa, e limite de um registro de configuração. A contagem de integrações efetivamente conectadas segue pendente de leitura autenticada.
+
+A Administração exige permissão geral de Sistema e protege a aba de Integrações. O acesso direto aplica a permissão granular de Integrações. Manter os dois caminhos sobre o componente já compartilhado enquanto houver perfil com acesso apenas à função. Antes de qualquer redirecionamento, testar os caminhos com perfil administrador, perfil exclusivo de Integrações e perfil restrito, em Grupo CPA, CPA e 3Z. Confirmar as mesmas configurações por escopo e as oito abas permitidas, com escrita e testes de provedores desligados no ensaio. HD Externo executa a leitura autenticada; Nuvem mantém o componente e o teste de navegação.
+
 ## Primeira melhoria validada localmente
 
 A [correção em Cadastros](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f1701a27) aceita `grupo_id` quando a Empresa usa esse alias e a sessão HTTP já confirma o Grupo. Três testes em Chromium com dados sintéticos passaram: entrada com zero consultas de listas, busca e paginação sob demanda, e troca entre Grupo CPA, CPA e 3Z com descarte de resposta atrasada.
