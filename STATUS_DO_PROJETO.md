@@ -1,3 +1,9 @@
+## Nuvem — CI de Preços aprovado e prova de Pedidos no clone
+
+- CI da PR #609 no SHA exato `59ad091930c07d848f715c54b4838f9c557a2efb`, run `46696653075`: frontend, backend, A1 e composição aprovados. O job de pacote HML foi ignorado pelo workflow da PR. O tar existente segue exclusivo de validação no clone.
+- A Empresa registrou em `4eff63af` a rota real de resumo de Pedidos do runtime `73a38f00` no clone restaurado, com autenticação sintética e sem `public` no caminho. Login 200; Empresas retornaram uma linha cada, consolidação retornou duas, Grupo alheio recebeu 403 e anônimo 401.
+- HD Externo mantém o delta e a reversão específicos do schema HML para Pedidos. Preços na PR #609 ainda aguarda prova própria no clone e recibo do tar. Nenhuma instalação ou carga da 001.
+
 ## Nuvem — arquivo de validação de Preços conferido
 
 - Arquivo `erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes, SHA-256 `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. A Nuvem releu o manifesto dentro do arquivo e verificou o hash do tar. Uso exclusivo em clone (`UNPUBLISHED_VALIDATION`). Arquivo disponível na área compartilhada do workspace Nuvem; recebimento pelo HD Externo pendente.
