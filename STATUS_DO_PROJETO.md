@@ -1,3 +1,8 @@
+## Fornecedores: carga e fechamento integrados no clone
+
+- Codex HD Externo, base `3f19dcdf`: copia isolada do clone `32139f89` executou no mesmo roteiro abertura auditada, carga pelo servico canonico, retomada e fechamento. Processos criaram 1 e 788; terceira execucao validou 789 checkpoints sem novas insercoes. Conciliados 789 ativos. Fechamento recuperado apos falha simulada, leitura preservada, zero policies de escrita e dois eventos de auditoria. Container parado.
+- Esta prova usa banco, role e socket de clone. Proximo: adaptar o orquestrador para os alvos e credenciais ja conferidos na HML, registrar recuperacao privada antes de abrir a janela e revalidar backup/folga no ato. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
+
 ## Fornecedores: fechamento auditado inclui as policies
 
 - Codex HD Externo, base `c83e5464`: em copia descartavel do clone `32139f89`, abertura auditada instalou as duas policies de escrita. Processo filho saiu 42; falha antes do commit de fechamento deixou perfil, grants e policies integralmente recuperaveis. Retomada fechou tudo em uma transacao, preservou leitura, deixou zero policies de escrita e repeticao manteve dois eventos de auditoria. Container parado.
