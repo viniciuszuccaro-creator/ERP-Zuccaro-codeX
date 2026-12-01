@@ -25,6 +25,13 @@ def require(ok, reason):
         raise RuntimeError(reason)
 
 
+def require_backup_space(root, floor, reason):
+    free = shutil.disk_usage(root).free
+    if free <= floor:
+        minimum = floor + 1
+        raise RuntimeError(f'{reason} free_bytes={free} minimum_bytes={minimum} deficit_bytes={minimum - free}')
+
+
 def digest(file):
     h = hashlib.sha256()
     with open(file, 'rb') as stream:
@@ -239,13 +246,13 @@ def backup(c):
         require(json.loads(private(lease).read_text()).get('task') == 'hml-backup-retention', 'DEPLOYMENT_WRITER_ACTIVE')
     require(root.is_dir() and root.resolve() == root and root.stat().st_mode & 0o077 == 0
             and root.stat().st_uid == os.getuid(), 'BACKUP_DIRECTORY')
-    require(shutil.disk_usage(root).free > 20 * 1024**3 + 256 * 1024**2, 'FREE_SPACE_RESERVE')
+    require_backup_space(root, 20 * 1024**3 + 256 * 1024**2, 'FREE_SPACE_RESERVE')
     import fcntl
     with open(root / '.writer.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         db = Database(c)
         size = int(db.sql(c['database'], "SELECT pg_database_size(current_database())"))
-        require(shutil.disk_usage(root).free > 20 * 1024**3 + max(256 * 1024**2, size * 3), 'RECOVERY_SPACE_RESERVE')
+        require_backup_space(root, 20 * 1024**3 + max(256 * 1024**2, size * 3), 'RECOVERY_SPACE_RESERVE')
         roles_query = ("SELECT md5(jsonb_build_object('roles',"
             "(SELECT jsonb_agg(to_jsonb(r) ORDER BY rolname) FROM pg_authid r), 'memberships',"
             "(SELECT jsonb_agg(to_jsonb(m) ORDER BY roleid,member,grantor) FROM pg_auth_members m))::text)")
