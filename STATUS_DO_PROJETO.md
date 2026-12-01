@@ -1,3 +1,9 @@
+## Nuvem — leitura de Fornecedores e candidatas de versão
+
+- Integração `969b70df`: o HD Externo confirmou a carga conciliada e encontrou a API servida com `ENABLE_FORNECEDOR_HTTP` desligado. A web depende de `VITE_ERP_HTTP_FORNECEDOR_READ`, ausente da configuração do empacotador oficial atual. A Nuvem deve preparar candidata de leitura com os dois opt-ins verificáveis. HD Externo executa a publicação autorizada e o aceite em Grupo CPA, CPA e 3Z. Não repetir a carga.
+- Testes locais com `CHROME_BIN=/usr/bin/chromium`: 4/4. Incluem grades de Fornecedor, Produto e Cliente e cliente HTTP de Fornecedor com descarte de resposta atrasada. A execução inicial sem o caminho explícito não localizou o navegador padrão.
+- PR #610 `97e83465`: CI em execução; PR #612 `1d12ae34`: CI na fila. Simulação de merge com `969b70df` sem conflito para ambas.
+
 ## Nuvem — carga de Fornecedores e correção do CI da Agenda
 
 - Integração `0f7008ff`: HD Externo concluiu e conciliou 789 Fornecedores ativos do Grupo CPA, sem Empresa proprietária, sem duplicatas e com a janela temporária de escrita encerrada. A carga não deve ser repetida. Consulta autenticada ainda depende de disponibilidade da função na HML.
