@@ -89,6 +89,8 @@
 
 ## Fornecedores: decisao de escopo antes da escrita
 
+- Codex Empresa, base ce23dae2: identidade fisica conferida pelo guard do backup e leitura transacional confirmou ausencia de fornecedores no schema hml344_cpa_20261104 do banco hml344_restore_20261104. Manifesto 4905483e e recibo 216bbf6f conferidos; candidato schema 40490a3b consta no manifesto. Status review-required/executable=false. Proxima decisao: escopo compartilhado sem atribuir Empresa de origem; depois empacotar delta e escrita com perfil, policies e reversao exatos. Backup 5769b0e7 ja restaurado e ACK confirmado para a publicacao anterior; verificar atualidade no gate especifico. Sem gravacao, acesso novo ou deploy.
+
 - Codex Empresa, base 4399f7eb: manifesto privado 4905483e relido na VPS por SHA-256; estado review-required e executable=false. Contem 789 payloads e uma exclusao; os 271 historicos ficam fora. Reutilizar os recibos do ensaio anterior, sem nova transferencia ou carga.
 - Decisao pendente: aceitar cadastro compartilhado no Grupo CPA, com leitura nas Empresas autorizadas, sem imputar Empresa de origem. Depois fechar o perfil nominativo e o delta exato, revalidar backup restauravel e copia externa e solicitar autorizacao especifica de escrita na HML. Nenhuma mudanca de banco, acesso ou deploy nesta verificacao.
 
