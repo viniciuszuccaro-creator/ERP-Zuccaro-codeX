@@ -281,3 +281,15 @@ A PR #612 (`1c31dd70`) retira a demonstração da Agenda operacional. Após publ
 A Nuvem valida a ligação com dados sintéticos, incluindo uma gravação malsucedida no meio do lote, nova sessão e troca de contexto. O HD Externo valida o pacote do clone com schema e permissões de homologação.
 
 O rastreio do formulário atual confirmou que custo e margem alimentam o recálculo e reaparecem na grade. A ação de IA aplica markup e exibe o percentual no item. A grade de Cadastros mostra tipo e situação. Componentes auxiliares exibem tipo, situação ou vigência, com montagem ainda a confirmar antes de incluí-los no aceite. A suíte PostgreSQL do SHA `59ad0919` passou em 16/16, incluindo releitura HTTP da 001 sintética após reinício e reversão de gravações conjuntas.
+
+### Inventário preliminar dos exports Base44
+
+Contagens por arquivo da revisão de referência `2d8afca3`, sem a entidade Cliente. Cada linha descreve uma coleta. Os recortes se sobrepõem e os totais não devem ser somados.
+
+| Coleta UTC | Entidades retornadas | Com registros | Linhas | Erros registrados |
+| --- | ---: | ---: | ---: | ---: |
+| 04/05/2026 10:51, leitura parcial | 48 | 37 | 1.136 | 0 |
+| 04/05/2026 11:35, leitura ampla | 133 | 52 | 1.943 | 38 |
+| 08/05/2026 11:13, pessoas e parceiros | 7 | 4 | 7 | Sem mapa de erros no arquivo |
+
+A leitura parcial tem 828 Produtos e 3 cabeçalhos de Tabela de Preço. Na leitura ampla, as listas vazias de Produto, TabelaPreco e TabelaPrecoItem têm erro de coleta associado. ContaReceber tem seis linhas na coleta ampla. Para conciliar, usar o recorte bem-sucedido de cada entidade, deduplicar por identidade e cruzar escopo e corte antes de classificar os registros. A ligação da 001 e a classificação financeira seguem pendentes.

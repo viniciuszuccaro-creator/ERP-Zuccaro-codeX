@@ -1,3 +1,8 @@
+## Nuvem — inventário dos exports Base44 e andamento do pacote
+
+- Nuvem inventariou três exports da referência `2d8afca3`, excluindo Cliente. O dossiê registra cobertura, linhas e erros por arquivo. A coleta parcial tem 828 Produtos e 3 cabeçalhos de Preços; a coleta ampla registrou erros nessas entidades. HD Externo fornece contagens do destino para a conciliação, sem carga decorrente deste inventário.
+- Dashboard `702932e3` passou nos quatro checks do run `46724827034`, com empacotamento na fila. A versão combinada `42c1746e` seguia em CI no run `46726238672`. Marcador web HML permanece `73a38f00`.
+
 ## Nuvem — CI da candidata de Fornecedores e árvore da versão geral
 
 - PR #613, `a5d56771`: frontend, backend, A1 e composição aprovados nos runs `46725070470` e `46725018370`. O tar continua exclusivo para validação. HD Externo confirma recebimento e testa no clone com login e escrita bloqueada; sem recibo novo na integração.
