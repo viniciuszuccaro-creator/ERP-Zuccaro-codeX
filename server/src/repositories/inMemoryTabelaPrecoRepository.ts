@@ -25,6 +25,7 @@ export type TabelaPrecoListFilter = TabelaPrecoScope & {
 
 export type TabelaPrecoItemListFilter = {
   groupId: string;
+  empresaId: string;
   tabelaPrecoId: string;
   ativo?: boolean;
   search?: string;

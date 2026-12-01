@@ -1,3 +1,8 @@
+## Nuvem — descrição de produto e unidade no detalhe de Preços
+
+- PR #609. A API inclui a descrição do produto e a sigla da unidade na mesma consulta paginada dos itens. A descrição respeita Grupo e Empresa; a unidade pertence ao Grupo. Os IDs continuam disponíveis quando os rótulos não são resolvidos.
+- Passaram os 15 testes locais de Preços, a verificação de tipos, o teste específico dos dois rótulos e os quatro testes de grade em Chromium. Ainda falta validar a consulta com o papel efetivo da API no clone da HML. Edição pela tela e aplicação na HML seguem pendentes.
+
 ## Nuvem — detalhe oficial de Tabelas de Preço
 
 - PR #609. A grade oficial abre o cabeçalho e os itens ativos em páginas de 20, com sessão autenticada e fechamento do detalhe ao trocar de contexto. O teste Chromium leu o cabeçalho, avançou à página 2 de itens e confirmou o fechamento ao sair da Empresa. Quatro grades montadas e 235 regressões passaram.

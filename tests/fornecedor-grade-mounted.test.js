@@ -49,7 +49,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
     httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
       get:async id=>({id,codigo:'001',nome:'Cabeçalho oficial'}),
-      listItens:async (id,{offset})=>({data:[{id,produto_id:'produto-'+offset,unidade_medida_id:'unidade',preco:'19.00'}],meta:{hasMore:offset===0}}),
+      listItens:async (id,{offset})=>({data:[{id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:'19.00'}],meta:{hasMore:offset===0}}),
       list:async ({offset,search},{signal})=>{
         if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
         return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
@@ -105,7 +105,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         await wait(()=>root.textContent.includes('Grupo-page-0'));
       } else if (${preco}) {
         root.querySelector('[aria-label="Visualizar tabela de preço"]').click();
-        await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0'));
+        await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0')&&document.body.textContent.includes('KG'));
         const detailNext=[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent==='Próxima');
         detailNext.click();
         await wait(()=>document.body.textContent.includes('produto-20'));

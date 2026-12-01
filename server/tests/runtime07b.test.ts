@@ -155,6 +155,8 @@ test('criação conjunta reverte cabeçalho e itens se o segundo item falhar', a
     const saved = await svc.listItens(ctxA, created.id);
     assert.equal(saved.meta.total, 1);
     assert.equal(saved.data[0].produto_id, item.produto_id);
+    assert.ok(saved.data[0].produto_descricao);
+    assert.ok(saved.data[0].unidade_sigla);
   } finally {
     await pg.close();
   }

@@ -1693,11 +1693,11 @@ export default function VisualizadorUniversalEntidadeV24({
                 {priceDetailQuery.data.items.length === 0 ? <p>Nenhum item nesta página.</p> : (
                   <div className="max-h-64 overflow-auto">
                     <table className="w-full text-left text-sm">
-                      <thead><tr><th>ID do produto</th><th>ID da unidade</th><th>Preço (BRL)</th></tr></thead>
+                      <thead><tr><th>Produto</th><th>Unidade</th><th>Preço (BRL)</th></tr></thead>
                       <tbody>{priceDetailQuery.data.items.map(item => (
                         <tr key={item.id} className="border-t">
-                          <td className="break-all">{item.produto_id}</td>
-                          <td className="break-all">{item.unidade_medida_id}</td>
+                          <td className="break-all">{item.produto_descricao || item.produto_id}</td>
+                          <td className="break-all">{item.unidade_sigla || item.unidade_medida_id}</td>
                           <td>{item.preco}</td>
                         </tr>
                       ))}</tbody>

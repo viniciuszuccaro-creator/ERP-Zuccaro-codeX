@@ -274,6 +274,7 @@ export class TabelaPrecoService {
     const offset = this.pageNumber(options.offset, 0, 0, Number.MAX_SAFE_INTEGER);
     const page = await this.repo.listItens({
       groupId: ctx.groupId,
+      empresaId: ctx.empresaId!,
       tabelaPrecoId: tabelaId,
       ativo: typeof options.ativo === 'boolean' ? options.ativo : true,
       limit,

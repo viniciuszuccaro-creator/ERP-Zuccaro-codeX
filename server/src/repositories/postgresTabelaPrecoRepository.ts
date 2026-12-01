@@ -446,25 +446,33 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
 
   async listItens(filter: TabelaPrecoItemListFilter, executor?: DbQueryExecutor) {
     const params: unknown[] = [filter.groupId, filter.tabelaPrecoId];
-    const where = ['group_id=$1', 'tabela_preco_id=$2'];
+    const where = ['i.group_id=$1', 'i.tabela_preco_id=$2'];
     if (typeof filter.ativo === 'boolean') {
       params.push(filter.ativo);
-      where.push(`ativo=$${params.length}`);
+      where.push(`i.ativo=$${params.length}`);
     }
     const count = await this.exec(executor).query<{ total: number }>(
-      `SELECT count(*)::int AS total FROM tabela_preco_itens WHERE ${where.join(' AND ')}`,
+      `SELECT count(*)::int AS total FROM tabela_preco_itens i WHERE ${where.join(' AND ')}`,
       params,
     );
-    params.push(filter.limit, filter.offset);
+    params.push(filter.empresaId, filter.limit, filter.offset);
     const page = await this.exec(executor).query(
-      `SELECT * FROM tabela_preco_itens
+      `SELECT i.*, p.descricao AS produto_descricao, u.sigla AS unidade_sigla
+       FROM tabela_preco_itens i
+       LEFT JOIN produtos p ON p.id=i.produto_id AND p.group_id=i.group_id
+         AND (p.empresa_id IS NULL OR p.empresa_id=$${params.length - 2})
+       LEFT JOIN unidades_medida u ON u.id=i.unidade_medida_id AND u.group_id=i.group_id
        WHERE ${where.join(' AND ')}
-       ORDER BY created_at ASC
+       ORDER BY i.created_at ASC, i.id ASC
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params,
     );
     return {
-      rows: page.rows.map((row) => mapItem(row as Record<string, unknown>)),
+      rows: page.rows.map((row) => ({
+        ...mapItem(row),
+        produto_descricao: row.produto_descricao == null ? null : String(row.produto_descricao),
+        unidade_sigla: row.unidade_sigla == null ? null : String(row.unidade_sigla),
+      })),
       total: count.rows[0]?.total ?? 0,
     };
   }

@@ -133,6 +133,8 @@ export type TabelaPrecoEmpresa = {
 };
 
 export type TabelaPrecoItem = {
+  produto_descricao?: string | null;
+  unidade_sigla?: string | null;
   id: string;
   group_id: string;
   tabela_preco_id: string;
@@ -218,6 +220,8 @@ export function publicTabelaPreco(tabela: TabelaPreco, options: { empresaId?: st
 export function publicTabelaPrecoItem(item: TabelaPrecoItem) {
   return {
     id: item.id,
+    produto_descricao: item.produto_descricao,
+    unidade_sigla: item.unidade_sigla,
     tabela_preco_id: item.tabela_preco_id,
     produto_id: item.produto_id,
     unidade_medida_id: item.unidade_medida_id,
