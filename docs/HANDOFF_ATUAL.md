@@ -1,3 +1,9 @@
+## Fornecedores: escrita autorizada, executor de aplicacao pendente
+
+- Codex HD Externo, base `7109738c`: proprietario autorizou `d92c451c` e os 789 do manifesto `4905483e` somente na HML, Grupo CPA sem Empresa de origem. Usar checkpoints, sem deploy ou mudanca operacional.
+- Guarda fisica e READ ONLY confirmaram 37 tabelas iguais ao backup restaurado `32139f89`, SHA e ACK externo conferidos, 22.064.369.664 bytes livres na leitura, ACL existente de sequencia e auditoria preservada, tabela fornecedores ausente. Hash integral do manifesto e checksums do delta conferidos.
+- Nenhuma escrita: executor privado do clone inclui edicao sintetica e reversao intencional e nao deve rodar na HML. Proximo: separar e ensaiar o modo apply/resume sem comandos de teste, com alvo e papel pinados, checkpoints e fechamento da janela temporaria. Revalidar destino no ato. Nao pedir novamente a mesma autorizacao.
+
 ## Fornecedores: preflight HML conferido, aguardando aprovacao
 
 - Codex HD Externo, base `85fd3a84`: guarda fisica confirmou destino HML; snapshot READ ONLY comparou as 37 tabelas com `32139f89`, zero alteradas, novas ou ausentes. Tar e ACK externo conferidos na VPS; 22.064.558.080 bytes livres na medicao. Tabela fornecedores ainda ausente.
