@@ -1,3 +1,9 @@
+## Nuvem — pacote de validação da consulta de Fornecedores
+
+- PR #613, SHA `a5d56771`: opt-in web explícito apenas em validação. Dois testes do empacotador passaram; a chamada sem modo de validação foi recusada. API/web no mesmo SHA; o manifesto marca `UNPUBLISHED_VALIDATION`.
+- Tar para clone em `/workspace/shared/downloads/erp-fornecedor-a5d56771-validacao.tar.gz`, 4.149.961 bytes, SHA-256 `e49be754bde8bdcfa8e9222224ead6b88d50278d695d27f4dc20aac0c3d5d98f`. HD Externo confirma recebimento e ensaia GET autenticado e grade em Grupo CPA, CPA e 3Z com perfil e papel sem escrita. A flag da API monta o serviço que também tem rotas de importação e reversão; manter as permissões de escrita fechadas. Confirmar negativas com dados sintéticos no clone. Sem carga ou publicação nesta rodada.
+- Dashboard `702932e3`: run `46724827034` ainda na fila. Agenda `1d12ae34`: run `46724304388` em execução na consulta.
+
 ## Nuvem — Dashboard integrado e leitura de Fornecedores comprovada
 
 - PR #610 integrada em `702932e3`, após quatro checks aprovados no HEAD `97e83465` (run `46723383344`). Run da integração `46724827034` na fila. Nuvem acompanha CI e artefato único; HD Externo valida SHA servido e compara o cartão de Produtos com o catálogo no mesmo contexto, incluindo zero e paginação.
