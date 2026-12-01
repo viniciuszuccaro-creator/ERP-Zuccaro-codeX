@@ -16,6 +16,10 @@
 
 ## Obras: diferencial de transporte e recorte historico
 
+- Codex Empresa, base 653dc224: a copia OBRAS.TPS em 05_QUARANTINE tem os mesmos 2.048 bytes e SHA 56c1ac14 do original e do piloto. Busca dirigida no HD e em dois diretorios locais de auditoria nao encontrou export nativo adicional de Obras. Pasta exports da VM legada sem arquivos; discos de trabalho presentes, mas estado de instalacao nao confirmado. Proximo: retomar boot da VM Windows isolada ou localizar outra instalacao legada isolada que gere export oficial. Nao repetir leitura do mesmo TPS. Nenhuma transferencia ou carga.
+
+- Codex Empresa, base ea762027: TpsPilot no HD abriu as copias de CONSOBRA e PRODOBRA em leitura (uma tabela vazia cada, sem valores emitidos), mas recusou OBRAS.TPS com ArgumentOutOfRangeException e exit 1. Copia e original EXETPS: 2.048 bytes e SHA 56c1ac14 iguais. Isso nao prova arquivo vazio, corrompido ou escopo por Grupo. Proximo: usar export/tela nativa em copia isolada ou outro leitor validado; nao repetir a mesma leitura nem promover candidatos por inferencia. Nenhuma transferencia ou carga.
+
 - Codex Empresa, base 7da7e226: auditoria.tar.gz contem somente o par TID_AUDITORIA MDF/LDF, nao manual ou mapa. Relatorios TPS em 04_REPORTS registram zero linhas tanto em CONSOBRA quanto em PRODOBRA. Copia de OBRAS.TPS do piloto localizada no HD: 2.048 bytes, SHA 56c1ac14, sem relatorio de leitura localizado nesta busca; tamanho nao prova ausencia de linhas. Proximo: usar o leitor TPS existente nessa copia ou obter tela/export oficial de Obras que explicite escopo. Nenhuma Empresa atribuida, nenhum arquivo transferido e nenhuma carga.
 
 - Codex Empresa, base 07b40248: os dois exports ClientesObrasHistoricoAjustes na VPS sao identicos, 3.096 linhas, 2.522.659 bytes, SHA e2997049. Tar de auditoria relido no HD e na VPS, 336.964.519 bytes, mesmo SHA 534a5b8a. Zero faltantes nesses conjuntos e zero retransmissao.
