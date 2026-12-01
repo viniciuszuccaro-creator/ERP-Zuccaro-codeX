@@ -1,6 +1,6 @@
 ## Nuvem — tempos da candidata de Cadastros
 
-- Pré-integração `ee1cd0f6` em branch isolada. Em três execuções Chromium com HTTP local sintético, medianas do clique à grade em CPA: Clientes primeira abertura 84,0 ms, Produtos primeira abertura 65,2 ms e reabertura 38,4 ms. As três execuções confirmaram zero consultas iniciais. A medição não inclui reabertura de Clientes nem latência da HML.
+- Pré-integração `ee1cd0f6` em branch isolada. Em três execuções Chromium com HTTP local sintético, medianas do clique à grade em CPA: Clientes primeira abertura 84,0 ms, Produtos primeira abertura 65,2 ms e reabertura 38,4 ms. As três execuções confirmaram zero consultas iniciais. Em três execuções adicionais com o mesmo cenário, a mediana de reabertura de Clientes foi 49,8 ms (42,0 a 53,5 ms). As medições usam HTTP local sintético e não incluem latência da HML.
 - CI `46709605872`: A1 e composição concluídos com sucesso; frontend e backend em execução na consulta. Os dois patches privados continuam pendentes de leitura pela Nuvem. Cadastros permanece a etapa atual.
 
 ## Nuvem — execução na ordem Cadastros, Preços e Comercial
