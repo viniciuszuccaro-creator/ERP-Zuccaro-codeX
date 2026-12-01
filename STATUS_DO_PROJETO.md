@@ -1,5 +1,7 @@
 ## Obras: diferencial de transporte e recorte historico
 
+- Codex Empresa, base 695a34c9: VirtualBox usa NEM/WHP; teste isolado com PIIX3, 2 vCPUs, Secure Boot e vTPM reproduziu ultima marca DXE_AP e tela 0x0 aos 42 s. VM desligada e ICH9 restaurado. QEMU Windows existente rejeita -tpmdev; sem VMMS/cmdlets Hyper-V disponiveis nesta sessao. Nao alterar protecoes do host. Proximo: executor Windows isolado com TPM 2.0 e Secure Boot confirmados ou export oficial de instalacao isolada existente. Nenhum original conectado, export ou carga.
+
 - Codex Empresa, base c09b434c: VM Windows ERP Legado Obras no D: com 2 vCPUs, 4 GiB, EFI/Secure Boot e vTPM 2.0 agora confirmado no arquivo da VM. Sem rede/pasta compartilhada; apenas VDI de trabalho e ISO anexados. Boot headless reproduziu parada apos DXE_AP: captura 0x0 ainda no segundo 39, sem instalador confirmado. VM desligada ao final. Proximo: outro executor Windows isolado ou diagnostico dirigido de firmware, sem retirar protecoes. Nenhum original conectado, export ou carga.
 
 - Codex Empresa, base 653dc224: a copia OBRAS.TPS em 05_QUARANTINE tem os mesmos 2.048 bytes e SHA 56c1ac14 do original e do piloto. Busca dirigida no HD e em dois diretorios locais de auditoria nao encontrou export nativo adicional de Obras. Pasta exports da VM legada sem arquivos; discos de trabalho presentes, mas estado de instalacao nao confirmado. Proximo: retomar boot da VM Windows isolada ou localizar outra instalacao legada isolada que gere export oficial. Nao repetir leitura do mesmo TPS. Nenhuma transferencia ou carga.
