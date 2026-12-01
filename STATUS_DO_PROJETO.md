@@ -1,3 +1,9 @@
+## Nuvem — Agenda e CRM na recuperação V22
+
+- Revisões comparadas: Base44 `2d8afca3` e código HML `73a38f00`. A análise do [dossiê](docs/DOSSIE_VISUAL_FUNCIONAL.md#agenda-e-crm) confirmou funções distintas. A Agenda mantém compromissos em `Evento` e o CRM mantém relacionamento em `Oportunidade`, `Interacao` e `Campanha`.
+- Nuvem: preservar as duas rotas e avaliar a chave de cache da Agenda após a conferência de contexto. HD Externo: conferir permissões, registro e contagens sintéticas por Grupo CPA, CPA e 3Z na HML.
+- Integração `5c60c620`: preflight somente leitura de Fornecedores confirmado pelo executor. A carga ainda depende do orquestrador auditado e da recuperação persistente. PR #610, run `46721397401` em `34bd8e1d`: A1 e composição aprovados, frontend e backend pendentes na consulta.
+
 ## Nuvem — percurso Chatbot e Hub de Atendimento
 
 - O dossiê registra as fontes e permissões do Chatbot e do Hub, com 13 testes locais aprovados. O encaminhamento já existe. Falta prova autenticada de continuidade em CPA e 3Z e conferência do alcance das contagens.

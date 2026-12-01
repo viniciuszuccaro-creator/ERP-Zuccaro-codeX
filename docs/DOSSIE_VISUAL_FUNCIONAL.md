@@ -250,3 +250,12 @@ A PR #609 tem prova de interface em Chromium e de persistência HTTP em banco si
 | Escopo e procedência da 001 real | HD Externo | Comparar Casa e Empresa na mesma versão, rota, contexto e perfil. Registrar presença no armazenamento, chamada oficial e escopo do export. Usar o código legado literal quando a conciliação comprovar o vínculo. |
 
 Se a candidata falhar no aceite, registrar o SHA servido e a etapa que falhou. Usar o procedimento de retorno já descrito no plano de entrada em produção e reconfirmar saúde, versão e login. A tabela sintética tem identificação própria para que o ensaio preserve os dados da `001` real.
+
+### Agenda e CRM
+
+| Rota | Evidência em Base44 2d8afca3 e HML 73a38f00 | Função e controle de acesso |
+| --- | --- | --- |
+| `/Agenda` | `src/pages/Agenda.jsx` grava `Evento` nas duas revisões. Na HML o calendário também consulta `Cliente` e `Pedido` no contexto para vincular referências. | Calendário e manutenção de compromissos, com permissão `Agenda/visualizar`. |
+| `/CRM` | `src/pages/CRM.jsx` consulta `Oportunidade`, `Interacao` e `Campanha` em ambas. Na HML as três consultas usam chaves de cache com Grupo, Empresa e modo do contexto. | Funil, histórico de relacionamento e campanhas, com permissão `CRM/visualizar` e controles por função na HML. |
+
+Manter as duas entradas. Para o aceite, criar separadamente um compromisso e uma interação sintéticos para o mesmo cliente em CPA e em 3Z. Conferir que cada registro aparece na sua rota com o perfil autorizado. Registrar período, cliente, Empresa, fonte e contagem de cada tela. Repetir em Grupo CPA com perfil autorizado e com perfil sem acesso a uma das rotas. Alternar Grupo CPA → CPA → 3Z em sessão fria e quente, inclusive com uma consulta pendente. A chave dos eventos na HML inclui apenas o ID de Empresa. A validação deve confirmar se alterações no modo ou Grupo podem reutilizar resultados indevidos. Contagens e permissões efetivas seguem pendentes de teste autenticado.
