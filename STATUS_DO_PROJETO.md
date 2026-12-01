@@ -2,7 +2,7 @@
 
 - HD Externo confirmou recebimento no D: do artefato 15488949393, run 46650741023, SHA `73a38f00`. O ZIP confere com o digest do GitHub; o tar confere com o recibo `e334abc6`. Recebimento e integridade confirmados. Instalação pendente. A Nuvem reconferiu o endpoint da HML e API/web ainda servem `a8de719c`.
 - Patches: ainda não localizados no workspace da Nuvem, sem identidade SSH configurada para a área privada indicada. Não há recibo de leitura nem de SHA-256 pela Nuvem para `integracao-produtos.patch` ou `pr601-correcoes.patch`. O próximo avanço exige um canal privado já autorizado e acessível nos dois executores; sem retransmissão.
-- PR #607: A1 aprovado, demais checks ainda pendentes na consulta. Próximo na HML: o HD Externo valida backup e retorno, instala o pacote recebido e registra API/web e aceite separadamente.
+- PR #607: CI de push e de PR concluídos com sucesso em `c1aa6fba` (runs 46675737488 e 46675754994). Marcada pronta para revisão. Alteração só em teste; não introduz novo pacote para a instalação em andamento. Próximo na HML: o HD Externo valida backup e retorno, instala o pacote recebido e registra API/web e aceite separadamente.
 
 ## Nuvem — coordenação principal e prova independente da Comercial 360
 
