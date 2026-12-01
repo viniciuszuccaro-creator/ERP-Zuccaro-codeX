@@ -1,3 +1,8 @@
+## Nuvem — CI da candidata de Fornecedores e árvore da versão geral
+
+- PR #613, `a5d56771`: frontend, backend, A1 e composição aprovados nos runs `46725070470` e `46725018370`. O tar continua exclusivo para validação. HD Externo confirma recebimento e testa no clone com login e escrita bloqueada; sem recibo novo na integração.
+- Nuvem confirmou que a árvore de `42c1746e` coincide integralmente com o ensaio local da Agenda e do Dashboard aprovado em 36 testes. O run oficial `46726238672` ainda não listava artefato na consulta.
+
 ## Nuvem — Agenda integrada com o Dashboard
 
 - PR #612 integrada em `42c1746e` após sucesso do run `46724304388` no HEAD exato `1d12ae34`. O merge inclui o Dashboard já integrado. Nuvem acompanha o CI e o pacote geral do SHA combinado. Evitar duas instalações sucessivas para os runs anteriores de Dashboard.
