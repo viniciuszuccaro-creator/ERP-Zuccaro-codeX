@@ -314,3 +314,5 @@ As seis divergências correspondem a três SegmentoCliente, um Colaborador, uma 
 Os totais vieram de datas e recortes distintos. Para a conciliação por identidade, usar o manifesto já aplicado de Marcas e o recibo de Unidades, junto com o filtro de escopo de cada coleta. O HD Externo fornece a evidência do destino e a Nuvem registra as diferenças por ID.
 
 Os dois exports de maio e os dois snapshots devolvem exatamente as mesmas 15 Marcas quando há cobertura da entidade. Nas Unidades, o export parcial e o snapshot core devolvem os mesmos 15 IDs e conteúdos. A diferença em relação à leitura posterior permanece aberta e exige o recorte correspondente.
+
+No export parcial de Produtos, os 828 IDs referenciam Setor e Grupo de Produto existentes no mesmo Grupo. Nove códigos se repetem em 18 registros. Empresa não está preenchida e a flag de compartilhamento é falsa em todas as linhas. Os campos textuais de unidade não coincidiram literalmente com siglas das Unidades do mesmo Grupo. Preservar os códigos e conciliar escopo, identidade e unidade oficial no destino antes de definir elegibilidade.

@@ -1,3 +1,9 @@
+## Nuvem — integridade de Produtos no export Base44
+
+- Os 828 Produtos têm IDs distintos e vínculos de Setor e Grupo de Produto confirmados no mesmo Grupo. São 819 códigos textuais distintos. Nove códigos aparecem duas vezes, envolvendo 18 registros.
+- Os 828 Produtos estão sem Empresa preenchida e marcados como não compartilhados. A unidade vem em texto; a comparação exata com siglas das Unidades do mesmo Grupo não encontrou correspondências. HD Externo cruza as identidades do destino e a regra oficial de unidades. Nuvem mantém os códigos literais e não classifica o recorte como apto para carga.
+- HML web em `73a38f00`, sem recibo de instalação da versão combinada.
+
 ## Nuvem — identidade de Marcas e Unidades nos arquivos históricos
 
 - As 15 Marcas são idênticas por ID e conteúdo nos dois exports de 04/05 e nos dois snapshots locais. As 15 Unidades do export parcial também são idênticas às do snapshot core. Assim, esses arquivos históricos não explicam as diferenças para a leitura posterior de seis Marcas e 14 Unidades.
