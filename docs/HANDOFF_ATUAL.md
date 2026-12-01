@@ -1,3 +1,8 @@
+## Nuvem — nove códigos repetidos de Produtos
+
+- Os nove pares do export parcial coincidem em nome, descrição, Grupo, Setor, unidade e escopo. Excluídos ID e metadados de criação e atualização, quatro pares são idênticos. Nos outros cinco, a única diferença é `estoque_disponivel`.
+- HD Externo confere referências aos 18 IDs e movimentos por Empresa no destino. Nuvem conserva os literais e mantém os pares fora da proposta de carga até a conciliação. A web HML ainda informa `73a38f00`; instalação de `42c1746e` pendente.
+
 ## Nuvem — escopo das unidades de Produtos Base44
 
 - Os 828 Produtos registram `UN` como unidade principal e encontram uma única sigla idêntica em UnidadeMedida sem Grupo. O campo unidade_medida tem 802 correspondências literais com cadastro sem Grupo. As 26 restantes usam `CX` (24) ou `M2` (2), sem correspondência mesmo após normalizar texto.

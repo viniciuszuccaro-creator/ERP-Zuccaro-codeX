@@ -318,3 +318,5 @@ Os dois exports de maio e os dois snapshots devolvem exatamente as mesmas 15 Mar
 No export parcial de Produtos, os 828 IDs referenciam Setor e Grupo de Produto existentes no mesmo Grupo. Nove códigos se repetem em 18 registros. Empresa não está preenchida e a flag de compartilhamento é falsa em todas as linhas. Os campos textuais de unidade não coincidiram literalmente com siglas das Unidades do mesmo Grupo. Preservar os códigos e conciliar escopo, identidade e unidade oficial no destino antes de definir elegibilidade.
 
 Unidade principal é UN nos 828 Produtos e corresponde a uma única sigla sem Grupo no export. No campo unidade_medida, 802 linhas correspondem a siglas sem Grupo e 26 não encontram correspondência (24 CX e 2 M2). Verificar visibilidade oficial das unidades e finalidade de cada campo antes da conciliação.
+
+Nos nove pares com código repetido, quatro coincidem em todos os campos após excluir ID e metadados de criação e atualização. Nos outros cinco, só varia estoque_disponivel. A conciliação precisa preservar referências por ID e verificar movimentos oficiais antes de decidir sobre os pares.
