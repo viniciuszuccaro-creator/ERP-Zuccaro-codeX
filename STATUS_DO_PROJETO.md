@@ -1,3 +1,9 @@
+## Nuvem — preparação da próxima versão geral
+
+- Dashboard, PR #610 em `97e83465`, sincronizada com `ea821a97`. A candidata usa STATUS e HANDOFF da integração; os registros técnicos da Nuvem ficam nesta branch de coordenação. Iniciar avaliação pelo CI do novo HEAD.
+- Agenda, PR #612 em `5269ffbe`, aplica sem conflito em `ea821a97`. Frontend iniciou no run `46722932096`; demais checks estavam na fila na consulta.
+- O GitHub ainda lista o artefato `15488949393` do run `46650741023` como vigente para `73a38f00`. A Nuvem confirmou os metadados, porém o armazenamento do GitHub recusou o download neste ambiente. A conferência do arquivo e do retorno usa a cópia do HD Externo. O pacote novo só nasce no push da integração após o CI aprovar seu SHA; conferir manifesto, SHA único de API/web, hash do tar e recibo da versão servida.
+
 ## Nuvem — verificação das candidatas e recibo da VPS
 
 - Dashboard, PR #610 em `cf02bc45`: suíte local de contratos da interface 28/28. CI da PR enfileirado no run `46722988515`.
