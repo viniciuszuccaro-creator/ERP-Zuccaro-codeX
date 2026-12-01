@@ -1,3 +1,8 @@
+## Fornecedores: executor de carga e retomada passou no clone
+
+- Codex HD Externo, base `21a2a320`: executor privado separado, sem edicao sintetica ou reversao. No clone `32139f89`, tres processos: primeiro criou 1; retomada conferiu o checkpoint e criou 788, conciliando 789; repeticao conferiu 789 fingerprints e criou zero. Checkpoint por registro apos commit e fsync. Container parado.
+- O executor testado aceita apenas banco, papel e socket do clone. Antes de aplicar na HML, validar a ligacao pinada ao alvo real e o procedimento de abertura/fechamento do perfil e ACL temporarios, incluindo retomada sem reabrir acessos fora do escopo. O clone nao certifica essa orquestracao na HML. Autorizacao `d92c451c` / `4905483e` mantida. Zero carga, DDL, acesso novo ou deploy na HML; operacional intocado.
+
 ## Fornecedores: escrita autorizada, executor de aplicacao pendente
 
 - Codex HD Externo, base `7109738c`: proprietario autorizou `d92c451c` e os 789 do manifesto `4905483e` somente na HML, Grupo CPA sem Empresa de origem. Usar checkpoints, sem deploy ou mudanca operacional.
