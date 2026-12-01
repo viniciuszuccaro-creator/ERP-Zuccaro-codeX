@@ -1,3 +1,8 @@
+## Nuvem — edição pelo detalhe oficial de Preços
+
+- PR #609. Com leitura oficial e `VITE_ERP_HTTP_TABELA_PRECO_WRITE=true`, o detalhe permite editar o nome e o preço dos itens da página em um único PATCH. A API valida as permissões e a Empresa. O teste Chromium confirmou o envio conjunto, a preservação das seis casas decimais e a nova leitura do cabeçalho.
+- Inclusão e inativação de itens pela interface, edição dos demais campos e homologação autenticada em nova sessão permanecem na fila da Nuvem. A opção de escrita segue desativada na HML. O recibo da Empresa `2f3eee8e` registra o runtime publicado preparado para ensaio de Pedidos no clone, com o HTTP ainda pendente.
+
 ## Nuvem — descrição de produto e unidade no detalhe de Preços
 
 - PR #609. A API inclui a descrição do produto e a sigla da unidade na mesma consulta paginada dos itens. A descrição respeita Grupo e Empresa; a unidade pertence ao Grupo. Os IDs continuam disponíveis quando os rótulos não são resolvidos.

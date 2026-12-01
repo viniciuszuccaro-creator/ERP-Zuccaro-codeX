@@ -373,6 +373,46 @@ export default function VisualizadorUniversalEntidadeV24({
       return { header, items: page.data, hasMore: page.meta.hasMore };
     },
   });
+  const canSavePriceDetail = showPriceDetail && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_WRITE === 'true'
+    && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const [priceSave, setPriceSave] = useState(null);
+  const priceSaveLock = useRef(false);
+  const priceEditKey = JSON.stringify([supplierScope, priceDetail?.id, priceDetail?.page]);
+  const priceSaving = priceSave?.key === priceEditKey && priceSave.pending;
+  const savePriceDetail = async event => {
+    event.preventDefault();
+    const detail = priceDetailQuery.data;
+    if (!canSavePriceDetail || !detail || priceDetailQuery.isError || priceDetailQuery.isFetching || priceSaveLock.current) return;
+    const fields = new FormData(event.currentTarget);
+    const nome = String(fields.get('nome') ?? '').trim();
+    const atualizar = detail.items.flatMap(item => {
+      const preco = String(fields.get(item.id) ?? '').trim().replace(',', '.');
+      return preco === String(item.preco) ? [] : [{ id: item.id, preco }];
+    });
+    if (nome === detail.header.nome && !atualizar.length) return;
+    const body = {
+      ...(nome !== detail.header.nome ? { nome } : {}),
+      ...(atualizar.length ? { itens: { atualizar } } : {}),
+    };
+    priceSaveLock.current = true;
+    setPriceSave({ key: priceEditKey, pending: true });
+    try {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+      await api.update(detail.header.id, body);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tabela-preco-http-detalhe', supplierScope, detail.header.id] }),
+        queryClient.invalidateQueries({ queryKey: ['viz-v33', ENTITY] }),
+      ]);
+      setPriceSave({ key: priceEditKey, message: 'Alterações salvas.' });
+    } catch (error) {
+      setPriceSave({ key: priceEditKey, error: true, message: error?.status === 403
+        ? 'Seu perfil não tem permissão para salvar estas alterações.'
+        : 'Não foi possível confirmar a gravação. Confira a tabela antes de tentar novamente.' });
+    } finally {
+      priceSaveLock.current = false;
+    }
+  };
   const showSupplierDetail = fornecedorHttp && supplierMatches && canViewCadastro && supplierDetail?.scope === supplierScope;
   const supplierDetailQuery = useQuery({
     queryKey: ['fornecedor-http-detalhe', supplierScope, supplierDetail?.id],
@@ -1391,7 +1431,7 @@ export default function VisualizadorUniversalEntidadeV24({
                     )}
                     {priceTableHttp && (
                       <button type="button" aria-label="Visualizar tabela de preço"
-                        onClick={e => { e.stopPropagation(); setPriceDetail({ id: item.id, scope: supplierScope, page: 0 }); }}
+                        onClick={e => { e.stopPropagation(); setPriceSave(null); setPriceDetail({ id: item.id, scope: supplierScope, page: 0 }); }}
                         className="h-7 w-7 flex items-center justify-center rounded-sm text-slate-600 hover:bg-blue-50">
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -1686,8 +1726,14 @@ export default function VisualizadorUniversalEntidadeV24({
             {priceDetailQuery.isPending && <p role="status">Carregando tabela e itens...</p>}
             {priceDetailQuery.isError && <p role="alert">Não foi possível consultar a tabela e seus itens.</p>}
             {!priceDetailQuery.isError && priceDetailQuery.data && (
-              <div className="space-y-3">
+              <form className="space-y-3" key={priceEditKey} onSubmit={savePriceDetail}>
                 <p className="font-semibold">{priceDetailQuery.data.header.codigo} · {priceDetailQuery.data.header.nome}</p>
+                {canSavePriceDetail && (
+                  <label className="block text-sm">Nome
+                    <Input name="nome" required maxLength={160} disabled={priceSaving}
+                      defaultValue={priceDetailQuery.data.header.nome} />
+                  </label>
+                )}
                 <p>{priceDetailQuery.data.header.descricao}</p>
                 <p>Vigência: {priceDetailQuery.data.header.vigencia_inicio} a {priceDetailQuery.data.header.vigencia_fim || 'sem término'}</p>
                 {priceDetailQuery.data.items.length === 0 ? <p>Nenhum item nesta página.</p> : (
@@ -1698,19 +1744,27 @@ export default function VisualizadorUniversalEntidadeV24({
                         <tr key={item.id} className="border-t">
                           <td className="break-all">{item.produto_descricao || item.produto_id}</td>
                           <td className="break-all">{item.unidade_sigla || item.unidade_medida_id}</td>
-                          <td>{item.preco}</td>
+                          <td>{canSavePriceDetail ? (
+                            <Input name={item.id} aria-label={`Preço de ${item.produto_descricao || item.produto_id}`}
+                              inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,6})?" required disabled={priceSaving}
+                              defaultValue={item.preco} />
+                          ) : item.preco}</td>
                         </tr>
                       ))}</tbody>
                     </table>
                   </div>
                 )}
-              </div>
+                {canSavePriceDetail && <Button type="submit" disabled={priceSaving || priceDetailQuery.isFetching}>Salvar alterações</Button>}
+              </form>
+            )}
+            {priceSave?.key === priceEditKey && priceSave.message && (
+              <p role={priceSave.error ? 'alert' : 'status'}>{priceSave.message}</p>
             )}
             <div className="flex items-center justify-between gap-2">
-              <Button type="button" variant="outline" disabled={priceDetail.page === 0}
+              <Button type="button" variant="outline" disabled={priceSaving || priceDetail.page === 0}
                 onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page - 1 }))}>Anterior</Button>
               <span>Página {priceDetail.page + 1}</span>
-              <Button type="button" variant="outline" disabled={priceDetailQuery.isError || !priceDetailQuery.data?.hasMore}
+              <Button type="button" variant="outline" disabled={priceSaving || priceDetailQuery.isError || !priceDetailQuery.data?.hasMore}
                 onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page + 1 }))}>Próxima</Button>
             </div>
           </DialogContent>

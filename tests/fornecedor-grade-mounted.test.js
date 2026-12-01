@@ -48,8 +48,9 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
     httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
-      get:async id=>({id,codigo:'001',nome:'Cabeçalho oficial'}),
-      listItens:async (id,{offset})=>({data:[{id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:'19.00'}],meta:{hasMore:offset===0}}),
+      get:async id=>({id,codigo:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
+      update:async (id,body)=>{window.savedPrice={id,...body};},
+      listItens:async (id,{offset})=>({data:[{id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:window.savedPrice?.itens?.atualizar?.[0]?.preco || '19.00'}],meta:{hasMore:offset===0}}),
       list:async ({offset,search},{signal})=>{
         if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
         return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
@@ -107,6 +108,12 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         root.querySelector('[aria-label="Visualizar tabela de preço"]').click();
         await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0')&&document.body.textContent.includes('KG'));
         const detailNext=[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent==='Próxima');
+        const dialog=document.querySelector('[role="dialog"]');
+        dialog.querySelector('[name="nome"]').value='Tabela atualizada';
+        dialog.querySelector('[aria-label="Preço de produto-0"]').value='21,500001';
+        dialog.querySelector('[type="submit"]').click();
+        await wait(()=>dialog.textContent.includes('Alterações salvas.')&&dialog.textContent.includes('Tabela atualizada'));
+        if(window.savedPrice?.itens?.atualizar?.[0]?.preco!=='21.500001')throw Error('PRICE_DELTA_NOT_SENT');
         detailNext.click();
         await wait(()=>document.body.textContent.includes('produto-20'));
 
@@ -149,7 +156,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_READ":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_WRITE":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
     b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));
