@@ -14,6 +14,31 @@
 - Os cartões derivados de listas exibem carregamento e indisponibilidade quando a consulta falha ou a lista atinge o teto solicitado. A migração das fontes de Clientes e Produtos para contagens oficiais por escopo segue pendente. O teste isolado da consulta confirmou zero e rejeição de valores inválidos; passaram 53 testes locais no conjunto.
 - Nuvem mantém a unificação de fontes; HD Externo confirma os valores por perfil e contexto na HML. Sem publicação.
 
+## Fornecedores: fechamento auditado inclui as policies
+
+- Codex HD Externo, base `c83e5464`: em copia descartavel do clone `32139f89`, abertura auditada instalou as duas policies de escrita. Processo filho saiu 42; falha antes do commit de fechamento deixou perfil, grants e policies integralmente recuperaveis. Retomada fechou tudo em uma transacao, preservou leitura, deixou zero policies de escrita e repeticao manteve dois eventos de auditoria. Container parado.
+- Prova ainda usa processo filho de falha simulada. Proximo: ligar esse fechamento ao processo real de carga e ao alvo HML pinado, com recibo persistente e revalidacao final. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita na HML, deploy ou alteracao operacional.
+
+## Fornecedores: perfil nominativo da HML conferido
+
+- Codex HD Externo, base `851ffc35`: sob guarda fisica e READ ONLY, o ator pinado pela policy de INSERT de auditoria do papel real da API corresponde a exatamente um perfil ativo de Grupo, sem Empresa, com vinculo Auth, duas Empresas ativas no Grupo e nenhuma acao Fornecedor. Tabela ainda ausente. IDs privados nao publicados.
+- Usar somente esse perfil no plano de permissao e preservar sua preimagem. Ainda falta integrar o executor de aplicacao, ACL, perfil auditado e fechamento das policies no destino pinado. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
+
+## Fornecedores: janela auditada com retomada no clone
+
+- Codex HD Externo, base `c965f3a4`: copia descartavel do clone `32139f89`, sem rede. Preparador canonico abriu o perfil por CAS e gravou recibo na mesma transacao do grant. Falha antes do commit de fechamento restaurou perfil e ACL integralmente ao estado aberto. Retomada usou recibo original, fechou perfil e escrita SQL, preservou leitura e replay nao duplicou auditoria (dois eventos: abertura e fechamento). Container parado.
+- Prova cobre perfil e grants no clone; falta acoplar ao executor HML pinado com fechamento das policies, preflight fresco e conciliacao final. A autorizacao `d92c451c` / `4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
+## Fornecedores: fechamento apos falha confirmado no clone
+
+- Codex HD Externo, base `11361308`: processo simulado saiu 42; fechamento confirmou commit no clone `32139f89`. Conexao nova verificou SELECT preservado, INSERT e UPDATE revogados, acoes temporarias removidas do perfil, e 789 fornecedores ainda ativos. Container parado com janela fechada.
+- Prova usa perfil/SQL de fixture, nao o recibo auditado do preparador canonico na HML. Proximo: ligar abertura e fechamento nominativos auditados ao executor pinado, com recuperacao se o processo de fechamento nao concluir; nao repetir o ensaio de carga ja validado. Nenhuma mudanca na HML ou no operacional.
+
+## Fornecedores: fechamento conjunto ensaiado em SQL
+
+- Codex HD Externo, base `ee202b6a`: no clone `32139f89`, revogacao SQL e reducao do perfil por CAS ocorreram na mesma transacao; leitura preservada, INSERT e UPDATE removidos. Rollback ate savepoint apos revogacao parcial restaurou a janela inteira, sem perda parcial. A transacao de ensaio foi revertida e o container parado. Seis testes do preparador canonico de permissoes passaram.
+- Falta integrar no executor real a reversao auditada com recibo original, fechamento automatico apos falha da carga e revalidacao do destino no ato. A prova SQL no clone nao certifica essa orquestracao. Autorizacao `d92c451c`/`4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
 ## Fornecedores: conexao HML e fechamento SQL conferidos
 
 - Codex HD Externo, base `9bd9cbc0`: login do papel efetivo pelo socket privado da API conectou em somente leitura ao banco/schema HML pinados, sem super/BYPASSRLS. Nenhuma credencial exposta.
