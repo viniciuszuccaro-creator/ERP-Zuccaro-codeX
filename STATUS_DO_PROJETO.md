@@ -1,18 +1,9 @@
-## Nuvem — total do catálogo para o Dashboard Corporativo
+## Fornecedores: margem recuperada com limpeza autorizada
 
-- PR #610. A API calcula `meta.total` com o mesmo filtro da listagem, antes de paginação. No recorte de Empresa, catálogo reúne produtos ativos compartilhados no Grupo e produtos da Empresa. O conjunto de produtos liberados para operação tem outro filtro.
-- A suíte HTTP sintética passou em 17/17. A página de tamanho 1 retornou um item e total 4 no Grupo. Na Empresa, o produto compartilhado e o total coincidiram entre os tamanhos de página; o grupo alheio retornou zero para a busca e a Empresa incompatível foi rejeitada. HD Externo ainda precisa conferir os valores autenticados na HML.
+- Codex HD Externo, base `2691830e`: proprietario autorizou remover apenas clone parado `cpa-fornecedor-32139f89` e volume `cpa-fornecedor-32139f89-pg`. Identidade, rede none, montagem exclusiva e recibo externo ao volume confirmados antes da remocao. Livre de 19.949.395.968 para 22.908.317.696 bytes (+2.958.921.728). Backups e recibos preservados.
+- Guarda HML e READ ONLY confirmaram 37 tabelas iguais ao backup `32139f89` restaurado e com ACK externo; tabela fornecedores ausente; ACL existente de sequencia/auditoria preservada. Nenhuma escrita, deploy ou mudanca operacional.
+- Sem carga nesta rodada: falta ligar o modo de escrita ao destino HML pinado e ao fechamento recuperavel; o executor de escrita testado permanece preso ao clone. Autorizacao `d92c451c`/`4905483e` mantida. Revalidar margem tecnica no ato.
 
-## Nuvem — contagem HTTP de Produtos no Dashboard Corporativo
-
-- No modo HTTP, o cartão de Produtos usa `meta.total` da primeira página do catálogo oficial, no contexto confirmado da sessão, e mostra indisponibilidade quando o filtro local exige outra Empresa. A troca de sessão/contexto muda a chave da consulta e respostas fora do contexto são descartadas. A contagem HTTP usa os produtos ativos do contrato do catálogo.
-- Suítes locais em 53/53, incluindo zero oficial sintético e descarte de resposta após troca de Empresa. A contagem de Clientes e os demais indicadores continuam em revisão. HD Externo: comparar o cartão com o catálogo oficial no mesmo escopo antes do aceite HML.
-
-## Nuvem — contagens no Dashboard Corporativo
-
-- A contagem consolidada de Produtos preserva zero retornado pela fonte e exibe indisponibilidade se a consulta falhar ou devolver valor inválido. O cartão consolidado passa a dizer Produtos Cadastrados, pois a consulta não filtra ativos. Removida a consulta de Clientes cujo resultado não alimentava o cartão.
-- Os cartões derivados de listas exibem carregamento e indisponibilidade quando a consulta falha ou a lista atinge o teto solicitado. A migração das fontes de Clientes e Produtos para contagens oficiais por escopo segue pendente. O teste isolado da consulta confirmou zero e rejeição de valores inválidos; passaram 53 testes locais no conjunto.
-- Nuvem mantém a unificação de fontes; HD Externo confirma os valores por perfil e contexto na HML. Sem publicação.
 ## Fornecedores: reserva de disco bloqueia a gravacao
 
 - Codex HD Externo, base `0d3d2ef1`: VPS com 19.949.662.208 bytes livres; guarda exige mais de 21.743.271.936 bytes antes da margem adicional por tamanho. Deficit inicial de 1.793.609.728 bytes. Backup `32139f89` relido no HD, 47.902.720 bytes e SHA confirmados.
