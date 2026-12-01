@@ -1,5 +1,7 @@
 ## Clientes: recorte de conciliacao de entregas existentes
 
+- Codex Empresa, base e02f7a35: auditoria READ ONLY no clone 4a10a720 encontrou 117 eventos create para 117 locais distintos, todos com legacy_id igual ao atual e zero com a chave nativa completa nos campos examinados (sourceIdentity/nativeKey e variantes, ITEM/SEQUENCIA). Auditoria comprova criacao e continuidade do identificador, nao pareamento com Obra. Proximo: localizar mapa de entrada do piloto ou fonte nativa oficial. Clone desligado, sem carga, ativacao ou escrita HML.
+
 - Codex Empresa, base 96f51495: plano privado anterior c6325ed1 tem 117 propostas, zero prontas e zero aplicadas. Cruzamento literal Cliente UUID + trio nativo com o recorte atual retornou zero coincidencias. O recibo de metadados 3857e99c tambem declara joinProven=false. Nao usar esse plano como mapa da carga piloto. Proximo: localizar pos-imagens/auditoria do lote original que gravou os locais; se nao houver chave de origem, preservar o backlog sem conciliar por contagem. Nenhuma escrita ou transferencia.
 
 - Codex Empresa, base b29ecb47: confronto READ ONLY no clone 4a10a720 das 117 chaves triplas nativas com locais no mesmo Grupo/Cliente produziu 165 pares candidatos e zero igualdade literal do trio (colon, pipe, JSON ou sufixo) no legacy_id. O destino do piloto usa identificador de dois segmentos. Proximo: obter regra ou recibo do importador original que mapeie a chave tripla para esse identificador e o ID do local. Nao parear por contagem ou texto de endereco. Clone desligado, zero escrita ou ativacao.
