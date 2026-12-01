@@ -1,3 +1,8 @@
+## Fornecedores: ACL candidata testada no clone pos-Pedidos
+
+- Codex HD Externo, base `ca39e3ee`: checksums do pacote `d92c451c` conferidos. No clone `32139f89`, schema, import-policy e read-policy executados em transacao com papel sintetico NOLOGIN/NOBYPASSRLS e um registro sintetico. Grupo e duas Empresas autorizadas leram uma linha cada; Grupo alheio leu zero; UPDATE em contexto Empresa afetou zero linhas; DELETE e UPDATE de codigo nao concedidos. ROLLBACK removeu tabela e papel; container parado.
+- Prova SQL, nao ACL efetiva do principal HML nem ensaio integral do manifesto `4905483e`. Proximo: runner privado pelo servico canonico, retomada apos commit e reversao preservando edicoes posteriores. Manifesto segue nao executavel. Sem escrita na HML ou operacional.
+
 ## Fornecedores: clone pos-Pedidos preparado
 
 - Codex HD Externo, base `53686eed`: backup `32139f89` verificado por SHA e restaurado em banco descartavel `fornecedor_clone_32139f89`, container dedicado sem rede ou porta publicada e com volume proprio. Confirmadas 37 tabelas e 17.472 clientes. Para as policies do dump, recriados somente nomes de papeis como NOLOGIN, sem credenciais; restore sem ownership e sem ACL de origem. Container parado apos a conferencia.
