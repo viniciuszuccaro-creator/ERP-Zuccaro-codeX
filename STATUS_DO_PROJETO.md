@@ -1,3 +1,8 @@
+## Nuvem — amostra de latência de Cadastros
+
+- `11c22887`, Chromium local, três execuções independentes do teste montado com transporte e dados sintéticos. Medianas até a grade: Clientes/CPA abertura 96,5 ms; Produtos/CPA abertura 40,8 ms e reabertura 27,7 ms; Cliente na troca CPA → 3Z, 28,4 ms até exibir apenas dados de 3Z. A reabertura fez uma requisição em todas as execuções. Não é prova de cache quente sem rede nem de latência da HML.
+- Não foram encontrados os patches nos arquivos acessíveis ou na listagem recente de artefatos. A integração `ea762027` acrescenta prova documental de Obras. HML ainda serve `a8de719c`. Próximo: receber os arquivos sanitizados e repetir as medições autenticadas no SHA candidato.
+
 ## Nuvem — reprodução controlada do reset de paginação
 
 - Na base `11c22887`, um checkout descartável reteve o callback inicial do debounce de busca até a consulta de página 2. Liberá-lo reproduziu `offset 0 → 20 → 0` na mesma Empresa, com busca vazia. O efeito agenda reset mesmo quando a busca atual e a aplicada são iguais.
