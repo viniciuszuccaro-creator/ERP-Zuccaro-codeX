@@ -1,3 +1,32 @@
+## Nuvem — teste independente da Comercial 360
+
+- Nuvem, 01/12/2026: quatro arquivos focados da Comercial 360 e padrão visual executados com `CHROME_BIN=/usr/bin/chromium`. Na branch documental `73087f48` (runtime igual à integração), 9/9 passaram. Na revisão Nuvem da PR #601, `8edcd386`, 20/20 passaram com dados sintéticos.
+- A revisão confirmou fila e detalhe de Revenda/Produção, próxima ação por perfil, estados dos títulos, tela de 390 px, teclado e retorno com filtros, foco e posição, e retomada da baixa parcial até reabertura quitada. Não houve homologação integral na HML ou emissão/cobrança real.
+- A primeira execução local da base falhou com `ENOENT` porque o teste de baixa usa `/usr/bin/google-chrome` quando `CHROME_BIN` está ausente. Informar o Chromium instalado resolveu essa falha local. O timeout diferente registrado no patch Empresa continua aberto.
+- Integração documental trazida até `8cfb57cf`. A recepção dos dois patches segue dependente de canal privado acessível à Nuvem. Próximo na Comercial 360: conciliar a candidata, verificar CI do SHA final e ensaiar a cadeia integral por Empresa em HML.
+
+## Precos: identidade de destino do recorte historico
+
+- Codex Empresa, base b939f796: cruzamento literal por ID Base44, 8/8 eventos presentes na selecao dos 273 Produtos do manifesto 8cfcc611. O recibo produto-reconciliation-v2 referencia o mesmo SHA do manifesto, mas registra apenas a contagem agregada, nao o par ID de origem e UUID persistido. Proxima prova: consultar a procedencia por esses oito IDs com papel de leitura autorizado em copia restaurada, validando unidade e escopo. Nenhum lote apto, transferencia ou escrita.
+
+- Codex Empresa, base 0d4bd704: relidos por SHA-256 na VPS o recorte historico 0e1f390e e o recibo adaccaf5. Oito eventos, oito chaves nativas distintas, uma Empresa historica e uma unidade na fonte; nenhum evento traz UUID do Produto de destino. O recibo prova somente prototipo, sem aprovacao do acesso por Empresa nem consolidacao no Grupo.
+- Proximo: cruzar o ID de origem com a procedencia do Produto no destino, validar Empresa e unidade e ensaiar o contrato canonico de leitura no clone restaurado, com ACL efetiva. Sem ativar preco, repetir o prototipo ou inferir vinculo por codigo. Nenhuma transferencia, ensaio ou escrita nesta verificacao.
+
+## Fornecedores: decisao de escopo antes da escrita
+
+- Codex Empresa, base 4399f7eb: manifesto privado 4905483e relido na VPS por SHA-256; estado review-required e executable=false. Contem 789 payloads e uma exclusao; os 271 historicos ficam fora. Reutilizar os recibos do ensaio anterior, sem nova transferencia ou carga.
+- Decisao pendente: aceitar cadastro compartilhado no Grupo CPA, com leitura nas Empresas autorizadas, sem imputar Empresa de origem. Depois fechar o perfil nominativo e o delta exato, revalidar backup restauravel e copia externa e solicitar autorizacao especifica de escrita na HML. Nenhuma mudanca de banco, acesso ou deploy nesta verificacao.
+
+## Retomada local: Agendador, patches e Revenda
+
+- **Revenda, Codex Empresa, base 3dc33bc3:** conferidos os dois exports do HD em 03_STAGING: 33 classes, nenhuma com Grupo e Setor de destino preenchidos; 1.138 dependencias de materiais, nenhuma com Empresa de destino preenchida. Na VPS, o recibo catalog-crosswalk-review-r1 (SHA ec8d16a1) declara authoritativeLink=false e executable=false; o export nativo GruposMateriais (SHA 61f0919f) registra codigo, nome e situacao, sem Empresa ou IDs do ERP atual. Os 52 candidatos continuam em revisao. Proximo: localizar cadastro ou mapa oficial com IDs de origem e destino e escopo, antes de montar manifesto. Nenhuma transferencia, ensaio ou carga nesta verificacao.
+
+- **Codex Empresa, 01/12/2026; base b4c5edfa.** A tarefa Verificar HD Externo terminou às 09:29:20 (Brasília), resultado 0. O log no D: confirma a pasta original às 09:29:25, após execuções em intervalos de 15 minutos. Nenhum disparo manual nesta sessão. Canal de eventos do Agendador desativado; não foi alterado.
+- **GitHub:** o executor Windows buscou a branch remota e conferiu o objeto fixo docs/HANDOFF_ATUAL.md (blob 6a6d9b7ff009b2aabb30456dc37b72f7e9b4cbac). Este handoff é o recibo documental da leitura manual, não um ACK do Agendador. A tarefa agendada só detecta o HD. Próximo: integrar uma tarefa predefinida de leitura e comprovar a devolução do recibo pelo Agendador, sem executar conteúdo de comentários.
+- **Patches:** os dois SHA-256 foram reconferidos na VPS; a Nuvem confirmou que ainda não leu os arquivos, por falta de identidade SSH configurada para o canal privado. Próximo: indicar um canal privado já acessível a ambos os executores. Nenhuma retransmissão, mudança de acesso ou edição do seed e do WIP reservado.
+- **Revenda:** dos 52 candidatos com código, unidade e descrição coincidentes, 52 tiveram correspondência única no cadastro nativo, unidade igual, classe preenchida e referências de Grupo/Setor no preflight. Falta comprovar a equivalência entre as classificações, Empresa e ID oficial de destino. Nenhum elegível confirmado. Próximo: cruzar os IDs nativos de classe com mapa aprovado e validar os IDs de destino em leitura.
+- **Dados:** reaproveitada a evidência do original (1.857 arquivos, 21.102.245.906 bytes). Nesta rodada: zero arquivos transferidos, restaurações, lotes ensaiados ou gravados. Os 789 Fornecedores seguem com o ensaio anterior, sem escrita autorizada para o pacote. Obras, Preços e Contas a Receber continuam sujeitos à prova dos vínculos e, para recebíveis, ao relatório nativo com data de corte. A contraprova da tabela 001 e as capturas V22 dependem de Casa. HML e operacional intactos.
+
 ## Nuvem — piloto Codex e ensaio de Preços
 
 - [PR #605](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/605), SHA `0235b6d7`: piloto manual em modo somente leitura, com entrada sintética por execução e sem checkout do ERP. Validação local do YAML e da comparação da resposta passou. CI frontend/backend aprovado no SHA exato; integração em `20299239`. O [run 46648184975](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46648184975) chegou à chamada, que retornou `Quota exceeded`. Sem confirmação da resposta. Próximo: restabelecer a cota do projeto da credencial existente e reexecutar o piloto.
