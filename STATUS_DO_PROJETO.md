@@ -1,3 +1,9 @@
+## Nuvem — contraprova do catálogo e localização do pacote de Preços
+
+- PR #610, SHA `97e83465`: 17/17 na suíte HTTP do catálogo (`runtime03.test.ts`), incluindo total estável sob paginação. CI exato no run `46723383344` ainda na fila na consulta.
+- PR #609: pacote de clone localizado em `/workspace/shared/downloads/erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes, SHA-256 `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964` reconferido. Disponível na Nuvem. HD Externo confirma recebimento privado antes do ensaio de listagem, detalhe, gravação de cabeçalho e itens, nova sessão e contraprova da 001.
+- A Nuvem simulou a integração da PR #609 em `ea821a97`. Os conflitos se limitam ao STATUS e ao HANDOFF. A PR e o SHA do pacote foram preservados enquanto se aguarda a contraprova no clone.
+
 ## Nuvem — preparação da próxima versão geral
 
 - Dashboard, PR #610 em `97e83465`, sincronizada com `ea821a97`. A candidata usa STATUS e HANDOFF da integração; os registros técnicos da Nuvem ficam nesta branch de coordenação. Iniciar avaliação pelo CI do novo HEAD.
