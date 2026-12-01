@@ -122,6 +122,12 @@ A Administração exige permissão geral de Sistema e protege a aba de Integraç
 
 O Dashboard Corporativo tem proteção granular `Dashboard.Corporativo.visualizar`. Seu código atual usa listas genéricas no modo sem Grupo e inclui chaves de cache sem Empresa. A comparação foi estática no código servido. O HD Externo deve confirmar o comportamento com login e troca de contexto em Grupo CPA, CPA e 3Z. A Nuvem conduz a unificação das fontes comuns; as rotas ficam disponíveis até provar equivalência de acesso e navegação. Os 25 testes locais do contrato de Dashboard passaram.
 
+### Origem do zero de Produtos no Dashboard principal
+
+No código `73a38f00`, o cartão Produtos Cadastrados invoca `countEntities` para Produto. O cliente híbrido encaminha ao HTTP apenas entidades do piloto, e Produto está fora dessa lista. Portanto, essa chamada usa o armazenamento local. Já a grade oficial de Produtos usa `listCatalogPage` e `meta.total` quando a opção HTTP está habilitada. O empacotador HML habilita essa opção no build padrão. A divergência de fontes está demonstrada no código; falta captura da sessão observada para atribuir a ela o zero exibido em 01/12.
+
+Aceite de correção: em Grupo CPA, CPA e 3Z, comparar a grade e o cartão no mesmo escopo e com o mesmo filtro de ativos. Registrar se o cartão mede ativos ou todos os cadastrados antes de confrontar os totais. Conferir carregamento, retorno zero pela API, indisponibilidade e perfil sem acesso. A Nuvem mantém o recorte de código; o HD Externo reúne a evidência autenticada.
+
 ## Primeira melhoria validada localmente
 
 A [correção em Cadastros](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f1701a27) aceita `grupo_id` quando a Empresa usa esse alias e a sessão HTTP já confirma o Grupo. Três testes em Chromium com dados sintéticos passaram: entrada com zero consultas de listas, busca e paginação sob demanda, e troca entre Grupo CPA, CPA e 3Z com descarte de resposta atrasada.

@@ -1,3 +1,8 @@
+## Nuvem — fonte de Produtos no Dashboard principal
+
+- Em `73a38f00`, `countEntities(Produto)` do Dashboard consulta armazenamento local. A grade HTTP de Produtos consulta catálogo oficial quando habilitada. O dossiê registra a divergência e o roteiro para comparar as fontes; o zero observado em Grupo CPA ainda precisa da evidência de rede da sessão.
+- PR #610 em `34bd8e1d`: A1 aprovado; demais checks em execução na consulta. A Nuvem mantém a correção de fontes em recortes separados e o HD Externo mantém a conferência autenticada. Sem alteração na HML.
+
 ## Nuvem — indicadores comuns dos dois Dashboards
 
 - No código de `73a38f00`, Dashboard usa resumo oficial de Pedidos; Corporativo agrega a lista de Pedidos e tem ranking, ordens e estoque por Empresa. Contagens corporativas de Clientes/Produtos recorrem ao tamanho da lista, inclusive após zero retornado pela API. O dossiê registra as fontes e o plano de validação.
