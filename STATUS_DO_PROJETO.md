@@ -1,3 +1,9 @@
+## Autorização do proprietário — limpeza delimitada da VPS, 01/12/2026
+
+- **Executor: HD Externo.** O proprietário autorizou remover as nove árvores recriáveis inventariadas em `b350a8c3`, desde que o backup já esteja no HD Externo. Confirmar a cópia externa e sua integridade antes de remover, e reconfirmar que cada árvore está fora de uso e pode ser recriada. Se a condição do backup não puder ser comprovada, manter os arquivos.
+- Escopo: as quatro árvores de dependências e as cinco árvores de dependências, cache e Chromium desse checkpoint. Preservar backups, volumes, arquivos de retorno e o par EMP03. Após a limpeza, medir a margem real, gerar e restaurar um backup novo e confirmar a cópia externa antes de instalar `73a38f00`. Registrar os recibos conforme o procedimento abaixo.
+- Nuvem publicou este repasse pelo GitHub. A execução na VPS e o recibo continuam a cargo do HD Externo.
+
 ## HML: pacote 73a38f00 recebido, instalacao bloqueada pelo backup
 
 - **Recibo de instalação a preencher pelo HD Externo:** após decisão explícita sobre a limpeza, registrar espaço em bytes antes/depois no filesystem do backup, tamanho do banco, piso efetivo e margem. Registrar ID e SHA do backup novo, resultado da restauração e ACK externo. Se a reserva falhar, manter a HML atual. Com gates cumpridos, registrar hash do pacote, SHA de retorno `a8de719c`, SHA de API/web após a instalação e resultado do aceite Dashboard → Relatórios nos três contextos.
