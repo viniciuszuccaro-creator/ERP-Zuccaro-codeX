@@ -1,3 +1,8 @@
+## HML: aceite do periodo em Dashboard e Relatorios
+
+- Codex Empresa, base 41964f3f. Em 73a38f00, login real confirmado e caminho pelo indicador Pedidos no Periodo validado em Grupo CPA, CPA e 3Z. Relatorios exibiu filtro sincronizado e datas 01/01/2026 a 01/12/2026; ao voltar pelo navegador, Dashboard manteve Este Ano e o contexto selecionado nos tres casos. Sem rollback. Indicador de Pedidos exibiu Indisponivel/Erro de consulta na CPA; o teste de navegacao nao certifica os dados do indicador nem o fluxo Comercial.
+- Diagnostico separado Tabela 001: consulta somente leitura achou as tres relacoes de Precos e registro 013 em public, mas nenhum no schema HML; papel efetivo configurado nao tem SELECT em public.tabelas_preco. Nao usar fallback para public. Proximo: ensaiar migration 013 e ACL/RLS minima no clone com a API e preservar a prova da sessao de Casa. Sem DDL, grants, carga ou impacto operacional.
+
 ## HML: 73a38f00 em servico, aceite autenticado pendente
 
 - Codex Empresa, base 2b81c109. Precheck e publicacao somente API/web passaram com backup 5769b0e7 restaurado e ACK externo, 2.240 arquivos conferidos, executor privado SHA 382548d8 e retorno a8de719c preservado em dois containers parados. HTTP externo confirmou API/web 73a38f00 e health ok. Sem ajuste de acesso, DDL ou carga.
