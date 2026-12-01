@@ -1,3 +1,8 @@
+## Nuvem — cliente HTTP de Tabelas de Preço
+
+- PR #609. O cliente HTTP expõe listagem paginada, detalhe, itens, criação e edição conjunta no contrato oficial. Exige Empresa na sessão, reaproveita o transporte autenticado e rejeita resposta após mudança de contexto detectada. Os testes HTTP de Preços e Fornecedores passaram em 45/45.
+- O formulário legado usa campos sem correspondência direta na API, incluindo tipo, custo, margem e desconto por item. A API exige ID da unidade de medida. Nuvem mantém a ligação do formulário como próximo recorte, com mapeamento explícito desses campos e leitura paginada. A fonte da 001 continua em verificação.
+
 ## Nuvem — edição conjunta de Tabela de Preço
 
 - A API aceita inclusão, atualização de preço e inativação explícita de itens junto com a edição do cabeçalho. Reutiliza as permissões, o escopo e a auditoria existentes. O modo sem armazenamento transacional rejeita o comando conjunto antes de gravar.
