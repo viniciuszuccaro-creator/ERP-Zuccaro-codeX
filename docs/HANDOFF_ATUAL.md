@@ -1,3 +1,8 @@
+## Nuvem — inventário da Documentação Base44
+
+- Nuvem conferiu `/Documentacao` em `2d8afca3`. A página se identifica como V22.1 e tem quatro abas. O dossiê mapeia os assuntos e as referências atuais, com critério de aceite pelo perfil do módulo Sistema. Publicação e aparência da versão azul ainda dependem de evidência.
+- A integração permanece em `41964f3f`. A nova tentativa de conectar ao navegador falhou antes de alcançar a sessão autenticada. Aceite HML pendente.
+
 ## Nuvem — conferência do lote de Fornecedores
 
 - A integração remota está em `41964f3f`, que registra a inspeção do destino pelo HD Externo. O manifesto privado `4905483e` contém 789 registros candidatos e segue sem liberação para execução. A leitura da Empresa confirmou que o destino ainda não contém fornecedores.

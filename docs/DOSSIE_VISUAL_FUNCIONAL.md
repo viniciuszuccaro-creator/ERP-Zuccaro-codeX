@@ -52,6 +52,19 @@ O menu de referência aplica direito de visualização quando o item é associad
 
 Dashboard Corporativo e Chatbot de Atendimento aparecem no menu atual e estão ausentes do menu da referência examinada.
 
+### Documentação na referência Base44 V22.1
+
+A [página de referência](https://github.com/viniciuszuccaro-creator/erp-integra-novo/blob/2d8afca3aadaa0488d9bdba1822004956d478345/src/pages/Documentacao.jsx) se identifica como V22.1. O [menu Base44](https://github.com/viniciuszuccaro-creator/erp-integra-novo/blob/2d8afca3aadaa0488d9bdba1822004956d478345/src/Layout.jsx) associa a entrada ao módulo Sistema. O conteúdo abaixo foi conferido no código. Data da publicação, captura e perfil efetivo ainda precisam de evidência.
+
+| Aba em /Documentacao | Consulta da equipe | Referência atual para conciliar |
+| --- | --- | --- |
+| Visão Geral | Consultar a arquitetura e a organização do ERP | [README](../README.md) e [plano de entrada em produção](../PLANO_GO_LIVE.md). |
+| Padrões Técnicos | Consultar padrões técnicos, regras de contexto e acesso | [Regras do repositório](../AGENTS.md) e [plano de entrada em produção](../PLANO_GO_LIVE.md). |
+| Cadastros | Consultar os blocos e as entidades do cadastro mestre | [Matriz de Cadastros](ERP_RUNTIME_02_CADASTROS_MATRIX.md). |
+| Roadmap v4.0 | Consultar o histórico do roadmap e o backlog | [Plano de melhoria](../PLANO_MELHORIA_ERP_ZUCCARO.md) e [STATUS](../STATUS_DO_PROJETO.md). |
+
+A causa da ausência da rota dedicada permanece sem comprovação. O aceite deve verificar se a equipe consegue consultar os quatro assuntos a partir do ERP com o perfil autorizado, sem expor documentação restrita a outros perfis. Comparar os tópicos do Base44 com as referências atuais antes de decidir o que incorporar.
+
 ## Inventário do menu
 
 Origens azul e Base44 e visibilidade autenticada em HML pendentes por item. As rotas abaixo foram confirmadas no código da integração. O menu aplica o direito de visualização do módulo quando há mapeamento em titleToModule. Conferir perfil, Grupo, Empresa, flags e filtros na execução.
