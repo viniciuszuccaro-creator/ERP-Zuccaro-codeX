@@ -1,3 +1,9 @@
+## Nuvem — verificação do pacote API/web da PR #609
+
+- Nuvem gerou o pacote local de `59ad091930c07d848f715c54b4838f9c557a2efb` pelo empacotador oficial e recalculou os hashes de 2.240 arquivos, 18.135.670 bytes. SHA-256 do inventário: `a05eedbd530d82529461f43d006068c7cda08c69787359b9c268eec0b1949f9a`. Marcador web confirma o mesmo SHA para API e web.
+- O pacote padrão não habilita as opções de Preços. Serve à verificação de empacotamento. CI do SHA ainda em execução na consulta, com A1 e composição aprovados. HML segue em `73a38f00`.
+- HD Externo mantém o ensaio autenticado com schema e permissões do clone, último recibo `2f3eee8e`. Nuvem mantém o fechamento da PR #609 e o empacotamento com a configuração de Preços após essa evidência.
+
 ## Nuvem — recibo de Relatórios e reprodução da gravação parcial em Preços
 
 - Recibo da Empresa `6a74ad36`: em `73a38f00`, o período Este Ano (01/01/2026 a 01/12/2026) e o contexto foram preservados em Dashboard → Relatórios → Dashboard nos três contextos. O indicador de Pedidos exibiu indisponibilidade em CPA. Estado: navegação aceita; totais e fluxo Comercial pendentes. Promoção final aguarda decisão do proprietário.
