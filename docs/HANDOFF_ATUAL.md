@@ -1,3 +1,8 @@
+## Financeiro: carteira a receber separada do historico de Fornecedores
+
+- Codex Empresa, base 8fe2d620: SHA ba29c9c8 do pacote privado de Fornecedores conferido na VPS. Ele registra 12.514 baixas historicas incluidas, 107 excluidas, 14 lotes ensaiados no clone, zero escritas HML e executable=false. A rota de leitura existente e exclusiva de historico de baixas de Fornecedores. Corrige a classificacao do recorte de 12.621 na nota anterior de Contas a Receber: nao e carteira de Clientes, pagamento confirmado ou saldo.
+- Contas a Receber: nenhum relatorio nativo com data de corte localizado nas pastas consultadas. Proximo insumo: export oficial de carteira da copia isolada, com Empresa, titulo, parcela, modalidade, vencimento, baixas, estornos e saldo; conciliar cartoes e duplicatas antes de somar. Nenhum valor de saldo declarado, novo ensaio, carga ou alteracao na HML.
+
 ## Obras: diferencial de transporte e recorte historico
 
 - Codex Empresa, base 695a34c9: VirtualBox usa NEM/WHP; teste isolado com PIIX3, 2 vCPUs, Secure Boot e vTPM reproduziu ultima marca DXE_AP e tela 0x0 aos 42 s. VM desligada e ICH9 restaurado. QEMU Windows existente rejeita -tpmdev; sem VMMS/cmdlets Hyper-V disponiveis nesta sessao. Nao alterar protecoes do host. Proximo: executor Windows isolado com TPM 2.0 e Secure Boot confirmados ou export oficial de instalacao isolada existente. Nenhum original conectado, export ou carga.
