@@ -320,3 +320,5 @@ No export parcial de Produtos, os 828 IDs referenciam Setor e Grupo de Produto e
 Unidade principal é UN nos 828 Produtos e corresponde a uma única sigla sem Grupo no export. No campo unidade_medida, 802 linhas correspondem a siglas sem Grupo e 26 não encontram correspondência (24 CX e 2 M2). Verificar visibilidade oficial das unidades e finalidade de cada campo antes da conciliação.
 
 Nos nove pares com código repetido, quatro coincidem em todos os campos após excluir ID e metadados de criação e atualização. Nos outros cinco, só varia estoque_disponivel. A conciliação precisa preservar referências por ID e verificar movimentos oficiais antes de decidir sobre os pares.
+
+A busca literal nos três exports e dois snapshots, fora de Produto e Cliente, retornou zero referências aos 18 IDs e aos nove códigos em campos de código ou produto. O resultado se limita à cobertura dos arquivos. A conferência no destino e nos itens de Preços do recorte privado continua pendente.

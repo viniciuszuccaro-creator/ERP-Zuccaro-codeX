@@ -1,3 +1,8 @@
+## Nuvem — referências aos Produtos de código repetido
+
+- Nos três exports e dois snapshots locais, a busca de valores exatos em entidades fora de Produto e Cliente não encontrou referências aos 18 IDs, nem aos nove códigos em campos de código ou produto. A cobertura tem lacunas, inclusive em itens de Preço.
+- HD Externo ainda precisa cruzar referências e movimentos no destino autenticado e no recorte privado. A Nuvem mantém os pares pendentes. HML web ainda informa `73a38f00`, e a integração segue em `42c1746e` sem recibo de instalação.
+
 ## Nuvem — nove códigos repetidos de Produtos
 
 - Os nove pares do export parcial coincidem em nome, descrição, Grupo, Setor, unidade e escopo. Excluídos ID e metadados de criação e atualização, quatro pares são idênticos. Nos outros cinco, a única diferença é `estoque_disponivel`.
