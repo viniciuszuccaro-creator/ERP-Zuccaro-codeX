@@ -1,3 +1,9 @@
+## Nuvem — conferência do lote de Fornecedores
+
+- A integração remota está em `41964f3f`, que registra a inspeção do destino pelo HD Externo. O manifesto privado `4905483e` contém 789 registros candidatos e segue sem liberação para execução. A leitura da Empresa confirmou que o destino ainda não contém fornecedores.
+- Nuvem conferiu 23/23 testes locais de cadastro mestre, preservação do roteamento e leitura autenticada de Fornecedor, incluindo descarte de resultados após mudança de escopo. Essa evidência cobre o código, sem homologar a carga. HD Externo mantém a execução privada. A decisão pendente é compartilhar o cadastro no Grupo CPA com as Empresas autorizadas, preservando a ausência de Empresa de origem.
+- O manifesto público da HML reconfirmou API e web em `73a38f00`. PR #601 permanece em `11c22887`. O controle remoto do navegador voltou a falhar antes de acessar a sessão autenticada.
+
 ## Nuvem — período de Dashboard em Relatórios
 
 - Responsável pela validação: Codex Nuvem. A árvore de `src` e `tests` é idêntica à do SHA HML `73a38f00`. A suíte `node --test tests/dashboard-overhaul-contracts.test.js` passou em 25/25. A leitura do código confirmou que as abas Vendas e Financeiro também inicializam seus próprios filtros com os parâmetros da URL e aplicam o intervalo aos registros.
