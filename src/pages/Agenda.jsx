@@ -81,7 +81,7 @@ function Agenda() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
-  const { filterInContext, carimbarContexto, updateInContext, empresaAtual } = useContextoVisual();
+  const { filterInContext, carimbarContexto, updateInContext, empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();
 
   const [eventoForm, setEventoForm] = useState({
     titulo: "",
@@ -107,8 +107,11 @@ function Agenda() {
     notificar_whatsapp: false // New field
   });
 
+  const queryScope = [contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
+
   const { data: eventos = [] } = useQuery({
-    queryKey: ['eventos', empresaAtual?.id],
+    queryKey: ['eventos', ...queryScope],
+    enabled: contextoValido,
     queryFn: () => filterInContext('Evento', {}, '-data_inicio'),
   });
 
@@ -118,12 +121,14 @@ function Agenda() {
   });
 
   const { data: clientes = [] } = useQuery({
-    queryKey: ['clientes', empresaAtual?.id],
+    queryKey: ['clientes', ...queryScope],
+    enabled: contextoValido,
     queryFn: () => filterInContext('Cliente', {}, '-created_date'),
   });
 
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos', empresaAtual?.id],
+    queryKey: ['pedidos', ...queryScope],
+    enabled: contextoValido,
     queryFn: () => filterInContext('Pedido', {}, '-data_pedido'),
   });
 
