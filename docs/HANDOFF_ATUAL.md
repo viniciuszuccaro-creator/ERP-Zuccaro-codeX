@@ -1,3 +1,9 @@
+## Nuvem — abertura de Cadastros em Chromium
+
+- Candidata `72df3aec`: a prova montada `cadastros-abertura-mounted.test.js` passou em Chromium com zero consultas de lista e de contagem antes da seleção. Menu levou 163,4 ms e a sondagem da página 75,9 ms nesta execução com sessão sintética. Os valores não medem a HML nem a reabertura.
+- Nuvem preserva a candidata para comparação dos patches privados. HD Externo verifica a rota autenticada completa, cache frio/quente e troca Grupo CPA → CPA → 3Z assim que o recorte estiver publicado.
+- Runs `46724827034` e `46724304388` seguiam em execução; o Dashboard ainda não listava artefato e o backend da Agenda estava pendente.
+
 ## Nuvem — ensaio de integração da Agenda com o Dashboard
 
 - PR #612, `1d12ae34`, combinada localmente com `44df2665`: merge sem conflito e 36/36 testes focados em Agenda e contratos de interface, incluindo o Dashboard. Frontend, A1 e composição passaram no run `46724304388`; backend ainda rodava na consulta.
