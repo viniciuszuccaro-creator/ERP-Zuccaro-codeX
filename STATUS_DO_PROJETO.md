@@ -1,3 +1,8 @@
+## Nuvem — verificação financeira isolada
+
+- Backend equivalente à integração `375667e7`. Nuvem executou cinco suítes focadas em parcelamento de faturamento, consolidação, movimentos e leitura de títulos do Pedido: 35/35, sem skips. Cobertura: precisão e conservação de centavos, replay de lançamento/conciliação, auditoria, revogação de acesso e isolamento entre Empresas e Grupos. São verificações separadas da jornada completa autenticada.
+- Próximo: executar o roteiro de aceite da Comercial 360 em HML com dados sintéticos após conciliar a candidata. Os patches privados continuam sem recepção na Nuvem. Nenhum faturamento operacional ou deploy.
+
 ## Nuvem — composição de Comercial e Expedição em banco isolado
 
 - Backend equivalente à integração `8e6cd66e`. Nuvem executou quatro testes da composição em PGlite e um em PostgreSQL 16 descartável, 5/5, sem skips. As migrations comerciais foram buscadas pelos SHAs fixados no CI. A composição confirmou as migrations 025–044, incluindo a trava 026, e o ensaio persistido cobriu Cliente → Orçamento → Pedido → Expedição, rollback, replay, parcial, devolução e cancelamento.

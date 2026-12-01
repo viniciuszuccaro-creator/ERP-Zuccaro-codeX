@@ -47,3 +47,11 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+### Roteiro financeiro da homologação HML
+
+1. Registrar SHA servido, perfil e Empresa ativa. Repetir com pedidos sintéticos de revenda e produção em CPA e 3Z. Conferir que os canais de emissão e cobrança reais estão desligados antes de iniciar.
+2. Da fila Comercial 360, seguir Cliente → Orçamento → Pedido → aprovação → estoque ou produção → expedição → faturamento de teste. Registrar identificadores sintéticos e confirmar a Empresa responsável em cada etapa.
+3. No detalhe do Pedido, confrontar valor e parcelas com Contas a Receber. Fazer baixa parcial. Recarregar e confirmar valor recebido, saldo e histórico. Repetir a mesma operação com a mesma referência e confirmar um único movimento e saldo inalterado.
+4. Quitar o restante com nova referência. Reabrir em sessão nova e conferir saldo zero confirmado, título quitado e dois movimentos distintos. Conferir os eventos de auditoria e a recusa de leitura e de baixa com perfil restrito ou Empresa diferente.
+5. Registrar por caso evidências de interface e API, resultado e impedimento. Os ensaios locais de composição, títulos e movimentos cobrem essas partes separadamente. O aceite depende da execução encadeada no SHA servido.
