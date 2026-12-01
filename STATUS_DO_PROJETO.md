@@ -1,3 +1,8 @@
+## Nuvem — período do Dashboard em Relatórios
+
+- [PR #606](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/606), SHA `7324fd42`: Relatórios inicializa o intervalo do link do Dashboard e preserva a Empresa e o Grupo da sessão. Intervalos inválidos usam o padrão anterior. 66 testes focados passaram, incluindo a montagem e os contratos existentes.
+- Próximo: confirmar CI e revisão da candidata, depois homologar ida e volta em HML. Sem deploy. Patch privado da PR #601 permanece em trilha própria.
+
 ## Nuvem — Dashboard Base44 e filtros dos relatórios
 
 - Na integração `db6d4691`, 35/35 testes focados de Dashboard passaram, sem skips. A comparação com Base44 `2d8afca3` mostrou que o Dashboard atual envia datas/período nos links, mas Relatórios inicializa datas padrão. O dossiê registra o ponto exato e o aceite proposto.
