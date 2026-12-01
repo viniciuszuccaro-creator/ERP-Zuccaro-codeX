@@ -93,11 +93,17 @@ No quadro, “presente” significa declarado no menu do código de `73a38f00`, 
 | Sistema | Administração · /AdministracaoSistema?tab=integracoes | Configurar integrações e administração; Sistema; presente nas duas referências | Conferir abas, permissões granulares, flags e contagem de integrações visíveis. |
 | Sistema | Documentação · /Documentacao | Consultar guias do ERP; Sistema na referência | Quatro abas no código Base44. Rota e entrada dedicadas ausentes no código HML. Causa e acesso autenticado pendentes. |
 
+### Primeira verificação autenticada da HML
+
+No recibo `9bd9cbc0`, o HD Externo confirmou perfil exibido Proprietário, versão `73a38f00` e seletor Grupo CPA, CPA e 3Z. No Dashboard em Grupo CPA e período Este Ano, de 01/01 a 01/12/2026, a interface exibiu 15.972 Clientes, Produtos 0 e Pedidos 0 oficial. Somente Pedidos tem confirmação de zero oficial no recibo. O relato Base44 de 893 Produtos, documentado em 20/04/2026, ainda exige equivalência de fonte, filtro, corte e contexto antes de calcular diferença. Permanecem a conferir os totais por Empresa e o perfil restrito. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/9bd9cbc0)
+
 ### Primeira duplicação confirmada — entrada Tabelas de Preço
 
 Em `73a38f00`, Comercial oferece uma janela “Tabelas de Preço” descrita como gestão. Seu componente `TabelasPrecoTab` exibe orientação e um link para `/Cadastros`. O cadastro efetivo está em **Cadastros Gerais → Produtos & Serviços → Tabelas de Preço**, no `Bloco2Produtos`, com grade e `TabelaPrecoFormCompleto`. É uma duplicação de navegação. A consulta de preço em Orçamentos e Pedidos continua pertencendo ao fluxo comercial.
 
 Proposta da Nuvem: manter a gestão oficial em Cadastros, aproveitar a PR #609 para o contrato HTTP e encaminhar o atalho antigo à entidade específica, conservando permissões, filtros, IDs e o código 001. Antes de retirar a janela redundante, provar que o atalho antigo abre a mesma grade no contexto autorizado e que a seleção de preço nos documentos permanece funcional. Com perfil sem acesso, verificar que nem o menu nem o atalho dispararam consultas da entidade. Em CPA e 3Z, validar busca por 001, página seguinte, troca de contexto e reabertura. A origem e o vínculo da tabela real continuam pendentes. [PR #609](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/609)
+
+Primeiro recorte implementado: retirada da consulta automática de Preços na abertura de Comercial. A janela de orientação não consumia seu resultado. O atalho existente segue para Cadastros e os seletores comerciais mantêm suas consultas próprias. Quinze testes locais passaram; resta validar o atalho direto com autorização na entidade. [Commit](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/c71eeb61)
 
 ## Primeira melhoria validada localmente
 
