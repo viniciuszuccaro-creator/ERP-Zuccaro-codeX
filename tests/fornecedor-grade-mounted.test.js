@@ -50,7 +50,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
       get:async id=>({id,codigo:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
       update:async (id,body)=>{window.savedPrice={id,...body};},
-      listItens:async (id,{offset})=>({data:[{id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:window.savedPrice?.itens?.atualizar?.[0]?.preco || '19.00'}],meta:{hasMore:offset===0}}),
+      listItens:async (id,{offset})=>{
+        const first={id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:window.savedPrice?.itens?.atualizar?.[0]?.preco || '19.00'};
+        const extra={...first,id:'extra',produto_descricao:'produto-inativar'};
+        return {data:offset===0&&!window.savedPrice?.itens?.inativar?.includes('extra')?[first,extra]:[first],meta:{hasMore:offset===0}};
+      },
       list:async ({offset,search},{signal})=>{
         if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
         return {data:[{id:'price',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
@@ -111,9 +115,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         const dialog=document.querySelector('[role="dialog"]');
         dialog.querySelector('[name="nome"]').value='Tabela atualizada';
         dialog.querySelector('[aria-label="Preço de produto-0"]').value='21,500001';
+        dialog.querySelector('[aria-label="Inativar produto-inativar"]').click();
         dialog.querySelector('[type="submit"]').click();
         await wait(()=>dialog.textContent.includes('Alterações salvas.')&&dialog.textContent.includes('Tabela atualizada'));
         if(window.savedPrice?.itens?.atualizar?.[0]?.preco!=='21.500001')throw Error('PRICE_DELTA_NOT_SENT');
+        if(window.savedPrice?.itens?.inativar?.[0]!=='extra'||dialog.textContent.includes('produto-inativar'))throw Error('PRICE_INACTIVATION_NOT_CONFIRMED');
         detailNext.click();
         await wait(()=>document.body.textContent.includes('produto-20'));
 

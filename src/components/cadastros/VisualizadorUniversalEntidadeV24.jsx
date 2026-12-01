@@ -385,17 +385,19 @@ export default function VisualizadorUniversalEntidadeV24({
     if (!canSavePriceDetail || !detail || priceDetailQuery.isError || priceDetailQuery.isFetching || priceSaveLock.current) return;
     const fields = new FormData(event.currentTarget);
     const nome = String(fields.get('nome') ?? '').trim();
+    const inativar = fields.getAll('inativar');
     const atualizar = detail.items.flatMap(item => {
+      if (inativar.includes(item.id)) return [];
       const preco = String(fields.get(item.id) ?? '').trim().replace(',', '.');
       return preco === String(item.preco) ? [] : [{ id: item.id, preco }];
     });
-    if (nome === detail.header.nome && !atualizar.length) return;
+    if (nome === detail.header.nome && !atualizar.length && !inativar.length) return;
     const body = {
       ...(nome !== detail.header.nome ? { nome } : {}),
-      ...(atualizar.length ? { itens: { atualizar } } : {}),
+      ...(atualizar.length || inativar.length ? { itens: { atualizar, inativar } } : {}),
     };
     priceSaveLock.current = true;
-    setPriceSave({ key: priceEditKey, pending: true });
+    setPriceSave({ key: priceEditKey, pending: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined });
     try {
       assertSupplierScope();
       const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
@@ -404,9 +406,9 @@ export default function VisualizadorUniversalEntidadeV24({
         queryClient.invalidateQueries({ queryKey: ['tabela-preco-http-detalhe', supplierScope, detail.header.id] }),
         queryClient.invalidateQueries({ queryKey: ['viz-v33', ENTITY] }),
       ]);
-      setPriceSave({ key: priceEditKey, message: 'Alterações salvas.' });
+      setPriceSave({ key: priceEditKey, savedAt: Date.now(), message: 'Alterações salvas.' });
     } catch (error) {
-      setPriceSave({ key: priceEditKey, error: true, message: error?.status === 403
+      setPriceSave({ key: priceEditKey, error: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined, message: error?.status === 403
         ? 'Seu perfil não tem permissão para salvar estas alterações.'
         : 'Não foi possível confirmar a gravação. Confira a tabela antes de tentar novamente.' });
     } finally {
@@ -1726,7 +1728,7 @@ export default function VisualizadorUniversalEntidadeV24({
             {priceDetailQuery.isPending && <p role="status">Carregando tabela e itens...</p>}
             {priceDetailQuery.isError && <p role="alert">Não foi possível consultar a tabela e seus itens.</p>}
             {!priceDetailQuery.isError && priceDetailQuery.data && (
-              <form className="space-y-3" key={priceEditKey} onSubmit={savePriceDetail}>
+              <form className="space-y-3" key={JSON.stringify([priceEditKey, priceSave?.key === priceEditKey && priceSave.savedAt])} onSubmit={savePriceDetail}>
                 <p className="font-semibold">{priceDetailQuery.data.header.codigo} · {priceDetailQuery.data.header.nome}</p>
                 {canSavePriceDetail && (
                   <label className="block text-sm">Nome
@@ -1739,7 +1741,7 @@ export default function VisualizadorUniversalEntidadeV24({
                 {priceDetailQuery.data.items.length === 0 ? <p>Nenhum item nesta página.</p> : (
                   <div className="max-h-64 overflow-auto">
                     <table className="w-full text-left text-sm">
-                      <thead><tr><th>Produto</th><th>Unidade</th><th>Preço (BRL)</th></tr></thead>
+                      <thead><tr><th>Produto</th><th>Unidade</th><th>Preço (BRL)</th>{canSavePriceDetail && <th>Inativar</th>}</tr></thead>
                       <tbody>{priceDetailQuery.data.items.map(item => (
                         <tr key={item.id} className="border-t">
                           <td className="break-all">{item.produto_descricao || item.produto_id}</td>
@@ -1749,6 +1751,12 @@ export default function VisualizadorUniversalEntidadeV24({
                               inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,6})?" required disabled={priceSaving}
                               defaultValue={item.preco} />
                           ) : item.preco}</td>
+                          {canSavePriceDetail && (
+                            <td className="text-center">
+                              <input type="checkbox" name="inativar" value={item.id} disabled={priceSaving}
+                                aria-label={`Inativar ${item.produto_descricao || item.produto_id}`} />
+                            </td>
+                          )}
                         </tr>
                       ))}</tbody>
                     </table>

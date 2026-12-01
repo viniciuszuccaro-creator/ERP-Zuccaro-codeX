@@ -1,3 +1,8 @@
+## Nuvem — inativação de itens pelo detalhe de Preços
+
+- PR #609. No modo de escrita oficial, o operador marca os itens a inativar e confirma junto com nome e preços no mesmo PATCH. Itens marcados não são enviados também para atualização. Após o salvamento, a tela relê a página de itens ativos.
+- Passaram 23 testes locais, incluindo a grade Chromium com alteração de nome, atualização de um preço e inativação de outro item no mesmo comando. A gravação na HML e a inclusão de itens pela interface seguem pendentes.
+
 ## Nuvem — edição pelo detalhe oficial de Preços
 
 - PR #609. Com leitura oficial e `VITE_ERP_HTTP_TABELA_PRECO_WRITE=true`, o detalhe permite editar o nome e o preço dos itens da página em um único PATCH. A API valida as permissões e a Empresa. O teste Chromium confirmou o envio conjunto, a preservação das seis casas decimais e a nova leitura do cabeçalho.
