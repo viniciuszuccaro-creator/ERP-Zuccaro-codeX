@@ -9,7 +9,7 @@ import { fixture } from './helpers/entityReadFixture.js';
 const grants = () => ({ Cadastros:{ Pessoas:['visualizar'] },Comercial:{ pedido:['visualizar'],Representantes:['visualizar','exportar','dados-pessoais','comissao'] },
   Relatorios:{ Personalizado:['visualizar','exportar','dados-pessoais'] } });
 const defer = () => { let resolve; const promise = new Promise(yes => { resolve=yes; }); return { promise,resolve }; };
-function mount(component = 'DashboardRepresentantes', mode = 'remote') {
+function mount(component = 'DashboardRepresentantes', mode = 'remote', search = '?tab=personalizado') {
   const f = fixture(grants()), backend = f.handler('entityListSorted');
   const state=[],effects=[],scheduled=[],memos=[],queries=[],downloads=[],calls=[],messages=[];
   const profile = { permissoes:f.state.permissions };
@@ -54,13 +54,14 @@ function mount(component = 'DashboardRepresentantes', mode = 'remote') {
       if (modules[id]) return modules[id];
       if (id==='./useSecureReport' || id==='@/components/relatorios/useSecureReport') return load('src/components/relatorios/useSecureReport.js');
       if (id.includes('entityGuardPolicy/entry')) return load('base44/functions/_lib/security/entityGuardPolicy/entry.ts');
+      if (id==='@/components/lib/dashboardKpiPolicy') return load('src/components/lib/dashboardKpiPolicy.js');
       if (id.startsWith('@/components/') || id==='lucide-react' || id==='recharts') return ui;
       throw new Error(`Unexpected import ${id}`);
     };
     new Function('exports','require','URL','Blob','document','window','localStorage',code)(exports,require,
       { createObjectURL:()=> 'blob:synthetic',revokeObjectURL:()=>{} },Blob,
       { createElement:()=>({ click(){ downloads.push(this.download); } }) },
-      { location:{ search:'?tab=personalizado' } },{ getItem:()=>null });
+      { location:{ search } },{ getItem:()=>null });
     return exports;
   }
   const file=component==='Relatorios'?'src/pages/Relatorios.jsx':`src/components/relatorios/${component}.jsx`;
@@ -95,6 +96,19 @@ test('348 real custom component generates selected report, navigates server page
 test('348 report routes restore initial tab before legacy queries and mount existing component',()=>{
   const h=mount('Relatorios');assert.ok(h.queries.filter(q=>q.queryKey[0]!=='perfil-acesso').every(q=>!q.enabled));
   h.find(node=>node.type?.lazy?.includes('RelatorioPersonalizado'));
+});
+test('Relatórios abre com período do Dashboard, mantendo o escopo da sessão',()=>{
+  const link='?tab=operacionais&origem=dashboard&periodo=trimestre&data_inicio=2026-07-01&data_fim=2026-09-30&group_id=other-group&empresa_id=other-company';
+  const report=mount('Relatorios','remote',link);
+  const control=report.find(node=>node.props?.filtros?.data_inicio && node.props?.setFiltros);
+  assert.deepEqual(control.props.filtros,{data_inicio:'2026-07-01',data_fim:'2026-09-30',periodo:'trimestre'});
+  const keys=JSON.stringify(report.queries.map(q=>q.queryKey));
+  assert.match(keys,/company-a/);
+  assert.doesNotMatch(keys,/other-group|other-company/);
+
+  const malformed=mount('Relatorios','remote',link.replace('2026-07-01','2026-09-31'));
+  const fallback=malformed.find(node=>node.props?.filtros?.data_inicio && node.props?.setFiltros);
+  assert.equal(fallback.props.filtros.periodo,'mes');
 });
 test('348 exact report grant required even when broad frontend permission returns true',()=>{
   const h=mount();h.profile.permissoes={ '*':['visualizar','exportar'] };h.render();
