@@ -1,3 +1,8 @@
+## Fornecedores: decisao de escopo antes da escrita
+
+- Codex Empresa, base 4399f7eb: manifesto privado 4905483e relido na VPS por SHA-256; estado review-required e executable=false. Contem 789 payloads e uma exclusao; os 271 historicos ficam fora. Reutilizar os recibos do ensaio anterior, sem nova transferencia ou carga.
+- Decisao pendente: aceitar cadastro compartilhado no Grupo CPA, com leitura nas Empresas autorizadas, sem imputar Empresa de origem. Depois fechar o perfil nominativo e o delta exato, revalidar backup restauravel e copia externa e solicitar autorizacao especifica de escrita na HML. Nenhuma mudanca de banco, acesso ou deploy nesta verificacao.
+
 ## Retomada local: Agendador, patches e Revenda
 
 - **Revenda, Codex Empresa, base 3dc33bc3:** conferidos os dois exports do HD em 03_STAGING: 33 classes, nenhuma com Grupo e Setor de destino preenchidos; 1.138 dependencias de materiais, nenhuma com Empresa de destino preenchida. Na VPS, o recibo catalog-crosswalk-review-r1 (SHA ec8d16a1) declara authoritativeLink=false e executable=false; o export nativo GruposMateriais (SHA 61f0919f) registra codigo, nome e situacao, sem Empresa ou IDs do ERP atual. Os 52 candidatos continuam em revisao. Proximo: localizar cadastro ou mapa oficial com IDs de origem e destino e escopo, antes de montar manifesto. Nenhuma transferencia, ensaio ou carga nesta verificacao.
