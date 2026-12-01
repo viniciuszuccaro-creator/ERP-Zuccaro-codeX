@@ -1,3 +1,8 @@
+## Nuvem — abertura do pacote em navegador isolado
+
+- Pacote original `73a38f00`, artefato 15488949393. O Chromium carregou a tela de login a partir de `/Dashboard` e `/Relatorios`, com HTTP 200 para as rotas e os recursos da web. Servidor local em loopback, sem sessão e com chamadas de API respondidas por simulador local que nega autenticação. A tentativa por dump de DOM expirou; a leitura direta do DOM via CDP conseguiu confirmar os dois formulários.
+- Esta prova verifica inicialização do build empacotado. A navegação autenticada Dashboard → Relatórios e a instalação ainda dependem do executor HML. A HML segue em `a8de719c`. Patches privados ausentes no workspace.
+
 ## Nuvem — pacote geral de Relatórios disponível para HML
 
 - O [run 46650741023](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46650741023) concluiu com sucesso em frontend, backend, A1, composição e empacotamento. O log confirma `HML_RUNTIME_PACKAGE_VERIFIED=73a38f0086faf14fe74c7763747fbe0d116b9d50`, incluindo correspondência do manifesto, da API e da web.
