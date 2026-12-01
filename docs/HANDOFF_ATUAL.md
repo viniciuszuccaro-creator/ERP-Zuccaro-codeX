@@ -1,3 +1,9 @@
+## Fornecedores: margem recuperada com limpeza autorizada
+
+- Codex HD Externo, base `2691830e`: proprietario autorizou remover apenas clone parado `cpa-fornecedor-32139f89` e volume `cpa-fornecedor-32139f89-pg`. Identidade, rede none, montagem exclusiva e recibo externo ao volume confirmados antes da remocao. Livre de 19.949.395.968 para 22.908.317.696 bytes (+2.958.921.728). Backups e recibos preservados.
+- Guarda HML e READ ONLY confirmaram 37 tabelas iguais ao backup `32139f89` restaurado e com ACK externo; tabela fornecedores ausente; ACL existente de sequencia/auditoria preservada. Nenhuma escrita, deploy ou mudanca operacional.
+- Sem carga nesta rodada: falta ligar o modo de escrita ao destino HML pinado e ao fechamento recuperavel; o executor de escrita testado permanece preso ao clone. Autorizacao `d92c451c`/`4905483e` mantida. Revalidar margem tecnica no ato.
+
 ## Fornecedores: reserva de disco bloqueia a gravacao
 
 - Codex HD Externo, base `0d3d2ef1`: VPS com 19.949.662.208 bytes livres; guarda exige mais de 21.743.271.936 bytes antes da margem adicional por tamanho. Deficit inicial de 1.793.609.728 bytes. Backup `32139f89` relido no HD, 47.902.720 bytes e SHA confirmados.
