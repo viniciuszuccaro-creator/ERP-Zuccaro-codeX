@@ -1,3 +1,9 @@
+## Fornecedores: conexao HML e fechamento SQL conferidos
+
+- Codex HD Externo, base `9bd9cbc0`: login do papel efetivo pelo socket privado da API conectou em somente leitura ao banco/schema HML pinados, sem super/BYPASSRLS. Nenhuma credencial exposta.
+- Clone `32139f89`: remover as duas policies de escrita e revogar INSERT/UPDATE deixou SELECT e negou INSERT/UPDATE/DELETE ao papel restrito. Ensaio SQL revertido e container parado. Nao comprova fechamento atomico do perfil nominativo nem recuperacao apos falha do executor na HML.
+- Antes da carga autorizada `d92c451c` / `4905483e`, validar a orquestracao integrada de abertura, carga/retomada e fechamento de ACL mais perfil com CAS e auditoria, e revalidar backup e folga no ato. Nenhum delta, carga, deploy ou alteracao operacional.
+
 ## Integracao local: primeiro inventario V22 e HML
 
 - Codex HD Externo, base `73af9604`, 01/12/2026: no checkout em D:, `src/components/sistema/PROVA_FINAL_CONTAGEM_V22.md` tem ultimo commit `53f68341` de 20/04/2026; SHA-256 `8d5a6b1155143b2526df42b638fcf7d7d76105e6b4bff3a293e377980713bf44`. Relata teste Base44 com 893 produtos, sem prova do mesmo escopo/data da HML. Cinco imagens versionadas de Comercial continuam referencias, nao capturas autenticadas da V22 azul-claro. Falta captura/export com URL, revisao, perfil e filtro; proxima fonte: Casa ou acervo privado do Cursor. Nao inferir diferenca de carga a partir do relato.
