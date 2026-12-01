@@ -122,11 +122,36 @@ test('Dashboard Corporativo preserva zero de Produtos e rejeita contagem inváli
   assert.equal(found.length, 1);
   const query = found[0].properties.find(prop => prop.name?.getText() === 'queryFn').initializer.getText(tree);
   const run = count => evaluate(query, {
+    isHttpBackendMode: false,
     base44: { functions: { invoke: async () => ({ data: { count } }) } },
     estaNoGrupo: true,
     grupoAtual: { id: 'synthetic' },
-  })();
+  })({ signal: new AbortController().signal });
   assert.equal(await run(0), 0);
   assert.equal(await run(12), 12);
   for (const value of [null, undefined, '0', -1, 1.5]) await assert.rejects(run(value), /READ_COUNT_UNAVAILABLE/);
+  const session = { token: 'synthetic', actorId: 'actor', groupId: 'group', empresaId: 'CPA' };
+  let current = session;
+  let requests = 0;
+  const http = evaluate(query, {
+    isHttpBackendMode: true,
+    readErpHttpSession: () => current,
+    sessaoProdutos: session,
+    grupoProdutos: 'group',
+    empresaProdutos: 'CPA',
+    getHttpProdutoApi: () => ({
+      listCatalogPage: async options => {
+        requests += 1;
+        assert.equal(options.limit, 1);
+        assert.equal(options.offset, 0);
+        if (requests === 2) current = { ...session, empresaId: '3Z' };
+        return { meta: { total: 0 } };
+      },
+    }),
+  });
+  const options = { signal: new AbortController().signal };
+  assert.equal(await http(options), 0);
+  await assert.rejects(http(options), /CONTEXT_CHANGED/);
+  await assert.rejects(http(options), /CONTEXT_CHANGED/);
+  assert.equal(requests, 2);
 });

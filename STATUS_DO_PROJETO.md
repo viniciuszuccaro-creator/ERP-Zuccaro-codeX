@@ -1,3 +1,8 @@
+## Nuvem — contagem HTTP de Produtos no Dashboard Corporativo
+
+- No modo HTTP, o cartão de Produtos usa `meta.total` da primeira página do catálogo oficial, no contexto confirmado da sessão, e mostra indisponibilidade quando o filtro local exige outra Empresa. A troca de sessão/contexto muda a chave da consulta e respostas fora do contexto são descartadas. A contagem HTTP usa os produtos ativos do contrato do catálogo.
+- Suítes locais em 53/53, incluindo zero oficial sintético e descarte de resposta após troca de Empresa. A contagem de Clientes e os demais indicadores continuam em revisão. HD Externo: comparar o cartão com o catálogo oficial no mesmo escopo antes do aceite HML.
+
 ## Nuvem — contagens no Dashboard Corporativo
 
 - A contagem consolidada de Produtos preserva zero retornado pela fonte e exibe indisponibilidade se a consulta falhar ou devolver valor inválido. O cartão consolidado passa a dizer Produtos Cadastrados, pois a consulta não filtra ativos. Removida a consulta de Clientes cujo resultado não alimentava o cartão.

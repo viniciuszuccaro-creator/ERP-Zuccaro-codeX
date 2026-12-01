@@ -1,5 +1,8 @@
-import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import React, { useEffect, useState } from "react";
+import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
+import usePermissions from "@/components/lib/usePermissions";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,11 +47,32 @@ import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
 
 export default function DashboardCorporativo() {
-  const { grupoAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
+  const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
   
   const [periodoSelecionado, setPeriodoSelecionado] = useState("mes_atual");
   const [empresaSelecionada, setEmpresaSelecionada] = useState("todas");
   const [activeTab, setActiveTab] = useState("visao-geral");
+
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const [contextEpoch, setContextEpoch] = useState(0);
+  useEffect(() => {
+    if (!isHttpBackendMode) return;
+    const refresh = () => setContextEpoch(value => value + 1);
+    window.addEventListener(HTTP_CONTEXT_CHANGED, refresh);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, refresh);
+  }, []);
+
+  const sessaoProdutos = isHttpBackendMode ? readErpHttpSession() : null;
+  const grupoProdutos = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaProdutos = estaNoGrupo ? null : empresaAtual?.id || null;
+  const contextoProdutosConfirmado = Boolean(grupoProdutos && (estaNoGrupo || empresaProdutos)
+    && sessaoProdutos?.token && sessaoProdutos.actorId && sessaoProdutos.groupId === grupoProdutos
+    && (sessaoProdutos.empresaId || null) === empresaProdutos);
+  const podeConsultarProdutos = !isHttpBackendMode || (
+    isHttpProdutoEnabled && contextoProdutosConfirmado && !carregandoPermissoes
+    && hasPermission("Dashboard", ["Corporativo"], "visualizar")
+    && (empresaSelecionada === "todas" || empresaSelecionada === empresaProdutos)
+  );
 
   // Calcular datas baseado no período
   const getDateRange = () => {
@@ -113,13 +137,29 @@ export default function DashboardCorporativo() {
   });
 
   const { data: totalProdutos, isError: erroTotalProdutos, isPending: carregandoTotalProdutos } = useQuery({
-    queryKey: ['produtos-count-corp', grupoAtual?.id, estaNoGrupo],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('countEntities', {
-        entityName: 'Produto',
-        filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},
-      });
-      const count = response?.data?.count;
+    queryKey: ['produtos-count-corp', grupoProdutos, empresaProdutos, sessaoProdutos?.actorId,
+      central360SessionKey(sessaoProdutos?.token), contextEpoch],
+    enabled: podeConsultarProdutos,
+    queryFn: async ({ signal }) => {
+      const assertContext = () => {
+        const current = readErpHttpSession();
+        if (!current || signal.aborted || current.token !== sessaoProdutos?.token
+            || current.groupId !== grupoProdutos || current.actorId !== sessaoProdutos?.actorId
+            || (current.empresaId || null) !== empresaProdutos) throw new Error('CONTEXT_CHANGED');
+      };
+      let count;
+      if (isHttpBackendMode) {
+        assertContext();
+        const page = await getHttpProdutoApi().listCatalogPage({ limit: 1, offset: 0, signal });
+        assertContext();
+        count = page?.meta?.total;
+      } else {
+        const response = await base44.functions.invoke('countEntities', {
+          entityName: 'Produto',
+          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},
+        });
+        count = response?.data?.count;
+      }
       if (!Number.isSafeInteger(count) || count < 0) throw new Error('READ_COUNT_UNAVAILABLE');
       return count;
     },
@@ -197,12 +237,13 @@ export default function DashboardCorporativo() {
     return c.status === 'Ativo' && daEmpresa;
   }).length;
 
-  const produtosAtivos = empresaSelecionada === "todas" 
-    ? erroTotalProdutos ? null : totalProdutos
+  const usaContagemProdutos = isHttpBackendMode || empresaSelecionada === "todas";
+  const produtosAtivos = usaContagemProdutos
+    ? !podeConsultarProdutos || erroTotalProdutos ? null : totalProdutos
     : erroProdutos || produtos.length >= 9999
       ? null
       : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
-  const carregandoContagemProdutos = empresaSelecionada === "todas" ? carregandoTotalProdutos : carregandoProdutos;
+  const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;
 
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
@@ -662,7 +703,7 @@ export default function DashboardCorporativo() {
 
               <Card className="border-0 shadow-md">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-slate-600">{empresaSelecionada === "todas" ? "Produtos Cadastrados" : "Produtos Ativos"}</CardTitle>
+                  <CardTitle className="text-sm font-medium text-slate-600">{!isHttpBackendMode && empresaSelecionada === "todas" ? "Produtos Cadastrados" : "Produtos Ativos"}</CardTitle>
                   <Box className="w-5 h-5 text-indigo-600" />
                 </CardHeader>
                 <CardContent>
