@@ -1,3 +1,8 @@
+## Nuvem — escopo das unidades de Produtos Base44
+
+- Os 828 Produtos registram `UN` como unidade principal e encontram uma única sigla idêntica em UnidadeMedida sem Grupo. O campo unidade_medida tem 802 correspondências literais com cadastro sem Grupo. As 26 restantes usam `CX` (24) ou `M2` (2), sem correspondência mesmo após normalizar texto.
+- HD Externo confere se o catálogo oficial autoriza esses IDs no contexto de destino e qual campo representa a unidade de preço. A Nuvem mantém o resultado como correspondência de origem e não atribui ID ou Empresa. HML web em `73a38f00`, sem recibo de `42c1746e`.
+
 ## Nuvem — integridade de Produtos no export Base44
 
 - Os 828 Produtos têm IDs distintos e vínculos de Setor e Grupo de Produto confirmados no mesmo Grupo. São 819 códigos textuais distintos. Nove códigos aparecem duas vezes, envolvendo 18 registros.
