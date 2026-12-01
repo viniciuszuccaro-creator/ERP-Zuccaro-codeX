@@ -265,3 +265,5 @@ A candidata da PR #611 (`99683fca`) amplia a chave de cache das três listas da 
 #### Agenda e Google Calendar
 
 Na revisão HML `73a38f00`, `src/pages/Agenda.jsx` usa `ConfiguracaoSistema.list()[0].integracao_maps.ativa` para a indicação de sincronização. A ação espera dois segundos, monta um evento de exemplo e tenta gravá-lo como `Evento`. O próprio diálogo identifica o modo simulado. A página Agenda da referência Base44 `2d8afca3` não apresenta essa ação. Para conferir a HML com segurança, o HD Externo registra a presença e o estado do botão sem acioná-lo com dados reais. Uma validação de sincronização exige evidência de configuração própria, chamada ao Google Calendar, vínculo do evento externo e repetição sem duplicação, com calendário de teste.
+
+A PR #612 (`1c31dd70`) retira a demonstração da Agenda operacional. Após publicação, o aceite verifica a rota com Maps ligado e desligado e confirma a operação de compromissos sintéticos nos contextos autorizados.

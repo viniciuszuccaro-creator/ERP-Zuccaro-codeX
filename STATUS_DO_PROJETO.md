@@ -1,3 +1,9 @@
+## Nuvem — Agenda operacional e espaço da HML
+
+- PR #612 em rascunho, `1c31dd70`, base `2691830e`. Retira a ação simulada de Google Calendar e a indicação derivada da flag de Maps. Sete testes locais passaram. Nuvem revisará em sequência com a PR #611 e repetirá os testes no SHA combinado.
+- HD Externo confirma em HML, após publicação, que a Agenda mantém os compromissos e que Maps não apresenta estado de sincronização na rota.
+- Fornecedores: `2691830e` registra déficit inicial de 1.793.609.728 bytes. O executor identificou um volume descartável de ensaio, com 2.958.761.984 bytes medidos. Operação local permanece com o HD Externo, condicionada à autorização específica registrada no HANDOFF da integração e à nova medição.
+
 ## Nuvem — build da Agenda e verificação do Google Calendar
 
 - PR #611, SHA `99683fca`: build web local concluído. Checks do GitHub ainda em execução na consulta. Nuvem acompanha o CI antes da integração e o HD Externo mantém o aceite da rota na HML.
