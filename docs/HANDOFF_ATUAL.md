@@ -1,3 +1,8 @@
+## Nuvem — pacote geral oficial liberado para HML
+
+- CI aprovado para `42c1746e758931ade7c0dd96d7a46775300ea9f1`, run `46726238672`, incluindo verificação do manifesto e do inventário no job de pacote. Artefato `15531725732`; digest do ZIP do GitHub `30249fc57b6cec31b0a3403f645b989405d0a22a3c61ddb45fe3a5c0987a3550`. O download retornou 403 no ambiente Nuvem.
+- HD Externo é o executor. Baixar o artefato oficial pelo GitHub, verificar o tar contra o arquivo .sha256 interno e registrar seu hash, backup e retorno para `73a38f00`. Confirmar API e web em `42c1746e`, readiness, login e roteiro Dashboard/Agenda em Grupo CPA, CPA e 3Z. Recibos de instalação e aceite ainda pendentes.
+
 ## Nuvem — grades de Cadastros na candidata isolada
 
 - `72df3aec`: 3/3 testes montados em Chromium para Fornecedor, Produto e Cliente com leitura HTTP paginada. Prova sintética da candidata; o aceite autenticado da rota completa em Grupo CPA, CPA e 3Z segue com o HD Externo. Os patches privados continuam pendentes.
