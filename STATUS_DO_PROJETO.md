@@ -1,3 +1,8 @@
+## Baixas históricas — autorização vinculada ao executor
+
+- Nuvem publicou `2e485a0a`. O executor exige recibo com hash fixado e aprovação específica para modo, ator, Grupo, Empresa, destino físico, manifesto, backup e delta. Nove testes locais passaram. O código reutiliza o SQL de abertura e fechamento ensaiado pelo HD Externo em `890db599`.
+- Falta ensaiar executor, auditoria e SQL juntos no clone privado com o manifesto `e9af1359`. HD Externo é o executor privado. A aprovação de escrita ainda é pendente.
+
 ## Baixas históricas — políticas e fechamento de acesso
 
 - Nuvem publicou `26fc658f` na branch do executor HML. O gerador prepara SQL para tabela nova, limitado a Grupo, Empresa e SHA do manifesto. Em PGlite, papel restrito gravou no escopo, arquivou e repetiu sem mudança. Outra Empresa, outro manifesto, DELETE e edição do valor foram rejeitados. O fechamento retirou o acesso concedido à tabela.
