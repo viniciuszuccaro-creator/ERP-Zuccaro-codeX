@@ -319,6 +319,8 @@ O registro `src/pages.config.js` contém 23 páginas na referência `2d8afca3` e
 
 **Primeira equivalência comprovada no código:** `/Integracoes` e Administração → Integrações já compartilham o componente oficial. Manter a aba como entrada do menu e o endereço direto como atalho legado. Antes de qualquer redirecionamento, provar equivalência de acesso e estado inicial para quem possui apenas a permissão granular. HD Externo registra essa evidência autenticada. Nuvem decide sobre um redirecionamento somente após a contraprova.
 
+**Integrações, contraprova Nuvem:** os cinco testes existentes passaram na integração `a57a00b3`, cobrindo rota, menu e componente compartilhado. Em `1936c057`, a rota direta usa `Sistema / Integracoes / visualizar`. A aba usa `Sistema / Integrações / visualizar` dentro de Administração, que também aplica uma proteção de módulo. As regressões de código ainda deixam pendente a equivalência da decisão do guard com perfil granular em sessão autenticada. HD Externo compara rota direta e aba com o mesmo perfil e Empresa, repete com perfil sem acesso e registra a aba inicial e o resultado dos guards. Preservar o atalho direto durante a validação. A regra para novas propostas está em `AGENTS.md`, seção 1.1.
+
 ## Contas a Receber: origem e destino ainda separados
 
 - HD Externo cruzou em READ ONLY os centros `CC001` e `CC011` pelo mapa privado `f8a47412` (ID nativo, Empresa de origem e destino e codigo literal). Ambos aparecem uma vez na Empresa mapeada, ativos e com identidade conciliada. O recibo `6dc16eeb` nao informa conta contabil padrao para nenhum. Confirma cadastro de centro, nao parametrizacao da venda; CC011 segue fora e a conta 3.1.01 permanece apenas no Grupo. Nenhuma escrita.
