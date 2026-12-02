@@ -1,3 +1,9 @@
+## Nuvem — recibo do resumo não zero de Pedidos
+
+- O recibo `4eff63af` confirma o ensaio HTTP autenticado no clone restaurado de `4a10a720`, runtime `73a38f00`, Auth sintético e papéis restritos. Uma linha por Empresa, valores 1 e 2 nas respectivas consultas e Grupo autorizado com duas linhas e total 3. Grupo alheio 403 e anônimo 401. O cenário com as duas Empresas já tem prova no clone.
+- Em HML, o recibo de Pedidos ainda cobre zero oficial. Aceite transacional de Comercial 360 e comparação Dashboard/Relatórios com registros sintéticos na versão efetivamente servida permanecem com o HD Externo. O marcador web ainda informa `73a38f00`.
+- PR #614: CI `46851876441` em execução na consulta.
+
 ## Nuvem — cópia verificada do artefato oficial
 
 - A Nuvem preservou uma cópia byte a byte do artefato oficial `15531725732` na área compartilhada, em `/workspace/shared/downloads/github-actions-artifact-15531725732.zip`. O SHA-256 da cópia confere com o digest do GitHub. O link do run segue como referência para o HD Externo se a área da Nuvem não estiver montada na Empresa.
