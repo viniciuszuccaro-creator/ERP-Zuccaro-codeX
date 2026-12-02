@@ -1,5 +1,8 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- Nuvem reconfirmou por HTTPS público: `/health` respondeu `ok` com API `1936c057`; o marcador da web apresenta o mesmo SHA para API e web. Esse é o ponto de retorno a reconfirmar antes de eventual troca. No run `46910869782`, A1 e composição passaram, frontend e backend ainda rodavam, sem artefato.
+- Após conferência do pacote, o HD Externo verifica com login real a seleção de Entidade antes das consultas, Fornecedores em leitura (nome, código, página 2, detalhe e troca Grupo CPA → CPA → 3Z), o cartão de Preços em Comercial e a navegação até Cadastros. Registrar SHA servido e aceite separadamente.
+
 - Candidata `787ebae3edf2744ff6a0405f8f1543e268bd1ddc`: [run 46910869782](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46910869782), ainda sem artefato na consulta. Nuvem reexecutou 10 testes HTTP de Fornecedor em PGlite sintético nesse SHA, todos aprovados. As empresas autorizadas consultaram o fornecedor compartilhado sem adquirir escrita, e a revogação bloqueou leituras seguintes. Falta conferir manifesto, hashes e aceite com login real.
 
 - CI do merge `748458db` disparado no run `46910525533`; A1 aprovado na primeira consulta, sem artefato disponível. O merge não traz o trailer que habilita a consulta de Fornecedores. O pacote desse run, se gerado, não atende à configuração da candidata geral.
