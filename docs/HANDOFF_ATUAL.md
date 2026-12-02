@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- **Preços históricos, próxima ação da Nuvem:** a referência de protótipo `adaccaf5` consta no dossiê, mas o objeto Git está ausente nos clones disponíveis e a consulta de commit do GitHub retornou HTTP 422. Localizar a revisão publicada ou reconstruir o recorte a partir do contrato canônico. No clone sintético, provar paginação, recusa fora da Empresa autorizada e preço do pedido idêntico antes e depois da leitura. Recibos de vínculo e ACL: `907e11c2` e `25f1bd7f`.
+
 - **Preços históricos, HD Externo:** manifesto `0e1f390e` relido por SHA e cruzado em transação READ ONLY com o PostgreSQL restaurado, sem rede. Oito de oito chaves tiveram correspondência única: Empresa histórica no Grupo do Produto ativo por código literal, Unidade oficial do próprio Produto com sigla literal e escopo compatível. Mapa privado por evento SHA-256 `aeaefa7b16697bed6614777697ec5f346959f5a592baa9b78b2fc8d60fefb113`. Clone desligado. Nuvem: usar o contrato histórico para ensaiar HTTP, isolamento e ausência de efeito sobre preço de pedido; HD Externo: usar o mapa no ensaio autorizado. Sem escrita em HML, carga ou alteração de preço vigente.
 
 - Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. Lint dos arquivos alterados, typecheck e build web também passaram. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
