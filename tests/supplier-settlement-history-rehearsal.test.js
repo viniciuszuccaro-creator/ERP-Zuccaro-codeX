@@ -75,3 +75,50 @@ test('authorizes and audits changed batches, but not replay or conflict', async 
   await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)({ mode: 'apply' }), /HISTORY_CONFLICT_OR_ARCHIVED/);
   assert.deepEqual(conflict.calls, ['apply', 'insert']);
 });
+
+test('resumes committed rows by source identity and confines writes to supplier history', async () => {
+  const { input } = fixture();
+  const manifest = JSON.parse(input.bytes);
+  manifest.rows.push({ ...manifest.rows[0], sequenciaHex: '3032' });
+  manifest.count = manifest.rows.length;
+  const bytes = Buffer.from(JSON.stringify(manifest));
+  const stored = new Map();
+  const audits = [];
+  const q = { query: async (sql, args) => {
+    if (sql.includes('current_database()')) return { rows: [{
+      db: 'erp_history_rehearsal', schema: 'history_test', restricted: true,
+      ...input.targetPin, login: input.targetPin.role, schemas: ['history_test', 'pg_catalog'],
+    }] };
+    if (sql.includes('pg_advisory_xact_lock')) return {};
+    assert.ok(sql.includes('legacy_supplier_settlement_history'));
+    assert.doesNotMatch(sql, /contas_(?:pagar|receber)|saldo|pagamentos/i);
+    assert.deepEqual(args.slice(0, 2), [groupId, empresaId]);
+    const rows = JSON.parse(args[4]);
+    const keyOf = row => [args[0], args[1], args[2], row.relatorio, row.sequenciaHex].join(':');
+    if (sql.includes('INSERT INTO')) {
+      let rowCount = 0;
+      for (const row of rows) {
+        const key = keyOf(row);
+        if (stored.has(key)) continue;
+        stored.set(key, row);
+        rowCount++;
+      }
+      return { rowCount };
+    }
+    return { rows: [{ n: rows.filter(row => stored.has(keyOf(row))).length, archived: 0 }] };
+  } };
+  const bind = () => bindSupplierSettlementRehearsal({ ...input, bytes,
+    expectedSha: createHash('sha256').update(bytes).digest('hex'),
+    db: { withTenantContext: (_, fn) => fn(), withTransaction: fn => fn(q) },
+    authorize: async () => {},
+    audit: { append: async entry => audits.push(entry) },
+  });
+  await assert.rejects(bind()({ mode: 'apply', batchSize: 1, onCommitted: () => {
+    throw new Error('INTERRUPTED_AFTER_COMMIT');
+  } }), /INTERRUPTED_AFTER_COMMIT/);
+  assert.equal(stored.size, 1);
+  assert.deepEqual(await bind()({ mode: 'apply', batchSize: 1 }), { processed: 2, changed: 1 });
+  assert.deepEqual(await bind()({ mode: 'apply', batchSize: 1 }), { processed: 2, changed: 0 });
+  assert.equal(audits.length, 2);
+  assert.equal(stored.size, 2);
+});
