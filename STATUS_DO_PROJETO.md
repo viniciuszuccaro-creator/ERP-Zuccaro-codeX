@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- Reativacao HML: decisao 56cc0292, executor 871bd2b8, coorte 93a8f8dc, 3x500. Preflight do candidato passou na HML com zero escrita; 28.401.840.128 bytes livres e ed4e2875 restaurado/externo conferido. Falta aprovacao dos hashes e gates no ato.
+
 - Reativacao 3x500: ensaio do runtime 1936c057 e backup ed4e2875 passou em clone isolado, com interrupcao apos commit, retomada sem duplicacao e reversao dos 1.500. Executor de ensaio 9d336100 nao serve para escrita HML. Nenhuma alteracao operacional.
 
 - Executor exclusivamente de preflight 9478307f passou na HML 1936c057 com identidade fisica e papel fixados, 1.500 fingerprints e zero escritas. Aplicacao/reversao do sucessor ainda nao ensaiadas.
