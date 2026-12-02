@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: repeticao da reversao confirmada
+
+- HD Externo: nova execucao de reversao de `e9af1359` no clone restaurado de `ed4e2875`, com papel restrito e RLS. Processou 9.963 e 141 por empresa, com zero alteracoes. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores. Nenhuma carga ou alteracao na HML.
+- Gate HML: preparar executor separado (o atual exige o banco de ensaio), fixar alvo e papel efetivo, revisar SQL de aplicacao/retorno e escopo de auditoria, e revalidar backup fresco restauravel e copia externa. A aprovacao de escrita deve citar o manifesto derivado e o delta; nao gera saldo nem confirma pagamento.
+
 ## Baixas de Fornecedores: retomada e reversao no clone
 
 - HD Externo: manifesto `e9af1359`, backup restaurado `ed4e2875`. Ensaio com papel restrito, RLS e auditoria transacional no clone sem rede. Preflight: 9.963 e 141 por empresa. Interrupcao simulada apos o primeiro commit de 1.000; retomada gravou 9.104; reaplicacao gravou zero. Conferencia posterior: 10.104 arquivadas, 11 eventos de inclusao e 11 de reversao, ambos totalizando 10.104; 789 fornecedores preservados. A sessao SSH caiu no fim; os totais foram confirmados em nova consulta. Clone novamente desligado e politica temporaria de auditoria removida.
