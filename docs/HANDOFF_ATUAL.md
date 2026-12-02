@@ -1,3 +1,21 @@
+## Integracao local: folga recuperada e recibos de retomada
+
+- Codex HD Externo, 02/12/2026, base `68ff023e`: retirados apenas tres arquivos de transporte do legado (EMP03, EMP01 e Auditoria de Obras), com tamanho e SHA-256 iguais no HD e sem montagens, handles ou referencias nas rotinas consultadas. Folga de 22.763.655.168 para 24.738.967.552 bytes (+1.975.312.384). Preservados recibos, variantes, volumes e backups; `ed4e2875` e ACK mantidos, API/web HML em execucao.
+- Fornecedores: branch da Nuvem `a5d56771` tem CI verde, mas descende de `702932e3` e nao inclui a paginacao integrada em `e051e82b`. Pacote local `424bb1ae` tambem anterior. Nenhuma sucessora atualizada localizada no canal consultado. Aguardar pacote, manifesto, SHA/CI e hashes incluindo paginacao. Sem deploy, flag ou nova carga dos 789.
+- Patches `integracao-produtos.patch` e `pr601-correcoes.patch`: hashes da VPS conferem com `76abb0e6`; `git apply --check --cached` passou em indices Git separados nas bases `a10733ac` e `11c22887`. Sem ACK de leitura da Nuvem localizado; nao retransmitir nem incorporar WIP automaticamente.
+- Legado independente: manifesto IE `03994dc8` reconferido por SHA na VPS; um cliente com origem/destino comprovados e ensaio anterior. Escrita depende de autorizacao especifica e revalidacao do fingerprint. Os 52 candidatos de Revenda seguem sem prova de equivalencia de classe e Empresa; nao liberar lote por aproximacao. Nenhuma transferencia, carga ou alteracao operacional.
+
+## HML: backup pos-Fornecedores restaurado e arquivado
+
+- Codex HD Externo, 02/12/2026, base `e051e82b`: removido apenas bundle reproduzivel da rodada de CI, sem uso, com copia de 32.919.998 bytes conferida no D: por tamanho e SHA-256. VPS liberou 32.923.648 bytes. Sem alterar politica de reserva, volumes de servico ou operacional.
+- Rotina oficial gerou e restaurou `hml-20261202T095947Z-ed4e2875`: 38 tabelas, incluindo 789 Fornecedores. Tar de 48.138.240 bytes, SHA-256 `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`; copia relida no HD e ACK externo confirmado. Nenhuma carga ou deploy.
+- HML segue API/web `73a38f00`. Pacote privado `424bb1ae` e CI 46851239848 validam a candidata anterior de consulta; a integracao avancou com paginacao de Fornecedores. Preparar sucessora sobre `e051e82b` ou posterior comprovado antes de propor publicacao. Preservar os 789, nao repetir a carga.
+
+## Fornecedores: contrato HTTP validado em ambiente sintetico
+
+- Codex HD Externo, base `67286753`: teste canonico do servidor no SHA `73a38f00` rodou em Linux privado com Auth/PGlite sinteticos, 9 aprovados. Leitura nas Empresas, busca por codigo/nome, paginacao, detalhe e negacao entre escopos. Quatro testes de contrato de cliente/preservacao passaram, incluindo descarte apos troca de contexto.
+- Nenhuma candidata foi publicada. Encaixar os opt-ins somente leitura no pacote geral, confirmar backup/retorno e provar em navegador com login. Nao repetir os 789, habilitar escrita ou tocar no operacional.
+
 ## Fornecedores: leitura direta validada nos tres contextos
 
 - Codex HD Externo, base `969b70df`: FornecedorService do runtime `73a38f00`, papel real restrito, socket privado e transacoes somente leitura. Grupo CPA e as duas Empresas autorizadas retornaram os mesmos 789 IDs, sem duplicatas entre paginas; busca por codigo e detalhe passaram em cada contexto. Nenhum dado pessoal emitido.
