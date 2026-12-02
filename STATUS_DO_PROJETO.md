@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- Executor exclusivamente de preflight 9478307f passou na HML 1936c057 com identidade fisica e papel fixados, 1.500 fingerprints e zero escritas. Aplicacao/reversao do sucessor ainda nao ensaiadas.
+
 - Decisao candidata 489971b5 preparada na VPS privada para 1.500 reativacoes no runtime 1936c057, modo revisao nao executavel. Falta executor sucessor ensaiado no clone, pin fisico/ACL e aprovacao dos hashes finais. Sem escrita HML.
 
 - Reativacao: preflight canonico exclusivamente READ ONLY no runtime 1936c057 validou 1.500 fingerprints, RBAC restaurar/inativar e ausencia de checkpoints. Zero escrita. Pacote bfc22dee original inalterado; falta emitir e ensaiar sucessor para escrita.
