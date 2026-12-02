@@ -137,7 +137,7 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       if (changed) await audit.append({ ...context, entity, action: mode === 'apply' ? 'create' : 'inactivate',
         afterData: { manifestSha256: expectedSha, count: changed, archived: mode === 'reverse' } }, q);
       return changed;
-    }));
+    }, mode === 'preflight' ? { readOnlySnapshot: true } : undefined));
   }
   return async ({ mode, batchSize = 1000, onCommitted = () => {} }) => {
     if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {

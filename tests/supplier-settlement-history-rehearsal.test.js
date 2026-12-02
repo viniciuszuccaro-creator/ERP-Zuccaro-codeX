@@ -174,6 +174,11 @@ test('preflight reconciles exact history and verifies supplier links without wri
   const runOptions = { mode: 'preflight', onCommitted: () => assert.fail('preflight checkpoint') };
   for (const replay of [false, true]) {
     const { input, calls } = fixture({ manifest, supplierId: actorId, replay });
+    const transact = input.db.withTransaction;
+    input.db.withTransaction = (fn, options) => {
+      assert.deepEqual(options, { readOnlySnapshot: true });
+      return transact(fn);
+    };
     assert.deepEqual(await bindSupplierSettlementRehearsal(input)(runOptions), {
       processed: 1, existing: Number(replay), pending: Number(!replay),
     });
