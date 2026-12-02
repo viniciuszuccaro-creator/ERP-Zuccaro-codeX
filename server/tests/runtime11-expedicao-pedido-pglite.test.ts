@@ -5,6 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { PostgresPedidoRepository } from '../src/repositories/postgresPedidoRepository.ts';
 import { PostgresExpedicaoPedidoPort } from '../src/integrations/expedicaoPersistentPorts.ts';
+import { linkedPedidoItems } from '../src/services/expedicaoService.ts';
 
 test('PostgreSQL efemero: leitura de Pedido para Expedição trava linha e isola Empresa', async () => {
   const pg = new PGlite();
@@ -106,4 +107,22 @@ test('Candidata SQL permite duas entregas e mantém vínculo, idempotência e en
   } finally {
     await pg.close();
   }
+});
+
+test('Fracionamento desconta a quantidade alocada e usa descrição e unidade do Pedido', () => {
+  type Pedido = Parameters<typeof linkedPedidoItems>[0];
+  type Entrega = Parameters<typeof linkedPedidoItems>[1];
+  const pedido = { itens: [
+    { produto_id: 'p1', unidade_sigla: 'UN', quantidade: '0.300001', descricao: 'Oficial' },
+  ] } as Pedido;
+  const entrega = (quantidade: string, unidade = 'un'): Entrega => ({ itens: [
+    { produto_id: 'p1', unidade_sigla: unidade, quantidade_pedida: quantidade, descricao: 'Informada' },
+  ] }) as Entrega;
+  const primeira = linkedPedidoItems(pedido, entrega('0.1'), []);
+  assert.equal(primeira[0].descricao, 'Oficial');
+  assert.equal(primeira[0].unidade_sigla, 'UN');
+  assert.equal(linkedPedidoItems(pedido, entrega('0.200001'), primeira)[0].quantidade_pedida, '0.200001');
+  assert.throws(() => linkedPedidoItems(pedido, entrega('0.200002'), primeira), { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
+  assert.throws(() => linkedPedidoItems(pedido, entrega('0.1', 'KG'), primeira), { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
+  assert.throws(() => linkedPedidoItems(pedido, entrega('0.1')), { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
 });

@@ -37,7 +37,11 @@ import type { Pedido, PedidoRepository } from '../repositories/pedidoTypes.js';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
-function linkedPedidoItems(pedido: Pedido, data: EntregaCreate): EntregaCreate['itens'] {
+export function linkedPedidoItems(
+  pedido: Pedido,
+  data: EntregaCreate,
+  allocatedItems?: EntregaCreate['itens'],
+): EntregaCreate['itens'] {
   const totals = (items: { produto_id?: string | null; unidade_sigla: string; quantidade: string }[]) => {
     const result = new Map<string, bigint>();
     for (const item of items) {
@@ -49,18 +53,31 @@ function linkedPedidoItems(pedido: Pedido, data: EntregaCreate): EntregaCreate['
   };
   const requested = totals(data.itens.map((item) => ({ ...item, quantidade: item.quantidade_pedida })));
   const ordered = totals(pedido.itens);
-  if (requested.size !== ordered.size || [...ordered].some(([key, qty]) => requested.get(key) !== qty)
+  const allocated = totals((allocatedItems ?? []).map(item => ({ ...item, quantidade: item.quantidade_pedida })));
+  const quantitiesDiffer = allocatedItems === undefined
+    ? requested.size !== ordered.size || [...ordered].some(([key, qty]) => requested.get(key) !== qty)
+    : [...requested].some(([key, qty]) => qty > (ordered.get(key) ?? 0n) - (allocated.get(key) ?? 0n));
+  if (quantitiesDiffer
     || data.itens.some((item) => ['quantidade_separada', 'quantidade_entregue', 'quantidade_devolvida']
       .some((field) => qtyMicros(String(item[field as keyof typeof item] ?? '0')) !== 0n))) {
     throw new AppError(409, 'ENTREGA_PEDIDO_ITENS_DIVERGENTES', 'Entrega items differ from Pedido');
   }
-  return pedido.itens.map((item) => ({
-    produto_id: item.produto_id,
-    descricao: item.descricao,
-    unidade_sigla: item.unidade_sigla,
-    quantidade_pedida: item.quantidade,
-    quantidade_separada: '0', quantidade_entregue: '0', quantidade_devolvida: '0',
-  }));
+  const remaining = new Map(requested);
+  return pedido.itens.flatMap((item) => {
+    const key = JSON.stringify([item.produto_id, item.unidade_sigla.trim().toUpperCase()]);
+    const requestedQty = remaining.get(key) ?? 0n;
+    if (requestedQty === 0n) return [];
+    const orderedQty = qtyMicros(item.quantidade);
+    const qty = requestedQty < orderedQty ? requestedQty : orderedQty;
+    remaining.set(key, requestedQty - qty);
+    return [{
+      produto_id: item.produto_id,
+      descricao: item.descricao,
+      unidade_sigla: item.unidade_sigla,
+      quantidade_pedida: allocatedItems === undefined ? item.quantidade : formatQtyMicros(qty),
+      quantidade_separada: '0', quantidade_entregue: '0', quantidade_devolvida: '0',
+    }];
+  });
 }
 
 const ALLOWED_TRANSITIONS: Record<EntregaStatus, EntregaStatus[]> = {
