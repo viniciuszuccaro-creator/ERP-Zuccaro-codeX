@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementRehearsal } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -121,4 +121,19 @@ test('resumes committed rows by source identity and confines writes to supplier 
   assert.deepEqual(await bind()({ mode: 'apply', batchSize: 1 }), { processed: 2, changed: 0 });
   assert.equal(audits.length, 2);
   assert.equal(stored.size, 2);
+});
+
+test('checks exact supplier provenance and refuses missing or divergent master links', async () => {
+  const links = [{ sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId }];
+  const result = supplierId => ({ query: async (sql, args) => {
+    assert.match(sql, /^SELECT/);
+    assert.match(sql, /f.group_id=\$1/);
+    assert.deepEqual(args, [groupId, JSON.stringify(links)]);
+    return { rows: [{ ordinal: 1, supplierId }] };
+  } });
+  assert.equal(await verifySupplierHistoryLinks(result(actorId), groupId, links), 1);
+  await assert.rejects(verifySupplierHistoryLinks(result(null), groupId, links), /LINK_MISMATCH/);
+  await assert.rejects(verifySupplierHistoryLinks(result(empresaId), groupId, links), /LINK_MISMATCH/);
+  await assert.rejects(verifySupplierHistoryLinks(result(actorId), groupId, [...links, ...links]), /LINK_DUPLICATE/);
+  await assert.rejects(verifySupplierHistoryLinks(result(actorId), groupId, [{ ...links[0], legacyCode: 2 }]), /LINK_INVALID/);
 });

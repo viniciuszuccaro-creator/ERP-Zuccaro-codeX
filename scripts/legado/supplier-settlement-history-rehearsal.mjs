@@ -6,6 +6,29 @@ const digest = /^[a-f0-9]{64}$/;
 const historyClass = 'BAIXA_HISTORICA_SEM_COMPROVANTE';
 const entity = 'LegacySupplierSettlementHistory';
 
+// O cruzamento aprovado carrega o código literal e o UUID esperado, por Grupo.
+export async function verifySupplierHistoryLinks(q, groupId, links) {
+  if (typeof groupId !== 'string' || !uuid.test(groupId) || !Array.isArray(links) || !links.length
+      || links.some(link => !link || typeof link.sourceSystem !== 'string' || !link.sourceSystem.trim()
+        || typeof link.legacyCode !== 'string' || !link.legacyCode.trim()
+        || typeof link.supplierId !== 'string' || !uuid.test(link.supplierId))) {
+    throw new Error('HISTORY_SUPPLIER_LINK_INVALID');
+  }
+  const identities = links.map(link => JSON.stringify([link.sourceSystem, link.legacyCode]));
+  if (new Set(identities).size !== identities.length) throw new Error('HISTORY_SUPPLIER_LINK_DUPLICATE');
+  const { rows } = await q.query(`SELECT i.ordinal::int AS ordinal, f.id::text AS "supplierId"
+    FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS i(link, ordinal)
+    LEFT JOIN fornecedores f ON f.group_id=$1
+      AND f.source_system=i.link->>'sourceSystem'
+      AND f.codigo_legado=i.link->>'legacyCode'
+    ORDER BY i.ordinal`, [groupId, JSON.stringify(links)]);
+  if (rows.length !== links.length || rows.some((row, index) =>
+    row.ordinal !== index + 1 || row.supplierId !== links[index].supplierId)) {
+    throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+  }
+  return rows.length;
+}
+
 export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }) {
   if (sha(bytes) !== expectedSha || !db.withTenantContext || typeof authorize !== 'function'
       || !uuid.test(ctx.actorId) || !uuid.test(ctx.groupId) || !uuid.test(ctx.empresaId)) {
