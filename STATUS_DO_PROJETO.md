@@ -1,3 +1,8 @@
+## Prévia das baixas e CI de Expedição
+
+- Nuvem validou a prévia da PR #626 em PostgreSQL 16 isolado com destino real e dados sintéticos. O comando consultou um registro pendente e rejeitou hash e OID divergentes. Pacote do SHA `2fbc59155f2919b762ecd09c0eff816fa3e8418f` com SHA-256 `d4e37a0998de5d7eea95a75aeaf513ee237ba786741baae6d191769751861a00`. Código e instruções no GitHub, tar mantido na Nuvem. HD Externo valida a prévia por Empresa no clone com `e9af1359`. Escrita depende de aprovação própria.
+- CI da PR #625 passou no SHA `6ee94802`. HD Externo mantém a validação funcional do pacote de clone em CPA e 3Z. A Nuvem aguarda esse recibo antes de integrar a candidata.
+
 ## Baixas históricas — CI com repetição do frontend
 
 - No run `46899611020` de `7d7209ac`, o teste de abertura de Cadastros em Chrome encerrou com `CADASTROS_BROWSER_TIMEOUT`. Nuvem repetiu esse teste e os nove do executor localmente no mesmo SHA, com 10 aprovados. A Nuvem solicitou a repetição dos jobs que falharam, preservando o SHA.
