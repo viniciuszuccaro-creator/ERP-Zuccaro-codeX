@@ -77,6 +77,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
           search.dispatchEvent(new Event('input',{bubbles:true}));
         };
         fill('001');
+        next().click();
         await wait(()=>root.textContent.includes('3Z-page-0001')&&root.textContent.includes('1 total')&&next().disabled);
         fill('zero');
         await wait(()=>root.querySelector('[data-fonte-estado="busca-vazia"]')&&root.textContent.includes('0 total'));
@@ -110,6 +111,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       const search=root.querySelector('input[placeholder*="Buscar"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,'001');
       search.dispatchEvent(new Event('input',{bubbles:true}));
+      if (${produto}) next().click();
       await wait(()=>root.textContent.includes('3Z-page-0001'));
       if (${produto}) {
         window.holdCpa=true;
