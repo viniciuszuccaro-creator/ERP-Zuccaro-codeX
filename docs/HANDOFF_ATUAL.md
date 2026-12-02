@@ -100,6 +100,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Nuvem rastreou a data do resumo oficial: `PostgresPedidoRepository.list` filtra `created_at` com início inclusivo e fim exclusivo, e usa o mesmo predicado para lista e total. Dashboard Corporativo e Relatório por Origem filtram `data_pedido`. Um intervalo igual pode produzir números diferentes quando as duas datas divergem, por exemplo em pedidos legados. Antes de adotar o resumo em todas as telas, comprovar o significado da data no contrato e testar um pedido cuja data comercial e criação estejam em períodos diferentes.
+
 - Documentação: a referência Base44 `2d8afca3` declara `/Documentacao` sob Sistema/ver no menu. A página tem Visão Geral, Padrões Técnicos, Cadastros e Roadmap. Os componentes da página usam conteúdo estático, sem consulta de dados de Grupo/Empresa; o material cita fluxos Base44 da época. O SHA HML `1936c057` não contém a página nem a entrada. HD Externo confirma o resultado da rota com login e perfil autorizado, distinguindo o retorno do HTML da SPA da montagem da página. Nuvem revisa o conteúdo e mantém o fluxo de Documentação separado do FAQ de atendimento.
 
 - Nuvem executou os 19 testes do serviço de Pedidos no SHA `f2892a0d`. Todos passaram, incluindo validação de filtros, totais ponderados do Grupo e descarte quando permissões ou Empresas autorizadas mudam. Essa prova cobre o contrato da API; falta consumi-lo nas três telas com o mesmo intervalo e conferir os totais em sessão autenticada.
