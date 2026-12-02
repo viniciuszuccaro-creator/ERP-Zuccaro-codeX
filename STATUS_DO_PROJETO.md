@@ -1,3 +1,7 @@
+## Nuvem — colunas oficiais de Produtos
+
+- PR #620, `4068f692`: o catálogo HTTP usa `GET /api/v1/produtos?catalogo=true`; o serviço devolve as linhas paginadas do repositório, que mapeia `unidade_medida` e `grupo_legado`. A janela existente passa a exibir Unidade, Classificação e a indicação de campos indisponíveis. ESLint e três ensaios montados de grades passaram. Ainda falta validar o recorte visual e a sessão autenticada.
+
 ## Nuvem — diagnóstico das colunas de Produtos de Revenda
 
 - O ensaio histórico monta `VisualizadorProdutos`, a mesma janela aberta pelo bloco Produtos e Serviços. Em `11c22887`, o visualizador declara Unidade (`unidade_medida`), Classificação (`grupo_legado`) e a nota de indisponibilidade. Em `7ac2dd2c`, esses elementos estão ausentes. O repositório oficial contém os campos; Nuvem verifica a projeção HTTP e prepara a recuperação na janela existente.
