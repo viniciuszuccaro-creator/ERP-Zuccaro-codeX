@@ -1,3 +1,8 @@
+## Comercial 360 — reabertura de título quitado
+
+- Nuvem validou em Chromium, no SHA `81ee19c1`, a regressão de baixa parcial em Pedido. A tela retomou o mesmo evento após falha simulada, reutilizou a chave de idempotência e reabriu o título quitado com saldo zero no teste de interface com HTTP simulado.
+- Homologação ponta a ponta com API oficial, auditoria e contextos CPA e 3Z permanece pendente. HD Externo mantém o ensaio autenticado de `63a8b99f` no clone.
+
 ## Comercial 360 — testes de alçada e integração com Expedição
 
 - Nuvem executou 30 testes sintéticos em `81ee19c1`: 14 de fluxo, escopo e verificações de prontidão, e 16 de composição com Expedição e alçadas de desconto e margem. Todos passaram. O merge `907fbab3` acrescentou apenas o ensaio das baixas de Fornecedores, sua cobertura e documentação.
