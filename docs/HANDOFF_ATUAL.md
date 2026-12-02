@@ -29,6 +29,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Nuvem conferiu os cartões do Corporativo: “Faturamento Total” soma valores de Pedidos e não consulta faturamento emitido. Para usar o resumo oficial, rotular a métrica “Valor dos pedidos” e alinhar filtros: o Corporativo usa dias inclusivos e inclui cancelados na soma atual, enquanto o helper oficial usa fim exclusivo e exclui cancelados. Preservar a semântica dos gráficos até existir agregação oficial equivalente. Os oito testes locais da política de KPIs passaram.
+
 - Contrato oficial de Pedidos para o Corporativo: no escopo Grupo, a API fornece total, valor, ticket e subtotais por Empresa autorizada em um único snapshot. A lista de pedidos vem vazia nesse modo. O seletor pode escolher o subtotal da Empresa sem trocar a sessão. Gráficos por tempo ou situação precisam de agregações próprias. A integração deve passar os mesmos limites de período e a mesma regra de cancelamento de Relatórios; o helper do Dashboard hoje aplica período predefinido e exclui cancelados. Validar esses critérios antes de substituir os indicadores do Corporativo.
 
 - Painéis no SHA servido `1936c057`: Dashboard usa permissão Dashboard/ver, contexto visual e atalhos para relatórios e módulos. Dashboard Corporativo exige Dashboard/Corporativo/visualizar e acrescenta o filtro de Empresa e a comparação de Grupo. Ambos apresentam Pedidos, Clientes, Produtos, contas a pagar/receber, Entregas e Produção. O Corporativo ainda consulta a fachada de entidades e filtra período e Empresa no navegador; a candidata `787ebae3` já usa o resumo oficial de Pedidos no Dashboard principal.
