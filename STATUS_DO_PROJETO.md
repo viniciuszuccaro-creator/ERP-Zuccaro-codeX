@@ -1,3 +1,8 @@
+## Nuvem — paginação com busca pendente
+
+- Em branch própria, `561a5a17` acrescenta aos testes Chromium de Clientes e Produtos a tentativa de avançar página logo após digitar 001. Ambas as grades exibiram a primeira página do filtro correto. As três provas de grades passaram. Alteração exclusiva de teste.
+- Aceite autenticado permanece com HD Externo. O marcador da HML ainda aponta `73a38f00`, com readiness 200 e sem recibo da instalação de `42c1746e`.
+
 ## Nuvem — grades de Cadastros na versão geral
 
 - A árvore de `42c1746e` passou em 3/3 testes montados de Cliente, Produto e Fornecedor. O teste usa sessão e API sintéticas e verifica leitura HTTP paginada e troca de contexto. Na grade de Fornecedor, o opt-in é fornecido pelo teste; o pacote oficial mantém a flag de leitura desligada.
