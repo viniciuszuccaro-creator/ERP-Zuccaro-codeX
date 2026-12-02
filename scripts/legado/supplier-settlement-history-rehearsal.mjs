@@ -119,12 +119,14 @@ function bindSupplierSettlement({ db, audit, authorize, ctx, bytes, expectedSha,
     return db.withTenantContext(context, () => db.withTransaction(async q => {
       const { rows: [target] } = await q.query(
         `SELECT current_database() AS db, current_schema() AS schema,
-          NOT (rolsuper OR rolbypassrls) AS restricted, current_user AS role, session_user AS login,
+          NOT (rolsuper OR rolbypassrls) AS restricted, rolcanlogin AS can_login,
+          current_user AS role, session_user AS login,
           current_schemas(false)::text[] AS schemas, d.oid::text AS database_oid, n.oid::text AS schema_oid,
           (pg_catalog.pg_control_system()).system_identifier::text AS cluster_id
         FROM pg_catalog.pg_roles, pg_catalog.pg_database d, pg_catalog.pg_namespace n
         WHERE rolname = current_user AND d.datname = current_database() AND n.nspname = current_schema()`);
       if (target?.db !== expectedDatabase || target.schema !== expectedSchema || !target.restricted
+          || (hmlPreflight && target.can_login !== true)
           || target.role !== pin.role || target.login !== pin.role
           || target.schemas?.length !== 2 || target.schemas[0] !== expectedSchema || target.schemas[1] !== 'pg_catalog'
           || physicalKeys.some(key => target[key] !== pin[key])) {

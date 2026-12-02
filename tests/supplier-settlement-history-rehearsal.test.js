@@ -23,7 +23,7 @@ function fixture(options = {}) {
     if (text.includes('current_database()')) {
       assert.match(text, /current_schemas\(false\)::text\[\] AS schemas/);
       return { rows: [{
-      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true,
+      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true, can_login: options.canLogin ?? true,
       ...targetPin, login: targetPin.role, schemas: ['history_test', 'pg_catalog'],
       ...(++probes === 2 && options.drift ? options.drift : {}),
       }] };
@@ -247,4 +247,8 @@ test('HML write requires exact approval for mode, target, manifest, backup and a
   assert.deepEqual(calls, []);
   assert.deepEqual(await run({ mode: 'apply' }), { processed: 1, changed: 1 });
   assert.deepEqual(calls, ['apply', 'verify-links', 'insert', 'create']);
+  const locked = fixture({ manifest, database: db, supplierId: actorId, canLogin: false });
+  await assert.rejects(bindSupplierSettlementHmlWrite({ ...options, ...locked.input, targetPin })({ mode: 'apply' }),
+    /HISTORY_HML_DESTINATION_REQUIRED/);
+  assert.deepEqual(locked.calls, []);
 });
