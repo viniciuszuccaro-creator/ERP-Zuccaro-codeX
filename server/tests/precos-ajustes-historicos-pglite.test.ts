@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import express from 'express';
 import { createPrecosHistoricosCandidate } from '../src/api/precosHistoricosCandidate.js';
 import { createErrorHandler } from '../src/middleware/errorHandler.js';
-import { requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
+import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import type { DbClient } from '../src/db/client.js';
@@ -102,7 +102,26 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     };
     const runtime = createApp({ config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
     const app = express();
-    app.use(requestIdMiddleware, scopeMiddleware, createPrecosHistoricosCandidate(runtime.tabelaPrecoService));
+    const auth = createSupabaseAuthMiddleware({
+      supabaseUrl: 'https://identity.example.invalid',
+      anonKey: 'synthetic',
+      fetchImpl: async (_url, init) => {
+        const token = new Headers(init?.headers).get('authorization');
+        if (token === 'Bearer synthetic-reader') return Response.json({ id: actorId });
+        if (token === 'Bearer synthetic-denied') return Response.json({ id: deniedId });
+        return new Response(null, { status: 401 });
+      },
+      db: {
+        query: async (_sql, params) => {
+          const [id, groupId, empresaId] = params ?? [];
+          const authorizedScope = groupId === scope.group_id &&
+            [scope.empresa_id, otherEmpresa, null].includes(empresaId as string | null);
+          return { rows: authorizedScope ? [{ id }] : [] } as never;
+        },
+      },
+    });
+    app.get('/api/v1/tabelas-preco/historico', requestIdMiddleware, auth, scopeMiddleware);
+    app.use(createPrecosHistoricosCandidate(runtime.tabelaPrecoService));
     app.use(runtime.app);
     app.use(createErrorHandler(config));
     const server = app.listen(0, '127.0.0.1');
@@ -110,9 +129,9 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       await once(server, 'listening');
       const address = server.address();
       assert.ok(address && typeof address !== 'string');
-      const get = (empresa: string, actor = actorId, offset = 0) => fetch(
+      const get = (empresa: string, token = 'synthetic-reader', offset = 0, actor?: string) => fetch(
         `http://127.0.0.1:${address.port}/api/v1/tabelas-preco/historico?limit=4&offset=${offset}`,
-        { headers: { 'x-group-id': scope.group_id, 'x-empresa-id': empresa, 'x-actor-id': actor } },
+        { headers: { 'x-group-id': scope.group_id, 'x-empresa-id': empresa, ...(token ? { authorization: `Bearer ${token}` } : {}), ...(actor ? { 'x-actor-id': actor } : {}) } },
       );
       const capturePrice = async () => {
         // The operational price fixture uses the existing owner connection.
@@ -152,12 +171,20 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       assert.equal(first.status, 200);
       const firstPage = await first.json();
       assert.deepEqual(firstPage.meta, { limit: 4, offset: 0, total: 8, hasMore: true });
-      const second = await get(scope.empresa_id, actorId, 4);
+      const second = await get(scope.empresa_id, 'synthetic-reader', 4);
       assert.equal(second.status, 200);
       const secondPage = await second.json();
       assert.deepEqual(secondPage.meta, { limit: 4, offset: 4, total: 8, hasMore: false });
       assert.deepEqual([...firstPage.data, ...secondPage.data].map((row) => row.chave_legada), keys);
-      const denied = await get(scope.empresa_id, deniedId);
+      for (const [response, status, code] of [
+        [await get(scope.empresa_id, ''), 401, 'AUTH_REQUIRED'],
+        [await get(scope.empresa_id, 'synthetic-invalid'), 401, 'AUTH_INVALID'],
+        [await get(scope.empresa_id, 'synthetic-reader', 0, deniedId), 403, 'ACTOR_HEADER_MISMATCH'],
+      ] as const) {
+        assert.equal(response.status, status);
+        assert.equal((await response.json()).error.code, code);
+      }
+      const denied = await get(scope.empresa_id, 'synthetic-denied');
       assert.equal(denied.status, 403);
       await denied.text();
       const missing = await get('');
