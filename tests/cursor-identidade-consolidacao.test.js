@@ -181,7 +181,13 @@ test('visualizer retains existing contracts after exact alias labels and initial
   try {
     assert.deepEqual(found, { aliases: 3, labels: 1, fallback: 1 });
     const printer = ts.createPrinter();
-    assert.equal(emit(printer.printFile(transformed.transformed[0])), emit(printer.printFile(tree(path, head(path)))));
+    const originalDebounce = '    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);';
+    const baseline = head(path);
+    assert.ok(baseline.includes(originalDebounce) && baseline.includes('  }, [search]);'));
+    const expected = baseline
+      .replace(originalDebounce, '    if (search === debouncedSearch) return;\n' + originalDebounce)
+      .replace('  }, [search]);', '  }, [search, debouncedSearch]);');
+    assert.equal(emit(printer.printFile(transformed.transformed[0])), emit(printer.printFile(tree(path, expected))));
   } finally { transformed.dispose(); }
 });
 
