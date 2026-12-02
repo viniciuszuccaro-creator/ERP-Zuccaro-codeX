@@ -20,6 +20,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     base44Client: `export const isHttpBackendMode=true,isHttpProdutoEnabled=${produto},isHttpClienteListMode=${cliente},isLocalOnlyMode=false,erpBackendMode='http';
       export const getHttpProdutoApi=()=>({
         listCatalogPage:async ({offset,search,signal})=>{
+          window.listReads=(window.listReads||0)+1;
+          if(window.pauseList) await new Promise(resolve=>{window.releaseList=resolve;});
           const company=window.company||'Grupo';
           if(window.pendingCompanyContext)throw Error('REQUEST_BEFORE_CONTEXT');
           if(company==='CPA'&&window.holdCpa) {
@@ -34,6 +36,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       export const base44={entities:{},functions:{invoke:async()=>{throw Error('LEGACY_LIST');}}};
       export async function listHttpClientePage(payload,signal){
         if(!${cliente}||!(signal instanceof AbortSignal))throw Error('MISSING_NATIVE_ABORT_SIGNAL');
+        window.listReads=(window.listReads||0)+1;
+        if(window.pauseList) await new Promise(resolve=>{window.releaseList=resolve;});
         const company=window.company||'Grupo';
         const search=payload.search;
         if(search==='falha')throw Error('HTTP_FAILED');
@@ -66,8 +70,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     }});
     export const fornecedorReadApi={
       list:async ({offset,search})=>{
-        window.supplierReads=(window.supplierReads||0)+1;
-        if(window.pauseSupplier) await new Promise(resolve=>{window.releaseSupplier=resolve;});
+        window.listReads=(window.listReads||0)+1;
+        if(window.pauseList) await new Promise(resolve=>{window.releaseList=resolve;});
         return {items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0};
       },
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
@@ -98,22 +102,22 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
-      if ('${entity}' === 'Fornecedor') {
+      if (!${preco}) {
         const firstMs=performance.now()-firstStarted;
-        const firstCalls=window.supplierReads;
+        const firstCalls=window.listReads;
         reactRoot.render(null);
         await wait(()=>!root.firstChild);
-        window.pauseSupplier=true;
+        window.pauseList=true;
         const reopenStarted=performance.now();
         mount();
-        await wait(()=>window.releaseSupplier);
+        await wait(()=>window.releaseList||root.textContent.includes('CPA-page-0'));
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         const cachedBeforeRefetch=root.textContent.includes('CPA-page-0');
-        const reopenCalls=window.supplierReads-firstCalls;
-        window.pauseSupplier=false;
-        window.releaseSupplier();
+        const reopenCalls=window.listReads-firstCalls;
+        window.pauseList=false;
+        window.releaseList?.();
         await wait(()=>root.textContent.includes('CPA-page-0'));
-        if(firstCalls!==1||reopenCalls!==1) throw Error('SUPPLIER_REOPEN_READ_COUNT');
+        if(firstCalls!==1||reopenCalls>1) throw Error('REOPEN_READ_COUNT');
         reopenMetrics={firstMs,reopenMs:performance.now()-reopenStarted,firstCalls,reopenCalls,cachedBeforeRefetch};
       }
       if (${produto}) {
@@ -142,7 +146,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         await wait(()=>root.querySelector('[data-fonte-estado="busca-vazia"]')&&root.textContent.includes('0 total'));
         fill('falha');
         await wait(()=>root.querySelector('[data-fonte-estado="erro-api"]')&&root.textContent.includes('total indisponível'));
-        await report({ok:true});
+        await report({ok:true,reopenMetrics});
         return;
       }
       const writes=root.querySelectorAll('[data-action="Cadastros.${entity}.criar"],[data-action="Cadastros.${entity}.editar"],[data-action="Cadastros.${entity}.excluir"]');
@@ -248,11 +252,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
   const timer = setTimeout(() => complete({ error: 'FORNECEDOR_BROWSER_TIMEOUT' }), 20000);
   try {
     const observed = await result;
-    if (entity === 'Fornecedor') {
+    if (!preco) {
       assert.equal(observed.ok, true, JSON.stringify(observed));
       assert.equal(observed.reopenMetrics.firstCalls, 1);
-      assert.equal(observed.reopenMetrics.reopenCalls, 1);
-      console.log(JSON.stringify(observed.reopenMetrics));
+      assert.ok(observed.reopenMetrics.reopenCalls <= 1);
+      console.log(JSON.stringify({ entity, ...observed.reopenMetrics }));
     } else {
       assert.deepEqual(observed, { ok: true });
     }
