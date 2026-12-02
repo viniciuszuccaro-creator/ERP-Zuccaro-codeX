@@ -1,3 +1,9 @@
+## Nuvem — verificação da linhagem e do clone de Preços
+
+- PR #623: na história real da integração, o verificador aceitou `b6b3917a` com avanço documental até `63a8b99f`. Rejeitou `eda2504a`, com diferença de runtime, e o SHA da própria PR, fora da linhagem publicada. CI da PR pendente.
+- #609 permanece em `59ad0919`. Tar de 4.044.312 bytes relido na Nuvem com SHA-256 `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. HD Externo mantém o ensaio privado e o recibo pendente. Tabela 001 segue sem vínculo de Empresa comprovado.
+- Run `46880649730` de `63a8b99f`: A1 e composição passaram; frontend e backend ainda em curso. Sem artefato na consulta.
+
 ## Nuvem — proteção contra renome no pacote por SHA
 
 - PR #623, `ec4bb50e`: a verificação lista exclusões e adições separadamente. Um arquivo de runtime renomeado para STATUS/HANDOFF continua sendo alteração de runtime e bloqueia o pacote. Quatro testes locais passaram. PR pronta para revisão.
