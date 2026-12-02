@@ -1,3 +1,9 @@
+## Nuvem — diagnóstico da consulta restante e pacote geral
+
+- Recibo `fe2129f8` confirma retorno a `92a107d0`. Em `1936c057`, a captura autenticada registrou dois GETs de Clientes com limite 100 antes da seleção. O pré-carregamento retirado pela #618 solicitava limite 20. O caminho `functions.invoke → runLocalEntityReadFunction → listEntity → http.entities.Cliente.filter` é compartilhado e ainda não atribui os GETs de limite 100 a um componente.
+- HD Externo captura no clone, com marcadores separados para fechar Produtos, trocar CPA → 3Z, navegar, expandir Pessoas e clicar Clientes. Para cada GET, registrar etapa, horário, parâmetros e primeiro frame de aplicação acima do adaptador, com dados e credenciais omitidos. Nuvem replica o caminho identificado em teste antes/depois. Clone autenticado e patches privados não estão acessíveis neste workspace.
+- Fornecedores: CI de `eda2504a` passou nos quatro checks, mas a geração parou em `PACKAGE_SHA_MISMATCH` após o recibo avançar o HEAD. Nuvem solicitou sucessor documental `32a72b38` com leitura explícita, run `46871506344`. O artefato dessa árvore ainda carrega a correção parcial #618; não liberar para instalar antes da contraprova restante. Expedição `7ac2dd2c` segue na fila. Preços #609 conserva o roteiro e hash do clone no comentário da PR, com recibo pendente.
+
 ## Nuvem — compatibilidade de Cadastros com Fornecedores
 
 - A combinação local `ec56341a` de #619 e #620 sobre `eda2504a` aplicou sem conflito e passou 11 testes de abertura, paginação, preservação e pacote. As revisões dos SHAs atuais de #619 e #620 concluíram sem apontamentos. Ensaio local, à espera do pacote de Fornecedores antes de avançar o HEAD.
