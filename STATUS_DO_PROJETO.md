@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- Nuvem verificou as três grades montadas em Chromium e o cliente HTTP no SHA `d982fea9`: sete testes aprovados, incluindo paginação no escopo atual e rejeição de resposta de Fornecedor após troca. O executor local precisou de `CHROME_BIN=/usr/bin/chromium`. A prova usa contexto sintético e cobre as grades, enquanto a divergência entre seletor e cartão no login real segue pendente.
+
 - Nuvem compôs a PR #628 em clone sobre `f2ed42e7`, sem conflitos (`a3f1c1f1`). Os 36 testes de KPIs e contratos de interface passaram. Recorte apto à composição da sucessora após comprovar o ajuste de Cadastros. HML reconfirmada em `1936c057`; captura equivalente ainda pendente no HD Externo.
 
 - Nuvem executou 46 testes em `d4ed9fb8`, com o mesmo runtime de `787ebae3`: sessão HTTP, troca de Empresa, espelho local, descarte de carregamento antigo e menu montado no Chrome com dados sintéticos. Todos passaram. A suíte não reproduziu o sintoma da sessão real.
