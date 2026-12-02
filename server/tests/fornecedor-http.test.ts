@@ -16,8 +16,8 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
     DATABASE_URL: 'postgres://synthetic.invalid/test', SUPABASE_URL: 'https://synthetic.invalid',
     SUPABASE_ANON_KEY: 'synthetic-only', ENABLE_FORNECEDOR_HTTP: 'true' });
   const servers: ReturnType<ReturnType<typeof createApp>['app']['listen']>[] = [];
-  const start = async (enabled: boolean, devHeaders = false) => {
-    const { app } = createApp({ config: { ...config, fornecedorHttpEnabled: enabled,
+  const start = async (enabled: boolean, devHeaders = false, readOnly = false) => {
+    const { app } = createApp({ config: { ...config, fornecedorHttpEnabled: enabled, fornecedorHttpReadOnly: readOnly,
       ...(devHeaders ? { authMode: 'dev_headers' as const, erpEnv: 'dev' as const } : {}) },
     db: f.data, authDb: f.admin, authFetchImpl: async (_url, init) => {
       return new Headers(init?.headers).get('authorization') === 'Bearer synthetic-valid'
@@ -77,6 +77,22 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal(reopened.status, 200); assert.equal((await reopened.json()).data.razao_social, payload.razao_social);
       assert.equal(await count(), 1);
       assert.equal((await f.admin.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_logs WHERE entity='Fornecedor'")).rows[0].n, 3);
+    });
+    await t.test('read-only mode serves list and detail and denies writes even with import permissions', async () => {
+      assert.equal(loadConfig({}).fornecedorHttpReadOnly, false);
+      assert.equal(loadConfig({ ENABLE_FORNECEDOR_HTTP_READ_ONLY: 'true' }).fornecedorHttpReadOnly, true);
+      const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;
+      for (const enabled of [false, true]) {
+        const host = await start(enabled, false, true);
+        assert.equal((await request('?search=000078', 'GET', undefined, {}, host)).status, 200);
+        assert.equal((await request('/' + id, 'GET', undefined, {}, host)).status, 200);
+        for (const path of ['/importar', '/' + id + '/reverter']) {
+          const response = await request(path, 'POST', payload, {}, host);
+          assert.equal(response.status, 403);
+          assert.equal((await response.json()).error.code, 'FORNECEDOR_HTTP_READ_ONLY');
+        }
+      }
+      assert.equal(await count(), 1);
     });
     await t.test('authorized companies see the same group supplier without acquiring write access', async () => {
       const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;
