@@ -1,3 +1,8 @@
+## Revenda: referencias do catalogo de destino reconferidas
+
+- HD Externo, snapshot canonico READ ONLY da HML: 273 Produtos, todos ativos, compartilhados no Grupo e com codigo legado. Os 273 possuem Grupo de Produto, Setor e Unidade encontrados no mesmo Grupo. Esta prova confirma a integridade do destino, nao a equivalencia da classe nativa nem a Empresa de origem dos 52 candidatos.
+- Proximo: localizar mapa oficial de classe nativa e escopo de Empresa, preservar as 52 linhas em revisao e nao reimportar os 273 Produtos. Nenhuma escrita na HML ou operacional.
+
 ## Clientes: executor sucessor localizado na area privada
 
 - HD Externo reconferiu o par `client-restore-1500-1936c057-hml.candidate.private.js` / `.private.json` na entrada privada da VPS. Executor `871bd2b8f54b48216ce0771800683e6b15def044f1f5019c24293e9f74c03c8f`, decisao `56cc0292e3b5d870ddd131c8087535eaa6b43dc5d39fcdd99fd367791e6d146c`. Sintaxe conferida no Node do runtime `1936c057`, sem executar o arquivo. Reutilizar a copia existente; Nuvem ainda precisa confirmar leitura e hash pelo canal privado autorizado.
