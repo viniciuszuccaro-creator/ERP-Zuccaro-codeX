@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- HD Externo preflight READ ONLY na HML com papel efetivo da API: Grupo CPA e cada uma das duas Empresas retornaram 789 IDs distintos, todos compartilhados sem Empresa de origem. Zero privilegios de INSERT/UPDATE por coluna ou DELETE. Esta e a linha de base do banco, nao aceite autenticado da rota na candidata. Sem escrita, grants, carga ou deploy.
+
 - Nuvem reconfirmou por HTTPS público: `/health` respondeu `ok` com API `1936c057`; o marcador da web apresenta o mesmo SHA para API e web. Esse é o ponto de retorno a reconfirmar antes de eventual troca. No run `46910869782`, A1 e composição passaram, frontend e backend ainda rodavam, sem artefato.
 - Após conferência do pacote, o HD Externo verifica com login real a seleção de Entidade antes das consultas, Fornecedores em leitura (nome, código, página 2, detalhe e troca Grupo CPA → CPA → 3Z), o cartão de Preços em Comercial e a navegação até Cadastros. Registrar SHA servido e aceite separadamente.
 
