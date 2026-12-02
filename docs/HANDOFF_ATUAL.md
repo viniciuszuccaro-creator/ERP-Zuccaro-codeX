@@ -1,3 +1,7 @@
+## Nuvem — conferência dos vínculos antes da gravação de ensaio
+
+- PR #622, `835b424b`: o ensaio valida na mesma transação os vínculos fornecidos pelo manifesto antes de gravar. Recusa cobertura parcial, chave de fornecedor de outra linha e UUID divergente. 12 testes de ensaio e staging passaram. HD Externo prepara o cruzamento privado por Empresa. Nuvem mantém pendentes a execução HML, o vínculo persistido e a prova de saldo no clone.
+
 ## Nuvem — vínculo oficial do histórico de Fornecedores
 
 - PR #622, `38e92672`: verificação somente leitura do cruzamento Grupo + fonte + código legado literal com UUID esperado. Cobre zeros à esquerda, ausência, divergência e duplicação. 11 testes de histórico/staging passaram. Nuvem conecta o verificador ao futuro executor com manifesto e destino fixados. HD Externo aporta o cruzamento aprovado do lote `ba29c9c8`, 154 e 12.360 por Empresa, e valida ACL, identidade física e backup.
