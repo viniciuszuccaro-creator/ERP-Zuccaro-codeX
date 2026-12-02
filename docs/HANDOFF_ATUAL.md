@@ -1,7 +1,24 @@
+## Versao geral: recebimento e preflight verificados
+
+- Codex HD Externo, 02/12/2026: artefato `15592373631` do SHA `92a107d0` recebido no HD. ZIP, tar e 2.240 arquivos conferidos; tar de 4.150.876 bytes relido na VPS privada, SHA `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`.
+- Snapshot HML READ ONLY: 38 tabelas identicas ao backup restaurado `ed4e2875`, 789 Fornecedores e copia externa conferida. API/web em `73a38f00`, ambos saudaveis; imagens em servico, tar `8aaf8a90` e roteiro `382548d8` identificados para retorno. 28,87 GB livres. Sem troca de servico; pacote geral nao liga consulta de Fornecedores.
+
 ## Fornecedores: sucessora de validacao empacotada
 
 - Codex HD Externo, base `8cb841df`: sucessora `8a4997c2` (inclui paginacao) passou CI 46858863934. Pacote local no D: conferido, API/web no mesmo SHA, 2.240 arquivos, opt-in da grade ativo, manifesto `f2a6c58c`, marcado UNPUBLISHED_VALIDATION. Sem dados, segredos ou migracoes no pacote.
 - Nao publicar: o bootstrap desta revisao nao habilita a rota HTTP de Fornecedores e o empacotador restringe o opt-in a validacao. Proxima entrega da Nuvem: pacote publicavel com grade e API alinhadas, escrita negada, CI exata, retorno e aceite autenticado. Preservar `ed4e2875`, sem repetir os 789, deploy ou mudanca operacional.
+
+## Versão geral — pacote verificado e entregue para instalação em HML
+
+- Nuvem concluiu o CI e verificou o pacote único de API e web do SHA `92a107d065cda55a0e3b568375a5c57401e67e27`. [Run 46859992972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972) e [artefato 15592373631](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972/artifacts/15592373631).
+- SHA-256 ZIP `6f824bd64380053165d797cf5c63bf70a9cda13cfe3902216724ae23f0e25816`. SHA-256 tar `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`. Manifestos interno e externo idênticos, 2.240 arquivos relidos, marcadores API/web no mesmo SHA, Node 22.23.5. Cópia em `/workspace/shared/downloads/hml-runtime-92a107d0`.
+- HD Externo executa uma instalação na HML pelo procedimento vigente. Conferir backup e retorno antes da troca e preservar os 789 Fornecedores já conciliados. O marcador público e a saúde da API ainda mostravam `73a38f00` antes desta entrega. Devolver recibo com SHA de API e web, prontidão e referência de retorno.
+- Aceite funcional após o recibo. Validar Dashboard e Agenda por contexto e, em Cadastros, abertura sem consulta de lista, busca e paginação ao alternar Grupo CPA, CPA e 3Z. A PR #617 de Expedição segue em CI separado. A VPS final depende do aceite na HML.
+
+## Versão geral — pacote solicitado no HEAD da integração
+
+- Nuvem solicita o pacote de API e web deste commit com CI do SHA exato, em sequência ao recibo do HD Externo em `8cb841df`. Conteúdo funcional inclui Dashboard, Agenda e paginação de Cadastros.
+- O único artefato listado no run anterior `46859488623` na consulta era A1. O HD Externo opera a instalação após conferência do tar, backup e retorno, e registra a versão efetivamente servida.
 
 ## Integracao local: tres pares arquivados e sucessora localizada
 
