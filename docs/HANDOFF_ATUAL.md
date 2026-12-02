@@ -1,3 +1,8 @@
+## Nuvem — reexecução do ensaio histórico da PR #601
+
+- Em `1936c057`, o cenário recuperado de `11c22887` com rede HTTP sintética passou para zero chamadas antes do clique, busca e paginação de Cliente e Produto, reabertura e troca CPA → 3Z.
+- Dois cenários do mesmo arquivo histórico falharam por timeout em Ações Rápidas e no aviso de carregamento na troca de contexto. A causa ainda precisa de comparação com a base. O ensaio histórico não substitui a captura autenticada do HD Externo. CI e pacote de `1936c057` seguem em acompanhamento.
+
 ## Nuvem — Expedição aprovada e ordem de publicação
 
 - PR #617, SHA `ec8bd10c`: repetição do frontend encerrou com sucesso no run `46865286861`. O run `46865275939` já havia aprovado o mesmo SHA. PR apta a merge.
