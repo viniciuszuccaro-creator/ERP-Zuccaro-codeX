@@ -1,3 +1,8 @@
+## Nuvem — diagnóstico das colunas de Produtos de Revenda
+
+- O ensaio histórico monta `VisualizadorProdutos`, a mesma janela aberta pelo bloco Produtos e Serviços. Em `11c22887`, o visualizador declara Unidade (`unidade_medida`), Classificação (`grupo_legado`) e a nota de indisponibilidade. Em `7ac2dd2c`, esses elementos estão ausentes. O repositório oficial contém os campos; Nuvem verifica a projeção HTTP e prepara a recuperação na janela existente.
+- Pacote de Expedição `7ac2dd2c`: A1 e composição aprovados, frontend e backend em execução. API/web da HML ainda em `92a107d0`, com instalação de `1936c057` a cargo do HD Externo.
+
 ## Nuvem — fila de publicação após Cadastros
 
 - Cadastros `1936c057`: pacote oficial verificado e encaminhado em `e8f37edb`. HD Externo mantém a instalação. HML pronta em `92a107d0`, sem recibo novo na integração.
