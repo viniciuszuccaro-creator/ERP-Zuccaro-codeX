@@ -27,7 +27,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
             await new Promise(resolve=>{window.releaseCpa=resolve;});
             return {data:[{id:'late',codigo:'002',descricao:'CPA-LATE-RESPONSE'}],meta:{total:1,hasMore:false}};
           }
-          return {data:[{id:'p',codigo:'001',descricao:company+'-page-'+offset+(search||'')}],
+          return {data:[{id:'p',codigo:'001',descricao:company+'-page-'+offset+(search||''),unidade_medida:'KG',grupo_legado:'CL-001'}],
             meta:{total:search?1:21,hasMore:offset===0&&!search}};
         }
       });
@@ -40,7 +40,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         return {data: search==='zero' ? [] : [{id:'c',codigo:'001',nome:company+'-page-'+payload.skip+(search||'')}],
           meta:{total:search==='zero'?0:search?1:21,hasMore:payload.skip===0&&!search}};
       }`,
-    useContextoVisual: `export const useContextoVisual=()=>({empresaAtual:{id:window.company},grupoAtual:{id:'group'},empresasDoGrupo:[]});`,
+    useContextoVisual: `export const useContextoVisual=()=>({empresaAtual:{id:window.company},grupoAtual:{id:'group'},empresasDoGrupo:[],filterInContext:async()=>[]});`,
     usePermissions: `export default()=>({hasPermission:()=>true,hasPermissionKey:()=>true,canView:()=>true,canCreate:()=>true,canEdit:()=>true,canDelete:()=>true});`,
     useEntityCounts: `export default names=>{if(names.length&&!${cliente})throw Error('LEGACY_COUNTS');return{counts:${cliente}?{Cliente:15972}:{}};};`,
     useWindow: `export const useWindow=()=>({openWindow:()=>{throw Error('LEGACY_FORM');}});`,
@@ -73,7 +73,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     import React from 'react';
     import {createRoot} from 'react-dom/client';
     import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
-    import Grid from './src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx';
+    import Grid from './src/components/cadastros/${produto ? 'VisualizadorProdutos' : 'VisualizadorUniversalEntidadeV24'}.jsx';
     window.company='CPA';
     const root=document.getElementById('root'), next=()=>root.querySelector('[data-action="Cadastros.${entity}.proxima-pagina"]');
     const wait=async condition=>{for(let n=0;n<200;n++){if(condition())return;await new Promise(r=>setTimeout(r,20));}throw Error('EXPECTED_UI_STATE');};
@@ -90,6 +90,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
+      if (${produto}) {
+        for (const value of ['Unidade', 'Classificação', 'KG', 'CL-001', '001']) {
+          if (!root.textContent.includes(value)) throw Error('MISSING_COLUMN_VALUE:' + value);
+        }
+      }
       if (${cliente}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
         next().click();
@@ -193,7 +198,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
     b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));
-    b.onResolve({ filter: /(?:CadastroClienteCompleto|CadastroFornecedorCompleto|DetalhesCliente|TransportadoraForm|ColaboradorForm|RepresentanteFormCompleto|ContatoB2BForm|SegmentoClienteForm|RegiaoAtendimentoForm)$/ }, () =>
+    b.onResolve({ filter: /(?:ProdutoFormV22_Completo|CadastroClienteCompleto|CadastroFornecedorCompleto|DetalhesCliente|TransportadoraForm|ColaboradorForm|RepresentanteFormCompleto|ContatoB2BForm|SegmentoClienteForm|RegiaoAtendimentoForm)$/ }, () =>
       ({ namespace: 'fixture', path: 'empty' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: modules[path], loader: 'js' }));
   } }] });
