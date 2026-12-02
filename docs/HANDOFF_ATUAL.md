@@ -1,3 +1,8 @@
+## Expedição — pacote com atualização da lista
+
+- Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
+- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI da PR #625 e a contraprova autenticada seguem pendentes.
+
 ## Expedição — atualização da lista após salvar
 
 - Nuvem publicou `574771aa` na PR #625. O formulário invalida a lista e a contagem de Entregas nos escopos do Grupo e da Empresa afetada. Lint e 60 testes locais passaram. A contraprova autenticada precisa verificar a atualização da lista após salvar uma entrega fracionada. Para esse caso, o HD Externo deve reproduzir o novo SHA; o pacote `6ee94802` é anterior ao ajuste.
