@@ -52,10 +52,16 @@ async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?
       ...deliveryInput, fracionada: true, idempotency_key: key,
       itens: deliveryInput.itens.map(item => ({ ...item, quantidade_pedida: quantity })),
     });
-    const first = await runtime.expedicaoService.createEntrega(ctx, fraction('split-first', '1'));
-    const second = await runtime.expedicaoService.createEntrega(ctx, fraction('split-second', '2'));
-    assert.notEqual(first.id, second.id);
-    assert.equal((await runtime.expedicaoService.createEntrega(ctx, fraction('split-first', '1'))).id, first.id);
+    const attempts = await Promise.allSettled(['split-first', 'split-rival'].map(async key => ({
+      key, delivery: await runtime.expedicaoService.createEntrega(ctx, fraction(key, '2')),
+    })));
+    const first = attempts.find(result => result.status === 'fulfilled');
+    const rejected = attempts.find(result => result.status === 'rejected');
+    assert.ok(first && rejected);
+    assert.equal(rejected.reason.code, 'ENTREGA_PEDIDO_ITENS_DIVERGENTES');
+    const second = await runtime.expedicaoService.createEntrega(ctx, fraction('split-second', '1'));
+    assert.notEqual(first.value.delivery.id, second.id);
+    assert.equal((await runtime.expedicaoService.createEntrega(ctx, fraction(first.value.key, '2'))).id, first.value.delivery.id);
     await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction('split-third', '0.000001')),
       { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
     await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaA2 }, fraction('split-cross', '1')));
@@ -389,6 +395,11 @@ test('Expedição fracionada aloca saldo sob o Pedido e preserva replay e Empres
 if (process.env.DATABASE_URL) test('Composição PostgreSQL real isolado executa o mesmo percurso canônico', async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!, { restrictedLogin: true });
   try { await journey(f, f); } finally { await f.close(); }
+});
+
+if (process.env.DATABASE_URL) test('Expedição fracionada concorrente em PostgreSQL isolado', async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!, { restrictedLogin: true });
+  try { await journey(f, f, true); } finally { await f.close(); }
 });
 
 test('Leitores comerciais persistidos nao promovem ator nem tenant trocados durante validacao SQL', async () => {
