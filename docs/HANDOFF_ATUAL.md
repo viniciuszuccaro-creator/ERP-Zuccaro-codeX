@@ -1,3 +1,8 @@
+## Cadastros — contraprova autenticada no clone 63a8b99f
+
+- Recibo `b123983f`: HD Externo registrou zero GETs de Clientes e Produtos antes da seleção nos dois caminhos CPA → 3Z, com troca iniciada em Comercial e dentro de Cadastros. Clientes retornou 15.972 após seleção. Produtos retornou 273 e passou busca por código e descrição e página 2.
+- Aceite parcial no clone. HD Externo permanece responsável pela busca e página 2 de Clientes, pela contraprova de Expedição e pelo aceite em HML. Fornecedores tem recibo anterior `39443b42`. Nuvem acompanha o CI de `cbbdecbf` na PR #624.
+
 ## Dashboard principal — candidata pronta para revisão
 
 - PR #624 em `cbbdecbf`. A contagem de Produtos usa o catálogo oficial e encerra o carregamento quando a consulta está desabilitada. Os 59 testes focados e o build local passaram. CI do SHA em curso. HD Externo valida o cartão contra a grade em Grupo CPA, CPA e 3Z quando houver candidata para homologação.
