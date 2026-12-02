@@ -338,3 +338,5 @@ Comparação com `src/Layout.jsx`, `src/pages/Comercial.jsx` e `CentralVendas360
 | Canais de Vendas | `/Comercial`, seção Canais Realtime instalada no código | Conferir se os canais, filtros e ações correspondem à referência do DOCX. |
 | Produção, Estoque, Compras e Expedição | `/Producao`, `/Estoque`, `/Compras`, `/Expedicao` | Abrir os registros da Empresa em cada etapa autorizada. |
 | Financeiro, Fiscal, Relatórios e Cadastros | `/Financeiro`, `/Fiscal`, `/Relatorios`, `/Cadastros` | Confirmar visibilidade, filtros da Empresa e consolidação autorizada. |
+
+O atalho de canais no shell Comercial 360 abre o Hub de Atendimento. Em `e051e82b`, o Hub trabalha com conversas e mensagens e tem permissões de atendimento para assumir e resolver conversas. Canais Realtime monitora `Pedido` e `ParametroOrigemPedido` no Grupo ou na Empresa, com limite de 100 pedidos. Para o aceite, registrar perfil, contexto e uma conversa sintética no Hub. No monitor, conferir a origem de um pedido sintético e indicar quando a lista atinge o limite antes de comparar números com Relatórios.

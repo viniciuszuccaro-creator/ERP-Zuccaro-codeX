@@ -1,3 +1,8 @@
+## Nuvem — canais do Comercial 360
+
+- `e051e82b`: atalho do Comercial 360 abre o Hub de Atendimento; a seção Canais Realtime monitora pedidos e parâmetros de origem. O Dossiê registra as fontes e o roteiro de aceite. As funções seguem em caminhos distintos.
+- CI `46856659551`: A1 e composição aprovados; frontend e backend em execução e pacote ainda ausente na consulta.
+
 ## Nuvem — menu do DOCX V22 comparado com a integração
 
 - Dossiê mapeia o menu visível no DOCX às rotas e seções de `e051e82b`. Comercial 360 está sob Comercial, Clientes sob Cadastros com consulta no Cliente 360, e Canais Realtime sob Comercial. Equivalência de ações e acesso ainda depende de prova autenticada.
