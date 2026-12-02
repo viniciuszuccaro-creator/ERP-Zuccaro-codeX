@@ -1,3 +1,8 @@
+## Nuvem — vínculo entre a falha #601 e a correção integrada
+
+- Reaproveitada a reprodução controlada `cf8ddc91` na base exata `11c22887`: liberar o temporizador inicial após a consulta da página 2 produziu `offset 0 → 20 → 0` com busca vazia. A #615 integrada em `e051e82b` corrige esse mesmo gatilho. Ao receber os patches privados, evitar reaplicar uma correção equivalente.
+- CI `46856659551`: A1 e composição aprovados. Frontend em checagem de tipos e backend em testes na consulta. Sem artefato listado; web HML em `73a38f00`.
+
 ## Nuvem — canais do Comercial 360
 
 - `e051e82b`: atalho do Comercial 360 abre o Hub de Atendimento; a seção Canais Realtime monitora pedidos e parâmetros de origem. O Dossiê registra as fontes e o roteiro de aceite. As funções seguem em caminhos distintos.
