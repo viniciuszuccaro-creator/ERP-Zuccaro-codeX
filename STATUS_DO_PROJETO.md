@@ -1,3 +1,8 @@
+## Clientes: executor sucessor localizado na area privada
+
+- HD Externo reconferiu o par `client-restore-1500-1936c057-hml.candidate.private.js` / `.private.json` na entrada privada da VPS. Executor `871bd2b8f54b48216ce0771800683e6b15def044f1f5019c24293e9f74c03c8f`, decisao `56cc0292e3b5d870ddd131c8087535eaa6b43dc5d39fcdd99fd367791e6d146c`. Sintaxe conferida no Node do runtime `1936c057`, sem executar o arquivo. Reutilizar a copia existente; Nuvem ainda precisa confirmar leitura e hash pelo canal privado autorizado.
+- Proximo: Nuvem revisa o executor exato; HD Externo ensaia no clone e mantem a escrita bloqueada ate aprovacao especifica. Nao misturar com IE ou baixas. Nenhuma escrita, transferencia de dados reais ou mudanca operacional.
+
 ## Preços — pacote da PR #609 localizado
 
 - Nuvem localizou no armazenamento privado o pacote de clone `erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes. SHA-256 confirmado: `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. O manifesto interno confirma `59ad091930c07d848f715c54b4838f9c557a2efb`. Frontend, backend, A1 e composição passaram no CI desse SHA. O job de pacote HML foi pulado.
