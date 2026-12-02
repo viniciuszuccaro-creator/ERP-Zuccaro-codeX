@@ -29,7 +29,19 @@ export async function verifySupplierHistoryLinks(q, groupId, links) {
   return rows.length;
 }
 
-export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }) {
+export function bindSupplierSettlementRehearsal(options) {
+  return bindSupplierSettlement(options, false);
+}
+
+export function bindSupplierSettlementHmlPreflight(options) {
+  const run = bindSupplierSettlement(options, true);
+  return async ({ batchSize, mode = 'preflight' } = {}) => {
+    if (mode !== 'preflight') throw new Error('HISTORY_HML_READ_ONLY');
+    return run({ mode, batchSize });
+  };
+}
+
+function bindSupplierSettlement({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }, hmlPreflight) {
   if (sha(bytes) !== expectedSha || !db.withTenantContext || typeof authorize !== 'function'
       || !uuid.test(ctx.actorId) || !uuid.test(ctx.groupId) || !uuid.test(ctx.empresaId)) {
     throw new Error('HISTORY_SCOPE_OR_HASH');
@@ -64,6 +76,12 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
   }
   if (!rows.length) throw new Error('HISTORY_COMPANY_NOT_PRESENT');
   const pin = { ...targetPin };
+  if (hmlPreflight && (typeof pin.db !== 'string' || !pin.db || pin.db === 'erp_history_rehearsal'
+      || typeof pin.schema !== 'string' || !pin.schema || ['public', 'pg_catalog', 'information_schema'].includes(pin.schema))) {
+    throw new Error('HISTORY_HML_PIN_REQUIRED');
+  }
+  const expectedDatabase = hmlPreflight ? pin.db : 'erp_history_rehearsal';
+  const expectedSchema = hmlPreflight ? pin.schema : m.destination.schema;
   const physicalKeys = ['cluster_id', 'database_oid', 'schema_oid'];
   if (!physicalKeys.every(key => typeof pin[key] === 'string' && /^[1-9]\d*$/.test(pin[key]))
       || typeof pin.role !== 'string' || !pin.role) {
@@ -82,11 +100,11 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
           (pg_catalog.pg_control_system()).system_identifier::text AS cluster_id
         FROM pg_catalog.pg_roles, pg_catalog.pg_database d, pg_catalog.pg_namespace n
         WHERE rolname = current_user AND d.datname = current_database() AND n.nspname = current_schema()`);
-      if (target?.db !== 'erp_history_rehearsal' || target.schema !== m.destination.schema || !target.restricted
+      if (target?.db !== expectedDatabase || target.schema !== expectedSchema || !target.restricted
           || target.role !== pin.role || target.login !== pin.role
-          || target.schemas?.length !== 2 || target.schemas[0] !== m.destination.schema || target.schemas[1] !== 'pg_catalog'
+          || target.schemas?.length !== 2 || target.schemas[0] !== expectedSchema || target.schemas[1] !== 'pg_catalog'
           || physicalKeys.some(key => target[key] !== pin[key])) {
-        throw new Error('HISTORY_REHEARSAL_DESTINATION_REQUIRED');
+        throw new Error(hmlPreflight ? 'HISTORY_HML_DESTINATION_REQUIRED' : 'HISTORY_REHEARSAL_DESTINATION_REQUIRED');
       }
       await authorize(context, mode === 'preflight' ? 'apply' : mode, q);
       if (linksRequired) {
@@ -110,6 +128,13 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
         SELECT count(*)::int AS n, count(*) FILTER (WHERE h.archived)::int AS archived
         FROM input i JOIN legacy_supplier_settlement_history h ON ${match} AND ${exact}`, args);
       if (mode === 'preflight') {
+        if (hmlPreflight) {
+          const { rows: [table] } = await q.query(
+            `SELECT to_regclass(format('%I.legacy_supplier_settlement_history', $1::text)) IS NOT NULL AS present`,
+            [expectedSchema],
+          );
+          if (!table.present) return 0;
+        }
         const { rows: [state] } = await q.query(`${input}
           SELECT count(*) FILTER (WHERE ${exact} AND NOT h.archived)::int AS existing,
             count(*)::int AS occupied

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -189,4 +189,34 @@ test('preflight reconciles exact history and verifies supplier links without wri
   await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)(runOptions), /HISTORY_CONFLICT_OR_ARCHIVED/);
   assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
   await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
+});
+
+test('HML preflight checks physical destination before reading links and records no write', async () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows[0].supplierLink = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId };
+  const database = 'hml_isolated_trial';
+  const { input, calls } = fixture({ manifest, database, supplierId: actorId });
+  const transact = input.db.withTransaction;
+  input.db.withTransaction = (fn, options) => {
+    assert.deepEqual(options, { readOnlySnapshot: true });
+    return transact(q => fn({ query: (sql, args) => {
+      if (sql.includes('to_regclass')) {
+        assert.deepEqual(args, ['history_test']);
+        calls.push('check-schema');
+        return { rows: [{ present: false }] };
+      }
+      return q.query(sql, args);
+    } }));
+  };
+  input.authorize = async (_, mode) => { calls.push(mode); };
+  const targetPin = { ...input.targetPin, db: database, schema: 'history_test' };
+  const run = bindSupplierSettlementHmlPreflight({ ...input, targetPin });
+  await assert.rejects(run({ mode: 'apply' }), /HISTORY_HML_READ_ONLY/);
+  assert.deepEqual(await run(), { processed: 1, existing: 0, pending: 1 });
+  assert.deepEqual(calls, ['apply', 'verify-links', 'check-schema']);
+  calls.length = 0;
+  await assert.rejects(bindSupplierSettlementHmlPreflight({
+    ...input, targetPin: { ...targetPin, database_oid: '999' },
+  })(), /HISTORY_HML_DESTINATION_REQUIRED/);
+  assert.deepEqual(calls, []);
 });
