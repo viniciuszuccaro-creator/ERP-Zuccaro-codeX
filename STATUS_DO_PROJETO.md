@@ -1,3 +1,8 @@
+## Nuvem — consistência de vínculos entre lotes
+
+- #622 em `fb16b781`: ensaio rejeita, antes de iniciar, dois vínculos oficiais divergentes para a mesma chave nativa de fornecedor na mesma Empresa, mesmo em lotes distintos. 12 testes passaram. HD Externo mantém validação do manifesto privado e ensaio em clone. Carga HML pendente.
+- #621 em `7af9b850`: 9 testes locais passaram, incluindo abertura de Cadastros, paginação, consulta sob demanda, troca de contexto e baixa sintética. CI ainda na fila. HML pronta em `1936c057`. Sem novo recibo do executor de reativação.
+
 ## Nuvem — revisão de Comercial e preflight de reativação
 
 - PR #621 em `7af9b850`: Notas Fiscais volta a abrir sem depender da consulta de Clientes. Três testes locais e ESLint passaram. CI e contraprova autenticada pendentes.
