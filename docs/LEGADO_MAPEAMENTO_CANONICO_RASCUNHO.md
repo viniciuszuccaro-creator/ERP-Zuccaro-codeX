@@ -1,5 +1,13 @@
 # Legado → canônico — rascunho de mapeamento (somente sintético)
 
+## Baixas históricas de Fornecedores — roteiro de ensaio e retorno
+
+1. O HD Externo confere o manifesto privado `e9af1359` e o recibo das 2.410 exclusões. Os totais esperados são 9.963 e 141 pelas duas Empresas indicadas no manifesto. Registrar SHA do executor, do backup restaurável com cópia externa, do manifesto e do conjunto exato de SQLs. Conferir banco, esquema, OIDs, cluster e papel na conexão efetiva. Associar a aprovação da operação a esses valores e ao ator.
+2. Em clone limpo, criar a tabela pelo SQL canônico e abrir a janela com [as permissões do lote](../server/schema-candidates/legacy_supplier_settlement_history_window.sql). Executar sob papel restrito. Reusar a política de auditoria confirmada no recibo `eb022342`. Realizar prévia por Empresa e conferir os vínculos de Fornecedores antes da aplicação.
+3. Na aplicação, gravar o recibo por lote apenas após commit. Se o processo cair, parar a execução anterior e repetir a prévia com os mesmos hashes e o mesmo destino. Retomar pela identidade de origem, conferindo linhas já existentes e divergências. Conciliar 10.104 linhas, eventos de auditoria e os 789 Fornecedores preservados.
+4. Se houver interrupção que impeça retomar, fechar a janela com o [SQL de fechamento](../server/schema-candidates/legacy_supplier_settlement_history_window_close.sql) após revalidar o destino. Confirmar que a política foi removida e que o papel perdeu as permissões concedidas para este lote. O fechamento pode ser repetido na mesma tabela. Se o retorno lógico for aprovado, arquivar somente os registros que coincidam com o manifesto e preservar o histórico e a auditoria. Conferir a repetição sem alterações.
+5. O HD Externo registra o ensaio integrado e o estado final da janela. A HML depende da comprovação de backup atual e da aprovação específica para o manifesto e o delta. A operação é de histórico de Fornecedores e não confirma pagamentos nem altera saldos.
+
 ## Precedencia atual - 22/10/2026
 
 A autorizacao posterior do proprietario permite staging privado remoto protegido

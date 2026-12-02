@@ -7,4 +7,4 @@ REVOKE INSERT (
   original_title_amount, manifest_sha256, source_snapshot
 ) ON :"target_schema".legacy_supplier_settlement_history FROM :"loader_role";
 REVOKE SELECT ON :"target_schema".legacy_supplier_settlement_history FROM :"loader_role";
-DROP POLICY supplier_history_load_window ON :"target_schema".legacy_supplier_settlement_history;
+DROP POLICY IF EXISTS supplier_history_load_window ON :"target_schema".legacy_supplier_settlement_history;
