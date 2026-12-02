@@ -31,10 +31,14 @@ Fila baseada no inventário privado já registrado abaixo e no [mapeamento canô
 | Frente | Estado comprovado | Próxima ação e responsável |
 | --- | --- | --- |
 | Baixas históricas de Fornecedores | 10.104 elegíveis para o ensaio do executor `7b7e850c` com `e9af1359`; outras 2.410 do recorte de 12.514 seguem excluídas do manifesto derivado | HD Externo reproduz o pacote acima, executa em clone e concilia Grupo/Empresa, auditoria e retorno |
-| Clientes | 1.500 reativações ensaiadas em três lotes, sem criar mestres; IE é operação separada e a candidata atual é `72ea5311` | Nuvem revisa o executor de reativação `1aca05e8`; HD Externo revalida fingerprints e ensaia a candidata de IE no runtime vigente. Cada escrita depende da sua aprovação. Clientes ficam fora do Base44 |
+| Clientes | 1.500 reativações ensaiadas em três lotes, sem criar mestres; IE é operação separada e a candidata atual é `72ea5311` | HD Externo disponibiliza pelo canal privado o código do executor sucessor e os hashes para revisão da Nuvem, depois ensaia aplicação e reversão em clone. A IE tem ensaio e aprovação próprios. Clientes ficam fora do Base44 |
 | Revenda | 1.208 candidatos, 52 com código, descrição e unidade coincidentes; zero novos elegíveis | HD Externo comprova mapa oficial de classe, Grupo, Setor, Empresa e IDs antes de preparar lote |
 | Obras e Preços | 1.536 cruzamentos candidatos de ajustes de Obras, nenhum pela chave completa; recorte Base44 de Preços com zero itens aptos | HD Externo comprova chave e Empresa de Obras e Produto, unidade e vigência de Preços. Mantém a tabela 001 pendente de procedência e escopo |
 | Compras, Pedidos e Contas a Receber | Contagens de origem documentadas; carteira por Empresa e data de corte ainda pendente | HD Externo cruza os pedidos com documentos e itens e extrai o relatório nativo da carteira antes de conciliar valores |
+
+### Clientes — qual executor revisar
+
+O identificador `1aca05e8` é do artefato privado testado anteriormente em clone. O manifesto associado fixa o runtime `a8de719c`. Para `1936c057`, os recibos registram preflight somente leitura `9478307f` com 1.500 fingerprints conferidos, ensaio separado `9d336100` e decisão candidata `489971b5` em revisão. O HD Externo disponibiliza o código do sucessor para a Nuvem conferir vínculo ao runtime, backup, manifesto, destino e ACL antes do ensaio exato de aplicação e reversão. Cada escrita depende de aprovação específica dos hashes finais.
 
 ## Expedição — pacote com atualização da lista
 

@@ -11,6 +11,8 @@
 
 - [HANDOFF](docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
 
+- Reativação: `1aca05e8` identifica um artefato privado para runtime anterior. O HD Externo disponibiliza o sucessor de escrita para revisão da Nuvem. A aplicação e a reversão desse sucessor ainda precisam ser ensaiadas no runtime `1936c057`.
+
 ## Expedição — pacote com atualização da lista
 
 - Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
