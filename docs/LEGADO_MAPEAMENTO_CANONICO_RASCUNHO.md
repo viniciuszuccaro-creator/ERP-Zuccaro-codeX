@@ -102,6 +102,15 @@ Implementação local (sem HD/import): `buildChaveIdempotenteMigracaoLegado` e
 `mapLegadoLoteSintetico` em `scripts/legado/mapear-registro-sintetico.mjs`.
 Duplicata no lote → reuso; reconciliação via `buildReconciliacaoMigracao`.
 
+## Ajustes históricos de Preços — contrato para revisão
+
+Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A consulta futura fica no módulo de Preços e usa uma projeção histórica própria. O destino vigente da migration 013 segue responsável por tabelas e itens aplicáveis a vendas.
+
+- Identidade do evento: fonte, Grupo, Empresa histórica e chave nativa literal. A repetição da chave com conteúdo igual reaproveita o evento. Divergência vai para conciliação.
+- Vínculos: Produto e Unidade por ID oficial, validados no mesmo Grupo. Exigir o vínculo de origem e a Empresa do evento, inclusive quando o Produto for mestre compartilhado. Preservar o código literal.
+- Acesso inicial: leitura por Empresa explícita e autorizada. A consolidação depende de contrato próprio. O protótipo `adaccaf5` e o recibo de ACL `25f1bd7f` são as referências do ensaio. O teste HTTP deve conferir página, isolamento, ausência de escrita e ausência de efeito no preço aplicado ao pedido.
+- Para preparar carga, o HD Externo confere os vínculos individuais no manifesto privado. A Nuvem valida o contrato, a autorização e a deduplicação com dados sintéticos antes de propor escrita.
+
 ## 6. Estado do piloto e próximos passos
 
 Em 10/10/2026, a `main` do GitHub estava em `baba91a6` e o merge `861513cd`
