@@ -1,3 +1,5 @@
+import type { Request, Response } from 'express';
+import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Pool } from 'pg';
@@ -207,4 +209,32 @@ test('Tenant HTTP: client abort expires the old request while the new scope rema
     releaseOld.resolve();
     await new Promise<void>(resolve => server.close(() => resolve()));
   }
+});
+
+test('Tenant HTTP: log cancellation only when the response closed before finishing', t => {
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false' });
+  const handler = createErrorHandler(config);
+  const cancelled = new Error('TENANT_CONTEXT_EXPIRED');
+  const info = t.mock.method(console, 'info', () => {});
+  const errors = t.mock.method(console, 'error', () => {});
+  const req = { requestId: 'fixture-request' } as Request;
+  const statuses: number[] = [];
+  const response = (destroyed: boolean, writableFinished: boolean) => ({
+    destroyed, writableFinished,
+    status(code: number) { statuses.push(code); return this; },
+    json() {},
+  }) as unknown as Response;
+  const next = () => { assert.fail('The error handler owns the response'); };
+
+  handler(cancelled, req, response(true, false), next);
+  assert.deepEqual(statuses, []);
+  assert.equal(errors.mock.callCount(), 0);
+  assert.deepEqual(info.mock.calls[0]?.arguments, ['[erp-api]', 'fixture-request', 'CLIENT_REQUEST_CANCELLED']);
+
+  handler(cancelled, req, response(false, false), next);
+  handler(cancelled, req, response(true, true), next);
+  handler(new Error('unexpected'), req, response(true, false), next);
+  assert.deepEqual(statuses, [500, 500, 500]);
+  assert.equal(info.mock.callCount(), 1);
+  assert.equal(errors.mock.callCount(), 3);
 });
