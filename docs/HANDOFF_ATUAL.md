@@ -1,3 +1,10 @@
+## Integracao local: folga recuperada e recibos de retomada
+
+- Codex HD Externo, 02/12/2026, base `68ff023e`: retirados apenas tres arquivos de transporte do legado (EMP03, EMP01 e Auditoria de Obras), com tamanho e SHA-256 iguais no HD e sem montagens, handles ou referencias nas rotinas consultadas. Folga de 22.763.655.168 para 24.738.967.552 bytes (+1.975.312.384). Preservados recibos, variantes, volumes e backups; `ed4e2875` e ACK mantidos, API/web HML em execucao.
+- Fornecedores: branch da Nuvem `a5d56771` tem CI verde, mas descende de `702932e3` e nao inclui a paginacao integrada em `e051e82b`. Pacote local `424bb1ae` tambem anterior. Nenhuma sucessora atualizada localizada no canal consultado. Aguardar pacote, manifesto, SHA/CI e hashes incluindo paginacao. Sem deploy, flag ou nova carga dos 789.
+- Patches `integracao-produtos.patch` e `pr601-correcoes.patch`: hashes da VPS conferem com `76abb0e6`; `git apply --check --cached` passou em indices Git separados nas bases `a10733ac` e `11c22887`. Sem ACK de leitura da Nuvem localizado; nao retransmitir nem incorporar WIP automaticamente.
+- Legado independente: manifesto IE `03994dc8` reconferido por SHA na VPS; um cliente com origem/destino comprovados e ensaio anterior. Escrita depende de autorizacao especifica e revalidacao do fingerprint. Os 52 candidatos de Revenda seguem sem prova de equivalencia de classe e Empresa; nao liberar lote por aproximacao. Nenhuma transferencia, carga ou alteracao operacional.
+
 ## HML: backup pos-Fornecedores restaurado e arquivado
 
 - Codex HD Externo, 02/12/2026, base `e051e82b`: removido apenas bundle reproduzivel da rodada de CI, sem uso, com copia de 32.919.998 bytes conferida no D: por tamanho e SHA-256. VPS liberou 32.923.648 bytes. Sem alterar politica de reserva, volumes de servico ou operacional.
