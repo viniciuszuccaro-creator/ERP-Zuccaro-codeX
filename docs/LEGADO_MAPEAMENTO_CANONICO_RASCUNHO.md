@@ -104,6 +104,8 @@ Duplicata no lote → reuso; reconciliação via `buildReconciliacaoMigracao`.
 
 ## Ajustes históricos de Preços — contrato para revisão
 
+O [recibo da contraprova](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/907e11c2) confirma oito de oito vínculos únicos de Empresa histórica, Produto e Unidade no clone restaurado. A próxima prova é a leitura pelo serviço HTTP, com recusa fora do escopo e preço vigente do pedido idêntico antes e depois.
+
 Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A consulta futura fica no módulo de Preços e usa uma projeção histórica própria. O destino vigente da migration 013 segue responsável por tabelas e itens aplicáveis a vendas.
 
 - Identidade do evento: fonte, Grupo, Empresa histórica e chave nativa literal. A repetição da chave com conteúdo igual reaproveita o evento. Divergência vai para conciliação.
