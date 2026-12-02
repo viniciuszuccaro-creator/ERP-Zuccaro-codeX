@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: vinculos conferidos no clone
+
+- HD Externo: manifesto `e9af1359` (10.104 baixas historicas, sem efeito financeiro), SHA-256 verificado. Backup `ed4e2875` restaurado em clone sem rede; 789 Fornecedores, tabela historica vazia com RLS forcada. Consulta de leitura: 128 de 128 vinculos unicos por Grupo, origem, codigo e ID; zero divergencias. Testes focados do adaptador: 7/7.
+- Proximo: preflight com papel restrito e ensaio dos 11 grupos com interrupcao apos commit, retomada sem duplicatas, auditoria e reversao. Nenhuma baixa gravada na HML; escrita depende de aprovacao especifica.
+
 ## Pacote geral ae6f86d4 verificado
 
 - Nuvem aprovou a conferência do artefato `15607394641` do run `46890141759`, com CI concluído e SHA `ae6f86d4bbf76573adf2f488e00f19223be64228` em API e web. Conferidos manifesto, 2.241 arquivos e marcadores de leitura de Fornecedores. SHA-256 ZIP `8e38c02fb2af64d92e7fa8780a544e8729f81dd892eaa1d2c3e9f4cfacd177ac`, tar `33a4e8f8c238cb9ba8e33f9898a09f0c48a86298ce63a04001255e64246dd746`.
