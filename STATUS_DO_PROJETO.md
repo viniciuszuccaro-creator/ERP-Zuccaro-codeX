@@ -16,6 +16,8 @@
 
 ## Ensaio das baixas históricas integrado
 
+- EMP03: leitor isolado da VPS (sem rede, 3 GiB/0,65 CPU) abriu ObraEvidence READ_ONLY via IPv4 loopback apos readiness do banco e foi desligado. Catalogo: FornecDuplicatas 13.012, ajustes 441; sem tabela mestre dbo.Fornecedores na EMP03. Proximo: provar vinculo por documento/fornecedor de nota de entrada e EXETPS antes de usar os codigos coincidentes. Carteira Clientes: 238.790 duplicatas, 22.237 ajustes, 1.722 formas de recebimento, 78.394 linhas em BorderoBaixaCartaoParcela; este ultimo e um recorte de tabela distinto da contagem anterior de parcelas. Usar chaves e data de corte do relatorio nativo, nao somar essas contagens como pagamentos ou saldo. Sem transferencia, carga ou alteracao HML/operacional.
+
 - Historico de Fornecedores 813bb03d: revalidado SHA; 12.514 eventos, 159 codigos nativos distintos e zero supplierLink no manifesto original. Leitura HML confirmou que os 789 mestres provem da EXETPS. Cruzamento literal EMP03 -> EXETPS no Grupo CPA: 134 codigos unicos (10.353 eventos candidatos), 25 ausentes (2.161 eventos), zero ambiguidades. Igualdade de codigo nao prova procedencia entre bases. Proximo: comprovar mapa EMP03/EXETPS e IDs, emitir manifesto derivado e validar no clone com verifySupplierHistoryLinks. Sem DDL, carga, saldo ou pagamento.
 
 - Expedicao: cardinalidade 1:1 tambem esta no createEntrega de ExpedicaoService e PostgresExpedicaoRepository (reuso por pedido antes de gravar). Remover apenas UNIQUE nao habilita fracionamento. Revisar contrato de identidade da entrega, idempotencia e efeitos no Pedido/estoque antes de propor migration. Nao alterar operacao ou publicar schema sem essa decisao.
