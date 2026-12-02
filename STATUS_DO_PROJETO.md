@@ -1,3 +1,8 @@
+## Nuvem — seletores históricos de Ações Rápidas
+
+- O timeout de Ações Rápidas do ensaio da #601 aguarda `data-acoes-rapidas-status="loading"`. A implementação integrada exibe “Carregando clientes…” em um parágrafo, sem esse atributo. Repetir com teclado não altera o timeout do seletor. O teste montado vigente confirma leitura sob demanda na abertura do menu. O estado transitório deve ser validado pelo texto e pela requisição, em vez de usar o seletor de uma revisão diferente.
+- No CI de Expedição `46868982184`, frontend, A1 e composição passaram. Backend em execução. HML ainda em `92a107d0`, aguardando recibo de Cadastros.
+
 ## Nuvem — teste completo de Produtos de Revenda e troca de Empresa
 
 - Em árvore local `42bbb31a`, com PRs #619 e #620, o cenário original de `11c22887` passou em Chromium sem ajustes ao arquivo de teste. Confirmou carregamento de contexto, Unidade e Classificação, indisponibilidade, paginação, busca, lista vazia e descarte da resposta atrasada de CPA após a troca para 3Z. HTTP local com dados sintéticos. PRs prontas para revisão.
