@@ -1,3 +1,8 @@
+## Nuvem — isolamento na troca de Empresa em Cadastros
+
+- No SHA `8ada7c7f` da #619, ensaio histórico adaptado para identificar o produto pelo código e descrição confirmou CPA → 3Z → CPA: resposta atrasada de CPA descartada em 3Z e retorno isolado à CPA. A suíte completa ainda falha nas colunas Unidade e Classificação de Produtos de Revenda. Esse recorte precisa de diagnóstico próprio e prova autenticada em HML.
+- Run `46867571859` do pacote `1936c057`: frontend, A1 e composição aprovados. Backend executava PostgreSQL. Artefato ainda indisponível na conferência.
+
 ## Nuvem — carregamento de contexto em Cadastros
 
 - PR #619 em `8ada7c7f` mostra a espera de Grupo/Empresa e evita aviso e auditoria de contexto ausente durante a resolução. ESLint e abertura montada passaram. O ensaio histórico passou pelo aviso e parou depois em `3Z loaded`; descarte de resposta atrasada ainda pendente. Nuvem conduz o diagnóstico, HD Externo mantém a prova autenticada.
