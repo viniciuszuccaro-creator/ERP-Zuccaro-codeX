@@ -10,6 +10,16 @@ import { loadCanonicalRehearsalSources } from './helpers/hmlCanonicalSourceRehea
 import './helpers/hmlCanonicalCommercialRehearsal.js';
 import { validateHmlConfig, readHmlConfig, hmlAuthFetch, preflightHml, reviewHmlClienteContracts } from '../scripts/vps/hml-bootstrap.mjs';
 
+test('HML Fornecedor HTTP uses an explicit boolean opt-in', () => {
+  assert.equal(validateHmlConfig(fixture()).enableFornecedorHttp, undefined);
+  for (const enabled of [true, false]) {
+    assert.equal(validateHmlConfig({ ...fixture(), enableFornecedorHttp: enabled }).enableFornecedorHttp, enabled);
+  }
+  for (const invalid of ['true', 1, null]) {
+    assert.throws(() => validateHmlConfig({ ...fixture(), enableFornecedorHttp: invalid }));
+  }
+});
+
 const simpleRelationCases = [
   { table: 'unidades_medida', nextMarker: '-- grupos_produto', nameColumn: 'nome_completo', sigla: true,
     defaults: { tipo_grandeza: 'Unidade', permite_conversao: true, usa_em_estoque: true, usa_em_compras: true, usa_em_vendas: true }, numericDefault: ['fator_conversao_para_base', 1],

@@ -183,7 +183,8 @@ function reviewOverlayRepository() {
 // Portable form of the recovered private HML bootstrap; app/Auth/DB remain canonical.
 export function validateHmlConfig(value, now = Date.now()) {
   assert.ok(value && typeof value === 'object' && !Array.isArray(value));
-  assert.deepEqual(Object.keys(value).filter(key => key !== 'a1VaultConfigFile' && key !== 'enablePedidoFinanceiro').sort(), ['databaseUrl', 'expected', 'origin', 'provider', 'sha']);
+  assert.deepEqual(Object.keys(value).filter(key => !['a1VaultConfigFile', 'enablePedidoFinanceiro', 'enableFornecedorHttp'].includes(key)).sort(), ['databaseUrl', 'expected', 'origin', 'provider', 'sha']);
+  if (Object.hasOwn(value, 'enableFornecedorHttp')) assert.equal(typeof value.enableFornecedorHttp, 'boolean');
   if (Object.hasOwn(value, 'enablePedidoFinanceiro')) {
     assert.equal(typeof value.enablePedidoFinanceiro, 'boolean');
   }
@@ -288,7 +289,8 @@ export async function startHml(file, apiRoot) {
   const config = loadConfig({ NODE_ENV: 'production', ERP_ENV: 'hml', ERP_AUTH_MODE: 'supabase_user',
     REQUIRE_DATABASE: 'true', ENABLE_TENANT_CONTEXT: 'true', DATABASE_URL: source.databaseUrl,
     AUTH_DATABASE_URL: source.databaseUrl, ...source.provider, APP_VERSION: source.sha, CORS_ORIGINS: source.origin,
-    ENABLE_PEDIDO_FINANCEIRO_HML: String(source.enablePedidoFinanceiro === true) });
+    ENABLE_PEDIDO_FINANCEIRO_HML: String(source.enablePedidoFinanceiro === true),
+    ENABLE_FORNECEDOR_HTTP: String(source.enableFornecedorHttp === true) });
   const clients = await createRuntimeDbClients(config);
   const originalFetch = globalThis.fetch;
   try {

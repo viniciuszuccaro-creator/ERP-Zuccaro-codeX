@@ -47,7 +47,8 @@ export function fileManifest(root) {
   return files;
 }
 
-export async function packageRuntime(destination, { validation = false } = {}) {
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false } = {}) {
+  assert.equal(typeof fornecedorRead, 'boolean');
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
@@ -67,6 +68,7 @@ export async function packageRuntime(destination, { validation = false } = {}) {
     for (const key of Object.keys(process.env)) if (/^(VITE_|BASE44_)/.test(key)) delete process.env[key];
     Object.assign(process.env, { VITE_ERP_BACKEND: 'http', VITE_ERP_HTTP_CLIENTE_360: 'true',
       VITE_ERP_HTTP_PRODUTO: 'true', VITE_ERP_API_SAME_ORIGIN: 'true', VITE_ERP_API_BASE_URL: '' });
+    if (fornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
     const { build } = await import('vite');
     // Keep the canonical plugins/config, but never load a local .env into public assets.
     await build({ root: repository, envDir: false, mode: 'production' });
@@ -92,7 +94,7 @@ export async function packageRuntime(destination, { validation = false } = {}) {
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
     node: process.version, dependencies: dependencies.map(({ key, version }) => ({ key, version })),
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
-    databaseOrSecretsIncluded: false, migrationsExecuted: false };
+    databaseOrSecretsIncluded: false, migrationsExecuted: false, fornecedorRead };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
     filesSha256: result.filesSha256, requiresReviewAndCI: true }));
@@ -100,7 +102,10 @@ export async function packageRuntime(destination, { validation = false } = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  packageRuntime(process.argv[2], { validation: process.argv[3] === '--validation' }).catch(error => {
+  const flags = process.argv.slice(3);
+  assert.ok(flags.every(flag => ['--validation', '--fornecedor-read'].includes(flag)), 'HML_PACKAGE_OPTION_INVALID');
+  packageRuntime(process.argv[2], { validation: flags.includes('--validation'),
+    fornecedorRead: flags.includes('--fornecedor-read') }).catch(error => {
     console.error(error.message); process.exitCode = 1;
   });
 }
