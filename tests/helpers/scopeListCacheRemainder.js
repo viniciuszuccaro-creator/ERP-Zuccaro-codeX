@@ -329,5 +329,12 @@ export function scopeListCacheRemainder(source) {
     'scope list-cache hunk',
   );
 
+  result = peelOnce(
+    result,
+    '    if (search === debouncedSearch) return;\n    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);\n    return function() { clearTimeout(debRef.current); };\n  }, [search, debouncedSearch]);',
+    '    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);\n    return function() { clearTimeout(debRef.current); };\n  }, [search]);',
+    'visualizer search debounce only resets after a change',
+  );
+
   return result;
 }
