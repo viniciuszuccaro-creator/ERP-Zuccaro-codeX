@@ -1,3 +1,8 @@
+## Expedição — candidata de cardinalidade em banco isolado
+
+- Nuvem publicou `0a64979d` na branch de múltiplas entregas. O SQL de ensaio adiciona FK do Pedido por Grupo e Empresa antes de remover a unicidade por Pedido. Três testes em PGlite passaram, incluindo segunda entrega, bloqueio de chave idempotente repetida e de vínculo cruzado, além da entrega avulsa.
+- O SQL permanece em candidatos de esquema. Nuvem ainda precisa fechar a criação pela API com saldo por item. HD Externo valida o delta completo em clone.
+
 ## Expedição — despacho por entrega no romaneio
 
 - Nuvem publicou `d6bb24cc` na branch `codex/nuvem-expedicao-multiplas-entregas`. O evento e a auditoria de despacho são registrados por entrega vinculada ao Pedido no romaneio. Dois testes em PGlite passaram, incluindo duas entregas, repetição sem duplicação e exclusão de outra Empresa e de outro romaneio.
