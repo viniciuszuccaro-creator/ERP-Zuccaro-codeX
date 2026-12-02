@@ -1,3 +1,7 @@
+## Dossiê V22 — comparação atualizada para 1936c057
+
+- Nuvem conferiu a implementação de Integrações e a fonte da contagem de Produtos nos dois Dashboards no SHA servido. Evidência e próximo teste autenticado estão no [dossiê](docs/DOSSIE_VISUAL_FUNCIONAL.md#conferência-no-sha-servido-1936c057). O HD Externo mantém a contraprova privada de `63a8b99f`.
+
 ## Comercial 360 — quitação pela API com PostgreSQL 16
 
 - Nuvem executou a composição canônica no SHA `81ee19c1` com PostgreSQL 16 descartável e login de banco restrito. A API bloqueou a baixa em Empresa diferente, aceitou baixa parcial, reconheceu reenvio como replay e retornou saldo zero em nova consulta de todos os títulos. O teste verificou auditoria sem eventos duplicados e rollback quando a gravação da auditoria falhou.

@@ -122,6 +122,12 @@ A Administração exige permissão geral de Sistema e protege a aba de Integraç
 
 O Dashboard Corporativo tem proteção granular `Dashboard.Corporativo.visualizar`. Seu código atual usa listas genéricas no modo sem Grupo e inclui chaves de cache sem Empresa. A comparação foi estática no código servido. O HD Externo deve confirmar o comportamento com login e troca de contexto em Grupo CPA, CPA e 3Z. A Nuvem conduz a unificação das fontes comuns; as rotas ficam disponíveis até provar equivalência de acesso e navegação. Os 25 testes locais do contrato de Dashboard passaram.
 
+#### Conferência no SHA servido 1936c057
+
+A aba de Integrações e a rota direta continuam montando o mesmo componente na HML. Entre `73a38f00` e `1936c057`, não houve mudanças no código da Administração, da rota direta nem do componente compartilhado. O aceite por perfil e contexto depende da sessão autenticada do HD Externo.
+
+No Dashboard Corporativo, a implementação já consulta a API de Produtos com `listCatalogPage` e usa `meta.total` quando o contexto e a permissão estão confirmados. O Dashboard principal ainda usa `countEntities` para Produtos. Para a próxima conferência em Grupo CPA, CPA e 3Z, registrar cartão principal, cartão corporativo e grade oficial com filtro equivalente, distinguindo zero de ausência de acesso ou erro de consulta. Esta comparação foi feita no código do SHA servido.
+
 ### Origem do zero de Produtos no Dashboard principal
 
 No código `73a38f00`, o cartão Produtos Cadastrados invoca `countEntities` para Produto. O cliente híbrido encaminha ao HTTP apenas entidades do piloto, e Produto está fora dessa lista. Portanto, essa chamada usa o armazenamento local. Já a grade oficial de Produtos usa `listCatalogPage` e `meta.total` quando a opção HTTP está habilitada. O empacotador HML habilita essa opção no build padrão. A divergência de fontes está demonstrada no código; falta captura da sessão observada para atribuir a ela o zero exibido em 01/12.
