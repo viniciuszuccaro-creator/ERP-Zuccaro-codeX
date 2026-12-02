@@ -1,3 +1,8 @@
+## Nuvem — referência visual V22 do DOCX e CI
+
+- PNG do DOCX original conferido e indexado no dossiê. A etiqueta V22 é visível na Central de Vendas 360°. Data, URL e revisão de publicação ainda dependem do histórico Base44.
+- CI `46856659551` para `e051e82b`: A1 aprovado e demais jobs em execução na consulta, sem artefato listado. Web HML em `73a38f00`, sem recibo novo do HD Externo.
+
 ## Nuvem — paginação de Cadastros integrada
 
 - PRs #614 e #615 integradas em um único push, SHA `e051e82b`, após CI aprovado nos heads exatos. A árvore coincide com `b4dede05`, que passou em 3.101/3.101 testes locais. A primeira execução local estava sem dependências do servidor no checkout. A repetição com as dependências disponíveis passou.

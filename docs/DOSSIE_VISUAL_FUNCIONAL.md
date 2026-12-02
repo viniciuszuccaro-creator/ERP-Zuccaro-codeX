@@ -12,7 +12,7 @@ Proposta Comercial 360 de 26/10/2026, SHA `e670c1a2`, runner Cursor/Vite, dados 
 
 ![Diálogo de novo orçamento](evidence/comercial360-e670c1a2/novo-orcamento-dialog.png)
 
-A imagem do DOCX original permanece no pacote privado de passagem, com origem e ambiente pendentes.
+A imagem do DOCX `ERP_ZUCCARO_COMERCIAL_360.docx` foi extraída e conferida. O PNG de 1.672 × 941 px mostra a Central de Vendas 360° com rótulo V22, Grupo CPA no topo e CPA na sessão. A referência reúne menu azul, fila por etapa, busca, Cliente 360 e a divisão entre produção e revenda. SHA-256 `6dae5e5911b029bcf0cf242ccb4437e18df2c95da8a3872daeaeeb1c36622991`. Data da captura, URL, revisão e perfil ainda sem confirmação. Usar como referência visual. A imagem fica no anexo de origem.
 
 A proposta Comercial 360 de 23/10/2026 tem duas referências anteriores: [desktop](evidence/comercial360-proposta-desktop-20261023.png) e [tablet](evidence/comercial360-proposta-tablet-20261023.png). Evidência registrada em `7615691a`, base `0409d3f7`, Codespace com dados sintéticos e aceite visual pendente. A [ficha técnica](evidence/comercial360-proposta-smoke-20261023.json) registra as dimensões e os controles do ensaio.
 
