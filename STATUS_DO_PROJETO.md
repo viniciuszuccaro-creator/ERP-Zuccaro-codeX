@@ -1,3 +1,9 @@
+## HML: rollback de Cadastros para 92a107d0 confirmado
+
+- Codex HD Externo, 02/12/2026: CI 46867571859 e artefato 15595529951 do SHA 1936c057 conferidos. Backup restaurado ed4e2875 e copia externa verificados; 38 tabelas sem divergencia. O retorno foi ensaiado com containers sem rede, e API/web 1936c057 foram publicadas somente na HML.
+- Aceite autenticado CPA para 3Z: troca concluida, mas dois GETs /api/v1/clientes com limit=100 ocorreram antes de abrir Clientes ou Produtos. Retorno executado; API/web publicas em 92a107d0, health ok. Sem migracao, carga, grants ou alteracao operacional.
+- Proximo: identificar o consumidor restante de listEntity/functions.invoke no bundle e reproduzir em clone com marcadores por etapa. Nao reaplicar 1936c057 isoladamente.
+
 ## HML — pacote de Expedição verificado
 
 - Nuvem verificou o [artefato 15598257128](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46868982184/artifacts/15598257128) do SHA `7ac2dd2ca444d12eddfac1ff033c47bab23554d0`: CI aprovado, 2.240 arquivos conferidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-7ac2dd2c`.
