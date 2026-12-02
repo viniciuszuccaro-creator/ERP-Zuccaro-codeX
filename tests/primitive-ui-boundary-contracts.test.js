@@ -11,7 +11,7 @@ const hashes = [
   ['src/components/auditoria/LogsAuditoria.jsx','f53b4b621ff640917f6563bdebfa30776622e938d95bac5b51955817d8a79468'],
   ['src/components/expedicao/SeparacaoConferencia.jsx','9af59334bb27c7a5339dde13038db7139e3158f9e971b59470ed1509ed9db0c8'],
   ['src/components/expedicao/painel-logistico/ControlsBar.jsx','a52ba3fde12196a19cbbbb90251bb64ad423af80045ffd2dbb7b374902c00e81'],
-  ['src/pages/Agenda.jsx','af4c1d9eeb172ace8fd6aa033a62d079a6aca8c611068ec1ae6bc38c3833b0c8'],
+  ['src/pages/Agenda.jsx','be2f25c0c25fc4048e9c133f8acd2dfa9c0068432003cd23aad9ec7958f58566'],
   ['src/pages/Relatorios.jsx','77f4036cb1c0fa5fdaefb96bff7483b2fc11d607be97139aa138891a80e7d4ee'],
   ['src/components/chatbot/MonitorSLA.jsx','1c502a26db270d419e5b58ac9afaee7bc82b818a01a8098ca89f53635698a006'],
   ['src/components/comercial/MonitoramentoCanaisRealtime.jsx','9c53a8836a3958abd3d2948c95eb691e9d74f16d063ca62a18d648f119856dff'],
@@ -113,4 +113,45 @@ test('#348 recovery exclusions reject missing/duplicated hunks and preserve the 
     assert.throws(()=>primitiveUiBoundaryRemainder(file,source+'\n'+after));
   }
   assert.notEqual(hash(primitiveUiBoundaryRemainder(file,source+'\nthrow new Error("synthetic unauthorized edit");')),beforeHash);
+});
+
+test('Dashboard Corporativo preserva zero de Produtos e rejeita contagem inválida', async () => {
+  const file = 'src/pages/DashboardCorporativo.jsx';
+  const { tree, found } = find(file, node => ts.isObjectLiteralExpression(node)
+    && node.properties.some(prop => prop.name?.getText() === 'queryKey' && prop.getText().includes('produtos-count-corp')));
+  assert.equal(found.length, 1);
+  const query = found[0].properties.find(prop => prop.name?.getText() === 'queryFn').initializer.getText(tree);
+  const run = count => evaluate(query, {
+    isHttpBackendMode: false,
+    base44: { functions: { invoke: async () => ({ data: { count } }) } },
+    estaNoGrupo: true,
+    grupoAtual: { id: 'synthetic' },
+  })({ signal: new AbortController().signal });
+  assert.equal(await run(0), 0);
+  assert.equal(await run(12), 12);
+  for (const value of [null, undefined, '0', -1, 1.5]) await assert.rejects(run(value), /READ_COUNT_UNAVAILABLE/);
+  const session = { token: 'synthetic', actorId: 'actor', groupId: 'group', empresaId: 'CPA' };
+  let current = session;
+  let requests = 0;
+  const http = evaluate(query, {
+    isHttpBackendMode: true,
+    readErpHttpSession: () => current,
+    sessaoProdutos: session,
+    grupoProdutos: 'group',
+    empresaProdutos: 'CPA',
+    getHttpProdutoApi: () => ({
+      listCatalogPage: async options => {
+        requests += 1;
+        assert.equal(options.limit, 1);
+        assert.equal(options.offset, 0);
+        if (requests === 2) current = { ...session, empresaId: '3Z' };
+        return { meta: { total: 0 } };
+      },
+    }),
+  });
+  const options = { signal: new AbortController().signal };
+  assert.equal(await http(options), 0);
+  await assert.rejects(http(options), /CONTEXT_CHANGED/);
+  await assert.rejects(http(options), /CONTEXT_CHANGED/);
+  assert.equal(requests, 2);
 });

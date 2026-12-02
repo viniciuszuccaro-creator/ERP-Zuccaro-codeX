@@ -102,6 +102,25 @@ Implementação local (sem HD/import): `buildChaveIdempotenteMigracaoLegado` e
 `mapLegadoLoteSintetico` em `scripts/legado/mapear-registro-sintetico.mjs`.
 Duplicata no lote → reuso; reconciliação via `buildReconciliacaoMigracao`.
 
+## Ajustes históricos de Preços — contrato para revisão
+
+O [recibo da contraprova](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/907e11c2) confirma oito de oito vínculos únicos de Empresa histórica, Produto e Unidade no clone restaurado. A próxima prova é a leitura pelo serviço HTTP, com recusa fora do escopo e preço vigente do pedido idêntico antes e depois.
+
+Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A consulta futura fica no módulo de Preços e usa uma projeção histórica própria. O destino vigente da migration 013 segue responsável por tabelas e itens aplicáveis a vendas.
+
+- Identidade do evento: fonte, Grupo, Empresa histórica e chave nativa literal. A repetição da chave com conteúdo igual reaproveita o evento. Divergência vai para conciliação.
+- Vínculos: Produto e Unidade por ID oficial, validados no mesmo Grupo. Exigir o vínculo de origem e a Empresa do evento, inclusive quando o Produto for mestre compartilhado. Preservar o código literal.
+- Acesso inicial: leitura por Empresa explícita e autorizada. A consolidação depende de contrato próprio. O hash `adaccaf5` identifica o recibo privado do protótipo. A prova de ACL está no recibo `25f1bd7f`. O teste HTTP deve conferir página, isolamento, ausência de escrita e ausência de efeito no preço aplicado ao pedido.
+- Para preparar carga, o HD Externo confere os vínculos individuais no manifesto privado. A Nuvem valida o contrato, a autorização e a deduplicação com dados sintéticos antes de propor escrita.
+
+### Roteiro do ensaio HTTP em clone
+
+1. Criar oito eventos sintéticos na projeção histórica, com IDs mestres de Produto e Unidade e Empresa de origem explícita. Incluir um Produto compartilhado no Grupo e chaves com zeros à esquerda.
+2. Montar a consulta no módulo de Preços, com autorização no servidor e paginação de ordem determinística. Com duas páginas, verificar total, limite, ausência de sobreposição e preservação literal das chaves.
+3. Verificar ausência de linhas da Empresa de origem para a sessão da outra Empresa e recusa sem Empresa explícita ou sem permissão. Repetir com operador autorizado em ambas as Empresas para verificar que o filtro segue a Empresa selecionada.
+4. Capturar o retorno de `GET /api/v1/tabelas-preco/preco-cliente` e o snapshot de um pedido sintético antes e depois das leituras. Comparar tabela, Produto, Unidade, preço unitário e total. Conferir que as contagens de histórico e de tabelas vigentes ficam iguais após o ensaio.
+5. Registrar os resultados por cenário. A linha de base em `998cb2f0` passou nos nove testes de `server/tests/runtime-onda2-preco-snapshot.test.ts`. A prova HTTP depende da implementação da projeção e da rota de histórico.
+
 ## 6. Estado do piloto e próximos passos
 
 Em 10/10/2026, a `main` do GitHub estava em `baba91a6` e o merge `861513cd`

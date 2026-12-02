@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { fileManifest, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
+import { execFileSync } from 'node:child_process';
+import { readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
+import { fileManifest, isPublishedIntegrationSource, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
 
 function temporary(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-package-'));
@@ -40,4 +42,38 @@ test('HML dependencies use exact installed production versions and reject platfo
   assert.throws(() => runtimeDependencies(root), /DEPENDENCY_VERSION_MISMATCH/);
   lock.packages['node_modules/example'] = { version: '1.0.0', os: ['win32'] }; write();
   assert.throws(() => runtimeDependencies(root), /PLATFORM_DEPENDENCY_REQUIRES_LINUX_BUILD/);
+}));
+
+test('HML supplier read mode requires a marker matching the release SHA', () => temporary(root => {
+  const sha = 'a'.repeat(40);
+  const marker = path.join(root, 'fornecedor-read.json');
+  assert.equal(readPackagedFornecedorMode(root, sha), false);
+  fs.writeFileSync(marker, JSON.stringify({ sha }));
+  assert.equal(readPackagedFornecedorMode(root, sha), true);
+  assert.throws(() => readPackagedFornecedorMode(root, 'b'.repeat(40)), /HML_FORNECEDOR_RELEASE_MISMATCH/);
+}));
+
+test('exact published source survives receipt commits but rejects later runtime changes', () => temporary(root => {
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init', '-q');
+  git('config', 'user.name', 'Synthetic');
+  git('config', 'user.email', 'synthetic@example.invalid');
+  const commit = (file, text) => {
+    fs.writeFileSync(path.join(root, file), text);
+    git('add', file);
+    git('commit', '-qm', file);
+    return git('rev-parse', 'HEAD');
+  };
+  const source = commit('app.js', 'first');
+  const receipt = commit('STATUS_DO_PROJETO.md', 'receipt');
+  const runtimeChange = commit('app.js', 'second');
+  assert.equal(isPublishedIntegrationSource(root, source, source), true);
+  assert.equal(isPublishedIntegrationSource(root, source, receipt), true);
+  assert.equal(isPublishedIntegrationSource(root, source, runtimeChange), false);
+  assert.equal(isPublishedIntegrationSource(root, runtimeChange, receipt), false);
+  git('checkout', '--detach', source);
+  git('mv', 'app.js', 'STATUS_DO_PROJETO.md');
+  git('commit', '-qm', 'runtime renamed to receipt');
+  assert.equal(isPublishedIntegrationSource(root, source, git('rev-parse', 'HEAD')), false);
+
 }));

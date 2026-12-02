@@ -80,12 +80,22 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     const report=result=>fetch('/result',{method:'POST',body:JSON.stringify(result)});
     window.addEventListener('error',e=>report({error:e.message}));
     createRoot(root).render(<QueryClientProvider client={new QueryClient()}><Grid nomeEntidade="${entity}"/></QueryClientProvider>);
+    const clickNextDuringSearch=()=>{
+      const button=next();
+      if(!button || button.disabled) throw Error('PAGE_TWO_NOT_AVAILABLE_DURING_SEARCH');
+      let clicked=false;
+      button.addEventListener('click',()=>{clicked=true;},{once:true});
+      button.click();
+      if(!clicked) throw Error('PAGE_TWO_CLICK_NOT_DISPATCHED');
+    };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
       if (${cliente}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
         next().click();
         await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
+        await new Promise(resolve=>setTimeout(resolve,450));
+        if(!root.textContent.includes('CPA-page-20')) throw Error('INITIAL_SEARCH_TIMER_RESET_PAGE');
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('3Z-page-0'));
         if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
@@ -95,6 +105,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
           search.dispatchEvent(new Event('input',{bubbles:true}));
         };
         fill('001');
+        clickNextDuringSearch();
         await wait(()=>root.textContent.includes('3Z-page-0001')&&root.textContent.includes('1 total')&&next().disabled);
         fill('zero');
         await wait(()=>root.querySelector('[data-fonte-estado="busca-vazia"]')&&root.textContent.includes('0 total'));
@@ -159,6 +170,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       const search=root.querySelector('input[placeholder*="Buscar"]');
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,'001');
       search.dispatchEvent(new Event('input',{bubbles:true}));
+      if (${produto}) clickNextDuringSearch();
       await wait(()=>root.textContent.includes('3Z-page-0001'));
       if (${produto}) {
         window.holdCpa=true;

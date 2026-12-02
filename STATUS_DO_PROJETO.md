@@ -1,74 +1,720 @@
-## Nuvem — correção da tipagem na PR #609
+## Cadastros — diagnóstico após retorno de 787ebae3
 
-- O CI de `4dc4d02d` falhou na verificação de tipos do frontend. Nuvem anotou as opções e o sinal de cancelamento do cliente HTTP de Preços. Os 46 testes HTTP focados passaram após a correção.
-- O build local HTTP com as duas opções de Preços habilitadas compilou. O empacotador oficial limpa variáveis Vite externas e ainda não habilita essas opções. A habilitação precisa ser incorporada ao pacote candidato após a prova de schema e permissões do HD Externo.
+- **Preços históricos:** [PR #630](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/630) em rascunho no SHA `25d77136`. [CI 46935123270](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46935123270) aprovado em frontend, backend com PostgreSQL, composição e A1. A prova HTTP usou middleware de autenticação do ERP com identidade e perfis sintéticos: 401 sem token ou com token inválido e 403 para ator divergente. Nuvem revisa a montagem no canal operacional. HD Externo valida o papel e o contexto autenticado da API em clone. A rota permanece no ensaio.
 
-## Nuvem — código legado visível em Preços
+- **Preços históricos, Nuvem:** no SHA de trabalho `a07caa54`, PostgreSQL 16 descartável aplicou as migrations e recebeu oito eventos sintéticos. Login restrito ficou sem SELECT antes do grant de ensaio. Após o grant, SELECT disponível e INSERT, UPDATE, DELETE e TRUNCATE ausentes. RLS retornou oito chaves `001` a `008` na Empresa autorizada e zero sem contexto, sem Empresa, em outra Empresa e após rollback. CI do SHA no [run 46933935136](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46933935136). O HD Externo deve repetir a conferência no clone da candidata com a conexão real da API. Nenhum grant em HML.
 
-- PR #609. A grade oficial mostra Código e Código legado em colunas distintas. O detalhe também mostra o código legado quando presente. O teste Chromium validou a exibição do código oficial sintético `000842` e do legado literal `001`, incluindo zeros à esquerda. Passaram os 23 testes locais.
-- O CI de `04046aca` ainda executava frontend e backend na consulta anterior ao push. HML e origem da Tabela 001 real continuam pendentes de homologação autenticada.
+- **Relatórios #629, SHA `513f1589`.** Nuvem confirmou 47 testes locais e CI completo. O runner conferiu manifesto, arquivos e o mesmo SHA em API e web. Artefato `15637070871`, SHA-256 ZIP `c290bec288b7f15ac3c4fb6c445dcd6beeff4b3a81fb482d32bc638e52ceaa92`. A conferência independente do ZIP e do tar ficou pendente após HTTP 403 no download pela Nuvem. HD Externo: baixar o artefato pelo GitHub, conferir ZIP, checksum do tar e manifesto e ensaiar em clone. Validar datas válidas e inválidas no link Dashboard → Relatórios, mantendo período, contexto e permissões. Retorno HML registrado em `63f1fae7`; API/web servidas em `1936c057` pelo recibo `43c706ee`. Aceite funcional pendente. O SHA não tem o trailer `HML-Fornecedor-Read: required`, exigido pelo empacotador para ativar o marcador de leitura. Os SHAs da composição de Cadastros `a44cf127` e da PR #625 `574771aa` não são ancestrais de `513f1589`. Reservar este artefato para o ensaio de Relatórios em clone. A sucessora geral para HML depende da contraprova autenticada de Cadastros e da validação de Fornecedores e Expedição na mesma composição. [CI 46932943185](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932943185)
 
-## Nuvem — releitura HTTP da Tabela de Preço
+- Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. Lint dos arquivos alterados, typecheck e build web também passaram. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
 
-- PR #609. Ensaio HTTP local com banco PGlite sintético criou cabeçalho e item, editou os dois em conjunto e recriou a aplicação sobre o mesmo banco. A releitura oficial confirmou preço com seis casas, ID do item, nome e código legado literal `001`. Outra Empresa obteve 404.
-- O código oficial tem restrição de seis dígitos. O ensaio preserva `001` em `codigo_tabela_legado`, sem substituir o código oficial. A busca oficial passou a consultar também esse campo. A origem e o escopo do registro real seguem pendentes; o ensaio não usou a HML.
-- Nuvem mantém a homologação autenticada em nova sessão após o gate de schema do HD Externo.
+- **Expedição #625:** Nuvem reproduziu o build de `574771aa` em checkout Linux novo (Node 24.22.3/npm 11.19.1), com `npm ci` na raiz e `npm ci --prefix server`. O empacotador `--validation --expedicao-fracionada` passou sem modificar dependências; os 2.240 arquivos coincidem com o manifesto do tar original por `filesSha256=f3b6b06a24c9de60e278166a65f628dc9f301e4176e616e6d6f275374f856842`. HD Externo pode reproduzir por esse caminho se o tar original não chegar. Registrar hash do próprio tar e executar o aceite no clone. A causa da instalação reaproveitada na VM não foi isolada.
 
-## Nuvem — inclusão de item de Preços pelo cadastro mestre
+- Nuvem montou em Chromium o `VisualizadorProdutos`, componente aberto pelo cartão. Na base sem #620, a sonda falhou por ausência da coluna Unidade. Em `e2c4334e`, exibiu Unidade/KG, Classificação/CL-001 e código literal 001 com respostas HTTP sintéticas; paginação e troca CPA → 3Z também passaram. O ensaio isolado da janela não substitui login real na rota completa.
 
-- PR #609. O detalhe oficial permite buscar produto por nome ou código e incluir um item com a unidade principal e o ID do produto mestre. A inclusão segue no mesmo PATCH que cabeçalho, reajustes e inativações, sob a opção de escrita oficial.
-- Passaram 23 testes locais, incluindo o cenário montado em Chromium que envia as quatro alterações juntas e confere os dois IDs mestres e o preço decimal. O seletor consulta os primeiros 20 resultados por busca; a inclusão usa a unidade principal. A homologação com persistência em nova sessão da HML segue pendente.
+- Nuvem compôs a PR #620 (`4068f692`) sobre `b8fa495b` no clone `e2c4334e`, sem conflitos. Quatro testes Chromium passaram, cobrindo abertura e grades. O cartão Produtos usa o visualizador alterado; o repositório oficial projeta `unidade_medida` e `grupo_legado` como texto ou nulo. Falta confirmação visual das células pelo caminho completo com login. Recorte separado da falha de contexto de Fornecedores.
 
-## Nuvem — inativação de itens pelo detalhe de Preços
+- Nuvem compôs a PR #619 (`8ada7c7f`) sobre `e946fdc7` em clone `49ba2330`, sem conflitos. Dois testes passaram: abertura em Chromium sem consulta antecipada e bloqueio de prefetch. A PR melhora o aviso de carregamento da página, mas não altera o hook nem a condição do cartão de Fornecedores. Usar apenas como melhoria de interface a avaliar na sucessora; a correção de contexto depende da captura autenticada.
 
-- PR #609. No modo de escrita oficial, o operador marca os itens a inativar e confirma junto com nome e preços no mesmo PATCH. Itens marcados não são enviados também para atualização. Após o salvamento, a tela relê a página de itens ativos.
-- Passaram 23 testes locais, incluindo a grade Chromium com alteração de nome, atualização de um preço e inativação de outro item no mesmo comando. A gravação na HML e a inclusão de itens pela interface seguem pendentes.
+- Nuvem preservou a contraprova Chromium no commit `e3b65563` da branch `codex/nuvem-cadastros-contexto-pendente`. O teste passou: contexto sintético pendente mantém Fornecedores desabilitado sem consultas; ao resolver IDs, o cartão reabilita e somente o clique inicia a grade. Branch de teste sem alteração de runtime. A execução comparativa com `CADASTROS_COMPARE_BASE=a305a143` passou nos dois cenários: uma contagem antecipada na referência, zero no recorte atual, e uma consulta de lista somente após o clique. Captura autenticada do HD Externo ainda pendente.
 
-## Nuvem — edição pelo detalhe oficial de Preços
+- Contraprova em Chromium sobre `03d118c0`: em worktree de ensaio, adiei a entrega dos IDs pelo contexto sintético. Expandir Pessoas exibiu o mesmo aviso e desabilitou Fornecedores, com zero consultas. Ao liberar Grupo e Empresa, o cartão reabilitou sem consulta automática. Isso confirma o comportamento durante contexto vazio; o teste controla o retorno do hook e não reproduz a origem da perda na sessão HML. HD Externo deve medir se o cartão recupera após o último `auth/session` no clone do pacote `787ebae3`.
 
-- PR #609. Com leitura oficial e `VITE_ERP_HTTP_TABELA_PRECO_WRITE=true`, o detalhe permite editar o nome e o preço dos itens da página em um único PATCH. A API valida as permissões e a Empresa. O teste Chromium confirmou o envio conjunto, a preservação das seis casas decimais e a nova leitura do cabeçalho.
-- Inclusão e inativação de itens pela interface, edição dos demais campos e homologação autenticada em nova sessão permanecem na fila da Nuvem. A opção de escrita segue desativada na HML. O recibo da Empresa `2f3eee8e` registra o runtime publicado preparado para ensaio de Pedidos no clone, com o HTTP ainda pendente.
+- Nuvem rastreou a ordem no código: a troca grava o escopo HTTP e emite `HTTP_CONTEXT_CHANGED`; o callback de sucesso atualiza o estado do seletor. O cartão tem sua própria carga assíncrona e decide pelo par Grupo/Empresa, sem distinguir carregamento na mensagem. Na captura do clone, separar três instantes: antes da mutação, após o evento e após concluir a última resposta de `auth/session`. Se a sessão e o seletor apontarem 3Z mas o cartão continuar vazio ao fim da carga, investigar a projeção do hook. Se a sessão também perder o escopo, investigar o refresh antes de alterar o cartão. A ordem do código é comprovada; o ramo que ocorreu na HML ainda não.
 
-## Nuvem — descrição de produto e unidade no detalhe de Preços
+- Nuvem verificou as três grades montadas em Chromium e o cliente HTTP no SHA `d982fea9`: sete testes aprovados, incluindo paginação no escopo atual e rejeição de resposta de Fornecedor após troca. O executor local precisou de `CHROME_BIN=/usr/bin/chromium`. A prova usa contexto sintético e cobre as grades, enquanto a divergência entre seletor e cartão no login real segue pendente.
 
-- PR #609. A API inclui a descrição do produto e a sigla da unidade na mesma consulta paginada dos itens. A descrição respeita Grupo e Empresa; a unidade pertence ao Grupo. Os IDs continuam disponíveis quando os rótulos não são resolvidos.
-- Passaram os 15 testes locais de Preços, a verificação de tipos, o teste específico dos dois rótulos e os quatro testes de grade em Chromium. Ainda falta validar a consulta com o papel efetivo da API no clone da HML. Edição pela tela e aplicação na HML seguem pendentes.
+- Nuvem compôs a PR #628 em clone sobre `f2ed42e7`, sem conflitos (`a3f1c1f1`). Os 36 testes de KPIs e contratos de interface passaram. Recorte apto à composição da sucessora após comprovar o ajuste de Cadastros. HML reconfirmada em `1936c057`; captura equivalente ainda pendente no HD Externo.
 
-## Nuvem — detalhe oficial de Tabelas de Preço
+- Nuvem executou 46 testes em `d4ed9fb8`, com o mesmo runtime de `787ebae3`: sessão HTTP, troca de Empresa, espelho local, descarte de carregamento antigo e menu montado no Chrome com dados sintéticos. Todos passaram. A suíte não reproduziu o sintoma da sessão real.
+- Em `Bloco1Pessoas`, o texto “Selecione grupo ou empresa para abrir” é emitido quando faltam os IDs derivados de `useContextoVisual`. A negativa RBAC tem outra mensagem. O seletor e o cartão dependem de instâncias distintas do hook de contexto. A ocorrência não prova se o armazenamento de sessão perdeu o escopo ou se uma instância do hook ficou vazia.
+- Próxima captura, HD Externo no clone com sessão equivalente: registrar antes/depois da troca o rótulo do seletor, igualdade entre IDs da sessão e do cartão, presença de Grupo/Empresa, `scopeType`, carregamento do hook e status de `auth/session`. Após clique válido, conferir cabeçalhos Grupo/Empresa e iniciador da chamada; persistir só resultados sanitizados. Nuvem usa o primeiro ponto divergente para reproduzir, corrigir e testar os dois percursos, com tempos e contagens na abertura e reabertura. Sucessora geral aguarda essa prova.
+- Frentes independentes: CI da PR #628 confirmado em `f5027390`, reservado para a composição da sucessora. PR #625 em `574771aa` aguarda o recibo autenticado do clone do HD Externo. PR #626 em `7b7e850c` tem CI aprovado no run `46903501518` e mantém a escrita bloqueada até aprovação específica dos hashes, ator e destino. Comparação dos painéis e Documentação aguarda a sessão autenticada em HML. Os dados Base44 reaproveitáveis seguem no inventário existente, com Clientes fora.
 
-- PR #609. A grade oficial abre o cabeçalho e os itens ativos em páginas de 20, com sessão autenticada e fechamento do detalhe ao trocar de contexto. O teste Chromium leu o cabeçalho, avançou à página 2 de itens e confirmou o fechamento ao sair da Empresa. Quatro grades montadas e 235 regressões passaram.
-- O detalhe exibe IDs de produto e unidade fornecidos pelo contrato. Nuvem mantém a ligação da edição ao contrato oficial e a resolução dos rótulos como próximos recortes. A flag de leitura ainda está desativada na HML.
-- Empresa registrou isolamento SQL de Pedidos no clone em `f2fba443` e os marcadores de prova HTTP do CI em `591688d0`. Falta combinar o runtime publicado com o schema e as permissões específicas do clone. Nenhuma carga da Tabela 001.
+## Rodada de execução — evidência e próxima operação
 
-## Nuvem — grade oficial de Tabelas de Preço
+- Contraprova Nuvem em Chromium no SHA `3b7ec6cb`: seletor mestre recuperou ID fora da página, distinguiu homônimos e descartou resposta atrasada. Comercial 360 montou as sete etapas, detalhe, filtros e controle de acesso. O teste usa respostas sintéticas e cobre navegação e vínculo de interface. Ainda falta o ensaio de revenda e produção ponta a ponta no clone do HD Externo.
 
-- PR #609. A entrada existente em Cadastros usa a API oficial quando `VITE_ERP_HTTP_TABELA_PRECO_READ=true` no build HTTP. A grade exige Empresa, usa busca e paginação do servidor e bloqueia comandos de escrita legados neste modo. A flag segue sem ativação na HML.
-- O teste montado em Chromium com dados sintéticos validou página 2, busca pelo código literal 001, troca CPA → Grupo → 3Z e bloqueio de escrita. Passaram as quatro grades montadas e os 235 testes relacionados ao visualizador e ao bloco Produtos.
-- Nuvem mantém o detalhe e a integração do formulário como próximos recortes. O HD Externo mantém o ensaio do schema e das permissões da HML.
+- **Cadastros e versão geral (02/12/2026).** API e web servem `1936c057`; health OK. `787ebae3` foi instalada, mas o cartão Fornecedores ficou desabilitado após CPA → 3Z no Chrome com login. O retorno conjunto foi confirmado. Nuvem: investigar perda de contexto no clone; HD Externo: repetir aceite autenticado na sucessora. Sem alterações de dados ou acesso. Não reaplicar os 789 Fornecedores.
+- **Dashboard.** Nuvem confirmou CI `46918137775` aprovado no SHA `f5027390` da PR #628. O rótulo está pronto para a próxima composição. O ensaio de `787ebae3` terminou em retorno para `1936c057`; a PR #628 está reservada para a sucessora. A conferência funcional de Dashboard, Corporativo e Relatórios exige o mesmo período, contexto e regra de cancelamento. Gráficos aguardam agregações oficiais equivalentes.
+- **Expedição e Comercial 360.** Nuvem rodou oito testes de composição e persistência no SHA `574771aa` da PR #625, todos aprovados. A composição sintética cobre entrega fracionada, isolamento por Empresa, faturamento interno e chamadas reais à rota HTTP de baixa, com parcial, replay, auditoria e releitura com saldo zero. Há também uma prova direta no banco. A releitura HTTP usa a mesma aplicação de teste. HD Externo: reproduzir o pacote no clone com `node scripts/vps/package-hml-runtime.mjs DIRETORIO_EXTERNO_NOVO --validation --expedicao-fracionada`, em branch codex no SHA exato, com dependências dos lockfiles. Conferir manifesto e marcador API/web, registrar hash próprio e executar a jornada autenticada de revenda e produção em CPA e 3Z com nova sessão. Usar vínculos sintéticos por Empresa no clone, com emissão e cobrança reais desligadas. Vínculo operacional de `3.1.01` depende de evidência.
+- **Baixas históricas.** Nuvem confirmou o CI de `7b7e850c` (run `46903501518`) e nove testes focados, todos aprovados. Recibo `c4e96bcf` comprova fechamento da janela e recusa de lote em conexão prévia após NOLOGIN. Para aprovação específica, HD Externo associa modo, ator, Grupo, Empresas e destino (banco, schema, papel, cluster e OIDs) aos hashes de manifesto `e9af1359`, backup restaurável e delta de acesso. O executor exige o hash da aprovação e confere esses campos. Aprovação de aplicação e de reversão são distintas. As 10.104 linhas são histórico de Fornecedores, sem saldo ou pagamento. Escrita na HML pendente de autorização.
 
-## Nuvem — isolamento de contexto em Preços
+## Aceite da candidata geral — Cadastros e frentes independentes
 
-- PR #609. O cliente de Preços cancela a requisição ao receber um evento de mudança de sessão ou contexto. O teste CPA → 3Z → CPA confirmou o descarte da resposta antiga mesmo quando o transporte retorna após o cancelamento. Suítes HTTP de Preços e Fornecedores em 46/46.
-- A entrada existente é Cadastros Gerais → Produtos & Serviços → Tabelas de Preço. O próximo recorte da Nuvem é conectar essa entrada à lista oficial por Empresa e encaminhar ao formulário somente registros identificados como oficiais. O formulário legado ainda usa o armazenamento anterior.
-- Recibo da Empresa `0d09e54e`: as migrations 012/013/016/017 passaram no clone com caminho restrito ao schema HML e pg_catalog; a 014 já estava presente. O rollback encerrou o ensaio. HD Externo mantém a validação de leitura e isolamento pelo papel da API. Sem publicação ou carga da 001.
+| Versão | CI | Pacote | SHA servido | Aceite |
+| --- | --- | --- | --- | --- |
+| `1936c057` | Aprovado | Verificado, retorno disponível | API e web confirmadas | Parcial: dois GETs antecipados em Comercial; Cadastros sem listas antes do clique na captura real |
+| `787ebae3` | Aprovado, run `46910869782` | Artefato `15624160426` verificado no HD e na VPS | Instalado em ensaio; retorno para `1936c057` | Serviço em clone aprovado; Chrome bloqueou o cartão após CPA → 3Z |
 
-## Nuvem — cliente HTTP de Tabelas de Preço
+- Nuvem conferiu que a integração `8cd437c7` difere da candidata apenas em STATUS e HANDOFF. Quatro testes locais passaram. Chrome montado com dados sintéticos registrou zero contagens antes da seleção, uma contagem e uma consulta de lista na abertura; a suíte separada de Comercial descartou resposta tardia e a de prefetch bloqueou consulta antecipada na troca. Falta contraprova integrada da candidata com sessão real nos dois percursos, busca e página 2.
+- Para a contraprova, HD Externo registra etapa, rota, entidade, limite, offset e iniciador. Classificar `limit=100` de Comercial durante a troca como antecipado; `limit=1` por `count/countEntity` dentro da grade aberta como contagem; `limit=20` por `filterPage/listEntity` ou `listCatalogPage` como página após o clique. Repetir com Produtos primeiro e com Clientes → fechar → Produtos para distinguir estado residual. Login de Documentação também fica com o HD Externo.
+- Expedição PR #625 `574771aa`: pacote de clone verificado e CI aprovado, aceite de fracionamento pendente. A jornada sintética até quitação pode usar parametrização própria do clone; vínculo real de `3.1.01` por Empresa ainda depende de evidência. PR #626 `7b7e850c`: CI e reversão no clone aprovados. O HD Externo deve revalidar destino, ator, manifesto `e9af1359`, backup e fechamento recuperável da janela para a aprovação específica, mantendo as 10.104 linhas como histórico.
 
-- PR #609. O cliente HTTP expõe listagem paginada, detalhe, itens, criação e edição conjunta no contrato oficial. Exige Empresa na sessão, reaproveita o transporte autenticado e rejeita resposta após mudança de contexto detectada. Os testes HTTP de Preços e Fornecedores passaram em 45/45.
-- O formulário legado usa campos sem correspondência direta na API, incluindo tipo, custo, margem e desconto por item. A API exige ID da unidade de medida. Nuvem mantém a ligação do formulário como próximo recorte, com mapeamento explícito desses campos e leitura paginada. A fonte da 001 continua em verificação.
+## Cadastros: novo login habilitou CPA e 3Z; Comercial ainda antecipa consultas
 
-## Nuvem — edição conjunta de Tabela de Preço
+- Retomada HD Externo: health e marcadores API/web confirmaram `1936c057`; `787ebae3` permanece candidata privada (tar `8c4b84c6`, marcador da API ja conferido). A sessao com Grupo/CPA/3Z foi provada na versao atual, nao na candidata. Ainda falta trocar pelo procedimento com retorno e repetir os percursos com login; nenhum deploy nesta rodada.
+- Baixas `e9af1359` / executor `7b7e850c`, clone sem rede: com a janela fechada, papel sem SELECT/INSERT/UPDATE/DELETE e policy da janela ausente. PostgreSQL negou nova conexao com NOLOGIN. Uma conexao aberta antes de NOLOGIN continuou no mesmo backend, mas o executor recusou o novo lote antes da autorizacao/auditoria. 10.104 arquivadas, zero ativas. Clone desligado; nada escrito na HML.
+- PR #625: head `574771aa` confirmado, sucessor de `43ce66a6`; tar da Nuvem SHA `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6` nao localizado no staging privado pesquisado. Falta receber ou reproduzir o pacote e testar CPA/3Z no clone. Carteira nativa e parametrizacao contabil por Empresa seguem sem nova fonte; nao atribuir CC011 a vendas da CPA.
 
-- A API aceita inclusão, atualização de preço e inativação explícita de itens junto com a edição do cabeçalho. Reutiliza as permissões, o escopo e a auditoria existentes. O modo sem armazenamento transacional rejeita o comando conjunto antes de gravar.
-- A suíte local runtime07b passou em 15/15. Após a inclusão da guarda de armazenamento, os dois cenários conjuntos e a verificação de tipos passaram novamente. A edição com falha preservou cabeçalho e item original; a tentativa válida manteve o ID do item.
-- Nuvem mantém a ligação do formulário ao contrato oficial como próximo recorte. HD Externo mantém o ensaio do schema da HML. Nenhuma carga da tabela 001 ou publicação.
+- HD Externo, HML `1936c057`, 3Z: sequencia expandir Pessoas (zero GET), abrir Clientes, aguardar pagina, fechar e abrir Produtos. Clientes limit=1 ocorreu enquanto a grade de Clientes estava aberta, com frames `count` / `countEntity` (um caminho tambem passando por `invoke`); a listagem limit=20 seguiu `filterPage` / `listEntity`. Fechamento de Clientes sem GET. Produtos apos isso: apenas `listCatalogPage`, limit=20 offsets 0/20, sem Clientes no recorte sem truncamento. A interferencia anterior nao se reproduziu nesta sequencia; nao declarar corrigida na candidata. Sem escrita ou deploy.
 
-## Nuvem — criação conjunta de Tabela de Preço
+- Contraprova HD Externo na HML `1936c057`, 3Z: apos recarregar a pagina preservando sessao, abriu Produtos primeiro, sem abrir Clientes. A expansao nao consultou Clientes/Produtos; abertura e paginacao geraram somente Produtos limit=20 offsets 0/20, HTTP 200; fechamento sem GET adicional. Zero Clientes no recorte sem truncamento a partir da expansao (captura do reload descartada por truncamento). Os GETs limit=1 da rodada anterior nao sao reproduzidos com Produtos isolado; falta testar a sequencia apos Cliente e a candidata nova. Sem deploy ou escrita.
 
-- Base `a5fdef79`. A criação oficial aceita itens no mesmo comando, na mesma transação do cabeçalho e da auditoria, com a permissão existente de gerenciar itens. O teste sintético reproduz conflito no segundo item, verifica que o cabeçalho não ficou gravado e confirma a leitura após tentativa válida.
-- Próximo, Nuvem: edição conjunta e ligação do formulário ao contrato oficial. HD Externo mantém o ensaio de schema da HML, incluindo a cadeia de dependências de Pedidos registrada em `a5fdef79`. Sem carga da 001 ou publicação.
+- HD Externo, Chrome com login do proprietario na HML servida `1936c057`: seletor voltou a listar CPA e 3Z e Cadastros abriu sem negativa. Captura sem truncamento: troca CPA para 3Z iniciada em Comercial disparou dois GETs de Clientes limit=100, ambos 200, sem abrir grade. Entrada em Cadastros e troca CPA para 3Z dentro de Cadastros, incluindo expandir Pessoas, tiveram zero GETs de Clientes/Produtos ate o clique na entidade.
+- 3Z: Clientes 15.972 com paginas de 20 e offset 20 confirmado. Produtos 273 com duas paginas de 20 e busca de uma amostra por codigo/descricao retornando um registro, HTTP 200. Depois de abrir Produtos houve tambem GETs de Clientes limit=1 nesta jornada (Clientes ja havia sido aberta). Falta contraprova limpa isolando o contador e teste do pacote novo antes de aceite. Nenhum dado, perfil ou pacote alterado na HML.
+- Clone `787ebae3`: contraprova HTTP adicional com Auth sintetico passou busca por nome em tres contextos; importar, reverter e empresa nao autorizada retornaram 403. Nao confundir com o navegador real da versao `1936c057`.
+
+## Próximo pacote geral — Comercial e leitura de Fornecedores
+
+- HD Externo executou a API compilada de `787ebae3` no clone restaurado, porta efemera de loopback, container sem rede externa, Auth sintetico e RBAC PostgreSQL. Grupo, CPA e 3Z: HTTP da primeira e segunda paginas com 20 IDs distintos cada, busca por codigo e detalhe passaram; POST importar 403 em todos; GET sem sessao 401. Nenhum ID ou dado de fornecedor publicado. Clone parado e papel restaurado. Prova HTTP, ainda nao aceite de navegador ou da HML.
+
+- HD Externo executou apenas a leitura de marcador do bootstrap embalado no tar `787ebae3`, em container efemero sem rede e sem banco. SHA correto habilitou leitura; SHA divergente foi rejeitado; pacote `1936c057` sem marcador manteve a leitura desativada. Prova de configuracao de ida/retorno, nao de inicio de API nem de login. Sem troca na HML.
+
+- HD Externo conferiu `api/fornecedor-read.json` no tar `787ebae3`, SHA exato. No clone sem rede restaurado de `ed4e2875`, o servico compilado desse tar, com RBAC PostgreSQL e papel restrito, paginou 789 IDs identicos e sem duplicatas em Grupo, CPA e 3Z; busca por codigo e nome e detalhe passaram nos tres. Papel do clone restaurado a NOLOGIN e container desligado. Prova de servico/banco, nao de login ou UI. Nenhuma troca na HML.
+
+- Precheck HD Externo para `787ebae3`: backup restaurado `ed4e2875`, SHA e tamanho iguais no HD/VPS e ACK externo conferido. Snapshot canonico READ ONLY: inventario 38/38 e conteudo identico, zero divergencias. Tar de retorno `1936c057` SHA `8a0555edece252ee5cad71a0ec090783ca65de96bbaf9cfc8a6ad8e16a0f2c44` conferido. Health OK e marcador API/web ainda em `1936c057`. Sessao de aceite CPA/3Z segue pendente; nenhuma troca ou escrita.
+
+- Nuvem reconfirmou após a chegada do tar: API e web ainda em `1936c057`, health OK. Para o recibo de `787ebae3`, conferir também o marcador da API `fornecedor-read.json` com o mesmo SHA. O bootstrap deriva dele `ENABLE_FORNECEDOR_HTTP_READ_ONLY`; o marcador público da web, sozinho, não comprova o modo efetivo da API. A prova autenticada de leitura segue com o HD Externo.
+
+- HD Externo transferiu o tar `787ebae3` para a entrada privada da VPS: 4.151.845 bytes, SHA `8c4b84c6c212ac5982f46025591a61439e9f66ee3c7e58a46c61817a2cab3d36` conferido no destino e gzip legivel. Folga 26.168.610.816 bytes. Somente staging privado, sem trocar API/web. Roteiro de aceite exige sessao com CPA e 3Z, e retorno `1936c057` revalidado no ato.
+
+- HD Externo repetiu o job de empacotamento do run `46910869782`: job `143570889047` aprovado, artefato `15624160426` baixado no D:. ZIP 4.484.424 bytes SHA `02041bda7e9963be08ff8f4efde714a5c1a8eda38b91aaa9df30d0cada066af9`; tar 4.151.845 bytes SHA `8c4b84c6c212ac5982f46025591a61439e9f66ee3c7e58a46c61817a2cab3d36`; manifesto SHA `f9ce45475f55b43b9d9aad56ebd1e3e980ad446d33b53091d029e5c1c3bc0dd8`. 2.241 arquivos conferidos, API/web `787ebae3`, `fornecedorRead:true`, sem migracoes executadas ou dados/segredos no build.
+- Proximo: prechecks de destino, backup/copia externa, retorno `1936c057` e aceite autenticado conforme procedimento vigente. Artefato verificado nao equivale a instalacao. Sem deploy, carga ou mudanca de acesso.
+
+- Run `46910869782`, SHA `787ebae3`: frontend, backend, A1 e composicao passaram. A primeira tentativa do job de pacote `143569500933` foi cancelada. A repetição publicou o artefato `15624160426`. Os trailers HML-Package e HML-Fornecedor-Read estao presentes. Nuvem confirmou os cinco jobs aprovados e o digest do ZIP na API do GitHub. O download direto da Nuvem recebeu HTTP 403; a conferência do conteúdo consta no recibo do HD Externo. Retorno `1936c057` permanece disponivel; nenhuma troca.
+
+- Nuvem reexecutou 13 regressões com o mesmo código de runtime de `787ebae3`: Dashboard montado no Chrome com API simulada via fetch, KPIs, Comercial e prefetch de Cadastros. Todas passaram. O Dashboard distinguiu zero oficial, acesso restrito e indisponibilidade, e descartou respostas antigas na troca de contexto. A contraprova com dados e login da HML segue no roteiro do HD Externo.
+
+- HD Externo preflight READ ONLY na HML com papel efetivo da API: Grupo CPA e cada uma das duas Empresas retornaram 789 IDs distintos, todos compartilhados sem Empresa de origem. Zero privilegios de INSERT/UPDATE por coluna ou DELETE. Esta e a linha de base do banco, nao aceite autenticado da rota na candidata. Sem escrita, grants, carga ou deploy.
+
+- Nuvem reconfirmou por HTTPS público: `/health` respondeu `ok` com API `1936c057`; o marcador da web apresenta o mesmo SHA para API e web. Esse é o ponto de retorno a reconfirmar antes de eventual troca. Última conferência pública após o recebimento do pacote: API e web ainda servem `1936c057`; o recibo de instalação de `787ebae3` segue pendente.
+- Após conferência do pacote, o HD Externo verifica com login real a seleção de Entidade antes das consultas, Fornecedores em leitura (nome, código, página 2, detalhe e troca Grupo CPA → CPA → 3Z), o cartão de Preços em Comercial e a navegação até Cadastros. Registrar SHA servido e aceite separadamente.
+
+- Candidata `787ebae3edf2744ff6a0405f8f1543e268bd1ddc`: [run 46910869782](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46910869782). Nuvem reexecutou 10 testes HTTP de Fornecedor em PGlite sintético nesse SHA, todos aprovados. As empresas autorizadas consultaram o fornecedor compartilhado sem adquirir escrita, e a revogação bloqueou leituras seguintes. Manifesto e hashes conferidos pelo HD Externo. Falta o aceite com login real.
+
+- CI do merge `748458db` disparado no run `46910525533`; A1 aprovado na primeira consulta, sem artefato disponível. O merge não traz o trailer que habilita a consulta de Fornecedores. O pacote desse run, se gerado, não atende à configuração da candidata geral.
+- Nuvem solicitou o sucessor com a mesma árvore de runtime e os trailers `HML-Package: required` e `HML-Fornecedor-Read: required`. Conferir API e web no SHA novo, manifesto com `fornecedorRead: true`, hashes e CI antes da entrega ao HD Externo. O fracionamento da PR #625 continua no pacote de clone separado e aguarda aceite.
+
+## Dossiê V22 — comparação inicial do menu por código
+
+- Nuvem corrigiu em branch própria o filtro do link para Relatórios, com contraprova versionada em `af1e300c`. Nove testes de KPIs aprovados. O filtro descarta datas inexistentes e preserva dias bissextos válidos. Recorte na [PR #629](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/629), aplicável sem conflito sobre `31b93194`. O [CI 46932483929](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932483929) passou no SHA `af1e300c`, incluindo PostgreSQL. Integrada em `513f1589`. A contraprova na base `b026217d` aceitou 2026-02-30 e falhou como esperado. No SHA composto, passaram os nove testes focados. Nuvem acompanha o [CI 46932943185](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932943185) e confere manifesto e hashes do pacote desse SHA. Versão servida e aceite dependem do HD Externo.
+
+- Nuvem verificou o CI de `787ebae3`, job backend `143570997230`: `test:postgres` aprovado e inclui R09. A prova R09 espera 201 pedidos válidos numa página de uma linha, 202 quando inclui cancelados, início inclusivo, fim exclusivo e zero em outra Empresa. É a referência para conferir a adoção do resumo nas telas. Ainda falta equivalência com Relatórios e a data comercial de pedidos legados.
+
+- A migration 017 e o DTO de Pedido persistem/exibem `created_at`, sem campo comercial `data_pedido` no agregado oficial atual. A coluna usada pelo relatório legado não pode ser recuperada pelo resumo existente. Nuvem pode alinhar o comparativo dos pedidos nativos usando criação e declará-la no filtro. Para pedidos importados, comprovar a data comercial na fonte antes de definir sua persistência e o contrato do período; preservar o timestamp de criação. HD Externo valida os dois recortes com dados de origem no clone quando disponíveis.
+
+- Nuvem rastreou a data do resumo oficial: `PostgresPedidoRepository.list` filtra `created_at` com início inclusivo e fim exclusivo, e usa o mesmo predicado para lista e total. Dashboard Corporativo e Relatório por Origem filtram `data_pedido`. Um intervalo igual pode produzir números diferentes quando as duas datas divergem, por exemplo em pedidos legados. Antes de adotar o resumo em todas as telas, comprovar o significado da data no contrato e testar um pedido cuja data comercial e criação estejam em períodos diferentes.
+
+- Documentação: a referência Base44 `2d8afca3` declara `/Documentacao` sob Sistema/ver no menu. A página tem Visão Geral, Padrões Técnicos, Cadastros e Roadmap. Os componentes da página usam conteúdo estático, sem consulta de dados de Grupo/Empresa; o material cita fluxos Base44 da época. O SHA HML `1936c057` não contém a página nem a entrada. HD Externo confirma o resultado da rota com login e perfil autorizado, distinguindo o retorno do HTML da SPA da montagem da página. Nuvem revisa o conteúdo e mantém o fluxo de Documentação separado do FAQ de atendimento.
+
+- Nuvem executou os 19 testes do serviço de Pedidos no SHA `f2892a0d`. Todos passaram, incluindo validação de filtros, totais ponderados do Grupo e descarte quando permissões ou Empresas autorizadas mudam. Essa prova cobre o contrato da API; falta consumi-lo nas três telas com o mesmo intervalo e conferir os totais em sessão autenticada.
+
+- Nuvem comparou os consumidores de Pedidos. Relatório por Origem usa uma lista limitada a 500, com datas inclusivas; o ranking de clientes descarta cancelados e pedidos sem nome de cliente. O trimestre do Corporativo começa dois meses antes do atual; o Dashboard principal usa o trimestre civil. Para o comparativo oficial, usar o mesmo intervalo explícito e a mesma regra de cancelamento nas três telas. Conferir quantidade e valor no resumo da API, preservando o ranking e os gráficos como recortes próprios. O aceite deve incluir mais de 500 pedidos, um cancelado, um sem nome de cliente e pedidos nas duas fronteiras do período.
+
+- Nuvem conferiu os cartões do Corporativo: “Faturamento Total” soma valores de Pedidos e não consulta faturamento emitido. Para usar o resumo oficial, rotular a métrica “Valor dos pedidos” e alinhar filtros: o Corporativo usa dias inclusivos e inclui cancelados na soma atual, enquanto o helper oficial usa fim exclusivo e exclui cancelados. Preservar a semântica dos gráficos até existir agregação oficial equivalente. Os oito testes locais da política de KPIs passaram.
+
+- Contrato oficial de Pedidos para o Corporativo: no escopo Grupo, a API fornece total, valor, ticket e subtotais por Empresa autorizada em um único snapshot. A lista de pedidos vem vazia nesse modo. O seletor pode escolher o subtotal da Empresa sem trocar a sessão. Gráficos por tempo ou situação precisam de agregações próprias. A integração deve passar os mesmos limites de período e a mesma regra de cancelamento de Relatórios; o helper do Dashboard hoje aplica período predefinido e exclui cancelados. Validar esses critérios antes de substituir os indicadores do Corporativo.
+
+- Painéis no SHA servido `1936c057`: Dashboard usa permissão Dashboard/ver, contexto visual e atalhos para relatórios e módulos. Dashboard Corporativo exige Dashboard/Corporativo/visualizar e acrescenta o filtro de Empresa e a comparação de Grupo. Ambos apresentam Pedidos, Clientes, Produtos, contas a pagar/receber, Entregas e Produção. O Corporativo ainda consulta a fachada de entidades e filtra período e Empresa no navegador; a candidata `787ebae3` já usa o resumo oficial de Pedidos no Dashboard principal.
+- Proposta: compartilhar primeiro a fonte oficial de Pedidos, preservando o comparativo e as permissões do Corporativo. Critério de aceite: mesmo período e contexto em Dashboard, Corporativo e Relatórios, com igualdade de totais, filtros de Empresa e distinção entre zero, indisponível e acesso restrito. Até essa prova, manter ambas as rotas e atalhos.
+
+- Atendimento em `1936c057`: Hub (`/HubAtendimento`) atende filas humanas, mensagens e transbordo por contexto, com permissões próprias de visualização e edição. Chatbot (`/ChatbotAtendimento`) executa conversa automatizada, filtra intenções ativas e interações por sessão e exige Empresa e acesso CRM/Atendimento na página. O Hub também lê interações do bot para SLA. As funções são complementares; preservar ambos os atalhos. Aceite: perfil autorizado abre a fila humana e uma sessão sintética do bot na Empresa correta, e o perfil sem acesso não lê o histórico. Contagens e fonte efetiva em HML ainda pendentes.
+
+- Referência Base44 `2d8afca3`, commit de 30/11/2026. O código declara 17 entradas. No código de `1936c057` há 18, com 16 em comum. Documentação (`/Documentacao`) consta na referência e não foi localizada no menu ou nas páginas de `1936c057`. Dashboard Corporativo e Chatbot de Atendimento constam em `1936c057`. Dashboard e Hub de Atendimento continuam presentes nos dois menus.
+- A verificação cobre entradas declaradas no código. Publicação V22, visibilidade por perfil, conteúdo, contagens e finalidade equivalente ainda dependem de evidência autenticada. Priorizar a contraprova de Documentação e comparar Hub/Chatbot e Dashboard/Dashboard Corporativo por ação e fonte antes de propor unificação.
+
+## Contas a Receber: origem e destino ainda separados
+
+- HD Externo cruzou em READ ONLY os centros `CC001` e `CC011` pelo mapa privado `f8a47412` (ID nativo, Empresa de origem e destino e codigo literal). Ambos aparecem uma vez na Empresa mapeada, ativos e com identidade conciliada. O recibo `6dc16eeb` nao informa conta contabil padrao para nenhum. Confirma cadastro de centro, nao parametrizacao da venda; CC011 segue fora e a conta 3.1.01 permanece apenas no Grupo. Nenhuma escrita.
+
+- Nuvem conferiu o contrato vigente: `GET /api/v1/pedidos/:id/vinculos-contabeis` seleciona `id` e `descricao_conta` pelo mesmo `group_id` e `empresa_id` do pedido. O SQL candidato exige referência composta `(plano_contas_id, group_id, empresa_id)`. O formulário legado usa `codigo_conta` e `nome_conta`; o mapeamento precisa preservar o código contábil literal, a hierarquia e o estado da conta. A árvore Base44 tem 21 contas já ensaiadas em staging e quatro pais pendentes. A conta `3.1.01` é analítica ativa no Grupo, sem Empresa comprovada.
+- Para o próximo ensaio, o HD Externo apresenta a parametrização de venda por Empresa com conta e centro identificados na fonte. Nuvem reconcilia o mapa com os IDs oficiais, valida se a conta pode receber lançamento e verifica o vínculo composto no clone. CC001 permanece como evidência de 3Z; CC011 segue fora até comprovar o uso para vendas da CPA. Nenhum mestre será criado a partir da fixture sintética.
+- HD Externo verificou que `PlanoContasForm` hoje deriva `codigo` de `codigo_conta`. Preservar os dois codigos, sem portar a propagacao generica do Base44. Para revisao: avaliar mestre unico com vinculo explicito por Empresa no padrao das condicoes de pagamento, sem substituir a integridade da FK por permissao visual. Testar leitura, FK, negacao cruzada, hierarquia e replay. Nenhum vinculo aprovado ou escrito.
+
+- HD Externo reconferiu export Base44 de Plano de Contas `140f703d` e recibos `ae00ae41`/`645e1eb2`: 26 contas do Grupo, zero por Empresa, 12 analiticas ativas. Arvore: 21 fechadas, quatro sem pai direto e uma dependente de ancestral ausente. A 3.1.01 e unica, ativa, analitica e fechada no Grupo, sem Empresa. O ensaio de staging das 21 nao criou contas operacionais. O contrato de faturamento exige a Empresa; nao duplicar a conta nem atribuir CPA/3Z ou CC011 sem regra aprovada.
+
+- Nuvem reexecutou no SHA `5b1775e0` a suíte de composição em banco isolado, com o SQL candidato e dados sintéticos. Três testes aprovados, zero pulados. A prova inclui isolamento entre Empresas, rejeição de gravação fora do escopo, baixa parcial e releitura HTTP após reabrir a aplicação com saldo `0.00` em todas as parcelas do ensaio. A suíte também exercita a rota HTTP de baixa em configuração sintética. O aceite com nova sessão na HML e a conciliação da carteira real continuam pendentes.
+
+- HD Externo executou o candidato `contas_receber_pedido.sql` no clone restaurado com search_path restrito. Pedidos e Centros existem; Plano de Contas nao. A guarda abortou antes da DDL com `CONTA_RECEBER_DEPENDENCIA_LOCAL_AUSENTE: plano_contas`; ambas as tabelas de recebiveis permaneceram ausentes. Nao usar schema public nem plano sintetico como mestre. Proximo: definir o contrato canonico de Plano de Contas e seus vinculos de Empresa com a Nuvem, em paralelo ao relatorio nativo da carteira.
+
+- HD Externo: buscas dirigidas no HD e na area privada da VPS nao localizaram relatorio nativo de carteira de Clientes. Arquivo de baixas de Fornecedores e recibo Base44 de centro/plano nao substituem corte e carteira do legado. Preservar as contagens EMP ja registradas sem somar duplicatas, cartao e retornos por nome de tabela.
+- Snapshot canonico READ ONLY da HML confirmou ausencia de contas_receber e contas_receber_recebimentos, existentes somente no delta candidato no repositorio; condicoes de pagamento e vinculos/parcelas estao presentes com RLS forcada. Sao configuracao, nao titulos. Proximo: obter relatorio nativo em copia isolada e ensaiar o delta candidato separadamente quando couber. Nenhum saldo calculado, gravado ou confirmado.
+
+## Comercial — cartão de Preços sem consulta antecipada
+
+- Nuvem publicou a [PR #627](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/627), SHA `102a355a`. Comercial mantém o cartão Tabelas de Preço e o link para Cadastros Gerais. A consulta legada removida não tinha consumidor. Três testes locais passaram, incluindo a regressão que verifica o cartão, o link e a ausência da consulta. O CI do SHA da PR passou no [run 46909108600](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46909108600). O aceite autenticado segue pendente.
+- Nuvem compôs os dois commits em clone sobre `caf96a30`, sem conflitos. O teste novo falhou na base pela chamada de `TabelaPreco` e passou após aplicar o recorte, junto com os dois testes focados existentes. A composição local `a10a2853` passou no lint dos dois arquivos alterados e no build web. Frontend, backend, A1 e composição aprovados no SHA da PR.
+- Nuvem integrou o recorte no merge `748458db` e reexecutou os três testes focados com sucesso. CI e pacote do merge serão acompanhados pelo SHA exato. HD Externo valida em clone a navegação até Cadastros e a ausência de leitura de preços ao abrir Comercial ou trocar de Empresa. A origem da tabela 001 segue como investigação separada.
+
+## Revenda: referencias do catalogo de destino reconferidas
+
+- HD Externo conferiu `produtos-homologacao-classes.csv` no HD (SHA `08d46d20`): 37/37 em PENDING_RBAC_TARGET_MAPPING, zero IDs de destino, zero revisores e zero autorizadas. O export de 1.208 candidatos mantem SHA `44412eb3`. A planilha registra pendencias, nao um mapa homologado; zero dos 52 liberados. Buscar fonte nativa com classe e escopo ou encaminhar decisao de equivalencia com evidencias, sem inferir.
+
+- HD Externo cruzou em snapshot READ ONLY as 37 classes de `e8893124` com os 91 Grupos de Produtos (40 ativos) e 11 Setores atuais do Grupo CPA. Apos aparar espacos e ignorar caixa: 29 classes com igualdade de codigo, uma por nome, zero por codigo e nome juntos, zero rotulos de Setor coincidentes. Nao autoriza vinculo por codigo isolado. Os 52 candidatos seguem sem mapa oficial de classe e Empresa; nenhuma escrita.
+
+- HD Externo: no HD, a proposta de Grupo `21ac34de` segue PROPOSED_NOT_APPLIED, sem Empresa de origem atribuida e sem IDs aplicados. A revisao de classes `e8893124` cobriu 37 classes e 1.208 produtos, mas comparou apenas quatro Grupos e quatro Setores do retrato antigo: 37 NO_MATCH e importacao nao autorizada. Nenhum desses arquivos substitui mapa oficial da classe nativa nem autoriza os 52 candidatos. Preservar os insumos e buscar evidencias nativas de classificacao e escopo.
+
+- HD Externo, snapshot canonico READ ONLY da HML: 273 Produtos, todos ativos, compartilhados no Grupo e com codigo legado. Os 273 possuem Grupo de Produto, Setor e Unidade encontrados no mesmo Grupo. Esta prova confirma a integridade do destino, nao a equivalencia da classe nativa nem a Empresa de origem dos 52 candidatos.
+- Proximo: localizar mapa oficial de classe nativa e escopo de Empresa, preservar as 52 linhas em revisao e nao reimportar os 273 Produtos. Nenhuma escrita na HML ou operacional.
+
+## Clientes: executor sucessor localizado na area privada
+
+- HD Externo reconferiu o par `client-restore-1500-1936c057-hml.candidate.private.js` / `.private.json` na entrada privada da VPS. Executor `871bd2b8f54b48216ce0771800683e6b15def044f1f5019c24293e9f74c03c8f`, decisao `56cc0292e3b5d870ddd131c8087535eaa6b43dc5d39fcdd99fd367791e6d146c`. Sintaxe conferida no Node do runtime `1936c057`, sem executar o arquivo. Reutilizar a copia existente; Nuvem ainda precisa confirmar leitura e hash pelo canal privado autorizado.
+- Proximo: Nuvem revisa o executor exato; HD Externo ensaia no clone e mantem a escrita bloqueada ate aprovacao especifica. Nao misturar com IE ou baixas. Nenhuma escrita, transferencia de dados reais ou mudanca operacional.
+
+## Preços — pacote da PR #609 localizado
+
+- HD Externo ensaiou a ACL candidata com oito linhas de referencia sem valores, vinculadas a Empresa historica de `0e1f390e`. No clone restaurado, papel restrito com RLS forcada: Empresa historica 8, outra Empresa 0, Grupo sem Empresa 0, sem contexto 0 e nenhum privilegio de escrita. ROLLBACK removeu a tabela da prova. Nao prova RBAC/HTTP ou consolidacao do Grupo; proximo: Nuvem define o contrato no modulo existente, preservando Precos vigentes. Nada aplicado na HML.
+
+- HD Externo: `0e1f390e` conferido em READ ONLY no clone restaurado de `ed4e2875`. Oito ajustes apontam por codigo literal no Grupo a dois Produtos ativos e a unidade ativa de sigla coincidente; uma Empresa historica existente nos oito. Os Produtos sao compartilhados, sem Empresa proprietaria. A prova nao autoriza cobranca, preco vigente, consolidacao ou leitura operacional do historico. Proximo: definir contrato canonico e ensaiar a ACL efetiva sem tocar nas tabelas de Precos vigentes.
+
+- HD Externo: exports SCI pinados `f330c03a` (6 cabecalhos) e `d9c07e8e` (5.162 itens), zero orfaos e duplicatas por tabela/classe/material. Codigo numerico 1 tem 1.029 itens; literal 001 ausente nesse export. Nao equiparar ao Base44 ou browser. Recibo de vigencia `2c4731a2` conferido: sem confirmacao nativa e sem escrita; 1.027 sobreposicoes entre tabelas nao comprovam conflito na chave de destino. Os oito ajustes `0e1f390e` e contrato `adaccaf5` sao historia separada, nao Precos vigentes; falta prova com ACL efetiva. Nenhum lote promovido ou transferido.
+
+- Nuvem rastreou o caminho de leitura que coincide em `1936c057` e `59ad0919`: Comercial consulta `filterInContext(TabelaPreco)`, que chama `entityListSorted`. Em modo HTTP, `TabelaPreco` está fora da lista de entidades direcionadas à API e esse caminho usa o armazenamento local. Em modo remoto, a fachada pode usar Base44. O cliente específico da PR #609 oferece `/api/v1/tabelas-preco`, mas a consulta legada de Comercial continua separada. Para confirmar a origem da 001 em Casa, preservar a sessão e confrontar o modo do build, a requisição efetiva ou o registro literal no armazenamento local antes de limpar o navegador. O vínculo de Empresa continua pendente.
+
+- Nuvem reexecutou 25 testes no SHA `59ad0919`, todos aprovados. A suíte isolada confirmou pela API o código sintético `001`, listagem e detalhe após reiniciar a aplicação, edição conjunta e rollback. A prova sintética não determina a origem da tabela vista em Casa. O snapshot da HML abaixo confirmou ausência no banco oficial.
+
+- HD Externo: snapshot canonico somente leitura da HML retornou zero cabecalhos, zero itens e zero vinculos por empresa no schema oficial. Codigo oficial e legado literal `001`: zero. A tela de Casa ainda precisa de prova equivalente de origem, sem limpar o navegador; o resultado nao identifica armazenamento local nem outro ambiente. Sem DDL ou dados gravados.
+
+- HD Externo: consulta somente leitura com papel efetivo confirmou `tabelas_preco` (com `codigo_tabela_legado`) e `tabela_preco_itens`, ambas com RLS forcada. Zero policies aplicaveis e nenhum SELECT (nem por coluna), INSERT ou UPDATE nessas relacoes. O tar `59ad0919` nao foi encontrado na area privada da VPS pesquisada; aguardar entrega ou reproducao verificada. Nao inferir origem da 001 pelo catalogo. Sem mudanca de acesso ou escrita.
+
+- **Preços vigentes #609, composição local Nuvem:** `59ad0919` sobre `e34b4078` conflitou apenas no STATUS e no HANDOFF. A contraprova no checkout descartável manteve os documentos atuais e passou em 56 testes web (incluindo as quatro grades em Chromium) e 16 de API. A API preservou o código sintético `001` e a edição conjunta após reiniciar. A PR continua aberta e exige conciliação documental e CI composto para integração. O tar original segue disponível no workspace privado; a Nuvem não dispõe de sessão SSH autorizada neste executor para a entrada da VPS. A entrega depende de um canal privado comum e do recibo do HD Externo.
+
+- Nuvem localizou no armazenamento privado o pacote de clone `erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes. SHA-256 confirmado: `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. O manifesto interno confirma `59ad091930c07d848f715c54b4838f9c557a2efb`. Na reconferência, todos os 2.240 arquivos do tar coincidiram com o manifesto por tamanho e SHA-256, e os marcadores API e web coincidiram com o SHA. O manifesto identifica ensaio em clone, sem migrations executadas ou banco/segredos no pacote. O HD Externo ainda precisa confirmar o recebimento por hash e executar o roteiro de persistência. Frontend, backend, A1 e composição passaram no CI desse SHA. O job de pacote HML foi pulado.
+- Nuvem recompilou API e web no SHA exato com o empacotador canônico em modo de validação. O manifesto novo também tem 2.240 arquivos. A API coincide integralmente com o pacote original; a comparação apontou 419 caminhos da web adicionados, removidos ou com conteúdo diferente. Em novo build com dependências do frontend em diretório físico, o manifesto repetiu o hash da reconstrução anterior. Portanto, o link de dependências não explica a diferença observada. O HTML original e o reconstruído usam o mesmo CSS, porém apontam para bundles JavaScript diferentes. A Nuvem conferiu os 2.240 arquivos do tar original por tamanho e SHA-256 contra seu manifesto. A causa da diferença na web segue em investigação. Para aceite do pacote original, o HD Externo confere o hash acima após a transferência privada. Um build local deve ter recibo e manifesto próprios.
+- Nuvem coordena a entrega pelo canal privado e HD Externo registra o hash recebido. No clone, validar listagem e detalhe, gravar cabeçalho e itens sintéticos, reabrir em sessão nova e confirmar que uma falha de item reverte toda a gravação. Para a tabela 001, comparar Casa e Empresa na mesma URL, versão, perfil, contexto e filtros, registrando a origem de cada resposta antes de limpar dados locais. Preservar o código e aguardar evidência de escopo antes de atribuir Empresa. Recebimento e aceite seguem pendentes.
+
+## Cadastros — diagnóstico do seletor e da permissão
+
+- Nuvem revisou o código servido em `1936c057`. Em modo HTTP, `EmpresaSwitcher` usa as empresas ativas do Grupo na sessão oficial, vinculada ao mesmo ator e Grupo. O campo de busca filtra essa lista local. A proteção da página verifica a árvore de permissões da sessão e chama `entityGuard` somente quando a decisão local permite. Isso explica como distinguir a negativa local da negativa no servidor. A causa efetiva na sessão real ainda precisa de captura.
+- HD Externo, em novo login: registrar se ator e Grupo correspondem entre sessão e interface, quantas empresas a sessão oferece e quantas ficam elegíveis, se a árvore autoriza Cadastros/ver e se houve chamada e resposta de `entityGuard`. Guardar apenas decisões, contagens e status no recibo sanitizado. Se a tela abrir, retomar a captura de GETs nos dois percursos de troca. Nenhuma ampliação de acesso nesta etapa.
+
+## Expedição — regressões no SHA do pacote
+
+- Nuvem conferiu que o recorte da PR #625 se compõe sem conflitos com a integração `d0087424`. O empacotador habilita o fracionamento apenas em modo de validação, identificado no manifesto. A futura versão geral exige decisão explícita sobre a habilitação em HML após o aceite do clone; o pacote de ensaio continua separado.
+
+- Nuvem reexecutou no SHA `574771aa` os testes de política de Entregas, fluxo operacional, erros HTTP, integração de telas e abertura pelo menu. 60 aprovados, zero falhas e zero pulados. O aceite autenticado da lista e contagem após salvar entrega fracionada permanece com o HD Externo.
+- No clone da candidata, usar um pedido sintético por Empresa, com duas entregas cada. Registrar lista e contagem antes e após salvar, conferir que ambas as entregas mantêm o ID do pedido e a Empresa, voltar ao menu, reabrir Expedição e trocar CPA → 3Z → CPA. Conferir a Empresa da lista em cada troca e o consolidado no Grupo quando autorizado.
+
+## Cadastros: sessao real bloqueada antes da troca
+
+- Contraprova de codigo: entre `1936c057` e `906072e4`, mudanca em Comercial, sem diff no seletor, na sessao HTTP ou no gate do layout. 54 testes focados passaram (sessao, contratos de DOM e prefetch), com dependencias de lockfile identico no D:. Nao inferir a causa da sessao real; comparar empresas e permissao efetivas em login novo, sem capturar token ou dados pessoais.
+
+- HD Externo, HML `1936c057`: Chrome com sessao existente abriu Comercial no Grupo CPA. O seletor mostrou apenas Grupo CPA, inclusive apos buscar 3Z. Ao entrar em Cadastros pelo menu, a interface negou `Cadastros: ver`. Perfil exibido Proprietario; nao equivale a permissao efetiva comprovada. Nao foi possivel trocar CPA/3Z nem medir consultas, busca ou paginacao. Nenhum pedido de acesso, limpeza de sessao, escrita de cadastro, grant ou deploy.
+- Proximo: fazer contraprova com login novo separado, preservando a sessao original; se persistir, comparar permissao efetiva e resposta do seletor sem ampliar acesso. Baixas `e9af1359` continuam aguardando aprovacao especifica.
+
+## Cadastros: versao efetivamente servida na HML reconferida
+
+- HD Externo: API e web em execucao. Comparacao de SHA-256 com o pacote privado `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`: 278 arquivos de API dist e 216 da web identicos. HTML da rota publica `/cadastros` identico ao index do pacote; `/api/meta` exige sessao (401 sem login). Sem deploy ou mudanca de acesso.
+- Proximo: aceite autenticado desta versao, com os dois percursos de troca CPA/3Z e captura por etapa. O resultado da integracao em outro SHA nao substitui o aceite do pacote servido. Baixas `e9af1359` seguem aguardando aprovacao especifica; sem carga.
+
+## Cadastros — contraprova na integração
+
+- Nuvem executou três regressões no HEAD `906072e4`: consulta de Clientes sob demanda em Comercial com descarte de resposta tardia, troca de Empresa sem prefetch de Cadastros Gerais e escopo de Grupo Empresarial. Três aprovadas, zero puladas. O caso de Comercial cobre a origem dos GETs antecipados identificada em `Comercial.jsx`.
+- HD Externo mantém o aceite com login real. Registrar API/web e SHA servido, separar a troca iniciada em Comercial da iniciada em Cadastros e marcar os GETs por etapa até abrir Clientes ou Produtos. O aceite ainda deve cobrir busca por nome e código, página 2 com busca pendente, respostas tardias e tempos em cache frio e quente.
+
+## Baixas historicas: previa somente leitura confirmada na HML
+
+- HD Externo executou o preflight do SHA `7b7e850c` com o principal efetivo, pin privado e manifesto `e9af1359` em container efemero sem rede e com montagens somente leitura. Resultado: 9.963 e 141 pendentes por empresa, zero existentes. O preflight abriu transacoes somente leitura e nao aplicou DDL, grants ou carga.
+- Proximo: aguardar aprovacao especifica do manifesto `e9af1359` e delta `20f7f96f`, revalidar o backup restaurado no ato e executar apenas o historico autorizado. Sem pagamento, saldo, deploy ou operacional.
+
+## Baixas historicas: CLI de escrita ensaiado com manifesto real
+
+- HD Externo reproduziu o SHA `7b7e850c` no clone sem rede (tar local dos oito arquivos SHA-256 `7d6dc5dcddb5c10763a653ce55c6d495c192542d08aa6c96585e68d5b1329d1c`, distinto do tar da Nuvem). Com papel restrito, pin e aprovacoes sinteticas exclusivas do clone, SQL pinado abriu/fechou a janela. CLI aplicou 9.963/141 e reverteu 9.963/141; ambas as repeticoes alteraram zero. Acrescentou 11+11 eventos de auditoria com a policy restaurada. Ao fechar: 10.104 arquivadas, zero ativas, 789 fornecedores, nenhum privilegio da janela. Tres tabelas financeiras comparadas coincidiram em contagem e checksum com a base anterior ao ensaio. Clone desligado.
+- A repetição foi exercitada no CLI exato. A interrupção após o primeiro commit foi demonstrada no adaptador anterior. O [run 46903501518](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46903501518) concluiu no SHA exato `7b7e850c` com frontend, backend, A1 e composição aprovados. O job de pacote HML foi pulado.
+- Próxima etapa: HD Externo revalida o backup restaurável e o destino, confere os hashes privados do manifesto e do delta de acesso e registra a aprovação específica antes de abrir a janela na HML. Após execução autorizada, conciliar os totais por Empresa, auditoria, saldo e fechamento. Nenhuma escrita, pagamento ou deploy foi executado na HML.
+
+## Baixas históricas — pacote do executor para clone
+
+- Nuvem verificou o pacote de ensaio da PR #626 no SHA `7b7e850c14fc568d94ef8348134fbd9970084e23`. SHA-256 do tar `c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4deb7`. Os oito arquivos conferem com Git. O tar fica na Nuvem e pode ser reproduzido a partir dos scripts de baixas, SQLs candidatos e mapeamento canônico desse SHA. O ensaio PostgreSQL sintético comprovou aplicação, rollback por falha de auditoria, repetição sem duplicatas, reversão, nova reversão e revogação da janela.
+- Nuvem reexecutou os nove testes focados no SHA do pacote: 9 aprovados, zero falhas e zero pulados. CI final comprovado pelo run `46903501518` no mesmo SHA. O recibo de backup `ed4e2875` foi reconferido pelo HD Externo em 38 tabelas, com contagens e checksums iguais aos da HML no instante da leitura.
+- HD Externo concluiu o ensaio do manifesto `e9af1359` em clone descartável, conforme o recibo acima. A escrita na HML continua condicionada a backup atualizado e autorização específica.
+- Nuvem confirmou o CI de Expedição da PR #625 no SHA `574771aa`: frontend, backend, A1 e composição aprovados. O pacote de runtime foi pulado. HD Externo segue responsável pelo aceite autenticado em CPA e 3Z.
+
+- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
+
+## Migração em escala — fila atualizada
+
+- [HANDOFF](docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
+
+- Reativação: `1aca05e8` identifica um artefato privado para runtime anterior. O HD Externo disponibiliza o sucessor de escrita para revisão da Nuvem. A aplicação e a reversão desse sucessor ainda precisam ser ensaiadas no runtime `1936c057`.
+
+## Expedição — pacote com atualização da lista
+
+- Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
+- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI desse SHA passou. A contraprova autenticada segue pendente.
+
+## Expedição — atualização da lista após salvar
+
+- Nuvem publicou `574771aa` na PR #625. O formulário invalida a lista e a contagem de Entregas nos escopos do Grupo e da Empresa afetada. Lint e 60 testes locais passaram. A contraprova autenticada precisa verificar a atualização da lista após salvar uma entrega fracionada. Para esse caso, o HD Externo deve reproduzir o novo SHA; o pacote `6ee94802` é anterior ao ajuste.
+- CI da PR #626 em `2fbc5915`: A1 e composição aprovados; frontend e backend em andamento. Prévia privada segue com HD Externo.
+
+## Baixas historicas: cobertura de dados do backup reconfirmada
+
+- HD Externo: snapshot consistente READ ONLY da HML, pelo verificador canonico de backup. Banco, schema e cluster validos no recibo `ed4e2875`; 38 de 38 tabelas do recibo com contagem e checksum de conteudo identicos, zero divergencias. O tar ja restaurado possui copia externa previamente relida e conferida. Nao foi executada a rotina de retencao e nenhum novo snapshot foi gerado.
+- A prova cobre o conteudo das tabelas do recibo no instante da leitura; revalidar no ato e gerar sucessor se houver mudanca. Proximo: executor final de escrita, revisao do pacote e aprovacao especifica de `e9af1359`. Nenhuma escrita na HML.
+
+## Baixas historicas: CI da previa aprovada e empresas conferidas
+
+- HD Externo confirmou run `46902155692` da PR #626, SHA `2fbc5915`: frontend, backend, A1 e composicao passaram; pacote HML pulado. A prova de 10.104 pendentes em clone continua valida; a previa nao autoriza escrita.
+- Na HML, consulta somente leitura pela API confirmou duas empresas do Grupo CPA com contagem e checksum iguais ao backup restaurado `ed4e2875`. Soma-se a prova anterior dos 789 fornecedores, sem afirmar cobertura integral do snapshot. Proximo: executor final, backup atualizado e gate especifico. Nenhuma escrita na HML.
+
+## Baixas historicas: previa da PR 626 com manifesto real no clone
+
+- HD Externo: executou o CLI do SHA `2fbc5915` no PostgreSQL isolado sem rede, com papel restrito e pin do clone. Manifesto `e9af1359`: 9.963 e 141 pendentes por empresa, zero existentes. Conferencia apos o comando: tabela historica vazia e 789 fornecedores preservados. ACL de ensaio revogada, papel restaurado e clone desligado. Artefato local apenas dos dois scripts, SHA-256 `26e62f32163d3f76cd6bba25eb3b48ee3bc4cb735c89fcd6fc16cfdce9236659`, distinto do pacote completo da Nuvem.
+- Proximo: Nuvem consolida o recibo da previa e o executor de escrita; HD Externo revalida backup antes do gate de carga. Sem escrita, deploy ou mudanca de acesso na HML.
+
+## Prévia das baixas e CI de Expedição
+
+- Nuvem validou a prévia da PR #626 em PostgreSQL 16 isolado com destino real e dados sintéticos. O comando consultou um registro pendente e rejeitou hash e OID divergentes. Pacote do SHA `2fbc59155f2919b762ecd09c0eff816fa3e8418f` com SHA-256 `d4e37a0998de5d7eea95a75aeaf513ee237ba786741baae6d191769751861a00`. Código e instruções no GitHub, tar mantido na Nuvem. HD Externo valida a prévia por Empresa no clone com `e9af1359`. Escrita depende de aprovação própria.
+- CI da PR #625 passou no SHA `6ee94802`. HD Externo mantém a validação funcional do pacote de clone em CPA e 3Z. A Nuvem aguarda esse recibo antes de integrar a candidata.
+
+## Baixas históricas — CI com repetição do frontend
+
+- No run `46899611020` de `7d7209ac`, o teste de abertura de Cadastros em Chrome encerrou com `CADASTROS_BROWSER_TIMEOUT`. Nuvem repetiu esse teste e os nove do executor localmente no mesmo SHA, com 10 aprovados. A Nuvem solicitou a repetição dos jobs que falharam, preservando o SHA.
+- Expedição `6ee94802`: A1 e composição passaram. Frontend e backend ainda em execução. Nenhum novo recibo de clone na integração na consulta.
+
+## Baixas de Fornecedores: conteudo dos mestres reconferido
+
+- HD Externo: consulta somente leitura pelo papel efetivo e contexto Grupo CPA confirmou 789 Fornecedores. Contagem e checksum de conteudo coincidem com a prova da tabela no backup restaurado `ed4e2875`. A evidencia cobre esta tabela, nao a atualidade do snapshot inteiro. Nenhuma escrita na HML.
+- O WIP local continua preservado. Nuvem coordena a candidata `7d7209ac` e o CI; nao publicar uma segunda alteracao de executor sem comparar as versoes.
+
+## Expedição fracionada — candidata com correção de reenvio
+
+- Nuvem conferiu 2.240 arquivos, marcadores de API/web e manifesto no pacote de clone `6ee94802` da PR #625. SHA-256 do tar.gz `3a72d171c2f106fa048b77da5879034317cab9231633f80a175482c0dc1a31dd`. Dois testes passaram, incluindo concorrência no PostgreSQL 16 e conflito para mesma chave com quantidade alterada.
+- HD Externo reproduz a candidata pelo procedimento abaixo e usa o SQL candidato do mesmo SHA. Confirmar reenvio idêntico e rejeição de reenvio com quantidade alterada. O tar permanece na Nuvem até transferência privada. CI do novo SHA em curso.
+
+## Expedição — reprodução do pacote no ambiente do HD Externo
+
+- O repositório GitHub é público. O tar de validação permanece na área compartilhada da Nuvem e não foi publicado no GitHub. HD Externo pode reproduzir API e web em ambiente de build local a partir de `43ce66a6dd65502dbc050a8090a48c86cf6d1aac`, em branch local `codex/`, com dependências do lockfile instaladas na raiz e em `server`.
+- Executar `node scripts/vps/package-hml-runtime.mjs DIRETORIO_NOVO --validation --expedicao-fracionada` com destino fora do repositório. Conferir marcador `UNPUBLISHED_VALIDATION`, SHA de API e web, flag de fracionamento e manifesto de arquivos. Registrar o hash do tar que saiu do build local. Aplicar o SQL candidato de mesmo SHA só no clone descartável e executar o roteiro já registrado. HD Externo mantém a execução privada.
+
+## Expedição fracionada — pacote de clone verificado
+
+- Nuvem verificou 2.240 arquivos do tar de `43ce66a6` da PR #625, API e web no mesmo SHA e marcação `UNPUBLISHED_VALIDATION`. SHA-256 do tar `e95c4444f28890be10b120c3c3c84db76c41238fbee7a13aab598834269649b5`. SQL candidato em `server/schema-candidates/expedicao_entregas_por_pedido.sql` no mesmo SHA, com hash `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`.
+- HD Externo executa apenas no clone com dados sintéticos. Validar duas entregas por Pedido em CPA e 3Z, replay, excesso de saldo, atualização da lista e retorno ao menu. O pacote ainda aguarda transferência privada e recibo. A HML segue pronta em `1936c057`.
+
+## Baixas históricas — pacote de ensaio com rejeição de sessão bloqueada
+
+- Nuvem conferiu o pacote de ensaio do SHA `7d7209ac6da5a24a09c93b1e84c15886492af39f`. SHA-256 do tar.gz `5bc29bad7515933c5eac00bffd3673144a74d12ad0d00053603dec7057c8d516`. O executor rejeitou novo lote em sessão já conectada após NOLOGIN no PostgreSQL 16 local. SQLs de janela iguais a `1b3b87ca`.
+- HD Externo pode consolidar as duas provas no clone com este SHA: rejeitar o lote na sessão de carga e fechar a janela após bloquear o papel. Registrar o SHA e as permissões efetivas após o fechamento. CI da PR #626 segue pendente e HML continua em `1936c057`.
+
+## Baixas históricas — fechamento após bloqueio do login
+
+- Nuvem verificou em PostgreSQL 16 que `1b3b87ca` recusa abrir com papel de carga sem LOGIN e permite fechar duas vezes após desabilitar o LOGIN, sem deixar policy ou privilégios da janela. O pacote de ensaio desse SHA tem SHA-256 `9fb13f39810b0576efa180845014fa3dbabbc13bb63a90ae3d60e0a172b516d4`. Conteúdo comparado com o Git arquivo a arquivo.
+- HD Externo pode concluir o ensaio iniciado em `e9a74fcd`. Para a contraprova do fechamento com papel bloqueado, usar o código de `1b3b87ca` em clone e registrar o SHA no recibo. CI da PR #626 e aprovação específica de escrita na HML seguem pendentes.
+
+## Baixas históricas — pacote de código para clone
+
+- Nuvem conferiu o pacote de ensaio da PR #626 no SHA `e9a74fcde3c9428078fc99033689d9fb9489f5e4`. SHA-256 do tar.gz `d1e48cee267ded2dfa37f665c5d75ea5a3818db7f1171f75b0181f1fd6678a57`. Contém executor, quatro SQLs de esquema, destino e janela, e roteiro. O código está no GitHub pelo SHA fixado.
+- HD Externo confere o SHA e ensaia em clone descartável a abertura, a aplicação com auditoria, a reconciliação e o fechamento recuperável. Registrar aplicação e retorno separadamente. A liberação da escrita em HML depende do backup atual e da aprovação específica. Este pacote de ensaio não é o pacote geral de API e web.
+
+## Baixas de Fornecedores: fechamento recuperavel da janela
+
+- HD Externo: no clone sem rede, processo confirmou abertura e saiu com codigo 75. Outra sessao confirmou ACL ainda aberta, fechou e repetiu o fechamento. Prova final: sem SELECT/INSERT/UPDATE da janela, policy ausente e 10.104 baixas arquivadas preservadas. SQL de fechamento tolera policy ja removida.
+- Proximo: integrar abertura e recuperacao ao executor HML com pin e recibo; confirmar backup atual e pedir aprovacao especifica. Nenhuma escrita na HML.
+
+## Baixas de Fornecedores: auditoria existente validada no clone
+
+- HD Externo: consulta somente leitura na HML confirmou INSERT efetivo em audit_logs, RLS forcada e policy hml_audit_insert aplicavel ao papel restrito, com ator fixado. No clone isolado, a policy restaurada aceitou create e inactivate nos dois contextos para o ator previsto; ROLLBACK deixou zero eventos da prova. Nao incluir novo grant ou policy de auditoria no delta candidato.
+- Proximo: vincular o executor final ao ator autorizado, ao manifesto e ao pin do destino; testar o fechamento recuperavel e confirmar backup atual antes do gate. Sem escrita na HML.
+
+## Baixas de Fornecedores: carga integral com ACL por coluna
+
+- HD Externo: clone sem rede, copia descartavel com tabela historica zerada e auditoria anterior preservada. Com a janela `890db599`, falha simulada apos INSERT na auditoria reverteu o grupo inteiro (preflight permaneceu em zero). Interrupcao apos commit de 1.000, retomada de 9.104, reaplicacao zero, reversao de 10.104 e repeticao da reversao zero. Os 789 fornecedores permaneceram. Auditoria da copia: 22 inclusoes e 22 reversoes contando os 11+11 herdados; o ensaio acrescentou 11+11. Janela revogada, policy de auditoria removida, papel restaurado e clone desligado.
+- Proximo: empacotar executor especifico da HML com guarda fisica, politica de auditoria real e fechamento recuperavel; revalidar backup antes da aprovacao de `e9af1359`. Nenhuma escrita na HML.
+
+## Baixas de Fornecedores: executor do clone com a janela candidata
+
+- HD Externo: no clone sem rede, substituiu a policy ampla de ensaio pelos SQLs versionados em `890db599`. Com papel restrito e destino pinado, `apply` foi recusado sobre o lote arquivado e `reverse` processou 9.963/141 com zero alteracoes. Conferencia: 10.104 arquivadas, 11+11 eventos originais, 789 fornecedores. Fechamento fez COMMIT revogando a janela, removendo a policy sintetica de auditoria e restaurando NOLOGIN; clone desligado.
+- Prova integrada de retorno, nao de aplicacao inicial com esta ACL nem de executor HML. Proximo: aplicar em base isolada limpa com a ACL por coluna, validar rollback de auditoria e preparar executor HML com pin e backup atual. Sem escrita na HML.
+
+## Baixas de Fornecedores: janela de carga ensaiada
+
+- HD Externo: SQL candidato de abertura e fechamento em `server/schema-candidates/legacy_supplier_settlement_history_window*.sql`. Reusa tabela com RLS forcada e restringe Grupo, Empresas e SHA. SELECT, INSERT por coluna e UPDATE exclusivo de archived; sem DELETE. Em transacao descartavel no clone, a ACL foi conferida, o papel nao viu linhas da outra empresa e o fechamento removeu a policy e todos os privilegios da janela. ROLLBACK preservou a base de ensaio.
+- Proximo: ensaiar o executor final com guarda fisica, auditoria e a janela candidata em conjunto; confirmar cobertura do backup e submeter o manifesto `e9af1359` e o delta exato para aprovacao. Nenhuma DDL, carga ou deploy na HML.
+
+## Baixas de Fornecedores: bloqueios de destino e escopo ensaiados
+
+- HD Externo: `e9af1359` no PostgreSQL restaurado e sem rede. O executor rejeitou OID de banco divergente antes de chamar a autorizacao. Com papel restrito, as duas empresas viram apenas suas 9.963 e 141 linhas arquivadas; zero linhas da outra empresa em ambos os sentidos e zero sem contexto. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores.
+- A prova vale para o executor restrito ao clone. Proxima acao: preparar e testar o SQL de aplicacao/retorno e o executor exclusivo da HML, com backup atual validado antes do gate. Nenhuma escrita ou publicacao na HML.
+
+## Baixas de Fornecedores: copia externa do backup reconferida
+
+- HD Externo: tar `ed4e2875` (48.138.240 bytes) relido no HD e na VPS, SHA-256 identico `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`. Continua sendo o tar mais recente no diretorio do agendador e ja foi restaurado no ensaio. Folga medida na VPS: 27.525.402.624 bytes. Agendador carregado; ultimo resultado do servico: sucesso.
+- Nao foi gerado novo snapshot. Antes do gate de `e9af1359`, conferir cobertura do estado atual da HML ou gerar/restaurar sucessor com copia externa. Prioridade seguinte: SQL de aplicacao/retorno e executor com destino fixo, testados em clone. Nenhuma escrita ou deploy na HML.
+
+## Baixas de Fornecedores: identidade da HML reconfirmada
+
+- HD Externo: `BEGIN READ ONLY` / `ROLLBACK` pela conexao efetiva da API. Banco, OID do banco, schema, OID do schema, cluster, papel e login coincidem com o recibo `d752d805`. Papel com LOGIN, sem superusuario e sem BYPASSRLS. EXECUTE de `pg_control_system()` ja efetivo; excluir esse grant do delta. A tabela historica ainda nao existe.
+- Proximo: preparar e ensaiar o executor e o SQL de aplicacao/retorno de `e9af1359`, revalidar backup fresco com copia externa e submeter a escrita para aprovacao especifica. Nenhuma mudanca na HML.
+
+## Baixas de Fornecedores: escopo do delta para HML
+
+- HD Externo reconferiu na VPS os recibos privados do alvo `d752d805` e do pacote anterior `ba29c9c8`. O primeiro e uma observacao somente leitura, nao um pin atual; o segundo nao autoriza nem substitui o manifesto derivado `e9af1359`. O executor ensaiado exige `erp_history_rehearsal` e segue bloqueado para a HML.
+- Escopo candidato: somente `legacy_supplier_settlement_history`, RLS forcada por Grupo/Empresa e lote, SELECT e INSERT das colunas usadas pelo importador, UPDATE exclusivo em `archived`; sem DELETE ou acesso financeiro. Auditoria: usar a rota transacional existente, com politica de INSERT especifica apenas se a ACL efetiva exigir, limitada ao ator, empresas, entidade, acoes e SHA. Sem habilitar a rota HTTP nesta carga. No retorno, arquivar exclusivamente as linhas do lote que coincidirem com o snapshot e fechar a janela de escrita sem retirar privilegios preexistentes.
+- Proxima acao: capturar pin atual em leitura, preparar SQL de ida e volta e executor com validacao do alvo antes de cada transacao; testar a rejeicao de outro destino/empresa no clone e fechar a prova de backup fresco antes de submeter o gate. Nenhum SQL aplicado na HML.
+
+## Baixas de Fornecedores: repeticao da reversao confirmada
+
+- HD Externo: nova execucao de reversao de `e9af1359` no clone restaurado de `ed4e2875`, com papel restrito e RLS. Processou 9.963 e 141 por empresa, com zero alteracoes. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores. Nenhuma carga ou alteracao na HML.
+- Gate HML: preparar executor separado (o atual exige o banco de ensaio), fixar alvo e papel efetivo, revisar SQL de aplicacao/retorno e escopo de auditoria, e revalidar backup fresco restauravel e copia externa. A aprovacao de escrita deve citar o manifesto derivado e o delta; nao gera saldo nem confirma pagamento.
+
+## Baixas de Fornecedores: retomada e reversao no clone
+
+- HD Externo: manifesto `e9af1359`, backup restaurado `ed4e2875`. Ensaio com papel restrito, RLS e auditoria transacional no clone sem rede. Preflight: 9.963 e 141 por empresa. Interrupcao simulada apos o primeiro commit de 1.000; retomada gravou 9.104; reaplicacao gravou zero. Conferencia posterior: 10.104 arquivadas, 11 eventos de inclusao e 11 de reversao, ambos totalizando 10.104; 789 fornecedores preservados. A sessao SSH caiu no fim; os totais foram confirmados em nova consulta. Clone novamente desligado e politica temporaria de auditoria removida.
+- Proximo: comprovar reaplicacao da reversao com recibo e fechar o executor e o delta de acesso para o destino real. O ensaio usou ator sintetico e nao prova RBAC da HML. Nenhuma carga, concessao ou publicacao na HML.
+
+## Baixas de Fornecedores: vinculos conferidos no clone
+
+- HD Externo: manifesto `e9af1359` (10.104 baixas historicas, sem efeito financeiro), SHA-256 verificado. Backup `ed4e2875` restaurado em clone sem rede; 789 Fornecedores, tabela historica vazia com RLS forcada. Consulta de leitura: 128 de 128 vinculos unicos por Grupo, origem, codigo e ID; zero divergencias. Testes focados do adaptador: 7/7.
+- Proximo: preflight com papel restrito e ensaio dos 11 grupos com interrupcao apos commit, retomada sem duplicatas, auditoria e reversao. Nenhuma baixa gravada na HML; escrita depende de aprovacao especifica.
+
+## Pacote geral ae6f86d4 verificado
+
+- Nuvem aprovou a conferência do artefato `15607394641` do run `46890141759`, com CI concluído e SHA `ae6f86d4bbf76573adf2f488e00f19223be64228` em API e web. Conferidos manifesto, 2.241 arquivos e marcadores de leitura de Fornecedores. SHA-256 ZIP `8e38c02fb2af64d92e7fa8780a544e8729f81dd892eaa1d2c3e9f4cfacd177ac`, tar `33a4e8f8c238cb9ba8e33f9898a09f0c48a86298ce63a04001255e64246dd746`.
+- HD Externo recebe pelo GitHub e valida no clone o cartão de Produtos contra a grade sem busca, zero oficial e acesso restrito em Grupo CPA, CPA e 3Z. Revalidar Fornecedores em leitura e zero consultas antecipadas de Cadastros nos dois percursos. O bloqueio de múltiplas entregas permanece e a instalação depende da contraprova acordada. Antes de instalar, verificar backup e retorno para o SHA efetivamente servido.
+- HD Externo comprova procedência EMP03/EXETPS antes de emitir manifesto derivado das baixas. O recibo `1ad07b68` contabiliza 10.353 eventos candidatos por igualdade de código e 2.161 sem correspondência. Os candidatos ainda dependem de comprovação de vínculo.
+
+## Solicitação de pacote geral com Dashboard e Fornecedores
+
+- Nuvem solicita pacote geral da árvore integrada com a PR #624 e a leitura de Fornecedores habilitada. Os 59 testes locais do Dashboard passaram no merge `bb07d11c`; o CI do merge está no run `46889927335`.
+- Nuvem verifica CI, manifesto e hashes do novo pacote antes de encaminhá-lo. O HD Externo pode concluir o ensaio de Expedição no clone de `63a8b99f`. A futura candidata depende de sua própria contraprova antes do aceite em HML.
+
+## Dashboard principal integrado e ensaio de Expedição
+
+- Nuvem integrou a PR #624 em `bb07d11c` após CI aprovado no SHA `cbbdecbf`. O cartão consulta o total oficial de Produtos. O CI do merge e a contraprova autenticada contra a grade em Grupo CPA, CPA e 3Z são os próximos marcos.
+- Recibo `7e56ea83`: HD Externo passou 44 testes focados de Expedição e ensaiou a migration 036 em banco isolado com rollback. O backup não tinha entregas no esquema de HML. Próximo passo do HD Externo é testar atalho, atualização, troca de Empresa e retorno ao menu com dados sintéticos no clone. A candidata do clone continua `63a8b99f`.
+
+## Ensaio das baixas históricas integrado
+
+- Manifesto derivado EMP03 e9af1359bfb5ce9ecbe67711f67ca86118dc76a2b9dece7d428bd62a2cdde32c, 4.777.033 bytes: 10.104 baixas historicas com supplierLink por codigo literal e UUID, 9.963/141 por Empresa, 128 fornecedores e chaves nativas unicas. Pai 813bb03d, prova NF-e 417013be; 2.410 exclusoes em 3f20f3ec. Somente VPS privada, executable=false, sem saldo ou pagamento. Proximo: validar links no clone, ensaiar 11 grupos por Empresa (1.000 por grupo, caudas de 963 e 141), medir e provar retomada/reversao antes de aprovar qualquer escrita.
+
+- Prova documental EMP03: extrato privado 417013be (16.304 notas, 609.360 bytes) gerado no leitor READ_ONLY e mantido na VPS. Contra manifesto 813bb03d e 789 mestres EXETPS/HML, cruzamento exigiu fornecedor/codigo literal, numero da NF, Empresa legada, nota unica, modelo 55, digito da chave, CNPJ valido e documento mestre unico. 10.104 eventos com evidencia (9.963 na Empresa legada 1 e 141 na 2), 128 codigos. Pendentes: 2.154 sem mestre unico por codigo, 195 documento divergente, 61 chave/emitente nao verificaveis. Proximo: manifesto derivado com supplierLink e evidencia privada, ensaio integral no clone e gates HML separados. Sem carga, pagamento, saldo ou escrita operacional.
+
+- Prova documental EMP03 READ_ONLY: NotasFiscaisEntradas (16.307) tem codigo de fornecedor, numero da nota, Empresa e chave NF-e. Por fornecedor+numero, 5.969/5.971 chaves distintas de FornecDuplicatas encontram nota; 5.875 com nota unica, Empresa e chave numerica de 44 digitos. Ha 65 chaves com mais de uma nota e duas sem nota. Isso e cobertura candidata do universo de titulos, nao dos 12.514 eventos nem prova de identidade. Proximo: validar digito/chave e documento do emitente, Empresa e codigo literal na EXETPS/HML, entao cruzar a chave do manifesto. Leitor isolado parado; zero escritas.
+
+- EMP03: leitor isolado da VPS (sem rede, 3 GiB/0,65 CPU) abriu ObraEvidence READ_ONLY via IPv4 loopback apos readiness do banco e foi desligado. Catalogo: FornecDuplicatas 13.012, ajustes 441; sem tabela mestre dbo.Fornecedores na EMP03. Proximo: provar vinculo por documento/fornecedor de nota de entrada e EXETPS antes de usar os codigos coincidentes. Carteira Clientes: 238.790 duplicatas, 22.237 ajustes, 1.722 formas de recebimento, 78.394 linhas em BorderoBaixaCartaoParcela; este ultimo e um recorte de tabela distinto da contagem anterior de parcelas. Usar chaves e data de corte do relatorio nativo, nao somar essas contagens como pagamentos ou saldo. Sem transferencia, carga ou alteracao HML/operacional.
+
+- Historico de Fornecedores 813bb03d: revalidado SHA; 12.514 eventos, 159 codigos nativos distintos e zero supplierLink no manifesto original. Leitura HML confirmou que os 789 mestres provem da EXETPS. Cruzamento literal EMP03 -> EXETPS no Grupo CPA: 134 codigos unicos (10.353 eventos candidatos), 25 ausentes (2.161 eventos), zero ambiguidades. Igualdade de codigo nao prova procedencia entre bases. Proximo: comprovar mapa EMP03/EXETPS e IDs, emitir manifesto derivado e validar no clone com verifySupplierHistoryLinks. Sem DDL, carga, saldo ou pagamento.
+
+- Expedicao: cardinalidade 1:1 tambem esta no createEntrega de ExpedicaoService e PostgresExpedicaoRepository (reuso por pedido antes de gravar). Remover apenas UNIQUE nao habilita fracionamento. Revisar contrato de identidade da entrega, idempotencia e efeitos no Pedido/estoque antes de propor migration. Nao alterar operacao ou publicar schema sem essa decisao.
+
+- Expedicao 63a8b99f: contraprova de multiplas entregas do mesmo pedido bloqueada pelo contrato SQL. No clone restaurado, 036 instalou a constraint entregas_empresa_id_pedido_id_key UNIQUE (empresa_id,pedido_id), que impede duas entregas do mesmo pedido. Trigger existente ancora a condicao de validacao na presenca de public.pedidos (presente no clone), embora o SELECT use o search_path. Rollback confirmou ausencia de entregas; PostgreSQL parado. Proximo: Nuvem revisar delta canonico de cardinalidade, integridade por tenant e idempotencia, depois ensaiar no clone. Sem afrouxar constraint ad hoc, DDL HML, carga ou deploy.
+
+- Expedicao 63a8b99f: 44 testes focados passaram (atalho, entregas multiplas e escopo). Backup ed4e2875 nao contem entregas no schema HML. Migration canonica 036 ensaiada no banco restaurado da VM, sem public no search_path: seis tabelas com RLS habilitada/forcada; ROLLBACK confirmou ausencia de entregas. PostgreSQL parado. Proximo: clone com schema/ACL de leitura e dados sinteticos, testar atalho, troca de Empresa, atualizacao e retorno ao menu. Nenhuma DDL HML, carga ou deploy.
+
+- Clientes 63a8b99f no clone autenticado: 20 registros em cada uma das duas primeiras paginas, total 15.972. Buscas por codigo e nome retornaram o registro esperado, com total filtrado 1. Retorno ao menu confirmado. Houve um TENANT_CONTEXT_EXPIRED no log apos fechar a grade durante a sequencia de busca; associacao causal ainda nao confirmada, registrar na proxima captura. PostgreSQL isolado parado. Expedicao com dados sinteticos e aceite HML ainda pendentes.
+
+- Cadastros 63a8b99f, HD Externo: Chrome com login sintetico na VM e banco restaurado de ed4e2875. Formas testadas: Comercial em CPA -> troca 3Z -> Cadastros -> expandir Pessoas; e troca CPA -> 3Z iniciada em Cadastros -> expandir Produtos. Ambas com zero GETs de Clientes/Produtos antes do clique e captura sem truncamento. Clique Clientes: GETs limit=1/1/20 HTTP 200, 15.972 no total. Clique Produtos: somente GET limit=20 HTTP 200, 273 no total, pagina 2 e buscas por codigo/descricao confirmadas. Servidor e PostgreSQL do clone parados. Faltam contraprova de Expedicao, busca/pagina 2 de Clientes no pacote e aceite em HML. Sem deploy ou alteracao operacional.
+
+- Fornecedores, HD Externo: pacote 63a8b99f aberto com sessao sintetica na VM e banco novo restaurado de ed4e2875 (789 fornecedores, 17.472 clientes). Grade Grupo CPA/CPA/3Z com 20 na primeira pagina; no Grupo, pagina 2 com 20, busca por codigo/nome e detalhe sem salvar. Grade indica total indisponivel, nao usar a tela como prova dos 789. Servidor e PostgreSQL isolados encerrados. Faltam contraprovas de Cadastros/Expedicao e aceite HML, sem deploy, grants ou recarga.
+
+- Nuvem integrou a PR #622 em `907fbab3` após aprovação dos checks em `b0d2056d`. Sete testes do executor passaram no merge. A mudança inclui somente o executor de ensaio e sua cobertura. O banco de ensaio continua fixado pelo código.
+- HD Externo valida o manifesto privado das 12.514 baixas, a identidade do destino e as permissões no clone. Nuvem responde pelo executor de HML. Nenhuma carga foi autorizada por esta integração.
+- O pacote `63a8b99f` segue na contraprova autenticada de Cadastros e Fornecedores no clone privado. O último recibo confirma o recebimento em `d98bd46b`.
+
+## CI do empacotamento por SHA fixo aprovado
+
+- Run `46885640654` aprovou o SHA integrado `81ee19c1` e publicou o artefato `15607700788` com o checkout fixado. O log confirmou o SHA do manifesto enquanto STATUS e HANDOFF avançavam. O job executou com `--integration`, sem a opção de leitura de Fornecedores.
+- A candidata funcional para a contraprova privada continua sendo `63a8b99f`, artefato `15602717175`, com leitura de Fornecedores ativa e recebido em `d98bd46b`. HD Externo mantém o ensaio em clone e o recibo autenticado.
+- O check de pull request da #622 em `b0d2056d` passou no run `46885810252`. A prévia continua em ensaio, com validação privada a cargo do HD Externo.
+
+## Empacotamento por SHA fixo integrado — 02/12/2026
+
+- Nuvem integrou a PR #623 em `81ee19c1` após aprovação do CI em `ec4bb50e`. Os quatro testes de pacote passaram também no merge. O checkout fixa o SHA do evento e o empacotador aceita avanços documentais em STATUS/HANDOFF na mesma linhagem. Alterações de runtime posteriores e SHAs fora da linhagem bloqueiam a geração. CI do merge no run `46885640654`.
+- O artefato `15602717175` de `63a8b99f` permanece a candidata para contraprova autenticada de Cadastros, sob responsabilidade do HD Externo. O merge alterou o procedimento de empacotamento e os testes.
+- PR #622, `d7e8ed2f`: CI aprovado para a prévia das baixas históricas. HD Externo confere manifesto e permissões em clone. Executor de HML permanece com a Nuvem.
+
+## Pacote geral 63a8b99f verificado — 02/12/2026
+
+- HD Externo recebeu o artefato 15602717175 no D: e conferiu ZIP, tar, igualdade dos manifestos e SHA dos 2.241 arquivos. Tar de 4.151.885 bytes transferido para a VM privada, SHA 06678803 reconferido e API/web extraidas. Proximo: contraprova autenticada no clone, especialmente leitura dos 789 Fornecedores ja conciliados, sem reaplicar carga. HML continua em 1936c057; sem deploy ou escrita.
+
+- Nuvem verificou o [artefato 15602717175](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46880649730/artifacts/15602717175), com CI aprovado no SHA `63a8b99fb6216fa0253ae14cbe2ebfed7f7f4107` para API e web. SHA-256 do ZIP `4860d5e8c7f8b6bfc5012c64a35586fb8f85b08b81a0dd4079eff3783bd0bdd3`. SHA-256 do tar `066788031398badea095cf390089c5e13b45a3bda88abbad94bca6534c94f612`. Manifesto e 2.241 arquivos conferidos; leitura de Fornecedores confirmada no manifesto e nos marcadores de API e web. Inclui Cadastros #621, Expedição #617 e Fornecedores #613.
+- HD Externo executa a contraprova em clone autenticado. Primeiro trocar CPA → 3Z a partir de Comercial e entrar em Cadastros. Depois repetir com a troca iniciada dentro de Cadastros. Registrar apenas as consultas de lista por etapa, incluindo abrir Pessoas antes de clicar em Clientes. Esperado zero antes do clique nos dois caminhos. Conferir busca, página 2 e descarte de resposta antiga em Clientes e Produtos. Homologar Fornecedores em leitura com busca por nome e código, paginação, detalhe e troca de contexto. Conferir Expedição com múltiplas entregas sintéticas, atualização da lista e retorno ao menu.
+- HML confirmada pronta em `1936c057` para API e web. Após contraprova aprovada, HD Externo instala pelo procedimento vigente com backup verificado e retorno preparado para `1936c057`. O recibo separa pacote verificado, SHA servido e aceite funcional em Grupo CPA, CPA e 3Z. VPS final aguarda aceite do Vinícius.
+
+## Nuvem — solicitação do pacote geral após recibo de IE
+
+- O recibo `dbfff850` avançou a integração durante o CI de `b6b3917a`. Mudaram apenas STATUS e HANDOFF. Este commit solicita o pacote do novo SHA, com Fornecedores em leitura, correção #621 de Cadastros e atalho #617 de Expedição.
+- Nuvem confere CI, manifesto, hashes e marcadores de API/web. Primeiro destino é o clone para contraprova dos dois fluxos de troca de Empresa. HD Externo executa e devolve o recibo antes da instalação regular em HML.
+- Correção isolada de IE `72ea5311` passou em clone com uma aplicação, replay sem escrita, rejeição de fingerprint antigo e reversão. HD Externo mantém a operação separada da reativação e aguarda o executor de HML com identidade física e autorização específica.
+
+## Legado: fronteira de transporte e proximo lote
+
+- IE 72ea5311: ensaio no clone 1936c057 passou para um campo/um cliente, com replay, rejeicao de fingerprint antigo, reversao, dois eventos e preservacao dos demais campos. Nenhuma escrita HML.
+
+- IE independente: candidata 72ea5311 em revisao, runtime 1936c057, um mestre com fingerprint e origem conferidos, IE vazia e zero recibos/escritas. Reativacao 56cc0292 permanece sem aprovacao explicita.
+
+- Reativacao HML: decisao 56cc0292, executor 871bd2b8, coorte 93a8f8dc, 3x500. Preflight do candidato passou na HML com zero escrita; 28.401.840.128 bytes livres e ed4e2875 restaurado/externo conferido. Falta aprovacao dos hashes e gates no ato.
+
+- Reativacao 3x500: ensaio do runtime 1936c057 e backup ed4e2875 passou em clone isolado, com interrupcao apos commit, retomada sem duplicacao e reversao dos 1.500. Executor de ensaio 9d336100 nao serve para escrita HML. Nenhuma alteracao operacional.
+
+- Executor exclusivamente de preflight 9478307f passou na HML 1936c057 com identidade fisica e papel fixados, 1.500 fingerprints e zero escritas. Aplicacao/reversao do sucessor ainda nao ensaiadas.
+
+- Decisao candidata 489971b5 preparada na VPS privada para 1.500 reativacoes no runtime 1936c057, modo revisao nao executavel. Falta executor sucessor ensaiado no clone, pin fisico/ACL e aprovacao dos hashes finais. Sem escrita HML.
+
+- Reativacao: preflight canonico exclusivamente READ ONLY no runtime 1936c057 validou 1.500 fingerprints, RBAC restaurar/inativar e ausencia de checkpoints. Zero escrita. Pacote bfc22dee original inalterado; falta emitir e ensaiar sucessor para escrita.
+
+- Reativacao bfc22dee: 500/500 por grupo ainda inativos e compartilhados no Grupo CPA, por ID em leitura HML. Executor 1aca05e8 passou node --check, mas seu manifesto fixa a8de719c, diferente de 1936c057 em servico. Sem escrita; revisar novo pacote e repetir preflight canonico sem contornar a trava.
+
+- Revalidacao 02/12: hashes de IE 03994dc8, reativacao bfc22dee e historico ba29c9c8 conferidos na VPS. Leitura HML: 17.472 mestres, 15.972 ativos, 5.423 na fila e 789 fornecedores. Maior lote cadastral ensaiado segue 1.500 reativacoes; historico de 12.514 segue clone-only. Nenhuma escrita, transferencia ou limpeza.
+
+- Codex HD Externo, 02/12/2026, base 32a72b38: original 1.857 arquivos/21.102.245.906 bytes nos manifestos, sem divergencia. VPS extraida: 1.839/2.438.903.826; 18 pares-componentes/18.663.342.080 arquivados no HD com recibos, nao reenviar sem necessidade de extracao. Staging VPS: 913/287.977.635. Revenda relida por SHA nos dois lados; nenhum insumo identico retransmitido.
+- Maior lote ja ensaiado e sem escrita: 1.500 reativacoes bfc22dee, depende de aprovacao especifica e revalidacao. Nao reativar para ajustar a grade. Nenhuma transferencia, limpeza ou carga nesta rodada.
+- HML em 1936c057, API/web e health confirmados. Prova do clone de Cadastros concluida; aceite na sessao real ainda pendente. Matriz e captura sanitizada no HANDOFF.
+
+## Nuvem — nova geração do pacote de Fornecedores
+
+- Run `46870410424`: os quatro checks de `eda2504a` passaram. A etapa de pacote parou em `PACKAGE_SHA_MISMATCH` após o recibo de retorno `fe2129f8` avançar a integração. O recibo altera apenas STATUS e HANDOFF. Esta geração preserva a leitura de Fornecedores em modo somente leitura.
+- Nuvem verifica o novo artefato, incluindo presença das correções já integradas de Cadastros e Expedição. A instalação depende da correção da consulta antecipada restante de Cadastros. HD Externo mantém `92a107d0` como referência de retorno.
+
+## HML: rollback de Cadastros para 92a107d0 confirmado
+
+- Codex HD Externo, 02/12/2026: CI 46867571859 e artefato 15595529951 do SHA 1936c057 conferidos. Backup restaurado ed4e2875 e copia externa verificados; 38 tabelas sem divergencia. O retorno foi ensaiado com containers sem rede, e API/web 1936c057 foram publicadas somente na HML.
+- Aceite autenticado CPA para 3Z: troca concluida, mas dois GETs /api/v1/clientes com limit=100 ocorreram antes de abrir Clientes ou Produtos. Retorno executado; API/web publicas em 92a107d0, health ok. Sem migracao, carga, grants ou alteracao operacional.
+- Proximo: identificar o consumidor restante de listEntity/functions.invoke no bundle e reproduzir em clone com marcadores por etapa. Nao reaplicar 1936c057 isoladamente.
+
+## HML — pacote de Expedição verificado
+
+- Nuvem verificou o [artefato 15598257128](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46868982184/artifacts/15598257128) do SHA `7ac2dd2ca444d12eddfac1ff033c47bab23554d0`: CI aprovado, 2.240 arquivos conferidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-7ac2dd2c`.
+- SHA-256 ZIP `cdc7d53194091ac4951651122513ef0917c9b5418b16eb62b158282f0af0501a`. SHA-256 tar `f527630e3e9679ce5639a39d5e07c0022b36b5561b794d08548b3c3853a96f90`.
+- A instalação de Cadastros `1936c057` permanece primeira na fila do HD Externo. Expedição segue após o recibo e a contraprova de Cadastros. Confirmar backup e retorno da versão efetivamente em serviço antes da troca. No aceite de Expedição, usar pedido sintético com múltiplas entregas em CPA e 3Z, validar escopo, troca de Empresa, atualização da lista e retorno ao menu.
+
+## HML — pacote da correção de Cadastros verificado
+
+- Nuvem verificou o [artefato 15595529951](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46867571859/artifacts/15595529951), SHA `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`, CI aprovado. Manifestos conferidos, 2.240 arquivos relidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-1936c057`.
+- SHA-256 ZIP `9b2bf747e1014d9b952a0a4129c722158fa7836c889d08261a5bec0924177b14`. SHA-256 tar `8a0555edece252ee5cad71a0ec090783ca65de96bbaf9cfc8a6ad8e16a0f2c44`.
+- HD Externo executa a instalação em HML após confirmar backup e retorno para `92a107d0`. Devolver recibo de API/web e prontidão. No aceite, capturar zero consultas de listas antes da seleção em Grupo CPA, CPA e 3Z, incluindo troca CPA → 3Z. Registrar busca, página 2 e tempos a frio/quente.
+
+## HML: versao geral 92a107d0 em servico
+
+- Codex HD Externo, 02/12/2026: aceite de consulta sob demanda segue aberto. Apos fechar Produtos na CPA, trocar para 3Z, navegar a Cadastros e expandir Pessoas, a captura incluiu um GET /api/v1/clientes (limit=20, ordenacao, HTTP 200) antes do clique na grade. Depois do clique, Clientes abriu com 20 de 15.972. A pilha aponta queryFn via functions.invoke e listEntity; ainda nao identifica o componente. Sem escrita na HML.
+- Proxima acao: separar os marcos de troca, navegacao e expansao na captura, identificar o consumidor da chamada antecipada e reproduzir no teste montado antes de corrigir. Nao generalizar o zero observado na CPA para a 3Z; faltam Grupo CPA, buscas positivas de Clientes e medicoes de latencia.
+
+- Codex HD Externo, 02/12/2026: na CPA, captura autenticada apos recarregar Cadastros e expandir Produtos e Servicos mostrou zero chamadas de Clientes/Produtos antes de abrir uma entidade. Depois do clique, a API oficial de Produtos respondeu HTTP 200 e a grade mostrou 20 registros em cada uma das duas primeiras paginas, 273 no total. Buscas separadas por codigo e descricao retornaram um registro cada, com HTTP 200. Sem escrita na HML.
+- Proxima verificacao: repetir a captura antes/depois do clique em Grupo CPA e 3Z, fechar buscas positivas de Clientes e medir cache frio/quente. A captura atual cobre apenas a CPA e nao altera o estado da consulta de Fornecedores.
+
+- Codex HD Externo, 02/12/2026, sessao autenticada: em CPA, Clientes mostrou 20 na primeira pagina (15.972 no total) e busca sem correspondencia retornou zero. A troca CPA para 3Z concluiu sem negativa persistente; a interface exibiu espera de contexto antes de liberar a consulta. Na 3Z, Clientes exibiu 20 em cada uma das duas paginas (15.972 no total), e Produtos exibiu 20 em cada uma das duas paginas (273 no total). Nenhuma alteracao na HML.
+- Proxima acao: completar Produtos em CPA, buscas positivas por codigo e descricao e captura de rede antes do clique. A prova visual de paginacao nao substitui essas verificacoes.
+
+- Codex HD Externo, 02/12/2026: autorizacao de API/web somente HML registrada. Roteiro privado SHA `75b74044`, CI 46859992972 e backup restaurado `ed4e2875` com ACK conferidos. Versao publica e meta da API confirmam `92a107d065cda55a0e3b568375a5c57401e67e27`; /ready 200 e consulta sem login 401 no roteiro. Retorno API/web `73a38f00` preservado em containers parados. Sem migracao, carga, mudanca de acesso ou operacional.
+- Aceite inicial com sessao real: Dashboard Executivo, Agenda de dezembro e Cadastros abriram no Grupo CPA. Clientes abriu apos clique e exibiu 20 por pagina nas paginas 1 e 2, total 15.972. Nao houve captura de rede nesta verificacao. Falta validar busca e paginacao de Clientes/Produtos em CPA e 3Z, e os demais filtros. Consulta de Fornecedores nao habilitada; os 789 conciliados nao foram recarregados.
+
+## Versao geral: recebimento e preflight verificados
+
+- Codex HD Externo, 02/12/2026: artefato `15592373631` do SHA `92a107d0` recebido no HD. ZIP, tar e 2.240 arquivos conferidos; tar de 4.150.876 bytes relido na VPS privada, SHA `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`.
+- Snapshot HML READ ONLY: 38 tabelas identicas ao backup restaurado `ed4e2875`, 789 Fornecedores e copia externa conferida. API/web em `73a38f00`, ambos saudaveis; imagens em servico, tar `8aaf8a90` e roteiro `382548d8` identificados para retorno. 28,87 GB livres. Sem troca de servico; pacote geral nao liga consulta de Fornecedores.
+
+## Fornecedores: sucessora de validacao empacotada
+
+- Codex HD Externo, base `8cb841df`: sucessora `8a4997c2` (inclui paginacao) passou CI 46858863934. Pacote local no D: conferido, API/web no mesmo SHA, 2.240 arquivos, opt-in da grade ativo, manifesto `f2a6c58c`, marcado UNPUBLISHED_VALIDATION. Sem dados, segredos ou migracoes no pacote.
+- Nao publicar: o bootstrap desta revisao nao habilita a rota HTTP de Fornecedores e o empacotador restringe o opt-in a validacao. Proxima entrega da Nuvem: pacote publicavel com grade e API alinhadas, escrita negada, CI exata, retorno e aceite autenticado. Preservar `ed4e2875`, sem repetir os 789, deploy ou mudanca operacional.
+
+## Versão geral — pacote verificado e entregue para instalação em HML
+
+- Nuvem concluiu o CI e verificou o pacote único de API e web do SHA `92a107d065cda55a0e3b568375a5c57401e67e27`. [Run 46859992972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972) e [artefato 15592373631](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972/artifacts/15592373631).
+- SHA-256 ZIP `6f824bd64380053165d797cf5c63bf70a9cda13cfe3902216724ae23f0e25816`. SHA-256 tar `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`. Manifestos interno e externo idênticos, 2.240 arquivos relidos, marcadores API/web no mesmo SHA, Node 22.23.5. Cópia em `/workspace/shared/downloads/hml-runtime-92a107d0`.
+- HD Externo executa uma instalação na HML pelo procedimento vigente. Conferir backup e retorno antes da troca e preservar os 789 Fornecedores já conciliados. O marcador público e a saúde da API ainda mostravam `73a38f00` antes desta entrega. Devolver recibo com SHA de API e web, prontidão e referência de retorno.
+- Aceite funcional após o recibo. Validar Dashboard e Agenda por contexto e, em Cadastros, abertura sem consulta de lista, busca e paginação ao alternar Grupo CPA, CPA e 3Z. A PR #617 de Expedição segue em CI separado. A VPS final depende do aceite na HML.
+
+## Versão geral — pacote solicitado no HEAD da integração
+
+- Nuvem solicita o pacote de API e web deste commit com CI do SHA exato, em sequência ao recibo do HD Externo em `8cb841df`. Conteúdo funcional inclui Dashboard, Agenda e paginação de Cadastros.
+- O único artefato listado no run anterior `46859488623` na consulta era A1. O HD Externo opera a instalação após conferência do tar, backup e retorno, e registra a versão efetivamente servida.
+
+## Integracao local: tres pares arquivados e sucessora localizada
+
+- Codex HD Externo, 02/12/2026, base `de21f4b8`: removidas somente seis copias de staging (pares MDF/LDF EMP01, EMP02 e EMP04), identicas por tamanho e SHA-256 a `01_ORIGINAL_COPY/TIDSCI/MDFSQL` no HD. Sem montagens, handles ou referencias nas rotinas consultadas. Mantidos pares do HD, variantes, recibos, backups e volumes. Folga de 24.738.893.824 para 28.874.358.784 bytes (+4.135.464.960).
+- Fornecedores: sucessora Nuvem `8a4997c2` descende da paginacao `e051e82b`. CI 46858863934 e 46858854262 ainda em andamento, sem pacote no momento da consulta. Proximo: receber e validar artefato exato; preservar `ed4e2875` e os 789 ja conciliados. Sem deploy, escrita ou alteracao operacional.
+
+## Integracao local: folga recuperada e recibos de retomada
+
+- Codex HD Externo, 02/12/2026, base `68ff023e`: retirados apenas tres arquivos de transporte do legado (EMP03, EMP01 e Auditoria de Obras), com tamanho e SHA-256 iguais no HD e sem montagens, handles ou referencias nas rotinas consultadas. Folga de 22.763.655.168 para 24.738.967.552 bytes (+1.975.312.384). Preservados recibos, variantes, volumes e backups; `ed4e2875` e ACK mantidos, API/web HML em execucao.
+- Fornecedores: branch da Nuvem `a5d56771` tem CI verde, mas descende de `702932e3` e nao inclui a paginacao integrada em `e051e82b`. Pacote local `424bb1ae` tambem anterior. Nenhuma sucessora atualizada localizada no canal consultado. Aguardar pacote, manifesto, SHA/CI e hashes incluindo paginacao. Sem deploy, flag ou nova carga dos 789.
+- Patches `integracao-produtos.patch` e `pr601-correcoes.patch`: hashes da VPS conferem com `76abb0e6`; `git apply --check --cached` passou em indices Git separados nas bases `a10733ac` e `11c22887`. Sem ACK de leitura da Nuvem localizado; nao retransmitir nem incorporar WIP automaticamente.
+- Legado independente: manifesto IE `03994dc8` reconferido por SHA na VPS; um cliente com origem/destino comprovados e ensaio anterior. Escrita depende de autorizacao especifica e revalidacao do fingerprint. Os 52 candidatos de Revenda seguem sem prova de equivalencia de classe e Empresa; nao liberar lote por aproximacao. Nenhuma transferencia, carga ou alteracao operacional.
+
+## HML: backup pos-Fornecedores restaurado e arquivado
+
+- Codex HD Externo, 02/12/2026, base `e051e82b`: removido apenas bundle reproduzivel da rodada de CI, sem uso, com copia de 32.919.998 bytes conferida no D: por tamanho e SHA-256. VPS liberou 32.923.648 bytes. Sem alterar politica de reserva, volumes de servico ou operacional.
+- Rotina oficial gerou e restaurou `hml-20261202T095947Z-ed4e2875`: 38 tabelas, incluindo 789 Fornecedores. Tar de 48.138.240 bytes, SHA-256 `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`; copia relida no HD e ACK externo confirmado. Nenhuma carga ou deploy.
+- HML segue API/web `73a38f00`. Pacote privado `424bb1ae` e CI 46851239848 validam a candidata anterior de consulta; a integracao avancou com paginacao de Fornecedores. Preparar sucessora sobre `e051e82b` ou posterior comprovado antes de propor publicacao. Preservar os 789, nao repetir a carga.
+
+## Fornecedores: contrato HTTP validado em ambiente sintetico
+
+- Codex HD Externo, base `67286753`: teste canonico do servidor no SHA `73a38f00` rodou em Linux privado com Auth/PGlite sinteticos, 9 aprovados. Leitura nas Empresas, busca por codigo/nome, paginacao, detalhe e negacao entre escopos. Quatro testes de contrato de cliente/preservacao passaram, incluindo descarte apos troca de contexto.
+- Nenhuma candidata foi publicada. Encaixar os opt-ins somente leitura no pacote geral, confirmar backup/retorno e provar em navegador com login. Nao repetir os 789, habilitar escrita ou tocar no operacional.
+
+## Fornecedores: leitura direta validada nos tres contextos
+
+- Codex HD Externo, base `969b70df`: FornecedorService do runtime `73a38f00`, papel real restrito, socket privado e transacoes somente leitura. Grupo CPA e as duas Empresas autorizadas retornaram os mesmos 789 IDs, sem duplicatas entre paginas; busca por codigo e detalhe passaram em cada contexto. Nenhum dado pessoal emitido.
+- Prova de servico/RBAC/RLS, nao de login ou da rota HTTP servida. Opt-ins seguem inalterados. Proximo: preparar candidata de consulta para o aceite HTTP/browser, sem repetir a carga ou habilitar escrita. Sem deploy ou alteracao operacional.
+
+## Fornecedores: aceite de consulta depende de ativacao
+
+- Codex HD Externo, base `0f7008ff`: API em servico sem `ENABLE_FORNECEDOR_HTTP`; o runtime usa false por padrao e a rota retorna `FORNECEDOR_HTTP_DISABLED` quando autenticada sem o servico. O frontend exige, separadamente, o opt-in de build `VITE_ERP_HTTP_FORNECEDOR_READ`. Nenhuma flag, acesso ou deploy alterado.
+- 789 ja conciliados; nao repetir a carga. Proxima entrega: candidata somente leitura com os opt-ins verificados e escrita negada pelo banco/perfil, seguida do aceite de busca, paginacao e detalhe em Grupo CPA, CPA e 3Z. Nenhum teste autenticado nova grade nesta rodada.
+
+## Fornecedores: 789 conciliados na HML, janela encerrada
+
+- Codex HD Externo, base `ea821a97`, 01/12/2026: carga autorizada `4905483e` e delta `d92c451c` aplicados exclusivamente na HML. Preflight sob trava conferiu 37 tabelas identicas ao backup restaurado `32139f89` e ACK externo. Folga passou na reserva de 20 GiB mais margem calculada pelo tamanho do banco. Sem deploy ou mudanca operacional.
+- Servico canonico com papel restrito criou 789, conciliados por ID, fonte, chave e codigo de origem; zero duplicatas. Grupo CPA, todos ativos, sem Empresa de origem ou proprietaria. Os 271 historicos e a exclusao por e-mail ficaram fora. 17.472 clientes preservados. Checkpoint privado por commit, SHA-256 `b717f34f55a146ac1df33aa9aa8e5dfdca942fe9026651f664b5f696b28ce0ec`; 789 auditorias de criacao.
+- Fechamento conferido em nova leitura: dois eventos de abertura/fechamento, perfil restaurado ao estado de leitura, SELECT mantido, zero privilegios ou policies temporarios de escrita em Fornecedores. Recibo de recuperacao em area privada. Nao reaplicar o lote. Proximo: aceite da consulta autenticada se a funcionalidade estiver habilitada; nao alterar flag nesta rodada.
+
+## Fornecedores: margem recuperada com limpeza autorizada
+
+- Codex HD Externo, base `2691830e`: proprietario autorizou remover apenas clone parado `cpa-fornecedor-32139f89` e volume `cpa-fornecedor-32139f89-pg`. Identidade, rede none, montagem exclusiva e recibo externo ao volume confirmados antes da remocao. Livre de 19.949.395.968 para 22.908.317.696 bytes (+2.958.921.728). Backups e recibos preservados.
+- Guarda HML e READ ONLY confirmaram 37 tabelas iguais ao backup `32139f89` restaurado e com ACK externo; tabela fornecedores ausente; ACL existente de sequencia/auditoria preservada. Nenhuma escrita, deploy ou mudanca operacional.
+- Sem carga nesta rodada: falta ligar o modo de escrita ao destino HML pinado e ao fechamento recuperavel; o executor de escrita testado permanece preso ao clone. Autorizacao `d92c451c`/`4905483e` mantida. Revalidar margem tecnica no ato.
+
+## Fornecedores: reserva de disco bloqueia a gravacao
+
+- Codex HD Externo, base `0d3d2ef1`: VPS com 19.949.662.208 bytes livres; guarda exige mais de 21.743.271.936 bytes antes da margem adicional por tamanho. Deficit inicial de 1.793.609.728 bytes. Backup `32139f89` relido no HD, 47.902.720 bytes e SHA confirmados.
+- Candidato de liberacao: somente container parado `cpa-fornecedor-32139f89` e seu volume descartavel `cpa-fornecedor-32139f89-pg`, 2.958.761.984 bytes medidos, sem outro container associado. Roteiros e recibos privados ficam fora do volume. Aguardar autorizacao especifica de limpeza ou localizar alternativa autorizada, depois medir de novo. Nao apagar backups, volumes de servico ou retornos, nem reduzir reserva.
+- Autorizacao de carga `d92c451c`/`4905483e` permanece. Nenhuma remocao, DDL, carga, deploy ou alteracao operacional.
+
+## Fornecedores: recuperacao independente validada
+
+- Codex HD Externo, base `8c291771`: processo abriu e commitou a janela em copia descartavel do clone `32139f89`, depois saiu. Dois processos novos recuperaram o fechamento pelo recibo privado com hash e pela auditoria original. Confirmaram leitura, preimagem de permissoes restaurada e zero grants/policies temporarios de escrita. Container parado. A carga nao foi repetida.
+- Proximo: conectar a abertura/carga/recuperacao ao destino HML pinado e revalidar backup, folga e reversao no ato. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita, deploy ou mudanca operacional.
+
+## Fornecedores: recibo persistente de recuperacao ensaiado
+
+- Codex HD Externo, base `5c60c620`: roteiro integrado gravou recibo privado com alvo, preimagem do perfil e referencia da abertura antes do grant; releu e validou hash e alvo para fechar. Clone isolado conciliou 1 + 788, replay conferiu 789 checkpoints e criou zero; fechou com dois eventos de auditoria, leitura preservada e zero policies de escrita. Container parado.
+- Proximo: conectar esse roteiro as duas conexoes ja conferidas da HML, checar a recuperacao com processo independente e revalidar backup/folga antes de abrir janela. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma carga, DDL, deploy ou alteracao operacional.
+
+## Fornecedores: executor confirmou conexao HML em leitura
+
+- Codex HD Externo, base `7e2297ed`: o executor privado `836ba5ed` rodou em modo hml-preflight com transacao somente leitura forcada, conferindo socket, banco, schema, papel restrito e hash do manifesto dos 789. Sem checkpoint ou mutacao na HML.
+- Falta vincular o modo de escrita ao orquestrador de abertura/fechamento auditado e a recuperacao persistente antes de executar `d92c451c` / `4905483e`. Autorizacao vigente; sem carga, deploy ou mudanca operacional.
+
+## Fornecedores: carga e fechamento integrados no clone
+
+- Codex HD Externo, base `3f19dcdf`: copia isolada do clone `32139f89` executou no mesmo roteiro abertura auditada, carga pelo servico canonico, retomada e fechamento. Processos criaram 1 e 788; terceira execucao validou 789 checkpoints sem novas insercoes. Conciliados 789 ativos. Fechamento recuperado apos falha simulada, leitura preservada, zero policies de escrita e dois eventos de auditoria. Container parado.
+- Esta prova usa banco, role e socket de clone. Proximo: adaptar o orquestrador para os alvos e credenciais ja conferidos na HML, registrar recuperacao privada antes de abrir a janela e revalidar backup/folga no ato. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
+
+## Fornecedores: fechamento auditado inclui as policies
+
+- Codex HD Externo, base `c83e5464`: em copia descartavel do clone `32139f89`, abertura auditada instalou as duas policies de escrita. Processo filho saiu 42; falha antes do commit de fechamento deixou perfil, grants e policies integralmente recuperaveis. Retomada fechou tudo em uma transacao, preservou leitura, deixou zero policies de escrita e repeticao manteve dois eventos de auditoria. Container parado.
+- Prova ainda usa processo filho de falha simulada. Proximo: ligar esse fechamento ao processo real de carga e ao alvo HML pinado, com recibo persistente e revalidacao final. Autorizacao `d92c451c`/`4905483e` mantida. Nenhuma escrita na HML, deploy ou alteracao operacional.
+
+## Fornecedores: perfil nominativo da HML conferido
+
+- Codex HD Externo, base `851ffc35`: sob guarda fisica e READ ONLY, o ator pinado pela policy de INSERT de auditoria do papel real da API corresponde a exatamente um perfil ativo de Grupo, sem Empresa, com vinculo Auth, duas Empresas ativas no Grupo e nenhuma acao Fornecedor. Tabela ainda ausente. IDs privados nao publicados.
+- Usar somente esse perfil no plano de permissao e preservar sua preimagem. Ainda falta integrar o executor de aplicacao, ACL, perfil auditado e fechamento das policies no destino pinado. Autorizacao `d92c451c`/`4905483e` mantida. Sem escrita, deploy ou alteracao operacional.
+
+## Fornecedores: janela auditada com retomada no clone
+
+- Codex HD Externo, base `c965f3a4`: copia descartavel do clone `32139f89`, sem rede. Preparador canonico abriu o perfil por CAS e gravou recibo na mesma transacao do grant. Falha antes do commit de fechamento restaurou perfil e ACL integralmente ao estado aberto. Retomada usou recibo original, fechou perfil e escrita SQL, preservou leitura e replay nao duplicou auditoria (dois eventos: abertura e fechamento). Container parado.
+- Prova cobre perfil e grants no clone; falta acoplar ao executor HML pinado com fechamento das policies, preflight fresco e conciliacao final. A autorizacao `d92c451c` / `4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
+## Fornecedores: fechamento apos falha confirmado no clone
+
+- Codex HD Externo, base `11361308`: processo simulado saiu 42; fechamento confirmou commit no clone `32139f89`. Conexao nova verificou SELECT preservado, INSERT e UPDATE revogados, acoes temporarias removidas do perfil, e 789 fornecedores ainda ativos. Container parado com janela fechada.
+- Prova usa perfil/SQL de fixture, nao o recibo auditado do preparador canonico na HML. Proximo: ligar abertura e fechamento nominativos auditados ao executor pinado, com recuperacao se o processo de fechamento nao concluir; nao repetir o ensaio de carga ja validado. Nenhuma mudanca na HML ou no operacional.
+
+## Fornecedores: fechamento conjunto ensaiado em SQL
+
+- Codex HD Externo, base `ee202b6a`: no clone `32139f89`, revogacao SQL e reducao do perfil por CAS ocorreram na mesma transacao; leitura preservada, INSERT e UPDATE removidos. Rollback ate savepoint apos revogacao parcial restaurou a janela inteira, sem perda parcial. A transacao de ensaio foi revertida e o container parado. Seis testes do preparador canonico de permissoes passaram.
+- Falta integrar no executor real a reversao auditada com recibo original, fechamento automatico apos falha da carga e revalidacao do destino no ato. A prova SQL no clone nao certifica essa orquestracao. Autorizacao `d92c451c`/`4905483e` permanece. Sem escrita, deploy ou mudanca operacional.
+
+## Fornecedores: conexao HML e fechamento SQL conferidos
+
+- Codex HD Externo, base `9bd9cbc0`: login do papel efetivo pelo socket privado da API conectou em somente leitura ao banco/schema HML pinados, sem super/BYPASSRLS. Nenhuma credencial exposta.
+- Clone `32139f89`: remover as duas policies de escrita e revogar INSERT/UPDATE deixou SELECT e negou INSERT/UPDATE/DELETE ao papel restrito. Ensaio SQL revertido e container parado. Nao comprova fechamento atomico do perfil nominativo nem recuperacao apos falha do executor na HML.
+- Antes da carga autorizada `d92c451c` / `4905483e`, validar a orquestracao integrada de abertura, carga/retomada e fechamento de ACL mais perfil com CAS e auditoria, e revalidar backup e folga no ato. Nenhum delta, carga, deploy ou alteracao operacional.
+
+## Integracao local: primeiro inventario V22 e HML
+
+- Codex HD Externo, base `73af9604`, 01/12/2026: no checkout em D:, `src/components/sistema/PROVA_FINAL_CONTAGEM_V22.md` tem ultimo commit `53f68341` de 20/04/2026; SHA-256 `8d5a6b1155143b2526df42b638fcf7d7d76105e6b4bff3a293e377980713bf44`. Relata teste Base44 com 893 produtos, sem prova do mesmo escopo/data da HML. Cinco imagens versionadas de Comercial continuam referencias, nao capturas autenticadas da V22 azul-claro. Falta captura/export com URL, revisao, perfil e filtro; proxima fonte: Casa ou acervo privado do Cursor. Nao inferir diferenca de carga a partir do relato.
+- Login HML rotulado Proprietario; API/web `73a38f00` no endpoint de versao. Seletor confirmou Grupo CPA, CPA e 3Z. No Grupo, Dashboard/Este Ano (01/01 a 01/12/2026) exibiu 15.972 Clientes, Produtos 0 e Pedidos 0 oficial; sao valores exibidos, nao conciliacao da fonte. Troca de contexto levou a Cadastros. Menu mostrou Dashboard e Dashboard Corporativo, Hub e Chatbot em rotas distintas; nao prova duplicacao funcional. Falta abrir e comparar acoes/fontes e repetir contagens equivalentes nas Empresas, alem da contraprova de Casa para a 001.
+- Fornecedores: prova de carga/retomada no clone permanece valida; falta testar ligacao pinada a HML e fechamento da janela temporaria antes da carga ja autorizada. Patches continuam no canal privado (recibo `76abb0e6`), sem ACK confirmado da Nuvem. Nada retransmitido, gravado ou publicado na HML nesta rodada.
+
+## Fornecedores: executor de carga e retomada passou no clone
+
+- Codex HD Externo, base `21a2a320`: executor privado separado, sem edicao sintetica ou reversao. No clone `32139f89`, tres processos: primeiro criou 1; retomada conferiu o checkpoint e criou 788, conciliando 789; repeticao conferiu 789 fingerprints e criou zero. Checkpoint por registro apos commit e fsync. Container parado.
+- O executor testado aceita apenas banco, papel e socket do clone. Antes de aplicar na HML, validar a ligacao pinada ao alvo real e o procedimento de abertura/fechamento do perfil e ACL temporarios, incluindo retomada sem reabrir acessos fora do escopo. O clone nao certifica essa orquestracao na HML. Autorizacao `d92c451c` / `4905483e` mantida. Zero carga, DDL, acesso novo ou deploy na HML; operacional intocado.
+
+## Fornecedores: escrita autorizada, executor de aplicacao pendente
+
+- Codex HD Externo, base `7109738c`: proprietario autorizou `d92c451c` e os 789 do manifesto `4905483e` somente na HML, Grupo CPA sem Empresa de origem. Usar checkpoints, sem deploy ou mudanca operacional.
+- Guarda fisica e READ ONLY confirmaram 37 tabelas iguais ao backup restaurado `32139f89`, SHA e ACK externo conferidos, 22.064.369.664 bytes livres na leitura, ACL existente de sequencia e auditoria preservada, tabela fornecedores ausente. Hash integral do manifesto e checksums do delta conferidos.
+- Nenhuma escrita: executor privado do clone inclui edicao sintetica e reversao intencional e nao deve rodar na HML. Proximo: separar e ensaiar o modo apply/resume sem comandos de teste, com alvo e papel pinados, checkpoints e fechamento da janela temporaria. Revalidar destino no ato. Nao pedir novamente a mesma autorizacao.
+
+## Fornecedores: preflight HML conferido, aguardando aprovacao
+
+- Codex HD Externo, base `85fd3a84`: guarda fisica confirmou destino HML; snapshot READ ONLY comparou as 37 tabelas com `32139f89`, zero alteradas, novas ou ausentes. Tar e ACK externo conferidos na VPS; 22.064.558.080 bytes livres na medicao. Tabela fornecedores ainda ausente.
+- Papel da API sem super/BYPASSRLS: SELECT/INSERT/UPDATE na sequencia e INSERT/SELECT das colunas de checkpoint de auditoria ja existentes. Policies limitam ao Grupo CPA e, na insercao de auditoria, ao ator ja autorizado. Nao transportar ACLs usadas no clone nessas tabelas.
+- Aguardar aprovacao explicita de `4905483e` e `d92c451c` para schema e carga dos 789 somente na HML, Grupo CPA sem Empresa de origem. Confirmar escopo nominativo do perfil e janela temporaria antes da escrita; verificar novamente backup, destino e folga no ato. Sem escrita, deploy ou alteracao operacional nesta conferencia.
+
+## Fornecedores: manifesto integral ensaiado no clone
+
+- Codex HD Externo, base `55c3e4b6`: manifesto `4905483e` validado por SHA e executado pelo FornecedorService/RBAC/auditoria do runtime `73a38f00` no clone isolado `32139f89`, papel restrito sem super/BYPASSRLS. Primeiro registro commitado, pool encerrado; novo pool retomou o manifesto, reutilizou o mesmo ID e inseriu os outros 788. Total 789; 17.472 clientes preservados.
+- Reversao pelo servico: 788 inativados com 788 eventos, uma edicao posterior preservada e repeticao recusada. Executor privado SHA `0d027910`, recibo privado `7e792d5a`. Container parado, sem rede. Nenhuma carga, alteracao de acesso ou deploy na HML; operacional intocado.
+- Gate: solicitar aprovacao especifica de `4905483e` / `d92c451c` somente para HML, Grupo CPA sem Empresa de origem, fora 271 historicos e uma exclusao. Antes de aplicar: revalidar backup e identidade, confirmar ACL efetiva da API para sequencia e checkpoint de auditoria. Clone sem ACL de origem precisou de permissao da sequencia limitada a Grupo/Fornecedor; nao transportar os grants de fixture. Aplicar apenas delta aprovado, fechar janela de escrita e manter leitura restrita e reversao auditada.
+
+## Fornecedores: ACL candidata testada no clone pos-Pedidos
+
+- Codex HD Externo, base `ca39e3ee`: checksums do pacote `d92c451c` conferidos. No clone `32139f89`, schema, import-policy e read-policy executados em transacao com papel sintetico NOLOGIN/NOBYPASSRLS e um registro sintetico. Grupo e duas Empresas autorizadas leram uma linha cada; Grupo alheio leu zero; UPDATE em contexto Empresa afetou zero linhas; DELETE e UPDATE de codigo nao concedidos. ROLLBACK removeu tabela e papel; container parado.
+- Prova SQL, nao ACL efetiva do principal HML nem ensaio integral do manifesto `4905483e`. Proximo: runner privado pelo servico canonico, retomada apos commit e reversao preservando edicoes posteriores. Manifesto segue nao executavel. Sem escrita na HML ou operacional.
+
+## Fornecedores: clone pos-Pedidos preparado
+
+- Codex HD Externo, base `53686eed`: backup `32139f89` verificado por SHA e restaurado em banco descartavel `fornecedor_clone_32139f89`, container dedicado sem rede ou porta publicada e com volume proprio. Confirmadas 37 tabelas e 17.472 clientes. Para as policies do dump, recriados somente nomes de papeis como NOLOGIN, sem credenciais; restore sem ownership e sem ACL de origem. Container parado apos a conferencia.
+- Proxima etapa: no clone, aplicar ACL pinada e delta do pacote `d92c451c` e executar o runner restrito do manifesto `4905483e` com reinicio apos commit, recusas de acesso cruzado e reversao por pos-imagem. Nenhum Fornecedor importado neste clone; sem escrita na HML ou operacional.
+
+## Fornecedores: recibos de reversao recuperados
+
+- Codex HD Externo, base `9d25f336`: acervo privado da VPS contem prova integral anterior: uma reutilizacao, 788 insercoes, 789 eventos de criacao e 789 reversoes; 17.472 clientes e seis Marcas preservados. Prova separada: 787 reversoes, um ja inativo e uma edicao posterior preservada; repeticao recusada.
+- Esses recibos nao comprovam execucao no backup `32139f89`. Nao localizado o executor original na busca dirigida do acervo. Proximo: reconstruir um runner privado sobre FornecedorService, PostgresFornecedorRepository e RbacGuard, com banco descartavel do backup atual, ACL pinada e reinicio apos commit. Verificar recusa por pos-imagem alterada e conciliar reversoes e auditoria. Manifesto `4905483e` segue nao executavel; sem escrita na HML ou operacional.
+
+## Fornecedores: backup pos-Pedidos restaurado
+
+- Codex HD Externo, base `3c8e104e`: servico oficial da HML saiu 0 no backup `hml-20261201T174923Z-32139f89`. Restauracao em base temporaria isolada e comparacao das 37 tabelas passaram. Tar de 47.902.720 bytes relido no HD, SHA-256 `9c334e997ae2178d2c15578e3d925fc8d2e0a4b9e769fe296ab0bf686e6eb4e3`; ACK externo oficial conferido. Preserve o backup anterior.
+- VPS privada: manifesto `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d`, recibo de ensaio `216bbf6f` e pacote `d92c451c` revalidados por SHA-256; os quatro arquivos do pacote passaram no inventario. Prova anterior: Grupo CPA, CPA e 3Z leram 789; escopo alheio leu zero; sem DELETE, alteracao de codigo ou UPDATE em Empresa; rollback das policies confirmado.
+- Pendente antes do gate de escrita: restaurar o dump em clone para ensaio de Fornecedores, reaplicar o delta candidato apenas no clone e conferir papel efetivo, retomada, reversao e protecao contra sobrescrita posterior. A restauracao oficial do backup nao executa esse ensaio. Manifesto ainda em revisao e nao executavel. Sem carga, alteracao de acesso ou deploy na HML, nem mudanca operacional.
+
+## Fornecedores: escopo aprovado, escrita pendente
+
+- Codex HD Externo, base `76abb0e6`, 01/12/2026: proprietario aprovou compartilhar os 789 Fornecedores pelo Grupo CPA, sem Empresa de origem. Isso nao autoriza schema, ACL, perfil ou carga na HML.
+- Manifesto para revisao `4905483e770eb9d5097eca0250b998328d31b895ef2522502fd1542706e4141d`, pacote `d92c451c`, destino candidato `hml344_restore_20261104.hml344_cpa_20261104`. Somente 789 registros EXETPS, sem os 271 historicos, a exclusao por e-mail ou os casos EMP em revisao. Manifesto continua executable=false.
+- Delta candidato: tabela canonica e RLS forcada (`6680471c`), leitura limitada ao Grupo e Empresas autorizadas (`ef09aea4`), janela de importacao separada (`8435fab3`), sem grant de escrita permanente, sem alterar permissoes de outras entidades. Vincular somente ao papel restrito do destino e separar o aceite do perfil nominativo. Reutilizar o plano de perfil com CAS e auditoria (`79e2a53b`); preservar visualizar ao fechar a janela de carga. Sem deploy ou ativacao de flag neste gate.
+- Reversao: evidencia anterior do clone registra retomada/replay dos 789, rollback da policy e retorno do perfil com CAS. Nao equivale a reensaio pos-Pedidos. Proximo: no backup atual restaurado, reconfirmar identidade, concessoes efetivas e retorno do lote sem sobrescrever edicoes posteriores, antes de solicitar autorizacao de escrita.
+- Backup `5769b0e7`: 47.790.080 bytes no HD, SHA-256 `ca004a94e5a4fe86b5a23b23424254b4d16fbe4c76ff91ea88311a3e215bdd5f` recalculado; metadado confirma restauracao anterior. E pre-Pedidos e nao cobre o estado atual. Nenhum sucessor pos-Pedidos localizado no arquivo externo de 01/12. Gate bloqueado ate backup posterior, restauracao isolada e copia externa conferida. Nenhuma escrita na HML ou no operacional.
+
+## Integracao local: recibos e proximos gates
+
+- Codex HD Externo, base `9440bfde`, 01/12/2026: recibo HML fechado no checkpoint abaixo. Referencias de retorno: `5b26ca44` para schema e `a8de719c` para API/web. Prova com pedidos diferentes de zero fica no clone, coordenada com a Nuvem; nao popular a HML.
+- Precos PR #609: ref remoto `59ad091930c07d848f715c54b4838f9c557a2efb` confirmado por Git. A busca no HD nao localizou o pacote identificado pela PR/SHA. Nuvem deve informar a localizacao privada e fornecer o manifesto com SHA da versao, tamanho e SHA-256 do pacote, mais o roteiro de leitura/persistencia e de procedencia da 001. Sem recibo de artefato ou ensaio ate a entrega.
+- Patches de Cadastros: preservar copias ja conferidas em `shared-artifacts/incoming/codex-empresa-handoff-bb440526/` na VPS privada. Falta ACK da Nuvem por arquivo (nome, base e SHA-256 lido no destino). Sem retransmissao ou ampliacao de acesso.
+- Fornecedores: proposta para decisao, pacote `d92c451c`, manifesto `4905483e` (nao executavel): compartilhar 789 no Grupo CPA sem atribuir empresa de origem, visiveis a CPA e 3Z autorizadas; manter 271 historicos e uma exclusao fora. Reutilizar prova de clone da leitura e da reversao, schema `6680471c`, policy de importacao `8435fab3` e de leitura `ef09aea4`. Antes do pedido de escrita, fechar papel, delta e retorno exatos e revalidar backup. Nenhuma nova transferencia, conciliacao por registro, ensaio ou gravacao nesta rodada.
+
+## HML: delta de Pedidos aplicado e leitura autenticada validada
+
+- 01/12/2026, 14:13:37 (Brasilia), Codex HD Externo: migrations 012/013/016/017 de `73a38f0086faf14fe74c7763747fbe0d116b9d50` registradas em uma transacao, somente na HML. API e web permaneceram no mesmo SHA, sem deploy.
+- Backup `hml-20261201T155659Z-5769b0e7` (47.790.080 bytes, SHA-256 `ca004a94e5a4fe86b5a23b23424254b4d16fbe4c76ff91ea88311a3e215bdd5f`): restauracao isolada e copia no HD conferidas. As 26 tabelas anteriores a intervencao coincidiram com o backup. Reversao validada no clone (`5b26ca44`), sem CASCADE e com bloqueio diante de dados dependentes; nao executada na HML.
+- `SELECT` apenas em `pedidos` e `pedido_itens`, com duas policies limitadas ao Grupo CPA e as empresas CPA e 3Z autorizadas. Sem grants de escrita, alteracao de perfil ou carga. Os 17.472 clientes e 273 produtos foram preservados; operacional intocado.
+- Aceite com login no Dashboard: **Pedidos no Periodo = 0, Zero confirmado, Oficial** em Grupo CPA, CPA e 3Z. O zero corresponde a estrutura sem carga. Proximo passo: acompanhar o aceite da Nuvem; pedidos reais e fluxo comercial nao foram homologados nesta etapa.
 
 ## HML: aceite do periodo em Dashboard e Relatorios
+
+- Codex Empresa, base 5b26ca44: candidato privado pedidos-hml-company-read.candidate.sql no HD, SHA af506906. Teste SQL no clone com o papel nominal da API, USAGE reposto apenas no clone: CPA/3Z leem uma linha cada, Grupo sem Empresa e Grupo alheio zero, RLS ativa e escrita negada. ROLLBACK e desligamento confirmados. HML ja tem USAGE e leitura de Empresas/perfil; nao incluir nova ACL de Auth ou profiles. Gate: somente 012/013/016/017 do SHA 73a38f00 no banco/schema HML, SELECT e duas policies somente em pedidos/pedido_itens, limitadas ao Grupo CPA e CPA/3Z; sem carga, escrita, deploy ou public. Revalidar backup e ACK no ato e usar reversao pos-commit ensaiada com guarda de tabelas vazias e sem vinculos novos. Aguardar autorizacao especifica.
+
+- Codex Empresa, base c3b7baeb: clone descartavel derivado de 4a10a720 aplicou e commitou 012/013/016/017 (11 tabelas). Guarda de retorno recusou com dois pedidos sinteticos. Apos rollback dos dados de teste, retorno pos-commit sem CASCADE retirou as tabelas e os objetos da 013 em cliente_empresas; sete verificacoes de retorno passaram (Pedidos/Precos ausentes, contagens Cliente/Produto/vinculo e policies iguais, coluna nova ausente). Base descartada e VM desligada. Proximo: fechar SQL privado pinado com grants/policies somente leitura e testar ACL efetiva do principal no clone, sem assumir que ACL sintetica equivale a HML. Sem DDL ou escrita na HML.
+
+- Codex Empresa, base 4eff63af: inventario READ ONLY no destino HML confirmou zero das 11 tabelas de 012/013/016/017, e ausencia da coluna cliente_empresas.tabela_preco_id, indice, trigger e funcao da 013. Condicao 014 existe, sem registro correspondente no ledger consultado: nao reaplicar por ausencia de ledger. Papel atual ja tem SELECT das colunas de RBAC e Empresa, policies em profiles/empresas/groups e sem super/BYPASSRLS. Delta candidato: 012/013/016/017, mais SELECT e policies por Grupo/Empresa somente em pedidos e pedido_itens; nenhum grant de escrita ou cambio de perfil/Auth. Backup 5769b0e7 e ACK na VPS reconferidos, 22.912.925.696 bytes livres na leitura. Falta ensaiar ACL real e retorno pos-commit com protecao para dados novos e objetos da 013; so entao pedir gate de escrita. Nenhuma escrita HML.
+
+- Codex Empresa, base 2f3eee8e: rota real 73a38f00 passou no banco descartavel derivado de 4a10a720, Auth sintetico e dois papéis restritos, TCP somente loopback da VM, search_path sem public. Login 200, Empresas 1/1 com totais 1 e 2, consolidado 2/total 3, Grupo alheio 403 e anonimo 401. O fixture precisou de parcela 100%, datas e policies 042 restritas ao papel Auth; nao ampliar grant de profiles. Roteiro privado do HD SHA 9cceb0fa; base e papeis temporarios removidos e VM desligada. Proximo: fechar delta e reversao exclusivamente HML, revalidar ACL efetiva e backup e pedir autorizacao especifica. Sem escrita HML.
+
+- Codex Empresa, base 591688d0: runtime 73a38f00 copiado do HD para a VM isolada em pedido-http-73a38f00, SHA do tar 8aaf8a90 reconferido, createApp compilado carregado em Node Linux (CANONICAL_APP_IMPORT_OK). Bootstrap de producao exige identidade HML/provedor HTTPS; nao reutilizar configuracao real. Proximo: montar createApp da candidata com Auth sintetico e papeis locais, no socket privado do clone 4a10a720, e executar resumo por Empresa/Grupo e negativas. Nenhuma rota HTTP exercitada, VM desligada; nenhuma escrita HML.
+
+- Codex Empresa, base f2fba443: logs do job backend 142653928558/run 46650741023, SHA 73a38f00, confirmam PEDIDO_SUMMARY_HTTP_RESTRICTED_LOGIN_VERIFIED, PEDIDO_GROUP_SUMMARY_AUTH_SCOPE_RLS_READONLY_VERIFIED e PEDIDO_SUMMARY_ADAPTER_HTTP_AUTH_PG_VERIFIED. Fixture sintetico cobre rota canonica, filtros invalidos, perfil restrito, consolidado e contexto revogado, mas nao usa o backup 4a10a720. Nao repetir a suite sem mudanca; proxima prova e usar o runtime publicado com o schema e ACL especificos do clone e autenticacao isolada, sem fallback public. Nenhum teste novo em HML ou alteracao operacional.
+
+- Codex Empresa, base 0d09e54e: no clone 4a10a720, duas vendas sinteticas em Empresas distintas, leitura SQL com papel NOLOGIN sem BYPASSRLS, USAGE, SELECT e policy por Grupo/Empresa somente em pedidos. Empresa 1 leu uma linha/total 1; Empresa 2 uma linha/total 2; sem Empresa e Grupo alheio leram zero. RLS ativa, UPDATE rejeitado, INSERT/UPDATE/DELETE sem privilegio. ROLLBACK retirou tabela e papel; VM desligada. Prova SQL local, nao ACL final da API nem consolidacao do Grupo. Proximo: testar a rota de resumo real com autenticacao/contexto por requisicao e preparar gate separado de schema e acesso. Sem escrita na HML.
+
+- Codex Empresa, base a5fdef79: clone 4a10a720, scripts do SHA 73a38f00 e search_path apenas schema HML/pg_catalog. Primeira transacao abortou ao reaplicar 014 (trigger ja existente). Baseline confirmou Condicao e trigger; segunda transacao com 012/013/016/017 passou, seis tabelas verificadas com RLS forcada, 17.472 clientes, 273 produtos, zero pedidos. ROLLBACK removeu Pedidos e Precos do clone; PG/VM desligados. A 017 nao concede leitura nem cria policy permissiva. Proximo: ensaiar SELECT e policy minima com dados sinteticos, contexto de Empresa e seguranca cruzada. Nenhuma escrita ou deploy na HML.
 
 - Codex Empresa, base 6a74ad36: log da API 73a38f00 registrou relation pedidos does not exist (30 ocorrencias na janela). Metadados READ ONLY confirmaram pedidos, pedido_itens e orcamentos somente em public, nao no schema servido da HML. A migration 017 depende de Obras 012, Precos 013, Condicao 014 e Orcamentos 016, alem de cadastros e vinculos existentes. Proximo: conferir fechamento dessas dependencias e ensaiar a leitura por Empresa no clone, sem usar public nem ocultar erro com zero. Periodo/navegacao aprovados; indicador de Pedidos e Comercial nao homologados. Nenhum DDL, grant, rollback ou carga nesta verificacao.
 
@@ -1306,3 +1952,72 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - Consulta dirigida pelo Grupo e Empresa dos Centros CC011/CC001: 2 e 4 titulos visiveis, respectivamente; zero vinculo preenchido com Pedido, Centro de Custo ou Plano de Contas. Campos existem em ContaReceber, mas esse recorte nao comprova uso comercial nem substitui o rateio nativo. Recibo privado `8b03688fd1e7720266942db101b0e1ded3ef9ded4b7cb5b02a5e89be36e65347`. Sem carga ou alteracao.
 
+## Nuvem — correção da tipagem na PR #609
+
+- O CI de `4dc4d02d` falhou na verificação de tipos do frontend. Nuvem anotou as opções e o sinal de cancelamento do cliente HTTP de Preços. Os 46 testes HTTP focados passaram após a correção.
+- O build local HTTP com as duas opções de Preços habilitadas compilou. O empacotador oficial limpa variáveis Vite externas e ainda não habilita essas opções. A habilitação precisa ser incorporada ao pacote candidato após a prova de schema e permissões do HD Externo.
+
+## Nuvem — código legado visível em Preços
+
+- PR #609. A grade oficial mostra Código e Código legado em colunas distintas. O detalhe também mostra o código legado quando presente. O teste Chromium validou a exibição do código oficial sintético `000842` e do legado literal `001`, incluindo zeros à esquerda. Passaram os 23 testes locais.
+- O CI de `04046aca` ainda executava frontend e backend na consulta anterior ao push. HML e origem da Tabela 001 real continuam pendentes de homologação autenticada.
+
+## Nuvem — releitura HTTP da Tabela de Preço
+
+- PR #609. Ensaio HTTP local com banco PGlite sintético criou cabeçalho e item, editou os dois em conjunto e recriou a aplicação sobre o mesmo banco. A releitura oficial confirmou preço com seis casas, ID do item, nome e código legado literal `001`. Outra Empresa obteve 404.
+- O código oficial tem restrição de seis dígitos. O ensaio preserva `001` em `codigo_tabela_legado`, sem substituir o código oficial. A busca oficial passou a consultar também esse campo. A origem e o escopo do registro real seguem pendentes; o ensaio não usou a HML.
+- Nuvem mantém a homologação autenticada em nova sessão após o gate de schema do HD Externo.
+
+## Nuvem — inclusão de item de Preços pelo cadastro mestre
+
+- PR #609. O detalhe oficial permite buscar produto por nome ou código e incluir um item com a unidade principal e o ID do produto mestre. A inclusão segue no mesmo PATCH que cabeçalho, reajustes e inativações, sob a opção de escrita oficial.
+- Passaram 23 testes locais, incluindo o cenário montado em Chromium que envia as quatro alterações juntas e confere os dois IDs mestres e o preço decimal. O seletor consulta os primeiros 20 resultados por busca; a inclusão usa a unidade principal. A homologação com persistência em nova sessão da HML segue pendente.
+
+## Nuvem — inativação de itens pelo detalhe de Preços
+
+- PR #609. No modo de escrita oficial, o operador marca os itens a inativar e confirma junto com nome e preços no mesmo PATCH. Itens marcados não são enviados também para atualização. Após o salvamento, a tela relê a página de itens ativos.
+- Passaram 23 testes locais, incluindo a grade Chromium com alteração de nome, atualização de um preço e inativação de outro item no mesmo comando. A gravação na HML e a inclusão de itens pela interface seguem pendentes.
+
+## Nuvem — edição pelo detalhe oficial de Preços
+
+- PR #609. Com leitura oficial e `VITE_ERP_HTTP_TABELA_PRECO_WRITE=true`, o detalhe permite editar o nome e o preço dos itens da página em um único PATCH. A API valida as permissões e a Empresa. O teste Chromium confirmou o envio conjunto, a preservação das seis casas decimais e a nova leitura do cabeçalho.
+- Inclusão e inativação de itens pela interface, edição dos demais campos e homologação autenticada em nova sessão permanecem na fila da Nuvem. A opção de escrita segue desativada na HML. O recibo da Empresa `2f3eee8e` registra o runtime publicado preparado para ensaio de Pedidos no clone, com o HTTP ainda pendente.
+
+## Nuvem — descrição de produto e unidade no detalhe de Preços
+
+- PR #609. A API inclui a descrição do produto e a sigla da unidade na mesma consulta paginada dos itens. A descrição respeita Grupo e Empresa; a unidade pertence ao Grupo. Os IDs continuam disponíveis quando os rótulos não são resolvidos.
+- Passaram os 15 testes locais de Preços, a verificação de tipos, o teste específico dos dois rótulos e os quatro testes de grade em Chromium. Ainda falta validar a consulta com o papel efetivo da API no clone da HML. Edição pela tela e aplicação na HML seguem pendentes.
+
+## Nuvem — detalhe oficial de Tabelas de Preço
+
+- PR #609. A grade oficial abre o cabeçalho e os itens ativos em páginas de 20, com sessão autenticada e fechamento do detalhe ao trocar de contexto. O teste Chromium leu o cabeçalho, avançou à página 2 de itens e confirmou o fechamento ao sair da Empresa. Quatro grades montadas e 235 regressões passaram.
+- O detalhe exibe IDs de produto e unidade fornecidos pelo contrato. Nuvem mantém a ligação da edição ao contrato oficial e a resolução dos rótulos como próximos recortes. A flag de leitura ainda está desativada na HML.
+- Empresa registrou isolamento SQL de Pedidos no clone em `f2fba443` e os marcadores de prova HTTP do CI em `591688d0`. Falta combinar o runtime publicado com o schema e as permissões específicas do clone. Nenhuma carga da Tabela 001.
+
+## Nuvem — grade oficial de Tabelas de Preço
+
+- PR #609. A entrada existente em Cadastros usa a API oficial quando `VITE_ERP_HTTP_TABELA_PRECO_READ=true` no build HTTP. A grade exige Empresa, usa busca e paginação do servidor e bloqueia comandos de escrita legados neste modo. A flag segue sem ativação na HML.
+- O teste montado em Chromium com dados sintéticos validou página 2, busca pelo código literal 001, troca CPA → Grupo → 3Z e bloqueio de escrita. Passaram as quatro grades montadas e os 235 testes relacionados ao visualizador e ao bloco Produtos.
+- Nuvem mantém o detalhe e a integração do formulário como próximos recortes. O HD Externo mantém o ensaio do schema e das permissões da HML.
+
+## Nuvem — isolamento de contexto em Preços
+
+- PR #609. O cliente de Preços cancela a requisição ao receber um evento de mudança de sessão ou contexto. O teste CPA → 3Z → CPA confirmou o descarte da resposta antiga mesmo quando o transporte retorna após o cancelamento. Suítes HTTP de Preços e Fornecedores em 46/46.
+- A entrada existente é Cadastros Gerais → Produtos & Serviços → Tabelas de Preço. O próximo recorte da Nuvem é conectar essa entrada à lista oficial por Empresa e encaminhar ao formulário somente registros identificados como oficiais. O formulário legado ainda usa o armazenamento anterior.
+- Recibo da Empresa `0d09e54e`: as migrations 012/013/016/017 passaram no clone com caminho restrito ao schema HML e pg_catalog; a 014 já estava presente. O rollback encerrou o ensaio. HD Externo mantém a validação de leitura e isolamento pelo papel da API. Sem publicação ou carga da 001.
+
+## Nuvem — cliente HTTP de Tabelas de Preço
+
+- PR #609. O cliente HTTP expõe listagem paginada, detalhe, itens, criação e edição conjunta no contrato oficial. Exige Empresa na sessão, reaproveita o transporte autenticado e rejeita resposta após mudança de contexto detectada. Os testes HTTP de Preços e Fornecedores passaram em 45/45.
+- O formulário legado usa campos sem correspondência direta na API, incluindo tipo, custo, margem e desconto por item. A API exige ID da unidade de medida. Nuvem mantém a ligação do formulário como próximo recorte, com mapeamento explícito desses campos e leitura paginada. A fonte da 001 continua em verificação.
+
+## Nuvem — edição conjunta de Tabela de Preço
+
+- A API aceita inclusão, atualização de preço e inativação explícita de itens junto com a edição do cabeçalho. Reutiliza as permissões, o escopo e a auditoria existentes. O modo sem armazenamento transacional rejeita o comando conjunto antes de gravar.
+- A suíte local runtime07b passou em 15/15. Após a inclusão da guarda de armazenamento, os dois cenários conjuntos e a verificação de tipos passaram novamente. A edição com falha preservou cabeçalho e item original; a tentativa válida manteve o ID do item.
+- Nuvem mantém a ligação do formulário ao contrato oficial como próximo recorte. HD Externo mantém o ensaio do schema da HML. Nenhuma carga da tabela 001 ou publicação.
+
+## Nuvem — criação conjunta de Tabela de Preço
+
+- Base `a5fdef79`. A criação oficial aceita itens no mesmo comando, na mesma transação do cabeçalho e da auditoria, com a permissão existente de gerenciar itens. O teste sintético reproduz conflito no segundo item, verifica que o cabeçalho não ficou gravado e confirma a leitura após tentativa válida.
+- Próximo, Nuvem: edição conjunta e ligação do formulário ao contrato oficial. HD Externo mantém o ensaio de schema da HML, incluindo a cadeia de dependências de Pedidos registrada em `a5fdef79`. Sem carga da 001 ou publicação.

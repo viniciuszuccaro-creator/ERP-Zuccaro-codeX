@@ -214,7 +214,7 @@ export function createApp(options: CreateAppOptions) {
   const oportunidadeService = config.crmHttpEnabled===true
     ? new OportunidadeService(useMemory ? new InMemoryOportunidadeRepository() : new PostgresOportunidadeRepository(db),
       auditRepo,tenantGuard,rbacGuard,clienteRepo,orcamentoRepo,pedidoRepo,useMemory?null:pedidoService) : null;
-  const fornecedorService = config.fornecedorHttpEnabled === true && !useMemory
+  const fornecedorService = (config.fornecedorHttpEnabled === true || config.fornecedorHttpReadOnly === true) && !useMemory
     ? new FornecedorService(new PostgresFornecedorRepository(db), auditRepo, rbacGuard) : null;
   const obraService = new ObraService(
     obraRepo,

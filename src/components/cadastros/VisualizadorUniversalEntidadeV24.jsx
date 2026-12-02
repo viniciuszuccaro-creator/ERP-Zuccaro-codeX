@@ -566,9 +566,10 @@ export default function VisualizadorUniversalEntidadeV24({
   const debRef = useRef(null);
   useEffect(function() {
     clearTimeout(debRef.current);
+    if (search === debouncedSearch) return;
     debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);
     return function() { clearTimeout(debRef.current); };
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).
   const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !canonicalRead ? [ENTITY] : []);

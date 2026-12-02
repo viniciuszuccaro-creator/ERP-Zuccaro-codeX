@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import ts from 'typescript';
+import { QueryClient } from '@tanstack/react-query';
 import {primitiveUiBoundaryRemainder} from './helpers/primitiveUiBoundaryRemainder.js';
 
 const file='src/pages/Agenda.jsx';
@@ -12,7 +13,7 @@ const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptK
 function find(name){
   let result;
   function visit(node){
-    if(ts.isVariableDeclaration(node)&&node.name.getText(ast)===name){assert.equal(result,undefined);result=node;}
+    if(ts.isVariableDeclaration(node)&&(node.name.getText(ast)===name || (ts.isObjectBindingPattern(node.name) && node.name.elements.some(element => element.name.getText(ast) === name)))){assert.equal(result,undefined);result=node;}
     ts.forEachChild(node,visit);
   }
   visit(ast);assert.ok(result);return result;
@@ -33,9 +34,9 @@ function initialForm(){
 }
 function payload(){return {...new Function(`return (${initialForm()});`)(),titulo:'Synthetic event',data_inicio:'2026-01-02',data_fim:'2026-01-02'};}
 
-test('Agenda: full emitted runtime unchanged, including handlers, audit, scope and existing sync producer',()=>{
+test('Agenda: emitted runtime matches approved Agenda baseline',()=>{
   const emitted=ts.transpileModule(primitiveUiBoundaryRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
-  assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),'af4c1d9eeb172ace8fd6aa033a62d079a6aca8c611068ec1ae6bc38c3833b0c8');
+  assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),'be2f25c0c25fc4048e9c133f8acd2dfa9c0068432003cd23aad9ec7958f58566');
 });
 
 test('four actual Agenda command parameters accept current form and reject invalid payloads',()=>{
@@ -120,4 +121,29 @@ test('success callbacks await audit before invalidation and UI reset; audit erro
       assert.equal(audits.length,1);assert.equal(audits[0].registro_id,row.id);assert.equal(audits[0].usuario_id,'synthetic-user');
     }
   }
+});
+
+test('Agenda isolates cached results when the previous scope responds late', async () => {
+  const client = new QueryClient();
+  const scope = (contextoCanonico) =>
+    new Function('contextoCanonico', `return ${find('queryScope').initializer.getText(ast)}`)(contextoCanonico);
+  const contexts = [
+    { groupId: 'cpa', scopeType: 'grupo', empresaId: 'cpa' },
+    { groupId: 'cpa', scopeType: 'empresa', empresaId: 'cpa' },
+    { groupId: 'cpa', scopeType: 'empresa', empresaId: '3z' },
+    { groupId: 'other', scopeType: 'empresa', empresaId: '3z' },
+  ];
+  for (const name of ['eventos', 'clientes', 'pedidos']) {
+    const keys = contexts.map(context => bind(name, 'queryKey', { queryScope: scope(context) }));
+    assert.equal(new Set(keys.map(JSON.stringify)).size, contexts.length);
+    assert.equal(bind(name, 'enabled', { contextoValido: false }), false);
+    let finish;
+    const pending = client.fetchQuery({ queryKey: keys[0], queryFn: () => new Promise(resolve => { finish = resolve; }) });
+    await client.fetchQuery({ queryKey: keys[1], queryFn: async () => ['CPA'] });
+    await client.fetchQuery({ queryKey: keys[2], queryFn: async () => ['3Z'] });
+    finish(['Grupo CPA']);
+    await pending;
+    assert.deepEqual(keys.map(key => client.getQueryData(key)), [['Grupo CPA'], ['CPA'], ['3Z'], undefined]);
+  }
+  client.clear();
 });
