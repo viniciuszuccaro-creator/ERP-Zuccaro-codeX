@@ -1,3 +1,8 @@
+## Expedição e baixas históricas — CI e ensaio no clone
+
+- Nuvem corrigiu em `33f5f1ca` o erro de tipagem da chave de reenvio que falhou no frontend da PR #625. O typecheck completo e 12 testes focados passaram localmente. CI do novo SHA pendente.
+- HD Externo comprovou retomada, reaplicação sem duplicação e arquivamento das 10.104 baixas históricas no clone com o manifesto `e9af1359`. Recibos `5b710a1f` e `c84b230f`. A Nuvem mantém o executor de HML pendente. A integração delimitou o acesso em `3a9825a7`. Nenhuma carga foi liberada para HML.
+
 ## Expedição — formulário de fracionamento
 
 - Nuvem publicou `e8554e85` na PR #625. O formulário existente permite selecionar quantidades por item do Pedido quando o build de ensaio habilita `VITE_ERP_HTTP_EXPEDICAO_FRACIONADA`. A mesma solicitação no formulário reaproveita a chave de idempotência no contexto. Lint e 12 testes focados passaram.
