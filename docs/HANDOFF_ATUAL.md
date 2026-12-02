@@ -1,3 +1,8 @@
+## Nuvem — integridade e teste HTTP da sucessora de Fornecedores
+
+- SHA `8a4997c2`: checksum do tar da #613 conferido, 2.240 arquivos comparados com manifesto e API/web no mesmo SHA. Nove testes HTTP em PGlite sintético passaram, incluindo leitura por Empresas autorizadas e bloqueio de escrita nesses perfis.
+- CI das PRs #613 e #616 em andamento. O HD Externo ainda precisa confirmar os pacotes e a instalação. HML web em `73a38f00`. Os dois patches não foram localizados nas áreas compartilhadas da Nuvem.
+
 ## Nuvem — sucessora de Fornecedores com paginação
 
 - PR #613 em `8a4997c2` inclui a paginação integrada e o recibo `de21f4b8`. Seis testes locais passaram (empacotador, grades e cliente HTTP). Tar de clone em `/workspace/shared/downloads/erp-fornecedor-8a4997c2-validacao.tar.gz`, 4.146.747 bytes, SHA-256 `2e8f7338b910e0aebb913ad054b408a4b22f3a0e270baedc019474c0aed473ab`. Manifesto de validação com opt-in web. CI `46858863934` na fila. HD Externo confere recebimento e ensaia com perfil sem escrita.
