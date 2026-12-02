@@ -1,5 +1,7 @@
 ## Ensaio das baixas históricas integrado
 
+- Cadastros 63a8b99f, HD Externo: Chrome com login sintetico na VM e banco restaurado de ed4e2875. Formas testadas: Comercial em CPA -> troca 3Z -> Cadastros -> expandir Pessoas; e troca CPA -> 3Z iniciada em Cadastros -> expandir Produtos. Ambas com zero GETs de Clientes/Produtos antes do clique e captura sem truncamento. Clique Clientes: GETs limit=1/1/20 HTTP 200, 15.972 no total. Clique Produtos: somente GET limit=20 HTTP 200, 273 no total, pagina 2 e buscas por codigo/descricao confirmadas. Servidor e PostgreSQL do clone parados. Faltam contraprova de Expedicao, busca/pagina 2 de Clientes no pacote e aceite em HML. Sem deploy ou alteracao operacional.
+
 - Fornecedores, HD Externo: pacote 63a8b99f aberto com sessao sintetica na VM e banco novo restaurado de ed4e2875 (789 fornecedores, 17.472 clientes). Grade Grupo CPA/CPA/3Z com 20 na primeira pagina; no Grupo, pagina 2 com 20, busca por codigo/nome e detalhe sem salvar. Grade indica total indisponivel, nao usar a tela como prova dos 789. Servidor e PostgreSQL isolados encerrados. Faltam contraprovas de Cadastros/Expedicao e aceite HML, sem deploy, grants ou recarga.
 
 - Nuvem integrou a PR #622 em `907fbab3` após aprovação dos checks em `b0d2056d`. Sete testes do executor passaram no merge. A mudança inclui somente o executor de ensaio e sua cobertura. O banco de ensaio continua fixado pelo código.
