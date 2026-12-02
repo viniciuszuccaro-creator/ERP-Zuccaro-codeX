@@ -75,6 +75,8 @@ export function buildErpSessionFingerprint(session) {
  * @param {string|null} [params.empresaId]
  * @param {string} [params.scopeType]
  * @param {string} [params.periodo]
+ * @param {{periodo_inicio:string,periodo_fim:string}|null} [params.bounds]
+ * @param {string} [params.status]
  * @param {AbortSignal} [params.signal]
  * @param {{ pedidos?: { list?: Function } }} [params.apiClient]
  */
@@ -83,11 +85,13 @@ export async function fetchOfficialPedidoResumo({
   empresaId = null,
   scopeType = 'empresa',
   periodo = 'mes',
+  bounds = buildIsoPeriodBoundsWithOffset(periodo),
+  status = undefined,
   signal = undefined,
   apiClient = undefined,
 } = {}) {
   const isGrupo = scopeType === 'grupo';
-  if (!groupId || (!isGrupo && !empresaId)) {
+  if (!bounds || !groupId || (!isGrupo && !empresaId)) {
     return null;
   }
 
@@ -102,7 +106,6 @@ export async function fetchOfficialPedidoResumo({
     return null;
   }
 
-  const bounds = buildIsoPeriodBoundsWithOffset(periodo);
   try {
     const page = await listFn({
       incluirResumo: true,
@@ -111,6 +114,7 @@ export async function fetchOfficialPedidoResumo({
       periodoInicio: bounds.periodo_inicio,
       periodoFim: bounds.periodo_fim,
       excluirCancelados: true,
+      ...(status ? { status } : {}),
       signal,
     });
 
