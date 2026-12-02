@@ -65,7 +65,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       }
     }});
     export const fornecedorReadApi={
-      list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
+      list:async ({offset,search})=>{
+        window.supplierReads=(window.supplierReads||0)+1;
+        if(window.pauseSupplier) await new Promise(resolve=>{window.releaseSupplier=resolve;});
+        return {items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0};
+      },
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
     empty: `export default()=>null;`,
   };
@@ -79,7 +83,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     const wait=async condition=>{for(let n=0;n<200;n++){if(condition())return;await new Promise(r=>setTimeout(r,20));}throw Error('EXPECTED_UI_STATE');};
     const report=result=>fetch('/result',{method:'POST',body:JSON.stringify(result)});
     window.addEventListener('error',e=>report({error:e.message}));
-    createRoot(root).render(<QueryClientProvider client={new QueryClient()}><Grid nomeEntidade="${entity}"/></QueryClientProvider>);
+    const reactRoot=createRoot(root), queryClient=new QueryClient();
+    const mount=()=>reactRoot.render(<QueryClientProvider client={queryClient}><Grid nomeEntidade="${entity}"/></QueryClientProvider>);
+    const firstStarted=performance.now();
+    mount();
+    let reopenMetrics;
     const clickNextDuringSearch=()=>{
       const button=next();
       if(!button || button.disabled) throw Error('PAGE_TWO_NOT_AVAILABLE_DURING_SEARCH');
@@ -90,6 +98,24 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
+      if ('${entity}' === 'Fornecedor') {
+        const firstMs=performance.now()-firstStarted;
+        const firstCalls=window.supplierReads;
+        reactRoot.render(null);
+        await wait(()=>!root.firstChild);
+        window.pauseSupplier=true;
+        const reopenStarted=performance.now();
+        mount();
+        await wait(()=>window.releaseSupplier);
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const cachedBeforeRefetch=root.textContent.includes('CPA-page-0');
+        const reopenCalls=window.supplierReads-firstCalls;
+        window.pauseSupplier=false;
+        window.releaseSupplier();
+        await wait(()=>root.textContent.includes('CPA-page-0'));
+        if(firstCalls!==1||reopenCalls!==1) throw Error('SUPPLIER_REOPEN_READ_COUNT');
+        reopenMetrics={firstMs,reopenMs:performance.now()-reopenStarted,firstCalls,reopenCalls,cachedBeforeRefetch};
+      }
       if (${produto}) {
         for (const value of ['Unidade', 'Classificação', 'KG', 'CL-001', '001']) {
           if (!root.textContent.includes(value)) throw Error('MISSING_COLUMN_VALUE:' + value);
@@ -191,7 +217,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         observer.disconnect();
         if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_COMPANY_RESPONSE');
       }
-      await report({ok:true});
+      await report({ok:true,...(reopenMetrics?{reopenMetrics}:{})});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
   define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_WRITE":"true"}' },
@@ -221,7 +247,15 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
   child.on('error', error => complete({ error: error.code }));
   const timer = setTimeout(() => complete({ error: 'FORNECEDOR_BROWSER_TIMEOUT' }), 20000);
   try {
-    assert.deepEqual(await result, { ok: true });
+    const observed = await result;
+    if (entity === 'Fornecedor') {
+      assert.equal(observed.ok, true, JSON.stringify(observed));
+      assert.equal(observed.reopenMetrics.firstCalls, 1);
+      assert.equal(observed.reopenMetrics.reopenCalls, 1);
+      console.log(JSON.stringify(observed.reopenMetrics));
+    } else {
+      assert.deepEqual(observed, { ok: true });
+    }
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {
