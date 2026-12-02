@@ -1,3 +1,8 @@
+## Expedição fracionada — pacote de clone verificado
+
+- Nuvem verificou 2.240 arquivos do tar de `43ce66a6` da PR #625, API e web no mesmo SHA e marcação `UNPUBLISHED_VALIDATION`. SHA-256 do tar `e95c4444f28890be10b120c3c3c84db76c41238fbee7a13aab598834269649b5`. SQL candidato em `server/schema-candidates/expedicao_entregas_por_pedido.sql` no mesmo SHA, com hash `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`.
+- HD Externo executa apenas no clone com dados sintéticos. Validar duas entregas por Pedido em CPA e 3Z, replay, excesso de saldo, atualização da lista e retorno ao menu. O pacote ainda aguarda transferência privada e recibo. A HML segue pronta em `1936c057`.
+
 ## Baixas históricas — pacote de ensaio com rejeição de sessão bloqueada
 
 - Nuvem conferiu o pacote de ensaio do SHA `7d7209ac6da5a24a09c93b1e84c15886492af39f`. SHA-256 do tar.gz `5bc29bad7515933c5eac00bffd3673144a74d12ad0d00053603dec7057c8d516`. O executor rejeitou novo lote em sessão já conectada após NOLOGIN no PostgreSQL 16 local. SQLs de janela iguais a `1b3b87ca`.
