@@ -1,3 +1,8 @@
+## Baixas históricas — pacote de código para clone
+
+- Nuvem conferiu o pacote de ensaio da PR #626 no SHA `e9a74fcde3c9428078fc99033689d9fb9489f5e4`. SHA-256 do tar.gz `d1e48cee267ded2dfa37f665c5d75ea5a3818db7f1171f75b0181f1fd6678a57`. Contém executor, quatro SQLs de esquema, destino e janela, e roteiro. O código está no GitHub pelo SHA fixado.
+- HD Externo confere o SHA e ensaia em clone descartável a abertura, a aplicação com auditoria, a reconciliação e o fechamento recuperável. Registrar aplicação e retorno separadamente. A liberação da escrita em HML depende do backup atual e da aprovação específica. Este pacote de ensaio não é o pacote geral de API e web.
+
 ## Baixas de Fornecedores: fechamento recuperavel da janela
 
 - HD Externo: no clone sem rede, processo confirmou abertura e saiu com codigo 75. Outra sessao confirmou ACL ainda aberta, fechou e repetiu o fechamento. Prova final: sem SELECT/INSERT/UPDATE da janela, policy ausente e 10.104 baixas arquivadas preservadas. SQL de fechamento tolera policy ja removida.
