@@ -1,3 +1,8 @@
+## Nuvem — correção das referências de teste na PR #615
+
+- Run `46853236071` falhou em três testes de preservação da interface. Atualizei as referências para refletir apenas a alteração de debounce. No HEAD `9701562b`, 28 testes focados passaram localmente. CI do novo SHA pendente.
+- A web HML continua em `73a38f00`. A integração ainda não registra a instalação de `42c1746e`.
+
 ## Nuvem — ensaio conjunto das PRs #614 e #615
 
 - A combinação de `677a6b73` e `29a2df4e` aplicou sem conflito sobre `42c1746e`. Quatro testes locais em Chromium passaram: abertura de Cadastros sem consultas de lista antes da seleção e grades de Fornecedor, Produto e Cliente. Confirmada a permanência na página 2 sem alteração de busca e a volta à página 1 após aplicar novo filtro.
