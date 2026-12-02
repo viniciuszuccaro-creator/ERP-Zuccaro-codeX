@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- Precheck HD Externo para `787ebae3`: backup restaurado `ed4e2875`, SHA e tamanho iguais no HD/VPS e ACK externo conferido. Snapshot canonico READ ONLY: inventario 38/38 e conteudo identico, zero divergencias. Tar de retorno `1936c057` SHA `8a0555edece252ee5cad71a0ec090783ca65de96bbaf9cfc8a6ad8e16a0f2c44` conferido. Health OK e marcador API/web ainda em `1936c057`. Sessao de aceite CPA/3Z segue pendente; nenhuma troca ou escrita.
+
 - Nuvem reconfirmou após a chegada do tar: API e web ainda em `1936c057`, health OK. Para o recibo de `787ebae3`, conferir também o marcador da API `fornecedor-read.json` com o mesmo SHA. O bootstrap deriva dele `ENABLE_FORNECEDOR_HTTP_READ_ONLY`; o marcador público da web, sozinho, não comprova o modo efetivo da API. A prova autenticada de leitura segue com o HD Externo.
 
 - HD Externo transferiu o tar `787ebae3` para a entrada privada da VPS: 4.151.845 bytes, SHA `8c4b84c6c212ac5982f46025591a61439e9f66ee3c7e58a46c61817a2cab3d36` conferido no destino e gzip legivel. Folga 26.168.610.816 bytes. Somente staging privado, sem trocar API/web. Roteiro de aceite exige sessao com CPA e 3Z, e retorno `1936c057` revalidado no ato.
