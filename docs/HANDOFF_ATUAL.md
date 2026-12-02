@@ -246,6 +246,32 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+### Entradas declaradas e roteiro de conferência
+
+A tabela compara o menu em `src/Layout.jsx` da referência Base44 `2d8afca3` e do SHA HML documentado `1936c057`. As rotas da HML incluem a normalização feita por `createPageUrl`. O roteiro descreve ações a conferir com login. Para cada linha, HD Externo registra perfil, Grupo/Empresa, flags, fonte efetiva, filtro e contagem. A prova de publicação da referência V22.1 continua pendente.
+
+| Seção | Entrada | Referência | HML | Conferência no clone |
+| --- | --- | --- | --- | --- |
+| Principal | Dashboard | `/Dashboard` | `/dashboard` | Abrir indicadores do período |
+| Principal | Dashboard Corporativo | Sem entrada declarada | `/dashboardcorporativo` | Abrir comparativo por Empresa autorizada |
+| Principal | Relatórios e Análises | `/Relatorios` | `/relatorios` | Abrir Vendas e comparar período e totais |
+| Principal | Agenda e Calendário | `/Agenda` | `/agenda` | Abrir agenda e conferir filtros |
+| Principal | CRM - Relacionamento | `/CRM` | `/crm` | Abrir relacionamento e histórico no escopo |
+| Principal | Hub de Atendimento | `/HubAtendimento` | `/hubatendimento` | Abrir fila humana e mensagem de teste |
+| Principal | Chatbot de Atendimento | Sem entrada declarada | `/chatbotatendimento` | Abrir conversa sintética no contexto da Empresa |
+| Cadastros | Cadastros Gerais | `/Cadastros` | `/cadastros` | Selecionar entidade e consultar somente após clique |
+| Operacional | Comercial e Vendas | `/Comercial` | `/comercial` | Abrir Comercial 360 e localizar o Pedido |
+| Operacional | Estoque e Almoxarifado | `/Estoque` | `/estoque` | Consultar saldo e movimentos da Empresa |
+| Operacional | Compras e Suprimentos | `/Compras` | `/compras` | Abrir compra e Fornecedor vinculado |
+| Operacional | Expedição e Logística | `/Expedicao` | `/expedicao` | Abrir Pedido e suas entregas |
+| Operacional | Produção e Manufatura | `/Producao` | `/producao` | Abrir ordem de produção e seu vínculo |
+| Administrativo | Financeiro e Contábil | `/Financeiro` | `/financeiro` | Consultar título e o histórico de baixas |
+| Administrativo | Recursos Humanos | `/RH` | `/rh` | Abrir a seção com perfil autorizado |
+| Administrativo | Fiscal e Tributário | `/Fiscal` | `/fiscal` | Conferir acesso com emissão desligada |
+| Administrativo | Gestão de Contratos | `/Contratos` | `/contratos` | Localizar contrato da Empresa |
+| Sistema | Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | `/administracaosistema?tab=integracoes` | Abrir a aba de integrações com perfil autorizado |
+| Sistema | Documentação | `/Documentacao` | Sem entrada declarada | Testar montagem das quatro abas e acesso Sistema/ver |
+
 - Nuvem corrigiu em branch própria o filtro do link para Relatórios, com contraprova versionada em `af1e300c`. Nove testes de KPIs aprovados. O filtro descarta datas inexistentes e preserva dias bissextos válidos. Recorte na [PR #629](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/629), aplicável sem conflito sobre `31b93194`. O [CI 46932483929](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932483929) passou no SHA `af1e300c`, incluindo PostgreSQL. Integrada em `513f1589`. A contraprova na base `b026217d` aceitou 2026-02-30 e falhou como esperado. No SHA composto, passaram os nove testes focados. Nuvem acompanha o [CI 46932943185](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932943185) e confere manifesto e hashes do pacote desse SHA. Versão servida e aceite dependem do HD Externo.
 
 - Nuvem verificou o CI de `787ebae3`, job backend `143570997230`: `test:postgres` aprovado e inclui R09. A prova R09 espera 201 pedidos válidos numa página de uma linha, 202 quando inclui cancelados, início inclusivo, fim exclusivo e zero em outra Empresa. É a referência para conferir a adoção do resumo nas telas. Ainda falta equivalência com Relatórios e a data comercial de pedidos legados.
