@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- Nuvem compôs a PR #620 (`4068f692`) sobre `b8fa495b` no clone `e2c4334e`, sem conflitos. Quatro testes Chromium passaram, cobrindo abertura e grades. O cartão Produtos usa o visualizador alterado; o repositório oficial projeta `unidade_medida` e `grupo_legado` como texto ou nulo. Falta confirmação visual das células pelo caminho completo com login. Recorte separado da falha de contexto de Fornecedores.
+
 - Nuvem compôs a PR #619 (`8ada7c7f`) sobre `e946fdc7` em clone `49ba2330`, sem conflitos. Dois testes passaram: abertura em Chromium sem consulta antecipada e bloqueio de prefetch. A PR melhora o aviso de carregamento da página, mas não altera o hook nem a condição do cartão de Fornecedores. Usar apenas como melhoria de interface a avaliar na sucessora; a correção de contexto depende da captura autenticada.
 
 - Nuvem preservou a contraprova Chromium no commit `e3b65563` da branch `codex/nuvem-cadastros-contexto-pendente`. O teste passou: contexto sintético pendente mantém Fornecedores desabilitado sem consultas; ao resolver IDs, o cartão reabilita e somente o clique inicia a grade. Branch de teste sem alteração de runtime. A execução comparativa com `CADASTROS_COMPARE_BASE=a305a143` passou nos dois cenários: uma contagem antecipada na referência, zero no recorte atual, e uma consulta de lista somente após o clique. Captura autenticada do HD Externo ainda pendente.
