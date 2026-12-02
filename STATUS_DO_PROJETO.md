@@ -1,3 +1,8 @@
+## Baixas históricas — retomada em escala sintética
+
+- Nuvem ensaiou `b0d2056d` com 12.514 linhas sintéticas em 14 lotes no PGlite. Interrupção após o sétimo lote deixou 6.300 existentes e 6.214 pendentes na prévia. Retomada criou 6.214, repetição criou zero e conciliação final apurou 12.514 existentes e zero pendentes. O saldo sintético manteve o mesmo valor.
+- Identidade física e autorização simuladas neste ensaio de escala. HD Externo valida manifesto privado e permissões em clone. Executor de HML segue com a Nuvem. HML pronta em `1936c057`; integração em `78057763` sem novo recibo de Cadastros na consulta.
+
 ## Baixas históricas — transação de leitura no cliente oficial
 
 - Nuvem publicou `b0d2056d` na PR #622. Cada lote da prévia solicita ao cliente oficial uma transação PostgreSQL `REPEATABLE READ READ ONLY`; aplicação e reversão preservam o comportamento anterior. Sete testes locais passaram. CI do novo SHA pendente.
