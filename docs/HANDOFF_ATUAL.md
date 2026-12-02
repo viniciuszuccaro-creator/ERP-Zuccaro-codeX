@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: copia externa do backup reconferida
+
+- HD Externo: tar `ed4e2875` (48.138.240 bytes) relido no HD e na VPS, SHA-256 identico `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`. Continua sendo o tar mais recente no diretorio do agendador e ja foi restaurado no ensaio. Folga medida na VPS: 27.525.402.624 bytes. Agendador carregado; ultimo resultado do servico: sucesso.
+- Nao foi gerado novo snapshot. Antes do gate de `e9af1359`, conferir cobertura do estado atual da HML ou gerar/restaurar sucessor com copia externa. Prioridade seguinte: SQL de aplicacao/retorno e executor com destino fixo, testados em clone. Nenhuma escrita ou deploy na HML.
+
 ## Baixas de Fornecedores: identidade da HML reconfirmada
 
 - HD Externo: `BEGIN READ ONLY` / `ROLLBACK` pela conexao efetiva da API. Banco, OID do banco, schema, OID do schema, cluster, papel e login coincidem com o recibo `d752d805`. Papel com LOGIN, sem superusuario e sem BYPASSRLS. EXECUTE de `pg_control_system()` ja efetivo; excluir esse grant do delta. A tabela historica ainda nao existe.
