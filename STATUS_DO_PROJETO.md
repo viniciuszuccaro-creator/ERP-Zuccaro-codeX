@@ -5,6 +5,8 @@
 
 ## Preços — pacote da PR #609 localizado
 
+- HD Externo: `0e1f390e` conferido em READ ONLY no clone restaurado de `ed4e2875`. Oito ajustes apontam por codigo literal no Grupo a dois Produtos ativos e a unidade ativa de sigla coincidente; uma Empresa historica existente nos oito. Os Produtos sao compartilhados, sem Empresa proprietaria. A prova nao autoriza cobranca, preco vigente, consolidacao ou leitura operacional do historico. Proximo: definir contrato canonico e ensaiar a ACL efetiva sem tocar nas tabelas de Precos vigentes.
+
 - HD Externo: exports SCI pinados `f330c03a` (6 cabecalhos) e `d9c07e8e` (5.162 itens), zero orfaos e duplicatas por tabela/classe/material. Codigo numerico 1 tem 1.029 itens; literal 001 ausente nesse export. Nao equiparar ao Base44 ou browser. Recibo de vigencia `2c4731a2` conferido: sem confirmacao nativa e sem escrita; 1.027 sobreposicoes entre tabelas nao comprovam conflito na chave de destino. Os oito ajustes `0e1f390e` e contrato `adaccaf5` sao historia separada, nao Precos vigentes; falta prova com ACL efetiva. Nenhum lote promovido ou transferido.
 
 - Nuvem rastreou o caminho de leitura que coincide em `1936c057` e `59ad0919`: Comercial consulta `filterInContext(TabelaPreco)`, que chama `entityListSorted`. Em modo HTTP, `TabelaPreco` está fora da lista de entidades direcionadas à API e esse caminho usa o armazenamento local. Em modo remoto, a fachada pode usar Base44. O cliente específico da PR #609 oferece `/api/v1/tabelas-preco`, mas a consulta legada de Comercial continua separada. Para confirmar a origem da 001 em Casa, preservar a sessão e confrontar o modo do build, a requisição efetiva ou o registro literal no armazenamento local antes de limpar o navegador. O vínculo de Empresa continua pendente.
