@@ -1,3 +1,8 @@
+## Nuvem — conferência dos atalhos por etapa da Comercial 360
+
+- Dossiê registra os parâmetros encaminhados pela timeline e as cinco rotas de destino. Nuvem rastreia o consumo nos componentes internos. HD Externo valida abertura do registro correto e escopo em HML com dados sintéticos.
+- CI de `b31d31ea` e da candidata #613 em execução. Web HML ainda informa `73a38f00`, sem recibo de instalação.
+
 ## Nuvem — empacotamento recuperável integrado
 
 - PR #616 integrada em `b31d31ea` após CI aprovado em `2648b298`. O SHA da integração aciona o empacotamento oficial. Nuvem acompanha o run até verificar o artefato. O empacotador continua restrito ao SHA publicado.
