@@ -1,3 +1,18 @@
+## Baixas de Fornecedores: janela de carga ensaiada
+
+- HD Externo: SQL candidato de abertura e fechamento em `server/schema-candidates/legacy_supplier_settlement_history_window*.sql`. Reusa tabela com RLS forcada e restringe Grupo, Empresas e SHA. SELECT, INSERT por coluna e UPDATE exclusivo de archived; sem DELETE. Em transacao descartavel no clone, a ACL foi conferida, o papel nao viu linhas da outra empresa e o fechamento removeu a policy e todos os privilegios da janela. ROLLBACK preservou a base de ensaio.
+- Proximo: ensaiar o executor final com guarda fisica, auditoria e a janela candidata em conjunto; confirmar cobertura do backup e submeter o manifesto `e9af1359` e o delta exato para aprovacao. Nenhuma DDL, carga ou deploy na HML.
+
+## Baixas de Fornecedores: bloqueios de destino e escopo ensaiados
+
+- HD Externo: `e9af1359` no PostgreSQL restaurado e sem rede. O executor rejeitou OID de banco divergente antes de chamar a autorizacao. Com papel restrito, as duas empresas viram apenas suas 9.963 e 141 linhas arquivadas; zero linhas da outra empresa em ambos os sentidos e zero sem contexto. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores.
+- A prova vale para o executor restrito ao clone. Proxima acao: preparar e testar o SQL de aplicacao/retorno e o executor exclusivo da HML, com backup atual validado antes do gate. Nenhuma escrita ou publicacao na HML.
+
+## Baixas de Fornecedores: copia externa do backup reconferida
+
+- HD Externo: tar `ed4e2875` (48.138.240 bytes) relido no HD e na VPS, SHA-256 identico `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`. Continua sendo o tar mais recente no diretorio do agendador e ja foi restaurado no ensaio. Folga medida na VPS: 27.525.402.624 bytes. Agendador carregado; ultimo resultado do servico: sucesso.
+- Nao foi gerado novo snapshot. Antes do gate de `e9af1359`, conferir cobertura do estado atual da HML ou gerar/restaurar sucessor com copia externa. Prioridade seguinte: SQL de aplicacao/retorno e executor com destino fixo, testados em clone. Nenhuma escrita ou deploy na HML.
+
 ## Baixas de Fornecedores: identidade da HML reconfirmada
 
 - HD Externo: `BEGIN READ ONLY` / `ROLLBACK` pela conexao efetiva da API. Banco, OID do banco, schema, OID do schema, cluster, papel e login coincidem com o recibo `d752d805`. Papel com LOGIN, sem superusuario e sem BYPASSRLS. EXECUTE de `pg_control_system()` ja efetivo; excluir esse grant do delta. A tabela historica ainda nao existe.
