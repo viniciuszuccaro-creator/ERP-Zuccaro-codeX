@@ -5,6 +5,8 @@
 
 ## Preços — pacote da PR #609 localizado
 
+- Nuvem rastreou o caminho de leitura que coincide em `1936c057` e `59ad0919`: Comercial consulta `filterInContext(TabelaPreco)`, que chama `entityListSorted`. Em modo HTTP, `TabelaPreco` está fora da lista de entidades direcionadas à API e esse caminho usa o armazenamento local. Em modo remoto, a fachada pode usar Base44. O cliente específico da PR #609 oferece `/api/v1/tabelas-preco`, mas a consulta legada de Comercial continua separada. Para confirmar a origem da 001 em Casa, preservar a sessão e confrontar o modo do build, a requisição efetiva ou o registro literal no armazenamento local antes de limpar o navegador. O vínculo de Empresa continua pendente.
+
 - Nuvem reexecutou 25 testes no SHA `59ad0919`, todos aprovados. A suíte isolada confirmou pela API o código sintético `001`, listagem e detalhe após reiniciar a aplicação, edição conjunta e rollback. A prova sintética não determina a origem da tabela vista em Casa. O snapshot da HML abaixo confirmou ausência no banco oficial.
 
 - HD Externo: snapshot canonico somente leitura da HML retornou zero cabecalhos, zero itens e zero vinculos por empresa no schema oficial. Codigo oficial e legado literal `001`: zero. A tela de Casa ainda precisa de prova equivalente de origem, sem limpar o navegador; o resultado nao identifica armazenamento local nem outro ambiente. Sem DDL ou dados gravados.
