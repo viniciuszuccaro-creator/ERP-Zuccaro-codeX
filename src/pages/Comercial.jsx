@@ -103,12 +103,13 @@ function ComercialContent() {
   };
 
   const clientesScope = JSON.stringify([user?.id, ...contextQueryKey, canSeeComercial]);
-  const clientesScopeRef = React.useRef(clientesScope);
-  clientesScopeRef.current = clientesScope;
+  const clientesScopeVersion = React.useMemo(() => ({ key: clientesScope }), [clientesScope]);
+  const clientesScopeRef = React.useRef(clientesScopeVersion);
+  clientesScopeRef.current = clientesScopeVersion;
   React.useEffect(() => {
-    clientesScopeRef.current = clientesScope;
+    clientesScopeRef.current = clientesScopeVersion;
     return () => { clientesScopeRef.current = null; };
-  }, [clientesScope]);
+  }, [clientesScopeVersion]);
 
   const loadClientes = async () => {
     if (!contextoValido || !canSeeComercial) return null;
@@ -118,9 +119,9 @@ function ComercialContent() {
         queryFn: () => filterInContext('Cliente', {}, '-created_date', 100),
         staleTime: 30000,
       });
-      return clientesScopeRef.current === clientesScope ? rows : null;
+      return clientesScopeRef.current === clientesScopeVersion ? rows : null;
     } catch {
-      if (clientesScopeRef.current === clientesScope) toast.error('Não foi possível consultar clientes.');
+      if (clientesScopeRef.current === clientesScopeVersion) toast.error('Não foi possível consultar clientes.');
       return null;
     }
   };
