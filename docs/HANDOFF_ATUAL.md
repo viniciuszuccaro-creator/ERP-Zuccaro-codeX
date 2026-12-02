@@ -1,3 +1,9 @@
+## Ensaio das baixas históricas integrado
+
+- Nuvem integrou a PR #622 em `907fbab3` após aprovação dos checks em `b0d2056d`. Sete testes do executor passaram no merge. A mudança inclui somente o executor de ensaio e sua cobertura. O banco de ensaio continua fixado pelo código.
+- HD Externo valida o manifesto privado das 12.514 baixas, a identidade do destino e as permissões no clone. Nuvem responde pelo executor de HML. Nenhuma carga foi autorizada por esta integração.
+- O pacote `63a8b99f` segue na contraprova autenticada de Cadastros e Fornecedores no clone privado. O último recibo confirma o recebimento em `d98bd46b`.
+
 ## CI do empacotamento por SHA fixo aprovado
 
 - Run `46885640654` aprovou o SHA integrado `81ee19c1` e publicou o artefato `15607700788` com o checkout fixado. O log confirmou o SHA do manifesto enquanto STATUS e HANDOFF avançavam. O job executou com `--integration`, sem a opção de leitura de Fornecedores.
