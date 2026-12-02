@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: retomada e reversao no clone
+
+- HD Externo: manifesto `e9af1359`, backup restaurado `ed4e2875`. Ensaio com papel restrito, RLS e auditoria transacional no clone sem rede. Preflight: 9.963 e 141 por empresa. Interrupcao simulada apos o primeiro commit de 1.000; retomada gravou 9.104; reaplicacao gravou zero. Conferencia posterior: 10.104 arquivadas, 11 eventos de inclusao e 11 de reversao, ambos totalizando 10.104; 789 fornecedores preservados. A sessao SSH caiu no fim; os totais foram confirmados em nova consulta. Clone novamente desligado e politica temporaria de auditoria removida.
+- Proximo: comprovar reaplicacao da reversao com recibo e fechar o executor e o delta de acesso para o destino real. O ensaio usou ator sintetico e nao prova RBAC da HML. Nenhuma carga, concessao ou publicacao na HML.
+
 ## Baixas de Fornecedores: vinculos conferidos no clone
 
 - HD Externo: manifesto `e9af1359` (10.104 baixas historicas, sem efeito financeiro), SHA-256 verificado. Backup `ed4e2875` restaurado em clone sem rede; 789 Fornecedores, tabela historica vazia com RLS forcada. Consulta de leitura: 128 de 128 vinculos unicos por Grupo, origem, codigo e ID; zero divergencias. Testes focados do adaptador: 7/7.
