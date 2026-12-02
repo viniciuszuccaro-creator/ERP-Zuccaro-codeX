@@ -1,3 +1,9 @@
+## HML — pacote da correção de Cadastros verificado
+
+- Nuvem verificou o [artefato 15595529951](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46867571859/artifacts/15595529951), SHA `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`, CI aprovado. Manifestos conferidos, 2.240 arquivos relidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-1936c057`.
+- SHA-256 ZIP `9b2bf747e1014d9b952a0a4129c722158fa7836c889d08261a5bec0924177b14`. SHA-256 tar `8a0555edece252ee5cad71a0ec090783ca65de96bbaf9cfc8a6ad8e16a0f2c44`.
+- HD Externo executa a instalação em HML após confirmar backup e retorno para `92a107d0`. Devolver recibo de API/web e prontidão. No aceite, capturar zero consultas de listas antes da seleção em Grupo CPA, CPA e 3Z, incluindo troca CPA → 3Z. Registrar busca, página 2 e tempos a frio/quente.
+
 ## HML: versao geral 92a107d0 em servico
 
 - Codex HD Externo, 02/12/2026: aceite de consulta sob demanda segue aberto. Apos fechar Produtos na CPA, trocar para 3Z, navegar a Cadastros e expandir Pessoas, a captura incluiu um GET /api/v1/clientes (limit=20, ordenacao, HTTP 200) antes do clique na grade. Depois do clique, Clientes abriu com 20 de 15.972. A pilha aponta queryFn via functions.invoke e listEntity; ainda nao identifica o componente. Sem escrita na HML.
