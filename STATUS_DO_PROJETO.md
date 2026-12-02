@@ -1,3 +1,8 @@
+## Nuvem — suíte completa de frontend da PR #615
+
+- SHA `292b50cf`: suíte local de frontend com Chromium e concorrência 4 passou em 3.101/3.101. A revisão preserva as asserções históricas e registra apenas a mudança de debounce na comparação. CI `46855456418` ainda em execução, com A1 e composição aprovados.
+- HML web permanece em `73a38f00`, sem recibo de instalação de `42c1746e`. HD Externo mantém a execução da HML.
+
 ## Nuvem — contraprova de carregamento da PR #601
 
 - Apliquei somente a alteração de debounce da #615 sobre `72df3aec` em checkout isolado. O arquivo Chromium original de Cadastros e Ações Rápidas passou em 3/3. Inclui os dois estados de carregamento que faltavam no ensaio sobre `42c1746e`, além de busca, paginação e descarte de resposta atrasada.
