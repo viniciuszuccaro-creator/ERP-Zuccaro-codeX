@@ -32,7 +32,31 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       AND p.id = (SELECT min(id::text)::uuid FROM produtos WHERE group_id = $1 AND empresa_id = $2)
     `, [scope.group_id, scope.empresa_id]);
 
-    await db.exec('CREATE ROLE historico_leitor; GRANT SELECT ON ajustes_historicos_preco TO historico_leitor; SET ROLE historico_leitor');
+    const order = await db.query<{ id: string; cliente_empresa_id: string }>(`
+      INSERT INTO pedidos (group_id, empresa_id, numero, cliente_empresa_id, tabela_preco_id,
+        condicao_pagamento_id, vendedor_id, tipo_operacao, data_entrega_solicitada, subtotal, total)
+      SELECT group_id, empresa_id, '00000001', id, tabela_preco_id,
+        condicao_pagamento_id, created_by, 'ENTREGA', '2027-01-10', 9, 9
+      FROM cliente_empresas WHERE group_id = $1 AND empresa_id = $2
+        AND ativo AND habilitado_operacao AND NOT bloqueado AND tabela_preco_id IS NOT NULL
+      ORDER BY id LIMIT 1 RETURNING id, cliente_empresa_id
+    `, [scope.group_id, scope.empresa_id]);
+    const pedido = order.rows[0];
+    assert.ok(pedido);
+    const item = await db.query<{ produto_id: string; unidade_id: string }>(`
+      INSERT INTO pedido_itens (group_id, empresa_id, pedido_id, produto_id, unidade_id,
+        descricao_snapshot, unidade_snapshot, quantidade, preco_unitario, subtotal, total)
+      SELECT group_id, empresa_id, $3, id, unidade_medida_id, 'Produto sintético', 'UN', 1, 9, 9, 9
+      FROM produtos WHERE group_id = $1 AND empresa_id = $2 ORDER BY id LIMIT 1
+      RETURNING produto_id, unidade_id
+    `, [scope.group_id, scope.empresa_id, pedido.id]);
+    assert.ok(item.rows[0]);
+
+    await db.exec(`
+      CREATE ROLE historico_leitor;
+      GRANT SELECT ON ajustes_historicos_preco TO historico_leitor;
+      SET ROLE historico_leitor
+    `);
     const readPage = (offset: number) => db.query<{ chave_legada: string }>(
       'SELECT chave_legada FROM ajustes_historicos_preco ORDER BY origem, chave_legada LIMIT 4 OFFSET $1', [offset],
     );
@@ -49,7 +73,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     tenant.link(scope.empresa_id, scope.group_id);
     tenant.link(otherEmpresa, scope.group_id);
     const rbac = new InMemoryRbacGuard();
-    rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'] } } });
+    rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
     rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: {} });
     const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
     const client: DbClient = {
@@ -69,6 +93,40 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
         `http://127.0.0.1:${address.port}/api/v1/tabelas-preco/historico?limit=4&offset=${offset}`,
         { headers: { 'x-group-id': scope.group_id, 'x-empresa-id': empresa, 'x-actor-id': actor } },
       );
+      const capturePrice = async () => {
+        // The operational price fixture uses the existing owner connection.
+        // Each history request below runs as the restricted reader.
+        await db.exec('RESET ROLE');
+        try {
+          const params = new URLSearchParams({
+            clienteEmpresaId: pedido.cliente_empresa_id,
+            produtoId: item.rows[0].produto_id,
+            unidadeMedidaId: item.rows[0].unidade_id,
+            businessDate: '2026-12-02',
+          });
+          const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/tabelas-preco/preco-cliente?${params}`, {
+            headers: { 'x-group-id': scope.group_id, 'x-empresa-id': scope.empresa_id, 'x-actor-id': actorId },
+          });
+          const body = await response.json();
+          assert.equal(response.status, 200, JSON.stringify(body));
+          assert.equal(body.data?.preco, '12.345678');
+          const snapshot = await db.query(`
+            SELECT p.tabela_preco_id, p.total::text, i.produto_id, i.unidade_id, i.preco_unitario::text
+            FROM pedidos p JOIN pedido_itens i ON i.pedido_id = p.id WHERE p.id = $1
+          `, [pedido.id]);
+          assert.equal(snapshot.rows.length, 1);
+          assert.equal(snapshot.rows[0].preco_unitario, '9.000000');
+          const counts = await db.query(`
+            SELECT (SELECT count(*) FROM ajustes_historicos_preco) AS historico,
+              (SELECT count(*) FROM tabelas_preco) AS tabelas,
+              (SELECT count(*) FROM tabela_preco_itens) AS itens
+          `);
+          return { price: body.data, snapshot: snapshot.rows, counts: counts.rows };
+        } finally {
+          await db.exec('SET ROLE historico_leitor');
+        }
+      };
+      const before = await capturePrice();
       const first = await get(scope.empresa_id);
       assert.equal(first.status, 200);
       const firstPage = await first.json();
@@ -87,6 +145,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       const other = await get(otherEmpresa);
       assert.equal(other.status, 200);
       assert.deepEqual((await other.json()).data, []);
+      assert.deepEqual(await capturePrice(), before);
     } finally {
       await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
