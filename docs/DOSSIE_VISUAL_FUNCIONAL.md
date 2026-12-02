@@ -128,6 +128,8 @@ A aba de Integrações e a rota direta continuam montando o mesmo componente na 
 
 No Dashboard Corporativo, a implementação já consulta a API de Produtos com `listCatalogPage` e usa `meta.total` quando o contexto e a permissão estão confirmados. O Dashboard principal ainda usa `countEntities` para Produtos. Para a próxima conferência em Grupo CPA, CPA e 3Z, registrar cartão principal, cartão corporativo e grade oficial com filtro equivalente, distinguindo zero de ausência de acesso ou erro de consulta. Esta comparação foi feita no código do SHA servido.
 
+A candidata [PR #624](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/624), em `cbbdecbf`, usa o mesmo `GET /api/v1/produtos?catalogo=true` da grade. O cartão pede uma linha apenas para ler `meta.total`. Na contraprova, limpe a busca da grade e compare o total retornado, mantendo usuário e contexto. Repita após trocar CPA → 3Z, com um contexto que devolve zero e com um perfil restrito. O build e os 59 testes locais passaram. A HML ainda serve `1936c057`.
+
 ### Origem do zero de Produtos no Dashboard principal
 
 No código `73a38f00`, o cartão Produtos Cadastrados invoca `countEntities` para Produto. O cliente híbrido encaminha ao HTTP apenas entidades do piloto, e Produto está fora dessa lista. Portanto, essa chamada usa o armazenamento local. Já a grade oficial de Produtos usa `listCatalogPage` e `meta.total` quando a opção HTTP está habilitada. O empacotador HML habilita essa opção no build padrão. A divergência de fontes está demonstrada no código; falta captura da sessão observada para atribuir a ela o zero exibido em 01/12.
