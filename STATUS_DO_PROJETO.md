@@ -1,3 +1,8 @@
+## Nuvem — empacotamento recuperável integrado
+
+- PR #616 integrada em `b31d31ea` após CI aprovado em `2648b298`. O SHA da integração aciona o empacotamento oficial. Nuvem acompanha o run até verificar o artefato. O empacotador continua restrito ao SHA publicado.
+- HD Externo mantém a instalação em HML. O pacote `68ff023e` segue verificado na área compartilhada e a web ainda informa `73a38f00`. Coordenar uma instalação por vez. CI da candidata de Fornecedores #613 ainda em execução.
+
 ## Nuvem — pacote geral executado com Node 22
 
 - API compilada de `68ff023e` carregou e iniciou com Node `22.23.5` em teste de loopback. `/health` 200 e `/ready` 503, conforme o contrato do teste sem banco. A primeira checagem esperava 200 indevidamente. O HD Externo ainda precisa validar o bootstrap com banco e Auth de HML.
