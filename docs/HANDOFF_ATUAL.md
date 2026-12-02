@@ -1,3 +1,8 @@
+## Expedição — regressão no SHA integrado
+
+- Nuvem executou em `81ee19c1` 59 testes de regras, fluxos e contratos de interface e oito testes com PGlite. Passaram navegação pelo menu, despacho parcial e idempotente, devolução, auditoria, controle por contexto e retorno transacional quando o estoque falha.
+- HD Externo mantém o ensaio autenticado de múltiplas entregas em CPA e 3Z no clone do artefato `15602717175`. A integração ainda registra o recebimento em `d98bd46b`.
+
 ## Pacote geral — recebimento no clone privado
 
 - O recibo `d98bd46b` da integração confirma que o HD Externo recebeu o artefato `15602717175`, conferiu os 2.241 arquivos e extraiu API e web na VM privada. A contraprova autenticada de Cadastros e a leitura dos 789 Fornecedores já conciliados ficam com o HD Externo.
