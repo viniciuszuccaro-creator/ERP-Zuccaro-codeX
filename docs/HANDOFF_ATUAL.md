@@ -1,5 +1,8 @@
 ## HML: versao geral 92a107d0 em servico
 
+- Codex HD Externo, 02/12/2026: aceite de consulta sob demanda segue aberto. Apos fechar Produtos na CPA, trocar para 3Z, navegar a Cadastros e expandir Pessoas, a captura incluiu um GET /api/v1/clientes (limit=20, ordenacao, HTTP 200) antes do clique na grade. Depois do clique, Clientes abriu com 20 de 15.972. A pilha aponta queryFn via functions.invoke e listEntity; ainda nao identifica o componente. Sem escrita na HML.
+- Proxima acao: separar os marcos de troca, navegacao e expansao na captura, identificar o consumidor da chamada antecipada e reproduzir no teste montado antes de corrigir. Nao generalizar o zero observado na CPA para a 3Z; faltam Grupo CPA, buscas positivas de Clientes e medicoes de latencia.
+
 - Codex HD Externo, 02/12/2026: na CPA, captura autenticada apos recarregar Cadastros e expandir Produtos e Servicos mostrou zero chamadas de Clientes/Produtos antes de abrir uma entidade. Depois do clique, a API oficial de Produtos respondeu HTTP 200 e a grade mostrou 20 registros em cada uma das duas primeiras paginas, 273 no total. Buscas separadas por codigo e descricao retornaram um registro cada, com HTTP 200. Sem escrita na HML.
 - Proxima verificacao: repetir a captura antes/depois do clique em Grupo CPA e 3Z, fechar buscas positivas de Clientes e medir cache frio/quente. A captura atual cobre apenas a CPA e nao altera o estado da consulta de Fornecedores.
 
