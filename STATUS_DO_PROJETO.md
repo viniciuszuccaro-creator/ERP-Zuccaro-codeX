@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
+
 - **Expedição #625:** Nuvem reproduziu o build de `574771aa` em checkout Linux novo (Node 24.22.3/npm 11.19.1), com `npm ci` na raiz e `npm ci --prefix server`. O empacotador `--validation --expedicao-fracionada` passou sem modificar dependências; os 2.240 arquivos coincidem com o manifesto do tar original por `filesSha256=f3b6b06a24c9de60e278166a65f628dc9f301e4176e616e6d6f275374f856842`. HD Externo pode reproduzir por esse caminho se o tar original não chegar. Registrar hash do próprio tar e executar o aceite no clone. A causa da instalação reaproveitada na VM não foi isolada.
 
 - Nuvem montou em Chromium o `VisualizadorProdutos`, componente aberto pelo cartão. Na base sem #620, a sonda falhou por ausência da coluna Unidade. Em `e2c4334e`, exibiu Unidade/KG, Classificação/CL-001 e código literal 001 com respostas HTTP sintéticas; paginação e troca CPA → 3Z também passaram. O ensaio isolado da janela não substitui login real na rota completa.
