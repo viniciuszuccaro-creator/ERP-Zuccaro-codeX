@@ -47,11 +47,16 @@ export function fileManifest(root) {
   return files;
 }
 
-export async function packageRuntime(destination, { validation = false, fornecedorRead = !validation } = {}) {
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
   const sha = command('git', ['rev-parse', 'HEAD']);
+  assert.ok(!fornecedorRead || validation, 'FORNECEDOR_READ_FLAG_REQUIRES_VALIDATION');
+  // As opções do pacote oficial são determinadas pelo commit publicado.
+  const enableFornecedorRead = validation ? fornecedorRead : command('git', [
+    'show', '-s', '--format=%(trailers:key=HML-Fornecedor-Read,valueonly,unfold)', sha,
+  ]) === 'required';
   const before = command('git', ['status', '--porcelain']);
   const branch = command('git', ['branch', '--show-current']);
   assert.ok(branch.startsWith('codex/'), 'EXISTING_CODEX_BRANCH_REQUIRED');
@@ -67,7 +72,7 @@ export async function packageRuntime(destination, { validation = false, forneced
     for (const key of Object.keys(process.env)) if (/^(VITE_|BASE44_)/.test(key)) delete process.env[key];
     Object.assign(process.env, { VITE_ERP_BACKEND: 'http', VITE_ERP_HTTP_CLIENTE_360: 'true',
       VITE_ERP_HTTP_PRODUTO: 'true', VITE_ERP_API_SAME_ORIGIN: 'true', VITE_ERP_API_BASE_URL: '' });
-    if (fornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
+    if (enableFornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
     const { build } = await import('vite');
     // Keep the canonical plugins/config, but never load a local .env into public assets.
     await build({ root: repository, envDir: false, mode: 'production' });
@@ -80,7 +85,7 @@ export async function packageRuntime(destination, { validation = false, forneced
   fs.cpSync(path.join(repository, 'server/dist'), path.join(api, 'dist'), { recursive: true });
   fs.copyFileSync(path.join(repository, 'server/package.json'), path.join(api, 'package.json'));
   fs.copyFileSync(path.join(repository, 'scripts/vps/hml-bootstrap.mjs'), path.join(api, 'hml-bootstrap.mjs'));
-  if (fornecedorRead) fs.writeFileSync(path.join(api, 'fornecedor-read.json'), JSON.stringify({ sha }));
+  if (enableFornecedorRead) fs.writeFileSync(path.join(api, 'fornecedor-read.json'), JSON.stringify({ sha }));
   for (const dependency of dependencies) {
     fs.cpSync(dependency.folder, path.join(api, dependency.key), { recursive: true });
   }
@@ -88,13 +93,13 @@ export async function packageRuntime(destination, { validation = false, forneced
   const marker = path.join(destination, 'web/.well-known'); fs.mkdirSync(marker);
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
-    dataInBuild: false, apiSha: sha, webSha: sha, ...(fornecedorRead ? { fornecedorRead: true } : {}) }));
+    dataInBuild: false, apiSha: sha, webSha: sha, ...(enableFornecedorRead ? { fornecedorRead: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
     node: process.version, dependencies: dependencies.map(({ key, version }) => ({ key, version })),
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
-    ...(fornecedorRead ? { fornecedorRead: true } : {}),
+    ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
     databaseOrSecretsIncluded: false, migrationsExecuted: false };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
