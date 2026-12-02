@@ -1,3 +1,8 @@
+## Nuvem — abertura de Cadastros na versão geral
+
+- A árvore de `42c1746e` passou na mesma prova Chromium usada em `72df3aec`: zero consultas de lista e contagem antes da seleção no cenário sintético. O resultado confirma que esse comportamento já existe na versão geral e deve ser preservado na integração dos patches.
+- A primeira abertura sintética registrou 96,8 ms no menu e 56,1 ms na sondagem da página. A comparação de cache frio/quente e rota autenticada segue com o HD Externo. A web HML ainda serve `73a38f00`, sem recibo de `42c1746e`.
+
 ## Nuvem — pacote oficial verificado integralmente
 
 - Artefato `15531725732` baixado pelo conector GitHub. Digest do ZIP confirmado e SHA-256 do tar conferido: `fff3f8d81037d1cd7c5ded4851a26abb30ea9b178b7e8b4d1da6809c0318c3c5`. Arquivos internos conferidos contra o manifesto e marcador confirma API/web `42c1746e`.
