@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, 'cursor/**', 'codex/**']
   pull_request:
+  workflow_dispatch:
 
 jobs:
   a1-native-runtime:
@@ -241,7 +242,7 @@ jobs:
 
   hml-runtime-package:
     # Packaging only. Deployment still requires the private HML gates.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/casa-fechamento-hml-20261114'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/codex/casa-fechamento-hml-20261114'
     needs: [a1-native-runtime, frontend, backend, expedicao-comercial-compose]
     runs-on: ubuntu-24.04
     permissions:
@@ -271,7 +272,7 @@ jobs:
             echo "::error::PACKAGE_CHECKOUT_NOT_CLEAN"
             exit 1
           fi
-          if git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | grep -Eq '^(base44/|src/|tests/|server/(src/|tests/|package[^/]*json$|tsconfig)|scripts/vps/(hml-bootstrap|package-hml-runtime)\.mjs$|package[^/]*json$|vite\.config|\.github/workflows/erp-runtime-ci\.yml$)'; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | grep -Eq '^(base44/|src/|tests/|server/(src/|tests/|package[^/]*json$|tsconfig)|scripts/vps/(hml-bootstrap|package-hml-runtime)\.mjs$|package[^/]*json$|vite\.config|\.github/workflows/erp-runtime-ci\.yml$)'; then
             echo 'required=true' >> "$GITHUB_OUTPUT"
           else
             echo 'required=false' >> "$GITHUB_OUTPUT"
