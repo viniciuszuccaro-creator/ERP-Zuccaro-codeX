@@ -1,3 +1,8 @@
+## Baixas históricas — comando de prévia validado em PostgreSQL 16
+
+- Nuvem executou o comando da PR #626 em `2fbc5915` com manifesto sintético, login restrito e cliente oficial compilado. O retorno foi 1 processado, 0 existentes e 1 pendente. O comando rejeitou OID de esquema e hash de manifesto divergentes.
+- A segunda tentativa do run `46899611020` passou em `7d7209ac`. CI do SHA com o comando ainda em andamento. HD Externo comprovou em `4cce507e` os 789 mestres de Fornecedores iguais ao backup por contagem e checksum. A prova é dessa tabela. Faltam validação atual do backup completo e autorização para escrita na HML.
+
 ## Comercial e Expedição — suíte de composição completa
 
 - Nuvem executou os seis testes de composição no SHA `6ee94802` da PR #625, incluindo o percurso com PostgreSQL 16 descartável e o caso concorrente de fracionamento. Passaram Cliente, Orçamento, Pedido, Expedição, rollback, reenvio, devolução e cancelamento com dados sintéticos.
