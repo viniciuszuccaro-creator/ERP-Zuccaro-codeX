@@ -1,3 +1,8 @@
+## Nuvem — pacote interrompido por avanço da integração
+
+- `46856659551`: os quatro checks de `e051e82b` passaram. O empacotamento recusou o HEAD `68ff023e` com `PACKAGE_SHA_MISMATCH`. O novo HEAD acrescenta o recibo de backup pós-Fornecedores restaurado e arquivado pelo HD Externo (38 tabelas e 789 Fornecedores); HML ainda em `73a38f00`.
+- PR #616, `6fbffe05`, propõe solicitação manual do pacote no HEAD da integração, mantendo CI e a guarda de SHA. O disparo manual depende do registro do workflow na branch padrão do GitHub. A Nuvem verifica o CI e a entrega; o HD Externo mantém o deploy e o aceite.
+
 ## Nuvem — dependência do kit Base44 e CI
 
 - O único KitProduto histórico tem um item cujo Produto não consta nos 828 registros do export parcial. Dossiê registra a rota e a pendência de vínculo no catálogo oficial. HD Externo confere Produto, unidade e Empresa proprietária antes de propor carga.
