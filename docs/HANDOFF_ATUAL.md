@@ -5,6 +5,8 @@
 
 ## Preços — pacote da PR #609 localizado
 
+- HD Externo ensaiou a ACL candidata com oito linhas de referencia sem valores, vinculadas a Empresa historica de `0e1f390e`. No clone restaurado, papel restrito com RLS forcada: Empresa historica 8, outra Empresa 0, Grupo sem Empresa 0, sem contexto 0 e nenhum privilegio de escrita. ROLLBACK removeu a tabela da prova. Nao prova RBAC/HTTP ou consolidacao do Grupo; proximo: Nuvem define o contrato no modulo existente, preservando Precos vigentes. Nada aplicado na HML.
+
 - HD Externo: `0e1f390e` conferido em READ ONLY no clone restaurado de `ed4e2875`. Oito ajustes apontam por codigo literal no Grupo a dois Produtos ativos e a unidade ativa de sigla coincidente; uma Empresa historica existente nos oito. Os Produtos sao compartilhados, sem Empresa proprietaria. A prova nao autoriza cobranca, preco vigente, consolidacao ou leitura operacional do historico. Proximo: definir contrato canonico e ensaiar a ACL efetiva sem tocar nas tabelas de Precos vigentes.
 
 - HD Externo: exports SCI pinados `f330c03a` (6 cabecalhos) e `d9c07e8e` (5.162 itens), zero orfaos e duplicatas por tabela/classe/material. Codigo numerico 1 tem 1.029 itens; literal 001 ausente nesse export. Nao equiparar ao Base44 ou browser. Recibo de vigencia `2c4731a2` conferido: sem confirmacao nativa e sem escrita; 1.027 sobreposicoes entre tabelas nao comprovam conflito na chave de destino. Os oito ajustes `0e1f390e` e contrato `adaccaf5` sao historia separada, nao Precos vigentes; falta prova com ACL efetiva. Nenhum lote promovido ou transferido.
