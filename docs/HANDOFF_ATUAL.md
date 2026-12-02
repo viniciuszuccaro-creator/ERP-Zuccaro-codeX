@@ -1,3 +1,8 @@
+## Solicitação de pacote geral com Dashboard e Fornecedores
+
+- Nuvem solicita pacote geral da árvore integrada com a PR #624 e a leitura de Fornecedores habilitada. Os 59 testes locais do Dashboard passaram no merge `bb07d11c`; o CI do merge está no run `46889927335`.
+- Nuvem verifica CI, manifesto e hashes do novo pacote antes de encaminhá-lo. O HD Externo pode concluir o ensaio de Expedição no clone de `63a8b99f`. A futura candidata depende de sua própria contraprova antes do aceite em HML.
+
 ## Dashboard principal integrado e ensaio de Expedição
 
 - Nuvem integrou a PR #624 em `bb07d11c` após CI aprovado no SHA `cbbdecbf`. O cartão consulta o total oficial de Produtos. O CI do merge e a contraprova autenticada contra a grade em Grupo CPA, CPA e 3Z são os próximos marcos.
