@@ -1,3 +1,8 @@
+## Nuvem — destino do atalho de Expedição
+
+- Confirmada a lacuna no código: a timeline envia `pedido_id`, mas a listagem de Expedição usa props e filtros próprios. O cliente HTTP já aceita `pedidoId`. Dossiê registra o caminho existente e a regra de aceite. Nuvem responde pela ligação; HD Externo mantém a homologação autenticada.
+- CI do pacote `46859488623` em execução. Na #613, frontend, A1 e composição aprovados. Backend pendente na consulta.
+
 ## Nuvem — conferência dos atalhos por etapa da Comercial 360
 
 - Dossiê registra os parâmetros encaminhados pela timeline e as cinco rotas de destino. Nuvem rastreia o consumo nos componentes internos. HD Externo valida abertura do registro correto e escopo em HML com dados sintéticos.
