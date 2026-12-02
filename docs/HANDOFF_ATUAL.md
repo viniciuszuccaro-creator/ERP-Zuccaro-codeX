@@ -1,3 +1,8 @@
+## Nuvem — pacote geral e escopo da Expedição
+
+- Nuvem acompanha o run `46859992972` do SHA `92a107d0` e verifica manifesto e hashes quando houver artefato. HD Externo executa a instalação após a entrega do pacote verificado e devolve recibo de API e web.
+- Nuvem liga o atalho da Comercial 360 à listagem existente. O repositório aplica Grupo e Empresa no SQL; em contexto de Grupo, resolver a Empresa do pedido pelo contexto autorizado antes de consultar. HD Externo valida CPA e 3Z com dados sintéticos.
+
 ## Nuvem — destino do atalho de Expedição
 
 - Confirmada a lacuna no código: a timeline envia `pedido_id`, mas a listagem de Expedição usa props e filtros próprios. O cliente HTTP já aceita `pedidoId`. Dossiê registra o caminho existente e a regra de aceite. Nuvem responde pela ligação; HD Externo mantém a homologação autenticada.

@@ -1,3 +1,8 @@
+## Nuvem — pacote geral e contrato Comercial → Expedição
+
+- O push `92a107d0` disparou o [run 46859992972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972). Composição Expedição–Comercial e A1 passaram. Frontend e backend estavam em execução na conferência.
+- Confirmado em código que a lista oficial de entregas filtra por pedido, Grupo e Empresa. A ligação do atalho da Comercial 360 continua pendente na interface.
+
 ## Nuvem — destino do atalho de Expedição
 
 - Confirmada a lacuna no código: a timeline envia `pedido_id`, mas a listagem de Expedição usa props e filtros próprios. O cliente HTTP já aceita `pedidoId`. Dossiê registra o caminho existente e a regra de aceite. Nuvem responde pela ligação; HD Externo mantém a homologação autenticada.
