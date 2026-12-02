@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- Nuvem reconfirmou após a chegada do tar: API e web ainda em `1936c057`, health OK. Para o recibo de `787ebae3`, conferir também o marcador da API `fornecedor-read.json` com o mesmo SHA. O bootstrap deriva dele `ENABLE_FORNECEDOR_HTTP_READ_ONLY`; o marcador público da web, sozinho, não comprova o modo efetivo da API. A prova autenticada de leitura segue com o HD Externo.
+
 - HD Externo transferiu o tar `787ebae3` para a entrada privada da VPS: 4.151.845 bytes, SHA `8c4b84c6c212ac5982f46025591a61439e9f66ee3c7e58a46c61817a2cab3d36` conferido no destino e gzip legivel. Folga 26.168.610.816 bytes. Somente staging privado, sem trocar API/web. Roteiro de aceite exige sessao com CPA e 3Z, e retorno `1936c057` revalidado no ato.
 
 - HD Externo repetiu o job de empacotamento do run `46910869782`: job `143570889047` aprovado, artefato `15624160426` baixado no D:. ZIP 4.484.424 bytes SHA `02041bda7e9963be08ff8f4efde714a5c1a8eda38b91aaa9df30d0cada066af9`; tar 4.151.845 bytes SHA `8c4b84c6c212ac5982f46025591a61439e9f66ee3c7e58a46c61817a2cab3d36`; manifesto SHA `f9ce45475f55b43b9d9aad56ebd1e3e980ad446d33b53091d029e5c1c3bc0dd8`. 2.241 arquivos conferidos, API/web `787ebae3`, `fornecedorRead:true`, sem migracoes executadas ou dados/segredos no build.
