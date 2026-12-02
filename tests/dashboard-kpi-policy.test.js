@@ -14,6 +14,7 @@ import {
   computeRealtimeKpisFromStores,
   isCappedListUnreliable,
   resolveDashboardCount,
+  resolveDashboardReportFiltersFromSearch,
   resolveRealtimeDashboardScope,
   resolveMetaOperacional,
   DASHBOARD_LIST_SOFT_LIMIT,
@@ -227,4 +228,11 @@ test('telas existentes usam policy e abandonam mock de vendas', async () => {
   assert.doesNotMatch(painel, /entregasDia:\s*20/);
   assert.doesNotMatch(painel, /queryKey:\s*\['pedidos'\]/);
   assert.match(hook, /computeDashboardDerivedKpis/);
+});
+
+test('Filtros enviados pelo Dashboard descartam datas inexistentes e preservam o dia bissexto', () => {
+  const filtros = resolveDashboardReportFiltersFromSearch('?data_inicio=2026-02-30&data_fim=2028-02-29');
+  assert.equal(filtros.data_inicio, null);
+  assert.equal(filtros.data_fim, '2028-02-29');
+  assert.equal(resolveDashboardReportFiltersFromSearch('?data_fim=2026-13-01').data_fim, null);
 });
