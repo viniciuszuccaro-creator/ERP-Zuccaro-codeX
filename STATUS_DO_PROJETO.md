@@ -1,3 +1,9 @@
+## Nuvem — CI de 63a8b99f e versão servida
+
+- Run `46880649730`: frontend, backend, A1 e Expedição/Comercial passaram no SHA `63a8b99fb6216fa0253ae14cbe2ebfed7f7f4107`. Empacotamento em execução. Nuvem verifica o artefato e os hashes antes do encaminhamento.
+- HML pronta com banco OK e API/web em `1936c057`, confirmadas por `/ready` e `/.well-known/erp-version.json`. HD Externo responde pela contraprova autenticada em clone nos dois caminhos de troca de contexto. O aceite de Cadastros permanece pendente.
+- PR #622 `fb16b781`: CI aprovado para o ensaio das 12.514 baixas históricas. HD Externo confere manifesto privado e vínculos em clone. Nuvem responde pelo executor de HML, ainda pendente. A fila canônica permanece sem novos lotes liberados para escrita.
+
 ## Nuvem — verificação da linhagem e do clone de Preços
 
 - PR #623: na história real da integração, o verificador aceitou `b6b3917a` com avanço documental até `63a8b99f`. Rejeitou `eda2504a`, com diferença de runtime, e o SHA da própria PR, fora da linhagem publicada. CI da PR pendente.
