@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- HD Externo executou apenas a leitura de marcador do bootstrap embalado no tar `787ebae3`, em container efemero sem rede e sem banco. SHA correto habilitou leitura; SHA divergente foi rejeitado; pacote `1936c057` sem marcador manteve a leitura desativada. Prova de configuracao de ida/retorno, nao de inicio de API nem de login. Sem troca na HML.
+
 - HD Externo conferiu `api/fornecedor-read.json` no tar `787ebae3`, SHA exato. No clone sem rede restaurado de `ed4e2875`, o servico compilado desse tar, com RBAC PostgreSQL e papel restrito, paginou 789 IDs identicos e sem duplicatas em Grupo, CPA e 3Z; busca por codigo e nome e detalhe passaram nos tres. Papel do clone restaurado a NOLOGIN e container desligado. Prova de servico/banco, nao de login ou UI. Nenhuma troca na HML.
 
 - Precheck HD Externo para `787ebae3`: backup restaurado `ed4e2875`, SHA e tamanho iguais no HD/VPS e ACK externo conferido. Snapshot canonico READ ONLY: inventario 38/38 e conteudo identico, zero divergencias. Tar de retorno `1936c057` SHA `8a0555edece252ee5cad71a0ec090783ca65de96bbaf9cfc8a6ad8e16a0f2c44` conferido. Health OK e marcador API/web ainda em `1936c057`. Sessao de aceite CPA/3Z segue pendente; nenhuma troca ou escrita.
