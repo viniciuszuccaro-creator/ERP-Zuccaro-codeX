@@ -484,7 +484,7 @@ function ComercialContent() {
         : canViewComercial(m.sectionKey || m.title);
     });
 
-   const handleModuleClick = async (module) => {
+   const handleModuleClick = (module) => {
     // Proposta visual: só Central de Vendas360° (hospeda orçamentos sintéticos). Demais = operacional.
     if (propostaIntegrada) {
       const isCentral = /central\s*de\s*vendas|vendas360/i.test(String(module.title || ''))
@@ -506,13 +506,11 @@ function ComercialContent() {
       toast.error('Sem permissao para visualizar esta area do Comercial.');
       return;
     }
-    const clientes = module.sectionKey === 'Notas Fiscais' ? await loadClientes() : null;
-    if (module.sectionKey === 'Notas Fiscais' && !clientes) return;
     React.startTransition(() => {
       auditComercial('comercial_modulo_aberto', { modulo: module.title, sectionKey: module.sectionKey || module.title, entidade: 'Secao', descricao: `Abrir secao: ${module.title}` }, true);
       openWindow(
         module.component,
-        { ...(module.props || {}), ...(clientes ? { clientes } : {}), windowMode: true, ...(propostaIntegrada ? { proposalMode: true } : {}) },
+        { ...(module.props || {}), windowMode: true, ...(propostaIntegrada ? { proposalMode: true } : {}) },
         {
           title: module.windowTitle,
           width: module.width,
