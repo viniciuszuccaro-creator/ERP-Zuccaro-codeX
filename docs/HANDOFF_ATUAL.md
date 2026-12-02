@@ -1,5 +1,6 @@
 ## Nuvem — Comercial 360 em Chromium no SHA da PR #617
 
+- PR #617 em `9c93972e`: frontend, composição e A1 aprovados no run `46861059443`. Backend em testes PostgreSQL na consulta. HML ainda em `73a38f00`, sem novo recibo na integração.
 - Em `9c93972e`, passaram os ensaios locais `mounted-cadastro-select-and-comercial360` e `pedido-titulos-http-mounted`. Cobrem seletor com resposta tardia, timeline de sete etapas, permissões e reabertura de pedido quitado após retomada do mesmo evento de baixa. Dados sintéticos e contrato simulado na interface.
 - Nuvem acompanha frontend e backend do run `46861059443`. HD Externo mantém a instalação única do pacote verificado `92a107d0`. API e web ainda serviam `73a38f00`. A prova local não substitui o fluxo autenticado CPA/3Z nem confirma o novo atalho em HML.
 
