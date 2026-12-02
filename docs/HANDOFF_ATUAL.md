@@ -1,3 +1,8 @@
+## Nuvem — ensaio conjunto das PRs #614 e #615
+
+- A combinação de `677a6b73` e `29a2df4e` aplicou sem conflito sobre `42c1746e`. Quatro testes locais em Chromium passaram: abertura de Cadastros sem consultas de lista antes da seleção e grades de Fornecedor, Produto e Cliente. Confirmada a permanência na página 2 sem alteração de busca e a volta à página 1 após aplicar novo filtro.
+- A Nuvem acompanha o CI da #615 (run `46853236071`). O ensaio usa sessão sintética. Instalação e homologação autenticada seguem com HD Externo.
+
 ## Nuvem — regressão de paginação reproduzida
 
 - PR #615, `29a2df4e`: no código de `42c1746e`, a prova Chromium reproduziu o retorno à primeira página de Clientes sem alteração de busca. Com a correção, três grades passaram. A causa reproduzida é compatível com o rastro da PR #601. Nuvem acompanha CI e mantém a PR #614 para o cenário de busca alterada.
