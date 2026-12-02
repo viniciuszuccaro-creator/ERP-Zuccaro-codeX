@@ -1,3 +1,9 @@
+## Baixas históricas — ensaio integral e PR do executor
+
+- HD Externo comprovou carga das 10.104 baixas com ACL mínima em cópia descartável, rollback de auditoria, retomada, reversão e revogação da janela no recibo `461babff`.
+- Nuvem abriu a PR #626 em `a999784b`. Nove testes locais passaram. Faltam empacotamento operacional, política de auditoria real e procedimento de fechamento recuperável. HD Externo opera o clone e a HML, condicionada ao backup validado e à aprovação da escrita.
+- Checks da PR #625 passaram em `33f5f1ca`. A contraprova da interface em clone segue pendente.
+
 ## Baixas históricas — aplicação e retorno em PostgreSQL 16 isolado
 
 - Nuvem executou `2e485a0a` com os SQLs de `890db599`, um manifesto sintético, papel de banco restrito e identidade física real. Falha injetada na auditoria reverteu a inserção. Aplicação, repetição, arquivamento e repetição da reversão passaram. O fechamento revogou acesso e bloqueou nova execução.
