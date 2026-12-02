@@ -3,6 +3,11 @@
 - Nuvem executou três regressões no HEAD `906072e4`: consulta de Clientes sob demanda em Comercial com descarte de resposta tardia, troca de Empresa sem prefetch de Cadastros Gerais e escopo de Grupo Empresarial. Três aprovadas, zero puladas. O caso de Comercial cobre a origem dos GETs antecipados identificada em `Comercial.jsx`.
 - HD Externo mantém o aceite com login real. Registrar API/web e SHA servido, separar a troca iniciada em Comercial da iniciada em Cadastros e marcar os GETs por etapa até abrir Clientes ou Produtos. O aceite ainda deve cobrir busca por nome e código, página 2 com busca pendente, respostas tardias e tempos em cache frio e quente.
 
+## Baixas historicas: previa somente leitura confirmada na HML
+
+- HD Externo executou o preflight do SHA `7b7e850c` com o principal efetivo, pin privado e manifesto `e9af1359` em container efemero sem rede e com montagens somente leitura. Resultado: 9.963 e 141 pendentes por empresa, zero existentes. O preflight abriu transacoes somente leitura e nao aplicou DDL, grants ou carga.
+- Proximo: aguardar aprovacao especifica do manifesto `e9af1359` e delta `20f7f96f`, revalidar o backup restaurado no ato e executar apenas o historico autorizado. Sem pagamento, saldo, deploy ou operacional.
+
 ## Baixas historicas: CLI de escrita ensaiado com manifesto real
 
 - HD Externo reproduziu o SHA `7b7e850c` no clone sem rede (tar local dos oito arquivos SHA-256 `7d6dc5dcddb5c10763a653ce55c6d495c192542d08aa6c96585e68d5b1329d1c`, distinto do tar da Nuvem). Com papel restrito, pin e aprovacoes sinteticas exclusivas do clone, SQL pinado abriu/fechou a janela. CLI aplicou 9.963/141 e reverteu 9.963/141; ambas as repeticoes alteraram zero. Acrescentou 11+11 eventos de auditoria com a policy restaurada. Ao fechar: 10.104 arquivadas, zero ativas, 789 fornecedores, nenhum privilegio da janela. Tres tabelas financeiras comparadas coincidiram em contagem e checksum com a base anterior ao ensaio. Clone desligado.
