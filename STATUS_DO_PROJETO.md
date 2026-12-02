@@ -1,3 +1,8 @@
+## Baixas históricas — prévia privada conciliada
+
+- Recibo `e4572b78`: HD Externo executou o CLI de `2fbc5915` com o manifesto `e9af1359` no clone isolado. Resultado: 9.963 e 141 pendentes por Empresa, zero existentes, tabela histórica vazia após a prévia e 789 Fornecedores preservados. A ACL de ensaio foi revogada.
+- O artefato de dois scripts do HD Externo tem hash próprio, distinto do tar completo da Nuvem. Nuvem responde pelo executor de escrita. HD Externo revalida o backup e mantém a execução privada. Nenhuma escrita na HML.
+
 ## Baixas históricas — comando de prévia validado em PostgreSQL 16
 
 - Nuvem executou o comando da PR #626 em `2fbc5915` com manifesto sintético, login restrito e cliente oficial compilado. O retorno foi 1 processado, 0 existentes e 1 pendente. O comando rejeitou OID de esquema e hash de manifesto divergentes.
