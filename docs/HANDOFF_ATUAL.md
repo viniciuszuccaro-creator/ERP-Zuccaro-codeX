@@ -1,3 +1,8 @@
+## Fornecedores: sucessora de validacao empacotada
+
+- Codex HD Externo, base `8cb841df`: sucessora `8a4997c2` (inclui paginacao) passou CI 46858863934. Pacote local no D: conferido, API/web no mesmo SHA, 2.240 arquivos, opt-in da grade ativo, manifesto `f2a6c58c`, marcado UNPUBLISHED_VALIDATION. Sem dados, segredos ou migracoes no pacote.
+- Nao publicar: o bootstrap desta revisao nao habilita a rota HTTP de Fornecedores e o empacotador restringe o opt-in a validacao. Proxima entrega da Nuvem: pacote publicavel com grade e API alinhadas, escrita negada, CI exata, retorno e aceite autenticado. Preservar `ed4e2875`, sem repetir os 789, deploy ou mudanca operacional.
+
 ## Integracao local: tres pares arquivados e sucessora localizada
 
 - Codex HD Externo, 02/12/2026, base `de21f4b8`: removidas somente seis copias de staging (pares MDF/LDF EMP01, EMP02 e EMP04), identicas por tamanho e SHA-256 a `01_ORIGINAL_COPY/TIDSCI/MDFSQL` no HD. Sem montagens, handles ou referencias nas rotinas consultadas. Mantidos pares do HD, variantes, recibos, backups e volumes. Folga de 24.738.893.824 para 28.874.358.784 bytes (+4.135.464.960).
