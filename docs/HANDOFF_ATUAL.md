@@ -1,3 +1,8 @@
+## Nuvem — teste completo de Produtos de Revenda e troca de Empresa
+
+- Em árvore local `42bbb31a`, com PRs #619 e #620, o cenário original de `11c22887` passou em Chromium sem ajustes ao arquivo de teste. Confirmou carregamento de contexto, Unidade e Classificação, indisponibilidade, paginação, busca, lista vazia e descarte da resposta atrasada de CPA após a troca para 3Z. HTTP local com dados sintéticos. PRs prontas para revisão.
+- HD Externo mantém a validação autenticada. HML ainda em `92a107d0`; pacote de Expedição `7ac2dd2c` em CI.
+
 ## Nuvem — colunas oficiais de Produtos
 
 - PR #620, `4068f692`: o catálogo HTTP usa `GET /api/v1/produtos?catalogo=true`; o serviço devolve as linhas paginadas do repositório, que mapeia `unidade_medida` e `grupo_legado`. A janela existente passa a exibir Unidade, Classificação e a indicação de campos indisponíveis. ESLint e três ensaios montados de grades passaram. Ainda falta validar o recorte visual e a sessão autenticada.
