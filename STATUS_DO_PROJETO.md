@@ -1,3 +1,8 @@
+## Nuvem — menu do DOCX V22 comparado com a integração
+
+- Dossiê mapeia o menu visível no DOCX às rotas e seções de `e051e82b`. Comercial 360 está sob Comercial, Clientes sob Cadastros com consulta no Cliente 360, e Canais Realtime sob Comercial. Equivalência de ações e acesso ainda depende de prova autenticada.
+- CI `46856659551`: A1 e composição aprovados, frontend e backend em execução. A HML web ainda informa `73a38f00` e o pacote anterior segue sem recibo.
+
 ## Nuvem — referência visual V22 do DOCX e CI
 
 - PNG do DOCX original conferido e indexado no dossiê. A etiqueta V22 é visível na Central de Vendas 360°. Data, URL e revisão de publicação ainda dependem do histórico Base44.

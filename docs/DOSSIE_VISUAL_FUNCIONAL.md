@@ -324,3 +324,17 @@ Nos nove pares com código repetido, quatro coincidem em todos os campos após e
 A busca literal nos três exports e dois snapshots, fora de Produto e Cliente, retornou zero referências aos 18 IDs e aos nove códigos em campos de código ou produto. O resultado se limita à cobertura dos arquivos. A conferência no destino e nos itens de Preços do recorte privado continua pendente.
 
 O export amplo de 04/05 contém seis títulos manuais Pendentes de duas Empresas. Valor e vencimento estão presentes em todos. Pedido, parcela, modalidade e evidência de recebimento estão em branco. Para apurar saldo, confrontar cada documento com o razão do destino por fonte, Empresa, corte e modalidade e verificar baixas, estornos e duplicidade.
+
+### Menu visível no DOCX V22 e rotas da integração
+
+Comparação com `src/Layout.jsx`, `src/pages/Comercial.jsx` e `CentralVendas360Shell.jsx` em `e051e82b`. O DOCX demonstra os rótulos e a composição da tela. As rotas abaixo vêm do código da integração.
+
+| Entrada no DOCX | Caminho encontrado na integração | Conferência em HML |
+| --- | --- | --- |
+| Dashboard | `/Dashboard`; existe também `/DashboardCorporativo` | Confrontar indicadores com Relatórios e catálogo no mesmo contexto. |
+| Central de Vendas 360° | `/Comercial`, seção Central de Vendas com `CentralVendas360Shell` | Abrir fila, detalhe e painel Cliente 360 na mesma sessão. |
+| Clientes | `/Cadastros`, seção de pessoas; Cliente 360 também no Comercial | Confirmar gestão do cadastro e consulta comercial pelo mesmo ID. |
+| CRM & Atendimentos | `/CRM` e `/HubAtendimento` | Conferir permissões e continuidade do atendimento entre as funções. |
+| Canais de Vendas | `/Comercial`, seção Canais Realtime instalada no código | Conferir se os canais, filtros e ações correspondem à referência do DOCX. |
+| Produção, Estoque, Compras e Expedição | `/Producao`, `/Estoque`, `/Compras`, `/Expedicao` | Abrir os registros da Empresa em cada etapa autorizada. |
+| Financeiro, Fiscal, Relatórios e Cadastros | `/Financeiro`, `/Fiscal`, `/Relatorios`, `/Cadastros` | Confirmar visibilidade, filtros da Empresa e consolidação autorizada. |
