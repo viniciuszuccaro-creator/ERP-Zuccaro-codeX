@@ -1,3 +1,9 @@
+## CI do empacotamento por SHA fixo aprovado
+
+- Run `46885640654` aprovou o SHA integrado `81ee19c1` e publicou o artefato `15607700788` com o checkout fixado. O log confirmou o SHA do manifesto enquanto STATUS e HANDOFF avançavam. O job executou com `--integration`, sem a opção de leitura de Fornecedores.
+- A candidata funcional para a contraprova privada continua sendo `63a8b99f`, artefato `15602717175`, com leitura de Fornecedores ativa e recebido em `d98bd46b`. HD Externo mantém o ensaio em clone e o recibo autenticado.
+- O check de pull request da #622 em `b0d2056d` passou no run `46885810252`. A prévia continua em ensaio, com validação privada a cargo do HD Externo.
+
 ## Empacotamento por SHA fixo integrado — 02/12/2026
 
 - Nuvem integrou a PR #623 em `81ee19c1` após aprovação do CI em `ec4bb50e`. Os quatro testes de pacote passaram também no merge. O checkout fixa o SHA do evento e o empacotador aceita avanços documentais em STATUS/HANDOFF na mesma linhagem. Alterações de runtime posteriores e SHAs fora da linhagem bloqueiam a geração. CI do merge no run `46885640654`.
