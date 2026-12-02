@@ -1,7 +1,7 @@
 ## Comercial — cartão de Preços sem consulta antecipada
 
 - Nuvem publicou a [PR #627](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/627), SHA `102a355a`. Comercial mantém o cartão Tabelas de Preço e o link para Cadastros Gerais. A consulta legada removida não tinha consumidor. Três testes locais passaram, incluindo a regressão que verifica o cartão, o link e a ausência da consulta. CI do novo SHA e aceite autenticado seguem pendentes.
-- Nuvem compôs os dois commits em clone sobre `caf96a30`, sem conflitos. O teste novo falhou na base pela chamada de `TabelaPreco` e passou após aplicar o recorte, junto com os dois testes focados existentes. CI do SHA `102a355a`: A1 aprovado na consulta. Aguardar os demais checks antes da integração.
+- Nuvem compôs os dois commits em clone sobre `caf96a30`, sem conflitos. O teste novo falhou na base pela chamada de `TabelaPreco` e passou após aplicar o recorte, junto com os dois testes focados existentes. A composição local `a10a2853` passou no lint dos dois arquivos alterados e no build web. CI da PR no SHA `102a355a`: A1 e composição aprovados, suítes frontend e backend em execução. Aguardar a conclusão antes da integração.
 - Após CI, Nuvem integra o recorte. HD Externo valida em clone a navegação até Cadastros e a ausência de leitura de preços ao abrir Comercial ou trocar de Empresa. A origem da tabela 001 segue como investigação separada.
 
 ## Revenda: referencias do catalogo de destino reconferidas
