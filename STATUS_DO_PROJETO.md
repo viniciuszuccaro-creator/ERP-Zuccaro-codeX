@@ -1,3 +1,8 @@
+## Nuvem — ensaio conjunto das próximas candidatas
+
+- Em árvore local sobre `2ce3e742`, combinadas PRs #618 (`d7cb9a0d`), #617 (`ec8bd10c`) e #613 (`c96d2b18`) sem conflitos. Passaram 25 testes locais de Cadastros em Chromium, Expedição, preservação e manifesto. Ensaio local sem publicação.
+- #617 concluiu com sucesso no run `46865275939`; o segundo run do mesmo SHA ainda aguardava repetição do frontend. #618 e #613 aguardam checks restantes. HML em `92a107d0`, último recibo autenticado `2ce3e742`.
+
 ## Nuvem — verificação Node 22 de Fornecedores e nova tentativa de Expedição
 
 - PR #613, `c96d2b18`: 10 testes HTTP e 11 testes de manifesto e preservação passaram com Node 22.23.5. Build local de validação conferiu os 2.241 arquivos, o mesmo SHA na API e na web e o modo de leitura. Hash do inventário `4ff02dce626861fc5658ff6d247bcd67f464e8ec058ac23be6e5a53d28aecdfd`. CI e pacote oficial ainda pendentes.
