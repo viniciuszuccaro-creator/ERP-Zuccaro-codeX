@@ -1,3 +1,8 @@
+## Comercial 360 — quitação pela API com PostgreSQL 16
+
+- Nuvem executou a composição canônica no SHA `81ee19c1` com PostgreSQL 16 descartável e login de banco restrito. A API bloqueou a baixa em Empresa diferente, aceitou baixa parcial, reconheceu reenvio como replay e retornou saldo zero em nova consulta de todos os títulos. O teste verificou auditoria sem eventos duplicados e rollback quando a gravação da auditoria falhou.
+- O ensaio usou dados sintéticos e autenticação de teste. A homologação em CPA e 3Z com sessão real segue pendente com o HD Externo.
+
 ## Comercial 360 — reabertura de título quitado
 
 - Nuvem validou em Chromium, no SHA `81ee19c1`, a regressão de baixa parcial em Pedido. A tela retomou o mesmo evento após falha simulada, reutilizou a chave de idempotência e reabriu o título quitado com saldo zero no teste de interface com HTTP simulado.
