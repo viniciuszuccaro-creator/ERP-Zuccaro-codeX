@@ -47,18 +47,23 @@ export function fileManifest(root) {
   return files;
 }
 
-export async function packageRuntime(destination, { validation = false } = {}) {
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
   const sha = command('git', ['rev-parse', 'HEAD']);
+  assert.ok(!fornecedorRead || validation, 'FORNECEDOR_READ_FLAG_REQUIRES_VALIDATION');
+  // As opções do pacote oficial são determinadas pelo commit publicado.
+  const enableFornecedorRead = validation ? fornecedorRead : command('git', [
+    'show', '-s', '--format=%(trailers:key=HML-Fornecedor-Read,valueonly,unfold)', sha,
+  ]) === 'required';
   const before = command('git', ['status', '--porcelain']);
   const branch = command('git', ['branch', '--show-current']);
   assert.ok(branch.startsWith('codex/'), 'EXISTING_CODEX_BRANCH_REQUIRED');
   const origin = command('git', ['remote', 'get-url', 'origin']);
   assert.match(origin, /^(?:https:\/\/(?:[^/@]+@)?github\.com\/|git@github\.com:)viniciuszuccaro-creator\/ERP-Zuccaro-codeX(?:\.git)?$/);
   const remote = command('git', ['ls-remote', '--refs', 'origin', `refs/heads/${branch}`]).split(/\s/)[0];
-  const published = before === '' && remote === sha;
+  const published = !validation && before === '' && remote === sha;
   assert.ok(validation || published, 'PUBLISHED_CLEAN_CHECKOUT_REQUIRED');
   const dependencies = runtimeDependencies(repository);
   command(process.execPath, [path.join(repository, 'server/node_modules/typescript/bin/tsc'), '-p', 'server/tsconfig.json']);
@@ -67,6 +72,7 @@ export async function packageRuntime(destination, { validation = false } = {}) {
     for (const key of Object.keys(process.env)) if (/^(VITE_|BASE44_)/.test(key)) delete process.env[key];
     Object.assign(process.env, { VITE_ERP_BACKEND: 'http', VITE_ERP_HTTP_CLIENTE_360: 'true',
       VITE_ERP_HTTP_PRODUTO: 'true', VITE_ERP_API_SAME_ORIGIN: 'true', VITE_ERP_API_BASE_URL: '' });
+    if (enableFornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
     const { build } = await import('vite');
     // Keep the canonical plugins/config, but never load a local .env into public assets.
     await build({ root: repository, envDir: false, mode: 'production' });
@@ -79,6 +85,7 @@ export async function packageRuntime(destination, { validation = false } = {}) {
   fs.cpSync(path.join(repository, 'server/dist'), path.join(api, 'dist'), { recursive: true });
   fs.copyFileSync(path.join(repository, 'server/package.json'), path.join(api, 'package.json'));
   fs.copyFileSync(path.join(repository, 'scripts/vps/hml-bootstrap.mjs'), path.join(api, 'hml-bootstrap.mjs'));
+  if (enableFornecedorRead) fs.writeFileSync(path.join(api, 'fornecedor-read.json'), JSON.stringify({ sha }));
   for (const dependency of dependencies) {
     fs.cpSync(dependency.folder, path.join(api, dependency.key), { recursive: true });
   }
@@ -86,12 +93,13 @@ export async function packageRuntime(destination, { validation = false } = {}) {
   const marker = path.join(destination, 'web/.well-known'); fs.mkdirSync(marker);
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
-    dataInBuild: false, apiSha: sha, webSha: sha }));
+    dataInBuild: false, apiSha: sha, webSha: sha, ...(enableFornecedorRead ? { fornecedorRead: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
     node: process.version, dependencies: dependencies.map(({ key, version }) => ({ key, version })),
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
+    ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
     databaseOrSecretsIncluded: false, migrationsExecuted: false };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
@@ -100,7 +108,11 @@ export async function packageRuntime(destination, { validation = false } = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  packageRuntime(process.argv[2], { validation: process.argv[3] === '--validation' }).catch(error => {
+  const flags = process.argv.slice(3);
+  packageRuntime(process.argv[2], {
+    validation: flags.includes('--validation'),
+    ...(flags.includes('--fornecedor-read') ? { fornecedorRead: true } : {}),
+  }).catch(error => {
     console.error(error.message); process.exitCode = 1;
   });
 }
