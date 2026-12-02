@@ -1,3 +1,8 @@
+## Nuvem — cópia verificada do artefato oficial
+
+- A Nuvem preservou uma cópia byte a byte do artefato oficial `15531725732` na área compartilhada, em `/workspace/shared/downloads/github-actions-artifact-15531725732.zip`. O SHA-256 da cópia confere com o digest do GitHub. O link do run segue como referência para o HD Externo se a área da Nuvem não estiver montada na Empresa.
+- A web HML ainda informa `73a38f00`. Instalação e aceite continuam pendentes. PR #614 em `677a6b73`: A1 e composição aprovados. Frontend e backend ainda pendentes no run `46851876441`.
+
 ## Nuvem — contratos de contexto de Cadastros
 
 - Branch da PR #614 (`677a6b73`): 57/57 testes locais de contexto, filtros e payloads, incluindo compatibilidade de campos de Grupo. CI `46851876441`: A1 e composição aprovados, frontend e backend em execução na consulta.
