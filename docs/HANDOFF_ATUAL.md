@@ -1,3 +1,8 @@
+## Nuvem — pacote oficial verificado integralmente
+
+- Artefato `15531725732` baixado pelo conector GitHub. Digest do ZIP confirmado e SHA-256 do tar conferido: `fff3f8d81037d1cd7c5ded4851a26abb30ea9b178b7e8b4d1da6809c0318c3c5`. Arquivos internos conferidos contra o manifesto e marcador confirma API/web `42c1746e`.
+- HD Externo executa a instalação pelo roteiro anterior. Web HML ainda informa `73a38f00`; recibo e aceite pendentes.
+
 ## Nuvem — classificação inicial de Contas a Receber Base44
 
 - O export amplo de 04/05 contém seis títulos distintos de duas Empresas, todos marcados como Pendentes, de origem manual, com valor e vencimento. Os seis estão sem pedido, parcela, modalidade de pagamento ou evidência de recebimento preenchidos. Classificação atual: pendência informada pela fonte, saldo em aberto ainda sem conciliação.
