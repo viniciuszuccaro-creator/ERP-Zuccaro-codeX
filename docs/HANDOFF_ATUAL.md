@@ -1,3 +1,8 @@
+## Cadastros — diagnóstico do seletor e da permissão
+
+- Nuvem revisou o código servido em `1936c057`. Em modo HTTP, `EmpresaSwitcher` usa as empresas ativas do Grupo na sessão oficial, vinculada ao mesmo ator e Grupo. O campo de busca filtra essa lista local. A proteção da página verifica a árvore de permissões da sessão e chama `entityGuard` somente quando a decisão local permite. Isso explica como distinguir a negativa local da negativa no servidor. A causa efetiva na sessão real ainda precisa de captura.
+- HD Externo, em novo login: registrar se ator e Grupo correspondem entre sessão e interface, quantas empresas a sessão oferece e quantas ficam elegíveis, se a árvore autoriza Cadastros/ver e se houve chamada e resposta de `entityGuard`. Guardar apenas decisões, contagens e status no recibo sanitizado. Se a tela abrir, retomar a captura de GETs nos dois percursos de troca. Nenhuma ampliação de acesso nesta etapa.
+
 ## Expedição — regressões no SHA do pacote
 
 - Nuvem reexecutou no SHA `574771aa` os testes de política de Entregas, fluxo operacional, erros HTTP, integração de telas e abertura pelo menu. 60 aprovados, zero falhas e zero pulados. O aceite autenticado da lista e contagem após salvar entrega fracionada permanece com o HD Externo.
