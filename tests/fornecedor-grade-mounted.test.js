@@ -68,6 +68,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
         next().click();
         await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
+        await new Promise(resolve=>setTimeout(resolve,450));
+        if(!root.textContent.includes('CPA-page-20')) throw Error('INITIAL_SEARCH_TIMER_RESET_PAGE');
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('3Z-page-0'));
         if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
