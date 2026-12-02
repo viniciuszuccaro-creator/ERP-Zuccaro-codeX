@@ -74,6 +74,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Documentação: a referência Base44 `2d8afca3` declara `/Documentacao` sob Sistema/ver no menu. A página tem Visão Geral, Padrões Técnicos, Cadastros e Roadmap. Os componentes da página usam conteúdo estático, sem consulta de dados de Grupo/Empresa; o material cita fluxos Base44 da época. O SHA HML `1936c057` não contém a página nem a entrada. HD Externo confirma o resultado da rota com login e perfil autorizado, distinguindo o retorno do HTML da SPA da montagem da página. Nuvem revisa o conteúdo e mantém o fluxo de Documentação separado do FAQ de atendimento.
+
 - Nuvem executou os 19 testes do serviço de Pedidos no SHA `f2892a0d`. Todos passaram, incluindo validação de filtros, totais ponderados do Grupo e descarte quando permissões ou Empresas autorizadas mudam. Essa prova cobre o contrato da API; falta consumi-lo nas três telas com o mesmo intervalo e conferir os totais em sessão autenticada.
 
 - Nuvem comparou os consumidores de Pedidos. Relatório por Origem usa uma lista limitada a 500, com datas inclusivas; o ranking de clientes descarta cancelados e pedidos sem nome de cliente. O trimestre do Corporativo começa dois meses antes do atual; o Dashboard principal usa o trimestre civil. Para o comparativo oficial, usar o mesmo intervalo explícito e a mesma regra de cancelamento nas três telas. Conferir quantidade e valor no resumo da API, preservando o ranking e os gráficos como recortes próprios. O aceite deve incluir mais de 500 pedidos, um cancelado, um sem nome de cliente e pedidos nas duas fronteiras do período.
