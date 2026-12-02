@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { PostgresPedidoRepository } from '../src/repositories/postgresPedidoRepository.ts';
@@ -74,6 +75,34 @@ test('Despacho registra cada entrega do Pedido no romaneio e preserva replay e e
     assert.deepEqual((await pg.query('SELECT entrega_id FROM expedicao_pedido_eventos ORDER BY entrega_id')).rows,
       [{ entrega_id: 'e1' }, { entrega_id: 'e2' }]);
     assert.equal((await pg.query('SELECT count(*)::int AS count FROM audit_logs')).rows[0].count, 2);
+  } finally {
+    await pg.close();
+  }
+});
+
+test('Candidata SQL permite duas entregas e mantém vínculo, idempotência e entrega avulsa', async () => {
+  const pg = new PGlite();
+  try {
+    await pg.exec(`
+      CREATE SCHEMA trial;
+      SET search_path TO trial, pg_catalog;
+      CREATE TABLE pedidos (id text, group_id text, empresa_id text, UNIQUE(id, group_id, empresa_id));
+      CREATE TABLE entregas (
+        pedido_id text, group_id text, empresa_id text, idempotency_key text,
+        UNIQUE (empresa_id, pedido_id), UNIQUE (empresa_id, idempotency_key)
+      );
+      INSERT INTO pedidos VALUES ('p1', 'g1', 'cpa');
+      INSERT INTO entregas VALUES ('p1', 'g1', 'cpa', 'e1');
+    `);
+    const second = "INSERT INTO entregas VALUES ('p1', 'g1', 'cpa', 'e2')";
+    await assert.rejects(pg.exec(second), { code: '23505' });
+    const sql = readFileSync(new URL('../schema-candidates/expedicao_entregas_por_pedido.sql', import.meta.url), 'utf8');
+    await pg.transaction(tx => tx.exec(sql));
+    await pg.exec(second);
+    await assert.rejects(pg.exec(second), { code: '23505' });
+    await assert.rejects(pg.exec("INSERT INTO entregas VALUES ('p1', 'g1', '3z', 'e3')"), { code: '23503' });
+    await assert.rejects(pg.exec("INSERT INTO entregas VALUES ('p1', 'g2', 'cpa', 'e3')"), { code: '23503' });
+    await pg.exec("INSERT INTO entregas VALUES (NULL, 'g1', 'cpa', 'avulsa')");
   } finally {
     await pg.close();
   }
