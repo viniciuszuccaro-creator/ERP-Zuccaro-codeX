@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { central360SessionKey, createHttpApiClient } from "@/api/httpApiClient";
+import { central360SessionKey, createHttpApiClient, isHttpApiError } from "@/api/httpApiClient";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { base44 } from "@/api/base44Client";
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -88,6 +88,8 @@ export default function Expedicao() {
     enabled: Boolean(pedidoId && !loadingPermissions && canViewEntrega && pedidoNoContexto),
   });
 
+  const erroEntregasDoPedido = entregaPedidoQuery.error;
+  const acessoEntregasRestrito = isHttpApiError(erroEntregasDoPedido) && erroEntregasDoPedido.status === 403;
   const entregasDoPedido = entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || [];
 
   const [comprovanteModal, setComprovanteModal] = React.useState(null);
@@ -555,7 +557,7 @@ export default function Expedicao() {
                 ) : !pedidoNoContexto ? (
                   <p role="status">Abra a Empresa responsável pelo pedido para consultar as entregas.</p>
                 ) : entregaPedidoQuery.isError && !entregasDoPedido.length ? (
-                  <p role="alert">{entregaPedidoQuery.error?.status === 403
+                  <p role="alert">{acessoEntregasRestrito
                     ? "Acesso às entregas restrito neste contexto."
                     : "Não foi possível consultar as entregas do pedido."}</p>
                 ) : entregaPedidoQuery.isPending ? (
