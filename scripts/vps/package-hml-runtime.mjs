@@ -53,7 +53,7 @@ export function isPublishedIntegrationSource(repo, sha, remoteHead) {
   if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(remoteHead)) return false;
   const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', sha, remoteHead], { cwd: repo });
   if (ancestor.status !== 0) return false;
-  const changes = command('git', ['diff', '--name-only', sha, remoteHead], repo);
+  const changes = command('git', ['diff', '--no-renames', '--name-only', sha, remoteHead], repo);
   return !changes || changes.split('\n').every(file =>
     file === 'STATUS_DO_PROJETO.md' || file === 'docs/HANDOFF_ATUAL.md');
 }

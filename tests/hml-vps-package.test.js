@@ -71,4 +71,9 @@ test('exact published source survives receipt commits but rejects later runtime 
   assert.equal(isPublishedIntegrationSource(root, source, receipt), true);
   assert.equal(isPublishedIntegrationSource(root, source, runtimeChange), false);
   assert.equal(isPublishedIntegrationSource(root, runtimeChange, receipt), false);
+  git('checkout', '--detach', source);
+  git('mv', 'app.js', 'STATUS_DO_PROJETO.md');
+  git('commit', '-qm', 'runtime renamed to receipt');
+  assert.equal(isPublishedIntegrationSource(root, source, git('rev-parse', 'HEAD')), false);
+
 }));
