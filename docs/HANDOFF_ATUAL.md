@@ -1,3 +1,9 @@
+## Empacotamento por SHA fixo integrado — 02/12/2026
+
+- Nuvem integrou a PR #623 em `81ee19c1` após aprovação do CI em `ec4bb50e`. Os quatro testes de pacote passaram também no merge. O checkout fixa o SHA do evento e o empacotador aceita avanços documentais em STATUS/HANDOFF na mesma linhagem. Alterações de runtime posteriores e SHAs fora da linhagem bloqueiam a geração. CI do merge no run `46885640654`.
+- O artefato `15602717175` de `63a8b99f` permanece a candidata para contraprova autenticada de Cadastros, sob responsabilidade do HD Externo. O merge alterou o procedimento de empacotamento e os testes.
+- PR #622, `d7e8ed2f`: CI aprovado para a prévia das baixas históricas. HD Externo confere manifesto e permissões em clone. Executor de HML permanece com a Nuvem.
+
 ## Pacote geral 63a8b99f verificado — 02/12/2026
 
 - Nuvem verificou o [artefato 15602717175](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46880649730/artifacts/15602717175), com CI aprovado no SHA `63a8b99fb6216fa0253ae14cbe2ebfed7f7f4107` para API e web. SHA-256 do ZIP `4860d5e8c7f8b6bfc5012c64a35586fb8f85b08b81a0dd4079eff3783bd0bdd3`. SHA-256 do tar `066788031398badea095cf390089c5e13b45a3bda88abbad94bca6534c94f612`. Manifesto e 2.241 arquivos conferidos; leitura de Fornecedores confirmada no manifesto e nos marcadores de API e web. Inclui Cadastros #621, Expedição #617 e Fornecedores #613.
