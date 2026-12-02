@@ -1,3 +1,8 @@
+## Nuvem — Comercial 360 em Chromium no SHA da PR #617
+
+- Em `9c93972e`, passaram os ensaios locais `mounted-cadastro-select-and-comercial360` e `pedido-titulos-http-mounted`. Cobrem seletor com resposta tardia, timeline de sete etapas, permissões e reabertura de pedido quitado após retomada do mesmo evento de baixa. Dados sintéticos e contrato simulado na interface.
+- Nuvem acompanha frontend e backend do run `46861059443`. HD Externo mantém a instalação única do pacote verificado `92a107d0`. API e web ainda serviam `73a38f00`. A prova local não substitui o fluxo autenticado CPA/3Z nem confirma o novo atalho em HML.
+
 ## Nuvem — Cadastros no código do pacote geral
 
 - Ensaios montados com Chromium no código de `92a107d0`: 4/4. A abertura mostrou zero consultas de lista e de contagem antes da escolha. Grades de Cliente, Produto e Fornecedor passaram os cenários de leitura HTTP paginada. O primeiro disparo das grades exigiu explicitar `CHROME_BIN=/usr/bin/chromium`.
