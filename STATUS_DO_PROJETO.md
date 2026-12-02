@@ -1,3 +1,8 @@
+## Nuvem — contraprova de carregamento da PR #601
+
+- Apliquei somente a alteração de debounce da #615 sobre `72df3aec` em checkout isolado. O arquivo Chromium original de Cadastros e Ações Rápidas passou em 3/3. Inclui os dois estados de carregamento que faltavam no ensaio sobre `42c1746e`, além de busca, paginação e descarte de resposta atrasada.
+- A prova identifica comportamento já presente em `72df3aec` para preservar na comparação dos patches privados. Nenhum patch privado foi presumido ou integrado nesta rodada. CI da #615 seguia em execução e a HML web informava `73a38f00`.
+
 ## Nuvem — prova montada da PR #601 na candidata combinada
 
 - Rodei o arquivo Chromium original de `11c22887` sobre a árvore conjunta `618e9c6c`, sem adicionar o arquivo à branch. Passou o cenário de rede HTTP que falhou no CI da #601: zero consultas iniciais, Clientes e Produtos por busca, página 2, reabertura e troca CPA → 3Z.
