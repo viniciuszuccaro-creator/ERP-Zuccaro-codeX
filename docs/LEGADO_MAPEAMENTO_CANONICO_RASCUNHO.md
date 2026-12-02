@@ -17,6 +17,12 @@ Os volumes abaixo vêm dos recibos do HD Externo no [HANDOFF da integração](ht
 
 Para cada carga, o HD Externo registra origem, data de corte, filtro, Empresa, SHA do manifesto e totais mutuamente exclusivos de já existente, criado, atualizado, ignorado por motivo e pendente. Nuvem verifica o fechamento contra o total de origem e os vínculos oficiais. Em replay, preservar códigos como texto e edições posteriores. Para novos códigos, reutilizar a sequência atômica do servidor.
 
+### Aplicação e conciliação do histórico de Fornecedores
+
+- HD Externo fixa o SHA do manifesto privado, origem, data de corte, Empresa e destino. Conferir as 12.514 linhas incluídas e as 107 exclusões com seus motivos. Resolver cada fornecedor pelo ID oficial no Grupo, com igualdade literal do código legado e procedência. Classificar vínculos sem correspondência ou ambíguos como pendentes.
+- Nuvem reaproveita o serviço de ensaio que deduplica por Grupo, Empresa, arquivo, relatório e sequência. O contrato HML deve conferir a identidade física do destino e autorização dentro da transação. O histórico e sua auditoria são gravados juntos. A reexecução verifica os registros já presentes e protege divergências.
+- HD Externo ensaia aplicação, interrupção e retomada em clone, verifica a contagem e comprova que saldos e títulos atuais permanecem iguais. No retorno, arquivar apenas registros exatos do manifesto após conferência do estado original, registrar o resultado por Empresa e preservar alterações posteriores. A execução real depende do executor HML e do recibo de aceite do clone.
+
 ## Precedencia atual - 22/10/2026
 
 A autorizacao posterior do proprietario permite staging privado remoto protegido

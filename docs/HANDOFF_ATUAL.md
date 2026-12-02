@@ -1,3 +1,9 @@
+## Nuvem — histórico de Fornecedores e regressão de Cadastros
+
+- Recibo `95f7b85d`: os dois GETs de 100 partiram de `Comercial.jsx` durante a troca CPA → 3Z, primeiro por invalidação da consulta montada e depois pela nova chave de contexto. No clone entrando primeiro em Cadastros, houve zero chamadas de lista até a seleção. PR #621 em `3e84188c` move a lista para ações que a consomem e rejeita resposta do ciclo de contexto anterior. KPI de Clientes fica indisponível enquanto a contagem oficial não for ligada. Sete testes locais passaram no primeiro SHA, ESLint no atual. HD Externo repete ambos os fluxos em sessão real.
+- Histórico de 12.514 baixas: `3399d9cf` acrescenta contraprova sintética de retomada após commit, replay e isolamento das escritas. Dez testes de ensaio/staging passaram. Executor continua restrito ao clone. Nuvem precisa fechar vínculo pelo ID oficial e executor HML. HD Externo valida manifesto privado, Empresa, backup e destino.
+- Artefato `15599606755`, SHA `32a72b38`: CI passou, ZIP e tar conferidos, 2.241 arquivos, marcadores de API/web e leitura de Fornecedores no mesmo SHA. Tar SHA-256 `d3e61e21e25fefc81604574813efafd06b4e6f142f3e5da720fe587c5721ba54`. Artefato anterior à #621, retido para referência. A próxima entrega para HML exige CI e contraprova da árvore que inclui a #621.
+
 ## Nuvem — prioridade de migração em escala
 
 - Fila consolidada no [mapeamento existente](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Nenhum lote novo demonstrado como liberado para escrita. IE de um Cliente está ensaiada no runtime atual e depende de revalidação e autorização específica. Fornecedores mestre já conciliado.
