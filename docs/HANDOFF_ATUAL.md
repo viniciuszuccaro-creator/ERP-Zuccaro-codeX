@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- **Preços históricos, HD Externo:** manifesto `0e1f390e` relido por SHA e cruzado em transação READ ONLY com o PostgreSQL restaurado, sem rede. Oito de oito chaves tiveram correspondência única: Empresa histórica no Grupo do Produto ativo por código literal, Unidade oficial do próprio Produto com sigla literal e escopo compatível. Mapa privado por evento SHA-256 `aeaefa7b16697bed6614777697ec5f346959f5a592baa9b78b2fc8d60fefb113`. Clone desligado. Nuvem: usar o contrato histórico para ensaiar HTTP, isolamento e ausência de efeito sobre preço de pedido; HD Externo: usar o mapa no ensaio autorizado. Sem escrita em HML, carga ou alteração de preço vigente.
+
 - Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. Lint dos arquivos alterados, typecheck e build web também passaram. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
 
 - Preços históricos: contrato de revisão dos oito ajustes documentado no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ajustes-históricos-de-preços--contrato-para-revisão). Nuvem valida o contrato em dados sintéticos; HD Externo confere os vínculos individuais no manifesto privado.
