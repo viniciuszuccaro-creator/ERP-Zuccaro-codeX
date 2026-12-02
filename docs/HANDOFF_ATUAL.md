@@ -100,6 +100,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Nuvem verificou o CI de `787ebae3`, job backend `143570997230`: `test:postgres` aprovado e inclui R09. A prova R09 espera 201 pedidos válidos numa página de uma linha, 202 quando inclui cancelados, início inclusivo, fim exclusivo e zero em outra Empresa. É a referência para conferir a adoção do resumo nas telas. Ainda falta equivalência com Relatórios e a data comercial de pedidos legados.
+
 - A migration 017 e o DTO de Pedido persistem/exibem `created_at`, sem campo comercial `data_pedido` no agregado oficial atual. A coluna usada pelo relatório legado não pode ser recuperada pelo resumo existente. Nuvem pode alinhar o comparativo dos pedidos nativos usando criação e declará-la no filtro. Para pedidos importados, comprovar a data comercial na fonte antes de definir sua persistência e o contrato do período; preservar o timestamp de criação. HD Externo valida os dois recortes com dados de origem no clone quando disponíveis.
 
 - Nuvem rastreou a data do resumo oficial: `PostgresPedidoRepository.list` filtra `created_at` com início inclusivo e fim exclusivo, e usa o mesmo predicado para lista e total. Dashboard Corporativo e Relatório por Origem filtram `data_pedido`. Um intervalo igual pode produzir números diferentes quando as duas datas divergem, por exemplo em pedidos legados. Antes de adotar o resumo em todas as telas, comprovar o significado da data no contrato e testar um pedido cuja data comercial e criação estejam em períodos diferentes.
