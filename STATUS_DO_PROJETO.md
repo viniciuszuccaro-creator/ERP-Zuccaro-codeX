@@ -1,3 +1,9 @@
+## Baixas de Fornecedores: escopo do delta para HML
+
+- HD Externo reconferiu na VPS os recibos privados do alvo `d752d805` e do pacote anterior `ba29c9c8`. O primeiro e uma observacao somente leitura, nao um pin atual; o segundo nao autoriza nem substitui o manifesto derivado `e9af1359`. O executor ensaiado exige `erp_history_rehearsal` e segue bloqueado para a HML.
+- Escopo candidato: somente `legacy_supplier_settlement_history`, RLS forcada por Grupo/Empresa e lote, SELECT e INSERT das colunas usadas pelo importador, UPDATE exclusivo em `archived`; sem DELETE ou acesso financeiro. Auditoria: usar a rota transacional existente, com politica de INSERT especifica apenas se a ACL efetiva exigir, limitada ao ator, empresas, entidade, acoes e SHA. Sem habilitar a rota HTTP nesta carga. No retorno, arquivar exclusivamente as linhas do lote que coincidirem com o snapshot e fechar a janela de escrita sem retirar privilegios preexistentes.
+- Proxima acao: capturar pin atual em leitura, preparar SQL de ida e volta e executor com validacao do alvo antes de cada transacao; testar a rejeicao de outro destino/empresa no clone e fechar a prova de backup fresco antes de submeter o gate. Nenhum SQL aplicado na HML.
+
 ## Baixas de Fornecedores: repeticao da reversao confirmada
 
 - HD Externo: nova execucao de reversao de `e9af1359` no clone restaurado de `ed4e2875`, com papel restrito e RLS. Processou 9.963 e 141 por empresa, com zero alteracoes. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores. Nenhuma carga ou alteracao na HML.
