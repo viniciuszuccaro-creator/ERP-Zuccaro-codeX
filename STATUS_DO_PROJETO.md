@@ -1,3 +1,8 @@
+## Baixas históricas — pacote de ensaio com rejeição de sessão bloqueada
+
+- Nuvem conferiu o pacote de ensaio do SHA `7d7209ac6da5a24a09c93b1e84c15886492af39f`. SHA-256 do tar.gz `5bc29bad7515933c5eac00bffd3673144a74d12ad0d00053603dec7057c8d516`. O executor rejeitou novo lote em sessão já conectada após NOLOGIN no PostgreSQL 16 local. SQLs de janela iguais a `1b3b87ca`.
+- HD Externo pode consolidar as duas provas no clone com este SHA: rejeitar o lote na sessão de carga e fechar a janela após bloquear o papel. Registrar o SHA e as permissões efetivas após o fechamento. CI da PR #626 segue pendente e HML continua em `1936c057`.
+
 ## Baixas históricas — fechamento após bloqueio do login
 
 - Nuvem verificou em PostgreSQL 16 que `1b3b87ca` recusa abrir com papel de carga sem LOGIN e permite fechar duas vezes após desabilitar o LOGIN, sem deixar policy ou privilégios da janela. O pacote de ensaio desse SHA tem SHA-256 `9fb13f39810b0576efa180845014fa3dbabbc13bb63a90ae3d60e0a172b516d4`. Conteúdo comparado com o Git arquivo a arquivo.
