@@ -1,3 +1,8 @@
+## Nuvem — Expedição aprovada e ordem de publicação
+
+- PR #617, SHA `ec8bd10c`: repetição do frontend encerrou com sucesso no run `46865286861`. O run `46865275939` já havia aprovado o mesmo SHA. PR apta a merge.
+- Nuvem mantém `1936c057` no HEAD da integração durante o run `46867571859`, porque o empacotador valida o HEAD publicado antes do build. Próxima operação é conferir o artefato de Cadastros. Depois, integrar Expedição. HD Externo opera a HML, pronta em `92a107d0`.
+
 ## Nuvem — correção de Cadastros integrada
 
 - PR #618, SHA `d7cb9a0d`, passou no run `46865994111` e foi integrada em `1936c057`. Nuvem verifica o CI e o pacote de API/web do merge. HD Externo valida zero chamadas antes do clique no Grupo CPA, CPA e 3Z, com foco na sequência CPA → 3Z do recibo `2ce3e742`.
