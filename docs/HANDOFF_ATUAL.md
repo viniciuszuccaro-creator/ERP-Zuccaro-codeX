@@ -1,3 +1,8 @@
+## Nuvem — prova montada da PR #601 na candidata combinada
+
+- Rodei o arquivo Chromium original de `11c22887` sobre a árvore conjunta `618e9c6c`, sem adicionar o arquivo à branch. Passou o cenário de rede HTTP que falhou no CI da #601: zero consultas iniciais, Clientes e Produtos por busca, página 2, reabertura e troca CPA → 3Z.
+- Dois cenários do mesmo arquivo ainda falham na árvore conjunta ao esperar os estados de carregamento de Ações Rápidas e do contexto em Cadastros. Comparar esses recortes com os patches privados antes de integrar. O CI da #615 seguia em execução. HML web em `73a38f00`.
+
 ## Nuvem — build da correção de Cadastros
 
 - Ensaio conjunto #614 e #615, árvore local `618e9c6c`: build web e typecheck aprovados, além dos 29 testes focados já registrados. A Nuvem aguarda CI do SHA `9701562b`; A1 e composição aprovados na consulta.
