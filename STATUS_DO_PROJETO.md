@@ -1,3 +1,8 @@
+## Nuvem — grades de Cadastros na versão geral
+
+- A árvore de `42c1746e` passou em 3/3 testes montados de Cliente, Produto e Fornecedor. O teste usa sessão e API sintéticas e verifica leitura HTTP paginada e troca de contexto. Na grade de Fornecedor, o opt-in é fornecido pelo teste; o pacote oficial mantém a flag de leitura desligada.
+- O HD Externo mantém o aceite autenticado, com busca por nome e código e paginação em Grupo CPA, CPA e 3Z. Web HML ainda informa `73a38f00`, sem recibo de instalação de `42c1746e`.
+
 ## Nuvem — abertura de Cadastros na versão geral
 
 - A árvore de `42c1746e` passou na mesma prova Chromium usada em `72df3aec`: zero consultas de lista e contagem antes da seleção no cenário sintético. O resultado confirma que esse comportamento já existe na versão geral e deve ser preservado na integração dos patches.
