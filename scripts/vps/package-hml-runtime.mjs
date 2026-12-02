@@ -47,7 +47,18 @@ export function fileManifest(root) {
   return files;
 }
 
-export async function packageRuntime(destination, { validation = false, fornecedorRead = false } = {}) {
+const integrationBranch = 'codex/casa-fechamento-hml-20261114';
+
+export function isPublishedIntegrationSource(repo, sha, remoteHead) {
+  if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(remoteHead)) return false;
+  const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', sha, remoteHead], { cwd: repo });
+  if (ancestor.status !== 0) return false;
+  const changes = command('git', ['diff', '--name-only', sha, remoteHead], repo);
+  return !changes || changes.split('\n').every(file =>
+    file === 'STATUS_DO_PROJETO.md' || file === 'docs/HANDOFF_ATUAL.md');
+}
+
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
@@ -59,11 +70,16 @@ export async function packageRuntime(destination, { validation = false, forneced
   ]) === 'required';
   const before = command('git', ['status', '--porcelain']);
   const branch = command('git', ['branch', '--show-current']);
-  assert.ok(branch.startsWith('codex/'), 'EXISTING_CODEX_BRANCH_REQUIRED');
+  assert.ok(integration ? !validation && !branch : branch.startsWith('codex/'), 'EXISTING_CODEX_BRANCH_REQUIRED');
   const origin = command('git', ['remote', 'get-url', 'origin']);
   assert.match(origin, /^(?:https:\/\/(?:[^/@]+@)?github\.com\/|git@github\.com:)viniciuszuccaro-creator\/ERP-Zuccaro-codeX(?:\.git)?$/);
-  const remote = command('git', ['ls-remote', '--refs', 'origin', `refs/heads/${branch}`]).split(/\s/)[0];
-  const published = !validation && before === '' && remote === sha;
+  const publishedRef = `refs/heads/${integration ? integrationBranch : branch}`;
+  if (integration) command('git', ['fetch', '--no-tags', 'origin', publishedRef]);
+  const remote = integration
+    ? command('git', ['rev-parse', 'FETCH_HEAD'])
+    : command('git', ['ls-remote', '--refs', 'origin', publishedRef]).split(/\s/)[0];
+  const published = !validation && before === '' &&
+    (integration ? isPublishedIntegrationSource(repository, sha, remote) : remote === sha);
   assert.ok(validation || published, 'PUBLISHED_CLEAN_CHECKOUT_REQUIRED');
   const dependencies = runtimeDependencies(repository);
   command(process.execPath, [path.join(repository, 'server/node_modules/typescript/bin/tsc'), '-p', 'server/tsconfig.json']);
@@ -111,6 +127,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const flags = process.argv.slice(3);
   packageRuntime(process.argv[2], {
     validation: flags.includes('--validation'),
+    integration: flags.includes('--integration'),
     ...(flags.includes('--fornecedor-read') ? { fornecedorRead: true } : {}),
   }).catch(error => {
     console.error(error.message); process.exitCode = 1;

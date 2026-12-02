@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
-import { fileManifest, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
+import { fileManifest, isPublishedIntegrationSource, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
 
 function temporary(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-package-'));
@@ -50,4 +51,24 @@ test('HML supplier read mode requires a marker matching the release SHA', () => 
   fs.writeFileSync(marker, JSON.stringify({ sha }));
   assert.equal(readPackagedFornecedorMode(root, sha), true);
   assert.throws(() => readPackagedFornecedorMode(root, 'b'.repeat(40)), /HML_FORNECEDOR_RELEASE_MISMATCH/);
+}));
+
+test('exact published source survives receipt commits but rejects later runtime changes', () => temporary(root => {
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init', '-q');
+  git('config', 'user.name', 'Synthetic');
+  git('config', 'user.email', 'synthetic@example.invalid');
+  const commit = (file, text) => {
+    fs.writeFileSync(path.join(root, file), text);
+    git('add', file);
+    git('commit', '-qm', file);
+    return git('rev-parse', 'HEAD');
+  };
+  const source = commit('app.js', 'first');
+  const receipt = commit('STATUS_DO_PROJETO.md', 'receipt');
+  const runtimeChange = commit('app.js', 'second');
+  assert.equal(isPublishedIntegrationSource(root, source, source), true);
+  assert.equal(isPublishedIntegrationSource(root, source, receipt), true);
+  assert.equal(isPublishedIntegrationSource(root, source, runtimeChange), false);
+  assert.equal(isPublishedIntegrationSource(root, runtimeChange, receipt), false);
 }));
