@@ -1,3 +1,8 @@
+## Nuvem — contratos de contexto de Cadastros
+
+- Branch da PR #614 (`677a6b73`): 57/57 testes locais de contexto, filtros e payloads, incluindo compatibilidade de campos de Grupo. CI `46851876441`: A1 e composição aprovados, frontend e backend em execução na consulta.
+- Integração `42c1746e`, marcador web HML `73a38f00`, sem novo recibo de instalação. HD Externo mantém a validação autenticada em Grupo CPA, CPA e 3Z.
+
 ## Nuvem — identidade legada e CI de Cadastros
 
 - Na branch da PR #614, oito testes de identidade legada e Produto passaram com base sintética. Cobriram concorrência, reversão, reexecução e permanência do Produto importado no Grupo. A primeira tentativa não iniciou por falta da resolução local das dependências do servidor. A repetição com as dependências disponíveis passou.
