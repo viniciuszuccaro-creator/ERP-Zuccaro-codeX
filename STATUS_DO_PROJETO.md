@@ -1,3 +1,8 @@
+## Baixas históricas — fechamento após bloqueio do login
+
+- Nuvem verificou em PostgreSQL 16 que `1b3b87ca` recusa abrir com papel de carga sem LOGIN e permite fechar duas vezes após desabilitar o LOGIN, sem deixar policy ou privilégios da janela. O pacote de ensaio desse SHA tem SHA-256 `9fb13f39810b0576efa180845014fa3dbabbc13bb63a90ae3d60e0a172b516d4`. Conteúdo comparado com o Git arquivo a arquivo.
+- HD Externo pode concluir o ensaio iniciado em `e9a74fcd`. Para a contraprova do fechamento com papel bloqueado, usar o código de `1b3b87ca` em clone e registrar o SHA no recibo. CI da PR #626 e aprovação específica de escrita na HML seguem pendentes.
+
 ## Baixas históricas — pacote de código para clone
 
 - Nuvem conferiu o pacote de ensaio da PR #626 no SHA `e9a74fcde3c9428078fc99033689d9fb9489f5e4`. SHA-256 do tar.gz `d1e48cee267ded2dfa37f665c5d75ea5a3818db7f1171f75b0181f1fd6678a57`. Contém executor, quatro SQLs de esquema, destino e janela, e roteiro. O código está no GitHub pelo SHA fixado.
