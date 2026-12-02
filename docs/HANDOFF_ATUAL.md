@@ -1,3 +1,8 @@
+## Pacote geral — recebimento no clone privado
+
+- O recibo `d98bd46b` da integração confirma que o HD Externo recebeu o artefato `15602717175`, conferiu os 2.241 arquivos e extraiu API e web na VM privada. A contraprova autenticada de Cadastros e a leitura dos 789 Fornecedores já conciliados ficam com o HD Externo.
+- A Nuvem reconfirmou API e web da HML em `1936c057`. No CI da integração do empacotamento e na PR #622, frontend e backend seguem em curso na consulta.
+
 ## Cadastros — regressão local no merge do empacotamento
 
 - Nuvem executou seis testes focados em `81ee19c1`, com dependências do mesmo lockfile e Chromium explícito. Passaram abertura de Cadastros sem leitura antes da seleção, ausência de prefetch na troca de Empresa, Clientes sob demanda no Comercial com descarte de resposta atrasada e leitura HTTP paginada das grades de Fornecedor, Produto e Cliente.
