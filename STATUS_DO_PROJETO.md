@@ -1,3 +1,8 @@
+## Nuvem — contraprova local do merge b6b3917a
+
+- 18 testes locais passaram no SHA integrado: abertura de Cadastros, consulta sob demanda a partir do Comercial, grades paginadas, fluxos de Expedição e manifesto. CI `46880325325` em execução; HML ainda em `1936c057`. HD Externo valida os dois caminhos de troca em sessão real após a entrega do artefato.
+- PR #622 `fb16b781` passou no CI e está pronta para revisão. O código segue restrito a ensaio. Validação de manifesto privado e do papel no clone a cargo do HD Externo.
+
 ## Nuvem — correção de Cadastros integrada e avanço da reativação
 
 - PR #621 passou no SHA `7af9b850` e entrou em `b6b3917a`. Merge solicita leitura de Fornecedores e inclui Expedição. Nuvem verifica CI e artefato no SHA do merge. HD Externo confirma os dois caminhos CPA → 3Z com sessão real antes da instalação regular.
