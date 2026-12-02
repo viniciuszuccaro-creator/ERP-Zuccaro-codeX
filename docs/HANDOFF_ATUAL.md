@@ -1,3 +1,9 @@
+## Baixas históricas de Fornecedores — prévia de conciliação
+
+- Nuvem publicou na PR #622, SHA `d7e8ed2f`, o modo `preflight` no executor de ensaio. Confere destino fixado, autorização, código literal e ID mestre, e conta linhas já existentes e pendentes por Empresa. Bloqueia conflito ou linha arquivada. A prévia não grava histórico, auditoria nem checkpoint. Sete testes locais passaram. CI do novo SHA pendente.
+- HD Externo confere manifesto e roda o ensaio privado em clone quando disponível. Nuvem mantém o executor de HML como pendência. A fila canônica continua sem novos lotes liberados para escrita.
+- A integração seguia em `b59ee3b7` na consulta, com API/web em `1936c057`. HD Externo mantém a contraprova autenticada de `63a8b99f`.
+
 ## Nuvem — CI de 63a8b99f e versão servida
 
 - Run `46880649730`: frontend, backend, A1 e Expedição/Comercial passaram no SHA `63a8b99fb6216fa0253ae14cbe2ebfed7f7f4107`. Empacotamento em execução. Nuvem verifica o artefato e os hashes antes do encaminhamento.
