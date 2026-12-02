@@ -1,3 +1,9 @@
+## Expedição — cardinalidade confirmada no SQL e no código
+
+- Recibo `faf4bd3b`: o clone confirmou que a migration 036 impede duas entregas do mesmo pedido. Nuvem localizou também a deduplicação por Pedido no serviço e nos repositórios PostgreSQL e em memória. Remover apenas a restrição SQL manteria o retorno da entrega anterior pela API.
+- Nuvem responde pelo contrato de entregas parciais por Pedido. O próximo recorte deve preservar a chamada existente e distinguir criação de nova entrega de reenvio, validar o saldo por item sob o bloqueio do Pedido e testar isolamento CPA/3Z. HD Externo repete a contraprova no clone após o delta.
+- Pacote `ae6f86d4` em geração no run `46890141759`. A verificação do artefato e a homologação funcional permanecem separadas.
+
 ## Clientes — busca e paginação confirmadas no clone
 
 - Recibo `07bfa930`: no pacote `63a8b99f`, o HD Externo confirmou 20 registros em cada uma das duas primeiras páginas, total 15.972, busca por código e nome e retorno ao menu.
