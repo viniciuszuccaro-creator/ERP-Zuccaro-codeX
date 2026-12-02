@@ -1,3 +1,8 @@
+## Nuvem — aceite parcial de Cadastros e contraprova de Fornecedores
+
+- Recibo do HD Externo `d74d39e4`, HML `92a107d0`: Clientes em CPA exibiu 20 na primeira página e busca sem correspondência retornou zero. Troca CPA → 3Z concluiu após espera de contexto. Em 3Z, Clientes e Produtos exibiram duas páginas de 20. HD Externo completa Produtos em CPA, buscas positivas e captura de rede antes do clique. Ainda faltam a prova de descarte de respostas atrasadas e as medições com cache frio e quente.
+- PR #613, SHA `45886635`: 9/9 testes locais com Node 22.23.5, incluindo grades em Chromium, preservação do código anterior e manifesto do pacote. Nuvem acompanha o CI do SHA corrigido antes da integração.
+
 ## Nuvem — build de validação da leitura de Fornecedores
 
 - No SHA `87caf351` da PR #613, o build local de validação produziu 2.241 arquivos conferidos com o manifesto. Marcadores de API e web usam o mesmo SHA, com leitura habilitada nos dois. Manifesto `0223dbd6e95dbabdae9ee0290c197626182553c5a4974b66ff3d9dd9bcfe794c`. Build local em Node 24.22.3, estado `UNPUBLISHED_VALIDATION`. O pacote oficial é gerado pelo CI da integração.
