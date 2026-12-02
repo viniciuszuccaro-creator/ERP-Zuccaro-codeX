@@ -1,6 +1,6 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
-- Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
+- Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. Lint dos arquivos alterados, typecheck e build web também passaram. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
 
 - Preços históricos: contrato de revisão dos oito ajustes documentado no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ajustes-históricos-de-preços--contrato-para-revisão). Nuvem valida o contrato em dados sintéticos; HD Externo confere os vínculos individuais no manifesto privado.
 
