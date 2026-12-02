@@ -1,3 +1,8 @@
+## Nuvem — revisão do teste de paginação em Cadastros
+
+- PR #614 em rascunho no SHA `677a6b73`, com três testes Chromium aprovados localmente. O ensaio verifica que o botão está habilitado, que o clique dispara enquanto a busca ainda está pendente e que Clientes e Produtos retornam à primeira página do filtro. Nuvem acompanha o CI.
+- Integração em `42c1746e`; marcador web da HML em `73a38f00`. HD Externo mantém instalação e aceite autenticado.
+
 ## Nuvem — paginação com busca pendente
 
 - Em branch própria, `561a5a17` acrescenta aos testes Chromium de Clientes e Produtos a tentativa de avançar página logo após digitar 001. Ambas as grades exibiram a primeira página do filtro correto. As três provas de grades passaram. Alteração exclusiva de teste.
