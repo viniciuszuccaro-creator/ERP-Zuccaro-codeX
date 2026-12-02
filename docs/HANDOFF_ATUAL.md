@@ -10,6 +10,8 @@
 
 ## Ensaio das baixas históricas integrado
 
+- Historico de Fornecedores 813bb03d: revalidado SHA; 12.514 eventos, 159 codigos nativos distintos e zero supplierLink no manifesto original. Leitura HML confirmou que os 789 mestres provem da EXETPS. Cruzamento literal EMP03 -> EXETPS no Grupo CPA: 134 codigos unicos (10.353 eventos candidatos), 25 ausentes (2.161 eventos), zero ambiguidades. Igualdade de codigo nao prova procedencia entre bases. Proximo: comprovar mapa EMP03/EXETPS e IDs, emitir manifesto derivado e validar no clone com verifySupplierHistoryLinks. Sem DDL, carga, saldo ou pagamento.
+
 - Expedicao: cardinalidade 1:1 tambem esta no createEntrega de ExpedicaoService e PostgresExpedicaoRepository (reuso por pedido antes de gravar). Remover apenas UNIQUE nao habilita fracionamento. Revisar contrato de identidade da entrega, idempotencia e efeitos no Pedido/estoque antes de propor migration. Nao alterar operacao ou publicar schema sem essa decisao.
 
 - Expedicao 63a8b99f: contraprova de multiplas entregas do mesmo pedido bloqueada pelo contrato SQL. No clone restaurado, 036 instalou a constraint entregas_empresa_id_pedido_id_key UNIQUE (empresa_id,pedido_id), que impede duas entregas do mesmo pedido. Trigger existente ancora a condicao de validacao na presenca de public.pedidos (presente no clone), embora o SELECT use o search_path. Rollback confirmou ausencia de entregas; PostgreSQL parado. Proximo: Nuvem revisar delta canonico de cardinalidade, integridade por tenant e idempotencia, depois ensaiar no clone. Sem afrouxar constraint ad hoc, DDL HML, carga ou deploy.
