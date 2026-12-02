@@ -52,16 +52,37 @@ test('Dashboard consulta os totais oficiais de Clientes e Produtos somente no co
       const dependencies = {
         hasContextoAtivo: true, canSeeCRM: allowed, canSeeEstoque: allowed, estaNoGrupo: empresaId === null,
         groupId, empresaId, empresasDoGrupo, contextQueryKey: [groupId, empresaId],
+        erpSessionFingerprint: "sessao", isHttpBackendMode: false,
         buildContextFilter, resolveDashboardCount, base44: { functions: { invoke } },
       };
       for (const query of queries) {
         const config = new Function(...Object.keys(dependencies), `return (${query});`)(...Object.values(dependencies));
         assert.equal(config.enabled, allowed);
         const entity = config.queryKey[0] === 'clientes-count' ? 'Cliente' : 'Produto';
-        if (config.enabled) assert.equal(await config.queryFn(), expectedTotals[entity]);
+        if (config.enabled) assert.equal(await config.queryFn({}), expectedTotals[entity]);
         if (empresaId === null) assert.deepEqual(config.queryKey.slice(-2), ['3z', 'cpa']);
       }
       assert.equal(seen.length, allowed ? 2 : 0);
+    }
+    const productQuery = queries.find(query => query.includes('produtos-count-dash'));
+    const signal = new AbortController().signal;
+    for (const aligned of [false, true]) {
+      for (const total of [0, 273, undefined]) {
+        const dependencies = {
+          hasContextoAtivo: true, canSeeEstoque: true, estaNoGrupo: empresaId === null,
+          empresasDoGrupo, contextQueryKey: [groupId, empresaId], erpSessionFingerprint: 'sessao',
+          isHttpBackendMode: true, isHttpProdutoEnabled: true, hasAlignedHttpSession: aligned,
+          resolveDashboardCount, getHttpProdutoApi: () => ({
+            listCatalogPage: async options => {
+              assert.deepEqual(options, { limit: 1, offset: 0, signal });
+              return { meta: { total } };
+            },
+          }),
+        };
+        const config = new Function(...Object.keys(dependencies), `return (${productQuery});`)(...Object.values(dependencies));
+        assert.equal(config.enabled, aligned);
+        if (aligned) assert.equal(await config.queryFn({ signal }), total ?? null);
+      }
     }
     for (const [entity, filter] of seen) assert.deepEqual(filter, buildContextFilter(entity, empresaId, groupId, empresasDoGrupo));
   }
