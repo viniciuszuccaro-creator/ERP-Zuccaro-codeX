@@ -1,3 +1,8 @@
+## Nuvem — proteção contra renome no pacote por SHA
+
+- PR #623, `ec4bb50e`: a verificação lista exclusões e adições separadamente. Um arquivo de runtime renomeado para STATUS/HANDOFF continua sendo alteração de runtime e bloqueia o pacote. Quatro testes locais passaram. PR pronta para revisão.
+- `63a8b99f` permanece no HEAD da integração. No run `46880649730`, A1 e composição passaram; frontend e backend ainda em execução na consulta.
+
 ## Nuvem — empacotamento por SHA fixo
 
 - PR #623, `25f175e0`: checkout do pacote fixa SHA aprovado no CI. O empacotador consulta a integração e aceita avanço apenas de STATUS/HANDOFF quando o SHA é ancestral do HEAD. Alteração de runtime e revisão fora da linhagem permanecem rejeitadas. Quatro testes locais passaram. Nuvem acompanha CI/revisão sem alterar a integração enquanto o run `46880649730` gera a candidata.
