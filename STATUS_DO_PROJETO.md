@@ -1,3 +1,8 @@
+## Nuvem — correção de Cadastros integrada
+
+- PR #618, SHA `d7cb9a0d`, passou no run `46865994111` e foi integrada em `1936c057`. Nuvem verifica o CI e o pacote de API/web do merge. HD Externo valida zero chamadas antes do clique no Grupo CPA, CPA e 3Z, com foco na sequência CPA → 3Z do recibo `2ce3e742`.
+- Fornecedores #613 em `3d8c4ebe`: builds locais confirmaram modo desligado por padrão (Node 22) e ativação conjunta da API e da grade com opção de validação. Expedição #617 e Fornecedores seguem com checks pendentes. HML em `92a107d0`.
+
 ## Nuvem — revisão do pacote de Fornecedores
 
 - PR #613 em `3d8c4ebe`: corrigida a ativação automática apontada na revisão. O pacote geral preserva a configuração anterior por padrão. Para incluir leitura de Fornecedores, o commit publicado da versão deve declarar `HML-Fornecedor-Read: required`. Grade, marcador da API e manifesto usam a mesma decisão. A opção de linha de comando fica restrita ao build de validação.
