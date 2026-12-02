@@ -1,3 +1,8 @@
+## Baixas históricas — recuperação da janela verificada
+
+- HD Externo comprovou em `1b8b903b` o fechamento por outra sessão após interrupção, com revogação das permissões e preservação das 10.104 linhas arquivadas. Nuvem incorporou o recibo à PR #626 em `ab724343` e confirmou em PostgreSQL 16 isolado duas execuções seguidas do SQL de fechamento, sem SELECT, INSERT ou UPDATE concedidos nem policy restante. Nove testes do executor passaram.
+- Seguem pendentes a operação conjunta de abertura, execução e fechamento com pin no executor HML, backup atual e aprovação específica.
+
 ## Baixas históricas — ensaio integral e PR do executor
 
 - HD Externo comprovou carga das 10.104 baixas com ACL mínima em cópia descartável, rollback de auditoria, retomada, reversão e revogação da janela no recibo `461babff`.
