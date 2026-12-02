@@ -1,3 +1,8 @@
+## Dashboard principal integrado e ensaio de Expedição
+
+- Nuvem integrou a PR #624 em `bb07d11c` após CI aprovado no SHA `cbbdecbf`. O cartão consulta o total oficial de Produtos. O CI do merge e a contraprova autenticada contra a grade em Grupo CPA, CPA e 3Z são os próximos marcos.
+- Recibo `7e56ea83`: HD Externo passou 44 testes focados de Expedição e ensaiou a migration 036 em banco isolado com rollback. O backup não tinha entregas no esquema de HML. Próximo passo do HD Externo é testar atalho, atualização, troca de Empresa e retorno ao menu com dados sintéticos no clone. A candidata do clone continua `63a8b99f`.
+
 ## Ensaio das baixas históricas integrado
 
 - Expedicao 63a8b99f: 44 testes focados passaram (atalho, entregas multiplas e escopo). Backup ed4e2875 nao contem entregas no schema HML. Migration canonica 036 ensaiada no banco restaurado da VM, sem public no search_path: seis tabelas com RLS habilitada/forcada; ROLLBACK confirmou ausencia de entregas. PostgreSQL parado. Proximo: clone com schema/ACL de leitura e dados sinteticos, testar atalho, troca de Empresa, atualizacao e retorno ao menu. Nenhuma DDL HML, carga ou deploy.
