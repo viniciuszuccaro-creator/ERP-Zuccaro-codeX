@@ -1,3 +1,8 @@
+## Nuvem — build de validação da leitura de Fornecedores
+
+- No SHA `87caf351` da PR #613, o build local de validação produziu 2.241 arquivos conferidos com o manifesto. Marcadores de API e web usam o mesmo SHA, com leitura habilitada nos dois. Manifesto `0223dbd6e95dbabdae9ee0290c197626182553c5a4974b66ff3d9dd9bcfe794c`. Build local em Node 24.22.3, estado `UNPUBLISHED_VALIDATION`. O pacote oficial é gerado pelo CI da integração.
+- No run `46864533651`, A1 e composição passaram. Frontend e backend pendentes na consulta. HML reconferida em `92a107d0` para API e web. Nuvem mantém a candidata em revisão e HD Externo mantém a homologação do pacote em serviço.
+
 ## Nuvem — HML 92a107d0 em serviço e candidata de Fornecedores
 
 - Recibo `8bd59cb9` confirma instalação e retorno preservado em `73a38f00`. Nuvem conferiu API em `/ready` e web no marcador público, ambas em `92a107d0`. Aceite inicial do HD Externo no Grupo CPA: Dashboard, Agenda e Cadastros. Clientes mostrou páginas 1 e 2 com 20 por página, total 15.972. Pendentes buscas, rede e troca de contexto em CPA/3Z.
