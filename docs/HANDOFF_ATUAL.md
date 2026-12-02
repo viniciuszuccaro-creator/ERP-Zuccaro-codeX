@@ -1,3 +1,14 @@
+## Aceite da candidata geral — Cadastros e frentes independentes
+
+| Versão | CI | Pacote | SHA servido | Aceite |
+| --- | --- | --- | --- | --- |
+| `1936c057` | Aprovado | Verificado, retorno disponível | API e web confirmadas | Parcial: dois GETs antecipados em Comercial; Cadastros sem listas antes do clique na captura real |
+| `787ebae3` | Aprovado, run `46910869782` | Artefato `15624160426` verificado no HD e na VPS | Aguardando instalação | Serviço de Fornecedores em clone aprovado; Chrome autenticado pendente |
+
+- Nuvem conferiu que a integração `8cd437c7` difere da candidata apenas em STATUS e HANDOFF. Quatro testes locais passaram. Chrome montado com dados sintéticos registrou zero contagens antes da seleção, uma contagem e uma consulta de lista na abertura; a suíte separada de Comercial descartou resposta tardia e a de prefetch bloqueou consulta antecipada na troca. Falta contraprova integrada da candidata com sessão real nos dois percursos, busca e página 2.
+- Para a contraprova, HD Externo registra etapa, rota, entidade, limite, offset e iniciador. Classificar `limit=100` de Comercial durante a troca como antecipado; `limit=1` por `count/countEntity` dentro da grade aberta como contagem; `limit=20` por `filterPage/listEntity` ou `listCatalogPage` como página após o clique. Repetir com Produtos primeiro e com Clientes → fechar → Produtos para distinguir estado residual. Login de Documentação também fica com o HD Externo.
+- Expedição PR #625 `574771aa`: pacote de clone verificado e CI aprovado, aceite de fracionamento pendente. A jornada sintética até quitação pode usar parametrização própria do clone; vínculo real de `3.1.01` por Empresa ainda depende de evidência. PR #626 `7b7e850c`: CI e reversão no clone aprovados. O HD Externo deve revalidar destino, ator, manifesto `e9af1359`, backup e fechamento recuperável da janela para a aprovação específica, mantendo as 10.104 linhas como histórico.
+
 ## Cadastros: novo login habilitou CPA e 3Z; Comercial ainda antecipa consultas
 
 - HD Externo, HML `1936c057`, 3Z: sequencia expandir Pessoas (zero GET), abrir Clientes, aguardar pagina, fechar e abrir Produtos. Clientes limit=1 ocorreu enquanto a grade de Clientes estava aberta, com frames `count` / `countEntity` (um caminho tambem passando por `invoke`); a listagem limit=20 seguiu `filterPage` / `listEntity`. Fechamento de Clientes sem GET. Produtos apos isso: apenas `listCatalogPage`, limit=20 offsets 0/20, sem Clientes no recorte sem truncamento. A interferencia anterior nao se reproduziu nesta sequencia; nao declarar corrigida na candidata. Sem escrita ou deploy.
