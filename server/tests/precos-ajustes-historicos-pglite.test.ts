@@ -17,6 +17,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       await db.exec(readFileSync(new URL(name, migrations), 'utf8')
         .replace(/CREATE EXTENSION IF NOT EXISTS pgcrypto;/i, ''));
     }
+    await db.exec(readFileSync(new URL('../schema-candidates/precos_ajustes_historicos.sql', import.meta.url), 'utf8'));
     await db.exec(readFileSync(new URL('../scripts/seed-dev-synthetic.sql', import.meta.url), 'utf8'));
     const fixture = await db.query<{ group_id: string; empresa_id: string }>(
       "SELECT group_id, empresa_id FROM produtos WHERE empresa_id IS NOT NULL ORDER BY id LIMIT 1",
@@ -87,7 +88,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     const rbac = new InMemoryRbacGuard();
     rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
     rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: {} });
-    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
+    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', ENABLE_PRECOS_HISTORICOS_HTTP: 'true', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
     const client: DbClient = {
       pool: null as never,
       query: (sql, params) => db.query(sql, params) as never,

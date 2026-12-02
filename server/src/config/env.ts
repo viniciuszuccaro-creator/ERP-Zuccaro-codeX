@@ -28,6 +28,7 @@ const envSchema = z.object({
   ENABLE_CRM_HTTP: z.string().optional(),
   ENABLE_PRODUTO_EMPRESA: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP: z.string().optional(),
+  ENABLE_PRECOS_HISTORICOS_HTTP: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP_READ_ONLY: z.string().optional(),
   ENABLE_PEDIDO_FINANCEIRO_HML: z.string().optional(),
 });
@@ -56,6 +57,7 @@ export type AppConfig = {
   crmHttpEnabled?: boolean;
   produtoEmpresaEnabled?:boolean;
   fornecedorHttpEnabled?: boolean;
+  precosHistoricosHttpEnabled?: boolean;
   fornecedorHttpReadOnly?: boolean;
   pedidoFinanceiroEnabled?: boolean;
 };
@@ -117,6 +119,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     crmHttpEnabled: boolFromEnv(data.ENABLE_CRM_HTTP, false),
     produtoEmpresaEnabled:boolFromEnv(data.ENABLE_PRODUTO_EMPRESA,false),
     fornecedorHttpEnabled: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP, false),
+    precosHistoricosHttpEnabled: boolFromEnv(data.ENABLE_PRECOS_HISTORICOS_HTTP, false),
     fornecedorHttpReadOnly: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP_READ_ONLY, false),
     pedidoFinanceiroEnabled,
   };
