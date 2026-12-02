@@ -1,3 +1,8 @@
+## Expedição fracionada — candidata com correção de reenvio
+
+- Nuvem conferiu 2.240 arquivos, marcadores de API/web e manifesto no pacote de clone `6ee94802` da PR #625. SHA-256 do tar.gz `3a72d171c2f106fa048b77da5879034317cab9231633f80a175482c0dc1a31dd`. Dois testes passaram, incluindo concorrência no PostgreSQL 16 e conflito para mesma chave com quantidade alterada.
+- HD Externo reproduz a candidata pelo procedimento abaixo e usa o SQL candidato do mesmo SHA. Confirmar reenvio idêntico e rejeição de reenvio com quantidade alterada. O tar permanece na Nuvem até transferência privada. CI do novo SHA em curso.
+
 ## Expedição — reprodução do pacote no ambiente do HD Externo
 
 - O repositório GitHub é público. O tar de validação permanece na área compartilhada da Nuvem e não foi publicado no GitHub. HD Externo pode reproduzir API e web em ambiente de build local a partir de `43ce66a6dd65502dbc050a8090a48c86cf6d1aac`, em branch local `codex/`, com dependências do lockfile instaladas na raiz e em `server`.
