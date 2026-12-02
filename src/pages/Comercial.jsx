@@ -102,16 +102,29 @@ function ComercialContent() {
     }
   };
 
-  const { data: clientes = [] } = useQuery({
-    queryKey: ['clientes', ...contextQueryKey],
-    queryFn: async () => {
-      if (!contextoValido) return [];
-      return await filterInContext('Cliente', {}, '-created_date', 100);
-    },
-    staleTime: 30000,
-    retry: 2,
-    enabled: !bloqueadoSemEmpresa && canSeeComercial
-  });
+  const clientesScope = JSON.stringify([user?.id, ...contextQueryKey, canSeeComercial]);
+  const clientesScopeVersion = React.useMemo(() => ({ key: clientesScope }), [clientesScope]);
+  const clientesScopeRef = React.useRef(clientesScopeVersion);
+  clientesScopeRef.current = clientesScopeVersion;
+  React.useEffect(() => {
+    clientesScopeRef.current = clientesScopeVersion;
+    return () => { clientesScopeRef.current = null; };
+  }, [clientesScopeVersion]);
+
+  const loadClientes = async () => {
+    if (!contextoValido || !canSeeComercial) return null;
+    try {
+      const rows = await queryClient.fetchQuery({
+        queryKey: ['comercial-clientes-sob-demanda', clientesScope],
+        queryFn: () => filterInContext('Cliente', {}, '-created_date', 100),
+        staleTime: 30000,
+      });
+      return clientesScopeRef.current === clientesScopeVersion ? rows : null;
+    } catch {
+      if (clientesScopeRef.current === clientesScopeVersion) toast.error('Não foi possível consultar clientes.');
+      return null;
+    }
+  };
 
   const pedidosQuery = useQuery({
     queryKey: ['pedidos', ...contextQueryKey],
@@ -236,7 +249,6 @@ function ComercialContent() {
   });
 
   // Dados já vêm filtrados do servidor
-  const clientesFiltrados = clientes;
   const pedidosFiltrados = pedidos;
   const notasFiscaisFiltradas = notasFiscais;
 
@@ -244,13 +256,14 @@ function ComercialContent() {
     pedidosExternosPendentes,
     totalVendas,
     ticketMedio,
-    clientesAtivos,
     pedidosPendentesAprovacao,
     pedidosEntrega,
     pedidosRetirada,
-  } = useComercialDerivedData({ pedidos: pedidosFiltrados, clientes: clientesFiltrados, pedidosExternos });
+  } = useComercialDerivedData({ pedidos: pedidosFiltrados, pedidosExternos });
 
-  const handleCreateNewPedido = () => {
+  const handleCreateNewPedido = async () => {
+    const clientes = await loadClientes();
+    if (!clientes) return;
     let pedidoCriado = false;
     openWindow(
       PedidoFormCompleto,
@@ -279,7 +292,9 @@ function ComercialContent() {
     );
   };
 
-  const handleEditPedido = (pedido) => {
+  const handleEditPedido = async (pedido) => {
+    const clientes = await loadClientes();
+    if (!clientes) return;
     let atualizacaoEmAndamento = false;
     let windowIdRef = openWindow(
       PedidoFormCompleto,
@@ -335,7 +350,7 @@ function ComercialContent() {
       windowTitle: ' Clientes',
       width: 1500,
       height: 850,
-      props: { clientes, isLoading: false }
+      props: {}
     },
     {
       // Decisão 10/11: Pedidos → Central de Vendas360°; Orçamentos deixa de ser tile separado
@@ -407,7 +422,7 @@ function ComercialContent() {
       windowTitle: ' Notas Fiscais',
       width: 1500,
       height: 850,
-      props: { notasFiscais: notasFiscaisFiltradas, pedidos: pedidosFiltrados, clientes: clientesFiltrados }
+      props: { notasFiscais: notasFiscaisFiltradas, pedidos: pedidosFiltrados }
     },
     {
       title: 'Aprovações',
@@ -556,8 +571,8 @@ function ComercialContent() {
                 ) : (
                   <>
                     <KPIsComercial
-                      totalClientes={clientesFiltrados.length}
-                      clientesAtivos={clientesAtivos}
+                      totalClientes={null}
+                      clientesAtivos={null}
                       totalPedidos={pedidosFiltrados.length}
                       totalVendas={totalVendas}
                       ticketMedio={ticketMedio}
