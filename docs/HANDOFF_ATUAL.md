@@ -302,6 +302,23 @@ A tabela compara o menu em `src/Layout.jsx` da referência Base44 `2d8afca3` e d
 
 - **V22, Documentação:** em `2d8afca3`, `/Documentacao` está registrada e protegida por `Sistema/ver`. O título identifica V22.1 e o conteúdo estático tem quatro abas: Visão Geral, Padrões Técnicos, Cadastros e Roadmap v4.0. Em `1936c057`, a ausência tem causa comprovada: o commit ancestral `893ef5e0` removeu menu, rota e página com autorização então registrada no STATUS, em 31/05/2026. A revisão Base44 de referência ainda precisa de evidência de publicação. Se a recuperação da seção for aprovada com base nessa evidência, homologar o link legado, as quatro abas e o acesso `Sistema/ver` em clone.
 
+### Páginas registradas fora do menu
+
+O registro `src/pages.config.js` contém 23 páginas na referência `2d8afca3` e 29 em `1936c057`, sem contar a raiz da aplicação. As chaves abaixo vêm dos registros de cada revisão. A montagem e as permissões efetivas precisam de confirmação no ambiente servido.
+
+| Registro | Referência | HML | Conferência no clone |
+| --- | --- | --- | --- |
+| `Home`, `ConfiguracoesUsuario` | Presente | Presente | Confirmar chegada à página inicial e acesso às próprias preferências pelo avatar. |
+| `EntregasMobile`, `ProducaoMobile` | Presente | Presente | Confirmar o atalho móvel, a Empresa autorizada e o acesso à tarefa sintética correspondente. |
+| `OrcamentoSite`, `PortalCliente` | Presente | Presente | A referência declara site público e portal por token. O App da HML exige sessão antes de montar as rotas registradas. Conferir o acesso externo efetivo antes de unificar links. |
+| `portal` | Ausente | Presente | O wrapper encaminha as propriedades diretamente a `PortalCliente`. Preservar os dois endereços e conferir token, sessão e navegação equivalente. |
+| `Integracoes` | Ausente | Presente | A rota direta e a aba administrativa renderizam `IntegracoesIndex`. Conferir perfil com `Sistema.Integracoes.visualizar`, perfil sem acesso e aba inicial, sem acionar integrações reais. |
+| `Empresas` | Ausente | Presente | A tela aponta para Cadastros Gerais como mestre e ainda cria e edita Empresa via fachada. Comparar IDs, campos, escopo e auditoria antes de concentrar as gravações. |
+| `DashboardFechamentoPedidos` | Ausente | Presente | Confirmar destino a partir de Comercial e acesso aos mesmos Pedidos oficiais. |
+| `DemoMultitarefas` | Ausente | Presente | Confirmar se há atalho ativo e se o perfil operacional pode alcançá-lo. |
+
+**Primeira equivalência comprovada no código:** `/Integracoes` e Administração → Integrações já compartilham o componente oficial. Manter a aba como entrada do menu e o endereço direto como atalho legado. Antes de qualquer redirecionamento, provar equivalência de acesso e estado inicial para quem possui apenas a permissão granular. HD Externo registra essa evidência autenticada. Nuvem decide sobre um redirecionamento somente após a contraprova.
+
 ## Contas a Receber: origem e destino ainda separados
 
 - HD Externo cruzou em READ ONLY os centros `CC001` e `CC011` pelo mapa privado `f8a47412` (ID nativo, Empresa de origem e destino e codigo literal). Ambos aparecem uma vez na Empresa mapeada, ativos e com identidade conciliada. O recibo `6dc16eeb` nao informa conta contabil padrao para nenhum. Confirma cadastro de centro, nao parametrizacao da venda; CC011 segue fora e a conta 3.1.01 permanece apenas no Grupo. Nenhuma escrita.
