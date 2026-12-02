@@ -1,3 +1,8 @@
+## Clientes — busca e paginação confirmadas no clone
+
+- Recibo `07bfa930`: no pacote `63a8b99f`, o HD Externo confirmou 20 registros em cada uma das duas primeiras páginas, total 15.972, busca por código e nome e retorno ao menu.
+- O log registrou `TENANT_CONTEXT_EXPIRED` após fechar a grade. No código, o contexto da requisição é encerrado nos eventos de término ou fechamento da resposta. A causa neste caso ainda precisa de correlação por ID de requisição, rota, resposta e momento de fechamento na próxima captura privada. HD Externo mantém essa captura, a contraprova de Expedição e o aceite HML.
+
 ## Cadastros — contraprova autenticada no clone 63a8b99f
 
 - Recibo `b123983f`: HD Externo registrou zero GETs de Clientes e Produtos antes da seleção nos dois caminhos CPA → 3Z, com troca iniciada em Comercial e dentro de Cadastros. Clientes retornou 15.972 após seleção. Produtos retornou 273 e passou busca por código e descrição e página 2.
