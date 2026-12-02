@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- IE 72ea5311: ensaio no clone 1936c057 passou para um campo/um cliente, com replay, rejeicao de fingerprint antigo, reversao, dois eventos e preservacao dos demais campos. Nenhuma escrita HML.
+
 - IE independente: candidata 72ea5311 em revisao, runtime 1936c057, um mestre com fingerprint e origem conferidos, IE vazia e zero recibos/escritas. Reativacao 56cc0292 permanece sem aprovacao explicita.
 
 - Reativacao HML: decisao 56cc0292, executor 871bd2b8, coorte 93a8f8dc, 3x500. Preflight do candidato passou na HML com zero escrita; 28.401.840.128 bytes livres e ed4e2875 restaurado/externo conferido. Falta aprovacao dos hashes e gates no ato.
