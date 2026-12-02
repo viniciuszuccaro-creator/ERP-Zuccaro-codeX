@@ -10,6 +10,8 @@
 
 ## Ensaio das baixas históricas integrado
 
+- Expedicao: cardinalidade 1:1 tambem esta no createEntrega de ExpedicaoService e PostgresExpedicaoRepository (reuso por pedido antes de gravar). Remover apenas UNIQUE nao habilita fracionamento. Revisar contrato de identidade da entrega, idempotencia e efeitos no Pedido/estoque antes de propor migration. Nao alterar operacao ou publicar schema sem essa decisao.
+
 - Expedicao 63a8b99f: contraprova de multiplas entregas do mesmo pedido bloqueada pelo contrato SQL. No clone restaurado, 036 instalou a constraint entregas_empresa_id_pedido_id_key UNIQUE (empresa_id,pedido_id), que impede duas entregas do mesmo pedido. Trigger existente ancora a condicao de validacao na presenca de public.pedidos (presente no clone), embora o SELECT use o search_path. Rollback confirmou ausencia de entregas; PostgreSQL parado. Proximo: Nuvem revisar delta canonico de cardinalidade, integridade por tenant e idempotencia, depois ensaiar no clone. Sem afrouxar constraint ad hoc, DDL HML, carga ou deploy.
 
 - Expedicao 63a8b99f: 44 testes focados passaram (atalho, entregas multiplas e escopo). Backup ed4e2875 nao contem entregas no schema HML. Migration canonica 036 ensaiada no banco restaurado da VM, sem public no search_path: seis tabelas com RLS habilitada/forcada; ROLLBACK confirmou ausencia de entregas. PostgreSQL parado. Proximo: clone com schema/ACL de leitura e dados sinteticos, testar atalho, troca de Empresa, atualizacao e retorno ao menu. Nenhuma DDL HML, carga ou deploy.
