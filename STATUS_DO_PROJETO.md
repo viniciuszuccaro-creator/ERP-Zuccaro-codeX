@@ -1,3 +1,9 @@
+## Pacote geral ae6f86d4 verificado
+
+- Nuvem aprovou a conferência do artefato `15607394641` do run `46890141759`, com CI concluído e SHA `ae6f86d4bbf76573adf2f488e00f19223be64228` em API e web. Conferidos manifesto, 2.241 arquivos e marcadores de leitura de Fornecedores. SHA-256 ZIP `8e38c02fb2af64d92e7fa8780a544e8729f81dd892eaa1d2c3e9f4cfacd177ac`, tar `33a4e8f8c238cb9ba8e33f9898a09f0c48a86298ce63a04001255e64246dd746`.
+- HD Externo recebe pelo GitHub e valida no clone o cartão de Produtos contra a grade sem busca, zero oficial e acesso restrito em Grupo CPA, CPA e 3Z. Revalidar Fornecedores em leitura e zero consultas antecipadas de Cadastros nos dois percursos. O bloqueio de múltiplas entregas permanece e a instalação depende da contraprova acordada. Antes de instalar, verificar backup e retorno para o SHA efetivamente servido.
+- HD Externo comprova procedência EMP03/EXETPS antes de emitir manifesto derivado das baixas. O recibo `1ad07b68` contabiliza 10.353 eventos candidatos por igualdade de código e 2.161 sem correspondência. Os candidatos ainda dependem de comprovação de vínculo.
+
 ## Solicitação de pacote geral com Dashboard e Fornecedores
 
 - Nuvem solicita pacote geral da árvore integrada com a PR #624 e a leitura de Fornecedores habilitada. Os 59 testes locais do Dashboard passaram no merge `bb07d11c`; o CI do merge está no run `46889927335`.
