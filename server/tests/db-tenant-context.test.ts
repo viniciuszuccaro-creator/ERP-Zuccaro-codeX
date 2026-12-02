@@ -142,3 +142,69 @@ test('Tenant HTTP boundary: verified Auth only, bootstrap outside, public paths 
   try {await fetch(`http://127.0.0.1:${addr.port}/api/v1/marcas`,{headers:{'x-group-id':A.groupId,'x-empresa-id':A.empresaId,'x-actor-id':A.groupId}});assert.equal(installed.length,1);}
   finally{await new Promise<void>(resolve=>other.close(()=>resolve()));}
 });
+
+test('Tenant HTTP: client abort expires the old request while the new scope remains available', { timeout: 10000 }, async () => {
+  const config = loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false',
+    ERP_AUTH_MODE: 'supabase_user', SUPABASE_URL: 'https://auth.example.test', SUPABASE_ANON_KEY: 'synthetic',
+  });
+  const { db, events } = fixture();
+  const authDb = createDbClient(config);
+  authDb.query = async () => ({ rows: [{ id: A.groupId }], rowCount: 1, command: 'SELECT', oid: 0, fields: [] } as any);
+  const oldStarted = Promise.withResolvers<void>();
+  const releaseOld = Promise.withResolvers<void>();
+  const oldResult = Promise.withResolvers<unknown>();
+  const { app } = createApp({
+    config, db, authDb, useMemory: true, tenantContextEnabled: true,
+    authFetchImpl: async () => Response.json({ id: A.groupId }),
+    tenantGuard: { assertEmpresaInGroup: async () => {} } as never,
+    rbacGuard: {
+      async assertAllowed(ctx) {
+        if (ctx.empresaId === A.empresaId) {
+          oldStarted.resolve();
+          await releaseOld.promise;
+          try { await db.query('OLD_SQL'); oldResult.resolve(null); }
+          catch (error) { oldResult.resolve(error); }
+        } else {
+          await db.query('NEW_SQL');
+        }
+      },
+    },
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>(resolve => server.once('listening', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+
+  // Attach to the underlying response before the application handles the request.
+  const oldClosed = Promise.withResolvers<void>();
+  server.prependListener('request', (req, res) => {
+    if (req.headers['x-empresa-id'] === A.empresaId) res.once('close', oldClosed.resolve);
+  });
+  const get = (scope: typeof A, signal?: AbortSignal) => fetch(
+    `http://127.0.0.1:${address.port}/api/v1/marcas`,
+    { signal, headers: { authorization: 'Bearer synthetic', 'x-group-id': scope.groupId, 'x-empresa-id': scope.empresaId } },
+  );
+  const abort = new AbortController();
+  try {
+    const old = get(A, abort.signal).catch(error => error);
+    await oldStarted.promise;
+    abort.abort();
+    assert.equal((await old).name, 'AbortError');
+    await oldClosed.promise;
+
+    const current = await get(B);
+    assert.equal(current.status, 200);
+    await current.arrayBuffer();
+    releaseOld.resolve();
+    assert.match(String(await oldResult.promise), /TENANT_CONTEXT_EXPIRED/);
+    assert.equal(events.some(event => event.sql === 'OLD_SQL'), false);
+    const currentSql = events.find(event => event.sql === 'NEW_SQL');
+    assert.ok(currentSql);
+    assert.deepEqual(events.find(event => event.id === currentSql.id && event.sql.includes('set_config'))?.params, [B.groupId, B.empresaId]);
+  } finally {
+    abort.abort();
+    releaseOld.resolve();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});
