@@ -10,6 +10,8 @@
 
 ## Cadastros: sessao real bloqueada antes da troca
 
+- Contraprova de codigo: entre `1936c057` e `906072e4`, mudanca em Comercial, sem diff no seletor, na sessao HTTP ou no gate do layout. 54 testes focados passaram (sessao, contratos de DOM e prefetch), com dependencias de lockfile identico no D:. Nao inferir a causa da sessao real; comparar empresas e permissao efetivas em login novo, sem capturar token ou dados pessoais.
+
 - HD Externo, HML `1936c057`: Chrome com sessao existente abriu Comercial no Grupo CPA. O seletor mostrou apenas Grupo CPA, inclusive apos buscar 3Z. Ao entrar em Cadastros pelo menu, a interface negou `Cadastros: ver`. Perfil exibido Proprietario; nao equivale a permissao efetiva comprovada. Nao foi possivel trocar CPA/3Z nem medir consultas, busca ou paginacao. Nenhum pedido de acesso, limpeza de sessao, escrita de cadastro, grant ou deploy.
 - Proximo: fazer contraprova com login novo separado, preservando a sessao original; se persistir, comparar permissao efetiva e resposta do seletor sem ampliar acesso. Baixas `e9af1359` continuam aguardando aprovacao especifica.
 
