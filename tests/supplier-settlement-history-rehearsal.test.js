@@ -155,4 +155,10 @@ test('validates manifest-bound supplier links before writing a batch', async () 
   assert.deepEqual(mismatch.calls, ['apply', 'verify-links']);
   const wrongOrigin = fixture({ manifest: { rows: [{ ...row, fornecedor: 3 }] } });
   assert.throws(() => bindSupplierSettlementRehearsal(wrongOrigin.input), /LINK_COVERAGE/);
+  const divergentRows = fixture({ manifest: { count: 2, rows: [
+    row, { ...row, sequenciaHex: '32', supplierLink: { ...row.supplierLink, supplierId: empresaId } },
+  ] } });
+  assert.throws(() => bindSupplierSettlementRehearsal(divergentRows.input), /LINK_MISMATCH/);
+  assert.deepEqual(divergentRows.calls, []);
+
 });

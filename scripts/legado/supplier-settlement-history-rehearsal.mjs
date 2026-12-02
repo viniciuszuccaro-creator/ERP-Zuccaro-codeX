@@ -49,11 +49,19 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
   }
   const rows = m.rows.filter(r => r.empresaId === scope.empresaId);
   const linksRequired = m.rows.some(row => Object.hasOwn(row, 'supplierLink'));
-  if (linksRequired && m.rows.some(row => !row.supplierLink
-      || row.supplierLink.sourceSupplier !== row.fornecedor)) {
-    throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+  if (linksRequired) {
+    const byNativeSupplier = new Map();
+    for (const row of m.rows) {
+      const link = row.supplierLink;
+      if (!link || link.sourceSupplier !== row.fornecedor) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+      const key = JSON.stringify([row.empresaId, row.fornecedor]);
+      const identity = JSON.stringify([link.sourceSystem, link.legacyCode, link.supplierId]);
+      if (byNativeSupplier.has(key) && byNativeSupplier.get(key) !== identity) {
+        throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+      }
+      byNativeSupplier.set(key, identity);
+    }
   }
-
   if (!rows.length) throw new Error('HISTORY_COMPANY_NOT_PRESENT');
   const pin = { ...targetPin };
   const physicalKeys = ['cluster_id', 'database_oid', 'schema_oid'];
