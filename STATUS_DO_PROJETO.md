@@ -1,3 +1,8 @@
+## Nuvem — Cadastros em serviço e verificação de Fornecedores
+
+- Consulta pública confirmou HML pronta e API/web em `1936c057`. Esta evidência comprova a versão servida. Recibo operacional e contraprova autenticada de zero consultas após CPA → 3Z continuam com o HD Externo.
+- Expedição `7ac2dd2c` já tem pacote verificado. Instalação segue após a contraprova de Cadastros. Fornecedores `eda2504a` passou 10 testes HTTP sintéticos em Node 22.23.5, incluindo leitura e bloqueio de escrita. CI `46870410424` ainda em execução. Nuvem preserva o HEAD até a geração do artefato.
+
 ## Nuvem — contraprova do lote de Cadastros e Expedição
 
 - Árvore local `42bbb31a`, sobre `7ac2dd2c` com #619 e #620: 14/14 testes com Node 22.23.5. Cobertura de abertura sob demanda, prefetch, grades paginadas e integração de telas de Expedição.
