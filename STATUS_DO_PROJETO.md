@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: auditoria existente validada no clone
+
+- HD Externo: consulta somente leitura na HML confirmou INSERT efetivo em audit_logs, RLS forcada e policy hml_audit_insert aplicavel ao papel restrito, com ator fixado. No clone isolado, a policy restaurada aceitou create e inactivate nos dois contextos para o ator previsto; ROLLBACK deixou zero eventos da prova. Nao incluir novo grant ou policy de auditoria no delta candidato.
+- Proximo: vincular o executor final ao ator autorizado, ao manifesto e ao pin do destino; testar o fechamento recuperavel e confirmar backup atual antes do gate. Sem escrita na HML.
+
 ## Baixas de Fornecedores: carga integral com ACL por coluna
 
 - HD Externo: clone sem rede, copia descartavel com tabela historica zerada e auditoria anterior preservada. Com a janela `890db599`, falha simulada apos INSERT na auditoria reverteu o grupo inteiro (preflight permaneceu em zero). Interrupcao apos commit de 1.000, retomada de 9.104, reaplicacao zero, reversao de 10.104 e repeticao da reversao zero. Os 789 fornecedores permaneceram. Auditoria da copia: 22 inclusoes e 22 reversoes contando os 11+11 herdados; o ensaio acrescentou 11+11. Janela revogada, policy de auditoria removida, papel restaurado e clone desligado.
