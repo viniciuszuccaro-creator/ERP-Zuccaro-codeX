@@ -1,3 +1,8 @@
+## Nuvem — recebimento do pacote e publicação de Fornecedores
+
+- HD Externo confirmou recebimento do pacote `92a107d0`, releitura na VPS, backup restaurado e retorno identificado no recibo `816ab8a5`. API e web públicas ainda em `73a38f00`. Falta o recibo da troca de serviço.
+- Nuvem revisou `8a4997c2`. O empacotador habilita a grade apenas em modo de validação e o bootstrap não habilita o serviço de Fornecedores. O serviço atual reúne GET de listagem e detalhe e POST de importação e reversão. A próxima candidata precisa habilitar somente GET em HML, com a flag da grade alinhada ao serviço, testes de escopo Grupo/Empresa e POST indisponível nesse modo. Preservar a configuração existente de importação e os 789 registros já conciliados.
+
 ## Nuvem — Comercial 360 em Chromium no SHA da PR #617
 
 - PR #617 em `9c93972e`: frontend, composição e A1 aprovados no run `46861059443`. Backend em testes PostgreSQL na consulta. HML ainda em `73a38f00`, sem novo recibo na integração.
