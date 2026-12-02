@@ -1,3 +1,8 @@
+## Nuvem — correção de Cadastros integrada e avanço da reativação
+
+- PR #621 passou no SHA `7af9b850` e entrou em `b6b3917a`. Merge solicita leitura de Fornecedores e inclui Expedição. Nuvem verifica CI e artefato no SHA do merge. HD Externo confirma os dois caminhos CPA → 3Z com sessão real antes da instalação regular.
+- Recibo `c3c89714` consolida ensaio de reativação em clone: interrupção após primeiro commit, retomada e reversão de 1.500. Executor HML `871bd2b8` passou sintaxe e preflight; ensaio de escrita usou runner distinto. Decisão `56cc0292` aguarda aprovação. IE `72ea5311` segue separada, com preflight de leitura aprovado.
+
 ## Nuvem — retomada e retorno do histórico em PGlite
 
 - PR #622, `fb16b781`: ensaio SQL em PGlite com duas linhas sintéticas e vínculo oficial. Interrupção após o primeiro commit, segunda execução gravou só a linha restante, replay gravou zero e retorno arquivou as duas. A tabela sintética de contas a pagar permaneceu idêntica. A identidade física e as permissões foram simuladas; HD Externo valida essas propriedades em clone com o manifesto privado.
