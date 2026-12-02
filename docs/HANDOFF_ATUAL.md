@@ -10,6 +10,8 @@
 
 ## Ensaio das baixas históricas integrado
 
+- Expedicao 63a8b99f: contraprova de multiplas entregas do mesmo pedido bloqueada pelo contrato SQL. No clone restaurado, 036 instalou a constraint entregas_empresa_id_pedido_id_key UNIQUE (empresa_id,pedido_id), que impede duas entregas do mesmo pedido. Trigger existente ancora a condicao de validacao na presenca de public.pedidos (presente no clone), embora o SELECT use o search_path. Rollback confirmou ausencia de entregas; PostgreSQL parado. Proximo: Nuvem revisar delta canonico de cardinalidade, integridade por tenant e idempotencia, depois ensaiar no clone. Sem afrouxar constraint ad hoc, DDL HML, carga ou deploy.
+
 - Expedicao 63a8b99f: 44 testes focados passaram (atalho, entregas multiplas e escopo). Backup ed4e2875 nao contem entregas no schema HML. Migration canonica 036 ensaiada no banco restaurado da VM, sem public no search_path: seis tabelas com RLS habilitada/forcada; ROLLBACK confirmou ausencia de entregas. PostgreSQL parado. Proximo: clone com schema/ACL de leitura e dados sinteticos, testar atalho, troca de Empresa, atualizacao e retorno ao menu. Nenhuma DDL HML, carga ou deploy.
 
 - Clientes 63a8b99f no clone autenticado: 20 registros em cada uma das duas primeiras paginas, total 15.972. Buscas por codigo e nome retornaram o registro esperado, com total filtrado 1. Retorno ao menu confirmado. Houve um TENANT_CONTEXT_EXPIRED no log apos fechar a grade durante a sequencia de busca; associacao causal ainda nao confirmada, registrar na proxima captura. PostgreSQL isolado parado. Expedicao com dados sinteticos e aceite HML ainda pendentes.
