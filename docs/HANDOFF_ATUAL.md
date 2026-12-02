@@ -1,3 +1,8 @@
+## Nuvem — compatibilidade de Cadastros com Fornecedores
+
+- A combinação local `ec56341a` de #619 e #620 sobre `eda2504a` aplicou sem conflito e passou 11 testes de abertura, paginação, preservação e pacote. As revisões dos SHAs atuais de #619 e #620 concluíram sem apontamentos. Ensaio local, à espera do pacote de Fornecedores antes de avançar o HEAD.
+- HML continua em `92a107d0`. Sem recibo novo do HD Externo explicando o retorno. CI `46870410424` ainda em execução.
+
 ## Nuvem — mudança de SHA em serviço na HML
 
 - Após confirmação pública de `1936c057`, HML voltou a informar `92a107d0` em `/health`, `/ready` e no marcador de API/web, sem cache. Prontidão OK. O motivo da troca ainda depende do recibo do HD Externo. Manter a fila de instalação até confirmar motivo, pacote efetivamente servido, prontidão e contraprova de Cadastros.
