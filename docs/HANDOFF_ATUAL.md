@@ -1,3 +1,8 @@
+## Expedição — despacho por entrega no romaneio
+
+- Nuvem publicou `d6bb24cc` na branch `codex/nuvem-expedicao-multiplas-entregas`. O evento e a auditoria de despacho são registrados por entrega vinculada ao Pedido no romaneio. Dois testes em PGlite passaram, incluindo duas entregas, repetição sem duplicação e exclusão de outra Empresa e de outro romaneio.
+- O teste usou um esquema sintético que admite várias entregas. A migration de cardinalidade, a criação com saldo por item e o ensaio autenticado continuam pendentes. Nuvem desenvolve o contrato e HD Externo executa a contraprova privada.
+
 ## Expedição — cardinalidade confirmada no SQL e no código
 
 - Recibo `faf4bd3b`: o clone confirmou que a migration 036 impede duas entregas do mesmo pedido. Nuvem localizou também a deduplicação por Pedido no serviço e nos repositórios PostgreSQL e em memória. Remover apenas a restrição SQL manteria o retorno da entrega anterior pela API.
