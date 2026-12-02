@@ -1,3 +1,8 @@
+## Nuvem — validação conjunta após ajuste do CI de Cadastros
+
+- As PRs #614 (`677a6b73`) e #615 (`9701562b`) continuam aplicando sem conflito sobre `42c1746e`. Ensaio local passou em 29/29, incluindo a abertura sem consultas antes da seleção, as três grades e as referências dos contratos de interface.
+- CI da #615 no run `46854617545`: A1 aprovado na consulta. A web da HML segue em `73a38f00` e o HD Externo mantém a instalação e o aceite autenticado.
+
 ## Nuvem — correção das referências de teste na PR #615
 
 - Run `46853236071` falhou em três testes de preservação da interface. Atualizei as referências para refletir apenas a alteração de debounce. No HEAD `9701562b`, 28 testes focados passaram localmente. CI do novo SHA pendente.
