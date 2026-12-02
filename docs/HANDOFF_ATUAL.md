@@ -1,5 +1,9 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- **HD Externo: revisão do manifesto histórico de Preços.** Releitura na VPS confirmou SHA `0e1f390e`, oito eventos com campos de origem não vazios, oito chaves nativas distintas, uma Empresa histórica, dois códigos literais de Produto e uma unidade de origem. O arquivo não contém os IDs oficiais de Produto e Unidade; a prova READ ONLY anterior verificou a correspondência por código no clone, mas não materializou esses vínculos por evento no manifesto. Próximo: cruzar com o clone restaurado, exigir correspondência única e guardar o mapa privado com IDs, Grupo e Empresa histórica, separado de preços vigentes. Sem transferência, escrita ou ampliação de acesso.
+
+- **Expedição #625: transferência pendente.** Diagnóstico local de dependências publicado em `d94e9dfe`; o build limpo da Nuvem agora é a referência. A busca na área privada não encontrou tar de `574771aa`; falta publicar ou transferir o tar sanitizado e devolver o SHA-256 do arquivo (distinto do hash do manifesto). HD Externo valida os dois e executa a jornada no clone. Sem aceite autenticado.
+
 - Nuvem compôs localmente as PRs #619, #620 e #628 e as contraprovas e3b65563/ad96397a sobre 05017e80. No SHA local a44cf127, 40 testes passaram, incluindo abertura sob demanda, grades em Chromium e KPIs. As mudanças não foram integradas. A sucessora continua condicionada à correção comprovada da troca de contexto.
 
 - Preços históricos: contrato de revisão dos oito ajustes documentado no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ajustes-históricos-de-preços--contrato-para-revisão). Nuvem valida o contrato em dados sintéticos; HD Externo confere os vínculos individuais no manifesto privado.
