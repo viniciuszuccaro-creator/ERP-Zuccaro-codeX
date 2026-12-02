@@ -1,3 +1,9 @@
+## HML: backup pos-Fornecedores restaurado e arquivado
+
+- Codex HD Externo, 02/12/2026, base `e051e82b`: removido apenas bundle reproduzivel da rodada de CI, sem uso, com copia de 32.919.998 bytes conferida no D: por tamanho e SHA-256. VPS liberou 32.923.648 bytes. Sem alterar politica de reserva, volumes de servico ou operacional.
+- Rotina oficial gerou e restaurou `hml-20261202T095947Z-ed4e2875`: 38 tabelas, incluindo 789 Fornecedores. Tar de 48.138.240 bytes, SHA-256 `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`; copia relida no HD e ACK externo confirmado. Nenhuma carga ou deploy.
+- HML segue API/web `73a38f00`. Pacote privado `424bb1ae` e CI 46851239848 validam a candidata anterior de consulta; a integracao avancou com paginacao de Fornecedores. Preparar sucessora sobre `e051e82b` ou posterior comprovado antes de propor publicacao. Preservar os 789, nao repetir a carga.
+
 ## Fornecedores: contrato HTTP validado em ambiente sintetico
 
 - Codex HD Externo, base `67286753`: teste canonico do servidor no SHA `73a38f00` rodou em Linux privado com Auth/PGlite sinteticos, 9 aprovados. Leitura nas Empresas, busca por codigo/nome, paginacao, detalhe e negacao entre escopos. Quatro testes de contrato de cliente/preservacao passaram, incluindo descarte apos troca de contexto.
