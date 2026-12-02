@@ -1,3 +1,9 @@
+## Legado: fronteira de transporte e proximo lote
+
+- Codex HD Externo, 02/12/2026, base 32a72b38: original 1.857 arquivos/21.102.245.906 bytes nos manifestos, sem divergencia. VPS extraida: 1.839/2.438.903.826; 18 pares-componentes/18.663.342.080 arquivados no HD com recibos, nao reenviar sem necessidade de extracao. Staging VPS: 913/287.977.635. Revenda relida por SHA nos dois lados; nenhum insumo identico retransmitido.
+- Maior lote ja ensaiado e sem escrita: 1.500 reativacoes bfc22dee, depende de aprovacao especifica e revalidacao. Nao reativar para ajustar a grade. Nenhuma transferencia, limpeza ou carga nesta rodada.
+- HML em 1936c057, API/web e health confirmados. Prova do clone de Cadastros concluida; aceite na sessao real ainda pendente. Matriz e captura sanitizada no HANDOFF.
+
 ## Nuvem — nova geração do pacote de Fornecedores
 
 - Run `46870410424`: os quatro checks de `eda2504a` passaram. A etapa de pacote parou em `PACKAGE_SHA_MISMATCH` após o recibo de retorno `fe2129f8` avançar a integração. O recibo altera apenas STATUS e HANDOFF. Esta geração preserva a leitura de Fornecedores em modo somente leitura.
