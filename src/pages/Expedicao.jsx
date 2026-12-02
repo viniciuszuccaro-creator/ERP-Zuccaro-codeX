@@ -80,7 +80,7 @@ export default function Expedicao() {
     session?.groupId === groupId && session?.empresaId === empresaId && session?.token
   );
   const entregaPedidoQuery = useInfiniteQuery({
-    queryKey: ["expedicao-entregas-pedido", groupId, empresaId, pedidoId, central360SessionKey(session?.token)],
+    queryKey: ["entregas", "por-pedido", groupId, empresaId, pedidoId, central360SessionKey(session?.token)],
     initialPageParam: 0,
     queryFn: ({ signal, pageParam }) => createHttpApiClient({ getScope: () => session || {} })
       .expedicao.listEntregas({ pedidoId, limit: 50, offset: pageParam, signal }),
