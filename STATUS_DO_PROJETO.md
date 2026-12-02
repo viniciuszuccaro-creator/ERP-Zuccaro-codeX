@@ -1,3 +1,8 @@
+## Baixas históricas — comando de escrita validado em PostgreSQL 16
+
+- Nuvem executou o comando da PR #626 em `7b7e850c` com cliente e repositório de auditoria oficiais, papel restrito e dados sintéticos. Uma rejeição de auditoria reverteu a primeira inserção. Aplicação e reversão alteraram uma linha cada, as duas repetições alteraram zero e a revogação bloqueou nova execução. A política de auditoria do ensaio era sintética.
+- HD Externo mantém ensaio privado do novo comando e revalidação do backup. O recibo `2b6c763d` confirma os vínculos de Empresa e o CI da prévia. A escrita operacional segue pendente de aprovação.
+
 ## Baixas históricas — prévia privada conciliada
 
 - Recibo `e4572b78`: HD Externo executou o CLI de `2fbc5915` com o manifesto `e9af1359` no clone isolado. Resultado: 9.963 e 141 pendentes por Empresa, zero existentes, tabela histórica vazia após a prévia e 789 Fornecedores preservados. A ACL de ensaio foi revogada.
