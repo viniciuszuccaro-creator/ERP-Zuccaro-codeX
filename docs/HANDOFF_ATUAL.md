@@ -1,3 +1,8 @@
+## Baixas históricas — bloqueio de sessão já conectada
+
+- Nuvem confirmou em PostgreSQL 16 isolado que uma conexão permanece aberta após `NOLOGIN`, mas o executor `7d7209ac` recusa o próximo lote antes da autorização e da auditoria. Ensaio com identidade física real e manifesto e aprovação sintéticos.
+- HD Externo mantém a contraprova de fechamento no clone. CI da PR #626 e aprovação de escrita para HML seguem pendentes.
+
 ## Fechamento com login bloqueado — acompanhamento
 
 - A integração registra o pacote e a contraprova de `1b3b87ca` em `52fb1775`. Sem novo recibo do HD Externo na consulta. CI da PR #626 ainda pendente. A HML responde pronta em `1936c057`.
