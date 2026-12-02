@@ -1,6 +1,7 @@
 ## Baixas históricas — pacote do executor para clone
 
 - Nuvem verificou o pacote de ensaio da PR #626 no SHA `7b7e850c14fc568d94ef8348134fbd9970084e23`. SHA-256 do tar `c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4deb7`. Os oito arquivos conferem com Git. O tar fica na Nuvem e pode ser reproduzido a partir dos scripts de baixas, SQLs candidatos e mapeamento canônico desse SHA. O ensaio PostgreSQL sintético comprovou aplicação, rollback por falha de auditoria, repetição sem duplicatas, reversão, nova reversão e revogação da janela.
+- Nuvem reexecutou os nove testes focados no SHA do pacote: 9 aprovados, zero falhas e zero pulados. Run `46903517193`: A1 e composição aprovados, frontend e backend em andamento na conferência. O recibo de backup `ed4e2875` foi reconferido pelo HD Externo em 38 tabelas, com contagens e checksums iguais aos da HML no instante da leitura.
 - HD Externo é o executor do próximo ensaio privado em clone descartável. Depois de conferir o SHA e o manifesto `e9af1359`, registrar contagens por Empresa, auditoria e saldo antes e depois da aplicação, retomada e reversão, e comprovar o fechamento da janela. A escrita na HML continua condicionada a backup atualizado e autorização específica.
 - Nuvem confirmou o CI de Expedição da PR #625 no SHA `574771aa`: frontend, backend, A1 e composição aprovados. O pacote de runtime foi pulado. HD Externo segue responsável pelo aceite autenticado em CPA e 3Z.
 
