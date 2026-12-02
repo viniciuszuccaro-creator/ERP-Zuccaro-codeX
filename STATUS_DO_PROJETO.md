@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- Reativacao: preflight canonico exclusivamente READ ONLY no runtime 1936c057 validou 1.500 fingerprints, RBAC restaurar/inativar e ausencia de checkpoints. Zero escrita. Pacote bfc22dee original inalterado; falta emitir e ensaiar sucessor para escrita.
+
 - Reativacao bfc22dee: 500/500 por grupo ainda inativos e compartilhados no Grupo CPA, por ID em leitura HML. Executor 1aca05e8 passou node --check, mas seu manifesto fixa a8de719c, diferente de 1936c057 em servico. Sem escrita; revisar novo pacote e repetir preflight canonico sem contornar a trava.
 
 - Revalidacao 02/12: hashes de IE 03994dc8, reativacao bfc22dee e historico ba29c9c8 conferidos na VPS. Leitura HML: 17.472 mestres, 15.972 ativos, 5.423 na fila e 789 fornecedores. Maior lote cadastral ensaiado segue 1.500 reativacoes; historico de 12.514 segue clone-only. Nenhuma escrita, transferencia ou limpeza.
