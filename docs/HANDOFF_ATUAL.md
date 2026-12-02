@@ -1,3 +1,8 @@
+## Baixas históricas — CI com repetição do frontend
+
+- No run `46899611020` de `7d7209ac`, o teste de abertura de Cadastros em Chrome encerrou com `CADASTROS_BROWSER_TIMEOUT`. Nuvem repetiu esse teste e os nove do executor localmente no mesmo SHA, com 10 aprovados. A Nuvem solicitou a repetição dos jobs que falharam, preservando o SHA.
+- Expedição `6ee94802`: A1 e composição passaram. Frontend e backend ainda em execução. Nenhum novo recibo de clone na integração na consulta.
+
 ## Expedição fracionada — candidata com correção de reenvio
 
 - Nuvem conferiu 2.240 arquivos, marcadores de API/web e manifesto no pacote de clone `6ee94802` da PR #625. SHA-256 do tar.gz `3a72d171c2f106fa048b77da5879034317cab9231633f80a175482c0dc1a31dd`. Dois testes passaram, incluindo concorrência no PostgreSQL 16 e conflito para mesma chave com quantidade alterada.
