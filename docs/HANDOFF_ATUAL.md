@@ -1,3 +1,8 @@
+## Nuvem — evidência de Produtos na CPA e atualização da Expedição
+
+- HML `92a107d0`, recibo `4efcea8c`: HD Externo capturou zero chamadas de Clientes/Produtos antes do clique em CPA. Produtos respondeu HTTP 200, duas páginas de 20 e 273 registros. Buscas por código e descrição retornaram a correspondência esperada. Pendentes captura no Grupo CPA e 3Z, buscas positivas de Clientes e medições a frio/quente.
+- PR #617 em `ec8bd10c`: ensaio local com QueryClient confirmou que a chave de edição invalida o atalho e recarrega a entrega no contexto CPA, preservando o cache da 3Z. As chaves de separação e devolução também invalidam a consulta. CI e teste autenticado do fluxo em HML pendentes.
+
 ## Nuvem — aceite parcial de Cadastros e contraprova de Fornecedores
 
 - Recibo do HD Externo `d74d39e4`, HML `92a107d0`: Clientes em CPA exibiu 20 na primeira página e busca sem correspondência retornou zero. Troca CPA → 3Z concluiu após espera de contexto. Em 3Z, Clientes e Produtos exibiram duas páginas de 20. HD Externo completa Produtos em CPA, buscas positivas e captura de rede antes do clique. Ainda faltam a prova de descarte de respostas atrasadas e as medições com cache frio e quente.
