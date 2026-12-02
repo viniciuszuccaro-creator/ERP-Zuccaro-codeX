@@ -1,3 +1,8 @@
+## Expedição — reprodução do pacote no ambiente do HD Externo
+
+- O repositório GitHub é público. O tar de validação permanece na área compartilhada da Nuvem e não foi publicado no GitHub. HD Externo pode reproduzir API e web em ambiente de build local a partir de `43ce66a6dd65502dbc050a8090a48c86cf6d1aac`, em branch local `codex/`, com dependências do lockfile instaladas na raiz e em `server`.
+- Executar `node scripts/vps/package-hml-runtime.mjs DIRETORIO_NOVO --validation --expedicao-fracionada` com destino fora do repositório. Conferir marcador `UNPUBLISHED_VALIDATION`, SHA de API e web, flag de fracionamento e manifesto de arquivos. Registrar o hash do tar que saiu do build local. Aplicar o SQL candidato de mesmo SHA só no clone descartável e executar o roteiro já registrado. HD Externo mantém a execução privada.
+
 ## Expedição fracionada — pacote de clone verificado
 
 - Nuvem verificou 2.240 arquivos do tar de `43ce66a6` da PR #625, API e web no mesmo SHA e marcação `UNPUBLISHED_VALIDATION`. SHA-256 do tar `e95c4444f28890be10b120c3c3c84db76c41238fbee7a13aab598834269649b5`. SQL candidato em `server/schema-candidates/expedicao_entregas_por_pedido.sql` no mesmo SHA, com hash `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`.
