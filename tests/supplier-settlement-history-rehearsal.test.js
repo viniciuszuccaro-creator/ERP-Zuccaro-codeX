@@ -32,6 +32,10 @@ function fixture(options = {}) {
       calls.push('verify-links');
       return { rows: [{ ordinal: 1, supplierId: options.supplierId }] };
     }
+    if (text.includes('AS occupied')) {
+      calls.push('read-history');
+      return { rows: [{ existing: options.replay ? 1 : 0, occupied: options.conflict || options.replay ? 1 : 0 }] };
+    }
     if (text.includes('INSERT INTO')) { calls.push('insert'); return { rowCount: options.replay ? 0 : 1 }; }
     if (text.includes('FILTER')) return { rows: [{ n: options.conflict ? 0 : 1, archived: 0 }] };
     return {};
@@ -161,4 +165,23 @@ test('validates manifest-bound supplier links before writing a batch', async () 
   assert.throws(() => bindSupplierSettlementRehearsal(divergentRows.input), /LINK_MISMATCH/);
   assert.deepEqual(divergentRows.calls, []);
 
+});
+
+
+test('preflight reconciles exact history and verifies supplier links without writes or checkpoints', async () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows[0].supplierLink = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId };
+  const runOptions = { mode: 'preflight', onCommitted: () => assert.fail('preflight checkpoint') };
+  for (const replay of [false, true]) {
+    const { input, calls } = fixture({ manifest, supplierId: actorId, replay });
+    assert.deepEqual(await bindSupplierSettlementRehearsal(input)(runOptions), {
+      processed: 1, existing: Number(replay), pending: Number(!replay),
+    });
+    assert.deepEqual(calls, ['apply', 'verify-links', 'read-history']);
+  }
+
+  const conflict = fixture({ manifest, supplierId: actorId, conflict: true });
+  await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)(runOptions), /HISTORY_CONFLICT_OR_ARCHIVED/);
+  assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
+  await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
 });

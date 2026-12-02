@@ -88,7 +88,7 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
           || physicalKeys.some(key => target[key] !== pin[key])) {
         throw new Error('HISTORY_REHEARSAL_DESTINATION_REQUIRED');
       }
-      await authorize(context, mode, q);
+      await authorize(context, mode === 'preflight' ? 'apply' : mode, q);
       if (linksRequired) {
         const links = new Map();
         for (const { supplierLink } of block) {
@@ -100,7 +100,6 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
         }
         await verifySupplierHistoryLinks(q, scope.groupId, [...links.values()]);
       }
-      await q.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))", [entity, scope.groupId]);
       const args = [scope.groupId, scope.empresaId, m.sourceArchiveSha256, expectedSha, JSON.stringify(block)];
       const input = `WITH input AS (SELECT r, (r->>'relatorio')::int rel, r->>'sequenciaHex' seq
         FROM jsonb_array_elements($5::jsonb) AS r)`;
@@ -110,6 +109,15 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       const reconcile = () => q.query(`${input}
         SELECT count(*)::int AS n, count(*) FILTER (WHERE h.archived)::int AS archived
         FROM input i JOIN legacy_supplier_settlement_history h ON ${match} AND ${exact}`, args);
+      if (mode === 'preflight') {
+        const { rows: [state] } = await q.query(`${input}
+          SELECT count(*) FILTER (WHERE ${exact} AND NOT h.archived)::int AS existing,
+            count(*)::int AS occupied
+          FROM input i JOIN legacy_supplier_settlement_history h ON ${match}`, args);
+        if (state.occupied !== state.existing) throw new Error('HISTORY_CONFLICT_OR_ARCHIVED');
+        return state.existing;
+      }
+      await q.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))", [entity, scope.groupId]);
       let changed;
       if (mode === 'apply') {
         changed = (await q.query(`${input} INSERT INTO legacy_supplier_settlement_history
@@ -132,15 +140,19 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
     }));
   }
   return async ({ mode, batchSize = 1000, onCommitted = () => {} }) => {
-    if (!['apply', 'reverse'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
+    if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
       throw new Error('HISTORY_INVALID_RUN_OPTIONS');
     }
-    let changed = 0;
+    if (mode === 'preflight' && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+    let total = 0;
     for (let offset = 0; offset < rows.length; offset += batchSize) {
       const count = await transact(mode, rows.slice(offset, offset + batchSize));
-      changed += count;
-      await onCommitted({ offset, changed: count });
+      total += count;
+      if (mode !== 'preflight') await onCommitted({ offset, changed: count });
     }
-    return { processed: rows.length, changed };
+    if (mode === 'preflight') {
+      return { processed: rows.length, existing: total, pending: rows.length - total };
+    }
+    return { processed: rows.length, changed: total };
   };
 }
