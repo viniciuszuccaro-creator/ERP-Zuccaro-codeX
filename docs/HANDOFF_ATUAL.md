@@ -1,5 +1,7 @@
 ## Ensaio das baixas históricas integrado
 
+- Fornecedores, HD Externo: pacote 63a8b99f aberto com sessao sintetica na VM e banco novo restaurado de ed4e2875 (789 fornecedores, 17.472 clientes). Grade Grupo CPA/CPA/3Z com 20 na primeira pagina; no Grupo, pagina 2 com 20, busca por codigo/nome e detalhe sem salvar. Grade indica total indisponivel, nao usar a tela como prova dos 789. Servidor e PostgreSQL isolados encerrados. Faltam contraprovas de Cadastros/Expedicao e aceite HML, sem deploy, grants ou recarga.
+
 - Nuvem integrou a PR #622 em `907fbab3` após aprovação dos checks em `b0d2056d`. Sete testes do executor passaram no merge. A mudança inclui somente o executor de ensaio e sua cobertura. O banco de ensaio continua fixado pelo código.
 - HD Externo valida o manifesto privado das 12.514 baixas, a identidade do destino e as permissões no clone. Nuvem responde pelo executor de HML. Nenhuma carga foi autorizada por esta integração.
 - O pacote `63a8b99f` segue na contraprova autenticada de Cadastros e Fornecedores no clone privado. O último recibo confirma o recebimento em `d98bd46b`.
