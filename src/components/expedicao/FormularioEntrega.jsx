@@ -140,6 +140,10 @@ export default function FormularioEntrega({
 
   const invalidateLists = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['entregas', authUser?.id, groupId, empresaId] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas', `empresa:${empresaId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas', `grupo:${groupId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas-count', `empresa:${empresaId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas-count', `grupo:${groupId}`] }),
     queryClient.invalidateQueries({ queryKey: ['pedidos', authUser?.id, groupId, empresaId] }),
   ]);
 
