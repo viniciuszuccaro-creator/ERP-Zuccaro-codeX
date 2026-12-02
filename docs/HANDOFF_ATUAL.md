@@ -6,6 +6,7 @@
 ## Preços — pacote da PR #609 localizado
 
 - Nuvem localizou no armazenamento privado o pacote de clone `erp-zuccaro-59ad0919-precos-clone.tar.gz`, 4.044.312 bytes. SHA-256 confirmado: `1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`. O manifesto interno confirma `59ad091930c07d848f715c54b4838f9c557a2efb`. Frontend, backend, A1 e composição passaram no CI desse SHA. O job de pacote HML foi pulado.
+- Nuvem recompilou API e web no SHA exato com o empacotador canônico em modo de validação. O manifesto novo também tem 2.240 arquivos. A API coincide integralmente com o pacote original; a comparação apontou 419 caminhos da web adicionados, removidos ou com conteúdo diferente. A causa ainda não foi isolada. Para aceite do pacote original, o HD Externo confere o hash acima após a transferência privada. Um build local deve ter recibo e manifesto próprios.
 - Nuvem coordena a entrega pelo canal privado e HD Externo registra o hash recebido. No clone, validar listagem e detalhe, gravar cabeçalho e itens sintéticos, reabrir em sessão nova e confirmar que uma falha de item reverte toda a gravação. Para a tabela 001, comparar Casa e Empresa na mesma URL, versão, perfil, contexto e filtros, registrando a origem de cada resposta antes de limpar dados locais. Preservar o código e aguardar evidência de escopo antes de atribuir Empresa. Recebimento e aceite seguem pendentes.
 
 ## Cadastros — diagnóstico do seletor e da permissão
