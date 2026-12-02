@@ -1,3 +1,9 @@
+## Cadastros: novo login habilitou CPA e 3Z; Comercial ainda antecipa consultas
+
+- HD Externo, Chrome com login do proprietario na HML servida `1936c057`: seletor voltou a listar CPA e 3Z e Cadastros abriu sem negativa. Captura sem truncamento: troca CPA para 3Z iniciada em Comercial disparou dois GETs de Clientes limit=100, ambos 200, sem abrir grade. Entrada em Cadastros e troca CPA para 3Z dentro de Cadastros, incluindo expandir Pessoas, tiveram zero GETs de Clientes/Produtos ate o clique na entidade.
+- 3Z: Clientes 15.972 com paginas de 20 e offset 20 confirmado. Produtos 273 com duas paginas de 20 e busca de uma amostra por codigo/descricao retornando um registro, HTTP 200. Depois de abrir Produtos houve tambem GETs de Clientes limit=1 nesta jornada (Clientes ja havia sido aberta). Falta contraprova limpa isolando o contador e teste do pacote novo antes de aceite. Nenhum dado, perfil ou pacote alterado na HML.
+- Clone `787ebae3`: contraprova HTTP adicional com Auth sintetico passou busca por nome em tres contextos; importar, reverter e empresa nao autorizada retornaram 403. Nao confundir com o navegador real da versao `1936c057`.
+
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
 - HD Externo executou a API compilada de `787ebae3` no clone restaurado, porta efemera de loopback, container sem rede externa, Auth sintetico e RBAC PostgreSQL. Grupo, CPA e 3Z: HTTP da primeira e segunda paginas com 20 IDs distintos cada, busca por codigo e detalhe passaram; POST importar 403 em todos; GET sem sessao 401. Nenhum ID ou dado de fornecedor publicado. Clone parado e papel restaurado. Prova HTTP, ainda nao aceite de navegador ou da HML.
