@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: fechamento recuperavel da janela
+
+- HD Externo: no clone sem rede, processo confirmou abertura e saiu com codigo 75. Outra sessao confirmou ACL ainda aberta, fechou e repetiu o fechamento. Prova final: sem SELECT/INSERT/UPDATE da janela, policy ausente e 10.104 baixas arquivadas preservadas. SQL de fechamento tolera policy ja removida.
+- Proximo: integrar abertura e recuperacao ao executor HML com pin e recibo; confirmar backup atual e pedir aprovacao especifica. Nenhuma escrita na HML.
+
 ## Baixas de Fornecedores: auditoria existente validada no clone
 
 - HD Externo: consulta somente leitura na HML confirmou INSERT efetivo em audit_logs, RLS forcada e policy hml_audit_insert aplicavel ao papel restrito, com ator fixado. No clone isolado, a policy restaurada aceitou create e inactivate nos dois contextos para o ator previsto; ROLLBACK deixou zero eventos da prova. Nao incluir novo grant ou policy de auditoria no delta candidato.
