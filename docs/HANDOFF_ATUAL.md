@@ -1,3 +1,8 @@
+## Nuvem — pacote geral executado com Node 22
+
+- API compilada de `68ff023e` carregou e iniciou com Node `22.23.5` em teste de loopback. `/health` 200 e `/ready` 503, conforme o contrato do teste sem banco. A primeira checagem esperava 200 indevidamente. O HD Externo ainda precisa validar o bootstrap com banco e Auth de HML.
+- CI de #613 e #616 em execução. HEAD da integração `de21f4b8` difere de `68ff023e` apenas no STATUS e HANDOFF. HML web em `73a38f00`, sem recibo novo.
+
 ## Nuvem — integridade e teste HTTP da sucessora de Fornecedores
 
 - SHA `8a4997c2`: checksum do tar da #613 conferido, 2.240 arquivos comparados com manifesto e API/web no mesmo SHA. Nove testes HTTP em PGlite sintético passaram, incluindo leitura por Empresas autorizadas e bloqueio de escrita nesses perfis.
