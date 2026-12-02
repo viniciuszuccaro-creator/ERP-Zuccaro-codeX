@@ -1,3 +1,8 @@
+## Dashboard principal — candidata pronta para revisão
+
+- PR #624 em `cbbdecbf`. A contagem de Produtos usa o catálogo oficial e encerra o carregamento quando a consulta está desabilitada. Os 59 testes focados e o build local passaram. CI do SHA em curso. HD Externo valida o cartão contra a grade em Grupo CPA, CPA e 3Z quando houver candidata para homologação.
+- A HML continua pronta em `1936c057`. O último recibo da integração, `39443b42`, comprova leitura de Fornecedores no clone de `63a8b99f`. Cadastros e Expedição seguem pendentes.
+
 ## Dashboard principal — total oficial de Produtos
 
 - Nuvem publicou a PR #624 no SHA `2f01812c`. O cartão usa o total do catálogo oficial no modo HTTP, com sessão alinhada e cancelamento ao trocar de contexto. A suíte focada passou em 59 testes. O CI da PR e a comparação autenticada com a grade em Grupo CPA, CPA e 3Z estão pendentes.
