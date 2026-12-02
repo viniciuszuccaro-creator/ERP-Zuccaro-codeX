@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
 import { fileManifest, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
 
 function temporary(fn) {
@@ -40,4 +41,13 @@ test('HML dependencies use exact installed production versions and reject platfo
   assert.throws(() => runtimeDependencies(root), /DEPENDENCY_VERSION_MISMATCH/);
   lock.packages['node_modules/example'] = { version: '1.0.0', os: ['win32'] }; write();
   assert.throws(() => runtimeDependencies(root), /PLATFORM_DEPENDENCY_REQUIRES_LINUX_BUILD/);
+}));
+
+test('HML supplier read mode requires a marker matching the release SHA', () => temporary(root => {
+  const sha = 'a'.repeat(40);
+  const marker = path.join(root, 'fornecedor-read.json');
+  assert.equal(readPackagedFornecedorMode(root, sha), false);
+  fs.writeFileSync(marker, JSON.stringify({ sha }));
+  assert.equal(readPackagedFornecedorMode(root, sha), true);
+  assert.throws(() => readPackagedFornecedorMode(root, 'b'.repeat(40)), /HML_FORNECEDOR_RELEASE_MISMATCH/);
 }));

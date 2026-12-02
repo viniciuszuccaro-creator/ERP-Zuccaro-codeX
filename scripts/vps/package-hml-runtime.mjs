@@ -47,8 +47,7 @@ export function fileManifest(root) {
   return files;
 }
 
-export async function packageRuntime(destination, { validation = false, fornecedorRead = false } = {}) {
-  assert.ok(!fornecedorRead || validation, 'FORNECEDOR_READ_REQUIRES_VALIDATION');
+export async function packageRuntime(destination, { validation = false, fornecedorRead = !validation } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
@@ -59,7 +58,7 @@ export async function packageRuntime(destination, { validation = false, forneced
   const origin = command('git', ['remote', 'get-url', 'origin']);
   assert.match(origin, /^(?:https:\/\/(?:[^/@]+@)?github\.com\/|git@github\.com:)viniciuszuccaro-creator\/ERP-Zuccaro-codeX(?:\.git)?$/);
   const remote = command('git', ['ls-remote', '--refs', 'origin', `refs/heads/${branch}`]).split(/\s/)[0];
-  const published = !fornecedorRead && before === '' && remote === sha;
+  const published = !validation && before === '' && remote === sha;
   assert.ok(validation || published, 'PUBLISHED_CLEAN_CHECKOUT_REQUIRED');
   const dependencies = runtimeDependencies(repository);
   command(process.execPath, [path.join(repository, 'server/node_modules/typescript/bin/tsc'), '-p', 'server/tsconfig.json']);
@@ -81,6 +80,7 @@ export async function packageRuntime(destination, { validation = false, forneced
   fs.cpSync(path.join(repository, 'server/dist'), path.join(api, 'dist'), { recursive: true });
   fs.copyFileSync(path.join(repository, 'server/package.json'), path.join(api, 'package.json'));
   fs.copyFileSync(path.join(repository, 'scripts/vps/hml-bootstrap.mjs'), path.join(api, 'hml-bootstrap.mjs'));
+  if (fornecedorRead) fs.writeFileSync(path.join(api, 'fornecedor-read.json'), JSON.stringify({ sha }));
   for (const dependency of dependencies) {
     fs.cpSync(dependency.folder, path.join(api, dependency.key), { recursive: true });
   }
@@ -88,7 +88,7 @@ export async function packageRuntime(destination, { validation = false, forneced
   const marker = path.join(destination, 'web/.well-known'); fs.mkdirSync(marker);
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
-    dataInBuild: false, apiSha: sha, webSha: sha }));
+    dataInBuild: false, apiSha: sha, webSha: sha, ...(fornecedorRead ? { fornecedorRead: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
@@ -106,7 +106,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const flags = process.argv.slice(3);
   packageRuntime(process.argv[2], {
     validation: flags.includes('--validation'),
-    fornecedorRead: flags.includes('--fornecedor-read'),
+    ...(flags.includes('--fornecedor-read') ? { fornecedorRead: true } : {}),
   }).catch(error => {
     console.error(error.message); process.exitCode = 1;
   });
