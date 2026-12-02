@@ -27,7 +27,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
     import { WindowProvider, useWindowManager } from './src/components/lib/WindowManager.jsx';
     import WindowRenderer from './src/components/lib/WindowRenderer.jsx';
     import Cadastros from './src/pages/Cadastros.jsx';
-    window.probe = { counts: 0, lists: 0, quickLists: 0 };
+    window.probe = { counts: 0, lists: 0, quickLists: 0, contextReady: ${before} };
     window.addEventListener('error', event=>fetch('/result',{method:'POST',body:JSON.stringify({error:event.message})}));
     const root=document.querySelector('#root');
     const started=performance.now();
@@ -49,6 +49,16 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
         category().click();
       }
       const clientButton=()=>root.querySelector('button[data-action="Cadastros.Cliente.abrir"]');
+      if (!${before}) {
+        await wait(()=>clientButton()?.disabled,'card pending context');
+        const supplier=()=>root.querySelector('button[data-action="Cadastros.Fornecedor.abrir"]');
+        assert(supplier()?.disabled,'supplier must stay blocked without context');
+        assert(root.textContent.includes('Selecione grupo ou empresa para abrir.'),'context message');
+        assert(!window.probe.counts&&!window.probe.lists,'read while context pending');
+        window.probe.contextReady = true;
+        window.dispatchEvent(new Event('probe-context-ready'));
+        await wait(()=>supplier()&&!supplier().disabled,'supplier recovers');
+      }
       await wait(()=>clientButton()&&!clientButton().disabled,'entity shortcut');
       if (!${before}) assert(!window.probe.counts&&!window.probe.lists,'category reads');
       assert(!window.probe.lists,'early visualizer');
@@ -76,7 +86,23 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
     });
     const modules = {
       api: `export const isHttpBackendMode=false;export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
-      context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
+      context: `
+        import { useSyncExternalStore } from 'react';
+        function subscribe(callback) {
+          window.addEventListener('probe-context-ready', callback);
+          return () => window.removeEventListener('probe-context-ready', callback);
+        }
+        export function useContextoVisual() {
+          const ready = useSyncExternalStore(subscribe, () => window.probe.contextReady);
+          return {
+            empresaAtual: ready ? { id: 'e', group_id: 'g' } : null,
+            grupoAtual: ready ? { id: 'g' } : null,
+            empresasDoGrupo: [],
+            createInContext: async () => {},
+            filterInContext: async () => { window.probe.quickLists++; return []; },
+          };
+        }
+      `,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,
       session: `export const readErpHttpSession=()=>({actorId:'synthetic'});`,
