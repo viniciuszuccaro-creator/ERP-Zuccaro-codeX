@@ -39,6 +39,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.listReads=(window.listReads||0)+1;
         if(window.pauseList) await new Promise(resolve=>{window.releaseList=resolve;});
         const company=window.company||'Grupo';
+        if(company==='CPA'&&window.holdCpa) {
+          window.cpaSignal=signal;
+          await new Promise(resolve=>{window.releaseCpa=resolve;});
+          return {data:[{id:'late',codigo:'002',nome:'CPA-LATE-RESPONSE'}],meta:{total:1,hasMore:false}};
+        }
         const search=payload.search;
         if(search==='falha')throw Error('HTTP_FAILED');
         return {data: search==='zero' ? [] : [{id:'c',codigo:'001',nome:company+'-page-'+payload.skip+(search||'')}],
@@ -100,6 +105,20 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       button.click();
       if(!clicked) throw Error('PAGE_TWO_CLICK_NOT_DISPATCHED');
     };
+    const proveLateCpaDiscarded=async()=>{
+        window.holdCpa=true;
+        window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>window.releaseCpa);
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>window.cpaSignal?.aborted&&root.textContent.includes('3Z-page-0'));
+        let leaked=false;
+        const observer=new MutationObserver(()=>{leaked||=root.textContent.includes('CPA-LATE-RESPONSE');});
+        observer.observe(root,{childList:true,subtree:true,characterData:true});
+        window.releaseCpa();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        observer.disconnect();
+        if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_COMPANY_RESPONSE');
+    };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
       if (!${preco}) {
@@ -134,6 +153,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('3Z-page-0'));
         if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
+        await proveLateCpaDiscarded();
         const search=root.querySelector('input[placeholder*="Buscar"]');
         const fill=value=>{
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
@@ -208,18 +228,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       if (${produto}) clickNextDuringSearch();
       await wait(()=>root.textContent.includes('3Z-page-0001'));
       if (${produto}) {
-        window.holdCpa=true;
-        window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
-        await wait(()=>window.releaseCpa);
-        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
-        await wait(()=>window.cpaSignal?.aborted&&root.textContent.includes('3Z-page-0'));
-        let leaked=false;
-        const observer=new MutationObserver(()=>{leaked||=root.textContent.includes('CPA-LATE-RESPONSE');});
-        observer.observe(root,{childList:true,subtree:true,characterData:true});
-        window.releaseCpa();
-        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-        observer.disconnect();
-        if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_COMPANY_RESPONSE');
+        await proveLateCpaDiscarded();
       }
       await report({ok:true,...(reopenMetrics?{reopenMetrics}:{})});
     })().catch(e=>report({error:e.message}));
