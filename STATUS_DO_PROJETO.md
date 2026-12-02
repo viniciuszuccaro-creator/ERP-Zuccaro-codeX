@@ -5,6 +5,8 @@
 
 ## Preços — pacote da PR #609 localizado
 
+- HD Externo: revalidou os exports nativos SCI da VPS, 6 cabecalhos (SHA `f330c03a`) e 5.162 itens (SHA `d9c07e8e`), sem orfaos ou duplicatas por tabela/classe/material. Um cabecalho de codigo numerico 1 tem 1.029 itens; zero cabecalhos com literal 001. Nao equiparar ao Base44 ou a tela de Casa. Os 6 cabecalhos tem datas numericas positivas; a conversao permanece pendente de prova nativa. Os exports nao declaram campos de Empresa/unidade, que precisam de fonte complementar. Sem transferencia ou carga.
+
 - HD Externo: snapshot canonico somente leitura da HML retornou zero cabecalhos, zero itens e zero vinculos por empresa no schema oficial. Codigo oficial e legado literal `001`: zero. A tela de Casa ainda precisa de prova equivalente de origem, sem limpar o navegador; o resultado nao identifica armazenamento local nem outro ambiente. Sem DDL ou dados gravados.
 
 - HD Externo: consulta somente leitura com papel efetivo confirmou `tabelas_preco` (com `codigo_tabela_legado`) e `tabela_preco_itens`, ambas com RLS forcada. Zero policies aplicaveis e nenhum SELECT (nem por coluna), INSERT ou UPDATE nessas relacoes. O tar `59ad0919` nao foi encontrado na area privada da VPS pesquisada; aguardar entrega ou reproducao verificada. Nao inferir origem da 001 pelo catalogo. Sem mudanca de acesso ou escrita.
