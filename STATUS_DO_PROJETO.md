@@ -1,3 +1,8 @@
+## Nuvem — revisão conjunta dos SHAs finais de Cadastros
+
+- A árvore local `b4dede05` coincide com o merge de `292b50cf` e `677a6b73`. Os 125 testes focados passaram, incluindo Chromium, contratos históricos e verificações de publicação.
+- A Nuvem aguarda frontend e backend do run `46855456418`. A integração continua em `42c1746e` e o marcador público da HML segue em `73a38f00`. A instalação permanece com o HD Externo.
+
 ## Nuvem — suíte completa de frontend da PR #615
 
 - SHA `292b50cf`: suíte local de frontend com Chromium e concorrência 4 passou em 3.101/3.101. A revisão preserva as asserções históricas e registra apenas a mudança de debounce na comparação. CI `46855456418` ainda em execução, com A1 e composição aprovados.
