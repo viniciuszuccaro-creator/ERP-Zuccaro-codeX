@@ -1,3 +1,8 @@
+## Nuvem — verificação Node 22 de Fornecedores e nova tentativa de Expedição
+
+- PR #613, `c96d2b18`: 10 testes HTTP e 11 testes de manifesto e preservação passaram com Node 22.23.5. Build local de validação conferiu os 2.241 arquivos, o mesmo SHA na API e na web e o modo de leitura. Hash do inventário `4ff02dce626861fc5658ff6d247bcd67f464e8ec058ac23be6e5a53d28aecdfd`. CI e pacote oficial ainda pendentes.
+- PR #617, `ec8bd10c`: solicitada nova execução do frontend do run `46865286861` após o encerramento da primeira tentativa. PR #618 segue em CI. HML pronta em `92a107d0`.
+
 ## Nuvem — CI da Expedição e contraprova de Cadastros
 
 - PR #617, `ec8bd10c`: frontend do run `46865286861` falhou somente em `CADASTROS_BROWSER_TIMEOUT` no teste de abertura. O teste isolado passou no mesmo SHA. O GitHub ainda não aceitou repetir o job enquanto o backend roda. Nuvem repete o job após o encerramento e confere a execução paralela do mesmo SHA.
