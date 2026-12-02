@@ -1,3 +1,8 @@
+## Baixas históricas — aplicação e retorno em PostgreSQL 16 isolado
+
+- Nuvem executou `2e485a0a` com os SQLs de `890db599`, um manifesto sintético, papel de banco restrito e identidade física real. Falha injetada na auditoria reverteu a inserção. Aplicação, repetição, arquivamento e repetição da reversão passaram. O fechamento revogou acesso e bloqueou nova execução.
+- O ensaio usou autorização e tabela de auditoria sintéticas. O HD Externo já comprovou retorno e fechamento no clone privado em `06526039`; falta a aplicação inicial com a mesma ACL e o executor final, incluindo a auditoria real. Escrita em HML continua pendente.
+
 ## Baixas históricas — autorização vinculada ao executor
 
 - Nuvem publicou `2e485a0a`. O executor exige recibo com hash fixado e aprovação específica para modo, ator, Grupo, Empresa, destino físico, manifesto, backup e delta. Nove testes locais passaram. O código reutiliza o SQL de abertura e fechamento ensaiado pelo HD Externo em `890db599`.
