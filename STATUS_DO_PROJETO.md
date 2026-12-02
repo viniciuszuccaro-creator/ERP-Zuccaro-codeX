@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- HD Externo executou a API compilada de `787ebae3` no clone restaurado, porta efemera de loopback, container sem rede externa, Auth sintetico e RBAC PostgreSQL. Grupo, CPA e 3Z: HTTP da primeira e segunda paginas com 20 IDs distintos cada, busca por codigo e detalhe passaram; POST importar 403 em todos; GET sem sessao 401. Nenhum ID ou dado de fornecedor publicado. Clone parado e papel restaurado. Prova HTTP, ainda nao aceite de navegador ou da HML.
+
 - HD Externo executou apenas a leitura de marcador do bootstrap embalado no tar `787ebae3`, em container efemero sem rede e sem banco. SHA correto habilitou leitura; SHA divergente foi rejeitado; pacote `1936c057` sem marcador manteve a leitura desativada. Prova de configuracao de ida/retorno, nao de inicio de API nem de login. Sem troca na HML.
 
 - HD Externo conferiu `api/fornecedor-read.json` no tar `787ebae3`, SHA exato. No clone sem rede restaurado de `ed4e2875`, o servico compilado desse tar, com RBAC PostgreSQL e papel restrito, paginou 789 IDs identicos e sem duplicatas em Grupo, CPA e 3Z; busca por codigo e nome e detalhe passaram nos tres. Papel do clone restaurado a NOLOGIN e container desligado. Prova de servico/banco, nao de login ou UI. Nenhuma troca na HML.
