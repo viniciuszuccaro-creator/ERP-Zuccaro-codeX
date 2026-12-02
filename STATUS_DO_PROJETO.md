@@ -1,3 +1,7 @@
+## Nuvem — cancelamento de consultas preditivas em Cadastros
+
+- PR #618, `d7cb9a0d`: ao entrar em Cadastros, o hook cancela tarefas preditivas pendentes e não agenda leituras de outros módulos. Ensaio local com temporizadores controlados confirmou os dois casos. CI e captura autenticada após publicação pendentes.
+
 ## Nuvem — regressões de Cadastros e Fornecedores
 
 - PR #618, `8df9d6cb`: 5/5 testes locais, incluindo abertura montada em Chromium antes do clique, prefetch após troca de Empresa e grades HTTP. CI `46865634211`; nova captura em HML depende da publicação.
