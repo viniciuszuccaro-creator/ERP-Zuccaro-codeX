@@ -25,6 +25,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Atendimento em `1936c057`: Hub (`/HubAtendimento`) atende filas humanas, mensagens e transbordo por contexto, com permissões próprias de visualização e edição. Chatbot (`/ChatbotAtendimento`) executa conversa automatizada, filtra intenções ativas e interações por sessão e exige Empresa e acesso CRM/Atendimento na página. O Hub também lê interações do bot para SLA. As funções são complementares; preservar ambos os atalhos. Aceite: perfil autorizado abre a fila humana e uma sessão sintética do bot na Empresa correta, e o perfil sem acesso não lê o histórico. Contagens e fonte efetiva em HML ainda pendentes.
+
 - Referência Base44 `2d8afca3`, commit de 30/11/2026. O código declara 17 entradas. No código de `1936c057` há 18, com 16 em comum. Documentação (`/Documentacao`) consta na referência e não foi localizada no menu ou nas páginas de `1936c057`. Dashboard Corporativo e Chatbot de Atendimento constam em `1936c057`. Dashboard e Hub de Atendimento continuam presentes nos dois menus.
 - A verificação cobre entradas declaradas no código. Publicação V22, visibilidade por perfil, conteúdo, contagens e finalidade equivalente ainda dependem de evidência autenticada. Priorizar a contraprova de Documentação e comparar Hub/Chatbot e Dashboard/Dashboard Corporativo por ação e fonte antes de propor unificação.
 
