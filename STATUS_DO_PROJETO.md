@@ -1,3 +1,8 @@
+## Expedição — regressão da candidata 33f5f1ca
+
+- Nuvem executou 60 testes de interface e contrato e oito testes de composição e persistência. Todos passaram no SHA `33f5f1ca` da PR #625. O CI e a validação autenticada no navegador com o esquema candidato continuam pendentes.
+- Na consulta, a HML servia API e web em `1936c057`. O pacote `ae6f86d4` tem artefato verificado e aguarda recibo do HD Externo.
+
 ## Expedição e baixas históricas — CI e ensaio no clone
 
 - Nuvem corrigiu em `33f5f1ca` o erro de tipagem da chave de reenvio que falhou no frontend da PR #625. O typecheck completo e 12 testes focados passaram localmente. CI do novo SHA pendente.
