@@ -1,3 +1,8 @@
+## Nuvem — regressão de paginação reproduzida
+
+- PR #615, `29a2df4e`: no código de `42c1746e`, a prova Chromium reproduziu o retorno à primeira página de Clientes sem alteração de busca. Com a correção, três grades passaram. A causa reproduzida é compatível com o rastro da PR #601. Nuvem acompanha CI e mantém a PR #614 para o cenário de busca alterada.
+- HD Externo segue com o aceite autenticado em HML. A correção candidata ainda não foi publicada.
+
 ## Nuvem — diagnóstico da falha de frontend da PR #601
 
 - Log do job `142670588500`, SHA `11c22887`: a suíte montada de Cadastros e Ações Rápidas registrou timeout ao esperar a página 2 de Clientes. O mesmo arquivo passou em 3/3 em execução Chromium isolada no SHA exato. A falha do CI permanece registrada e a causa segue sem confirmação. O ensaio montado não está presente na árvore `42c1746e`; a PR #614 cobre outro cenário, com busca pendente.
