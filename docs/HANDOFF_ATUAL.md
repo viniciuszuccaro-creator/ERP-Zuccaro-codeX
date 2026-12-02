@@ -1,3 +1,8 @@
+## Cadastros: versao efetivamente servida na HML reconferida
+
+- HD Externo: API e web em execucao. Comparacao de SHA-256 com o pacote privado `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`: 278 arquivos de API dist e 216 da web identicos. HTML da rota publica `/cadastros` identico ao index do pacote; `/api/meta` exige sessao (401 sem login). Sem deploy ou mudanca de acesso.
+- Proximo: aceite autenticado desta versao, com os dois percursos de troca CPA/3Z e captura por etapa. O resultado da integracao em outro SHA nao substitui o aceite do pacote servido. Baixas `e9af1359` seguem aguardando aprovacao especifica; sem carga.
+
 ## Cadastros — contraprova na integração
 
 - Nuvem executou três regressões no HEAD `906072e4`: consulta de Clientes sob demanda em Comercial com descarte de resposta tardia, troca de Empresa sem prefetch de Cadastros Gerais e escopo de Grupo Empresarial. Três aprovadas, zero puladas. O caso de Comercial cobre a origem dos GETs antecipados identificada em `Comercial.jsx`.
