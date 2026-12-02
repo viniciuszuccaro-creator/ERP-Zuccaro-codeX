@@ -1,3 +1,8 @@
+## Integracao local: tres pares arquivados e sucessora localizada
+
+- Codex HD Externo, 02/12/2026, base `de21f4b8`: removidas somente seis copias de staging (pares MDF/LDF EMP01, EMP02 e EMP04), identicas por tamanho e SHA-256 a `01_ORIGINAL_COPY/TIDSCI/MDFSQL` no HD. Sem montagens, handles ou referencias nas rotinas consultadas. Mantidos pares do HD, variantes, recibos, backups e volumes. Folga de 24.738.893.824 para 28.874.358.784 bytes (+4.135.464.960).
+- Fornecedores: sucessora Nuvem `8a4997c2` descende da paginacao `e051e82b`. CI 46858863934 e 46858854262 ainda em andamento, sem pacote no momento da consulta. Proximo: receber e validar artefato exato; preservar `ed4e2875` e os 789 ja conciliados. Sem deploy, escrita ou alteracao operacional.
+
 ## Integracao local: folga recuperada e recibos de retomada
 
 - Codex HD Externo, 02/12/2026, base `68ff023e`: retirados apenas tres arquivos de transporte do legado (EMP03, EMP01 e Auditoria de Obras), com tamanho e SHA-256 iguais no HD e sem montagens, handles ou referencias nas rotinas consultadas. Folga de 22.763.655.168 para 24.738.967.552 bytes (+1.975.312.384). Preservados recibos, variantes, volumes e backups; `ed4e2875` e ACK mantidos, API/web HML em execucao.
