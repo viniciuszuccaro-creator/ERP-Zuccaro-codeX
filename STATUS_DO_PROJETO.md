@@ -1,3 +1,8 @@
+## Nuvem — regressão do Comercial e sucessora de reativação
+
+- PR #621 em `a7582fe0`: teste novo falhou na base `95f7b85d` pela consulta montada e passou na candidata. Confere leitura explícita e descarte de resposta após troca. Teste de unidade do carregador, com sessão real ainda a cargo do HD Externo. CI do novo SHA pendente.
+- Recibo `8b3caeb5`: HD Externo preparou decisão privada `489971b5` para os 1.500 Clientes, presa ao runtime `1936c057` e ao backup `ed4e2875`. Estado somente revisão. Próximo: executor com identidade física e papel fixados, ensaio de retomada e retorno no clone e aprovação do hash final.
+
 ## Nuvem — compatibilidade do executor de reativação
 
 - Recibo `b75ddf5c`: HD Externo confirmou 1.500 fingerprints e permissões canônicas, com zero checkpoints ou escritas, no preflight de `1936c057`. Nuvem confirmou no Git que serviço de Cliente, repositório, RBAC e auditoria permanecem iguais a `a8de719c`. O cliente de banco preserva o BEGIN padrão e oferece snapshot de leitura por opção. Na árvore `eda2504a`, passaram 13 testes sintéticos de infraestrutura e identidade legada.
