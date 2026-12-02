@@ -20,6 +20,7 @@ export function formatExpedicaoHttpError(error) {
     ESTOQUE_SIDE_EFFECT_FAILED: 'Falha no side-effect de estoque. Nenhuma expedicao foi confirmada (rollback).',
     ENTREGA_NOT_FOUND: 'Entrega nao encontrada neste grupo/empresa.',
     ROMANEIO_NOT_FOUND: 'Romaneio nao encontrado neste grupo/empresa.',
+    ENTREGA_PEDIDO_ITENS_DIVERGENTES: 'Confira os itens do pedido e a quantidade disponível para entrega.',
     ENTREGA_STATE_CONFLICT: 'Estado da entrega nao permite esta acao.',
     SEPARACAO_QTY_INVALID: 'Quantidade separada invalida.',
     VALIDATION_ERROR: 'Dados invalidos. Revise o formulario.',
@@ -56,7 +57,14 @@ export function asUuidOrNull(value) {
  * @returns {Record<string, unknown>}
  */
 export function mapEntregaFormToHttpCreate(form) {
-  const itensSource = Array.isArray(form?.itens) && form.itens.length
+  const fracionada = form?.fracionada === true;
+  const pedidoId = asUuidOrNull(form?.pedido_id);
+  const idempotencyKey = String(form?.idempotency_key ?? '').trim();
+  const hasItems = Array.isArray(form?.itens) && form.itens.length > 0;
+  if (fracionada && (!pedidoId || idempotencyKey.length < 4 || idempotencyKey.length > 120 || !hasItems)) {
+    throw new Error('Selecione um pedido, informe os itens e mantenha a chave desta entrega.');
+  }
+  const itensSource = hasItems
     ? form.itens
     : [{ descricao: form?.cliente_nome ? `Entrega ${form.cliente_nome}` : 'Item', unidade: 'UN', quantidade: 1 }];
   const itens = itensSource.map((item) => ({
@@ -76,7 +84,8 @@ export function mapEntregaFormToHttpCreate(form) {
   };
   const tipo = String(form?.tipo_frete || 'ENTREGA').toUpperCase();
   return {
-    pedido_id: asUuidOrNull(form?.pedido_id),
+    pedido_id: pedidoId,
+    ...(fracionada ? { fracionada: true } : {}),
     pedido_numero: form?.numero_pedido || form?.pedido_numero || null,
     cliente_id: asUuidOrNull(form?.cliente_id),
     cliente_nome: form?.cliente_nome || null,
@@ -92,6 +101,6 @@ export function mapEntregaFormToHttpCreate(form) {
     observacoes: form?.observacoes || undefined,
     volumes: form?.volumes,
     itens,
-    idempotency_key: form?.idempotency_key || `ent-form:${form?.pedido_id || form?.numero_pedido || 'new'}:${form?.empresa_id || 'e'}`,
+    idempotency_key: (fracionada ? idempotencyKey : form?.idempotency_key) || `ent-form:${form?.pedido_id || form?.numero_pedido || 'new'}:${form?.empresa_id || 'e'}`,
   };
 }
