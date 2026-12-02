@@ -5,6 +5,8 @@
 - HD Externo é o executor do próximo ensaio privado em clone descartável. Depois de conferir o SHA e o manifesto `e9af1359`, registrar contagens por Empresa, auditoria e saldo antes e depois da aplicação, retomada e reversão, e comprovar o fechamento da janela. A escrita na HML continua condicionada a backup atualizado e autorização específica.
 - Nuvem confirmou o CI de Expedição da PR #625 no SHA `574771aa`: frontend, backend, A1 e composição aprovados. O pacote de runtime foi pulado. HD Externo segue responsável pelo aceite autenticado em CPA e 3Z.
 
+- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
+
 ## Expedição — pacote com atualização da lista
 
 - Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
