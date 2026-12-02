@@ -1,3 +1,8 @@
+## Comercial — cartão de Preços sem consulta antecipada
+
+- Nuvem publicou a [PR #627](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/627), SHA `102a355a`. Comercial mantém o cartão Tabelas de Preço e o link para Cadastros Gerais. A consulta legada removida não tinha consumidor. Três testes locais passaram, incluindo a regressão que verifica o cartão, o link e a ausência da consulta. CI do novo SHA e aceite autenticado seguem pendentes.
+- Após CI, Nuvem integra o recorte. HD Externo valida em clone a navegação até Cadastros e a ausência de leitura de preços ao abrir Comercial ou trocar de Empresa. A origem da tabela 001 segue como investigação separada.
+
 ## Revenda: referencias do catalogo de destino reconferidas
 
 - HD Externo: no HD, a proposta de Grupo `21ac34de` segue PROPOSED_NOT_APPLIED, sem Empresa de origem atribuida e sem IDs aplicados. A revisao de classes `e8893124` cobriu 37 classes e 1.208 produtos, mas comparou apenas quatro Grupos e quatro Setores do retrato antigo: 37 NO_MATCH e importacao nao autorizada. Nenhum desses arquivos substitui mapa oficial da classe nativa nem autoriza os 52 candidatos. Preservar os insumos e buscar evidencias nativas de classificacao e escopo.
