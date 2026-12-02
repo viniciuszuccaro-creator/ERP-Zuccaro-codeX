@@ -1,3 +1,8 @@
+## Versão geral — pacote solicitado no HEAD da integração
+
+- Nuvem solicita o pacote de API e web deste commit com CI do SHA exato, em sequência ao recibo do HD Externo em `8cb841df`. Conteúdo funcional inclui Dashboard, Agenda e paginação de Cadastros.
+- O único artefato listado no run anterior `46859488623` na consulta era A1. O HD Externo opera a instalação após conferência do tar, backup e retorno, e registra a versão efetivamente servida.
+
 ## Integracao local: tres pares arquivados e sucessora localizada
 
 - Codex HD Externo, 02/12/2026, base `de21f4b8`: removidas somente seis copias de staging (pares MDF/LDF EMP01, EMP02 e EMP04), identicas por tamanho e SHA-256 a `01_ORIGINAL_COPY/TIDSCI/MDFSQL` no HD. Sem montagens, handles ou referencias nas rotinas consultadas. Mantidos pares do HD, variantes, recibos, backups e volumes. Folga de 24.738.893.824 para 28.874.358.784 bytes (+4.135.464.960).
