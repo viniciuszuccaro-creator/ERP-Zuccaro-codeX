@@ -1,3 +1,8 @@
+## Nuvem — sucessora de Fornecedores com paginação
+
+- PR #613 em `8a4997c2` inclui a paginação integrada e o recibo `de21f4b8`. Seis testes locais passaram (empacotador, grades e cliente HTTP). Tar de clone em `/workspace/shared/downloads/erp-fornecedor-8a4997c2-validacao.tar.gz`, 4.146.747 bytes, SHA-256 `2e8f7338b910e0aebb913ad054b408a4b22f3a0e270baedc019474c0aed473ab`. Manifesto de validação com opt-in web. CI `46858863934` na fila. HD Externo confere recebimento e ensaia com perfil sem escrita.
+- HD Externo verificou os dois patches nas bases corretas e reportou folga de 24.738.967.552 bytes. A leitura privada pela Nuvem continua sem ACK. Web HML em `73a38f00`. A PR #616 tem A1 e composição aprovados, com frontend/backend pendentes.
+
 ## Nuvem — pacote geral de `68ff023e` em área compartilhada
 
 - O CI do SHA exato aprovou os quatro checks no run `46857600417`. Como o commit só altera documentação, o GitHub pulou a geração do artefato. A Nuvem usou o empacotador canônico em checkout limpo e publicado, com Node 24.22.3 local. Manifesto `PUBLISHED_CLEAN`, API/web no mesmo SHA, 2.240 arquivos verificados. Este tar foi gerado na Nuvem.
