@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- Nuvem compôs a PR #628 em clone sobre `f2ed42e7`, sem conflitos (`a3f1c1f1`). Os 36 testes de KPIs e contratos de interface passaram. Recorte apto à composição da sucessora após comprovar o ajuste de Cadastros. HML reconfirmada em `1936c057`; captura equivalente ainda pendente no HD Externo.
+
 - Nuvem executou 46 testes em `d4ed9fb8`, com o mesmo runtime de `787ebae3`: sessão HTTP, troca de Empresa, espelho local, descarte de carregamento antigo e menu montado no Chrome com dados sintéticos. Todos passaram. A suíte não reproduziu o sintoma da sessão real.
 - Em `Bloco1Pessoas`, o texto “Selecione grupo ou empresa para abrir” é emitido quando faltam os IDs derivados de `useContextoVisual`. A negativa RBAC tem outra mensagem. O seletor e o cartão dependem de instâncias distintas do hook de contexto. A ocorrência não prova se o armazenamento de sessão perdeu o escopo ou se uma instância do hook ficou vazia.
 - Próxima captura, HD Externo no clone com sessão equivalente: registrar antes/depois da troca o rótulo do seletor, igualdade entre IDs da sessão e do cartão, presença de Grupo/Empresa, `scopeType`, carregamento do hook e status de `auth/session`. Após clique válido, conferir cabeçalhos Grupo/Empresa e iniciador da chamada; persistir só resultados sanitizados. Nuvem usa o primeiro ponto divergente para reproduzir, corrigir e testar os dois percursos, com tempos e contagens na abertura e reabertura. Sucessora geral aguarda essa prova.
