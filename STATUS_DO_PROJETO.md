@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- Decisao candidata 489971b5 preparada na VPS privada para 1.500 reativacoes no runtime 1936c057, modo revisao nao executavel. Falta executor sucessor ensaiado no clone, pin fisico/ACL e aprovacao dos hashes finais. Sem escrita HML.
+
 - Reativacao: preflight canonico exclusivamente READ ONLY no runtime 1936c057 validou 1.500 fingerprints, RBAC restaurar/inativar e ausencia de checkpoints. Zero escrita. Pacote bfc22dee original inalterado; falta emitir e ensaiar sucessor para escrita.
 
 - Reativacao bfc22dee: 500/500 por grupo ainda inativos e compartilhados no Grupo CPA, por ID em leitura HML. Executor 1aca05e8 passou node --check, mas seu manifesto fixa a8de719c, diferente de 1936c057 em servico. Sem escrita; revisar novo pacote e repetir preflight canonico sem contornar a trava.
