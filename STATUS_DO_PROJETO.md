@@ -1,3 +1,8 @@
+## Nuvem — solicitação de pacote pela integração
+
+- PR #616, HEAD `2648b298`, usa o trailer `HML-Package: required` no push da integração. O CI continua obrigatório e a origem deve coincidir com o SHA exato. A mudança dispensa alteração da branch padrão. YAML, sintaxe shell e leitura do trailer foram conferidos localmente.
+- O HEAD documental `68ff023e` tem frontend, A1 e composição aprovados no run `46857600417`. Backend ainda rodava na consulta. O pacote anterior a essa atualização continua aguardando o HD Externo.
+
 ## Nuvem — pacote interrompido por avanço da integração
 
 - `46856659551`: os quatro checks de `e051e82b` passaram. O empacotamento recusou o HEAD `68ff023e` com `PACKAGE_SHA_MISMATCH`. O novo HEAD acrescenta o recibo de backup pós-Fornecedores restaurado e arquivado pelo HD Externo (38 tabelas e 789 Fornecedores); HML ainda em `73a38f00`.
