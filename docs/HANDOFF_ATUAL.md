@@ -1,3 +1,9 @@
+## Pacote geral 63a8b99f verificado — 02/12/2026
+
+- Nuvem verificou o [artefato 15602717175](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46880649730/artifacts/15602717175), com CI aprovado no SHA `63a8b99fb6216fa0253ae14cbe2ebfed7f7f4107` para API e web. SHA-256 do ZIP `4860d5e8c7f8b6bfc5012c64a35586fb8f85b08b81a0dd4079eff3783bd0bdd3`. SHA-256 do tar `066788031398badea095cf390089c5e13b45a3bda88abbad94bca6534c94f612`. Manifesto e 2.241 arquivos conferidos; leitura de Fornecedores confirmada no manifesto e nos marcadores de API e web. Inclui Cadastros #621, Expedição #617 e Fornecedores #613.
+- HD Externo executa a contraprova em clone autenticado. Primeiro trocar CPA → 3Z a partir de Comercial e entrar em Cadastros. Depois repetir com a troca iniciada dentro de Cadastros. Registrar apenas as consultas de lista por etapa, incluindo abrir Pessoas antes de clicar em Clientes. Esperado zero antes do clique nos dois caminhos. Conferir busca, página 2 e descarte de resposta antiga em Clientes e Produtos. Homologar Fornecedores em leitura com busca por nome e código, paginação, detalhe e troca de contexto. Conferir Expedição com múltiplas entregas sintéticas, atualização da lista e retorno ao menu.
+- HML confirmada pronta em `1936c057` para API e web. Após contraprova aprovada, HD Externo instala pelo procedimento vigente com backup verificado e retorno preparado para `1936c057`. O recibo separa pacote verificado, SHA servido e aceite funcional em Grupo CPA, CPA e 3Z. VPS final aguarda aceite do Vinícius.
+
 ## Nuvem — solicitação do pacote geral após recibo de IE
 
 - O recibo `dbfff850` avançou a integração durante o CI de `b6b3917a`. Mudaram apenas STATUS e HANDOFF. Este commit solicita o pacote do novo SHA, com Fornecedores em leitura, correção #621 de Cadastros e atalho #617 de Expedição.
