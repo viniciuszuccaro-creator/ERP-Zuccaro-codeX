@@ -1,6 +1,9 @@
 import React, { Suspense } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { central360SessionKey, createHttpApiClient } from "@/api/httpApiClient";
+import { readErpHttpSession } from "@/api/erpHttpSession";
 import { base44 } from "@/api/base44Client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Truck, Package, FileText, Route, Activity, BarChart3, Settings, Map, MessageCircle, Camera, Scan, Building2 } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
@@ -59,6 +62,33 @@ export default function Expedicao() {
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId || empresaId);
   const contextKey = estaNoGrupo ? `grupo:${groupId || 'sem-grupo'}` : `empresa:${empresaId || 'sem-empresa'}`;
+
+  const [searchParams] = useSearchParams();
+  const pedidoId = searchParams.get("pedido_id");
+  const linkGroupId = searchParams.get("group_id");
+  const linkEmpresaId = searchParams.get("empresa_id");
+  const session = pedidoId ? readErpHttpSession() : null;
+  const canViewEntrega = canSeeExpedicao && (
+    hasPermission("Expedicao", "Entrega", "visualizar") ||
+    hasPermission("Expedicao", "Entregas", "visualizar") ||
+    hasPermission("Expedicao", "Entrega", "ver")
+  );
+  const pedidoNoContexto = Boolean(
+    !estaNoGrupo && groupId && empresaId &&
+    (!linkGroupId || linkGroupId === groupId) &&
+    (!linkEmpresaId || linkEmpresaId === empresaId) &&
+    session?.groupId === groupId && session?.empresaId === empresaId && session?.token
+  );
+  const entregaPedidoQuery = useInfiniteQuery({
+    queryKey: ["expedicao-entregas-pedido", groupId, empresaId, pedidoId, central360SessionKey(session?.token)],
+    initialPageParam: 0,
+    queryFn: ({ signal, pageParam }) => createHttpApiClient({ getScope: () => session || {} })
+      .expedicao.listEntregas({ pedidoId, limit: 50, offset: pageParam, signal }),
+    getNextPageParam: (page) => page.meta?.hasMore ? page.meta.offset + page.data.length : undefined,
+    enabled: Boolean(pedidoId && !loadingPermissions && canViewEntrega && pedidoNoContexto),
+  });
+
+  const entregasDoPedido = entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || [];
 
   const [comprovanteModal, setComprovanteModal] = React.useState(null);
   const [entregaSelecionada, setEntregaSelecionada] = React.useState(null);
@@ -517,7 +547,44 @@ export default function Expedicao() {
         </ModuleKPIs>
         <ModuleContent>
           <ModuleTabs
-            listagem={<ModulosGridExpedicao modules={allowedModules} onModuleClick={handleModuleClick} />}
+            listagem={pedidoId ? (
+              <>
+                <Link to="/Expedicao" className="text-sm underline">Ver todos os módulos de Expedição</Link>
+                {!canViewEntrega ? (
+                  <p role="status">Seu perfil não tem acesso à lista de entregas.</p>
+                ) : !pedidoNoContexto ? (
+                  <p role="status">Abra a Empresa responsável pelo pedido para consultar as entregas.</p>
+                ) : entregaPedidoQuery.isError && !entregasDoPedido.length ? (
+                  <p role="alert">{entregaPedidoQuery.error?.status === 403
+                    ? "Acesso às entregas restrito neste contexto."
+                    : "Não foi possível consultar as entregas do pedido."}</p>
+                ) : entregaPedidoQuery.isPending ? (
+                  <p role="status">Consultando entregas do pedido…</p>
+                ) : !entregasDoPedido.length ? (
+                  <p role="status">Nenhuma entrega encontrada para este pedido na Empresa ativa.</p>
+                ) : (
+                  <Suspense fallback={<p role="status">Carregando lista de entregas…</p>}>
+                    <EntregasListagem
+                      key={`${groupId}:${empresaId}:${pedidoId}`}
+                      entregas={entregasDoPedido}
+                      clientes={clientesLista}
+                      pedidos={pedidosLista}
+                      empresasDoGrupo={empresasDoGrupo}
+                      estaNoGrupo={false}
+                    />
+                    {entregaPedidoQuery.isFetchNextPageError && (
+                      <p role="alert">Não foi possível carregar mais entregas.</p>
+                    )}
+                    {entregaPedidoQuery.hasNextPage && (
+                      <Button variant="outline" disabled={entregaPedidoQuery.isFetching}
+                        onClick={() => entregaPedidoQuery.fetchNextPage()}>
+                        Carregar mais entregas
+                      </Button>
+                    )}
+                  </Suspense>
+                )}
+              </>
+            ) : <ModulosGridExpedicao modules={allowedModules} onModuleClick={handleModuleClick} />}
           />
         </ModuleContent>
       </ModuleLayout>
