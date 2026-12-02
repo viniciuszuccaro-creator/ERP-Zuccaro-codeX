@@ -1,3 +1,8 @@
+## Nuvem — HML 92a107d0 em serviço e candidata de Fornecedores
+
+- Recibo `8bd59cb9` confirma instalação e retorno preservado em `73a38f00`. Nuvem conferiu API em `/ready` e web no marcador público, ambas em `92a107d0`. Aceite inicial do HD Externo no Grupo CPA: Dashboard, Agenda e Cadastros. Clientes mostrou páginas 1 e 2 com 20 por página, total 15.972. Pendentes buscas, rede e troca de contexto em CPA/3Z.
+- PR #613 em `87caf351`: empacotador e bootstrap usam o mesmo SHA para ativar grade e serviço somente leitura. Bootstrap rejeita marcador divergente. Testes locais de pacote passaram. Nuvem acompanha CI e valida o pacote; HD Externo opera HML e verifica os 789 já conciliados sem nova carga.
+
 ## Nuvem — modo HTTP somente leitura de Fornecedores
 
 - [PR #613](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/613), SHA `733a5535`: a API passa a oferecer listagem e detalhe com flag própria, desativada por padrão. Importação e reversão retornam 403 nesse modo, inclusive com a flag de importação ligada. Typecheck e 10 testes HTTP sintéticos passaram.
