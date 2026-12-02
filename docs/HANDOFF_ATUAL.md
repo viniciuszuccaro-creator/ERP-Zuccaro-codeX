@@ -1,3 +1,8 @@
+## Baixas históricas — transação de leitura no cliente oficial
+
+- Nuvem publicou `b0d2056d` na PR #622. Cada lote da prévia solicita ao cliente oficial uma transação PostgreSQL `REPEATABLE READ READ ONLY`; aplicação e reversão preservam o comportamento anterior. Sete testes locais passaram. CI do novo SHA pendente.
+- HD Externo mantém a contraprova de Cadastros em `63a8b99f` e a validação do manifesto privado de baixas em clone. Nuvem acompanha o CI da integração da PR #623 (run `46885640654`).
+
 ## Baixas históricas — prévia em PostgreSQL 16 com login restrito
 
 - Nuvem testou `d7e8ed2f` em PostgreSQL 16 descartável. A prévia executou em transação somente leitura com login sem privilégios de superusuário ou bypass de RLS. O teste consultou a identidade física real do cluster, banco e esquema. Confirmou a linha pendente, bloqueou conflito e recusou o OID divergente antes da autorização. Histórico e saldo sintéticos permaneceram iguais.
