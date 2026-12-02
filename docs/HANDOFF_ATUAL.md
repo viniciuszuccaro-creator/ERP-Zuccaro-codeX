@@ -1,3 +1,8 @@
+## Baixas históricas — prévia vinculada ao destino HML
+
+- Nuvem publicou `a2e8bc30` na branch `codex/nuvem-baixas-executor-hml`. A prévia valida banco, esquema, OIDs, cluster e papel antes de consultar vínculos. Opera em transação somente leitura e rejeita aplicação e reversão. Oito testes locais passaram.
+- HD Externo registrou a identidade atual da HML em `9a4e19ee` e confirmou ausência da tabela histórica. Próximo recorte da Nuvem é o delta transacional de escrita e retorno. HD Externo ensaia o delta no clone com `e9af1359`. A carga em HML continua pendente.
+
 ## Expedição — regressão da candidata 33f5f1ca
 
 - Nuvem executou 60 testes de interface e contrato e oito testes de composição e persistência. Todos passaram no SHA `33f5f1ca` da PR #625. O CI e a validação autenticada no navegador com o esquema candidato continuam pendentes.
