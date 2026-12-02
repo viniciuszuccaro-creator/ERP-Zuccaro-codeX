@@ -1,3 +1,8 @@
+## Nuvem — CI da Expedição e contraprova de Cadastros
+
+- PR #617, `ec8bd10c`: frontend do run `46865286861` falhou somente em `CADASTROS_BROWSER_TIMEOUT` no teste de abertura. O teste isolado passou no mesmo SHA. O GitHub ainda não aceitou repetir o job enquanto o backend roda. Nuvem repete o job após o encerramento e confere a execução paralela do mesmo SHA.
+- PR #618, `d7cb9a0d`: abertura no Chromium e regressão de prefetch passaram localmente. CI do SHA atual ainda pendente. Integração segue com o recibo `2ce3e742` como última prova autenticada.
+
 ## Nuvem — cancelamento de consultas preditivas em Cadastros
 
 - PR #618, `d7cb9a0d`: ao entrar em Cadastros, o hook cancela tarefas preditivas pendentes e não agenda leituras de outros módulos. Ensaio local com temporizadores controlados confirmou os dois casos. CI e captura autenticada após publicação pendentes.
