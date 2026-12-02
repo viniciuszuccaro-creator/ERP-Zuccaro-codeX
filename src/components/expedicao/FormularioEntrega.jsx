@@ -22,6 +22,7 @@ import {
 } from './formulario-entrega/entregaFormPolicy';
 
 /** @typedef {import('./formulario-entrega/entregaFormPolicy').EntregaFormData} EntregaFormData */
+/** @typedef {EntregaFormData & {fracionada?: boolean, idempotency_key?: string}} EntregaCreateData */
 /** @typedef {(next: EntregaFormData|((previous: EntregaFormData) => EntregaFormData)) => void} SetEntregaFormData */
 
 /** @param {unknown} value @returns {Record<string, any>} */
@@ -143,7 +144,7 @@ export default function FormularioEntrega({
   ]);
 
   const createMutation = useMutation({
-    /** @param {EntregaFormData} data */
+    /** @param {EntregaCreateData} data */
     mutationFn: async (data) => {
       const stamped = stampPayload(data);
       if (isHttpExpedicaoMode) {
