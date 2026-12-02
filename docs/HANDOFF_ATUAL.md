@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: bloqueios de destino e escopo ensaiados
+
+- HD Externo: `e9af1359` no PostgreSQL restaurado e sem rede. O executor rejeitou OID de banco divergente antes de chamar a autorizacao. Com papel restrito, as duas empresas viram apenas suas 9.963 e 141 linhas arquivadas; zero linhas da outra empresa em ambos os sentidos e zero sem contexto. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores.
+- A prova vale para o executor restrito ao clone. Proxima acao: preparar e testar o SQL de aplicacao/retorno e o executor exclusivo da HML, com backup atual validado antes do gate. Nenhuma escrita ou publicacao na HML.
+
 ## Baixas de Fornecedores: copia externa do backup reconferida
 
 - HD Externo: tar `ed4e2875` (48.138.240 bytes) relido no HD e na VPS, SHA-256 identico `81dc8d82d91c69237afc9aac3cb5a0c607f0e0bcf301959aa3c361dda1aee919`. Continua sendo o tar mais recente no diretorio do agendador e ja foi restaurado no ensaio. Folga medida na VPS: 27.525.402.624 bytes. Agendador carregado; ultimo resultado do servico: sucesso.
