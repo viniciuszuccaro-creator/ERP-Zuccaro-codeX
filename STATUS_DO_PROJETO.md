@@ -1,3 +1,8 @@
+## Nuvem — modo HTTP somente leitura de Fornecedores
+
+- [PR #613](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/613), SHA `733a5535`: a API passa a oferecer listagem e detalhe com flag própria, desativada por padrão. Importação e reversão retornam 403 nesse modo, inclusive com a flag de importação ligada. Typecheck e 10 testes HTTP sintéticos passaram.
+- Nuvem alinha o bootstrap e a grade em uma próxima candidata antes do pacote publicável. HD Externo segue responsável pela instalação do pacote geral `92a107d0`. HML ainda informa `73a38f00`.
+
 ## Nuvem — recebimento do pacote e publicação de Fornecedores
 
 - HD Externo confirmou recebimento do pacote `92a107d0`, releitura na VPS, backup restaurado e retorno identificado no recibo `816ab8a5`. API e web públicas ainda em `73a38f00`. Falta o recibo da troca de serviço.
