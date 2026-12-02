@@ -1,3 +1,8 @@
+## Nuvem — paginação de Cadastros integrada
+
+- PRs #614 e #615 integradas em um único push, SHA `e051e82b`, após CI aprovado nos heads exatos. A árvore coincide com `b4dede05`, que passou em 3.101/3.101 testes locais. A primeira execução local estava sem dependências do servidor no checkout. A repetição com as dependências disponíveis passou.
+- Nuvem acompanha CI e pacote do novo SHA. O HD Externo coordena a única instalação em andamento e registra qual pacote foi servido. Web HML ainda observada em `73a38f00`; a entrega `42c1746e` segue sem recibo. Evitar duas instalações concorrentes.
+
 ## Nuvem — revisão conjunta dos SHAs finais de Cadastros
 
 - A árvore local `b4dede05` coincide com o merge de `292b50cf` e `677a6b73`. Os 125 testes focados passaram, incluindo Chromium, contratos históricos e verificações de publicação.
