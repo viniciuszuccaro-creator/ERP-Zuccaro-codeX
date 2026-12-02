@@ -1,3 +1,8 @@
+## Nuvem — nova geração do pacote de Fornecedores
+
+- Run `46870410424`: os quatro checks de `eda2504a` passaram. A etapa de pacote parou em `PACKAGE_SHA_MISMATCH` após o recibo de retorno `fe2129f8` avançar a integração. O recibo altera apenas STATUS e HANDOFF. Esta geração preserva a leitura de Fornecedores em modo somente leitura.
+- Nuvem verifica o novo artefato, incluindo presença das correções já integradas de Cadastros e Expedição. A instalação depende da correção da consulta antecipada restante de Cadastros. HD Externo mantém `92a107d0` como referência de retorno.
+
 ## HML: rollback de Cadastros para 92a107d0 confirmado
 
 - Codex HD Externo, 02/12/2026: CI 46867571859 e artefato 15595529951 do SHA 1936c057 conferidos. Backup restaurado ed4e2875 e copia externa verificados; 38 tabelas sem divergencia. O retorno foi ensaiado com containers sem rede, e API/web 1936c057 foram publicadas somente na HML.
