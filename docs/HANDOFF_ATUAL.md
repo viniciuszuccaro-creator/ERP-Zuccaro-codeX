@@ -52,6 +52,8 @@
 
 ## Expedição — regressões no SHA do pacote
 
+- Nuvem conferiu que o recorte da PR #625 se compõe sem conflitos com a integração `d0087424`. O empacotador habilita o fracionamento apenas em modo de validação, identificado no manifesto. A futura versão geral exige decisão explícita sobre a habilitação em HML após o aceite do clone; o pacote de ensaio continua separado.
+
 - Nuvem reexecutou no SHA `574771aa` os testes de política de Entregas, fluxo operacional, erros HTTP, integração de telas e abertura pelo menu. 60 aprovados, zero falhas e zero pulados. O aceite autenticado da lista e contagem após salvar entrega fracionada permanece com o HD Externo.
 - No clone da candidata, usar um pedido sintético por Empresa, com duas entregas cada. Registrar lista e contagem antes e após salvar, conferir que ambas as entregas mantêm o ID do pedido e a Empresa, voltar ao menu, reabrir Expedição e trocar CPA → 3Z → CPA. Conferir a Empresa da lista em cada troca e o consolidado no Grupo quando autorizado.
 
