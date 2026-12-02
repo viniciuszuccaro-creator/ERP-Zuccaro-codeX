@@ -1,3 +1,8 @@
+## Nuvem — atalho da Comercial 360 para Expedição
+
+- [PR #617](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/617), SHA `8f9e910f`, liga a listagem existente à API de entregas do pedido. ESLint e 39 testes locais passaram. CI e aceite autenticado pendentes.
+- O run `46859992972` continuava em execução e sem artefato publicado na última consulta.
+
 ## Nuvem — pacote geral e contrato Comercial → Expedição
 
 - O push `92a107d0` disparou o [run 46859992972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972). Composição Expedição–Comercial e A1 passaram. Frontend e backend estavam em execução na conferência.
