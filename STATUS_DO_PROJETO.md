@@ -1,3 +1,8 @@
+## Nuvem — consulta antecipada de Cadastros
+
+- Recibo `2ce3e742`: GET de Clientes antes do clique após CPA → 3Z. Nuvem reproduziu um caminho com a mesma assinatura no prefetch usado pelo menu e pela previsão de navegação. PR #618, SHA `8df9d6cb`: seis chamadas no ensaio anterior, zero após o ajuste, com prefetch de Estoque preservado.
+- Nuvem acompanha CI. HD Externo repete a captura autenticada após publicação para confirmar a origem e o resultado na rota completa.
+
 ## Nuvem — evidência de Produtos na CPA e atualização da Expedição
 
 - HML `92a107d0`, recibo `4efcea8c`: HD Externo capturou zero chamadas de Clientes/Produtos antes do clique em CPA. Produtos respondeu HTTP 200, duas páginas de 20 e 273 registros. Buscas por código e descrição retornaram a correspondência esperada. Pendentes captura no Grupo CPA e 3Z, buscas positivas de Clientes e medições a frio/quente.
