@@ -1,5 +1,22 @@
 # Legado → canônico — rascunho de mapeamento (somente sintético)
 
+## Fila do inventário do HD Externo — 02/12/2026
+
+Os volumes abaixo vêm dos recibos do HD Externo no [HANDOFF da integração](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/codex/casa-fechamento-hml-20261114/docs/HANDOFF_ATUAL.md). Manter a fila de origem no HD Externo e reconciliar os estados no recibo de cada execução.
+
+| Entidade | Evidência e ação liberada | Contrato e dependência |
+|---|---|---|
+| Clientes EXETPS | 22.895 códigos de origem, 17.472 mestres conciliados e 5.423 em revisão/histórico. IE de um cadastro ensaiada com replay e retorno. | Mestre Grupo, código e documento da fonte, vínculo pelo ID oficial. IE `03994dc8` depende de autorização do lote e revalidação do fingerprint. Conferir 15.972 ativos na API e grade sob mesmos filtros. Excluir Clientes do Base44. |
+| Fornecedores EXETPS | 789 criados e conciliados, 271 históricos e um excluído por e-mail inválido. Próximo passo é homologar leitura. | Mestre Grupo, fonte e código legado preservados. O importador canônico usa identidade de origem e verifica documento e código. Preservar os 789 existentes. |
+| Histórico de baixas de Fornecedores | 12.514 linhas ensaiadas em 14 lotes no clone, com 107 exclusões. | Histórico por Grupo/Empresa, arquivo, relatório e sequência original. Reaproveitar persistência e checkpoints do ensaio. Falta executor de HML vinculado ao manifesto aprovado, com conferência de identidade, escopo, retomada e retorno. Este recorte é histórico de Fornecedores. |
+| Revenda | 273 Produtos ativos já conciliados. Dos 1.208 candidatos históricos, 52 têm correspondência nativa em revisão. | Produto mestre e unidade oficial, com classe nativa mapeada para Grupo/Setor e Empresa comprovada. Os 52 dependem do mapa de equivalência. |
+| Compras históricas | Cobertura parcial de pedidos e notas por base. | Reutilizar HistoricoComprasCliente. Atribuir Empresa e Cliente por chaves comprovadas, vincular itens por ID oficial e conciliar período antes de ensaiar. |
+| Obras | 35.309 obras e 3.096 ajustes conferidos em export. | Chave integral de ajuste e sequência, Cliente e Empresa comprovados. Os pares por Cliente/item servem à revisão. |
+| Preços Base44 | Tabela 001 e recorte de 500 itens conferidos, zero apto nesse recorte. | Preservar código 001. Confirmar Produto, unidade, vigência e vínculo de Empresa. Separar tabelas do legado por fonte. |
+| Contas a Receber | EMP01/02/03 com 141.963/7.901/238.790 títulos nas cópias verificadas. | Título e eventos por Empresa, modalidade e data de corte. A carteira nativa deve comprovar saldo, estornos e sobreposição com cartão antes de qualquer carga financeira. |
+
+Para cada carga, o HD Externo registra origem, data de corte, filtro, Empresa, SHA do manifesto e totais mutuamente exclusivos de já existente, criado, atualizado, ignorado por motivo e pendente. Nuvem verifica o fechamento contra o total de origem e os vínculos oficiais. Em replay, preservar códigos como texto e edições posteriores. Para novos códigos, reutilizar a sequência atômica do servidor.
+
 ## Precedencia atual - 22/10/2026
 
 A autorizacao posterior do proprietario permite staging privado remoto protegido

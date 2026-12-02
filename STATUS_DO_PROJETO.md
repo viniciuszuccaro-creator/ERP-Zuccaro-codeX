@@ -1,3 +1,9 @@
+## Nuvem — prioridade de migração em escala
+
+- Fila consolidada no [mapeamento existente](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Nenhum lote novo demonstrado como liberado para escrita. IE de um Cliente está ensaiada no runtime atual e depende de revalidação e autorização específica. Fornecedores mestre já conciliado.
+- Maior recorte ensaiado: 12.514 baixas históricas de Fornecedores. Nuvem prepara o executor de HML com contrato somente histórico, confirmação de escopo, checkpoint e recibo. HD Externo comprova manifesto, Empresa e destino. Nove testes locais de staging, escala e ensaio passaram.
+- Cadastros: os dois GETs de limite 100 ainda aguardam atribuição ao componente em clone autenticado pelo HD Externo. Run `46871506344` do SHA `32a72b38` segue em curso. Candidata de empacotamento ainda sem contraprova final de Cadastros.
+
 ## Nuvem — diagnóstico da consulta restante e pacote geral
 
 - Recibo `fe2129f8` confirma retorno a `92a107d0`. Em `1936c057`, a captura autenticada registrou dois GETs de Clientes com limite 100 antes da seleção. O pré-carregamento retirado pela #618 solicitava limite 20. O caminho `functions.invoke → runLocalEntityReadFunction → listEntity → http.entities.Cliente.filter` é compartilhado e ainda não atribui os GETs de limite 100 a um componente.
