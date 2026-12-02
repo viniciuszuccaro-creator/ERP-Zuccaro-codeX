@@ -1,3 +1,8 @@
+## Expedição — criação fracionada ligada ao saldo
+
+- Nuvem publicou a PR #625 em rascunho, SHA `baa2b29f`. O serviço lê alocações por Grupo, Empresa e Pedido na transação que bloqueia o Pedido. Oito testes passaram, incluindo duas entregas, replay, excesso de saldo e contexto cruzado. A candidata SQL continua fora das migrations automáticas.
+- Nuvem verifica concorrência em PostgreSQL e a interface. O HD Externo mantém a execução privada e valida a candidata completa no clone.
+
 ## Expedição — candidata de cardinalidade em banco isolado
 
 - Nuvem publicou `0a64979d` na branch de múltiplas entregas. O SQL de ensaio adiciona FK do Pedido por Grupo e Empresa antes de remover a unicidade por Pedido. Três testes em PGlite passaram, incluindo segunda entrega, bloqueio de chave idempotente repetida e de vínculo cruzado, além da entrega avulsa.
