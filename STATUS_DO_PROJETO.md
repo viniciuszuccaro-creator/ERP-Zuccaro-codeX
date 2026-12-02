@@ -1,3 +1,8 @@
+## Expedição — regressões no SHA do pacote
+
+- Nuvem reexecutou no SHA `574771aa` os testes de política de Entregas, fluxo operacional, erros HTTP, integração de telas e abertura pelo menu. 60 aprovados, zero falhas e zero pulados. O aceite autenticado da lista e contagem após salvar entrega fracionada permanece com o HD Externo.
+- No clone da candidata, usar um pedido sintético por Empresa, com duas entregas cada. Registrar lista e contagem antes e após salvar, conferir que ambas as entregas mantêm o ID do pedido e a Empresa, voltar ao menu, reabrir Expedição e trocar CPA → 3Z → CPA. Conferir a Empresa da lista em cada troca e o consolidado no Grupo quando autorizado.
+
 ## Cadastros: sessao real bloqueada antes da troca
 
 - HD Externo, HML `1936c057`: Chrome com sessao existente abriu Comercial no Grupo CPA. O seletor mostrou apenas Grupo CPA, inclusive apos buscar 3Z. Ao entrar em Cadastros pelo menu, a interface negou `Cadastros: ver`. Perfil exibido Proprietario; nao equivale a permissao efetiva comprovada. Nao foi possivel trocar CPA/3Z nem medir consultas, busca ou paginacao. Nenhum pedido de acesso, limpeza de sessao, escrita de cadastro, grant ou deploy.
