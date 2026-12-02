@@ -1,3 +1,8 @@
+## Nuvem — diagnóstico da falha de frontend da PR #601
+
+- Log do job `142670588500`, SHA `11c22887`: a suíte montada de Cadastros e Ações Rápidas registrou timeout ao esperar a página 2 de Clientes. O mesmo arquivo passou em 3/3 em execução Chromium isolada no SHA exato. A falha do CI permanece registrada e a causa segue sem confirmação. O ensaio montado não está presente na árvore `42c1746e`; a PR #614 cobre outro cenário, com busca pendente.
+- Próximo da Nuvem: comparar o patch privado quando recebido e repetir a prova no recorte integrado. PR #614 ainda aguardava conclusão do backend.
+
 ## Nuvem — CI dos dois recortes de Cadastros
 
 - PR #601, HEAD `11c22887`: run de push `46479592109` falhou na suíte frontend; backend, A1 e composição passaram. Tratar esse SHA como base do patch privado, com nova validação quando o arquivo chegar.
