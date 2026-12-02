@@ -1,3 +1,9 @@
+## Baixas históricas — prévia em PostgreSQL 16 com login restrito
+
+- Nuvem testou `d7e8ed2f` em PostgreSQL 16 descartável. A prévia executou em transação somente leitura com login sem privilégios de superusuário ou bypass de RLS. O teste consultou a identidade física real do cluster, banco e esquema. Confirmou a linha pendente, bloqueou conflito e recusou o OID divergente antes da autorização. Histórico e saldo sintéticos permaneceram iguais.
+- A autorização de negócio e as permissões do clone privado ainda dependem de verificação pelo HD Externo. A Nuvem mantém o executor de HML pendente. Nenhum lote novo foi liberado para escrita.
+- HML pronta em `1936c057`; contraprova de Cadastros em `63a8b99f` sem recibo novo na integração.
+
 ## Baixas históricas — contraprova SQL da prévia
 
 - Nuvem executou o SQL de `d7e8ed2f` em PostgreSQL embarcado (PGlite), com esquema isolado e dados sintéticos. A prévia passou de 0 existentes e 2 pendentes para 1 existente após interrupção, e depois para 2 existentes e 0 pendentes após retomada. A reversão arquivou as linhas e a prévia recusou o manifesto arquivado. Saldo sintético permaneceu igual.
