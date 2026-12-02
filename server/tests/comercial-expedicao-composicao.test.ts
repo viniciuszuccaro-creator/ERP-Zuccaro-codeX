@@ -15,7 +15,7 @@ import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { createPoolDbClient } from '../src/db/client.ts';
 
 // The same synthetic journey runs locally and in the mandatory isolated PostgreSQL job.
-async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?: Awaited<ReturnType<typeof realCrmFixture>>) {
+async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?: Awaited<ReturnType<typeof realCrmFixture>>, split = false) {
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgresql://synthetic@localhost/erp_test', ENABLE_CRM_HTTP: 'true' });
   const runtime = createApp({ config, db: f.admin, useMemory: false,
     expedicaoPedidoPort: new PostgresExpedicaoPedidoPort(), expedicaoEstoquePort: new PostgresExpedicaoEstoquePort() });
@@ -46,6 +46,21 @@ async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?
   const deliveryInput = { pedido_id: order.id, pedido_numero: order.numero, cliente_empresa_id: link.id,
     tipo_frete: 'ENTREGA', data_entrega_solicitada: conversion.data_entrega_solicitada, idempotency_key: 'composition-delivery',
     itens: order.itens.map(i => ({ produto_id: i.produto_id, descricao: i.descricao, unidade_sigla: i.unidade_sigla, quantidade_pedida: i.quantidade })) };
+  if (split) {
+    await f.exec(await readFile(new URL('../schema-candidates/expedicao_entregas_por_pedido.sql', import.meta.url), 'utf8'));
+    const fraction = (key: string, quantity: string) => ({
+      ...deliveryInput, fracionada: true, idempotency_key: key,
+      itens: deliveryInput.itens.map(item => ({ ...item, quantidade_pedida: quantity })),
+    });
+    const first = await runtime.expedicaoService.createEntrega(ctx, fraction('split-first', '1'));
+    const second = await runtime.expedicaoService.createEntrega(ctx, fraction('split-second', '2'));
+    assert.notEqual(first.id, second.id);
+    assert.equal((await runtime.expedicaoService.createEntrega(ctx, fraction('split-first', '1'))).id, first.id);
+    await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction('split-third', '0.000001')),
+      { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
+    await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaA2 }, fraction('split-cross', '1')));
+    return;
+  }
   await assert.rejects(() => runtime.expedicaoService.createEntrega(denied, deliveryInput), (e: any) => e.statusCode === 403);
   await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaB }, deliveryInput));
   const count = async (table: string) => Number((await f.admin.query('SELECT count(*)::text AS n FROM ' + table)).rows[0].n);
@@ -364,6 +379,11 @@ test('Inicializacao financeira e opt-in somente em HML com Auth e contexto tenan
 test('Composição persistida: Cliente→Orçamento→Pedido→Expedição, rollback, replay, parcial, devolução e cancelamento', async () => {
   const f = await localCrmFixture();
   try { await journey(f); } finally { await f.close(); }
+});
+
+test('Expedição fracionada aloca saldo sob o Pedido e preserva replay e Empresa', async () => {
+  const f = await localCrmFixture();
+  try { await journey(f, undefined, true); } finally { await f.close(); }
 });
 
 if (process.env.DATABASE_URL) test('Composição PostgreSQL real isolado executa o mesmo percurso canônico', async () => {

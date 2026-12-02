@@ -17,6 +17,7 @@ import {
   romaneioCreateSchema,
   separacaoConcluirSchema,
   sortedEntregasKey,
+  type AllocatedPedidoItem,
   type DevolucaoInput,
   type Entrega,
   type EntregaCreate,
@@ -40,7 +41,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 export function linkedPedidoItems(
   pedido: Pedido,
   data: EntregaCreate,
-  allocatedItems?: EntregaCreate['itens'],
+  allocatedItems?: AllocatedPedidoItem[],
 ): EntregaCreate['itens'] {
   const totals = (items: { produto_id?: string | null; unidade_sigla: string; quantidade: string }[]) => {
     const result = new Map<string, bigint>();
@@ -218,18 +219,35 @@ export class ExpedicaoService {
   async createEntrega(ctx: RequestContext, payload: unknown) {
     const scope = await this.prepare(ctx, 'criar', 'entrega');
     const data = this.parseCreate(payload);
+    if (data.fracionada && (!data.pedido_id || !data.idempotency_key)) {
+      throw new AppError(422, 'ENTREGA_FRACIONADA_IDENTIDADE_OBRIGATORIA', 'Split delivery requires Pedido and idempotency key');
+    }
     return this.repo.withTransaction(async (executor) => {
       await this.tenantGuard.assertEmpresaInGroup(scope.groupId, scope.empresaId, executor);
       await this.rbac.assertAllowed(ctx, 'Expedicao', 'entrega', 'criar', { allowGlobalWildcard: false, executor });
       let canonical = data;
       if (data.pedido_id) {
-        const existing = await this.repo.getEntregaByPedido(scope, data.pedido_id, executor);
+        const existing = !data.fracionada && await this.repo.getEntregaByPedido(scope, data.pedido_id, executor);
         if (existing) return toSpaEntrega(existing);
         if (!this.pedidoRepo) throw new AppError(503, 'PEDIDO_READ_UNAVAILABLE', 'Pedido read unavailable');
         const pedido = await this.pedidoRepo.getForExpedicao(scope, data.pedido_id, executor);
         if (!pedido) throw new AppError(404, 'PEDIDO_NOT_FOUND', 'Pedido not found in tenant');
-        const createdWhileWaiting = await this.repo.getEntregaByPedido(scope, data.pedido_id, executor);
+        const createdWhileWaiting = !data.fracionada && await this.repo.getEntregaByPedido(scope, data.pedido_id, executor);
         if (createdWhileWaiting) return toSpaEntrega(createdWhileWaiting);
+        let allocatedItems: AllocatedPedidoItem[] | undefined;
+        if (data.fracionada) {
+          if (!executor || !this.repo.listAllocatedPedidoItems) {
+            throw new AppError(503, 'ENTREGA_FRACIONADA_INDISPONIVEL', 'Split delivery requires a persistent transaction');
+          }
+          const replay = await this.repo.getEntregaByIdempotency(scope, data.idempotency_key!, executor);
+          if (replay) {
+            if (replay.pedido_id !== data.pedido_id) {
+              throw new AppError(409, 'ENTREGA_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another Pedido');
+            }
+            return toSpaEntrega(replay);
+          }
+          allocatedItems = await this.repo.listAllocatedPedidoItems(scope, data.pedido_id, executor);
+        }
         if (!pedido.ativo || pedido.status !== 'PRONTO_ENTREGA' || pedido.tipo_operacao !== 'ENTREGA') {
           throw new AppError(409, 'PEDIDO_NAO_EXPEDIVEL', 'Pedido is not ready for delivery');
         }
@@ -243,7 +261,7 @@ export class ExpedicaoService {
         canonical = { ...data, pedido_numero: pedido.numero, cliente_id: pedido.cliente_empresa_id,
           cliente_empresa_id: pedido.cliente_empresa_id,
           cliente_local_id: pedido.cliente_local_id, data_entrega_solicitada: pedido.data_entrega_solicitada,
-          itens: linkedPedidoItems(pedido, data) };
+          itens: linkedPedidoItems(pedido, data, allocatedItems) };
       }
       if (data.idempotency_key) {
         const byIdem = await this.repo.getEntregaByIdempotency(scope, data.idempotency_key, executor);

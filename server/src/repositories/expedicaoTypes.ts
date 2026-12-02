@@ -110,6 +110,7 @@ export const entregaCreateSchema = z.object({
   endereco: z.record(z.unknown()).optional(),
   volumes: qty.optional(),
   observacoes: z.string().trim().max(2000).optional(),
+  fracionada: z.literal(true).optional(),
   idempotency_key: z.string().trim().min(4).max(120).optional(),
   itens: z.array(entregaItemSchema).min(1).max(1000),
 }).strict();
@@ -186,6 +187,7 @@ export const devolucaoSchema = z.object({
 );
 
 export type EntregaCreate = z.infer<typeof entregaCreateSchema>;
+export type AllocatedPedidoItem = Pick<EntregaCreate['itens'][number], 'produto_id' | 'unidade_sigla' | 'quantidade_pedida'>;
 export type SeparacaoConcluir = z.infer<typeof separacaoConcluirSchema>;
 export type RomaneioCreate = z.infer<typeof romaneioCreateSchema>;
 export type RegistroFinal = z.infer<typeof registroFinalSchema>;
@@ -323,6 +325,7 @@ export interface ExpedicaoRepository {
   createEntrega(scope: ExpedicaoScope, data: EntregaCreate, actorId: string, executor?: DbQueryExecutor): Promise<Entrega>;
   getEntrega(scope: ExpedicaoScope, id: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   getEntregaForUpdate(scope: ExpedicaoScope, id: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
+  listAllocatedPedidoItems?(scope: ExpedicaoScope, pedidoId: string, executor: DbQueryExecutor): Promise<AllocatedPedidoItem[]>;
   getEntregaByPedido(scope: ExpedicaoScope, pedidoId: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   getEntregaByIdempotency(scope: ExpedicaoScope, key: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   listEntregas(scope: ExpedicaoScope, limit?: number, offset?: number, executor?: DbQueryExecutor, filters?: EntregaListFilters): Promise<EntregaPage>;
