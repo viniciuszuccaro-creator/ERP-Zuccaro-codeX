@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: executor do clone com a janela candidata
+
+- HD Externo: no clone sem rede, substituiu a policy ampla de ensaio pelos SQLs versionados em `890db599`. Com papel restrito e destino pinado, `apply` foi recusado sobre o lote arquivado e `reverse` processou 9.963/141 com zero alteracoes. Conferencia: 10.104 arquivadas, 11+11 eventos originais, 789 fornecedores. Fechamento fez COMMIT revogando a janela, removendo a policy sintetica de auditoria e restaurando NOLOGIN; clone desligado.
+- Prova integrada de retorno, nao de aplicacao inicial com esta ACL nem de executor HML. Proximo: aplicar em base isolada limpa com a ACL por coluna, validar rollback de auditoria e preparar executor HML com pin e backup atual. Sem escrita na HML.
+
 ## Baixas de Fornecedores: janela de carga ensaiada
 
 - HD Externo: SQL candidato de abertura e fechamento em `server/schema-candidates/legacy_supplier_settlement_history_window*.sql`. Reusa tabela com RLS forcada e restringe Grupo, Empresas e SHA. SELECT, INSERT por coluna e UPDATE exclusivo de archived; sem DELETE. Em transacao descartavel no clone, a ACL foi conferida, o papel nao viu linhas da outra empresa e o fechamento removeu a policy e todos os privilegios da janela. ROLLBACK preservou a base de ensaio.
