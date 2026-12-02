@@ -1,3 +1,8 @@
+## Nuvem — Cadastros no código do pacote geral
+
+- Ensaios montados com Chromium no código de `92a107d0`: 4/4. A abertura mostrou zero consultas de lista e de contagem antes da escolha. Grades de Cliente, Produto e Fornecedor passaram os cenários de leitura HTTP paginada. O primeiro disparo das grades exigiu explicitar `CHROME_BIN=/usr/bin/chromium`.
+- HML continua em `73a38f00`. Pacote verificado e roteiro publicados na integração em `c8abb38a`. Preços #609 segue sem recibo de clone localizado.
+
 ## Nuvem — atalho da Comercial 360 para Expedição
 
 - PR #617 atualizada para `9c93972e`. Corrigida a tipagem do erro HTTP 403. Typecheck completo, ESLint e 41 testes de Comercial e Expedição passaram localmente.

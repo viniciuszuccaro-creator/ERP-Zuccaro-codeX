@@ -1,3 +1,7 @@
+## Nuvem — contraprova local de Cadastros
+
+- No código de `92a107d0`, rodar `CHROME_BIN=/usr/bin/chromium node --test tests/cadastros-abertura-mounted.test.js tests/fornecedor-grade-mounted.test.js`. Resultado 4/4. HD Externo valida a HML autenticada após instalação, incluindo desempenho com cache frio e quente e descarte de respostas durante troca Grupo CPA → CPA → 3Z.
+
 ## Nuvem — validação do atalho para Expedição
 
 - Nuvem acompanha o CI da PR #617 no SHA `9c93972e` após correção do tratamento de acesso restrito. Typecheck, ESLint e 41 testes já verificados localmente.
