@@ -1,3 +1,8 @@
+## Cadastros: sessao real bloqueada antes da troca
+
+- HD Externo, HML `1936c057`: Chrome com sessao existente abriu Comercial no Grupo CPA. O seletor mostrou apenas Grupo CPA, inclusive apos buscar 3Z. Ao entrar em Cadastros pelo menu, a interface negou `Cadastros: ver`. Perfil exibido Proprietario; nao equivale a permissao efetiva comprovada. Nao foi possivel trocar CPA/3Z nem medir consultas, busca ou paginacao. Nenhum pedido de acesso, limpeza de sessao, escrita de cadastro, grant ou deploy.
+- Proximo: fazer contraprova com login novo separado, preservando a sessao original; se persistir, comparar permissao efetiva e resposta do seletor sem ampliar acesso. Baixas `e9af1359` continuam aguardando aprovacao especifica.
+
 ## Cadastros: versao efetivamente servida na HML reconferida
 
 - HD Externo: API e web em execucao. Comparacao de SHA-256 com o pacote privado `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`: 278 arquivos de API dist e 216 da web identicos. HTML da rota publica `/cadastros` identico ao index do pacote; `/api/meta` exige sessao (401 sem login). Sem deploy ou mudanca de acesso.
