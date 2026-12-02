@@ -62,6 +62,8 @@ async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?
     const second = await runtime.expedicaoService.createEntrega(ctx, fraction('split-second', '1'));
     assert.notEqual(first.value.delivery.id, second.id);
     assert.equal((await runtime.expedicaoService.createEntrega(ctx, fraction(first.value.key, '2'))).id, first.value.delivery.id);
+    await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction(first.value.key, '1')),
+      { code: 'ENTREGA_IDEMPOTENCY_CONFLICT' });
     await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction('split-third', '0.000001')),
       { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
     await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaA2 }, fraction('split-cross', '1')));

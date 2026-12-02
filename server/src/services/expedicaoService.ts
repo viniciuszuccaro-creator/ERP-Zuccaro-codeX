@@ -38,23 +38,24 @@ import type { Pedido, PedidoRepository } from '../repositories/pedidoTypes.js';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 
+function deliveryItemTotals(items: { produto_id?: string | null; unidade_sigla: string; quantidade: string }[]) {
+  const result = new Map<string, bigint>();
+  for (const item of items) {
+    if (!item.produto_id) throw new AppError(422, 'ENTREGA_ITEM_SEM_PRODUTO', 'Linked item requires product');
+    const key = JSON.stringify([item.produto_id, item.unidade_sigla.trim().toUpperCase()]);
+    result.set(key, (result.get(key) ?? 0n) + qtyMicros(item.quantidade));
+  }
+  return result;
+}
+
 export function linkedPedidoItems(
   pedido: Pedido,
   data: EntregaCreate,
   allocatedItems?: AllocatedPedidoItem[],
 ): EntregaCreate['itens'] {
-  const totals = (items: { produto_id?: string | null; unidade_sigla: string; quantidade: string }[]) => {
-    const result = new Map<string, bigint>();
-    for (const item of items) {
-      if (!item.produto_id) throw new AppError(422, 'ENTREGA_ITEM_SEM_PRODUTO', 'Linked item requires product');
-      const key = JSON.stringify([item.produto_id, item.unidade_sigla.trim().toUpperCase()]);
-      result.set(key, (result.get(key) ?? 0n) + qtyMicros(item.quantidade));
-    }
-    return result;
-  };
-  const requested = totals(data.itens.map((item) => ({ ...item, quantidade: item.quantidade_pedida })));
-  const ordered = totals(pedido.itens);
-  const allocated = totals((allocatedItems ?? []).map(item => ({ ...item, quantidade: item.quantidade_pedida })));
+  const requested = deliveryItemTotals(data.itens.map((item) => ({ ...item, quantidade: item.quantidade_pedida })));
+  const ordered = deliveryItemTotals(pedido.itens);
+  const allocated = deliveryItemTotals((allocatedItems ?? []).map(item => ({ ...item, quantidade: item.quantidade_pedida })));
   const quantitiesDiffer = allocatedItems === undefined
     ? requested.size !== ordered.size || [...ordered].some(([key, qty]) => requested.get(key) !== qty)
     : [...requested].some(([key, qty]) => qty > (ordered.get(key) ?? 0n) - (allocated.get(key) ?? 0n));
@@ -241,8 +242,11 @@ export class ExpedicaoService {
           }
           const replay = await this.repo.getEntregaByIdempotency(scope, data.idempotency_key!, executor);
           if (replay) {
-            if (replay.pedido_id !== data.pedido_id) {
-              throw new AppError(409, 'ENTREGA_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to another Pedido');
+            const requested = deliveryItemTotals(data.itens.map(item => ({ ...item, quantidade: item.quantidade_pedida })));
+            const stored = deliveryItemTotals(replay.itens.map(item => ({ ...item, quantidade: item.quantidade_pedida })));
+            if (replay.pedido_id !== data.pedido_id || stored.size !== requested.size
+              || [...requested].some(([key, quantity]) => stored.get(key) !== quantity)) {
+              throw new AppError(409, 'ENTREGA_IDEMPOTENCY_CONFLICT', 'Idempotency key belongs to a different delivery');
             }
             return toSpaEntrega(replay);
           }
