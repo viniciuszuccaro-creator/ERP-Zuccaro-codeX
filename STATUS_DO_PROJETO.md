@@ -1,3 +1,8 @@
+## Próximo pacote geral — Comercial e leitura de Fornecedores
+
+- CI do merge `748458db` disparado no run `46910525533`; A1 aprovado na primeira consulta, sem artefato disponível. O merge não traz o trailer que habilita a consulta de Fornecedores. O pacote desse run, se gerado, não atende à configuração da candidata geral.
+- Nuvem solicitou o sucessor com a mesma árvore de runtime e os trailers `HML-Package: required` e `HML-Fornecedor-Read: required`. Conferir API e web no SHA novo, manifesto com `fornecedorRead: true`, hashes e CI antes da entrega ao HD Externo. O fracionamento da PR #625 continua no pacote de clone separado e aguarda aceite.
+
 ## Contas a Receber: origem e destino ainda separados
 
 - Nuvem conferiu o contrato vigente: `GET /api/v1/pedidos/:id/vinculos-contabeis` seleciona `id` e `descricao_conta` pelo mesmo `group_id` e `empresa_id` do pedido. O SQL candidato exige referência composta `(plano_contas_id, group_id, empresa_id)`. O formulário legado usa `codigo_conta` e `nome_conta`; o mapeamento precisa preservar o código contábil literal, a hierarquia e o estado da conta. A árvore Base44 tem 21 contas já ensaiadas em staging e quatro pais pendentes. A conta `3.1.01` é analítica ativa no Grupo, sem Empresa comprovada.
