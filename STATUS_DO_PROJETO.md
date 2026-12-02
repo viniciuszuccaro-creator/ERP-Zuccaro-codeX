@@ -1,3 +1,8 @@
+## Nuvem — empacotamento por SHA fixo
+
+- PR #623, `25f175e0`: checkout do pacote fixa SHA aprovado no CI. O empacotador consulta a integração e aceita avanço apenas de STATUS/HANDOFF quando o SHA é ancestral do HEAD. Alteração de runtime e revisão fora da linhagem permanecem rejeitadas. Quatro testes locais passaram. Nuvem acompanha CI/revisão sem alterar a integração enquanto o run `46880649730` gera a candidata.
+- Pacote `63a8b99f` mantém o código de `b6b3917a` e a ativação explícita de Fornecedores. O HD Externo valida a candidata em clone após conferência do artefato.
+
 ## Nuvem — contraprova local do merge b6b3917a
 
 - 18 testes locais passaram no SHA integrado: abertura de Cadastros, consulta sob demanda a partir do Comercial, grades paginadas, fluxos de Expedição e manifesto. CI `46880325325` em execução; HML ainda em `1936c057`. HD Externo valida os dois caminhos de troca em sessão real após a entrega do artefato.
