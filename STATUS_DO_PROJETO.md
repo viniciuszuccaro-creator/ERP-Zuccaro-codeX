@@ -1,3 +1,10 @@
+## Versão geral — pacote verificado e entregue para instalação em HML
+
+- Nuvem concluiu o CI e verificou o pacote único de API e web do SHA `92a107d065cda55a0e3b568375a5c57401e67e27`. [Run 46859992972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972) e [artefato 15592373631](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46859992972/artifacts/15592373631).
+- SHA-256 ZIP `6f824bd64380053165d797cf5c63bf70a9cda13cfe3902216724ae23f0e25816`. SHA-256 tar `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`. Manifestos interno e externo idênticos, 2.240 arquivos relidos, marcadores API/web no mesmo SHA, Node 22.23.5. Cópia em `/workspace/shared/downloads/hml-runtime-92a107d0`.
+- HD Externo executa uma instalação na HML pelo procedimento vigente. Conferir backup e retorno antes da troca e preservar os 789 Fornecedores já conciliados. O marcador público e a saúde da API ainda mostravam `73a38f00` antes desta entrega. Devolver recibo com SHA de API e web, prontidão e referência de retorno.
+- Aceite funcional após o recibo. Validar Dashboard e Agenda por contexto e, em Cadastros, abertura sem consulta de lista, busca e paginação ao alternar Grupo CPA, CPA e 3Z. A PR #617 de Expedição segue em CI separado. A VPS final depende do aceite na HML.
+
 ## Versão geral — pacote solicitado no HEAD da integração
 
 - Nuvem solicita o pacote de API e web deste commit com CI do SHA exato, em sequência ao recibo do HD Externo em `8cb841df`. Conteúdo funcional inclui Dashboard, Agenda e paginação de Cadastros.
