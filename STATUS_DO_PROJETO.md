@@ -92,7 +92,7 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
-- Nuvem corrigiu em branch própria o filtro do link para Relatórios, com contraprova versionada em `af1e300c`. Nove testes de KPIs aprovados. O filtro descarta datas inexistentes e preserva dias bissextos válidos. Recorte disponível para revisão e CI antes de integrar.
+- Nuvem corrigiu em branch própria o filtro do link para Relatórios, com contraprova versionada em `af1e300c`. Nove testes de KPIs aprovados. O filtro descarta datas inexistentes e preserva dias bissextos válidos. Recorte na [PR #629](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/629), aplicável sem conflito sobre `31b93194`. CI iniciado no SHA `af1e300c`; Nuvem verifica os checks antes da integração.
 
 - Nuvem verificou o CI de `787ebae3`, job backend `143570997230`: `test:postgres` aprovado e inclui R09. A prova R09 espera 201 pedidos válidos numa página de uma linha, 202 quando inclui cancelados, início inclusivo, fim exclusivo e zero em outra Empresa. É a referência para conferir a adoção do resumo nas telas. Ainda falta equivalência com Relatórios e a data comercial de pedidos legados.
 
