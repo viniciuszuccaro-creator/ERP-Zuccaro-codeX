@@ -41,6 +41,30 @@ export function bindSupplierSettlementHmlPreflight(options) {
   };
 }
 
+export function bindSupplierSettlementHmlWrite(options) {
+  const { approvalBytes, expectedApprovalSha, accessDeltaSha, backupSha, targetPin, ctx, expectedSha } = options;
+  if (!Buffer.isBuffer(approvalBytes) || !digest.test(expectedApprovalSha)
+      || sha(approvalBytes) !== expectedApprovalSha || !digest.test(accessDeltaSha) || !digest.test(backupSha)
+      || typeof options.audit?.append !== 'function') {
+    throw new Error('HISTORY_HML_APPROVAL_REQUIRED');
+  }
+  const approval = JSON.parse(approvalBytes.toString());
+  const targetFields = ['db', 'schema', 'role', 'cluster_id', 'database_oid', 'schema_oid'];
+  if (approval.approved !== true || approval.manifestSha256 !== expectedSha
+      || approval.accessDeltaSha256 !== accessDeltaSha || approval.backupSha256 !== backupSha
+      || approval.actorId !== ctx.actorId || approval.groupId !== ctx.groupId
+      || !Array.isArray(approval.empresaIds) || !approval.empresaIds.includes(ctx.empresaId)
+      || !['apply', 'reverse'].includes(approval.mode)
+      || !targetFields.every(key => approval.target?.[key] === targetPin?.[key])) {
+    throw new Error('HISTORY_HML_APPROVAL_SCOPE');
+  }
+  const run = bindSupplierSettlement(options, true);
+  return async ({ mode, batchSize, onCommitted } = {}) => {
+    if (mode !== approval.mode) throw new Error('HISTORY_HML_APPROVAL_SCOPE');
+    return run({ mode, batchSize, onCommitted });
+  };
+}
+
 function bindSupplierSettlement({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }, hmlPreflight) {
   if (sha(bytes) !== expectedSha || !db.withTenantContext || typeof authorize !== 'function'
       || !uuid.test(ctx.actorId) || !uuid.test(ctx.groupId) || !uuid.test(ctx.empresaId)) {
@@ -168,7 +192,7 @@ function bindSupplierSettlement({ db, audit, authorize, ctx, bytes, expectedSha,
     if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
       throw new Error('HISTORY_INVALID_RUN_OPTIONS');
     }
-    if (mode === 'preflight' && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+    if ((hmlPreflight || mode === 'preflight') && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
     let total = 0;
     for (let offset = 0; offset < rows.length; offset += batchSize) {
       const count = await transact(mode, rows.slice(offset, offset + batchSize));
