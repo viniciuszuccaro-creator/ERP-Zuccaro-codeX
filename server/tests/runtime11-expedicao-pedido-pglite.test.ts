@@ -3,6 +3,7 @@ import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { PostgresPedidoRepository } from '../src/repositories/postgresPedidoRepository.ts';
+import { PostgresExpedicaoPedidoPort } from '../src/integrations/expedicaoPersistentPorts.ts';
 
 test('PostgreSQL efemero: leitura de Pedido para Expedição trava linha e isola Empresa', async () => {
   const pg = new PGlite();
@@ -40,6 +41,39 @@ test('PostgreSQL efemero: leitura de Pedido para Expedição trava linha e isola
     assert.equal(own?.status, 'PRONTO_ENTREGA');
     assert.equal(await repo.getForExpedicao({ groupId, empresaId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' }, pedidoId, executor), null);
     assert.equal(await repo.getForExpedicao({ groupId: 'ffffffff-ffff-4fff-8fff-ffffffffffff', empresaId }, pedidoId, executor), null);
+  } finally {
+    await pg.close();
+  }
+});
+
+test('Despacho registra cada entrega do Pedido no romaneio e preserva replay e escopo', async () => {
+  const pg = new PGlite();
+  try {
+    await pg.exec(`
+      CREATE TABLE pedidos (id text, group_id text, empresa_id text, status text);
+      CREATE TABLE entregas (id text, group_id text, empresa_id text, pedido_id text, romaneio_id text);
+      CREATE TABLE expedicao_pedido_eventos (
+        id serial, group_id text, empresa_id text, pedido_id text, entrega_id text,
+        romaneio_id text, tipo text, actor_id text,
+        UNIQUE (group_id, empresa_id, pedido_id, entrega_id, tipo)
+      );
+      CREATE TABLE audit_logs (
+        group_id text, empresa_id text, actor_id text, entity text,
+        entity_id text, action text, after_data jsonb
+      );
+      INSERT INTO pedidos VALUES ('p1', 'g1', 'cpa', 'PRONTO_ENTREGA');
+      INSERT INTO entregas VALUES
+        ('e1', 'g1', 'cpa', 'p1', 'r1'), ('e2', 'g1', 'cpa', 'p1', 'r1'),
+        ('e3', 'g1', '3z', 'p1', 'r1'), ('e4', 'g1', 'cpa', 'p1', 'r2');
+    `);
+    const port = new PostgresExpedicaoPedidoPort();
+    const input = { groupId: 'g1', empresaId: 'cpa', actorId: 'a1', pedidoIds: ['p1', 'p1'], romaneioId: 'r1' };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await pg.transaction(tx => port.onDespacho(input, tx as unknown as DbQueryExecutor));
+    }
+    assert.deepEqual((await pg.query('SELECT entrega_id FROM expedicao_pedido_eventos ORDER BY entrega_id')).rows,
+      [{ entrega_id: 'e1' }, { entrega_id: 'e2' }]);
+    assert.equal((await pg.query('SELECT count(*)::int AS count FROM audit_logs')).rows[0].count, 2);
   } finally {
     await pg.close();
   }
