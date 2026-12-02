@@ -1,3 +1,8 @@
+## Nuvem — regressões de Cadastros e Fornecedores
+
+- PR #618, `8df9d6cb`: 5/5 testes locais, incluindo abertura montada em Chromium antes do clique, prefetch após troca de Empresa e grades HTTP. CI `46865634211`; nova captura em HML depende da publicação.
+- PR #613: CI de `45886635` apontou uma comparação histórica do router de Pedidos. Em `c96d2b18`, a comparação reconhece a alteração exata do modo somente leitura e continua comparando o arquivo integral. 8/8 testes locais de preservação passaram. Nuvem acompanha o CI do novo SHA.
+
 ## Nuvem — consulta antecipada de Cadastros
 
 - Recibo `2ce3e742`: GET de Clientes antes do clique após CPA → 3Z. Nuvem reproduziu um caminho com a mesma assinatura no prefetch usado pelo menu e pela previsão de navegação. PR #618, SHA `8df9d6cb`: seis chamadas no ensaio anterior, zero após o ajuste, com prefetch de Estoque preservado.
