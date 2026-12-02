@@ -670,7 +670,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const pedidoResumoSessionRevoked = Boolean(hadHttpSessionRef.current && !erpHttpSession?.token);
   const erpSessionFingerprint = buildErpSessionFingerprint(erpHttpSession);
 
-  const { data: totalProdutos, isPending: produtosCountPending, isError: produtosCountError } = useQuery({
+  const { data: totalProdutos, isLoading: produtosCountPending, isError: produtosCountError } = useQuery({
     enabled: Boolean(hasContextoAtivo && canSeeEstoque && (!isHttpBackendMode || hasAlignedHttpSession)),
     queryKey: ['produtos-count-dash', ...contextQueryKey, erpSessionFingerprint, ...(estaNoGrupo
       ? (empresasDoGrupo || []).map(e => e.id).filter(Boolean).sort()
