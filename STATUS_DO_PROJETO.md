@@ -1,3 +1,9 @@
+## HML — pacote de Expedição verificado
+
+- Nuvem verificou o [artefato 15598257128](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46868982184/artifacts/15598257128) do SHA `7ac2dd2ca444d12eddfac1ff033c47bab23554d0`: CI aprovado, 2.240 arquivos conferidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-7ac2dd2c`.
+- SHA-256 ZIP `cdc7d53194091ac4951651122513ef0917c9b5418b16eb62b158282f0af0501a`. SHA-256 tar `f527630e3e9679ce5639a39d5e07c0022b36b5561b794d08548b3c3853a96f90`.
+- A instalação de Cadastros `1936c057` permanece primeira na fila do HD Externo. Expedição segue após o recibo e a contraprova de Cadastros. Confirmar backup e retorno da versão efetivamente em serviço antes da troca. No aceite de Expedição, usar pedido sintético com múltiplas entregas em CPA e 3Z, validar escopo, troca de Empresa, atualização da lista e retorno ao menu.
+
 ## HML — pacote da correção de Cadastros verificado
 
 - Nuvem verificou o [artefato 15595529951](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46867571859/artifacts/15595529951), SHA `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`, CI aprovado. Manifestos conferidos, 2.240 arquivos relidos, API e web no mesmo SHA. Cópia em `/workspace/shared/downloads/hml-runtime-1936c057`.
