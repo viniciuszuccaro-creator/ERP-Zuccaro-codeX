@@ -1,3 +1,9 @@
+## Baixas históricas — contraprova SQL da prévia
+
+- Nuvem executou o SQL de `d7e8ed2f` em PostgreSQL embarcado (PGlite), com esquema isolado e dados sintéticos. A prévia passou de 0 existentes e 2 pendentes para 1 existente após interrupção, e depois para 2 existentes e 0 pendentes após retomada. A reversão arquivou as linhas e a prévia recusou o manifesto arquivado. Saldo sintético permaneceu igual.
+- A identidade física do destino e a autorização foram simuladas neste ensaio. HD Externo valida identidade, permissões e manifesto privado em clone. Executor de HML continua pendente com a Nuvem.
+- A integração seguia em `b59ee3b7` e a HML servia API e web em `1936c057` na consulta. Contraprova autenticada de `63a8b99f` continua com o HD Externo.
+
 ## Baixas históricas de Fornecedores — prévia de conciliação
 
 - Nuvem publicou na PR #622, SHA `d7e8ed2f`, o modo `preflight` no executor de ensaio. Confere destino fixado, autorização, código literal e ID mestre, e conta linhas já existentes e pendentes por Empresa. Bloqueia conflito ou linha arquivada. A prévia não grava histórico, auditoria nem checkpoint. Sete testes locais passaram. CI do novo SHA pendente.
