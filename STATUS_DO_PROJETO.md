@@ -1,3 +1,8 @@
+## Nuvem — identidade legada e CI de Cadastros
+
+- Na branch da PR #614, oito testes de identidade legada e Produto passaram com base sintética. Cobriram concorrência, reversão, reexecução e permanência do Produto importado no Grupo. A primeira tentativa não iniciou por falta da resolução local das dependências do servidor. A repetição com as dependências disponíveis passou.
+- CI `46851876441` do SHA `677a6b73` em execução. HML web em `73a38f00`, e a integração `42c1746e` segue sem recibo de instalação.
+
 ## Nuvem — revisão do teste de paginação em Cadastros
 
 - PR #614 em rascunho no SHA `677a6b73`, com três testes Chromium aprovados localmente. O ensaio verifica que o botão está habilitado, que o clique dispara enquanto a busca ainda está pendente e que Clientes e Produtos retornam à primeira página do filtro. Nuvem acompanha o CI.
