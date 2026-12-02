@@ -1,3 +1,9 @@
+## Nuvem — revisão de Fornecedores e validação do lote
+
+- PR #613 em `c96d2b18`: run `46865824579` concluído com sucesso. PR marcada pronta para revisão. Execução paralela `46865834151` em andamento.
+- Ensaio conjunto local `76f1e7f6`: typecheck frontend e backend aprovados e 10 testes HTTP de Fornecedores passaram com dados sintéticos. Ainda falta o CI da árvore publicada.
+- PR #618 segue em CI e a repetição de frontend da #617 estava em execução. HML pronta em `92a107d0`.
+
 ## Nuvem — ensaio conjunto das próximas candidatas
 
 - Em árvore local sobre `2ce3e742`, combinadas PRs #618 (`d7cb9a0d`), #617 (`ec8bd10c`) e #613 (`c96d2b18`) sem conflitos. Passaram 25 testes locais de Cadastros em Chromium, Expedição, preservação e manifesto. Ensaio local sem publicação.
