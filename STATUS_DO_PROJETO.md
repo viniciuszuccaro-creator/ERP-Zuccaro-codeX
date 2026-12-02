@@ -1,3 +1,8 @@
+## Nuvem — CI dos dois recortes de Cadastros
+
+- PR #601, HEAD `11c22887`: run de push `46479592109` falhou na suíte frontend; backend, A1 e composição passaram. Tratar esse SHA como base do patch privado, com nova validação quando o arquivo chegar.
+- PR #614, HEAD `677a6b73`: frontend, A1 e composição aprovados no run `46851876441`. Backend em execução. HML web ainda informa `73a38f00` e não há recibo novo de `42c1746e`.
+
 ## Nuvem — recibo do resumo não zero de Pedidos
 
 - O recibo `4eff63af` confirma o ensaio HTTP autenticado no clone restaurado de `4a10a720`, runtime `73a38f00`, Auth sintético e papéis restritos. Uma linha por Empresa, valores 1 e 2 nas respectivas consultas e Grupo autorizado com duas linhas e total 3. Grupo alheio 403 e anônimo 401. O cenário com as duas Empresas já tem prova no clone.
