@@ -784,6 +784,20 @@ export function organizacionalRemainder(file, source) {
  source=produtoCatalogoRemainder(file,source);
  const entry=entries[file]; if(!entry) return source;
  let result=source.replace(/\r\n/g,'\n');
+ const supplierReadOnly = {
+  'server/src/app.ts': [
+   'const fornecedorService = (config.fornecedorHttpEnabled === true || config.fornecedorHttpReadOnly === true) && !useMemory',
+   'const fornecedorService = config.fornecedorHttpEnabled === true && !useMemory',
+  ],
+  'server/src/api/router.ts': [
+   'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);',
+   'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);',
+  ],
+ }[file];
+ if(supplierReadOnly && result.includes(supplierReadOnly[0])){
+  assert.equal(result.split(supplierReadOnly[0]).length,2,'Exact supplier read-only wiring');
+  result=result.replace(...supplierReadOnly);
+ }
  if(file==='tests/legado-importador-consolidacao.test.js') {
   const approved="  // Include the reviewed 046 migration, while still rejecting any other catalogue change.\n  assert.equal(execFileSync('git',['diff','7d69e43ab','--','server/migrations'],{encoding:'utf8'}),'');\n";
   const prior=entry.hunks.at(-1).after.match(/^  \/\/ Baseline[^\n]+\n[^\n]+\n/m)[0];
