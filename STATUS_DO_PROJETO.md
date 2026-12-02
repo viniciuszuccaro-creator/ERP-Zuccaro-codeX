@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: identidade da HML reconfirmada
+
+- HD Externo: `BEGIN READ ONLY` / `ROLLBACK` pela conexao efetiva da API. Banco, OID do banco, schema, OID do schema, cluster, papel e login coincidem com o recibo `d752d805`. Papel com LOGIN, sem superusuario e sem BYPASSRLS. EXECUTE de `pg_control_system()` ja efetivo; excluir esse grant do delta. A tabela historica ainda nao existe.
+- Proximo: preparar e ensaiar o executor e o SQL de aplicacao/retorno de `e9af1359`, revalidar backup fresco com copia externa e submeter a escrita para aprovacao especifica. Nenhuma mudanca na HML.
+
 ## Baixas de Fornecedores: escopo do delta para HML
 
 - HD Externo reconferiu na VPS os recibos privados do alvo `d752d805` e do pacote anterior `ba29c9c8`. O primeiro e uma observacao somente leitura, nao um pin atual; o segundo nao autoriza nem substitui o manifesto derivado `e9af1359`. O executor ensaiado exige `erp_history_rehearsal` e segue bloqueado para a HML.
