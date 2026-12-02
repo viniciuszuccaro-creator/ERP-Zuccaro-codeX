@@ -1,3 +1,8 @@
+## Nuvem — dependência do kit Base44 e CI
+
+- O único KitProduto histórico tem um item cujo Produto não consta nos 828 registros do export parcial. Dossiê registra a rota e a pendência de vínculo no catálogo oficial. HD Externo confere Produto, unidade e Empresa proprietária antes de propor carga.
+- CI `46856659551`: frontend, A1 e composição aprovados. Backend em execução na consulta, sem artefato listado. Web HML segue em `73a38f00`.
+
 ## Nuvem — vínculo entre a falha #601 e a correção integrada
 
 - Reaproveitada a reprodução controlada `cf8ddc91` na base exata `11c22887`: liberar o temporizador inicial após a consulta da página 2 produziu `offset 0 → 20 → 0` com busca vazia. A #615 integrada em `e051e82b` corrige esse mesmo gatilho. Ao receber os patches privados, evitar reaplicar uma correção equivalente.
