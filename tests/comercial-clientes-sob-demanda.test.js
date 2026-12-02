@@ -37,3 +37,12 @@ test('Comercial only loads the client list on demand and drops a late response',
   respond([{ id: 'cliente-cpa' }]);
   assert.equal(await pending, null);
 });
+
+test('Comercial keeps the price table link without loading the legacy entity', () => {
+  const source = readFileSync(new URL('../src/pages/Comercial.jsx', import.meta.url), 'utf8');
+  const priceCard = source.match(/title: 'Tabelas de Preço',[\s\S]*?component: TabelasPrecoTab,/);
+  assert.ok(priceCard, 'Comercial must keep its price table card');
+  assert.doesNotMatch(source, /filterInContext\(\s*['"]TabelaPreco['"]/);
+  const priceTab = readFileSync(new URL('../src/components/comercial/TabelasPrecoTab.jsx', import.meta.url), 'utf8');
+  assert.match(priceTab, /<Link to=\{createPageUrl\('Cadastros'\)\}>/);
+});
