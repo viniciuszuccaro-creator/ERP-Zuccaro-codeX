@@ -1,5 +1,7 @@
 ## Legado: fronteira de transporte e proximo lote
 
+- Reativacao 3x500: ensaio do runtime 1936c057 e backup ed4e2875 passou em clone isolado, com interrupcao apos commit, retomada sem duplicacao e reversao dos 1.500. Executor de ensaio 9d336100 nao serve para escrita HML. Nenhuma alteracao operacional.
+
 - Executor exclusivamente de preflight 9478307f passou na HML 1936c057 com identidade fisica e papel fixados, 1.500 fingerprints e zero escritas. Aplicacao/reversao do sucessor ainda nao ensaiadas.
 
 - Decisao candidata 489971b5 preparada na VPS privada para 1.500 reativacoes no runtime 1936c057, modo revisao nao executavel. Falta executor sucessor ensaiado no clone, pin fisico/ACL e aprovacao dos hashes finais. Sem escrita HML.
