@@ -1,3 +1,8 @@
+## Baixas historicas: CLI de escrita ensaiado com manifesto real
+
+- HD Externo reproduziu o SHA `7b7e850c` no clone sem rede (tar local dos oito arquivos SHA-256 `7d6dc5dcddb5c10763a653ce55c6d495c192542d08aa6c96585e68d5b1329d1c`, distinto do tar da Nuvem). Com papel restrito, pin e aprovacoes sinteticas exclusivas do clone, SQL pinado abriu/fechou a janela. CLI aplicou 9.963/141 e reverteu 9.963/141; ambas as repeticoes alteraram zero. Acrescentou 11+11 eventos de auditoria com a policy restaurada. Ao fechar: 10.104 arquivadas, zero ativas, 789 fornecedores, nenhum privilegio da janela. Tres tabelas financeiras comparadas coincidiram em contagem e checksum com a base anterior ao ensaio. Clone desligado.
+- A repeticao foi exercitada no CLI exato; a interrupcao apos o primeiro commit foi demonstrada no adaptador anterior. Proximo: confirmar CI do SHA final, consolidar hashes e gate exclusivo de HML com backup revalidado. Sem escrita, saldo, pagamento ou deploy na HML.
+
 ## Baixas históricas — pacote do executor para clone
 
 - Nuvem verificou o pacote de ensaio da PR #626 no SHA `7b7e850c14fc568d94ef8348134fbd9970084e23`. SHA-256 do tar `c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4deb7`. Os oito arquivos conferem com Git. O tar fica na Nuvem e pode ser reproduzido a partir dos scripts de baixas, SQLs candidatos e mapeamento canônico desse SHA. O ensaio PostgreSQL sintético comprovou aplicação, rollback por falha de auditoria, repetição sem duplicatas, reversão, nova reversão e revogação da janela.
