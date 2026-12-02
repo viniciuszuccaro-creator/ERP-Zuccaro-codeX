@@ -27,6 +27,9 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Painéis no SHA servido `1936c057`: Dashboard usa permissão Dashboard/ver, contexto visual e atalhos para relatórios e módulos. Dashboard Corporativo exige Dashboard/Corporativo/visualizar e acrescenta o filtro de Empresa e a comparação de Grupo. Ambos apresentam Pedidos, Clientes, Produtos, contas a pagar/receber, Entregas e Produção. O Corporativo ainda consulta a fachada de entidades e filtra período e Empresa no navegador; a candidata `787ebae3` já usa o resumo oficial de Pedidos no Dashboard principal.
+- Proposta: compartilhar primeiro a fonte oficial de Pedidos, preservando o comparativo e as permissões do Corporativo. Critério de aceite: mesmo período e contexto em Dashboard, Corporativo e Relatórios, com igualdade de totais, filtros de Empresa e distinção entre zero, indisponível e acesso restrito. Até essa prova, manter ambas as rotas e atalhos.
+
 - Atendimento em `1936c057`: Hub (`/HubAtendimento`) atende filas humanas, mensagens e transbordo por contexto, com permissões próprias de visualização e edição. Chatbot (`/ChatbotAtendimento`) executa conversa automatizada, filtra intenções ativas e interações por sessão e exige Empresa e acesso CRM/Atendimento na página. O Hub também lê interações do bot para SLA. As funções são complementares; preservar ambos os atalhos. Aceite: perfil autorizado abre a fila humana e uma sessão sintética do bot na Empresa correta, e o perfil sem acesso não lê o histórico. Contagens e fonte efetiva em HML ainda pendentes.
 
 - Referência Base44 `2d8afca3`, commit de 30/11/2026. O código declara 17 entradas. No código de `1936c057` há 18, com 16 em comum. Documentação (`/Documentacao`) consta na referência e não foi localizada no menu ou nas páginas de `1936c057`. Dashboard Corporativo e Chatbot de Atendimento constam em `1936c057`. Dashboard e Hub de Atendimento continuam presentes nos dois menus.
