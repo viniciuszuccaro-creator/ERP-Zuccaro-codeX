@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- Nuvem montou em Chromium o `VisualizadorProdutos`, componente aberto pelo cartão. Na base sem #620, a sonda falhou por ausência da coluna Unidade. Em `e2c4334e`, exibiu Unidade/KG, Classificação/CL-001 e código literal 001 com respostas HTTP sintéticas; paginação e troca CPA → 3Z também passaram. O ensaio isolado da janela não substitui login real na rota completa.
+
 - Nuvem compôs a PR #620 (`4068f692`) sobre `b8fa495b` no clone `e2c4334e`, sem conflitos. Quatro testes Chromium passaram, cobrindo abertura e grades. O cartão Produtos usa o visualizador alterado; o repositório oficial projeta `unidade_medida` e `grupo_legado` como texto ou nulo. Falta confirmação visual das células pelo caminho completo com login. Recorte separado da falha de contexto de Fornecedores.
 
 - Nuvem compôs a PR #619 (`8ada7c7f`) sobre `e946fdc7` em clone `49ba2330`, sem conflitos. Dois testes passaram: abertura em Chromium sem consulta antecipada e bloqueio de prefetch. A PR melhora o aviso de carregamento da página, mas não altera o hook nem a condição do cartão de Fornecedores. Usar apenas como melhoria de interface a avaliar na sucessora; a correção de contexto depende da captura autenticada.
