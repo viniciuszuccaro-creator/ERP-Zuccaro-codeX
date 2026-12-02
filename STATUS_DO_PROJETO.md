@@ -1,5 +1,8 @@
 ## HML: versao geral 92a107d0 em servico
 
+- Codex HD Externo, 02/12/2026, sessao autenticada: em CPA, Clientes mostrou 20 na primeira pagina (15.972 no total) e busca sem correspondencia retornou zero. A troca CPA para 3Z concluiu sem negativa persistente; a interface exibiu espera de contexto antes de liberar a consulta. Na 3Z, Clientes exibiu 20 em cada uma das duas paginas (15.972 no total), e Produtos exibiu 20 em cada uma das duas paginas (273 no total). Nenhuma alteracao na HML.
+- Proxima acao: completar Produtos em CPA, buscas positivas por codigo e descricao e captura de rede antes do clique. A prova visual de paginacao nao substitui essas verificacoes.
+
 - Codex HD Externo, 02/12/2026: autorizacao de API/web somente HML registrada. Roteiro privado SHA `75b74044`, CI 46859992972 e backup restaurado `ed4e2875` com ACK conferidos. Versao publica e meta da API confirmam `92a107d065cda55a0e3b568375a5c57401e67e27`; /ready 200 e consulta sem login 401 no roteiro. Retorno API/web `73a38f00` preservado em containers parados. Sem migracao, carga, mudanca de acesso ou operacional.
 - Aceite inicial com sessao real: Dashboard Executivo, Agenda de dezembro e Cadastros abriram no Grupo CPA. Clientes abriu apos clique e exibiu 20 por pagina nas paginas 1 e 2, total 15.972. Nao houve captura de rede nesta verificacao. Falta validar busca e paginacao de Clientes/Produtos em CPA e 3Z, e os demais filtros. Consulta de Fornecedores nao habilitada; os 789 conciliados nao foram recarregados.
 
