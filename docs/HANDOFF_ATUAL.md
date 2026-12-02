@@ -70,6 +70,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+- Nuvem comparou os consumidores de Pedidos. Relatório por Origem usa uma lista limitada a 500, com datas inclusivas; o ranking de clientes descarta cancelados e pedidos sem nome de cliente. O trimestre do Corporativo começa dois meses antes do atual; o Dashboard principal usa o trimestre civil. Para o comparativo oficial, usar o mesmo intervalo explícito e a mesma regra de cancelamento nas três telas. Conferir quantidade e valor no resumo da API, preservando o ranking e os gráficos como recortes próprios. O aceite deve incluir mais de 500 pedidos, um cancelado, um sem nome de cliente e pedidos nas duas fronteiras do período.
+
 - Nuvem conferiu os cartões do Corporativo: “Faturamento Total” soma valores de Pedidos e não consulta faturamento emitido. Para usar o resumo oficial, rotular a métrica “Valor dos pedidos” e alinhar filtros: o Corporativo usa dias inclusivos e inclui cancelados na soma atual, enquanto o helper oficial usa fim exclusivo e exclui cancelados. Preservar a semântica dos gráficos até existir agregação oficial equivalente. Os oito testes locais da política de KPIs passaram.
 
 - Contrato oficial de Pedidos para o Corporativo: no escopo Grupo, a API fornece total, valor, ticket e subtotais por Empresa autorizada em um único snapshot. A lista de pedidos vem vazia nesse modo. O seletor pode escolher o subtotal da Empresa sem trocar a sessão. Gráficos por tempo ou situação precisam de agregações próprias. A integração deve passar os mesmos limites de período e a mesma regra de cancelamento de Relatórios; o helper do Dashboard hoje aplica período predefinido e exclui cancelados. Validar esses critérios antes de substituir os indicadores do Corporativo.
