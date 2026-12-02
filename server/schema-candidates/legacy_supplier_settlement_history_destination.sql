@@ -9,7 +9,8 @@ SELECT COALESCE((
     AND (pg_catalog.pg_control_system()).system_identifier::text = :'target_cluster_id'
     AND current_user = :'window_operator'
     AND session_user = :'window_operator'
-    AND r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls
+    AND (r.rolcanlogin OR NOT :'supplier_history_require_login'::boolean)
+    AND NOT r.rolsuper AND NOT r.rolbypassrls
   FROM pg_catalog.pg_database d
   CROSS JOIN pg_catalog.pg_namespace n
   CROSS JOIN pg_catalog.pg_roles r
