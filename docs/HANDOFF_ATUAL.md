@@ -1,3 +1,8 @@
+## HML: versao geral 92a107d0 em servico
+
+- Codex HD Externo, 02/12/2026: autorizacao de API/web somente HML registrada. Roteiro privado SHA `75b74044`, CI 46859992972 e backup restaurado `ed4e2875` com ACK conferidos. Versao publica e meta da API confirmam `92a107d065cda55a0e3b568375a5c57401e67e27`; /ready 200 e consulta sem login 401 no roteiro. Retorno API/web `73a38f00` preservado em containers parados. Sem migracao, carga, mudanca de acesso ou operacional.
+- Aceite inicial com sessao real: Dashboard Executivo, Agenda de dezembro e Cadastros abriram no Grupo CPA. Clientes abriu apos clique e exibiu 20 por pagina nas paginas 1 e 2, total 15.972. Nao houve captura de rede nesta verificacao. Falta validar busca e paginacao de Clientes/Produtos em CPA e 3Z, e os demais filtros. Consulta de Fornecedores nao habilitada; os 789 conciliados nao foram recarregados.
+
 ## Versao geral: recebimento e preflight verificados
 
 - Codex HD Externo, 02/12/2026: artefato `15592373631` do SHA `92a107d0` recebido no HD. ZIP, tar e 2.240 arquivos conferidos; tar de 4.150.876 bytes relido na VPS privada, SHA `7cd7f463fe57dc421668c5eb5bcf31b9d45f9d72fbcf1a186ee2fddfe4210795`.
