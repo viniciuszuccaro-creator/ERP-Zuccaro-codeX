@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: janela de carga ensaiada
+
+- HD Externo: SQL candidato de abertura e fechamento em `server/schema-candidates/legacy_supplier_settlement_history_window*.sql`. Reusa tabela com RLS forcada e restringe Grupo, Empresas e SHA. SELECT, INSERT por coluna e UPDATE exclusivo de archived; sem DELETE. Em transacao descartavel no clone, a ACL foi conferida, o papel nao viu linhas da outra empresa e o fechamento removeu a policy e todos os privilegios da janela. ROLLBACK preservou a base de ensaio.
+- Proximo: ensaiar o executor final com guarda fisica, auditoria e a janela candidata em conjunto; confirmar cobertura do backup e submeter o manifesto `e9af1359` e o delta exato para aprovacao. Nenhuma DDL, carga ou deploy na HML.
+
 ## Baixas de Fornecedores: bloqueios de destino e escopo ensaiados
 
 - HD Externo: `e9af1359` no PostgreSQL restaurado e sem rede. O executor rejeitou OID de banco divergente antes de chamar a autorizacao. Com papel restrito, as duas empresas viram apenas suas 9.963 e 141 linhas arquivadas; zero linhas da outra empresa em ambos os sentidos e zero sem contexto. Permanecem 10.104 arquivadas, 11 eventos de inclusao, 11 de reversao e 789 fornecedores.
