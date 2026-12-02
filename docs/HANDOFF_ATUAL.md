@@ -1,3 +1,8 @@
+## Cadastros — regressão local no merge do empacotamento
+
+- Nuvem executou seis testes focados em `81ee19c1`, com dependências do mesmo lockfile e Chromium explícito. Passaram abertura de Cadastros sem leitura antes da seleção, ausência de prefetch na troca de Empresa, Clientes sob demanda no Comercial com descarte de resposta atrasada e leitura HTTP paginada das grades de Fornecedor, Produto e Cliente.
+- Ensaio local com dados controlados. HD Externo mantém a contraprova autenticada de `63a8b99f` em clone, sem novo recibo na integração na consulta.
+
 ## Baixas históricas — retomada em escala sintética
 
 - Nuvem ensaiou `b0d2056d` com 12.514 linhas sintéticas em 14 lotes no PGlite. Interrupção após o sétimo lote deixou 6.300 existentes e 6.214 pendentes na prévia. Retomada criou 6.214, repetição criou zero e conciliação final apurou 12.514 existentes e zero pendentes. O saldo sintético manteve o mesmo valor.
