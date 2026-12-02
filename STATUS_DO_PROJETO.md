@@ -1,3 +1,8 @@
+## Comercial 360 — testes de alçada e integração com Expedição
+
+- Nuvem executou 30 testes sintéticos em `81ee19c1`: 14 de fluxo, escopo e verificações de prontidão, e 16 de composição com Expedição e alçadas de desconto e margem. Todos passaram. O merge `907fbab3` acrescentou apenas o ensaio das baixas de Fornecedores, sua cobertura e documentação.
+- A homologação autenticada de revenda e produção em CPA e 3Z, do orçamento à quitação, permanece pendente. O último recibo do HD Externo confirma o recebimento de `63a8b99f` no clone.
+
 ## Preços — releitura do contrato oficial no SHA do clone
 
 - Nuvem repetiu os 45 testes do cliente HTTP e 16 do contrato Runtime 07B no SHA `59ad0919` da PR #609. Passaram descarte de leituras atrasadas, vínculo por empresa e releitura oficial do cabeçalho e dos itens com código `001` preservado após reiniciar a aplicação.
