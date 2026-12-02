@@ -1,3 +1,8 @@
+## Comercial e Expedição — suíte de composição completa
+
+- Nuvem executou os seis testes de composição no SHA `6ee94802` da PR #625, incluindo o percurso com PostgreSQL 16 descartável e o caso concorrente de fracionamento. Passaram Cliente, Orçamento, Pedido, Expedição, rollback, reenvio, devolução e cancelamento com dados sintéticos.
+- A contraprova autenticada com o pacote de clone segue a cargo do HD Externo. A segunda tentativa de CI da PR #626 ainda estava em execução na consulta.
+
 ## Expedição — pacote para validação no clone
 
 - Nuvem gerou API/web de `43ce66a6` da PR #625 com `--validation --expedicao-fracionada`, marcado `UNPUBLISHED_VALIDATION`. SHA-256 do tar.gz `e95c4444f28890be10b120c3c3c84db76c41238fbee7a13aab598834269649b5`. SQL candidato separado no Git, SHA-256 `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`. Build e quatro testes do empacotador passaram.
