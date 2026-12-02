@@ -1,3 +1,8 @@
+## Baixas de Fornecedores: carga integral com ACL por coluna
+
+- HD Externo: clone sem rede, copia descartavel com tabela historica zerada e auditoria anterior preservada. Com a janela `890db599`, falha simulada apos INSERT na auditoria reverteu o grupo inteiro (preflight permaneceu em zero). Interrupcao apos commit de 1.000, retomada de 9.104, reaplicacao zero, reversao de 10.104 e repeticao da reversao zero. Os 789 fornecedores permaneceram. Auditoria da copia: 22 inclusoes e 22 reversoes contando os 11+11 herdados; o ensaio acrescentou 11+11. Janela revogada, policy de auditoria removida, papel restaurado e clone desligado.
+- Proximo: empacotar executor especifico da HML com guarda fisica, politica de auditoria real e fechamento recuperavel; revalidar backup antes da aprovacao de `e9af1359`. Nenhuma escrita na HML.
+
 ## Baixas de Fornecedores: executor do clone com a janela candidata
 
 - HD Externo: no clone sem rede, substituiu a policy ampla de ensaio pelos SQLs versionados em `890db599`. Com papel restrito e destino pinado, `apply` foi recusado sobre o lote arquivado e `reverse` processou 9.963/141 com zero alteracoes. Conferencia: 10.104 arquivadas, 11+11 eventos originais, 789 fornecedores. Fechamento fez COMMIT revogando a janela, removendo a policy sintetica de auditoria e restaurando NOLOGIN; clone desligado.
