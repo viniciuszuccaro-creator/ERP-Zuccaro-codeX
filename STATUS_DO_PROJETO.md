@@ -1,3 +1,8 @@
+## Expedição — pacote para validação no clone
+
+- Nuvem gerou API/web de `43ce66a6` da PR #625 com `--validation --expedicao-fracionada`, marcado `UNPUBLISHED_VALIDATION`. SHA-256 do tar.gz `e95c4444f28890be10b120c3c3c84db76c41238fbee7a13aab598834269649b5`. SQL candidato separado no Git, SHA-256 `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`. Build e quatro testes do empacotador passaram.
+- HD Externo mantém a contraprova com dados sintéticos em CPA e 3Z. Nuvem acompanha o CI do novo SHA. O pacote foi gerado para clone e ainda precisa de transferência pelo canal privado.
+
 ## Baixas históricas — bloqueio de sessão já conectada
 
 - Nuvem confirmou em PostgreSQL 16 isolado que uma conexão permanece aberta após `NOLOGIN`, mas o executor `7d7209ac` recusa o próximo lote antes da autorização e da auditoria. Ensaio com identidade física real e manifesto e aprovação sintéticos.
