@@ -1,5 +1,7 @@
 ## Contas a Receber: origem e destino ainda separados
 
+- Nuvem reexecutou no SHA `5b1775e0` a suíte de composição em banco isolado, com o SQL candidato e dados sintéticos. Três testes aprovados, zero pulados. A prova inclui isolamento entre Empresas, rejeição de gravação fora do escopo, baixa parcial e releitura HTTP após reabrir a aplicação com saldo `0.00` em todas as parcelas do ensaio. O teste insere eventos sintéticos diretamente no banco da fixture. A baixa pelo fluxo de produção e a conciliação da carteira real continuam pendentes.
+
 - HD Externo executou o candidato `contas_receber_pedido.sql` no clone restaurado com search_path restrito. Pedidos e Centros existem; Plano de Contas nao. A guarda abortou antes da DDL com `CONTA_RECEBER_DEPENDENCIA_LOCAL_AUSENTE: plano_contas`; ambas as tabelas de recebiveis permaneceram ausentes. Nao usar schema public nem plano sintetico como mestre. Proximo: definir o contrato canonico de Plano de Contas e seus vinculos de Empresa com a Nuvem, em paralelo ao relatorio nativo da carteira.
 
 - HD Externo: buscas dirigidas no HD e na area privada da VPS nao localizaram relatorio nativo de carteira de Clientes. Arquivo de baixas de Fornecedores e recibo Base44 de centro/plano nao substituem corte e carteira do legado. Preservar as contagens EMP ja registradas sem somar duplicatas, cartao e retornos por nome de tabela.
