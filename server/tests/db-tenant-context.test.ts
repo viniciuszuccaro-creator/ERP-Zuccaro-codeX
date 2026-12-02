@@ -145,7 +145,7 @@ test('Tenant HTTP boundary: verified Auth only, bootstrap outside, public paths 
   finally{await new Promise<void>(resolve=>other.close(()=>resolve()));}
 });
 
-test('Tenant HTTP: client abort expires the old request while the new scope remains available', { timeout: 10000 }, async () => {
+test('Tenant HTTP: client abort expires the old request while the new scope remains available', { timeout: 10000 }, async t => {
   const config = loadConfig({
     NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false',
     ERP_AUTH_MODE: 'supabase_user', SUPABASE_URL: 'https://auth.example.test', SUPABASE_ANON_KEY: 'synthetic',
@@ -156,6 +156,9 @@ test('Tenant HTTP: client abort expires the old request while the new scope rema
   const oldStarted = Promise.withResolvers<void>();
   const releaseOld = Promise.withResolvers<void>();
   const oldResult = Promise.withResolvers<unknown>();
+  const cancellationLogged = Promise.withResolvers<unknown[]>();
+  const info = t.mock.method(console, 'info', (...args: unknown[]) => cancellationLogged.resolve(args));
+  const errors = t.mock.method(console, 'error', () => {});
   const { app } = createApp({
     config, db, authDb, useMemory: true, tenantContextEnabled: true,
     authFetchImpl: async () => Response.json({ id: A.groupId }),
@@ -166,7 +169,7 @@ test('Tenant HTTP: client abort expires the old request while the new scope rema
           oldStarted.resolve();
           await releaseOld.promise;
           try { await db.query('OLD_SQL'); oldResult.resolve(null); }
-          catch (error) { oldResult.resolve(error); }
+          catch (error) { oldResult.resolve(error); throw error; }
         } else {
           await db.query('NEW_SQL');
         }
@@ -185,7 +188,7 @@ test('Tenant HTTP: client abort expires the old request while the new scope rema
   });
   const get = (scope: typeof A, signal?: AbortSignal) => fetch(
     `http://127.0.0.1:${address.port}/api/v1/marcas`,
-    { signal, headers: { authorization: 'Bearer synthetic', 'x-group-id': scope.groupId, 'x-empresa-id': scope.empresaId } },
+    { signal, headers: { authorization: 'Bearer synthetic', 'x-group-id': scope.groupId, 'x-empresa-id': scope.empresaId, 'x-request-id': scope === A ? 'cancelled-fixture' : 'active-fixture' } },
   );
   const abort = new AbortController();
   try {
@@ -200,6 +203,9 @@ test('Tenant HTTP: client abort expires the old request while the new scope rema
     await current.arrayBuffer();
     releaseOld.resolve();
     assert.match(String(await oldResult.promise), /TENANT_CONTEXT_EXPIRED/);
+    assert.deepEqual(await cancellationLogged.promise, ['[erp-api]', 'cancelled-fixture', 'CLIENT_REQUEST_CANCELLED']);
+    assert.equal(info.mock.callCount(), 1);
+    assert.equal(errors.mock.callCount(), 0);
     assert.equal(events.some(event => event.sql === 'OLD_SQL'), false);
     const currentSql = events.find(event => event.sql === 'NEW_SQL');
     assert.ok(currentSql);
