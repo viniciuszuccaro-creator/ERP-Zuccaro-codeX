@@ -1,5 +1,7 @@
 ## Contas a Receber: origem e destino ainda separados
 
+- HD Externo executou o candidato `contas_receber_pedido.sql` no clone restaurado com search_path restrito. Pedidos e Centros existem; Plano de Contas nao. A guarda abortou antes da DDL com `CONTA_RECEBER_DEPENDENCIA_LOCAL_AUSENTE: plano_contas`; ambas as tabelas de recebiveis permaneceram ausentes. Nao usar schema public nem plano sintetico como mestre. Proximo: definir o contrato canonico de Plano de Contas e seus vinculos de Empresa com a Nuvem, em paralelo ao relatorio nativo da carteira.
+
 - HD Externo: buscas dirigidas no HD e na area privada da VPS nao localizaram relatorio nativo de carteira de Clientes. Arquivo de baixas de Fornecedores e recibo Base44 de centro/plano nao substituem corte e carteira do legado. Preservar as contagens EMP ja registradas sem somar duplicatas, cartao e retornos por nome de tabela.
 - Snapshot canonico READ ONLY da HML confirmou ausencia de contas_receber e contas_receber_recebimentos, existentes somente no delta candidato no repositorio; condicoes de pagamento e vinculos/parcelas estao presentes com RLS forcada. Sao configuracao, nao titulos. Proximo: obter relatorio nativo em copia isolada e ensaiar o delta candidato separadamente quando couber. Nenhum saldo calculado, gravado ou confirmado.
 
