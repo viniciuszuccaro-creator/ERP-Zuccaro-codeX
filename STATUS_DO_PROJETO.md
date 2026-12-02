@@ -1,3 +1,8 @@
+## Nuvem — prova SQL da identidade de Fornecedores
+
+- Em PGlite sintético, a consulta real da #622 retornou o UUID esperado apenas para o Grupo, a fonte EXETPS e o código literal `00002`. Rejeitou outra fonte, outro Grupo e o código `2` sem os zeros. A prova é de leitura e não avalia as permissões do papel da HML.
+- CI de #621 e #622 ainda pendente na consulta. HML em `1936c057`; último recibo de reativação `909702fd`. Nuvem mantém as candidatas em validação e HD Externo responde pelos ensaios privados.
+
 ## Nuvem — consistência de vínculos entre lotes
 
 - #622 em `fb16b781`: ensaio rejeita, antes de iniciar, dois vínculos oficiais divergentes para a mesma chave nativa de fornecedor na mesma Empresa, mesmo em lotes distintos. 12 testes passaram. HD Externo mantém validação do manifesto privado e ensaio em clone. Carga HML pendente.
