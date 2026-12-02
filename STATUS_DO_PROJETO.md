@@ -8,6 +8,11 @@
 - Nuvem publicou `574771aa` na PR #625. O formulário invalida a lista e a contagem de Entregas nos escopos do Grupo e da Empresa afetada. Lint e 60 testes locais passaram. A contraprova autenticada precisa verificar a atualização da lista após salvar uma entrega fracionada. Para esse caso, o HD Externo deve reproduzir o novo SHA; o pacote `6ee94802` é anterior ao ajuste.
 - CI da PR #626 em `2fbc5915`: A1 e composição aprovados; frontend e backend em andamento. Prévia privada segue com HD Externo.
 
+## Baixas historicas: CI da previa aprovada e empresas conferidas
+
+- HD Externo confirmou run `46902155692` da PR #626, SHA `2fbc5915`: frontend, backend, A1 e composicao passaram; pacote HML pulado. A prova de 10.104 pendentes em clone continua valida; a previa nao autoriza escrita.
+- Na HML, consulta somente leitura pela API confirmou duas empresas do Grupo CPA com contagem e checksum iguais ao backup restaurado `ed4e2875`. Soma-se a prova anterior dos 789 fornecedores, sem afirmar cobertura integral do snapshot. Proximo: executor final, backup atualizado e gate especifico. Nenhuma escrita na HML.
+
 ## Baixas historicas: previa da PR 626 com manifesto real no clone
 
 - HD Externo: executou o CLI do SHA `2fbc5915` no PostgreSQL isolado sem rede, com papel restrito e pin do clone. Manifesto `e9af1359`: 9.963 e 141 pendentes por empresa, zero existentes. Conferencia apos o comando: tabela historica vazia e 789 fornecedores preservados. ACL de ensaio revogada, papel restaurado e clone desligado. Artefato local apenas dos dois scripts, SHA-256 `26e62f32163d3f76cd6bba25eb3b48ee3bc4cb735c89fcd6fc16cfdce9236659`, distinto do pacote completo da Nuvem.
