@@ -1,3 +1,8 @@
+## Nuvem — pacote geral de `68ff023e` em área compartilhada
+
+- O CI do SHA exato aprovou os quatro checks no run `46857600417`. Como o commit só altera documentação, o GitHub pulou a geração do artefato. A Nuvem usou o empacotador canônico em checkout limpo e publicado, com Node 24.22.3 local. Manifesto `PUBLISHED_CLEAN`, API/web no mesmo SHA, 2.240 arquivos verificados. Este tar foi gerado na Nuvem.
+- Arquivo `/workspace/shared/downloads/hml-runtime-68ff023e.tar.gz`, SHA-256 `93003671186e1118c9e7cb01cf0082ca6100bf27dab0e4fbdfaca43905a6725e`. HD Externo confirma recebimento, compatibilidade do runtime e preflight antes de uma instalação. Roteiro inclui Dashboard, Agenda e paginação de Cadastros. Registrar SHA servido, rollback e aceite. PR #616 permanece em revisão.
+
 ## Nuvem — solicitação de pacote pela integração
 
 - PR #616, HEAD `2648b298`, usa o trailer `HML-Package: required` no push da integração. O CI continua obrigatório e a origem deve coincidir com o SHA exato. A mudança dispensa alteração da branch padrão. YAML, sintaxe shell e leitura do trailer foram conferidos localmente.
