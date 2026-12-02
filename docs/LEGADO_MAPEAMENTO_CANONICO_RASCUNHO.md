@@ -11,6 +11,8 @@ mapas/manifestos privados foraGit. Piloto PREPARED_NOT_AUTHORIZED e PAUSED.
 Faixas de migrations/main/PR33 abaixo sao historicas e precisam revalidacao no
 destino antes de operacao;045-049 nao devem executar automaticamente.
 
+A fila de execução e suas dependências estão no [HANDOFF atual](HANDOFF_ATUAL.md). As contagens do inventário registram o recorte da fonte. A elegibilidade para ensaio depende da chave nativa, do escopo de destino e dos vínculos oficiais. A conciliação identifica o que já existe, o que entra no lote, o que foi excluído e o que permanece pendente. A escrita em HML segue as aprovações de cada lote.
+
 ## Contrato e referencia historica preservados
 
 **Status:** `CONTRATO DE STAGING SINTÉTICO / SEM IMPORTAÇÃO REAL`
