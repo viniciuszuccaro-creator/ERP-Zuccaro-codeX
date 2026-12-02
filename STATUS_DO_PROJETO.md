@@ -1,5 +1,7 @@
 ## Contas a Receber: origem e destino ainda separados
 
+- HD Externo reconferiu export Base44 de Plano de Contas `140f703d` e recibos `ae00ae41`/`645e1eb2`: 26 contas do Grupo, zero por Empresa, 12 analiticas ativas. Arvore: 21 fechadas, quatro sem pai direto e uma dependente de ancestral ausente. A 3.1.01 e unica, ativa, analitica e fechada no Grupo, sem Empresa. O ensaio de staging das 21 nao criou contas operacionais. O contrato de faturamento exige a Empresa; nao duplicar a conta nem atribuir CPA/3Z ou CC011 sem regra aprovada.
+
 - Nuvem reexecutou no SHA `5b1775e0` a suíte de composição em banco isolado, com o SQL candidato e dados sintéticos. Três testes aprovados, zero pulados. A prova inclui isolamento entre Empresas, rejeição de gravação fora do escopo, baixa parcial e releitura HTTP após reabrir a aplicação com saldo `0.00` em todas as parcelas do ensaio. O teste insere eventos sintéticos diretamente no banco da fixture. A baixa pelo fluxo de produção e a conciliação da carteira real continuam pendentes.
 
 - HD Externo executou o candidato `contas_receber_pedido.sql` no clone restaurado com search_path restrito. Pedidos e Centros existem; Plano de Contas nao. A guarda abortou antes da DDL com `CONTA_RECEBER_DEPENDENCIA_LOCAL_AUSENTE: plano_contas`; ambas as tabelas de recebiveis permaneceram ausentes. Nao usar schema public nem plano sintetico como mestre. Proximo: definir o contrato canonico de Plano de Contas e seus vinculos de Empresa com a Nuvem, em paralelo ao relatorio nativo da carteira.
