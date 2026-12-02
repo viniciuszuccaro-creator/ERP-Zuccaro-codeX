@@ -1,3 +1,7 @@
+## Nuvem — carregamento de contexto em Cadastros
+
+- PR #619 em `8ada7c7f` mostra a espera de Grupo/Empresa e evita aviso e auditoria de contexto ausente durante a resolução. ESLint e abertura montada passaram. O ensaio histórico passou pelo aviso e parou depois em `3Z loaded`; descarte de resposta atrasada ainda pendente. Nuvem conduz o diagnóstico, HD Externo mantém a prova autenticada.
+
 ## Nuvem — comparação dos timeouts históricos de Cadastros
 
 - Em Chromium, os dois cenários do arquivo histórico da PR #601 falharam nos mesmos pontos em `2ce3e742` e `1936c057`: carregamento de Clientes em Ações Rápidas e aviso de troca de contexto. A execução de controle demonstrou que os timeouts já ocorriam antes da #618. O cenário HTTP de abertura, busca, paginação e troca CPA → 3Z passou no merge. Nuvem registra os timeouts como pendência de diagnóstico independente e acompanha o pacote do merge.
