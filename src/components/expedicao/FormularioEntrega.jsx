@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44, isHttpExpedicaoMode } from '@/api/base44Client';
 import { httpApiClient } from '@/api/httpApiClient';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
@@ -210,10 +210,18 @@ export default function FormularioEntrega({
     if (pedido.cliente_id) handleClienteChange(pedido.cliente_id);
   };
 
-  const selectedOrder = pedidos.find(item => item.id === formData.pedido_id);
+  const splitEnabled = isHttpExpedicaoMode && import.meta.env.VITE_ERP_HTTP_EXPEDICAO_FRACIONADA === 'true'
+    && !isEditing && contextoValido && canSaveEntrega;
+  const { data: selectedOrder } = useQuery({
+    queryKey: ['expedicao-pedido-fracionamento', authUser?.id, groupId, empresaId, formData.pedido_id],
+    enabled: Boolean(splitEnabled && formData.pedido_id),
+    queryFn: ({ signal }) => httpApiClient.pedidos.get(formData.pedido_id, { signal }),
+    retry: false,
+  });
   const orderItems = Array.isArray(selectedOrder?.itens) ? selectedOrder.itens : [];
-  const canSplit = isHttpExpedicaoMode && import.meta.env.VITE_ERP_HTTP_EXPEDICAO_FRACIONADA === 'true'
-    && !isEditing && contextoValido && canSaveEntrega && orderItems.length > 0
+  const canSplit = splitEnabled && selectedOrder?.id === formData.pedido_id
+    && selectedOrder?.empresa_id === empresaId && selectedOrder?.status === 'PRONTO_ENTREGA'
+    && selectedOrder?.tipo_operacao === 'ENTREGA' && orderItems.length > 0
     && orderItems.every(item => item.produto_id && item.unidade_sigla);
   const splitItems = canSplit && split ? orderItems.flatMap((item, index) => {
     const quantity = quantities[index]?.trim().replace(',', '.') || '';
@@ -255,7 +263,7 @@ export default function FormularioEntrega({
       await rejectAction(isEditing ? 'Entrega.editar.bloqueado' : 'Entrega.criar.bloqueado', 'permissao_negada', 'Seu perfil nao pode salvar entregas.');
       return;
     }
-    if (!formData.cliente_id) {
+    if (!formData.cliente_id && !(canSplit && split && selectedOrder.cliente_empresa_id)) {
       await rejectAction('Entrega.salvar.bloqueado', 'cliente_obrigatorio', 'Selecione o cliente da entrega.');
       return;
     }
@@ -267,7 +275,16 @@ export default function FormularioEntrega({
     const payload = /** @type {EntregaFormData} */ (sanitizeEntregaPayload(stampPayload(formData)));
     if (isEditing && formData.id) updateMutation.mutate({ id: formData.id, data: payload });
     else if (canSplit && split) {
-      const data = { ...payload, fracionada: true, itens: splitItems };
+      const data = {
+        ...payload,
+        numero_pedido: selectedOrder.numero,
+        cliente_id: selectedOrder.cliente_empresa_id,
+        cliente_empresa_id: selectedOrder.cliente_empresa_id,
+        cliente_local_id: selectedOrder.cliente_local_id,
+        data_entrega_solicitada: selectedOrder.data_entrega_solicitada,
+        fracionada: true,
+        itens: splitItems,
+      };
       const signature = JSON.stringify([groupId, empresaId, mapEntregaFormToHttpCreate({ ...data, idempotency_key: 'draft' })]);
       if (!splitRequests.current.has(signature)) splitRequests.current.set(signature, crypto.randomUUID());
       createMutation.mutate({ ...data, idempotency_key: splitRequests.current.get(signature) });
