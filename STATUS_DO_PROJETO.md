@@ -1,3 +1,8 @@
+## Nuvem — revisão de Comercial e preflight de reativação
+
+- PR #621 em `7af9b850`: Notas Fiscais volta a abrir sem depender da consulta de Clientes. Três testes locais e ESLint passaram. CI e contraprova autenticada pendentes.
+- Recibo `909702fd`: preflight privado `9478307f` comprovou identidade física, papel, 1.500 fingerprints e zero checkpoints em leitura. HD Externo ensaia aplicação, interrupção e retorno no clone quando o executor sucessor estiver disponível. A decisão ainda está em revisão.
+
 ## Nuvem — regressão do Comercial e sucessora de reativação
 
 - PR #621 em `a7582fe0`: teste novo falhou na base `95f7b85d` pela consulta montada e passou na candidata. Confere leitura explícita e descarte de resposta após troca. Teste de unidade do carregador, com sessão real ainda a cargo do HD Externo. CI do novo SHA pendente.
