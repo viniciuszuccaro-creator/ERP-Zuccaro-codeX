@@ -1,3 +1,9 @@
+## Nuvem — solicitação do pacote geral após recibo de IE
+
+- O recibo `dbfff850` avançou a integração durante o CI de `b6b3917a`. Mudaram apenas STATUS e HANDOFF. Este commit solicita o pacote do novo SHA, com Fornecedores em leitura, correção #621 de Cadastros e atalho #617 de Expedição.
+- Nuvem confere CI, manifesto, hashes e marcadores de API/web. Primeiro destino é o clone para contraprova dos dois fluxos de troca de Empresa. HD Externo executa e devolve o recibo antes da instalação regular em HML.
+- Correção isolada de IE `72ea5311` passou em clone com uma aplicação, replay sem escrita, rejeição de fingerprint antigo e reversão. HD Externo mantém a operação separada da reativação e aguarda o executor de HML com identidade física e autorização específica.
+
 ## Legado: acervo presente e dependencias de carga
 
 - IE 72ea5311, 02/12: novo banco client_ie_1936c057_rehearsal restaurado de ed4e2875 no clone sem rede. Serviço canonico sob papel efetivo restrito, sem grants novos. Aplicacao 1, replay 0, fingerprint antigo rejeitado, reversao 1, replay da reversao 0, dois eventos de auditoria e demais campos preservados (exceto timestamp de atualizacao). Clone parado; HML intacta. Proximo: executor HML com pins fisicos, recibo/vinculo ao hash e aprovacao especifica; nao misturar com reativacao.
