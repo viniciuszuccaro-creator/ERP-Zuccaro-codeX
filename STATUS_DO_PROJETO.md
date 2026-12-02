@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- Run `46910869782`, SHA `787ebae3`: frontend, backend, A1 e composicao passaram. Job de pacote `143569500933` cancelado e zero artefatos. Os trailers HML-Package e HML-Fornecedor-Read estao presentes. Nuvem coordena repeticao do job ou sucessor comprovado; HD Externo nao instala sem manifesto, hash e `fornecedorRead: true`. Retorno `1936c057` permanece disponivel; nenhuma troca.
+
 - Nuvem reexecutou 13 regressões com o mesmo código de runtime de `787ebae3`: Dashboard montado no Chrome com API simulada via fetch, KPIs, Comercial e prefetch de Cadastros. Todas passaram. O Dashboard distinguiu zero oficial, acesso restrito e indisponibilidade, e descartou respostas antigas na troca de contexto. A contraprova com dados e login da HML segue no roteiro do HD Externo.
 
 - HD Externo preflight READ ONLY na HML com papel efetivo da API: Grupo CPA e cada uma das duas Empresas retornaram 789 IDs distintos, todos compartilhados sem Empresa de origem. Zero privilegios de INSERT/UPDATE por coluna ou DELETE. Esta e a linha de base do banco, nao aceite autenticado da rota na candidata. Sem escrita, grants, carga ou deploy.
