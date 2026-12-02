@@ -1,3 +1,8 @@
+## Preços — releitura do contrato oficial no SHA do clone
+
+- Nuvem repetiu os 45 testes do cliente HTTP e 16 do contrato Runtime 07B no SHA `59ad0919` da PR #609. Passaram descarte de leituras atrasadas, vínculo por empresa e releitura oficial do cabeçalho e dos itens com código `001` preservado após reiniciar a aplicação.
+- O cenário é sintético. HD Externo mantém o ensaio no clone, com comparação Casa/Empresa e origem da Tabela 001 real ainda a comprovar.
+
 ## Expedição — regressão no SHA integrado
 
 - Nuvem executou em `81ee19c1` 59 testes de regras, fluxos e contratos de interface e oito testes com PGlite. Passaram navegação pelo menu, despacho parcial e idempotente, devolução, auditoria, controle por contexto e retorno transacional quando o estoque falha.
