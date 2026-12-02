@@ -950,7 +950,7 @@ function mountObraRoutes(router: Router, service: ObraService) {
   });
 }
 
-function mountTabelaPrecoRoutes(router: Router, service: TabelaPrecoService, historicoEnabled: boolean) {
+function mountTabelaPrecoRoutes(router: Router, service: TabelaPrecoService) {
   const basePath = '/api/v1/tabelas-preco';
 
   router.get(`${basePath}/preco-cliente`, requireTenantScope, async (req, res, next) => {
@@ -1003,24 +1003,6 @@ function mountTabelaPrecoRoutes(router: Router, service: TabelaPrecoService, his
       next(error);
     }
   });
-
-  if (historicoEnabled) {
-    router.get(`${basePath}/historico`, requireTenantScope, async (req, res, next) => {
-      try {
-        if (Object.keys(req.query).some((key) =>
-          !['limit', 'offset'].includes(key) || typeof req.query[key] !== 'string')) {
-          throw new AppError(422, 'VALIDATION_ERROR', 'Unexpected history query field');
-        }
-        res.json(await service.listHistorico(ctxFromReq(req), {
-          limit: req.query.limit === undefined ? undefined : Number(req.query.limit),
-          offset: req.query.offset === undefined ? undefined : Number(req.query.offset),
-        }));
-      } catch (error) {
-        next(error);
-      }
-    });
-
-  }
 
   router.get(`${basePath}/:tabelaId`, requireTenantScope, async (req, res, next) => {
     try {
@@ -1516,7 +1498,7 @@ export function createApiRouter(deps: ApiDeps) {
   mountClienteRoutes(router, deps.clienteService, deps.clienteCentral360Service);
   mountClienteLocalRoutes(router, deps.clienteLocalService);
   mountObraRoutes(router, deps.obraService);
-  mountTabelaPrecoRoutes(router, deps.tabelaPrecoService, deps.config.precosHistoricosHttpEnabled === true);
+  mountTabelaPrecoRoutes(router, deps.tabelaPrecoService);
   mountCondicaoPagamentoRoutes(router, deps.condicaoPagamentoService);
   mountOrcamentoRoutes(router, deps.orcamentoService);
   mountPedidoRoutes(router, deps.pedidoService);

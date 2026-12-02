@@ -3,6 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { once } from 'node:events';
+import express from 'express';
+import { createPrecosHistoricosCandidate } from '../src/api/precosHistoricosCandidate.js';
+import { createErrorHandler } from '../src/middleware/errorHandler.js';
+import { requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import type { DbClient } from '../src/db/client.js';
@@ -88,7 +92,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     const rbac = new InMemoryRbacGuard();
     rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
     rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: {} });
-    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', ENABLE_PRECOS_HISTORICOS_HTTP: 'true', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
+    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
     const client: DbClient = {
       pool: null as never,
       query: (sql, params) => db.query(sql, params) as never,
@@ -96,7 +100,11 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       checkConnection: async () => true,
       end: () => db.close(),
     };
-    const { app } = createApp({ config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
+    const runtime = createApp({ config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
+    const app = express();
+    app.use(requestIdMiddleware, scopeMiddleware, createPrecosHistoricosCandidate(runtime.tabelaPrecoService));
+    app.use(runtime.app);
+    app.use(createErrorHandler(config));
     const server = app.listen(0, '127.0.0.1');
     try {
       await once(server, 'listening');
