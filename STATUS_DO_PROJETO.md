@@ -1,3 +1,7 @@
+## Nuvem — comparação dos timeouts históricos de Cadastros
+
+- Em Chromium, os dois cenários do arquivo histórico da PR #601 falharam nos mesmos pontos em `2ce3e742` e `1936c057`: carregamento de Clientes em Ações Rápidas e aviso de troca de contexto. A execução de controle demonstrou que os timeouts já ocorriam antes da #618. O cenário HTTP de abertura, busca, paginação e troca CPA → 3Z passou no merge. Nuvem registra os timeouts como pendência de diagnóstico independente e acompanha o pacote do merge.
+
 ## Nuvem — reexecução do ensaio histórico da PR #601
 
 - Em `1936c057`, o cenário recuperado de `11c22887` com rede HTTP sintética passou para zero chamadas antes do clique, busca e paginação de Cliente e Produto, reabertura e troca CPA → 3Z.
