@@ -193,7 +193,6 @@ export const resolveDashboardReportFiltersFromSearch = (search = '') => {
   const range = periodoParam ? resolveDashboardPeriodRange(periodoParam) : null;
   const dataInicioParam = firstText(params.get('data_inicio'));
   const dataFimParam = firstText(params.get('data_fim'));
-  const isIsoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   return {
     fromDashboard: origem === 'dashboard',
@@ -202,8 +201,8 @@ export const resolveDashboardReportFiltersFromSearch = (search = '') => {
     kpi: firstText(params.get('kpi')) || null,
     periodo: range?.periodo || null,
     periodoLabel: range?.label || null,
-    data_inicio: isIsoDate(dataInicioParam) ? dataInicioParam : (range?.data_inicio || null),
-    data_fim: isIsoDate(dataFimParam) ? dataFimParam : (range?.data_fim || null),
+    data_inicio: parseValidIsoDateOnly(dataInicioParam) || range?.data_inicio || null,
+    data_fim: parseValidIsoDateOnly(dataFimParam) || range?.data_fim || null,
     status: firstText(params.get('status')) || null,
     group_id: firstText(params.get('group_id')) || null,
     empresa_id: firstText(params.get('empresa_id')) || null,
