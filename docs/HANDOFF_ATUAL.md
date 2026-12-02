@@ -1,5 +1,7 @@
 ## Próximo pacote geral — Comercial e leitura de Fornecedores
 
+- Candidata `787ebae3edf2744ff6a0405f8f1543e268bd1ddc`: [run 46910869782](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46910869782), ainda sem artefato na consulta. Nuvem reexecutou 10 testes HTTP de Fornecedor em PGlite sintético nesse SHA, todos aprovados. As empresas autorizadas consultaram o fornecedor compartilhado sem adquirir escrita, e a revogação bloqueou leituras seguintes. Falta conferir manifesto, hashes e aceite com login real.
+
 - CI do merge `748458db` disparado no run `46910525533`; A1 aprovado na primeira consulta, sem artefato disponível. O merge não traz o trailer que habilita a consulta de Fornecedores. O pacote desse run, se gerado, não atende à configuração da candidata geral.
 - Nuvem solicitou o sucessor com a mesma árvore de runtime e os trailers `HML-Package: required` e `HML-Fornecedor-Read: required`. Conferir API e web no SHA novo, manifesto com `fornecedorRead: true`, hashes e CI antes da entrega ao HD Externo. O fracionamento da PR #625 continua no pacote de clone separado e aguarda aceite.
 
