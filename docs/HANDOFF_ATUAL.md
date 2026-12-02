@@ -1,3 +1,8 @@
+## Baixas históricas — políticas e fechamento de acesso
+
+- Nuvem publicou `26fc658f` na branch do executor HML. O gerador prepara SQL para tabela nova, limitado a Grupo, Empresa e SHA do manifesto. Em PGlite, papel restrito gravou no escopo, arquivou e repetiu sem mudança. Outra Empresa, outro manifesto, DELETE e edição do valor foram rejeitados. O fechamento retirou o acesso concedido à tabela.
+- HD Externo comprovou isolamento das 10.104 baixas no clone em `4fb90305`. Faltam ligar a autorização de escrita e a auditoria ao executor e ensaiar o delta completo no clone privado. Sem aplicação em HML.
+
 ## Baixas históricas — prévia vinculada ao destino HML
 
 - Nuvem publicou `a2e8bc30` na branch `codex/nuvem-baixas-executor-hml`. A prévia valida banco, esquema, OIDs, cluster e papel antes de consultar vínculos. Opera em transação somente leitura e rejeita aplicação e reversão. Oito testes locais passaram.
