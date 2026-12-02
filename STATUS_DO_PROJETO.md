@@ -1,3 +1,8 @@
+## Nuvem — retomada e retorno do histórico em PGlite
+
+- PR #622, `fb16b781`: ensaio SQL em PGlite com duas linhas sintéticas e vínculo oficial. Interrupção após o primeiro commit, segunda execução gravou só a linha restante, replay gravou zero e retorno arquivou as duas. A tabela sintética de contas a pagar permaneceu idêntica. A identidade física e as permissões foram simuladas; HD Externo valida essas propriedades em clone com o manifesto privado.
+- #621 e #622 ainda em CI no último acompanhamento. A integração mantém `909702fd` como último recibo do executor de Clientes.
+
 ## Nuvem — prova SQL da identidade de Fornecedores
 
 - Em PGlite sintético, a consulta real da #622 retornou o UUID esperado apenas para o Grupo, a fonte EXETPS e o código literal `00002`. Rejeitou outra fonte, outro Grupo e o código `2` sem os zeros. A prova é de leitura e não avalia as permissões do papel da HML.
