@@ -5,6 +5,8 @@
 
 ## Preços — pacote da PR #609 localizado
 
+- Nuvem reexecutou 25 testes no SHA `59ad0919`, todos aprovados. A suíte isolada confirmou pela API o código sintético `001`, listagem e detalhe após reiniciar a aplicação, edição conjunta e rollback. A prova sintética não determina a origem da tabela vista em Casa. O snapshot da HML abaixo confirmou ausência no banco oficial.
+
 - HD Externo: snapshot canonico somente leitura da HML retornou zero cabecalhos, zero itens e zero vinculos por empresa no schema oficial. Codigo oficial e legado literal `001`: zero. A tela de Casa ainda precisa de prova equivalente de origem, sem limpar o navegador; o resultado nao identifica armazenamento local nem outro ambiente. Sem DDL ou dados gravados.
 
 - HD Externo: consulta somente leitura com papel efetivo confirmou `tabelas_preco` (com `codigo_tabela_legado`) e `tabela_preco_itens`, ambas com RLS forcada. Zero policies aplicaveis e nenhum SELECT (nem por coluna), INSERT ou UPDATE nessas relacoes. O tar `59ad0919` nao foi encontrado na area privada da VPS pesquisada; aguardar entrega ou reproducao verificada. Nao inferir origem da 001 pelo catalogo. Sem mudanca de acesso ou escrita.
