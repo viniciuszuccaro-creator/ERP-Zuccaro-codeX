@@ -1,3 +1,8 @@
+## Nuvem — mudança de SHA em serviço na HML
+
+- Após confirmação pública de `1936c057`, HML voltou a informar `92a107d0` em `/health`, `/ready` e no marcador de API/web, sem cache. Prontidão OK. O motivo da troca ainda depende do recibo do HD Externo. Manter a fila de instalação até confirmar motivo, pacote efetivamente servido, prontidão e contraprova de Cadastros.
+- Nuvem mantém `eda2504a` no HEAD durante a geração do pacote de Fornecedores. No run `46870410424`, A1 e composição passaram, frontend/backend em execução. Pacote de Expedição `7ac2dd2c` segue verificado.
+
 ## Nuvem — Cadastros em serviço e verificação de Fornecedores
 
 - Consulta pública confirmou HML pronta e API/web em `1936c057`. Esta evidência comprova a versão servida. Recibo operacional e contraprova autenticada de zero consultas após CPA → 3Z continuam com o HD Externo.
