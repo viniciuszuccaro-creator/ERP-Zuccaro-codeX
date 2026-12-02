@@ -1,3 +1,9 @@
+## Nuvem — compatibilidade do executor de reativação
+
+- Recibo `b75ddf5c`: HD Externo confirmou 1.500 fingerprints e permissões canônicas, com zero checkpoints ou escritas, no preflight de `1936c057`. Nuvem confirmou no Git que serviço de Cliente, repositório, RBAC e auditoria permanecem iguais a `a8de719c`. O cliente de banco preserva o BEGIN padrão e oferece snapshot de leitura por opção. Na árvore `eda2504a`, passaram 13 testes sintéticos de infraestrutura e identidade legada.
+- O executor privado `1aca05e8` não está no Git ou no canal compartilhado da Nuvem. HD Externo disponibiliza o código sanitizado e o hash, ou executa o ensaio no clone. Nuvem revisa o sucessor com SHA de runtime, destino, manifesto, retomada e retorno fixados. Lote `bfc22dee` fica pendente de aprovação do pacote sucessor.
+- #621: os checks dos dois runs passaram no SHA `3e84188c`; revisão automática ainda em curso.
+
 ## Nuvem — conferência dos vínculos antes da gravação de ensaio
 
 - PR #622, `835b424b`: o ensaio valida na mesma transação os vínculos fornecidos pelo manifesto antes de gravar. Recusa cobertura parcial, chave de fornecedor de outra linha e UUID divergente. 12 testes de ensaio e staging passaram. HD Externo prepara o cruzamento privado por Empresa. Nuvem mantém pendentes a execução HML, o vínculo persistido e a prova de saldo no clone.
