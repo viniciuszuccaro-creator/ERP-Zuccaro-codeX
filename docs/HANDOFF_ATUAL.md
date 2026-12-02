@@ -3,6 +3,11 @@
 - Nuvem publicou `574771aa` na PR #625. O formulário invalida a lista e a contagem de Entregas nos escopos do Grupo e da Empresa afetada. Lint e 60 testes locais passaram. A contraprova autenticada precisa verificar a atualização da lista após salvar uma entrega fracionada. Para esse caso, o HD Externo deve reproduzir o novo SHA; o pacote `6ee94802` é anterior ao ajuste.
 - CI da PR #626 em `2fbc5915`: A1 e composição aprovados; frontend e backend em andamento. Prévia privada segue com HD Externo.
 
+## Baixas historicas: previa da PR 626 com manifesto real no clone
+
+- HD Externo: executou o CLI do SHA `2fbc5915` no PostgreSQL isolado sem rede, com papel restrito e pin do clone. Manifesto `e9af1359`: 9.963 e 141 pendentes por empresa, zero existentes. Conferencia apos o comando: tabela historica vazia e 789 fornecedores preservados. ACL de ensaio revogada, papel restaurado e clone desligado. Artefato local apenas dos dois scripts, SHA-256 `26e62f32163d3f76cd6bba25eb3b48ee3bc4cb735c89fcd6fc16cfdce9236659`, distinto do pacote completo da Nuvem.
+- Proximo: Nuvem consolida o recibo da previa e o executor de escrita; HD Externo revalida backup antes do gate de carga. Sem escrita, deploy ou mudanca de acesso na HML.
+
 ## Prévia das baixas e CI de Expedição
 
 - Nuvem validou a prévia da PR #626 em PostgreSQL 16 isolado com destino real e dados sintéticos. O comando consultou um registro pendente e rejeitou hash e OID divergentes. Pacote do SHA `2fbc59155f2919b762ecd09c0eff816fa3e8418f` com SHA-256 `d4e37a0998de5d7eea95a75aeaf513ee237ba786741baae6d191769751861a00`. Código e instruções no GitHub, tar mantido na Nuvem. HD Externo valida a prévia por Empresa no clone com `e9af1359`. Escrita depende de aprovação própria.
