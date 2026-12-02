@@ -1,5 +1,8 @@
 ## HML: versao geral 92a107d0 em servico
 
+- Codex HD Externo, 02/12/2026: na CPA, captura autenticada apos recarregar Cadastros e expandir Produtos e Servicos mostrou zero chamadas de Clientes/Produtos antes de abrir uma entidade. Depois do clique, a API oficial de Produtos respondeu HTTP 200 e a grade mostrou 20 registros em cada uma das duas primeiras paginas, 273 no total. Buscas separadas por codigo e descricao retornaram um registro cada, com HTTP 200. Sem escrita na HML.
+- Proxima verificacao: repetir a captura antes/depois do clique em Grupo CPA e 3Z, fechar buscas positivas de Clientes e medir cache frio/quente. A captura atual cobre apenas a CPA e nao altera o estado da consulta de Fornecedores.
+
 - Codex HD Externo, 02/12/2026, sessao autenticada: em CPA, Clientes mostrou 20 na primeira pagina (15.972 no total) e busca sem correspondencia retornou zero. A troca CPA para 3Z concluiu sem negativa persistente; a interface exibiu espera de contexto antes de liberar a consulta. Na 3Z, Clientes exibiu 20 em cada uma das duas paginas (15.972 no total), e Produtos exibiu 20 em cada uma das duas paginas (273 no total). Nenhuma alteracao na HML.
 - Proxima acao: completar Produtos em CPA, buscas positivas por codigo e descricao e captura de rede antes do clique. A prova visual de paginacao nao substitui essas verificacoes.
 
