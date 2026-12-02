@@ -1,5 +1,6 @@
 ## Nuvem — atalho da Comercial 360 para Expedição
 
+- PR #617 atualizada para `9c93972e`. Corrigida a tipagem do erro HTTP 403. Typecheck completo, ESLint e 41 testes de Comercial e Expedição passaram localmente.
 - [PR #617](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/617), SHA `8f9e910f`, liga a listagem existente à API de entregas do pedido. ESLint e 39 testes locais passaram. CI e aceite autenticado pendentes.
 - O run `46859992972` continuava em execução e sem artefato publicado na última consulta.
 

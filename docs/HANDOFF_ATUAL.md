@@ -1,5 +1,6 @@
 ## Nuvem — validação do atalho para Expedição
 
+- Nuvem acompanha o CI da PR #617 no SHA `9c93972e` após correção do tratamento de acesso restrito. Typecheck, ESLint e 41 testes já verificados localmente.
 - Nuvem acompanha CI da PR #617 em `8f9e910f`. HD Externo valida em HML após pacote e recibo, com pedido sintético antigo, mais de uma entrega, troca CPA/3Z, acesso restrito e navegação pelo menu. Em visão consolidada, abrir a Empresa responsável antes de consultar.
 
 ## Nuvem — pacote geral e escopo da Expedição
