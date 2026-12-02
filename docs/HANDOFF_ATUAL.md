@@ -1,3 +1,8 @@
+## Contas a Receber: origem e destino ainda separados
+
+- HD Externo: buscas dirigidas no HD e na area privada da VPS nao localizaram relatorio nativo de carteira de Clientes. Arquivo de baixas de Fornecedores e recibo Base44 de centro/plano nao substituem corte e carteira do legado. Preservar as contagens EMP ja registradas sem somar duplicatas, cartao e retornos por nome de tabela.
+- Snapshot canonico READ ONLY da HML confirmou ausencia de contas_receber e contas_receber_recebimentos, existentes somente no delta candidato no repositorio; condicoes de pagamento e vinculos/parcelas estao presentes com RLS forcada. Sao configuracao, nao titulos. Proximo: obter relatorio nativo em copia isolada e ensaiar o delta candidato separadamente quando couber. Nenhum saldo calculado, gravado ou confirmado.
+
 ## Comercial — cartão de Preços sem consulta antecipada
 
 - Nuvem publicou a [PR #627](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/627), SHA `102a355a`. Comercial mantém o cartão Tabelas de Preço e o link para Cadastros Gerais. A consulta legada removida não tinha consumidor. Três testes locais passaram, incluindo a regressão que verifica o cartão, o link e a ausência da consulta. CI do novo SHA e aceite autenticado seguem pendentes.
