@@ -1,3 +1,8 @@
+## Nuvem — contraprova do lote de Cadastros e Expedição
+
+- Árvore local `42bbb31a`, sobre `7ac2dd2c` com #619 e #620: 14/14 testes com Node 22.23.5. Cobertura de abertura sob demanda, prefetch, grades paginadas e integração de telas de Expedição.
+- HML pronta em `92a107d0`. Cadastros `1936c057` aguarda instalação pelo HD Externo. Em Expedição `7ac2dd2c`, frontend, A1 e composição aprovados; backend ainda em execução na consulta.
+
 ## Nuvem — seletores históricos de Ações Rápidas
 
 - O timeout de Ações Rápidas do ensaio da #601 aguarda `data-acoes-rapidas-status="loading"`. A implementação integrada exibe “Carregando clientes…” em um parágrafo, sem esse atributo. Repetir com teclado não altera o timeout do seletor. O teste montado vigente confirma leitura sob demanda na abertura do menu. O estado transitório deve ser validado pelo texto e pela requisição, em vez de usar o seletor de uma revisão diferente.
