@@ -1,3 +1,7 @@
+## Dashboard principal — total oficial de Produtos
+
+- Nuvem publicou a PR #624 no SHA `2f01812c`. O cartão usa o total do catálogo oficial no modo HTTP, com sessão alinhada e cancelamento ao trocar de contexto. A suíte focada passou em 59 testes. O CI da PR e a comparação autenticada com a grade em Grupo CPA, CPA e 3Z estão pendentes.
+
 ## Dossiê V22 — comparação atualizada para 1936c057
 
 - Nuvem conferiu a implementação de Integrações e a fonte da contagem de Produtos nos dois Dashboards no SHA servido. Evidência e próximo teste autenticado estão no [dossiê](DOSSIE_VISUAL_FUNCIONAL.md#conferência-no-sha-servido-1936c057). O HD Externo mantém a contraprova privada de `63a8b99f`.
