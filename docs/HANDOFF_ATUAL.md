@@ -24,10 +24,22 @@ printf '%s  %s\n' c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4de
 
 O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentro do tar. O recibo sanitizado deve indicar SHA do executor, hash do manifesto e do backup, totais por Empresa (9.963 e 141), resultado da reaplicação e da reversão, conferência de auditoria e saldo e fechamento da janela. Os arquivos privados ficam com o HD Externo.
 
+## Migração em escala — próximos lotes por evidência
+
+Fila baseada no inventário privado já registrado abaixo e no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Execução com dados reais fica com o HD Externo. A Nuvem responde pela revisão dos executores e pelo CI.
+
+| Frente | Estado comprovado | Próxima ação e responsável |
+| --- | --- | --- |
+| Baixas históricas de Fornecedores | 10.104 elegíveis para o ensaio do executor `7b7e850c` com `e9af1359`; outras 2.410 do recorte de 12.514 seguem excluídas do manifesto derivado | HD Externo reproduz o pacote acima, executa em clone e concilia Grupo/Empresa, auditoria e retorno |
+| Clientes | 1.500 reativações ensaiadas em três lotes, sem criar mestres; IE é operação separada e a candidata atual é `72ea5311` | Nuvem revisa o executor de reativação `1aca05e8`; HD Externo revalida fingerprints e ensaia a candidata de IE no runtime vigente. Cada escrita depende da sua aprovação. Clientes ficam fora do Base44 |
+| Revenda | 1.208 candidatos, 52 com código, descrição e unidade coincidentes; zero novos elegíveis | HD Externo comprova mapa oficial de classe, Grupo, Setor, Empresa e IDs antes de preparar lote |
+| Obras e Preços | 1.536 cruzamentos candidatos de ajustes de Obras, nenhum pela chave completa; recorte Base44 de Preços com zero itens aptos | HD Externo comprova chave e Empresa de Obras e Produto, unidade e vigência de Preços. Mantém a tabela 001 pendente de procedência e escopo |
+| Compras, Pedidos e Contas a Receber | Contagens de origem documentadas; carteira por Empresa e data de corte ainda pendente | HD Externo cruza os pedidos com documentos e itens e extrai o relatório nativo da carteira antes de conciliar valores |
+
 ## Expedição — pacote com atualização da lista
 
 - Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
-- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI da PR #625 e a contraprova autenticada seguem pendentes.
+- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI desse SHA passou. A contraprova autenticada segue pendente.
 
 ## Expedição — atualização da lista após salvar
 

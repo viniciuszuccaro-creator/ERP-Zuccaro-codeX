@@ -7,10 +7,14 @@
 
 - Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
 
+## Migração em escala — fila atualizada
+
+- [HANDOFF](docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
+
 ## Expedição — pacote com atualização da lista
 
 - Nuvem conferiu o pacote de clone `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, com API e web no mesmo SHA e 2.240 arquivos iguais ao manifesto. SHA-256 do tar `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`. O pacote inclui o ajuste da lista e da contagem após salvar.
-- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI da PR #625 e a contraprova autenticada seguem pendentes.
+- HD Externo reproduz este SHA com o procedimento de clone documentado e valida a lista em CPA e 3Z. O tar local fica na Nuvem enquanto faltar transferência privada. O CI desse SHA passou. A contraprova autenticada segue pendente.
 
 ## Expedição — atualização da lista após salvar
 
