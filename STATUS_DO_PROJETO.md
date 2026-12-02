@@ -1,3 +1,8 @@
+## Expedição — formulário de fracionamento
+
+- Nuvem publicou `e8554e85` na PR #625. O formulário existente permite selecionar quantidades por item do Pedido quando o build de ensaio habilita `VITE_ERP_HTTP_EXPEDICAO_FRACIONADA`. A mesma solicitação no formulário reaproveita a chave de idempotência no contexto. Lint e 12 testes focados passaram.
+- Ainda falta montar o fluxo no navegador com o esquema candidato e os dados oficiais sintéticos. Nuvem valida a interface e HD Externo mantém a contraprova no clone privado.
+
 ## Expedição — criação fracionada ligada ao saldo
 
 - Nuvem publicou a PR #625 em rascunho, SHA `baa2b29f`. O serviço lê alocações por Grupo, Empresa e Pedido na transação que bloqueia o Pedido. Oito testes passaram, incluindo duas entregas, replay, excesso de saldo e contexto cruzado. A candidata SQL continua fora das migrations automáticas.
