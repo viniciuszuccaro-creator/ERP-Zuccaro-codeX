@@ -23,6 +23,11 @@
 - CI do merge `748458db` disparado no run `46910525533`; A1 aprovado na primeira consulta, sem artefato disponível. O merge não traz o trailer que habilita a consulta de Fornecedores. O pacote desse run, se gerado, não atende à configuração da candidata geral.
 - Nuvem solicitou o sucessor com a mesma árvore de runtime e os trailers `HML-Package: required` e `HML-Fornecedor-Read: required`. Conferir API e web no SHA novo, manifesto com `fornecedorRead: true`, hashes e CI antes da entrega ao HD Externo. O fracionamento da PR #625 continua no pacote de clone separado e aguarda aceite.
 
+## Dossiê V22 — comparação inicial do menu por código
+
+- Referência Base44 `2d8afca3`, commit de 30/11/2026. O código declara 17 entradas. No código de `1936c057` há 18, com 16 em comum. Documentação (`/Documentacao`) consta na referência e não foi localizada no menu ou nas páginas de `1936c057`. Dashboard Corporativo e Chatbot de Atendimento constam em `1936c057`. Dashboard e Hub de Atendimento continuam presentes nos dois menus.
+- A verificação cobre entradas declaradas no código. Publicação V22, visibilidade por perfil, conteúdo, contagens e finalidade equivalente ainda dependem de evidência autenticada. Priorizar a contraprova de Documentação e comparar Hub/Chatbot e Dashboard/Dashboard Corporativo por ação e fonte antes de propor unificação.
+
 ## Contas a Receber: origem e destino ainda separados
 
 - HD Externo cruzou em READ ONLY os centros `CC001` e `CC011` pelo mapa privado `f8a47412` (ID nativo, Empresa de origem e destino e codigo literal). Ambos aparecem uma vez na Empresa mapeada, ativos e com identidade conciliada. O recibo `6dc16eeb` nao informa conta contabil padrao para nenhum. Confirma cadastro de centro, nao parametrizacao da venda; CC011 segue fora e a conta 3.1.01 permanece apenas no Grupo. Nenhuma escrita.
