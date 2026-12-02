@@ -5,6 +5,8 @@
 
 ## Revenda: referencias do catalogo de destino reconferidas
 
+- HD Externo cruzou em snapshot READ ONLY as 37 classes de `e8893124` com os 91 Grupos de Produtos (40 ativos) e 11 Setores atuais do Grupo CPA. Apos aparar espacos e ignorar caixa: 29 classes com igualdade de codigo, uma por nome, zero por codigo e nome juntos, zero rotulos de Setor coincidentes. Nao autoriza vinculo por codigo isolado. Os 52 candidatos seguem sem mapa oficial de classe e Empresa; nenhuma escrita.
+
 - HD Externo: no HD, a proposta de Grupo `21ac34de` segue PROPOSED_NOT_APPLIED, sem Empresa de origem atribuida e sem IDs aplicados. A revisao de classes `e8893124` cobriu 37 classes e 1.208 produtos, mas comparou apenas quatro Grupos e quatro Setores do retrato antigo: 37 NO_MATCH e importacao nao autorizada. Nenhum desses arquivos substitui mapa oficial da classe nativa nem autoriza os 52 candidatos. Preservar os insumos e buscar evidencias nativas de classificacao e escopo.
 
 - HD Externo, snapshot canonico READ ONLY da HML: 273 Produtos, todos ativos, compartilhados no Grupo e com codigo legado. Os 273 possuem Grupo de Produto, Setor e Unidade encontrados no mesmo Grupo. Esta prova confirma a integridade do destino, nao a equivalencia da classe nativa nem a Empresa de origem dos 52 candidatos.
