@@ -1,3 +1,8 @@
+## Nuvem — build da correção de Cadastros
+
+- Ensaio conjunto #614 e #615, árvore local `618e9c6c`: build web e typecheck aprovados, além dos 29 testes focados já registrados. A Nuvem aguarda CI do SHA `9701562b`; A1 e composição aprovados na consulta.
+- Marcador da HML em `73a38f00`, ainda sem recibo de instalação de `42c1746e`. HD Externo é o executor da instalação e do aceite.
+
 ## Nuvem — validação conjunta após ajuste do CI de Cadastros
 
 - As PRs #614 (`677a6b73`) e #615 (`9701562b`) continuam aplicando sem conflito sobre `42c1746e`. Ensaio local passou em 29/29, incluindo a abertura sem consultas antes da seleção, as três grades e as referências dos contratos de interface.
