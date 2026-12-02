@@ -1,3 +1,8 @@
+## Nuvem — revisão do pacote de Fornecedores
+
+- PR #613 em `3d8c4ebe`: corrigida a ativação automática apontada na revisão. O pacote geral preserva a configuração anterior por padrão. Para incluir leitura de Fornecedores, o commit publicado da versão deve declarar `HML-Fornecedor-Read: required`. Grade, marcador da API e manifesto usam a mesma decisão. A opção de linha de comando fica restrita ao build de validação.
+- Três testes de pacote passaram. Nuvem acompanha o CI do novo SHA e aplica a opção apenas na entrega que incluir a leitura. HD Externo valida em HML os 789 registros existentes, sem repetir carga.
+
 ## Nuvem — revisão de Fornecedores e validação do lote
 
 - PR #613 em `c96d2b18`: run `46865824579` concluído com sucesso. PR marcada pronta para revisão. Execução paralela `46865834151` em andamento.
