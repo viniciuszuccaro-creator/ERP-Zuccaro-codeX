@@ -1,5 +1,5 @@
 import React, { useState, useEffect, Suspense } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -310,29 +310,6 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: false
-  });
-
-  const { data: totalProdutos, isPending: produtosCountPending, isError: produtosCountError } = useQuery({
-    enabled: Boolean(hasContextoAtivo && canSeeEstoque),
-    queryKey: ['produtos-count-dash', ...contextQueryKey, ...(estaNoGrupo
-      ? (empresasDoGrupo || []).map(e => e.id).filter(Boolean).sort()
-      : [])],
-    queryFn: async () => {
-      try {
-        const filtro = buildContextFilter('Produto', estaNoGrupo ? null : empresaId, groupId, empresasDoGrupo);
-        const response = await base44.functions.invoke('countEntities', {
-          entityName: 'Produto',
-          filter: filtro
-        });
-        const count = resolveDashboardCount({ countValue: response.data?.count });
-        return count.fonte === 'count' ? count.total : null;
-      } catch (error) {
-        reportDashboardFailure('Falha ao contar produtos', error, { scopeType, groupId, empresaId });
-        throw error;
-      }
-    },
-    staleTime: 120000,
-    retry: 1,
   });
 
   const { data: clientes = [], isError: clientesListError, isFetching: clientesListFetching, isFetched: clientesListFetched } = useQuery({
@@ -672,6 +649,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     if (typeof window === 'undefined') return undefined;
     const onContextChanged = () => {
       setHttpSessionEpoch((prev) => prev + 1);
+      queryClient.cancelQueries({ queryKey: ['produtos-count-dash'] });
       queryClient.cancelQueries({ queryKey: ['pedidos-resumo-oficial'] });
       queryClient.removeQueries({ queryKey: ['pedidos-resumo-oficial'] });
     };
@@ -691,6 +669,35 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   }
   const pedidoResumoSessionRevoked = Boolean(hadHttpSessionRef.current && !erpHttpSession?.token);
   const erpSessionFingerprint = buildErpSessionFingerprint(erpHttpSession);
+
+  const { data: totalProdutos, isPending: produtosCountPending, isError: produtosCountError } = useQuery({
+    enabled: Boolean(hasContextoAtivo && canSeeEstoque && (!isHttpBackendMode || hasAlignedHttpSession)),
+    queryKey: ['produtos-count-dash', ...contextQueryKey, erpSessionFingerprint, ...(estaNoGrupo
+      ? (empresasDoGrupo || []).map(e => e.id).filter(Boolean).sort()
+      : [])],
+    queryFn: async ({ signal }) => {
+      try {
+        if (isHttpBackendMode) {
+          if (!isHttpProdutoEnabled) return null;
+          const page = await getHttpProdutoApi().listCatalogPage({ limit: 1, offset: 0, signal });
+          const count = resolveDashboardCount({ countValue: page.meta?.total });
+          return count.fonte === 'count' ? count.total : null;
+        }
+        const filtro = buildContextFilter('Produto', estaNoGrupo ? null : empresaId, groupId, empresasDoGrupo);
+        const response = await base44.functions.invoke('countEntities', {
+          entityName: 'Produto',
+          filter: filtro
+        });
+        const count = resolveDashboardCount({ countValue: response.data?.count });
+        return count.fonte === 'count' ? count.total : null;
+      } catch (error) {
+        reportDashboardFailure('Falha ao contar produtos', error, { scopeType, groupId, empresaId });
+        throw error;
+      }
+    },
+    staleTime: 120000,
+    retry: 1,
+  });
 
   const {
     data: pedidoResumoOficial = null,
