@@ -1,3 +1,8 @@
+## Nuvem — vínculo oficial do histórico de Fornecedores
+
+- PR #622, `38e92672`: verificação somente leitura do cruzamento Grupo + fonte + código legado literal com UUID esperado. Cobre zeros à esquerda, ausência, divergência e duplicação. 11 testes de histórico/staging passaram. Nuvem conecta o verificador ao futuro executor com manifesto e destino fixados. HD Externo aporta o cruzamento aprovado do lote `ba29c9c8`, 154 e 12.360 por Empresa, e valida ACL, identidade física e backup.
+- PR #621: A1, composição e frontend passaram. Backend pendente na consulta. HD Externo mantém a contraprova autenticada. Artefato `32a72b38` verificado e retido por anteceder a correção.
+
 ## Nuvem — histórico de Fornecedores e regressão de Cadastros
 
 - Recibo `95f7b85d`: os dois GETs de 100 partiram de `Comercial.jsx` durante a troca CPA → 3Z, primeiro por invalidação da consulta montada e depois pela nova chave de contexto. No clone entrando primeiro em Cadastros, houve zero chamadas de lista até a seleção. PR #621 em `3e84188c` move a lista para ações que a consomem e rejeita resposta do ciclo de contexto anterior. KPI de Clientes fica indisponível enquanto a contagem oficial não for ligada. Sete testes locais passaram no primeiro SHA, ESLint no atual. HD Externo repete ambos os fluxos em sessão real.
