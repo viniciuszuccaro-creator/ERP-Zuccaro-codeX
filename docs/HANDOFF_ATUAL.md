@@ -1,3 +1,9 @@
+## Nuvem — fila de publicação após Cadastros
+
+- Cadastros `1936c057`: pacote oficial verificado e encaminhado em `e8f37edb`. HD Externo mantém a instalação. HML pronta em `92a107d0`, sem recibo novo na integração.
+- Expedição #617 integrada em `7ac2dd2c`. CI do merge `46868982184` em andamento. Nuvem preserva esse HEAD até a geração do pacote.
+- Fornecedores #613 em `3d8c4ebe`: ambos os runs passaram, PR limpa no GitHub. A revisão anterior apontou ativação implícita; o SHA atual usa adesão explícita e os builds locais comprovaram grade e API alinhadas. Programar o merge após o pacote de Expedição. O aceite de leitura dos 789 registros permanece com o HD Externo.
+
 ## Nuvem — isolamento na troca de Empresa em Cadastros
 
 - No SHA `8ada7c7f` da #619, ensaio histórico adaptado para identificar o produto pelo código e descrição confirmou CPA → 3Z → CPA: resposta atrasada de CPA descartada em 3Z e retorno isolado à CPA. A suíte completa ainda falha nas colunas Unidade e Classificação de Produtos de Revenda. Esse recorte precisa de diagnóstico próprio e prova autenticada em HML.
