@@ -28,6 +28,10 @@ function fixture(options = {}) {
       ...(++probes === 2 && options.drift ? options.drift : {}),
       }] };
     }
+    if (text.includes('LEFT JOIN fornecedores')) {
+      calls.push('verify-links');
+      return { rows: [{ ordinal: 1, supplierId: options.supplierId }] };
+    }
     if (text.includes('INSERT INTO')) { calls.push('insert'); return { rowCount: options.replay ? 0 : 1 }; }
     if (text.includes('FILTER')) return { rows: [{ n: options.conflict ? 0 : 1, archived: 0 }] };
     return {};
@@ -136,4 +140,19 @@ test('checks exact supplier provenance and refuses missing or divergent master l
   await assert.rejects(verifySupplierHistoryLinks(result(empresaId), groupId, links), /LINK_MISMATCH/);
   await assert.rejects(verifySupplierHistoryLinks(result(actorId), groupId, [...links, ...links]), /LINK_DUPLICATE/);
   await assert.rejects(verifySupplierHistoryLinks(result(actorId), groupId, [{ ...links[0], legacyCode: 2 }]), /LINK_INVALID/);
+});
+
+test('validates manifest-bound supplier links before writing a batch', async () => {
+  const row = { empresaId, classe: 'BAIXA_HISTORICA_SEM_COMPROVANTE', relatorio: 1,
+    fornecedor: 2, nota: 3, dataBaixa: 4, sequenciaHex: '31', valor: '12.30',
+    supplierLink: { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId } };
+  const manifest = { rows: [row] };
+  const valid = fixture({ manifest, supplierId: actorId });
+  await bindSupplierSettlementRehearsal(valid.input)({ mode: 'apply' });
+  assert.deepEqual(valid.calls, ['apply', 'verify-links', 'insert', 'create']);
+  const mismatch = fixture({ manifest, supplierId: null });
+  await assert.rejects(bindSupplierSettlementRehearsal(mismatch.input)({ mode: 'apply' }), /LINK_MISMATCH/);
+  assert.deepEqual(mismatch.calls, ['apply', 'verify-links']);
+  const wrongOrigin = fixture({ manifest: { rows: [{ ...row, fornecedor: 3 }] } });
+  assert.throws(() => bindSupplierSettlementRehearsal(wrongOrigin.input), /LINK_COVERAGE/);
 });

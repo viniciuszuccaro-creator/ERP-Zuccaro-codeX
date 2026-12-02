@@ -48,6 +48,12 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
     throw new Error('HISTORY_INVALID_MANIFEST');
   }
   const rows = m.rows.filter(r => r.empresaId === scope.empresaId);
+  const linksRequired = m.rows.some(row => Object.hasOwn(row, 'supplierLink'));
+  if (linksRequired && m.rows.some(row => !row.supplierLink
+      || row.supplierLink.sourceSupplier !== row.fornecedor)) {
+    throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+  }
+
   if (!rows.length) throw new Error('HISTORY_COMPANY_NOT_PRESENT');
   const pin = { ...targetPin };
   const physicalKeys = ['cluster_id', 'database_oid', 'schema_oid'];
@@ -75,6 +81,17 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
         throw new Error('HISTORY_REHEARSAL_DESTINATION_REQUIRED');
       }
       await authorize(context, mode, q);
+      if (linksRequired) {
+        const links = new Map();
+        for (const { supplierLink } of block) {
+          const key = JSON.stringify([supplierLink.sourceSystem, supplierLink.legacyCode]);
+          if (links.has(key) && links.get(key).supplierId !== supplierLink.supplierId) {
+            throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+          }
+          links.set(key, supplierLink);
+        }
+        await verifySupplierHistoryLinks(q, scope.groupId, [...links.values()]);
+      }
       await q.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))", [entity, scope.groupId]);
       const args = [scope.groupId, scope.empresaId, m.sourceArchiveSha256, expectedSha, JSON.stringify(block)];
       const input = `WITH input AS (SELECT r, (r->>'relatorio')::int rel, r->>'sequenciaHex' seq
