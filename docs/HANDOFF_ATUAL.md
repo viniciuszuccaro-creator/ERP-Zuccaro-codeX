@@ -1,3 +1,8 @@
+## Fechamento com login bloqueado — acompanhamento
+
+- A integração registra o pacote e a contraprova de `1b3b87ca` em `52fb1775`. Sem novo recibo do HD Externo na consulta. CI da PR #626 ainda pendente. A HML responde pronta em `1936c057`.
+- Os checks da PR #625 permanecem aprovados. HD Externo mantém a contraprova da interface de Expedição no clone. Nuvem mantém o pacote operacional das baixas e a aprovação HML como pendências separadas.
+
 ## Baixas históricas — recuperação da janela verificada
 
 - HD Externo comprovou em `1b8b903b` o fechamento por outra sessão após interrupção, com revogação das permissões e preservação das 10.104 linhas arquivadas. Nuvem incorporou o recibo à PR #626 em `ab724343` e confirmou em PostgreSQL 16 isolado duas execuções seguidas do SQL de fechamento, sem SELECT, INSERT ou UPDATE concedidos nem policy restante. Nove testes do executor passaram.
