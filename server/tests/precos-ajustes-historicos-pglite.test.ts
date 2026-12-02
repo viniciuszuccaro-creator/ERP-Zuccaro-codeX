@@ -52,11 +52,23 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     `, [scope.group_id, scope.empresa_id, pedido.id]);
     assert.ok(item.rows[0]);
 
-    await db.exec(`
-      CREATE ROLE historico_leitor;
-      GRANT SELECT ON ajustes_historicos_preco TO historico_leitor;
-      SET ROLE historico_leitor
+    await db.exec('CREATE ROLE historico_leitor NOSUPERUSER NOBYPASSRLS; SET ROLE historico_leitor');
+    const readPrivilege = await db.query<{ allowed: boolean }>(
+      "SELECT has_table_privilege(current_user, 'ajustes_historicos_preco', 'SELECT') AS allowed",
+    );
+    assert.equal(readPrivilege.rows[0].allowed, false);
+    await db.exec('RESET ROLE; GRANT SELECT ON ajustes_historicos_preco TO historico_leitor; SET ROLE historico_leitor');
+    const privileges = await db.query(`
+      SELECT privilege, has_table_privilege(current_user, 'ajustes_historicos_preco', privilege) AS allowed
+      FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE']) AS privilege
     `);
+    assert.deepEqual(privileges.rows, [
+      { privilege: 'SELECT', allowed: true },
+      { privilege: 'INSERT', allowed: false },
+      { privilege: 'UPDATE', allowed: false },
+      { privilege: 'DELETE', allowed: false },
+      { privilege: 'TRUNCATE', allowed: false },
+    ]);
     const readPage = (offset: number) => db.query<{ chave_legada: string }>(
       'SELECT chave_legada FROM ajustes_historicos_preco ORDER BY origem, chave_legada LIMIT 4 OFFSET $1', [offset],
     );
