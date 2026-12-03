@@ -1,3 +1,9 @@
+## HD Externo — recibo consolidado do ensaio externo (03/12/2026)
+
+- Responsável: HD Externo. Backup histórico `15d69ea3`, 48.138.240 bytes, tar no HD e na VM com SHA-256 idêntico. Restauração em banco vazio PostgreSQL 16.15 com `en_US.utf8` e UTC, 38/38 contagens e hashes iguais. Cópia truncada em 1 MiB rejeitada tanto pelo SHA-256 quanto pelo `pg_restore`.
+- Catálogo: sem faltas ou extras em 147 declarações de proprietário, 132 de ACL, 64 policies, 166 declarações de RLS e 10 papéis de origem. Leitura efetiva sob papel restrito: sem contexto e Grupo inexistente viram zero; Grupo autorizado viu 17.472 Clientes. Com fixtures em dois Grupos, o papel viu só a linha permitida e o rollback deixou zero fixtures. PostgreSQL desligado. Prova de clone, não aceite HTTP nem proteção fresca.
+- Captura real ainda bloqueada. Área privada da VPS: 21.380.689.920 bytes livres, 94.146.560 abaixo da reserva. Déficit até o primeiro limite: 362.582.016 bytes; até o último mínimo canônico documentado: 1.367.745.606 bytes. Ambos os limites exigem folga estrita, e o mínimo dinâmico deve ser recalculado no ato. Próximo: Nuvem conclui o procedimento externo com geração, restauração e recibo; HD Externo revalida folga, identidade da origem e execução conforme procedimento. #626 ainda exige delta integral e decisão própria. HML e operacional preservados.
+
 ## HD Externo — estoque em quarentena reconferido (03/12/2026)
 
 - CSVs privados relidos no HD e com SHA-256 correspondente aos manifestos: `SALDOS-REVENDA-001` com 1.473 linhas e `TRANSFERENCIAS-EMP03-001` com 4. Nenhum dos dois manifestos resolve Grupo ou Empresa de destino ou autoriza importação. Não são estoques operacionais conciliados, e não houve carga ou novo transporte.

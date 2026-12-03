@@ -1,3 +1,7 @@
+## Backup HML — recibo de ensaio externo (03/12/2026)
+
+- Backup histórico `15d69ea3`: 38/38 provas de conteúdo, ACLs e papéis equivalentes e RLS verificada em clone. Entrada truncada rejeitada. Falta proteção fresca; a VPS está 1.367.745.606 bytes abaixo do último mínimo canônico documentado. [Recibo e próximo passo](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — cópia física inicia e encerra com runc (03/12/2026)
 
 - A cópia extraída do tar frio iniciou sem rede com collation 2.41 e AppArmor ativo. A parada limpa foi confirmada no controle do cluster. Falta conciliar conteúdo e permissões com o mesmo snapshot antes de avaliar retenção. [Detalhes](docs/HANDOFF_ATUAL.md).
