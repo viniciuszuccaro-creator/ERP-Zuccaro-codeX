@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { persistirPlanoClientesLegado } from '../../scripts/legado/staging-checkpoint.mjs';
 import {localCrmFixture} from './helpers/crmFixture.ts';
 import {batchDependencies,nestedPgliteClient,syntheticBatch,sha} from './helpers/legadoBatchFixture.ts';
 import {persistirLoteClientesLegado,reverterLoteClientesLegado,prepararPersistenciaClientesLegado}
@@ -84,4 +85,41 @@ test('one migration RUN may exceed 1000 while each transaction remains bounded',
     assert.throws(()=>prepararPersistenciaClientesLegado({...source,limit:1002},deps.schemas),/EXCEEDS_SOURCE/);
     assert.throws(()=>prepararPersistenciaClientesLegado({...source,batchSize:1001},deps.schemas),/SELECTION_INVALID/);
   }finally{await f.close();}
+});
+
+test('Client plan resumes after the first committed batch and can reverse only the last batch', async () => {
+  const f = await localCrmFixture();
+  try {
+    const deps = batchDependencies(nestedPgliteClient(f.admin));
+    const source = { ...await syntheticBatch(deps, 3, 2000), batchSize: 2 };
+    const plan = prepararPersistenciaClientesLegado(source, deps.schemas);
+    const input = { ...source, manifestSha256: plan.manifestSha256 };
+    const approval = {
+      partialMastersOnly: true,
+      manifestSha256: plan.manifestSha256,
+      sourceSha256: plan.manifest.sourceSha256,
+      maxRecords: 3,
+    };
+    const countActive = async (batchId: string) =>
+      (await f.admin.query('SELECT count(*)::int AS n FROM clientes WHERE migration_batch=$1 AND ativo', [batchId])).rows[0].n;
+    const [first, last] = plan.batches;
+
+    await assert.rejects(persistirPlanoClientesLegado(input, {
+      ...deps, hooks: { afterCommit: () => { throw new Error('SYNTHETIC_COMMIT_GAP'); } },
+    }, approval), /SYNTHETIC_COMMIT_GAP/);
+    assert.equal(await countActive(first.id), 2);
+    assert.equal(await countActive(last.id), 0);
+
+    const resumed = await persistirPlanoClientesLegado(input, deps, approval);
+    assert.equal(resumed.replayedBatches, 1);
+    assert.equal(resumed.newlyInserted, 1);
+    assert.equal((await persistirPlanoClientesLegado(input, deps, approval)).newlyInserted, 0);
+    const reversal = { ...input, batchIndex: last.index };
+    assert.equal((await reverterLoteClientesLegado(reversal, deps)).items.length, 1);
+    assert.equal((await reverterLoteClientesLegado(reversal, deps)).replayed, true);
+    assert.equal(await countActive(first.id), 2);
+    assert.equal(await countActive(last.id), 0);
+  } finally {
+    await f.close();
+  }
 });
