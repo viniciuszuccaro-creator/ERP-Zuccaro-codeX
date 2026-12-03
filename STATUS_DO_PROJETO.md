@@ -1,6 +1,6 @@
 ## HD Externo — VM reconectada por SSH (03/12/2026)
 
-- D: passou em dois arquivos de controle e o overlay passou na verificação somente leitura. VM reiniciada e SSH local funcional. Próximo: verificar remanescentes da conta sintética no clone antes de novo ensaio. [Detalhes](docs/HANDOFF_ATUAL.md).
+- D: passou em dois arquivos de controle e o overlay passou na verificação somente leitura. SSH local funcional, sessão sintética removida e oito pedidos de teste preservados. Próximo: receber e conferir `77403099` e `56bd6690` antes do ensaio. [Detalhes](docs/HANDOFF_ATUAL.md).
 
 ## Dashboard — troca global e atalho conferidos (03/12/2026)
 

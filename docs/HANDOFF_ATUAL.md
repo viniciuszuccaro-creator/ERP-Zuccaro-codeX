@@ -2,6 +2,7 @@
 
 - Após autorização do proprietário, a conferência encontrou a VM anterior já encerrada e as portas livres. D: passou no SHA-256 de dois arquivos de controle de 4,49 MB e 48,14 MB. `qemu-img check` somente leitura passou no overlay, sem novos eventos disk/153 ou UASPStor/129 durante a prova. Erros anteriores justificam acompanhar o HD; isto não é certificação integral do dispositivo.
 - Reiniciado somente o executor descartável pelo script existente. SSH voltou em loopback, PostgreSQL privado está parado e o arquivo temporário de sessão do ensaio anterior ainda existe. Próximo HD Externo: reconciliar conta e papéis sintéticos do clone antes de reabrir o navegador. Nenhum banco bruto legado, HML ou operacional foi alterado pela recuperação.
+- Limpeza concluída no clone `dashboard_vendas_3d22ade2` via socket privado: removidos 1 perfil, 2 papéis e 7 políticas do ensaio, com os grants específicos revogados em transação. Conferência final: zero perfil/papel temporário, 8 pedidos sintéticos preservados. Arquivos temporários de sessão retirados da VM e do D:. PostgreSQL privado encerrado. Próximo HD Externo: confirmar recepção e hash dos pacotes `77403099` e `56bd6690` para ensaio, ambos ainda ausentes da pasta de recebimento consultada. Sem escrita em HML ou no operacional.
 
 ## Proteção fresca da HML — nova medição do HD Externo (03/12/2026)
 
