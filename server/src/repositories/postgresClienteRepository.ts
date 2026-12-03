@@ -453,12 +453,26 @@ export class PostgresClienteRepository implements ClienteRepository {
     return row ? mapCliente(row) : null;
   }
 
+  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {
+    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));
+    const current = await this.getById(scope, id, executor, { forUpdate: true });
+    if (!current) return null;
+    const result = await executor.query(
+      `UPDATE clientes SET ativo=$1, status=$2
+       WHERE group_id=$3 AND id=$4
+       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cliente_updated_at_canonical`,
+      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],
+    );
+    const row = result.rows[0] as Record<string, unknown> | undefined;
+    return row ? mapCliente(row) : null;
+  }
+
   softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {
-    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);
+    return this.setActive(scope, id, false, executor);
   }
 
   restore(scope: Scope, id: string,executor?:DbQueryExecutor) {
-    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);
+    return this.setActive(scope, id, true, executor);
   }
 
   async listEmpresaLinks(

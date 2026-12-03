@@ -109,6 +109,25 @@ test('contacts canonical persistence, CAS and legacy receipts: isolated syntheti
       assert.deepEqual((history.at(-1)?.beforeData as any).contatos, channels);
       assert.deepEqual((history.at(-1)?.afterData as any).contatos, []);
     });
+    await t.test('restore and soft delete need only UPDATE on active status and preserve master extensions', async () => {
+      const before = await snapshot(); assert.ok(before);
+      const count = await audits();
+      const localPermissions = { Cadastros: { cliente: [...permissions.Cadastros.cliente, 'inativar', 'restaurar'] } };
+      await setPermissions(localPermissions);
+      await f.exec(`REVOKE UPDATE ON clientes FROM "${ROLE}"; GRANT UPDATE(ativo,status) ON clientes TO "${ROLE}"`);
+      try {
+        await service().softDelete(ctx, ID.clientePfA);
+        const inactive = await snapshot(); assert.ok(inactive);
+        assert.deepEqual(inactive, { ...before, ativo: false, status: 'Inativo', updated_at: inactive.updated_at });
+        await service().restore(ctx, ID.clientePfA);
+        const restored = await snapshot(); assert.ok(restored);
+        assert.deepEqual(restored, { ...before, ativo: true, status: 'Ativo', updated_at: restored.updated_at });
+        assert.equal(await audits(), count + 2);
+      } finally {
+        await f.exec(`REVOKE UPDATE(ativo,status) ON clientes FROM "${ROLE}"; GRANT UPDATE ON clientes TO "${ROLE}"`);
+        await setPermissions(permissions);
+      }
+    });
     await t.test('200/201, duplicates, unknown links and SQL array checks fail closed', async () => {
       const many = Array.from({ length: 200 }, (_, i) => ({ id: `synthetic-${i}`, tipo: 'Telefone', valor: '0001' }));
       const changed = await service().update(ctx, ID.clientePfA, { contatos: many, expectedVersion: version(await get()) });
