@@ -1,3 +1,9 @@
+## Legado — número bancário dos retornos de Clientes (03/12/2026)
+
+- Responsável: HD Externo, base `82b9540c`. Cópia EMP03 READ_ONLY, sem rede. Dos 317 eventos ligados à chave pedido/duplicata/sequência/banco, 78 coincidem literalmente com o número bancário cadastrado, 238 divergem e um tem números do título vazios. Nenhum coincide com o campo separado de número guardado do retorno. Zeros à esquerda preservados.
+- Os dois eventos com valor pago positivo estão nas divergências. Nos 78 de número coincidente, 14 têm data bruta de crédito e 67 têm ocorrência preenchida; isso não comprova pagamento, estorno, boleto nem saldo. Não foi localizado dicionário nativo de ocorrências ou relatório de carteira nas fontes consultadas.
+- Próximo: obter o dicionário/layout do banco e do período na origem e o relatório nativo de Clientes por Empresa e data de corte. Excluir divergências da apuração até resolver identidade. Leitor desligado; sem gravação, deploy ou operacional.
+
 ## Legado — retornos bancários de Clientes na EMP03 (03/12/2026)
 
 - Responsável: HD Externo, base `d8a8f672`. Cópia SQL READ_ONLY isolada: 5.538 cabeçalhos e 139.414 itens de retorno bancário. Cruzamento dos 7.130 títulos sem baixa por pedido/duplicata/sequência/banco, exigindo cabeçalho do retorno: 16 títulos com um retorno, 50 com múltiplos, 7.064 sem correspondência e zero chave de título ambígua.
