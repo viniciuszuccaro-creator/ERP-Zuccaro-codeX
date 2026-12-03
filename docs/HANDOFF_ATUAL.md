@@ -1,3 +1,8 @@
+## Proteção fresca da HML — nova medição do HD Externo (03/12/2026)
+
+- HD Externo confirmou em leitura que o procedimento vigente restaura na própria VPS antes de verificar a cópia no HD. A medição posterior constatou déficit de 1.360.327.750 bytes para o limite do backup. HML mantém API e web em `1936c057`, com saúde e versão verificadas. Nenhum backup novo, carga ou publicação.
+- Próximo HD Externo: identificar cópias de trabalho dispensáveis, conferir equivalência pelo SHA-256 e por tamanho no HD, ausência de uso e bytes recuperáveis no mesmo filesystem. Recalcular a folga estritamente acima da reserva antes de repetir a geração e a restauração canônicas. A reativação dos 1.500 Clientes e as 10.104 baixas históricas da #626 continuam aguardando as respectivas decisões de escrita e proteção atual.
+
 ## Vendas — pacote conjunto pronto para ensaio no HD (03/12/2026)
 
 - Nuvem: composição `77403099` sobre `683e42f8`, com as correções das PRs #635 e #636. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47177385261) aprovado. API e web com o mesmo SHA, 2.240 arquivos relidos, smoke HTTP 200 sem banco para API e web. Tar `erp-zuccaro-77403099-vendas-centavos-atalho-clone.tar.gz`, SHA-256 `fc341c155ceb5bf9fcedaa40705d1f8c0c2c6b81ceda184d6dab8fbf0bf76f93`, na área privada de downloads da Nuvem, marcado `UNPUBLISHED_VALIDATION`.
