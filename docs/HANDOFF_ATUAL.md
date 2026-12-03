@@ -1,3 +1,8 @@
+## Resumo oficial de Pedidos — intervalo explícito (03/12/2026)
+
+- **Nuvem:** `1c363604` acrescenta ao cliente oficial um intervalo civil explícito. O cliente conserva o período predefinido para chamadas existentes, rejeita datas inválidas antes de consultar a API e envia início inclusivo, fim exclusivo e exclusão de cancelados. 25 testes passaram localmente em America/Sao_Paulo. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47119886881) iniciado na branch de revisão.
+- **Próximo Nuvem:** ligar os cartões do Corporativo ao cliente com as datas selecionadas, usando a Empresa ativa ou a linha da Empresa autorizada no resumo do Grupo. Diferenciar ausência de autorização, falha e zero confirmado. Os gráficos atuais continuam aguardando agregação compatível.
+
 ## Dashboard Corporativo — contraprova de período e cancelamento (03/12/2026)
 
 - **Nuvem, base `fc5ff075`:** executou o filtro e os cálculos do Corporativo extraídos do componente vigente e `PostgresPedidoRepository.list` contra PGlite temporário. Três pedidos sintéticos da mesma Empresa: A (R$ 120, data comercial 30/11, criação 01/12), B (R$ 80, cancelado em dezembro), C (R$ 40, aberto em dezembro). Para dezembro, Corporativo contou B e C, total R$ 120 e ticket R$ 60. Resumo oficial com cancelados excluídos contou A e C, total R$ 160 e ticket R$ 80. A mesma contagem de dois pedidos mascara conjuntos diferentes.
