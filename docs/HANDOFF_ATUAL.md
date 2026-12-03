@@ -1,3 +1,8 @@
+## HD Externo — identidade do par TEMP conferida (03/12/2026)
+
+- `finance-temp.tar.gz` já conferido HD/VPS contém apenas MDF/LDF de `TID_TEMP`, não export nativo de carteira. Leitura por fluxo dos dois membros: SHA-256 idêntico aos pares em `01_ORIGINAL_COPY` e `02_SQL_WORK`, diferente dos dois arquivos do arquivo do computador. Preservar a variante distinta; não reenviar o original já coberto pelo tar.
+- Relatório `LEGACY_TID_TEMP-checkdb.txt` no HD tem zero bytes e não comprova abertura. Próximo: se TEMP for necessário para a carteira, abrir uma cópia em leitor SQL isolado e registrar a prova vinculada ao par. Ainda falta relatório nativo de Clientes por Empresa e corte. Nenhum espaço liberado; HML e operacional preservados.
+
 ## HD Externo — recibo consolidado do ensaio externo (03/12/2026)
 
 - Responsável: HD Externo. Backup histórico `15d69ea3`, 48.138.240 bytes, tar no HD e na VM com SHA-256 idêntico. Restauração em banco vazio PostgreSQL 16.15 com `en_US.utf8` e UTC, 38/38 contagens e hashes iguais. Cópia truncada em 1 MiB rejeitada tanto pelo SHA-256 quanto pelo `pg_restore`.
