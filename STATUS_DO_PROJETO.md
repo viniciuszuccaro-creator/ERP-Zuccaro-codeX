@@ -1,3 +1,7 @@
+## Dashboard — primeiro ponto após o login no clone (03/12/2026)
+
+- Em `3d22ade2`, POST 200 e formulário saiu, mas o layout principal não abriu e não houve consulta de Pedidos. Próximo: identificar a tela renderizada e testar as três visões. Sem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Legado — saldo medido de variantes SQL grandes (03/12/2026)
 
 - Dos 20 caminhos MDF/LDF acima de 256 MiB, 14 têm conteúdo idêntico na VPS. Restam 6 variantes, 17.769.431.040 bytes únicos. A reserva impede envio bruto; próximo: leitura isolada no HD e exports, ou capacidade adicional. [Recibo](docs/HANDOFF_ATUAL.md).

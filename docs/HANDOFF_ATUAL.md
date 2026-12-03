@@ -15,6 +15,11 @@
 - **HD Externo:** entregar a conciliação de classe, unidade e IDs para Revenda e a exportação nativa SCI de Contas a Receber por Empresa e corte. Com esses recibos, Nuvem monta as prévias no importador existente. Preservar divergências de origem, estornos e títulos sem correspondência no inventário.
 - **Integração:** [CI de `6b6f9b18`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47164587395) aprovado, incluindo Cadastros no Chrome. A compilação do pacote HML foi pulada. Dashboard e Vendas ainda aguardam a tela autenticada no clone e a comparação visual com o resumo HTTP oficial.
 
+## Dashboard e Vendas — tela após o POST de login (03/12/2026)
+
+- HD Externo, clone isolado `3d22ade2`: Chrome protegido recebeu POST de sessão 200. O formulário deixou de aparecer, mas a rota ficou em `/` com corpo não vazio e sem layout principal. Sem novo GET de sessão ou consultas de Pedidos na captura filtrada; sem indicador de quota, acesso negado ou erro no detector da rodada. Não atribuir a causa ainda a RBAC ou ao navegador. API direta reconfirmou os três resumos. Conta, papéis e navegador temporários encerrados; PostgreSQL desligado.
+- Próximo: identificar o componente que fica renderizado após o formulário e capturar exceção sanitizada, se houver, antes de mexer em permissões. Aceite das telas segue pendente; não publicar este pacote na HML com base apenas no POST.
+
 ## Dashboard e Vendas — prova HTTP autenticada (03/12/2026)
 
 - **Diagnóstico de automação, Nuvem:** controlar o navegador pelo contexto da página durante a transição após o POST, registrar navegação e URL sanitizada e esperar um elemento da interface autenticada antes de procurar os cartões. Se o controle fechar, registrar primeiro se a aba/processo fechou ou se somente a sessão CDP se perdeu. O HD Externo opera o clone e recolhe apenas status e totais, sem tokens. O POST 200 continua como controle positivo, e o aceite exige as três telas.
