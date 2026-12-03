@@ -1,3 +1,9 @@
+## Legado — decisão da janela restrita para quatro canais (03/12/2026)
+
+- Responsável: HD Externo, base `1d4363e0`. Pacote privado `676870ba`, abertura `0b3c7ecf`, encerramento `8c2c6841`, journal do clone `c56596f0`. Destino proposto: `hml344_restore_20261104.hml344_cpa_20261104`, um mestre ativo do Grupo CPA. Abertura cria papel dedicado inicialmente NOLOGIN, leitura limitada por RLS, UPDATE só de contatos e auditoria do alvo/ator. Sem alteração do papel da API, do perfil atual ou dos escalares.
+- No clone restaurado com o ator efetivo atual: quatro canais aplicados, retomada pós-commit sem duplicação, dois eventos auditados e retorno a NULL. Fechamento colocou NOLOGIN, encerrou uma conexão existente, rejeitou novo login e retirou grants/policies. Clone removido. HML em leitura `1936c057`: alvo único e NULL, três tabelas com RLS forçada e papel candidato ausente.
+- Aguardando aprovação específica. Antes de abrir: revalidar identidade, papel, proteção externa/backup e pré-imagem; usar credencial efêmera privada só no socket HML; fechar e conferir revogação mesmo em falha. Reversão separada, com comparação da pós-imagem e sem apagar auditoria. Nada gravado na HML ou no operacional.
+
 ## Legado — preflight HML dos quatro canais (03/12/2026)
 
 - Responsável: HD Externo. Ensaio com o ID real no clone: `0de00ff3`, pacote `676870ba`, journal `1ce7abb2`. Preflight pela API HML `1936c057` em REPEATABLE READ READ ONLY, socket privado, banco/schema/OID/Grupo conferidos, sem fallback. Um alvo visível, ativo, mestre do Grupo, origem e código esperados e contatos SQL NULL. O perfil atual é diferente do ator histórico e tem editar/importar pela verificação canônica sem wildcard.
