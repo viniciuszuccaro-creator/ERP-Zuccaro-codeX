@@ -1,3 +1,8 @@
+## HD Externo — nova cópia física, parada rápida não concluída (03/12/2026)
+
+- Novo PGDATA extraído do tar íntegro, 3.144 entradas, estado inicial `shut down`. PostgreSQL como PID 1 em contêiner sem rede: sessão somente leitura, collation registrada e efetiva 2.41, 16 tabelas com ACL explícita e RLS ativa e forçada.
+- O log confirma que PostgreSQL recebeu o pedido de parada rápida, mas não concluiu em 240 segundos. Podman finalizou com 137; nenhum contêiner ficou ativo. Controle do clone ficou `in production`, sem parada limpa. A VM ficou com cerca de 647 MB livres. Não repetir a extração no mesmo volume sem dimensionar. Próximo: diagnosticar a espera do shutdown/checkpoint no executor ou usar executor compatível com mais folga, sem alterar o tar. Cópia da VPS preservada; HML e operacional intocados.
+
 ## HD Externo — runtime físico compatível, parada pendente (03/12/2026)
 
 - OverlayFS nativo passou na VM extfs e carregou a imagem arquivada com cerca de 1 GB ainda livre. Contêiner sem rede confirmou glibc 2.41, PostgreSQL 16.15 Debian e `en_US.utf8`. Em consulta somente leitura no clone físico, as versões de collation registrada e efetiva foram 2.41, e o schema tinha 16 tabelas com ACL explícita, RLS habilitada e forçada.
