@@ -2835,3 +2835,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - No clone privado de `15d69ea3`, as 10 criações e 10 declarações de atributos dos papéis coincidiram com `globals.sql`, excluindo só o administrador local e sem comparar verificadores de senha. Nenhum GRANT explícito de associação de papel em ambos os dumps globais; isso não conta vínculos internos de papéis predefinidos.
 - No teste efetivo, o único papel de login sem superusuário ou BYPASSRLS e com SELECT na tabela Clientes teve RLS efetivamente ativa e viu zero registros sem contexto. Teste somente leitura por SET ROLE no clone; não prova login autorizado nem matriz completa de acesso. PostgreSQL desligado. Próximo: incorporar a prova ao procedimento externo e validar contexto autorizado/isolamento antes da captura fresca. HML e operacional intactos.
 
+## HD Externo — escopo de Grupo no backup lógico restaurado (03/12/2026)
+
+- No clone de `15d69ea3`, em transações somente leitura com o papel restrito e RLS ativa: o Grupo presente devolveu 17.472 Clientes e zero linhas de outro Grupo; contexto vazio na rodada anterior e Grupo inexistente nesta rodada devolveram zero. PostgreSQL desligado.
+- A cópia contém um único Grupo com dados. É prova do filtro no PostgreSQL, não de autenticação HTTP nem de isolamento entre dois Grupos reais. Próximo: incorporar ao procedimento externo e complementar a contraprova com dois Grupos sintéticos. Nenhum backup fresco, carga, alteração na HML ou no operacional.
+
