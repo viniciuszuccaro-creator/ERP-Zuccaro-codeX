@@ -1,3 +1,9 @@
+## Legado — ponte SCI e Base44 para Preços (03/12/2026)
+
+- Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
+- Export histórico Base44 sem campo de ID SCI. Recibo nativo anterior confirmava `CodigoSistemaAntigo` e `CODIGOEXTERNO` vazios e nenhuma chave de ID Base44 na tabela auxiliar; configuração de Empresa sem FK direta. Nenhuma ponte oficial encontrada nesses artefatos. Recorte de 1.174 itens com código/unidade coincidentes do clone `cc62cf4b` permanece candidato, não lote apto.
+- Próximo: obter export ou regra oficial que ligue ID/material SCI ao ID Base44 e identifique Empresa e vigência da tabela. Enquanto faltar, manter preços fora de carga. Sem transferência, escrita, deploy ou alteração operacional.
+
 ## Dashboard Corporativo — cartões com resumo oficial (03/12/2026)
 
 - **Nuvem:** `a3cc6988` na branch `codex/corporativo-resumo-oficial` compõe o intervalo explícito com os cartões de valor, quantidade e ticket. Modo HTTP usa sessão alinhada, limites civis, exclusão de cancelados e a linha autorizada da Empresa no resumo do Grupo. Zero, restrição, indisponibilidade e carregamento exibem estados distintos. Séries e comparativos legados preservados até haver agregação equivalente.

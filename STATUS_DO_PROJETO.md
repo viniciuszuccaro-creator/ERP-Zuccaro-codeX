@@ -1,3 +1,9 @@
+## Legado — ponte SCI e Base44 para Preços (03/12/2026)
+
+- Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
+- Export histórico Base44 sem campo de ID SCI. Recibo nativo anterior confirmava `CodigoSistemaAntigo` e `CODIGOEXTERNO` vazios e nenhuma chave de ID Base44 na tabela auxiliar; configuração de Empresa sem FK direta. Nenhuma ponte oficial encontrada nesses artefatos. Recorte de 1.174 itens com código/unidade coincidentes do clone `cc62cf4b` permanece candidato, não lote apto.
+- Próximo: obter export ou regra oficial que ligue ID/material SCI ao ID Base44 e identifique Empresa e vigência da tabela. Enquanto faltar, manter preços fora de carga. Sem transferência, escrita, deploy ou alteração operacional.
+
 ## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
 
 - Responsável: HD Externo, base `794f3d4a`. Cinco arquivos acima de 256 MiB fora dos MDF/LDF, 3.818.421.805 bytes. Três pacotes de transporte de EMP01, EMP03 e Auditoria (1.975.294.213 bytes lógicos) permanecem arquivados no HD; o recibo de limpeza documenta bytes efetivamente liberados distintos. ISO e pg.zip são ferramentas. Nenhum dos cinco é insumo necessário comprovado para retransmissão nesta rodada. Folga VPS: 23.388.942.336 bytes.
