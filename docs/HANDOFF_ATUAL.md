@@ -284,6 +284,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+**Visual azul-claro:** a referência `2d8afca3` define o fundo `from-slate-50 to-blue-50` em `src/Layout.jsx` e o item ativo `from-blue-600 to-blue-700` em `LayoutSidebar.jsx`. O SHA servido documentado `1936c057` já declara o mesmo fundo e o mesmo item ativo em `AppLayoutShell.jsx`. A recuperação visual pode focar a apresentação interna das seções. Para confirmar diferenças visíveis, HD Externo captura a mesma rota, largura e perfil. Nuvem usa também as referências aprovadas de Cadastros, Comercial e Financeiro registradas em `docs/vps/evidence`. A revisão publicada da V22 ainda exige evidência do ambiente Base44.
+
 ### Entradas declaradas e roteiro de conferência
 
 A tabela compara o menu em `src/Layout.jsx` da referência Base44 `2d8afca3` e do SHA HML documentado `1936c057`. As rotas da HML incluem a normalização feita por `createPageUrl`. O roteiro descreve ações a conferir com login. Para cada linha, HD Externo registra perfil, Grupo/Empresa, flags, fonte efetiva, filtro e contagem. A prova de publicação da referência V22.1 continua pendente.
