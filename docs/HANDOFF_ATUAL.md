@@ -1,3 +1,9 @@
+## Clientes — aplicação, retomada e reversão do binário oficial (03/12/2026)
+
+- HD Externo, `5244d0cc`, backup `15d69ea3`, coorte `93a8f8dc`, clone descartável na VM do D: por socket privado. Serviço oficial executado com RBAC e papel temporário limitado a UPDATE de `ativo,status` e aos IDs de cada grupo; checkpoints e auditoria na mesma transação.
+- Três commits de 500, com saída do primeiro processo após o primeiro commit e retomada `0/500/500`. Repetição integral `0/0/0`, sem auditoria nova. Aplicação e reversão tiveram 1.500 eventos cada, além dos marcadores. A reversão conferiu a pós-imagem antes de alterar e recuperou 17.472 mestres, 15.972 ativos e 1.500 inativos. Papel temporário ausente, PostgreSQL encerrado.
+- Próximo HD Externo: contraprova com edição posterior simulada em clone. Qualquer escrita em HML exige aprovação específica, executor com identidade do destino conferida e backup restaurável atualizado. HML e operacional intactos.
+
 ## Transferência privada — Clientes e Expedição (03/12/2026)
 
 - **Composição na integração (Nuvem):** PR #625 `574771aa` aplicou sem conflito sobre `fbf756b6` em checkout temporário. Os mesmos 11 testes sintéticos de expedição parcial, saldo, replay e isolamento passaram. A composição foi descartada. O próximo passo continua sendo o teste autenticado do artefato `56bd6690` pelo HD Externo.
