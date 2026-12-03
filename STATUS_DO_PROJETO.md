@@ -1,3 +1,7 @@
+## Backup HML — cópia truncada rejeitada (03/12/2026)
+
+- Teste no executor privado rejeitou entrada truncada por SHA-256 e `pg_restore`. A VPS permanece abaixo da reserva técnica; não iniciar backup fresco. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — restauração reproduzida em banco vazio (03/12/2026)
 
 - `15d69ea3`: banco novo no clone com `en_US.utf8` e UTC, restauração concluída e 38 provas sem divergências. Falta fechar a geração externa fresca; sem carga nem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).

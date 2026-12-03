@@ -1,3 +1,8 @@
+## HD Externo — rejeição de cópia incompleta (03/12/2026)
+
+- Com `15d69ea3`, HD Externo reconferiu tamanho e SHA-256 do tar íntegro. Um fluxo truncado em 1 MiB não reproduziu o SHA-256; o dump truncado foi rejeitado pelo `pg_restore` 16.15 com saída 1. Nenhuma cópia truncada foi gravada, nenhum PostgreSQL foi iniciado para esta prova e nenhum recibo de proteção foi emitido.
+- Filesystem da área privada da VPS com 21.387.546.624 bytes livres: 87.289.856 abaixo da reserva e 355.725.312 abaixo do primeiro limite vigente (ainda é preciso excedê-lo). Próximo: obter folga suficiente e validar o executor externo ponta a ponta, incluindo permissões e emissão de recibo, antes de capturar a origem real. Sem alteração na HML ou no operacional.
+
 ## HD Externo — restauração reproduzida em banco vazio (03/12/2026)
 
 - HD Externo restaurou `15d69ea3` em outro banco vazio no cluster descartável PostgreSQL 16.15, com os papéis já restaurados no cluster, socket privado, template0, UTF8, locale libc `en_US.utf8` e sessão UTC. `pg_restore --single-transaction --exit-on-error` passou e as 38 provas de contagem e hash corresponderam integralmente usando a ordenação padrão do banco. PostgreSQL desligado.
