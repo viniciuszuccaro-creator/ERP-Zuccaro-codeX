@@ -6,7 +6,7 @@
 
 ## Resumo oficial de Pedidos — intervalo explícito (03/12/2026)
 
-- **Nuvem:** `1c363604` acrescenta ao cliente oficial um intervalo civil explícito. O cliente conserva o período predefinido para chamadas existentes, rejeita datas inválidas antes de consultar a API e envia início inclusivo, fim exclusivo e exclusão de cancelados. 25 testes passaram localmente em America/Sao_Paulo. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47119886881) iniciado na branch de revisão.
+- **Nuvem:** `1c363604` acrescenta ao cliente oficial um intervalo civil explícito. O cliente conserva o período predefinido para chamadas existentes, rejeita datas inválidas antes de consultar a API e envia início inclusivo, fim exclusivo e exclusão de cancelados. 25 testes passaram localmente em America/Sao_Paulo. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47119886881) aprovado na branch de revisão.
 - **Próximo Nuvem:** ligar os cartões do Corporativo ao cliente com as datas selecionadas, usando a Empresa ativa ou a linha da Empresa autorizada no resumo do Grupo. Diferenciar ausência de autorização, falha e zero confirmado. Os gráficos atuais continuam aguardando agregação compatível.
 
 ## Dashboard Corporativo — contraprova de período e cancelamento (03/12/2026)
