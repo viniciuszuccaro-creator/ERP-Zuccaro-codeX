@@ -34,6 +34,8 @@
 
 ## Dashboard e Vendas: recebimento pelo HD Externo (03/12/2026)
 
+- **Nuvem, Chromium em `2ab0abb3`:** dois testes montados passaram, incluindo componente do Dashboard, cliente oficial e transporte com respostas sintéticas. Cobriram Grupo, troca CPA → 3Z, zero oficial, 403, 503, resposta tardia, revogação da sessão e atalho para relatório. A prova autenticada de paridade Dashboard/Vendas no clone segue com HD Externo.
+
 - **Nuvem, checagem em `963d033d`:** 44 testes sintéticos de inventário, mapeamento, importador e retomada passaram. Outros 57 passaram para contratos de Dashboard, Cadastros e orçamento. O isolamento da suíte Chrome pedido na #601 já consta em `fb1d2e50`, equivalente a `9f5de537`. Os testes locais não substituem a contraprova de login em clone.
 - **Próxima candidata Dashboard/Vendas:** usar o aceite autenticado de `3d22ade2` para validar consolidado do Grupo autorizado e filtros CPA/3Z, quantidade, valor e ticket sob o mesmo período e exclusão de cancelados. Cobrir virada do mês, zero oficial, acesso restrito e indisponibilidade. Manter a série mensal existente. O pacote `3d22ade2` segue para clone. Nuvem compõe a versão geral sobre a base aprovada após o recibo, verifica o CI do SHA, manifesto e hash de API/web, e confere `fornecedor-read.json` quando a composição preserva o modo de leitura previsto. HD Externo publica e registra SHA servido, teste e retorno pelo procedimento vigente. O ensaio de Expedição segue em sua fila própria.
 
