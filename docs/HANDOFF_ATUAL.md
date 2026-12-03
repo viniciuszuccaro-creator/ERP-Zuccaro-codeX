@@ -3,6 +3,12 @@
 - HD Externo copiou ao diretório privado `cold-recovery-20261114` do arquivo HML no D: o tar frio (389.418.721 bytes) e seu controle (2.805 bytes). A transferência SFTP retomou o parcial; tamanho e SHA-256 dos dois arquivos no HD conferiram com a VPS. As cópias da VPS permanecem intactas.
 - Próximo: vincular a cópia fria aos recibos de restauração e concluir a verificação de dependências antes de qualquer retirada. Uma cópia íntegra não é backup fresco nem autorização de carga. Nenhum espaço foi liberado, e HML e operacional não foram alterados.
 
+## Vendas e Expedição — verificação dos pacotes de clone (03/12/2026)
+
+- Nuvem conferiu os SHA-256 dos arquivos externos e os marcadores internos. API e web correspondem ao SHA de cada composição: Vendas `77403099` e Expedição `56bd6690`. Ambos têm `UNPUBLISHED_VALIDATION`. Dentro do ZIP de Expedição, o tar e o SQL passaram no `SHA256SUMS` interno. Os marcadores de entrega fracionada e leitura de Fornecedores estão ativos em `56bd6690`.
+- Próximo responsável: HD Externo. Conferir os hashes no recebimento privado e registrar o ensaio autenticado em clone. Para Vendas, comparar valor e ticket na mesma competência e nos mesmos contextos de Grupo, CPA e 3Z. Para Expedição, conferir a segunda entrega do mesmo pedido, a atualização da lista e o isolamento entre empresas. Os recibos de recebimento e de ensaio continuam pendentes.
+- A integração `977e4ec9` passou no [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47193657998). O CI da integração e as provas dos pacotes acima são evidências distintas da versão servida e do aceite em HML.
+
 ## HD Externo — rejeição de cópia incompleta (03/12/2026)
 
 - Com `15d69ea3`, HD Externo reconferiu tamanho e SHA-256 do tar íntegro. Um fluxo truncado em 1 MiB não reproduziu o SHA-256; o dump truncado foi rejeitado pelo `pg_restore` 16.15 com saída 1. Nenhuma cópia truncada foi gravada, nenhum PostgreSQL foi iniciado para esta prova e nenhum recibo de proteção foi emitido.

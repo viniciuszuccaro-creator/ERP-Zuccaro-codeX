@@ -1,3 +1,7 @@
+## Vendas e Expedição — pacotes de clone conferidos (03/12/2026)
+
+- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
+
 ## Backup HML — cópia fria arquivada no HD (03/12/2026)
 
 - Tar e controle da cópia fria de 14/11 (389.421.526 bytes) conferidos por SHA-256 no HD. VPS preservada; falta vincular o recibo de restauração e confirmar ausência de dependências antes de considerar retirada. [Detalhes](docs/HANDOFF_ATUAL.md).
