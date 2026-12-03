@@ -1,3 +1,9 @@
+## HD Externo: recibo EMP03 e binário oficial de reativação (03/12/2026)
+
+- EMP03: objeto `56d85ff0`, 1.091.300.460 bytes, transferido do HD por SFTP retomável e relido por tamanho e SHA-256 na VPS privada. Folga observada: 23.377.444.864 bytes antes e 22.281.867.264 após, incluindo o pacote de código. Recibo na área privada. O original foi preservado. Transporte confirmado, não restauração nem carga; o restante da faixa acima de 256 MiB segue em conciliação. Próximo: abrir cópia isolada e obter carteira nativa por Empresa e data de corte.
+- Reativação: artefato `15737989105` recebido, ZIP com 4.485.448 bytes e SHA-256 conferido contra GitHub. Tar com 4.153.014 bytes e SHA-256 `3a81a56905472b0e5b2cfa439df01a3cd40aeac3b0b7106313563d984f98736f`, conferido contra checksum interno e relido na VPS privada. Manifesto no SHA `5244d0cc3f22e981cf04bee7356631310a1193e3`, sem banco, segredos ou migrations executadas. Próximo: repetir os três grupos de 500 no clone com o binário oficial e papel de duas colunas; ainda não houve aplicação com este pacote.
+- PR #601 consultada. ZIP `56bd6690` não localizado nos destinos consultados; Nuvem precisa repassar o anexo do pacote de clone. Dashboard/Vendas conserva a prova parcial no banco e no repositório compilado, sem aceite HTTP de Grupo ou navegador. Sem alteração na HML ou no operacional.
+
 ## Legado — fila canônica e repasse do binário oficial (03/12/2026)
 
 - Nuvem consolidou a [ordem de ensaio e conciliação](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ordem-de-ensaio-e-conciliação-em-03122026) no inventário existente. As contagens indicam o recorte original e as exceções sem destino permanecem inventariadas.
