@@ -1,3 +1,7 @@
+## Dashboard — filtros do Corporativo conferidos (03/12/2026)
+
+- `3d22ade2`: Dashboard, Corporativo e Vendas confirmaram o mesmo escopo e período no Grupo. Filtros locais CPA/3Z do Corporativo exibiram as parcelas oficiais. Próximo: troca global de Empresa, atalho para Vendas e correção da formatação monetária. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard — divergência visual do ticket (03/12/2026)
 
 - `3d22ade2`: mesmo ticket oficial de `150.125000`, exibido como R$ 150,13 no Dashboard e R$ 150,125 no Corporativo. Filtros CPA/3Z ainda sem aceite. Próximo: alinhar formatação e conferir período e empresa por requisição. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).

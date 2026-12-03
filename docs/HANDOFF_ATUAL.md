@@ -1,3 +1,9 @@
+## Dashboard, Corporativo e Vendas — filtros e período conferidos (03/12/2026)
+
+- HD Externo, Chrome Windows e clone `3d22ade2`. As três páginas requisitaram resumo de Grupo com intervalo local 01/12/2032 a 16/12/2032 (fim exclusivo), exclusão de cancelados e HTTP 200. API: 2 pedidos, total `300.250000`, ticket `150.125000`. Dashboard exibiu R$ 150,13; Vendas, R$ 150,125.
+- No filtro local do Corporativo (opção selecionada pelo teclado e confirmada no próprio seletor), CPA exibiu ticket R$ 200,125 e 3Z R$ 100,125, consistentes com as duas parcelas oficiais de 1 pedido. Nenhum novo GET de resumo foi solicitado pelo filtro local, como esperado. Ao abrir Vendas depois dos filtros, a consulta permaneceu no Grupo, com o mesmo período; não equivale a abrir Vendas com contexto de Empresa trocado no cabeçalho.
+- Próximo HD Externo: repetir troca real de Empresa pelo seletor global e o atalho Dashboard para Vendas. Nuvem: alinhar a formatação monetária nas três telas sem perder a precisão da API. Conta, papéis, Chrome, túnel e banco encerrados. Sem publicação ou escrita na HML.
+
 ## Dashboard, Corporativo e Vendas — primeira divergência visual (03/12/2026)
 
 - HD Externo, Chrome Windows protegido, `localhost` em túnel loopback para API e web `3d22ade2`, período sintético em dezembro de 2032 com fuso America/Sao_Paulo. Login e inicialização concluídos. As três rotas requisitaram resumo oficial e a primeira passada devolveu HTTP 200 para o consolidado: 2 pedidos, `300.250000` e `150.125000`, com limites do mês e cancelados no fixture.
