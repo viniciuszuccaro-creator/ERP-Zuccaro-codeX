@@ -18,6 +18,11 @@
 - Reiniciado somente o executor descartável pelo script existente. SSH voltou em loopback, PostgreSQL privado está parado e o arquivo temporário de sessão do ensaio anterior ainda existe. Próximo HD Externo: reconciliar conta e papéis sintéticos do clone antes de reabrir o navegador. Nenhum banco bruto legado, HML ou operacional foi alterado pela recuperação.
 - Limpeza concluída no clone `dashboard_vendas_3d22ade2` via socket privado: removidos 1 perfil, 2 papéis e 7 políticas do ensaio, com os grants específicos revogados em transação. Conferência final: zero perfil/papel temporário, 8 pedidos sintéticos preservados. Arquivos temporários de sessão retirados da VM e do D:. PostgreSQL privado encerrado. Próximo HD Externo: confirmar recepção e hash dos pacotes `77403099` e `56bd6690` para ensaio, ambos ainda ausentes da pasta de recebimento consultada. Sem escrita em HML ou no operacional.
 
+## Proteção externa — ensaio sintético da restauração isolada (03/12/2026)
+
+- Nuvem ensaiou com PostgreSQL 16.16 em dois clusters de teste com identificadores distintos, no mesmo contêiner descartável sem rede. O dump sintético chegou ao cluster restaurador com SHA-256 igual, restauração em transação única, contagem e hash de conteúdo iguais. A ACL negou escrita ao papel de leitura. A política RLS limitou a consulta ao título permitido e preservou o código literal `001`.
+- A prova cobre transporte, restauração, comparação e permissões no recorte sintético. HD Externo verifica espaço, identidade do cluster e restauração do backup histórico `15d69ea3` em área isolada. A geração da cópia fresca no destino externo ainda requer validação do fluxo com snapshot da origem, papéis e provas de todas as tabelas no mesmo corte. Nenhuma carga ou alteração na HML.
+
 ## Proteção fresca da HML — nova medição do HD Externo (03/12/2026)
 
 - HD Externo confirmou em leitura que o procedimento vigente restaura na própria VPS antes de verificar a cópia no HD. A medição posterior constatou déficit de 1.360.327.750 bytes para o limite do backup. HML mantém API e web em `1936c057`, com saúde e versão verificadas. Nenhum backup novo, carga ou publicação.
