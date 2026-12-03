@@ -58,13 +58,14 @@ export function isPublishedIntegrationSource(repo, sha, remoteHead) {
     file === 'STATUS_DO_PROJETO.md' || file === 'docs/HANDOFF_ATUAL.md');
 }
 
-export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false, expedicaoFracionada = false } = {}) {
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false, expedicaoFracionada = false, tabelaPreco = false } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
   const sha = command('git', ['rev-parse', 'HEAD']);
   assert.ok(!fornecedorRead || validation, 'FORNECEDOR_READ_FLAG_REQUIRES_VALIDATION');
   assert.ok(!expedicaoFracionada || validation, 'EXPEDICAO_FRACIONADA_REQUIRES_VALIDATION');
+  assert.ok(!tabelaPreco || validation, 'TABELA_PRECO_REQUIRES_VALIDATION');
   // As opções do pacote oficial são determinadas pelo commit publicado.
   const enableFornecedorRead = validation ? fornecedorRead : command('git', [
     'show', '-s', '--format=%(trailers:key=HML-Fornecedor-Read,valueonly,unfold)', sha,
@@ -93,6 +94,10 @@ export async function packageRuntime(destination, { validation = false, forneced
       process.env.VITE_ERP_HTTP_EXPEDICAO = 'true';
       process.env.VITE_ERP_HTTP_EXPEDICAO_FRACIONADA = 'true';
     }
+    if (tabelaPreco) {
+      process.env.VITE_ERP_HTTP_TABELA_PRECO_READ = 'true';
+      process.env.VITE_ERP_HTTP_TABELA_PRECO_WRITE = 'true';
+    }
     if (enableFornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
     const { build } = await import('vite');
     // Keep the canonical plugins/config, but never load a local .env into public assets.
@@ -115,7 +120,8 @@ export async function packageRuntime(destination, { validation = false, forneced
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
     dataInBuild: false, apiSha: sha, webSha: sha, ...(expedicaoFracionada ? { expedicaoFracionada: true } : {}),
-    ...(enableFornecedorRead ? { fornecedorRead: true } : {}) }));
+    ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
+    ...(tabelaPreco ? { tabelaPrecoRead: true, tabelaPrecoWrite: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
@@ -123,6 +129,7 @@ export async function packageRuntime(destination, { validation = false, forneced
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
     ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
     ...(expedicaoFracionada ? { expedicaoFracionada: true } : {}),
+    ...(tabelaPreco ? { tabelaPrecoRead: true, tabelaPrecoWrite: true } : {}),
     databaseOrSecretsIncluded: false, migrationsExecuted: false };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
@@ -136,6 +143,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     validation: flags.includes('--validation'),
     integration: flags.includes('--integration'),
     expedicaoFracionada: flags.includes('--expedicao-fracionada'),
+    tabelaPreco: flags.includes('--tabela-preco'),
     ...(flags.includes('--fornecedor-read') ? { fornecedorRead: true } : {}),
   }).catch(error => {
     console.error(error.message); process.exitCode = 1;
