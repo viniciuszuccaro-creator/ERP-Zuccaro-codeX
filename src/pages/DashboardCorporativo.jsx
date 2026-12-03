@@ -145,9 +145,10 @@ export default function DashboardCorporativo() {
   const selecaoForaDoEscopo = empresaFiltrada && (estaNoGrupo
     ? Boolean(resumoOficial && !resumoEmpresa) : empresaSelecionada !== empresaProdutos);
   const resumoVisivel = !selecaoForaDoEscopo && resumoOficial;
+  const statusResumo = /** @type {{ status?: number } | null} */ (resumoQuery.error)?.status;
   const estadoResumo = carregandoPermissoes || (resumoNoContexto && resumoQuery.isPending)
     ? 'Carregando'
-    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(resumoQuery.error?.status)
+    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(statusResumo)
       ? 'Acesso restrito'
       : 'Indisponível';
 
