@@ -1,3 +1,8 @@
+## HD Externo — runtime físico compatível, parada pendente (03/12/2026)
+
+- OverlayFS nativo passou na VM extfs e carregou a imagem arquivada com cerca de 1 GB ainda livre. Contêiner sem rede confirmou glibc 2.41, PostgreSQL 16.15 Debian e `en_US.utf8`. Em consulta somente leitura no clone físico, as versões de collation registrada e efetiva foram 2.41, e o schema tinha 16 tabelas com ACL explícita, RLS habilitada e forçada.
+- Não é aceite de recuperação: a primeira tentativa falhou ao sinalizar a parada pelo pg_ctl no contêiner. A segunda não terminou a recuperação antes do timeout e o contêiner saiu com 137; não ficou rodando. PGDATA descartável marcado em crash recovery. Próximo HD Externo: extrair novo PGDATA do tar íntegro, testar com PostgreSQL como processo principal e comprovar parada limpa e conciliação de dados/permissões. Não remover a cópia da VPS. HML e operacional intocados.
+
 ## HD Externo — Podman no executor descartável (03/12/2026)
 
 - Podman 4.9.3 instalado só na VM; socket e atualização automática ficaram inativos. A imagem embutida no tar frio reproduziu o SHA-256 da imagem separada conferida no HD.
