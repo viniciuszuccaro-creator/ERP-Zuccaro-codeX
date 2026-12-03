@@ -1,13 +1,19 @@
-## Vendas — exibição de valor e ticket em centavos (03/12/2026)
+## Dashboard, Corporativo e Vendas — filtros e período conferidos (03/12/2026)
 
-- Nuvem, branch `codex/vendas-ticket-centavos`, base `286f3bc3`. O clone solicitou o mesmo resumo nas três telas. O valor `150.125000` podia aparecer como R$ 150,125 no Corporativo e em Vendas, enquanto o Dashboard exibia R$ 150,13. Os cartões de valor e ticket agora reutilizam o formatador do Dashboard. A precisão do contrato da API e as séries dos gráficos permanecem preservadas. Passaram 29 testes locais, incluindo Dashboard montado no Chromium.
-- Próximo HD Externo: concluir a conferência autenticada do clone em Grupo CPA e nos filtros CPA e 3Z. Nuvem acompanha o CI do recorte antes de compor a candidata geral.
+- HD Externo, Chrome Windows e clone `3d22ade2`. As três páginas requisitaram resumo de Grupo com intervalo local 01/12/2032 a 16/12/2032 (fim exclusivo), exclusão de cancelados e HTTP 200. API: 2 pedidos, total `300.250000`, ticket `150.125000`. Dashboard exibiu R$ 150,13; Vendas, R$ 150,125.
+- No filtro local do Corporativo (opção selecionada pelo teclado e confirmada no próprio seletor), CPA exibiu ticket R$ 200,125 e 3Z R$ 100,125, consistentes com as duas parcelas oficiais de 1 pedido. Nenhum novo GET de resumo foi solicitado pelo filtro local, como esperado. Ao abrir Vendas depois dos filtros, a consulta permaneceu no Grupo, com o mesmo período; não equivale a abrir Vendas com contexto de Empresa trocado no cabeçalho.
+- Próximo HD Externo: repetir troca real de Empresa pelo seletor global e o atalho Dashboard para Vendas. Nuvem: alinhar a formatação monetária nas três telas sem perder a precisão da API. Conta, papéis, Chrome, túnel e banco encerrados. Sem publicação ou escrita na HML.
 
 ## Dashboard, Corporativo e Vendas — primeira divergência visual (03/12/2026)
 
 - HD Externo, Chrome Windows protegido, `localhost` em túnel loopback para API e web `3d22ade2`, período sintético em dezembro de 2032 com fuso America/Sao_Paulo. Login e inicialização concluídos. As três rotas requisitaram resumo oficial e a primeira passada devolveu HTTP 200 para o consolidado: 2 pedidos, `300.250000` e `150.125000`, com limites do mês e cancelados no fixture.
 - Dashboard exibiu 2 pedidos, R$ 300,25 e ticket R$ 150,13. Corporativo no consolidado exibiu R$ 300,25 e ticket R$ 150,125. O formatador de Corporativo e Vendas no SHA exato define mínimo de duas casas sem limitar o máximo. Em nova rodada, os cliques da automação nos filtros do Corporativo não produziram resposta resumida atribuível a CPA/3Z; Vendas foi aberta depois da troca e recebeu 1 pedido (`100.125000`) e exibiu ticket R$ 100,125. Sem prova de equivalência por empresa; não marcar ausência de resposta como zero ou causa de RBAC.
 - Próximo Nuvem: revisar formatação monetária entre rotas preservando o valor exato da API. Próximo HD Externo: capturar empresa ativa, filtro e período em cada requisição e na reabertura pelo atalho. Chrome, túnel, fixture e PostgreSQL encerrados. Sem publicação ou escrita em HML.
+
+## Vendas — exibição de valor e ticket em centavos (03/12/2026)
+
+- Nuvem, branch `codex/vendas-ticket-centavos`, base `286f3bc3`. O clone solicitou o mesmo resumo nas três telas. O valor `150.125000` podia aparecer como R$ 150,125 no Corporativo e em Vendas, enquanto o Dashboard exibia R$ 150,13. Os cartões de valor e ticket agora reutilizam o formatador do Dashboard. A precisão do contrato da API e as séries dos gráficos permanecem preservadas. Passaram 29 testes locais, incluindo Dashboard montado no Chromium.
+- Próximo HD Externo: concluir a conferência autenticada do clone em Grupo CPA e nos filtros CPA e 3Z. Nuvem acompanha o CI do recorte antes de compor a candidata geral.
 
 ## Dashboard — redirecionamento local resolvido (03/12/2026)
 

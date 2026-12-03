@@ -1,10 +1,14 @@
-## Vendas — correção da apresentação do ticket em revisão (03/12/2026)
+## Dashboard — filtros do Corporativo conferidos (03/12/2026)
 
-- A PR #635 alinha os cartões do Corporativo e de Vendas ao Dashboard para exibir valor e ticket em centavos. Na prova do clone, as três telas receberam o mesmo resumo oficial. Passaram 29 testes locais. A comparação autenticada por empresa continua com o HD Externo. [Evidência](docs/HANDOFF_ATUAL.md).
+- `3d22ade2`: Dashboard, Corporativo e Vendas confirmaram o mesmo escopo e período no Grupo. Filtros locais CPA/3Z do Corporativo exibiram as parcelas oficiais. Próximo: troca global de Empresa, atalho para Vendas e correção da formatação monetária. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
 
 ## Dashboard — divergência visual do ticket (03/12/2026)
 
 - `3d22ade2`: mesmo ticket oficial de `150.125000`, exibido como R$ 150,13 no Dashboard e R$ 150,125 no Corporativo. Filtros CPA/3Z ainda sem aceite. Próximo: alinhar formatação e conferir período e empresa por requisição. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Vendas — correção da apresentação do ticket em revisão (03/12/2026)
+
+- A PR #635 alinha os cartões do Corporativo e de Vendas ao Dashboard para exibir valor e ticket em centavos. Na prova do clone, as três telas receberam o mesmo resumo oficial. Passaram 29 testes locais. A comparação autenticada por empresa continua com o HD Externo. [Evidência](docs/HANDOFF_ATUAL.md).
 
 ## Dashboard — login e layout confirmados no clone (03/12/2026)
 
