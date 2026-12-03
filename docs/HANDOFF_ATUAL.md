@@ -1,3 +1,8 @@
+## HD Externo — imagem PostgreSQL de recuperação conferida (03/12/2026)
+
+- Imagem arquivada Linux amd64 encontrada na VPS e como membro do tar frio. Metadados da cópia na VPS indicam PostgreSQL `16.15-1.pgdg13+2` e `LANG=en_US.utf8`, compatíveis com a origem indicada no dump lógico. Copiada para o arquivo privado no D:, com 166.105.088 bytes e SHA-256 conferido. A imagem da VPS foi preservada.
+- Próximo HD Externo: validar a imagem em executor descartável sem rede e medir a versão efetiva da collation antes de abrir o PGDATA. A VM atual tem `unshare` e `chroot`, mas não tem Docker ou Podman. Nenhuma imagem carregada, nenhum banco iniciado, sem alteração em HML ou operacional.
+
 ## HD Externo — inicialização isolada da cópia física (03/12/2026)
 
 - Tar frio copiado do D: para VM com SHA-256 verificado. Extração validou 3.144 entradas do PGDATA sem links e excluiu configurações originais. PostgreSQL 16 iniciou no namespace sem rede com socket privado, sessão somente leitura e sem bibliotecas de preload. O banco esperado estava presente, e o executor encerrou normalmente.
