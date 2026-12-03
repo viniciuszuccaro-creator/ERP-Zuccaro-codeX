@@ -1,3 +1,7 @@
+## Legado — importador e fila de conciliação (03/12/2026)
+
+- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
+
 ## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
 
 - `3d22ade2` confirmou resumo oficial em Grupo e nas duas empresas e POST de login 200 pelo Chrome no clone. A automação falhou após o POST, antes de comprovar a tela autenticada. Próximo: retomar a captura e comparar as telas antes de publicar. [Recibo](docs/HANDOFF_ATUAL.md).

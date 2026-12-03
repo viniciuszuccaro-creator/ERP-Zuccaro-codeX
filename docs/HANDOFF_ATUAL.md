@@ -1,3 +1,10 @@
+## Legado — contraprova do importador e próximos lotes (03/12/2026)
+
+- **Nuvem, base `6b6f9b18`:** 86 testes passaram em seis suítes de inventário, mapeamento, consumo e checkpoint de staging, completude e consolidação. Provaram retomada por recibo, repetição, conflitos de identidade, preservação de contatos editados e escopo do movimento. Obra sem finalidade ou vínculo comprovado e Revenda sem classe ou unidade canônicas permanecem em quarentena. Prova sintética sem carga na HML.
+- **HD Externo:** na reativação dos 1.500 Clientes, a prévia em leitura já passou. Falta o recibo do backup fresco restaurado e a decisão de escrita. Nas 10.104 baixas históricas da #626, a prévia em leitura já passou e o head `7b7e850c` está com CI aprovado. Conferir a validade da proteção e dos vínculos de destino, ator, manifesto e acesso para a aprovação específica. Manter as baixas fora de saldos e pagamentos.
+- **HD Externo:** entregar a conciliação de classe, unidade e IDs para Revenda e a exportação nativa SCI de Contas a Receber por Empresa e corte. Com esses recibos, Nuvem monta as prévias no importador existente. Preservar divergências de origem, estornos e títulos sem correspondência no inventário.
+- **Integração:** [CI de `6b6f9b18`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47164587395) aprovado, incluindo Cadastros no Chrome. A compilação do pacote HML foi pulada. Dashboard e Vendas ainda aguardam a tela autenticada no clone e a comparação visual com o resumo HTTP oficial.
+
 ## Dashboard e Vendas — prova HTTP autenticada (03/12/2026)
 
 - **Diagnóstico de automação, Nuvem:** controlar o navegador pelo contexto da página durante a transição após o POST, registrar navegação e URL sanitizada e esperar um elemento da interface autenticada antes de procurar os cartões. Se o controle fechar, registrar primeiro se a aba/processo fechou ou se somente a sessão CDP se perdeu. O HD Externo opera o clone e recolhe apenas status e totais, sem tokens. O POST 200 continua como controle positivo, e o aceite exige as três telas.
