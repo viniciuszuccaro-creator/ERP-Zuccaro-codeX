@@ -1,3 +1,9 @@
+## Legado — quatro canais no serviço do clone restaurado (03/12/2026)
+
+- Responsável: HD Externo, serviço compilado de `71ee8cc8`, backup `d48a6e70` conferido por SHA-256. PostgreSQL 17 descartável e runtime Node sem rede, ligados apenas por socket privado. Restauradas as tabelas de Clientes, perfis e auditoria no schema explícito, sem fallback para public. Alvo real do pacote `676870ba`; papel e permissões criados somente no clone.
+- ACL efetiva: um cliente visível, papel sem superuser ou bypass de RLS, contexto de Empresa bloqueado, UPDATE de nome e DELETE de auditoria rejeitados. O serviço aplicou quatro canais; interrupção pós-commit retomou com um replay, sem duplicar canais ou evento. Reversão restaurou NULL e preservou os demais campos. Dois eventos auditados, journal com uma linha (`1ce7abb2)). Containers encerrados e removidos.
+- Próximo: conferir em leitura o destino, o estado atual do cliente e o papel efetivo; revalidar backup e preparar autorização específica com manifesto, delta mínimo e retorno. A ACL do clone é prova do ensaio, não da HML. Sem carga, alteração de acesso ou deploy fora do clone.
+
 ## Legado — preservação de procedência na repetição (03/12/2026)
 
 - Nuvem integrou a correção do mapeador em `738eb0fd`. As quatro suítes do CI passaram. O job de empacotamento foi cancelado pelo GitHub por concorrência. O próximo ensaio de dados reais é no clone restaurado, com o serviço oficial, papel restrito e manifesto vinculado ao alvo, sob responsabilidade do HD Externo. [Evidência](docs/HANDOFF_ATUAL.md).
