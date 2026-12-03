@@ -1,3 +1,9 @@
+## Legado — recorte MDF/LDF acima de 256 MiB conciliado (03/12/2026)
+
+- HD Externo releu 9 caminhos pendentes no HD e os seis membros dos pacotes EMP01, EMP03 e Auditoria na VPS, sem descompactar em disco. No recorte de 20 caminhos, 2 têm cópia bruta idêntica e 12 estão cobertos por membros idênticos dos tars. São 6 objetos distintos já disponíveis, 17.769.431.040 bytes únicos. Restam 6 variantes distintas, também somando 17.769.431.040 bytes. Recibo privado `197c87f9`, relido no HD e na VPS. Recorte não representa o inventário integral do acervo.
+- Folga medida: 21.388.652.544 bytes. Nenhuma variante bruta adicional cabe mantendo a reserva de 20 GiB. Para enviar as seis, faltam 17.855.614.976 bytes só para preservar essa reserva, ou 19.129.214.022 bytes mantendo também o último mínimo medido do backup. Próximo HD Externo: processar variantes em cópias no HD e enviar exports necessários, ou obter capacidade adicional. Nenhum original removido.
+- Em paralelo: Chrome recebeu 200 no POST de login do clone `3d22ade2` novamente, mas a espera da tela autenticada expirou (`BROWSER_AUTHENTICATED_VIEW`), mesmo tratando troca de contexto CDP. Fixture removida, PostgreSQL encerrado. Próximo: capturar revalidação da sessão, rota e estados da tela sem dados reais. ZIP de Expedição `56bd6690` segue ausente no HD e na área consultada da VPS. Sem publicação ou escrita em HML.
+
 ## Dashboard e Vendas — prova HTTP autenticada (03/12/2026)
 
 - **Diagnóstico de automação, Nuvem:** controlar o navegador pelo contexto da página durante a transição após o POST, registrar navegação e URL sanitizada e esperar um elemento da interface autenticada antes de procurar os cartões. Se o controle fechar, registrar primeiro se a aba/processo fechou ou se somente a sessão CDP se perdeu. O HD Externo opera o clone e recolhe apenas status e totais, sem tokens. O POST 200 continua como controle positivo, e o aceite exige as três telas.

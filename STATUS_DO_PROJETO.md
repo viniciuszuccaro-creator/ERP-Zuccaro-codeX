@@ -1,3 +1,7 @@
+## Legado — saldo medido de variantes SQL grandes (03/12/2026)
+
+- Dos 20 caminhos MDF/LDF acima de 256 MiB, 14 têm conteúdo idêntico na VPS. Restam 6 variantes, 17.769.431.040 bytes únicos. A reserva impede envio bruto; próximo: leitura isolada no HD e exports, ou capacidade adicional. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
 
 - `3d22ade2` confirmou resumo oficial em Grupo e nas duas empresas e POST de login 200 pelo Chrome no clone. A automação falhou após o POST, antes de comprovar a tela autenticada. Próximo: retomar a captura e comparar as telas antes de publicar. [Recibo](docs/HANDOFF_ATUAL.md).
