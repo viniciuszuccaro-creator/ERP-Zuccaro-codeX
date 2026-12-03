@@ -1,3 +1,9 @@
+## Legado — busca de número de imóvel em documentos de entrega (03/12/2026)
+
+- Responsável: HD Externo, base `1dce1c81`. Leitor SQL isolado, sem rede ou portas, com EXETPS e cinco EMP em READ_ONLY. `NUMEROENTREGA` é chave de controle entre entrega, itens e remessa, não número de imóvel. Pedido e Nota de Saída têm `CODIGOOBRA`; no recorte EMP03 examinado não apareceu campo estruturado de número/país de entrega. A tabela eletrônica tem chave de acesso e metadados, não o XML em campo identificado.
+- Cruzamento literal dos 117 pares Cliente/Item do plano `af4003dc` com Cliente/`CODIGOOBRA` de Nota de Saída: zero candidatos em cada uma das cinco EMP. Não equivale a provar ausência de notas ou de vínculo por outra regra. Nenhum XML de saída localizado nas pastas consultadas. Leitor desligado.
+- Próximo: obter export nativo de entrega/romaneio com número de imóvel separado e chave comprovada, ou XML de saída com grupo de entrega e ligação oficial ao local. Preservar os 117 inativos. Nenhuma transferência, carga, deploy ou alteração operacional.
+
 ## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
 
 - Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.
