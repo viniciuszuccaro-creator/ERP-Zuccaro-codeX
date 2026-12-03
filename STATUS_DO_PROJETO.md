@@ -1,3 +1,7 @@
+## Expedição fracionada — CI da composição (03/12/2026)
+
+- `56bd6690` passou no CI. Tar de clone com API e web no mesmo SHA, arquivos conferidos, Fornecedores em leitura e Expedição fracionada. HD Externo confere o recebimento e realiza o teste autenticado. O pacote permanece exclusivo para clone. [Roteiro e hashes](docs/HANDOFF_ATUAL.md).
+
 ## Legado — decisão da janela restrita para quatro canais (03/12/2026)
 
 - Responsável: HD Externo, base `1d4363e0`. Pacote privado `676870ba`, abertura `0b3c7ecf`, encerramento `8c2c6841`, journal do clone `c56596f0`. Destino proposto: `hml344_restore_20261104.hml344_cpa_20261104`, um mestre ativo do Grupo CPA. Abertura cria papel dedicado inicialmente NOLOGIN, leitura limitada por RLS, UPDATE só de contatos e auditoria do alvo/ator. Sem alteração do papel da API, do perfil atual ou dos escalares.
