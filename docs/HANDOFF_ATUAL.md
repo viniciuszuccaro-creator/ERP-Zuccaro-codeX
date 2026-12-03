@@ -856,6 +856,8 @@ O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentr
 
 ## Migração em escala — próximos lotes por evidência
 
+**PR #626, composição de revisão (03/12, Nuvem):** o HEAD `7b7e850c` passou nos dois CIs exatos `46903501518` e `46903517193`. A composição local com a integração `48cd1683` aplicou sem conflitos e passou em 10 testes sintéticos, incluindo retomada por identidade, vínculo ao manifesto, conferência de destino, restrição à tabela histórica e leitura HTTP com RBAC e paginação. O teste usou dados sintéticos. A composição temporária foi descartada após a prova. O próximo lote real permanece o manifesto de 10.104 baixas. HD Externo revalida destino, ator e proteção atualizada. Escrita em HML depende da aprovação específica vinculada aos hashes finais.
+
 **EMP03, carteira de Clientes (03/12):** o HD Externo priorizou a conferência e a cópia privada do pacote, com recebimento ainda pendente. Nuvem rodou 29 testes sintéticos dos contratos financeiros existentes em `a27faa6e`. Passaram preservação de centavos e IDs literais, replay versus conflito, isolamento por conta/Empresa, vínculo manual 1:1 e reversão. Esses testes cobrem o contrato bancário e de conciliação existente. O mapeamento da carteira EMP03 continua dependente do relatório nativo e da correspondência entre título, parcela, ocorrência, estorno e modalidade. HD Externo fornece contagens e totais sanitizados por corte e modalidade. Nuvem compara com os contratos existentes antes de construir qualquer executor de títulos.
 
 Fila baseada no inventário privado já registrado abaixo e no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Execução com dados reais fica com o HD Externo. A Nuvem responde pela revisão dos executores e pelo CI.
