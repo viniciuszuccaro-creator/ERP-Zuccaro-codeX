@@ -1,3 +1,9 @@
+## HD Externo — proteção pós-carga, prévia #626 e pacote de clone (03/12/2026)
+
+- Recibos publicados: `a2b2d23a` e `890f584f`. Backup pós-contatos `15d69ea3` restaurado, 38 tabelas iguais ao destino na conferência e cópia do HD relida por SHA-256 `a978fe38`. Não reaplicar os quatro canais.
+- Prévia canônica HML `1936c057` em leitura: manifesto `e9af1359`, delta `20f7f96f`, 9.963 + 141 baixas históricas de Fornecedores pendentes, zero existentes. Escrita aguarda aprovação específica; não confirma pagamentos nem altera títulos ou saldos.
+- Próximo do HD Externo: receber pela via privada existente `ERP-Zuccaro-clone-56bd6690.zip`, SHA-256 `287395acb46c0414d4072e94feae88943f9107909a311944bce83d831ea2406d`. Não localizado na pasta de recebimento no D: nem na área privada consultada da VPS. Nuvem mantém o pacote na área de anexos. Após recebimento, conferir ZIP, tar e SQL e usar apenas no clone. Sem alteração na HML ou no operacional nesta rodada.
+
 ## Legado — quatro canais aplicados e conciliados na HML (03/12/2026)
 
 - Responsável: HD Externo, base `8be4d1a9`. Autorização do proprietário para `676870ba` / `0b3c7ecf` / `8c2c6841` somente na HML. Backup restaurado `d48a6e70` com SHA externo igual e 38/38 provas de tabela iguais ao estado anterior da HML. Alvo, Grupo, origem, código e fingerprint conferidos antes de escrever.
