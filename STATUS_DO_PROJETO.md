@@ -1,3 +1,9 @@
+## Legado — prévia canônica das 10.104 baixas históricas (03/12/2026)
+
+- Responsável: HD Externo. Executor `7b7e850c` em HML `1936c057`, papel efetivo restrito, socket privado, banco/schema/OIDs/cluster pinados, conexão READ ONLY. Manifesto `e9af1359` e delta `20f7f96f` conferidos pelos SHA-256 integrais. Vínculos de Fornecedores checados pelo executor: 9.963 + 141 pendentes por Empresa, zero existentes e zero escritas.
+- Backup pós-contatos `15d69ea3` restaurado, com 38/38 provas de tabela iguais ao destino e SHA externo reconferido. Preservar os 789 Fornecedores conciliados. O recorte é histórico sem comprovante; não confirma pagamentos nem cria títulos ou saldo.
+- Próximo: aprovação específica para criar somente o histórico e abrir a janela restrita do manifesto. Revalidar proteção e prévia no ato, conciliar os 11 lotes e encerrar privilégios. Retorno lógico depende de decisão separada vinculada ao recibo. Nenhuma publicação ou alteração no operacional.
+
 ## Legado — backup pós-carga dos quatro canais (03/12/2026)
 
 - Responsável: HD Externo, base `1ff2e82f`. Backup `hml-20261203T135223Z-15d69ea3`, 48.138.240 bytes, SHA-256 `a978fe38b9dcc1d55e78173d38926631553c88336286b15849b6641f9963f393`. Restauração canônica conferiu 38 tabelas. Tar e recibo copiados ao HD; releitura externa conferiu tamanho e SHA-256. Backups anteriores preservados; papel temporário do lote confirmado NOLOGIN sem credencial antes do backup.
