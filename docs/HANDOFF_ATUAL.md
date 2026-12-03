@@ -1,3 +1,9 @@
+## Legado — cadastro bancário e caixa das parcelas de cartão (03/12/2026)
+
+- Responsável: HD Externo, base `23f0efb5`. Leitor isolado com EXETPS e EMP03 READ_ONLY. As 367 parcelas sem baixa apontam para 21 códigos bancários, todos com mestre único no EXETPS e flag nativa de cartão igual a 1. Nenhuma tem Empresa de conciliação preenchida; cadastro bancário não comprova operadora nem credor.
+- Nos dois caixas nativos, a chave Banco/NSU/Autorização/Parcela/Valor encontrou 96 candidatos únicos, seis ambíguos (quatro presentes nas duas tabelas) e 265 ausentes, em 108 linhas de caixa. A chave não contém Cliente ou Empresa e não prova baixa. Não somar com as duplicatas nem com a frente de Fornecedores.
+- Próximo: relatório nativo da carteira e comprovantes da operadora por Empresa, corte e parcela; resolver ambiguidades e reconciliar pagamentos/estornos antes de valores. Leitor desligado. Sem escrita, deploy ou alteração operacional.
+
 ## Legado — emissor fiscal das parcelas de cartão (03/12/2026)
 
 - Responsável: HD Externo, base `c1eb4d8c`. EMP03 READ_ONLY no leitor isolado. Em 367 parcelas sem baixa, notas de saída por pedido/cliente apontam uma única Empresa emissora em 319: 272 candidatas CPA (códigos nativos 1 e 3) e 47 candidatas 3Z (código 2), conforme o mapa EXETPS já comprovado. Zero multiemissor nesse recorte; 48 sem emissor pela chave usada.
