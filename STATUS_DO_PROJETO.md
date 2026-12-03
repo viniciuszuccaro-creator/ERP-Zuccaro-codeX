@@ -1,3 +1,7 @@
+## Backup HML — teste de restauração externa (03/12/2026)
+
+- `15d69ea3`: papéis e dump restaurados no clone privado, mas a prova de conteúdo de `entity_code_sequences` divergiu. Ensaio não aprovado; PostgreSQL desligado. Próximo: isolar a causa e repetir a comparação integral. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — candidato EMP03 preservado (03/12/2026)
 
 - A checagem do HD Externo encontrou SHA-256 diferente nos dois arquivos do par de trabalho EMP03 comparado com o conjunto de procedência do HD. O leitor parado ainda referencia o par. Não liberar para remoção. Déficit de 1.360.573.510 bytes frente ao mínimo anteriormente documentado; próximo passo: comparar outras variantes pelos recibos. [Detalhes](docs/HANDOFF_ATUAL.md).

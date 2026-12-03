@@ -1,3 +1,8 @@
+## HD Externo — restauração externa do 15d69ea3 (03/12/2026)
+
+- HD Externo reconferiu o tar de 48.138.240 bytes entre D: e VM e leu integralmente o dump com `pg_restore` 16.15. Em novo cluster privado via socket, restaurou os papéis globais e o dump com ACLs e `--single-transaction --exit-on-error`; a lista de tabelas coincidiu com o recibo original.
+- Ensaio não aprovado: a comparação parou na primeira divergência, `entity_code_sequences`. O PostgreSQL foi desligado e o clone mantido para diagnóstico. Próximo HD Externo: comparar contagem e configuração de collation/fuso/serialização dessa tabela, sem divulgar linhas, e repetir todas as provas após confirmar a causa. Não usar este ensaio como proteção fresca da HML. Sem escrita na HML ou no operacional.
+
 ## HD Externo — espaço da VPS e par EMP03 preservado (03/12/2026)
 
 - HD Externo mediu 21.387.862.016 bytes livres no filesystem da área privada; faltam 1.360.573.510 bytes frente ao último mínimo documentado do backup, sem remedição do tamanho do banco.
