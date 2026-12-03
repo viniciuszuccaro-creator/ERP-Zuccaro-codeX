@@ -1,3 +1,9 @@
+## Legado — preflight HML dos quatro canais (03/12/2026)
+
+- Responsável: HD Externo. Ensaio com o ID real no clone: `0de00ff3`, pacote `676870ba`, journal `1ce7abb2`. Preflight pela API HML `1936c057` em REPEATABLE READ READ ONLY, socket privado, banco/schema/OID/Grupo conferidos, sem fallback. Um alvo visível, ativo, mestre do Grupo, origem e código esperados e contatos SQL NULL. O perfil atual é diferente do ator histórico e tem editar/importar pela verificação canônica sem wildcard.
+- Papel da API: leitura de Clientes e auditoria, UPDATE de contatos e nome, INSERT sem DELETE de auditoria. Essa capacidade ampla não substitui o papel isolado do ensaio. Proposta: janela temporária separada para um cliente/Grupo, UPDATE só de contatos, auditoria limitada ao próprio alvo e revogação verificável. Falta fechar o delta, o ator autorizado a vincular e o retorno antes de pedir aprovação específica.
+- Backup `d48a6e70`: 48.138.240 bytes e SHA-256 `a1744661` conferidos na VPS e no HD; restauração registrada. O recibo do agendador segue com confirmação externa desmarcada; conferência independente não altera o recibo. Revalidar cobertura e pré-imagem no ato. Sem escrita, grants, deploy ou alteração operacional.
+
 ## Próxima candidata geral — conferência de composição (03/12/2026)
 
 - **Nuvem, pacote de `738eb0fd`:** a [segunda tentativa do job](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47104061193/job/144249638370) falhou com `PUBLISHED_CLEAN_CHECKOUT_REQUIRED`. Entre aquele SHA e `f73b4f1b`, mudou também o mapa canônico do legado, fora dos dois arquivos aceitos pelo empacotador para empacotar um ancestral. A nova candidata deve partir da integração corrente e usar o fluxo publicado, com marcador de Fornecedores em leitura.
