@@ -2825,3 +2825,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - O Git do Windows tinha conversão CRLF ativa, o que alterou os oito membros do tar de ensaio de `7b7e850c`. Com `git -c core.autocrlf=false archive` apenas nessa execução, os oito membros coincidiram com os blobs e o tar reproduziu `c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4deb7`. Nenhuma configuração persistente mudou.
 - A prova resolve a divergência de empacotamento, não o hash do delta renderizado para o destino. Próximo: conferir esse hash integral e a proteção fresca antes da decisão específica das 10.104 baixas históricas. Nenhuma carga, alteração de acesso, saldo ou pagamento; HML e operacional intocados.
 
+## HD Externo — permissões do backup lógico conferidas (03/12/2026)
+
+- No banco descartável restaurado de `15d69ea3`, a comparação de declarações emitidas pelo PostgreSQL entre o dump original e o clone encontrou zero faltas e zero extras em 147 proprietários, 132 ACLs, 64 políticas e 166 declarações de RLS. PostgreSQL desligado ao fim. Prova do catálogo restaurado; não substitui teste de permissão efetiva por papel.
+- Essa prova complementa as 38 verificações de conteúdo do backup lógico e não se aplica à cópia física de 14/11. PR #626 ainda aguarda o SQL renderizado `20f7f96f` e seu SHA-256 integral, além de proteção fresca e aprovação específica. Sem alteração na HML, no legado ou no operacional.
+
