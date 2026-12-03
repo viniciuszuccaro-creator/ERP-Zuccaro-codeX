@@ -176,35 +176,26 @@ test('PostgreSQL canonical 500 then 1000: commit-gap replay, full postimages, re
         console.log(JSON.stringify({engine:'PostgreSQL',data:'SYNTHETIC',size,elapsedMs:performance.now()-start,
           reversalMs:performance.now()-reverseStart,peakRssBytes:process.resourceUsage().maxRSS*1024}));
       }
-      const source=await syntheticBatch(deps,1001,4000),raw={...source,batchSize:500};
+      const source=await syntheticBatch(deps,5001,4000),raw={...source,batchSize:500};
       const plan=prepararPersistenciaClientesLegado(raw,deps.schemas);
-      assert.deepEqual(plan.batches.map(batch=>batch.items.length),[500,500,1]);
+      assert.deepEqual(plan.batches.map(batch=>batch.items.length),[...Array(10).fill(500),1]);
       const input={...raw,manifestSha256:plan.manifestSha256};
-      const approval={partialMastersOnly:true,manifestSha256:plan.manifestSha256,sourceSha256:plan.manifest.sourceSha256,maxRecords:1001};
+      const approval={partialMastersOnly:true,manifestSha256:plan.manifestSha256,sourceSha256:plan.manifest.sourceSha256,maxRecords:5001};
       const beforeApproval=(await f.admin.query('SELECT count(*)::int AS n FROM clientes')).rows[0].n;
-      const expanded={...await syntheticBatch(deps,5001,12000),batchSize:500};
-      const expandedPlan=prepararPersistenciaClientesLegado(expanded,deps.schemas);
-      assert.equal(expandedPlan.batches.length,11);
-      const expandedInput={...expanded,manifestSha256:expandedPlan.manifestSha256};
-      const stop=new Error('EXPANDED_APPROVAL_REACHED_TRANSACTION_GATE');
-      await assert.rejects(persistirPlanoClientesLegado(expandedInput,{
-        ...deps,hooks:{beforeTransaction:()=>{throw stop;}},
-      },{...approval,manifestSha256:expandedPlan.manifestSha256,
-        sourceSha256:expandedPlan.manifest.sourceSha256,maxRecords:5001}),error=>error===stop);
-      await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,maxRecords:1000}),/LEGACY_APPROVED_SCALE_REQUIRED/);
+      await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,maxRecords:5000}),/LEGACY_APPROVED_SCALE_REQUIRED/);
       await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,maxRecords:10871}),/LEGACY_APPROVED_SCALE_REQUIRED/);
-      await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,maxRecords:11001}),/LEGACY_APPROVED_SCALE_REQUIRED/);
+      await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,maxRecords:15001}),/LEGACY_APPROVED_SCALE_REQUIRED/);
       await assert.rejects(persistirPlanoClientesLegado(input,deps,{...approval,partialMastersOnly:false}),/LEGACY_APPROVED_SCALE_REQUIRED/);
       assert.equal((await f.admin.query('SELECT count(*)::int AS n FROM clientes')).rows[0].n,beforeApproval);
       const composed=await persistirPlanoClientesLegado(input,deps,approval),applied=composed.receipts;
-      assert.equal(composed.inserted,1001);assert.equal(composed.partialMastersOnly,true);
+      assert.equal(composed.inserted,5001);assert.equal(composed.partialMastersOnly,true);
       const replayed=await persistirPlanoClientesLegado(input,deps,approval);
       assert.ok(replayed.receipts.every(receipt=>receipt.replayed));
-      assert.equal(replayed.newlyInserted,0);assert.equal(replayed.replayedBatches,3);
-      assert.equal(new Set(applied.flatMap(receipt=>receipt.items.map(item=>item.id))).size,1001);
+      assert.equal(replayed.newlyInserted,0);assert.equal(replayed.replayedBatches,11);
+      assert.equal(new Set(applied.flatMap(receipt=>receipt.items.map(item=>item.id))).size,5001);
       for(const batch of [...plan.batches].reverse())await reverterLoteClientesLegado({...input,batchIndex:batch.index},deps);
       assert.equal((await f.admin.query('SELECT count(*)::int AS n FROM clientes WHERE migration_batch=ANY($1::text[]) AND ativo',
         [plan.batches.map(batch=>batch.id)])).rows[0].n,0);
-      console.log(JSON.stringify({engine:'PostgreSQL',data:'SYNTHETIC',runRecords:1001,batchSizes:[500,500,1],replayed:true,reversed:true}));
+      console.log(JSON.stringify({engine:'PostgreSQL',data:'SYNTHETIC',runRecords:5001,batchSizes:[...Array(10).fill(500),1],replayed:true,reversed:true}));
     }finally{await pool.end();await f.close();}
   });
