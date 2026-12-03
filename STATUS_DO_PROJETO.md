@@ -1,3 +1,7 @@
+## Vendas e reativação de Clientes (03/12/2026)
+
+- Vendas integrada em `3d22ade2`, CI e pacote verificados no runner. Correção de privilégio mínimo em `74235a6f`, branch de revisão, com provas locais e CI em reexecução após timeout de Chrome. [Evidências e pendências](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard — pacote aa6315ec recebido no HD e na VPS privada (03/12/2026)
 
 - Responsável: HD Externo. Artefato GitHub `15732159376`, run `47125875959`, cinco jobs concluídos com sucesso. ZIP 4.483.837 bytes, SHA `c3993995`, conferido no D:. Tar 4.151.403 bytes, SHA `1f8dc29f`, conferido no HD e na entrada privada da VPS; 2.240 arquivos validados por tamanho e SHA-256. Manifestos e marcador web apontam `aa6315ec66f9475ac26c51983fa76d4d6f6ea986`.

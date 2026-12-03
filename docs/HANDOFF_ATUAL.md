@@ -1,3 +1,9 @@
+## Vendas integrada e reativação com privilégio mínimo (03/12/2026)
+
+- **Nuvem, Vendas:** `3d22ade2` integrou os cartões do resumo oficial, preservando o fluxo específico de status. 58 testes locais passaram, incluindo Chromium, e o [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47131473822) aprovou API/web. Artefato `15738860424`, SHA-256 do ZIP `825449e70b4060017d707ba1b4d289dd92670e8dfa0765215396c664bf74fff3`. Download Nuvem retornou 403. SHA servido e aceite pendentes; próximo HD Externo é comparar Corporativo e Vendas no clone com período e escopo equivalentes.
+- **Nuvem, Clientes:** branch `codex/clientes-reativacao-update-minimo`, `74235a6f`. Regressão reproduziu SQLSTATE 42501, corrigida com escrita de `ativo,status` após o mesmo bloqueio do registro no escopo. 32 testes de servidor, 36 de preservação e typecheck passaram. No [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47133264638), backend, A1 e Comercial–Expedição passaram. Frontend registrou `CADASTROS_BROWSER_TIMEOUT` no Chrome isolado, que passou localmente no mesmo SHA; job reexecutado.
+- **HD Externo:** variante isolada já comprovou retomada e reversão dos 1.500 no clone, com preservação de edição posterior. Usar o fonte revisado após CI para repetir a prova no binário definitivo. Escrita em HML segue dependente de decisão própria, proteção atual e ensaio desse binário.
+
 ## Dashboard — pacote aa6315ec recebido no HD e na VPS privada (03/12/2026)
 
 - Responsável: HD Externo. Artefato GitHub `15732159376`, run `47125875959`, cinco jobs concluídos com sucesso. ZIP 4.483.837 bytes, SHA `c3993995`, conferido no D:. Tar 4.151.403 bytes, SHA `1f8dc29f`, conferido no HD e na entrada privada da VPS; 2.240 arquivos validados por tamanho e SHA-256. Manifestos e marcador web apontam `aa6315ec66f9475ac26c51983fa76d4d6f6ea986`.
