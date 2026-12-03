@@ -124,7 +124,7 @@ export default function DashboardCorporativo() {
     scopeType: estaNoGrupo ? 'grupo' : 'empresa',
   };
   const podeVerResumo = !carregandoPermissoes && hasPermission("Dashboard", ["Corporativo"], "visualizar");
-  const resumoNoContexto = isHttpBackendMode && podeVerResumo
+  const resumoNoContexto = isHttpBackendMode && estaNoGrupo && podeVerResumo
     && isErpSessionAlignedWithDashboardContext(sessaoProdutos, pedidoScope);
   const resumoQuery = useQuery({
     queryKey: ['pedidos-resumo-corp', pedidoScope.groupId, pedidoScope.empresaId, pedidoScope.scopeType,
@@ -261,9 +261,17 @@ export default function DashboardCorporativo() {
     faturamentoPorEmpresa[empresaNome] = (faturamentoPorEmpresa[empresaNome] || 0) + (p.valor_total || 0);
   });
 
-  const dadosEmpresa = Object.entries(faturamentoPorEmpresa)
-    .map(([empresa, valor]) => ({ empresa, valor }))
-    .sort((a, b) => b.valor - a.valor);
+  const resumoComparativo = resumoVisivel?.empresas?.filter(
+    item => !empresaFiltrada || item.empresa_id === empresaSelecionada,
+  );
+  const dadosEmpresa = (isHttpBackendMode
+    ? (resumoComparativo ?? []).map(item => ({
+      empresa: empresasDoGrupo.find(empresa => empresa.id === item.empresa_id)?.nome_fantasia || item.empresa_id,
+      valor: item.valor_total,
+    }))
+    : Object.entries(faturamentoPorEmpresa).map(([empresa, valor]) => ({ empresa, valor }))
+  ).sort((a, b) => b.valor - a.valor);
+  const totalDistribuicao = dadosEmpresa.reduce((soma, item) => soma + item.valor, 0);
 
   // Evolução Mensal
   const evolucaoMensal = {};
@@ -321,7 +329,11 @@ export default function DashboardCorporativo() {
   const fluxoCaixa = receitasPendentes - despesasPendentes;
 
   // Performance por Empresa
-  const performancePorEmpresa = empresasDoGrupo.map(empresa => {
+  const empresasComparadas = isHttpBackendMode
+    ? empresasDoGrupo.filter(empresa => resumoComparativo?.some(item => item.empresa_id === empresa.id))
+    : empresasDoGrupo;
+  const performancePorEmpresa = empresasComparadas.map(empresa => {
+    const resumo = resumoComparativo?.find(item => item.empresa_id === empresa.id);
     const pedidosEmpresa = pedidosFiltrados.filter(p => p.empresa_id === empresa.id);
     const valorTotal = pedidosEmpresa.reduce((sum, p) => sum + (p.valor_total || 0), 0);
     const qtdPedidos = pedidosEmpresa.length;
@@ -339,8 +351,8 @@ export default function DashboardCorporativo() {
     return {
       id: empresa.id,
       nome: empresa.nome_fantasia || empresa.razao_social,
-      faturamento: valorTotal,
-      pedidos: qtdPedidos,
+      faturamento: resumo?.valor_total ?? valorTotal,
+      pedidos: resumo?.quantidade ?? qtdPedidos,
       otd: parseFloat(String(otd)),
       tipo: empresa.tipo
     };
@@ -518,6 +530,7 @@ export default function DashboardCorporativo() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
+                  {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={dadosEmpresa}>
                       <CartesianGrid strokeDasharray="3 3" />
@@ -561,6 +574,7 @@ export default function DashboardCorporativo() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
+                {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                 <ResponsiveContainer width="100%" height={350}>
                   <PieChart>
                     <Pie
@@ -568,7 +582,8 @@ export default function DashboardCorporativo() {
                       cx="50%"
                       cy="50%"
                       labelLine={false}
-                      label={({ empresa, valor }) => `${empresa}: ${((valor / totalVendas) * 100).toFixed(1)}%`}
+                      label={({ empresa, valor }) => totalDistribuicao > 0
+                        ? `${empresa}: ${((valor / totalDistribuicao) * 100).toFixed(1)}%` : ''}
                       outerRadius={120}
                       dataKey="valor"
                     >
@@ -594,6 +609,7 @@ export default function DashboardCorporativo() {
               </CardHeader>
               <CardContent className="p-6">
                 <div className="space-y-4">
+                  {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                   {performancePorEmpresa.map((empresa, index) => (
                     <div 
                       key={empresa.id} 

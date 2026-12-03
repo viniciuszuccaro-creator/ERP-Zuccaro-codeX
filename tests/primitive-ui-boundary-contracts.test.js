@@ -185,3 +185,21 @@ test('Corporativo mostra apenas o resumo do escopo selecionado e distingue zero 
     [undefined, undefined, undefined, 'Carregando']);
   assert.deepEqual(run({ isHttpBackendMode: false }).slice(0, 3), [120, 2, 60]);
 });
+
+test('Comparativo corporativo usa valores oficiais e restringe o gráfico à Empresa selecionada', () => {
+  const source = read('src/pages/DashboardCorporativo.jsx');
+  const logic = source.slice(source.indexOf('  const resumoComparativo ='), source.indexOf('  // Evolução Mensal'));
+  const run = new Function('resumoVisivel', 'empresaFiltrada', 'empresaSelecionada', 'isHttpBackendMode',
+    'empresasDoGrupo', 'faturamentoPorEmpresa', logic + 'return { dadosEmpresa, totalDistribuicao };');
+  const empresas = [{ id: 'CPA', nome_fantasia: 'CPA' }, { id: '3Z', nome_fantasia: '3Z' }];
+  const resumo = { empresas: [{ empresa_id: 'CPA', valor_total: 160 }, { empresa_id: '3Z', valor_total: 0 }] };
+  assert.deepEqual(run(resumo, false, 'todas', true, empresas, { CPA: 120 }), {
+    dadosEmpresa: [{ empresa: 'CPA', valor: 160 }, { empresa: '3Z', valor: 0 }], totalDistribuicao: 160,
+  });
+  assert.deepEqual(run(resumo, true, '3Z', true, empresas, { CPA: 120 }), {
+    dadosEmpresa: [{ empresa: '3Z', valor: 0 }], totalDistribuicao: 0,
+  });
+  assert.deepEqual(run(null, false, 'todas', true, empresas, { CPA: 120 }), {
+    dadosEmpresa: [], totalDistribuicao: 0,
+  });
+});
