@@ -625,6 +625,8 @@
 
 ## Dossiê V22 — comparação inicial do menu por código
 
+**03/12/2026 — histórico autenticado do ERP Integra no Base44 (Nuvem):** leitura de 120 checkpoints da branch principal, de 06/09 a 11/11/2026. A janela retornada contém um checkpoint com publicação registrada em 09/11 às 17:56 UTC, `6aee001fe2b00f2cf878e87b`, SHA `5f8083af2d933ae916169cb2aa99af7deb8777a8`. Nenhum checkpoint dessa janela identifica V22 ou o SHA de referência `2d8afca3`. A referência de código de 30/11 segue válida para a matriz, com publicação ainda pendente de comprovação. Próxima ação da Nuvem: comparar o conteúdo do checkpoint publicado com as rotas e o identificador de versão da referência. Para confirmar especificamente a publicação da V22.1, localizar recibo de deploy ou captura autenticada que associe ambiente, data e revisão. A consulta se limitou aos metadados do histórico.
+
 **Visual azul-claro:** a referência `2d8afca3` define o fundo `from-slate-50 to-blue-50` em `src/Layout.jsx` e o item ativo `from-blue-600 to-blue-700` em `LayoutSidebar.jsx`. O SHA servido documentado `1936c057` já declara o mesmo fundo e o mesmo item ativo em `AppLayoutShell.jsx`. A recuperação visual pode focar a apresentação interna das seções. Para confirmar diferenças visíveis, HD Externo captura a mesma rota, largura e perfil. Nuvem usa também as referências aprovadas de Cadastros, Comercial e Financeiro registradas em `docs/vps/evidence`. A revisão publicada da V22 ainda exige evidência do ambiente Base44.
 
 ### Entradas declaradas e roteiro de conferência
