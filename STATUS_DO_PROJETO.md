@@ -1,3 +1,9 @@
+## Legado — reativação com duas colunas comprovada em clone (03/12/2026)
+
+- Responsável: HD Externo, base `4a268061`. Backup `15d69ea3`, coorte `93a8f8dc` e executor de clone `9cd9b43a`. Variante isolada do repositório compilado `90f0d55a` substitui apenas a escrita de status/ativo pela SQL de duas colunas, sob papel restrito aos 1.500 IDs. A variante não altera o checkout de IE, o runtime servido nem os guards da integração.
+- Prévia 1.500/1.500. Interrupção após o commit do lote 1: retomada escreveu 0 no primeiro e 500 em cada um dos demais; replay integral escreveu 0. Reversão recusou edição posterior simulada e a preservou. Sem divergência, reversão dos três grupos e replay passaram com auditoria e checkpoints conferidos pelo executor. Totais finais do clone: 17.472 mestres, 15.972 ativos, 1.500 inativos. Clone removido.
+- Próximo Nuvem: revisar a implementação fonte e a extensão exata dos guardas sem enfraquecer testes. Depois CI e artefato definitivo, prévia/proteção frescas e aprovação específica de escrita. Não usar a variante de clone para publicar ou carregar. HML e operacional intactos.
+
 ## Legado — reativação bloqueada com grant mínimo (03/12/2026)
 
 - Responsável: HD Externo, base `53d69d4a`. Backup pós-contatos `15d69ea3`, runtime `1936c057` existente em modo isolado, coorte exata `93a8f8dc`. Cópia de ensaio derivada de `871bd2b8`, pin físico exclusivo de clone `9cd9b43a`, sem rede ou acesso ao destino real.
