@@ -15,6 +15,7 @@ import {
   normalizeDashboardAggregateContract,
   normalizePedidoResumoContract,
   buildIsoPeriodBoundsWithOffset,
+  buildCalendarPeriodBoundsWithOffset,
   buildKpiDrillDownParams,
   buildKpiDrillDownUrl,
 } from "../src/components/lib/dashboardKpiPolicy.js";
@@ -923,8 +924,8 @@ test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canôn
       groupId: GRP_UUID,
       empresaId: EMP_CPA_UUID,
       scopeType: "empresa",
-      startDate: new Date("2026-11-01T12:00:00Z"),
-      endDate: new Date("2026-11-30T12:00:00Z"),
+      bounds: buildCalendarPeriodBoundsWithOffset("2026-12-01", "2026-12-02"),
+      status: "FINALIZADO",
     });
     assert.equal(sentCalls.length, 1);
     assert.equal(sentCalls[0].headers.Authorization, "Bearer tok-synthetic-secret-value-never-in-key");
@@ -932,6 +933,13 @@ test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canôn
     assert.equal(sentCalls[0].headers["X-Empresa-Id"], EMP_CPA_UUID);
     assert.match(sentCalls[0].url, /limit=1/);
     assert.match(sentCalls[0].url, /incluir_resumo=true/);
+    const reportQuery = new URL(sentCalls[0].url, "http://same-origin.local").searchParams;
+    assert.match(reportQuery.get("periodo_inicio"), /^2026-12-01T00:00:00[+-]/);
+    assert.match(reportQuery.get("periodo_fim"), /^2026-12-03T00:00:00[+-]/);
+    assert.equal(reportQuery.get("status"), "FINALIZADO");
+    assert.equal(reportQuery.get("excluir_cancelados"), "true");
+    assert.equal(buildCalendarPeriodBoundsWithOffset("2026-02-30", "2026-03-01"), null);
+    assert.equal(buildCalendarPeriodBoundsWithOffset("2026-12-02", "2026-12-01"), null);
     assert.equal(empRes.meta.resumo.quantidade, 201);
     assert.equal(empRes.meta.resumo.valor_total, "251250.500000");
 

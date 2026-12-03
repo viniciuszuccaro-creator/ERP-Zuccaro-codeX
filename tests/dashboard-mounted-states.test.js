@@ -957,6 +957,8 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
         import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
         import { MemoryRouter } from 'react-router-dom';
         import Dashboard from './src/pages/Dashboard.jsx';
+        import RelatorioVendas from './src/components/relatorios/RelatorioVendas.jsx';
+        import { __enableReportHttp } from '@/api/base44Client';
         import { __setDashboardTestScenario } from '@/components/lib/useContextoVisual';
         import {
           clearErpHttpSession,
@@ -1018,6 +1020,8 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
 
         function TestHarness() {
           const [version, setVersion] = useState(0);
+          const [showReport, setShowReport] = useState(false);
+          window.__showReport = () => setShowReport(true);
           const [ctxTick, setCtxTick] = useState(0);
           const sharedClientRef = React.useRef(null);
           if (!sharedClientRef.current) {
@@ -1040,7 +1044,7 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
             <CatchBoundary>
               <QueryClientProvider client={sharedClientRef.current}>
                 <MemoryRouter initialEntries={['/Dashboard']}>
-                  <Dashboard key={version} data-ctx-tick={ctxTick} />
+                  {showReport ? <RelatorioVendas key={version} /> : <Dashboard key={version} data-ctx-tick={ctxTick} />}
                 </MemoryRouter>
               </QueryClientProvider>
             </CatchBoundary>
@@ -1367,6 +1371,53 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
             vendasText: rootEl.querySelector('[data-kpi-key="vendas_periodo"]').textContent,
           };
 
+          history.replaceState(null, '', '/Relatorios?origem=dashboard&tab=vendas&data_inicio=2026-12-01&data_fim=2026-12-02');
+          __enableReportHttp();
+          window.__showReport();
+          persistErpHttpSession({
+            accessToken: SYNTH_TOKEN, groupId: GRP_UUID, empresaId: null, actorId: ACTOR_UUID,
+            profileEmpresaId: null, scopeType: 'grupo', expiresAt, empresas: empresasList,
+          });
+          const groupRows = [
+            { empresa_id: EMP_CPA_UUID, quantidade: 1, valor_total: '100.125000', ticket_medio: '100.125000' },
+            { empresa_id: EMP_3Z_UUID, quantidade: 1, valor_total: '200.125000', ticket_medio: '200.125000' },
+          ];
+          pedidoFetchHandler = async (entry) => {
+            const body = makeOfficialEmpresaBody(entry, {
+              quantidade: 2, valorTotal: '300.250000', ticketMedio: '150.125000',
+            });
+            return makeJson({
+              data: [],
+              meta: { ...body.meta, modo: 'somente_resumo', limit: 0,
+                resumo: { ...body.meta.resumo, escopo: 'grupo', consistencia: 'snapshot_unico', empresas: groupRows } },
+            });
+          };
+          window.__remount(baseScenario({ contexto: 'grupo', empresaAtual: null, data: {} }));
+          await wait(() => rootEl.textContent.includes('R$ 300,25') && rootEl.textContent.includes('R$ 150,13'), 'Vendas Grupo');
+          results.vendasGrupo = sentPedidoFetches.at(-1);
+
+          for (const [row, expected] of [[groupRows[0], 'R$ 100,13'], [groupRows[1], 'R$ 200,13']]) {
+            switchErpHttpSessionEmpresa({ empresaId: row.empresa_id });
+            pedidoFetchHandler = async (entry) => makeJson(makeOfficialEmpresaBody(entry, {
+              quantidade: row.quantidade, valorTotal: row.valor_total, ticketMedio: row.ticket_medio,
+            }));
+            window.__switchInPlace(baseScenario({ empresaAtual: empresasList.find(e => e.id === row.empresa_id), data: {} }));
+            await wait(() => rootEl.textContent.includes(expected) && !rootEl.textContent.includes('R$ 300,25'), 'Vendas Empresa');
+            if (sentPedidoFetches.at(-1).empresaHeader !== row.empresa_id) throw Error('Vendas: escopo HTTP divergente');
+          }
+
+          pedidoFetchHandler = async (entry) => makeJson(makeOfficialEmpresaBody(entry, {
+            quantidade: 0, valorTotal: '0.000000', ticketMedio: '0.000000',
+          }));
+          window.__remount(baseScenario({ empresaAtual: empresasList[1], data: {} }));
+          await wait(() => rootEl.textContent.includes('Valor dos pedidosR$ 0,00'), 'Vendas zero confirmado');
+
+          for (const [status, label] of [[403, 'Acesso restrito'], [503, 'Indisponível']]) {
+            pedidoFetchHandler = async () => makeJson({ error: { code: 'SYNTHETIC' } }, status);
+            window.__remount(baseScenario({ empresaAtual: empresasList[1], data: {} }));
+            await wait(() => rootEl.textContent.includes(label) && !rootEl.textContent.includes('R$ 200,13'), label);
+          }
+
           await origFetch('/result', { method: 'POST', body: JSON.stringify(results) });
         }
         run().catch((err) => origFetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err && err.stack || err) }) }));
@@ -1443,7 +1494,8 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
             `,
             base44: `
               import { __getDashboardTestScenario } from '@/components/lib/useContextoVisual';
-              export const isHttpBackendMode = false;
+              export let isHttpBackendMode = false;
+              export function __enableReportHttp() { isHttpBackendMode = true; }
               export const isHttpProdutoEnabled = false;
               export const getHttpProdutoApi = () => null;
               export const isApiKeyMode = false;
@@ -1568,6 +1620,10 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
   try {
     const res = await done;
     assert.equal(res.error, undefined, `Erro no browser real HTTP: ${res.error}`);
+    assert.equal(res.vendasGrupo.limit, "0");
+    assert.equal(res.vendasGrupo.excluir_cancelados, "true");
+    assert.match(res.vendasGrupo.periodo_inicio, /^2026-12-01T00:00:00/);
+    assert.match(res.vendasGrupo.periodo_fim, /^2026-12-03T00:00:00/);
 
     // 1) Empresa CPA enviou fetch real para /api/v1/pedidos com Bearer + X-Group-Id + X-Empresa-Id
     assert.ok(res.empresaCpa.fetchCount >= 1, "Deve ter enviado chamada HTTP real");
