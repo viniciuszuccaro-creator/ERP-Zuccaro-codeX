@@ -36,6 +36,8 @@
 
 ## Dashboard e Vendas: recebimento pelo HD Externo (03/12/2026)
 
+- **Nuvem, log PostgreSQL do CI `47144296692`:** o teste R09 rodou no job dedicado, sem skip. De 204 pedidos sintéticos, a consulta contou 201 no período com cancelados excluídos, em uma única leitura. O resumo permaneceu igual com a página vazia e mudou para 202 quando o filtro passou a incluir cancelados. O serviço também passou nos cenários de consolidado ponderado, perfil restrito e revogação de acesso. Essa evidência valida a agregação do backend. A paridade autenticada entre Dashboard e Vendas permanece com o HD Externo.
+
 - **Nuvem, Chromium em `2ab0abb3`:** dois testes montados passaram, incluindo componente do Dashboard, cliente oficial e transporte com respostas sintéticas. Cobriram Grupo, troca CPA → 3Z, zero oficial, 403, 503, resposta tardia, revogação da sessão e atalho para relatório. A prova autenticada de paridade Dashboard/Vendas no clone segue com HD Externo.
 
 - **Nuvem, checagem em `963d033d`:** 44 testes sintéticos de inventário, mapeamento, importador e retomada passaram. Outros 57 passaram para contratos de Dashboard, Cadastros e orçamento. O isolamento da suíte Chrome pedido na #601 já consta em `fb1d2e50`, equivalente a `9f5de537`. Os testes locais não substituem a contraprova de login em clone.
