@@ -1,3 +1,9 @@
+## Legado — 1.500 Clientes inativos revalidados (03/12/2026)
+
+- Responsável: HD Externo, base `c3148af4`. Coorte `93a8f8dc`, decisão anterior `56cc0292` e executor `871bd2b8` conferidos por SHA-256. Prévia HML `1936c057` em READ ONLY com papel efetivo restrito: 500/500 nos três grupos, fingerprints, código e lote coincidentes, zero checkpoints. 17.472 mestres, 15.972 ativos e 1.500 inativos; ninguém reativado.
+- Backup `15d69ea3` restaurado e conferido no HD, 38/38 tabelas iguais ao destino. Recibo sucessor de revisão `ce0c5206` preservado no HD/VPS. Executor anterior fixa o hash da decisão ligada à proteção anterior; não reaproveitar o binário para escrita com recibo diferente.
+- Próximo: atualizar o pin do executor de forma revisada, ensaiar o binário exato com retomada e reversão e pedir decisão específica de reativação. Não criar mestres, vínculos ou locais, nem misturar IE. Sem carga, deploy ou operacional.
+
 ## CI de Cadastros e resumo oficial de Vendas (03/12/2026)
 
 - **Nuvem:** `fb1d2e50` integrou o ensaio isolado de Cadastros. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47129431215) integralmente aprovado na primeira execução, com pacote API/web verificado pelo job. Artefato `15734928403`; SHA-256 do ZIP externo `ba51653104ebb5c5f3ac0d2c6fdffeba8b458888feb89455726a3d639106b7ff`. Mudança só no workflow. Nenhum SHA servido ou aceite funcional novo.

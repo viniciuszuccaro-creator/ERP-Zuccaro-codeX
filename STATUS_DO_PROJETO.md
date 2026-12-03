@@ -1,3 +1,9 @@
+## Legado — 1.500 Clientes inativos revalidados (03/12/2026)
+
+- Responsável: HD Externo, base `c3148af4`. Coorte `93a8f8dc`, decisão anterior `56cc0292` e executor `871bd2b8` conferidos por SHA-256. Prévia HML `1936c057` em READ ONLY com papel efetivo restrito: 500/500 nos três grupos, fingerprints, código e lote coincidentes, zero checkpoints. 17.472 mestres, 15.972 ativos e 1.500 inativos; ninguém reativado.
+- Backup `15d69ea3` restaurado e conferido no HD, 38/38 tabelas iguais ao destino. Recibo sucessor de revisão `ce0c5206` preservado no HD/VPS. Executor anterior fixa o hash da decisão ligada à proteção anterior; não reaproveitar o binário para escrita com recibo diferente.
+- Próximo: atualizar o pin do executor de forma revisada, ensaiar o binário exato com retomada e reversão e pedir decisão específica de reativação. Não criar mestres, vínculos ou locais, nem misturar IE. Sem carga, deploy ou operacional.
+
 ## Cadastros e Vendas — atualização Nuvem (03/12/2026)
 
 - Teste isolado de Cadastros integrado em `fb1d2e50`, com CI aprovado. Cartões de Vendas com resumo oficial aprovados em `6a409674`, branch de revisão. [Evidências e próximos passos](docs/HANDOFF_ATUAL.md).
