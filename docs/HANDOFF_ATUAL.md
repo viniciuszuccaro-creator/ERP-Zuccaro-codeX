@@ -1,3 +1,9 @@
+## Legado — serviço e retomada dos quatro canais (03/12/2026)
+
+- Responsável: HD Externo, base `ceb80fb3`. Vinte testes canônicos de contatos passaram em PGlite. Em fixture descartável, os quatro canais do pacote privado `676870ba` seguiram pelo serviço e repositórios oficiais, com papel restrito da fixture, RBAC e auditoria. IDs de cliente, Grupo e ator da fixture são sintéticos.
+- A interrupção após commit, antes do journal, foi recuperada pelo executor existente: um replay, sem duplicação ou novo evento. Aplicação e reversão geraram dois eventos auditados; a reversão devolveu NULL, preservou escalares e foi recusada em cenário separado com edição posterior. Fixture encerrada. A prova reutilizou a fase de execução do checkpoint; não certifica ACL ou publicação de pacote na HML.
+- Próximo: aplicar o mesmo serviço ao clone restaurado com papel restrito e alvo real vinculado ao manifesto; depois revalidar backup, papel e escopo para decisão de escrita. Nenhuma carga, grant ou deploy na HML ou no operacional.
+
 ## Legado — CAS e reversão de quatro canais no clone (03/12/2026)
 
 - Responsável: HD Externo, base `5019de9e`. Pacote privado `676870ba` contém quatro canais que passaram no schema oficial (três telefones e um e-mail), todos de um mestre ativo com `contatos IS NULL` no backup `d48a6e70`. SHA conferido no HD e na VPS.
