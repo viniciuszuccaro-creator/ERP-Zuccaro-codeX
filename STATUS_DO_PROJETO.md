@@ -1,3 +1,7 @@
+## Backup HML — cópia física inicia e encerra com runc (03/12/2026)
+
+- A cópia extraída do tar frio iniciou sem rede com collation 2.41 e AppArmor ativo. A parada limpa foi confirmada no controle do cluster. Falta conciliar conteúdo e permissões com o mesmo snapshot antes de avaliar retenção. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Vendas e Expedição — pacotes de clone conferidos (03/12/2026)
 
 - Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).

@@ -1,3 +1,9 @@
+## HD Externo — cópia física abre e encerra com runc (03/12/2026)
+
+- Nova extração do tar frio: 3.144 entradas verificadas, sem reaproveitar o PGDATA que ficou em recuperação. PostgreSQL 16 na imagem arquivada, com runc, AppArmor enforce, sem rede e sessão somente leitura. Collation gravada e efetiva 2.41. Catálogo: 16 tabelas com ACL explícita, 16 com RLS habilitada e 16 com RLS forçada.
+- Parada rápida concluída, `pg_controldata` confirmou `shut down` e nenhum contêiner ficou ativo. Só o PGDATA gerado no primeiro ensaio foi retirado para dar margem; tar, imagem, logs e VPS preservados. VM com 599.613.440 bytes livres ao final.
+- Próximo HD Externo: comparar conteúdo e permissões com os controles do mesmo arquivo físico antes de decidir sobre retenção. Isso não é backup fresco. Pacotes 77403099/56bd6690 seguem ausentes na entrada consultada; HML e operacional sem alteração.
+
 ## HD Externo — parada isolada confirmada com runc (03/12/2026)
 
 - Logs da VM mostraram AppArmor negando SIGTERM e SIGURG a processos PostgreSQL sob crun no ensaio anterior. Podman reportou saída 137 sem OOM. Não foi alterado perfil de segurança.
