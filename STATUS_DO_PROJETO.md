@@ -1,6 +1,6 @@
 ## Clientes — 1.500 reativações e reversões no clone (03/12/2026)
 
-- Binário oficial `5244d0cc`: três grupos de 500, retomada `0/500/500`, repetição sem escrita e reversão integral auditada. Próximo: contraprova de edição posterior; sem escrita em HML. [Recibo](docs/HANDOFF_ATUAL.md).
+- Binário oficial `5244d0cc`: três grupos de 500, retomada `0/500/500`, repetição sem escrita e reversão integral auditada. Contraprova em clone recusou reversão após edição posterior, com zero escritas. Próximo: prévia somente leitura, proteção atual e decisão específica antes de qualquer escrita em HML. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
 
