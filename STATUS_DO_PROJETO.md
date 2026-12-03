@@ -4,7 +4,7 @@
 
 ## Legado — correção de reativação integrada (03/12/2026)
 
-- `5244d0cc` passou no CI e teve API/web empacotadas no mesmo SHA. HD Externo confirma o binário em clone com a coorte dos 1.500 e escrita limitada a duas colunas. Execução na HML aguarda a prova e a decisão específica. [Evidências](docs/HANDOFF_ATUAL.md).
+- `5244d0cc` passou no CI e teve API/web empacotadas no mesmo SHA. HD Externo confirmou o ZIP e o tar por checksum no HD. Próximo passo: ensaiar o binário oficial em clone com a coorte dos 1.500 e escrita limitada a duas colunas. Execução na HML aguarda a prova e a decisão específica. [Evidências](docs/HANDOFF_ATUAL.md).
 
 ## Dashboard e Vendas: pacote 3d22ade2 conferido (03/12/2026)
 

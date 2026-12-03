@@ -1,8 +1,12 @@
+## Cadastros — prova local montada no Chromium (03/12/2026)
+
+- Nuvem, integração `29364315`: 1 teste montado em Chromium e 7 testes de prefetch e escopo passaram. Antes da seleção, zero contagens e nenhuma lista. Após selecionar, uma contagem, uma lista e uma janela. O cenário monta Cadastros e Ações Rápidas com respostas sintéticas. HD Externo ainda precisa repetir entrada direta e via Comercial com login, troca CPA → 3Z, busca, página 2 e descarte de respostas antigas no clone. A medição comparável de abertura e reabertura pertence a esse ensaio.
+
 ## Legado — fila canônica e repasse do binário oficial (03/12/2026)
 
 - Nuvem consolidou a [ordem de ensaio e conciliação](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ordem-de-ensaio-e-conciliação-em-03122026) no inventário existente. As contagens indicam o recorte original e as exceções sem destino permanecem inventariadas.
 - HD Externo: baixar o [artefato privado 15737989105](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47135900290/artifacts/15737989105), SHA de API/web `5244d0cc3f22e981cf04bee7356631310a1193e3`. Conferir SHA-256 do ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`, checksum interno e manifesto. Executar no clone isolado com coorte `93a8f8dc`, backup `15d69ea3` e papel limitado a `ativo,status` nos IDs da coorte. Usar o executor e procedimento já exercitados no clone com o binário oficial, mantendo os pins revisados de destino e ator.
-- Aceite em clone: prévia 1.500/1.500, três grupos de 500, interrupção após o primeiro commit, retomada 0/500/500 e replay com zero escrita. Conferir auditoria e checkpoints. Provar que a reversão preserva edição concorrente e que a reversão íntegra restaura os totais anteriores. Registrar SHA servido no clone, hash no destino, contagens e estado final. Recebimento ainda pendente. Escrita em HML depende de decisão específica e proteção atualizada.
+- Aceite em clone: prévia 1.500/1.500, três grupos de 500, interrupção após o primeiro commit, retomada 0/500/500 e replay com zero escrita. Conferir auditoria e checkpoints. Provar que a reversão preserva edição concorrente e que a reversão íntegra restaura os totais anteriores. Registrar SHA servido no clone, hash no destino, contagens e estado final. HD Externo confirmou recebimento no HD: ZIP igual ao digest do GitHub e tar igual ao checksum interno. Encontrou também o executor anterior. Falta repetir o ensaio com o binário oficial. Escrita em HML depende de decisão específica e proteção atualizada.
 
 ## Atendimento — links legados do Hub (03/12/2026)
 
