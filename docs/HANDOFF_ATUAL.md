@@ -1,5 +1,7 @@
 ## Clientes — gate de backup medido na HML (03/12/2026)
 
+- HD Externo identificou par EXETPS de 1.022.492.672 bytes, com duas cópias de hash equivalente no HD. As consultas não mostraram montagem, arquivo aberto ou referência em scripts/tarefas. O par identificado como original permanece preservado. Mesmo seu tamanho integral deixaria um déficit de 328.590.406 bytes. HD Externo procura espaço fora dos pares legados e verifica a viabilidade de restauração em executor externo sob os controles vigentes.
+
 - Nuvem, revisão em `43d44ed2`: cinco testes do procedimento de backup passaram, cobrindo reserva de espaço, retenção de gerações com recibo externo, hashes e comparação após restauração. O descarte automático atua nas próprias gerações de backup do utilitário, com confirmação externa. Para cópias do acervo, HD Externo comprova equivalência no HD e ausência de dependências, confere os bytes alocados recuperáveis no mesmo filesystem do backup e mede a folga após a operação.
 
 - HD Externo: consulta separada, somente leitura, confirmou 17.472 mestres, 15.972 ativos, 1.500 inativos e zero Clientes com `updated_at` posterior ao backup `15d69ea3`. A evidência cobre o cadastro de Clientes, não a equivalência integral do banco ou da auditoria.
