@@ -1,3 +1,7 @@
+## Dashboard e Vendas: pacote 3d22ade2 conferido (03/12/2026)
+
+- HD Externo recebeu o artefato `15738860424` no HD e na VPS privada. API e web responderam HTTP 200 no SHA `3d22ade2` em smoke isolado, sem banco ou login. Próximo: aceite autenticado no clone com pedidos sintéticos em Grupo CPA, CPA e 3Z. Sem publicação ou escrita na HML. [Recibo sanitizado](docs/HANDOFF_ATUAL.md).
+
 ## Vendas e reativação de Clientes (03/12/2026)
 
 - Vendas integrada em `3d22ade2`, CI e pacote verificados no runner. Correção de privilégio mínimo em `74235a6f`, branch de revisão, com provas locais e CI em reexecução após timeout de Chrome. [Evidências e pendências](docs/HANDOFF_ATUAL.md).
