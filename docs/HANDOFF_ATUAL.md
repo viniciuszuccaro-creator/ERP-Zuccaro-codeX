@@ -1,3 +1,8 @@
+## HD Externo — leitura integral da cópia física (03/12/2026)
+
+- PostgreSQL 16 em runc sem rede leu o schema do tar frio com `pg_dump` para stdout descartado, sem arquivo de saída. Catálogo lido: 20 papéis, 3 vínculos, 11 policies do schema e 132 entradas de ACL das tabelas. PostgreSQL desligou limpo; nenhum contêiner ativo.
+- Os dois recibos frios anteriores embutidos não coincidem com o SHA-256 nem com os bytes do tar de 14/11. A prova acima confirma legibilidade, mas não equivalência de conteúdo/permissões contra uma linha de base independente do mesmo snapshot. Preservar a cópia da VPS. Próximo: localizar prova vinculada ao congelamento original ou tratar esta cópia como recuperação histórica somente. Sem alteração em HML ou operacional.
+
 ## HD Externo — cópia física abre e encerra com runc (03/12/2026)
 
 - Nova extração do tar frio: 3.144 entradas verificadas, sem reaproveitar o PGDATA que ficou em recuperação. PostgreSQL 16 na imagem arquivada, com runc, AppArmor enforce, sem rede e sessão somente leitura. Collation gravada e efetiva 2.41. Catálogo: 16 tabelas com ACL explícita, 16 com RLS habilitada e 16 com RLS forçada.
