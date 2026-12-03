@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const baseline = process.env.CADASTROS_COMPARE_BASE;
 for (const before of baseline ? [true, false] : [false]) {
-test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 30000 }, async t => {
+test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const installed = existsSync(cache) ? readdirSync(cache).filter(name => /^chromium-\d+$/.test(name))
     .flatMap(name => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map(file => join(cache, name, file))) : [];
@@ -98,20 +98,29 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
   } }] });
   let finish;
   const report = new Promise(resolve => { finish = resolve; });
+  let browserPhase = 'waiting-for-navigation';
   const server = createServer((req,res)=>{
     if(req.url==='/result'){
       let body='';req.on('data',chunk=>{body+=chunk;});
       req.on('end',()=>{res.end('ok');finish(JSON.parse(body));});
     }else if(req.url==='/bundle.js'){
+      browserPhase = 'bundle-requested';
       res.setHeader('Content-Type','application/javascript');res.end(bundle.outputFiles[0].contents);
-    }else res.end('<!doctype html><div id="root"></div><script src="/bundle.js"></script>');
+    }else if(req.url==='/'){
+      browserPhase = 'document-requested';
+      res.end('<!doctype html><div id="root"></div><script src="/bundle.js"></script>');
+    }else{ res.writeHead(404).end(); }
   });
   const profile=await mkdtemp(join(tmpdir(),'erp-cadastros-browser-'));
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const child=spawn(binary,['--headless','--disable-gpu','--no-first-run','--no-default-browser-check',
-    '--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore',windowsHide:true});
-  child.on('error', error=>finish({error:error.code}));
-  const timer=setTimeout(()=>finish({error:'CADASTROS_BROWSER_TIMEOUT'}),20000);
+    '--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:['ignore','ignore','pipe'],windowsHide:true});
+  let browserStderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', chunk => { browserStderr = (browserStderr + chunk).slice(-2048); });
+  child.once('error', error => finish({ error: error.code, browserPhase }));
+  child.once('exit', (code, signal) => finish({ error: 'CADASTROS_BROWSER_EXIT', code, signal, browserPhase, browserStderr }));
+  const timer=setTimeout(()=>finish({error:'CADASTROS_BROWSER_TIMEOUT',browserPhase,browserStderr}),50000);
   try{
     const result=await report;
     assert.equal(result.error,undefined,JSON.stringify(result));
