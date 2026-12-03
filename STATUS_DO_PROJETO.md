@@ -1,3 +1,7 @@
+## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
+
+- `3d22ade2` confirmou login sintético e resumo oficial em Grupo e nas duas empresas. Próximo: comparar as telas no navegador, sem publicar na HML antes do aceite. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Backup — proteção histórica no HD (03/12/2026)
 
 - Dois tars históricos e recibos (95.580.160 bytes em tars) verificados no HD. Nenhuma retirada na VPS; o gate de backup fresco continua pendente. [Detalhes](docs/HANDOFF_ATUAL.md).

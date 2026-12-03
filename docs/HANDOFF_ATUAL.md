@@ -1,3 +1,9 @@
+## Dashboard e Vendas — prova HTTP autenticada (03/12/2026)
+
+- HD Externo, API compilada `3d22ade2`, PostgreSQL descartável no D: e Auth sintético em loopback. Login pela rota de sessão retornou 200 e duas empresas autorizadas. Papéis de autenticação e dados separados, sem bypass RLS; o papel de dados precisou de SELECT sobre as duas empresas para validar o vínculo. Nenhuma permissão de escrita concedida aos papéis do teste.
+- Resumo HTTP 200 para Grupo: 2 pedidos, `300.250000` de total e `150.125000` de ticket. Em cada empresa, 1 pedido, com total/ticket `100.125000` e `200.125000` respectivamente. Virada de mês e cancelados conferidos contra a amostra sintética. Sem sessão: 401. Conta e papéis temporários removidos; PostgreSQL encerrado.
+- Próxima ação HD Externo: servir web do mesmo SHA e comparar Dashboard, Corporativo e Vendas com login no navegador. Esta prova não é aceite visual nem gatilho de publicação. HML e operacional intactos.
+
 ## Cadastros — diagnóstico de timeout no CI (03/12/2026)
 
 - Nuvem: os runs `47158870378` e `47159116477` pararam no navegador. Na branch `codex/cadastros-chrome-diagnostico`, `33a5b34a` separa saída prematura, navegação e pedido do bundle no diagnóstico, aumenta a janela externa do Chrome e mantém a espera e as asserções internas do cenário. Chromium local passou com zero leituras antes do clique. A contraprova com processo de teste encerrado antes da navegação reportou saída do browser imediatamente. O teste isolado de Cadastros passou no [CI 47161027065](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47161027065). Restante do CI em andamento na última consulta. Próxima ação da Nuvem: conferir conclusão e revisar integração.
