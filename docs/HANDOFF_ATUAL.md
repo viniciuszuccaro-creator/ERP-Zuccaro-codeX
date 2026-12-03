@@ -7,7 +7,7 @@
 ## Dashboard Corporativo — cartões com resumo oficial (03/12/2026)
 
 - **Nuvem:** `a3cc6988` na branch `codex/corporativo-resumo-oficial` compõe o intervalo explícito com os cartões de valor, quantidade e ticket. Modo HTTP usa sessão alinhada, limites civis, exclusão de cancelados e a linha autorizada da Empresa no resumo do Grupo. Zero, restrição, indisponibilidade e carregamento exibem estados distintos. Séries e comparativos legados preservados até haver agregação equivalente.
-- 63 testes locais e typecheck passaram. O primeiro CI sinalizou a tipagem de status HTTP; corrigida no SHA acima. [Novo CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47122287906) iniciado. Próximo: verificar o CI, integrar e validar Grupo CPA, CPA e 3Z em sessão autenticada, com o mesmo período em Dashboard e Vendas.
+- 63 testes locais e typecheck passaram. O primeiro CI sinalizou a tipagem de status HTTP; corrigida no SHA acima. [Novo CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47122287906) aprovado. Próximo: integrar e validar Grupo CPA, CPA e 3Z em sessão autenticada, com o mesmo período em Dashboard e Vendas.
 
 ## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
 
