@@ -633,29 +633,29 @@
 
 ### Entradas declaradas e roteiro de conferência
 
-A tabela compara o menu em `src/Layout.jsx` da referência Base44 `2d8afca3` e do SHA HML documentado `1936c057`. As rotas da HML incluem a normalização feita por `createPageUrl`. O roteiro descreve ações a conferir com login. Para cada linha, HD Externo registra perfil, Grupo/Empresa, flags, fonte efetiva, filtro e contagem. A prova de publicação do SHA de 30/11 continua pendente.
+A tabela compara os menus declarados na V22.1 publicada em 09/11 (`5f8083af`), na referência de 30/11 (`2d8afca3`) e no SHA histórico de HML `1936c057`. Os dois SHAs Base44 registram as mesmas páginas e diferem no menu apenas pela entrada Documentação e sua associação a Sistema. As rotas da HML incluem a normalização feita por `createPageUrl`. O HD Externo registra, com login, o SHA servido, perfil, Grupo/Empresa, flags, fonte efetiva, filtro e contagem para cada linha.
 
-| Seção | Entrada | Referência | HML | Conferência no clone |
-| --- | --- | --- | --- | --- |
-| Principal | Dashboard | `/Dashboard` | `/dashboard` | Abrir indicadores do período |
-| Principal | Dashboard Corporativo | Sem entrada declarada | `/dashboardcorporativo` | Abrir comparativo por Empresa autorizada |
-| Principal | Relatórios e Análises | `/Relatorios` | `/relatorios` | Abrir Vendas e comparar período e totais |
-| Principal | Agenda e Calendário | `/Agenda` | `/agenda` | Abrir agenda e conferir filtros |
-| Principal | CRM - Relacionamento | `/CRM` | `/crm` | Abrir relacionamento e histórico no escopo |
-| Principal | Hub de Atendimento | `/HubAtendimento` | `/hubatendimento` | Abrir fila humana e mensagem de teste |
-| Principal | Chatbot de Atendimento | Sem entrada declarada | `/chatbotatendimento` | Abrir conversa sintética no contexto da Empresa |
-| Cadastros | Cadastros Gerais | `/Cadastros` | `/cadastros` | Selecionar entidade e consultar somente após clique |
-| Operacional | Comercial e Vendas | `/Comercial` | `/comercial` | Abrir Comercial 360 e localizar o Pedido |
-| Operacional | Estoque e Almoxarifado | `/Estoque` | `/estoque` | Consultar saldo e movimentos da Empresa |
-| Operacional | Compras e Suprimentos | `/Compras` | `/compras` | Abrir compra e Fornecedor vinculado |
-| Operacional | Expedição e Logística | `/Expedicao` | `/expedicao` | Abrir Pedido e suas entregas |
-| Operacional | Produção e Manufatura | `/Producao` | `/producao` | Abrir ordem de produção e seu vínculo |
-| Administrativo | Financeiro e Contábil | `/Financeiro` | `/financeiro` | Consultar título e o histórico de baixas |
-| Administrativo | Recursos Humanos | `/RH` | `/rh` | Abrir a seção com perfil autorizado |
-| Administrativo | Fiscal e Tributário | `/Fiscal` | `/fiscal` | Conferir acesso com emissão desligada |
-| Administrativo | Gestão de Contratos | `/Contratos` | `/contratos` | Localizar contrato da Empresa |
-| Sistema | Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | `/administracaosistema?tab=integracoes` | Abrir a aba de integrações com perfil autorizado |
-| Sistema | Documentação | `/Documentacao` | Sem entrada declarada | Testar montagem das quatro abas e acesso Sistema/ver |
+| Seção | Entrada | V22.1 publicada (09/11) | Referência (30/11) | HML histórica | Conferência no clone |
+| --- | --- | --- | --- | --- | --- |
+| Principal | Dashboard | `/Dashboard` | `/Dashboard` | `/dashboard` | Abrir indicadores do período |
+| Principal | Dashboard Corporativo | Sem entrada declarada | Sem entrada declarada | `/dashboardcorporativo` | Abrir comparativo por Empresa autorizada |
+| Principal | Relatórios e Análises | `/Relatorios` | `/Relatorios` | `/relatorios` | Abrir Vendas e comparar período e totais |
+| Principal | Agenda e Calendário | `/Agenda` | `/Agenda` | `/agenda` | Abrir agenda e conferir filtros |
+| Principal | CRM - Relacionamento | `/CRM` | `/CRM` | `/crm` | Abrir relacionamento e histórico no escopo |
+| Principal | Hub de Atendimento | `/HubAtendimento` | `/HubAtendimento` | `/hubatendimento` | Abrir fila humana e mensagem de teste |
+| Principal | Chatbot de Atendimento | Sem entrada declarada | Sem entrada declarada | `/chatbotatendimento` | Abrir conversa sintética no contexto da Empresa |
+| Cadastros | Cadastros Gerais | `/Cadastros` | `/Cadastros` | `/cadastros` | Selecionar entidade e consultar somente após clique |
+| Operacional | Comercial e Vendas | `/Comercial` | `/Comercial` | `/comercial` | Abrir Comercial 360 e localizar o Pedido |
+| Operacional | Estoque e Almoxarifado | `/Estoque` | `/Estoque` | `/estoque` | Consultar saldo e movimentos da Empresa |
+| Operacional | Compras e Suprimentos | `/Compras` | `/Compras` | `/compras` | Abrir compra e Fornecedor vinculado |
+| Operacional | Expedição e Logística | `/Expedicao` | `/Expedicao` | `/expedicao` | Abrir Pedido e suas entregas |
+| Operacional | Produção e Manufatura | `/Producao` | `/Producao` | `/producao` | Abrir ordem de produção e seu vínculo |
+| Administrativo | Financeiro e Contábil | `/Financeiro` | `/Financeiro` | `/financeiro` | Consultar título e o histórico de baixas |
+| Administrativo | Recursos Humanos | `/RH` | `/RH` | `/rh` | Abrir a seção com perfil autorizado |
+| Administrativo | Fiscal e Tributário | `/Fiscal` | `/Fiscal` | `/fiscal` | Conferir acesso com emissão desligada |
+| Administrativo | Gestão de Contratos | `/Contratos` | `/Contratos` | `/contratos` | Localizar contrato da Empresa |
+| Sistema | Administração do Sistema | `/AdministracaoSistema?tab=integracoes` | `/AdministracaoSistema?tab=integracoes` | `/administracaosistema?tab=integracoes` | Abrir a aba de integrações com perfil autorizado |
+| Sistema | Documentação | Rota `/Documentacao` registrada, sem atalho no menu. Duas abas | `/Documentacao` no menu. Quatro abas | Página e menu ausentes no código | Testar montagem da rota com login e permissão Sistema/ver. Registrar abas e presença do atalho |
 
 - Nuvem corrigiu em branch própria o filtro do link para Relatórios, com contraprova versionada em `af1e300c`. Nove testes de KPIs aprovados. O filtro descarta datas inexistentes e preserva dias bissextos válidos. Recorte na [PR #629](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/629), aplicável sem conflito sobre `31b93194`. O [CI 46932483929](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932483929) passou no SHA `af1e300c`, incluindo PostgreSQL. Integrada em `513f1589`. A contraprova na base `b026217d` aceitou 2026-02-30 e falhou como esperado. No SHA composto, passaram os nove testes focados. Nuvem acompanha o [CI 46932943185](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46932943185) e confere manifesto e hashes do pacote desse SHA. Versão servida e aceite dependem do HD Externo.
 
