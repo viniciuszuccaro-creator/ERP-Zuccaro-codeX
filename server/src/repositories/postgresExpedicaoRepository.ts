@@ -4,6 +4,7 @@ import {
   sortedEntregasKey,
   sumQty,
   type Entrega,
+  type AllocatedPedidoItem,
   type EntregaCreate,
   type EntregaHistorico,
   type EntregaItem,
@@ -158,6 +159,16 @@ export class PostgresExpedicaoRepository implements ExpedicaoRepository {
     });
   }
 
+  async listAllocatedPedidoItems(scope: ExpedicaoScope, pedidoId: string, executor: DbQueryExecutor): Promise<AllocatedPedidoItem[]> {
+    const result = await executor.query<AllocatedPedidoItem>(
+      `SELECT i.produto_id, i.unidade_snapshot AS unidade_sigla, i.quantidade_pedida::text
+       FROM entrega_itens i JOIN entregas e ON (e.id,e.group_id,e.empresa_id)=(i.entrega_id,i.group_id,i.empresa_id)
+       WHERE e.group_id=$1 AND e.empresa_id=$2 AND e.pedido_id=$3 AND e.status <> 'CANCELADA'`,
+      [scope.groupId, scope.empresaId, pedidoId],
+    );
+    return result.rows;
+  }
+
   async getEntregaByPedido(scope: ExpedicaoScope, pedidoId: string, executor: DbQueryExecutor = this.db): Promise<Entrega | null> {
     const result = await executor.query<Row>(
       "SELECT * FROM entregas WHERE pedido_id=$1 AND group_id=$2 AND empresa_id=$3 AND status <> 'CANCELADA' ORDER BY created_at DESC LIMIT 1",
@@ -194,11 +205,11 @@ export class PostgresExpedicaoRepository implements ExpedicaoRepository {
 
   async createEntrega(scope: ExpedicaoScope, data: EntregaCreate, actorId: string, executor?: DbQueryExecutor): Promise<Entrega> {
     return this.run(executor, async (query) => {
-      if (data.idempotency_key) {
+      if (!data.fracionada && data.idempotency_key) {
         const existing = await this.getEntregaByIdempotency(scope, data.idempotency_key, query);
         if (existing) return existing;
       }
-      if (data.pedido_id) {
+      if (!data.fracionada && data.pedido_id) {
         const byPedido = await this.getEntregaByPedido(scope, data.pedido_id, query);
         if (byPedido) return byPedido;
       }
