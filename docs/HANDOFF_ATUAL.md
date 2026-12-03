@@ -2811,3 +2811,5 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - Nao repetir os seis titulos visiveis do Base44: `base44-export-20261127/receivables-center-and-plan-coverage.private.json` confirma ausencia dos tres vinculos no recorte. A copia isolada EMP05 tambem retornou zero linhas nas duas tabelas de rateio. Nao repetir nesse snapshot nem o ensaio tecnico da CPA ja registrado. Buscar export ou parametrizacao nativa que vincule a venda ao centro e a Empresa por ID. CC011 segue fora.
 
+- Cruzamento literal com o export de Produtos de Revenda: 1.459/1.473 saldos têm código com ocorrência única no legado; 14 sem correspondência. As quatro transferências EMP03 têm chave distinta e ambos os produtos existem no export, sem ambiguidade. Relatório nativo confirma datas válidas, quantidades positivas e códigos distintos entre entrada e saída. Os saldos incluem 407 conflitos na origem e 45 ocorrências duplicadas sinalizadas, além do bloqueio comum de Empresa. O mapa de identidades de Empresas tem zero contextos confirmados; esses resultados não comprovam Empresa, unidade ou ID no destino. Zero novos aptos.
+
