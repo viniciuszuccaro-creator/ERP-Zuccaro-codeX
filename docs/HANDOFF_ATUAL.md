@@ -1,3 +1,7 @@
+## Cadastros — diagnóstico de timeout no CI (03/12/2026)
+
+- Nuvem: os runs `47158870378` e `47159116477` pararam no navegador. Na branch `codex/cadastros-chrome-diagnostico`, `33a5b34a` separa saída prematura, navegação e pedido do bundle no diagnóstico, aumenta a janela externa do Chrome e mantém a espera e as asserções internas do cenário. Chromium local passou com zero leituras antes do clique. A contraprova com processo de teste encerrado antes da navegação reportou saída do browser imediatamente. O teste isolado de Cadastros passou no [CI 47161027065](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47161027065). Restante do CI em andamento na última consulta. Próxima ação da Nuvem: conferir conclusão e revisar integração.
+
 ## Proteção externa — dois backups históricos arquivados (03/12/2026)
 
 - HD Externo copiou `d9a83aff` e `1e3ff97a` com seus recibos, 95.580.160 bytes em dois tars. Ambos foram relidos pelo HD e conferidos por tamanho e SHA-256 nos dois lados; recibos anteriores indicam restauração aprovada. `d48a6e70` já tinha cópia externa verificada. Nenhum ACK de retenção ou exclusão foi executado.
