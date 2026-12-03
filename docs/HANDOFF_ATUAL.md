@@ -1,3 +1,9 @@
+## Vendas — pacote conjunto pronto para ensaio no HD (03/12/2026)
+
+- Nuvem: composição `77403099` sobre `683e42f8`, com as correções das PRs #635 e #636. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47177385261) aprovado. API e web com o mesmo SHA, 2.240 arquivos relidos, smoke HTTP 200 sem banco para API e web. Tar `erp-zuccaro-77403099-vendas-centavos-atalho-clone.tar.gz`, SHA-256 `fc341c155ceb5bf9fcedaa40705d1f8c0c2c6b81ceda184d6dab8fbf0bf76f93`, na área privada de downloads da Nuvem, marcado `UNPUBLISHED_VALIDATION`.
+- HD Externo: recuperar o acesso ao convidado Ubuntu e confirmar o encerramento do ensaio anterior. Depois, conferir o SHA do tar efetivamente recebido no D: e repetir o atalho Grupo → CPA → 3Z → Grupo, conferindo o ticket de R$ 150,13 e a recuperação depois de eventual 429. O recebimento e o aceite ainda estão pendentes.
+- Verificação independente da Nuvem na mesma composição: 23 testes sintéticos de backup, integridade do inventário e retomada do staging passaram. A prova mantém os controles do procedimento vigente. A carga de Clientes aguarda o backup fresco restaurado e a decisão específica de escrita.
+
 ## Dashboard e Vendas — troca global e atalho verificados (03/12/2026)
 
 - HD Externo, Chrome Windows com login sintético no clone `3d22ade2`. No seletor global, Grupo → CPA → 3Z; o botão Relatórios do Dashboard abriu Vendas e preservou escopo, período (01–16/12/2032, fim exclusivo) e exclusão de cancelados. Par Dashboard/Vendas retornou HTTP 200 em cada contexto: Grupo 2 pedidos, total `300.250000`, ticket `150.125000`; CPA 1, `200.125000`; 3Z 1, `100.125000`.
