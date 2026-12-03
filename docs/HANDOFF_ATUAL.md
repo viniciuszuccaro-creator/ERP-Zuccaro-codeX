@@ -6,7 +6,7 @@
 
 ## Legado — prova PostgreSQL de 5.001 Clientes (03/12/2026)
 
-- **Nuvem:** publicou o teste `756bcd4f` na branch `codex/clientes-prova-escala-5001`, sobre `9112ede8`. O ensaio sintético exercita aplicação de 11 lotes (dez de 500 e um de 1), IDs distintos, repetição sem novas inclusões e reversão por lote. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47099817612) iniciado. A evidência de aplicação anterior permanece em 1.001 Clientes até o resultado PostgreSQL deste ensaio.
+- **Nuvem:** publicou o teste `756bcd4f` na branch `codex/clientes-prova-escala-5001`, sobre `9112ede8`. O ensaio sintético exercita aplicação de 11 lotes (dez de 500 e um de 1), IDs distintos, repetição sem novas inclusões e reversão por lote. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47099817612) aprovado. O [job PostgreSQL](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47099817612/job/144230308048) confirmou 5.001 IDs distintos, zero inclusões na repetição e zero registros ativos após reversão dos 11 lotes. Próximo Nuvem: integrar a prova e revalidar o SHA resultante. Job de pacote HML pulado na branch de teste.
 - **HD Externo:** mantém como próximo marco o recibo privado por Empresa, origem, chave, contagem e destino. O ensaio reutiliza o importador e não autoriza carga real.
 
 ## Comercial 360 e integridade do pacote — 03/12/2026

@@ -1,3 +1,7 @@
+## Legado — Clientes em escala sintética (03/12/2026)
+
+- O CI de `756bcd4f` confirmou no PostgreSQL 5.001 Clientes sintéticos em 11 lotes, sem duplicação na repetição e sem registros ativos ao final da reversão. Nuvem mantém a prova na branch de teste. A carga real depende da conciliação e da confirmação do destino pelo HD Externo. [Evidência e retomada](docs/HANDOFF_ATUAL.md).
+
 ## Legado privado — faixa de 32 a 256 MiB concluída (03/12/2026)
 
 - Responsável: executor HD Externo. Base de execução: `864f4d4e`. Faixa completa: 48 caminhos, 22 reaproveitados por SHA-256 e 26 atendidos por 24 objetos únicos enviados em duas remessas (2.532.208.008 bytes físicos). Nesta retomada: 15 caminhos, 13 objetos, 2.035.404.168 bytes. Tamanho e SHA-256 relidos na VPS; zero pendentes na faixa. Recibo no HD e na área privada.
