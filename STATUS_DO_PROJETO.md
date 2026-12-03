@@ -1,3 +1,9 @@
+## Dashboard — pacote aa6315ec recebido no HD e na VPS privada (03/12/2026)
+
+- Responsável: HD Externo. Artefato GitHub `15732159376`, run `47125875959`, cinco jobs concluídos com sucesso. ZIP 4.483.837 bytes, SHA `c3993995`, conferido no D:. Tar 4.151.403 bytes, SHA `1f8dc29f`, conferido no HD e na entrada privada da VPS; 2.240 arquivos validados por tamanho e SHA-256. Manifestos e marcador web apontam `aa6315ec66f9475ac26c51983fa76d4d6f6ea986`.
+- Smoke isolado, sem rede externa, banco ou credencial: API health/meta, marcador web e HTML retornaram 200; API e web informaram o mesmo SHA. Container removido. Ausente marcador de leitura de Fornecedores. A composição não substitui o clone de Expedição `56bd6690`, cujo ZIP não foi localizado.
+- Próximo: aceite autenticado do Dashboard/Relatórios no clone, com Grupo CPA, filtros CPA/3Z, números positivos, virada do mês e cancelados. Smoke não é aceite nem autorização de publicação. HML e operacional não alterados.
+
 ## Legado — reativação com duas colunas comprovada em clone (03/12/2026)
 
 - Responsável: HD Externo, base `4a268061`. Backup `15d69ea3`, coorte `93a8f8dc` e executor de clone `9cd9b43a`. Variante isolada do repositório compilado `90f0d55a` substitui apenas a escrita de status/ativo pela SQL de duas colunas, sob papel restrito aos 1.500 IDs. A variante não altera o checkout de IE, o runtime servido nem os guards da integração.
