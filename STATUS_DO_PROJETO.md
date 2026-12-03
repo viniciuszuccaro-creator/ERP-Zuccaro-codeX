@@ -1,3 +1,9 @@
+## Legado — preços confrontados com Produtos do clone (03/12/2026)
+
+- Responsável: HD Externo, base `f111f061`. Leitura no PostgreSQL 17 descartável, sem rede, backup pós-contatos `15d69ea3` conferido por SHA-256. Cruzamento de 5.162 itens e 1.040 materiais: 273 códigos coincidem de forma única com Produtos ativos no Grupo; todos são de origem Base44 e sem Empresa proprietária. Desses, 235 Produtos/1.174 itens também têm sigla igual na unidade oficial ativa; 38/190 não comprovaram unidade. Outros 767 materiais/3.798 itens sem código literal no destino.
+- Coincidência de código/unidade não confirma identidade entre fontes SQL e Base44. Nos seis cabeçalhos, vigência bruta ordenada; nos itens, datas de promoção nulas (4.502) ou pares zero (660). Sem conversão presumida, sem derivar preço vigente. Recibo privado agregado de vigências `8f356080`; clone removido.
+- Próximo: buscar o mapa oficial SQL–Base44 para os 235 candidatos, e comprovar Empresa, vigência e situação antes de ensaiar. Nenhum item apto confirmado. Sem carga, deploy ou alteração operacional.
+
 ## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
 
 - Responsável: HD Externo, base `794f3d4a`. Cinco arquivos acima de 256 MiB fora dos MDF/LDF, 3.818.421.805 bytes. Três pacotes de transporte de EMP01, EMP03 e Auditoria (1.975.294.213 bytes lógicos) permanecem arquivados no HD; o recibo de limpeza documenta bytes efetivamente liberados distintos. ISO e pg.zip são ferramentas. Nenhum dos cinco é insumo necessário comprovado para retransmissão nesta rodada. Folga VPS: 23.388.942.336 bytes.
