@@ -1,3 +1,8 @@
+## Dashboard Corporativo — cartões com resumo oficial (03/12/2026)
+
+- **Nuvem:** `a3cc6988` na branch `codex/corporativo-resumo-oficial` compõe o intervalo explícito com os cartões de valor, quantidade e ticket. Modo HTTP usa sessão alinhada, limites civis, exclusão de cancelados e a linha autorizada da Empresa no resumo do Grupo. Zero, restrição, indisponibilidade e carregamento exibem estados distintos. Séries e comparativos legados preservados até haver agregação equivalente.
+- 63 testes locais e typecheck passaram. O primeiro CI sinalizou a tipagem de status HTTP; corrigida no SHA acima. [Novo CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47122287906) iniciado. Próximo: verificar o CI, integrar e validar Grupo CPA, CPA e 3Z em sessão autenticada, com o mesmo período em Dashboard e Vendas.
+
 ## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
 
 - Responsável: HD Externo, base `794f3d4a`. Cinco arquivos acima de 256 MiB fora dos MDF/LDF, 3.818.421.805 bytes. Três pacotes de transporte de EMP01, EMP03 e Auditoria (1.975.294.213 bytes lógicos) permanecem arquivados no HD; o recibo de limpeza documenta bytes efetivamente liberados distintos. ISO e pg.zip são ferramentas. Nenhum dos cinco é insumo necessário comprovado para retransmissão nesta rodada. Folga VPS: 23.388.942.336 bytes.
