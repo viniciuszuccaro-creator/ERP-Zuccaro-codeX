@@ -1,3 +1,9 @@
+## Legado — saldo de contatos fora do lote anterior (03/12/2026)
+
+- Responsável: HD Externo, base `c2593855`. Export e pacote anterior conferidos por SHA-256; 17.722 campos brutos de 7.308 códigos cruzados em PostgreSQL 17 descartável, sem rede, backup `d48a6e70`, somente leitura e schema explícito. Por identidade exata: 332 campos/102 mestres ativos, 3.795/1.500 inativos e 13.595/5.706 sem mestre exato.
+- Dos 5.706 códigos, 5.422 (13.096 campos) coincidem por código com candidatos da fila de origem registrada `LEGACY_TID_EXETPS`, sob identificador de origem diferente do lote de contatos. Isso não os torna mestres nem comprova equivalência de origem. Restam 284 códigos (499 campos) sem candidato na comparação. Inativos e fila preservados.
+- Nos mestres ativos: 326 canais têm chave existente e não devem ser reaplicados; dois falharam no schema. Quatro passaram (três telefones e um e-mail), todos com contatos SQL NULL no backup. Próximo: ensaiar esses quatro com o adaptador canônico, CAS de NULL, preservação de escalares, repetição e reversão. NULL representa desconhecido, não lista vazia. Nenhuma carga, alteração de acesso ou deploy.
+
 ## Legado — validação canônica dos 197 canais (03/12/2026)
 
 - Responsável: HD Externo, base `0207e3ff`. O schema `clienteContatoSchema` vigente foi executado sobre os candidatos do inventário `3e62161b`, após conferir os hashes da fonte e do pacote anterior. Dois controles sintéticos confirmaram que o schema aceita um telefone de teste e rejeita um e-mail malformado.
