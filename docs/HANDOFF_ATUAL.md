@@ -1,3 +1,8 @@
+## HD Externo — restauração reproduzida em banco vazio (03/12/2026)
+
+- HD Externo restaurou `15d69ea3` em outro banco vazio no cluster descartável PostgreSQL 16.15, com os papéis já restaurados no cluster, socket privado, template0, UTF8, locale libc `en_US.utf8` e sessão UTC. `pg_restore --single-transaction --exit-on-error` passou e as 38 provas de contagem e hash corresponderam integralmente usando a ordenação padrão do banco. PostgreSQL desligado.
+- Próximo HD Externo/Nuvem: fechar o procedimento de geração externa a partir de um snapshot fresco e identidade fixada da HML, com recibo e proteção externa. A prova acima é do backup existente e não libera carga. Os pacotes `77403099` e `56bd6690` seguem ausentes da entrada consultada da VPS e do D:. Nenhuma alteração na HML ou no operacional.
+
 ## HD Externo — 38 provas da restauração conferidas (03/12/2026)
 
 - No clone PostgreSQL 16.15 do backup `15d69ea3`, o dump declarou collation libc `en_US.utf8`; o banco de ensaio tinha `C.UTF-8`. Em `entity_code_sequences`, as 9 linhas e o hash corresponderam ao recibo com ordenação explícita `en_US.utf8` e sessão UTC. A mesma ordenação em America/Sao_Paulo não reproduziu o hash.

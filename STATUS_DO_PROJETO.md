@@ -1,3 +1,7 @@
+## Backup HML — restauração reproduzida em banco vazio (03/12/2026)
+
+- `15d69ea3`: banco novo no clone com `en_US.utf8` e UTC, restauração concluída e 38 provas sem divergências. Falta fechar a geração externa fresca; sem carga nem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — contraprova das 38 tabelas (03/12/2026)
 
 - `15d69ea3`: no clone externo, `en_US.utf8` e UTC reproduziram as 38 provas do recibo, sem divergências. PostgreSQL desligado. Próximo: incorporar a configuração ao procedimento validado de proteção fresca; sem alteração na HML. [Detalhes](docs/HANDOFF_ATUAL.md).
