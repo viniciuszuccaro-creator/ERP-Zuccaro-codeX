@@ -9,6 +9,8 @@
 
 ## Versão geral — verificação dos gates de pacote (03/12/2026)
 
+- **CI concluído:** `c0cca01f` passou em frontend, backend/PostgreSQL, A1 e Comercial–Expedição ([run 47144296692](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47144296692)). A etapa de build do pacote foi pulada por ser um commit documental. A integração ainda usa o código de runtime de `5244d0cc`. O ensaio desse binário e o aceite autenticado de Vendas são os próximos recibos do HD Externo.
+
 - Nuvem, integração `a23a7b19`: passaram 22 testes de empacotamento e bootstrap, incluindo manifesto, dependências exatas, identidade do destino e marcador de Fornecedores ligado ao SHA. O validador aceita o HEAD verificado e recusa reempacotar `3d22ade2` e `5244d0cc` como ancestrais da integração vigente. Os artefatos já gerados continuam sendo os artefatos exatos para os respectivos ensaios de clone. Nenhum dos dois commits solicita o marcador oficial de Fornecedores.
 - HD Externo conclui os ensaios dos artefatos recebidos. Com o recibo autenticado de Vendas, Nuvem fixa uma nova composição, confirma o modo de Fornecedores previsto, executa CI no mesmo SHA e verifica manifesto e checksum. HD Externo registra instalação, SHA servido e aceite funcional em HML. A carga de Clientes segue decisão própria após ensaio do binário oficial.
 
