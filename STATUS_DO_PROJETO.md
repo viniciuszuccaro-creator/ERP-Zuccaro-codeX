@@ -1,3 +1,7 @@
+## Dashboard — contraprova autenticada no clone (03/12/2026)
+
+- `3d22ade2`: Grupo CPA → CPA → 3Z → Grupo CPA passou com HTTP 200 em Dashboard e Vendas. O 429 não reapareceu; a diferença de casas decimais do ticket permanece. Clone limpo, sem deploy. Próximo: receber `77403099` e `56bd6690` e validar os SHAs exatos. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## HD Externo — VM reconectada por SSH (03/12/2026)
 
 - D: passou em dois arquivos de controle e o overlay passou na verificação somente leitura. SSH local funcional, sessão sintética removida e oito pedidos de teste preservados. Próximo: receber e conferir `77403099` e `56bd6690` antes do ensaio. [Detalhes](docs/HANDOFF_ATUAL.md).

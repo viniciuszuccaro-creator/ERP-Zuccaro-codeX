@@ -1,3 +1,9 @@
+## HD Externo — contraprova de Dashboard e Vendas em clone (03/12/2026)
+
+- Responsável: HD Externo. No clone `3d22ade2`, o Chrome autenticado percorreu Grupo CPA → CPA → 3Z → Grupo CPA. Dashboard → Vendas preservou o período, o escopo e a exclusão de cancelados. Todas as consultas do percurso retornaram HTTP 200; o 429 anterior não foi reproduzido. Isso não comprova recuperação após um 429. Nenhum limite foi alterado.
+- API: Grupo 2 pedidos, total 300,250 e ticket 150,125; CPA 1/200,125/200,125; 3Z 1/100,125/100,125. Continua a diferença de apresentação do ticket (2 casas no Dashboard, 3 em Vendas). Sessão sintética removida e PostgreSQL privado encerrado.
+- Próximo: Nuvem valida a formatação e entrega os pacotes `77403099` e `56bd6690` pelo canal privado; HD Externo confere os hashes e ensaia os SHAs exatos. Nenhuma alteração na HML ou no operacional.
+
 ## HD Externo — executor local reconectado (03/12/2026)
 
 - Após autorização do proprietário, a conferência encontrou a VM anterior já encerrada e as portas livres. D: passou no SHA-256 de dois arquivos de controle de 4,49 MB e 48,14 MB. `qemu-img check` somente leitura passou no overlay, sem novos eventos disk/153 ou UASPStor/129 durante a prova. Erros anteriores justificam acompanhar o HD; isto não é certificação integral do dispositivo.
