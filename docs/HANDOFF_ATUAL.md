@@ -1,3 +1,10 @@
+## Próxima candidata geral — conferência de composição (03/12/2026)
+
+- **Nuvem, pacote de `738eb0fd`:** a [segunda tentativa do job](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47104061193/job/144249638370) falhou com `PUBLISHED_CLEAN_CHECKOUT_REQUIRED`. Entre aquele SHA e `f73b4f1b`, mudou também o mapa canônico do legado, fora dos dois arquivos aceitos pelo empacotador para empacotar um ancestral. A nova candidata deve partir da integração corrente e usar o fluxo publicado, com marcador de Fornecedores em leitura.
+- **Nuvem, Expedição:** compôs a PR #625 `574771aa` sobre `f73b4f1b` sem conflito, árvore local `f614158d8ba514786600159253cc67cd1d9c7ac9`. Onze testes focados passaram, incluindo duas entregas por pedido, saldo, repetição e isolamento por Empresa. O recorte ainda está fora da integração publicada. Próximo: combinar com o aceite autenticado de Cadastros e o ensaio de entregas fracionadas, então publicar o SHA exato para CI e pacote.
+- **V22/Atendimento:** revalidação estática em `f73b4f1b` encontrou Hub e Chatbot registrados e Documentação ausente. A referência `2d8afca3` registra Documentação e Hub. Treze testes locais passaram para acesso pelo menu, RBAC, encaminhamento e ciclo de vida. Preservar os atalhos e confirmar Documentação com sessão autorizada antes de qualquer consolidação.
+- **HD Externo:** segue pendente o recibo do serviço canônico com alvo do manifesto no clone restaurado, além da validação autenticada de Cadastros. Nenhuma carga ou instalação em HML executada.
+
 ## Legado — serviço e retomada dos quatro canais (03/12/2026)
 
 - Responsável: HD Externo, base `ceb80fb3`. Vinte testes canônicos de contatos passaram em PGlite. Em fixture descartável, os quatro canais do pacote privado `676870ba` seguiram pelo serviço e repositórios oficiais, com papel restrito da fixture, RBAC e auditoria. IDs de cliente, Grupo e ator da fixture são sintéticos.
