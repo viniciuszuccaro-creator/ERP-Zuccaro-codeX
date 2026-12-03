@@ -1,3 +1,7 @@
+## Cadastros e Vendas — atualização Nuvem (03/12/2026)
+
+- Teste isolado de Cadastros integrado em `fb1d2e50`, com CI aprovado. Cartões de Vendas com resumo oficial aprovados em `6a409674`, branch de revisão. [Evidências e próximos passos](docs/HANDOFF_ATUAL.md).
+
 ## Legado — evidência de boleto nos títulos sem baixa (03/12/2026)
 
 - Responsável: HD Externo, base `8ba484f9`. EXETPS e EMP03 READ_ONLY em leitor sem rede. Dos 7.130 títulos sem baixa, 1.164 têm número bancário numérico positivo e cadastro único de banco; 1.162 correspondem a cinco códigos com histórico de homologação de boleto. Outros dois títulos com número positivo não têm cadastro bancário correspondente.

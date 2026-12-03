@@ -1,3 +1,8 @@
+## CI de Cadastros e resumo oficial de Vendas (03/12/2026)
+
+- **Nuvem:** `fb1d2e50` integrou o ensaio isolado de Cadastros. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47129431215) integralmente aprovado na primeira execução, com pacote API/web verificado pelo job. Artefato `15734928403`; SHA-256 do ZIP externo `ba51653104ebb5c5f3ac0d2c6fdffeba8b458888feb89455726a3d639106b7ff`. Mudança só no workflow. Nenhum SHA servido ou aceite funcional novo.
+- **Nuvem:** `6a409674`, branch `codex/vendas-cartoes-resumo-oficial`, liga valor, quantidade e ticket de Vendas ao resumo oficial em HTTP para período sem filtro de status. Filtro legado de status, gráficos e exports seguem no fluxo existente; a exclusão local trata as grafias de cancelado de forma uniforme. 35 testes locais, typecheck e [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47129781837) passaram. Próximo: integrar e comparar com o Corporativo no mesmo escopo, período e regra de cancelamento pelo clone autenticado.
+
 ## Legado — evidência de boleto nos títulos sem baixa (03/12/2026)
 
 - Responsável: HD Externo, base `8ba484f9`. EXETPS e EMP03 READ_ONLY em leitor sem rede. Dos 7.130 títulos sem baixa, 1.164 têm número bancário numérico positivo e cadastro único de banco; 1.162 correspondem a cinco códigos com histórico de homologação de boleto. Outros dois títulos com número positivo não têm cadastro bancário correspondente.
