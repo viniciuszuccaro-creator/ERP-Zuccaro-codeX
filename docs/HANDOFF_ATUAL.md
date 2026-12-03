@@ -1,3 +1,8 @@
+## Legado — repetição do complemento de contatos (03/12/2026)
+
+- **Nuvem:** reproduziu um falso conflito em que a repetição de um canal idêntico com novo lote comparava a procedência original com o lote novo. Correção `52020208` preserva o lote original; edição manual posterior ainda produz conflito e é preservada. A regressão falhou antes da correção e os 20 testes focados passaram depois em PGlite sintético. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47102910763) iniciado na branch de revisão.
+- **HD Externo:** comparar as chaves nativas do recibo `e4b5c762` com os IDs e canais já conciliados no destino, por Grupo e vínculo de Empresa. Entregar somente a contagem sanitizada de já existentes, elegíveis, ambíguos e pendentes. Nenhum manifesto real preparado a partir da contagem isolada da origem.
+
 ## Legado — cobertura das chaves nativas na EXETPS (03/12/2026)
 
 - Responsável: HD Externo, base `63a12a73`. Leitor descartável existente, sem rede ou portas, com 3 GiB e 0,65 CPU. Nove bases abriram `READ_ONLY`; leitor desligado ao fim. Sem restaurar novamente, copiar pares brutos ou consultar HML.
