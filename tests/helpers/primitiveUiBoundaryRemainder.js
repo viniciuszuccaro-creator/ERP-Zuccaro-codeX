@@ -145,6 +145,18 @@ const corporateCountEdits = [
 ];
 
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx') {
+    const orderValueLabels = [
+      ['font-medium">Valor dos pedidos</p>', 'font-medium">Faturamento Total</p>'],
+      ['\n                    Valor dos pedidos por empresa\n', '\n                    Faturamento por Empresa\n'],
+      ['Distribuição do valor dos pedidos (%)', 'Distribuição de Faturamento (%)'],
+      ['text-slate-500">Valor dos pedidos</p>', 'text-slate-500">Faturamento</p>'],
+    ];
+    for (const [after, before] of orderValueLabels) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate order value label required');
+      source = source.replace(after, () => before);
+    }
+  }
   if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('carregandoTotalProdutos')) {
     for (const [after, before] of corporateCountEdits) {
       if (source.split(after).length !== 2) throw new Error('Exact corporate count edit required');

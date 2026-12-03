@@ -209,7 +209,7 @@ export default function DashboardCorporativo() {
   const ticketMedio = totalPedidos > 0 ? totalVendas / totalPedidos : 0;
   const totalEmpresas = empresasDoGrupo.length;
 
-  // Faturamento por Empresa
+  // Valor dos pedidos por empresa
   const faturamentoPorEmpresa = {};
   pedidosFiltrados.forEach(p => {
     const empresaNome = empresasDoGrupo.find(e => e.id === p.empresa_id)?.nome_fantasia || 'Outros';
@@ -401,7 +401,7 @@ export default function DashboardCorporativo() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-blue-700 font-medium">Faturamento Total</p>
+                      <p className="text-sm text-blue-700 font-medium">Valor dos pedidos</p>
                       <p className="text-3xl font-bold text-blue-900 mt-2">
                         R$ {totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                       </p>
@@ -464,12 +464,12 @@ export default function DashboardCorporativo() {
 
             {/* Gráficos */}
             <div className="grid lg:grid-cols-2 gap-6">
-              {/* Faturamento por Empresa */}
+              {/* Valor dos pedidos por empresa */}
               <Card className="border-0 shadow-md">
                 <CardHeader className="bg-slate-50 border-b">
                   <CardTitle className="text-base flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-blue-600" />
-                    Faturamento por Empresa
+                    Valor dos pedidos por empresa
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
@@ -512,7 +512,7 @@ export default function DashboardCorporativo() {
               <CardHeader className="bg-slate-50 border-b">
                 <CardTitle className="text-base flex items-center gap-2">
                   <Package className="w-5 h-5 text-purple-600" />
-                  Distribuição de Faturamento (%)
+                  Distribuição do valor dos pedidos (%)
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
@@ -565,7 +565,7 @@ export default function DashboardCorporativo() {
                         </div>
                         <div className="grid grid-cols-3 gap-4 mt-2">
                           <div>
-                            <p className="text-xs text-slate-500">Faturamento</p>
+                            <p className="text-xs text-slate-500">Valor dos pedidos</p>
                             <p className="font-bold text-blue-600">
                               R$ {empresa.faturamento.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
                             </p>
