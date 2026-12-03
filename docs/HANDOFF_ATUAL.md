@@ -1,3 +1,9 @@
+## HD Externo — 38 provas da restauração conferidas (03/12/2026)
+
+- No clone PostgreSQL 16.15 do backup `15d69ea3`, o dump declarou collation libc `en_US.utf8`; o banco de ensaio tinha `C.UTF-8`. Em `entity_code_sequences`, as 9 linhas e o hash corresponderam ao recibo com ordenação explícita `en_US.utf8` e sessão UTC. A mesma ordenação em America/Sao_Paulo não reproduziu o hash.
+- Contraprova integral com a configuração de leitura acima: 38 tabelas conferidas, zero divergência de contagem ou hash. No catálogo restaurado: 19 tabelas com ACL explícita, 38 com RLS habilitada e 38 com RLS forçada. PostgreSQL desligado. A prova não equivale a auditar todas as permissões efetivas de cada papel.
+- Próximo: incorporar locale/fuso e validação de identidade ao procedimento externo, reproduzir desde banco novo com o locale de origem e validar a proteção fresca antes de qualquer carga. A prova vale para o backup existente; HML e operacional não foram acessados nesta restauração.
+
 ## HD Externo — restauração externa do 15d69ea3 (03/12/2026)
 
 - HD Externo reconferiu o tar de 48.138.240 bytes entre D: e VM e leu integralmente o dump com `pg_restore` 16.15. Em novo cluster privado via socket, restaurou os papéis globais e o dump com ACLs e `--single-transaction --exit-on-error`; a lista de tabelas coincidiu com o recibo original.

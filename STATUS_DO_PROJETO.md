@@ -1,3 +1,7 @@
+## Backup HML — contraprova das 38 tabelas (03/12/2026)
+
+- `15d69ea3`: no clone externo, `en_US.utf8` e UTC reproduziram as 38 provas do recibo, sem divergências. PostgreSQL desligado. Próximo: incorporar a configuração ao procedimento validado de proteção fresca; sem alteração na HML. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — teste de restauração externa (03/12/2026)
 
 - `15d69ea3`: papéis e dump restaurados no clone privado, mas a prova de conteúdo de `entity_code_sequences` divergiu. Ensaio não aprovado; PostgreSQL desligado. Próximo: isolar a causa e repetir a comparação integral. [Detalhes](docs/HANDOFF_ATUAL.md).
