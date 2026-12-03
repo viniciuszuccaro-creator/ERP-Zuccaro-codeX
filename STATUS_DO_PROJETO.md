@@ -1,3 +1,9 @@
+## Legado — backup pós-carga dos quatro canais (03/12/2026)
+
+- Responsável: HD Externo, base `1ff2e82f`. Backup `hml-20261203T135223Z-15d69ea3`, 48.138.240 bytes, SHA-256 `a978fe38b9dcc1d55e78173d38926631553c88336286b15849b6641f9963f393`. Restauração canônica conferiu 38 tabelas. Tar e recibo copiados ao HD; releitura externa conferiu tamanho e SHA-256. Backups anteriores preservados; papel temporário do lote confirmado NOLOGIN sem credencial antes do backup.
+- Baixas históricas #626: manifesto privado `e9af1359` relido e SHA integral do delta verificado no tar existente, pela concatenação binária base/destino/abertura/fechamento: `20f7f96ff4ee8536602a74fc285d1abd50f3ca12c68011d12db3f053086e41ed`. As quatro SQLs correspondem ao Git de `7b7e850c` após normalizar CRLF para LF; a conferência do delta usa os bytes originais, sem conversão.
+- Próximo: repetir a prévia canônica das 10.104 baixas em leitura com o papel efetivo e o pin atual; só então trazer a decisão específica de escrita. Sem reaplicar contatos, carregar baixas, publicar ou alterar o operacional.
+
 ## Legado — quatro canais aplicados e conciliados na HML (03/12/2026)
 
 - Responsável: HD Externo, base `8be4d1a9`. Autorização do proprietário para `676870ba` / `0b3c7ecf` / `8c2c6841` somente na HML. Backup restaurado `d48a6e70` com SHA externo igual e 38/38 provas de tabela iguais ao estado anterior da HML. Alvo, Grupo, origem, código e fingerprint conferidos antes de escrever.
