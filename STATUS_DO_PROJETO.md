@@ -1,3 +1,7 @@
+## Legado — preservação de procedência na repetição (03/12/2026)
+
+- Nuvem integrou a correção do mapeador em `738eb0fd`. As quatro suítes do CI passaram. O job de empacotamento foi cancelado pelo GitHub por concorrência. O próximo ensaio de dados reais é no clone restaurado, com o serviço oficial, papel restrito e manifesto vinculado ao alvo, sob responsabilidade do HD Externo. [Evidência](docs/HANDOFF_ATUAL.md).
+
 ## Legado — serviço e retomada dos quatro canais (03/12/2026)
 
 - Responsável: HD Externo, base `ceb80fb3`. Vinte testes canônicos de contatos passaram em PGlite. Em fixture descartável, os quatro canais do pacote privado `676870ba` seguiram pelo serviço e repositórios oficiais, com papel restrito da fixture, RBAC e auditoria. IDs de cliente, Grupo e ator da fixture são sintéticos.
