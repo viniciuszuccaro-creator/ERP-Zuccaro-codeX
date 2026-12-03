@@ -2820,3 +2820,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - Contraprova dos relatórios nativos: `TransferenciaEstoque` da EMP03 tem quatro linhas, nenhuma coluna de Empresa ou escopo e zero FKs em ambas as direções. As quatro linhas têm lote de entrada, lote de saída e retorno vazios. `TransferenciaEstoqueAnexos` tem zero linhas. O nome da base não comprova o estabelecimento. Próxima fonte necessária: documento ou export nativo que relacione `NUMEROTI` ao estabelecimento, ou regra oficial que prove a propriedade da base no período. Manter os quatro eventos em quarentena.
 
+## HD Externo — reprodução exata do pacote da PR #626 (03/12/2026)
+
+- O Git do Windows tinha conversão CRLF ativa, o que alterou os oito membros do tar de ensaio de `7b7e850c`. Com `git -c core.autocrlf=false archive` apenas nessa execução, os oito membros coincidiram com os blobs e o tar reproduziu `c818613ae76515373f790e32d6f6e20e3149e538f8707b4ef1b06026cdf4deb7`. Nenhuma configuração persistente mudou.
+- A prova resolve a divergência de empacotamento, não o hash do delta renderizado para o destino. Próximo: conferir esse hash integral e a proteção fresca antes da decisão específica das 10.104 baixas históricas. Nenhuma carga, alteração de acesso, saldo ou pagamento; HML e operacional intocados.
+
