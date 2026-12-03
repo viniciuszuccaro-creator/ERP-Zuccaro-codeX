@@ -1,3 +1,7 @@
+## Backup — proteção histórica no HD (03/12/2026)
+
+- Dois tars históricos e recibos (95.580.160 bytes em tars) verificados no HD. Nenhuma retirada na VPS; o gate de backup fresco continua pendente. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — prévia HML revalidada (03/12/2026)
 
 - 1.500 de 1.500 fingerprints no destino, zero escrita. Cadastro de Clientes sem atualizações após `15d69ea3`; equivalência integral do backup ainda não comprovada. Faltam 1.351.083.078 bytes para o guard de restauração da VPS. Próximo: margem técnica, proteção atual e decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).

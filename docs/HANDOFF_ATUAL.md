@@ -1,3 +1,8 @@
+## Proteção externa — dois backups históricos arquivados (03/12/2026)
+
+- HD Externo copiou `d9a83aff` e `1e3ff97a` com seus recibos, 95.580.160 bytes em dois tars. Ambos foram relidos pelo HD e conferidos por tamanho e SHA-256 nos dois lados; recibos anteriores indicam restauração aprovada. `d48a6e70` já tinha cópia externa verificada. Nenhum ACK de retenção ou exclusão foi executado.
+- VPS e Docker usam o mesmo filesystem; a proteção desses históricos não recuperou espaço nem substitui backup fresco. Próximo HD Externo: recuperar a margem com itens comprovados fora de uso ou validar o procedimento de restauração em executor externo. Sem deploy ou escrita em HML; operacional preservado.
+
 ## Clientes — gate de backup medido na HML (03/12/2026)
 
 - HD Externo identificou par EXETPS de 1.022.492.672 bytes, com duas cópias de hash equivalente no HD. As consultas não mostraram montagem, arquivo aberto ou referência em scripts/tarefas. O par identificado como original permanece preservado. Mesmo seu tamanho integral deixaria um déficit de 328.590.406 bytes. HD Externo procura espaço fora dos pares legados e verifica a viabilidade de restauração em executor externo sob os controles vigentes.
