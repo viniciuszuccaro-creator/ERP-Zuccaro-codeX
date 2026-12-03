@@ -1,3 +1,9 @@
+## Legado — conferência de 197 canais no backup restaurado (03/12/2026)
+
+- Responsável: HD Externo, base `914da896`. Backup `d48a6e70` confirmado por SHA-256. Tabela canônica de Clientes restaurada em PostgreSQL 17 descartável, em memória, sem rede e com o tar somente leitura. Consulta UTF-8 em transação READ ONLY, sem fallback para public. Clone removido ao encerrar. Esta prova não ensaia ACL ou escrita.
+- No recorte privado `3e62161b`, os 197 campos checados (175 e-mails e 22 telefones) não tinham chave canônica, chave legada do mesmo tipo ou valor literal equivalente no destino restaurado. Escopo, ID, código e fonte conferiram; as chaves dos canais anteriores do lote ainda estavam presentes. Um campo com possível duplicidade por valor segue separado dos 197.
+- Próximo: executar o validador canônico sobre o recorte e ensaiar o complemento somente para canais válidos, mantendo os contatos atuais e exigindo fingerprint atualizado antes de qualquer escrita. Ausência nesse backup não comprova ausência na HML atual. Sem carga, alteração de acesso ou deploy.
+
 ## Legado — cobertura do lote anterior de contatos (03/12/2026)
 
 - Responsável: HD Externo, base `6d0a949c`. Export nativo, pacote de aplicação e journal conferidos contra os hashes dos recibos. As 15.870 operações correspondem entre pacote e journal, com zero conflitos no recibo. Todos os 41.737 canais encontram chave e valor literal na fonte recortada: 33.418 telefones e 8.319 e-mails.
