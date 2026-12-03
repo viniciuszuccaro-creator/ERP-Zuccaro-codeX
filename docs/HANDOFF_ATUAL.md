@@ -1,3 +1,9 @@
+## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
+
+- Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.
+- Não reinterpretar a sequência do histórico, texto livre ou sufixo numérico como número oficial. Os 117 locais seguem sem complemento comprovado e não devem ser ativados. Próximo: obter export/documento nativo de entrega com número separado e vínculo verificável; preservar edições posteriores.
+- IE mantém WIP isolado e recibo `8af9fcfd`; a integração consultada ainda não incorpora a revisão do guard. ZIP `56bd6690` não localizado no recebimento do D: consultado. Baixas #626 aguardam aprovação própria. Sem carga, deploy ou alteração na HML ou no operacional.
+
 ## Legado — ponte SCI e Base44 para Preços (03/12/2026)
 
 - Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
