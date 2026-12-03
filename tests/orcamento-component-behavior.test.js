@@ -126,6 +126,41 @@ async function mount() {
     revoke: () => { permission = false; }, setPermission: (rule) => { permissionRule = rule; }, setRecord: (record) => { current = record; } };
 }
 
+test('Central real: retirada em 3Z com sessão estável envia uma conversão', async () => {
+  const h = await mount();
+  const scope = { ...tresZ, token: 'synthetic-3z-session' };
+  h.setSession(scope);
+  h.setProps({ ...tresZ, sessionToken: scope.token, centralLayout: true, selectedCentralId: 'o-1' });
+  h.render(); h.render();
+  await h.find(n => n.props['data-action'] === 'central360-fechar-orcamento').props.onClick();
+  await flush(); h.render();
+  const dialog = () => h.nodes().find(n => n.type === 'Dialog' && n.props.open);
+  assert.ok(dialog());
+  h.nodes().filter(n => n.type === 'Select' && n.props.value === 'ENTREGA').at(-1).props.onValueChange('RETIRADA');
+  h.render();
+  h.nodes().filter(n => n.type === 'Input' && n.props.type === 'date').at(-1)
+    .props.onChange({ target: { value: '2027-02-01' } });
+  h.render();
+  const confirm = h.find(n => n.props['data-action'] === 'orcamento-converter-pedido');
+  assert.equal(confirm.props.disabled, false);
+  const response = deferred();
+  h.pending.convert = response;
+  const completion = confirm.props.onClick();
+  await confirm.props.onClick();
+  const calls = h.calls.filter(call => call.method === 'convert');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].scope.empresaId, '3z');
+  assert.equal(calls[0].scope.token, scope.token);
+  assert.equal(calls[0].args[0], 'o-1');
+  assert.equal(calls[0].args[1].tipo_operacao, 'RETIRADA');
+  assert.equal(Object.hasOwn(calls[0].args[1], 'cliente_local_id'), false);
+  response.resolve({ id: 'synthetic-order' });
+  await completion;
+  h.render();
+  assert.equal(dialog(), undefined);
+  assert.equal(h.messages.filter(message => message.kind === 'success').length, 1);
+});
+
 test('Central real: fechamento fast-path nao rearma documento apos contexto ou sessao mudar', async () => {
   const original = { ...cpa, token: 'synthetic-session-a' };
   for (const changed of [{ ...original, empresaId: '3z' }, { ...original, actorId: 'u2' },
