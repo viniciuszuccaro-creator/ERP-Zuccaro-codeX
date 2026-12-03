@@ -1,3 +1,9 @@
+## HD Externo — parada isolada confirmada com runc (03/12/2026)
+
+- Logs da VM mostraram AppArmor negando SIGTERM e SIGURG a processos PostgreSQL sob crun no ensaio anterior. Podman reportou saída 137 sem OOM. Não foi alterado perfil de segurança.
+- Instalado apenas runc na VM descartável. Na imagem arquivada, sem rede e sem montar dados reais, o sinal entre processos passou. PostgreSQL sintético iniciou, respondeu pelo socket, desligou com `pg_ctl -m fast` e `pg_controldata` confirmou `shut down`. AppArmor permaneceu em modo enforce.
+- Próximo HD Externo: confirmar folga para uma nova extração do PGDATA físico, repetir com runc no clone e conferir dados, acesso e parada limpa. Essa contraprova sintética não autoriza remover a cópia da VPS. HML e operacional sem alterações.
+
 ## HD Externo — nova cópia física, parada rápida não concluída (03/12/2026)
 
 - Novo PGDATA extraído do tar íntegro, 3.144 entradas, estado inicial `shut down`. PostgreSQL como PID 1 em contêiner sem rede: sessão somente leitura, collation registrada e efetiva 2.41, 16 tabelas com ACL explícita e RLS ativa e forçada.
