@@ -1,3 +1,9 @@
+## Legado privado — MDF/LDF acima de 256 MiB (03/12/2026)
+
+- Responsável: HD Externo. Base de execução: `e082eb19`. Dos 20 caminhos, dois coincidiram por SHA-256 (2.032.140.288 bytes), nove divergiram apesar do mesmo tamanho (34.221.326.336 bytes lógicos, 17.618.698.240 bytes únicos) e nove não tinham candidato por tamanho na área pesquisada (25.356.140.544 bytes brutos). A comparação releu 11 fontes no HD e quatro arquivos na VPS. Recibo privado nos dois lados. Variantes preservadas.
+- EMP01, EMP03, EXETPS e Auditoria têm MDF/LDF presentes no mesmo conjunto local; presença não comprova abertura. O log de Auditoria arquivado tem tamanho diferente dos demais. Folga VPS: 23.433.519.104 bytes. Próximo: selecionar pares pelo recibo e pela demanda, extrair em cópia isolada no HD e transferir apenas os insumos necessários por hash.
+- Carteira SCI: VM localizada no perfil privado do D:, desligada, oito redes desativadas. O boot anterior já falhou em DXE_AP com RAM suficiente. Falta Windows isolado funcional conectado somente ao SQL restaurado; nenhum relatório novo. Sem transferência de dados, carga, deploy ou alteração no operacional nesta rodada.
+
 ## Legado privado — faixa de 32 a 256 MiB concluída (03/12/2026)
 
 - Responsável: executor HD Externo. Base de execução: `864f4d4e`. Faixa completa: 48 caminhos, 22 reaproveitados por SHA-256 e 26 atendidos por 24 objetos únicos enviados em duas remessas (2.532.208.008 bytes físicos). Nesta retomada: 15 caminhos, 13 objetos, 2.035.404.168 bytes. Tamanho e SHA-256 relidos na VPS; zero pendentes na faixa. Recibo no HD e na área privada.
