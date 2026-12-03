@@ -95,12 +95,22 @@ const sanitizeAttachmentText = (value, max = 180) => String(value || "")
  * ✅ Integração com ERP (criar pedidos, consultar dados, etc)
  * ✅ Controle de acesso por perfil
  */
-export default function HubAtendimento() {
+const STATUS_FILA = ["Todas", "Em Progresso", "Aguardando", "Não Atribuída", "Resolvida"];
+
+export default function HubAtendimento({ windowMode = false } = {}) {
+  const [filtrosIniciais] = useState(() => {
+    const params = new URLSearchParams(windowMode ? "" : globalThis.location?.search);
+    const status = params.get("status");
+    return {
+      status: STATUS_FILA.includes(status) ? status : "Todas",
+      busca: params.get("busca")?.trim() ?? "",
+    };
+  });
   const [abaAtiva, setAbaAtiva] = useState("atendimento");
-  const [filtroStatus, setFiltroStatus] = useState("Todas");
+  const [filtroStatus, setFiltroStatus] = useState(filtrosIniciais.status);
   const [filtroCanal, setFiltroCanal] = useState("Todos");
   const [filtroPrioridade, setFiltroPrioridade] = useState("Todas");
-  const [buscaTexto, setBuscaTexto] = useState("");
+  const [buscaTexto, setBuscaTexto] = useState(filtrosIniciais.busca);
   const [conversaSelecionada, setConversaSelecionada] = useState(null);
   const [mensagemAtendente, setMensagemAtendente] = useState("");
   const [exibirPainelLateral, setExibirPainelLateral] = useState(true);
@@ -720,11 +730,11 @@ export default function HubAtendimento() {
                 onChange={(e) => setFiltroStatus(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
               >
-                <option value="Todas">Todos Status</option>
-                <option value="Em Progresso">Em Progresso</option>
-                <option value="Aguardando">Aguardando</option>
-                <option value="Não Atribuída">Não Atribuída</option>
-                <option value="Resolvida">Resolvidas</option>
+                {STATUS_FILA.map(status => (
+                  <option key={status} value={status}>
+                    {status === "Todas" ? "Todos Status" : status === "Resolvida" ? "Resolvidas" : status}
+                  </option>
+                ))}
               </select>
 
               <select
