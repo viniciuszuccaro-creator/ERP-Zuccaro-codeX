@@ -1,3 +1,7 @@
+## Dashboard — troca global e atalho conferidos (03/12/2026)
+
+- `3d22ade2`: Dashboard → Vendas preservou período, escopo e exclusão de cancelados em Grupo, CPA e 3Z. Na volta ao Grupo, Vendas recebeu 429 e mostrou indisponibilidade. Próximo: contraprova respeitando a janela e correção da formatação. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard — filtros do Corporativo conferidos (03/12/2026)
 
 - `3d22ade2`: Dashboard, Corporativo e Vendas confirmaram o mesmo escopo e período no Grupo. Filtros locais CPA/3Z do Corporativo exibiram as parcelas oficiais. Próximo: troca global de Empresa, atalho para Vendas e correção da formatação monetária. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).

@@ -1,3 +1,8 @@
+## Dashboard e Vendas — troca global e atalho verificados (03/12/2026)
+
+- HD Externo, Chrome Windows com login sintético no clone `3d22ade2`. No seletor global, Grupo → CPA → 3Z; o botão Relatórios do Dashboard abriu Vendas e preservou escopo, período (01–16/12/2032, fim exclusivo) e exclusão de cancelados. Par Dashboard/Vendas retornou HTTP 200 em cada contexto: Grupo 2 pedidos, total `300.250000`, ticket `150.125000`; CPA 1, `200.125000`; 3Z 1, `100.125000`.
+- Na volta 3Z → Grupo, o Dashboard recuperou o resumo consolidado com 200. Vendas recebeu HTTP 429 na chamada seguinte e exibiu indisponibilidade, não zero. Próximo: contraprova respeitando a janela configurada, sem ampliar o limite, e revisão da formatação monetária pela Nuvem. Chrome, túnel, conta/papéis temporários e PostgreSQL encerrados. HML e operacional intactos.
+
 ## Dashboard, Corporativo e Vendas — filtros e período conferidos (03/12/2026)
 
 - HD Externo, Chrome Windows e clone `3d22ade2`. As três páginas requisitaram resumo de Grupo com intervalo local 01/12/2032 a 16/12/2032 (fim exclusivo), exclusão de cancelados e HTTP 200. API: 2 pedidos, total `300.250000`, ticket `150.125000`. Dashboard exibiu R$ 150,13; Vendas, R$ 150,125.
