@@ -1,5 +1,7 @@
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
+- **Sessão e títulos, contraprova Nuvem:** 14 testes HTTP passaram em `106bc9c7`, com `server/src` idêntico ao integrado `ce5a5a5e`. A API preserva decimais oficiais, recusa leitura sem autenticação ou fora da Empresa e descarta resultados se o escopo ou a autorização mudar durante a leitura. HD Externo executa faturamento e baixa nos pedidos sintéticos já expedidos e verifica saldo em nova sessão com papel restrito. A jornada autenticada começando no Orçamento fica como prova distinta.
+
 - **Comercial 360, entrada da jornada em `106bc9c7`:** 15 testes de Orçamento HTTP, permissões e projeção de parcelas passaram na Nuvem. O ensaio cobre busca e filtros no tenant, permissões granulares, rollback de auditoria com restauração da sequência e cálculo das parcelas. HD Externo conclui primeiro a prova financeira por HTTP com pedidos já expedidos e depois executa a jornada que começa no orçamento com login. A prova local não substitui essa navegação.
 
 - **Rastreabilidade entre pacotes:** Nuvem confirmou igualdade de `server`, `src` e `scripts/vps` entre `ce5a5a5e` e `43df0663`. A sucessora altera apenas a referência de teste. De `43df0663` a `106bc9c7`, muda somente o empacotador, que habilita Preços explicitamente para clone. Os três hashes dos tars conferem na origem. O HD Externo faz a quitação no integrado `ce5a5a5e` e registra o SHA efetivamente servido, a sessão e o papel usados. Cada pacote conserva sua evidência própria de recebimento, CI e execução.
