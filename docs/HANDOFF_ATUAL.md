@@ -1,3 +1,8 @@
+## Clientes — prévia de reativação revalidada na HML (03/12/2026)
+
+- HD Externo: prévia canônica `9478307f`, coorte `93a8f8dc`, decisão `489971b5` de revisão, API `1936c057`. Destino `hml344_restore_20261104.hml344_cpa_20261104`, papel efetivo sem superusuário ou bypass RLS conferido, transação READ ONLY, 1.500 de 1.500 fingerprints e zero checkpoints prévios. Zero escritas.
+- Backup externo `15d69ea3` segue verificado e restaurado em clone; a consulta agregada de mudanças posteriores na HML retornou `57014`. Não foi possível provar equivalência atual do backup. Próximo: revalidar pelo procedimento de snapshot/restauração e cópia externa, fixar executor e decisão específicos antes de propor escrita. Não abrir janela de escrita nem fazer deploy.
+
 ## Clientes — aplicação, retomada e reversão do binário oficial (03/12/2026)
 
 - HD Externo, `5244d0cc`, backup `15d69ea3`, coorte `93a8f8dc`, clone descartável na VM do D: por socket privado. Serviço oficial executado com RBAC e papel temporário limitado a UPDATE de `ativo,status` e aos IDs de cada grupo; checkpoints e auditoria na mesma transação.

@@ -1,3 +1,7 @@
+## Clientes — prévia HML revalidada (03/12/2026)
+
+- 1.500 de 1.500 fingerprints no destino, zero escrita. Backup `15d69ea3` restaurado, mas equivalência com o estado atual ainda não comprovada. Próximo: proteção atual e decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — 1.500 reativações e reversões no clone (03/12/2026)
 
 - Binário oficial `5244d0cc`: três grupos de 500, retomada `0/500/500`, repetição sem escrita e reversão integral auditada. Contraprova em clone recusou reversão após edição posterior, com zero escritas. Próximo: prévia somente leitura, proteção atual e decisão específica antes de qualquer escrita em HML. [Recibo](docs/HANDOFF_ATUAL.md).
