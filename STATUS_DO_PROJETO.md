@@ -1,3 +1,7 @@
+## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
+
+- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
+
 ## Legado — correção de reativação integrada (03/12/2026)
 
 - `5244d0cc` passou no CI e teve API/web empacotadas no mesmo SHA. HD Externo confirma o binário em clone com a coorte dos 1.500 e escrita limitada a duas colunas. Execução na HML aguarda a prova e a decisão específica. [Evidências](docs/HANDOFF_ATUAL.md).
