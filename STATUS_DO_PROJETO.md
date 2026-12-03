@@ -1,3 +1,9 @@
+## Legado — validação canônica dos 197 canais (03/12/2026)
+
+- Responsável: HD Externo, base `0207e3ff`. O schema `clienteContatoSchema` vigente foi executado sobre os candidatos do inventário `3e62161b`, após conferir os hashes da fonte e do pacote anterior. Dois controles sintéticos confirmaram que o schema aceita um telefone de teste e rejeita um e-mail malformado.
+- Resultado: zero aptos. Os 175 e-mails tiveram erro de formato e os 22 telefones, erro de texto. Não normalizar por suposição. O campo de possível duplicidade por valor continua separado. Recibo privado `7b4c6055`, conferido no HD e na VPS; nenhuma carga, ensaio de escrita ou alteração de acesso.
+- Próximo: classificar os 17.722 campos fora dos códigos do lote anterior contra mestres e fila/histórico do backup, por origem e código. Só preparar complemento quando houver mestre comprovado, valor aceito pelo schema e lacuna no destino.
+
 ## Legado — conferência de 197 canais no backup restaurado (03/12/2026)
 
 - Responsável: HD Externo, base `914da896`. Backup `d48a6e70` confirmado por SHA-256. Tabela canônica de Clientes restaurada em PostgreSQL 17 descartável, em memória, sem rede e com o tar somente leitura. Consulta UTF-8 em transação READ ONLY, sem fallback para public. Clone removido ao encerrar. Esta prova não ensaia ACL ou escrita.
