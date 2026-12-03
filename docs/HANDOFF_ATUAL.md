@@ -2840,3 +2840,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - No clone de `15d69ea3`, em transações somente leitura com o papel restrito e RLS ativa: o Grupo presente devolveu 17.472 Clientes e zero linhas de outro Grupo; contexto vazio na rodada anterior e Grupo inexistente nesta rodada devolveram zero. PostgreSQL desligado.
 - A cópia contém um único Grupo com dados. É prova do filtro no PostgreSQL, não de autenticação HTTP nem de isolamento entre dois Grupos reais. Próximo: incorporar ao procedimento externo e complementar a contraprova com dois Grupos sintéticos. Nenhum backup fresco, carga, alteração na HML ou no operacional.
 
+## HD Externo — contraprova RLS com dois Grupos (03/12/2026)
+
+- Clone `15d69ea3`: a FK rejeitou a primeira fixture sem cadastro de Grupo. Sem alterar constraints ou policies, nova transação criou o Grupo de teste e dois Clientes sintéticos, um em cada Grupo. Sob papel restrito, RLS ativa: contexto permitido viu somente seu Cliente (1/0); contexto do Grupo de teste viu zero. ROLLBACK deixou zero fixtures e o PostgreSQL foi desligado.
+- Prova de banco para o papel da política existente, não teste de autenticação HTTP ou autorização de dois papéis. Próximo: reunir restauração, hashes, ACLs, RLS e rejeição de truncamento no recibo do fluxo externo de ensaio; a captura fresca ainda depende da folga e da identidade da HML. Sem escrita na HML ou no operacional.
+
