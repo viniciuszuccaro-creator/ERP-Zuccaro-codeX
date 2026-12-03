@@ -1,3 +1,8 @@
+## Verificações Nuvem — 03/12/2026
+
+- Comercial 360: 23 testes locais passaram. O HD Externo mantém o próximo ensaio da conversão 3Z com captura validada antes do clique.
+- Legado: regressão de retomada de Clientes integrada em `864f4d4e` com CI aprovado. Pacote do mesmo SHA publicado no GitHub. Conferência do tar no destino, SHA servido e aceite continuam pendentes. Evidências e próximos passos no [HANDOFF](docs/HANDOFF_ATUAL.md).
+
 ## Legado privado — faixa de 8 a 32 MiB verificada (03/12/2026)
 
 - Responsável: executor HD Externo. Base: `70c4d5d4`. Dos 84 caminhos (1.229.420.948 bytes), 79 já tinham cópia íntegra na VPS. Os cinco faltantes (124.373.570 bytes) foram transferidos via SFTP retomável e conferidos por tamanho e SHA-256 no destino. Zero pendências nesta faixa; recibos no HD e na área privada.
