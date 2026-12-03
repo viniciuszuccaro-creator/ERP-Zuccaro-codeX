@@ -1,3 +1,9 @@
+## Expedição fracionada — composição e pacote de clone (03/12/2026)
+
+- **Nuvem:** compôs a PR #625 sobre `a1c7dd96`, branch `codex/expedicao-625-ci-atual`, SHA `56bd6690`. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47105853927): backend, A1 e Comercial–Expedição passaram. Frontend excedeu 30 s no teste de abertura de Cadastros. A reprodução isolada no Chromium passou com zero contagens antes da seleção; reexecução apenas do job de frontend no mesmo SHA iniciada.
+- **Pacote Nuvem, exclusivo para clone:** `erp-56bd6690-validacao.tar.gz`, SHA-256 `c58f33c0263ed9d398d646e85e9d2a73d4664e8c14e75841013260863665b6b4`. API, web e manifesto têm o SHA da composição; 2.241 arquivos relidos, Fornecedores em leitura, Expedição fracionada. O delta SQL separado tem SHA-256 `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`. Arquivos na área de anexos da sessão Nuvem; recebimento no D: pendente.
+- **Próximo HD Externo após conferência:** ensaiar em cópia descartável com o delta separado. Em CPA e 3Z, usar pedido sintético de três unidades, registrar 2 + 1, confirmar rejeição de excesso, repetir o primeiro envio e conferir duas entregas, saldo zero, auditoria, escopo e retorno à lista. Conferir Cadastros pela entrada direta e via Comercial com zero listas antes do clique. Instalação em HML aguarda aceite e composição geral; a opção de fracionamento do empacotador desta PR está restrita a validação.
+
 ## Legado — decisão da janela restrita para quatro canais (03/12/2026)
 
 - Responsável: HD Externo, base `1d4363e0`. Pacote privado `676870ba`, abertura `0b3c7ecf`, encerramento `8c2c6841`, journal do clone `c56596f0`. Destino proposto: `hml344_restore_20261104.hml344_cpa_20261104`, um mestre ativo do Grupo CPA. Abertura cria papel dedicado inicialmente NOLOGIN, leitura limitada por RLS, UPDATE só de contatos e auditoria do alvo/ator. Sem alteração do papel da API, do perfil atual ou dos escalares.
