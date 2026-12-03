@@ -45,6 +45,8 @@ import {
 } from "recharts";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
+import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
+import { normalizePedidoResumoContract } from "@/components/lib/dashboardKpiPolicy";
 
 export default function DashboardCorporativo() {
   const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
@@ -105,10 +107,50 @@ export default function DashboardCorporativo() {
         dataFim = hoje;
     }
 
-    return { dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0] };
+    const dateLocal = (date) => [
+      date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+    return {
+      dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0],
+      inicioResumo: dateLocal(dataInicio), fimResumo: dateLocal(dataFim),
+    };
   };
 
-  const { dataInicio, dataFim } = getDateRange();
+  const { dataInicio, dataFim, inicioResumo, fimResumo } = getDateRange();
+
+  const pedidoScope = {
+    groupId: grupoProdutos,
+    empresaId: empresaProdutos,
+    scopeType: estaNoGrupo ? 'grupo' : 'empresa',
+  };
+  const podeVerResumo = !carregandoPermissoes && hasPermission("Dashboard", ["Corporativo"], "visualizar");
+  const resumoNoContexto = isHttpBackendMode && podeVerResumo
+    && isErpSessionAlignedWithDashboardContext(sessaoProdutos, pedidoScope);
+  const resumoQuery = useQuery({
+    queryKey: ['pedidos-resumo-corp', pedidoScope.groupId, pedidoScope.empresaId, pedidoScope.scopeType,
+      sessaoProdutos?.actorId, central360SessionKey(sessaoProdutos?.token), contextEpoch, inicioResumo, fimResumo],
+    enabled: resumoNoContexto,
+    retry: false,
+    queryFn: ({ signal }) => fetchOfficialPedidoResumo({
+      ...pedidoScope, range: { data_inicio: inicioResumo, data_fim: fimResumo }, signal,
+    }),
+  });
+  const resumoOficial = resumoNoContexto && !resumoQuery.isError
+    ? normalizePedidoResumoContract(resumoQuery.data, pedidoScope)
+    : null;
+  const empresaFiltrada = empresaSelecionada !== 'todas';
+  const resumoEmpresa = empresaFiltrada && estaNoGrupo
+    ? resumoOficial?.empresas?.find(item => item.empresa_id === empresaSelecionada)
+    : null;
+  const selecaoForaDoEscopo = empresaFiltrada && (estaNoGrupo
+    ? Boolean(resumoOficial && !resumoEmpresa) : empresaSelecionada !== empresaProdutos);
+  const resumoVisivel = !selecaoForaDoEscopo && resumoOficial;
+  const statusResumo = /** @type {{ status?: number } | null} */ (resumoQuery.error)?.status;
+  const estadoResumo = carregandoPermissoes || (resumoNoContexto && resumoQuery.isPending)
+    ? 'Carregando'
+    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(statusResumo)
+      ? 'Acesso restrito'
+      : 'Indisponível';
 
   const { data: pedidos = [] } = useQuery({
     queryKey: ['pedidos-dashboard', grupoAtual?.id],
@@ -207,6 +249,9 @@ export default function DashboardCorporativo() {
   const totalVendas = pedidosFiltrados.reduce((sum, p) => sum + (p.valor_total || 0), 0);
   const totalPedidos = pedidosFiltrados.length;
   const ticketMedio = totalPedidos > 0 ? totalVendas / totalPedidos : 0;
+  const valorKpi = isHttpBackendMode ? resumoEmpresa?.valor_total ?? resumoVisivel?.totalVendas : totalVendas;
+  const pedidosKpi = isHttpBackendMode ? resumoEmpresa?.quantidade ?? resumoVisivel?.quantidade : totalPedidos;
+  const ticketKpi = isHttpBackendMode ? resumoEmpresa?.ticket_medio ?? resumoVisivel?.ticketMedio : ticketMedio;
   const totalEmpresas = empresasDoGrupo.length;
 
   // Valor dos pedidos por empresa
@@ -403,9 +448,9 @@ export default function DashboardCorporativo() {
                     <div>
                       <p className="text-sm text-blue-700 font-medium">Valor dos pedidos</p>
                       <p className="text-3xl font-bold text-blue-900 mt-2">
-                        R$ {totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        {typeof valorKpi === 'number' ? `R$ ${valorKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
                       </p>
-                      <p className="text-xs text-blue-600 mt-1">{totalPedidos} pedidos</p>
+                      <p className="text-xs text-blue-600 mt-1">{typeof pedidosKpi === 'number' ? `${pedidosKpi} pedidos` : null}</p>
                     </div>
                     <DollarSign className="w-12 h-12 text-blue-600 opacity-20" />
                   </div>
@@ -418,7 +463,7 @@ export default function DashboardCorporativo() {
                     <div>
                       <p className="text-sm text-green-700 font-medium">Ticket Médio</p>
                       <p className="text-3xl font-bold text-green-900 mt-2">
-                        R$ {ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        {typeof ticketKpi === 'number' ? `R$ ${ticketKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
                       </p>
                       <p className="text-xs text-green-600 mt-1">por pedido</p>
                     </div>
