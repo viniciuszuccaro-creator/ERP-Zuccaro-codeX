@@ -1,3 +1,8 @@
+## HD Externo — inicialização isolada da cópia física (03/12/2026)
+
+- Tar frio copiado do D: para VM com SHA-256 verificado. Extração validou 3.144 entradas do PGDATA sem links e excluiu configurações originais. PostgreSQL 16 iniciou no namespace sem rede com socket privado, sessão somente leitura e sem bibliotecas de preload. O banco esperado estava presente, e o executor encerrou normalmente.
+- Não aprovado como restauração integral: o PostgreSQL informou versão de collation 2.41 na origem e 2.39 na VM. Próximo HD Externo: repetir num runtime isolado compatível com a origem e validar os dados e as permissões. Não atualizar a versão declarada da collation nem reindexar a cópia para mascarar o aviso. Preservar o tar da VPS; HML e operacional intocados.
+
 ## HD Externo — cópia fria de recuperação arquivada (03/12/2026)
 
 - HD Externo copiou ao diretório privado `cold-recovery-20261114` do arquivo HML no D: o tar frio (389.418.721 bytes) e seu controle (2.805 bytes). A transferência SFTP retomou o parcial; tamanho e SHA-256 dos dois arquivos no HD conferiram com a VPS. As cópias da VPS permanecem intactas.
