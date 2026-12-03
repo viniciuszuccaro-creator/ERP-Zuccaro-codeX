@@ -1,3 +1,9 @@
+## Legado — IE com escrita limitada à coluna (03/12/2026)
+
+- Responsável: HD Externo, base `8e9ebefc`. Correção local no caminho existente de atualização de Cliente: comando de campo único não exige UPDATE nas demais colunas. Regressão com grant só de IE reproduziu 42501 antes da correção. Depois passaram os 27 testes focados de IE/contatos, com quatro contatos no cadastro sintético, bloqueio de alteração dos contatos, auditoria, CAS e reversão.
+- Pacote de revisão `ec692b13`, backup `15d69ea3` e ID real: PostgreSQL 17 restaurado e isolado, serviço compilado, papel restrito a um cliente e à coluna IE. Aplicação 1, replay sem escrita, reversão 1, dois eventos auditados; quatro canais e demais campos preservados. Containers removidos. Não é pacote de execução na HML.
+- Gate de código bloqueado. Baseline, lint, typecheck e build web/server passaram. Suíte geral Windows registrou timeouts de navegador e três falhas de preservação exata do repositório; interrompida após mais de três minutos sem saída. Não alterar a proteção para mascarar a falha. WIP não publicado; patch privado `3f62ac1b` no HD e na VPS. Próximo Nuvem: revisar a extensão permitida e validar a suíte em Linux antes de integrar. Nenhuma alteração na HML ou no operacional.
+
 ## Legado — ponte SCI e Base44 para Preços (03/12/2026)
 
 - Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
