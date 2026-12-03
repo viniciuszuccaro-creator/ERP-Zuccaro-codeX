@@ -1,3 +1,7 @@
+## Atendimento — links legados do Hub (03/12/2026)
+
+- Nuvem preparou `12d93cba` na branch `codex/nuvem-hub-links-legados`. A rota do Hub lê `status` e `busca` na abertura, mantém o padrão para status inválido e preserva a abertura destacável do Comercial. Passaram 26 testes locais e quatro casos de inicialização. Ajustado o hash do teste de emissão TypeScript do Hub após a alteração intencional. Próxima ação Nuvem: conferir CI exato e testar a rota autenticada no clone antes de integrar. A validação de Dashboard e Vendas segue com HD Externo.
+
 ## Legado — reativação com duas colunas integrada (03/12/2026)
 
 - **Nuvem:** `5244d0cc` incorpora a correção de reativação e inativação. 24 testes de persistência e retomada passaram no fonte integrado. Outros 21 passaram com o repositório compilado local, SHA-256 `4a568baf149c80fed1f3ad9479f4c74a3341e4641e9ec0e5201276d55feea83e`. Essa prova é sintética.
