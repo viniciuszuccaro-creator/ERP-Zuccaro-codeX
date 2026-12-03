@@ -23,6 +23,11 @@
 - Reiniciado somente o executor descartável pelo script existente. SSH voltou em loopback, PostgreSQL privado está parado e o arquivo temporário de sessão do ensaio anterior ainda existe. Próximo HD Externo: reconciliar conta e papéis sintéticos do clone antes de reabrir o navegador. Nenhum banco bruto legado, HML ou operacional foi alterado pela recuperação.
 - Limpeza concluída no clone `dashboard_vendas_3d22ade2` via socket privado: removidos 1 perfil, 2 papéis e 7 políticas do ensaio, com os grants específicos revogados em transação. Conferência final: zero perfil/papel temporário, 8 pedidos sintéticos preservados. Arquivos temporários de sessão retirados da VM e do D:. PostgreSQL privado encerrado. Próximo HD Externo: confirmar recepção e hash dos pacotes `77403099` e `56bd6690` para ensaio, ambos ainda ausentes da pasta de recebimento consultada. Sem escrita em HML ou no operacional.
 
+## Backup HML — contexto da prova de conteúdo (03/12/2026)
+
+- Nuvem, branch `codex/backup-contexto-prova`: os próximos recibos privados passam a registrar fuso, ordenação, serialização, codificação e versão PostgreSQL da sessão que calculou as provas. Captura no mesmo snapshot que alimenta os hashes e o dump. O algoritmo e os recibos históricos permanecem preservados. A consulta passou em PostgreSQL 16 isolado e nos testes existentes de backup.
+- HD Externo segue comparando o recibo histórico `15d69ea3` na VM. O novo campo não resolve retroativamente a divergência de `entity_code_sequences` nem libera escrita na HML.
+
 ## Proteção externa — ensaio sintético da restauração isolada (03/12/2026)
 
 - Nuvem ensaiou com PostgreSQL 16.16 em dois clusters de teste com identificadores distintos, no mesmo contêiner descartável sem rede. O dump sintético chegou ao cluster restaurador com SHA-256 igual, restauração em transação única, contagem e hash de conteúdo iguais. A ACL negou escrita ao papel de leitura. A política RLS limitou a consulta ao título permitido e preservou o código literal `001`.
