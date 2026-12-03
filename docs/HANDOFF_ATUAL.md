@@ -1,3 +1,8 @@
+## Versão geral — verificação dos gates de pacote (03/12/2026)
+
+- Nuvem, integração `a23a7b19`: passaram 22 testes de empacotamento e bootstrap, incluindo manifesto, dependências exatas, identidade do destino e marcador de Fornecedores ligado ao SHA. O validador aceita o HEAD verificado e recusa reempacotar `3d22ade2` e `5244d0cc` como ancestrais da integração vigente. Os artefatos já gerados continuam sendo os artefatos exatos para os respectivos ensaios de clone. Nenhum dos dois commits solicita o marcador oficial de Fornecedores.
+- HD Externo conclui os ensaios dos artefatos recebidos. Com o recibo autenticado de Vendas, Nuvem fixa uma nova composição, confirma o modo de Fornecedores previsto, executa CI no mesmo SHA e verifica manifesto e checksum. HD Externo registra instalação, SHA servido e aceite funcional em HML. A carga de Clientes segue decisão própria após ensaio do binário oficial.
+
 ## Cadastros — prova local montada no Chromium (03/12/2026)
 
 - Nuvem, integração `29364315`: 1 teste montado em Chromium e 7 testes de prefetch e escopo passaram. Antes da seleção, zero contagens e nenhuma lista. Após selecionar, uma contagem, uma lista e uma janela. O cenário monta Cadastros e Ações Rápidas com respostas sintéticas. HD Externo ainda precisa repetir entrada direta e via Comercial com login, troca CPA → 3Z, busca, página 2 e descarte de respostas antigas no clone. A medição comparável de abertura e reabertura pertence a esse ensaio.
