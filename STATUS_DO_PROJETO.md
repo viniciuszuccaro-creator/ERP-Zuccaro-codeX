@@ -1,3 +1,7 @@
+## Legado — Auditoria recebida e capacidade medida (03/12/2026)
+
+- HD Externo verificou Auditoria, EMP01 e EMP03 na VPS privada: 1.975.294.213 bytes novos. Para os pares brutos restantes do recorte conhecido, faltam no mínimo 4.673.011.712 bytes antes da reserva. Próximo: leitura isolada no HD e envio dos exports necessários. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
 
 - O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).

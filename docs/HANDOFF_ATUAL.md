@@ -1,3 +1,9 @@
+## HD Externo — Auditoria verificada e capacidade do acervo (03/12/2026)
+
+- Auditoria (`534a5b8a`): 336.964.519 bytes recebidos por SFTP retomável e relidos por tamanho/SHA-256 na área privada. Com EMP01 e EMP03, 1.975.294.213 bytes novos verificados. Folga final: 21.397.733.376 bytes. Sem exclusão, restauração ou carga.
+- No recorte de pares brutos acima de 256 MiB, recibos identificam 17.618.698.240 bytes distintos por SHA divergente e ao menos 8.452.046.848 bytes sem candidato de mesmo tamanho. Limite inferior combinado de 26.070.745.088 bytes na área pesquisada; déficit mínimo de 4.673.011.712 bytes antes da reserva operacional e dos temporários. Sem deduplicação integral pendente, não tratar esse limite como inventário final.
+- ISO do SQL Server e `pg.zip` são ferramentas, não dados do acervo legado. Preservados no HD. Próximo HD Externo: processar pares grandes em cópia isolada no HD e enviar exports verificados, ou medir capacidade adicional antes de copiar as variantes brutas. HML e operacional intactos.
+
 ## Transferência privada — Clientes e Expedição (03/12/2026)
 
 - **Composição na integração (Nuvem):** PR #625 `574771aa` aplicou sem conflito sobre `fbf756b6` em checkout temporário. Os mesmos 11 testes sintéticos de expedição parcial, saldo, replay e isolamento passaram. A composição foi descartada. O próximo passo continua sendo o teste autenticado do artefato `56bd6690` pelo HD Externo.
