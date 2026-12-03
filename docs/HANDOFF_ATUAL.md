@@ -1,3 +1,9 @@
+## HD Externo — Podman no executor descartável (03/12/2026)
+
+- Podman 4.9.3 instalado só na VM; socket e atualização automática ficaram inativos. A imagem embutida no tar frio reproduziu o SHA-256 da imagem separada conferida no HD.
+- A carga privada com driver VFS foi interrompida ao atingir 358.277.120 bytes livres. Removidas somente as duas árvores de armazenamento parcial deste teste, após confirmar caminhos, ausência de montagem e processo. A VM voltou a 1.494.274.048 bytes livres; tar, imagem conferida e PGDATA do clone preservados.
+- Próximo: comprovar que OverlayFS é utilizável no volume da VM e medir espaço durante a carga da imagem, sem VFS, serviço exposto ou rede no contêiner. Nenhum banco iniciado, sem alteração em HML ou operacional.
+
 ## HD Externo — imagem PostgreSQL de recuperação conferida (03/12/2026)
 
 - Imagem arquivada Linux amd64 encontrada na VPS e como membro do tar frio. Metadados da cópia na VPS indicam PostgreSQL `16.15-1.pgdg13+2` e `LANG=en_US.utf8`, compatíveis com a origem indicada no dump lógico. Copiada para o arquivo privado no D:, com 166.105.088 bytes e SHA-256 conferido. A imagem da VPS foi preservada.
