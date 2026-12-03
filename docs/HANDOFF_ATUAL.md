@@ -4,6 +4,11 @@
 - Os dois eventos com valor pago positivo estão nas divergências. Nos 78 de número coincidente, 14 têm data bruta de crédito e 67 têm ocorrência preenchida; isso não comprova pagamento, estorno, boleto nem saldo. Não foi localizado dicionário nativo de ocorrências ou relatório de carteira nas fontes consultadas.
 - Próximo: obter o dicionário/layout do banco e do período na origem e o relatório nativo de Clientes por Empresa e data de corte. Excluir divergências da apuração até resolver identidade. Leitor desligado; sem gravação, deploy ou operacional.
 
+## CI — ensaio de Cadastros no Chrome isolado (03/12/2026)
+
+- **Nuvem:** `9f5de537` separa a prova de abertura de Cadastros do restante do frontend paralelo, após os timeouts recorrentes. Verificação confirmou os mesmos 320 arquivos no total. Chromium local: zero contagens antes da seleção, uma lista após o clique. [CI exato da branch de revisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47127975066) aprovado, incluindo ambas as etapas de frontend. Próximo: incorporar o ajuste na integração e acompanhar a estabilidade; aceite autenticado continua com o HD Externo.
+- **Recorte independente de Preços:** nove testes de snapshot passaram na Nuvem, incluindo conversão de Orçamento em Pedido sem trocar tabela ou preço e mudança de unidade sem reescrever o histórico. A origem e o vínculo da tabela 001 continuam pendentes.
+
 ## Legado — retornos bancários de Clientes na EMP03 (03/12/2026)
 
 - Responsável: HD Externo, base `d8a8f672`. Cópia SQL READ_ONLY isolada: 5.538 cabeçalhos e 139.414 itens de retorno bancário. Cruzamento dos 7.130 títulos sem baixa por pedido/duplicata/sequência/banco, exigindo cabeçalho do retorno: 16 títulos com um retorno, 50 com múltiplos, 7.064 sem correspondência e zero chave de título ambígua.
