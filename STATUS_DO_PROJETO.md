@@ -2,6 +2,12 @@
 
 - Cartões e comparativo por Empresa integrados em `aa6315ec` com CI aprovado. Pacote API/web verificado pelo job. Recebimento, SHA servido e aceite funcional ainda pendentes. [Evidências](docs/HANDOFF_ATUAL.md).
 
+## Legado — retornos bancários de Clientes na EMP03 (03/12/2026)
+
+- Responsável: HD Externo, base `d8a8f672`. Cópia SQL READ_ONLY isolada: 5.538 cabeçalhos e 139.414 itens de retorno bancário. Cruzamento dos 7.130 títulos sem baixa por pedido/duplicata/sequência/banco, exigindo cabeçalho do retorno: 16 títulos com um retorno, 50 com múltiplos, 7.064 sem correspondência e zero chave de título ambígua.
+- Os 66 títulos vinculados somam 317 eventos, dos quais dois com valor pago positivo e 138 com data de crédito preenchida. Não equivale a pagamento comprovado, boleto confirmado ou saldo aberto. Não agregar cartão e duplicatas sem conciliar a modalidade.
+- Próximo: conferir número bancário, ocorrência, sequência/estornos e relatório nativo por Empresa e corte. Carteira de Clientes permanece separada da #626 de Fornecedores. Leitor encerrado; nenhuma carga, deploy ou alteração operacional.
+
 ## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
 
 - Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.

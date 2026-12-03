@@ -1,3 +1,9 @@
+## Legado — retornos bancários de Clientes na EMP03 (03/12/2026)
+
+- Responsável: HD Externo, base `d8a8f672`. Cópia SQL READ_ONLY isolada: 5.538 cabeçalhos e 139.414 itens de retorno bancário. Cruzamento dos 7.130 títulos sem baixa por pedido/duplicata/sequência/banco, exigindo cabeçalho do retorno: 16 títulos com um retorno, 50 com múltiplos, 7.064 sem correspondência e zero chave de título ambígua.
+- Os 66 títulos vinculados somam 317 eventos, dos quais dois com valor pago positivo e 138 com data de crédito preenchida. Não equivale a pagamento comprovado, boleto confirmado ou saldo aberto. Não agregar cartão e duplicatas sem conciliar a modalidade.
+- Próximo: conferir número bancário, ocorrência, sequência/estornos e relatório nativo por Empresa e corte. Carteira de Clientes permanece separada da #626 de Fornecedores. Leitor encerrado; nenhuma carga, deploy ou alteração operacional.
+
 ## Dashboard Corporativo — cartões e comparativo integrados (03/12/2026)
 
 - **Nuvem:** `8e9ebefc` integrou os cartões e o intervalo civil. 64 testes locais passaram, incluindo Chromium. O primeiro CI registrou timeout de 30 s em Cadastros; a reexecução do frontend passou e o [CI completo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47123505262) publicou `15730539992`, sucedido pelo pacote abaixo.
