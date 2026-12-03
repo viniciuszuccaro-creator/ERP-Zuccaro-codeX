@@ -877,6 +877,8 @@ O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentr
 
 ## Migração em escala — próximos lotes por evidência
 
+**Auditoria legada (03/12):** HD Externo verifica o pacote do acervo e a presença do objeto na VPS antes de enviar. Nuvem registrou Auditoria como domínio distinto no inventário canônico, com chave, contagem, escopo e destino de aplicação ainda pendentes. Em `793d3182`, 13 testes de inventário e pré-checagem passaram, incluindo detecção de origem alterada, inconsistências e retomada por manifesto. Próximo HD Externo: gerar recibo físico por bytes e hash e, se o leitor isolado estiver disponível, apresentar contagens sanitizadas por data e Empresa.
+
 **Revenda, contrato de destino (03/12, Nuvem):** 36 testes sintéticos passaram em `824b20b0`, cobrindo Produto–Empresa, API, unidades, equivalentes, autorização, auditoria e reversão de falha. A fila real permanece com zero novos aptos. O HD Externo precisa comprovar mapa de classe/unidade, Grupo, Setor, Empresa e IDs antes de liberar candidatos. O ZIP original de Expedição segue no workspace privado da Nuvem. O GitHub do projeto é público, e o repasse do ZIP ao D: permanece pelo canal privado.
 
 **Obras e locais de entrega (03/12, Nuvem):** 25 testes passaram em `617c7ebe`, incluindo Chromium e PGlite sintéticos. Validaram paginação, proteção contra operações obsoletas, escopo, permissões, comparação de versão, rollback e bloqueio de reaplicação. O contrato de destino é o ClienteLocal existente. O HD Externo ainda precisa confirmar o vínculo por Cliente/Item/Sequência e Empresa antes de formar um lote com dados reais. Os 1.536 candidatos de ajuste por chave parcial seguem em revisão.
