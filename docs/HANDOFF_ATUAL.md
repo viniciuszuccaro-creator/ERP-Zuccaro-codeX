@@ -1,3 +1,8 @@
+## HD Externo — estoque em quarentena reconferido (03/12/2026)
+
+- CSVs privados relidos no HD e com SHA-256 correspondente aos manifestos: `SALDOS-REVENDA-001` com 1.473 linhas e `TRANSFERENCIAS-EMP03-001` com 4. Nenhum dos dois manifestos resolve Grupo ou Empresa de destino ou autoriza importação. Não são estoques operacionais conciliados, e não houve carga ou novo transporte.
+- Próximo HD Externo: comprovar Empresa e vínculo oficial do produto/unidade nos saldos; nas transferências, comprovar as duas pontas e a identidade do evento antes de qualquer soma. Nuvem mantém estoques e eventos separados no mapa. HML e operacional intactos.
+
 ## HD Externo — leitura integral da cópia física (03/12/2026)
 
 - PostgreSQL 16 em runc sem rede leu o schema do tar frio com `pg_dump` para stdout descartado, sem arquivo de saída. Catálogo lido: 20 papéis, 3 vínculos, 11 policies do schema e 132 entradas de ACL das tabelas. PostgreSQL desligou limpo; nenhum contêiner ativo.
