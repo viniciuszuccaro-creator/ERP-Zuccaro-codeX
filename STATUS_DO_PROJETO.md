@@ -1,3 +1,7 @@
+## Legado — correção de reativação integrada (03/12/2026)
+
+- `5244d0cc` passou no CI e teve API/web empacotadas no mesmo SHA. HD Externo confirma o binário em clone com a coorte dos 1.500 e escrita limitada a duas colunas. Execução na HML aguarda a prova e a decisão específica. [Evidências](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard e Vendas: pacote 3d22ade2 conferido (03/12/2026)
 
 - HD Externo recebeu o artefato `15738860424` no HD e na VPS privada. API e web responderam HTTP 200 no SHA `3d22ade2` em smoke isolado, sem banco ou login. Próximo: aceite autenticado no clone com pedidos sintéticos em Grupo CPA, CPA e 3Z. Sem publicação ou escrita na HML. [Recibo sanitizado](docs/HANDOFF_ATUAL.md).

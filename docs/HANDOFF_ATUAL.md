@@ -1,3 +1,9 @@
+## Legado — reativação com duas colunas integrada (03/12/2026)
+
+- **Nuvem:** `5244d0cc` incorpora a correção de reativação e inativação. 24 testes de persistência e retomada passaram no fonte integrado. Outros 21 passaram com o repositório compilado local, SHA-256 `4a568baf149c80fed1f3ad9479f4c74a3341e4641e9ec0e5201276d55feea83e`. Essa prova é sintética.
+- [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47135900290) aprovado na primeira execução. O job verificou API/web no mesmo SHA e publicou o artefato `15737989105`, SHA-256 do ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`. Download pela Nuvem retornou 403.
+- **HD Externo:** baixar no GitHub, validar o tar pelo checksum interno e repetir os três grupos no clone com o binário oficial e papel de duas colunas. Registrar aplicação, retomada, auditoria, reversão e preservação de edição posterior. O ensaio de Dashboard e Vendas segue com `3d22ade2`. Sem SHA servido, aceite ou reativação em HML para este pacote.
+
 ## Dashboard e Vendas: recebimento pelo HD Externo (03/12/2026)
 
 - `3d22ade2365cc40a0cb6f009ba457babdbc24b88`: [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47131473822). Artefato `15738860424`: ZIP no HD, 4.485.359 bytes, SHA-256 `825449e70b4060017d707ba1b4d289dd92670e8dfa0765215396c664bf74fff3`, idêntico ao digest do GitHub. Tar no HD e na área privada da VPS, 4.152.925 bytes, SHA-256 `bd96720d8d21750d60e1cd129eb1837f94e924e845d1ba7df2a07cebfb85e4b8`. Validado contra recibo: 2.240 arquivos por tamanho e hash.
