@@ -21,6 +21,8 @@
 ## Proteção externa — ensaio sintético da restauração isolada (03/12/2026)
 
 - Nuvem ensaiou com PostgreSQL 16.16 em dois clusters de teste com identificadores distintos, no mesmo contêiner descartável sem rede. O dump sintético chegou ao cluster restaurador com SHA-256 igual, restauração em transação única, contagem e hash de conteúdo iguais. A ACL negou escrita ao papel de leitura. A política RLS limitou a consulta ao título permitido e preservou o código literal `001`.
+- Nuvem, contraprova do corte: um snapshot exportado em transação somente leitura fixou a prova e o `pg_dump --snapshot`. Uma transação concorrente alterou o título e inseriu outro na origem antes do dump. A restauração conservou a contagem e o hash do snapshot, o código literal `001` e o valor `150.125000`. Ensaio sintético em PostgreSQL 16 sem rede. A cópia externa fresca da HML permanece pendente.
+
 - A prova cobre transporte, restauração, comparação e permissões no recorte sintético. HD Externo verifica espaço, identidade do cluster e restauração do backup histórico `15d69ea3` em área isolada. A geração da cópia fresca no destino externo ainda requer validação do fluxo com snapshot da origem, papéis e provas de todas as tabelas no mesmo corte. Nenhuma carga ou alteração na HML.
 
 ## Proteção fresca da HML — nova medição do HD Externo (03/12/2026)
