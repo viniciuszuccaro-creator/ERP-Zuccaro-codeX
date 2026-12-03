@@ -1,3 +1,8 @@
+## HD Externo — executor local reconectado (03/12/2026)
+
+- Após autorização do proprietário, a conferência encontrou a VM anterior já encerrada e as portas livres. D: passou no SHA-256 de dois arquivos de controle de 4,49 MB e 48,14 MB. `qemu-img check` somente leitura passou no overlay, sem novos eventos disk/153 ou UASPStor/129 durante a prova. Erros anteriores justificam acompanhar o HD; isto não é certificação integral do dispositivo.
+- Reiniciado somente o executor descartável pelo script existente. SSH voltou em loopback, PostgreSQL privado está parado e o arquivo temporário de sessão do ensaio anterior ainda existe. Próximo HD Externo: reconciliar conta e papéis sintéticos do clone antes de reabrir o navegador. Nenhum banco bruto legado, HML ou operacional foi alterado pela recuperação.
+
 ## Proteção fresca da HML — nova medição do HD Externo (03/12/2026)
 
 - HD Externo confirmou em leitura que o procedimento vigente restaura na própria VPS antes de verificar a cópia no HD. A medição posterior constatou déficit de 1.360.327.750 bytes para o limite do backup. HML mantém API e web em `1936c057`, com saúde e versão verificadas. Nenhum backup novo, carga ou publicação.
