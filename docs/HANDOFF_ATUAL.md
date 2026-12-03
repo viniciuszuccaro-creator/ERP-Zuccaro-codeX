@@ -6,6 +6,8 @@
 
 ## Dashboard e Vendas: recebimento pelo HD Externo (03/12/2026)
 
+- **Prova parcial em clone, HD Externo:** consulta do repositório compilado do pacote `3d22ade2` retornou 1 pedido por empresa e totais sintéticos de `100,125000` e `200,125000`, com exclusão de cancelados e registros fora do período. Instância encerrada após o teste. Próxima ação do HD Externo: conferir consolidação de Grupo por HTTP autenticado e comparar Dashboard e Vendas no navegador em Grupo CPA, CPA e 3Z. Aceite e SHA servido em HML seguem pendentes.
+
 - `3d22ade2365cc40a0cb6f009ba457babdbc24b88`: [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47131473822). Artefato `15738860424`: ZIP no HD, 4.485.359 bytes, SHA-256 `825449e70b4060017d707ba1b4d289dd92670e8dfa0765215396c664bf74fff3`, idêntico ao digest do GitHub. Tar no HD e na área privada da VPS, 4.152.925 bytes, SHA-256 `bd96720d8d21750d60e1cd129eb1837f94e924e845d1ba7df2a07cebfb85e4b8`. Validado contra recibo: 2.240 arquivos por tamanho e hash.
 - Smoke isolado na VPS privada: health, metadados da API, marcador web e HTML retornaram 200; API e web no mesmo SHA. Sem rede externa, banco, credenciais reais ou login. Contrato de Dashboard/Vendas: 26 testes focados passaram. O pacote não traz o marcador de leitura de Fornecedores e não substitui `56bd6690` para Expedição.
 - Próxima ação, HD Externo: rodar o pacote em clone PostgreSQL isolado, com login e pedidos sintéticos, e comparar quantidade, valor e ticket do Dashboard e de Vendas sob os mesmos filtros em Grupo CPA, CPA e 3Z, incluindo virada do mês e exclusão de cancelados. HML e operacional não alterados; smoke não constitui aceite.
