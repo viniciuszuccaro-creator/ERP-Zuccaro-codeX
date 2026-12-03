@@ -1,3 +1,8 @@
+## Dashboard — redirecionamento local resolvido (03/12/2026)
+
+- HD Externo: no Chrome Windows em perfil descartável no D:, API e web `3d22ade2` na VM, somente túnel loopback. Em `127.0.0.1`, POST 200 seguido de saída da origem HTTP. O `Layout.jsx` do SHA exato força HTTPS em host diferente de `localhost`. Repetido em `localhost`, como já previsto pelo código: POST 200, sessão persistida, formulário fechado, origem do clone preservada e `main` montado. Sem desativar sandbox nem alterar runtime/HML.
+- O layout ainda exibia inicialização no instante da captura. Fixtures, navegador, túnel e PostgreSQL encerrados. Próximo HD Externo: esperar a inicialização completa e comparar Dashboard, Corporativo e Vendas sob o mesmo período e escopo. Não é aceite dos indicadores; sem publicação ou escrita em HML.
+
 ## Legado — recorte MDF/LDF acima de 256 MiB conciliado (03/12/2026)
 
 - Origem do registro: [recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f87f61bd).

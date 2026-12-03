@@ -1,3 +1,7 @@
+## Dashboard — login e layout confirmados no clone (03/12/2026)
+
+- `3d22ade2` forçava HTTPS ao abrir o clone HTTP por `127.0.0.1`. Com o hostname de desenvolvimento `localhost`, Chrome Windows confirmou sessão persistida e layout. Próximo: indicadores nas três visões, após terminar a inicialização. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard — primeiro ponto após o login no clone (03/12/2026)
 
 - Em `3d22ade2`, POST 200 e formulário saiu, mas o layout principal não abriu e não houve consulta de Pedidos. Próximo: identificar a tela renderizada e testar as três visões. Sem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).
