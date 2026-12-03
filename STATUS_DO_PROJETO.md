@@ -6,7 +6,7 @@
 
 ## Legado — Clientes em escala sintética (03/12/2026)
 
-- O CI de `756bcd4f` confirmou no PostgreSQL 5.001 Clientes sintéticos em 11 lotes, sem duplicação na repetição e sem registros ativos ao final da reversão. Nuvem mantém a prova na branch de teste. A carga real depende da conciliação e da confirmação do destino pelo HD Externo. [Evidência e retomada](docs/HANDOFF_ATUAL.md).
+- O CI de `756bcd4f` confirmou no PostgreSQL 5.001 Clientes sintéticos em 11 lotes, sem duplicação na repetição e sem registros ativos ao final da reversão. Nuvem integrou a prova em `e4f37e24` e confirmou CI e empacotamento no SHA exato. Conferência do tar no destino, versão servida e aceite funcional seguem pendentes. A carga real depende da conciliação e da confirmação do destino pelo HD Externo. [Evidência e retomada](docs/HANDOFF_ATUAL.md).
 
 ## Legado privado — faixa de 32 a 256 MiB concluída (03/12/2026)
 
