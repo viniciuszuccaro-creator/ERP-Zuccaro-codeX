@@ -1,5 +1,7 @@
 ## Transferência privada — Clientes e Expedição (03/12/2026)
 
+- **Composição na integração (Nuvem):** PR #625 `574771aa` aplicou sem conflito sobre `fbf756b6` em checkout temporário. Os mesmos 11 testes sintéticos de expedição parcial, saldo, replay e isolamento passaram. A composição foi descartada. O próximo passo continua sendo o teste autenticado do artefato `56bd6690` pelo HD Externo.
+
 - **Nuvem, teste no fonte exato `56bd6690`:** 11 testes passaram em 8,7 s, com PGlite sintético e contratos do serviço. Cobriram Cliente → Orçamento → Pedido → Expedição, duas entregas com saldo, isolamento por Empresa, repetição sem duplicar, devolução e reversão após falha parcial. Prova autenticada do pacote após recebimento no D: segue com HD Externo. Usar um pedido sintético por Empresa, salvar duas entregas, conferir lista e contagem atualizadas, repetir a segunda operação e retornar ao menu com a Empresa preservada.
 
 - HD Externo confirmou também na VPS privada o SHA-256 do tar de reativação `5244d0cc`. Próxima ação do HD Externo: ensaio dos três lotes com o binário oficial e registro da retomada, auditoria e reversão. Recebimento do tar está comprovado.
