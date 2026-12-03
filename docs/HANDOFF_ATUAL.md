@@ -1,3 +1,9 @@
+## HD Externo — espaço da VPS e par EMP03 preservado (03/12/2026)
+
+- HD Externo mediu 21.387.862.016 bytes livres no filesystem da área privada; faltam 1.360.573.510 bytes frente ao último mínimo documentado do backup, sem remedição do tamanho do banco.
+- O par MDF/LDF de trabalho de Obras EMP03 na VPS ocupa 8.301.322.240 bytes alocados. Os tamanhos lógicos coincidem com o conjunto de procedência do HD, mas ambos os SHA-256 divergiram. O contêiner leitor está parado, sem reinício automático, e ainda referencia o diretório. Preservar o par, o contêiner e os recibos; não há equivalência externa comprovada.
+- Próximo: comparar pelos recibos as outras variantes EMP03 antes de reler gigabytes. Se não houver equivalência, preservar a variante e buscar outro conjunto dispensável ou seguir com o procedimento externo apenas depois de validado. Nenhum byte removido, nenhum backup iniciado, HML e operacional sem alteração.
+
 ## HD Externo — contraprova de Dashboard e Vendas em clone (03/12/2026)
 
 - Responsável: HD Externo. No clone `3d22ade2`, o Chrome autenticado percorreu Grupo CPA → CPA → 3Z → Grupo CPA. Dashboard → Vendas preservou o período, o escopo e a exclusão de cancelados. Todas as consultas do percurso retornaram HTTP 200; o 429 anterior não foi reproduzido. Isso não comprova recuperação após um 429. Nenhum limite foi alterado.
