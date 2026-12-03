@@ -4,6 +4,11 @@
 - EXETPS: 48.568 chaves contato/cliente/sequência, sem duplicata, 48.134 com cliente único na origem; 35.309 chaves Obra/Cliente/Item/Sequência, sem duplicata, 35.225 com cliente único na origem. São relações na fonte, não elegibilidade no destino. Antes de preparar complemento de contatos, excluir os canais já conciliados e proteger edições posteriores.
 - Dos 3.096 ajustes, zero coincidiram pelo trio Cliente/Item/Sequência; 1.536 corresponderam por Cliente/Item a um candidato único e 1.560 não corresponderam. Próximo: obter a semântica nativa da sequência de ajustes e o mapeamento de Empresa antes de gerar manifesto. Recibo agregado conferido no HD e na VPS (`e4b5c762`). Nenhum dado pessoal exportado, nenhuma escrita na HML ou no operacional.
 
+## Baixas históricas de Fornecedores — composição sobre a integração vigente (03/12/2026)
+
+- **Nuvem:** compôs localmente a PR #626, head `7b7e850c`, com a integração `292fe68f`. A mescla completa foi limpa, preservou o inventário corrente e produziu a árvore `905ce03fd0ca46cf29b6c7c32c5025cdacd4bb48`. Nove testes focados passaram, incluindo retomada, vínculo, prévia sem escrita e recusa de autorização incompatível. O [CI do head da PR](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46903501518) segue aprovado. Composição local de revisão, sem publicação dos executores na integração.
+- **HD Externo:** reexecutar a prévia canônica somente leitura dos 10.104 eventos do manifesto `e9af1359` no destino atual. Vincular o recibo ao ator, identidade física do destino, backup restaurável e hash integral do delta de acesso. Submeter esse conjunto à aprovação específica do Vinícius antes de abrir a janela de escrita. O recorte de 2.410 exclusões continua no recibo `3f20f3ec`. Nenhum dado real ou saldo foi alterado pela revisão.
+
 ## Legado privado — MDF/LDF acima de 256 MiB (03/12/2026)
 
 - Responsável: HD Externo. Base de execução: `e082eb19`. Dos 20 caminhos, dois coincidiram por SHA-256 (2.032.140.288 bytes), nove divergiram apesar do mesmo tamanho (34.221.326.336 bytes lógicos, 17.618.698.240 bytes únicos) e nove não tinham candidato por tamanho na área pesquisada (25.356.140.544 bytes brutos). A comparação releu 11 fontes no HD e quatro arquivos na VPS. Recibo privado nos dois lados. Variantes preservadas.
