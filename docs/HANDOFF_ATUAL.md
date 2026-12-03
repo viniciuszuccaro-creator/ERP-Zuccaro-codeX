@@ -877,6 +877,8 @@ O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentr
 
 ## Migração em escala — próximos lotes por evidência
 
+**Capacidade do acervo na VPS (03/12, HD Externo):** os pares brutos ainda sem equivalência somam ao menos 26,07 GB no recorte já comparado, acima da folga observada de 23.377.444.864 bytes mesmo antes de reservar espaço para os serviços. HD Externo mantém os originais no HD e prioriza pacotes de trabalho por necessidade, conferindo tamanho comprimido, espaço para extração e SHA-256 no destino. A EMP03 já recebida ocupa 8,3 GB descompactada. A variante que está no leitor isolado deve ser preservada durante a validação.
+
 **Auditoria legada (03/12):** HD Externo verifica o pacote do acervo e a presença do objeto na VPS antes de enviar. Nuvem registrou Auditoria como domínio distinto no inventário canônico, com chave, contagem, escopo e destino de aplicação ainda pendentes. Em `793d3182`, 13 testes de inventário e pré-checagem passaram, incluindo detecção de origem alterada, inconsistências e retomada por manifesto. Próximo HD Externo: gerar recibo físico por bytes e hash e, se o leitor isolado estiver disponível, apresentar contagens sanitizadas por data e Empresa.
 
 **Revenda, contrato de destino (03/12, Nuvem):** 36 testes sintéticos passaram em `824b20b0`, cobrindo Produto–Empresa, API, unidades, equivalentes, autorização, auditoria e reversão de falha. A fila real permanece com zero novos aptos. O HD Externo precisa comprovar mapa de classe/unidade, Grupo, Setor, Empresa e IDs antes de liberar candidatos. O ZIP original de Expedição segue no workspace privado da Nuvem. O GitHub do projeto é público, e o repasse do ZIP ao D: permanece pelo canal privado.
