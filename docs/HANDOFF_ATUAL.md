@@ -1,3 +1,9 @@
+## Legado — cobertura do lote anterior de contatos (03/12/2026)
+
+- Responsável: HD Externo, base `6d0a949c`. Export nativo, pacote de aplicação e journal conferidos contra os hashes dos recibos. As 15.870 operações correspondem entre pacote e journal, com zero conflitos no recibo. Todos os 41.737 canais encontram chave e valor literal na fonte recortada: 33.418 telefones e 8.319 e-mails.
+- Fora do pacote: 17.920 campos não vazios, dos quais 17.722 pertencem a códigos não processados naquele lote. Isso não indica ausência no destino nem elegibilidade. Nos códigos já processados, há 198 campos em 173 clientes (176 e-mails e 22 telefones): um repete valor sob outra chave e 197 precisam de leitura do estado atual e validação canônica. Não mesclar pela igualdade de valor.
+- Próximo: cruzar os IDs já vinculados com backup restaurado em leitura, distinguir valores atuais, já conciliados, inválidos ou conflitantes e preservar edições posteriores. Inventário de reconciliação privado `3e62161b`; recibo agregado `dba4dca9` conferido no HD e na VPS. Nenhum novo lote apto, ensaio de carga ou escrita na HML/operacional.
+
 ## Legado — repetição do complemento de contatos (03/12/2026)
 
 - **Nuvem:** reproduziu um falso conflito em que a repetição de um canal idêntico com novo lote comparava a procedência original com o lote novo. Correção `52020208` preserva o lote original; edição manual posterior ainda produz conflito e é preservada. A regressão falhou antes da correção e os 20 testes focados passaram depois em PGlite sintético. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47102910763) iniciado na branch de revisão.
