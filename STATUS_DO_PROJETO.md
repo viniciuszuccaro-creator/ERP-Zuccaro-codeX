@@ -1,3 +1,9 @@
+## Legado — parcelas de cartão e borderôs na EMP03 (03/12/2026)
+
+- Responsável: HD Externo, base `6d32aff9`. Leitura isolada EMP03: 367 parcelas sem baixa. Por NSU/autorização/parcela/cliente/banco, 31 encontraram um borderô cada, todos sem data de baixa. Por pedido/sequência/parcela e valor literal, 43 encontraram uma ocorrência cada em outra tabela. Zero interseção entre as trilhas, 74 candidatos distintos; 293 sem correspondência, incluindo uma marcada para exclusão.
+- Dos 74 candidatos, 45 compartilham pedido/cliente com duplicatas. Das 293 sem borderô correspondente, 274 também têm essa sobreposição. Sobreposição por pedido não prova identidade nem pagamento. Nenhuma soma de saldo, transposição de modalidade ou baixa confirmada.
+- Próximo: validar identidade da operadora, ordem do evento, exclusão/estorno e natureza da carteira no relatório nativo por Empresa e corte. Leitor desligado; nenhuma transferência, escrita, deploy ou alteração operacional.
+
 ## Legado — número bancário dos retornos de Clientes (03/12/2026)
 
 - Responsável: HD Externo, base `82b9540c`. Cópia EMP03 READ_ONLY, sem rede. Dos 317 eventos ligados à chave pedido/duplicata/sequência/banco, 78 coincidem literalmente com o número bancário cadastrado, 238 divergem e um tem números do título vazios. Nenhum coincide com o campo separado de número guardado do retorno. Zeros à esquerda preservados.
