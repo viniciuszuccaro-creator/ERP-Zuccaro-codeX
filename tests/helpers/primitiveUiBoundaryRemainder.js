@@ -144,7 +144,23 @@ const corporateCountEdits = [
   ]
 ];
 
+const corporateCanonicalSummaryEdits = [
+    ["import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from \"@/components/dashboard/dashboardPedidoResumoClient\";\nimport { normalizePedidoResumoContract } from \"@/components/lib/dashboardKpiPolicy\";\n", ""],
+    ["    const dateLocal = (date) => [\n      date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'),\n    ].join('-');\n    return {\n      dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0],\n      inicioResumo: dateLocal(dataInicio), fimResumo: dateLocal(dataFim),\n    };\n", "    return { dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0] };\n"],
+    ["  const { dataInicio, dataFim, inicioResumo, fimResumo } = getDateRange();\n\n  const pedidoScope = {\n    groupId: grupoProdutos,\n    empresaId: empresaProdutos,\n    scopeType: estaNoGrupo ? 'grupo' : 'empresa',\n  };\n  const podeVerResumo = !carregandoPermissoes && hasPermission(\"Dashboard\", [\"Corporativo\"], \"visualizar\");\n  const resumoNoContexto = isHttpBackendMode && podeVerResumo\n    && isErpSessionAlignedWithDashboardContext(sessaoProdutos, pedidoScope);\n  const resumoQuery = useQuery({\n    queryKey: ['pedidos-resumo-corp', pedidoScope.groupId, pedidoScope.empresaId, pedidoScope.scopeType,\n      sessaoProdutos?.actorId, central360SessionKey(sessaoProdutos?.token), contextEpoch, inicioResumo, fimResumo],\n    enabled: resumoNoContexto,\n    retry: false,\n    queryFn: ({ signal }) => fetchOfficialPedidoResumo({\n      ...pedidoScope, range: { data_inicio: inicioResumo, data_fim: fimResumo }, signal,\n    }),\n  });\n  const resumoOficial = resumoNoContexto && !resumoQuery.isError\n    ? normalizePedidoResumoContract(resumoQuery.data, pedidoScope)\n    : null;\n  const empresaFiltrada = empresaSelecionada !== 'todas';\n  const resumoEmpresa = empresaFiltrada && estaNoGrupo\n    ? resumoOficial?.empresas?.find(item => item.empresa_id === empresaSelecionada)\n    : null;\n  const selecaoForaDoEscopo = empresaFiltrada && (estaNoGrupo\n    ? Boolean(resumoOficial && !resumoEmpresa) : empresaSelecionada !== empresaProdutos);\n  const resumoVisivel = !selecaoForaDoEscopo && resumoOficial;\n  const estadoResumo = carregandoPermissoes || (resumoNoContexto && resumoQuery.isPending)\n    ? 'Carregando'\n    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(resumoQuery.error?.status)\n      ? 'Acesso restrito'\n      : 'Indisponível';\n", "  const { dataInicio, dataFim } = getDateRange();\n"],
+    ["  const valorKpi = isHttpBackendMode ? resumoEmpresa?.valor_total ?? resumoVisivel?.totalVendas : totalVendas;\n  const pedidosKpi = isHttpBackendMode ? resumoEmpresa?.quantidade ?? resumoVisivel?.quantidade : totalPedidos;\n  const ticketKpi = isHttpBackendMode ? resumoEmpresa?.ticket_medio ?? resumoVisivel?.ticketMedio : ticketMedio;\n", ""],
+    ["                        {typeof valorKpi === 'number' ? `R$ ${valorKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}\n", "                        R$ {totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n"],
+    ["                      <p className=\"text-xs text-blue-600 mt-1\">{typeof pedidosKpi === 'number' ? `${pedidosKpi} pedidos` : null}</p>\n", "                      <p className=\"text-xs text-blue-600 mt-1\">{totalPedidos} pedidos</p>\n"],
+    ["                        {typeof ticketKpi === 'number' ? `R$ ${ticketKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}\n", "                        R$ {ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n"],
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx') {
+    for (const [after, before] of corporateCanonicalSummaryEdits) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate summary edit required');
+      source = source.replace(after, () => before);
+    }
+  }
   if (file === 'src/pages/DashboardCorporativo.jsx') {
     const orderValueLabels = [
       ['font-medium">Valor dos pedidos</p>', 'font-medium">Faturamento Total</p>'],

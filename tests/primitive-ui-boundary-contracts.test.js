@@ -155,3 +155,33 @@ test('Dashboard Corporativo preserva zero de Produtos e rejeita contagem inváli
   await assert.rejects(http(options), /CONTEXT_CHANGED/);
   assert.equal(requests, 2);
 });
+
+test('Corporativo mostra apenas o resumo do escopo selecionado e distingue zero de falha', () => {
+  const source = read('src/pages/DashboardCorporativo.jsx');
+  const logic = source.slice(source.indexOf('  const resumoOficial ='), source.indexOf('  const { data: pedidos'));
+  const values = source.slice(source.indexOf('  const valorKpi ='), source.indexOf('  const totalEmpresas ='));
+  const run = (overrides) => {
+    const inputs = {
+      resumoNoContexto: true, pedidoScope: {}, empresaSelecionada: 'todas', estaNoGrupo: true,
+      empresaProdutos: null, carregandoPermissoes: false, podeVerResumo: true, isHttpBackendMode: true,
+      totalVendas: 120, totalPedidos: 2, ticketMedio: 60, normalizePedidoResumoContract: data => data,
+      resumoQuery: { data: { totalVendas: 160, quantidade: 2, ticketMedio: 80, empresas: [
+        { empresa_id: 'CPA', valor_total: 160, quantidade: 2, ticket_medio: 80 },
+        { empresa_id: '3Z', valor_total: 0, quantidade: 0, ticket_medio: 0 },
+      ] } }, ...overrides,
+    };
+    return new Function(...Object.keys(inputs), logic + values
+      + 'return [valorKpi, pedidosKpi, ticketKpi, estadoResumo];')(...Object.values(inputs));
+  };
+  assert.deepEqual(run().slice(0, 3), [160, 2, 80]);
+  assert.deepEqual(run({ empresaSelecionada: '3Z' }).slice(0, 3), [0, 0, 0]);
+  assert.deepEqual(run({ empresaSelecionada: 'externa' }), [undefined, undefined, undefined, 'Acesso restrito']);
+  assert.deepEqual(run({ estaNoGrupo: false, empresaProdutos: 'CPA' }).slice(0, 3), [160, 2, 80]);
+  assert.deepEqual(run({ resumoQuery: { isError: true, error: { status: 403 } } }),
+    [undefined, undefined, undefined, 'Acesso restrito']);
+  assert.deepEqual(run({ resumoQuery: { isError: true, error: { status: 503 } } }),
+    [undefined, undefined, undefined, 'Indisponível']);
+  assert.deepEqual(run({ resumoQuery: { isPending: true } }),
+    [undefined, undefined, undefined, 'Carregando']);
+  assert.deepEqual(run({ isHttpBackendMode: false }).slice(0, 3), [120, 2, 60]);
+});
