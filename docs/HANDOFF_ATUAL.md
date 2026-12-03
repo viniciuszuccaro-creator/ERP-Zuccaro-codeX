@@ -856,12 +856,14 @@ O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentr
 
 ## Migração em escala — próximos lotes por evidência
 
+**EMP03, carteira de Clientes (03/12):** o HD Externo priorizou a conferência e a cópia privada do pacote, com recebimento ainda pendente. Nuvem rodou 29 testes sintéticos dos contratos financeiros existentes em `a27faa6e`. Passaram preservação de centavos e IDs literais, replay versus conflito, isolamento por conta/Empresa, vínculo manual 1:1 e reversão. Esses testes cobrem o contrato bancário e de conciliação existente. O mapeamento da carteira EMP03 continua dependente do relatório nativo e da correspondência entre título, parcela, ocorrência, estorno e modalidade. HD Externo fornece contagens e totais sanitizados por corte e modalidade. Nuvem compara com os contratos existentes antes de construir qualquer executor de títulos.
+
 Fila baseada no inventário privado já registrado abaixo e no [mapeamento canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Execução com dados reais fica com o HD Externo. A Nuvem responde pela revisão dos executores e pelo CI.
 
 | Frente | Estado comprovado | Próxima ação e responsável |
 | --- | --- | --- |
 | Baixas históricas de Fornecedores | Dos 12.621 eventos de origem, 107 ficaram fora do recorte inicial. Dos 12.514 restantes, 2.410 ficaram fora do manifesto derivado e 10.104 (9.963 + 141) foram ensaiados em clone com `7b7e850c` e `e9af1359`. Prévia HML em leitura: 10.104 pendentes e zero existentes. | HD Externo revalida destino, ator e backup restaurável. Escrita na HML depende de aprovação específica do Vinícius. |
-| Clientes | 1.500 reativações ensaiadas em três lotes, sem criar mestres; IE é operação separada e a candidata atual é `72ea5311` | HD Externo disponibiliza pelo canal privado o código do executor sucessor e os hashes para revisão da Nuvem, depois ensaia aplicação e reversão em clone. A IE tem ensaio e aprovação próprios. Clientes ficam fora do Base44 |
+| Clientes | Variante de clone comprovada para 1.500 reativações. Binário oficial `5244d0cc` disponível no artefato `15737989105` | HD Externo confirma hash no destino e reproduz três lotes com o binário oficial e permissões mínimas. IE tem ensaio e aprovação próprios. Clientes ficam fora da importação Base44 |
 | Revenda | 1.208 candidatos, 52 com código, descrição e unidade coincidentes; zero novos elegíveis | HD Externo comprova mapa oficial de classe, Grupo, Setor, Empresa e IDs antes de preparar lote |
 | Obras e Preços | 1.536 cruzamentos candidatos de ajustes de Obras, nenhum pela chave completa; recorte Base44 de Preços com zero itens aptos | HD Externo comprova chave e Empresa de Obras e Produto, unidade e vigência de Preços. Mantém a tabela 001 pendente de procedência e escopo |
 | Compras, Pedidos e Contas a Receber | Contagens de origem documentadas; carteira por Empresa e data de corte ainda pendente | HD Externo cruza os pedidos com documentos e itens e extrai o relatório nativo da carteira antes de conciliar valores |
