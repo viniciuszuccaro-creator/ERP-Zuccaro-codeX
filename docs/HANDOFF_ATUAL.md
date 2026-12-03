@@ -3,6 +3,12 @@
 - Nuvem, branch `codex/vendas-ticket-centavos`, base `286f3bc3`. O clone solicitou o mesmo resumo nas três telas. O valor `150.125000` podia aparecer como R$ 150,125 no Corporativo e em Vendas, enquanto o Dashboard exibia R$ 150,13. Os cartões de valor e ticket agora reutilizam o formatador do Dashboard. A precisão do contrato da API e as séries dos gráficos permanecem preservadas. Passaram 29 testes locais, incluindo Dashboard montado no Chromium.
 - Próximo HD Externo: concluir a conferência autenticada do clone em Grupo CPA e nos filtros CPA e 3Z. Nuvem acompanha o CI do recorte antes de compor a candidata geral.
 
+## Dashboard, Corporativo e Vendas — primeira divergência visual (03/12/2026)
+
+- HD Externo, Chrome Windows protegido, `localhost` em túnel loopback para API e web `3d22ade2`, período sintético em dezembro de 2032 com fuso America/Sao_Paulo. Login e inicialização concluídos. As três rotas requisitaram resumo oficial e a primeira passada devolveu HTTP 200 para o consolidado: 2 pedidos, `300.250000` e `150.125000`, com limites do mês e cancelados no fixture.
+- Dashboard exibiu 2 pedidos, R$ 300,25 e ticket R$ 150,13. Corporativo no consolidado exibiu R$ 300,25 e ticket R$ 150,125. O formatador de Corporativo e Vendas no SHA exato define mínimo de duas casas sem limitar o máximo. Em nova rodada, os cliques da automação nos filtros do Corporativo não produziram resposta resumida atribuível a CPA/3Z; Vendas foi aberta depois da troca e recebeu 1 pedido (`100.125000`) e exibiu ticket R$ 100,125. Sem prova de equivalência por empresa; não marcar ausência de resposta como zero ou causa de RBAC.
+- Próximo Nuvem: revisar formatação monetária entre rotas preservando o valor exato da API. Próximo HD Externo: capturar empresa ativa, filtro e período em cada requisição e na reabertura pelo atalho. Chrome, túnel, fixture e PostgreSQL encerrados. Sem publicação ou escrita em HML.
+
 ## Dashboard — redirecionamento local resolvido (03/12/2026)
 
 - HD Externo: no Chrome Windows em perfil descartável no D:, API e web `3d22ade2` na VM, somente túnel loopback. Em `127.0.0.1`, POST 200 seguido de saída da origem HTTP. O `Layout.jsx` do SHA exato força HTTPS em host diferente de `localhost`. Repetido em `localhost`, como já previsto pelo código: POST 200, sessão persistida, formulário fechado, origem do clone preservada e `main` montado. Sem desativar sandbox nem alterar runtime/HML.
