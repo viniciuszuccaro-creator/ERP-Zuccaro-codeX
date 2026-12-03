@@ -4,7 +4,7 @@
 
 ## Vendas e reativação de Clientes (03/12/2026)
 
-- Vendas integrada em `3d22ade2`, CI e pacote verificados no runner. Correção de privilégio mínimo em `74235a6f`, branch de revisão, com provas locais e CI em reexecução após timeout de Chrome. [Evidências e pendências](docs/HANDOFF_ATUAL.md).
+- Vendas integrada em `3d22ade2`, CI e pacote verificados no runner. Correção de privilégio mínimo em `74235a6f`, branch de revisão, com provas locais e CI aprovado após reexecução do Chrome. [Evidências e pendências](docs/HANDOFF_ATUAL.md).
 
 ## Dashboard — pacote aa6315ec recebido no HD e na VPS privada (03/12/2026)
 
