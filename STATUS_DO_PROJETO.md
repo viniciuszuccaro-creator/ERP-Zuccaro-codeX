@@ -1,3 +1,7 @@
+## Dashboard Corporativo — diferença de período comprovada (03/12/2026)
+
+- Ensaio sintético confirmou que o Corporativo e o resumo oficial podem contar a mesma quantidade com valores diferentes quando data comercial, criação e cancelamentos divergem. [Evidência e próximo recorte](docs/HANDOFF_ATUAL.md).
+
 ## Comercial 360 e Dashboard Corporativo (03/12/2026)
 
 - Controle sintético de conversão 3Z integrado em `5ce4af5e`, com CI aprovado após reexecução do frontend. Próximo ensaio depende da captura no clone autenticado.

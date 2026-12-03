@@ -1,3 +1,9 @@
+## Dashboard Corporativo — contraprova de período e cancelamento (03/12/2026)
+
+- **Nuvem, base `fc5ff075`:** executou o filtro e os cálculos do Corporativo extraídos do componente vigente e `PostgresPedidoRepository.list` contra PGlite temporário. Três pedidos sintéticos da mesma Empresa: A (R$ 120, data comercial 30/11, criação 01/12), B (R$ 80, cancelado em dezembro), C (R$ 40, aberto em dezembro). Para dezembro, Corporativo contou B e C, total R$ 120 e ticket R$ 60. Resumo oficial com cancelados excluídos contou A e C, total R$ 160 e ticket R$ 80. A mesma contagem de dois pedidos mascara conjuntos diferentes.
+- **Próximo Nuvem:** reutilizar o contrato oficial com sessão e período explícitos para os indicadores e o comparativo por Empresa retornado pelo resumo do Grupo. A série mensal precisa de agregação compatível antes de usar o mesmo critério. No clone autenticado, comparar quantidade, valor, ticket, período civil e cancelamento em Grupo CPA, CPA e 3Z, distinguindo valor zero, falta de acesso e falha do serviço.
+- **HD Externo:** a PR #601 confirmou o roteiro de Expedição/Cadastros, mas a sessão Windows ainda não registrou recibo do ZIP `56bd6690`. Escrita dos quatro canais segue pendente de aprovação específica. Nenhuma operação em HML nesta rodada.
+
 ## Dashboard Corporativo — rótulos integrados (03/12/2026)
 
 - **Nuvem:** `a1203e80` integrou os quatro rótulos de valor dos pedidos. 38 testes locais passaram, incluindo Dashboard, proteção do restante da interface e Cadastros no Chromium. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47111978996) aprovado. O cálculo do Corporativo continua usando `data_pedido`; o resumo oficial usa `created_at` e permite excluir cancelados. Próximo recorte: comparar as duas datas em registro sintético e confirmar o período pelo contrato antes de alinhar o painel.
