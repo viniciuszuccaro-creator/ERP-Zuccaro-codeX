@@ -2,7 +2,7 @@
 
 - HD Externo, API compilada `3d22ade2`, PostgreSQL descartável no D: e Auth sintético em loopback. Login pela rota de sessão retornou 200 e duas empresas autorizadas. Papéis de autenticação e dados separados, sem bypass RLS; o papel de dados precisou de SELECT sobre as duas empresas para validar o vínculo. Nenhuma permissão de escrita concedida aos papéis do teste.
 - Resumo HTTP 200 para Grupo: 2 pedidos, `300.250000` de total e `150.125000` de ticket. Em cada empresa, 1 pedido, com total/ticket `100.125000` e `200.125000` respectivamente. Virada de mês e cancelados conferidos contra a amostra sintética. Sem sessão: 401. Conta e papéis temporários removidos; PostgreSQL encerrado.
-- Próxima ação HD Externo: servir web do mesmo SHA e comparar Dashboard, Corporativo e Vendas com login no navegador. Esta prova não é aceite visual nem gatilho de publicação. HML e operacional intactos.
+- Web `3d22ade2` e API do mesmo SHA servidas em loopback na VM. Chrome com sandbox mantido abriu o formulário real, enviou o login sintético e recebeu 200 no POST de sessão. O comando CDP subsequente falhou antes de comprovar a tela autenticada. Fixture removida e PostgreSQL encerrado. Próxima ação HD Externo: recuperar a automação após a navegação (diagnóstico sanitizado da falha CDP) e comparar Dashboard, Corporativo e Vendas. Não é aceite visual nem gatilho de publicação. HML e operacional intactos.
 
 ## Cadastros — diagnóstico de timeout no CI (03/12/2026)
 

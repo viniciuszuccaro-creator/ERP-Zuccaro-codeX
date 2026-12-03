@@ -1,6 +1,6 @@
 ## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
 
-- `3d22ade2` confirmou login sintético e resumo oficial em Grupo e nas duas empresas. Próximo: comparar as telas no navegador, sem publicar na HML antes do aceite. [Recibo](docs/HANDOFF_ATUAL.md).
+- `3d22ade2` confirmou resumo oficial em Grupo e nas duas empresas e POST de login 200 pelo Chrome no clone. A automação falhou após o POST, antes de comprovar a tela autenticada. Próximo: retomar a captura e comparar as telas antes de publicar. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Backup — proteção histórica no HD (03/12/2026)
 
