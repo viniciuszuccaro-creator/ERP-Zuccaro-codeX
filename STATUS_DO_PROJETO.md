@@ -1,3 +1,9 @@
+## Legado privado — faixa de 32 a 256 MiB concluída (03/12/2026)
+
+- Responsável: executor HD Externo. Base de execução: `864f4d4e`. Faixa completa: 48 caminhos, 22 reaproveitados por SHA-256 e 26 atendidos por 24 objetos únicos enviados em duas remessas (2.532.208.008 bytes físicos). Nesta retomada: 15 caminhos, 13 objetos, 2.035.404.168 bytes. Tamanho e SHA-256 relidos na VPS; zero pendentes na faixa. Recibo no HD e na área privada.
+- Folga após a transferência: 23.433.609.216 bytes. Acima de 256 MiB: cinco arquivos fora dos pares SQL (3.818.421.805 bytes) sem SHA-256 correspondente na área pesquisada; dos 20 MDF/LDF, nove (25.356.140.544 bytes) não têm candidato por tamanho, e os outros 11 ainda exigem comparação por SHA-256. Próximo: confirmar necessidade dos cinco arquivos e preparar extração isolada no HD pelos pares intactos, enviando os insumos ou exports necessários.
+- Transporte não é carga. Sem deploy, escrita em banco ou alteração no ERP operacional.
+
 ## Verificações Nuvem — 03/12/2026
 
 - Comercial 360: 23 testes locais passaram. O HD Externo mantém o próximo ensaio da conversão 3Z com captura validada antes do clique.
