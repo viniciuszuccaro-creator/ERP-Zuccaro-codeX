@@ -2830,3 +2830,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - No banco descartável restaurado de `15d69ea3`, a comparação de declarações emitidas pelo PostgreSQL entre o dump original e o clone encontrou zero faltas e zero extras em 147 proprietários, 132 ACLs, 64 políticas e 166 declarações de RLS. PostgreSQL desligado ao fim. Prova do catálogo restaurado; não substitui teste de permissão efetiva por papel.
 - Essa prova complementa as 38 verificações de conteúdo do backup lógico e não se aplica à cópia física de 14/11. PR #626 ainda aguarda o SQL renderizado `20f7f96f` e seu SHA-256 integral, além de proteção fresca e aprovação específica. Sem alteração na HML, no legado ou no operacional.
 
+## HD Externo — papéis e leitura sem contexto no backup lógico (03/12/2026)
+
+- No clone privado de `15d69ea3`, as 10 criações e 10 declarações de atributos dos papéis coincidiram com `globals.sql`, excluindo só o administrador local e sem comparar verificadores de senha. Nenhum GRANT explícito de associação de papel em ambos os dumps globais; isso não conta vínculos internos de papéis predefinidos.
+- No teste efetivo, o único papel de login sem superusuário ou BYPASSRLS e com SELECT na tabela Clientes teve RLS efetivamente ativa e viu zero registros sem contexto. Teste somente leitura por SET ROLE no clone; não prova login autorizado nem matriz completa de acesso. PostgreSQL desligado. Próximo: incorporar a prova ao procedimento externo e validar contexto autorizado/isolamento antes da captura fresca. HML e operacional intactos.
+
