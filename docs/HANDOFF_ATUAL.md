@@ -1,3 +1,8 @@
+## Comercial 360 — controle positivo da conversão 3Z (03/12/2026)
+
+- **Nuvem:** `f1c08b1f`, branch `codex/comercial-3z-controle-positivo`, adiciona prova no componente real com transporte sintético. Sessão 3Z estável, retirada com data, dois cliques, uma chamada de conversão no escopo 3Z e fechamento após resposta simulada. 23 testes locais passaram. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47108827547) iniciado. Próximo HD Externo: correlacionar a falha no Chrome autenticado antes de alterar guardas ou atribuir causa à API.
+- **Transferência:** última sessão do HD Externo conferida, sem recibo do ZIP `56bd6690` no D:. O ensaio autenticado de Expedição e Cadastros permanece com o HD Externo. A aprovação específica dos quatro canais segue pendente.
+
 ## Expedição fracionada — composição e pacote de clone (03/12/2026)
 
 - **Nuvem:** compôs a PR #625 sobre `a1c7dd96`, branch `codex/expedicao-625-ci-atual`, SHA `56bd6690`. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47105853927): backend, A1 e Comercial–Expedição passaram. Frontend excedeu 30 s no teste de abertura de Cadastros. A reprodução isolada no Chromium passou com zero contagens antes da seleção; a reexecução apenas do frontend passou e o CI do SHA exato fechou aprovado. O job de pacote HML foi pulado na branch de revisão.
