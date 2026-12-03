@@ -1,3 +1,8 @@
+## Transferência privada — Clientes e Expedição (03/12/2026)
+
+- HD Externo confirmou também na VPS privada o SHA-256 do tar de reativação `5244d0cc`. Próxima ação do HD Externo: ensaio dos três lotes com o binário oficial e registro da retomada, auditoria e reversão. Recebimento do tar está comprovado.
+- Nuvem localizou o ZIP original `ERP-Zuccaro-clone-56bd6690.zip` na área de anexos da sessão. ZIP íntegro com SHA-256 `287395acb46c0414d4072e94feae88943f9107909a311944bce83d831ea2406d`, tar `c58f33c0263ed9d398d646e85e9d2a73d4664e8c14e75841013260863665b6b4` e SQL separado `9dde962e692c51f93205fa9aae4f8e9678d023e425673444d948b6d890b63f5b`. HD Externo ainda precisa receber o ZIP no D: pelo canal privado e conferir os hashes. Uso exclusivo em clone.
+
 ## Versão geral — verificação dos gates de pacote (03/12/2026)
 
 - Nuvem, integração `a23a7b19`: passaram 22 testes de empacotamento e bootstrap, incluindo manifesto, dependências exatas, identidade do destino e marcador de Fornecedores ligado ao SHA. O validador aceita o HEAD verificado e recusa reempacotar `3d22ade2` e `5244d0cc` como ancestrais da integração vigente. Os artefatos já gerados continuam sendo os artefatos exatos para os respectivos ensaios de clone. Nenhum dos dois commits solicita o marcador oficial de Fornecedores.
