@@ -1,3 +1,9 @@
+## Legado — candidata IE revalidada após carga de contatos (03/12/2026)
+
+- Responsável: HD Externo, base `277238c9`. Prévia READ ONLY com papel efetivo da HML `1936c057`: um mestre ativo, origem/código/lote conferidos, IE vazia, RBAC editar/importar sem wildcard e zero recibos para `72ea5311`. Fingerprint antigo não confere: é o mesmo cliente que recebeu os quatro canais do pacote autorizado `676870ba`.
+- A comparação de `d48a6e70` e `15d69ea3` em PostgreSQL isolado mostrou apenas `contatos` e `updated_at` diferentes. Candidata privada `ec692b13` (1.504 bytes), conferida na VPS e no HD, preserva a prova de origem e vincula o novo fingerprint e backup. Status `REVIEW_ONLY_NOT_EXECUTABLE`; não reaproveitar `72ea5311` para escrita.
+- Próximo: provar UPDATE limitado a IE, sem depender do UPDATE genérico do mestre; ensaiar serviço, replay e reversão na pós-imagem de quatro canais e trazer autorização específica. Não misturar com reativação. Nenhuma escrita, grant, deploy ou alteração operacional.
+
 ## Legado — ponte SCI e Base44 para Preços (03/12/2026)
 
 - Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
