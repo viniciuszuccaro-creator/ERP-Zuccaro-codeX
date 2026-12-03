@@ -1,3 +1,7 @@
+## Backup HML — cópia fria arquivada no HD (03/12/2026)
+
+- Tar e controle da cópia fria de 14/11 (389.421.526 bytes) conferidos por SHA-256 no HD. VPS preservada; falta vincular o recibo de restauração e confirmar ausência de dependências antes de considerar retirada. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — cópia truncada rejeitada (03/12/2026)
 
 - Teste no executor privado rejeitou entrada truncada por SHA-256 e `pg_restore`. A VPS permanece abaixo da reserva técnica; não iniciar backup fresco. [Detalhes](docs/HANDOFF_ATUAL.md).
