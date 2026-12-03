@@ -1,3 +1,9 @@
+## Legado — emissor fiscal das parcelas de cartão (03/12/2026)
+
+- Responsável: HD Externo, base `c1eb4d8c`. EMP03 READ_ONLY no leitor isolado. Em 367 parcelas sem baixa, notas de saída por pedido/cliente apontam uma única Empresa emissora em 319: 272 candidatas CPA (códigos nativos 1 e 3) e 47 candidatas 3Z (código 2), conforme o mapa EXETPS já comprovado. Zero multiemissor nesse recorte; 48 sem emissor pela chave usada.
+- As 319 com emissor são exatamente as que sobrepõem duplicatas por pedido/cliente; uma candidata CPA está marcada para exclusão. As 48 restantes não têm sobreposição nessa chave. Emissor fiscal não equivale a Empresa credora ou operadora; não somar saldos nem promover vinculação.
+- Próximo: obter carteira nativa por Empresa/corte, provar operadora/credor e evento final da parcela; separar cartão, boleto e duplicata. Leitor desligado. Nenhuma escrita, deploy ou mudança operacional.
+
 ## Legado — parcelas de cartão e borderôs na EMP03 (03/12/2026)
 
 - Responsável: HD Externo, base `6d32aff9`. Leitura isolada EMP03: 367 parcelas sem baixa. Por NSU/autorização/parcela/cliente/banco, 31 encontraram um borderô cada, todos sem data de baixa. Por pedido/sequência/parcela e valor literal, 43 encontraram uma ocorrência cada em outra tabela. Zero interseção entre as trilhas, 74 candidatos distintos; 293 sem correspondência, incluindo uma marcada para exclusão.
