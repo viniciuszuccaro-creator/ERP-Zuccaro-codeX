@@ -1062,3 +1062,21 @@ test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canôn
     globalThis.fetch = prevFetch;
   }
 });
+
+test("Vendas usa o resumo oficial no período sem filtro de status e preserva zero confirmado", () => {
+  const source = readFileSync("src/components/relatorios/RelatorioVendas.jsx", "utf8");
+  assert.match(source, /const usaResumo = isHttpBackendMode && !filtros\.status/);
+  assert.match(source, /range: \{ data_inicio: filtros\.data_inicio, data_fim: filtros\.data_fim \}, signal/);
+  const code = source.slice(source.indexOf("  const resumo = resumoHabilitado"), source.indexOf("  const clientesUnicos"));
+  const calculate = new Function("usaResumo", "resumoHabilitado", "resumoQuery", "scope", "canViewRelatorio",
+    "totalFaturado", "qtdPedidos", "ticketMedio", "normalizePedidoResumoContract",
+    code + "return { valorKpi, quantidadeKpi, ticketKpi, estadoResumo };");
+  const run = (query, usaResumo = true) => calculate(usaResumo, usaResumo, query, {}, true, 120, 2, 60, data => data);
+  const official = { data: { totalVendas: 160, quantidade: 2, ticketMedio: 80 } };
+  assert.equal(run(official).valorKpi, 160);
+  assert.equal(run(official, false).valorKpi, 120);
+  const zero = run({ data: { totalVendas: 0, quantidade: 0, ticketMedio: 0 } });
+  assert.deepEqual([zero.valorKpi, zero.quantidadeKpi, zero.ticketKpi], [0, 0, 0]);
+  assert.equal(run({ isError: true, error: { status: 403 } }).estadoResumo, "Acesso restrito");
+  assert.equal(run({ isError: true, error: { status: 503 } }).valorKpi, undefined);
+});
