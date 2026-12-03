@@ -1,3 +1,9 @@
+## Legado — quatro canais aplicados e conciliados na HML (03/12/2026)
+
+- Responsável: HD Externo, base `8be4d1a9`. Autorização do proprietário para `676870ba` / `0b3c7ecf` / `8c2c6841` somente na HML. Backup restaurado `d48a6e70` com SHA externo igual e 38/38 provas de tabela iguais ao estado anterior da HML. Alvo, Grupo, origem, código e fingerprint conferidos antes de escrever.
+- Serviço canônico aplicou três telefones e um e-mail em um mestre ativo do Grupo CPA, com escalares e demais campos preservados, um evento de auditoria e um checkpoint `73b87edd`. Papel dedicado: um alvo visível, contexto de outra empresa bloqueado, UPDATE de nome e DELETE de auditoria negados. Janela encerrada com NOLOGIN, sem credencial, grants ou policies do lote.
+- Recibo `ea22ab09` conferido na VPS e no HD. Não reaplicar. Retorno apenas com decisão própria e comparação da pós-imagem. Sem deploy, alteração do papel da API ou do perfil, nem intervenção no operacional.
+
 ## Dashboard Corporativo — diferença de período comprovada (03/12/2026)
 
 - Ensaio sintético confirmou que o Corporativo e o resumo oficial podem contar a mesma quantidade com valores diferentes quando data comercial, criação e cancelamentos divergem. [Evidência e próximo recorte](docs/HANDOFF_ATUAL.md).

@@ -1,3 +1,9 @@
+## Legado — quatro canais aplicados e conciliados na HML (03/12/2026)
+
+- Responsável: HD Externo, base `8be4d1a9`. Autorização do proprietário para `676870ba` / `0b3c7ecf` / `8c2c6841` somente na HML. Backup restaurado `d48a6e70` com SHA externo igual e 38/38 provas de tabela iguais ao estado anterior da HML. Alvo, Grupo, origem, código e fingerprint conferidos antes de escrever.
+- Serviço canônico aplicou três telefones e um e-mail em um mestre ativo do Grupo CPA, com escalares e demais campos preservados, um evento de auditoria e um checkpoint `73b87edd`. Papel dedicado: um alvo visível, contexto de outra empresa bloqueado, UPDATE de nome e DELETE de auditoria negados. Janela encerrada com NOLOGIN, sem credencial, grants ou policies do lote.
+- Recibo `ea22ab09` conferido na VPS e no HD. Não reaplicar. Retorno apenas com decisão própria e comparação da pós-imagem. Sem deploy, alteração do papel da API ou do perfil, nem intervenção no operacional.
+
 ## Resumo oficial de Pedidos — intervalo explícito (03/12/2026)
 
 - **Nuvem:** `1c363604` acrescenta ao cliente oficial um intervalo civil explícito. O cliente conserva o período predefinido para chamadas existentes, rejeita datas inválidas antes de consultar a API e envia início inclusivo, fim exclusivo e exclusão de cancelados. 25 testes passaram localmente em America/Sao_Paulo. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47119886881) iniciado na branch de revisão.
