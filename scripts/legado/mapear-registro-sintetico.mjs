@@ -427,7 +427,8 @@ export const mapLegadoClienteContatos = (verifiedRecord, { batchUUID, validateCo
     }
     // No defaults for preference/status/type, and no merging by equal phone/email value.
     const candidate = { ...(prior || {}), id, tipo, valor: value, legacy_id: nativeIdentity,
-      codigo_legado: String(nativeKey), source_system: sourceSystem, migration_batch: batchUUID };
+      codigo_legado: String(nativeKey), source_system: sourceSystem,
+      ...(!prior ? { migration_batch: batchUUID } : {}) };
     if (typeof value !== 'string' || !value.trim() || !valid(candidate)) {
       quarantine(table, pk, field, 'CONTACT_CHANNEL_INVALID'); return;
     }
