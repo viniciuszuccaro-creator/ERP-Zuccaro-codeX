@@ -1,3 +1,9 @@
+## Legado — evidência de boleto nos títulos sem baixa (03/12/2026)
+
+- Responsável: HD Externo, base `8ba484f9`. EXETPS e EMP03 READ_ONLY em leitor sem rede. Dos 7.130 títulos sem baixa, 1.164 têm número bancário numérico positivo e cadastro único de banco; 1.162 correspondem a cinco códigos com histórico de homologação de boleto. Outros dois títulos com número positivo não têm cadastro bancário correspondente.
+- Nos 1.164, zero passaram no critério de homologação iniciada e encerrada antes do movimento, sem cancelamento registrado até a data bruta. 23 têm retorno com número bancário idêntico e 1.141 não. A comparação usou as datas brutas da fonte, sem converter para calendário civil. Histórico de homologação não comprova emissão, modalidade, baixa ou saldo do título.
+- Próximo: buscar relatório nativo e remessa/retorno do banco e período que identifiquem o boleto por chave. Não reclassificar ou agregar saldo pelo cadastro bancário. Leitor encerrado; sem carga, deploy ou alteração operacional.
+
 ## Legado — cadastro bancário e caixa das parcelas de cartão (03/12/2026)
 
 - Responsável: HD Externo, base `23f0efb5`. Leitor isolado com EXETPS e EMP03 READ_ONLY. As 367 parcelas sem baixa apontam para 21 códigos bancários, todos com mestre único no EXETPS e flag nativa de cartão igual a 1. Nenhuma tem Empresa de conciliação preenchida; cadastro bancário não comprova operadora nem credor.
