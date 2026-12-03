@@ -1,3 +1,9 @@
+## Legado privado — primeira remessa de 32 a 256 MiB (03/12/2026)
+
+- Responsável: executor HD Externo. Base: `d09a389d`. Dos 48 caminhos (4.551.143.951 bytes), 22 já estavam íntegros na VPS. Dos 26 faltantes, 11 foram enviados por SFTP retomável e validados no destino por tamanho e SHA-256 (496.803.840 bytes).
+- Próximo passo: retomar os 15 caminhos pendentes (2.567.294.344 bytes brutos) pelo inventário privado, revalidando a folga de 25.469.145.088 bytes observada após o envio. A faixa acima de 256 MiB tem 25 caminhos (65.428.028.973 bytes brutos), incluindo 20 MDF/LDF; comparar por hash e priorizar extração isolada no HD quando o arquivo bruto não for necessário na VPS.
+- Recibo privado preservado no HD e na VPS. Sem carga, deploy ou alteração de acesso na HML ou no operacional.
+
 ## Legado privado — faixa de 8 a 32 MiB verificada (03/12/2026)
 
 - Responsável: executor HD Externo. Base: `70c4d5d4`. Dos 84 caminhos (1.229.420.948 bytes), 79 já tinham cópia íntegra na VPS. Os cinco faltantes (124.373.570 bytes) foram transferidos via SFTP retomável e conferidos por tamanho e SHA-256 no destino. Zero pendências nesta faixa; recibos no HD e na área privada.
