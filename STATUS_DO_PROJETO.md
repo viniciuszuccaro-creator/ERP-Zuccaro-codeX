@@ -1,3 +1,9 @@
+## Legado — CAS e reversão de quatro canais no clone (03/12/2026)
+
+- Responsável: HD Externo, base `5019de9e`. Pacote privado `676870ba` contém quatro canais que passaram no schema oficial (três telefones e um e-mail), todos de um mestre ativo com `contatos IS NULL` no backup `d48a6e70`. SHA conferido no HD e na VPS.
+- Prova SQL em PostgreSQL 17 descartável, sem rede, com transação encerrada por rollback: um alvo e quatro canais; reaplicação pelo CAS escreveu zero; reversão recusou edição posterior simulada; sem divergência, devolveu SQL NULL e preservou os demais campos, inclusive escalares. Clone removido. Esta prova não executou o serviço canônico nem o registro de auditoria neste recorte real.
+- Próximo: validar o recorte pelo serviço canônico em clone com papel restrito, auditoria e checkpoint; conferir pré-imagem, metadados e autorização específica antes de propor gravação. Nada gravado na HML ou no operacional.
+
 ## Legado — saldo de contatos fora do lote anterior (03/12/2026)
 
 - Responsável: HD Externo, base `c2593855`. Export e pacote anterior conferidos por SHA-256; 17.722 campos brutos de 7.308 códigos cruzados em PostgreSQL 17 descartável, sem rede, backup `d48a6e70`, somente leitura e schema explícito. Por identidade exata: 332 campos/102 mestres ativos, 3.795/1.500 inativos e 13.595/5.706 sem mestre exato.
