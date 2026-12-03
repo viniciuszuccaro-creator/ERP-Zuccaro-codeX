@@ -1,3 +1,9 @@
+## Legado — reativação bloqueada com grant mínimo (03/12/2026)
+
+- Responsável: HD Externo, base `53d69d4a`. Backup pós-contatos `15d69ea3`, runtime `1936c057` existente em modo isolado, coorte exata `93a8f8dc`. Cópia de ensaio derivada de `871bd2b8`, pin físico exclusivo de clone `9cd9b43a`, sem rede ou acesso ao destino real.
+- Prévia confirmou 1.500 fingerprints. Primeiro grupo falhou com 42501 sob UPDATE somente de `ativo,status`: restore/softDelete delegam ao UPDATE genérico do mestre. Confirmado após a falha: 17.472 mestres, 15.972 ativos, 1.500 inativos e zero checkpoints. Clone removido; sem ampliar grants.
+- Próximo Nuvem: revisar atualização limitada para reativar/inativar, em conjunto com a proteção de extensões do repositório, mantendo RBAC, CAS e auditoria. HD Externo repete os três grupos e reversão com papel mínimo após o patch. Não pedir aprovação de carga até passar. HML e operacional sem escrita.
+
 ## Legado — 1.500 Clientes inativos revalidados (03/12/2026)
 
 - Responsável: HD Externo, base `c3148af4`. Coorte `93a8f8dc`, decisão anterior `56cc0292` e executor `871bd2b8` conferidos por SHA-256. Prévia HML `1936c057` em READ ONLY com papel efetivo restrito: 500/500 nos três grupos, fingerprints, código e lote coincidentes, zero checkpoints. 17.472 mestres, 15.972 ativos e 1.500 inativos; ninguém reativado.
