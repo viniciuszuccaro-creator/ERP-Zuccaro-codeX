@@ -33,6 +33,12 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 | Auditoria legada, pacote do acervo | Identidade de evento, data e Empresa a confirmar no leitor isolado. Preservar o identificador literal quando comprovado. | Inventário privado para preservação e consulta histórica. Destino de aplicação pendente. | Contagem de eventos e cobertura temporal pendentes. Após conferir tamanho e hash, separar eventos da origem de registros duplicados, variantes e artefatos de ferramenta. |
 | Demais históricos e variantes | Chave nativa e variante do arquivo. Recebimento físico por caminho, bytes e SHA. | Inventário privado e proveniência até comprovar contrato, identidade e finalidade. | Os 1.857 caminhos inventariados cobrem as variantes arquivadas. Contagem por entidade e destino ainda em aberto nos recortes sem mapeamento. |
 
+### Recibos de origem e de ensaio
+
+- Clientes EXETPS: binário `5244d0cc` ensaiado nos 1.500 registros do manifesto `93a8f8dc`. Aplicação, retomada, repetição, auditoria, reversão e proteção de edição posterior passaram no clone. Prévia da HML `1936c057` confirmou 1.500 de 1.500, em leitura. A aplicação depende de proteção atual e decisão vinculada ao destino.
+- EMP03: o pacote de 1.091.300.460 bytes chegou à VPS privada com SHA-256 igual à origem. MDF e LDF somam 8,3 GB extraídos. A leitura da variante existente e a recepção do pacote são evidências distintas. Carteira de Clientes continua pendente de export do SCI por Empresa e corte. Transferência de EMP01 iniciada, com recibo final a confirmar.
+- Auditoria, TEMP e TIDDF permanecem no inventário, com contagem de registros, chave, escopo e destino canônico pendentes. Instaladores, ferramentas e variantes brutas ficam no inventário físico do HD. Vendedores e condições comerciais exigem ID canônico e equivalência comprovada antes de qualquer vínculo.
+
 ## Ordem de ensaio e conciliação em 03/12/2026
 
 1. Confirmar Grupo e Empresas pelos IDs oficiais e congelar origem, corte e filtro por manifesto. Guardar código legado como texto, inclusive zeros à esquerda. Para novos códigos internos, usar a sequência atômica do contrato aplicável. Separar registros sem correspondência e manter as variantes no inventário.
