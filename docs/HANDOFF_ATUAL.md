@@ -15,6 +15,11 @@
 - Dashboard exibiu 2 pedidos, R$ 300,25 e ticket R$ 150,13. Corporativo no consolidado exibiu R$ 300,25 e ticket R$ 150,125. O formatador de Corporativo e Vendas no SHA exato define mínimo de duas casas sem limitar o máximo. Em nova rodada, os cliques da automação nos filtros do Corporativo não produziram resposta resumida atribuível a CPA/3Z; Vendas foi aberta depois da troca e recebeu 1 pedido (`100.125000`) e exibiu ticket R$ 100,125. Sem prova de equivalência por empresa; não marcar ausência de resposta como zero ou causa de RBAC.
 - Próximo Nuvem: revisar formatação monetária entre rotas preservando o valor exato da API. Próximo HD Externo: capturar empresa ativa, filtro e período em cada requisição e na reabertura pelo atalho. Chrome, túnel, fixture e PostgreSQL encerrados. Sem publicação ou escrita em HML.
 
+## Dashboard — contexto do atalho Relatórios (03/12/2026)
+
+- Nuvem, branch `codex/dashboard-atalho-contexto`. No Chromium montado, o botão Relatórios ficou sem navegar quando o contexto React já estava ativo e o armazenamento local vazio. O botão agora envia Grupo, Empresa e tipo de contexto à proteção existente e mantém a verificação de permissão. O ensaio local passou após a correção, com abertura de Vendas e filtros do Grupo. Passaram 28 testes do Dashboard e 52 de preservação, além do lint focado.
+- HD Externo mantém a contraprova autenticada. Registrar contexto do seletor, eventuais respostas do guard e rota final para determinar se a falha do clone tem a mesma causa. A correção de centavos segue na PR #635.
+
 ## Dashboard — redirecionamento local resolvido (03/12/2026)
 
 - HD Externo: no Chrome Windows em perfil descartável no D:, API e web `3d22ade2` na VM, somente túnel loopback. Em `127.0.0.1`, POST 200 seguido de saída da origem HTTP. O `Layout.jsx` do SHA exato força HTTPS em host diferente de `localhost`. Repetido em `localhost`, como já previsto pelo código: POST 200, sessão persistida, formulário fechado, origem do clone preservada e `main` montado. Sem desativar sandbox nem alterar runtime/HML.
