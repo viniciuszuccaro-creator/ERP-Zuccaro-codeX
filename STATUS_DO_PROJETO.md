@@ -1,3 +1,7 @@
+## Dashboard — divergência visual do ticket (03/12/2026)
+
+- `3d22ade2`: mesmo ticket oficial de `150.125000`, exibido como R$ 150,13 no Dashboard e R$ 150,125 no Corporativo. Filtros CPA/3Z ainda sem aceite. Próximo: alinhar formatação e conferir período e empresa por requisição. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Dashboard — login e layout confirmados no clone (03/12/2026)
 
 - `3d22ade2` forçava HTTPS ao abrir o clone HTTP por `127.0.0.1`. Com o hostname de desenvolvimento `localhost`, Chrome Windows confirmou sessão persistida e layout. Próximo: indicadores nas três visões, após terminar a inicialização. [Detalhes](docs/HANDOFF_ATUAL.md).
