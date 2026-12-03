@@ -2813,3 +2813,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - Cruzamento literal com o export de Produtos de Revenda: 1.459/1.473 saldos têm código com ocorrência única no legado; 14 sem correspondência. As quatro transferências EMP03 têm chave distinta e ambos os produtos existem no export, sem ambiguidade. Relatório nativo confirma datas válidas, quantidades positivas e códigos distintos entre entrada e saída. Os saldos incluem 407 conflitos na origem e 45 ocorrências duplicadas sinalizadas, além do bloqueio comum de Empresa. O mapa de identidades de Empresas tem zero contextos confirmados; esses resultados não comprovam Empresa, unidade ou ID no destino. Zero novos aptos.
 
+## HD Externo — Estoque cruzado com recibos dos 273 Produtos (03/12/2026)
+
+- Cruzamento privado somente leitura na VPS, com hashes dos CSVs e 273 pós-imagens da carga `8cfcc611` conferidos pelo vínculo ao manifesto. Dos 1.473 saldos, 316 têm código literal no recorte carregado; 55 também coincidem em descrição e unidade textual; 1.157 não têm código nesse recorte. Contagens por linha de saldo, não por produto distinto.
+- Das quatro transferências EMP03, duas não têm nenhuma ponta nesse recorte e duas têm apenas uma. Nenhuma das correspondências comprova Empresa proprietária ou ponte oficial SCI → destino. Zero novos aptos. Próximo: buscar Empresa no evento/estabelecimento de origem e chave de Produto no destino; preservar conflitos de saldo e não somar histórico ao saldo. HML e operacional sem alteração.
+
