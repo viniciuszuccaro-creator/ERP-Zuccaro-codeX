@@ -877,6 +877,8 @@ O roteiro de aplicação, retomada e retorno está no mapeamento canônico dentr
 
 ## Migração em escala — próximos lotes por evidência
 
+**Revenda, contrato de destino (03/12, Nuvem):** 36 testes sintéticos passaram em `824b20b0`, cobrindo Produto–Empresa, API, unidades, equivalentes, autorização, auditoria e reversão de falha. A fila real permanece com zero novos aptos. O HD Externo precisa comprovar mapa de classe/unidade, Grupo, Setor, Empresa e IDs antes de liberar candidatos. O ZIP original de Expedição segue no workspace privado da Nuvem. O GitHub do projeto é público, e o repasse do ZIP ao D: permanece pelo canal privado.
+
 **Obras e locais de entrega (03/12, Nuvem):** 25 testes passaram em `617c7ebe`, incluindo Chromium e PGlite sintéticos. Validaram paginação, proteção contra operações obsoletas, escopo, permissões, comparação de versão, rollback e bloqueio de reaplicação. O contrato de destino é o ClienteLocal existente. O HD Externo ainda precisa confirmar o vínculo por Cliente/Item/Sequência e Empresa antes de formar um lote com dados reais. Os 1.536 candidatos de ajuste por chave parcial seguem em revisão.
 
 **Preços vigentes, PR #609 (03/12, Nuvem):** o HEAD `ec9fd019` tem CI aprovado. A composição temporária dessa PR com `1e168a34` aplicou sem conflitos e passou nos nove testes de snapshot. Confirmou preço resolvido pelo servidor, rejeição de origem ambígua e preservação da tabela e do preço na conversão e na troca de unidade. O pacote de clone segue com recibo privado pendente. HD Externo verifica publicação/sessão e fonte da tabela real `001` sob o mesmo contexto em Casa e Empresa antes de atribuir Empresa. A prova local não determina a procedência da tabela real.
