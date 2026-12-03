@@ -1,3 +1,9 @@
+## Legado privado — faixa de 8 a 32 MiB verificada (03/12/2026)
+
+- Responsável: executor HD Externo. Base: `70c4d5d4`. Dos 84 caminhos (1.229.420.948 bytes), 79 já tinham cópia íntegra na VPS. Os cinco faltantes (124.373.570 bytes) foram transferidos via SFTP retomável e conferidos por tamanho e SHA-256 no destino. Zero pendências nesta faixa; recibos no HD e na área privada.
+- Folga após a transferência: 25.965.912.064 bytes. Restam 73 caminhos acima de 32 MiB (69.979.172.924 bytes brutos), ainda não comparados integralmente por hash. Próximo passo: comparar por tamanho e SHA-256, priorizar insumos de migração e enviar apenas o saldo que couber com margem técnica.
+- Nenhuma carga, publicação ou alteração de acesso nesta rodada. HML e operacional não foram alterados.
+
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
 - **Acervo privado, primeiro lote incremental:** HD Externo informou 39 caminhos faltantes atendidos por 38 objetos únicos, com 24.829.087 bytes transferidos e conferidos por tamanho e SHA na VPS. Na faixa acima de 8 MiB existem 157 caminhos inventariados, dos quais 37 sem candidato pelo tamanho na área pesquisada. HD Externo prioriza estes 37 e verifica os candidatos restantes por hash. Nuvem usa os recibos para atualizar o mapa sem equiparar cobertura de arquivos a lotes de negócio conciliados.

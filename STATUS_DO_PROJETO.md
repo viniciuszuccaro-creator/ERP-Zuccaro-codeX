@@ -1,3 +1,9 @@
+## Legado privado — faixa de 8 a 32 MiB verificada (03/12/2026)
+
+- Responsável: executor HD Externo. Base: `70c4d5d4`. Dos 84 caminhos (1.229.420.948 bytes), 79 já tinham cópia íntegra na VPS. Os cinco faltantes (124.373.570 bytes) foram transferidos via SFTP retomável e conferidos por tamanho e SHA-256 no destino. Zero pendências nesta faixa; recibos no HD e na área privada.
+- Folga após a transferência: 25.965.912.064 bytes. Restam 73 caminhos acima de 32 MiB (69.979.172.924 bytes brutos), ainda não comparados integralmente por hash. Próximo passo: comparar por tamanho e SHA-256, priorizar insumos de migração e enviar apenas o saldo que couber com margem técnica.
+- Nenhuma carga, publicação ou alteração de acesso nesta rodada. HML e operacional não foram alterados.
+
 ## Cadastros — diagnóstico após retorno de 787ebae3
 
 - **Transporte integral do acervo, rodada HD Externo 03/12:** inventário físico do diretório do HD: 2.930 caminhos, 72.537.351.180 bytes, incluindo originais, variantes, exports, relatórios e arquivos de proteção; os 1.857 originais continuam com seu recibo próprio. Até 8 MiB: 2.773 caminhos/1.328.757.308 bytes, 2.734 reaproveitados por SHA-256 na área privada da VPS; 39 caminhos faltantes recebidos como 38 objetos, 24.829.087 bytes enviados e relidos por tamanho e SHA-256 (25.877.663 bytes lógicos), zero pendentes nessa faixa. Recibo privado no HD e na VPS. Os quatro exports de 03_EXPORT_STAGING já estavam íntegros. Acima de 8 MiB: 157 caminhos/71.208.593.872 bytes inventariados, SHA ainda pendente; 37 caminhos/31.807.020.535 bytes sem candidato sequer de tamanho na área pesquisada, não equivalem a bytes únicos. Folga final 26.090.393.600 bytes. Próximo HD Externo: comparar pelo manifesto existente e SHA-256 dos 157, priorizar faltantes por tamanho e espaço efetivo, enviar em faixas retomáveis sem apagar variantes, volumes ou backups. Sem nova carga, deploy ou alteração de banco.
