@@ -31,7 +31,7 @@
 ## Legado — reativação com duas colunas integrada (03/12/2026)
 
 - **Nuvem:** `5244d0cc` incorpora a correção de reativação e inativação. 24 testes de persistência e retomada passaram no fonte integrado. Outros 21 passaram com o repositório compilado local, SHA-256 `4a568baf149c80fed1f3ad9479f4c74a3341e4641e9ec0e5201276d55feea83e`. Essa prova é sintética.
-- [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47135900290) aprovado na primeira execução. O job verificou API/web no mesmo SHA e publicou o artefato `15737989105`, SHA-256 do ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`. Download pela Nuvem retornou 403.
+- [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47135900290) aprovado na primeira execução. O job verificou API/web no mesmo SHA e publicou o artefato `15737989105`, SHA-256 do ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`. Download pela Nuvem retornou 403. O log PostgreSQL desse mesmo SHA também confirmou a prova sintética de 5.001 registros em dez lotes de 500 e um de 1, com repetição e reversão. A prova de escala e a reativação da coorte privada são ensaios distintos.
 - **HD Externo:** baixar no GitHub, validar o tar pelo checksum interno e repetir os três grupos no clone com o binário oficial e papel de duas colunas. Registrar aplicação, retomada, auditoria, reversão e preservação de edição posterior. O ensaio de Dashboard e Vendas segue com `3d22ade2`. Sem SHA servido, aceite ou reativação em HML para este pacote.
 
 ## Dashboard e Vendas: recebimento pelo HD Externo (03/12/2026)
