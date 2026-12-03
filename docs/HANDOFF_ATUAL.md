@@ -1,3 +1,8 @@
+## Dashboard Corporativo — rótulos integrados (03/12/2026)
+
+- **Nuvem:** `a1203e80` integrou os quatro rótulos de valor dos pedidos. 38 testes locais passaram, incluindo Dashboard, proteção do restante da interface e Cadastros no Chromium. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47111978996) aprovado. O cálculo do Corporativo continua usando `data_pedido`; o resumo oficial usa `created_at` e permite excluir cancelados. Próximo recorte: comparar as duas datas em registro sintético e confirmar o período pelo contrato antes de alinhar o painel.
+- **Pacote do SHA:** o job do GitHub verificou API/web/manifesto e publicou `15722502304` com SHA-256 do ZIP `f781ccbfcb47b3a23de090499d7c924f138aec8d06b3182bab170604f8ba4ff8`. Download Nuvem retornou 403. A composição ainda está sem Expedição fracionada e sem o marcador de Fornecedores em leitura. O próximo ensaio do HD Externo segue pelo clone `56bd6690`; sem recibo no D: ou aceite registrado.
+
 ## Comercial 360 e Dashboard Corporativo — validações Nuvem (03/12/2026)
 
 - **3Z:** o controle positivo sintético foi integrado em `5ce4af5e`. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47109878172) aprovado após repetir o frontend, que inicialmente registrou `CADASTROS_BROWSER_TIMEOUT`. Ensaio local com Chromium e componente de Orçamento: 23 testes passaram. A conversão no Chrome autenticado permanece com o HD Externo.
