@@ -1,3 +1,9 @@
+## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
+
+- Responsável: HD Externo, base `794f3d4a`. Cinco arquivos acima de 256 MiB fora dos MDF/LDF, 3.818.421.805 bytes. Três pacotes de transporte de EMP01, EMP03 e Auditoria (1.975.294.213 bytes lógicos) permanecem arquivados no HD; o recibo de limpeza documenta bytes efetivamente liberados distintos. ISO e pg.zip são ferramentas. Nenhum dos cinco é insumo necessário comprovado para retransmissão nesta rodada. Folga VPS: 23.388.942.336 bytes.
+- Preços: cinco exports privados com SHA-256 verificado. Todos os 5.162 itens têm cabeçalho único em seis tabelas e material único na origem; classe literal coincide e unidade está preenchida em todos. Zero chave Tabela/Material repetida. Para 3.567 itens há uma única relação nativa Grupo/Classe na fonte pesquisada. Recibo agregado `1ce70069`.
+- Próximo: provar o ID do Produto no destino, a unidade, Empresa, situação e vigência antes de montar o lote. A prova de origem não habilita atualização de preço. Baixas #626 aguardam autorização específica; ZIP `56bd6690` segue pendente de entrega. Sem transferência, carga, deploy ou alteração operacional.
+
 ## HD Externo — proteção pós-carga, prévia #626 e pacote de clone (03/12/2026)
 
 - Recibos publicados: `a2b2d23a` e `890f584f`. Backup pós-contatos `15d69ea3` restaurado, 38 tabelas iguais ao destino na conferência e cópia do HD relida por SHA-256 `a978fe38`. Não reaplicar os quatro canais.
