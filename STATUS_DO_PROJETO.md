@@ -1,3 +1,7 @@
+## Dashboard Corporativo — resumo oficial integrado (03/12/2026)
+
+- Cartões e comparativo por Empresa integrados em `aa6315ec` com CI aprovado. Pacote API/web verificado pelo job. Recebimento, SHA servido e aceite funcional ainda pendentes. [Evidências](docs/HANDOFF_ATUAL.md).
+
 ## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
 
 - Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.

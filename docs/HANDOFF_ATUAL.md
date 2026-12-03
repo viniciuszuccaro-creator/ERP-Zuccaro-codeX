@@ -1,3 +1,9 @@
+## Dashboard Corporativo — cartões e comparativo integrados (03/12/2026)
+
+- **Nuvem:** `8e9ebefc` integrou os cartões e o intervalo civil. 64 testes locais passaram, incluindo Chromium. O primeiro CI registrou timeout de 30 s em Cadastros; a reexecução do frontend passou e o [CI completo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47123505262) publicou `15730539992`, sucedido pelo pacote abaixo.
+- **Nuvem:** `aa6315ec` integrou o comparativo oficial por Empresa no mesmo SHA aprovado em revisão. Gráficos por Empresa e ranking consomem a consolidação autorizada, com filtro da Empresa selecionada. A série mensal conserva o cálculo por data comercial. 64 testes e typecheck passaram, e o [CI da integração](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47125875959) verificou o pacote de API e web no mesmo SHA.
+- **Artefato** `15732159376`, SHA-256 do ZIP externo `c3993995f7ca04fc7ac64e9c419c152f1d2a6ec7547cfc596aa40d9c3cb13acb`. Download pela Nuvem retornou 403. A composição ainda está sem Expedição fracionada e sem o marcador de leitura de Fornecedores. Próximo HD Externo: verificar o tar pelo canal autorizado e comparar quantidade, valor e ticket no clone autenticado, em Grupo CPA e filtros CPA/3Z, incluindo virada de mês e cancelado. A rota Corporativo continua exclusiva do contexto Grupo. SHA servido e aceite pendentes. O clone `56bd6690` permanece o recorte de Expedição, sem recibo no D:.
+
 ## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
 
 - Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.
