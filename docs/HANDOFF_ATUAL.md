@@ -1,3 +1,8 @@
+## Vendas — exibição de valor e ticket em centavos (03/12/2026)
+
+- Nuvem, branch `codex/vendas-ticket-centavos`, base `286f3bc3`. O clone solicitou o mesmo resumo nas três telas. O valor `150.125000` podia aparecer como R$ 150,125 no Corporativo e em Vendas, enquanto o Dashboard exibia R$ 150,13. Os cartões de valor e ticket agora reutilizam o formatador do Dashboard. A precisão do contrato da API e as séries dos gráficos permanecem preservadas. Passaram 29 testes locais, incluindo Dashboard montado no Chromium.
+- Próximo HD Externo: concluir a conferência autenticada do clone em Grupo CPA e nos filtros CPA e 3Z. Nuvem acompanha o CI do recorte antes de compor a candidata geral.
+
 ## Dashboard — redirecionamento local resolvido (03/12/2026)
 
 - HD Externo: no Chrome Windows em perfil descartável no D:, API e web `3d22ade2` na VM, somente túnel loopback. Em `127.0.0.1`, POST 200 seguido de saída da origem HTTP. O `Layout.jsx` do SHA exato força HTTPS em host diferente de `localhost`. Repetido em `localhost`, como já previsto pelo código: POST 200, sessão persistida, formulário fechado, origem do clone preservada e `main` montado. Sem desativar sandbox nem alterar runtime/HML.
