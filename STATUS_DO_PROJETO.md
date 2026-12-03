@@ -1,6 +1,6 @@
 ## Clientes — prévia HML revalidada (03/12/2026)
 
-- 1.500 de 1.500 fingerprints no destino, zero escrita. Backup `15d69ea3` restaurado, mas equivalência com o estado atual ainda não comprovada. Próximo: proteção atual e decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+- 1.500 de 1.500 fingerprints no destino, zero escrita. Cadastro de Clientes sem atualizações após `15d69ea3`; equivalência integral do backup ainda não comprovada. Faltam 1.351.083.078 bytes para o guard de restauração da VPS. Próximo: margem técnica, proteção atual e decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — 1.500 reativações e reversões no clone (03/12/2026)
 

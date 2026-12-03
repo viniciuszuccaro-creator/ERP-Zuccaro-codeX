@@ -1,3 +1,8 @@
+## Clientes — gate de backup medido na HML (03/12/2026)
+
+- HD Externo: consulta separada, somente leitura, confirmou 17.472 mestres, 15.972 ativos, 1.500 inativos e zero Clientes com `updated_at` posterior ao backup `15d69ea3`. A evidência cobre o cadastro de Clientes, não a equivalência integral do banco ou da auditoria.
+- Espaço livre no filesystem do backup: 21.397.352.448 bytes. Banco medido em 424.533.015 bytes. Pela regra vigente de `hml-backup.py` (20 GiB + três vezes o banco, exigência estrita), mínimo 22.748.435.526 bytes e déficit de 1.351.083.078 bytes. Backup novo não iniciado. Próximo: recuperar folga conforme inventário e confirmação externa, ou validar procedimento autorizado em executor externo. Não reduzir o guard, abrir janela de escrita ou tocar no operacional.
+
 ## Clientes — prévia de reativação revalidada na HML (03/12/2026)
 
 - HD Externo: prévia canônica `9478307f`, coorte `93a8f8dc`, decisão `489971b5` de revisão, API `1936c057`. Destino `hml344_restore_20261104.hml344_cpa_20261104`, papel efetivo sem superusuário ou bypass RLS conferido, transação READ ONLY, 1.500 de 1.500 fingerprints e zero checkpoints prévios. Zero escritas.
