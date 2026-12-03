@@ -1,3 +1,7 @@
+## Legado — saldo medido de variantes SQL grandes (03/12/2026)
+
+- Dos 20 caminhos MDF/LDF acima de 256 MiB, 14 têm conteúdo idêntico na VPS. Restam 6 variantes, 17.769.431.040 bytes únicos. A reserva impede envio bruto; próximo: leitura isolada no HD e exports, ou capacidade adicional. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Legado — importador e fila de conciliação (03/12/2026)
 
 - Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).

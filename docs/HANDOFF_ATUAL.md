@@ -1,3 +1,13 @@
+## Legado — recorte MDF/LDF acima de 256 MiB conciliado (03/12/2026)
+
+- Origem do registro: [recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/f87f61bd).
+
+- HD Externo releu 9 caminhos pendentes no HD e os seis membros dos pacotes EMP01, EMP03 e Auditoria na VPS, sem descompactar em disco. No recorte de 20 caminhos, 2 têm cópia bruta idêntica e 12 estão cobertos por membros idênticos dos tars. São 6 objetos distintos já disponíveis, 17.769.431.040 bytes únicos. Restam 6 variantes distintas, também somando 17.769.431.040 bytes. Recibo privado `197c87f9`, relido no HD e na VPS. Recorte não representa o inventário integral do acervo.
+- Folga medida: 21.388.652.544 bytes. Nenhuma variante bruta adicional cabe mantendo a reserva de 20 GiB. Para enviar as seis, faltam 17.855.614.976 bytes só para preservar essa reserva, ou 19.129.214.022 bytes mantendo também o último mínimo medido do backup. Próximo HD Externo: processar variantes em cópias no HD e enviar exports necessários, ou obter capacidade adicional. Nenhum original removido.
+- Em paralelo: Chrome recebeu 200 no POST de login do clone `3d22ade2` novamente, mas a espera da tela autenticada expirou (`BROWSER_AUTHENTICATED_VIEW`), mesmo tratando troca de contexto CDP. Fixture removida, PostgreSQL encerrado. Próximo: capturar revalidação da sessão, rota e estados da tela sem dados reais. ZIP de Expedição `56bd6690` segue ausente no HD e na área consultada da VPS. Sem publicação ou escrita em HML.
+
+- Próxima entrega do HD Externo: começar por Contas a Receber. Gerar export nativo SCI por Empresa, modalidade e corte, com manifesto privado de variante de origem, filtro, contagem, soma de controle e SHA-256. Separar títulos e parcelas de eventos, inclusive estornos. A Nuvem usa o recibo sanitizado para comparar com o mapa canônico e preparar a prévia. O export e os registros ficam na área privada.
+
 ## Legado — contraprova do importador e próximos lotes (03/12/2026)
 
 - **Nuvem, base `6b6f9b18`:** 86 testes passaram em seis suítes de inventário, mapeamento, consumo e checkpoint de staging, completude e consolidação. Provaram retomada por recibo, repetição, conflitos de identidade, preservação de contatos editados e escopo do movimento. Obra sem finalidade ou vínculo comprovado e Revenda sem classe ou unidade canônicas permanecem em quarentena. Prova sintética sem carga na HML.

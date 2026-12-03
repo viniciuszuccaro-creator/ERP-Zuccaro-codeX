@@ -35,6 +35,8 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 
 ### Recibos de origem e de ensaio
 
+- O HD Externo conciliou os 20 caminhos MDF/LDF acima de 256 MiB no recibo `197c87f9`. Quatorze caminhos têm conteúdo idêntico disponível na VPS e seis variantes distintas ainda somam 17.769.431.040 bytes. O saldo é desse recorte. Processar cópias no HD e enviar apenas os exports necessários enquanto o envio bruto exceder a reserva da VPS.
+
 - Clientes EXETPS: binário `5244d0cc` ensaiado nos 1.500 registros do manifesto `93a8f8dc`. Aplicação, retomada, repetição, auditoria, reversão e proteção de edição posterior passaram no clone. Prévia da HML `1936c057` confirmou 1.500 de 1.500, em leitura. A aplicação depende de proteção atual e decisão vinculada ao destino.
 - EMP03: o pacote de 1.091.300.460 bytes chegou à VPS privada com SHA-256 igual à origem. MDF e LDF somam 8,3 GB extraídos. A leitura da variante existente e a recepção do pacote são evidências distintas. Carteira de Clientes continua pendente de export do SCI por Empresa e corte. Transferência de EMP01 iniciada, com recibo final a confirmar.
 - Auditoria, TEMP e TIDDF permanecem no inventário, com contagem de registros, chave, escopo e destino canônico pendentes. Instaladores, ferramentas e variantes brutas ficam no inventário físico do HD. Vendedores e condições comerciais exigem ID canônico e equivalência comprovada antes de qualquer vínculo.
