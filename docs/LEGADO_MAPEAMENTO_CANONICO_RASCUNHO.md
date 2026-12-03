@@ -32,6 +32,17 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 | Contas a Receber, EMP01–05 | Chave por título/parcela e Empresa. Cruzar documento, Cliente, Pedido e modalidade. | Título e histórico de eventos por Empresa. Valor original, vencimento, recebimento, fonte e corte. | 141.963/7.901/238.790 duplicatas em EMP01/02/03 e 78.634 parcelas de cartão EMP03. EMP04/05 vazias no recorte. Na conferência EMP03, 66 dos 7.130 títulos sem baixa tiveram 317 eventos de retorno bancário vinculados pela chave composta. Falta conciliar ocorrência, sequência, estorno, relatório nativo e cartão antes de tratar qualquer evento como pagamento ou saldo. |
 | Demais históricos e variantes | Chave nativa e variante do arquivo. Recebimento físico por caminho, bytes e SHA. | Inventário privado e proveniência até comprovar contrato, identidade e finalidade. | Os 1.857 caminhos inventariados cobrem as variantes arquivadas. Contagem por entidade e destino ainda em aberto nos recortes sem mapeamento. |
 
+## Ordem de ensaio e conciliação em 03/12/2026
+
+1. Confirmar Grupo e Empresas pelos IDs oficiais e congelar origem, corte e filtro por manifesto. Guardar código legado como texto, inclusive zeros à esquerda. Para novos códigos internos, usar a sequência atômica do contrato aplicável. Separar registros sem correspondência e manter as variantes no inventário.
+2. Ensaiar no clone a reativação dos 1.500 mestres já existentes com o binário oficial. Clientes novos seguem a conciliação por identidade no Grupo. Aplicar contatos, documentos, fiscal e locais depois de resolver o ID do mestre, com deduplicação por chave nativa e comparação de edições posteriores. Obras dependem da semântica da sequência e de Empresa comprovada.
+3. Conciliar Fornecedores e Produtos de Revenda como mestres compartilháveis. Conferir Documento/Grupo e Código/Grupo respectivamente, segregar divergências de identidade, classe e unidade, e resolver vínculos oficiais de Empresa antes dos movimentos. Para as 10.104 baixas históricas, conferir contagem, unicidade e soma por Empresa e fonte, mantendo o efeito em saldo atual igual a zero.
+4. Conciliar Preços depois do vínculo Produto–Empresa. Conferir cabeçalhos, itens, unidade, vigência e escopo em conjunto. Manter ajustes históricos separados. A Tabela 001 fica pendente de procedência e escopo comprovados.
+5. Conciliar Compras, Pedidos, fiscal e Estoque por Empresa, documento, item, unidade e data. Verificar totais por documento e integridade de cada vínculo. Estoque exige corte e fechamento de saldo com o relatório da origem. Preservar registros sem cobertura comprovada.
+6. Conciliar Contas a Receber por Empresa, modalidade, título/parcela, eventos, estornos e corte. Comparar a soma dos movimentos com o relatório nativo e conservar os históricos sem classificação quando faltar evidência de saldo. Demais históricos ficam no inventário até confirmar contagem, chave e destino.
+
+Cada recibo apresenta total de origem, já existente, criado, atualizado, excluído ou ignorado com motivo e pendente. Conferir vínculo, valores e totais por Empresa em cada grupo, além de replay, retomada e reversão por lote. HD Externo executa os ensaios com dados privados e registra os recibos sanitizados. Nuvem entrega contratos e executores.
+
 ## Contrato e referencia historica preservados
 
 **Status:** `CONTRATO DE STAGING SINTÉTICO / SEM IMPORTAÇÃO REAL`
