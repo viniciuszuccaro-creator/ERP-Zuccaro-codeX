@@ -1,3 +1,9 @@
+## HD Externo — EMP01 e EMP03 na VPS privada (03/12/2026)
+
+- EMP01: 547.029.234 bytes transferidos por SFTP retomável, verificados por tamanho e SHA-256 (`c54c6db6`) no destino. Com EMP03 (`56d85ff0`), são 1.638.329.694 bytes novos verificados. Folga medida: 21.734.744.064 bytes. Sem exclusão de arquivos ou volumes.
+- EMP03: leitura do tar no destino confirmou um MDF de 6.638.862.336 bytes e um LDF de 1.662.451.712 bytes. Não extraídos. O leitor anterior está desligado, sem rede, sem portas e com limite de 3 GiB; sua variante não foi sobrescrita. Próximo: usar cópia de trabalho isolada e obter relatório nativo por Empresa e data de corte. O recebimento não comprova carteira ou saldo.
+- `5244d0cc`: 2.240 arquivos declarados foram relidos por tamanho e SHA-256 na VPS privada. Ensaio dos 1.500 ainda pendente com esse binário. Sem carga ou deploy em HML e sem alteração no operacional.
+
 ## Transferência privada — Clientes e Expedição (03/12/2026)
 
 - **Composição na integração (Nuvem):** PR #625 `574771aa` aplicou sem conflito sobre `fbf756b6` em checkout temporário. Os mesmos 11 testes sintéticos de expedição parcial, saldo, replay e isolamento passaram. A composição foi descartada. O próximo passo continua sendo o teste autenticado do artefato `56bd6690` pelo HD Externo.

@@ -1,3 +1,7 @@
+## Legado — EMP01 e EMP03 recebidas (03/12/2026)
+
+- HD Externo verificou 1.638.329.694 bytes novos na VPS privada. Folga: 21.734.744.064 bytes. Próximo: conciliar o restante da faixa acima de 256 MiB e obter a carteira nativa da EMP03; transporte não é carga. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
 
 - O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
