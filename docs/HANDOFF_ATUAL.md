@@ -4,6 +4,12 @@
 - Contraprova integral com a configuração de leitura acima: 38 tabelas conferidas, zero divergência de contagem ou hash. No catálogo restaurado: 19 tabelas com ACL explícita, 38 com RLS habilitada e 38 com RLS forçada. PostgreSQL desligado. A prova não equivale a auditar todas as permissões efetivas de cada papel.
 - Próximo: incorporar locale/fuso e validação de identidade ao procedimento externo, reproduzir desde banco novo com o locale de origem e validar a proteção fresca antes de qualquer carga. A prova vale para o backup existente; HML e operacional não foram acessados nesta restauração.
 
+## Proteção fresca — condições do fluxo externo (03/12/2026)
+
+- A restauração externa de `15d69ea3` comprovou as 38 provas com `en_US.utf8` e UTC. O HD Externo está repetindo a partir de um banco vazio criado com a ordenação original. A PR #637 registra o contexto de geração nos recibos futuros e tem CI aprovado. O backup histórico permanece como evidência de ensaio.
+- Antes de capturar uma cópia fresca, HD Externo reconfirma espaço e identidade da origem HML e fixa cluster, banco, schema, papel e snapshot. Na última leitura de 21.387.804.672 bytes livres, faltavam 87.031.808 bytes para a reserva de 20 GiB e 355.467.264 bytes para o primeiro limite do procedimento atual (20 GiB + 256 MiB, com folga estrita). O mínimo vigente da restauração na VPS é maior. A restauração no HD não elimina a exigência de folga da origem.
+- O fluxo externo precisa demonstrar com dados sintéticos a captura do dump e das provas no mesmo snapshot, a transferência com SHA-256, a restauração privada em cluster distinto com locale/fuso equivalentes, a conferência de conteúdo e permissões e a rejeição de cópia incompleta. Nuvem revisa o procedimento e HD Externo executa o ensaio. Uma captura real exige recibo próprio de proteção fresca antes de encaminhar decisões de escrita.
+
 ## HD Externo — restauração externa do 15d69ea3 (03/12/2026)
 
 - HD Externo reconferiu o tar de 48.138.240 bytes entre D: e VM e leu integralmente o dump com `pg_restore` 16.15. Em novo cluster privado via socket, restaurou os papéis globais e o dump com ACLs e `--single-transaction --exit-on-error`; a lista de tabelas coincidiu com o recibo original.
