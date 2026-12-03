@@ -1,3 +1,8 @@
+## Legado — prova PostgreSQL de 5.001 Clientes (03/12/2026)
+
+- **Nuvem:** publicou o teste `756bcd4f` na branch `codex/clientes-prova-escala-5001`, sobre `9112ede8`. O ensaio sintético exercita aplicação de 11 lotes (dez de 500 e um de 1), IDs distintos, repetição sem novas inclusões e reversão por lote. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47099817612) iniciado. A evidência de aplicação anterior permanece em 1.001 Clientes até o resultado PostgreSQL deste ensaio.
+- **HD Externo:** mantém como próximo marco o recibo privado por Empresa, origem, chave, contagem e destino. O ensaio reutiliza o importador e não autoriza carga real.
+
 ## Comercial 360 e integridade do pacote — 03/12/2026
 
 - **Nuvem, base `a0b1cd7f`:** 23 testes locais de política de Orçamento e disponibilidade de Estoque passaram. A cobertura comprova o bloqueio de clique repetido, o descarte de resposta após CPA → 3Z e a distinção entre estoque insuficiente e indisponível. Para a contraprova 3Z, se `beginAction` rejeitar, o HD Externo registra, como booleanos, a existência de operação pendente e a igualdade de Grupo, Empresa, ator e token entre diálogo, renderização e sessão HTTP. Preservar o orçamento sintético existente. A conversão pelo Chrome ainda não foi comprovada.
