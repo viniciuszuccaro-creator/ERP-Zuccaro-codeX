@@ -1,3 +1,9 @@
+## Comercial 360 e Dashboard Corporativo — validações Nuvem (03/12/2026)
+
+- **3Z:** o controle positivo sintético foi integrado em `5ce4af5e`. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47109878172) aprovado após repetir o frontend, que inicialmente registrou `CADASTROS_BROWSER_TIMEOUT`. Ensaio local com Chromium e componente de Orçamento: 23 testes passaram. A conversão no Chrome autenticado permanece com o HD Externo.
+- **Empacotamento:** o job do mesmo SHA verificou API/web/manifesto e publicou `15723660288`, SHA-256 do ZIP externo `6e505537435d12a33daabaebffc37a2c7b655546bdad67d12e5ce0d2e860a250`. Download Nuvem retornou 403. Esse SHA adiciona cobertura de teste, sem Expedição fracionada na composição nem trailer de leitura de Fornecedores. O clone `56bd6690` segue como referência do próximo ensaio autenticado.
+- **Corporativo:** `55680dd2`, branch `codex/dashboard-corporativo-valor-pedidos`, corrige os quatro textos que chamavam a soma de pedidos de faturamento. 37 testes locais e [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47110074681) aprovados. Próximo Nuvem: incorporar o recorte. A comparação com Resumo e Relatórios ainda precisa tratar `data_pedido` no Corporativo, `created_at` no resumo e exclusão de cancelados em contexto equivalente.
+
 ## Comercial 360 — controle positivo da conversão 3Z (03/12/2026)
 
 - **Nuvem:** `f1c08b1f`, branch `codex/comercial-3z-controle-positivo`, adiciona prova no componente real com transporte sintético. Sessão 3Z estável, retirada com data, dois cliques, uma chamada de conversão no escopo 3Z e fechamento após resposta simulada. 23 testes locais passaram. [CI exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47108827547) aprovado. Próximo HD Externo: correlacionar a falha no Chrome autenticado antes de alterar guardas ou atribuir causa à API.

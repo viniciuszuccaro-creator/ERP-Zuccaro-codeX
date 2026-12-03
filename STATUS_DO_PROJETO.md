@@ -1,3 +1,8 @@
+## Comercial 360 e Dashboard Corporativo (03/12/2026)
+
+- Controle sintético de conversão 3Z integrado em `5ce4af5e`, com CI aprovado após reexecução do frontend. Próximo ensaio depende da captura no clone autenticado.
+- Correção dos rótulos de valor dos pedidos no Corporativo aprovada em `55680dd2`, branch própria. Integração e validação funcional pendentes. [Evidências](docs/HANDOFF_ATUAL.md).
+
 ## Expedição fracionada — CI da composição (03/12/2026)
 
 - `56bd6690` passou no CI. Tar de clone com API e web no mesmo SHA, arquivos conferidos, Fornecedores em leitura e Expedição fracionada. HD Externo confere o recebimento e realiza o teste autenticado. O pacote permanece exclusivo para clone. [Roteiro e hashes](docs/HANDOFF_ATUAL.md).
