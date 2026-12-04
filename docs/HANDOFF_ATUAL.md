@@ -1,3 +1,9 @@
+## Clientes — travas negativas do executor de aplicação verificadas (04/12/2026)
+
+- HD Externo, base `6185d79f`: revisão privada `41884215` recebida na VM. Mantém serviço `5244d0cc` e coorte `93a8f8dc`; acrescenta política restritiva por grupo de IDs, conferência de todas as colunas graváveis e teste de visibilidade fora do grupo dentro da transação.
+- Sintaxe aprovada; quatro tentativas recusadas antes da conexão: reversão na HML, aplicação sem vínculo ao manifesto autorizado, cluster divergente e backup divergente. Ainda falta comprovar as políticas em execução no PostgreSQL descartável. Nenhum cliente gravado; HML e operacional intocados.
+- Próximo, HD Externo: identificar o diretório de dados do clone associado ao socket isolado `56476` e ao pin da rodada anterior, sem reutilizar a instância padrão da VM. Validar os três grupos, a repetição e a reversão da revisão `41884215` antes de publicar o executor privado na VPS e revalidar a escrita já autorizada na HML.
+
 ## Clientes — prévia do executor oficial confirmada na HML (04/12/2026)
 
 - HD Externo: pacote privado de staging de 3.013.843 bytes recebido e conferido pelo SHA-256 `ceeb8236302d8b6519b1e015a0c39740240884f00413730fa45f08c54b0af4ec`. Runner `acc9aac3`, runtime `5244d0cc`, coorte `93a8f8dc`. Sem deploy.

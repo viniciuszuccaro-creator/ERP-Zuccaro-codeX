@@ -1,3 +1,7 @@
+## Clientes — travas de aplicação conferidas antes da conexão (04/12/2026)
+
+- HD Externo: executor privado `41884215` passou quatro testes negativos na VM. Próximo: executar no PostgreSQL descartável para verificar RLS, retomada e reversão antes da escrita autorizada na HML. Nenhuma carga executada. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — pacote oficial e prévia HML conferidos (04/12/2026)
 
 - HD Externo: executor `5244d0cc` recebido na área privada; prévia da coorte `93a8f8dc` na API HML `1936c057`: 1.500/1.500, zero divergências, ausências e escritas. Backup restaurado `9ee3363d` reconferido pelo SHA-256. A autorização já existe e cobre apenas `ativo,status` na HML.
