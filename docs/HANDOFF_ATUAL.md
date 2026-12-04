@@ -1,3 +1,9 @@
+## Fornecedores #626 — prévia atual concluída; Clientes sem vínculo comprovado (04/12/2026)
+
+- HD Externo, base `6d9ae174`: prévia canônica `7b7e850c` do manifesto `e9af1359` no runtime `1936c057`, com papel efetivo, destino físico fixado, pertença da Empresa ao Grupo e perfil ativo conferidos em transação READ ONLY. Resultado: 9.963 + 141 pendentes e zero existentes, escritas, pagamentos confirmados ou títulos criados. Proteção `f450a827` restaurada e conferida no HD. Recibo privado `4edd505e9484615cd85ad94b90607fabbf36724ff11108084cb52a409c396655`. Nuvem deve disponibilizar o delta privado `20f7f96f` e SHA-256 integral antes da decisão específica de escrita.
+- Clientes: busca dirigida nos exports por Cliente–Empresa não encontrou arquivo nativo. Em leitura estática de `CADCLI.EXE` (`82c83fbb`), apareceu a mensagem “Selecione a empresa do cliente!” e uma consulta ao cadastro de Empresas. O catálogo estrutural `467419ff` não tem Empresa/Filial na tabela `Clientes`, nem Empresa em suas tabelas de forma de cobrança e condição de pagamento. Referências, consultas de crédito, cheques e conta corrente têm campos de Empresa/Filial com outros propósitos; não usar como habilitação de venda. `PlanoMensalidadeClientes` e `DivisaoCreditoClientes` não acrescentam vínculo comprovado no recorte do recibo `cbbefcb6`.
+- Próximo, HD Externo: reproduzir a mensagem do cadastro em um SCI isolado, rastrear a tabela e a chave de persistência e exportar Cliente, Empresa e estado quando comprovados. Zero vínculos aptos nesta rodada; nenhuma carga, mudança de ACL, deploy ou alteração no operacional.
+
 ## Fornecedores #626 — entradas da prévia e da escrita (04/12/2026)
 
 - Nuvem conferiu o CLI de `7b7e850c`. A prévia somente leitura recebe manifesto, SHA-256 esperado e configuração privada do ator e destino. O delta `20f7f96f` e seu SHA-256 integral continuam pendentes para a decisão de escrita.
