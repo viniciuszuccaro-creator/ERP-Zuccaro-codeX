@@ -1,3 +1,8 @@
+## Revenda — estágio e vínculo pendente (04/12/2026)
+
+- Fila corrigida com os recibos existentes: 273 Produtos conciliados e ativos na HML. Entre 1.208 candidatos do export histórico, 52 coincidem por código, descrição e unidade. As 37 classes da revisão `08d46d20` permanecem pendentes. HD Externo comprova classe, Grupo, Setor e Empresa de destino antes de fechar o delta. Zero novos candidatos elegíveis no último recibo.
+- Nuvem executou 39 testes sintéticos de mapeamento, consolidação e equivalência em `0825c531`, todos aprovados. Os contratos também cobriram conflito de chave, vínculo ausente e preservação de contatos sem canais válidos.
+
 ## Contatos de Clientes — conciliação do próximo delta (04/12/2026)
 
 - A fila canônica agora aponta o lote já aplicado em HML: quatro canais de um mestre ativo do Grupo CPA, recibo `ea22ab09`. O HD Externo cruza as chaves EXETPS com os IDs e canais atuais e devolve os totais sanitizados, preservando os 41.737 canais já conciliados e as edições posteriores.
