@@ -3,6 +3,11 @@
 - HD para VPS: tar de 547.128.940 bytes, SHA-256 `d0a2dd96010f3ba1d4fae552631d37c5218aada04df832d3e073d4765aed82e8`. Par MDF/LDF da mesma pasta de origem somando 3.811.311.616 bytes, conferido membro a membro por tamanho e SHA-256 no HD e na VPS, sem extração no destino.
 - Saldo: três arquivos em dois conjuntos (MDF de Auditoria e par EMP03), 12.942.049.280 bytes brutos. Folga após recepção 23.044.591.616 bytes, 296.156.090 acima do mínimo de backup. Preservar a margem adicional de 256 MiB e não iniciar novo envio sem medição. Sem abertura SQL, carga, publicação ou alteração no operacional.
 
+## Comercial 360 — repetição da baixa ensaiada no Chromium (04/12/2026)
+
+- Nuvem, base `13f2df2d`: 11/11 em `financeiro-titulo-policy` e `pedido-titulos-http-mounted`. O componente em navegador, com API simulada, recebeu 502 após registrar 40,00, reenviou com o mesmo ID, recebeu os 60,00 restantes e reabriu quitado com dois eventos únicos. O teste usa `CHROME_BIN=/usr/bin/chromium` neste ambiente.
+- HD Externo: repetir com login e API real no clone, em CPA e 3Z, e conciliar os eventos com a auditoria. Para a carteira histórica, ainda é necessário o relatório nativo por Empresa, modalidade e corte.
+
 ## Estoque legado — contrato ensaiado com dados sintéticos (04/12/2026)
 
 - Nuvem, base `3657d40a`: 21/21 em `estoque-movimento-policy` e `validador-estoque-disponibilidade`. HD Externo: conciliar as 1.473 linhas de saldo e os quatro eventos de transferência EMP03 separadamente por IDs oficiais, unidade, local e corte. [Fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
