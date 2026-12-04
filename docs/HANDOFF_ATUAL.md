@@ -1,3 +1,8 @@
+## HD Externo — Auditoria e EMP03 compactados e conferidos no HD (04/12/2026)
+
+- MDF de Auditoria: tar de 336.888.817 bytes, SHA-256 `8f2b9a59c3a81c8262f29673bb1e658fda75feeb2159ecf653aa614fb22f5d10`. Par EMP03: tar de 859.512.870 bytes, SHA-256 `fdd4800cfbd25346289a6a0b503e0392f17cfde20a5a8775ecbd09cf6f12f3c9`. Os três membros foram lidos por streaming e conferiram por tamanho e SHA-256 com o recibo `197c87f9`.
+- Pendentes HD para VPS: 1.196.401.687 bytes compactados, equivalentes a 12.942.049.280 bytes brutos. Folga medida 23.046.004.736 bytes; para manter mínimo do backup mais 256 MiB, faltam 307.755.063 bytes para Auditoria ou 1.167.267.933 para os dois pacotes. Sem envio, extração SQL ou escrita nesta rodada.
+
 ## Legado — prévia e retomada ensaiadas (04/12/2026)
 
 - Nuvem, base `fd87867c`: 78/78 testes de completude, consolidação, mapeamento sintético, checkpoint e consumo de staging. O ensaio cobre retomada após interrupção, repetição sem duplicata, preservação de edição posterior e separação de chaves ambíguas.
