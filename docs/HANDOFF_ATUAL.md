@@ -16,7 +16,7 @@
 ## Legado — prévia e retomada ensaiadas (04/12/2026)
 
 - Nuvem, base `fd87867c`: 78/78 testes de completude, consolidação, mapeamento sintético, checkpoint e consumo de staging. O ensaio cobre retomada após interrupção, repetição sem duplicata, preservação de edição posterior e separação de chaves ambíguas.
-- Próximo, HD Externo: preparar a prévia de contatos com chaves nativas e IDs oficiais, descontar os 41.737 canais já conciliados e separar as 197 rejeições conhecidas. Registrar totais por empresa e motivo, preservando as exceções para revisão. [Fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
+- Próximo, HD Externo: preparar a prévia de contatos com chaves nativas e IDs oficiais, excluir por chave e valor os 41.737 canais conciliados e os quatro canais já aplicados no recibo `ea22ab09`. Separar as 197 rejeições conhecidas por motivo. Registrar contagens de chaves de origem, canais e mestres em unidades próprias, por escopo. Das 48.568 chaves de origem, 434 ainda precisam de vínculo único comprovado. Preservar as exceções para revisão. [Fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
 
 ## HD Externo — variante EMP01 recebida compactada na VPS (04/12/2026)
 
