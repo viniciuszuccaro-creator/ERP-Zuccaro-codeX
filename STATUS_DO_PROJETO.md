@@ -1,3 +1,8 @@
+## Clientes e EMP03 — conferência pós-carga (04/12/2026)
+
+- HML `1936c057`: o papel restrito da API, em leitura com RLS, enxerga os 1.500 clientes reativados em Grupo CPA, CPA e 3Z. A grade e o seletor com login ainda não foram testados. Não reaplicar.
+- EMP03: sem espaço para o tar integral ou o LDF medido. Próximo: volume isolado no HD para extração ou liberar 761.787.500 bytes de folga adicional na VPS sem comprometer backup e serviços. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — 1.500 reativados na HML (04/12/2026)
 
 - HD Externo aplicou o manifesto `93a8f8dc` na HML `1936c057` com o runtime `5244d0cc`. Três lotes, 1.500 auditorias, 17.472 ativos e zero inativos. A conferência autenticada da grade e do seletor ainda está pendente após erro 3 na inicialização do navegador. [Recibo](docs/HANDOFF_ATUAL.md).

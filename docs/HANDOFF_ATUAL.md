@@ -1,3 +1,9 @@
+## HD Externo — visibilidade sob RLS e capacidade do EMP03 (04/12/2026)
+
+- HD Externo, base `efc61abf`: na HML `1936c057`, transações READ ONLY com papel efetivo da API, sem superusuário nem BYPASSRLS e com RLS ativa, confirmaram os 1.500 IDs ativos em Grupo CPA, CPA e 3Z. Cada contexto retornou 17.472 ativos e zero inativos. Isso prova leitura sob a política do banco, não HTTP ou grade com login. Não reaplicar o manifesto `93a8f8dc`; falta aceite da grade e do seletor operacional, em separado.
+- EMP03: tar atual de 859.512.870 bytes não localizado por tamanho na área privada da VPS. O recibo de tars verificados refere-se a variantes de outro conteúdo. O LDF de 1.662.451.712 bytes foi relido do tar no HD e compactado em fluxo para medição: 263.261.072 bytes em gzip rápido, SHA-256 lógico `7ff752c44f733f77490d26c596b05b0c3f1117e10bfb626fb9aa15b71aa9ad2d`. Nenhum parcial criado.
+- VPS: 23.114.596.352 bytes livres, 97.725.370 disponíveis para transferência mantendo a reserva medida. Faltam 165.535.702 bytes para o LDF medido ou 761.787.500 para o tar integral. O HD tem cerca de 155 GB livres, mas a VM tem apenas 434.184.192 bytes no volume de trabalho e não expõe monitor para anexar disco a quente. Próximo, HD Externo: anexar volume de trabalho no HD em janela sem operações ativas, por desligamento limpo, ou obter folga na VPS e receber o tar integral com hash. Não remover a outra variante nem tocar nos originais. Nenhum dado transferido ou escrito nesta rodada.
+
 ## Clientes — 1.500 reativados e conciliados na HML (04/12/2026)
 
 - HD Externo, base `fcbb9890`: clone `9ee3363d`, executor `e08ebde0`. Primeiro grupo 500/500; retomada em nova conexão 0/500/500; repetição integral 0/0/0; reversão 500/500/500 com auditoria. Final do clone: 15.972 ativos, 1.500 inativos, três checkpoints de aplicação e três de reversão, zero papel e políticas temporárias. PostgreSQL isolado desligado.
