@@ -55,7 +55,9 @@ export function isPublishedIntegrationSource(repo, sha, remoteHead) {
   if (ancestor.status !== 0) return false;
   const changes = command('git', ['diff', '--no-renames', '--name-only', sha, remoteHead], repo);
   return !changes || changes.split('\n').every(file =>
-    file === 'STATUS_DO_PROJETO.md' || file === 'docs/HANDOFF_ATUAL.md');
+    file === 'STATUS_DO_PROJETO.md' ||
+    file === 'docs/HANDOFF_ATUAL.md' ||
+    file === 'docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md');
 }
 
 export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false } = {}) {

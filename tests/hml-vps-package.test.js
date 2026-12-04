@@ -66,10 +66,15 @@ test('exact published source survives receipt commits but rejects later runtime 
   };
   const source = commit('app.js', 'first');
   const receipt = commit('STATUS_DO_PROJETO.md', 'receipt');
+  fs.mkdirSync(path.join(root, 'docs'));
+  const legacyMap = commit('docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md', 'queue receipt');
+  const unrelatedDoc = commit('docs/release-policy.md', 'unrelated policy');
   const runtimeChange = commit('app.js', 'second');
   assert.equal(isPublishedIntegrationSource(root, source, source), true);
   assert.equal(isPublishedIntegrationSource(root, source, receipt), true);
-  assert.equal(isPublishedIntegrationSource(root, source, runtimeChange), false);
+  assert.equal(isPublishedIntegrationSource(root, source, legacyMap), true);
+  assert.equal(isPublishedIntegrationSource(root, source, unrelatedDoc), false);
+  assert.equal(isPublishedIntegrationSource(root, legacyMap, runtimeChange), false);
   assert.equal(isPublishedIntegrationSource(root, runtimeChange, receipt), false);
   git('checkout', '--detach', source);
   git('mv', 'app.js', 'STATUS_DO_PROJETO.md');
