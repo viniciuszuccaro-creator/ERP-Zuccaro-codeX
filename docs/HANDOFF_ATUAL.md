@@ -1,3 +1,8 @@
+## HD Externo — contraprova de Vendas no fonte exato (04/12/2026)
+
+- Checkout limpo de `77403099` em volume privado no D: via VM. npm ci da raiz e do servidor passou. O empacotador `--validation` chegou ao Vite, excedeu 480 s e foi encerrado com 124, sem gerar tar. Não confundir com o pacote original da Nuvem.
+- No mesmo checkout, 36 testes focados de Dashboard/Vendas passaram; incluem resumo oficial e ticket em centavos. Os runs de `77403099` e `56bd6690` publicaram só A1, não runtime ERP. Próximo: receber os tars privados ou executar o empacotador em Linux com desempenho adequado, depois testar com login. Sem publicação, carga ou alteração em HML/operacional.
+
 ## HD Externo — smoke da API e web de e7697fa8 (04/12/2026)
 
 - Tar do artefato `15830208045` transferido à VM com SHA-256 conferido. Smoke em namespace com apenas loopback, sem banco, sem credenciais reais e sem rede externa. API compilada: health e meta OK, SHA esperado e banco não configurado. Web: marcador API/web e HTML OK. Clientes sem sessão recebeu 401. Processos terminados ao sair.
