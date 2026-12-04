@@ -1,3 +1,7 @@
+## Obras e locais de entrega — validação do destino (04/12/2026)
+
+- Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
+
 ## HD Externo — catálogo de Fornecedores conciliado com a carga (04/12/2026)
 
 - Cruzamento somente leitura na VPS: export candidato de 790 linhas conferido pelo hash de origem do manifesto `4905483e`; histórico separado com 271 linhas. Código legado literal, aparando espaços, e documento normalizado deram 789 correspondências únicas com os mestres do manifesto. Os 789 checkpoints estão vinculados ao mesmo SHA; a única linha ativa restante corresponde ao volume da exclusão já registrada.
