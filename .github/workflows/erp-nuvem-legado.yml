@@ -1,5 +1,8 @@
 name: ERP Nuvem - Piloto Legado
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/erp-gatilhos-legado]
 permissions:
   contents: read
 concurrency: erp-nuvem-legado
