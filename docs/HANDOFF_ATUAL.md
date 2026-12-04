@@ -1,3 +1,8 @@
+## HD Externo — par EMP03 do ensaio não é redundante (04/12/2026)
+
+- Leitura integral: o par de trabalho na VPS (8.301.314.048 bytes) tem hashes MDF `b61d2b0a` e LDF `a053c3f4`. Os três pares de mesmo tamanho no HD são iguais entre si, com hashes MDF `40850bd1` e LDF `ddeb2b14`; nenhum equivale ao da VPS. O contêiner de Obras está encerrado, mas referencia o diretório. Preservar par, montagem e recibos. Nenhum espaço recuperado; nenhum dado transferido.
+- HD Externo: avaliar guardar esta variante no HD sem substituir outras cópias, com hash e leitura isolada comprovados e verificação de dependências antes de qualquer retirada da VPS.
+
 ## HD Externo — inicialização do SQL legado conferida sem ligar o serviço (04/12/2026)
 
 - Recibo administrativo privado no D:, SHA-256 `4f064c76931554a04459b811e51e0de7f5ea0d8c3c9ef5d66bf48238f0409915`. Master, log do master e errorlog configurados no C:. TCP e Named Pipes desligados; memória compartilhada ligada. SQL Server ERPZLEGACY e SQL Agent parados.
