@@ -1,3 +1,8 @@
+## Legado — prévia e retomada ensaiadas (04/12/2026)
+
+- Nuvem, base `fd87867c`: 78/78 testes de completude, consolidação, mapeamento sintético, checkpoint e consumo de staging. O ensaio cobre retomada após interrupção, repetição sem duplicata, preservação de edição posterior e separação de chaves ambíguas.
+- Próximo, HD Externo: preparar a prévia de contatos com chaves nativas e IDs oficiais, descontar os 41.737 canais já conciliados e separar as 197 rejeições conhecidas. Registrar totais por empresa e motivo, preservando as exceções para revisão. [Fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
+
 ## HD Externo — variante EMP01 recebida compactada na VPS (04/12/2026)
 
 - HD para VPS: tar de 547.128.940 bytes, SHA-256 `d0a2dd96010f3ba1d4fae552631d37c5218aada04df832d3e073d4765aed82e8`. Par MDF/LDF da mesma pasta de origem somando 3.811.311.616 bytes, conferido membro a membro por tamanho e SHA-256 no HD e na VPS, sem extração no destino.
