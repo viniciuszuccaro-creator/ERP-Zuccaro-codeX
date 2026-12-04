@@ -1,3 +1,8 @@
+## Clientes — vínculos da coorte verificados antes da reativação (04/12/2026)
+
+- HD Externo: leitura estrutural no destino HML fixado, coorte `93a8f8dc` conferida por SHA-256. 1.500/1.500 mestres encontrados, todos inativos. Zero IDs com relação em `cliente_empresas` no mesmo Grupo, inclusive CPA e 3Z. Não é teste de visibilidade autenticada.
+- O lote candidato altera somente `ativo,status`; não cria vínculos. A grade cadastral e o seletor operacional são controles distintos: o seletor com `operacao=true` exige relação operacional comprovada. Não prometer visibilidade operacional por Empresa após esta carga. Nenhuma escrita, nenhum vínculo inferido. Backup fresco restaurado e aprovação específica permanecem pendentes.
+
 ## HD Externo — recorte SQL relido no HD e na VPS (04/12/2026)
 
 - Recibo `197c87f9`: 14 caminhos cobertos equivalem a seis objetos de 17.769.431.040 bytes únicos. Releitura na VPS conferiu SHA-256 do objeto bruto e dos membros dos três tars sem extrair em disco. Um membro adicional de 1 MiB no índice não integra o recorte.
