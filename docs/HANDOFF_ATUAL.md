@@ -1,3 +1,8 @@
+## HD Externo — recorte SQL relido no HD e na VPS (04/12/2026)
+
+- Recibo `197c87f9`: 14 caminhos cobertos equivalem a seis objetos de 17.769.431.040 bytes únicos. Releitura na VPS conferiu SHA-256 do objeto bruto e dos membros dos três tars sem extrair em disco. Um membro adicional de 1 MiB no índice não integra o recorte.
+- As seis variantes pendentes HD para VPS, também de 17.769.431.040 bytes, foram relidas integralmente no HD e conferiram com o recibo. Nenhum parcial na área conferida. O par EMP03 arquivado VPS para HD pertence a outro corte e não abate o saldo. HD Externo: retomar envio após medir a margem, preservando os originais. Não houve transferência nova, remoção, carga ou publicação.
+
 ## Clientes — prévia de 1.500 revalidada na HML (04/12/2026)
 
 - HD Externo: API em serviço `1936c057`. Coorte `93a8f8dc`, decisão em revisão `489971b5` e executor sem modo de escrita `9478307f` revalidados por SHA-256 integral. Prévia canônica no destino fixado: 1.500 de 1.500 fingerprints, zero checkpoints prévios e zero escritas. Papel restrito e transação READ ONLY verificados pelo executor.
