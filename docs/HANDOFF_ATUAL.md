@@ -1,3 +1,8 @@
+## Fornecedores #626 — entradas da prévia e da escrita (04/12/2026)
+
+- Nuvem conferiu o CLI de `7b7e850c`. A prévia somente leitura recebe manifesto, SHA-256 esperado e configuração privada do ator e destino. O delta `20f7f96f` e seu SHA-256 integral continuam pendentes para a decisão de escrita.
+- HD Externo pode repetir a prévia assim que reconferir a configuração privada e o papel efetivo do destino. Registrar os totais 9.963 e 141 e a comparação com o destino, sem aplicar DDL. A decisão de escrita continua separada.
+
 ## Clientes — grade e seletor têm escopos distintos (04/12/2026)
 
 - HD Externo, base `9d097532`: executei o repositório compilado da API HML `1936c057` com papel restrito, socket privado, RLS ativa e transações READ ONLY. Grupo CPA, CPA e 3Z: 17.472 ativos em Cadastros, duas páginas de 20 sem sobreposição e amostra da coorte `93a8f8dc` encontrada por código. Não é aceite por HTTP autenticado nem pelo navegador.
