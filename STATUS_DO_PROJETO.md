@@ -1,3 +1,8 @@
+## Empacotamento HML — CI, recebimento e teste básico confirmados (04/12/2026)
+
+- `e7697fa8`, artefato `15830208045`: CI aprovado, ZIP/tar conferidos no D: e API/web com SHA idêntico no teste isolado. Aceite com login e instalação em HML seguem pendentes. Vendas `77403099` e Expedição `56bd6690` mantêm seus ensaios em clones próprios. [Recibos](docs/HANDOFF_ATUAL.md).
+- O CI de `184bb52d` passou na segunda tentativa após falha de download de PostgreSQL no runner. [Execução](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47317162698/attempts/2).
+
 ## Piloto Windows — leitura agendada comprovada (04/12/2026)
 
 - Dois disparos por horário leram e registraram o SHA do HANDOFF no D:, sem sobreposição observada. A prova separada não executa Codex; o piloto completo da #638 permanece pendente. [Recibo](docs/HANDOFF_ATUAL.md).
