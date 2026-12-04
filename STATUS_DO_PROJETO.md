@@ -2,6 +2,10 @@
 
 - Está no [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Clientes e baixas históricas seguem prontos para a próxima etapa de revisão após proteção fresca e aprovações. Piloto Nuvem registrou o SHA do HANDOFF e parou na restrição de créditos da organização de API.
 
+## Legado — saldo de transporte e proteção (04/12/2026)
+
+- Seis variantes SQL pendentes, 17,77 GB, sem parcial por retomar. VPS abaixo da reserva; mínimo canônico de restauração exige mais 1.371.300.934 bytes. 789 checkpoints de Fornecedores reconferidos, sem recarga. Piloto #638 aguarda autenticação do GitHub CLI. [Detalhes](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — recibo de ensaio externo (03/12/2026)
 
 - Backup histórico `15d69ea3`: 38/38 provas de conteúdo, ACLs e papéis equivalentes e RLS verificada em clone. Entrada truncada rejeitada. Falta proteção fresca; a VPS está 1.367.745.606 bytes abaixo do último mínimo canônico documentado. [Recibo e próximo passo](docs/HANDOFF_ATUAL.md).
