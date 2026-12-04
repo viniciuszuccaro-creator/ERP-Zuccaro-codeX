@@ -1,3 +1,8 @@
+## Contatos de Clientes — conciliação do próximo delta (04/12/2026)
+
+- A fila canônica agora aponta o lote já aplicado em HML: quatro canais de um mestre ativo do Grupo CPA, recibo `ea22ab09`. O HD Externo cruza as chaves EXETPS com os IDs e canais atuais e devolve os totais sanitizados, preservando os 41.737 canais já conciliados e as edições posteriores.
+- Nuvem executou 46 testes sintéticos em `2098e25a`, todos aprovados. A cobertura inclui versão exigida na substituição de contatos, omissão distinta de limpeza, rejeição de excesso sem truncamento e preservação dos zeros em documentos. A prova local não determina a elegibilidade dos registros reais.
+
 ## Legado e piloto Nuvem — checkpoint (04/12/2026)
 
 - Fila de execução incorporada ao [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Prioridade: 1.500 Clientes (`5244d0cc`) e 10.104 baixas históricas (`7b7e850c`) já ensaiados. HD Externo depende da proteção fresca e das aprovações vinculadas. Nuvem pode revisar deltas de contatos, mestres e vínculos de Revenda enquanto aguarda.
