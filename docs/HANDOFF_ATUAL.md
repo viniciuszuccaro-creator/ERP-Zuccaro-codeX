@@ -1,7 +1,12 @@
+## HD Externo — arquivo histórico e inspeção física PG16 (04/12/2026)
+
+- Dois tars históricos da VPS arquivados no HD: 349.614.080 bytes (`26dd7e5c`) e 349.552.640 bytes (`9660c0f4`). Tamanho e SHA-256 conferidos. Listagem com 3.134 e 3.139 entradas, sem caminho absoluto ou com travessia no nome. Ambos têm PG_VERSION raiz 16, pg_control e entradas de WAL. Não foram extraídos nem restaurados.
+- Imagem PostgreSQL de 166.105.088 bytes também equivalente no HD (`3e833f15`). HD Externo: testar abertura dos tars em cópia isolada compatível e conferir dependências de recuperação antes de considerar retirada. PGDATA da HML está em uso e permanece fora da limpeza. Zero bytes liberados e nenhuma escrita na HML ou no operacional.
+
 ## Nuvem — composição de Preços na base 287437b7 (04/12/2026)
 
 - PR #609, fonte `ec9fd019` sobre integração `287437b7`. O conflito ficou restrito a este HANDOFF. Os registros de ambas as linhas foram preservados.
-- Prova local: 56 testes web, incluindo as quatro grades montadas em Chromium, e 16 testes de API passaram. A releitura HTTP após reiniciar preservou o código sintético `001` e a edição conjunta. CI da composição e ensaio autenticado ainda pendentes. HD Externo mantém a comprovação do registro real em clone, sem atribuir Empresa por hipótese.
+- Prova local: 56 testes web, incluindo as quatro grades montadas em Chromium, e 16 testes de API passaram. A releitura HTTP após reiniciar preservou o código sintético `001` e a edição conjunta. O [CI de 3101f584](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47333953086) passou. A atualização até d73af840 alterou somente documentação. O ensaio autenticado segue pendente. HD Externo mantém a comprovação do registro real em clone, sem atribuir Empresa por hipótese.
 
 ## HD Externo — variante EMP03 arquivada e conferida (04/12/2026)
 
