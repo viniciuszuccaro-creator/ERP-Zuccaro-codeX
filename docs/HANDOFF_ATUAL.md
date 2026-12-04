@@ -1,3 +1,8 @@
+## HD Externo — pares e ordem de transporte das seis variantes (04/12/2026)
+
+- Pendentes HD para VPS: EXETPS, MDF 1.016.070.144 bytes; EMP01, par 3.811.311.616; Auditoria, MDF 4.640.735.232; EMP03, par 8.301.314.048. Total 17.769.431.040 bytes. Preservar pares por origem e variante no recebimento.
+- Os LDFs da mesma pasta de origem de EXETPS (6.422.528 bytes) e Auditoria (263.192.576 bytes) foram relidos no HD e na VPS e conferiram pelo SHA-256. Reaproveitar os objetos de destino; não concluir integridade SQL apenas por hash. Sem novo transporte, remoção ou escrita.
+
 ## HD Externo — fila dos cinco itens grandes não SQL reconciliada (04/12/2026)
 
 - Da lista anterior de cinco itens acima de 256 MiB, os três tars de Auditoria, EMP01 e EMP03 foram relidos integralmente no armazenamento por hash da VPS. 1.975.294.213 bytes com tamanho e SHA-256 confirmados; reaproveitar sem transferência.
