@@ -1,3 +1,8 @@
+## HD Externo — runtimes antigos arquivados no HD (04/12/2026)
+
+- VPS para HD: pacote Chrome/Node do executor antigo, 260.684.487 bytes, 2.783 entradas, SHA-256 `45191121747ed689c5c7283a3a7e04423d32f48a30ca0b405c0da2fbb17349ac` verificado com nova geração na VPS. ZIP Chrome do ensaio de Fornecedores: 208.082.347 bytes, 309 entradas, SHA-256 `59e3b43f8b3aaa292238fbdcfb36a93127debd53e212510dcdc2cc8812b4b57e` conferido. Não foram arquivados perfis, checkouts ou caches nesses pacotes.
+- Originais na VPS preservados. O conjunto não cobre sozinho o déficit do backup fresco. Zero espaço liberado, arquivos enviados à VPS, cargas ou publicação. Não substituir o delta privado da #626 pelo SQL genérico; o renderizado `20f7f96f` continua pendente.
+
 ## HD Externo — evidências e WIP do executor Chrome preservados (04/12/2026)
 
 - VPS para HD: dois logs de teste (1.454.055 bytes) e nove arquivos modificados (199.711 bytes) arquivados e conferidos por SHA-256. Bases observadas: `8714588b` (Sessão HTTP, três arquivos) e `c2dcf435` (Dashboard, seis arquivos). A alteração de seed é igual em ambos, com autoria e finalidade pendentes; não publicar nem reaplicar.
