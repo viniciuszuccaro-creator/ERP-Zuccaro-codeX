@@ -1,3 +1,8 @@
+## Clientes autorizados e Auditoria recebida (04/12/2026)
+
+- Vinícius autorizou a coorte `93a8f8dc` com o binário `5244d0cc`, em HML e limitada a `ativo,status`. A prévia repetida conferiu 1.500/1.500. Nuvem aguarda a cópia privada exata do executor para adaptar o pin de HML e a proteção `9ee3363d`. HD Externo mantém a janela de escrita fechada até o ensaio isolado do papel restrito.
+- Auditoria conferida na VPS. Resta o par EMP03 para transferência privada. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Backup HML — proteção fresca restaurada e copiada ao HD (04/12/2026)
 
 - Remoção autorizada de uma extração redundante liberou 2.442.518.528 bytes. Backup `9ee3363d` aprovado em 38 verificações de restauração e conferido externamente pelo SHA-256. Proteção já vinculada ao manifesto dos 1.500 Clientes. Falta a aprovação específica de escrita. O HD Externo reconfirma o destino e o estado do lote antes de aplicar. Nenhuma carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
