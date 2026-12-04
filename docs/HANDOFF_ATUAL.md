@@ -1,3 +1,8 @@
+## HD Externo — retomada da conversão sintética da 3Z (04/12/2026)
+
+- Runtime `ce5a5a5e` íntegro no HD e na VM; manifesto `UNPUBLISHED_VALIDATION`, sem banco ou segredos e sem execução de migrations no pacote. O recibo `6031e1f3` comprova salvar e reabrir o orçamento sintético `00000002`; a tentativa de fechamento não produziu POST.
+- O orçamento não apareceu no clone de relatórios consultado; nenhum dos três catálogos descartáveis adicionais indicou banco correspondente pelo nome. Nuvem/HD Externo: localizar o caminho exato da base ou dump da sessão anterior. Se indisponível, identificar como reprodução separada qualquer novo ensaio sintético. Não reaplicar em HML.
+
 ## HD Externo — collation de origem e dependência de recuperação (04/12/2026)
 
 - Na imagem arquivada PostgreSQL 16.15, sem rede, os dois clones confirmaram collation declarada e efetiva 2.41. Auditoria: os 200 IDs do corte menor têm o mesmo horário no maior, que conserva 300 eventos adicionais. A causa de origem da diferença permanece em aberto.
