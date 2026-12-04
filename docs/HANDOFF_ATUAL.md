@@ -1,3 +1,8 @@
+## HD Externo — smoke da API e web de e7697fa8 (04/12/2026)
+
+- Tar do artefato `15830208045` transferido à VM com SHA-256 conferido. Smoke em namespace com apenas loopback, sem banco, sem credenciais reais e sem rede externa. API compilada: health e meta OK, SHA esperado e banco não configurado. Web: marcador API/web e HTML OK. Clientes sem sessão recebeu 401. Processos terminados ao sair.
+- Sem aceite funcional ou login; o pacote não tem marcador de leitura de Fornecedores. Não publicar como entrega geral e não substituir `77403099` ou `56bd6690`. Próximo: receber os pacotes de clone pelo canal privado e ensaiar os SHAs próprios. VPS, HML e operacional sem alteração.
+
 ## Empacotamento HML — PR #639 verificada no CI (04/12/2026)
 
 - O [CI do merge](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47314868081) passou. O job verificou API e web no mesmo SHA `e7697fa8`, origem `PUBLISHED_CLEAN` e 2.240 arquivos no manifesto. Artefato `15830208045`, SHA-256 do ZIP externo `832c818c697d23a98987df627c460c8dcdff5f6455bf442f50064c4593d6c249`.
