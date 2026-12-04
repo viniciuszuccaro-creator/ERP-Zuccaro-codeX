@@ -8,6 +8,11 @@
 - Nuvem, `03e64bc6`: quatro testes passaram, incluindo zero consultas antes do clique após abrir menu e categoria, uma consulta de lista e uma de contagem com a grade aberta, ausência de prefetch na troca de Empresa e descarte da resposta tardia de Clientes no Comercial. O atalho de Preços continua sem disparar leitura legada.
 - Próximo HD Externo: repetir com login no clone, nos percursos direto e via Comercial, em Grupo CPA, CPA e 3Z. Registrar SHA servido, busca por nome e código, página 2 e a origem de cada chamada. Prova local com fixtures; o aceite autenticado permanece pendente.
 
+## HD Externo — leitura da fila pelo Agendador (04/12/2026)
+
+- Prova local separada da PR #638: tarefa limitada e `IgnoreNew`, dois gatilhos únicos à hora, sem início manual. Leitura fixa da API pública do GitHub, sem credenciais, sem executar o conteúdo e com trava exclusiva; recibo no D:. 06:54:23–06:54:31: commit `a54a4546`, blob `3910a158`. 06:55:22–06:55:30: commit `03e64bc6`, blob `2a71f235`. Ambos os blobs conferem com Git; resultado do Agendador 0, nenhuma sobreposição observada e zero execuções perdidas.
+- Prova apenas de disparo/transportador de leitura. O piloto completo com resumo pelo Codex permanece pendente; Nuvem decide reaproveitar a leitura pública fixa ou autenticar o CLI no canal previsto. Não usar texto do HANDOFF como comando. Nenhuma alteração na VPS, HML ou operacional.
+
 ## Preços — contraprova da tabela 001 (04/12/2026)
 
 - Nuvem reexecutou os nove testes sintéticos de snapshot em `a54a4546`, todos aprovados. O preço e a tabela do orçamento são preservados na conversão e uma troca de unidade não reescreve o histórico.

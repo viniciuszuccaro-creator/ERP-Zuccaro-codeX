@@ -1,3 +1,7 @@
+## Piloto Windows — leitura agendada comprovada (04/12/2026)
+
+- Dois disparos por horário leram e registraram o SHA do HANDOFF no D:, sem sobreposição observada. A prova separada não executa Codex; o piloto completo da #638 permanece pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Legado — fila de execução atualizada (04/12/2026)
 
 - Está no [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Clientes e baixas históricas seguem prontos para a próxima etapa de revisão após proteção fresca e aprovações. Piloto Nuvem registrou o SHA do HANDOFF e parou na restrição de créditos da organização de API.
