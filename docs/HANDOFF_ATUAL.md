@@ -1,3 +1,9 @@
+## Clientes — prévia do executor oficial confirmada na HML (04/12/2026)
+
+- HD Externo: pacote privado de staging de 3.013.843 bytes recebido e conferido pelo SHA-256 `ceeb8236302d8b6519b1e015a0c39740240884f00413730fa45f08c54b0af4ec`. Runner `acc9aac3`, runtime `5244d0cc`, coorte `93a8f8dc`. Sem deploy.
+- API HML `1936c057`, destino `hml344_restore_20261104.hml344_cpa_20261104`; backup `9ee3363d` reconferido pelo hash e recibo de restauração 38/38. Em contêiner sem rede, pelo socket privado e em transação READ ONLY: 1.500 correspondências, zero divergências, zero ausências e zero escritas. Nenhuma reativação em HML nem teste de visibilidade na grade nesta rodada.
+- Próximo, HD Externo: validar no clone o modo de aplicação com trava de destino, coorte e backup. Revalidar a proteção imediatamente antes da escrita, retomar os três grupos autorizados com papel limitado a `ativo,status` e conciliar auditoria, checkpoints, contagens e leitura com login. A autorização de `93a8f8dc` permanece válida. EMP03 continua pendente de capacidade; sem nova transferência de dados legados nesta rodada.
+
 ## Clientes — reversão do executor adaptado conferida no clone fresco (04/12/2026)
 
 - Clone `9ee3363d`, runner privado `acc9aac3`, serviço oficial `5244d0cc`: alteração posterior simulada em transação descartada divergiu da pós-imagem; rollback devolveu o fingerprint exato. Em seguida, o modo reverse reverteu os três grupos, 500 inativações e 500 eventos de auditoria por grupo.

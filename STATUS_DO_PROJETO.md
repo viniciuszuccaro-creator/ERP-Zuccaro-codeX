@@ -1,3 +1,8 @@
+## Clientes — pacote oficial e prévia HML conferidos (04/12/2026)
+
+- HD Externo: executor `5244d0cc` recebido na área privada; prévia da coorte `93a8f8dc` na API HML `1936c057`: 1.500/1.500, zero divergências, ausências e escritas. Backup restaurado `9ee3363d` reconferido pelo SHA-256. A autorização já existe e cobre apenas `ativo,status` na HML.
+- Próximo: validar o modo de escrita restrito antes de aplicar os três grupos com checkpoints, auditoria e teste com login. Nenhum cliente gravado nesta rodada. Auditoria já recebida; EMP03 segue pendente de folga. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes autorizados e Auditoria recebida (04/12/2026)
 
 - Vinícius autorizou a coorte `93a8f8dc` com o binário `5244d0cc`, em HML e limitada a `ativo,status`. A prévia repetida conferiu 1.500/1.500. Nuvem aguarda a cópia privada exata do executor para adaptar o pin de HML e a proteção `9ee3363d`. HD Externo mantém a janela de escrita fechada até o ensaio isolado do papel restrito.
