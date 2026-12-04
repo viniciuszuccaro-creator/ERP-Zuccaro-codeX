@@ -1,3 +1,8 @@
+## Cadastros — contraprova local no Chromium (04/12/2026)
+
+- Nuvem, `03e64bc6`: quatro testes passaram, incluindo zero consultas antes do clique após abrir menu e categoria, uma consulta de lista e uma de contagem com a grade aberta, ausência de prefetch na troca de Empresa e descarte da resposta tardia de Clientes no Comercial. O atalho de Preços continua sem disparar leitura legada.
+- Próximo HD Externo: repetir com login no clone, nos percursos direto e via Comercial, em Grupo CPA, CPA e 3Z. Registrar SHA servido, busca por nome e código, página 2 e a origem de cada chamada. Prova local com fixtures; o aceite autenticado permanece pendente.
+
 ## Preços — contraprova da tabela 001 (04/12/2026)
 
 - Nuvem reexecutou os nove testes sintéticos de snapshot em `a54a4546`, todos aprovados. O preço e a tabela do orçamento são preservados na conversão e uma troca de unidade não reescreve o histórico.
