@@ -1,7 +1,7 @@
 ## HD Externo — restauração independente do backup fresco (04/12/2026)
 
 - Tar `9ee3363d` lido a partir do HD e conferido por SHA-256 na VM. Catálogo do dump com 1.420 entradas. Globals e banco vazio restaurados no PostgreSQL 16.15 arquivado, locale libc en_US.utf8, UTC, sem rede, com pg_restore em transação única. Configuração privada da API não extraída.
-- Consulta READ ONLY de Clientes: 17.472 mestres, 15.972 ativos, 1.500 inativos. PostgreSQL desligado limpo. A contraprova externa de contagem complementa as 38 provas canônicas feitas na VPS; ainda não compara os 38 hashes na VM. Sem carga na HML, deploy ou alteração no operacional.
+- Consulta READ ONLY de Clientes: 17.472 mestres, 15.972 ativos, 1.500 inativos. Na mesma restauração externa, 38/38 contagens e hashes de conteúdo conferiram por streaming com o recibo canônico, sob PostgreSQL 16.15, UTC e ordenação original do banco, sem rede. PostgreSQL desligado limpo. Sem carga na HML, deploy ou alteração no operacional.
 
 ## HD Externo — Auditoria e EMP03 compactados e conferidos no HD (04/12/2026)
 
