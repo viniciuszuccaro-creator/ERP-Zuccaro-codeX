@@ -1,3 +1,9 @@
+## HD Externo — proteção atual da #626 conferida; delta exato pendente (04/12/2026)
+
+- HD Externo, base `eae3066b`: revalidação READ ONLY do backup pós-reativação `f450a827` contra a HML `1936c057`: 38/38 tabelas iguais, sem alteração. A área privada contém o manifesto de 4.777.033 bytes, SHA-256 `e9af1359bfb5ce9ecbe67711f67ca86118dc76a2b9dece7d428bd62a2cdde32c`, 9.963 + 141 eventos. Marcado como não executável, sem confirmação de pagamentos ou criação de títulos. A HML tem 789 Fornecedores e a tabela de histórico ainda não existe.
+- Delta renderizado `20f7f96f` não localizado nos arquivos de implantação/ensaio consultados na VPS nem nos recortes locais consultados no HD. Próximo: Nuvem entrega o delta renderizado com SHA-256 integral e configuração de prévia vinculada ao ator e ao destino pelo canal privado. HD Externo executa prévia somente leitura e apresenta decisão específica. Não substituir pelo SQL genérico nem criar a tabela na HML nesta etapa.
+- EMP03: VPS com 23.065.718.784 bytes livres; faltam 825.164.907 bytes para o tar integral sob a margem técnica registrada. Não iniciar SQL Server Windows ERPZLEGACY, que está parado e usa caminhos de sistema no C:, nem o WSL existente no C:. Próxima dependência: leitor x86-64 compatível e isolado ou export nativo do SCI com Empresa e corte. Par verificado continua no HD; nenhum envio, escrita, deploy ou remoção.
+
 ## HD Externo — par EMP03 conferido na VM; backup pós-reativação no HD (04/12/2026)
 
 - HD Externo, base `255c6043`: VM desligada normalmente, reiniciada com 4 GiB de RAM e disco QCOW2 de 24 GiB no D:. SSH reconectado via loopback; volume antigo remontado pelo UUID, disco novo identificado pelo serial `EMP03WORK20261204` antes de formatar. Montagem não persistente, `nodev,nosuid`; reconferir serial no próximo boot. Originais preservados.

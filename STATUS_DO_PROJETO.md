@@ -1,3 +1,7 @@
+## Baixas de Fornecedores — proteção atual conferida (04/12/2026)
+
+- HD Externo: `f450a827` confere com 38/38 tabelas da HML. Manifesto `e9af1359` íntegro, 10.104 eventos históricos e 789 mestres preservados; tabela de histórico ausente. Próximo: receber da Nuvem delta renderizado `20f7f96f` e configuração vinculada ao ator para prévia em leitura. Não autorizado gravar. EMP03 segue pendente de leitor compatível ou espaço. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## EMP03 no HD e backup pós-reativação conferido (04/12/2026)
 
 - HD Externo: par EMP03 de 8.301.314.048 bytes extraído e conferido por SHA-256 no disco novo da VM do D:. Não aberto em SQL. Próximo: leitor x86-64 isolado compatível; QEMU TCG anterior não atingiu prontidão. A VPS ainda precisa de 825.111.659 bytes adicionais para o tar inteiro.
