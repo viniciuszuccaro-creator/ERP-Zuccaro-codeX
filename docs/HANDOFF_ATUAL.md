@@ -2,6 +2,11 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — complemento de contatos reconferido (04/12/2026)
+
+- No clone restaurado de `15d69ea3`, consulta somente leitura encontrou os quatro IDs de canal de `676870ba` em um único mestre ativo do Grupo, sem Empresa proprietária. Os quatro objetos contêm todos os campos esperados, inclusive procedência e valor literal. Recibo HML `ea22ab09` registra quatro canais, um evento de auditoria e janela fechada. Não reaplicar.
+- Fora desse lote, o recibo canônico `7b4c6055` manteve 197 campos rejeitados (175 e-mails e 22 telefones). Não converter rejeição em saldo apto. Próximo: buscar correção comprovada na origem ou outro recorte; manter 41.737 canais do lote anterior preservados. PostgreSQL do clone desligado; sem nova escrita em HML ou operacional.
+
 ## HD Externo — catálogo de Fornecedores conciliado com a carga (04/12/2026)
 
 - Cruzamento somente leitura na VPS: export candidato de 790 linhas conferido pelo hash de origem do manifesto `4905483e`; histórico separado com 271 linhas. Código legado literal, aparando espaços, e documento normalizado deram 789 correspondências únicas com os mestres do manifesto. Os 789 checkpoints estão vinculados ao mesmo SHA; a única linha ativa restante corresponde ao volume da exclusão já registrada.
