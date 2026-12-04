@@ -1,3 +1,7 @@
+## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
+
+- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
+
 ## Leitor do legado — configuração do Windows conferida (04/12/2026)
 
 - Checagem administrativa concluída com o SQL parado e recibo no HD. A configuração aponta o banco de sistema e logs para o C:; o catálogo ainda precisa ser consultado em cópia isolada antes de retirar os 14 arquivos. [Recibo](docs/HANDOFF_ATUAL.md).
