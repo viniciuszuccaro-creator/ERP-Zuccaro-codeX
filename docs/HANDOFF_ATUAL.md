@@ -1,3 +1,9 @@
+## HD Externo — versão e retenção do agendador de backup (04/12/2026)
+
+- O agendador na VPS ainda usa revisão anterior de `hml-backup.py`, sem `proof_session`. O SHA do script instalado não bate com o arquivo integrado na #637. A integração de código não equivale à instalação do procedimento. Nenhum script da VPS alterado.
+- Oito gerações no diretório agendado, retenção configurada em sete; apenas `d9a83aff` está fora das sete mais recentes, sem ACK externo na VPS. O tar e recibo no HD conferiram por tamanho/hash e restauração registrada, tal como `1e3ff97a`, que permanece dentro da retenção. O mais antigo ocupa 47.796.224 bytes; em 21.376.352.256 bytes livres, esse ganho isolado não alcança a reserva de 20 GiB. Nenhum ACK ou remoção executado.
+- Próximo: preservar restaurações necessárias, recuperar margem com abrigo externo comprovado ou capacidade adicional, e preparar instalação controlada do runtime do agendador pela Nuvem/HD Externo. A #637 não habilita captura externa fresca automaticamente. HML e operacional sem alteração.
+
 ## HD Externo — tentativa nativa de empacotar Vendas (04/12/2026)
 
 - Checkout separado no D: confirmado no SHA `77403099`. npm ci nativo não terminou na janela de trabalho: o registro ainda devolvia HTTP 200, mas a última transferência registrada acumulou 750 s. Interrupção restrita ao processo desta tentativa; nenhum npm próprio permaneceu ativo. Checkout limpo e cache no D: preservados; Vite não iniciou e nenhum tar foi gerado.
