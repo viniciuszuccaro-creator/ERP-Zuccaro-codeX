@@ -1251,14 +1251,14 @@ Fila baseada no inventário privado já registrado abaixo e no [mapeamento canô
 | Frente | Estado comprovado | Próxima ação e responsável |
 | --- | --- | --- |
 | Baixas históricas de Fornecedores | Dos 12.621 eventos de origem, 107 ficaram fora do recorte inicial. Dos 12.514 restantes, 2.410 ficaram fora do manifesto derivado e 10.104 (9.963 + 141) foram ensaiados em clone com `7b7e850c` e `e9af1359`. Prévia HML em leitura: 10.104 pendentes e zero existentes. | HD Externo revalida destino, ator e backup restaurável. Escrita na HML depende de aprovação específica do Vinícius. |
-| Clientes | Variante de clone comprovada para 1.500 reativações. Binário oficial `5244d0cc` disponível no artefato `15737989105` | HD Externo confirma hash no destino e reproduz três lotes com o binário oficial e permissões mínimas. IE tem ensaio e aprovação próprios. Clientes ficam fora da importação Base44 |
+| Clientes | Artefato `15737989105` (`5244d0cc`) recebido e conferido. Clone oficial comprovou retomada, repetição, reversão integral e proteção de edição posterior para 1.500. Prévia HML em leitura `9478307f`: 1.500 de 1.500. | HD Externo restaura a proteção fresca e revalida prévia, ator, destino e hashes. Escrita de ativo/status depende de aprovação vinculada. IE tem ensaio e aprovação próprios. Clientes ficam fora da importação Base44. |
 | Revenda | 1.208 candidatos, 52 com código, descrição e unidade coincidentes; zero novos elegíveis | HD Externo comprova mapa oficial de classe, Grupo, Setor, Empresa e IDs antes de preparar lote |
 | Obras e Preços | 1.536 cruzamentos candidatos de ajustes de Obras, nenhum pela chave completa; recorte Base44 de Preços com zero itens aptos | HD Externo comprova chave e Empresa de Obras e Produto, unidade e vigência de Preços. Mantém a tabela 001 pendente de procedência e escopo |
 | Compras, Pedidos e Contas a Receber | Contagens de origem documentadas; carteira por Empresa e data de corte ainda pendente | HD Externo cruza os pedidos com documentos e itens e extrai o relatório nativo da carteira antes de conciliar valores |
 
 ### Clientes — qual executor revisar
 
-O identificador `1aca05e8` é do artefato privado testado anteriormente em clone. O manifesto associado fixa o runtime `a8de719c`. Para `1936c057`, os recibos registram preflight somente leitura `9478307f` com 1.500 fingerprints conferidos, ensaio separado `9d336100` e decisão candidata `489971b5` em revisão. O HD Externo disponibiliza o código do sucessor para a Nuvem conferir vínculo ao runtime, backup, manifesto, destino e ACL antes do ensaio exato de aplicação e reversão. Cada escrita depende de aprovação específica dos hashes finais.
+O identificador `1aca05e8` é do artefato privado testado anteriormente em clone. O manifesto associado fixa o runtime `a8de719c`. Para `1936c057`, os recibos registram preflight somente leitura `9478307f` com 1.500 fingerprints conferidos, ensaio separado `9d336100` e decisão candidata `489971b5` em revisão. O recibo do binário oficial `5244d0cc` documenta a aplicação e a reversão em clone. Antes de escrever em HML, o HD Externo vincula ao executor exato o backup fresco restaurado, o manifesto, o destino, o ator e as permissões. Cada escrita depende de aprovação específica dos hashes finais.
 
 ## Expedição — pacote com atualização da lista
 
