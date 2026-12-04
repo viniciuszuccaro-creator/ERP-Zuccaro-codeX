@@ -7,6 +7,11 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — leitor SQL não atingiu readiness (04/12/2026)
+
+- Imagem SQL Server 2025 fixada pelo digest, em VM, sem rede e sem portas. Primeira execução teve saída 126 e `Operation not permitted` no binário; a inspeção confirmou a capacidade de arquivo `CAP_NET_BIND_SERVICE`. Segundo teste aceitou a execução mantendo apenas essa capacidade na lista, com no-new-privileges, e parou com erro fatal `0x00000002` em `sqlpal.dll` antes de readiness.
+- Saída 1, sem OOM informado pelo Podman, nenhum contêiner ativo. Dump diagnóstico ficou no volume privado. Nenhum ATTACH ou CHECKDB executado; o par conferido está intacto. Próximo: revisar diagnóstico do runtime na VM ou usar executor SQL compatível, sem reduzir proteção nem repetir o boot sem hipótese. VPS, HML e operacional sem alteração.
+
 ## HD Externo — par e imagem do leitor SQL conferidos (04/12/2026)
 
 - Par de trabalho EXETPS de auditoria copiado via SFTP do D: para o volume dedicado da VM. MDF/LDF, 1.022.492.672 bytes, conferidos por tamanho e SHA-256 no destino; nenhuma cópia parcial ficou pendente. Nenhum original foi aberto.
