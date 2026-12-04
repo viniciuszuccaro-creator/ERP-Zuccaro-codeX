@@ -1,3 +1,8 @@
+## Clientes — primeira transação do executor adaptado no clone fresco (04/12/2026)
+
+- HD Externo: cópia descartável da restauração `9ee3363d`, preservando a base restaurada. Runner privado derivado do ensaio, SHA-256 `acc9aac3a45e1aec7e967cda303c8bac127df29780164b2e7cf03c714f0b1c12`, serviço oficial `5244d0cc`, manifesto `93a8f8dc`. Prévia READ ONLY: 1.500 fingerprints iguais, zero divergências, ausências e escritas.
+- Grupo 1/3: 500 reativações, 500 eventos de auditoria, checkpoint na mesma transação. Papel NOLOGIN limitado a ativo/status com RLS efetiva durante a escrita; zero papel temporário ao final. Clone fechado: 16.472 ativos e 1.000 inativos. Próximo: retomar sem repetir o grupo 1, completar os grupos 2/3, conferir repetição e reversão do port. Escrita na HML permanece bloqueada no rascunho; autorização do proprietário registrada.
+
 ## HD Externo — Auditoria recebida; Clientes autorizados aguardam executor HML (04/12/2026)
 
 - Retirada autorizada somente de `/var/tmp/erp-chrome-private.0xUBFx/chrome-linux64`, com equivalência no HD revalidada pelo SHA-256. Ganho medido 432.988.160 bytes. Node, perfil, logs, checkouts e backups preservados. Auditoria enviada HD para VPS: 336.888.817 bytes compactados, SHA-256 `8f2b9a59c3a81c8262f29673bb1e658fda75feeb2159ecf653aa614fb22f5d10`, MDF interno de 4.640.735.232 bytes conferido sem expansão. Saldo: par EMP03, 8.301.314.048 bytes brutos (`859.512.870` compactados). Folga final 23.141.937.152 bytes.
