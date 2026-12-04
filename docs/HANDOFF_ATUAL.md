@@ -6,7 +6,7 @@
 ## HD Externo — margem do backup e transferência (04/12/2026)
 
 - Timer HML ativo; última unidade terminou com status 1 e bloqueio de reserva de disco. Folga medida: 21.376.282.624 bytes. Com a última medição do banco, faltam 1.372.152.902 bytes para iniciar backup e restauração mantendo a reserva; com as seis variantes pendentes, faltam 19.141.583.942 bytes. A atualização #637 não altera essa condição. Nenhum backup disparado, nenhum arquivo removido ou transferido e nenhuma escrita em HML ou no operacional nesta rodada.
-- HD Externo: preservar a cópia fria e as variantes. Para processar a fonte local, ainda falta o recibo administrativo somente leitura dos caminhos da instância Windows parada; não iniciar SQL antes de identificar impacto. Nuvem e HD Externo: definir capacidade adicional ou procedimento de captura/restauração externa que mantenha a margem técnica antes de avançar com a proteção fresca.
+- O recibo administrativo acima confirmou caminhos da instância local no C:. HD Externo preserva a cópia fria e as variantes e procura executor isolado compatível para consultar o catálogo. Para a VPS, 2 GiB adicionais efetivamente livres no filesystem do agendador cobririam o déficit atual do backup fresco com 775.330.746 bytes de margem. Se as seis variantes tiverem de coexistir nesse filesystem, 20 GiB adicionais cobririam o déficit medido com 2.333.252.538 bytes de margem. Recalcular folga e tamanho do banco antes de decidir; nenhum aumento executado.
 
 ## HD Externo — revisão #637 pronta para decisão de instalação (04/12/2026)
 
