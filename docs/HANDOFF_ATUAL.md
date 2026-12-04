@@ -1,3 +1,8 @@
+## HD Externo — margem do backup e transferência (04/12/2026)
+
+- Timer HML ativo; última unidade terminou com status 1 e bloqueio de reserva de disco. Folga medida: 21.376.282.624 bytes. Com a última medição do banco, faltam 1.372.152.902 bytes para iniciar backup e restauração mantendo a reserva; com as seis variantes pendentes, faltam 19.141.583.942 bytes. A atualização #637 não altera essa condição. Nenhum backup disparado, nenhum arquivo removido ou transferido e nenhuma escrita em HML ou no operacional nesta rodada.
+- HD Externo: preservar a cópia fria e as variantes. Para processar a fonte local, ainda falta o recibo administrativo somente leitura dos caminhos da instância Windows parada; não iniciar SQL antes de identificar impacto. Nuvem e HD Externo: definir capacidade adicional ou procedimento de captura/restauração externa que mantenha a margem técnica antes de avançar com a proteção fresca.
+
 ## HD Externo — revisão #637 pronta para decisão de instalação (04/12/2026)
 
 - `c4873d9e`: script candidato SHA-256 `a2237ecc5a7eaadd2b58f6c49f203b47a3937b2946b4b54b8da43445bbc67c58`. Em clone, cinco testes Node do backup e seis testes Python de streaming passaram. Consulta nova `proof_session()` validada em memória na HML, com identidade canônica e transação somente leitura: PG 16.15, UTF8, libc, `en_US.utf8`, UTC. Nenhuma execução do backup.

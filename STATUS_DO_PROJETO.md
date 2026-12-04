@@ -1,3 +1,7 @@
+## Legado e backup HML — margem revalidada (04/12/2026)
+
+- Último backup agendado bloqueado por reserva. Faltam 1.372.152.902 bytes para backup com restauração local e 19.141.583.942 bytes incluindo as seis variantes pendentes. Próximo: resolver capacidade ou validar o procedimento externo sem reduzir a margem técnica. Nenhuma transferência ou carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Empacotamento HML — CI, recebimento e teste básico confirmados (04/12/2026)
 
 - `e7697fa8`, artefato `15830208045`: CI aprovado, ZIP/tar conferidos no D: e API/web com SHA idêntico no teste isolado. Aceite com login e instalação em HML seguem pendentes. Vendas `77403099` e Expedição `56bd6690` mantêm seus ensaios em clones próprios. [Recibos](docs/HANDOFF_ATUAL.md).
