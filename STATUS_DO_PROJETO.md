@@ -1,3 +1,7 @@
+## HML — versão e autenticação HTTP confirmadas (04/12/2026)
+
+- API e web em `1936c057`, saúde HTTP 200 e listagem de Clientes HTTP 401 sem sessão. Grade e seletor com login ainda pendentes por erro 3 na automação local. [Roteiro e recibo](docs/HANDOFF_ATUAL.md).
+
 ## EMP03 — cópia integral pronta no HD (04/12/2026)
 
 - HD Externo: MDF/LDF reconstruídos fora da VM e relidos por SHA-256, 8.301.314.048 bytes. Próximo: leitor SQL compatível em Windows isolado, sem conexão a bancos da Empresa, para extrair a carteira SCI por Empresa e corte. Export de Clientes ainda ausente no acervo consultado. [Recibo](docs/HANDOFF_ATUAL.md).

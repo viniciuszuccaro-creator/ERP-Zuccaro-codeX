@@ -1,3 +1,9 @@
+## HML — versão e bloqueio sem sessão reconferidos (04/12/2026)
+
+- HD Externo, base `cad28c24`: `/health` 200 com ambiente `hml` e versão `1936c057`; manifesto público 200, `apiSha` e `webSha` iguais e `dataInBuild=false`. `/api/v1/clientes?limit=1` sem sessão retornou 401. Não é prova de grade nem de seletor com login. Automação nativa do navegador também bloqueou na preparação do ambiente com erro 3, sem operar a sessão do usuário.
+- Próximo, HD Externo/Vinícius: no Chrome autenticado, abrir Cadastros Gerais → Clientes, limpar filtros de busca, selecionar Ativos e registrar total no Grupo CPA, CPA e 3Z. Comparar um código da coorte pelo canal privado, na grade e no seletor operacional em separado. Não criar vínculo nem ampliar permissões. RLS já confirmou 17.472 ativos e os 1.500 IDs da coorte nos três contextos.
+- Coordenação: consulta à PR #626 confirmou apenas o prefixo `20f7f96f`, sem delta privado ou SHA integral. Próximo da Nuvem: disponibilizar o artefato e a configuração de prévia no canal privado. EMP03 pronto no HD, sem leitor nativo isolado disponível nesta sessão. Nenhuma transferência, carga, deploy ou alteração no operacional.
+
 ## HD Externo — cópia EMP03 pronta fora da VM (04/12/2026)
 
 - HD Externo, base `2a5f093b`: materializador privado no HD reconstruiu uma cópia de trabalho a partir do par-base arquivado e do manifesto diferencial `4c4d38d0`. Diretório novo `emp03-leitor-nativo-20261204`; saída preparada sem alterar o par-base nem usar o C:. A rotina recusou caminho de destino sobreposto ao par-base antes da escrita.
