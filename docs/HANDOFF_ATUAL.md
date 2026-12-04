@@ -1,3 +1,8 @@
+## Fornecedores — vínculos da #626 conferidos na HML (04/12/2026)
+
+- Leitura estrutural com papel restrito e transação READ ONLY. Manifesto `e9af1359` conferido: 9.963 eventos com 128/128 vínculos e 141 eventos com 8/8 vínculos. Ambas as Empresas conferem com o Grupo do manifesto. Comparação por origem, código legado e ID oficial. Sem efeito em saldo ou pagamentos.
+- Esta prova não substitui a prévia vinculada ao ator. A tabela histórica ainda não existe no schema conferido. Pendem configuração privada de prévia, delta renderizado `20f7f96f` com hash integral, backup fresco restaurado e aprovação específica. Zero escritas, cargas e publicações.
+
 ## HD Externo — pares e ordem de transporte das seis variantes (04/12/2026)
 
 - Pendentes HD para VPS: EXETPS, MDF 1.016.070.144 bytes; EMP01, par 3.811.311.616; Auditoria, MDF 4.640.735.232; EMP03, par 8.301.314.048. Total 17.769.431.040 bytes. Preservar pares por origem e variante no recebimento.
