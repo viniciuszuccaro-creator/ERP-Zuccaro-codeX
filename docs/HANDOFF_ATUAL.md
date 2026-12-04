@@ -1,3 +1,8 @@
+## Clientes — reversão do executor adaptado conferida no clone fresco (04/12/2026)
+
+- Clone `9ee3363d`, runner privado `acc9aac3`, serviço oficial `5244d0cc`: alteração posterior simulada em transação descartada divergiu da pós-imagem; rollback devolveu o fingerprint exato. Em seguida, o modo reverse reverteu os três grupos, 500 inativações e 500 eventos de auditoria por grupo.
+- Estado final do clone: 15.972 ativos, 1.500 inativos, zero papel temporário e PostgreSQL desligado. Próximo: vincular o mesmo binário oficial, manifesto, proteção e principal restrito à HML, com janela transacional e destino fixado. Não usar o principal amplo servido nem substituir pelo executor `1936c057`. Autorização de aplicação preservada. Nenhuma carga ou publicação na HML.
+
 ## Clientes — retomada e repetição do executor adaptado conferidas (04/12/2026)
 
 - Clone fresco `9ee3363d`, runner privado `acc9aac3`, serviço oficial `5244d0cc`. Retomada: grupo 1 zero escritas e eventos; grupos 2/3, 500 reativações e 500 eventos cada. Repetição integral: 0/0/0 novas escritas e eventos. Estado após ensaio: 17.472 ativos, zero inativos, zero papel temporário. Clone desligado.
