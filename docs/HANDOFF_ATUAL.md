@@ -1,3 +1,8 @@
+## HD Externo — dois backups históricos PG16 abriram no clone (04/12/2026)
+
+- Tars `26dd7e5c` e `9660c0f4` conferidos integralmente na VM no D: e extraídos em cópias descartáveis distintas. Ambos aceitaram conexões somente por socket Unix, sem TCP, e terminaram em `shut down`. O segundo partiu de `in production` e o log confirmou recuperação automática e conclusão do redo.
+- HD Externo: falta validar catálogo/controles do corte e referências de recuperação antes de retirar exemplares da VPS. Prova de abertura não comprova paridade com a HML atual nem substitui backup fresco. Nenhuma retirada ou escrita na HML ou no operacional.
+
 ## HD Externo — arquivo histórico e inspeção física PG16 (04/12/2026)
 
 - Dois tars históricos da VPS arquivados no HD: 349.614.080 bytes (`26dd7e5c`) e 349.552.640 bytes (`9660c0f4`). Tamanho e SHA-256 conferidos. Listagem com 3.134 e 3.139 entradas, sem caminho absoluto ou com travessia no nome. Ambos têm PG_VERSION raiz 16, pg_control e entradas de WAL. Não foram extraídos nem restaurados.
