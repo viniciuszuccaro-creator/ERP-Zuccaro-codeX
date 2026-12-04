@@ -2,6 +2,12 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — volume do leitor SQL montado (04/12/2026)
+
+- VM descartável sem sessões de usuário, clientes PostgreSQL, contêineres ou atualização ativa. Parada normal, sem forçar o QEMU. Somente o auxiliar local de configuração antigo foi encerrado; reinício com disco dedicado e SSH validado em loopback.
+- `/dev/vdb` identificado pelo disco QCOW2 de 12 GiB no D:, distinto do sistema `/dev/vda` e sem partição, montagem ou assinatura prévia. Inicializado somente o disco novo, ext4 privado com `nodev,nosuid`, 12.427.964.416 bytes livres. Montagem não persistente; reconferir identidade após qualquer reboot.
+- Próximo HD Externo: copiar o par EXETPS conferido para este volume e preparar runtime SQL isolado, sem usar originais ou gravar no C:. Nenhuma alteração na VPS, HML ou operacional.
+
 ## HD Externo — disco separado para o leitor SQL (04/12/2026)
 
 - Criado no D: um QCOW2 independente, 12 GiB virtuais, sem imagem base, íntegro no `qemu-img check`. Iniciador privado ganhou opção explícita de anexação e passou a análise de sintaxe. Não foi executado; VM e SSH seguiram ativos na mesma instância.
