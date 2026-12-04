@@ -1,3 +1,10 @@
+## Revenda — identidade preliminar dos saldos de estoque (04/12/2026)
+
+- HD Externo, base `b9f17128`: recorte privado `SALDOS-REVENDA-001`, CSV `9f6b8e3f`, conferido. São 1.473 linhas em quarentena, 1.222 códigos distintos e 452 linhas em códigos que ocorrem mais de uma vez. Nenhuma linha tem Empresa atribuída ou autorização de importação.
+- Cruzamento READ ONLY na HML fixa, Grupo CPA: 316 linhas com uma única correspondência por `codigo_legado`, representando 270 Produtos; 1.157 linhas sem correspondência e zero ambíguas no destino. Os 270 têm unidade cadastrada no ERP, sem comprovação de equivalência com a unidade da origem. Nenhum desses Produtos tem Empresa direta e `produto_empresas` está ausente no schema servido. Zero aptos; não somar repetições ou inferir Empresa, local, unidade ou corte.
+- Próximo, HD Externo: priorizar as 316 linhas para buscar o relatório nativo de saldo com Empresa, local, unidade e corte e resolver ocorrências repetidas. Nuvem: avaliar a dependência do cadastro operacional existente, sem delta automático. Nenhuma carga, alteração de acesso ou schema.
+- #626: busca adicional por SHA-256 em 404 arquivos de duas áreas de ensaio da VM do HD não encontrou o delta renderizado `20f7f96f`. Prévia `e5d20fe0` concluída; falta recuperar pelo canal privado o artefato e SHA integral para aprovação. Sem reexecutar a prévia ou usar SQL genérico nesta rodada.
+
 ## Fornecedores #626 — prévia atual concluída; Clientes sem vínculo comprovado (04/12/2026)
 
 - HD Externo, base `6d9ae174`: prévia canônica `7b7e850c` do manifesto `e9af1359` no runtime `1936c057`, com papel efetivo, destino físico fixado, pertença da Empresa ao Grupo e perfil ativo conferidos em transação READ ONLY. Resultado: 9.963 + 141 pendentes e zero existentes, escritas, pagamentos confirmados ou títulos criados. Proteção `f450a827` restaurada e conferida no HD. Recibo privado `4edd505e9484615cd85ad94b90607fabbf36724ff11108084cb52a409c396655`. Nuvem deve disponibilizar o delta privado `20f7f96f` e SHA-256 integral antes da decisão específica de escrita.

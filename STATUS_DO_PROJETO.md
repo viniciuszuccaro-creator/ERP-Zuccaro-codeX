@@ -1,3 +1,7 @@
+## Estoque de Revenda — recorte de conciliação identificado (04/12/2026)
+
+- `SALDOS-REVENDA-001`: 316 de 1.473 linhas correspondem por código legado a 270 Produtos da HML. Zero aptos sem comprovar Empresa, unidade de origem, local e corte. Próximo: buscar o relatório nativo desse recorte e separar códigos repetidos. O delta exato da #626 não apareceu na busca adicional na VM. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Baixas #626 — prévia atual concluída (04/12/2026)
 
 - HML `1936c057`: prévia `7b7e850c`, manifesto `e9af1359`, 9.963 + 141 pendentes e zero existentes/escritas. Falta delta renderizado `20f7f96f` com SHA-256 integral para a decisão específica. Clientes: novo rótulo de Empresa no executável SCI, mas zero vínculos operacionais comprovados; reproduzir no SCI isolado. [Recibo](docs/HANDOFF_ATUAL.md).
