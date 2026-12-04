@@ -7,6 +7,11 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — par e imagem do leitor SQL conferidos (04/12/2026)
+
+- Par de trabalho EXETPS de auditoria copiado via SFTP do D: para o volume dedicado da VM. MDF/LDF, 1.022.492.672 bytes, conferidos por tamanho e SHA-256 no destino; nenhuma cópia parcial ficou pendente. Nenhum original foi aberto.
+- Imagem Microsoft SQL Server amd64 carregada em armazenamento OverlayFS próprio, pelo mesmo digest `245f6b1c8903edae52cb20fa31419cefcde1a49938bb8c3447099011fc871ca3` dos leitores EMP03/EMP05. Volume com 9.614.118.912 bytes livres, nenhum contêiner SQL ativo. Próximo: testar readiness sem rede e com limites, anexar outra cópia descartável, confirmar leitura e parar; preservar o par conferido. VPS, HML e operacional sem alteração.
+
 ## HD Externo — volume do leitor SQL montado (04/12/2026)
 
 - VM descartável sem sessões de usuário, clientes PostgreSQL, contêineres ou atualização ativa. Parada normal, sem forçar o QEMU. Somente o auxiliar local de configuração antigo foi encerrado; reinício com disco dedicado e SSH validado em loopback.
