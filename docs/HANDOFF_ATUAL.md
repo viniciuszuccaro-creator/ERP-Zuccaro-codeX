@@ -1,3 +1,8 @@
+## HD Externo — variante EMP03 arquivada e conferida (04/12/2026)
+
+- VPS para HD: transferência retomada e concluída. Dois arquivos, 8.301.314.048 bytes, lidos integralmente no HD. SHA-256 MDF `b61d2b0a863ccee84faa2a582e384176d7e9defd658eb891dbb245caaeee5910`; LDF `a053c3f4ca5562ba2a373430a0c7808e5263a4fa5c7a8f274a6af8d525d21210`. Cópias anteriores preservadas.
+- HD Externo: validar abertura em cópia de trabalho no leitor isolado e confirmar ausência de dependência do contêiner de Obras antes de retirar qualquer arquivo da VPS. Zero bytes liberados; sem escrita na HML ou no operacional.
+
 ## HD Externo — par EMP03 do ensaio não é redundante (04/12/2026)
 
 - Leitura integral: o par de trabalho na VPS (8.301.314.048 bytes) tem hashes MDF `b61d2b0a` e LDF `a053c3f4`. Os três pares de mesmo tamanho no HD são iguais entre si, com hashes MDF `40850bd1` e LDF `ddeb2b14`; nenhum equivale ao da VPS. O contêiner de Obras está encerrado, mas referencia o diretório. Preservar par, montagem e recibos. Nenhum espaço recuperado; nenhum dado transferido.
