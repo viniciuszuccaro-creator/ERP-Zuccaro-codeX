@@ -1,3 +1,8 @@
+## HD Externo — arquivo histórico e inspeção física PG16 (04/12/2026)
+
+- Dois tars históricos da VPS arquivados no HD: 349.614.080 bytes (`26dd7e5c`) e 349.552.640 bytes (`9660c0f4`). Tamanho e SHA-256 conferidos. Listagem com 3.134 e 3.139 entradas, sem caminho absoluto ou com travessia no nome. Ambos têm PG_VERSION raiz 16, pg_control e entradas de WAL. Não foram extraídos nem restaurados.
+- Imagem PostgreSQL de 166.105.088 bytes também equivalente no HD (`3e833f15`). HD Externo: testar abertura dos tars em cópia isolada compatível e conferir dependências de recuperação antes de considerar retirada. PGDATA da HML está em uso e permanece fora da limpeza. Zero bytes liberados e nenhuma escrita na HML ou no operacional.
+
 ## HD Externo — variante EMP03 arquivada e conferida (04/12/2026)
 
 - VPS para HD: transferência retomada e concluída. Dois arquivos, 8.301.314.048 bytes, lidos integralmente no HD. SHA-256 MDF `b61d2b0a863ccee84faa2a582e384176d7e9defd658eb891dbb245caaeee5910`; LDF `a053c3f4ca5562ba2a373430a0c7808e5263a4fa5c7a8f274a6af8d525d21210`. Cópias anteriores preservadas.
