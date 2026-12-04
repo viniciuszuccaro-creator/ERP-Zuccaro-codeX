@@ -1,3 +1,8 @@
+## HD Externo — evidências e WIP do executor Chrome preservados (04/12/2026)
+
+- VPS para HD: dois logs de teste (1.454.055 bytes) e nove arquivos modificados (199.711 bytes) arquivados e conferidos por SHA-256. Bases observadas: `8714588b` (Sessão HTTP, três arquivos) e `c2dcf435` (Dashboard, seis arquivos). A alteração de seed é igual em ambos, com autoria e finalidade pendentes; não publicar nem reaplicar.
+- Executor histórico de 1.268.060.160 bytes permanece na VPS. Não houve remoção de checkouts, perfis ou dependências. HD Externo/Nuvem: conciliar o WIP arquivado com a integração e verificar arquivos ignorados e dependências antes de eventual limpeza. Nenhum espaço liberado, carga ou publicação.
+
 ## Clientes — linha de base por contexto com RLS (04/12/2026)
 
 - HD Externo, API `1936c057`, coorte `93a8f8dc`: leitura do banco pelo papel restrito da API, transação somente leitura e contextos fixados separadamente. Grupo CPA, CPA e 3Z retornaram cada um 1.500 IDs da coorte inativos, zero ativos da coorte e 15.972 ativos no escopo. Sem superusuário nem BYPASSRLS.
