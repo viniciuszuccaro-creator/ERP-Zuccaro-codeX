@@ -1,3 +1,8 @@
+## HD Externo — extração antiga do legado conferida no HD (04/12/2026)
+
+- Candidato único: árvore extraída `centralizacao-legado-20261023/recovered/original/01_ORIGINAL_COPY`. Comparação integral de caminhos, tamanho e SHA-256: 1.839/1.839 arquivos iguais aos do HD, 2.438.903.826 bytes, zero ausências ou divergências. Ocupação alocada 2.442.514.432 bytes. Sem hardlinks, montagens sobrepostas de contêiner e arquivos abertos nas checagens.
+- Candidato é a extração, não o manifesto, os objetos de transporte, staging, quarentena ou PGDATA. Reconfirmar dependências manuais e estado antes de retirar. Se a retirada for liberada, medir o ganho real e recalcular o mínimo estrito para o backup. Nenhuma remoção executada.
+
 ## Fornecedores — vínculos da #626 conferidos na HML (04/12/2026)
 
 - Leitura estrutural com papel restrito e transação READ ONLY. Manifesto `e9af1359` conferido: 9.963 eventos com 128/128 vínculos e 141 eventos com 8/8 vínculos. Ambas as Empresas conferem com o Grupo do manifesto. Comparação por origem, código legado e ID oficial. Sem efeito em saldo ou pagamentos.
