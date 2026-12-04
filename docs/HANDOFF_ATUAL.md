@@ -1,7 +1,7 @@
-## Empacotamento HML — PR #639 integrada (04/12/2026)
+## Empacotamento HML — PR #639 verificada no CI (04/12/2026)
 
-- Nuvem integrou a correção em `e7697fa8`. Quatro testes focados passaram no merge. O empacotador admite atualizações do mapa canônico durante a execução e continua exigindo ancestralidade, checkout limpo e SHA exato. O [CI do merge](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47314868081) ainda não tem artefato confirmado.
-- Próximo Nuvem: conferir manifesto, checksum e marcadores de API/web quando o CI terminar. Esse merge não incorpora as candidatas de clone de Vendas `77403099` e Expedição `56bd6690`. O HD Externo continua com o recebimento privado e os ensaios autenticados desses dois recortes.
+- O [CI do merge](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47314868081) passou. O job verificou API e web no mesmo SHA `e7697fa8`, origem `PUBLISHED_CLEAN` e 2.240 arquivos no manifesto. Artefato `15830208045`, SHA-256 do ZIP externo `832c818c697d23a98987df627c460c8dcdff5f6455bf442f50064c4593d6c249`.
+- Download independente pela Nuvem retornou HTTP 403. HD Externo pode conferir o ZIP e o checksum interno pelo canal GitHub autorizado. Esta execução comprova o empacotador. Os pacotes de clone de Vendas `77403099` e Expedição `56bd6690` seguem com recebimento separado, e não houve instalação ou aceite em HML.
 
 ## Obras e locais de entrega — validação do destino (04/12/2026)
 
