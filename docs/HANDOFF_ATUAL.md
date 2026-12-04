@@ -21,6 +21,7 @@
 | Backup fresco e seis variantes no mesmo filesystem | Mais 20 GiB efetivamente livres no filesystem atual. Margem projetada de 2.333.252.538 bytes após receber as variantes. | HD Externo mede novamente após a transferência e antes da captura. |
 | Backup fresco e acervo em volume privado separado | Mais 2 GiB livres no agendador e pelo menos 17.769.431.040 bytes livres no volume privado para os seis objetos. Com 20 GiB efetivamente livres no volume privado, sobram 3.705.405.440 bytes após a cópia. | HD Externo confirma a montagem como filesystem distinto, permissões privadas e espaço real em ambos. O leitor SQL tem dimensionamento próprio para extração e cópias de trabalho. |
 
+- Se o mesmo volume privado também for escolhido para arquivar a variante EMP03 de Obras, os seis objetos mais o par de trabalho ocupariam 26.070.745.088 bytes antes de qualquer extração. Com 20 GiB livres, faltariam 4.595.908.608 bytes. Com 25 GiB efetivamente livres, sobrariam 772.800.512 bytes para a cópia. Se o par for arquivado no HD em volume próprio, medir esse destino separadamente.
 - Nuvem registrou o dimensionamento a partir das últimas medições. HD Externo identifica volumes e capacidade disponível antes da decisão. O volume do acervo recebe somente a transferência privada, com conferência de tamanho e SHA-256 por objeto e recibo no destino. A captura continua sujeita à reserva do agendador e à restauração verificada.
 - A decisão de capacidade está pendente. Nenhum volume foi criado, ampliado ou removido nesta etapa.
 
