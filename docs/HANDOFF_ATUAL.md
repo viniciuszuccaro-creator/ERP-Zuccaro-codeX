@@ -1,3 +1,9 @@
+## HD Externo — espaço liberado e backup fresco restaurado (04/12/2026)
+
+- Após autorização do Vinícius, retirada somente da extração `centralizacao-legado-20261023/recovered/original/01_ORIGINAL_COPY`, 1.839 arquivos idênticos ao HD no recibo anterior. Folga antes 21.375.193.088 e depois 23.817.711.616 bytes: ganho observado de 2.442.518.528 bytes. HD, manifesto, objetos, staging e backups anteriores preservados.
+- Serviço canônico da HML terminou com status 0: `hml-20261204T153705Z-9ee3363d`, 38 verificações de restauração, 48.138.240 bytes. Tar e recibo copiados ao HD e conferidos, SHA-256 `3b94245a7da0ee7df9e6d0adfd9303c01b01748af1e131fbd8303029a1dddb16`. Nove backups na VPS ao final, sem descarte ou ACK novo de retenção.
+- Folga após backup: 23.769.460.736 bytes. HD Externo: vincular backup, destino e decisão específica ao lote `93a8f8dc` antes de escrever; nenhuma reativação autorizada nesta rodada. Não iniciar o envio bruto com margem mínima residual.
+
 ## HD Externo — extração antiga do legado conferida no HD (04/12/2026)
 
 - Candidato único: árvore extraída `centralizacao-legado-20261023/recovered/original/01_ORIGINAL_COPY`. Comparação integral de caminhos, tamanho e SHA-256: 1.839/1.839 arquivos iguais aos do HD, 2.438.903.826 bytes, zero ausências ou divergências. Ocupação alocada 2.442.514.432 bytes. Sem hardlinks, montagens sobrepostas de contêiner e arquivos abertos nas checagens.

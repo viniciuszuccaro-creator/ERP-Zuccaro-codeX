@@ -1,3 +1,7 @@
+## Backup HML — proteção fresca restaurada e copiada ao HD (04/12/2026)
+
+- Remoção autorizada de uma extração redundante liberou 2.442.518.528 bytes. Backup `9ee3363d` aprovado em 38 verificações de restauração e conferido externamente pelo SHA-256. Próximo: vincular proteção e aprovação específica ao lote dos 1.500 Clientes. Nenhuma carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
 
 - Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
