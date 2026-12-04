@@ -1,3 +1,8 @@
+## Clientes — retomada e repetição do executor adaptado conferidas (04/12/2026)
+
+- Clone fresco `9ee3363d`, runner privado `acc9aac3`, serviço oficial `5244d0cc`. Retomada: grupo 1 zero escritas e eventos; grupos 2/3, 500 reativações e 500 eventos cada. Repetição integral: 0/0/0 novas escritas e eventos. Estado após ensaio: 17.472 ativos, zero inativos, zero papel temporário. Clone desligado.
+- Próximo HD Externo: ensaiar reversão deste runner e recusa de pós-imagem divergente antes de portar a janela vinculada ao destino HML. Autorização do proprietário preservada. Sem carga, deploy ou alteração no operacional.
+
 ## Clientes — primeira transação do executor adaptado no clone fresco (04/12/2026)
 
 - HD Externo: cópia descartável da restauração `9ee3363d`, preservando a base restaurada. Runner privado derivado do ensaio, SHA-256 `acc9aac3a45e1aec7e967cda303c8bac127df29780164b2e7cf03c714f0b1c12`, serviço oficial `5244d0cc`, manifesto `93a8f8dc`. Prévia READ ONLY: 1.500 fingerprints iguais, zero divergências, ausências e escritas.
