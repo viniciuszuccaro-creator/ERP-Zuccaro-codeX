@@ -1,3 +1,8 @@
+## HD Externo — catálogo de Fornecedores conciliado com a carga (04/12/2026)
+
+- Cruzamento somente leitura na VPS: export candidato de 790 linhas conferido pelo hash de origem do manifesto `4905483e`; histórico separado com 271 linhas. Código legado literal, aparando espaços, e documento normalizado deram 789 correspondências únicas com os mestres do manifesto. Os 789 checkpoints estão vinculados ao mesmo SHA; a única linha ativa restante corresponde ao volume da exclusão já registrada.
+- O histórico não cruza código ou documento com os mestres desse manifesto. Zero novo delta de mestre neste universo de 1.061. Não reaplicar a carga, não promover excluídos nem misturar as baixas da #626. Próximo: tratar apenas novos insumos documentados e aguardar proteção fresca/hash do delta de baixas. Sem alterações na HML ou no operacional.
+
 ## Comercial 360 — composição sintética e aceite pendente (04/12/2026)
 
 - Nuvem, `de5ee70d`: 14 testes aprovados. A composição persistida cobriu Cliente → Orçamento → Pedido → Expedição com entrega parcial, reenvio, rollback, devolução e cancelamento. Os contratos separados do Financeiro cobriram escopo, permissões e identidade dos comandos. A jornada completa até quitação autenticada ainda está pendente.
