@@ -1,3 +1,8 @@
+## HD Externo — controles dos cortes históricos PG16 (04/12/2026)
+
+- Em cada clone desligado ao final: cinco bancos, 122 tabelas consultadas em modo somente leitura. Contagens iguais em 121 tabelas; uma tabela de log ou histórico apresenta 500 linhas em `26dd7e5c` e 200 em `9660c0f4`. Identificação e logs na VM privada no D:; hash do recibo da divergência `06d2a67e2f15b593bbd97443a69383f3fd7dbcdfb27893fc933bf2e316cb77dd`.
+- Contagem não prova igualdade de conteúdo. Preservar ambos os cortes; apurar a origem da divergência e confirmar dependências manuais antes de decidir retenção. Zero remoções e nenhuma alteração em HML ou operacional.
+
 ## HD Externo — dois backups históricos PG16 abriram no clone (04/12/2026)
 
 - Tars `26dd7e5c` e `9660c0f4` conferidos integralmente na VM no D: e extraídos em cópias descartáveis distintas. Ambos aceitaram conexões somente por socket Unix, sem TCP, e terminaram em `shut down`. O segundo partiu de `in production` e o log confirmou recuperação automática e conclusão do redo.
