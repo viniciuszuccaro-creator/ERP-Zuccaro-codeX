@@ -1,3 +1,7 @@
+## EMP03 — transporte diferencial concluído (04/12/2026)
+
+- HD Externo: 12.068.011 bytes recebidos na VPS privada. Reconstrução em fluxo conferiu 2/2 SHA-256, cobrindo os 8.301.314.048 bytes do par do HD. Preservar o par-base da VPS, requisito da reconstrução. Próximo: leitura SQL em cópia isolada compatível; nenhum export ou carga ainda. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Baixas de Fornecedores — proteção atual conferida (04/12/2026)
 
 - HD Externo: `f450a827` confere com 38/38 tabelas da HML. Manifesto `e9af1359` íntegro, 10.104 eventos históricos e 789 mestres preservados; tabela de histórico ausente. Próximo: receber da Nuvem delta renderizado `20f7f96f` e configuração vinculada ao ator para prévia em leitura. Não autorizado gravar. EMP03 segue pendente de leitor compatível ou espaço. [Recibo](docs/HANDOFF_ATUAL.md).

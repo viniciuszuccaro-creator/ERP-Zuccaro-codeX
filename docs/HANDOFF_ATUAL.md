@@ -1,3 +1,9 @@
+## HD Externo — EMP03 recebido e verificado por reconstrução em fluxo (04/12/2026)
+
+- HD Externo, base `fbc15ef3`: blocos de 256 KiB comparados por SHA-256 com o par de trabalho EMP03 já existente na VPS. MDF: 25.159 blocos idênticos na mesma posição e 167 distintos; LDF: 6.210 idênticos e 132 distintos. Referências integrais `b61d2b0a` / `a053c3f4`, alvo do HD `9cb02a39` / `7ff752c4`. As variantes permanecem distintas.
+- HD para VPS privada: 12.068.011 bytes efetivamente recebidos, incluindo manifesto SHA-256 `4c4d38d0c74bad865743c40294f8bb8c5f9bbf8483044eb9fe22d2a19b7f075d`. Reconstrução em fluxo sem materializar arquivos de 8,30 GB na VPS: 2/2 SHA-256 integrais do alvo conferidos, representando 8.301.314.048 bytes. Recibo `1686704f60f3fe9076b1033b2fa06effc34f1f7ca5f2141faf6908d7039917a0` copiado e conferido no HD. Folga VPS após operação: 23.053.561.856 bytes.
+- O recorte SQL pendente de transporte está coberto por representação diferencial verificada, não por tar autônomo. **Preservar o par-base EMP03 da VPS e o manifesto e blocos do pacote**. Par de trabalho completo continua no HD. Próximo: abrir outra cópia no leitor SQL x86-64 compatível, isolado, ou obter export SCI nativo por Empresa e corte. Nenhum ATTACH, export, escrita na HML, deploy ou alteração no operacional.
+
 ## HD Externo — proteção atual da #626 conferida; delta exato pendente (04/12/2026)
 
 - HD Externo, base `eae3066b`: revalidação READ ONLY do backup pós-reativação `f450a827` contra a HML `1936c057`: 38/38 tabelas iguais, sem alteração. A área privada contém o manifesto de 4.777.033 bytes, SHA-256 `e9af1359bfb5ce9ecbe67711f67ca86118dc76a2b9dece7d428bd62a2cdde32c`, 9.963 + 141 eventos. Marcado como não executável, sem confirmação de pagamentos ou criação de títulos. A HML tem 789 Fornecedores e a tabela de histórico ainda não existe.
