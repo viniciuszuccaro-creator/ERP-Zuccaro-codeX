@@ -1,3 +1,8 @@
+## Clientes — lote dos 1.500 aplicado na HML (04/12/2026)
+
+- HD Externo: manifesto `93a8f8dc` aplicado com runtime `5244d0cc` após verificação 38/38 contra o backup `9ee3363d`. Estado: 17.472 ativos, zero inativos, 1.500 eventos, três checkpoints e zero permissões temporárias residuais. API permaneceu `1936c057`; nenhum deploy.
+- Próximo: teste da grade com login, pendente por erro 3 ao iniciar a automação do navegador. Não reaplicar. EMP03 requer 762.324.076 bytes adicionais na última medição. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — janela separada e recuperação comprovadas no clone (04/12/2026)
 
 - Executor privado `e08ebde0`: leitura concorrente passou durante escrita, sem locks exclusivos nas tabelas atendidas. Queda simulada e limpeza por nova conexão deixaram zero resíduos; nenhum cliente foi reativado na HML.

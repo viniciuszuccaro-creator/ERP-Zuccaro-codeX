@@ -1,3 +1,10 @@
+## Clientes — 1.500 reativados e conciliados na HML (04/12/2026)
+
+- HD Externo, base `fcbb9890`: clone `9ee3363d`, executor `e08ebde0`. Primeiro grupo 500/500; retomada em nova conexão 0/500/500; repetição integral 0/0/0; reversão 500/500/500 com auditoria. Final do clone: 15.972 ativos, 1.500 inativos, três checkpoints de aplicação e três de reversão, zero papel e políticas temporárias. PostgreSQL isolado desligado.
+- HML `1936c057`, `hml344_restore_20261104.hml344_cpa_20261104`: proteção `9ee3363d` com SHA conferido e 38/38 tabelas iguais ao backup restaurado imediatamente antes da escrita. Manifesto autorizado `93a8f8dc`, runtime `5244d0cc`, executor privado `8567b877`: três commits de 500, 1.500 eventos `restore`, três checkpoints, 17.472 ativos e zero inativos, sem papel ou políticas residuais. Alteração de negócio limitada a `ativo,status`; timestamp técnico e auditoria pelo serviço. Sem deploy ou alteração no operacional.
+- Recibo privado SHA-256 `013731ebe3af9bd5eb73551accd942bf39bfd72b026bde5ece7e099053cf786e`. Próximo, HD Externo: confirmar a grade com sessão autenticada e filtros equivalentes; conexão ao navegador falhou na inicialização com erro 3, portanto visibilidade em tela ainda não foi medida. Não reaplicar o lote.
+- Legado: folga VPS imediatamente após aplicação de 23.114.059.776 bytes; déficit de 762.324.076 bytes para o EMP03 compactado sob a margem técnica anterior. Sem nova transferência nesta rodada.
+
 ## Clientes — leitura concorrente e recuperação da janela verificadas (04/12/2026)
 
 - HD Externo, base `e0ebd925`: executor privado `e08ebde0` separa DDL de abertura e fechamento da transação de dados. Papel NOLOGIN com marcador de propriedade, exclusão mútua por advisory lock e modo de recuperação `close` no clone. Atualização, auditoria e checkpoint continuam atômicos. A revisão só permite prévia na HML.
