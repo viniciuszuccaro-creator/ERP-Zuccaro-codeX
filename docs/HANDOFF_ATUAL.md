@@ -1,3 +1,8 @@
+## HD Externo — fila dos cinco itens grandes não SQL reconciliada (04/12/2026)
+
+- Da lista anterior de cinco itens acima de 256 MiB, os três tars de Auditoria, EMP01 e EMP03 foram relidos integralmente no armazenamento por hash da VPS. 1.975.294.213 bytes com tamanho e SHA-256 confirmados; reaproveitar sem transferência.
+- Os outros dois itens, 1.843.127.592 bytes, são mídia de instalação SQL Server e ZIP de runtime PG de ensaio, sem dependência comprovada para a próxima carga. Manter no HD, separados dos dados legados pendentes. As seis variantes MDF/LDF continuam somando 17.769.431.040 bytes. Nenhuma transferência, remoção, carga ou publicação nesta rodada.
+
 ## HD Externo — runtimes antigos arquivados no HD (04/12/2026)
 
 - VPS para HD: pacote Chrome/Node do executor antigo, 260.684.487 bytes, 2.783 entradas, SHA-256 `45191121747ed689c5c7283a3a7e04423d32f48a30ca0b405c0da2fbb17349ac` verificado com nova geração na VPS. ZIP Chrome do ensaio de Fornecedores: 208.082.347 bytes, 309 entradas, SHA-256 `59e3b43f8b3aaa292238fbdcfb36a93127debd53e212510dcdc2cc8812b4b57e` conferido. Não foram arquivados perfis, checkouts ou caches nesses pacotes.
