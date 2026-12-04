@@ -1,3 +1,7 @@
+## Clientes — 1.500 reativados na HML (04/12/2026)
+
+- HD Externo aplicou o manifesto `93a8f8dc` na HML `1936c057` com o runtime `5244d0cc`. Três lotes, 1.500 auditorias, 17.472 ativos e zero inativos. A conferência autenticada da grade e do seletor ainda está pendente após erro 3 na inicialização do navegador. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — lote dos 1.500 aplicado na HML (04/12/2026)
 
 - HD Externo: manifesto `93a8f8dc` aplicado com runtime `5244d0cc` após verificação 38/38 contra o backup `9ee3363d`. Estado: 17.472 ativos, zero inativos, 1.500 eventos, três checkpoints e zero permissões temporárias residuais. API permaneceu `1936c057`; nenhum deploy.
