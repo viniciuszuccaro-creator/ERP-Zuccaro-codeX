@@ -1,3 +1,8 @@
+## Clientes — janela separada e recuperação comprovadas no clone (04/12/2026)
+
+- Executor privado `e08ebde0`: leitura concorrente passou durante escrita, sem locks exclusivos nas tabelas atendidas. Queda simulada e limpeza por nova conexão deixaram zero resíduos; nenhum cliente foi reativado na HML.
+- Próximo: ensaiar a aplicação completa, retomada após commit, repetição e reversão com esta revisão antes da HML. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — bloqueio de concorrência comprovado no clone (04/12/2026)
 
 - HD Externo: clone fresco restaurado, prévia 1.500/1.500. Aplicação interrompida após medir 338 s de locks exclusivos em Clientes, Perfis e Auditoria. Rollback confirmado sem resíduos; zero clientes gravados na HML.

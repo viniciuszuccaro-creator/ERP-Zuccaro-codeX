@@ -1,3 +1,9 @@
+## Clientes — leitura concorrente e recuperação da janela verificadas (04/12/2026)
+
+- HD Externo, base `e0ebd925`: executor privado `e08ebde0` separa DDL de abertura e fechamento da transação de dados. Papel NOLOGIN com marcador de propriedade, exclusão mútua por advisory lock e modo de recuperação `close` no clone. Atualização, auditoria e checkpoint continuam atômicos. A revisão só permite prévia na HML.
+- No clone fresco `9ee3363d`: segundo cliente leu a tabela com limite de espera de 1,5 s durante a transação de escrita; zero locks exclusivos em Clientes, Perfis e Auditoria. Queda do processo simulada durante a transação: papel residual seguia NOLOGIN. Nova conexão executou `close`; resultado: 15.972 ativos, 1.500 inativos, zero papel, políticas e checkpoints. Clone encerrado; sem escrita na HML.
+- Próximo, HD Externo: completar a sequência de três grupos, repetição e reversão com a revisão `e08ebde0`, incluindo interrupção após commit. Só depois liberar e revalidar a aplicação autorizada `93a8f8dc` na HML. EMP03 permanece sem transferência por capacidade.
+
 ## Clientes — clone restaurado; aplicação bloqueada por locks exclusivos (04/12/2026)
 
 - HD Externo, base `ae6da92a`: novo PostgreSQL 16.15 descartável restaurado no HD, sem rede, a partir de `9ee3363d`. Executor privado `41884215`: prévia 1.500/1.500, sem divergências, ausências ou escritas.
