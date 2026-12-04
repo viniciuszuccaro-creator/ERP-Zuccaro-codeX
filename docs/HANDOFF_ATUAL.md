@@ -1,3 +1,8 @@
+## HD Externo — Auditoria recebida; Clientes autorizados aguardam executor HML (04/12/2026)
+
+- Retirada autorizada somente de `/var/tmp/erp-chrome-private.0xUBFx/chrome-linux64`, com equivalência no HD revalidada pelo SHA-256. Ganho medido 432.988.160 bytes. Node, perfil, logs, checkouts e backups preservados. Auditoria enviada HD para VPS: 336.888.817 bytes compactados, SHA-256 `8f2b9a59c3a81c8262f29673bb1e658fda75feeb2159ecf653aa614fb22f5d10`, MDF interno de 4.640.735.232 bytes conferido sem expansão. Saldo: par EMP03, 8.301.314.048 bytes brutos (`859.512.870` compactados). Folga final 23.141.937.152 bytes.
+- Vinícius autorizou `93a8f8dc` com `5244d0cc`, somente HML e somente `ativo,status`. Prévia na HML repetida: 1.500/1.500, zero escritas, respaldo fresco `9ee3363d` restaurado e conferido no HD. O executor de escrita do artefato `5244d0cc` foi ensaiado com pin exclusivo do clone. O candidato HML `871bd2b8` usa runtime `1936c057` e proteção antiga `ed4e2875`; o principal atual também tem UPDATE amplo em Clientes. Não usar esses substitutos. Nuvem/HD Externo: portar e ensaiar o executor exato para o destino HML, fixar proteção fresca e papel restrito ao lote antes de abrir a janela. Autorização preservada; zero reativações e nenhuma alteração no operacional.
+
 ## HD Externo — restauração independente do backup fresco (04/12/2026)
 
 - Tar `9ee3363d` lido a partir do HD e conferido por SHA-256 na VM. Catálogo do dump com 1.420 entradas. Globals e banco vazio restaurados no PostgreSQL 16.15 arquivado, locale libc en_US.utf8, UTC, sem rede, com pg_restore em transação única. Configuração privada da API não extraída.
