@@ -22,7 +22,7 @@
 ## Fornecedores — vínculos da #626 conferidos na HML (04/12/2026)
 
 - Leitura estrutural com papel restrito e transação READ ONLY. Manifesto `e9af1359` conferido: 9.963 eventos com 128/128 vínculos e 141 eventos com 8/8 vínculos. Ambas as Empresas conferem com o Grupo do manifesto. Comparação por origem, código legado e ID oficial. Sem efeito em saldo ou pagamentos.
-- Esta prova não substitui a prévia vinculada ao ator. A tabela histórica ainda não existe no schema conferido. Pendem configuração privada de prévia, delta renderizado `20f7f96f` com hash integral, backup fresco restaurado e aprovação específica. Zero escritas, cargas e publicações.
+- Esta prova não substitui a prévia vinculada ao ator. A tabela histórica ainda não existe no schema conferido. Pendem configuração privada de prévia, delta renderizado `20f7f96f` com hash integral, vínculo da proteção fresca restaurada ao próprio destino e à decisão da #626, e aprovação específica. A proteção `9ee3363d` já foi restaurada e conferida no HD. Zero escritas, cargas e publicações.
 
 ## HD Externo — pares e ordem de transporte das seis variantes (04/12/2026)
 

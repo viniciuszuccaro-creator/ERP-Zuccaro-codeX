@@ -1,6 +1,6 @@
 ## Backup HML — proteção fresca restaurada e copiada ao HD (04/12/2026)
 
-- Remoção autorizada de uma extração redundante liberou 2.442.518.528 bytes. Backup `9ee3363d` aprovado em 38 verificações de restauração e conferido externamente pelo SHA-256. Próximo: vincular proteção e aprovação específica ao lote dos 1.500 Clientes. Nenhuma carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+- Remoção autorizada de uma extração redundante liberou 2.442.518.528 bytes. Backup `9ee3363d` aprovado em 38 verificações de restauração e conferido externamente pelo SHA-256. Proteção já vinculada ao manifesto dos 1.500 Clientes. Falta a aprovação específica de escrita. O HD Externo reconfirma o destino e o estado do lote antes de aplicar. Nenhuma carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
 
@@ -10,9 +10,9 @@
 
 - Checagem administrativa concluída com o SQL parado e recibo no HD. A configuração aponta o banco de sistema e logs para o C:; o catálogo ainda precisa ser consultado em cópia isolada antes de retirar os 14 arquivos. [Recibo](docs/HANDOFF_ATUAL.md).
 
-## Legado e backup HML — margem revalidada (04/12/2026)
+## Legado e backup HML — bloqueio de espaço anterior à liberação (04/12/2026)
 
-- Último backup agendado bloqueado por reserva. Faltam 1.372.152.902 bytes para backup com restauração local e 19.141.583.942 bytes incluindo as seis variantes pendentes. Próximo: resolver capacidade ou validar o procedimento externo sem reduzir a margem técnica. Nenhuma transferência ou carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+- Antes da liberação registrada acima, o backup agendado foi bloqueado por reserva. Faltam 1.372.152.902 bytes para backup com restauração local e 19.141.583.942 bytes incluindo as seis variantes pendentes. Próximo: resolver capacidade ou validar o procedimento externo sem reduzir a margem técnica. Nenhuma transferência ou carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Empacotamento HML — CI, recebimento e teste básico confirmados (04/12/2026)
 
