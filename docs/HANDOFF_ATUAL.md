@@ -1,3 +1,8 @@
+## Estoque e transferências — validação de unidade e escopo (04/12/2026)
+
+- Nuvem executou 21 testes de política de movimento e disponibilidade em `0fd768c5`, todos aprovados. A cobertura distingue saldo desconhecido, insuficiência conhecida e unidade incompatível.
+- Próximo HD Externo: conciliar as 1.473 linhas de saldo por Empresa, Produto, unidade, local e corte. Para os quatro eventos de transferências EMP03, confirmar a chave nativa e parear origem e destino antes de apurar o efeito por Empresa. Os manifestos privados têm integridade comprovada no HD. O alcance do destino ainda está em aberto.
+
 ## Fornecedores — prova do cadastro mestre e do histórico (04/12/2026)
 
 - O mapa canônico agora liga os 789 mestres do Grupo CPA à prova de leitura da HML e ao checksum da tabela restaurada de `ed4e2875`. O HD Externo cruza o catálogo de 1.061 da origem com os mestres e os vínculos oficiais antes de propor um delta.
