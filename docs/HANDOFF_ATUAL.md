@@ -1,3 +1,8 @@
+## Preços — contraprova da tabela 001 (04/12/2026)
+
+- Nuvem reexecutou os nove testes sintéticos de snapshot em `a54a4546`, todos aprovados. O preço e a tabela do orçamento são preservados na conversão e uma troca de unidade não reescreve o histórico.
+- A última evidência de CPA e 3Z no ensaio `a8de719c` foi HTTP 500 com relação ausente no runtime. A grade não chamou o contrato oficial nessa busca. HD Externo testa a migração 013 e o escopo do papel em clone, confirma listagem e detalhe, gravação atômica de cabeçalho e itens e releitura em nova sessão. Para `001`, compara Casa e Empresa sob o mesmo SHA e contexto, com evidência de API ou armazenamento do navegador antes de propor vínculo. Sem alteração na HML.
+
 ## Contas a Receber — evidência necessária por modalidade (04/12/2026)
 
 - Fila atualizada com os recortes do leitor isolado da EMP03: 7.130 títulos sem baixa e 367 parcelas de cartão sem baixa. HD Externo obtém o relatório nativo por Empresa e corte e cruza boleto com remessa/retorno e cartão com comprovante da operadora. As correspondências bancárias e de caixa seguem como candidatas até confirmar identidade e eventos. Sem lote habilitado para escrita.
