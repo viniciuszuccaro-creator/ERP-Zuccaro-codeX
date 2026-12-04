@@ -1,3 +1,8 @@
+## Clientes — prévia de 1.500 revalidada na HML (04/12/2026)
+
+- HD Externo: API em serviço `1936c057`. Coorte `93a8f8dc`, decisão em revisão `489971b5` e executor sem modo de escrita `9478307f` revalidados por SHA-256 integral. Prévia canônica no destino fixado: 1.500 de 1.500 fingerprints, zero checkpoints prévios e zero escritas. Papel restrito e transação READ ONLY verificados pelo executor.
+- Pendentes: backup fresco restaurado com cópia externa e aprovação específica vinculada ao lote. Nenhuma carga ou nova conferência de visibilidade por login nesta rodada.
+
 ## Clientes — roteiro de conferência do lote de 1.500 (04/12/2026)
 
 1. **HD Externo, prévia no destino.** Reusar a coorte EXETPS `93a8f8dc`, o executor oficial `5244d0cc` e a configuração privada revisada em `489971b5`. Confirmar a identidade do destino e o SHA servido antes de repetir a prévia em transação somente leitura, com RLS efetiva. A última prévia, `9478307f`, em API `1936c057`, confirmou 1.500 fingerprints e zero checkpoints. Registrar contagem nova mesmo se o SHA servido coincidir.
