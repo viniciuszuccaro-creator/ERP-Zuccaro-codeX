@@ -1,3 +1,8 @@
+## Legado e piloto Nuvem — checkpoint (04/12/2026)
+
+- Fila de execução incorporada ao [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Prioridade: 1.500 Clientes (`5244d0cc`) e 10.104 baixas históricas (`7b7e850c`) já ensaiados. HD Externo depende da proteção fresca e das aprovações vinculadas. Nuvem pode revisar deltas de contatos, mestres e vínculos de Revenda enquanto aguarda.
+- Piloto #638: o evento push acionou o workflow. [Tentativa controlada 2](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47307273533/attempts/2): workflow `95f59bd7`, checkout do HANDOFF em `406ee856`, revisão registrada no resumo. A organização de API recusou o Codex com `codex_byok_restricted_by_api_credit_promo` antes de gerar o resumo. Nuvem retoma o ensaio com credencial de uma organização habilitada quando disponibilizada no segredo existente. Nenhuma ação na VPS pelo piloto.
+
 ## HD Externo — identidade do par TEMP conferida (03/12/2026)
 
 - `finance-temp.tar.gz` já conferido HD/VPS contém apenas MDF/LDF de `TID_TEMP`, não export nativo de carteira. Leitura por fluxo dos dois membros: SHA-256 idêntico aos pares em `01_ORIGINAL_COPY` e `02_SQL_WORK`, diferente dos dois arquivos do arquivo do computador. Preservar a variante distinta; não reenviar o original já coberto pelo tar.

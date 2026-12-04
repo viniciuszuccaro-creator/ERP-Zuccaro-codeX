@@ -1,3 +1,7 @@
+## Legado — fila de execução atualizada (04/12/2026)
+
+- Está no [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Clientes e baixas históricas seguem prontos para a próxima etapa de revisão após proteção fresca e aprovações. Piloto Nuvem registrou o SHA do HANDOFF e parou na restrição de créditos da organização de API.
+
 ## Backup HML — recibo de ensaio externo (03/12/2026)
 
 - Backup histórico `15d69ea3`: 38/38 provas de conteúdo, ACLs e papéis equivalentes e RLS verificada em clone. Entrada truncada rejeitada. Falta proteção fresca; a VPS está 1.367.745.606 bytes abaixo do último mínimo canônico documentado. [Recibo e próximo passo](docs/HANDOFF_ATUAL.md).

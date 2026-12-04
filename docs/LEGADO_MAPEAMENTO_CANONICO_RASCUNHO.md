@@ -41,6 +41,27 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 - EMP03: o pacote de 1.091.300.460 bytes chegou à VPS privada com SHA-256 igual à origem. MDF e LDF somam 8,3 GB extraídos. A leitura da variante existente e a recepção do pacote são evidências distintas. Os recibos dos quatro pares no HD representam duas variantes e nenhum SHA-256 corresponde ao par de trabalho de Obras na VPS. O par da VPS permanece preservado e referenciado pelo leitor. Carteira de Clientes continua pendente de export do SCI por Empresa e corte. Transferência de EMP01 iniciada, com recibo final a confirmar.
 - Auditoria, TEMP e TIDDF permanecem no inventário, com contagem de registros, chave, escopo e destino canônico pendentes. Instaladores, ferramentas e variantes brutas ficam no inventário físico do HD. Vendedores e condições comerciais exigem ID canônico e equivalência comprovada antes de qualquer vínculo.
 
+### Fila de execução por domínio e empresa — 04/12/2026
+
+A tabela acima mantém chaves, contratos e inventário. Abaixo está o estágio comprovado para execução. EMP01–05 identificam a origem. A correspondência com CPA ou 3Z exige vínculo oficial demonstrado. Os recibos usam etapas cumulativas quando há prova: conferência no HD, recebimento na VPS privada, extração, conciliação em clone, carga HML e aceite. Campo sem recibo permanece pendente.
+
+| Domínio e escopo | Responsável pela próxima ação | Estágio e prova | Bloqueio e próxima ação |
+| --- | --- | --- | --- |
+| Clientes, Grupo e vínculos por Empresa | HD Externo | Coorte de 1.500 já existentes, clone aprovado com `5244d0cc`; prévia HML 1.500/1.500 em leitura. | Aplicar apenas ativo/status quando houver proteção fresca e aprovação vinculada. Novos mestres ainda exigem conciliação documental. |
+| Contatos, fiscal, endereços e locais de Clientes | Nuvem | Chaves EXETPS inventariadas. | Conciliar contra IDs atuais; separar criações de edições posteriores antes de formar delta. |
+| Fornecedores, Grupo | Nuvem | 789 mestres conciliados, 1.061 na origem. | Revisar por identidade e vínculo, sem deduzir elegibilidade pela diferença bruta. |
+| Baixas de Fornecedores, EMP03, duas Empresas do manifesto | HD Externo | `e9af1359`: 9.963 e 141 em clone com aplicação, repetição e reversão; HML em leitura, zero existentes. | Conferir delta `20f7f96f`, proteção fresca e aprovação específica. Manter histórico sem efeito em saldo. |
+| Revenda, Grupo e vínculos por Empresa | Nuvem | 1.208 candidatos, 270 códigos comuns no recorte. | Cruzar classe, unidade e vínculo oficial antes de montar delta. |
+| Obras e locais por Empresa | Nuvem | 35.309 chaves, 84 sem Cliente único. Variante de trabalho da VPS preservada. | Confirmar finalidade, Empresa e sequência; segregar os vínculos não resolvidos. |
+| Preços SCI/Base44 por tabela e Empresa | Nuvem | Seis cabeçalhos SCI; oito ajustes em manifesto separado. | Conferir Produto–Empresa, unidade, vigência e escopo. Tabela 001 pendente de procedência. |
+| Saldos de Estoque de Revenda | HD Externo | `SALDOS-REVENDA-001`, 1.473 linhas; hash do CSV reconferido no HD. | Comprovar Empresa, Produto, unidade e corte antes de comparar saldo. |
+| Transferências de Estoque, EMP03 | HD Externo | `TRANSFERENCIAS-EMP03-001`, 4 linhas; hash do CSV reconferido no HD. | Comprovar as duas pontas e a chave do evento. Manter separado dos saldos. |
+| Compras, fiscal e Pedidos, EMP01–05 | Nuvem | Recortes de origem no inventário acima. | Resolver documento, Empresa, item e vínculos oficiais; conciliar por documento e corte. |
+| Contas a Receber, EMP01–05 | HD Externo | Contagens de origem inventariadas; `finance-temp.tar.gz` cobre MDF/LDF de TID_TEMP, com variante distinta preservada. | Obter relatório nativo de Clientes por Empresa, modalidade e corte; conciliar títulos, baixas, estornos e saldo. O relatório checkdb vazio não comprova leitura. |
+| Auditoria, TEMP, TIDDF, instaladores, ferramentas e demais históricos | HD Externo | Mantidos no inventário físico de 1.857 caminhos. | Preservar variantes e resolver proveniência, chave, escopo e contrato antes de propor carga. |
+
+Nesta fila, os recibos de 1.500 Clientes e 10.104 baixas comprovam ensaio e prévia. Carga e aceite exigem recibos próprios. A prova histórica `15d69ea3` validou 38/38 tabelas e controles de acesso em clone. A proteção fresca depende da folga dinâmica registrada no [HANDOFF](HANDOFF_ATUAL.md).
+
 ## Ordem de ensaio e conciliação em 03/12/2026
 
 1. Confirmar Grupo e Empresas pelos IDs oficiais e congelar origem, corte e filtro por manifesto. Guardar código legado como texto, inclusive zeros à esquerda. Para novos códigos internos, usar a sequência atômica do contrato aplicável. Separar registros sem correspondência e manter as variantes no inventário.
