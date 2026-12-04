@@ -3,6 +3,11 @@
 - HD Externo: API em serviço `1936c057`. Coorte `93a8f8dc`, decisão em revisão `489971b5` e executor sem modo de escrita `9478307f` revalidados por SHA-256 integral. Prévia canônica no destino fixado: 1.500 de 1.500 fingerprints, zero checkpoints prévios e zero escritas. Papel restrito e transação READ ONLY verificados pelo executor.
 - Pendentes: backup fresco restaurado com cópia externa e aprovação específica vinculada ao lote. Nenhuma carga ou nova conferência de visibilidade por login nesta rodada.
 
+## Clientes — decisão de escrita em preparação (04/12/2026)
+
+- **Nuvem, proposta pendente de aprovação:** a coorte EXETPS `93a8f8dc` contém 1.500 mestres existentes. Prévia `9478307f` revalidada em `1936c057` pelo recibo `16d4698d`, com 1.500 fingerprints e zero checkpoints. A proposta permite ao HD Externo, pelo executor oficial `5244d0cc`, alterar apenas `ativo,status` dos IDs do manifesto revisado. O total de mestres e os vínculos de Empresa permanecem iguais. Auditoria e checkpoints seguem o procedimento ensaiado.
+- **HD Externo, evidência anterior à decisão:** registrar, por Grupo CPA, CPA e 3Z, total de IDs da coorte visível, total da API e da grade sob filtros equivalentes e exceções por vínculo ausente, acesso restrito ou divergência. As exceções ficam separadas até comprovação. Anexar no canal privado os hashes integrais da coorte, da configuração, do executor e do backup novo, mais o recibo de restauração e cópia externa. Fixar ator, papel efetivo e identidade do destino antes de submeter ao Vinícius. Nenhuma autorização de escrita foi emitida nesta rodada.
+
 ## Clientes — roteiro de conferência do lote de 1.500 (04/12/2026)
 
 1. **HD Externo, prévia no destino.** Reusar a coorte EXETPS `93a8f8dc`, o executor oficial `5244d0cc` e a configuração privada revisada em `489971b5`. Confirmar a identidade do destino e o SHA servido antes de repetir a prévia em transação somente leitura, com RLS efetiva. A última prévia, `9478307f`, em API `1936c057`, confirmou 1.500 fingerprints e zero checkpoints. Registrar contagem nova mesmo se o SHA servido coincidir.
