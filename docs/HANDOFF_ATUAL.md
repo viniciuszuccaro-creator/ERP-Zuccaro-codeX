@@ -4,6 +4,12 @@
 - Oito gerações no diretório agendado, retenção configurada em sete; apenas `d9a83aff` está fora das sete mais recentes, sem ACK externo na VPS. O tar e recibo no HD conferiram por tamanho/hash e restauração registrada, tal como `1e3ff97a`, que permanece dentro da retenção. O mais antigo ocupa 47.796.224 bytes; em 21.376.352.256 bytes livres, esse ganho isolado não alcança a reserva de 20 GiB. Nenhum ACK ou remoção executado.
 - Próximo: preservar restaurações necessárias, recuperar margem com abrigo externo comprovado ou capacidade adicional, e preparar instalação controlada do runtime do agendador pela Nuvem/HD Externo. A #637 não habilita captura externa fresca automaticamente. HML e operacional sem alteração.
 
+### Preparação da atualização do agendador
+
+- Nuvem conferiu `scripts/vps/hml-backup.py` em `c4873d9e` e `ef984b4d`: mesmo SHA-256 `a2237ecc5a7eaadd2b58f6c49f203b47a3937b2946b4b54b8da43445bbc67c58`. Onze testes de backup aprovados.
+- HD Externo identifica caminho, proprietário e modo do script efetivamente chamado. Confere que a unidade de backup está ociosa, guarda a revisão instalada e seu hash para retorno e valida a revisão nova pelo hash acima. Na troca controlada, preserva configuração e permissões. Com o mesmo usuário do agendador, verifica `--list` antes e depois, sem publicar nomes ou hashes privados. Se a listagem divergir ou falhar, repõe a revisão anterior e reconfere. Registra o hash instalado em recibo sanitizado.
+- Mesmo se os 47.796.224 bytes do backup antigo fossem recuperados integralmente, faltariam 50.688.000 bytes para a reserva básica e, usando o último tamanho medido do banco, 1.324.287.046 bytes para o mínimo estrito de restauração. Recalcular na VPS no ato. Nenhuma retirada ou captura foi executada.
+
 ## HD Externo — tentativa nativa de empacotar Vendas (04/12/2026)
 
 - Checkout separado no D: confirmado no SHA `77403099`. npm ci nativo não terminou na janela de trabalho: o registro ainda devolvia HTTP 200, mas a última transferência registrada acumulou 750 s. Interrupção restrita ao processo desta tentativa; nenhum npm próprio permaneceu ativo. Checkout limpo e cache no D: preservados; Vite não iniciou e nenhum tar foi gerado.
