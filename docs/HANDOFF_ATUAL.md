@@ -1,3 +1,8 @@
+## HD Externo — revisão #637 pronta para decisão de instalação (04/12/2026)
+
+- `c4873d9e`: script candidato SHA-256 `a2237ecc5a7eaadd2b58f6c49f203b47a3937b2946b4b54b8da43445bbc67c58`. Em clone, cinco testes Node do backup e seis testes Python de streaming passaram. Consulta nova `proof_session()` validada em memória na HML, com identidade canônica e transação somente leitura: PG 16.15, UTF8, libc, `en_US.utf8`, UTC. Nenhuma execução do backup.
+- Retorno do agendador copiado ao D: e conferido pelo SHA-256 `4ad7b8e2bcb383149d529986a003e435980c83d29ff803bd8d80f15cc293718e`. Próximo: instalar pelo procedimento autorizado, validar o agendador no SHA exato quando a folga passar e conferir o recibo. A #637 registra contexto de prova; não reduz reserva nem substitui o fluxo externo. Instalação e operacional inalterados.
+
 ## HD Externo — versão e retenção do agendador de backup (04/12/2026)
 
 - O agendador na VPS ainda usa revisão anterior de `hml-backup.py`, sem `proof_session`. O SHA do script instalado não bate com o arquivo integrado na #637. A integração de código não equivale à instalação do procedimento. Nenhum script da VPS alterado.
