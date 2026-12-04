@@ -1,3 +1,8 @@
+## Clientes — linha de base por contexto com RLS (04/12/2026)
+
+- HD Externo, API `1936c057`, coorte `93a8f8dc`: leitura do banco pelo papel restrito da API, transação somente leitura e contextos fixados separadamente. Grupo CPA, CPA e 3Z retornaram cada um 1.500 IDs da coorte inativos, zero ativos da coorte e 15.972 ativos no escopo. Sem superusuário nem BYPASSRLS.
+- Esta medição é da política de banco, não de sessão HTML ou total entregue pela API HTTP. Próxima prova: comparar grade e API com login, mesmos filtros e contextos; não confundir cadastro compartilhado com vínculo operacional. Sem carga, alteração de perfil ou publicação.
+
 ## Clientes — vínculos da coorte verificados antes da reativação (04/12/2026)
 
 - HD Externo: leitura estrutural no destino HML fixado, coorte `93a8f8dc` conferida por SHA-256. 1.500/1.500 mestres encontrados, todos inativos. Zero IDs com relação em `cliente_empresas` no mesmo Grupo, inclusive CPA e 3Z. Não é teste de visibilidade autenticada.
