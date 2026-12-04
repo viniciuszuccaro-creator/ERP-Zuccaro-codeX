@@ -1,3 +1,8 @@
+## Contas a Receber — evidência necessária por modalidade (04/12/2026)
+
+- Fila atualizada com os recortes do leitor isolado da EMP03: 7.130 títulos sem baixa e 367 parcelas de cartão sem baixa. HD Externo obtém o relatório nativo por Empresa e corte e cruza boleto com remessa/retorno e cartão com comprovante da operadora. As correspondências bancárias e de caixa seguem como candidatas até confirmar identidade e eventos. Sem lote habilitado para escrita.
+- Nuvem executou 62 testes sintéticos dos contratos de títulos, movimentos, permissões e comandos financeiros em `22fa25e5`, todos aprovados. Prova de código; a conciliação da carteira depende dos documentos da origem.
+
 ## Estoque e transferências — validação de unidade e escopo (04/12/2026)
 
 - Nuvem executou 21 testes de política de movimento e disponibilidade em `0fd768c5`, todos aprovados. A cobertura distingue saldo desconhecido, insuficiência conhecida e unidade incompatível.
