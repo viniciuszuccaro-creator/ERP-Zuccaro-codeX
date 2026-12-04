@@ -1,3 +1,8 @@
+## HD Externo — tentativa nativa de empacotar Vendas (04/12/2026)
+
+- Checkout separado no D: confirmado no SHA `77403099`. npm ci nativo não terminou na janela de trabalho: o registro ainda devolvia HTTP 200, mas a última transferência registrada acumulou 750 s. Interrupção restrita ao processo desta tentativa; nenhum npm próprio permaneceu ativo. Checkout limpo e cache no D: preservados; Vite não iniciou e nenhum tar foi gerado.
+- Diferente da VM, onde dependências concluíram e o Vite excedeu 480 s. Próximo: receber o tar confirmado pela Nuvem ou reproduzir em executor Linux estável com dependências acessíveis. As 36 provas focadas anteriores continuam válidas para o fonte, não para o pacote nem para o navegador. Sem alteração em HML ou operacional.
+
 ## HD Externo — contraprova de Vendas no fonte exato (04/12/2026)
 
 - Checkout limpo de `77403099` em volume privado no D: via VM. npm ci da raiz e do servidor passou. O empacotador `--validation` chegou ao Vite, excedeu 480 s e foi encerrado com 124, sem gerar tar. Não confundir com o pacote original da Nuvem.
