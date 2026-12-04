@@ -1,3 +1,7 @@
+## EMP03 — cópia integral pronta no HD (04/12/2026)
+
+- HD Externo: MDF/LDF reconstruídos fora da VM e relidos por SHA-256, 8.301.314.048 bytes. Próximo: leitor SQL compatível em Windows isolado, sem conexão a bancos da Empresa, para extrair a carteira SCI por Empresa e corte. Export de Clientes ainda ausente no acervo consultado. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## EMP03 — transporte diferencial concluído (04/12/2026)
 
 - HD Externo: 12.068.011 bytes recebidos na VPS privada. Reconstrução em fluxo conferiu 2/2 SHA-256, cobrindo os 8.301.314.048 bytes do par do HD. Preservar o par-base da VPS, requisito da reconstrução. Próximo: leitura SQL em cópia isolada compatível; nenhum export ou carga ainda. [Recibo](docs/HANDOFF_ATUAL.md).

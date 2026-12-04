@@ -1,3 +1,9 @@
+## HD Externo — cópia EMP03 pronta fora da VM (04/12/2026)
+
+- HD Externo, base `2a5f093b`: materializador privado no HD reconstruiu uma cópia de trabalho a partir do par-base arquivado e do manifesto diferencial `4c4d38d0`. Diretório novo `emp03-leitor-nativo-20261204`; saída preparada sem alterar o par-base nem usar o C:. A rotina recusou caminho de destino sobreposto ao par-base antes da escrita.
+- MDF e LDF relidos após gravação: 8.301.314.048 bytes, SHA-256 `9cb02a39` e `7ff752c4` iguais aos da origem. Recibo privado `8227deac4927caab3d576a330ca8f79f73e8fb3aa5dca360c54a6fc26ba2313e`. A cópia integral já existente no disco da VM e o diferencial na VPS foram preservados.
+- Busca dirigida nas pastas de exports, staging e relatórios do HD encontrou somente o resumo de duplicatas de Fornecedores, não a carteira nativa de Clientes. Próximo, HD Externo: entregar a cópia de trabalho a um Windows isolado funcional com SQL Server compatível e acesso somente à base de ensaio. No SCI, começar pelo relatório de duplicatas em aberto relativo à data por Empresa, e conferir a cobertura de cartão e boleto antes de conciliar saldo. Nenhum ATTACH, export de carteira, transferência adicional, carga ou alteração no operacional.
+
 ## HD Externo — EMP03 recebido e verificado por reconstrução em fluxo (04/12/2026)
 
 - HD Externo, base `fbc15ef3`: blocos de 256 KiB comparados por SHA-256 com o par de trabalho EMP03 já existente na VPS. MDF: 25.159 blocos idênticos na mesma posição e 167 distintos; LDF: 6.210 idênticos e 132 distintos. Referências integrais `b61d2b0a` / `a053c3f4`, alvo do HD `9cb02a39` / `7ff752c4`. As variantes permanecem distintas.
