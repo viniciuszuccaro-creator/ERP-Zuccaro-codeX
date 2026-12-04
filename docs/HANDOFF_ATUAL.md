@@ -1,3 +1,8 @@
+## HD Externo — inicialização do SQL legado conferida sem ligar o serviço (04/12/2026)
+
+- Recibo administrativo privado no D:, SHA-256 `4f064c76931554a04459b811e51e0de7f5ea0d8c3c9ef5d66bf48238f0409915`. Master, log do master e errorlog configurados no C:. TCP e Named Pipes desligados; memória compartilhada ligada. SQL Server ERPZLEGACY e SQL Agent parados.
+- A leitura do Registro não prova ausência de referências aos 14 arquivos. Não houve consulta a sys.master_files, início do serviço, remoção ou escrita na HML. HD Externo: preservar os arquivos e consultar o catálogo em cópia isolada compatível, incluindo bancos offline, antes de decidir a retirada. Iniciar a instância local pode escrever no C: e iniciar recuperação; não é alternativa equivalente.
+
 ## HD Externo — margem do backup e transferência (04/12/2026)
 
 - Timer HML ativo; última unidade terminou com status 1 e bloqueio de reserva de disco. Folga medida: 21.376.282.624 bytes. Com a última medição do banco, faltam 1.372.152.902 bytes para iniciar backup e restauração mantendo a reserva; com as seis variantes pendentes, faltam 19.141.583.942 bytes. A atualização #637 não altera essa condição. Nenhum backup disparado, nenhum arquivo removido ou transferido e nenhuma escrita em HML ou no operacional nesta rodada.

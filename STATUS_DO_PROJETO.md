@@ -1,3 +1,7 @@
+## Leitor do legado — configuração do Windows conferida (04/12/2026)
+
+- Checagem administrativa concluída com o SQL parado e recibo no HD. A configuração aponta o banco de sistema e logs para o C:; o catálogo ainda precisa ser consultado em cópia isolada antes de retirar os 14 arquivos. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Legado e backup HML — margem revalidada (04/12/2026)
 
 - Último backup agendado bloqueado por reserva. Faltam 1.372.152.902 bytes para backup com restauração local e 19.141.583.942 bytes incluindo as seis variantes pendentes. Próximo: resolver capacidade ou validar o procedimento externo sem reduzir a margem técnica. Nenhuma transferência ou carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
