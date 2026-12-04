@@ -28,6 +28,15 @@ class StreamingProof(unittest.TestCase):
         self.assertEqual(snapshot.token, 'A-B-1')
         self.assertIn(f"statement_timeout='{backup.SNAPSHOT_STATEMENT_SECONDS}s'".encode(), stream.stdin.getvalue())
 
+    def test_snapshot_reports_settings_used_for_historical_proofs(self):
+        snap = backup.Snapshot.__new__(backup.Snapshot)
+        with patch.object(snap, 'query', return_value='{"timeZone":"UTC","collation":"C"}') as query:
+            self.assertEqual(snap.proof_session(), {'timeZone': 'UTC', 'collation': 'C'})
+        sql = query.call_args.args[0]
+        self.assertIn("current_setting('TimeZone')", sql)
+        self.assertIn('d.datcollate', sql)
+        self.assertIn('d.datname = current_database()', sql)
+
     def test_historical_array_and_empty_checksums(self):
         rows = [b'{"a": null}', '{"a": "á, 001"}'.encode(), b'{"a": [true, 1.20]}']
         expected = hashlib.md5(b'[' + b', '.join(rows) + b']', usedforsecurity=False).hexdigest()
