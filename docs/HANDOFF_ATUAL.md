@@ -1,3 +1,9 @@
+## Clientes — grade e seletor têm escopos distintos (04/12/2026)
+
+- HD Externo, base `9d097532`: executei o repositório compilado da API HML `1936c057` com papel restrito, socket privado, RLS ativa e transações READ ONLY. Grupo CPA, CPA e 3Z: 17.472 ativos em Cadastros, duas páginas de 20 sem sobreposição e amostra da coorte `93a8f8dc` encontrada por código. Não é aceite por HTTP autenticado nem pelo navegador.
+- Seletor `operacao=true`: o contrato recusa Grupo sem Empresa; CPA e 3Z retornaram zero elegíveis. Consulta estrutural independente confirmou zero vínculos gravados em `cliente_empresas` para ambas, não apenas linhas ocultas por RLS. A reativação de `ativo,status` não cria vínculos operacionais por Empresa. Não reaplicar a carga nem ampliar permissões.
+- Próximo, HD Externo: comprovar o vínculo Cliente–Empresa na fonte e preparar prévia separada de vínculos operacionais, sem inferência nem escrita. Vinícius/HD Externo: homologar grade e seletor com login quando o navegador estiver disponível. Nenhum dado escrito nesta rodada.
+
 ## HML — versão e bloqueio sem sessão reconferidos (04/12/2026)
 
 - HD Externo, base `cad28c24`: `/health` 200 com ambiente `hml` e versão `1936c057`; manifesto público 200, `apiSha` e `webSha` iguais e `dataInBuild=false`. `/api/v1/clientes?limit=1` sem sessão retornou 401. Não é prova de grade nem de seletor com login. Automação nativa do navegador também bloqueou na preparação do ambiente com erro 3, sem operar a sessão do usuário.

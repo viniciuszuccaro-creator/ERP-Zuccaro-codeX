@@ -1,3 +1,7 @@
+## Clientes — seletor operacional sem vínculos (04/12/2026)
+
+- O repositório oficial da HML `1936c057` confirmou 17.472 ativos em Cadastros, busca e duas páginas distintas nos três contextos. Seletor em CPA e 3Z retorna zero: não há vínculos Cliente–Empresa gravados. Próximo: provar esses vínculos na origem e preparar prévia separada, sem escrita. Aceite com login segue pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## HML — versão e autenticação HTTP confirmadas (04/12/2026)
 
 - API e web em `1936c057`, saúde HTTP 200 e listagem de Clientes HTTP 401 sem sessão. Grade e seletor com login ainda pendentes por erro 3 na automação local. [Roteiro e recibo](docs/HANDOFF_ATUAL.md).
