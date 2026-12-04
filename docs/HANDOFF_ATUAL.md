@@ -7,6 +7,11 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — decisão sobre o executor do leitor SQL (04/12/2026)
+
+- Diagnóstico da tentativa sem rede: erro fatal `0x00000002` em SQLPAL/LSASS, `errno 11`, sem OOM no Podman e sem registro relevante de bloqueio/segfault no recorte consultado do kernel. A VM usa QEMU TCG; a [documentação oficial](https://learn.microsoft.com/en-us/sql/linux/containers/deploy?view=sql-server-ver16) não oferece suporte a SQL Server em contêiner sob emulação. Isso não demonstra a causa raiz específica do errno.
+- Não repetir neste executor nem alterar proteções. Próximo: acesso administrativo somente leitura para verificar volumes/parâmetros da instância Windows `ERPZLEGACY`, ou disponibilizar Linux x86-64 compatível, isolado e com folga. A VPS compartilhada não deve receber o leitor enquanto abaixo da reserva. Par e imagem preservados; zero contêiner SQL ativo, nenhum ATTACH ou CHECKDB, HML e operacional intactos.
+
 ## HD Externo — leitor SQL não atingiu readiness (04/12/2026)
 
 - Imagem SQL Server 2025 fixada pelo digest, em VM, sem rede e sem portas. Primeira execução teve saída 126 e `Operation not permitted` no binário; a inspeção confirmou a capacidade de arquivo `CAP_NET_BIND_SERVICE`. Segundo teste aceitou a execução mantendo apenas essa capacidade na lista, com no-new-privileges, e parou com erro fatal `0x00000002` em `sqlpal.dll` antes de readiness.
