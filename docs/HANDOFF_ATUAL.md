@@ -1,3 +1,8 @@
+## Clientes — pacote de reativação para decisão (04/12/2026)
+
+- HML `hml344_restore_20261104.hml344_cpa_20261104`, revisão servida `1936c057` na prévia. Coorte `93a8f8dcdc129b053969eb5cbc35d1a8e9fbe7111c394af4deedffef567042e5`, 1.500 mestres existentes, três grupos de 500. Artefato `15737989105` / `5244d0cc3f22e981cf04bee7356631310a1193e3`: ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`, tar `3a81a56905472b0e5b2cfa439df01a3cd40aeac3b0b7106313563d984f98736f` conferidos. Proteção `9ee3363d` restaurada e conferida no HD.
+- A decisão cobre somente reativação cadastral em `ativo,status`, com auditoria, checkpoints e reversão pela pós-imagem, preservando edições posteriores. Não criar vínculos, não alterar documentos ou locais e não publicar versão. Se aprovado, reconfirmar o estado no ato e conciliar banco e grade autenticada. Nesta rodada: nenhuma autorização específica ou escrita.
+
 ## HD Externo — espaço liberado e backup fresco restaurado (04/12/2026)
 
 - Após autorização do Vinícius, retirada somente da extração `centralizacao-legado-20261023/recovered/original/01_ORIGINAL_COPY`, 1.839 arquivos idênticos ao HD no recibo anterior. Folga antes 21.375.193.088 e depois 23.817.711.616 bytes: ganho observado de 2.442.518.528 bytes. HD, manifesto, objetos, staging e backups anteriores preservados.
