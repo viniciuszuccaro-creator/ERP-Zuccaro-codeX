@@ -1,3 +1,8 @@
+## EMP03 no HD e backup pós-reativação conferido (04/12/2026)
+
+- HD Externo: par EMP03 de 8.301.314.048 bytes extraído e conferido por SHA-256 no disco novo da VM do D:. Não aberto em SQL. Próximo: leitor x86-64 isolado compatível; QEMU TCG anterior não atingiu prontidão. A VPS ainda precisa de 825.111.659 bytes adicionais para o tar inteiro.
+- Backup HML `f450a827` pós-reativação restaurado com 38/38 verificações e cópia no HD conferida por SHA-256. Proteções anteriores preservadas, sem publicação ou carga. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes e EMP03 — conferência pós-carga (04/12/2026)
 
 - HML `1936c057`: o papel restrito da API, em leitura com RLS, enxerga os 1.500 clientes reativados em Grupo CPA, CPA e 3Z. A grade e o seletor com login ainda não foram testados. Não reaplicar.

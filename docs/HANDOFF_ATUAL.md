@@ -1,3 +1,10 @@
+## HD Externo — par EMP03 conferido na VM; backup pós-reativação no HD (04/12/2026)
+
+- HD Externo, base `255c6043`: VM desligada normalmente, reiniciada com 4 GiB de RAM e disco QCOW2 de 24 GiB no D:. SSH reconectado via loopback; volume antigo remontado pelo UUID, disco novo identificado pelo serial `EMP03WORK20261204` antes de formatar. Montagem não persistente, `nodev,nosuid`; reconferir serial no próximo boot. Originais preservados.
+- HD para VM no mesmo HD: tar `fdd4800c` de 859.512.870 bytes conferido por SHA-256. MDF e LDF extraídos e relidos diretamente no novo volume: 6.638.862.336 + 1.662.451.712 = 8.301.314.048 bytes; hashes `9cb02a39` e `7ff752c4` conferem com a origem. Par protegido somente para leitura no diretório verificado, folga final de 14.718.898.176 bytes. Recibo privado `6859756c`. Nenhum ATTACH, export SQL ou envio do EMP03 para a VPS.
+- HML `1936c057`, backup pós-reativação `hml-20261204T183424Z-f450a827`: 48.793.600 bytes, SHA-256 `cf4c13fae7bb89c56edf3b5a8e2182e3825e6d9e07bb44bd339ec0cc7ef7d7b1`. Restauração isolada conferiu 38/38; zero bases temporárias de verificação residuais. Arquivo e recibo copiados ao HD, SHA-256 conferido por releitura. Sem ACK de retenção, alteração no agendador ou poda. Nenhuma carga, publicação ou alteração no operacional.
+- Próximo, HD Externo: abrir outra cópia do par em SQL Server x86-64 compatível, isolado e sem porta pública, ou receber export nativo do SCI por Empresa e data de corte. Não repetir SQL Server em QEMU TCG nem usar o WSL2 existente no C:. Se necessário transferir o tar integral, a VPS requer 825.111.659 bytes adicionais sob a margem técnica recalculada após o backup.
+
 ## HD Externo — visibilidade sob RLS e capacidade do EMP03 (04/12/2026)
 
 - HD Externo, base `efc61abf`: na HML `1936c057`, transações READ ONLY com papel efetivo da API, sem superusuário nem BYPASSRLS e com RLS ativa, confirmaram os 1.500 IDs ativos em Grupo CPA, CPA e 3Z. Cada contexto retornou 17.472 ativos e zero inativos. Isso prova leitura sob a política do banco, não HTTP ou grade com login. Não reaplicar o manifesto `93a8f8dc`; falta aceite da grade e do seletor operacional, em separado.
