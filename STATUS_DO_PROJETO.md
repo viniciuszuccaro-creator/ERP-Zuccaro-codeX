@@ -1,3 +1,8 @@
+## Clientes — bloqueio de concorrência comprovado no clone (04/12/2026)
+
+- HD Externo: clone fresco restaurado, prévia 1.500/1.500. Aplicação interrompida após medir 338 s de locks exclusivos em Clientes, Perfis e Auditoria. Rollback confirmado sem resíduos; zero clientes gravados na HML.
+- Próximo: separar DDL curta da transação de dados e testar leitura concorrente e fechamento recuperável. EMP03 aguarda 756.642.924 bytes de folga adicional. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — travas de aplicação conferidas antes da conexão (04/12/2026)
 
 - HD Externo: executor privado `41884215` passou quatro testes negativos na VM. Próximo: executar no PostgreSQL descartável para verificar RLS, retomada e reversão antes da escrita autorizada na HML. Nenhuma carga executada. [Recibo](docs/HANDOFF_ATUAL.md).

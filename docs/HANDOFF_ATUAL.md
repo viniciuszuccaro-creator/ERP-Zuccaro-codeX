@@ -1,3 +1,10 @@
+## Clientes — clone restaurado; aplicação bloqueada por locks exclusivos (04/12/2026)
+
+- HD Externo, base `ae6da92a`: novo PostgreSQL 16.15 descartável restaurado no HD, sem rede, a partir de `9ee3363d`. Executor privado `41884215`: prévia 1.500/1.500, sem divergências, ausências ou escritas.
+- Primeiro grupo: `AccessExclusiveLock` mantido em `clientes`, `profiles` e `audit_logs` por pelo menos 338 s, pois DDL de políticas e aplicação compartilham a transação. Interrompida apenas a conexão do lote nesse clone; rollback confirmado em nova sessão: 15.972 ativos, 1.500 inativos, zero papel e políticas temporárias, zero checkpoints. Clone desligado. Sem escrita na HML; autorização preservada.
+- Próximo, HD Externo: separar instalação/retirada de ACL e políticas em transações DDL curtas, com papel NOLOGIN e fechamento recuperável; manter alteração de `ativo,status`, auditoria e checkpoint na mesma transação de dados. Provar leitura concorrente, retomada, reexecução e ausência de permissões após falha antes da HML.
+- Legado: folga VPS medida em 23.119.740.928 bytes; déficit de 756.642.924 bytes para o EMP03 compactado com a margem técnica prevista. Nenhum envio iniciado.
+
 ## Clientes — travas negativas do executor de aplicação verificadas (04/12/2026)
 
 - HD Externo, base `6185d79f`: revisão privada `41884215` recebida na VM. Mantém serviço `5244d0cc` e coorte `93a8f8dc`; acrescenta política restritiva por grupo de IDs, conferência de todas as colunas graváveis e teste de visibilidade fora do grupo dentro da transação.
