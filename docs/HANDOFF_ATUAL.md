@@ -2,6 +2,12 @@
 
 - Nuvem, `010dbae8`: 20 testes sintéticos aprovados para Obra e ClienteLocal, incluindo RLS, paginação, atomicidade, auditoria e concorrência. HD Externo precisa comprovar Empresa e semântica da sequência de ajustes. Dos 3.096 ajustes de origem, nenhum corresponde à chave completa, e os 1.536 cruzamentos parciais seguem pendentes. Sem lote novo ou escrita em HML.
 
+## HD Externo — EXETPS de auditoria preparado para leitura (04/12/2026)
+
+- Criada cópia de trabalho retomável no D:, isolada da origem, com MDF/LDF de 1.022.492.672 bytes. SHA-256 de origem e destino conferidos arquivo a arquivo, antes/depois. Originais, variantes e VPS preservados.
+- Instância Windows `ERPZLEGACY` e Agent parados. Registro acessível mostra TCP e Named Pipes desativados; memória compartilhada habilitada. A sessão atual recebe acesso negado à chave de parâmetros de inicialização e não pôde confirmar caminhos de master, log e dependências. Nenhuma instância iniciada nem anexada.
+- Próximo: administrador confere em leitura os caminhos e referências do catálogo antes de autorizar partida da instância. Se ela depender do C: para arquivos de trabalho, usar leitor realmente descartável no HD. A cópia de trabalho não comprova abertura nem libera retirada da VPS. HML e operacional intactos.
+
 ## HD Externo — complemento de contatos reconferido (04/12/2026)
 
 - No clone restaurado de `15d69ea3`, consulta somente leitura encontrou os quatro IDs de canal de `676870ba` em um único mestre ativo do Grupo, sem Empresa proprietária. Os quatro objetos contêm todos os campos esperados, inclusive procedência e valor literal. Recibo HML `ea22ab09` registra quatro canais, um evento de auditoria e janela fechada. Não reaplicar.
