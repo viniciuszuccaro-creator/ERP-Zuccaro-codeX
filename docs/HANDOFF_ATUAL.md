@@ -1,3 +1,8 @@
+## Comercial 360 — composição sintética e aceite pendente (04/12/2026)
+
+- Nuvem, `de5ee70d`: 14 testes aprovados. A composição persistida cobriu Cliente → Orçamento → Pedido → Expedição com entrega parcial, reenvio, rollback, devolução e cancelamento. Os contratos separados do Financeiro cobriram escopo, permissões e identidade dos comandos. A jornada completa até quitação autenticada ainda está pendente.
+- Próximo HD Externo: confirmar o hash de `56bd6690` no destino e executar o ensaio em clone. Em CPA e 3Z, registrar entrega parcial e final, recebimento parcial, saldo zero em nova sessão e repetição da baixa com o mesmo identificador, sem emissão ou cobrança reais. Se a conversão do orçamento 3Z falhar, registrar separadamente fechamento do diálogo, emissão do POST e resposta da API.
+
 ## Cadastros — contraprova local no Chromium (04/12/2026)
 
 - Nuvem, `03e64bc6`: quatro testes passaram, incluindo zero consultas antes do clique após abrir menu e categoria, uma consulta de lista e uma de contagem com a grade aberta, ausência de prefetch na troca de Empresa e descarte da resposta tardia de Clientes no Comercial. O atalho de Preços continua sem disparar leitura legada.
