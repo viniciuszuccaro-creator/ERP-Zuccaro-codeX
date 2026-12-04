@@ -1,3 +1,8 @@
+## HD Externo — collation de origem e dependência de recuperação (04/12/2026)
+
+- Na imagem arquivada PostgreSQL 16.15, sem rede, os dois clones confirmaram collation declarada e efetiva 2.41. Auditoria: os 200 IDs do corte menor têm o mesmo horário no maior, que conserva 300 eventos adicionais. A causa de origem da diferença permanece em aberto.
+- O procedimento manual em `docs/OPERACAO_DEV_VPS.md` referencia a imagem vendor arquivada. Os dois tars e a imagem em `source-copy` ocupam 865.280.000 bytes alocados; mesmo se todo esse conjunto estivesse liberado, ainda faltariam 507.540.550 bytes na medição da rodada para o backup fresco com restauração. Preservar os três e resolver a proteção fresca independentemente. Nenhuma remoção, carga ou alteração em HML/operacional.
+
 ## HD Externo — controles dos cortes históricos PG16 (04/12/2026)
 
 - Em cada clone desligado ao final: cinco bancos, 122 tabelas consultadas em modo somente leitura. Contagens iguais em 121 tabelas; uma tabela de log ou histórico apresenta 500 linhas em `26dd7e5c` e 200 em `9660c0f4`. Identificação e logs na VM privada no D:; hash do recibo da divergência `06d2a67e2f15b593bbd97443a69383f3fd7dbcdfb27893fc933bf2e316cb77dd`.
