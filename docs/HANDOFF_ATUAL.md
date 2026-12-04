@@ -1,3 +1,7 @@
+## Estoque legado — contrato ensaiado com dados sintéticos (04/12/2026)
+
+- Nuvem, base `3657d40a`: 21/21 em `estoque-movimento-policy` e `validador-estoque-disponibilidade`. HD Externo: conciliar as 1.473 linhas de saldo e os quatro eventos de transferência EMP03 separadamente por IDs oficiais, unidade, local e corte. [Fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
+
 ## HD Externo — variante EXETPS recebida compactada na VPS (04/12/2026)
 
 - HD para VPS: pacote de 177.604.013 bytes, SHA-256 `cdd5a530f511b91b7905efa53379afdaebcef4e8f4839a63ffa259a4c6a08606`. MDF interno de 1.016.070.144 bytes, SHA-256 `d2300bcf1408831b3d808ae79c1cbf9f96f285fb578099219d2d323b21bf1e62`, conferido por streaming nos dois lados. LDF já verificado na VPS. Originais preservados; sem expansão do MDF nem abertura SQL na VPS.
