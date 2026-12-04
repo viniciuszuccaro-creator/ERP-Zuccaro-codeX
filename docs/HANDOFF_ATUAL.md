@@ -1,3 +1,8 @@
+## HD Externo — variante EXETPS recebida compactada na VPS (04/12/2026)
+
+- HD para VPS: pacote de 177.604.013 bytes, SHA-256 `cdd5a530f511b91b7905efa53379afdaebcef4e8f4839a63ffa259a4c6a08606`. MDF interno de 1.016.070.144 bytes, SHA-256 `d2300bcf1408831b3d808ae79c1cbf9f96f285fb578099219d2d323b21bf1e62`, conferido por streaming nos dois lados. LDF já verificado na VPS. Originais preservados; sem expansão do MDF nem abertura SQL na VPS.
+- Saldo HD para VPS: cinco variantes, 16.753.360.896 bytes brutos. Folga medida 23.591.780.352 bytes, 843.344.826 acima do mínimo do backup. Próximo: medir o pacote compactado do par EMP01 no HD e só enviar com margem suficiente. Sem carga HML, deploy ou alteração operacional.
+
 ## Clientes — pacote de reativação para decisão (04/12/2026)
 
 - HML `hml344_restore_20261104.hml344_cpa_20261104`, revisão servida `1936c057` na prévia. Coorte `93a8f8dcdc129b053969eb5cbc35d1a8e9fbe7111c394af4deedffef567042e5`, 1.500 mestres existentes, três grupos de 500. Artefato `15737989105` / `5244d0cc3f22e981cf04bee7356631310a1193e3`: ZIP `38a379f2633109f8b6074b58bb7cd3c53d2d85b8d61ba7b81b9a6c5ba29e5339`, tar `3a81a56905472b0e5b2cfa439df01a3cd40aeac3b0b7106313563d984f98736f` conferidos. Proteção `9ee3363d` restaurada e conferida no HD.
