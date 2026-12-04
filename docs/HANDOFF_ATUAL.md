@@ -1,3 +1,8 @@
+## Fornecedores — prova do cadastro mestre e do histórico (04/12/2026)
+
+- O mapa canônico agora liga os 789 mestres do Grupo CPA à prova de leitura da HML e ao checksum da tabela restaurada de `ed4e2875`. O HD Externo cruza o catálogo de 1.061 da origem com os mestres e os vínculos oficiais antes de propor um delta.
+- Nuvem reexecutou sete testes sintéticos de baixas históricas em `885733fb`, todos aprovados, incluindo conciliação dos vínculos do manifesto e prévia sem escrita. As 10.104 baixas continuam condicionadas à proteção fresca e à aprovação específica.
+
 ## Revenda — estágio e vínculo pendente (04/12/2026)
 
 - Fila corrigida com os recibos existentes: 273 Produtos conciliados e ativos na HML. Entre 1.208 candidatos do export histórico, 52 coincidem por código, descrição e unidade. As 37 classes da revisão `08d46d20` permanecem pendentes. HD Externo comprova classe, Grupo, Setor e Empresa de destino antes de fechar o delta. Zero novos candidatos elegíveis no último recibo.
