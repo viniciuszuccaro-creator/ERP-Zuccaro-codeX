@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementHmlWrite, bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { authorizeSupplierHistory, bindSupplierSettlementHmlWrite, bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -242,6 +242,24 @@ test('HML write requires exact approval for mode, target, manifest, backup and a
     { targetPin: { ...targetPin, role: 'other' } }, { ctx: { ...input.ctx, empresaId: actorId } }]) {
     assert.throws(() => bindSupplierSettlementHmlWrite({ ...options, ...changes }), /HISTORY_HML_APPROVAL_SCOPE/);
   }
+  const tenant = { async assertEmpresaInGroup(group, company) {
+    assert.equal(group, groupId);
+    assert.equal(company, empresaId);
+  } };
+  const rbac = { async assertAllowed(scope, module, section, action, policy) {
+    assert.equal(scope.actorId, actorId);
+    assert.equal(module, 'Financeiro');
+    assert.equal(section, 'historico_baixas_fornecedores');
+    assert.equal(policy.allowGlobalWildcard, false);
+    assert.ok(policy.executor?.query);
+    if (action !== 'visualizar') throw new Error('RBAC_DENIED');
+  } };
+  const authorize = (scope, mode, tx) => authorizeSupplierHistory({ tenant, rbac }, scope, mode, tx);
+  await assert.rejects(bindSupplierSettlementHmlWrite({ ...options, authorize })({ mode: 'apply' }), /RBAC_DENIED/);
+  assert.deepEqual(calls, []);
+  const tx = { query() {} };
+  await authorize(input.ctx, 'preflight', tx);
+  await assert.rejects(authorize(input.ctx, 'reverse', tx), /RBAC_DENIED/);
   const run = bindSupplierSettlementHmlWrite(options);
   await assert.rejects(run({ mode: 'reverse' }), /HISTORY_HML_APPROVAL_SCOPE/);
   assert.deepEqual(calls, []);

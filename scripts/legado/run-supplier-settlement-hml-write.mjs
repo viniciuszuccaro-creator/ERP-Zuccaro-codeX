@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { bindSupplierSettlementHmlWrite } from './supplier-settlement-history-rehearsal.mjs';
+import { authorizeSupplierHistory, bindSupplierSettlementHmlWrite } from './supplier-settlement-history-rehearsal.mjs';
 
 let pool;
 try {
@@ -22,16 +22,18 @@ try {
   const require = createRequire(new URL('../../server/package.json', import.meta.url));
   const { Pool } = require('pg');
   const { createPoolDbClient } = await import('../../server/dist/db/client.js');
+  const { PostgresRbacGuard } = await import('../../server/dist/db/rbacGuard.js');
   const { PostgresTenantGuard } = await import('../../server/dist/db/tenantGuard.js');
   const { PostgresAuditRepository } = await import('../../server/dist/audit/auditRepository.js');
   pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 5000,
     options: `-c search_path=${targetPin.schema},pg_catalog -c statement_timeout=30000 -c lock_timeout=3000` });
   const db = createPoolDbClient(pool);
   const tenant = new PostgresTenantGuard(db);
+  const rbac = new PostgresRbacGuard(db);
   const run = bindSupplierSettlementHmlWrite({
     db, audit: new PostgresAuditRepository(db), ctx, bytes, expectedSha, targetPin,
     approvalBytes, expectedApprovalSha, accessDeltaSha, backupSha,
-    authorize: (scope, _mode, tx) => tenant.assertEmpresaInGroup(scope.groupId, scope.empresaId, tx),
+    authorize: (scope, actionMode, tx) => authorizeSupplierHistory({ tenant, rbac }, scope, actionMode, tx),
   });
   const result = await run({ mode });
   console.log(JSON.stringify({ status: 'HISTORY_HML_WRITE_COMPLETE', mode, manifestSha256: expectedSha, ...result }));
