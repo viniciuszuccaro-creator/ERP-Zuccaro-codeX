@@ -1050,6 +1050,7 @@ export default function HubAtendimento() {
                         }
                       }}
                       accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                      aria-label="Anexar arquivo ao atendimento"
                     />
                     <Button
                       variant="outline"

@@ -1587,6 +1587,7 @@ const [suggesting, setSuggesting] = useState(false);
             data-permission="Estoque.Produtos.importar"
             data-action="Estoque.Produtos.importar.selecionar-arquivo"
             data-context-required="group-or-company"
+            aria-label="Planilha de produtos para importação"
           />
           {arquivo && (
             <p className="text-xs text-slate-500 mt-1">{arquivo.name}</p>

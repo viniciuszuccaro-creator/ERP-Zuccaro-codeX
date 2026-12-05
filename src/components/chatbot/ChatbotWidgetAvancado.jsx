@@ -787,6 +787,7 @@ export default function ChatbotWidgetAvancado({
                 className="hidden"
                 onChange={handleAnexarArquivo}
                 accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                aria-label="Anexar arquivo ao chat"
               />
               <Button
                 type="button"

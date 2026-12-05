@@ -478,6 +478,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                       data-permission="Financeiro.RemessaRetorno.editar"
                       data-context-required="true"
                       data-sensitive
+                      aria-label="Arquivo de retorno bancário"
                     />
                     {processandoRetorno && (
                       <div className="mt-4">

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 68 (file Inputs + Skeleton)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** file Inputs nomeados; Skeleton decorativo oculto; wrappers de loading com status.
+- **Roteiro HML curto:** Hub anexar; remessa retorno; import planilha estoque; chat anexar.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 67 (Checkbox cobertura total)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

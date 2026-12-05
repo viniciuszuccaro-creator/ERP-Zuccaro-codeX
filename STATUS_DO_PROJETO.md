@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 68 PR #601: file Inputs + Skeleton a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** aria-label nos 8 `type=file` restantes (Hub, chatbot, remessa, planilha, perfis, ocorrência, portal); Skeleton `aria-hidden`; Table/Card/FormSkeleton com `role=status`.
+- **Provas:** `tests/file-inputs-skeleton-a11y-r68.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; Textareas sem Label; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 67 PR #601: cobertura total Checkbox aria-label
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

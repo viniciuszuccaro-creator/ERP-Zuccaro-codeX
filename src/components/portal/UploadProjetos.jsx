@@ -180,6 +180,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
                     accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg"
                     onChange={handleFileSelect}
                     disabled={uploading}
+                    aria-label="Arquivo do Projeto"
                   />
                 </label>
               </div>
