@@ -1,5 +1,7 @@
 -- Run only inside the caller's pinned and reviewed transaction.
 -- psql variables must come from the verified manifest and destination receipt.
+\set supplier_history_require_login true
+\ir legacy_supplier_settlement_history_destination.sql
 CREATE POLICY supplier_history_load_window ON :"target_schema".legacy_supplier_settlement_history
   TO :"loader_role"
   USING (
