@@ -423,6 +423,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Pessoas e Parceiros"
               aria-expanded={acordeonAberto.includes('bloco1')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-blue-50 to-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${acordeonAberto.includes('bloco1') ? 'ring-2 ring-blue-500' : ''}`}
@@ -434,7 +435,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Users className="w-5 h-5 text-blue-600" />
+                  <Users className="w-5 h-5 text-blue-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco1} badgeClassName="bg-blue-600 text-white text-xs px-1.5 border-blue-600" countsUnavailable={countsUnavailable || totals.bloco1 == null} />
                 </div>
                 <div className="text-lg font-bold text-blue-900">Pessoas</div>
@@ -447,6 +448,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Produtos e Serviços"
               aria-expanded={acordeonAberto.includes('bloco2')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-purple-50 to-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${acordeonAberto.includes('bloco2') ? 'ring-2 ring-purple-500' : ''}`}
@@ -458,7 +460,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-5 h-5 text-purple-600" />
+                  <Package className="w-5 h-5 text-purple-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco2} badgeClassName="bg-purple-600 text-white text-xs px-1.5 border-purple-600" countsUnavailable={countsUnavailable || totals.bloco2 == null} />
                 </div>
                 <div className="text-lg font-bold text-purple-900">Produtos</div>
@@ -471,6 +473,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Financeiro e Fiscal"
               aria-expanded={acordeonAberto.includes('bloco3')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-green-50 to-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${acordeonAberto.includes('bloco3') ? 'ring-2 ring-green-500' : ''}`}
@@ -482,7 +485,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <DollarSign className="w-5 h-5 text-green-600" />
+                  <DollarSign className="w-5 h-5 text-green-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco3} badgeClassName="bg-green-600 text-white text-xs px-1.5 border-green-600" countsUnavailable={countsUnavailable || totals.bloco3 == null} />
                 </div>
                 <div className="text-lg font-bold text-green-900">Financeiro</div>
@@ -495,6 +498,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Logística, Frota e Almoxarifado"
               aria-expanded={acordeonAberto.includes('bloco4')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-orange-50 to-orange-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${acordeonAberto.includes('bloco4') ? 'ring-2 ring-orange-500' : ''}`}
@@ -506,7 +510,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Truck className="w-5 h-5 text-orange-600" />
+                  <Truck className="w-5 h-5 text-orange-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco4} badgeClassName="bg-orange-600 text-white text-xs px-1.5 border-orange-600" countsUnavailable={countsUnavailable || totals.bloco4 == null} />
                 </div>
                 <div className="text-lg font-bold text-orange-900">Logística</div>
@@ -519,6 +523,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Estrutura Organizacional"
               aria-expanded={acordeonAberto.includes('bloco5')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-indigo-50 to-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${acordeonAberto.includes('bloco5') ? 'ring-2 ring-indigo-500' : ''}`}
@@ -530,7 +535,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Building2 className="w-5 h-5 text-indigo-600" />
+                  <Building2 className="w-5 h-5 text-indigo-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco5} badgeClassName="bg-indigo-600 text-white text-xs px-1.5 border-indigo-600" countsUnavailable={countsUnavailable || totals.bloco5 == null} />
                 </div>
                 <div className="text-lg font-bold text-indigo-900">Organizacional</div>
@@ -543,6 +548,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Tecnologia, IA e Parâmetros"
               aria-expanded={acordeonAberto.includes('bloco6')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-cyan-50 to-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${acordeonAberto.includes('bloco6') ? 'ring-2 ring-cyan-500' : ''}`}
@@ -554,7 +560,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Cpu className="w-5 h-5 text-cyan-600" />
+                  <Cpu className="w-5 h-5 text-cyan-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco6} badgeClassName="bg-cyan-600 text-white text-xs px-1.5 border-cyan-600" countsUnavailable={countsUnavailable || totals.bloco6 == null} />
                 </div>
                 <div className="text-lg font-bold text-cyan-900">Tecnologia</div>
@@ -630,7 +636,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco1" className="border-2 border-blue-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-blue-50 to-blue-100 px-6 py-4 hover:from-blue-100 hover:to-blue-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Users className="w-6 h-6 text-blue-600" />
+                  <Users className="w-6 h-6 text-blue-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-blue-900">1️⃣ Pessoas & Parceiros</p>
                     <p className="text-xs text-blue-700">Clientes • Fornecedores • Transportadoras • Colaboradores • Representantes • Contatos B2B</p>
@@ -646,7 +652,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco2" className="border-2 border-purple-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-purple-50 to-purple-100 px-6 py-4 hover:from-purple-100 hover:to-purple-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Package className="w-6 h-6 text-purple-600" />
+                  <Package className="w-6 h-6 text-purple-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-purple-900">2️⃣ Produtos & Serviços</p>
                     <p className="text-xs text-purple-700">Produtos • Serviços • Setores • Grupos • Marcas • Tabelas de Preço</p>
@@ -662,7 +668,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco3" className="border-2 border-green-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 hover:from-green-100 hover:to-green-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <DollarSign className="w-6 h-6 text-green-600" />
+                  <DollarSign className="w-6 h-6 text-green-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-green-900">3️⃣ Financeiro & Fiscal</p>
                     <p className="text-xs text-green-700">Bancos • Contas • Formas Pagamento • Plano Contas • Centros Custo</p>
@@ -678,7 +684,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco4" className="border-2 border-orange-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-orange-50 to-orange-100 px-6 py-4 hover:from-orange-100 hover:to-orange-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Truck className="w-6 h-6 text-orange-600" />
+                  <Truck className="w-6 h-6 text-orange-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-orange-900">4️⃣ Logística, Frota & Almoxarifado</p>
                     <p className="text-xs text-orange-700">Veículos • Motoristas • Tipos Frete • Locais Estoque • Rotas</p>
@@ -694,7 +700,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco5" className="border-2 border-indigo-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-indigo-50 to-indigo-100 px-6 py-4 hover:from-indigo-100 hover:to-indigo-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Building2 className="w-6 h-6 text-indigo-600" />
+                  <Building2 className="w-6 h-6 text-indigo-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-indigo-900">5️⃣ Estrutura Organizacional</p>
                     <p className="text-xs text-indigo-700">Grupos • Empresas • Departamentos • Cargos • Turnos</p>
@@ -710,7 +716,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco6" className="border-2 border-cyan-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-cyan-50 to-cyan-100 px-6 py-4 hover:from-cyan-100 hover:to-cyan-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Cpu className="w-6 h-6 text-cyan-600" />
+                  <Cpu className="w-6 h-6 text-cyan-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-cyan-900">6️⃣ Tecnologia, IA & Parâmetros</p>
                     <p className="text-xs text-cyan-700">APIs • Webhooks • Chatbot • Jobs • Gateways • Parâmetros Operacionais</p>

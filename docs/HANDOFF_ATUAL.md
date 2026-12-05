@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 30 (cards bloco Cadastros + docs Cliente)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** cards dos 6 blocos com aria-label; CNPJ/CPF/CEP tipados no Cliente Completo.
+- **Roteiro HML curto:** `/Cadastros` focar cards de bloco; abrir Cliente → CNPJ/CPF/CEP com type/inputMode corretos.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 29 (limpar busca + empty Pagar + títulos)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

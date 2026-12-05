@@ -1749,6 +1749,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cnpj">CNPJ</Label>
                       <Input
                         id="cnpj"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={formData.cnpj}
                         onChange={(e) => {
                           setFormData({ ...formData, cnpj: e.target.value });
@@ -1757,7 +1761,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         }}
                         onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}
-                        placeholder="00.000.000/0000-00"
+                        placeholder="00.000.000/0000-00…"
                         data-action="cliente-cnpj"
                       />
                     </div>
@@ -1798,6 +1802,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cpf">CPF</Label>
                       <Input
                         id="cpf"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={formData.cpf}
                         onChange={(e) => {
                           setFormData({ ...formData, cpf: e.target.value });
@@ -1806,7 +1814,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         }}
                         onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}
-                        placeholder="000.000.000-00"
+                        placeholder="000.000.000-00…"
                         data-action="cliente-cpf"
                       />
                     </div>
@@ -1867,6 +1875,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cep">CEP</Label>
                       <Input
                         id="cep"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.cep || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1877,7 +1889,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             cep: e.target.value
                           }
                         })}
-                        placeholder="00000-000"
+                        placeholder="00000-000…"
                       />
                     </div>
 
