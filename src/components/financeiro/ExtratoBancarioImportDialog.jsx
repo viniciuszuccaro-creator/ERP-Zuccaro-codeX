@@ -260,7 +260,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
           {linkReceipt&&<p role="status">{linkReceipt.active?'Vinculo confirmado':'Vinculo desfeito'} | {linkReceipt.id}</p>}
         </section>}
         {canReadMovements&&accountId&&<section className="border-t pt-3 space-y-3 min-w-0">
-          <Label htmlFor="bank-link-recovery">Consultar operacao</Label>
+          <Label htmlFor="bank-link-recovery">Consultar operação</Label>
           <Input id="bank-link-recovery" value={recoveryId} disabled={pending} onChange={event=>setRecoveryId(event.target.value)}/>
           <Button variant="outline" disabled={pending||!recoveryId} onClick={()=>recoverLink(recoveryId)}>Recuperar resultado</Button>
           {links.isError&&<p role="alert">Historico financeiro indisponivel.</p>}

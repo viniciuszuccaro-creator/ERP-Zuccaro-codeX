@@ -264,10 +264,10 @@ export default function ProdutoRelationsDamSection({
       <h3 className="text-sm font-semibold">Equivalentes e substitutos</h3>
       {equivalents.map((row) => <div key={row.id} className="flex items-center gap-2 border-b py-1 text-sm">
         <span className="flex-1 truncate">{row.produto_equivalente_id} · {row.tipo}</span>
-        {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar relacao" disabled={busy}
-          onClick={() => { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }} aria-label="Editar relacao"><Save className="h-4 w-4"  aria-hidden /></Button>
-          <Button type="button" variant="ghost" size="icon" title="Inativar relacao" disabled={busy}
-            onClick={() => run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')} aria-label="Inativar relacao"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
+        {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar relação" disabled={busy}
+          onClick={() => { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }} aria-label="Editar relação"><Save className="h-4 w-4"  aria-hidden /></Button>
+          <Button type="button" variant="ghost" size="icon" title="Inativar relação" disabled={busy}
+            onClick={() => run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')} aria-label="Inativar relação"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
       </div>)}
       {canEdit && <div className="space-y-2">
         {!equivalentEditing && <><Input aria-label="Buscar produto equivalente" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -278,7 +278,7 @@ export default function ProdutoRelationsDamSection({
         <div className="flex gap-2"><Select value={equivalentDraft.tipo} onValueChange={(tipo) => setEquivalentDraft((v) => ({ ...v, tipo }))}>
           <SelectTrigger className="max-w-52"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="EQUIVALENTE">Equivalente</SelectItem><SelectItem value="SUBSTITUTO">Substituto</SelectItem></SelectContent>
-        </Select><Button type="button" onClick={saveEquivalent} disabled={busy || (!equivalentEditing && !equivalentDraft.produto_equivalente_id)} title="Salvar relacao"><Save className="h-4 w-4" /></Button></div>
+        </Select><Button type="button" onClick={saveEquivalent} disabled={busy || (!equivalentEditing && !equivalentDraft.produto_equivalente_id)} title="Salvar relação"><Save className="h-4 w-4" /></Button></div>
       </div>}
     </section>
     <section className="space-y-2">

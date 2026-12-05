@@ -409,7 +409,7 @@ export default function CentralPerfisAcesso() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><Label htmlFor="centralperfisace-escopo-de-liberacao" className="text-xs">Escopo de liberacao</Label>
+                <div><Label htmlFor="centralperfisace-escopo-de-liberacao" className="text-xs">Escopo de liberação</Label>
                   <Select value={formPerfil.escopo_acesso} onValueChange={(v) => setFormPerfil({ ...formPerfil, escopo_acesso: v })}>
                     <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.escopoAcesso" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" id="centralperfisace-escopo-de-liberacao"><SelectValue /></SelectTrigger>
                     <SelectContent>

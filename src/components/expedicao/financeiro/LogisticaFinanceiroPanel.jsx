@@ -231,7 +231,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         </div>
       </Section>
 
-      <Section title="Conciliacao de Recebimentos">
+      <Section title="Conciliação de Recebimentos">
         <div className="grid gap-2 max-h-[260px] overflow-auto">
           {crLog.length === 0 && <div className="text-sm text-slate-500">Sem titulos gerados [LOG].</div>}
           {crLog.map((c) => (
@@ -243,7 +243,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         </div>
       </Section>
 
-      <Section title="Conciliacao de Despesas">
+      <Section title="Conciliação de Despesas">
         <div className="grid gap-2 max-h-[260px] overflow-auto">
           {cpLog.length === 0 && <div className="text-sm text-slate-500">Sem despesas geradas [LOG].</div>}
           {cpLog.map((c) => (
@@ -255,7 +255,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         </div>
       </Section>
 
-      <Section title="Configuracao Padrao"><ConfigFinanceiroLogistica empresaId={effectiveEmpresaId} groupId={effectiveGroupId} onAudit={auditFinanceiro} /></Section>
+      <Section title="Configuração Padrão"><ConfigFinanceiroLogistica empresaId={effectiveEmpresaId} groupId={effectiveGroupId} onAudit={auditFinanceiro} /></Section>
     </div>
   );
 }

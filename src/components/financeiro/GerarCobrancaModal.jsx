@@ -359,7 +359,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                   <button
                     type="button"
                     className="text-amber-400 hover:text-amber-600 mt-0.5"
-                    aria-label="Dispensar orientacao de gateway"
+                    aria-label="Dispensar orientação de gateway"
                     onClick={() => setGatewayHintDismissed(true)}
                   >
                     <X className="w-4 h-4" />

@@ -214,7 +214,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
-              <Label>Autorizar emissao em producao</Label>
+              <Label>Autorizar emissão em produção</Label>
               <Switch
                 checked={Boolean(formData.autoriza_emissao_producao)}
                 onCheckedChange={(val) => {
@@ -226,7 +226,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                   setFormData({ ...formData, autoriza_emissao_producao: val });
                 }}
                 disabled={!contextoValido || salvando || !podeAutorizarProducao}
-                aria-label="Autorizar emissao em producao" />
+                aria-label="Autorizar emissão em produção" />
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">

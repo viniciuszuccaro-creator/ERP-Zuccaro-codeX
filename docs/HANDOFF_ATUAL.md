@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 81 (labels/aria/title pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Labels, aria-labels, titles e placeholders com acentuação; toasts de integração/auditoria.
+- **Roteiro HML curto:** Configuração WhatsApp/Boletos ativa; NF-e emissão produção; relações produto; cobrança gateway.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 80 (useToast + NotificationCenter)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

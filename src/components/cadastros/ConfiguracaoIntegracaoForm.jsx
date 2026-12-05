@@ -96,13 +96,13 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
               <Input id="configuracaointegr-marketplace" value={formData.marketplace} onChange={(e) => setFormData({ ...formData, marketplace: e.target.value })} placeholder="Ex.: Mercado Livre, Amazon, Magalu…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-marketplace-integracao" data-sensitive />
             </div>
             <div>
-              <Label htmlFor="configuracaointegr-nome-da-integracao">Nome da Integracao</Label>
+              <Label htmlFor="configuracaointegr-nome-da-integracao">Nome da Integração</Label>
               <Input id="configuracaointegr-nome-da-integracao" value={formData.nome_integracao} onChange={(e) => setFormData({ ...formData, nome_integracao: e.target.value })} placeholder="Ex.: ML Produção…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-nome-integracao" data-sensitive />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="configuracaointe-tipo-de-integracao">Tipo de Integracao</Label>
+            <Label htmlFor="configuracaointe-tipo-de-integracao">Tipo de Integração</Label>
             <Select value={formData.tipo_integracao} onValueChange={(val) => setFormData({ ...formData, tipo_integracao: val })} disabled={!podeSalvar}>
               <SelectTrigger data-permission="Sistema.Integracoes.editar" data-action="selecionar-tipo-integracao" data-sensitive id="configuracaointe-tipo-de-integracao"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -117,15 +117,15 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
           </div>
 
           <div><Label htmlFor="configuracaointegr-url-base">URL Base</Label><Input id="configuracaointegr-url-base" value={formData.url_base} onChange={(e) => setFormData({ ...formData, url_base: e.target.value })} placeholder="https://api.exemplo.com/v1…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-url-integracao" data-sensitive /></div>
-          <div><Label htmlFor="configuracaointegr-api-key-token">API Key / Token</Label><Input id="configuracaointegr-api-key-token" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira o token de autenticacao…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-token-integracao" data-sensitive /></div>
-          <div><Label htmlFor="configuracaointegr-descricao">Descricao</Label><Textarea id="configuracaointegr-descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o proposito desta integracao…" rows={3} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-descricao-integracao" data-sensitive /></div>
+          <div><Label htmlFor="configuracaointegr-api-key-token">API Key / Token</Label><Input id="configuracaointegr-api-key-token" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira o token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-token-integracao" data-sensitive /></div>
+          <div><Label htmlFor="configuracaointegr-descricao">Descrição</Label><Textarea id="configuracaointegr-descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o propósito desta integração…" rows={3} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-descricao-integracao" data-sensitive /></div>
 
           <div className="grid grid-cols-2 gap-4">
             <div><Label htmlFor="configuracaointegr-timeout-segundos">Timeout (segundos)</Label><Input id="configuracaointegr-timeout-segundos" type="number" inputMode="numeric" value={formData.timeout_segundos} onChange={(e) => setFormData({ ...formData, timeout_segundos: parseInt(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-timeout-integracao" data-sensitive /></div>
             <div><Label htmlFor="configuracaointegr-max-tentativas-retry">Max. Tentativas Retry</Label><Input id="configuracaointegr-max-tentativas-retry" type="number" inputMode="numeric" value={formData.max_tentativas_retry} onChange={(e) => setFormData({ ...formData, max_tentativas_retry: parseInt(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-retry-integracao" data-sensitive /></div>
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Integracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.alterarStatus" data-action="alternar-integracao-ativa" data-sensitive aria-label="Integracao Ativa" /></div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Integração Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.alterarStatus" data-action="alternar-integracao-ativa" data-sensitive aria-label="Integração Ativa" /></div>
           <div><Label htmlFor="configuracaointegr-observacoes">Observacoes</Label><Textarea id="configuracaointegr-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-observacoes-integracao" data-sensitive /></div>
         </CardContent>
       </Card>

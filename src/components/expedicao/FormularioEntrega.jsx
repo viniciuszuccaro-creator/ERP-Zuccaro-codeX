@@ -82,7 +82,7 @@ export default function FormularioEntrega({
       return true;
     } catch (error) {
       console.error('[FormularioEntrega] Falha ao auditar operacao', error);
-      sonnerToast.error('Nao foi possivel registrar a auditoria; verifique o servico.');
+      sonnerToast.error('Não foi possível registrar a auditoria; verifique o serviço.');
       return false;
     }
   };

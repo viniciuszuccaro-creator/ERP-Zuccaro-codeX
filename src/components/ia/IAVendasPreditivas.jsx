@@ -186,7 +186,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
                         className="w-full mt-3"
                         variant="outline"
                         disabled
-                        title="Acao ainda nao conectada ao fluxo de campanhas"
+                        title="Ação ainda não conectada ao fluxo de campanhas"
                         data-action="IA.VendasPreditivas.campanha.placeholder"
                       >
                         <Zap className="w-4 h-4 mr-1" />

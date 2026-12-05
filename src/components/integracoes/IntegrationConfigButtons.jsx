@@ -67,7 +67,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
         const operacao = existentes?.length ? 'editar' : 'criar';
         const permitido = operacao === 'editar' ? podeEditar : podeCriar;
         if (!permitido) {
-          toast({ title: 'Acesso negado', description: `Seu perfil nao permite ${operacao} esta integracao.`, variant: 'destructive' });
+          toast({ title: 'Acesso negado', description: `Seu perfil não permite ${operacao} esta integração.`, variant: 'destructive' });
           await onAudit({ acao: 'Bloqueio por permissao', integracao: integracao.id, sucesso: false, operacao });
           return;
         }
@@ -78,7 +78,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
           await createInContext('ConfiguracaoSistema', payload);
         }
         await onAudit({ acao: 'Configuracao salva', integracao: integracao.id, sucesso: true, operacao });
-        toast({ title: operacao === 'editar' ? 'Integracao atualizada!' : 'Integracao criada!' });
+        toast({ title: operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!' });
         queryClient.invalidateQueries({ queryKey: [cfg.queryKey] });
         queryClient.invalidateQueries({ queryKey: ['status-integracoes', groupId || null, empresaId || null] });
       } catch (error) {

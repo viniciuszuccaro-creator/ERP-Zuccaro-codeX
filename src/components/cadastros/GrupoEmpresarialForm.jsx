@@ -169,8 +169,8 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
       </div>
 
       <div>
-        <Label htmlFor="grupoempresarial-descricao">Descricao</Label>
-        <Textarea id="grupoempresarial-descricao" value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
+        <Label htmlFor="grupoempresarial-descricao">Descrição</Label>
+        <Textarea id="grupoempresarial-descricao" value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descrição do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">

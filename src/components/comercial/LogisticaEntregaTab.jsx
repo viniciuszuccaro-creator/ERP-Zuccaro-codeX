@@ -165,7 +165,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
           <BuscaCEP onEnderecoEncontrado={(endereco) => setFormData(prev => ({ ...prev, endereco_entrega_principal: endereco }))} />
 
           <div className="border-t pt-4">
-            <Label>Link do Google Maps (opcional para roteirizacao precisa)</Label>
+            <Label>Link do Google Maps (opcional para roteirização precisa)</Label>
             <div className="flex gap-2 mt-2">
               <Input
                 value={formData?.endereco_entrega_principal?.mapa_url || ""}

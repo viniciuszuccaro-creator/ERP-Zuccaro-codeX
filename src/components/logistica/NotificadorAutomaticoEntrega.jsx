@@ -162,7 +162,7 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <Label htmlFor="notificadorautom-canal-de-comunicacao">Canal de Comunicacao</Label>
+          <Label htmlFor="notificadorautom-canal-de-comunicacao">Canal de Comunicação</Label>
           <Select value={canal} onValueChange={setCanal}>
             <SelectTrigger id="notificadorautom-canal-de-comunicacao"><SelectValue /></SelectTrigger>
             <SelectContent>

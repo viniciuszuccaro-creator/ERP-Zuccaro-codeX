@@ -89,7 +89,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
       </div>
 
       <div>
-        <Label htmlFor="tabela-preco-descricao">Descricao</Label>
+        <Label htmlFor="tabela-preco-descricao">Descrição</Label>
         <Input
           id="tabela-preco-descricao"
           type="text"

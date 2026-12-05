@@ -124,7 +124,7 @@ export default function CentralIntegracoes() {
       const permitido = operacao === "editar" ? podeEditarIntegracoes : podeCriarIntegracoes;
       if (!permitido) {
         await auditarIntegracao({ acao: "Bloqueio por permissao", descricao: "Permissao incompativel com a operacao real da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo, operacao } });
-        toast({ title: "Acesso negado", description: "Seu perfil não permite " + operacao + " esta integracao.", variant: "destructive" });
+        toast({ title: "Acesso negado", description: "Seu perfil não permite " + operacao + " esta integração.", variant: "destructive" });
         return;
       }
 

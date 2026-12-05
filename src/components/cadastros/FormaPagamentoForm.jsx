@@ -120,7 +120,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
     <FormWrapper schema={schema} defaultValues={formData} onSubmit={handleSubmit} externalData={formData} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="formapagamento-descricao">Descricao *</Label>
+          <Label htmlFor="formapagamento-descricao">Descrição *</Label>
           <Input id="formapagamento-descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex.: PIX, Boleto 30 dias…" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
         </div>
 
@@ -152,7 +152,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="formapagamento-prazo-compensacao-dias">Prazo Compensacao (dias)</Label>
+          <Label htmlFor="formapagamento-prazo-compensacao-dias">Prazo Compensação (dias)</Label>
           <Input id="formapagamento-prazo-compensacao-dias" type="number" inputMode="numeric" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder="0" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-prazo-compensacao" data-sensitive />
         </div>
 

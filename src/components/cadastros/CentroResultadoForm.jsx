@@ -118,7 +118,7 @@ export default function CentroResultadoForm({
       </div>
 
       <div>
-        <Label htmlFor="centroresultado-descricao">Descricao</Label>
+        <Label htmlFor="centroresultado-descricao">Descrição</Label>
         <Textarea id="centroresultado-descricao" value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-descricao-centro-resultado" data-sensitive />
       </div>
 

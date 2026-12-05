@@ -102,12 +102,12 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       </div>
 
       <div>
-        <Label htmlFor="cadastrofiscal-descricao">Descricao *</Label>
+        <Label htmlFor="cadastrofiscal-descricao">Descrição *</Label>
         <Textarea id="cadastrofiscal-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}
-          placeholder="Descricao completa"
+          placeholder="Descrição completa"
           disabled={!podeSalvar}
           data-permission="Cadastros.CadastroFiscal.editar"
           data-action="editar-descricao-cadastro-fiscal"
