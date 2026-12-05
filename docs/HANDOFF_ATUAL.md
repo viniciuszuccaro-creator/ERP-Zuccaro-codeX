@@ -1,3 +1,15 @@
+## 05/12/2026 — Handoff PR #601: Recorte 14 (skills + Clientes Abrir + contexto 360 + inventário v22)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Skills de `codex/skills-erp-piloto` (`web-design-guidelines`, `vercel-react-best-practices`, `playwright-cli`, `erp-continue`) no checkout da PR; evidência `docs/evidence/skills-piloto-web-design-20261205.txt`.
+  2. Cadastros Clientes: Button Abrir sem `data-permission` que mascarava `canViewEntity` (`Bloco1Pessoas.jsx` + `data-tile-state`); Contatos com labels/`type`/autocomplete (`GerenciarContatosClienteForm.jsx`).
+  3. Comercial 360: badge de empresa sempre visível na timeline (`data-empresa-contexto`).
+  4. Inventário v22 ampliado no `STATUS_DO_PROJETO.md` (Home, Hub×Chatbot, portal, FinanceiroEtapa4 órfão) — zero tela paralela.
+- **HD Externo / login autenticado:** fora do escopo deste Cloud Agent (clone GitHub interno). Latência Cadastros: baseline `openTimingMs` ~121 ms (Recorte 11, sintético).
+- **Roteiro HML curto:** `/Cadastros` CPA → tile Clientes `data-tile-state=liberado`, Abrir ≠ “Acesso negado”, Network 0 antes do clique → abrir Contatos e conferir labels; `/Comercial` → timeline com badge empresa/grupo; conversão 3Z e parcial = HML Nuvem.
+- **Próximo:** HML 4xx/5xx conversão; `quickAccess` peel após Nuvem; consolidação DashboardCorporativo/Home/Chatbot.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 13 (Chrome atalhos + parcial timeline + peel erros)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

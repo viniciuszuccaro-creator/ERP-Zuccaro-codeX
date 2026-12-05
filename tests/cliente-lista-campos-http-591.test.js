@@ -40,6 +40,36 @@ test('Bloco1 Pessoas: Cliente lista documento + contatos escalares', () => {
   assert.match(src, /celular/);
 });
 
+test('Bloco1 Pessoas: Abrir Cliente não usa data-permission que mascara canViewEntity (cartão morto)', () => {
+  const src = read('src/components/cadastros/blocks/Bloco1Pessoas.jsx');
+  assert.match(src, /data-tile-state=\{tileState\}/);
+  assert.match(src, /data-tile-entity=\{k\}/);
+  assert.match(src, /hasPermission\('Cadastros', entidade, 'visualizar'\)/);
+  // Botão Abrir: gate via canViewEntity + disabled; sem data-permission no Button
+  const openBtn = src.slice(src.indexOf('aria-label={`Abrir ${t}`}'), src.indexOf('</Button>', src.indexOf('aria-label={`Abrir ${t}`}')));
+  assert.match(openBtn, /data-action=\{`Cadastros\.\$\{k\}\.abrir`\}/);
+  assert.doesNotMatch(openBtn, /data-permission=/);
+});
+
+test('GerenciarContatosClienteForm: labels associados + type/autocomplete (web-design-guidelines)', () => {
+  const src = read('src/components/cadastros/GerenciarContatosClienteForm.jsx');
+  assert.match(src, /htmlFor="cliente-contato-nome"/);
+  assert.match(src, /htmlFor="cliente-contato-valor"/);
+  assert.match(src, /type=\{novoContato\.tipo === 'E-mail' \? 'email' : 'tel'\}/);
+  assert.match(src, /autoComplete=\{novoContato\.tipo === 'E-mail' \? 'email' : 'tel'\}/);
+  assert.match(src, /spellCheck=\{false\}/);
+  assert.match(src, /placeholder=\{novoContato\.tipo === 'E-mail' \? 'email@exemplo\.com…' : '\(11\) 99999-9999…'\}/);
+});
+
+test('PedidoTimelineFluxo: contexto empresa sempre visível (nome, grupo, id ou ausente)', () => {
+  const src = read('src/components/comercial/PedidoTimelineFluxo.jsx');
+  assert.match(src, /data-block="central360-empresa-responsavel"/);
+  assert.match(src, /data-empresa-contexto=/);
+  assert.match(src, /Contexto: Grupo \(NF-e exige Empresa\)/);
+  assert.match(src, /Empresa não definida no contexto/);
+  assert.match(src, /proximaAcao\.blockedReason/);
+});
+
 test('ClientesTab Comercial: colunas alinhadas ao MASTER HTTP', () => {
   const src = read('src/components/comercial/ClientesTab.jsx');
   assert.match(src, /documento/);

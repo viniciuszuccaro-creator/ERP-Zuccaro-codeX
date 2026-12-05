@@ -337,32 +337,41 @@ export default function GerenciarContatosClienteForm({
 
           <div className="space-y-4" data-block="contato-dialog-fields">
             <div>
-              <Label>Nome do Contato</Label>
+              <Label htmlFor="cliente-contato-nome">Nome do Contato</Label>
               <Input
+                id="cliente-contato-nome"
+                name="contato_nome"
+                autoComplete="name"
                 value={novoContato.nome || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, nome: e.target.value })}
-                placeholder="Ex: João Silva"
+                placeholder="Ex.: João Silva…"
                 disabled={bloqueado || !podeEditar}
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Cargo</Label>
+                <Label htmlFor="cliente-contato-cargo">Cargo</Label>
                 <Input
+                  id="cliente-contato-cargo"
+                  name="contato_cargo"
+                  autoComplete="organization-title"
                   value={novoContato.cargo || ""}
                   onChange={(e) => setNovoContato({ ...novoContato, cargo: e.target.value })}
-                  placeholder="Ex: Gerente de Compras"
+                  placeholder="Ex.: Gerente de Compras…"
                   disabled={bloqueado || !podeEditar}
                   data-campo="contato-cargo"
                 />
               </div>
               <div>
-                <Label>Departamento</Label>
+                <Label htmlFor="cliente-contato-departamento">Departamento</Label>
                 <Input
+                  id="cliente-contato-departamento"
+                  name="contato_departamento"
+                  autoComplete="organization"
                   value={novoContato.departamento || ""}
                   onChange={(e) => setNovoContato({ ...novoContato, departamento: e.target.value })}
-                  placeholder="Ex: Financeiro"
+                  placeholder="Ex.: Financeiro…"
                   disabled={bloqueado || !podeEditar}
                   data-campo="contato-departamento"
                 />
@@ -370,13 +379,13 @@ export default function GerenciarContatosClienteForm({
             </div>
 
             <div>
-              <Label>Tipo de Contato *</Label>
+              <Label htmlFor="cliente-contato-tipo">Tipo de Contato *</Label>
               <Select
                 value={novoContato.tipo || "Telefone"}
                 onValueChange={(v) => setNovoContato({ ...novoContato, tipo: v })}
                 disabled={bloqueado || !podeEditar}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="cliente-contato-tipo"><SelectValue /></SelectTrigger>
                 <SelectContent className="z-[10000]">
                   <SelectItem value="Telefone">Telefone</SelectItem>
                   <SelectItem value="Celular">Celular</SelectItem>
@@ -391,21 +400,31 @@ export default function GerenciarContatosClienteForm({
 
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
-                <Label>Valor (Telefone/E-mail) *</Label>
+                <Label htmlFor="cliente-contato-valor">Valor (Telefone/E-mail) *</Label>
                 <Input
+                  id="cliente-contato-valor"
+                  name={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  type={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  inputMode={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  autoComplete={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  spellCheck={false}
                   value={novoContato.valor || ""}
                   onChange={(e) => setNovoContato({ ...novoContato, valor: e.target.value })}
-                  placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com' : '(11) 99999-9999'}
+                  placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com…' : '(11) 99999-9999…'}
                   disabled={bloqueado || !podeEditar}
                   data-campo="contato-valor"
                 />
               </div>
               <div>
-                <Label>Ramal</Label>
+                <Label htmlFor="cliente-contato-ramal">Ramal</Label>
                 <Input
+                  id="cliente-contato-ramal"
+                  name="contato_ramal"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={novoContato.ramal || ""}
                   onChange={(e) => setNovoContato({ ...novoContato, ramal: e.target.value })}
-                  placeholder="Opcional"
+                  placeholder="Opcional…"
                   disabled={bloqueado || !podeEditar}
                   data-campo="contato-ramal"
                 />
@@ -413,24 +432,28 @@ export default function GerenciarContatosClienteForm({
             </div>
 
             <div>
-              <Label>Observação</Label>
+              <Label htmlFor="cliente-contato-observacao">Observação</Label>
               <Input
+                id="cliente-contato-observacao"
+                name="contato_observacao"
+                autoComplete="off"
                 value={novoContato.observacao || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, observacao: e.target.value })}
-                placeholder="Ex: Ligar somente após 14h"
+                placeholder="Ex.: Ligar somente após 14h…"
                 disabled={bloqueado || !podeEditar}
               />
             </div>
 
             <div className="flex items-center gap-2 p-3 bg-green-50 rounded border">
               <input
+                id="cliente-contato-principal"
                 type="checkbox"
                 checked={Boolean(novoContato.principal)}
                 onChange={(e) => setNovoContato({ ...novoContato, principal: e.target.checked })}
                 className="w-4 h-4"
                 disabled={bloqueado || !podeEditar}
               />
-              <Label className="cursor-pointer font-normal">Marcar como contato principal</Label>
+              <Label htmlFor="cliente-contato-principal" className="cursor-pointer font-normal">Marcar como contato principal</Label>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">

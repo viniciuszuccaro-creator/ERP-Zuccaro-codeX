@@ -171,13 +171,27 @@ export default function PedidoTimelineFluxo({
                 ? 'Revenda'
                 : 'Itens não carregados'}
           </Badge>
-          {empresaResponsavelNome && (
+          {empresaResponsavelNome ? (
             <Badge
               variant="outline"
               data-block="central360-empresa-responsavel"
+              data-empresa-contexto="nome"
               className="text-[10px] border-indigo-200 bg-indigo-50 text-indigo-800"
             >
               Empresa: {empresaResponsavelNome}
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              data-block="central360-empresa-responsavel"
+              data-empresa-contexto={scopeType === 'grupo' ? 'grupo' : (empresaId ? 'id' : 'ausente')}
+              className="text-[10px] border-slate-200 bg-slate-50 text-slate-700"
+            >
+              {scopeType === 'grupo'
+                ? 'Contexto: Grupo (NF-e exige Empresa)'
+                : empresaId
+                  ? `Empresa id: ${empresaId}`
+                  : 'Empresa não definida no contexto'}
             </Badge>
           )}
           {responsavel && (

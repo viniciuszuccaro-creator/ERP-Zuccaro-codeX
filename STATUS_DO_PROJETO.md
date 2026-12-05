@@ -1,3 +1,40 @@
+## 05/12/2026 — Recorte 14 PR #601: skills piloto + cartão Clientes + contexto 360 + inventário v22
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Skills ERP piloto (`codex/skills-erp-piloto` @ `fdbfddaef`):**
+  - Worktree `/tmp/erp-skills-piloto` confirmou `web-design-guidelines`, `vercel-react-best-practices`, `playwright-cli` (+ `erp-continue`).
+  - Checkout das skills para este branch (antes ausentes na PR #601). Evidência: `docs/evidence/skills-piloto-web-design-20261205.txt` (SHA-256 `command.md` = `d246b026…`).
+  - Cursor Desktop version: N/A neste Cloud Agent (`CURSOR_VERSION` unset; run `bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd`).
+  - Invocação explícita `web-design-guidelines` no formulário de Contatos do Cliente + achados em `CadastroClienteCompleto` (placeholders ASCII; Completo permanece hash-pinned — só documentados).
+- **Cadastros — cartão Clientes (causa do Abrir “morto”):**
+  - `Bloco1Pessoas.jsx`: Button Abrir deixou de usar `data-permission={Cadastros.${k}.visualizar}` (Button UI mascara com “Acesso negado” quando o perfil só tem `Cadastros.visualizar`/`pessoas`, enquanto `canViewEntity` libera). Gate real: `canViewEntity` + `disabled` + `data-tile-state`.
+  - Contatos: `GerenciarContatosClienteForm.jsx` — `htmlFor`, `type`/`inputMode` email|tel, `autocomplete`, placeholders com `…`.
+  - Latência: baseline Chrome montado Recorte 11 `openTimingMs` ~121 ms (sintético); HD Externo fora do escopo deste clone GitHub — reprodução autenticada = dependência Nuvem/VPS.
+  - Testes: `tests/cliente-lista-campos-http-591.test.js` (tile Abrir + contatos a11y + timeline contexto).
+- **Comercial 360:**
+  - `PedidoTimelineFluxo.jsx`: badge de empresa sempre visível (`data-empresa-contexto=nome|grupo|id|ausente`) + `blockedReason` já exibido quando próxima ação negada.
+  - Conversão 3Z / entrega parcial: UI e provas já no Recorte 12–13; HML 4xx/5xx real permanece dependência Nuvem.
+  - Elegibilidade cliente sem vínculo: aviso oficial `data-cliente-picker-empty` (Recorte 11) mantido.
+- **Inventário rotas / módulos mesma finalidade (sem criar paralelo):**
+
+  | Item | Rota | Perfil | Contrato de dados | Ação proposta |
+  |---|---|---|---|---|
+  | Dashboard oficial | `/Dashboard` | Operação | KPIs HTTP + counts Cadastros; NF-e/Recebimentos pendentes | Manter azul-claro; validar período/empresa/valor vs `/Relatorios` com agregados oficiais (Nuvem) |
+  | Dashboard Corporativo | `/DashboardCorporativo` | Diretoria | Derivado local | **Não duplicar** — consolidar sob Nuvem reusando componentes oficiais |
+  | Dashboard Fechamento | `/DashboardFechamentoPedidos` (+ aba em `/Comercial`) | Comercial/Financeiro | Pedidos/financeiro | Manter se fluxo distinto; alinhar visual/atalhos de período |
+  | Home | `/Home` | Landing legado | — | Não criar paralelo; redirecionar/aterrar em `/Dashboard` sob Nuvem |
+  | Central Comercial 360 | `/Comercial` | Comercial | HTTP oficiais Orçamento/Pedido/Expedição | Continuar shell atual |
+  | Cadastros Gerais | `/Cadastros` | Cadastros | Listagens sob demanda | Zero rede antes do clique; cartão Clientes corrigido neste lote |
+  | Hub Atendimento | `/HubAtendimento` | Atendimento | Canais/conversas | Fonte canônica; não criar 3º hub |
+  | Chatbot Atendimento | `/ChatbotAtendimento` | Atendimento | Intents/canais | Overlap com Hub — consolidar sob Nuvem; preservar rota |
+  | Portal Cliente | `/PortalCliente` | Cliente B2B | Portal HTTP | Canônico |
+  | portal (minúsculo) | `/portal` | Alias | Mesmo portal | Manter alias; não duplicar UI |
+  | FinanceiroEtapa4 | *(arquivo órfão, fora de `pages.config`)* | Financeiro | — | **Não registrar rota nova** — extrair/consolidar em `/Financeiro` sob Nuvem |
+
+- **Dependências Nuvem/Codex:** HML login HD Externo (fora deste agente); agregados Dashboard NF-e/Recebimentos; conversão Orçamento→Pedido 4xx/5xx reais; consolidação DashboardCorporativo/Home/Chatbot×Hub; vínculo `cliente_empresa` 3Z.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.125/3.125 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.73s), `git diff --check` PASS.
+- **Próximo recorte:** HML conversão 4xx/5xx; peel/hash `quickAccess` Dashboard se Nuvem autorizar; consolidação visual pós-decisão Nuvem.
+
 ## 05/12/2026 — Recorte 13 PR #601: prova Chrome atalhos Dashboard + timeline entrega parcial + peel erros inline
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex.
