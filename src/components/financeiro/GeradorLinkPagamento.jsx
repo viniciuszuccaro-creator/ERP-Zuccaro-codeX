@@ -100,7 +100,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }
       if (!valor || valor <= 0) {
         await auditLink("bloqueado_valor_invalido", false, { valor });
-        throw new Error("Informe um titulo ou pedido com valor valido.");
+        throw new Error("Informe um título ou pedido com valor válido.");
       }
       const gateway = allowedGateways.has(config.gateway) ? config.gateway : "asaas";
       const validadeDias = Math.min(Math.max(Number(config.validade_dias) || 7, 1), 30);
@@ -127,7 +127,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }));
 
       const link = `https://pag.erp-integra.com.br/${gateway}/${encodeURIComponent(pagamento.id)}`;
-      if (!isSafeUrl(link)) throw new Error("Link de pagamento invalido.");
+      if (!isSafeUrl(link)) throw new Error("Link de pagamento inválido.");
 
       await updateInContext("PagamentoOmnichannel", pagamento.id, withContext({ link_pagamento: link }));
 
@@ -303,7 +303,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
             <div className="space-y-2 text-sm text-slate-600">
               <p>Link expira em {config.validade_dias} dias</p>
               <p>Pagamento sera registrado automaticamente após confirmação</p>
-              <p>Cliente recebera notificacao por e-mail/WhatsApp</p>
+              <p>Cliente receberá notificação por e-mail/WhatsApp</p>
             </div>
 
             {onClose && (

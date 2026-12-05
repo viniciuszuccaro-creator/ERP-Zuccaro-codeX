@@ -187,7 +187,7 @@ export default function AppEntregasMotorista() {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         entregaId: entrega?.id,
       });
-      throw new Error('Contexto ou permissao obrigatoria para acao do motorista.');
+      throw new Error('Contexto ou permissão obrigatória para ação do motorista.');
     }
     const stampedPatch = {
       ...patch,
@@ -303,12 +303,12 @@ export default function AppEntregasMotorista() {
     try {
       if (!contextoValido || !canAgirEntrega) {
         await auditMotorista({ acao: 'Motorista.inicio.bloqueado', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', entregaId: entrega?.id });
-        throw new Error('Contexto ou permissao obrigatoria para iniciar entrega.');
+        throw new Error('Contexto ou permissão obrigatória para iniciar entrega.');
       }
       const patch = buildInicioPatch({ entrega, user, localizacao, motoristas: motoristasCadastro });
       await aplicarPatchEntrega(entrega, patch, '🚚 Entrega iniciada!', 'Motorista.inicio', { keepOpen: true });
     } catch (error) {
-      toast.error(error?.message || 'Nao foi possivel iniciar a entrega');
+      toast.error(error?.message || 'Não foi possível iniciar a entrega');
     }
   };
 
@@ -366,7 +366,7 @@ export default function AppEntregasMotorista() {
     let assinatura = assinaturaBase64;
     try {
       const canvas = document.getElementById('assinatura-canvas');
-      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura invalido.');
+      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura inválido.');
       if (canvas instanceof HTMLCanvasElement) assinatura = canvas.toDataURL('image/png');
     } catch (error) {
       console.error('[Entrega] Falha ao preparar assinatura.', error);
@@ -428,7 +428,7 @@ export default function AppEntregasMotorista() {
         <Card className="w-full max-w-md border-amber-200 bg-amber-50">
           <CardContent className="p-6 space-y-2 text-sm text-amber-950">
             <p className="font-semibold">App Motorista bloqueado</p>
-            <p>Selecione grupo e empresa e garanta permissao de entrega/motorista.</p>
+            <p>Selecione grupo e empresa e garanta permissão de entrega/motorista.</p>
           </CardContent>
         </Card>
       </div>

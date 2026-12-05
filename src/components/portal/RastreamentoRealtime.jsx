@@ -64,7 +64,7 @@ export default function RastreamentoRealtime() {
         refetch();
       });
     } catch (error) {
-      console.error('[RastreamentoRealtime] Falha ao assinar atualizacoes da entrega', error);
+      console.error('[RastreamentoRealtime] Falha ao assinar atualizações da entrega', error);
     }
 
     return () => {

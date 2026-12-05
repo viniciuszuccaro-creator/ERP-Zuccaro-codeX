@@ -38,7 +38,7 @@ export default function DocumentosCliente() {
     queryFn: async () => {
       if (!sessionUser?.id || authLoading || authError) throw new Error('Sessão do portal indisponível.');
       const user = await base44.auth.me();
-      if (user?.id !== sessionUser.id) throw new Error('Sessao do portal alterada.');
+      if (user?.id !== sessionUser.id) throw new Error('Sessão do portal alterada.');
       const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });
       const cliente = resolvePortalClienteVinculado(clientes, user);
       return { user, cliente, clienteId: cliente?.id || null };
@@ -345,7 +345,7 @@ export default function DocumentosCliente() {
                                   if (isSafeHttpUrl(url)) window.open(url, '_blank', 'noopener,noreferrer');
                                   else toast.error('URL da fatura invalida.');
                                 } catch (error) {
-                                  toast.error(error?.message || 'Visualizacao da fatura bloqueada.');
+                                  toast.error(error?.message || 'Visualização da fatura bloqueada.');
                                 }
                               }}
                               className="flex items-center gap-2"

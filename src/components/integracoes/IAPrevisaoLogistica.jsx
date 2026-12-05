@@ -45,7 +45,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar previsao logistica:', error);
+      console.warn('Falha ao auditar previsão logística:', error);
     }
   };
 
@@ -56,13 +56,13 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
 
   const gerarPrevisao = async () => {
     if (!contextoValido) {
-      await auditarPrevisao('Bloqueio sem contexto', 'Tentativa de gerar previsao logistica sem grupo e empresa.');
+      await auditarPrevisao('Bloqueio sem contexto', 'Tentativa de gerar previsão logística sem grupo e empresa.');
       toast({ title: "Contexto obrigatorio", description: "Selecione grupo e empresa antes de executar a IA logística.", variant: "destructive" });
       return;
     }
     if (!podeExecutarIA) {
-      await auditarPrevisao('Bloqueio por permissão', 'Tentativa de gerar previsao logistica sem permissão.');
-      toast({ title: "Permissao negada", description: "Seu perfil não permite executar previsões logísticas com IA.", variant: "destructive" });
+      await auditarPrevisao('Bloqueio por permissão', 'Tentativa de gerar previsão logística sem permissão.');
+      toast({ title: "Permissão negada", description: "Seu perfil não permite executar previsões logísticas com IA.", variant: "destructive" });
       return;
     }
     setAnalisando(true);
@@ -104,7 +104,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
 
       setPrevisao(resultado);
 
-      await auditarPrevisao('Gerar Previsao Logistica', 'Previsao logistica simulada (somente sugestao).', {
+      await auditarPrevisao('Gerar Previsão Logística', 'Previsão logística simulada (somente sugestão).', {
         fonte: resultado.fonte,
         modo: resultado.modo,
         entregas_previstas: resultado.proximo_mes.entregas_previstas,
@@ -119,8 +119,8 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         description: `${resultado.proximo_mes.entregas_previstas} entregas previstas (fonte simulação — não altera operação)`
       });
     } catch (error) {
-      console.warn('Falha tecnica ao gerar previsao logistica:', error);
-      await auditarPrevisao('Erro ao Gerar Previsao Logistica', 'A previsao logistica falhou por erro tecnico.', {
+      console.warn('Falha técnica ao gerar previsão logística:', error);
+      await auditarPrevisao('Erro ao Gerar Previsão Logística', 'A previsão logística falhou por erro técnico.', {
         tipo_erro: error?.name || 'Error'
       });
       toast({
@@ -136,20 +136,20 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
   const aplicarOtimizacao = async (alerta, indice) => {
     if (!contextoValido || !podeExecutarIA) {
       toast({
-        title: !contextoValido ? "Contexto obrigatorio" : "Permissao negada",
+        title: !contextoValido ? "Contexto obrigatorio" : "Permissão negada",
         description: !contextoValido ? "Selecione grupo e empresa antes de aplicar sugestoes." : "Seu perfil não permite aplicar sugestoes logisticas.",
         variant: "destructive"
       });
-      await auditarPrevisao(!contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissão', 'Tentativa de aplicar otimizacao logistica bloqueada.', {
+      await auditarPrevisao(!contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissão', 'Tentativa de aplicar otimização logística bloqueada.', {
         alerta_tipo: alerta?.tipo || 'desconhecido', indice
       });
       return;
     }
-    if (!requireIaHumanConfirm('Registrar esta sugestao simulada como aplicada neste resultado? Nao altera rotas reais.')) {
+    if (!requireIaHumanConfirm('Registrar esta sugestão simulada como aplicada neste resultado? Não altera rotas reais.')) {
       toast({ title: "Cancelado", description: "Sugestao não registrada." });
       return;
     }
-    await auditarPrevisao('Aplicar Otimizacao Logistica', 'Sugestao simulada marcada como aplicada (sem efeito operacional).', {
+    await auditarPrevisao('Aplicar Otimização Logística', 'Sugestao simulada marcada como aplicada (sem efeito operacional).', {
       alerta_tipo: alerta?.tipo || 'desconhecido', indice, fonte: 'simulacao', modo: 'sugestao'
     });
     setOtimizacoesAplicadas((atuais) => new Set(atuais).add(indice));

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 101 (expedição/portal/pagamento pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Separação IA; formulário/config expedição; previsão logística; link pagamento; portal fatura/sessão; motorista.
+- **Roteiro HML curto:** Separação finalizar; scanner código; Gerar previsão logística; link pagamento inválido; portal fatura; app motorista sem permissão.
+- **Próximo:** HML; PedidosTab pt-BR; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 100 (portal/relatórios/chatbot pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

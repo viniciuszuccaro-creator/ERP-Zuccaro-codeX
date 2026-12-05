@@ -81,7 +81,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
       const linkSimulado = `https://pag.erp-integra.com.br/pay/${encodeURIComponent(contaReceber.id)}`;
       if (!isSafeUrl(linkSimulado)) {
-        throw new Error("Link de pagamento invalido.");
+        throw new Error("Link de pagamento inválido.");
       }
 
       const pagamento = await createInContext("PagamentoOmnichannel", withContext({

@@ -97,7 +97,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar configuracao de expedicao", error);
+      console.warn("Falha ao auditar configuração de expedição", error);
     }
   };
 
@@ -122,7 +122,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     mutationFn: async () => {
       if (!contextoValido || !canEditConfig) {
         await auditConfig({ acao: "ConfiguracaoExpedicao.salvar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-        throw new Error("Contexto e permissao sao obrigatorios para salvar configuracoes de expedicao.");
+        throw new Error("Contexto e permissão são obrigatórios para salvar configurações de expedição.");
       }
       const confirmado = window.confirm("Confirma salvar as configurações de expedição para o contexto atual?");
       if (!confirmado) {
@@ -167,7 +167,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     <div className="w-full h-full space-y-6" data-permission="Expedicao.Configuracoes.visualizar" data-context-required="true">
       {(!contextoValido || !canViewConfig) && (
         <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil não tem permissão para visualizar configuracoes de expedicao."}
+          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil não tem permissão para visualizar configurações de expedição."}
         </div>
       )}
       <Tabs defaultValue="transportadora">

@@ -141,7 +141,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   const auditarSeparacaoIA = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = null, registroId = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario",
+        usuario: user?.full_name || user?.email || "Usuário",
         usuario_id: user?.id,
         acao,
         modulo: "Expedicao",
@@ -158,7 +158,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
         data_hora: new Date().toISOString()
       });
     } catch (auditError) {
-      console.warn("Falha ao auditar separacao/conferencia IA:", auditError);
+      console.warn("Falha ao auditar separação/conferência IA:", auditError);
     }
   };
 
@@ -171,21 +171,21 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", item }
         });
-        throw new Error("Contexto e permissao sao obrigatorios para validar por IA.");
+        throw new Error("Contexto e permissão são obrigatórios para validar por IA.");
       }
 
       const resultado = await base44.integrations.Core.InvokeLLM({
-        prompt: `Analise a separacao do item de forma objetiva e segura.
+        prompt: `Analise a separação do item de forma objetiva e segura.
 
 Item Pedido: ${sanitizeText(item.descricao)}
 Quantidade Pedida: ${Number(item.quantidade_pedida || item.quantidade || 0)}
 Quantidade Separada: ${Number(item.quantidade_separada || 0)}
 Peso Esperado: ${Number(item.peso_total_kg || 0)} kg
-Peso Conferido: ${item.peso_conferido == null ? 'nao medido' : Number(item.peso_conferido) + ' kg'}
+Peso Conferido: ${item.peso_conferido == null ? 'não medido' : Number(item.peso_conferido) + ' kg'}
 
-Identifique divergencias e sugira acoes operacionais:
-1. Ha divergencia de quantidade?
-2. Ha divergencia de peso significativa acima de 5%? Se o peso nao foi medido, nao assuma divergencia.
+Identifique divergências e sugira ações operacionais:
+1. Há divergência de quantidade?
+2. Há divergência de peso significativa acima de 5%? Se o peso não foi medido, não assuma divergência.
 3. Existem produtos similares seguros se o item estiver em falta?
 4. Classificacao de risco: Baixo, Medio ou Alto.`,
         response_json_schema: {
@@ -203,7 +203,7 @@ Identifique divergencias e sugira acoes operacionais:
     },
     onSuccess: (resultado, item) => auditarSeparacaoIA({
       acao: "SeparacaoConferenciaIA.validar_item",
-      descricao: "Item validado pela IA durante separacao/conferencia.",
+      descricao: "Item validado pela IA durante separação/conferência.",
       dadosNovos: { item, resultado }
     }),
     onError: (error) => auditarSeparacaoIA({
@@ -223,15 +223,15 @@ Identifique divergencias e sugira acoes operacionais:
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Contexto e permissao sao obrigatorios para otimizar rota.");
+        throw new Error("Contexto e permissão são obrigatórios para otimizar rota.");
       }
 
       return validarRotaPickingIA(await base44.integrations.Core.InvokeLLM({
-        prompt: `Otimize a rota de picking para separacao de ${itens.length} itens.
+        prompt: `Otimize a rota de picking para separação de ${itens.length} itens.
 
 Itens: ${JSON.stringify(itens.map(i => ({
           produto: sanitizeText(i.produto_descricao || i.descricao),
-          localizacao: sanitizeText(i.localizacao || "Nao definida")
+          localizacao: sanitizeText(i.localizacao || "Não definida")
         })))}
 
 Gere uma rota otimizada considerando menor distancia, agrupamento por area/corredor, prioridade operacional e ordem logica de coleta.`,
@@ -254,7 +254,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
             tempo_estimado_min: { type: "number" }
           }
         }
-      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || "Nao definida") })));
+      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || "Não definida") })));
     },
     onSuccess: (resultado) => auditarSeparacaoIA({
       acao: "SeparacaoConferenciaIA.otimizar_rota",
@@ -271,29 +271,29 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
   const finalizarSeparacaoMutation = useMutation({
     mutationFn: async () => {
-      if (!pedido) throw new Error("Pedido não encontrado para separacao.");
+      if (!pedido) throw new Error("Pedido não encontrado para separação.");
       if (!contextoValido) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
-          descricao: "Tentativa de finalizar separacao IA sem contexto grupo/empresa.",
+          descricao: "Tentativa de finalizar separação IA sem contexto grupo/empresa.",
           sucesso: false,
           dadosNovos: { motivo: "contexto_obrigatorio" }
         });
-        throw new Error("Contexto multiempresa obrigatorio para finalizar separacao.");
+        throw new Error("Contexto multiempresa obrigatório para finalizar separação.");
       }
       if (!canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
-          descricao: "Tentativa de finalizar separacao IA sem permissão.",
+          descricao: "Tentativa de finalizar separação IA sem permissão.",
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" }
         });
-        throw new Error("Sem permissão para finalizar separacao/conferencia.");
+        throw new Error("Sem permissão para finalizar separação/conferência.");
       }
-      if (!window.confirm("Confirma finalizar a separacao/conferencia IA deste pedido?")) {
+      if (!window.confirm("Confirma finalizar a separação/conferência IA deste pedido?")) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_cancelado",
-          descricao: "Usuario cancelou a finalizacao da separacao IA.",
+          descricao: "Usuário cancelou a finalização da separação IA.",
           sucesso: false,
           dadosNovos: { motivo: "confirmacao_cancelada" }
         });
@@ -301,10 +301,10 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       }
 
       if (entregasCarregando || (entregas.length > 1 && !entregaAtiva)) {
-        throw new Error("Selecione a entrega para finalizar a conferencia deste pedido.");
+        throw new Error("Selecione a entrega para finalizar a conferência deste pedido.");
       }
       if (entregas.length > 100) {
-        throw new Error("Entregas excedem o limite de consulta; conferencia bloqueada.");
+        throw new Error("Entregas excedem o limite de consulta; conferência bloqueada.");
       }
 
       const anteriores = await filterInContext("SeparacaoConferencia", { pedido_id: pedido.id }, "-created_date", 100);
@@ -362,7 +362,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         status: temDivergencia ? "com_divergencia" : conclusion.statusSeparacao,
         tem_divergencia: temDivergencia,
         divergencias_resumo: temDivergencia
-          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergencia(s) detectada(s).`
+          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergência(s) detectada(s).`
           : "",
         observacoes: sanitizeText(separacao.observacoes),
       };
@@ -373,7 +373,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (decision.reuse) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar.retry",
-          descricao: "Separacao IA reusou registro existente (idempotencia).",
+          descricao: "Separação IA reusou registro existente (idempotência).",
           sucesso: true,
           dadosNovos: { reuse_id: decision.reuse.id },
         });
@@ -395,7 +395,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               data_hora: new Date().toISOString(),
               usuario: user?.full_name || user?.email || "Sistema",
               usuario_id: user?.id,
-              observacao: "Separacao/conferencia IA concluida sem divergencias.",
+              observacao: "Separação/conferência IA concluída sem divergências.",
               _legado_side_effect: _legado_side_effect || SEPARACAO_PEDIDO_LEGADO_SIDE_EFFECT,
             },
           ],
@@ -413,7 +413,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               data_hora: new Date().toISOString(),
               usuario: user?.full_name || user?.email || "Sistema",
               usuario_id: user?.id,
-              observacao: "Separacao/conferencia IA concluida com divergencias.",
+              observacao: "Separação/conferência IA concluída com divergências.",
             },
           ],
         });
@@ -421,7 +421,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.finalizar",
-        descricao: "Separacao/conferencia IA finalizada e pedido atualizado.",
+        descricao: "Separação/conferência IA finalizada e pedido atualizado.",
         dadosAnteriores: existente || pedido,
         dadosNovos: registro,
         registroId: registro.id
@@ -545,24 +545,24 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       } else {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.item_fora_pedido",
-          descricao: "Codigo escaneado nao pertence ao pedido.",
+          descricao: "Código escaneado não pertence ao pedido.",
           sucesso: false,
           dadosNovos: { codigo, produto_id: produto.id }
         });
         toast({
           title: "Item não esta no pedido",
-          description: "Codigo não encontrado neste pedido",
+          description: "Código não encontrado neste pedido",
           variant: "destructive"
         });
       }
     } else {
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.codigo_nao_encontrado",
-        descricao: "Codigo de barras nao localizado em produtos do contexto.",
+        descricao: "Código de barras não localizado em produtos do contexto.",
         sucesso: false,
         dadosNovos: { codigo }
       });
-      toast({ title: "Codigo não encontrado", description: "Produto não cadastrado", variant: "destructive" });
+      toast({ title: "Código não encontrado", description: "Produto não cadastrado", variant: "destructive" });
     }
 
     setCodigoBarras("");
@@ -599,7 +599,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       <div className={containerClass} data-permission="Expedicao.Separacao.editar" data-context-required="true">
         <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4 text-sm text-yellow-800">
-            Selecione um contexto grupo/empresa e confirme permissão para usar separacao e conferencia com IA.
+            Selecione um contexto grupo/empresa e confirme permissão para usar separação e conferência com IA.
           </CardContent>
         </Card>
       </div>
@@ -735,7 +735,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Scan className="w-5 h-5" />
-              Scanner de Codigo de Barras
+              Scanner de Código de Barras
             </CardTitle>
           </CardHeader>
           <CardContent>
