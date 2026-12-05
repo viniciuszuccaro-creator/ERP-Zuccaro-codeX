@@ -101,6 +101,9 @@ export function openCadastroEntityWindow(openWindow, {
     width,
     height,
     uniqueKey,
+    // Reabertura: WindowManager mantém props antigas sem este flag; a barra
+    // de status em Cadastros.jsx leria openTimingKind=primeira para sempre.
+    refreshPropsOnReuse: true,
   };
 
   const openWithLatency = () => {

@@ -1,6 +1,6 @@
 ## Cadastros Gerais — lazy estados (05/12/2026)
 
-- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) tip `17a9f6b8a`: corrigido TS1127 no CI (em-dash/seta em JSDoc de `openCadastroWindow.js`). Tiles/estados/openTiming mantidos. Sem #640/#643/V24/`server/*`. Comercial 360 filtros CPA↔3Z em [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647). Próximo: CI verde #646/#647 + aceite HML. [Handoff](docs/HANDOFF_ATUAL.md).
+- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646): TS1127 (JSDoc unicode) + Bugbot reopen (`refreshPropsOnReuse` no openTiming). Tiles/estados mantidos. Sem #640/#643/V24/`server/*`. Comercial 360 filtros CPA↔3Z em [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647). Próximo: CI verde #646/#647 + aceite HML. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 

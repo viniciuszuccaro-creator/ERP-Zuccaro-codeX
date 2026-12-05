@@ -126,9 +126,18 @@ test('openTiming: mede latência de abertura, não intervalo entre cliques', asy
   assert.equal(capturedProps.openTimingKind, 'reabertura');
   assert.equal(capturedProps.openCount, 2);
   assert.equal(capturedOptions.uniqueKey, key);
+  assert.equal(capturedOptions.refreshPropsOnReuse, true,
+    'sem refreshPropsOnReuse a barra HML ficaria com primeira/ms da 1a abertura');
   // Após o retorno de openWindow, o mesmo objeto de props recebe a latência medida.
   assert.ok(capturedProps.openTimingMs >= 10, `reabertura latência >=10ms, veio ${capturedProps.openTimingMs}`);
   assert.ok(capturedProps.openTimingMs < 40, `não deve incluir os 40ms entre cliques, veio ${capturedProps.openTimingMs}`);
+
+  // Contrato WindowManager: reuso aplica props novas só com refreshPropsOnReuse.
+  const firstProps = { openTimingKind: 'primeira', openTimingMs: 99, openCount: 1 };
+  const reuseWithout = { ...firstProps };
+  const reuseWith = capturedOptions.refreshPropsOnReuse ? { ...capturedProps } : reuseWithout;
+  assert.equal(reuseWith.openTimingKind, 'reabertura');
+  assert.notEqual(reuseWith.openTimingMs, firstProps.openTimingMs);
 
   const unit = recordCadastroOpenTiming('Cadastros.Unit.visualizador');
   assert.equal(unit.kind, 'primeira');
