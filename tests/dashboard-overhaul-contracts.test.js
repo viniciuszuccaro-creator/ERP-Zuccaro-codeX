@@ -810,6 +810,7 @@ test("Comercial 360 resolvePedidoFluxoSummary diferencia Revenda vs Produção, 
   // Etapa atual permanece Produção; próxima ação oficial aponta para revisar Pedido.
   assert.equal(prodSummary.etapaAtual.key, "producao");
   assert.equal(prodSummary.proximaAcao.stageKey, "pedido");
+  assert.equal(prodSummary.proximaAcao.mode, "revisar_documento");
   assert.equal(prodSummary.proximaAcao.allowed, true);
   assert.match(prodSummary.proximaAcao.label, /Revisar Pedido/);
   assert.equal(matchesCentralPeriodFilter({ data_pedido: "2026-11-01" }, "todos"), true);

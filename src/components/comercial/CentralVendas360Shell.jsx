@@ -177,6 +177,14 @@ export default function CentralVendas360Shell({
   const [clientePanelOpen, setClientePanelOpen] = useState(true);
   const [selected, setSelected] = useState(null);
   const [selectedClienteId, setSelectedClienteId] = useState(null);
+  /** Nonce + id para PedidoCanonicoPanel/OrcamentosTab abrirem o detalhe (Revisar documento). */
+  const [reviewDocumentId, setReviewDocumentId] = useState(null);
+  const [reviewRequestId, setReviewRequestId] = useState(0);
+  const requestReviewDocument = useCallback((doc) => {
+    if (!doc?.id) return;
+    setReviewDocumentId(doc.id);
+    setReviewRequestId((n) => n + 1);
+  }, []);
   /** Epoch da seleção na Central: troca de situação invalida GET tardio do painel desmontado. */
   const selectionEpochRef = useRef(0);
   const [selectionEpoch, setSelectionEpoch] = useState(0);
@@ -249,6 +257,7 @@ export default function CentralVendas360Shell({
     setSelectionEpoch(nextEpoch);
     setSelected(null);
     setSelectedClienteId(null);
+    setReviewDocumentId(null);
   }, [groupId, empresaId, actorId, sessionIdentity]);
 
   const openHub = () => {
@@ -315,6 +324,8 @@ export default function CentralVendas360Shell({
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
+            initialSelectedId={reviewDocumentId}
+            reopenRequestId={reviewRequestId}
           />
         ) : (
           <PedidoCanonicoPanel
@@ -337,6 +348,8 @@ export default function CentralVendas360Shell({
             selectionEpoch={selectionEpoch}
             onCentralSelect={onSelectDocument}
             selectedCentralId={selectionForView?.id || null}
+            initialSelectedId={reviewDocumentId}
+            reopenRequestId={reviewRequestId}
           />
         )}
       </Suspense>
@@ -350,6 +363,7 @@ export default function CentralVendas360Shell({
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
           onNavigate={onNavigate}
+          onReviewDocument={requestReviewDocument}
           compact
         />
       )}
