@@ -11,7 +11,9 @@ comprovado. Codex conduz integração e publicação; Cursor trabalha na interfa
 em sua branch, para integração.
 
 Quando o usuário pedir `CONTINUE` no ERP, siga o procedimento de
-[retomada do projeto](.agents/skills/erp-continue/SKILL.md).
+[retomada do projeto](.agents/skills/erp-continue/SKILL.md) dentro do escopo
+vigente. Use as skills externas como apoio técnico sob as regras deste arquivo
+e os contratos do projeto.
 
 A operação em quatro frentes está definida em
 [Operação coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).

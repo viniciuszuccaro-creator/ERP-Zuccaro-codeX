@@ -1,14 +1,14 @@
 ---
 name: erp-continue
-description: "Retoma e executa o trabalho pendente do ERP Zuccaro a partir do último checkpoint comprovado. Use quando o usuário disser CONTINUE, continue, continuar, retome ou pedir explicitamente para usar erp-continue no ERP."
+description: "Retoma a tarefa vigente do ERP Zuccaro pelo último progresso comprovado. Use quando o usuário pedir para continuar, retomar ou enviar CONTINUE no contexto do ERP."
 ---
 
 # Continuar o ERP Zuccaro
 
-1. Leia `AGENTS.md`, o topo de `STATUS_DO_PROJETO.md` e `docs/HANDOFF_ATUAL.md`. Consulte a seção aplicável de `PLANO_GO_LIVE.md`. Preserve o objetivo e as restrições mais recentes do usuário. Confira a branch, o SHA, o trabalho local pendente e a evidência mais recente antes de repetir uma ação.
-2. Retome o primeiro passo executável da frente ativa. Use a prioridade e o responsável da fila oficial. Em caso de bloqueio, registre o insumo faltante e avance para a próxima frente independente dentro do seu papel. Preserve trabalho de terceiros e um responsável por operação.
-3. Execute o passo, valide a saída no ambiente correto e registre evidência. Para o legado, diferencie arquivo recebido, extração, conciliação, prévia, carga em HML e aceite com login. Preserve códigos de origem e dados privados fora do GitHub. Para versões, diferencie CI, pacote, SHA servido e aceite. Siga os controles de escrita, acesso e publicação vigentes. A VPS final depende do aceite em HML.
-4. Continue com as etapas liberadas na mesma sessão. Use as skills pertinentes ao trabalho da vez. Preserve a divisão de responsabilidades: Nuvem integra e prepara a versão, HD Externo opera dados e VPS, Cursor implementa e valida a interface conforme os contratos acordados.
-5. Ao concluir uma rodada, registre o que foi executado, quem é o responsável, SHA ou versão, evidência verificável, bloqueio e próximo passo na fila existente. Se houver uma operação já iniciada, confira o resultado antes de encerrar. Pare quando concluir o objetivo, faltar uma dependência concreta em todas as frentes autorizadas ou o usuário pedir pausa.
+1. Identifique o pedido vigente e o papel desta sessão. Aplique `AGENTS.md` e a seção vigente do plano de go-live. Use STATUS, HANDOFF e a PR pertinente como evidência de progresso e de reservas. Uma retomada preserva o escopo e as autorizações existentes.
+2. Retome o primeiro passo executável do lote atribuído. Confira branch, HEAD, alterações locais e últimas evidências quando pertinentes. Preserve as reservas e siga a prioridade da fila. Se o lote bloquear, informe a dependência e avance apenas para uma tarefa independente já autorizada e atribuída. O coordenador distribui novos lotes.
+3. Execute e valide no ambiente autorizado. Em coordenação somente leitura, confira as evidências e publique orientação apenas quando o pedido autorizar o canal e houver novidade que exija ação. Em trabalho de dados, diferencie transferência, extração, prévia, carga e aceite. Em publicação, diferencie CI, pacote, SHA servido e aceite. Use o procedimento vigente para HML, VPS final, cargas, migrações e permissões. Preserve dados privados fora do GitHub.
+4. Devolva responsável, SHA ou versão, evidência, bloqueio e próximo passo. O coordenador consolida STATUS/HANDOFF e opera Git no checkout compartilhado. Cada executor devolve sua entrega e segue o fluxo Git da sua área isolada quando atribuída.
+5. Prossiga com as etapas autorizadas na sessão sem depender de outro CONTINUE. Encerre com um ponto de retomada quando concluir, houver pausa, limite real de execução ou faltar dependência para todo o trabalho atribuído. Confira o resultado de operações iniciadas sempre que o ambiente permitir.
 
-Trate CONTINUE como retomada do objetivo vigente dentro das autorizações existentes. Resuma o avanço comprovado e o que ficou pendente. Em verificações de coordenação, encaminhe somente mudanças comprovadas pelo canal autorizado e evite instruções duplicadas.
+Use as demais skills como apoio técnico, dentro das regras do ERP e dos contratos vigentes.
