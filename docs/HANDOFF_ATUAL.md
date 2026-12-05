@@ -1,3 +1,8 @@
+## Comercial 360 — jornada sintética até quitação (05/12/2026)
+
+- Nuvem, checkout `acb0e13b`: caso focado de [composição persistida](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/acb0e13b/server/tests/comercial-expedicao-composicao.test.ts) passou 1/1 em PostgreSQL 16 descartável, loopback e papel restrito. Cliente, orçamento, pedido, expedição com entrega parcial, faturamento de teste e baixa parcial/final. Faturamento reexecutado sem duplicidade, falha de auditoria reverteu a operação e o outro contexto de Empresa foi recusado. Reenvio da baixa retornou replay e a releitura HTTP mostrou saldo `0.00` por parcela. O contêiner foi encerrado.
+- HD Externo: os testes com login da conversão 3Z e da entrega parcial nos pacotes exatos seguem pendentes dos recibos no D:. A prova trata dados sintéticos e backend local. Nenhuma emissão, cobrança ou publicação em HML.
+
 ## Clientes — clone combinado de abertura e endereço cadastral (05/12/2026)
 
 - Nuvem: compôs a #640 (`98985bc2`) e a #643 (`e7d3e025`) sobre `b41d710e`, sem conflitos, na branch `codex/clientes-clone-composicao-20261205`, SHA `acb0e13b`. Os 47 testes locais passaram, incluindo sessão, abertura no Chrome, consulta cadastral montada e preservação dos contratos anteriores.
