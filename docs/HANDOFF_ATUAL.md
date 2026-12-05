@@ -1,6 +1,6 @@
 ## Pacote HML — detecção de mudanças no push inteiro (05/12/2026)
 
-- Nuvem: PR #645 pronta para revisão em `fb04386b`. [CI da PR](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47524555841) e Bugbot aprovados. Revisão de segurança e roteador do Cursor retornaram `failed_precondition` ao iniciar. A API GitHub recusou a reexecução dos dois checks com 403, sem permissão da integração. Próximo: retomar a revisão pelo Cursor antes de integrar.
+- Nuvem: PR #645 pronta para revisão em `fb04386b`. [CI da PR](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47524555841), [CI do push no mesmo SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47524550053) e Bugbot aprovados. Revisão de segurança e roteador do Cursor retornaram `failed_precondition` ao iniciar. A API GitHub recusou a reexecução dos dois checks com 403, sem permissão da integração. Próximo: retomar a revisão pelo Cursor antes de integrar.
 
 - Nuvem: a segunda tentativa de `ec2863f8` também foi cancelada pelo grupo de concorrência antes de empacotar. O único artefato publicado é A1. `ec2863f8` é prova do workflow: o empacotador oficial depende do trailer `HML-Fornecedor-Read: required` no próprio SHA, ausente nesse commit, e as correções #640/#643 seguem no clone `acb0e13b`. Próximo: concluir a [PR #645](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/645) e, após o recibo autenticado de Clientes, compor a candidata com o marcador, conferir CI, manifesto e hash.
 
