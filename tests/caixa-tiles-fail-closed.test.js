@@ -21,6 +21,14 @@ describe('CaixaCentralLiquidacao — tiles sensíveis fail-closed', () => {
     assert.match(caixaSrc, /bloqueado_permissoes_carregando/);
   });
 
+  it('aceita grants canônicos contas_receber/contas_pagar (não só ContaReceber)', () => {
+    assert.match(caixaSrc, /contas_receber/);
+    assert.match(caixaSrc, /contas_pagar/);
+    assert.match(caixaSrc, /Contas a Receber/);
+    assert.match(caixaSrc, /Contas a Pagar/);
+    assert.match(caixaSrc, /hasTituloGrant/);
+  });
+
   it('preserva Liquidacao em Lote e bloqueio de contexto', () => {
     assert.match(caixaSrc, /Liquidacao em Lote/);
     assert.match(caixaSrc, /data-action=["']caixa-contexto-bloqueado["']/);

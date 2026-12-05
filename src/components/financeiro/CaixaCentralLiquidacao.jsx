@@ -52,12 +52,16 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
     || hasPermission("Financeiro", null, "visualizar")
     || hasPermission("Financeiro", null, "ver")
   );
+  // Seções canônicas do perfil: contas_receber / contas_pagar (rbacPerfilConfig).
+  // ContaReceber/ContaPagar e "Contas a *" cobrem legado/HTTP; ContaReceber sozinho não aliasa.
+  const tituloReceberSections = ["contas_receber", "Contas a Receber", "ContaReceber"];
+  const tituloPagarSections = ["contas_pagar", "Contas a Pagar", "ContaPagar"];
+  const hasTituloGrant = (sections, actions) =>
+    sections.some((section) => actions.some((action) => hasPermission("Financeiro", section, action)));
   const canOpenSensitive = !permissionsLoading && (
     canCreate("Financeiro", "Caixa")
-    || hasPermission("Financeiro", "ContaReceber", "receber")
-    || hasPermission("Financeiro", "ContaReceber", "baixar")
-    || hasPermission("Financeiro", "ContaPagar", "pagar")
-    || hasPermission("Financeiro", "ContaPagar", "baixar")
+    || hasTituloGrant(tituloReceberSections, ["receber", "baixar", "liquidar"])
+    || hasTituloGrant(tituloPagarSections, ["pagar", "baixar", "liquidar"])
   );
   const bloqueado = permissionsLoading || !contextoValido || !empresaId || !canViewCaixa;
 
