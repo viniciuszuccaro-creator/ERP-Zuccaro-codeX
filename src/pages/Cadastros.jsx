@@ -590,7 +590,9 @@ export default function Cadastros() {
                 <button
                   type="button"
                   onClick={() => handleSearchChange("")}
-                  className="text-sky-700 hover:underline font-medium"
+                  className="text-sky-700 hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-sm"
+                  aria-label="Limpar busca universal de Cadastros"
+                  data-action="cadastros-limpar-busca"
                 >
                   Limpar busca (Esc)
                 </button>
@@ -608,7 +610,15 @@ export default function Cadastros() {
                 <p className="text-xs text-slate-500">
                   Tente buscar por Clientes, Produtos, Bancos, Motoristas, Empresas ou NF-e.
                 </p>
-                <Button type="button" variant="outline" size="sm" className="mt-1 h-8 text-xs" onClick={() => handleSearchChange("")}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-1 h-8 text-xs"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Limpar busca universal de Cadastros"
+                  data-action="cadastros-limpar-busca-vazia"
+                >
                   Limpar busca
                 </Button>
               </CardContent>

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 29 (limpar busca + empty Pagar + títulos)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Cadastros limpar busca acessível; Contas a Pagar empty status; PedidoTitulosHttp busy/labels/tabela.
+- **Roteiro HML curto:** busca Cadastros → Limpar; Contas a Pagar lista vazia anunciada; detalhe pedido → Consultar títulos com Carregando….
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 28 (SearchInput + LaunchpadCard a11y)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

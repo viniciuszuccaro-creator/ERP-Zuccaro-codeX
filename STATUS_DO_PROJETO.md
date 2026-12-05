@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 29 PR #601: limpar busca Cadastros + empty Pagar + títulos a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cadastros:** botões Limpar busca com aria-label/`data-action` + focus-visible.
+- **Financeiro:** TabelaPagar lista vazia com `role=status`.
+- **Comercial 360:** PedidoTitulosHttp com `aria-busy`, `Carregando títulos…`, labels htmlFor e tabela `scope=col`.
+- **Provas:** `tests/cadastros-pagar-titulos-a11y.test.js` + regressões PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 28 PR #601: SearchInput tipado + LaunchpadCard aria-label
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -204,34 +204,36 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
             ? 'indisponivel'
             : 'pronto';
 
-  return <section className="space-y-3 border-b pb-4" aria-label="Títulos do pedido" data-titulos-estado={sectionEstado}>
+  return <section className="space-y-3 border-b pb-4" aria-label="Títulos do pedido" data-titulos-estado={sectionEstado} aria-busy={busy ? 'true' : undefined}>
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="mr-auto font-semibold">Títulos do pedido</h3>
-      {canView && <Button type="button" variant="outline" disabled={busy} onClick={() => run((api, options) => api.titulos(pedido.id, options), applyTitulosRows, { clearRowsOnError: true })}>Consultar títulos</Button>}
-      {canBill && !rows?.length && <Button type="button" variant="outline" disabled={busy} onClick={loadCatalog}>Selecionar vínculos</Button>}
+      <h3 className="mr-auto font-semibold" id="pedido-titulos-heading">Títulos do pedido</h3>
+      {canView && <Button type="button" variant="outline" disabled={busy} aria-busy={busy ? 'true' : undefined} data-action="pedido-consultar-titulos" onClick={() => run((api, options) => api.titulos(pedido.id, options), applyTitulosRows, { clearRowsOnError: true })}>Consultar títulos</Button>}
+      {canBill && !rows?.length && <Button type="button" variant="outline" disabled={busy} aria-busy={busy ? 'true' : undefined} data-action="pedido-titulos-vincular" onClick={loadCatalog}>Selecionar vínculos</Button>}
     </div>
+    {busy ? <p className="text-xs text-slate-500" role="status" aria-live="polite" data-testid="pedido-titulos-carregando">Carregando títulos…</p> : null}
     {canBill && catalog && !rows?.length && <div className="flex flex-wrap items-end gap-2">
       {[['centro_custo_id', 'Centro de custo'], ['plano_contas_id', 'Plano de contas']].map(([key, label], index) =>
-        <label key={key} className="grid gap-1 text-sm">{label}
-          <select className="rounded border p-2" value={vinculos[key]} disabled={busy} onChange={e => setVinculos({ ...vinculos, [key]: e.target.value })}>
-            <option value="">Selecione</option>
+        <div key={key} className="grid gap-1 text-sm">
+          <label htmlFor={`pedido-titulo-${key}`}>{label}</label>
+          <select id={`pedido-titulo-${key}`} className="rounded border p-2" value={vinculos[key]} disabled={busy} aria-label={label} onChange={e => setVinculos({ ...vinculos, [key]: e.target.value })}>
+            <option value="">Selecione…</option>
             {catalog[index].map(row => <option key={row.id} value={row.id}>{row.descricao || row.nome || row.codigo}</option>)}
           </select>
-        </label>)}
-      <Button type="button" disabled={busy || !vinculos.centro_custo_id || !vinculos.plano_contas_id}
+        </div>)}
+      <Button type="button" disabled={busy || !vinculos.centro_custo_id || !vinculos.plano_contas_id} aria-busy={busy ? 'true' : undefined} data-action="pedido-gerar-titulos"
         onClick={() => run((api, options) => api.faturar(pedido.id, vinculos, options), result => applyTitulosRows(result.titulos))}>Gerar títulos</Button>
     </div>}
     {canView && rows && (rows.length ? <div className="space-y-2 overflow-x-auto">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-sm" aria-labelledby="pedido-titulos-heading">
         <thead>
           <tr className="border-b text-xs text-slate-600">
-            <th className="py-1.5 pr-2">Parcela</th>
-            <th className="py-1.5 pr-2">Modalidade</th>
-            <th className="py-1.5 pr-2">Situação</th>
-            <th className="py-1.5 pr-2">Vencimento</th>
-            <th className="py-1.5 pr-2">Valor original</th>
-            <th className="py-1.5 pr-2">Valor recebido</th>
-            <th className="py-1.5">Saldo</th>
+            <th className="py-1.5 pr-2" scope="col">Parcela</th>
+            <th className="py-1.5 pr-2" scope="col">Modalidade</th>
+            <th className="py-1.5 pr-2" scope="col">Situação</th>
+            <th className="py-1.5 pr-2" scope="col">Vencimento</th>
+            <th className="py-1.5 pr-2" scope="col">Valor original</th>
+            <th className="py-1.5 pr-2" scope="col">Valor recebido</th>
+            <th className="py-1.5" scope="col">Saldo</th>
           </tr>
         </thead>
         <tbody>{titulosSummaries.map(({ row, summary }) => (
@@ -269,15 +271,21 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       )}
     </div>)}
     {canView && canPay && rows?.some(hasOpenOfficialSaldo) && <div className="flex flex-wrap items-end gap-2">
-      <label className="grid gap-1 text-sm">Parcela<select className="rounded border p-2" disabled={busy} value={payment.parcela}
-        onChange={e => setPayment({ ...payment, parcela: e.target.value })}>
-        <option value="">Selecione</option>
-        {rows.filter(hasOpenOfficialSaldo).map(row => <option key={`${row.pedido_id || pedido.id}-${row.parcela}`} value={row.parcela}>{row.parcela}</option>)}
-      </select></label>
-      <label className="grid gap-1 text-sm">Valor recebido<Input inputMode="decimal" disabled={busy} value={payment.valor}
-        onChange={e => setPayment({ ...payment, valor: e.target.value })} /></label>
-      <Button type="button" disabled={busy || !payment.parcela || !payment.valor} onClick={settle}>Registrar baixa</Button>
+      <div className="grid gap-1 text-sm">
+        <label htmlFor="pedido-titulo-baixa-parcela">Parcela</label>
+        <select id="pedido-titulo-baixa-parcela" className="rounded border p-2" disabled={busy} value={payment.parcela} aria-label="Parcela para baixa"
+          onChange={e => setPayment({ ...payment, parcela: e.target.value })}>
+          <option value="">Selecione…</option>
+          {rows.filter(hasOpenOfficialSaldo).map(row => <option key={`${row.pedido_id || pedido.id}-${row.parcela}`} value={row.parcela}>{row.parcela}</option>)}
+        </select>
+      </div>
+      <div className="grid gap-1 text-sm">
+        <label htmlFor="pedido-titulo-baixa-valor">Valor recebido</label>
+        <Input id="pedido-titulo-baixa-valor" type="text" inputMode="decimal" autoComplete="off" spellCheck={false} disabled={busy} value={payment.valor} aria-label="Valor recebido na baixa"
+          onChange={e => setPayment({ ...payment, valor: e.target.value })} />
+      </div>
+      <Button type="button" disabled={busy || !payment.parcela || !payment.valor} aria-busy={busy ? 'true' : undefined} data-action="pedido-registrar-baixa" onClick={settle}>Registrar baixa</Button>
     </div>}
-    {message && <p role="alert">{message}</p>}
+    {message && <p role="alert" aria-live="assertive">{message}</p>}
   </section>;
 }
