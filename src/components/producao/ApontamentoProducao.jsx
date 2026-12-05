@@ -409,7 +409,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             <div>
               <Label htmlFor="apontamentoproduca-quantidade-produzida">Quantidade Produzida *</Label>
               <Input id="apontamentoproduca-quantidade-produzida"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formApontamento.quantidade_produzida}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_produzida: parseInt(e.target.value) || 0 })}
                 required
@@ -419,7 +419,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             <div>
               <Label htmlFor="apontamentoproduca-peso-produzido-kg">Peso Produzido (kg) *</Label>
               <Input id="apontamentoproduca-peso-produzido-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formApontamento.peso_produzido_kg}
                 onChange={(e) => setFormApontamento({ ...formApontamento, peso_produzido_kg: parseFloat(e.target.value) || 0 })}
@@ -430,7 +430,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             <div>
               <Label htmlFor="apontamentoproduca-quantidade-refugada">Quantidade Refugada</Label>
               <Input id="apontamentoproduca-quantidade-refugada"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formApontamento.quantidade_refugada}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_refugada: parseInt(e.target.value) || 0 })}
               />
@@ -439,7 +439,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             <div>
               <Label htmlFor="apontamentoproduca-peso-refugado-kg">Peso Refugado (kg)</Label>
               <Input id="apontamentoproduca-peso-refugado-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formApontamento.peso_refugado_kg}
                 onChange={(e) => setFormApontamento({ ...formApontamento, peso_refugado_kg: parseFloat(e.target.value) || 0 })}
@@ -470,7 +470,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             <div>
               <Label htmlFor="apontamentoproduca-tempo-em-minutos">Tempo em Minutos</Label>
               <Input id="apontamentoproduca-tempo-em-minutos"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formApontamento.tempo_minutos}
                 onChange={(e) => setFormApontamento({ ...formApontamento, tempo_minutos: parseInt(e.target.value) || 0 })}
               />

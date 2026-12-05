@@ -358,7 +358,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-aliquota" className="text-xs">Alíquota (%)</Label>
                       <Input id="tabelafiscal-aliquota"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_aliquota}
                         onChange={(e) => setFormData({ ...formData, icms_aliquota: parseFloat(e.target.value) || 0 })}
@@ -370,7 +370,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-reducao-base" className="text-xs">Redução Base (%)</Label>
                       <Input id="tabelafiscal-reducao-base"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_reducao_base}
                         onChange={(e) => setFormData({ ...formData, icms_reducao_base: parseFloat(e.target.value) || 0 })}
@@ -379,7 +379,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-mva-st" className="text-xs">MVA ST (%)</Label>
                       <Input id="tabelafiscal-mva-st"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_st_mva}
                         onChange={(e) => setFormData({ ...formData, icms_st_mva: parseFloat(e.target.value) || 0 })}
@@ -406,7 +406,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-aliquota-2" className="text-xs">Alíquota (%)</Label>
                       <Input id="tabelafiscal-aliquota-2"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.pis_aliquota}
                         onChange={(e) => setFormData({ ...formData, pis_aliquota: parseFloat(e.target.value) || 0 })}
@@ -431,7 +431,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-aliquota-3" className="text-xs">Alíquota (%)</Label>
                       <Input id="tabelafiscal-aliquota-3"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.cofins_aliquota}
                         onChange={(e) => setFormData({ ...formData, cofins_aliquota: parseFloat(e.target.value) || 0 })}
@@ -458,7 +458,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-aliquota-4" className="text-xs">Alíquota (%)</Label>
                       <Input id="tabelafiscal-aliquota-4"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.ipi_aliquota}
                         onChange={(e) => setFormData({ ...formData, ipi_aliquota: parseFloat(e.target.value) || 0 })}
@@ -475,7 +475,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-fcp" className="text-xs">FCP (%)</Label>
                       <Input id="tabelafiscal-fcp"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.fcp_aliquota}
                         onChange={(e) => setFormData({ ...formData, fcp_aliquota: parseFloat(e.target.value) || 0 })}
@@ -484,7 +484,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-difal" className="text-xs">DIFAL (%)</Label>
                       <Input id="tabelafiscal-difal"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.diferencial_aliquota}
                         onChange={(e) => setFormData({ ...formData, diferencial_aliquota: parseFloat(e.target.value) || 0 })}
@@ -544,7 +544,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <div>
                       <Label htmlFor="tabelafiscal-prioridade" className="text-xs">Prioridade</Label>
                       <Input id="tabelafiscal-prioridade"
-                        type="number"
+                        type="number" inputMode="numeric"
                         value={formData.prioridade}
                         onChange={(e) => setFormData({ ...formData, prioridade: parseInt(e.target.value) || 100 })}
                       />

@@ -154,7 +154,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
       <div>
         <Label htmlFor="representante-comissao-padrao">Comissao Padrao (%)</Label>
         <Input id="representante-comissao-padrao"
-          type="number"
+          type="number" inputMode="decimal"
           step="0.01"
           value={formData.comissao_percentual}
           onChange={(e) => setFormData({...formData, comissao_percentual: parseFloat(e.target.value)})}

@@ -10,7 +10,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-valor-produtos">Valor Produtos</Label>
           <Input id="tributos-valor-produtos"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_produtos}
             onChange={(e) => setFormData({ ...formData, valor_produtos: parseFloat(e.target.value) || 0 })}
@@ -20,7 +20,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-valor-servicos">Valor Serviços</Label>
           <Input id="tributos-valor-servicos"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_servicos}
             onChange={(e) => setFormData({ ...formData, valor_servicos: parseFloat(e.target.value) || 0 })}
@@ -30,7 +30,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-desconto">Desconto</Label>
           <Input id="tributos-desconto"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_desconto}
             onChange={(e) => setFormData({ ...formData, valor_desconto: parseFloat(e.target.value) || 0 })}
@@ -40,7 +40,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-frete">Frete</Label>
           <Input id="tributos-frete"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_frete}
             onChange={(e) => setFormData({ ...formData, valor_frete: parseFloat(e.target.value) || 0 })}
@@ -50,7 +50,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-seguro">Seguro</Label>
           <Input id="tributos-seguro"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_seguro}
             onChange={(e) => setFormData({ ...formData, valor_seguro: parseFloat(e.target.value) || 0 })}
@@ -60,7 +60,7 @@ export default function TributosTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="tributos-outras-despesas">Outras Despesas</Label>
           <Input id="tributos-outras-despesas"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.outras_despesas}
             onChange={(e) => setFormData({ ...formData, outras_despesas: parseFloat(e.target.value) || 0 })}

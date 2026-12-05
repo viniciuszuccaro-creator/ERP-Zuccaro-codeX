@@ -173,7 +173,7 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
           <Label htmlFor="orcamento_mensal">Orçamento Mensal (R$)</Label>
           <Input
             id="orcamento_mensal"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.orcamento_mensal}
             onChange={(e) => setFormData({ ...formData, orcamento_mensal: e.target.value })}

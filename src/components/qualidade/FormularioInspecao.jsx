@@ -121,7 +121,7 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             <div>
               <Label htmlFor="formularioinspecao-peso-verificado-kg">Peso Verificado (kg)</Label>
               <Input id="formularioinspecao-peso-verificado-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.peso_verificado}
                 onChange={(e) => setFormData({ ...formData, peso_verificado: parseFloat(e.target.value) || 0 })}

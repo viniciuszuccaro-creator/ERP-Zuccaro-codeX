@@ -268,7 +268,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 <div>
                   <Label htmlFor="itensrevenda-quantidade" className="text-xs">Quantidade</Label>
                   <Input id="itensrevenda-quantidade"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     value={quantidade}
@@ -302,7 +302,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 <div>
                   <Label htmlFor="itensrevenda-desconto" className="text-xs">Desconto (%)</Label>
                   <Input id="itensrevenda-desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     step="0.1"

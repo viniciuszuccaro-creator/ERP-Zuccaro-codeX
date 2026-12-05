@@ -161,7 +161,7 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             <div>
               <Label htmlFor="oportunidade-valor-estimado-r">Valor Estimado (R$)</Label>
               <Input id="oportunidade-valor-estimado-r"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.valor_estimado}
                 onChange={(e) => setFormData({ ...formData, valor_estimado: parseFloat(e.target.value) || 0 })}
@@ -171,7 +171,7 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             <div>
               <Label htmlFor="oportunidade-probabilidade">Probabilidade (%)</Label>
               <Input id="oportunidade-probabilidade"
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 max="100"
                 value={formData.probabilidade}

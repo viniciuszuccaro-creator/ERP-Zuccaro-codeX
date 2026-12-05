@@ -180,7 +180,7 @@ export default function ServicoForm({
         <div>
           <Label htmlFor="servico-preco-do-servico">Preço do Serviço *</Label>
           <Input id="servico-preco-do-servico"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.preco_servico}
             onChange={(e) => setFormData({ ...formData, preco_servico: parseFloat(e.target.value) || 0 })}

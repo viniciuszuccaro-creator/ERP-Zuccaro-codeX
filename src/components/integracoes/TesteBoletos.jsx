@@ -199,7 +199,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
               <Label htmlFor="valor_teste">Valor do Teste (R$)</Label>
               <Input
                 id="valor_teste"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={valorTeste}
                 onChange={(e) => setValorTeste(e.target.value)}

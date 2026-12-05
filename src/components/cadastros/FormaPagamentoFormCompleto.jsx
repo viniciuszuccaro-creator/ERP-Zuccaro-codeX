@@ -250,7 +250,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <div>
               <Label htmlFor="apagamento-ordem-exibicao">Ordem Exibição</Label>
               <Input id="apagamento-ordem-exibicao"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.ordem_exibicao}
                 onChange={(e) => setFormData({...formData, ordem_exibicao: parseInt(e.target.value) || 0})}
               />
@@ -286,7 +286,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     <Label className="text-xs">% Desconto Padrão</Label>
                     <div className="flex items-center gap-2 mt-1">
                       <Input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.1"
                         min="0"
                         max="100"
@@ -314,7 +314,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     <Label className="text-xs">% Acréscimo Padrão (Taxa)</Label>
                     <div className="flex items-center gap-2 mt-1">
                       <Input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.1"
                         min="0"
                         max="100"
@@ -332,7 +332,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
           <div>
             <Label htmlFor="apagamento-prazo-de-compensacao-dias">Prazo de Compensação (dias)</Label>
             <Input id="apagamento-prazo-de-compensacao-dias"
-              type="number"
+              type="number" inputMode="numeric"
               min="0"
               value={formData.prazo_compensacao_dias}
               onChange={(e) => setFormData({...formData, prazo_compensacao_dias: parseInt(e.target.value) || 0})}
@@ -369,7 +369,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                 <div>
                   <Label htmlFor="apagamento-maximo-de-parcelas">Máximo de Parcelas</Label>
                   <Input id="apagamento-maximo-de-parcelas"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="2"
                     max="36"
                     value={formData.maximo_parcelas}
@@ -382,7 +382,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     <div>
                       <Label htmlFor="apagamento-intervalo-dias-generico">Intervalo (dias) - Genérico</Label>
                       <Input id="apagamento-intervalo-dias-generico"
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="7"
                         max="90"
                         value={formData.intervalo_parcelas_dias}
@@ -393,7 +393,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     <div>
                       <Label htmlFor="apagamento-taxa-por-parcela-generica">Taxa por Parcela (%) - Genérica</Label>
                       <Input id="apagamento-taxa-por-parcela-generica"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         min="0"
                         max="10"
@@ -449,7 +449,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                                 <div>
                                   <Label htmlFor="apagamento-dias-ate-vencimento" className="text-xs">Dias até vencimento</Label>
                                   <Input id="apagamento-dias-ate-vencimento"
-                                    type="number"
+                                    type="number" inputMode="numeric"
                                     min="0"
                                     max="365"
                                     value={parcela.dias_vencimento}
@@ -467,7 +467,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                                 <div>
                                   <Label htmlFor="apagamento-taxa-desta-parcela" className="text-xs">Taxa desta parcela (%)</Label>
                                   <Input id="apagamento-taxa-desta-parcela"
-                                    type="number"
+                                    type="number" inputMode="decimal"
                                     step="0.01"
                                     min="0"
                                     max="20"

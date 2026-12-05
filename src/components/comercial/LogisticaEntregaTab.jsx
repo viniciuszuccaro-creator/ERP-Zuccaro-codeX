@@ -307,7 +307,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
             <div>
               <Label htmlFor="logisticaentrega-valor-do-frete">Valor do Frete</Label>
-              <Input id="logisticaentrega-valor-do-frete" type="number" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
+              <Input id="logisticaentrega-valor-do-frete" type="number" inputMode="decimal" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
             </div>
 
             <div>

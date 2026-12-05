@@ -133,7 +133,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
               <Label>Quantidade *</Label>
               <div className="flex gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.quantidade}
                   onChange={(e) => setFormData({ ...formData, quantidade: parseFloat(e.target.value) || 0 })}

@@ -27,7 +27,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-peso-la-quido-kg">Peso LÃ­quido (kg)</Label>
             <Input id="pesodimensoes-peso-la-quido-kg"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.001"
               value={formData.peso_liquido_kg}
               onChange={(e) => setFormData(prev => ({...prev, peso_liquido_kg: toNumber(e.target.value, 0)}))}
@@ -40,7 +40,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-peso-bruto-kg">Peso Bruto (kg)</Label>
             <Input id="pesodimensoes-peso-bruto-kg"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.001"
               value={formData.peso_bruto_kg}
               onChange={(e) => setFormData(prev => ({...prev, peso_bruto_kg: toNumber(e.target.value, 0)}))}
@@ -55,7 +55,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-altura-cm">Altura (cm)</Label>
             <Input id="pesodimensoes-altura-cm"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               value={formData.altura_cm}
               onChange={(e) => setFormData(prev => ({...prev, altura_cm: toNumber(e.target.value, 0)}))}
@@ -68,7 +68,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-largura-cm">Largura (cm)</Label>
             <Input id="pesodimensoes-largura-cm"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               value={formData.largura_cm}
               onChange={(e) => setFormData(prev => ({...prev, largura_cm: toNumber(e.target.value, 0)}))}
@@ -81,7 +81,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-comprimento-cm">Comprimento (cm)</Label>
             <Input id="pesodimensoes-comprimento-cm"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.1"
               value={formData.comprimento_cm}
               onChange={(e) => setFormData(prev => ({...prev, comprimento_cm: toNumber(e.target.value, 0)}))}
@@ -94,7 +94,7 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="pesodimensoes-volume-ma3">Volume (mÂ³)</Label>
             <Input id="pesodimensoes-volume-ma3"
-              type="number"
+              type="number" inputMode="decimal"
               value={formData.volume_m3?.toFixed(6) || 0}
               disabled
               className="bg-white"

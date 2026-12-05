@@ -53,7 +53,7 @@ export default function PrecosSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="precos-custo-aquisia-a-o">Custo AquisiÃ§Ã£o</Label>
             <Input id="precos-custo-aquisia-a-o"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={formData.custo_aquisicao}
               onChange={(e) => setFormData(prev => ({...prev, custo_aquisicao: toNumber(e.target.value, 0)}))}
@@ -66,7 +66,7 @@ export default function PrecosSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="precos-prea-o-venda">PreÃ§o Venda</Label>
             <Input id="precos-prea-o-venda"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={formData.preco_venda}
               onChange={(e) => setFormData(prev => ({...prev, preco_venda: toNumber(e.target.value, 0)}))}
@@ -79,7 +79,7 @@ export default function PrecosSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="precos-margem">Margem (%)</Label>
             <Input id="precos-margem"
-              type="number"
+              type="number" inputMode="decimal"
               value={formData.custo_aquisicao > 0 ? (((formData.preco_venda - formData.custo_aquisicao) / formData.custo_aquisicao) * 100).toFixed(2) : 0}
               disabled
               className="bg-white"
@@ -90,7 +90,7 @@ export default function PrecosSection({ formData, setFormData }) {
           <div>
             <Label htmlFor="precos-margem-ma-nima">Margem MÃ­nima (%)</Label>
             <Input id="precos-margem-ma-nima"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={formData.margem_minima_percentual}
               onChange={(e) => setFormData(prev => ({...prev, margem_minima_percentual: toNumber(e.target.value, 0)}))}

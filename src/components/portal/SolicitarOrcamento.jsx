@@ -178,7 +178,7 @@ export default function SolicitarOrcamento() {
               <Label htmlFor="valor_estimado">Valor Estimado (R$)</Label>
               <Input
                 id="valor_estimado"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 placeholder="0,00"
                 value={formData.valor_estimado}

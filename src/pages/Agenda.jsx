@@ -1242,7 +1242,7 @@ function Agenda() {
                             <Label htmlFor="tempo_lembrete">Lembrar com (minutos de antecedência)</Label>
                             <Input
                               id="tempo_lembrete"
-                              type="number"
+                              type="number" inputMode="numeric"
                               value={eventoForm.tempo_lembrete}
                               onChange={(e) => setEventoForm({ ...eventoForm, tempo_lembrete: parseInt(e.target.value) })}
                               min="0"

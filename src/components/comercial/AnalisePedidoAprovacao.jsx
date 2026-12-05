@@ -320,7 +320,7 @@ export default function AnalisePedidoAprovacao({
               <div>
                 <Label htmlFor="analisepedidoaprov-desconto-percentual">Desconto % (percentual)</Label>
                 <Input id="analisepedidoaprov-desconto-percentual"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={descontoGeralPercentual}
                   onChange={(e) => {
@@ -336,7 +336,7 @@ export default function AnalisePedidoAprovacao({
               <div>
                 <Label htmlFor="analisepedidoaprov-desconto-r-valor">Desconto R$ (valor)</Label>
                 <Input id="analisepedidoaprov-desconto-r-valor"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={descontoGeralValor}
                   onChange={(e) => {
@@ -478,7 +478,7 @@ export default function AnalisePedidoAprovacao({
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             className="w-20 h-8 text-xs"
                             value={descontoAtual.percentual}
@@ -491,7 +491,7 @@ export default function AnalisePedidoAprovacao({
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             className="w-24 h-8 text-xs"
                             value={descontoAtual.valor}

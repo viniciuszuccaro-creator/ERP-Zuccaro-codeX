@@ -119,7 +119,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
         <div>
           <Label htmlFor="cadastrofiscal-aliquota-padrao-ipi">Aliquota Padrao IPI (%)</Label>
           <Input id="cadastrofiscal-aliquota-padrao-ipi"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.aliquota_padrao}
             onChange={(e) => setFormData({...formData, aliquota_padrao: parseFloat(e.target.value)})}

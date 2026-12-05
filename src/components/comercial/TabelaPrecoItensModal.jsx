@@ -259,7 +259,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                   <Label htmlFor="preco_base">Preço Base *</Label>
                   <Input
                     id="preco_base"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formItem.preco_base}
                     onChange={(e) => setFormItem({ ...formItem, preco_base: parseFloat(e.target.value) })}
@@ -271,7 +271,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                   <Label htmlFor="percentual_desconto">Desconto (%)</Label>
                   <Input
                     id="percentual_desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"

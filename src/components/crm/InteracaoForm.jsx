@@ -115,7 +115,7 @@ export default function InteracaoForm({ interacao, onSubmit, windowMode = false 
           <Label htmlFor="duracao">Duração (min)</Label>
           <Input
             id="duracao"
-            type="number"
+            type="number" inputMode="numeric"
             value={formData.duracao}
             onChange={(e) => setFormData({ ...formData, duracao: e.target.value })}
           />

@@ -257,7 +257,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <div>
                   <Label htmlFor="configuracaocobran-dias-ate-vencimento">Dias até Vencimento</Label>
                   <Input id="configuracaocobran-dias-ate-vencimento"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={config.dias_vencimento_padrao}
                     onChange={(e) => setConfig({ ...config, dias_vencimento_padrao: parseInt(e.target.value) })}
                     className="mt-2"
@@ -266,7 +266,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <div>
                   <Label htmlFor="configuracaocobran-multa-apos-vencimento">Multa após Vencimento (%)</Label>
                   <Input id="configuracaocobran-multa-apos-vencimento"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={config.multa_pos_vencimento_percent}
                     onChange={(e) => setConfig({ ...config, multa_pos_vencimento_percent: parseFloat(e.target.value) })}
@@ -276,7 +276,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <div>
                   <Label htmlFor="configuracaocobran-juros-ao-dia">Juros ao Dia (%)</Label>
                   <Input id="configuracaocobran-juros-ao-dia"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.001"
                     value={config.juros_ao_dia_percent}
                     onChange={(e) => setConfig({ ...config, juros_ao_dia_percent: parseFloat(e.target.value) })}
@@ -286,7 +286,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <div>
                   <Label htmlFor="configuracaocobran-desconto-antecipacao">Desconto Antecipação (%)</Label>
                   <Input id="configuracaocobran-desconto-antecipacao"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={config.desconto_antecipacao_percent}
                     onChange={(e) => setConfig({ ...config, desconto_antecipacao_percent: parseFloat(e.target.value) })}

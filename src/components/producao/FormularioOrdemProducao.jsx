@@ -634,7 +634,7 @@ Retorne sugestões de:
                               <div className="w-32">
                                 <Label htmlFor="formularioordempro-quantidade" className="text-xs">Quantidade</Label>
                                 <Input id="formularioordempro-quantidade"
-                                  type="number"
+                                  type="number" inputMode="decimal"
                                   step="0.01"
                                   value={item.quantidade}
                                   onChange={(e) => atualizarQuantidadeItem(idx, e.target.value)}

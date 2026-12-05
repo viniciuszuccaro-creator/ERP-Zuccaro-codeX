@@ -241,7 +241,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-intervalo-de-coleta-segundos">Intervalo de Coleta (segundos)</Label>
                   <Input id="configuracaomonito-intervalo-de-coleta-segundos"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="10"
                     max="300"
                     value={formData.intervalo_coleta_segundos}
@@ -252,7 +252,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-retencao-de-logs-dias">Retenção de Logs (dias)</Label>
                   <Input id="configuracaomonito-retencao-de-logs-dias"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="7"
                     max="365"
                     value={formData.retencao_logs_dias}
@@ -332,7 +332,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-query-lenta-ms" className="text-xs">Query Lenta (ms)</Label>
                   <Input id="configuracaomonito-query-lenta-ms"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.query_lenta_ms || 1000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -344,7 +344,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-api-lenta-ms" className="text-xs">API Lenta (ms)</Label>
                   <Input id="configuracaomonito-api-lenta-ms"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.api_lenta_ms || 2000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -356,7 +356,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-page-load-lenta-ms" className="text-xs">Page Load Lenta (ms)</Label>
                   <Input id="configuracaomonito-page-load-lenta-ms"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.page_load_lenta_ms || 3000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -368,7 +368,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-export-lento-ms" className="text-xs">Export Lento (ms)</Label>
                   <Input id="configuracaomonito-export-lento-ms"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.export_lento_ms || 10000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -380,7 +380,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-cpu-alta" className="text-xs">CPU Alta (%)</Label>
                   <Input id="configuracaomonito-cpu-alta"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.thresholds?.cpu_alta_percent || 80}
@@ -394,7 +394,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-memoria-alta" className="text-xs">Memória Alta (%)</Label>
                   <Input id="configuracaomonito-memoria-alta"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.thresholds?.memoria_alta_percent || 85}
@@ -408,7 +408,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-taxa-de-erro-maxima" className="text-xs">Taxa de Erro Máxima (%)</Label>
                   <Input id="configuracaomonito-taxa-de-erro-maxima"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     value={formData.thresholds?.taxa_erro_percent || 5}
@@ -422,7 +422,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-disponibilidade-minima" className="text-xs">Disponibilidade Mínima (%)</Label>
                   <Input id="configuracaomonito-disponibilidade-minima"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="90"
                     max="100"
                     step="0.1"
@@ -505,7 +505,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-janela-de-agrupamento-minutos">Janela de Agrupamento (minutos)</Label>
                   <Input id="configuracaomonito-janela-de-agrupamento-minutos"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="5"
                     max="60"
                     value={formData.janela_agrupamento_minutos}
@@ -555,7 +555,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-confianca-minima-ia">Confiança Mínima IA (%)</Label>
                   <Input id="configuracaomonito-confianca-minima-ia"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.ia_confianca_minima}
@@ -592,7 +592,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaomonito-taxa-de-amostragem">Taxa de Amostragem (%)</Label>
                   <Input id="configuracaomonito-taxa-de-amostragem"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="1"
                     max="100"
                     value={formData.taxa_amostragem_percent || 100}

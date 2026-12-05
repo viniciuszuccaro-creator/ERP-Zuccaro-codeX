@@ -296,7 +296,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                   <div className="flex items-center">
                     <Input
                       id="quantidade"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={novaMovimentacao.quantidade}
                       onChange={(e) => setNovaMovimentacao({ ...novaMovimentacao, quantidade: e.target.value })}

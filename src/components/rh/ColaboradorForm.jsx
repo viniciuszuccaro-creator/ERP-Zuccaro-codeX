@@ -222,7 +222,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <div>
                 <Label htmlFor="colaborador-salario">Salário</Label>
                 <Input id="colaborador-salario"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.salario}
                   onChange={(e) => setFormData({ ...formData, salario: parseFloat(e.target.value) || 0 })}

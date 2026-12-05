@@ -158,7 +158,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
               <Label>Quantidade *</Label>
               <div className="flex items-center gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.quantidade}
                   disabled={controlesDesabilitados}

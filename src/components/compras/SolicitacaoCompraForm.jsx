@@ -212,7 +212,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
               <Label>Quantidade *</Label>
               <div className="flex gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0.01"
                   {...register('quantidade_solicitada', { valueAsNumber: true })}

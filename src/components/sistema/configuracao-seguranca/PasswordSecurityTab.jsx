@@ -31,7 +31,7 @@ export default function PasswordSecurityTab({ formData, setFormData, controlesDe
   <div>
   <Label htmlFor="passwordsecurity-tamanho-minimo">Tamanho Mínimo</Label>
   <Input id="passwordsecurity-tamanho-minimo"
-  type="number"
+  type="number" inputMode="numeric"
   min="4"
   max="32"
   value={formData.politica_senha?.tamanho_minimo || 8}
@@ -46,7 +46,7 @@ politica_senha: {...formData.politica_senha, tamanho_minimo: Number.isNaN(parseI
   <div>
   <Label htmlFor="passwordsecurity-trocar-senha-a-cada-dias">Trocar Senha a Cada (dias)</Label>
   <Input id="passwordsecurity-trocar-senha-a-cada-dias"
-  type="number"
+  type="number" inputMode="numeric"
   min="0"
   max="365"
   value={formData.politica_senha?.trocar_senha_dias || 90}
@@ -121,7 +121,7 @@ politica_senha: {...formData.politica_senha, exigir_especiais: checked}
   <div className="border-t pt-4">
   <Label htmlFor="passwordsecurity-historico-de-senhas">Histórico de Senhas</Label>
   <Input id="passwordsecurity-historico-de-senhas"
-  type="number"
+  type="number" inputMode="numeric"
   min="0"
   max="10"
   value={formData.politica_senha?.historico_senhas || 3}
@@ -151,7 +151,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   <div>
   <Label htmlFor="passwordsecurity-tentativas-maximas">Tentativas Máximas</Label>
   <Input id="passwordsecurity-tentativas-maximas"
-  type="number"
+  type="number" inputMode="numeric"
   min="3"
   max="10"
   value={formData.tentativas_login_max}
@@ -163,7 +163,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   <div>
   <Label htmlFor="passwordsecurity-tempo-de-bloqueio-min">Tempo de Bloqueio (min)</Label>
   <Input id="passwordsecurity-tempo-de-bloqueio-min"
-  type="number"
+  type="number" inputMode="numeric"
   min="5"
   max="1440"
   value={formData.bloqueio_tempo_minutos}

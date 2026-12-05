@@ -181,7 +181,7 @@ export default function EnviarProducaoParaItensButton({
                     <div className="flex items-center gap-3">
                       <Label htmlFor="enviarproducaopara-r-kg" className="text-blue-900">R$ /kg</Label>
                       <Input id="enviarproducaopara-r-kg"
-                        type="number"
+                        type="number" inputMode="decimal"
                         min="0"
                         step="0.01"
                         value={precoPorKgCustom}

@@ -314,7 +314,7 @@ export default function OperadorCaixaForm({
               <div>
                 <Label htmlFor="operadorcaixa-limite-desconto">Limite Desconto (%)</Label>
                 <Input id="operadorcaixa-limite-desconto"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.limite_desconto_percentual}
                   onChange={(e) => setFormData({ ...formData, limite_desconto_percentual: parseFloat(e.target.value) || 0 })}
@@ -324,7 +324,7 @@ export default function OperadorCaixaForm({
               <div>
                 <Label htmlFor="operadorcaixa-limite-valor-venda-r">Limite Valor Venda (R$)</Label>
                 <Input id="operadorcaixa-limite-valor-venda-r"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.limite_valor_venda}
                   onChange={(e) => setFormData({ ...formData, limite_valor_venda: parseFloat(e.target.value) || 0 })}

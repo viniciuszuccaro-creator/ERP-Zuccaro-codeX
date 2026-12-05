@@ -273,9 +273,9 @@ export default function EntregaFormSections({
             <div><Label htmlFor="entregaformsection-placa">Placa</Label><Input id="entregaformsection-placa" value={formData.placa || ''} onChange={(event) => setFormData({ ...formData, placa: event.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div><Label htmlFor="entregaformsection-volumes">Volumes</Label><Input id="entregaformsection-volumes" type="number" min="1" value={formData.volumes || 1} onChange={(event) => setFormData({ ...formData, volumes: parseInt(event.target.value, 10) || 1 })} /></div>
-            <div><Label htmlFor="entregaformsection-peso-kg">Peso (kg)</Label><Input id="entregaformsection-peso-kg" type="number" step="0.01" value={formData.peso_total_kg || 0} onChange={(event) => setFormData({ ...formData, peso_total_kg: parseFloat(event.target.value) || 0 })} /></div>
-            <div><Label htmlFor="entregaformsection-valor-frete">Valor Frete</Label><Input id="entregaformsection-valor-frete" type="number" step="0.01" value={formData.valor_frete || 0} onChange={(event) => setFormData({ ...formData, valor_frete: parseFloat(event.target.value) || 0 })} /></div>
+            <div><Label htmlFor="entregaformsection-volumes">Volumes</Label><Input id="entregaformsection-volumes" type="number" inputMode="numeric" min="1" value={formData.volumes || 1} onChange={(event) => setFormData({ ...formData, volumes: parseInt(event.target.value, 10) || 1 })} /></div>
+            <div><Label htmlFor="entregaformsection-peso-kg">Peso (kg)</Label><Input id="entregaformsection-peso-kg" type="number" inputMode="decimal" step="0.01" value={formData.peso_total_kg || 0} onChange={(event) => setFormData({ ...formData, peso_total_kg: parseFloat(event.target.value) || 0 })} /></div>
+            <div><Label htmlFor="entregaformsection-valor-frete">Valor Frete</Label><Input id="entregaformsection-valor-frete" type="number" inputMode="decimal" step="0.01" value={formData.valor_frete || 0} onChange={(event) => setFormData({ ...formData, valor_frete: parseFloat(event.target.value) || 0 })} /></div>
           </div>
           <div><Label htmlFor="entregaformsection-codigo-de-rastreamento">Codigo de Rastreamento</Label><Input id="entregaformsection-codigo-de-rastreamento" value={formData.codigo_rastreamento || ''} onChange={(event) => setFormData({ ...formData, codigo_rastreamento: event.target.value })} placeholder="Sera preenchido pela integracao com transportadora" /></div>
         </section>

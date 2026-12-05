@@ -149,17 +149,17 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="configglobal-aliquota-icms">Alíquota ICMS (%)</Label>
-                  <Input id="configglobal-aliquota-icms" type="number" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero || 18}
+                  <Input id="configglobal-aliquota-icms" type="number" inputMode="decimal" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero || 18}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_icms} data-permission={getFieldPermission('fiscal_aliq_icms', 'Fiscal')} data-action="ConfigGlobal.Fiscal.icms" onBlur={(e) => handleFieldBlur('fiscal_aliq_icms', 'Fiscal', { numero: e.target.value === '' ? 18 : Number(e.target.value) }, getConfig('fiscal_aliq_icms') || { numero: 18 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-pis">Alíquota PIS (%)</Label>
-                  <Input id="configglobal-aliquota-pis" type="number" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero || 1.65}
+                  <Input id="configglobal-aliquota-pis" type="number" inputMode="decimal" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero || 1.65}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_pis} data-permission={getFieldPermission('fiscal_aliq_pis', 'Fiscal')} data-action="ConfigGlobal.Fiscal.pis" onBlur={(e) => handleFieldBlur('fiscal_aliq_pis', 'Fiscal', { numero: e.target.value === '' ? 1.65 : Number(e.target.value) }, getConfig('fiscal_aliq_pis') || { numero: 1.65 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-cofins">Alíquota COFINS (%)</Label>
-                  <Input id="configglobal-aliquota-cofins" type="number" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero || 7.6}
+                  <Input id="configglobal-aliquota-cofins" type="number" inputMode="decimal" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero || 7.6}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_cofins} data-permission={getFieldPermission('fiscal_aliq_cofins', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cofins" onBlur={(e) => handleFieldBlur('fiscal_aliq_cofins', 'Fiscal', { numero: e.target.value === '' ? 7.6 : Number(e.target.value) }, getConfig('fiscal_aliq_cofins') || { numero: 7.6 })} />
                 </div>
               </div>

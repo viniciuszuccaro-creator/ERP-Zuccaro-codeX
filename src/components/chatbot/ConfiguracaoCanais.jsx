@@ -396,7 +396,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
       <div>
         <Label htmlFor="configuracaocanais-tempo-de-timeout-minutos">Tempo de Timeout (minutos)</Label>
         <Input id="configuracaocanais-tempo-de-timeout-minutos"
-          type="number"
+          type="number" inputMode="numeric"
           value={formData.tempo_timeout_minutos}
           onChange={(e) => setFormData({ ...formData, tempo_timeout_minutos: parseInt(e.target.value) || 30 })}
           className="mt-1 w-32"
@@ -567,7 +567,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
           <div>
             <Label htmlFor="configuracaocanais-max-tokens">Max Tokens</Label>
             <Input id="configuracaocanais-max-tokens"
-              type="number"
+              type="number" inputMode="numeric"
               value={iaConfig.max_tokens}
               onChange={(e) => setIaConfig({ ...iaConfig, max_tokens: parseInt(e.target.value) })}
               className="mt-1"
@@ -665,7 +665,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
           <div>
             <Label htmlFor="configuracaocanais-primeira-resposta-min">Primeira Resposta (min)</Label>
             <Input id="configuracaocanais-primeira-resposta-min"
-              type="number"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_primeira_resposta_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_primeira_resposta_minutos: parseInt(e.target.value) })}
               className="mt-1"
@@ -674,7 +674,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
           <div>
             <Label htmlFor="configuracaocanais-resolucao-min">Resolução (min)</Label>
             <Input id="configuracaocanais-resolucao-min"
-              type="number"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_resolucao_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_resolucao_minutos: parseInt(e.target.value) })}
               className="mt-1"
@@ -683,7 +683,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
           <div>
             <Label htmlFor="configuracaocanais-espera-fila-min">Espera Fila (min)</Label>
             <Input id="configuracaocanais-espera-fila-min"
-              type="number"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_espera_fila_maximo_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_espera_fila_maximo_minutos: parseInt(e.target.value) })}
               className="mt-1"

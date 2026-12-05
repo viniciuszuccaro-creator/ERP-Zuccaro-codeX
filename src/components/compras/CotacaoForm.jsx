@@ -236,7 +236,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                 </div>
                 <div className="col-span-2">
                   <Input
-                    type="number"
+                    type="number" inputMode="numeric"
                     placeholder="Qtd"
                     {...register(`itens.${idx}.quantidade`, { valueAsNumber: true })}
                     data-permission="Compras.Cotacao.criar"

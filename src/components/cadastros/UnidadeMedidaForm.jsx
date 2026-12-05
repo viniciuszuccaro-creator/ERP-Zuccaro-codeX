@@ -121,7 +121,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
         <div>
           <Label htmlFor="unidademedida-fator-de-conversao">Fator de Conversão</Label>
           <Input id="unidademedida-fator-de-conversao"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.0001"
             value={formData.fator_conversao_para_base}
             onChange={(e) => setFormData({ ...formData, fator_conversao_para_base: parseFloat(e.target.value) })}

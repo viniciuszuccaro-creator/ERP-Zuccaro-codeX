@@ -191,7 +191,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
               <div>
                 <Label htmlFor="armadopadraotab-quantidade">Quantidade</Label>
                 <Input id="armadopadraotab-quantidade"
-                  type="number"
+                  type="number" inputMode="numeric"
                   min="1"
                   value={dadosPeca.quantidade || 1}
                   onChange={(e) => setDadosPeca({ ...dadosPeca, quantidade: parseInt(e.target.value) })}
@@ -200,7 +200,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
               <div>
                 <Label htmlFor="armadopadraotab-comprimento-m">Comprimento (m)</Label>
                 <Input id="armadopadraotab-comprimento-m"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={dadosPeca.comprimento || ''}
                   onChange={(e) => setDadosPeca({ ...dadosPeca, comprimento: parseFloat(e.target.value) })}
@@ -244,7 +244,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                 <div>
                   <Label htmlFor="armadopadraotab-altura-cm">Altura (cm)</Label>
                   <Input id="armadopadraotab-altura-cm"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.altura || ''}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, altura: parseFloat(e.target.value) })}
                   />
@@ -252,7 +252,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                 <div>
                   <Label htmlFor="armadopadraotab-largura-cm">Largura (cm)</Label>
                   <Input id="armadopadraotab-largura-cm"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.largura || ''}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, largura: parseFloat(e.target.value) })}
                   />
@@ -260,7 +260,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                 <div>
                   <Label htmlFor="armadopadraotab-espacamento-cm">Espaçamento (cm)</Label>
                   <Input id="armadopadraotab-espacamento-cm"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.espacamento || 15}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, espacamento: parseFloat(e.target.value) })}
                   />
@@ -311,7 +311,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   <div>
                     <Label htmlFor="armadopadraotab-qtd-ferros-principais">Qtd Ferros Principais</Label>
                     <Input id="armadopadraotab-qtd-ferros-principais"
-                      type="number"
+                      type="number" inputMode="numeric"
                       min="1"
                       value={dadosPeca.quantidade_ferros_principais || 4}
                       onChange={(e) => setDadosPeca({ ...dadosPeca, quantidade_ferros_principais: parseInt(e.target.value) })}
@@ -339,7 +339,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   <div>
                     <Label htmlFor="armadopadraotab-qtd-ferros-reforco">Qtd Ferros Reforço</Label>
                     <Input id="armadopadraotab-qtd-ferros-reforco"
-                      type="number"
+                      type="number" inputMode="numeric"
                       min="0"
                       value={dadosPeca.reforco_quantidade || 0}
                       onChange={(e) => setDadosPeca({ ...dadosPeca, reforco_quantidade: parseInt(e.target.value) })}
@@ -359,7 +359,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Label>Dobra L1 (cm)</Label>
                     {dadosPeca.dobra_l1 && (
                       <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         className="w-24"
                         value={dadosPeca.dobra_lado1 || ''}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, dobra_lado1: parseFloat(e.target.value) })}
@@ -374,7 +374,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Label>Dobra L2 (cm)</Label>
                     {dadosPeca.dobra_l2 && (
                       <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         className="w-24"
                         value={dadosPeca.dobra_lado2 || ''}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, dobra_lado2: parseFloat(e.target.value) })}
@@ -410,7 +410,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                       <div>
                         <Label htmlFor="armadopadraotab-diametro-cm">Diâmetro (cm)</Label>
                         <Input id="armadopadraotab-diametro-cm"
-                          type="number"
+                          type="number" inputMode="decimal"
                           value={dadosPeca.estribo_diametro || ''}
                           onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_diametro: parseFloat(e.target.value) })}
                         />
@@ -420,7 +420,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                         <div>
                           <Label htmlFor="armadopadraotab-largura-cm-2">Largura (cm)</Label>
                           <Input id="armadopadraotab-largura-cm-2"
-                            type="number"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.estribo_largura || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_largura: parseFloat(e.target.value) })}
                           />
@@ -428,7 +428,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                         <div>
                           <Label htmlFor="armadopadraotab-altura-cm-2">Altura (cm)</Label>
                           <Input id="armadopadraotab-altura-cm-2"
-                            type="number"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.estribo_altura || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_altura: parseFloat(e.target.value) })}
                           />
@@ -439,7 +439,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <div>
                       <Label htmlFor="armadopadraotab-distancia-cm">Distância (cm)</Label>
                       <Input id="armadopadraotab-distancia-cm"
-                        type="number"
+                        type="number" inputMode="numeric"
                         value={dadosPeca.distancia_estribo || 20}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, distancia_estribo: parseFloat(e.target.value) })}
                       />
@@ -469,7 +469,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                         <div>
                           <Label htmlFor="armadopadraotab-metragem-sem-estribo-cm">Metragem Sem Estribo (cm)</Label>
                           <Input id="armadopadraotab-metragem-sem-estribo-cm"
-                            type="number"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.metragem_sem_estribo || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, metragem_sem_estribo: parseFloat(e.target.value) })}
                           />

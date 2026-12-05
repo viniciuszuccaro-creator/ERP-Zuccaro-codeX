@@ -58,7 +58,7 @@ export default function CalculadoraImpostos({
             <div>
               <Label htmlFor="calculadoraimposto-valor-unitario-r">Valor Unitário (R$)</Label>
               <Input id="calculadoraimposto-valor-unitario-r"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={dados.valor_unitario}
                 onChange={(e) => setDados({...dados, valor_unitario: parseFloat(e.target.value) || 0})}
@@ -67,7 +67,7 @@ export default function CalculadoraImpostos({
             <div>
               <Label htmlFor="calculadoraimposto-quantidade">Quantidade</Label>
               <Input id="calculadoraimposto-quantidade"
-                type="number"
+                type="number" inputMode="numeric"
                 value={dados.quantidade}
                 onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value) || 1})}
               />

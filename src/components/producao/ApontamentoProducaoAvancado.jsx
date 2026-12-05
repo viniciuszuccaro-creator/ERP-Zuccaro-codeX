@@ -362,7 +362,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             <div className="space-y-2">
               <Label htmlFor="apontamentoproduca-quantidade-produzida">Quantidade Produzida</Label>
               <Input id="apontamentoproduca-quantidade-produzida"
-                type="number"
+                type="number" inputMode="numeric"
                 value={apontamento.quantidade_produzida}
                 onChange={(e) => setApontamento(prev => ({ ...prev, quantidade_produzida: Number(e.target.value) }))}
               />
@@ -371,7 +371,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             <div className="space-y-2">
               <Label htmlFor="apontamentoproduca-peso-produzido-kg">Peso Produzido (kg)</Label>
               <Input id="apontamentoproduca-peso-produzido-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={apontamento.peso_produzido_kg}
                 onChange={(e) => setApontamento(prev => ({ ...prev, peso_produzido_kg: Number(e.target.value) }))}
@@ -389,7 +389,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
               <div className="space-y-2">
                 <Label htmlFor="apontamentoproduca-quantidade-refugo">Quantidade Refugo</Label>
                 <Input id="apontamentoproduca-quantidade-refugo"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={apontamento.quantidade_refugo}
                   onChange={(e) => setApontamento(prev => ({ ...prev, quantidade_refugo: Number(e.target.value) }))}
                 />
@@ -397,7 +397,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
               <div className="space-y-2">
                 <Label htmlFor="apontamentoproduca-peso-refugo-kg">Peso Refugo (kg)</Label>
                 <Input id="apontamentoproduca-peso-refugo-kg"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={apontamento.peso_refugo_kg}
                   onChange={(e) => setApontamento(prev => ({ ...prev, peso_refugo_kg: Number(e.target.value) }))}

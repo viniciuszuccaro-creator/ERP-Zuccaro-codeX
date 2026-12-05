@@ -246,7 +246,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             <div>
               <Label htmlFor="rateiomultiempresa-valor-total">Valor Total *</Label>
               <Input id="rateiomultiempresa-valor-total"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formRateio.valor_total}
                 onChange={(e) => {
@@ -305,7 +305,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
                       <Label className="text-xs text-slate-600">Percentual %</Label>
                       <div className="relative mt-1">
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           min="0"
                           max="100"
@@ -321,7 +321,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
                       <Label className="text-xs text-slate-600">Valor R$</Label>
                       <div className="relative mt-1">
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           value={dist.valor}
                           readOnly

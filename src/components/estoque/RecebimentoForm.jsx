@@ -202,7 +202,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                   <TableCell>{item.quantidade_solicitada} {item.unidade}</TableCell>
                   <TableCell>
                     <Input
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={item.quantidade_recebida}
                       onChange={(e) => {

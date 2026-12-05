@@ -477,7 +477,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-proximo-numero">Próximo Número</Label>
                   <Input id="configfiscalautoma-proximo-numero"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.proximo_numero_nfe}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfe: parseInt(e.target.value) })}
                     className="mt-2"
@@ -502,7 +502,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-proximo-numero-2">Próximo Número</Label>
                   <Input id="configfiscalautoma-proximo-numero-2"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.proximo_numero_nfce}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfce: parseInt(e.target.value) })}
                     className="mt-2"
@@ -527,7 +527,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-proximo-numero-3">Próximo Número</Label>
                   <Input id="configfiscalautoma-proximo-numero-3"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.proximo_numero_nfse}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfse: parseInt(e.target.value) })}
                     className="mt-2"
@@ -579,7 +579,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-icms">ICMS (%)</Label>
                   <Input id="configfiscalautoma-icms"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.aliquota_padrao_icms}
                     onChange={(e) => setFormData({ ...formData, aliquota_padrao_icms: parseFloat(e.target.value) })}
@@ -589,7 +589,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-pis">PIS (%)</Label>
                   <Input id="configfiscalautoma-pis"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.aliquota_padrao_pis}
                     onChange={(e) => setFormData({ ...formData, aliquota_padrao_pis: parseFloat(e.target.value) })}
@@ -599,7 +599,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-cofins">COFINS (%)</Label>
                   <Input id="configfiscalautoma-cofins"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.aliquota_padrao_cofins}
                     onChange={(e) => setFormData({ ...formData, aliquota_padrao_cofins: parseFloat(e.target.value) })}
@@ -609,7 +609,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-ipi">IPI (%)</Label>
                   <Input id="configfiscalautoma-ipi"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.aliquota_padrao_ipi}
                     onChange={(e) => setFormData({ ...formData, aliquota_padrao_ipi: parseFloat(e.target.value) })}
@@ -619,7 +619,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                 <div>
                   <Label htmlFor="configfiscalautoma-iss">ISS (%)</Label>
                   <Input id="configfiscalautoma-iss"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.aliquota_padrao_iss}
                     onChange={(e) => setFormData({ ...formData, aliquota_padrao_iss: parseFloat(e.target.value) })}

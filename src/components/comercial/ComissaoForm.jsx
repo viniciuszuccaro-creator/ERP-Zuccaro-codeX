@@ -135,7 +135,7 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
               <Label>Percentual Comissão (%)</Label>
               <div className="flex gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0"
                   max="100"

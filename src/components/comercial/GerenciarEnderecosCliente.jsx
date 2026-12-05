@@ -304,7 +304,7 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
               <div>
                 <Label htmlFor="gerenciarenderecos-latitude">Latitude</Label>
                 <Input id="gerenciarenderecos-latitude"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.latitude || ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, latitude: parseFloat(e.target.value) || null })}
@@ -313,7 +313,7 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
               <div>
                 <Label htmlFor="gerenciarenderecos-longitude">Longitude</Label>
                 <Input id="gerenciarenderecos-longitude"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.longitude || ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, longitude: parseFloat(e.target.value) || null })}

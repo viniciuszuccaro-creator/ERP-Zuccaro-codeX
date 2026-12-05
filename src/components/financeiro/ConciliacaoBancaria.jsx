@@ -335,7 +335,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <Input type="date" placeholder="Data do Crédito" />
                   </div>
                   <div>
-                    <Input type="number" step="0.01" placeholder="Valor no Extrato" />
+                    <Input type="number" inputMode="decimal" step="0.01" placeholder="Valor no Extrato" />
                   </div>
                 </div>
 

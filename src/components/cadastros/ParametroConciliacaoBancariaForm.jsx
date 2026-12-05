@@ -135,7 +135,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
               <div>
                 <Label htmlFor="parametroconciliac-tolerancia-valor-r">Tolerância Valor (R$)</Label>
                 <Input id="parametroconciliac-tolerancia-valor-r"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.tolerancia_diferenca_valor}
                   onChange={(e) => setFormData({ ...formData, tolerancia_diferenca_valor: parseFloat(e.target.value) })}
@@ -148,7 +148,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
               <div>
                 <Label htmlFor="parametroconciliac-tolerancia-dias">Tolerância Dias</Label>
                 <Input id="parametroconciliac-tolerancia-dias"
-                  type="number"
+                  type="number" inputMode="decimal"
                   value={formData.tolerancia_diferenca_dias}
                   onChange={(e) => setFormData({ ...formData, tolerancia_diferenca_dias: parseInt(e.target.value) })}
                   disabled={!podeSalvar}

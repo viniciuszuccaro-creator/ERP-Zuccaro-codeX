@@ -281,7 +281,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       <div>
       <Label htmlFor="useraccessformsect-limite-de-aprovacao-r">Limite de Aprovação (R$)</Label>
       <Input id="useraccessformsect-limite-de-aprovacao-r"
-      type="number"
+      type="number" inputMode="numeric"
       value={formData.restricoes_adicionais?.limite_aprovacao_valor || 0}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({

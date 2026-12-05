@@ -408,7 +408,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                       </div>
                       <div className="col-span-2">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           placeholder="Qtd"
                           value={item.quantidade}
                           onChange={(e) => handleItemChange(index, 'quantidade', parseFloat(e.target.value) || 0)}

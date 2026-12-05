@@ -140,7 +140,7 @@ export default function RotaPadraoForm({
         <div>
           <Label htmlFor="rotapadrao-distancia-km">Distância (km)</Label>
           <Input id="rotapadrao-distancia-km"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.1"
             value={formData.distancia_km}
             onChange={(e) => setFormData({ ...formData, distancia_km: parseFloat(e.target.value) || 0 })}
@@ -152,7 +152,7 @@ export default function RotaPadraoForm({
         <div>
           <Label htmlFor="rotapadrao-tempo-medio-horas">Tempo Médio (horas)</Label>
           <Input id="rotapadrao-tempo-medio-horas"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.1"
             value={formData.tempo_medio_horas}
             onChange={(e) => setFormData({ ...formData, tempo_medio_horas: parseFloat(e.target.value) || 0 })}

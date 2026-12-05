@@ -171,11 +171,11 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           </div>
           <div>
             <label className="text-sm">Custo por KM (R$)</label>
-            <Input type="number" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
+            <Input type="number" inputMode="numeric" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
           </div>
           <div>
             <label className="text-sm">Dias para Vencimento</label>
-            <Input type="number" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
+            <Input type="number" inputMode="numeric" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
           </div>
         </div>
         <div className="flex justify-end">

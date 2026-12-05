@@ -365,7 +365,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 <div className="flex items-center gap-3 mt-2">
                   <Input
                     id="perda_aco"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.1"
                     min="0"
                     max="100"
@@ -386,7 +386,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 <div className="flex items-center gap-3 mt-2">
                   <Input
                     id="perda_arame"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.1"
                     min="0"
                     max="100"
@@ -431,7 +431,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                   <span className="text-lg font-semibold text-slate-600">R$</span>
                   <Input
                     id="preco_aco"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     value={formData.preco_aco_kg}
@@ -451,7 +451,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                   <span className="text-lg font-semibold text-slate-600">R$</span>
                   <Input
                     id="preco_arame"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     value={formData.preco_arame_kg}
@@ -482,7 +482,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 <div className="flex items-center gap-3 mt-2">
                   <Input
                     id="tempo_corte"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.5"
                     min="0"
                     value={formData.tempo_corte_por_barra}
@@ -499,7 +499,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 <div className="flex items-center gap-3 mt-2">
                   <Input
                     id="tempo_dobra"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.5"
                     min="0"
                     value={formData.tempo_dobra_por_barra}
@@ -516,7 +516,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 <div className="flex items-center gap-3 mt-2">
                   <Input
                     id="tempo_armacao"
-                    type="number"
+                    type="number" inputMode="numeric"
                     step="1"
                     min="0"
                     value={formData.tempo_armacao_por_peca}
@@ -606,7 +606,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
               <Label htmlFor="prazo_padrao_op_dias">Prazo Padrão de OP (dias)</Label>
               <Input
                 id="prazo_padrao_op_dias"
-                type="number"
+                type="number" inputMode="numeric"
                 min="1"
                 value={formData.prazo_padrao_op_dias}
                 onChange={(e) => setFormData({ ...formData, prazo_padrao_op_dias: parseInt(e.target.value) || 0 })}

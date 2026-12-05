@@ -164,7 +164,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
             <div>
               <Label htmlFor="fechamentofinancei-desconto">Desconto (%)</Label>
               <Input id="fechamentofinancei-desconto"
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 max="100"
                 step="0.1"
@@ -251,7 +251,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               <div>
                 <Label htmlFor="fechamentofinancei-numero-de-parcelas">Número de Parcelas</Label>
                 <Input id="fechamentofinancei-numero-de-parcelas"
-                  type="number"
+                  type="number" inputMode="numeric"
                   min="2"
                   max={obterConfiguracao(formData.forma_pagamento_id)?.max_parcelas || 12}
                   value={formData?.numero_parcelas || 2}
@@ -267,7 +267,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               <div>
                 <Label htmlFor="fechamentofinancei-intervalo-dias">Intervalo (dias)</Label>
                 <Input id="fechamentofinancei-intervalo-dias"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData?.intervalo_parcelas || obterConfiguracao(formData.forma_pagamento_id)?.intervalo_parcelas_dias || 30}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,

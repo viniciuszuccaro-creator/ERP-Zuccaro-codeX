@@ -317,7 +317,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             <div>
               <Label htmlFor="formulariocortedob-quantidade-de-elementos-repeticoes">Quantidade de Elementos (Repetições)</Label>
               <Input id="formulariocortedob-quantidade-de-elementos-repeticoes"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.quantidade_elementos}
                 onChange={(e) => setFormData({ ...formData, quantidade_elementos: parseInt(e.target.value) || 1 })}
                 min="1"
@@ -447,7 +447,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             <div>
               <Label htmlFor="formulariocortedob-quantidade-de-barras">Quantidade de Barras</Label>
               <Input id="formulariocortedob-quantidade-de-barras"
-                type="number"
+                type="number" inputMode="numeric"
                 value={posicaoAtual.quantidade_barras}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, quantidade_barras: parseInt(e.target.value) || 0 })}
                 min="1"
@@ -478,7 +478,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
               <div key={medida}>
                 <Label className="capitalize">{medida.replace('_', ' ')} (cm)</Label>
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={posicaoAtual.medidas[medida]}
                   onChange={(e) => setPosicaoAtual({

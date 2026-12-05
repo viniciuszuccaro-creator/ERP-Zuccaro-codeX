@@ -120,7 +120,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
               <div>
                 <Label htmlFor="parametrocaixadiar-valor-maximo-sangria-r">Valor Máximo Sangria (R$)</Label>
                 <Input id="parametrocaixadiar-valor-maximo-sangria-r"
-                  type="number"
+                  type="number" inputMode="decimal"
                   value={formData.valor_maximo_sangria}
                   onChange={(e) => setFormData({ ...formData, valor_maximo_sangria: parseFloat(e.target.value) })}
                   disabled={!podeSalvar}
@@ -132,7 +132,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
               <div>
                 <Label htmlFor="parametrocaixadiar-tolerancia-divergencia-r">Tolerância Divergência (R$)</Label>
                 <Input id="parametrocaixadiar-tolerancia-divergencia-r"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData.tolerancia_divergencia}
                   onChange={(e) => setFormData({ ...formData, tolerancia_divergencia: parseFloat(e.target.value) })}
                   disabled={!podeSalvar}

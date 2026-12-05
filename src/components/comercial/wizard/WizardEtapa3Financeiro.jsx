@@ -80,7 +80,7 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
           <div>
             <Label htmlFor="wizardetapa3financ-valor-do-frete">Valor do Frete</Label>
             <Input id="wizardetapa3financ-valor-do-frete"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={dados.valor_frete || 0}
               onChange={(e) => onChange({ valor_frete: parseFloat(e.target.value) || 0 })}

@@ -142,7 +142,7 @@ export default function DetalhesLiquidacao({ item, onClose }) {
             <div>
               <Label htmlFor="detalhesliquidacao-taxa-operadora">Taxa Operadora (%)</Label>
               <Input id="detalhesliquidacao-taxa-operadora"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={dados.taxa_operadora}
                 onChange={(e) => setDados({ ...dados, taxa_operadora: e.target.value })}

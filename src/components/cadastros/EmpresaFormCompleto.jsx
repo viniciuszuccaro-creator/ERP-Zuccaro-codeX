@@ -298,7 +298,7 @@ export default function EmpresaFormCompleto({
             </div>
             <div>
               <Label htmlFor="empresa-proximo-numero">Próximo Número</Label>
-              <Input id="empresa-proximo-numero" type="number" value={formData.configuracao_fiscal?.proximo_numero_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, proximo_numero_nfe: Number(e.target.value)}})} />
+              <Input id="empresa-proximo-numero" type="number" inputMode="numeric" value={formData.configuracao_fiscal?.proximo_numero_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, proximo_numero_nfe: Number(e.target.value)}})} />
             </div>
           </div>
           <div>

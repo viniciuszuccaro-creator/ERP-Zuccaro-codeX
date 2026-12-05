@@ -341,7 +341,7 @@ const setFormData = (updater) => {
             name="limite_credito"
             render={({ field }) => (
               <>
-                <Input id="limite_credito" type="number" step="0.01" {...field} />
+                <Input id="limite_credito" type="number" inputMode="decimal" step="0.01" {...field} />
                 {errors.limite_credito && <p className="text-xs text-red-600 mt-1">{errors.limite_credito.message}</p>}
               </>
             )}

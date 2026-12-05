@@ -164,7 +164,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">R$</span>
               <Input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 min="0.01"
                 value={formMovimento.valor}

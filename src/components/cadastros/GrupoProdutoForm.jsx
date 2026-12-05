@@ -155,7 +155,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
         <div>
           <Label htmlFor="grupoproduto-margem-sugerida">Margem Sugerida (%)</Label>
           <Input id="grupoproduto-margem-sugerida"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.margem_sugerida ?? ''}
             disabled={camposBloqueados}

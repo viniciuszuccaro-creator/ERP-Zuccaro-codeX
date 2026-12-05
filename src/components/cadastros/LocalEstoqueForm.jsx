@@ -198,7 +198,7 @@ export default function LocalEstoqueForm({
             <div>
               <Label htmlFor="localestoque-capacidade-m3">Capacidade (m³)</Label>
               <Input id="localestoque-capacidade-m3"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.capacidade_m3}
                 onChange={(e) => setFormData({ ...formData, capacidade_m3: parseFloat(e.target.value) || 0 })}
@@ -231,7 +231,7 @@ export default function LocalEstoqueForm({
                 <div>
                   <Label htmlFor="localestoque-quantidade-de-corredores" className="text-xs">Quantidade de Corredores</Label>
                   <Input id="localestoque-quantidade-de-corredores"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.estrutura_fisica?.quantidade_corredores || 0}
                     disabled={!podeSalvar}
                     onChange={(e) => setFormData({

@@ -249,7 +249,7 @@ export default function RecebimentoLegacyDialog({
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
+                      type="number" inputMode="numeric"
                       placeholder="Qtd Pedida"
                       value={item.quantidade_pedida}
                       onChange={(event) => handleItemChange(index, "quantidade_pedida", parseFloat(event.target.value) || 0)}
@@ -261,7 +261,7 @@ export default function RecebimentoLegacyDialog({
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
+                      type="number" inputMode="numeric"
                       placeholder="Qtd Recebida"
                       value={item.quantidade_recebida}
                       onChange={(event) => handleItemChange(index, "quantidade_recebida", parseFloat(event.target.value) || 0)}

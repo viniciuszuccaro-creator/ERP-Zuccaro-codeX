@@ -43,7 +43,7 @@ export default function PedidoItensEditor({
             </div>
             <div className="col-span-2">
               <Input
-                type="number"
+                type="number" inputMode="numeric"
                 placeholder="Qtd"
                 value={itens?.[index]?.quantidade ?? 0}
                 onChange={(e) => setItemField(index, "quantidade", Number(e.target.value) || 0)}
@@ -56,7 +56,7 @@ export default function PedidoItensEditor({
             </div>
             <div className="col-span-2">
               <Input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 placeholder="Valor"
                 value={itens?.[index]?.valor_unitario ?? 0}

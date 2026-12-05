@@ -364,7 +364,7 @@ export default function CotacoesTab({ windowMode = false }) {
                       </div>
                       <div className="col-span-2">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           value={item.quantidade}
                           onChange={(e) => {
                             const novosItens = [...formCotacao.itens];

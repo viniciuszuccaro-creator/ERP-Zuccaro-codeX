@@ -533,7 +533,7 @@ Retorne JSON com:
                     <div>
                       <Label htmlFor="solicitacoescompra-quantidade">Quantidade *</Label>
                       <Input id="solicitacoescompra-quantidade"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         min="0.01"
                         value={formData.quantidade_solicitada}

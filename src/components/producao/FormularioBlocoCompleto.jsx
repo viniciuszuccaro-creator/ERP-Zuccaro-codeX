@@ -301,7 +301,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
             <div>
               <Label htmlFor="formulariobloco-quantidade-de-blocos">Quantidade de Blocos *</Label>
               <Input id="formulariobloco-quantidade-de-blocos"
-                type="number"
+                type="number" inputMode="numeric"
                 min="1"
                 value={formData.quantidade}
                 onChange={(e) => setFormData({ ...formData, quantidade: parseInt(e.target.value) || 1 })}
@@ -316,7 +316,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Comprimento (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.comprimento}
                   onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -328,7 +328,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Altura (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.altura}
                   onChange={(e) => setFormData({ ...formData, altura: parseFloat(e.target.value) || 0 })}
@@ -340,7 +340,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Largura (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.largura}
                   onChange={(e) => setFormData({ ...formData, largura: parseFloat(e.target.value) || 0 })}
@@ -352,7 +352,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Espaçamento (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.espacamento_ferros}
                   onChange={(e) => setFormData({ ...formData, espacamento_ferros: parseFloat(e.target.value) || 15 })}
@@ -412,7 +412,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
           <div>
             <Label htmlFor="formulariobloco-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
             <Input id="formulariobloco-distancia-entre-estribos-cm"
-              type="number"
+              type="number" inputMode="numeric"
               step="1"
               value={formData.estribo_distancia}
               onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}

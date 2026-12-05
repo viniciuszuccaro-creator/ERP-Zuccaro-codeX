@@ -198,7 +198,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
               <Label htmlFor="peso">Peso (kg)</Label>
               <Input
                 id="peso"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={peso}
                 onChange={(e) => setPeso(e.target.value)}

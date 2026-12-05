@@ -619,7 +619,7 @@ Caso contrÃ¡rio, sugira:
               <div>
                 <Label htmlFor="produto-dia-metro-mm">DiÃ¢metro (mm) *</Label>
                 <Input id="produto-dia-metro-mm"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={formData.bitola_diametro_mm}
                   onChange={(e) => setFormData(prev => ({...prev, bitola_diametro_mm: parseFloat(e.target.value) || 0}))}
@@ -630,7 +630,7 @@ Caso contrÃ¡rio, sugira:
               <div>
                 <Label htmlFor="produto-peso-tea3rico-kg-m">Peso TeÃ³rico (kg/m) *</Label>
                 <Input id="produto-peso-tea3rico-kg-m"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.001"
                   value={formData.peso_teorico_kg_m}
                   onChange={(e) => setFormData(prev => ({...prev, peso_teorico_kg_m: parseFloat(e.target.value) || 0}))}
@@ -656,7 +656,7 @@ Caso contrÃ¡rio, sugira:
               <div className="col-span-3">
                 <Label htmlFor="produto-comprimento-padra-o-da-barra-metros">Comprimento PadrÃ£o da Barra (metros)</Label>
                 <Input id="produto-comprimento-padra-o-da-barra-metros"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={formData.comprimento_barra_padrao_m}
                   onChange={(e) => setFormData(prev => ({...prev, comprimento_barra_padrao_m: parseFloat(e.target.value) || 12}))}
@@ -776,7 +776,7 @@ Caso contrÃ¡rio, sugira:
               <div>
                 <Label htmlFor="produto-custo-aquisia-a-o">Custo AquisiÃ§Ã£o</Label>
                 <Input id="produto-custo-aquisia-a-o"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.custo_aquisicao}
                   onChange={(e) => setFormData(prev => ({...prev, custo_aquisicao: parseFloat(e.target.value) || 0}))}
@@ -788,7 +788,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-prea-o-venda">PreÃ§o Venda</Label>
               <Input id="produto-prea-o-venda"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.preco_venda}
                 onChange={(e) => setFormData(prev => ({...prev, preco_venda: parseFloat(e.target.value) || 0}))}
@@ -800,7 +800,7 @@ Caso contrÃ¡rio, sugira:
               <div>
                 <Label htmlFor="produto-margem">Margem (%)</Label>
                 <Input id="produto-margem"
-                  type="number"
+                  type="number" inputMode="decimal"
                   value={formData.custo_aquisicao > 0 ? (((formData.preco_venda - formData.custo_aquisicao) / formData.custo_aquisicao) * 100).toFixed(2) : 0}
                   disabled
                   className="bg-slate-100"
@@ -829,7 +829,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-peso-la-quido-kg">Peso LÃ­quido (kg)</Label>
               <Input id="produto-peso-la-quido-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.001"
                 value={formData.peso_liquido_kg}
                 onChange={(e) => setFormData(prev => ({...prev, peso_liquido_kg: parseFloat(e.target.value) || 0}))}
@@ -841,7 +841,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-peso-bruto-kg">Peso Bruto (kg)</Label>
               <Input id="produto-peso-bruto-kg"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.001"
                 value={formData.peso_bruto_kg}
                 onChange={(e) => setFormData(prev => ({...prev, peso_bruto_kg: parseFloat(e.target.value) || 0}))}
@@ -855,7 +855,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-altura-cm">Altura (cm)</Label>
               <Input id="produto-altura-cm"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.altura_cm}
                 onChange={(e) => setFormData(prev => ({...prev, altura_cm: parseFloat(e.target.value) || 0}))}
@@ -866,7 +866,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-largura-cm">Largura (cm)</Label>
               <Input id="produto-largura-cm"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.largura_cm}
                 onChange={(e) => setFormData(prev => ({...prev, largura_cm: parseFloat(e.target.value) || 0}))}
@@ -877,7 +877,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-comprimento-cm">Comprimento (cm)</Label>
               <Input id="produto-comprimento-cm"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.comprimento_cm}
                 onChange={(e) => setFormData(prev => ({...prev, comprimento_cm: parseFloat(e.target.value) || 0}))}
@@ -888,7 +888,7 @@ Caso contrÃ¡rio, sugira:
             <div>
               <Label htmlFor="produto-volume-ma3">Volume (mÂ³)</Label>
               <Input id="produto-volume-ma3"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.volume_m3?.toFixed(6) || 0}
                 disabled
                 className="bg-slate-100"

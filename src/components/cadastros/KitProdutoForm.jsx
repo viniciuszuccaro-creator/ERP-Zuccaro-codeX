@@ -193,7 +193,7 @@ export default function KitProdutoForm({
               </div>
               <div className="w-24">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   placeholder="Qtd"
                   value={item.quantidade}
                   disabled={!podeSalvar}
@@ -229,7 +229,7 @@ export default function KitProdutoForm({
         <div>
           <Label htmlFor="kitproduto-preco-do-kit-r">Preço do Kit (R$)</Label>
           <Input id="kitproduto-preco-do-kit-r"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.preco_kit}
             onChange={(e) => setFormData({ ...formData, preco_kit: parseFloat(e.target.value) || 0 })}
@@ -254,7 +254,7 @@ export default function KitProdutoForm({
         <div>
           <Label htmlFor="kitproduto-desconto">Desconto (%)</Label>
           <Input id="kitproduto-desconto"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.percentual_desconto}
             onChange={(e) => setFormData({ ...formData, percentual_desconto: parseFloat(e.target.value) || 0 })}

@@ -137,7 +137,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       <div>
         <Label htmlFor="cargo-salario-base-r">Salário Base (R$)</Label>
         <Input id="cargo-salario-base-r"
-          type="number"
+          type="number" inputMode="decimal"
           step="0.01"
           value={formData.salario_base}
           onChange={(e) => setFormData({...formData, salario_base: parseFloat(e.target.value)})}

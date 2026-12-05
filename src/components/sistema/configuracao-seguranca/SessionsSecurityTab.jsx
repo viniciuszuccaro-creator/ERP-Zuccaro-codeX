@@ -44,7 +44,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   <div>
   <Label htmlFor="sessionssecurity-sessoes-simultaneas-maximas">Sessões Simultâneas Máximas</Label>
   <Input id="sessionssecurity-sessoes-simultaneas-maximas"
-  type="number"
+  type="number" inputMode="numeric"
   min="1"
   max="10"
   value={formData.sessoes_simultaneas_max}
@@ -61,7 +61,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   <div>
   <Label htmlFor="sessionssecurity-timeout-inatividade-min">Timeout Inatividade (min)</Label>
   <Input id="sessionssecurity-timeout-inatividade-min"
-  type="number"
+  type="number" inputMode="numeric"
   min="5"
   max="480"
   value={formData.timeout_inatividade_minutos}
@@ -76,7 +76,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   <div>
   <Label htmlFor="sessionssecurity-timeout-absoluto-horas">Timeout Absoluto (horas)</Label>
   <Input id="sessionssecurity-timeout-absoluto-horas"
-  type="number"
+  type="number" inputMode="numeric"
   min="1"
   max="168"
   value={formData.timeout_absoluto_horas}

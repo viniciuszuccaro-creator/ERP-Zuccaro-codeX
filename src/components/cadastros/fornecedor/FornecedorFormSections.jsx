@@ -65,7 +65,7 @@ export function FornecedorDadosGeraisSection({ formData, setFormData, fornecedor
 
       {formData.categoria === "Transporte" && <><div><Label htmlFor="rntrc">RNTRC (ANTT)</Label><Input id="rntrc" value={formData.rntrc || ""} onChange={(e) => setFormData({ ...formData, rntrc: e.target.value })} placeholder="00000000" /></div><div><Label>&nbsp;</Label><BotaoBuscaAutomatica tipo="rntrc" valor={formData.rntrc} onDadosEncontrados={handleDadosRNTRC} disabled={!formData.rntrc} /></div></>}
 
-      <div><Label htmlFor="prazo_entrega_padrao">Prazo Entrega Padrão (dias)</Label><Input id="prazo_entrega_padrao" type="number" value={formData.prazo_entrega_padrao || 0} onChange={(e) => setFormData({ ...formData, prazo_entrega_padrao: Number(e.target.value) || 0 })} /></div>
+      <div><Label htmlFor="prazo_entrega_padrao">Prazo Entrega Padrão (dias)</Label><Input id="prazo_entrega_padrao" type="number" inputMode="numeric" value={formData.prazo_entrega_padrao || 0} onChange={(e) => setFormData({ ...formData, prazo_entrega_padrao: Number(e.target.value) || 0 })} /></div>
       <div>
         <Label htmlFor="status_fornecedor">Status do Fornecedor</Label>
         <Select value={formData.status_fornecedor} onValueChange={(value) => setFormData({ ...formData, status_fornecedor: value })}><SelectTrigger id="status_fornecedor"><SelectValue /></SelectTrigger><SelectContent className="z-[99999]"><SelectItem value="Em Análise">Em Análise</SelectItem><SelectItem value="Ativo">Ativo</SelectItem><SelectItem value="Bloqueado">Bloqueado</SelectItem><SelectItem value="Inativo">Inativo</SelectItem></SelectContent></Select>

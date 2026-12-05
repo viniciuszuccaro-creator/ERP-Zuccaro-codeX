@@ -229,7 +229,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         <div>
           <Label htmlFor="banco-saldo-inicial">Saldo Inicial</Label>
           <Input id="banco-saldo-inicial"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.saldo_inicial}
             onChange={(e) => setFormData({...formData, saldo_inicial: parseFloat(e.target.value) || 0})}
@@ -244,7 +244,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         <div>
           <Label htmlFor="banco-limite-especial">Limite Especial</Label>
           <Input id="banco-limite-especial"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.limite_especial}
             onChange={(e) => setFormData({...formData, limite_especial: parseFloat(e.target.value) || 0})}

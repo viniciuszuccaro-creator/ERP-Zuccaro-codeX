@@ -122,7 +122,7 @@ export default function TransferenciaEntreEmpresasFields({
         <div>
           <Label htmlFor="transferenciaentre-quantidade">Quantidade *</Label>
           <Input id="transferenciaentre-quantidade"
-            type="number"
+            type="number" inputMode="decimal"
             min="0.001"
             step="0.001"
             value={formData.quantidade}

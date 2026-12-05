@@ -963,7 +963,7 @@ RETORNE:
                     {regraCalculo.tipo === 'valor_fixo' && 'Valor a Adicionar (R$)'}
                   </Label>
                   <Input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={regraCalculo.valor}
                     onChange={(e) => setRegraCalculo({...regraCalculo, valor: parseFloat(e.target.value) || 0})}

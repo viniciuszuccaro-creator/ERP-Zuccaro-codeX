@@ -287,7 +287,7 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
                 <div>
                   <Label htmlFor="evento-lembrar-com-minutos-de-antecedencia">Lembrar com (minutos de antecedência)</Label>
                   <Input id="evento-lembrar-com-minutos-de-antecedencia"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.tempo_lembrete}
                     onChange={(e) => setFormData({ ...formData, tempo_lembrete: parseInt(e.target.value) })}
                     min="0"

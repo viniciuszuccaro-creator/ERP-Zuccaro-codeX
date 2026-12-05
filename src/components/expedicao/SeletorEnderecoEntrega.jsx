@@ -228,7 +228,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <div>
               <Label htmlFor="seletorenderecoent-latitude-gps">Latitude (GPS)</Label>
               <Input id="seletorenderecoent-latitude-gps"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.000001"
                 value={novoEndereco.latitude || ""}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, latitude: parseFloat(e.target.value) })}
@@ -239,7 +239,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <div>
               <Label htmlFor="seletorenderecoent-longitude-gps">Longitude (GPS)</Label>
               <Input id="seletorenderecoent-longitude-gps"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.000001"
                 value={novoEndereco.longitude || ""}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, longitude: parseFloat(e.target.value) })}

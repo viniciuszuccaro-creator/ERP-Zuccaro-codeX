@@ -139,7 +139,7 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
         </div>
         <div>
           <Label htmlFor="planocontas-nivel-hierarquico">Nível Hierárquico</Label>
-          <Input id="planocontas-nivel-hierarquico" type="number" value={formData.nivel_hierarquico}
+          <Input id="planocontas-nivel-hierarquico" type="number" inputMode="numeric" value={formData.nivel_hierarquico}
             onChange={(e) => setFormData({ ...formData, nivel_hierarquico: parseInt(e.target.value) || 1 })} min="1" disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="editar-nivel-plano-contas" data-sensitive />
         </div>
       </div>

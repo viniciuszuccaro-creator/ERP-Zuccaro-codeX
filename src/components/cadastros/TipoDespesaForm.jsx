@@ -148,7 +148,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
         {formData.exige_aprovacao && (
           <div>
             <Label htmlFor="tipodespesa-limite-para-aprovacao-automatica-r">Limite para Aprovação Automática (R$)</Label>
-            <Input id="tipodespesa-limite-para-aprovacao-automatica-r" type="number" step="0.01" value={formData.limite_aprovacao_automatica || 0}
+            <Input id="tipodespesa-limite-para-aprovacao-automatica-r" type="number" inputMode="decimal" step="0.01" value={formData.limite_aprovacao_automatica || 0}
               onChange={(e) => setFormData({ ...formData, limite_aprovacao_automatica: parseFloat(e.target.value) || 0 })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="editar-limite-aprovacao-tipo-despesa" data-sensitive />
           </div>
         )}

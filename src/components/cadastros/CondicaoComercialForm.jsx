@@ -137,7 +137,7 @@ export default function CondicaoComercialForm({
           <div>
             <Label htmlFor="condicaocomercial-numero-de-parcelas">Número de Parcelas</Label>
             <Input id="condicaocomercial-numero-de-parcelas"
-              type="number"
+              type="number" inputMode="numeric"
               value={formData.numero_parcelas}
               onChange={(e) => setFormData({ ...formData, numero_parcelas: parseInt(e.target.value) })}
               min="1"
@@ -146,7 +146,7 @@ export default function CondicaoComercialForm({
           <div>
             <Label htmlFor="condicaocomercial-intervalo-entre-parcelas-dias">Intervalo entre Parcelas (dias)</Label>
             <Input id="condicaocomercial-intervalo-entre-parcelas-dias"
-              type="number"
+              type="number" inputMode="numeric"
               value={formData.intervalo_parcelas_dias}
               onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value) })}
             />
@@ -158,7 +158,7 @@ export default function CondicaoComercialForm({
         <div>
           <Label htmlFor="condicaocomercial-desconto">Desconto (%)</Label>
           <Input id="condicaocomercial-desconto"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.desconto_percentual}
             onChange={(e) => setFormData({ ...formData, desconto_percentual: parseFloat(e.target.value) })}

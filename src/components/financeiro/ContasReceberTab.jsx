@@ -645,9 +645,9 @@ export default function ContasReceberTab({
             </div>
 
             <div className="grid grid-cols-3 gap-4">
-              <div><Label htmlFor="contasreceber-juros-r">Juros (R$)</Label><Input id="contasreceber-juros-r" type="number" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label htmlFor="contasreceber-multa-r">Multa (R$)</Label><Input id="contasreceber-multa-r" type="number" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label htmlFor="contasreceber-desconto-r">Desconto (R$)</Label><Input id="contasreceber-desconto-r" type="number" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-juros-r">Juros (R$)</Label><Input id="contasreceber-juros-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-multa-r">Multa (R$)</Label><Input id="contasreceber-multa-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-desconto-r">Desconto (R$)</Label><Input id="contasreceber-desconto-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
             </div>
 
             {contaAtual && (

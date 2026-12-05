@@ -175,7 +175,7 @@ export default function TipoFreteForm({
             <div>
               <Label htmlFor="tipofrete-valor-por-km-r">Valor por KM (R$)</Label>
               <Input id="tipofrete-valor-por-km-r"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.valor_base_km}
                 onChange={(e) => setFormData({ ...formData, valor_base_km: parseFloat(e.target.value) || 0 })}

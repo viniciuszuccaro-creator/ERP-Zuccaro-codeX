@@ -1055,7 +1055,7 @@ Caso contrário, sugira:
                   <div>
                     <Label htmlFor="produtoformv22-diametro-mm">Diâmetro (mm) *</Label>
                     <Input id="produtoformv22-diametro-mm"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.1"
                       value={formData.bitola_diametro_mm}
                       onChange={(e) => setFormData(prev => ({...prev, bitola_diametro_mm: parseFloat(e.target.value) || 0}))}
@@ -1069,7 +1069,7 @@ Caso contrário, sugira:
                   <div>
                     <Label htmlFor="produtoformv22-peso-teorico-kg-m">Peso Teórico (kg/m) *</Label>
                     <Input id="produtoformv22-peso-teorico-kg-m"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.001"
                       value={formData.peso_teorico_kg_m}
                       onChange={(e) => setFormData(prev => ({...prev, peso_teorico_kg_m: parseFloat(e.target.value) || 0}))}
@@ -1097,7 +1097,7 @@ Caso contrário, sugira:
                   <div className="col-span-3">
                     <Label htmlFor="produtoformv22-comprimento-padrao-da-barra-metros">Comprimento Padrão da Barra (metros)</Label>
                     <Input id="produtoformv22-comprimento-padrao-da-barra-metros"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.1"
                       value={formData.comprimento_barra_padrao_m}
                       onChange={(e) => setFormData(prev => ({...prev, comprimento_barra_padrao_m: parseFloat(e.target.value) || 12}))}

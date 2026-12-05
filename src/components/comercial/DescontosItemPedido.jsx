@@ -77,7 +77,7 @@ export default function DescontosItemPedido({ item, onAtualizarItem }) {
           <Label>Valor do Desconto</Label>
           <div className="relative">
             <Input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               min="0"
               value={valorDesconto}

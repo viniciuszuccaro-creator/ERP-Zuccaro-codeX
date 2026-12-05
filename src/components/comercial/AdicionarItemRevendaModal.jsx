@@ -436,7 +436,7 @@ export default function AdicionarItemRevendaModal({
                 <div>
                   <Label htmlFor="adicionaritemreven-quantidade">Quantidade *</Label>
                   <Input id="adicionaritemreven-quantidade"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     value={quantidade}
@@ -447,7 +447,7 @@ export default function AdicionarItemRevendaModal({
                 <div>
                   <Label htmlFor="adicionaritemreven-desconto-adicional">Desconto (%) - Adicional</Label>
                   <Input id="adicionaritemreven-desconto-adicional"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     step="0.01"
@@ -462,7 +462,7 @@ export default function AdicionarItemRevendaModal({
                 <div>
                   <Label htmlFor="adicionaritemreven-desconto-r-adicional">Desconto (R$) - Adicional</Label>
                   <Input id="adicionaritemreven-desconto-r-adicional"
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={descontoValor}

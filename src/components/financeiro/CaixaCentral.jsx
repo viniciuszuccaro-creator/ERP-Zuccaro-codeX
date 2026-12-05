@@ -431,7 +431,7 @@ export default function CaixaCentral({ windowMode = false }) {
                 <div>
                   <Label htmlFor="caixacentral-valor-recebido-pago">Valor Recebido/Pago *</Label>
                   <Input id="caixacentral-valor-recebido-pago"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.valor_recebido}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, valor_recebido: parseFloat(e.target.value) || 0})}
@@ -444,7 +444,7 @@ export default function CaixaCentral({ windowMode = false }) {
                 <div>
                   <Label htmlFor="caixacentral-acrescimo-juros-multa">Acréscimo (Juros/Multa)</Label>
                   <Input id="caixacentral-acrescimo-juros-multa"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.acrescimo}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, acrescimo: parseFloat(e.target.value) || 0})}
@@ -455,7 +455,7 @@ export default function CaixaCentral({ windowMode = false }) {
                 <div>
                   <Label htmlFor="caixacentral-desconto">Desconto</Label>
                   <Input id="caixacentral-desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.desconto}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, desconto: parseFloat(e.target.value) || 0})}

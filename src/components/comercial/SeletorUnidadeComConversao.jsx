@@ -45,7 +45,7 @@ export default function SeletorUnidadeComConversao({
         <div>
           <Label>{label} *</Label>
           <Input
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={quantidade}
             onChange={(e) => setQuantidade(parseFloat(e.target.value) || 0)}

@@ -231,7 +231,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             <div>
               <Label htmlFor="ordemcompra-prazo-entrega-dias">Prazo Entrega (dias)</Label>
               <Input id="ordemcompra-prazo-entrega-dias"
-                type="number"
+                type="number" inputMode="numeric"
                 {...register('prazo_entrega_acordado', { valueAsNumber: true })}
                 data-permission="Compras.OrdemCompra.criar"
                 data-action="Compras.OrdemCompra.prazoEntrega"
@@ -311,7 +311,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             <div>
               <Label htmlFor="ordemcompra-qtd" className="text-xs">Qtd</Label>
               <Input id="ordemcompra-qtd"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={novoItem.quantidade_solicitada}
                 onChange={(e) => setNovoItem({ ...novoItem, quantidade_solicitada: parseFloat(e.target.value) || 0 })}
@@ -338,7 +338,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             <div>
               <Label htmlFor="ordemcompra-valor-unit" className="text-xs">Valor Unit.</Label>
               <Input id="ordemcompra-valor-unit"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={novoItem.valor_unitario}
                 onChange={(e) => setNovoItem({ ...novoItem, valor_unitario: parseFloat(e.target.value) || 0 })}

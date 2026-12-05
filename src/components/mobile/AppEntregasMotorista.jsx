@@ -697,7 +697,7 @@ export default function AppEntregasMotorista() {
             <div>
               <Label htmlFor="appentregasmotoris-quantidade-entregue">Quantidade entregue *</Label>
               <Input id="appentregasmotoris-quantidade-entregue"
-                type="number"
+                type="number" inputMode="numeric"
                 value={qtdParcial}
                 onChange={(e) => setQtdParcial(parseFloat(e.target.value) || 0)}
                 className="mt-1"
@@ -805,11 +805,11 @@ export default function AppEntregasMotorista() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-slate-600">Quantidade Devolvida</label>
-                <input type="number" className="w-full border rounded p-2" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />
+                <input type="number" inputMode="numeric" className="w-full border rounded p-2" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />
               </div>
               <div>
                 <label className="text-xs text-slate-600">Valor Devolvido (R$)</label>
-                <input type="number" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />
+                <input type="number" inputMode="decimal" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />
               </div>
             </div>
             <Button

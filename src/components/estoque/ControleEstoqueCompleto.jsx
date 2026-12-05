@@ -517,7 +517,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                       <div>
                         <Label htmlFor="controleestoque-quantidade-contada">Quantidade Contada *</Label>
                         <Input id="controleestoque-quantidade-contada"
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           name="quantidade"
                           required

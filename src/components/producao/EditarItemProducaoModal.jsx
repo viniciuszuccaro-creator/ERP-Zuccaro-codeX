@@ -58,7 +58,7 @@ export default function EditarItemProducaoModal({ item, isOpen, onClose, onSave 
             <div>
               <Label htmlFor="editaritemproducao-quantidade">Quantidade</Label>
               <Input id="editaritemproducao-quantidade"
-                type="number"
+                type="number" inputMode="numeric"
                 value={editedItem.quantidade_elementos || editedItem.quantidade || 1}
                 onChange={(e) => setEditedItem({...editedItem, quantidade_elementos: parseInt(e.target.value) || 1})}
               />

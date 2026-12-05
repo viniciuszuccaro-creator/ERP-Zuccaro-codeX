@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 55 PR #601: inputMode em type=number
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** `inputMode="numeric"|"decimal"` em ~427 Inputs `type=number` (143 arquivos); LEFT=0.
+- **Provas:** `tests/inputmode-number-a11y-r55.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual; suite snapshots sob Nuvem.
+
 ## 05/12/2026 — Recorte 54 PR #601: autoComplete email/password
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

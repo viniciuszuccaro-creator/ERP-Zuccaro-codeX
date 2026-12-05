@@ -377,7 +377,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <div>
                   <Label htmlFor="configuracaodespes-valor-base">Valor Base *</Label>
                   <Input id="configuracaodespes-valor-base"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.valor_base}
                     onChange={(e) => setFormData({ ...formData, valor_base: parseFloat(e.target.value) || 0 })}
@@ -431,7 +431,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <div>
                   <Label htmlFor="configuracaodespes-dia-do-vencimento">Dia do Vencimento</Label>
                   <Input id="configuracaodespes-dia-do-vencimento"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1"
                     max="31"
                     value={formData.dia_vencimento}
@@ -511,7 +511,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   <div>
                     <Label htmlFor="configuracaodespes-ajuste-anual-previsto">% Ajuste Anual Previsto</Label>
                     <Input id="configuracaodespes-ajuste-anual-previsto"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={formData.percentual_ajuste_anual}
                       onChange={(e) => setFormData({ ...formData, percentual_ajuste_anual: parseFloat(e.target.value) })}
@@ -538,7 +538,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   <div>
                     <Label htmlFor="configuracaodespes-antecedencia-dias">Antecedência (Dias)</Label>
                     <Input id="configuracaodespes-antecedencia-dias"
-                      type="number"
+                      type="number" inputMode="numeric"
                       value={formData.antecedencia_dias}
                       onChange={(e) => setFormData({ ...formData, antecedencia_dias: parseInt(e.target.value) })}
                     />
@@ -613,7 +613,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                         <span className="flex-1 text-sm">{empresa.nome_fantasia}</span>
                         {rateio && (
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             placeholder="%"
                             className="w-20"

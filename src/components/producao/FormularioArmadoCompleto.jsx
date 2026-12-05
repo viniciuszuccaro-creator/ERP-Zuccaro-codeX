@@ -528,7 +528,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                 <div>
                   <Label htmlFor="ularioarmado-quantidade-de-pecas">Quantidade de Peças *</Label>
                   <Input id="ularioarmado-quantidade-de-pecas"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="1"
                     value={formData.quantidade}
                     onChange={(e) => setFormData({ ...formData, quantidade: parseInt(e.target.value) || 1 })}
@@ -545,7 +545,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Comprimento (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.comprimento}
                           onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -557,7 +557,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Altura (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.altura}
                           onChange={(e) => setFormData({ ...formData, altura: parseFloat(e.target.value) || 0 })}
@@ -569,7 +569,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Largura (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.largura}
                           onChange={(e) => setFormData({ ...formData, largura: parseFloat(e.target.value) || 0 })}
@@ -581,7 +581,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Espaçamento (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.espacamento_ferros}
                           onChange={(e) => setFormData({ ...formData, espacamento_ferros: parseFloat(e.target.value) || 15 })}
@@ -624,7 +624,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <div>
                         <Label htmlFor="ularioarmado-quantidade-de-costelas">Quantidade de Costelas *</Label>
                         <Input id="ularioarmado-quantidade-de-costelas"
-                          type="number"
+                          type="number" inputMode="numeric"
                           min="0"
                           value={formData.quantidade_costelas}
                           onChange={(e) => setFormData({ ...formData, quantidade_costelas: parseInt(e.target.value) || 0 })}
@@ -652,7 +652,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   <div>
                     <Label htmlFor="ularioarmado-comprimento-cm">Comprimento (cm) *</Label>
                     <Input id="ularioarmado-comprimento-cm"
-                      type="number"
+                      type="number" inputMode="numeric"
                       step="1"
                       value={formData.comprimento}
                       onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -678,7 +678,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-quantidade-de-ferros">Quantidade de Ferros</Label>
                       <Input id="ularioarmado-quantidade-de-ferros"
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="1"
                         value={formData.ferro_principal_quantidade}
                         onChange={(e) => setFormData({ ...formData, ferro_principal_quantidade: parseInt(e.target.value) || 4 })}
@@ -690,7 +690,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-diametro-do-estribo-cm">Diâmetro do Estribo (cm)</Label>
                       <Input id="ularioarmado-diametro-do-estribo-cm"
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="1"
                         value={formData.estribo_diametro}
                         onChange={(e) => setFormData({ ...formData, estribo_diametro: parseFloat(e.target.value) || 0 })}
@@ -700,7 +700,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
                       <Input id="ularioarmado-distancia-entre-estribos-cm"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_distancia}
                         onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}
@@ -728,7 +728,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   <div>
                     <Label htmlFor="ularioarmado-comprimento-cm-2">Comprimento (cm) *</Label>
                     <Input id="ularioarmado-comprimento-cm-2"
-                      type="number"
+                      type="number" inputMode="numeric"
                       step="1"
                       value={formData.comprimento}
                       onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -754,7 +754,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-quantidade-de-ferros-2">Quantidade de Ferros</Label>
                       <Input id="ularioarmado-quantidade-de-ferros-2"
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="1"
                         value={formData.ferro_principal_quantidade}
                         onChange={(e) => setFormData({ ...formData, ferro_principal_quantidade: parseInt(e.target.value) || 4 })}
@@ -766,7 +766,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-largura-estribo-cm">Largura Estribo (cm)</Label>
                       <Input id="ularioarmado-largura-estribo-cm"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_largura}
                         onChange={(e) => setFormData({ ...formData, estribo_largura: parseFloat(e.target.value) || 0 })}
@@ -776,7 +776,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-altura-estribo-cm">Altura Estribo (cm)</Label>
                       <Input id="ularioarmado-altura-estribo-cm"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_altura}
                         onChange={(e) => setFormData({ ...formData, estribo_altura: parseFloat(e.target.value) || 0 })}
@@ -786,7 +786,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <div>
                       <Label htmlFor="ularioarmado-distancia-cm">Distância (cm)</Label>
                       <Input id="ularioarmado-distancia-cm"
-                        type="number"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_distancia}
                         onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}

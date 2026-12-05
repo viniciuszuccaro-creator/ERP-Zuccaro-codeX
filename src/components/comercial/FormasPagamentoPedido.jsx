@@ -201,7 +201,7 @@ export default function FormasPagamentoPedido({
                 <div className="flex items-center gap-2">
                   <Input
                     id="percentual-acrescimo-input"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"

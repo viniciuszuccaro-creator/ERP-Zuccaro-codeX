@@ -2288,7 +2288,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="limite_credito">Limite de Crédito (R$)</Label>
                   <Input
                     id="limite_credito"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.condicao_comercial?.limite_credito || 0}
                     onChange={(e) => setFormData({
@@ -2305,7 +2305,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="limite_utilizado">Limite Utilizado (R$)</Label>
                   <Input
                     id="limite_utilizado"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.condicao_comercial?.limite_credito_utilizado || 0}
                     onChange={(e) => setFormData({
@@ -2409,7 +2409,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="percentual_desconto">Desconto Padrão (%)</Label>
                   <Input
                     id="percentual_desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"

@@ -183,7 +183,7 @@ export default function CatalogoWebForm({
       <div>
         <Label htmlFor="catalogoweb-ordem-de-exibicao">Ordem de Exibição</Label>
         <Input id="catalogoweb-ordem-de-exibicao"
-          type="number"
+          type="number" inputMode="numeric"
           value={formData.ordem_exibicao}
           onChange={(e) => setFormData({ ...formData, ordem_exibicao: parseInt(e.target.value, 10) || 0 })}
           disabled={!podeSalvar}

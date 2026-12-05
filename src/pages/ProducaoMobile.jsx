@@ -465,7 +465,7 @@ export default function ProducaoMobile() {
               <div>
                 <Label htmlFor="producaomobile-quantidade-produzida" className="text-base mb-2 block">Quantidade Produzida *</Label>
                 <Input id="producaomobile-quantidade-produzida"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={apontamento.quantidade_produzida}
                   onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value) })}
                   className="h-14 text-2xl font-bold text-center"
@@ -480,7 +480,7 @@ export default function ProducaoMobile() {
               <div>
                 <Label htmlFor="producaomobile-peso-produzido-kg" className="text-base mb-2 block">Peso Produzido (kg)</Label>
                 <Input id="producaomobile-peso-produzido-kg"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={apontamento.peso_produzido_kg}
                   onChange={(e) => setApontamento({ ...apontamento, peso_produzido_kg: parseFloat(e.target.value) })}
@@ -495,7 +495,7 @@ export default function ProducaoMobile() {
               <div>
                 <Label htmlFor="producaomobile-tempo-gasto-minutos" className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
                 <Input id="producaomobile-tempo-gasto-minutos"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={apontamento.tempo_minutos}
                   onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value) })}
                   className="h-14 text-xl text-center"

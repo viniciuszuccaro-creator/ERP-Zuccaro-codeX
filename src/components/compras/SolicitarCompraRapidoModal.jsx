@@ -200,7 +200,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
               <Label>Quantidade Sugerida *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0.01"
                   value={formData.quantidade_solicitada}

@@ -69,7 +69,7 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">R$</span>
             <Input
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               value={formData.valor}
               onChange={(e) => setFormData({ ...formData, valor: parseFloat(e.target.value) || 0 })}

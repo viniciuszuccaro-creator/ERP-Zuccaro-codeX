@@ -145,7 +145,7 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
         <div>
           <Label htmlFor="moedaindice-cotacao-atual">Cotação Atual</Label>
           <Input id="moedaindice-cotacao-atual"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.0001"
             value={formData.cotacao_atual}
             onChange={(e) => setFormData({ ...formData, cotacao_atual: parseFloat(e.target.value) })}

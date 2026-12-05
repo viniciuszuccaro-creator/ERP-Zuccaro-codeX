@@ -487,7 +487,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="prazo_entrega_padrao_dias">Prazo Entrega Padrão (dias)</Label>
               <Input
                 id="prazo_entrega_padrao_dias"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.logistica.prazo_entrega_padrao_dias}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -500,7 +500,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="custo_frete_base">Custo Frete Base (R$)</Label>
               <Input
                 id="custo_frete_base"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.logistica.custo_frete_base}
                 onChange={(e) => setFormData({
@@ -529,7 +529,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Label htmlFor="prazo_entrega_expressa_dias">Prazo Expressa (dias)</Label>
                 <Input
                   id="prazo_entrega_expressa_dias"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData.logistica.prazo_entrega_expressa_dias}
                   onChange={(e) => setFormData({
                     ...formData,
@@ -542,7 +542,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Label htmlFor="acrescimo_frete_expresso_percentual">Acréscimo Expresso (%)</Label>
                 <Input
                   id="acrescimo_frete_expresso_percentual"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.logistica.acrescimo_frete_expresso_percentual}
                   onChange={(e) => setFormData({
@@ -559,7 +559,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="distancia_centro_distribuicao_km">Distância Centro Distribuição (km)</Label>
               <Input
                 id="distancia_centro_distribuicao_km"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.logistica.distancia_centro_distribuicao_km}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -596,7 +596,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="meta_vendas_mensal">Meta de Vendas Mensal (R$)</Label>
               <Input
                 id="meta_vendas_mensal"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.meta_vendas_mensal}
                 onChange={(e) => setFormData({
@@ -610,7 +610,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="comissao_extra_percentual">Comissão Extra (%)</Label>
               <Input
                 id="comissao_extra_percentual"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.comissao_extra_percentual}
                 onChange={(e) => setFormData({
@@ -626,7 +626,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="desconto_maximo_permitido_percentual">Desconto Máximo (%)</Label>
               <Input
                 id="desconto_maximo_permitido_percentual"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.desconto_maximo_permitido_percentual}
                 onChange={(e) => setFormData({
@@ -640,7 +640,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="exige_aprovacao_acima_valor">Exige Aprovação Acima de (R$)</Label>
               <Input
                 id="exige_aprovacao_acima_valor"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.exige_aprovacao_acima_valor}
                 onChange={(e) => setFormData({

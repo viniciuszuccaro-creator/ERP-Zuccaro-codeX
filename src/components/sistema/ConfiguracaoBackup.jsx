@@ -419,7 +419,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   <div>
                     <Label htmlFor="configuracaobackup-dia-do-mes">Dia do Mês</Label>
                     <Input id="configuracaobackup-dia-do-mes"
-                      type="number"
+                      type="number" inputMode="numeric"
                       min="1"
                       max="31"
                       value={formData.dia_mes || 1}
@@ -448,7 +448,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configuracaobackup-retencao-dias">Retenção (dias)</Label>
                   <Input id="configuracaobackup-retencao-dias"
-                    type="number"
+                    type="number" inputMode="numeric"
                     min="7"
                     max="365"
                     value={formData.retencao_dias}
@@ -708,7 +708,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     <div>
                       <Label htmlFor="configuracaobackup-nivel-1-9" className="text-xs">Nível (1-9)</Label>
                       <Input id="configuracaobackup-nivel-1-9"
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="1"
                         max="9"
                         value={formData.nivel_compressao || 6}

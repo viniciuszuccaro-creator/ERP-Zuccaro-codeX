@@ -621,7 +621,7 @@ export default function SeparacaoConferencia({
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="numeric"
                             value={item.quantidade_separada}
                             onChange={(e) => atualizarItem(idx, "quantidade_separada", parseFloat(e.target.value) || 0)}
                             disabled={!contextoValido || !canConcluirSeparacao}

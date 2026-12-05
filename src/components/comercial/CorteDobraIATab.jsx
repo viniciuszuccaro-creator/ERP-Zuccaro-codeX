@@ -308,7 +308,7 @@ Retorne APENAS posições claramente identificadas.`,
                   <div>
                     <Label htmlFor="cortedobraia-quantidade" className="text-xs">Quantidade</Label>
                     <Input id="cortedobraia-quantidade"
-                      type="number"
+                      type="number" inputMode="numeric"
                       min="1"
                       value={editando.quantidade}
                       onChange={(e) => setEditando({ ...editando, quantidade: parseInt(e.target.value) })}
@@ -394,7 +394,7 @@ Retorne APENAS posições claramente identificadas.`,
                       <div key={medida}>
                         <Label className="text-xs">{medida} (cm)</Label>
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.1"
                           value={editando.medidas?.[medida] || ''}
                           onChange={(e) => setEditando({

@@ -694,7 +694,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
                   <Label htmlFor="valor_total">Valor Total *</Label>
                   <Input
                     id="valor_total"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.valor_total}
                     onChange={(e) => setFormData({...formData, valor_total: e.target.value})}
@@ -709,7 +709,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
                   <Label htmlFor="prazo_entrega">Prazo Entrega (dias)</Label>
                   <Input
                     id="prazo_entrega"
-                    type="number"
+                    type="number" inputMode="numeric"
                     value={formData.prazo_entrega_acordado}
                     onChange={(e) => setFormData({...formData, prazo_entrega_acordado: e.target.value})}
                     data-permission="Compras.OrdemCompra.criar"

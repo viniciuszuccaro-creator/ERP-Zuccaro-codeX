@@ -56,15 +56,15 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
         <div className="grid md:grid-cols-2 gap-2">
           <div>
             <label className="text-sm">Veículos</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="numeric" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />
           </div>
           <div>
             <label className="text-sm">Capacidade (kg)</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="decimal" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />
           </div>
           <div>
             <label className="text-sm">Volume (m³)</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="numeric" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />
           </div>
           <div className="flex items-center gap-2 mt-6">
             <input id="tw" type="checkbox" checked={params.considerTimeWindows} onChange={(e)=>setParams({...params, considerTimeWindows: e.target.checked})} />
@@ -116,19 +116,19 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
           <div className="space-y-3">
             <div>
               <label className="text-sm">Atraso mínimo (horas)</label>
-              <Input type="number" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />
+              <Input type="number" inputMode="numeric" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />
             </div>
             <div>
               <label className="text-sm">Máx. fila por rota</label>
-              <Input type="number" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />
+              <Input type="number" inputMode="numeric" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />
             </div>
             <div>
               <label className="text-sm">Máx. horas em trânsito</label>
-              <Input type="number" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />
+              <Input type="number" inputMode="numeric" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />
             </div>
             <div>
               <label className="text-sm">Máx. horas de espera no CD</label>
-              <Input type="number" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />
+              <Input type="number" inputMode="numeric" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>

@@ -137,7 +137,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
           <Label htmlFor="valor_mensal">Valor Mensal</Label>
           <Input
             id="valor_mensal"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_mensal}
             onChange={(e) => setFormData({ ...formData, valor_mensal: parseFloat(e.target.value) })}
@@ -148,7 +148,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
           <Label htmlFor="valor_total">Valor Total</Label>
           <Input
             id="valor_total"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.valor_total}
             onChange={(e) => setFormData({ ...formData, valor_total: parseFloat(e.target.value) })}
@@ -180,7 +180,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
           <Label htmlFor="vigencia_meses">Vigência (meses)</Label>
           <Input
             id="vigencia_meses"
-            type="number"
+            type="number" inputMode="numeric"
             value={formData.vigencia_meses}
             onChange={(e) => setFormData({ ...formData, vigencia_meses: parseInt(e.target.value) })}
           />
@@ -210,7 +210,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
           <Label htmlFor="percentual_reajuste">Reajuste Anual (%)</Label>
           <Input
             id="percentual_reajuste"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.percentual_reajuste}
             onChange={(e) => setFormData({ ...formData, percentual_reajuste: parseFloat(e.target.value) })}
@@ -240,7 +240,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
           <Label htmlFor="dia_vencimento">Dia Vencimento</Label>
           <Input
             id="dia_vencimento"
-            type="number"
+            type="number" inputMode="numeric"
             min="1"
             max="31"
             value={formData.dia_vencimento}
@@ -319,7 +319,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
             <Label htmlFor="prazo_aviso_renovacao">Alertar renovação com (dias de antecedência)</Label>
             <Input
               id="prazo_aviso_renovacao"
-              type="number"
+              type="number" inputMode="numeric"
               value={formData.prazo_aviso_renovacao}
               onChange={(e) => setFormData({ ...formData, prazo_aviso_renovacao: parseInt(e.target.value) })}
             />

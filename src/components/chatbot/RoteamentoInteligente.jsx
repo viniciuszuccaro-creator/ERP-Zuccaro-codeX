@@ -226,7 +226,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
           <div>
             <Label>Máximo de conversas simultâneas por atendente</Label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               value={regras.max_conversas_simultaneas}
               onChange={(e) => setRegras({ ...regras, max_conversas_simultaneas: parseInt(e.target.value) })}
               className="w-full mt-2 px-3 py-2 border rounded-md"

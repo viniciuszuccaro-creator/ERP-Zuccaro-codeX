@@ -579,28 +579,28 @@ export default function RepresentanteFormCompleto({ representante: representante
                 {(formData.tipo_comissao === 'Percentual' || formData.tipo_comissao === 'Misto' || formData.tipo_comissao === 'Cashback Percentual') && (
                   <div>
                     <Label htmlFor="representante-percentual-de-comissao">Percentual de Comissão (%)</Label>
-                    <Input id="representante-percentual-de-comissao" type="number" step="0.01" min="0" max="100" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />
+                    <Input id="representante-percentual-de-comissao" type="number" inputMode="decimal" step="0.01" min="0" max="100" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />
                   </div>
                 )}
 
                 {(formData.tipo_comissao === 'Valor Fixo por Venda' || formData.tipo_comissao === 'Misto' || formData.tipo_comissao === 'Cashback Fixo') && (
                   <div>
                     <Label htmlFor="representante-valor-fixo-por-venda-r">Valor Fixo por Venda (R$)</Label>
-                    <Input id="representante-valor-fixo-por-venda-r" type="number" step="0.01" min="0" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />
+                    <Input id="representante-valor-fixo-por-venda-r" type="number" inputMode="decimal" step="0.01" min="0" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />
                   </div>
                 )}
 
                 {formData.tipo_comissao.includes('Cashback') && (
                   <div>
                     <Label htmlFor="representante-cashback-adicional">Cashback Adicional (%)</Label>
-                    <Input id="representante-cashback-adicional" type="number" step="0.01" min="0" max="100" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />
+                    <Input id="representante-cashback-adicional" type="number" inputMode="decimal" step="0.01" min="0" max="100" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />
                     <p className="text-xs text-slate-500 mt-1">Cashback cumulativo com comissão</p>
                   </div>
                 )}
 
                 <div>
                   <Label htmlFor="representante-limite-mensal-de-comissao-r">Limite Mensal de Comissão (R$)</Label>
-                  <Input id="representante-limite-mensal-de-comissao-r" type="number" step="0.01" min="0" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder="0 = sem limite" />
+                  <Input id="representante-limite-mensal-de-comissao-r" type="number" inputMode="decimal" step="0.01" min="0" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder="0 = sem limite" />
                   <p className="text-xs text-slate-500 mt-1">0 = sem limite</p>
                 </div>
 

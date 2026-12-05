@@ -306,7 +306,7 @@ export default function OtimizadorCorte({ itens = [], onOtimizacaoCalculada }) {
             <div>
               <Label htmlFor="otimizadorcorte-tamanho-barra-padrao-cm">Tamanho Barra Padrão (cm)</Label>
               <Input id="otimizadorcorte-tamanho-barra-padrao-cm"
-                type="number"
+                type="number" inputMode="numeric"
                 disabled={!contextoValido || !canOptimize}
                 data-permission="Producao.Engenharia.visualizar"
                 data-context-required="true"

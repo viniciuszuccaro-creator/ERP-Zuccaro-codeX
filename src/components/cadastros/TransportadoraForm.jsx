@@ -314,7 +314,7 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             <div>
               <Label htmlFor="transportadora-prazo-entrega-padrao-dias">Prazo Entrega Padrão (dias)</Label>
               <Input id="transportadora-prazo-entrega-padrao-dias"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.prazo_entrega_padrao}
                 onChange={(e) => setFormData({ ...formData, prazo_entrega_padrao: parseInt(e.target.value) || 0 })}
               />

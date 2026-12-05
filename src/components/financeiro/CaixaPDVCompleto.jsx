@@ -34,7 +34,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
   const [buscaCliente, setBuscaCliente] = useState("");
   const [caixaAberto, setCaixaAberto] = useState(false);
   const [saldoInicial, setSaldoInicial] = useState(0);
-  
+
   const queryClient = useQueryClient();
   const {
     empresaAtual: empresaContexto,
@@ -70,7 +70,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
   const nfeBloqueada = emitirNFe && (!empresaId || !podeEmitirNFePDV || !clienteSelecionado);
   const entregaBloqueada = tipoEntrega === 'Entrega' && (!empresaId || !clienteSelecionado || !podeCriarEntregaPDV);
   const financeiroBloqueado = (emitirBoleto || formasPagamentoVenda.some(f => f.forma_descricao !== 'Dinheiro')) && !podeCriarReceberPDV;
-  
+
   // Hook centralizado de formas de pagamento
   const { formasPagamento, obterFormasPorContexto, obterConfiguracao, isLoading: loadingFormas } = useFormasPagamento({ empresa_id: empresaAtual?.id });
   const formasPDV = obterFormasPorContexto('pdv');
@@ -356,9 +356,9 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       setTipoEntrega("Retirada");
       setEnderecoEntrega("");
       queryClient.invalidateQueries();
-      
+
       const mensagemTipo = tipoEntrega === "Retirada" ? "🏪 RETIRADA NO LOCAL" : "🚚 ENTREGA CRIADA";
-      
+
       if (troco > 0) {
         toast.success(`✅ Venda ${pedido.numero_pedido} finalizada!\n${mensagemTipo}\n🟢 TROCO: R$ ${troco.toFixed(2)}`);
       } else {
@@ -471,7 +471,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
             <div>
               <Label htmlFor="caixapdv-saldo-inicial-em-dinheiro-r">Saldo Inicial em Dinheiro (R$)</Label>
               <Input id="caixapdv-saldo-inicial-em-dinheiro-r"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={saldoInicial}
                 onChange={(e) => setSaldoInicial(parseFloat(e.target.value) || 0)}
@@ -665,7 +665,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                     <div>
                       <Label className="text-xs">Desconto</Label>
                       <div className="flex gap-1">
-                        <Input type="number" step="0.01" value={desconto} onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)} className="h-8" />
+                        <Input type="number" inputMode="decimal" step="0.01" value={desconto} onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoDesconto} onValueChange={setTipoDesconto}>
                           <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -678,7 +678,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                     <div>
                       <Label className="text-xs">Acréscimo</Label>
                       <div className="flex gap-1">
-                        <Input type="number" step="0.01" value={acrescimo} onChange={(e) => setAcrescimo(parseFloat(e.target.value) || 0)} className="h-8" />
+                        <Input type="number" inputMode="decimal" step="0.01" value={acrescimo} onChange={(e) => setAcrescimo(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoAcrescimo} onValueChange={setTipoAcrescimo}>
                           <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -757,8 +757,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
                       return (
                         <div key={idx} className="flex gap-1">
-                          <Select 
-                            value={fp.forma_id || ""} 
+                          <Select
+                            value={fp.forma_id || ""}
                             onValueChange={(formaId) => {
                               const forma = formasPDV.find(f => f.id === formaId);
                               const novas = [...formasPagamentoVenda];
@@ -777,38 +777,38 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                               ))}
                             </SelectContent>
                           </Select>
-                          <Input 
-                            type="number" 
-                            step="0.01" 
-                            value={fp.valor} 
+                          <Input
+                            type="number" inputMode="decimal"
+                            step="0.01"
+                            value={fp.valor}
                             onChange={(e) => {
                               const novas = [...formasPagamentoVenda];
                               novas[idx].valor = parseFloat(e.target.value) || 0;
                               setFormasPagamentoVenda(novas);
-                            }} 
-                            placeholder="Valor" 
-                            className="h-8 w-24" 
+                            }}
+                            placeholder="Valor"
+                            className="h-8 w-24"
                           />
                           {permiteParcelar && (
-                            <Input 
-                              type="number" 
-                              min="1" 
+                            <Input
+                              type="number" inputMode="numeric"
+                              min="1"
                               max={configForma?.max_parcelas || 12}
-                              value={fp.parcelas || 1} 
+                              value={fp.parcelas || 1}
                               onChange={(e) => {
                                 const novas = [...formasPagamentoVenda];
                                 novas[idx].parcelas = parseInt(e.target.value) || 1;
                                 setFormasPagamentoVenda(novas);
-                              }} 
-                              placeholder="Parc" 
-                              className="h-8 w-16" 
+                              }}
+                              placeholder="Parc"
+                              className="h-8 w-16"
                             />
                           )}
                           {formasPagamentoVenda.length > 1 && (
-                            <Button 
-                              size="sm" 
-                              variant="ghost" 
-                              onClick={() => setFormasPagamentoVenda(formasPagamentoVenda.filter((_, i) => i !== idx))} 
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setFormasPagamentoVenda(formasPagamentoVenda.filter((_, i) => i !== idx))}
                               className="h-8 w-8 p-0"
                             >
                               <Trash2 className="w-4 h-4 text-red-600" />
@@ -817,10 +817,10 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                         </div>
                       );
                     })}
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      onClick={() => setFormasPagamentoVenda([...formasPagamentoVenda, { forma_id: null, forma_descricao: "Selecione", valor: 0, parcelas: 1 }])} 
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setFormasPagamentoVenda([...formasPagamentoVenda, { forma_id: null, forma_descricao: "Selecione", valor: 0, parcelas: 1 }])}
                       className="w-full"
                     >
                       <Plus className="w-4 h-4 mr-1" /> Adicionar Forma
@@ -997,7 +997,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                   {movimentosHoje.map(m => {
                     const pedidoVinculado = pedidos.find(p => p.id === m.pedido_id);
                     const descricaoCompleta = m.descricao || '';
-                    
+
                     return (
                       <TableRow key={m.id}>
                         <TableCell>

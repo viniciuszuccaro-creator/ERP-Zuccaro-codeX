@@ -374,7 +374,7 @@ Responda com:
               <div>
                 <Label htmlFor="multitabelaseditor-valor">Valor</Label>
                 <Input id="multitabelaseditor-valor"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={regraGlobal.valor}
                   onChange={(e) => setRegraGlobal({...regraGlobal, valor: parseFloat(e.target.value) || 0})}

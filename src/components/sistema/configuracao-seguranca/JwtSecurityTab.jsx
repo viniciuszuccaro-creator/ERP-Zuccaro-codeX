@@ -66,7 +66,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   <div>
   <Label htmlFor="jwtsecurity-validade-access-token-min">Validade Access Token (min)</Label>
   <Input id="jwtsecurity-validade-access-token-min"
-  type="number"
+  type="number" inputMode="numeric"
   min="5"
   max="120"
   value={formData.jwt_validade_access_minutos}
@@ -81,7 +81,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   <div>
   <Label htmlFor="jwtsecurity-validade-refresh-token-dias">Validade Refresh Token (dias)</Label>
   <Input id="jwtsecurity-validade-refresh-token-dias"
-  type="number"
+  type="number" inputMode="numeric"
   min="1"
   max="90"
   value={formData.jwt_validade_refresh_dias}

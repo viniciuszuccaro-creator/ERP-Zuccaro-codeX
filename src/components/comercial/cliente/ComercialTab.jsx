@@ -34,7 +34,7 @@ export default function ComercialTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="comercial-desconto-adicional">Desconto Adicional (%)</Label>
           <Input id="comercial-desconto-adicional"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.condicao_comercial?.percentual_desconto || 0}
             onChange={(e) =>
@@ -91,7 +91,7 @@ export default function ComercialTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="comercial-dia-vencimento-preferencial-1-31">Dia Vencimento Preferencial (1-31)</Label>
           <Input id="comercial-dia-vencimento-preferencial-1-31"
-            type="number"
+            type="number" inputMode="numeric"
             min="1"
             max="31"
             value={formData.condicao_comercial?.dia_vencimento_preferencial || 10}
@@ -110,7 +110,7 @@ export default function ComercialTab({ formData, setFormData }) {
         <div>
           <Label htmlFor="comercial-limite-de-credito-r">Limite de Crédito (R$)</Label>
           <Input id="comercial-limite-de-credito-r"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.condicao_comercial?.limite_credito || 0}
             onChange={(e) =>

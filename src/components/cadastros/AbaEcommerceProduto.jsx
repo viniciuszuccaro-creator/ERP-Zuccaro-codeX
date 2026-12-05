@@ -223,7 +223,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
               <div>
                 <Label htmlFor="abaecommerceprodut-estoque-minimo-online">Estoque Mínimo Online</Label>
                 <Input id="abaecommerceprodut-estoque-minimo-online"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData.estoque_minimo_online || 0}
                   onChange={(e) => setFormData(prev => ({
                     ...prev, 
@@ -239,7 +239,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
               <div>
                 <Label htmlFor="abaecommerceprodut-estoque-maximo-online">Estoque Máximo Online</Label>
                 <Input id="abaecommerceprodut-estoque-maximo-online"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData.estoque_maximo_online || 0}
                   onChange={(e) => setFormData(prev => ({
                     ...prev, 

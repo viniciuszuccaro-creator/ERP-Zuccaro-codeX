@@ -173,7 +173,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
             <div>
               <Label htmlFor="configuracaonfe-proximo-numero">Próximo Número</Label>
               <Input id="configuracaonfe-proximo-numero"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.proximo_numero}
                 onChange={(e) => setFormData({ ...formData, proximo_numero: e.target.value === "" ? "" : parseInt(e.target.value, 10) || 1 })}
                 disabled={!contextoValido || salvando}
