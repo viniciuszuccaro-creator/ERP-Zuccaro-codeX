@@ -494,7 +494,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
           {EXIBIR_TABELA_LEGADA && (<Table>
             <TableHeader className="sticky top-0 bg-slate-50 z-10">
               <TableRow>
-                <TableHead className="w-10"><Checkbox /></TableHead>
+                <TableHead className="w-10"><Checkbox aria-label="Selecionar todos" /></TableHead>
                 <TableHead>Pedido</TableHead>
                 <TableHead>Cliente</TableHead>
                 {estaNoGrupo && <TableHead>Empresa</TableHead>}

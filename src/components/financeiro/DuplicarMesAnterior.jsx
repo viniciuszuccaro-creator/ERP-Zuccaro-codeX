@@ -181,7 +181,7 @@ export default function DuplicarMesAnterior({ empresaId }) {
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">
-                      <Checkbox
+                      <Checkbox aria-label="Selecionar todos"
                         checked={contasSelecionadas.length === contasMesAnterior.length}
                         onCheckedChange={(checked) => {
                           setContasSelecionadas(

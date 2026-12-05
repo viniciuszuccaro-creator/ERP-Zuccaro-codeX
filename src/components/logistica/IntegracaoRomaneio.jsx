@@ -542,7 +542,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
                   checked={Boolean(checklist[key])}
                   onCheckedChange={(checked) => setChecklist((prev) => ({ ...prev, [key]: Boolean(checked) }))}
                   disabled={!contextoValido || !canCreateRomaneio}
-                />
+                  aria-label={label} />
                 {label}
               </label>
             ))}

@@ -328,6 +328,7 @@ export default function RelatorioPersonalizado() {
                       <Checkbox
                         checked={config.campos.includes(campo)}
                         onCheckedChange={() => handleToggleCampo(campo)}
+                        aria-label={campo.replace(/_/g, ' ')}
                       />
                       <Label className="capitalize cursor-pointer">
                         {campo.replace(/_/g, ' ')}

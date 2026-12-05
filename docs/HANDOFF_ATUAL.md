@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 66 (Checkbox DataTable/XML)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Checkboxes DataTable, anexos comunicação, opções import XML, campos relatório, cotação fornecedores.
+- **Roteiro HML curto:** DataTable selecionar todos; import XML opções; relatório personalizado campos.
+- **Próximo:** HML; Checkboxes de lote restantes; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 65 (Switches dinâmicos)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

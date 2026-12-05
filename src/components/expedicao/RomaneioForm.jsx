@@ -520,7 +520,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">
-                      <Checkbox
+                      <Checkbox aria-label="Selecionar todos"
                         checked={entregasFiltradas.length > 0 && formData.entregas_selecionadas.length === entregasFiltradas.length}
                         disabled={!contextoValido || !canGerarRomaneio}
                         data-permission="Expedicao.Romaneios.criar"

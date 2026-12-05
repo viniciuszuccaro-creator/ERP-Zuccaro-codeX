@@ -473,7 +473,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                             : (formData.meses_aplicacao || []).filter(m => m !== mes.value);
                           setFormData({ ...formData, meses_aplicacao: novos });
                         }}
-                      />
+                        aria-label={mes.label} />
                       <label className="text-xs">{mes.label}</label>
                     </div>
                   ))}

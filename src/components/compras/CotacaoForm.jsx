@@ -313,7 +313,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.selecionarFornecedor"
                     data-context-required="group-and-company"
-                  />
+                    aria-label={fornecedor.nome} />
                   <div className="flex-1">
                     <p className="font-medium text-sm">{fornecedor.nome}</p>
                     <Badge variant="outline" className="text-xs mt-1">

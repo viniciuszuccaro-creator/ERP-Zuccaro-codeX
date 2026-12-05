@@ -261,7 +261,11 @@ export default function ERPDataTable({
           <TableHeader className="sticky top-0 bg-white/70 backdrop-blur z-10 text-sm">
             <TableRow>
               <TableHead className={`w-10 ${padX} ${padYHead}`}>
-                <Checkbox checked={allSelected} onCheckedChange={audited.onToggleSelectAll} />
+                <Checkbox
+                  checked={allSelected}
+                  onCheckedChange={audited.onToggleSelectAll}
+                  aria-label="Selecionar todos os registros"
+                />
               </TableHead>
               {visibleColumns.map((col) => (
                 <TableHead
@@ -354,7 +358,11 @@ export default function ERPDataTable({
                   >
                     <TableCell className={`${padX} ${padYCell}`}>
                       {isRowSelectable(row) ? (
-                        <Checkbox checked={selectedSet.has(row.id)} onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)} />
+                        <Checkbox
+                          checked={selectedSet.has(row.id)}
+                          onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)}
+                          aria-label={`Selecionar registro ${row.id}`}
+                        />
                       ) : (
                         <span className="inline-block w-4 h-4 opacity-40" />
                       )}

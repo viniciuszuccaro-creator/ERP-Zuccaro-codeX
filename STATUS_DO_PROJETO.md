@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 66 PR #601: Checkbox DataTable / anexos / import XML
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** aria-label em DataTable (todos/linha), EnviarComunicacaoForm, OpcoesImportacao XML, RelatorioPersonalizado campos, CotacaoForm fornecedores; selects-all em tabelas financeiro/expedição.
+- **Provas:** `tests/checkbox-coverage-a11y-r66.test.js` PASS.
+- **Pendência a11y:** ~22 Checkboxes ainda sem nome (linhas de lote financeiro etc.).
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; Checkboxes de linha restantes; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 65 PR #601: Switches dinâmicos nomeados (cobertura total)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

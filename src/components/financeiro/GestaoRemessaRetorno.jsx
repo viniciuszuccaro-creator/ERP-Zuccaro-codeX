@@ -382,7 +382,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead className="w-12">
-                        <Checkbox
+                        <Checkbox aria-label="Selecionar todos"
                           checked={titulosSelecionados.length === titulosAptosRemessa.length && titulosAptosRemessa.length > 0}
                           onCheckedChange={(checked) => {
                             setTitulosSelecionados(checked ? titulosAptosRemessa.map(t => t.id) : []);

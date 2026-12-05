@@ -182,7 +182,7 @@ export default function LiquidarReceberPagar() {
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead className="w-12">
-                  <Checkbox
+                  <Checkbox aria-label="Selecionar todos"
                     checked={selecionados.length === lista.length && lista.length > 0}
                     onCheckedChange={(checked) => selecionarTodos(checked, tipo, lista)}
                     disabled={bloqueado || lista.length === 0}

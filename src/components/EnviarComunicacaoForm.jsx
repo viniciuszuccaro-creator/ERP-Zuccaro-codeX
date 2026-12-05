@@ -266,6 +266,7 @@ export default function EnviarComunicacaoForm({ pedido, tipo = "manual", onEnvia
                   <Checkbox
                     checked={anexos[key]}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, [key]: checked })}
+                    aria-label={label}
                   />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <Icon className="w-4 h-4" />

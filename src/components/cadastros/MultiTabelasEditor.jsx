@@ -322,7 +322,7 @@ Responda com:
                   disabled={acaoBloqueada}
                   data-action="MultiTabelasEditor.selecionarTabela"
                   data-permission="Cadastros.TabelaPreco.editar"
-                />
+                  aria-label={tabela.nome} />
                 <div className="flex-1">
                   <p className="font-semibold text-sm">{tabela.nome}</p>
                   <div className="flex gap-3 text-xs text-slate-600 mt-1">
