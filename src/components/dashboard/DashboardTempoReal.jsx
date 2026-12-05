@@ -143,7 +143,7 @@ function DashboardTempoReal({ empresaId = null, windowMode: _windowMode = false 
         {semDadosKPI && !kpiQuery.error && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span>Nenhum dado recente por enquanto.</span>
+              <span role="status" aria-live="polite">Nenhum dado recente por enquanto.</span>
               <Button size="sm" variant="outline" onClick={() => canRefreshDashboard && kpiQuery.refetch()} disabled={!canRefreshDashboard} data-permission="Dashboard.Tempo Real.atualizar">
                 Atualizar
               </Button>

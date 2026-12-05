@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 85 (títulos pt-BR + empty status)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Títulos de expedição/sistema; empty conciliado; dashboard sem dados.
+- **Roteiro HML curto:** Separação IA título; Config financeira logística; Painel conciliação vazio; Dashboard tempo real sem KPI.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 84 (empty states role=status)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

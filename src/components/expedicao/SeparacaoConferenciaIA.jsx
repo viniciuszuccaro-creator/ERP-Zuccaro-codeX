@@ -613,7 +613,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <CardHeader>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-2xl">Separacao e Conferencia IA</CardTitle>
+                <CardTitle className="text-2xl">Separação e Conferência IA</CardTitle>
                 <CardDescription className="text-sky-100">
                   Pedido: {pedido?.numero_pedido || "-"} - Cliente: {pedido?.cliente_nome || "-"}
                 </CardDescription>

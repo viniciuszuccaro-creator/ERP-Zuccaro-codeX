@@ -253,8 +253,8 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
           </Table>
 
           {extratosPendentes.length === 0 && (
-            <div className="text-center py-12 text-slate-500">
-              <CheckCircle className="w-16 h-16 mx-auto mb-4 opacity-30 text-green-500" />
+            <div className="text-center py-12 text-slate-500" role="status" aria-live="polite">
+              <CheckCircle className="w-16 h-16 mx-auto mb-4 opacity-30 text-green-500" aria-hidden />
               <p className="font-semibold">Tudo conciliado!</p>
               <p className="text-sm mt-2">Não há movimentos pendentes de conciliação</p>
             </div>

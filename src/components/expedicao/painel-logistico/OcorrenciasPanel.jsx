@@ -124,7 +124,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
   return (
     <Card className="h-full flex flex-col" data-permission="Expedicao.Ocorrencias.visualizar" data-context-required="true">
       <CardHeader className="py-2 border-b bg-slate-50">
-        <CardTitle className="text-sm">Ocorrencias Logisticas</CardTitle>
+        <CardTitle className="text-sm">Ocorrências Logísticas</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 overflow-auto p-3 space-y-3">
         {(!contextoValido || !canCreateOccurrence) && (

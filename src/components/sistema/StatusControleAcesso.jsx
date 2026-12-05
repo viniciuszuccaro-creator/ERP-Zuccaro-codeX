@@ -188,7 +188,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             NF producao so com usuario piloto
           </Badge>
           {completo ? (
-            <Badge className="bg-green-700 text-white">Homologacao critica pronta para virada</Badge>
+            <Badge className="bg-green-700 text-white">Homologação crítica pronta para virada</Badge>
           ) : (
             <Button
               type="button"

@@ -135,7 +135,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
 
   return (
     <Card data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true">
-      <CardHeader><CardTitle>Configuracao Financeira de Logistica</CardTitle></CardHeader>
+      <CardHeader><CardTitle>Configuração Financeira de Logística</CardTitle></CardHeader>
       <CardContent className="grid gap-3">
         {(!contextoValido || !canEditConfig) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
