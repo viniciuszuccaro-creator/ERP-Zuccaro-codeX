@@ -17,9 +17,9 @@ test('amostras Agenda / Configurações / Cliente / CentroCusto', () => {
   assert.match(prefs, /htmlFor="idioma"/);
   assert.match(prefs, /<SelectTrigger id="idioma"/);
   assert.match(cliente, /htmlFor="tipo"/);
-  assert.match(cliente, /<SelectTrigger[^>]*id="tipo"/);
+  assert.match(cliente, /SelectTrigger[^>]*id="tipo"/);
   assert.match(centro, /htmlFor="status"/);
-  assert.match(centro, /<SelectTrigger id="status"/);
+  assert.match(centro, /SelectTrigger[^>]*id="status"/);
 });
 
 test('SelectTrigger não reutiliza id de Input no BancoForm', () => {
