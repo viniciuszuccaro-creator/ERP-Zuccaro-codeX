@@ -570,7 +570,8 @@ export default function Cadastros() {
           <div className="space-y-2">
             <SearchInput
               ref={searchInputRef}
-              placeholder="Busca Universal — digite sem precisar de acentos para filtrar nos 6 blocos..."
+              placeholder="Busca universal — digite sem acentos para filtrar nos 6 blocos…"
+              aria-label="Busca universal de Cadastros Gerais"
               value={searchTerm}
               onChange={handleSearchChange}
               shortcutHint="/"

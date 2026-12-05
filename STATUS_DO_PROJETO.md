@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 28 PR #601: SearchInput tipado + LaunchpadCard aria-label
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **SearchInput:** `type=search` padrão, aria-label e placeholder `…`; Cadastros com rótulo “Busca universal…”.
+- **LaunchpadCard:** `aria-label="Abrir …"` + ícone `aria-hidden`.
+- **Provas:** `tests/searchinput-launchpad-a11y.test.js` + launchpad/tiles PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 27 PR #601: a11y filtros DataTable + buscas Orçamentos
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
