@@ -37,3 +37,14 @@ test('Completo: HTTP_CONTEXT_CHANGED descarta locais/rascunho (troca empresa)', 
   assert.match(completo, /locaisDraftOwnedRef\.current = false/);
   assert.match(completo, /espelho Cadastral incluso/);
 });
+
+test('360 Orçamentos: loading/conversão com reticências tipográficas e aria-busy', () => {
+  const tab = readFileSync('src/components/comercial/OrcamentosTab.jsx', 'utf8');
+  assert.match(tab, /Carregando orçamentos…/);
+  assert.match(tab, /data-block="orcamentos-carregando"/);
+  assert.match(tab, /aria-busy=\{submitting \|\| undefined\}/);
+  assert.match(tab, /Fechando…/);
+  assert.match(tab, /Salvando…/);
+  assert.doesNotMatch(tab, /Carregando orçamentos\.\.\./);
+  assert.doesNotMatch(tab, /Fechando\.\.\./);
+});

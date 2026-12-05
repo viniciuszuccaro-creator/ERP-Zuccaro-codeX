@@ -1395,7 +1395,7 @@ const convertToPedido = async () => {
           <Button type="button" variant="outline" className="border-sky-200" data-action="proposta-etapa-lista" onClick={proposalBackToLista}>Voltar às negociações</Button>
         </div>
       </div>
-    ) : (!proposalMode && listQuery.isLoading) ? <div className="flex-1 flex items-center justify-center">Carregando orçamentos...</div> : (!proposalMode && listQuery.isError) ? <div className="flex-1 flex flex-col items-center justify-center gap-3"><p>{errorMessage(listQuery.error)}</p><Button variant="outline" onClick={() => listQuery.refetch()}><RefreshCw className="w-4 h-4 mr-2" />Tentar novamente</Button></div> : rows.length === 0 ? (proposalMode && proposalStage === 'edicao' ? <div className="flex-1 min-h-0" data-block="proposta-edicao-placeholder" aria-hidden="true" /> : <div className="flex-1 flex flex-col items-center justify-center text-slate-500" data-block={proposalMode ? 'proposta-lista-vazia' : undefined}><FilePlus2 className="w-10 h-10 mb-2" /><p>{proposalMode
+    ) : (!proposalMode && listQuery.isLoading) ? <div className="flex-1 flex items-center justify-center" role="status" aria-live="polite" data-block="orcamentos-carregando">Carregando orçamentos…</div> : (!proposalMode && listQuery.isError) ? <div className="flex-1 flex flex-col items-center justify-center gap-3"><p>{errorMessage(listQuery.error)}</p><Button variant="outline" onClick={() => listQuery.refetch()}><RefreshCw className="w-4 h-4 mr-2" />Tentar novamente</Button></div> : rows.length === 0 ? (proposalMode && proposalStage === 'edicao' ? <div className="flex-1 min-h-0" data-block="proposta-edicao-placeholder" aria-hidden="true" /> : <div className="flex-1 flex flex-col items-center justify-center text-slate-500" data-block={proposalMode ? 'proposta-lista-vazia' : undefined}><FilePlus2 className="w-10 h-10 mb-2" /><p>{proposalMode
       ? (proposalFiltrosAtivos && proposalNegociacoesAll.length > 0
         ? 'Nenhuma negociação sintética para os filtros atuais.'
         : 'Nenhuma negociação sintética nesta etapa.')
@@ -1571,7 +1571,7 @@ const convertToPedido = async () => {
           disabled={proposalMode || submitting || mastersQuery.isLoading || mastersQuery.isError}
           title={proposalMode ? 'Gravação desabilitada na proposta visual' : undefined}
           data-action={proposalMode ? 'proposta-salvar-bloqueado' : 'orcamento-salvar'}
-        >{submitting ? 'Salvando...' : 'Salvar orçamento'}</Button>
+         aria-busy={submitting || undefined}>{submitting ? 'Salvando…' : 'Salvar orçamento'}</Button>
       </DialogFooter>
     </DialogContent></Dialog>
 
@@ -1581,7 +1581,7 @@ const convertToPedido = async () => {
     ? <div data-block="central360-fechar-local-entrega" className="space-y-1"><Label>Local de entrega *</Label><SeletorEnderecoEntregaPedido cliente={{ id: conversionClienteId }} enderecoSelecionado={conversionEndereco || {}} groupId={groupId} empresaId={empresaId} onSelect={(endereco) => { setConversionEndereco(endereco); setConversion((current) => ({ ...current, cliente_local_id: endereco?.cliente_local_id || endereco?.id || '' })); }} /></div>
     : <p className="text-xs text-amber-800" role="status" data-block="central360-fechar-local-sem-cliente">Cliente do orçamento sem vínculo canônico — não é possível selecionar local de entrega.</p>
 )}
-{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); setActionError(null); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido">{submitting ? 'Fechando...' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
+{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); setActionError(null); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido" aria-busy={submitting || undefined}>{submitting ? 'Fechando…' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
       open={Boolean(pendingCancel)}
       onOpenChange={(open) => { if (!open) setPendingCancel(null); }}
       onConfirm={() => { const row = pendingCancel; setPendingCancel(null); void performCancel(row); }}

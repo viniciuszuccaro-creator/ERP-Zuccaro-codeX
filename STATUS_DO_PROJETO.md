@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 20 PR #601: prova Chrome descarte contexto + a11y conversão 360
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cliente:** `mounted-cliente-importado-edicao` prova `HTTP_CONTEXT_CHANGED` → espelho Cadastral e cards de Endereços limpam; reabertura restaura o espelho.
+- **Comercial 360 — Orçamentos:** loading/salvar/fechar com `…`; `aria-live` no carregamento; `aria-busy` no Salvar e Confirmar fechamento (conversão).
+- **Provas:** `tests/cliente-enderecos-a11y-contexto.test.js` (+ asserts 360); Chrome importado; `orcamento-component-behavior`.
+- **Dependência Nuvem:** HML autenticada; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS; suite integral quando fila esvaziar.
+- **Próximo:** suite completa; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 19 PR #601: descarte locais na troca de empresa + a11y Endereços
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

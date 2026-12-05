@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 20 (prova Chrome descarte + a11y conversão)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Chrome: `HTTP_CONTEXT_CHANGED` limpa espelho Cadastral + cards Endereços; reopen restaura.
+  2. Orçamentos 360: `Carregando/Salvando/Fechando…` + `aria-busy` na conversão.
+- **Roteiro HML curto:** Cliente aberto → trocar empresa no seletor → espelho/endereços limpam até reabrir; Orçamento → Fechar → botão Confirmar com estado busy tipográfico.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 19 (descarte locais + a11y Endereços)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

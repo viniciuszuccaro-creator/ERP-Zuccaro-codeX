@@ -201,6 +201,27 @@ async function run() {
   check('cadastral_mirror_http_disabled', document.getElementById('cep')?.disabled === true && document.getElementById('logradouro')?.disabled === true);
   check('cadastral_mirror_not_entrega', document.getElementById('logradouro')?.value !== 'Av. das Obras Norte');
 
+  // Troca de empresa/contexto: descarta catálogo/rascunho de locais (espelho Cadastral não fica stale)
+  await act(async () => {
+    window.dispatchEvent(new Event('erp-http-context-changed'));
+    await new Promise((r) => setTimeout(r, 40));
+  });
+  check('context_change_clears_cadastral_mirror_cep', !document.getElementById('cep')?.value, document.getElementById('cep')?.value || '');
+  check(
+    'context_change_fonte_not_mirror',
+    document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') !== 'cliente_locais_cadastral_mirror',
+    document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') || '',
+  );
+  await clickBtn((b) => /Endereços/i.test(b.textContent || ''), 'tab_enderecos_after_ctx');
+  await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+  check('context_change_clears_endereco_cards', document.querySelectorAll('[data-endereco-card]').length === 0, 'count=' + document.querySelectorAll('[data-endereco-card]').length);
+
+  // Reabrir no mesmo cliente para continuar o percurso oficial (abrir→editar→salvar)
+  await renderForm(importedPj, '-after-ctx');
+  await act(async () => { await new Promise((r) => setTimeout(r, 80)); });
+  check('cadastral_mirror_restored_after_reopen', document.getElementById('cep')?.value === '01001-000');
+  check('cadastral_mirror_fonte_restored', document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') === 'cliente_locais_cadastral_mirror');
+
   // Validar exibição nos campos próprios + zeros à esquerda preservados + procedência imutável
   check('pj_cnpj_leading_zero', document.getElementById('cnpj')?.value === '04.252.011/0001-10');
   check('pj_codigo_legado_leading_zero', document.getElementById('codigo_legado')?.value === '000123');
