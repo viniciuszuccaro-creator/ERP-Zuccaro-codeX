@@ -1,3 +1,8 @@
+## Comercial — R41 aprovado no código exato de Vendas (05/12/2026)
+
+- HD Externo, base `428d6392`: checkout limpo `77403099` na VM do HD, Node 24 e PostgreSQL 16 sintético, somente loopback, banco `erp_crm_test_r41`. Arquivo oficial `runtime41-produto-empresa-postgres-e2e.test.ts`: 2/2, zero falhas e zero ignorados; Produto de Grupo → Empresa → Orçamento → Pedido, autorização, concorrência, snapshot e RLS. Tempo total do relatório Node 144 s. O filtro do wrapper esperava TAP e retornou 1 apesar dos dois testes aprovados no log; conferência direta confirmou resultado e encerramento do PostgreSQL.
+- Não é teste da policy candidata com o papel restaurado nem aceite autenticado do tar. Próximo: receber `77403099` e `56bd6690` pelo canal privado e executar o roteiro com login e o delta mínimo no clone, sem usar fixtures amplos como autorização. Nenhuma mudança na HML ou no operacional.
+
 ## Produto–Empresa — bloqueio e segregação ensaiados com papel efetivo (05/12/2026)
 
 - HD Externo, base `2a0eb977`, clone restaurado `9ee3363d` no HD: 041 aplicada dentro de transação; vínculo de teste não persistido. Papel efetivo da HML, sem superusuário/BYPASSRLS: `SELECT` em `produto_empresas` sem privilégio de atualização não permite `FOR SHARE`. Permissão por coluna `updated_at` permitiu bloquear vínculo e Empresa, mas o mestre compartilhado ainda aparecia em SELECT e não em FOR SHARE.

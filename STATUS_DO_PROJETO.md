@@ -1,3 +1,7 @@
+## Comercial — R41 aprovado no SHA 77403099 (05/12/2026)
+
+- Teste oficial com PostgreSQL sintético no HD: 2/2, zero ignorados. Não substitui POST com login no pacote candidato nem valida a policy candidata via HTTP. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Produto–Empresa — FOR SHARE validado no clone (05/12/2026)
 
 - Papel efetivo: comprovada a diferença entre SELECT e FOR SHARE. Policy candidata permitiu o bloqueio apenas na Empresa vinculada, sem alteração do Produto ou acesso cruzado; rollback conferido. Próximo: POST autenticado no pacote candidato exato. HML intacta. [Recibo](docs/HANDOFF_ATUAL.md).
