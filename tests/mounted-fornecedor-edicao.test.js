@@ -221,6 +221,28 @@ test("Chrome montado: CadastroFornecedorCompleto (editar, erro preservando rascu
             totalWritesAfterReadOnlyClick: __getSavedPayloads().length,
           };
 
+          // 6) Novo fornecedor (sem legado): payload omite codigo_legado/source_system/legacy_id/migration_batch vazios
+          __setPerms({ canEdit: true, canCreate: true, canDelete: true, isAdmin: true });
+          const writesBeforeCreate = __getSavedPayloads().length;
+          window.__reopenRecord(null);
+          const novoNome = await wait(() => {
+            const el = document.querySelector('#nome');
+            return el && !document.querySelector('[data-fornecedor-readonly="true"]') ? el : null;
+          }, 'novo fornecedor form');
+          const novoRazao = document.querySelector('#razao_social');
+          setInputVal(novoNome, 'Fornecedor Novo Sintetico');
+          if (novoRazao) setInputVal(novoRazao, 'Fornecedor Novo Sintetico LTDA');
+          findSaveBtn().click();
+          await wait(() => __getSavedPayloads().length === writesBeforeCreate + 1, 'novo fornecedor salvo');
+          const created = __getSavedPayloads()[writesBeforeCreate];
+          out.createOmitsEmptyLegacy = {
+            hasCodigoLegadoKey: Object.prototype.hasOwnProperty.call(created, 'codigo_legado'),
+            hasSourceSystemKey: Object.prototype.hasOwnProperty.call(created, 'source_system'),
+            hasLegacyIdKey: Object.prototype.hasOwnProperty.call(created, 'legacy_id'),
+            hasMigrationBatchKey: Object.prototype.hasOwnProperty.call(created, 'migration_batch'),
+            nome: created.nome,
+          };
+
           return out;
         }
 
@@ -363,8 +385,13 @@ test("Chrome montado: CadastroFornecedorCompleto (editar, erro preservando rascu
     assert.equal(res.readOnly.fieldsetDisabled, true);
     assert.equal(res.readOnly.nomeMatchesDisabled, true);
     assert.equal(res.readOnly.totalWritesAfterReadOnlyClick, 1, "Perfil somente leitura executa ZERO novas gravacoes");
+    assert.equal(res.createOmitsEmptyLegacy.hasCodigoLegadoKey, false, "Novo fornecedor omite codigo_legado vazio");
+    assert.equal(res.createOmitsEmptyLegacy.hasSourceSystemKey, false, "Novo fornecedor omite source_system vazio");
+    assert.equal(res.createOmitsEmptyLegacy.hasLegacyIdKey, false, "Novo fornecedor omite legacy_id vazio");
+    assert.equal(res.createOmitsEmptyLegacy.hasMigrationBatchKey, false, "Novo fornecedor omite migration_batch vazio");
+    assert.match(res.createOmitsEmptyLegacy.nome || "", /Fornecedor Novo Sintetico/);
 
-    t.diagnostic("Mounted Chrome CadastroFornecedorCompleto test passed (edit, save error preserving draft, save+reopen preserving leading zeros, read-only)");
+    t.diagnostic("Mounted Chrome CadastroFornecedorCompleto test passed (edit, save error preserving draft, save+reopen preserving leading zeros, read-only, omit empty legacy on create)");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

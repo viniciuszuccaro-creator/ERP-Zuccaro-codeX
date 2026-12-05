@@ -1,3 +1,28 @@
+## 05/12/2026 — Recorte 11 PR #601: Bugbot (Dashboard/Cadastros/Fornecedor) + elegibilidade cliente Comercial 360 + inventário Base44 v22
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex.
+- **Correções Bugbot Medium (`11c228870` → este lote):**
+  1. **Dashboard (`Dashboard.jsx` + peel `restoreDashboardCadastroCounts.js`):** `isLoadingContexto` passa a considerar sessão HTTP com `token` + `groupId` desalinhada mesmo quando o contexto visual limpa brevemente (`!hasContextoAtivo`), exibindo `Carregando contexto da empresa…` em vez do alerta enganoso de selecionar contexto.
+  2. **Cadastros (`Cadastros.jsx`):** `groupId` aceita alias `empresaAtual.grupo_id` (igual a `VisualizadorProdutos`), evitando `Carregando contexto…` preso e liberando o prompt real de contexto quando apropriado. Prova Chrome: troca `Grupo CPA → CPA → 3Z`, descarte de resposta atrasada e alias `grupo_id` em `tests/mounted-cadastros-layout-acoes.test.js`. Tempo de abertura medido (`openTimingMs`, amostra sintética local ~121 ms).
+  3. **Fornecedor (`CadastroFornecedorCompleto.jsx` + peel):** `buildPayload` remove `codigo_legado`/`source_system`/`legacy_id`/`migration_batch` vazios herdados do spread do formulário inicial; criação nova omite as chaves. Prova Chrome em `tests/mounted-fornecedor-edicao.test.js`.
+- **Comercial 360 — elegibilidade no seletor da empresa:**
+  - `comercialMasterPicker.js`: `explainClienteEmpresaPickerEmpty` distingue `inelegivel_empresa` (existe em Cadastros, bloqueado/inapto) de `sem_resultado`.
+  - UI em `OrcamentosTab.jsx` e `PedidoCanonicoPanel.jsx` com `role="status"` + `data-cliente-picker-empty`.
+  - Teste: `tests/comercial-master-picker.test.js`. Captura: `comercial360-cliente-inelegivel-3z-20261205.png`.
+- **Inventário inicial vs Base44 v22 (ação proposta — sem criar tela paralela):**
+
+  | Item | Rota / ponto | Público | Função | Fonte de dados | Ação proposta |
+  |---|---|---|---|---|---|
+  | Dashboard oficial | `/Dashboard` | Operação | KPIs período/contexto | Resumo pedidos HTTP + counts Cadastros; NF-e/Recebimentos pendentes | Manter referência azul-claro; atalhos já preservam período/contexto na volta de `/Relatorios` |
+  | Dashboard Corporativo | `/DashboardCorporativo` | Diretoria | Visão alternativa | Derivado local | **Não duplicar** — documentar overlap; reutilizar componentes do Dashboard oficial ou consolidar sob decisão da Nuvem |
+  | Dashboard Fechamento Pedidos | `/DashboardFechamentoPedidos` | Comercial/Financeiro | Fechamento | Pedidos/financeiro | Manter se fluxo distinto; alinhar visual azul-claro e atalhos de período |
+  | Central Comercial 360 | `/Comercial` (shell existente) | Comercial | Orçamento→Pedido→Expedição→Faturamento→Recebimento | Contratos HTTP oficiais | Continuar no shell atual; elegibilidade cliente neste lote |
+  | Cadastros Gerais | `/Cadastros` | Cadastros | Entidades fechadas sob demanda | HTTP/listagens oficiais | Já com zero rede antes do clique; seguir medindo `openTimingMs` |
+
+- **Dependências para a Nuvem/Codex:** agregados Dashboard (NF-e, Recebimentos); vínculo elegível `cliente_empresa` na 3Z quando o seletor mostra `inelegivel_empresa`; decisão de consolidação `DashboardCorporativo` vs `/Dashboard`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.120/3.120 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS (12.42s), `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** feedback de erro + entrega parcial no fluxo Orçamento→Pedido→Expedição da 3Z; atalhos Dashboard preservando período/contexto com prova montada adicional se a Nuvem publicar novos agregados.
+
 ## 30/11/2026 — Recortes 7 a 10 PR #601 (`2baa8d6c6` → `4eab5ec92`): Cadastros/Produtos de Revenda, Fornecedor, Financeiro 360 e Dashboard Contexto
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx`, `src/pages/Relatorios.jsx`, `src/pages/Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).

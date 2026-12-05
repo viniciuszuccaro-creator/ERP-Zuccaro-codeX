@@ -1108,7 +1108,10 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       <DashboardExecutiveTopSection
         estaNoGrupo={estaNoGrupo}
         hasContextoAtivo={hasContextoAtivo}
-        isLoadingContexto={Boolean(loadingContexto || (erpHttpSession?.token && !hasAlignedHttpSession && hasContextoAtivo))}
+        isLoadingContexto={Boolean(
+          loadingContexto
+          || (erpHttpSession?.token && erpHttpSession?.groupId && !hasAlignedHttpSession)
+        )}
         groupId={groupId}
         empresaId={empresaId}
         grupoAtual={grupoAtual}

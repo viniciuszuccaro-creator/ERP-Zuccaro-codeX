@@ -784,6 +784,17 @@ function fornecedorLegacyAndReadOnlyRemainder(source) {
   );
   source = once(
     source,
+    `    // Omit empty legacy/provenance strings that arrive from the initial form spread (...data).
+    // Only persist these keys when they carry real evidence (imported or explicitly filled).
+    if (codigoLegadoPreservado === undefined) delete payload.codigo_legado;
+    if (!(isLegacyImported && fornecedor?.source_system)) delete payload.source_system;
+    if (!(isLegacyImported && fornecedor?.legacy_id)) delete payload.legacy_id;
+    if (!(isLegacyImported && fornecedor?.migration_batch)) delete payload.migration_batch;
+    if (!podeEditarDocumento)`,
+    '    if (!podeEditarDocumento)',
+  );
+  source = once(
+    source,
     `  const handleSave = () => {
     setSaveError(null);
     try { assertFormScopeCurrent(); }

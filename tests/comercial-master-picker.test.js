@@ -46,6 +46,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   clienteEmpresaPickerLabel,
+  explainClienteEmpresaPickerEmpty,
   filterClienteEmpresaOptions,
   filterProdutoOptions,
   formatMasterCodigoLabel,
@@ -80,6 +81,57 @@ test('filtro de cliente e produto busca por codigo e nome normalizado', () => {
   assert.equal(filterProdutoOptions(produtos, '0007').length, 1);
   assert.equal(filterProdutoOptions(produtos, 'chapa').length, 1);
   assert.equal(filterProdutoOptions(produtos, 'tubo').length, 0);
+});
+
+test('explainClienteEmpresaPickerEmpty distingue inelegivel na empresa de filtro sem resultado', () => {
+  const clients = new Map([
+    ['c1', { id: 'c1', codigo: '000456', razao_social: 'Metalurgica 3Z Sintetica' }],
+    ['c2', { id: 'c2', codigo: '000999', razao_social: 'Cliente Ausente Filial' }],
+  ]);
+  const links = [
+    {
+      id: 'l-bloqueado',
+      cliente_id: 'c1',
+      codigo: 'CE-000456',
+      ativo: true,
+      habilitado_operacao: true,
+      bloqueado: true,
+      elegivel_operacao: false,
+    },
+  ];
+  const options = filterClienteEmpresaOptions(links, clients, '000456');
+  assert.equal(options.length, 0);
+  const inelegivel = explainClienteEmpresaPickerEmpty({
+    query: '000456',
+    links,
+    clientesById: clients,
+    options,
+  });
+  assert.equal(inelegivel?.kind, 'inelegivel_empresa');
+  assert.match(inelegivel.message, /Cadastros/i);
+  assert.match(inelegivel.message, /não elegível|nao elegivel|ineleg/i);
+
+  const semResultado = explainClienteEmpresaPickerEmpty({
+    query: 'INEXISTENTE-XYZ',
+    links,
+    clientesById: clients,
+    options: [],
+  });
+  assert.equal(semResultado?.kind, 'sem_resultado');
+  assert.match(semResultado.message, /Cadastros Gerais/i);
+
+  assert.equal(explainClienteEmpresaPickerEmpty({
+    query: '',
+    links,
+    clientesById: clients,
+    options: [],
+  }), null);
+  assert.equal(explainClienteEmpresaPickerEmpty({
+    query: 'CE-100',
+    links: [{ id: 'l1', cliente_id: 'c1', codigo: 'CE-100', ativo: true, habilitado_operacao: true }],
+    clientesById: clients,
+    options: [{ id: 'l1' }],
+  }), null);
 });
 
 test('gaps remanescentes do orcamento ficam explicitos (tabela_preco persistida via 039)', () => {

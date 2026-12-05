@@ -232,6 +232,12 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     empresa_dona_id: data.empresa_dona_id || data.empresa_id || empresaAtual?.id,
     group_id: data.group_id || groupId
     };
+    // Omit empty legacy/provenance strings that arrive from the initial form spread (...data).
+    // Only persist these keys when they carry real evidence (imported or explicitly filled).
+    if (codigoLegadoPreservado === undefined) delete payload.codigo_legado;
+    if (!(isLegacyImported && fornecedor?.source_system)) delete payload.source_system;
+    if (!(isLegacyImported && fornecedor?.legacy_id)) delete payload.legacy_id;
+    if (!(isLegacyImported && fornecedor?.migration_batch)) delete payload.migration_batch;
     if (!podeEditarDocumento) ['tipo_pessoa', 'cpf_cnpj', 'cpf', 'cnpj', 'inscricao_estadual'].forEach((field) => delete payload[field]);
     if (!podeEditarContato) ['bairro', 'website'].forEach((field) => delete payload[field]);
     if (!podeEditarEnderecoCobranca) delete payload.endereco_cobranca;

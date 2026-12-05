@@ -1,3 +1,15 @@
+## 05/12/2026 — Handoff PR #601: Recorte 11 (Bugbot + elegibilidade cliente 3Z + inventário Base44)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Dashboard: loading de contexto sem exigir `hasContextoAtivo` quando a sessão HTTP ainda tem `groupId` (troca limpa visual sem alerta enganoso).
+  2. Cadastros: alias `grupo_id` no `groupId`; `openTimingMs` medido no teste montado; alias coberto no Chrome.
+  3. Fornecedor: omit de campos legado/proveniência vazios no create.
+  4. Comercial 360: `explainClienteEmpresaPickerEmpty` + aviso em Orçamento/Pedido quando o cliente existe em Cadastros mas não é elegível na empresa (3Z).
+  5. Inventário inicial Dashboard duplicado vs Base44 v22 registrado no `STATUS_DO_PROJETO.md` (ação: não criar paralelo; consolidar sob Nuvem).
+- **Roteiro HML curto:** `/Cadastros` Network 0 antes do clique → troca Grupo CPA→CPA→3Z → Produtos busca/paginação; `/Comercial` Orçamento/Pedido na 3Z buscar cliente bloqueado e ler aviso `data-cliente-picker-empty`; `/Dashboard` trocar empresa e ver `Carregando contexto…` sem “selecione Grupo/Empresa”.
+- **Próximo:** entrega parcial + feedback de erros na cadeia 3Z; consolidação visual azul-claro dos dashboards paralelos após decisão da Nuvem.
+
 ## 30/11/2026 — Handoff PR #601: Recortes 7 a 10 (`2baa8d6c6` → `4eab5ec92`) + Capturas Sintéticas + Roteiro HML
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx`, `src/pages/Relatorios.jsx`, `src/pages/Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).

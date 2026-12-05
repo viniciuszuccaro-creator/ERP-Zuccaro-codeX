@@ -759,7 +759,10 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       <DashboardExecutiveTopSection
         estaNoGrupo={estaNoGrupo}
         hasContextoAtivo={hasContextoAtivo}
-        isLoadingContexto={Boolean(loadingContexto || (erpHttpSession?.token && !hasAlignedHttpSession && hasContextoAtivo))}
+        isLoadingContexto={Boolean(
+          loadingContexto
+          || (erpHttpSession?.token && erpHttpSession?.groupId && !hasAlignedHttpSession)
+        )}
         groupId={groupId}
         empresaId={empresaId}
         grupoAtual={grupoAtual}

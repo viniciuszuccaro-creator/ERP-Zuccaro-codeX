@@ -91,6 +91,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
           const results = {};
           __resetMock();
           const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+          const openStartedAt = performance.now();
           root.render(
             <MemoryRouter initialEntries={['/Cadastros']}>
               <QueryClientProvider client={qc}>
@@ -100,6 +101,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
           );
 
           await wait(() => Boolean(rootEl.querySelector('[data-cadastros-status-bar="true"]')), 'cadastros montado');
+          results.openTimingMs = Math.round(performance.now() - openStartedAt);
           await new Promise((r) => setTimeout(r, 80));
 
           // 1) Entrada limpa: selecao vazia, 0 chamadas de listagem (Cliente ou contagens) antes do clique
@@ -343,6 +345,9 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     assert.equal(res.initialEntry.selectionState, "vazio");
     assert.equal(res.initialEntry.expandedBlocks, 0);
     assert.deepEqual(res.initialEntry.callsBeforeClick, []);
+    assert.equal(typeof res.openTimingMs, "number");
+    assert.ok(res.openTimingMs >= 0 && res.openTimingMs < 15000, `tempo de abertura Cadastros fora da faixa: ${res.openTimingMs}ms`);
+    t.diagnostic(`Cadastros Gerais openTimingMs=${res.openTimingMs}`);
 
     // 2) Foco '/', busca sem resultado, Escape restaura, teclado expande/fecha/reabre bloco mantendo 0 consultas de lista
     assert.equal(res.keyboardAndSearch.focusedBySlash, true);
@@ -1122,6 +1127,24 @@ test("Chrome montado (rede real HTTP): troca de Empresa (loading sem mensagem en
           await wait(() => (rootEl.textContent || '').includes('Tela Soldada Q138 CPA') && (rootEl.textContent || '').includes('TELA SOLDADA'), 'CPA loaded cleanly');
           out.cpaFinalIsolated = !(rootEl.textContent || '').includes('Arame Recozido 18 3Z');
 
+          // 4) Alias grupo_id: empresaAtual só com grupo_id (sem group_id) alinhado à sessão
+          // não deve ficar preso em "Carregando contexto…" nem bloquear o select de contexto.
+          window.__setShowProdutos(false);
+          __setHttpSession({ token: 'tok-3z-alias', actorId: ACTOR, groupId: GRP, empresaId: EMP_3Z });
+          __setCtxState({
+            isLoading: false,
+            contexto: 'empresa',
+            grupoAtual: null,
+            empresaAtual: { id: EMP_3Z, grupo_id: GRP, nome_fantasia: '3Z Filial' },
+          });
+          window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+          window.__rerender();
+          await wait(() => Boolean(rootEl.querySelector('[data-cadastros-status-bar="true"]')), 'cadastros with grupo_id alias');
+          const estadoAlias = rootEl.querySelector('[data-cadastros-contexto-estado]')?.getAttribute('data-cadastros-contexto-estado');
+          out.grupoIdAliasClearsLoading = estadoAlias === 'ativo';
+          out.grupoIdAliasSuppressesMisleadingWarning = !(rootEl.textContent || '').includes('Selecione um grupo ou empresa');
+          out.grupoIdAliasShowsEmpresa = (rootEl.textContent || '').includes('Empresa: 3Z Filial');
+
           return out;
         }
 
@@ -1323,8 +1346,11 @@ test("Chrome montado (rede real HTTP): troca de Empresa (loading sem mensagem en
     assert.equal(res.telaVaziaOk, true, "Tela vazia com 0 total");
     assert.equal(res.staleCpaDiscardedIn3z, true, "Resposta atrasada de CPA deve ser descartada apos troca rapida para 3Z");
     assert.equal(res.cpaFinalIsolated, true, "Volta para CPA exibe somente registros da CPA");
+    assert.equal(res.grupoIdAliasClearsLoading, true, "Alias grupo_id deve alinhar sessão e limpar estado Carregando");
+    assert.equal(res.grupoIdAliasSuppressesMisleadingWarning, true, "Alias grupo_id nao deve exibir alerta enganoso de selecionar contexto");
+    assert.equal(res.grupoIdAliasShowsEmpresa, true, "Alias grupo_id deve exibir Empresa: 3Z Filial");
 
-    t.diagnostic("Mounted Chrome Cadastros context loading + empty state + Produtos de Revenda (Grupo CPA/CPA/3Z + rapid switch stale discard) passed");
+    t.diagnostic("Mounted Chrome Cadastros context loading + empty state + Produtos de Revenda (Grupo CPA/CPA/3Z + rapid switch stale discard + grupo_id alias) passed");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

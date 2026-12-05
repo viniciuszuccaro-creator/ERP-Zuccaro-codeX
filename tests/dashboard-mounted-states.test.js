@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -1829,6 +1829,18 @@ test("Dashboard montado no Chrome: troca de empresa exibe estado de carregamento
     assert.doesNotMatch(res.loadingText, /selecione um Grupo ou Empresa/i);
     assert.match(res.switchingText, /Atualizando contexto/);
     assert.match(res.noCtxText, /selecione um Grupo ou Empresa/i);
+
+    // Wiring em Dashboard.jsx: troca que limpa o contexto visual ainda deve marcar carregamento
+    // quando a sessão HTTP tem groupId (não exige hasContextoAtivo para o banner de loading).
+    const dashSource = readFileSync(new URL("../src/pages/Dashboard.jsx", import.meta.url), "utf8");
+    assert.match(
+      dashSource,
+      /isLoadingContexto=\{Boolean\(\s*loadingContexto\s*\|\|\s*\(erpHttpSession\?\.token && erpHttpSession\?\.groupId && !hasAlignedHttpSession\)\s*\)\}/,
+    );
+    assert.doesNotMatch(
+      dashSource,
+      /!hasAlignedHttpSession && hasContextoAtivo/,
+    );
     t.diagnostic("Mounted Chrome Dashboard context-loading banner passed");
   } finally {
     clearTimeout(timer);
