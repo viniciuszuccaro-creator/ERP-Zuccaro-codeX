@@ -52,9 +52,13 @@ export default function SelecionarProdutoModal({ isOpen, onClose, onSelect }) {
 
         <div className="w-full h-full space-y-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
             <Input
-              placeholder="Buscar por código ou descrição..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar produto por código ou descrição"
+              placeholder="Buscar por código ou descrição…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"

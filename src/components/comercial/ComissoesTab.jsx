@@ -389,17 +389,22 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
             <CardTitle>Gestão de Comissões</CardTitle>
             <div className="flex gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
                 <Input
-                  placeholder="Buscar por vendedor, pedido, cliente, status, aprovador..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar comissões por vendedor, pedido, cliente, status ou aprovador"
+                  placeholder="Buscar por vendedor, pedido, cliente, status, aprovador…"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9 w-64"
+                  data-action="comercial-comissoes-busca"
                 />
               </div>
 
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Filtrar status das comissões">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

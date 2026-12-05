@@ -670,12 +670,14 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
                 <SearchInput
                   value={searchTerm}
                   onChange={setSearchTerm}
-                  placeholder="Buscar por nÃºmero, cliente, vendedor, tipo, origem, status..."
+                  placeholder="Buscar por número, cliente, vendedor, tipo, origem, status…"
+                  aria-label="Buscar pedidos por número, cliente, vendedor, tipo, origem ou status"
                   className="flex-1"
+                  data-action="comercial-pedidos-busca"
                 />
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-64">
-                    <SelectValue placeholder="Filtrar por status" />
+                  <SelectTrigger className="w-full sm:w-64" aria-label="Filtrar status dos pedidos">
+                    <SelectValue placeholder="Filtrar por status…" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">
                     <SelectItem value="todos">Todos</SelectItem>

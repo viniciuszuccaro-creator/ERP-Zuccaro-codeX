@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 35 PR #601: buscas Comercial/Fiscal + FormaPagamento a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Comercial:** Clientes, Pedidos (placeholder UTF-8), Entrega/Retirada, Selecionar Produto, Comissões com busca tipada.
+- **Fiscal UI:** NotasFiscais busca/`…` + empty `role=status`; FormaPagamento Completo selects `…`.
+- **Provas:** `tests/comercial-buscas-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 34 PR #601: buscas Cadastros compartilhadas + Despesas a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

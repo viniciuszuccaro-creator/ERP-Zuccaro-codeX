@@ -227,18 +227,23 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar pedidos de retirada por pedido ou cliente"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por pedido ou cliente..."
+                placeholder="Buscar por pedido ou cliente…"
                 className="pl-10"
+                data-action="comercial-pedidos-retirada-busca"
               />
             </div>
 
             <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todos os status" />
+              <SelectTrigger aria-label="Filtrar status dos pedidos de retirada">
+                <SelectValue placeholder="Todos os status…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos os Status</SelectItem>

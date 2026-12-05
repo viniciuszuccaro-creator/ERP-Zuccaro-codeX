@@ -81,9 +81,45 @@ export default function NotasFiscaisTabView(props) {
       <Card className="border-0 shadow-md">
         <CardContent className="p-6">
           <div className="flex flex-col lg:flex-row gap-4">
-            <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" /><Input placeholder="Buscar por cliente, numero, serie, chave, CPF/CNPJ, tipo, pedido..." value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="pl-10" /></div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}><SelectTrigger className="w-full lg:w-48"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent><SelectItem value="todas">Todos os Status</SelectItem><SelectItem value="Autorizada">Autorizada</SelectItem><SelectItem value="Cancelada">Cancelada</SelectItem><SelectItem value="Denegada">Denegada</SelectItem><SelectItem value="Pendente">Pendente</SelectItem><SelectItem value="Erro">Erro</SelectItem></SelectContent></Select>
-            <Select value={tipoFilter} onValueChange={setTipoFilter}><SelectTrigger className="w-full lg:w-48"><SelectValue placeholder="Tipo" /></SelectTrigger><SelectContent><SelectItem value="todas">Todos os Tipos</SelectItem><SelectItem value="NF-e (Saída)">NF-e (Saida)</SelectItem><SelectItem value="NF-e (Entrada)">NF-e (Entrada)</SelectItem><SelectItem value="NFS-e">NFS-e</SelectItem><SelectItem value="CT-e">CT-e</SelectItem></SelectContent></Select>
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
+              <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar notas fiscais por cliente, número, série, chave, documento, tipo ou pedido"
+                placeholder="Buscar por cliente, número, série, chave, CPF/CNPJ, tipo, pedido…"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="pl-10"
+                data-action="fiscal-notas-busca"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-full lg:w-48" aria-label="Filtrar status das notas fiscais">
+                <SelectValue placeholder="Status…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todos os Status</SelectItem>
+                <SelectItem value="Autorizada">Autorizada</SelectItem>
+                <SelectItem value="Cancelada">Cancelada</SelectItem>
+                <SelectItem value="Denegada">Denegada</SelectItem>
+                <SelectItem value="Pendente">Pendente</SelectItem>
+                <SelectItem value="Erro">Erro</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={tipoFilter} onValueChange={setTipoFilter}>
+              <SelectTrigger className="w-full lg:w-48" aria-label="Filtrar tipo das notas fiscais">
+                <SelectValue placeholder="Tipo…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todos os Tipos</SelectItem>
+                <SelectItem value="NF-e (Saída)">NF-e (Saida)</SelectItem>
+                <SelectItem value="NF-e (Entrada)">NF-e (Entrada)</SelectItem>
+                <SelectItem value="NFS-e">NFS-e</SelectItem>
+                <SelectItem value="CT-e">CT-e</SelectItem>
+              </SelectContent>
+            </Select>
             {onCreateNFe && canCreateNota && contextoValido && empresaId && <Button className="bg-blue-600 hover:bg-blue-700" data-permission="Fiscal.NotaFiscal.criar" data-action="Fiscal.NotaFiscal.criar" data-context-required="true" data-sensitive="true" onClick={onCreateNFe}><Plus className="w-4 h-4 mr-2" />Nova NF-e</Button>}
             <Dialog open={isDialogOpen} onOpenChange={onDialogOpenChange}>
               <DialogTrigger asChild>{!onCreateNFe && canCreateNota ? <Button className="bg-blue-600 hover:bg-blue-700" data-permission="Fiscal.NotaFiscal.criar" data-action="Fiscal.NotaFiscal.criar_rapido" data-context-required="true" data-sensitive="true" disabled={!contextoValido || !empresaId}><Plus className="w-4 h-4 mr-2" />Nova NF-e (Rapido)</Button> : <span />}</DialogTrigger>
@@ -98,7 +134,7 @@ export default function NotasFiscaisTabView(props) {
         <CardContent className="p-3 sm:p-6">
           {selectedNotas.length > 0 && <Alert className="mb-3 border-blue-300 bg-blue-50"><AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div className="text-blue-900 font-semibold">{selectedNotas.length} NF selecionada(s)</div><div className="flex flex-wrap gap-2"><ProtectedAction module="Fiscal" section="NotaFiscal" action="exportar" mode="disable"><Button variant="outline" data-action="Fiscal.NotaFiscal.exportar" data-permission="Fiscal.NotaFiscal.exportar" data-context-required="true" onClick={() => onExport(notas.filter((nota) => selectedSet.has(nota.id || '')))} disabled={!contextoValido || !canExportNota}><Download className="w-4 h-4 mr-2" />Exportar CSV</Button></ProtectedAction><Button variant="ghost" onClick={() => setSelectedNotas([])}>Limpar Selecao</Button></div></AlertDescription></Alert>}
           <ERPDataTable columns={columns} data={notas} entityName="NotaFiscal" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} selectedIds={selectedSet} allSelected={selectedNotas.length === notas.length && notas.length > 0} onToggleSelectAll={() => setSelectedNotas(selectedNotas.length === notas.length && notas.length ? [] : notas.map((nota) => nota.id || ''))} onToggleItem={(id) => setSelectedNotas(selectedSet.has(id) ? selectedNotas.filter((item) => item !== id) : [...selectedNotas, id])} permission="Fiscal.NotaFiscal.visualizar" page={page} pageSize={pageSize} totalItems={totalItems} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} onColumnFiltersChange={undefined} onHiddenColumnsChange={undefined} onGlobalSearchChange={undefined} rowActionsRender={undefined} rowContextMenuItems={undefined} onBulkDeleteSelected={undefined} onBulkExportSelected={undefined} />
-          {!notas.length && <div className="text-center py-8 text-slate-500"><FileText className="w-12 h-12 mx-auto mb-3 opacity-30" /><p>Nenhuma nota encontrada</p></div>}
+          {!notas.length && <div className="text-center py-8 text-slate-500" role="status"><FileText className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden /><p>Nenhuma nota encontrada</p></div>}
         </CardContent>
       </Card>
 

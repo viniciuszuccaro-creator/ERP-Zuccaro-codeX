@@ -414,18 +414,23 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar pedidos de entrega por pedido ou cliente"
                 value={busca}
                 onChange={(e) => setBusca(sanitizeText(e.target.value))}
-                placeholder="Buscar por pedido ou cliente..."
+                placeholder="Buscar por pedido ou cliente…"
                 className="pl-10"
+                data-action="comercial-pedidos-entrega-busca"
               />
             </div>
 
             <Select value={regiaoFiltro} onValueChange={setRegiaoFiltro}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todas as regiões" />
+              <SelectTrigger aria-label="Filtrar região dos pedidos de entrega">
+                <SelectValue placeholder="Todas as regiões…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todas">Todas as Regiões</SelectItem>

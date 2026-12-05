@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 35 (buscas Comercial/Fiscal + FormaPagamento)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** buscas tipadas Clientes/Pedidos/Entrega/Retirada/Produto/Comissões/NF; selects FormaPagamento `…`.
+- **Roteiro HML curto:** Comercial → buscas; Notas Fiscais → busca; Forma de Pagamento → gateway/banco.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 34 (buscas Cadastros compartilhadas + Despesas)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

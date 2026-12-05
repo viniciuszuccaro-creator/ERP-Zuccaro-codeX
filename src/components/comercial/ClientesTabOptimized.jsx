@@ -153,18 +153,24 @@ export default function ClientesTabOptimized({ onEdit, onCreate }) {
       {/* Filtros */}
       <div className="flex gap-3 items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
           <Input
-            placeholder="Buscar por nome, razão, CPF, CNPJ, telefone, vendedor, região, cidade..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar clientes por nome, documento, telefone, vendedor, região ou cidade"
+            placeholder="Buscar por nome, razão, CPF, CNPJ, telefone, vendedor, região, cidade…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="comercial-clientes-busca"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2 border rounded-md text-sm"
+          aria-label="Filtrar status dos clientes"
         >
           <option value="todos">Todos Status</option>
           <option value="Ativo">Ativo</option>
