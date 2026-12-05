@@ -104,15 +104,20 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-blue-600" />
+              <CreditCard className="w-5 h-5 text-blue-600" aria-hidden />
               Gateways de Pagamento
             </CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="Buscar gateway..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar gateway de pagamento"
+                placeholder="Buscar gateway…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="max-w-xs"
+                data-action="cadastros-gateways-busca"
               />
               <Button
                 onClick={() => openWindow(GatewayPagamentoForm, {

@@ -72,18 +72,55 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
         action="codigo-registro-tabela-preco"
       />
       <div>
-        <Label>Nome da Tabela *</Label>
-        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex: Atacado SP, Varejo Nacional" disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-nome-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-nome">Nome da Tabela *</Label>
+        <Input
+          id="tabela-preco-nome"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.nome}
+          onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+          placeholder="Ex.: Atacado SP, Varejo Nacional…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.TabelaPreco.editar"
+          data-action="editar-nome-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao interna" disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-descricao-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-descricao">Descricao</Label>
+        <Input
+          id="tabela-preco-descricao"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.descricao}
+          onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+          placeholder="Descrição interna…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.TabelaPreco.editar"
+          data-action="editar-descricao-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Codigo da tabela no ERP antigo</Label>
-        <Input value={formData.codigo_tabela_legado || ''} onChange={(e) => setFormData({ ...formData, codigo_tabela_legado: e.target.value })} maxLength={64} placeholder="Ex: TAB-01" disabled={!podeSalvar || !podeEditarCodigoLegado} data-permission="Cadastros.Produtos.TabelaPreco.codigo_tabela_legado.editar" data-action="editar-codigo-legado-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-codigo-legado">Codigo da tabela no ERP antigo</Label>
+        <Input
+          id="tabela-preco-codigo-legado"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.codigo_tabela_legado || ''}
+          onChange={(e) => setFormData({ ...formData, codigo_tabela_legado: e.target.value })}
+          maxLength={64}
+          placeholder="Ex.: TAB-01…"
+          disabled={!podeSalvar || !podeEditarCodigoLegado}
+          data-permission="Cadastros.Produtos.TabelaPreco.codigo_tabela_legado.editar"
+          data-action="editar-codigo-legado-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>

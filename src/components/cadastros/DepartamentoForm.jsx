@@ -83,11 +83,15 @@ export default function DepartamentoForm({ departamento, item, data, initialData
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome *</Label>
+          <Label htmlFor="departamento-nome">Nome *</Label>
           <Input
+            id="departamento-nome"
+            type="text"
+            autoComplete="organization"
+            spellCheck={false}
             value={formData.nome}
             onChange={(e) => setFormData({...formData, nome: e.target.value})}
-            placeholder="Comercial, TI, RH..."
+            placeholder="Comercial, TI, RH…"
             disabled={!podeSalvar}
             data-permission="Cadastros.Departamento.editar"
             data-action="editar-nome-departamento"

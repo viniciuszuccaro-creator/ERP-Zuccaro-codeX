@@ -121,31 +121,80 @@ export default function FilialForm({
   const form = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Razao Social *</Label>
-        <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} placeholder="Empresa Filial Ltda" disabled={!podeSalvar} data-permission="Cadastros.Filial.editar" data-action="editar-razao-social-filial" data-sensitive />
+        <Label htmlFor="filial-razao-social">Razao Social *</Label>
+        <Input
+          id="filial-razao-social"
+          type="text"
+          autoComplete="organization"
+          spellCheck={false}
+          value={formData.razao_social}
+          onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })}
+          placeholder="Empresa Filial Ltda…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.Filial.editar"
+          data-action="editar-razao-social-filial"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Nome Fantasia</Label>
-        <Input value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.Filial.editar" data-action="editar-nome-fantasia-filial" data-sensitive />
+        <Label htmlFor="filial-nome-fantasia">Nome Fantasia</Label>
+        <Input
+          id="filial-nome-fantasia"
+          type="text"
+          autoComplete="organization"
+          spellCheck={false}
+          value={formData.nome_fantasia}
+          onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}
+          placeholder="Nome fantasia…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.Filial.editar"
+          data-action="editar-nome-fantasia-filial"
+          data-sensitive
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ *</Label>
-          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00" disabled={!podeSalvar} data-permission="Cadastros.Filial.editar" data-action="editar-cnpj-filial" data-sensitive />
+          <Label htmlFor="filial-cnpj">CNPJ *</Label>
+          <Input
+            id="filial-cnpj"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            value={formData.cnpj}
+            onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })}
+            placeholder="00.000.000/0001-00…"
+            disabled={!podeSalvar}
+            data-permission="Cadastros.Filial.editar"
+            data-action="editar-cnpj-filial"
+            data-sensitive
+          />
         </div>
         <div>
-          <Label>Inscricao Estadual</Label>
-          <Input value={formData.inscricao_estadual} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.Filial.editar" data-action="editar-inscricao-estadual-filial" data-sensitive />
+          <Label htmlFor="filial-ie">Inscricao Estadual</Label>
+          <Input
+            id="filial-ie"
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={formData.inscricao_estadual}
+            onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })}
+            placeholder="Inscrição estadual…"
+            disabled={!podeSalvar}
+            data-permission="Cadastros.Filial.editar"
+            data-action="editar-inscricao-estadual-filial"
+            data-sensitive
+          />
         </div>
       </div>
 
       <div>
-        <Label>Matriz</Label>
+        <Label htmlFor="filial-matriz">Matriz</Label>
         <Select value={formData.matriz_id} onValueChange={(v) => setFormData({ ...formData, matriz_id: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.Filial.editar" data-action="selecionar-matriz-filial" data-sensitive className="border-sky-100">
-            <SelectValue placeholder="Selecione a matriz" />
+          <SelectTrigger id="filial-matriz" data-permission="Cadastros.Filial.editar" data-action="selecionar-matriz-filial" data-sensitive className="border-sky-100">
+            <SelectValue placeholder="Selecione a matriz…" />
           </SelectTrigger>
           <SelectContent>
             {matrizes.map((matriz) => (

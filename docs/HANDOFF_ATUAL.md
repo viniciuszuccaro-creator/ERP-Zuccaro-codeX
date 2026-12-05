@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 33 (Gateways/Filial/forms + Remessa + Produto)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Gateways busca tipada; Filial e forms Cadastros com labels/`…`; Produto selects; Remessa banco acessível.
+- **Roteiro HML curto:** Gateways → busca; Filial/Segmento/Tabela Preço; Remessa → banco; Produto → selects.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 32 (endereço Cliente + ContatoB2B + Representantes)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

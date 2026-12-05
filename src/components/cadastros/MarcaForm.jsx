@@ -135,11 +135,16 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Site</Label>
+          <Label htmlFor="marca-site">Site</Label>
           <Input
+            id="marca-site"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            spellCheck={false}
             value={formData.site}
             onChange={(e) => setFormData({...formData, site: e.target.value})}
-            placeholder="https://..."
+            placeholder="https://…"
             data-action="editar-site-marca"
           />
         </div>

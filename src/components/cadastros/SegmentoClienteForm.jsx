@@ -116,11 +116,15 @@ export default function SegmentoClienteForm({
       />
 
       <div>
-        <Label>Nome do Segmento *</Label>
+        <Label htmlFor="segmento-nome">Nome do Segmento *</Label>
         <Input
+          id="segmento-nome"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
           value={formData.nome_segmento}
           onChange={(e) => setFormData({ ...formData, nome_segmento: e.target.value })}
-          placeholder="Metalurgicas, Construtoras, Varejo..."
+          placeholder="Metalúrgicas, Construtoras, Varejo…"
           required
           disabled={!podeSalvar}
           data-permission="Cadastros.SegmentoCliente.editar"
@@ -130,10 +134,10 @@ export default function SegmentoClienteForm({
       </div>
 
       <div>
-        <Label>Tipo de Segmento</Label>
+        <Label htmlFor="segmento-tipo">Tipo de Segmento</Label>
         <Select value={formData.tipo_segmento} onValueChange={(v) => setFormData({ ...formData, tipo_segmento: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.SegmentoCliente.editar" data-action="Cadastros.SegmentoCliente.tipo_segmento" data-sensitive>
-            <SelectValue />
+          <SelectTrigger id="segmento-tipo" data-permission="Cadastros.SegmentoCliente.editar" data-action="Cadastros.SegmentoCliente.tipo_segmento" data-sensitive>
+            <SelectValue placeholder="Selecione o tipo…" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="Industrial">Industrial</SelectItem>

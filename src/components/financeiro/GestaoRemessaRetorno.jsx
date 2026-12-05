@@ -593,10 +593,10 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
               </Card>
 
               <div>
-                <Label>Banco *</Label>
+                <Label htmlFor="remessa-banco">Banco *</Label>
                 <Select value={bancoSelecionado} onValueChange={setBancoSelecionado} disabled={!contextoValido || !podeGerarRemessa || gerarRemessaMutation.isPending}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o banco..." />
+                  <SelectTrigger id="remessa-banco" aria-label="Selecionar banco da remessa">
+                    <SelectValue placeholder="Selecione o banco…" />
                   </SelectTrigger>
                   <SelectContent>
                     {bancos.map(banco => (

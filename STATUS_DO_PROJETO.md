@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 33 PR #601: Gateways/Filial/forms + Remessa + Produto a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cadastros:** Gateways busca tipada; Filial/Segmento/Departamento/TabelaPreço/Marca com labels/`…`; Produto selects `…`.
+- **Financeiro:** Remessa banco com `htmlFor`/aria e placeholder `…`.
+- **Provas:** `tests/cadastros-forms-remessa-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 32 PR #601: endereço Cliente + ContatoB2B + Representantes a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

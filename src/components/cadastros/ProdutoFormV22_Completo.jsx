@@ -828,7 +828,7 @@ Caso contrário, sugira:
                     }}
                   >
                     <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-setor-atividade-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {setores.filter(s => s.ativo !== false).map(setor => (
@@ -862,7 +862,7 @@ Caso contrário, sugira:
                     }}
                   >
                     <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-grupo-produto-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {grupos.filter(g => g.ativo !== false).map(grupo => (
@@ -891,7 +891,7 @@ Caso contrário, sugira:
                     }}
                   >
                     <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-marca-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {marcas.filter(m => m.ativo !== false).map(marca => (
@@ -1309,7 +1309,7 @@ Caso contrário, sugira:
                 <Textarea
                   value={formData.descricao_seo || ''}
                   onChange={(e) => setFormData(prev => ({...prev, descricao_seo: e.target.value}))}
-                  placeholder="Descrição detalhada para SEO..."
+                  placeholder="Descrição detalhada para SEO…"
                   className="min-h-[100px]"
                   data-permission="Cadastros.Produto.editar"
                   data-action="editar-descricao-seo-produto"
