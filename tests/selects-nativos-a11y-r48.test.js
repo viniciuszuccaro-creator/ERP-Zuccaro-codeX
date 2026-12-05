@@ -51,10 +51,11 @@ test('nenhum <select> nativo sem aria-label/htmlFor (exceto reservados)', () => 
     }
     let idx = 0;
     while (true) {
-      const m = src.indexOf('<select', idx);
+      const m = src.slice(idx).search(/<select[\s>]/);
       if (m < 0) break;
-      const attrs = openingTagAttrs(src, m);
-      idx = m + 7;
+      const at = idx + m;
+      const attrs = openingTagAttrs(src, at);
+      idx = at + 7;
       if (!attrs) continue;
       if (attrs.includes('aria-label') || attrs.includes('aria-labelledby')) continue;
       const idMatch = attrs.match(/\bid=["']([^"']+)["']/);

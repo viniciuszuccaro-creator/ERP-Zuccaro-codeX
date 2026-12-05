@@ -14,7 +14,7 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(empresaId || groupId);
-  const canExport = hasPermission("Relatorios", null, "exportar") || hasPermission("Relat�rios", null, "exportar");
+  const canExport = hasPermission("Relatorios", null, "exportar") || hasPermission("Relatórios", null, "exportar");
 
   const auditarExportacao = async (sucesso, detalhes = {}) => {
     try {
@@ -72,7 +72,7 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
             </CardTitle>
             <p className="text-sm text-slate-600 mt-1">{selectedReport.descricao}</p>
             <p className="text-xs text-slate-500 mt-1">
-              Período: {new Date(filtros.data_inicio).toLocaleDateString('pt-BR')} a {new Date(filtros.data_fim).toLocaleDateString('pt-BR')}
+              PerÃ­odo: {new Date(filtros.data_inicio).toLocaleDateString('pt-BR')} a {new Date(filtros.data_fim).toLocaleDateString('pt-BR')}
             </p>
           </div>
           <div className="flex gap-2">
