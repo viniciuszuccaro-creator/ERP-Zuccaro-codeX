@@ -558,6 +558,8 @@ export default function OrcamentosTab({
   };
   const initialToken = activeScope()?.token;
   useEffect(() => {
+    // Proposta sintética: nunca GET operacional (showDetail já retorna cedo; Revisar também).
+    if (proposalMode) return;
     const active = activeScope();
     if (!contextReady || !canView || !isCanonicalComercialId(initialSelectedId) || !active?.token || !sameOrcamentoScope({ ...renderedScope.current, token: active.token }, renderedScope.current, active)) return;
     const marker = JSON.stringify([groupId, empresaId, actorId, initialSelectedId, active.token, reopenRequestId, initialReviewEdit]);
@@ -581,7 +583,7 @@ export default function OrcamentosTab({
       return;
     }
     void showDetail({ id: initialSelectedId });
-  }, [initialSelectedId, groupId, empresaId, actorId, initialToken, reopenRequestId, initialReviewEdit, canView, contextReady]);
+  }, [initialSelectedId, groupId, empresaId, actorId, initialToken, reopenRequestId, initialReviewEdit, canView, contextReady, proposalMode]);
   // Central 360 → Novo orçamento: abre formulário existente com vínculo pré-selecionado (sem segundo fluxo).
   useEffect(() => {
     if (proposalMode || !contextReady || !canCreate || !isCanonicalComercialId(initialCreateClienteEmpresaId)) return;

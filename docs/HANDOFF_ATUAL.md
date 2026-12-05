@@ -1,6 +1,6 @@
 ## Comercial 360 — próxima ação alinhada à parametrização (05/12/2026)
 
-- Nuvem, [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648): Revisar sob parametrização; live IDs; review limpa na troca situação/CPA↔3Z. `initialReviewEdit` edita só EM_ABERTO (`canEdit`); fora disso abre detalhe (update rejeita outros status). 17/17. Sem V24/server/Clientes.
+- Nuvem, [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648): Revisar sob parametrização; live IDs; review limpa CPA↔3Z. `initialReviewEdit` edita só EM_ABERTO; senão detalhe com histórico limpo. `proposalMode` bloqueia Revisar/GET. 17/17. Sem V24/server/Clientes.
 
 ## Comercial 360 — reset de filtros do shell no CPA↔3Z (05/12/2026)
 

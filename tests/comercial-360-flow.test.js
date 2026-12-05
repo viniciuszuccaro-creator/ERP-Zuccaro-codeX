@@ -168,7 +168,10 @@ test("centralVendas360Flow: filtro por periodo, busca por codigo/nome, pendencia
   const pedidoSrc = readFileSync(new URL("../src/components/comercial/PedidoCanonicoPanel.jsx", import.meta.url), "utf8");
   assert.match(pedidoSrc, /Persistência de Pedido só aceita EM_ABERTO/);
   assert.match(pedidoSrc, /if\(canEdit\(detail\)\)openEdit\(detail\)/);
+  assert.match(pedidoSrc, /setHistory\(\[\]\)/);
   assert.doesNotMatch(pedidoSrc, /forReview:\s*true/);
+  const orcSrc = readFileSync(new URL("../src/components/comercial/OrcamentosTab.jsx", import.meta.url), "utf8");
+  assert.match(orcSrc, /if \(proposalMode\) return;/);
 
   const store = new Map();
   const fakeStorage = {

@@ -306,6 +306,10 @@ export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actor
           if(!detailGate.current.isCurrent(ticket,renderedScope.current,activeScope()))return;
           if(canEdit(detail))openEdit(detail);
           else{
+            // Limpa histórico anterior antes do GET (mesmo padrão de show).
+            setHistoryLoading(true);
+            setHistoryError(null);
+            setHistory([]);
             setSelected(detail);
             setDetailOpen(true);
             await loadHistory(detail.id,ticket);
