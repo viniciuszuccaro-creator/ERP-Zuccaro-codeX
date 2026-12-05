@@ -147,7 +147,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       </div>
 
       <div>
-        <Label htmlFor="centrooperacao-observacoes">Observacoes</Label>
+        <Label htmlFor="centrooperacao-observacoes">Observações</Label>
         <Textarea id="centrooperacao-observacoes" value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-observacoes-centro-operacao" data-sensitive />
       </div>
 

@@ -126,7 +126,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
           </div>
 
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Integração Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.alterarStatus" data-action="alternar-integracao-ativa" data-sensitive aria-label="Integração Ativa" /></div>
-          <div><Label htmlFor="configuracaointegr-observacoes">Observacoes</Label><Textarea id="configuracaointegr-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-observacoes-integracao" data-sensitive /></div>
+          <div><Label htmlFor="configuracaointegr-observacoes">Observações</Label><Textarea id="configuracaointegr-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-observacoes-integracao" data-sensitive /></div>
         </CardContent>
       </Card>
 

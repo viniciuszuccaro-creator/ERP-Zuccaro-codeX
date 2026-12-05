@@ -132,7 +132,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       )}
 
       <div>
-        <Label htmlFor="cadastrofiscal-observacoes">Observacoes</Label>
+        <Label htmlFor="cadastrofiscal-observacoes">Observações</Label>
         <Textarea id="cadastrofiscal-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({...formData, observacoes: e.target.value})}

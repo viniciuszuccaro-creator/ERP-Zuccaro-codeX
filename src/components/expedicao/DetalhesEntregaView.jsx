@@ -445,7 +445,7 @@ export default function DetalhesEntregaView({
 
           {entrega.observacoes && (
             <div>
-              <Label className="text-slate-600">Observacoes</Label>
+              <Label className="text-slate-600">Observações</Label>
               <p className="text-sm p-3 bg-slate-50 rounded">{entrega.observacoes}</p>
             </div>
           )}

@@ -416,7 +416,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
         </div>
 
         <div>
-          <Label htmlFor="comprovanteentrega-observacoes-da-entrega">Observacoes da entrega</Label>
+          <Label htmlFor="comprovanteentrega-observacoes-da-entrega">Observações da entrega</Label>
           <Textarea id="comprovanteentrega-observacoes-da-entrega" value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias…" rows={3} disabled={!contextoValido || !canConfirmDelivery} />
         </div>
 

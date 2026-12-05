@@ -189,7 +189,7 @@ export default function LiquidarReceberPagar() {
                   />
                 </TableHead>
                 <TableHead>{labelNome}</TableHead>
-                <TableHead>Descricao</TableHead>
+                <TableHead>Descrição</TableHead>
                 <TableHead>Vencimento</TableHead>
                 <TableHead>Valor</TableHead>
                 <TableHead>Status</TableHead>
@@ -272,7 +272,7 @@ export default function LiquidarReceberPagar() {
           <Alert className="border-green-300 bg-green-50">
             <AlertDescription className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-green-900">Liquidacao de Contas a Receber</p>
+                <p className="font-semibold text-green-900">Liquidação de Contas a Receber</p>
                 <p className="text-xs text-green-700">Selecione titulos para enviar ao Caixa</p>
               </div>
               {titulosSelecionadosReceber.length > 0 && (
@@ -301,7 +301,7 @@ export default function LiquidarReceberPagar() {
           <Alert className="border-red-300 bg-red-50">
             <AlertDescription className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-red-900">Liquidacao de Contas a Pagar</p>
+                <p className="font-semibold text-red-900">Liquidação de Contas a Pagar</p>
                 <p className="text-xs text-red-700">Selecione titulos para enviar ao Caixa</p>
               </div>
               {titulosSelecionadosPagar.length > 0 && (

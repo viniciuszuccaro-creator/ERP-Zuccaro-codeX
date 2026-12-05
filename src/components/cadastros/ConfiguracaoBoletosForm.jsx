@@ -165,7 +165,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
           </div>
 
           <div>
-            <Label htmlFor="configuracaoboleto-observacoes">Observacoes</Label>
+            <Label htmlFor="configuracaoboleto-observacoes">Observações</Label>
             <Textarea id="configuracaoboleto-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-observacoes-boletos" data-sensitive />
           </div>
         </CardContent>

@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 94 PR #601: Labels Observações/Descrição pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação em Labels/títulos (Observações, Descrição, Logística, Liquidação, Configuração) em cadastros, NF-e, expedição e caixa.
+- **Provas:** `tests/labels-ptbr-r94.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable.
+
 ## 05/12/2026 — Recorte 93b PR #601: corrigir Checkbox conciliação
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601).

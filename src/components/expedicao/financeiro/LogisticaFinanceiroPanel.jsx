@@ -224,7 +224,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         <Card><CardHeader className="pb-1"><CardTitle className="text-sm">CP (Gerado)</CardTitle></CardHeader><CardContent><div className="text-xl font-semibold text-rose-700">R$ {totalCP.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</div></CardContent></Card>
       </div>
 
-      <Section title="Acoes Rapidas" extra={<Badge variant="outline" className="text-xs">Config necessaria para gerar titulos</Badge>}>
+      <Section title="Acoes Rapidas" extra={<Badge variant="outline" className="text-xs">Configuração necessária para gerar títulos</Badge>}>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => gerarCRMutation.mutate()} disabled={gerarCRMutation.isPending || !canGenerate} data-action="FinanceiroLogistica.gerarCR" data-permission="Expedicao.FinanceiroLogistica.criar" data-context-required="true" data-sensitive="true">Gerar Contas a Receber por Entregas Entregues</Button>
           <Button variant="outline" onClick={() => gerarCPCombustivelMutation.mutate()} disabled={gerarCPCombustivelMutation.isPending || !canGenerate} data-action="FinanceiroLogistica.gerarCPCombustivel" data-permission="Expedicao.FinanceiroLogistica.criar" data-context-required="true" data-sensitive="true">Gerar Contas a Pagar de Combustivel</Button>

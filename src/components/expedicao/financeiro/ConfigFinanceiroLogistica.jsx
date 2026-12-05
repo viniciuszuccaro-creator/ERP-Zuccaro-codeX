@@ -179,7 +179,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           </div>
         </div>
         <div className="flex justify-end">
-          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action="FinanceiroLogistica.config.salvar" data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true" data-sensitive="true">Salvar Configuracao</Button>
+          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action="FinanceiroLogistica.config.salvar" data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true" data-sensitive="true">Salvar Configuração</Button>
         </div>
       </CardContent>
     </Card>

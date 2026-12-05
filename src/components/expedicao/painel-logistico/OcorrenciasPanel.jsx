@@ -140,7 +140,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="text-xs">Descricao</label>
+            <label className="text-xs">Descrição</label>
             <Input value={descricao} onChange={(e)=>setDescricao(e.target.value)} placeholder="Detalhe a ocorrencia" disabled={!contextoValido || !canCreateOccurrence} />
           </div>
           <div className="md:col-span-3 flex items-center gap-2 text-xs">

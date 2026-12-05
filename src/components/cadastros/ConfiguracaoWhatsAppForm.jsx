@@ -148,7 +148,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
           </div>
 
           <div>
-            <Label htmlFor="configuracaowhatsa-observacoes">Observacoes</Label>
+            <Label htmlFor="configuracaowhatsa-observacoes">Observações</Label>
             <Textarea id="configuracaowhatsa-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-observacoes-whatsapp" data-sensitive />
           </div>
         </CardContent>

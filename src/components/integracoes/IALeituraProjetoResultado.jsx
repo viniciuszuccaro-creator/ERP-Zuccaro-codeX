@@ -46,7 +46,7 @@ export default function IALeituraProjetoResultado({ resultado, onClear }) {
             ))}</TableBody>
           </Table>
         </div>
-        {resultado.observacoes && <div className="border-t bg-slate-50 p-4 text-sm text-slate-700"><strong>Observacoes da IA:</strong> {resultado.observacoes}</div>}
+        {resultado.observacoes && <div className="border-t bg-slate-50 p-4 text-sm text-slate-700"><strong>Observações da IA:</strong> {resultado.observacoes}</div>}
       </CardContent>
     </Card>
   );

@@ -268,7 +268,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
 
               {entrega.comprovante_entrega.observacoes_recebimento && (
                 <div>
-                  <p className="text-xs text-green-700">Observacoes</p>
+                  <p className="text-xs text-green-700">Observações</p>
                   <p className="text-sm text-green-900 p-3 bg-white rounded">
                     {cleanText(entrega.comprovante_entrega.observacoes_recebimento)}
                   </p>

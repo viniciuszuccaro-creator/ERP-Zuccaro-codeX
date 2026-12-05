@@ -289,7 +289,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Tipo de Logistica *</Label>
+              <Label>Tipo de Logística *</Label>
               <select
                 value={formData?.tipo_frete || "CIF"}
                 onChange={(e) => {
