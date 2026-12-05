@@ -104,6 +104,7 @@
 
 ## Clientes — grade e seletor têm escopos distintos (04/12/2026)
 
+- Nuvem, checkout `d4ee1e09` (05/12): `runtime-onda3-cliente-central360.test.ts` passou 7/7. O cenário focado de `db-tenant-context-postgres.test.ts` passou 1/1 com API autenticada e PostgreSQL 16 descartável em loopback. Cobriu o seletor em `operacao=true` por busca e pelo ID exato do vínculo Cliente–Empresa. O banco sintético foi encerrado. A contraprova com login na HML segue com o HD Externo.
 - HD Externo, base `9d097532`: executei o repositório compilado da API HML `1936c057` com papel restrito, socket privado, RLS ativa e transações READ ONLY. Grupo CPA, CPA e 3Z: 17.472 ativos em Cadastros, duas páginas de 20 sem sobreposição e amostra da coorte `93a8f8dc` encontrada por código. Não é aceite por HTTP autenticado nem pelo navegador.
 - Seletor `operacao=true`: o contrato recusa Grupo sem Empresa; CPA e 3Z retornaram zero elegíveis. Consulta estrutural independente confirmou zero vínculos gravados em `cliente_empresas` para ambas, não apenas linhas ocultas por RLS. A reativação de `ativo,status` não cria vínculos operacionais por Empresa. Não reaplicar a carga nem ampliar permissões.
 - Próximo, HD Externo: comprovar o vínculo Cliente–Empresa na fonte e preparar prévia separada de vínculos operacionais, sem inferência nem escrita. Vinícius/HD Externo: homologar grade e seletor com login quando o navegador estiver disponível. Nenhum dado escrito nesta rodada.
