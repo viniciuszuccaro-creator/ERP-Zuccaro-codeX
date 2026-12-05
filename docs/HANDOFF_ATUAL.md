@@ -1,3 +1,7 @@
+## Comercial — Central Aprovações fail-closed UI (05/12/2026)
+
+- Nuvem, [PR #649](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/649): botões `analisar-aprovacao-desconto` / `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Proof SHA `3cd1cf8a…` mantido por remainder (CI `runtime-proof-source`). Browser: sem permissão → bloco `central-aprovacoes-acoes-sensiveis` vazio. Sem server/V24/Clientes.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: API compilada do tar `61174c77`, com login sintético HTTP 200 no `fiscal_review_clone` por socket Unix, somente leitura e papel sem superusuário/BYPASSRLS. Em Grupo CPA e nas duas Empresas ativas do Grupo: listagem HTTP 200, página seguinte distinta e busca exata por código confirmadas 3/3. Sem mudanças de ACL ou dados; servidor HTTP encerrado. Prova da API, não da abertura do cartão. Próximo: servir o bundle do mesmo tar em loopback, abrir Chrome com sandbox e testar o fluxo com login; edição só em cópia descartável sob perfil autorizado, preservando fiscal e entrega.
