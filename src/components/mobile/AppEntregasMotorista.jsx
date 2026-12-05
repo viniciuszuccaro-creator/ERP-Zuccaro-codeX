@@ -795,7 +795,7 @@ export default function AppEntregasMotorista() {
           </summary>
           <div className="p-4 pt-0 space-y-3">
             <label className="text-xs text-slate-600">Motivo</label>
-            <select className="w-full border rounded p-2" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)}>
+            <selectselect className="w-full border rounded p-2" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)} aria-label="Motivo da logística reversa">
               <option>Recusa Total</option>
               <option>Recusa Parcial</option>
               <option>Avaria</option>

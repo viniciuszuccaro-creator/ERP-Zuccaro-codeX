@@ -237,11 +237,11 @@ export default function RelatoriosAtendimento() {
           </div>
 
           <div className="flex gap-2">
-            <select
+            <selectselect
               value={periodo}
               onChange={(e) => setPeriodo(e.target.value)}
               className="px-3 py-2 border rounded-md text-sm bg-white"
-            >
+             aria-label="Período dos relatórios de atendimento">
               <option value="7dias">Últimos 7 dias</option>
               <option value="30dias">Últimos 30 dias</option>
               <option value="90dias">Últimos 90 dias</option>

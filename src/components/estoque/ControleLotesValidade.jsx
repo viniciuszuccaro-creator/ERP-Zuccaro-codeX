@@ -166,14 +166,14 @@ export default function ControleLotesValidade({ empresaId }) {
                 data-context-required="group-or-company"
               />
             </div>
-            <select
+            <selectselect
               value={filtroAlerta}
               onChange={(e) => setFiltroAlerta(e.target.value)}
               className="px-4 py-2 border rounded"
               data-action="Estoque.Lotes.filtro.alerta"
               data-permission="Estoque.Lotes.visualizar"
               data-context-required="group-or-company"
-            >
+             aria-label="Filtrar alertas de lotes e validade">
               <option value="todos">Todos os Lotes</option>
               <option value="vencido">Vencidos</option>
               <option value="7dias">7 dias</option>

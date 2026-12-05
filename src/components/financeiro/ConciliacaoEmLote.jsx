@@ -144,11 +144,11 @@ export default function ConciliacaoEmLote() {
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <Filter className="w-5 h-5 text-slate-600" />
-            <select
+            <selectselect
               value={criterio}
               onChange={(e) => { setCriterio(e.target.value); setFiltro(''); }}
               className="px-3 py-2 border rounded"
-            >
+             aria-label="Critério da conciliação em lote">
               <option value="pedido">Por Pedido</option>
               <option value="nfe">Por NF-e</option>
               <option value="cliente">Por Cliente</option>

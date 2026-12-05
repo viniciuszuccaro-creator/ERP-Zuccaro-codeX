@@ -182,11 +182,11 @@ export default function DashboardInadimplencia({ empresaId }) {
           <p className="text-sm text-slate-600">Score de risco e análise de inadimplência</p> {/* Updated text */}
         </div>
         <div className="flex gap-3">
-          <select
+          <selectselect
             value={filtroRisco}
             onChange={(e) => setFiltroRisco(e.target.value)}
             className="border rounded-lg px-3 py-2"
-          >
+           aria-label="Filtrar inadimplência por risco">
             <option value="todos">Todos</option>
             <option value="Crítico">Crítico</option>
             <option value="Alto">Alto</option>

@@ -87,13 +87,13 @@ export default function ConciliacaoBancariaTab() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <Label>Conta Bancária</Label>
-              <select
+              <selectselect
                 className="w-full px-3 py-2 border rounded-lg"
                 value={contaSelecionadaId}
                 onChange={(e) => setContaSelecionadaId(e.target.value)}
                 disabled={controlesDesabilitados}
-              >
-                <option value="">Selecione...</option>
+               aria-label="Conta bancária para conciliação">
+                <option value="">Selecione…</option>
                 {contas.map(c => (
                   <option key={c.id} value={c.id}>
                     {c.banco} - {c.agencia}/{c.conta}

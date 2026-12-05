@@ -212,11 +212,11 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
           <p className="text-sm text-slate-600">Análise de lucratividade por cliente</p> {/* Modified subtitle */}
         </div>
         <div className="flex gap-3">
-          <select
+          <selectselect
             value={periodo}
             onChange={(e) => setPeriodo(parseInt(e.target.value))}
             className="border rounded-lg px-3 py-2"
-          >
+           aria-label="Período da rentabilidade por cliente">
             <option value={3}>3 meses</option>
             <option value={6}>6 meses</option>
             <option value={12}>12 meses</option>

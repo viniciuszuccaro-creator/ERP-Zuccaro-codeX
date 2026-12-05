@@ -429,11 +429,11 @@ export default function ERPDataTable({
             Página {page} de {totalPages}{totalItems ? ` • ${totalItems} registros` : ''}
           </div>
           <div className="flex items-center gap-2">
-            <select
+            <selectselect
               className="h-8 border rounded-sm px-2"
               value={pageSize}
               onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}
-            >
+             aria-label="Registros por página da tabela">
               {[10, 20, 50, 100].map((n) => (
                 <option key={n} value={n}>{n}/página</option>
               ))}

@@ -153,11 +153,11 @@ export default function LiquidacaoEmLote({ onClose }) {
                 A Pagar
               </Button>
             </div>
-            <select
+            <selectselect
               value={filtros.forma}
               onChange={(e) => setFiltros({ ...filtros, forma: e.target.value })}
               className="px-3 py-1 border rounded"
-            >
+             aria-label="Forma de pagamento da liquidação em lote">
               <option value="todos">Todas as formas</option>
               <option value="PIX">PIX</option>
               <option value="Boleto">Boleto</option>

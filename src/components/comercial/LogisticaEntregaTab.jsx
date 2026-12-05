@@ -290,14 +290,14 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <Label>Tipo de Logistica *</Label>
-              <select
+              <selectselect
                 value={formData?.tipo_frete || "CIF"}
                 onChange={(e) => {
                   setFormData(prev => ({ ...prev, tipo_frete: e.target.value, ...(e.target.value === "Retirada" ? { valor_frete: 0 } : {}) }));
                   toast.info(e.target.value === "Retirada" ? "Pedido configurado para retirada no local." : "Pedido configurado para entrega ao cliente.");
                 }}
                 className="w-full p-2 border rounded-lg"
-              >
+               aria-label="Tipo de logística/frete">
                 <option value="CIF">ENTREGA - CIF (por nossa conta)</option>
                 <option value="FOB">ENTREGA - FOB (por conta do cliente)</option>
                 <option value="Retirada">RETIRADA no local</option>

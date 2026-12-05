@@ -399,7 +399,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Motorista *</Label>
-                  <select
+                  <selectselect
                     value={formData.motorista_id}
                     onChange={(e) => {
                       const selected = motoristas.find((m) => String(m.id) === String(e.target.value));
@@ -415,7 +415,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                     className="mt-2 w-full border rounded-md px-3 py-2 text-sm"
                     data-permission="Expedicao.Romaneios.criar"
                     data-context-required="true"
-                  >
+                   aria-label="Motorista do romaneio">
                     <option value="">Selecione o motorista...</option>
                     {motoristas.map((m) => (
                       <option key={m.id} value={m.id}>{m.nome_completo || m.nome || m.id}</option>

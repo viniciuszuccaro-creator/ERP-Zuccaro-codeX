@@ -677,9 +677,9 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         {entregas.length > 1 && (
           <label className="block text-sm">
             Entrega a conferir
-            <select className="mt-1 w-full rounded border p-2" value={entregaSelecionadaId}
+            <selectselect className="mt-1 w-full rounded border p-2" value={entregaSelecionadaId}
               onChange={(event) => setEntregaSelecionadaId(event.target.value)}
-              data-context-required="true">
+              data-context-required="true" aria-label="Entrega a conferir">
               <option value="">Selecione a entrega</option>
               {entregas.map((item) => (
                 <option key={item.id} value={item.id}>{item.numero_entrega || item.id}</option>

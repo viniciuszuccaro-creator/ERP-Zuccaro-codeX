@@ -185,24 +185,24 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-3">
-        <select
+        <selectselect
           value={periodo}
           onChange={(e) => setPeriodo(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm"
           data-action="Performance.filtro.periodo"
-        >
+         aria-label="Período do dashboard de performance">
           <option value="1h">Última Hora</option>
           <option value="24h">Últimas 24h</option>
           <option value="7d">Últimos 7 dias</option>
           <option value="30d">Últimos 30 dias</option>
         </select>
 
-        <select
+        <selectselect
           value={moduloFiltro}
           onChange={(e) => setModuloFiltro(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm"
           data-action="Performance.filtro.modulo"
-        >
+         aria-label="Filtrar performance por módulo">
           <option value="todos">Todos os Módulos</option>
           <option value="Comercial">Comercial</option>
           <option value="Financeiro">Financeiro</option>

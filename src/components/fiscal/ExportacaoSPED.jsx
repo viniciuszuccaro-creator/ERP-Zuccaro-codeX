@@ -215,11 +215,11 @@ export default function ExportacaoSPED({ empresaId }) {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <Label>Tipo de SPED</Label>
-              <select
+              <selectselect
                 value={tipoSped}
                 onChange={(e) => setTipoSped(e.target.value)}
                 className="w-full border rounded px-3 py-2 text-sm"
-              >
+               aria-label="Tipo de exportação SPED">
                 <option value="Fiscal (EFD ICMS/IPI)">Fiscal (ICMS/IPI)</option>
                 <option value="Contribuições (EFD PIS/COFINS)">Contribuições (PIS/COFINS)</option>
               </select>

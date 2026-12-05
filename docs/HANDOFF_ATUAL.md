@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 48 (selects nativos restantes)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** aria-label nos selects nativos restantes (Financeiro/Relatórios/Chatbot/Expedição/Sistema/etc.).
+- **Roteiro HML curto:** detector anomalias período; conciliação conta; romaneio motorista; dashboard performance.
+- **Próximo:** Label+htmlFor restantes; suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 47 (ícones restantes + selects)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

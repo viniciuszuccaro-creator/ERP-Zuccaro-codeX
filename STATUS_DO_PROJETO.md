@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 48 PR #601: selects nativos restantes
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Selects:** aria-label nos 24 `<select>` nativos restantes (Financeiro, Relatórios, Chatbot, Expedição, Sistema, Estoque, Compras, Mobile, Admin).
+- **Provas:** `tests/selects-nativos-a11y-r48.test.js` PASS (varredura + amostras).
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** Label+htmlFor em formulários restantes; suite completa quando fila esvaziar; HML.
+
 ## 05/12/2026 — Recorte 47 PR #601: ícones restantes e selects operacionais
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -215,13 +215,13 @@ export default function CartoesACompensar() {
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <CardTitle>Cartoes a Compensar</CardTitle>
-            <select
+            <selectselect
               value={filtroStatus}
               onChange={(e) => setFiltroStatus(e.target.value)}
               className="px-3 py-2 border rounded-lg"
               data-action="CartoesACompensar.filtroStatus"
               data-permission="Financeiro.Cartoes.visualizar"
-            >
+             aria-label="Filtrar status dos cartões a compensar">
               <option value="todos">Todos</option>
               <option value="Em TrÃ¢nsito">Em Transito</option>
               <option value="A Compensar">A Compensar</option>

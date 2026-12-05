@@ -113,12 +113,12 @@ export default function DetalhesLiquidacao({ item, onClose }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Bandeira do Cartão</Label>
-                <select
+                <selectselect
                   value={dados.bandeira_cartao}
                   onChange={(e) => setDados({ ...dados, bandeira_cartao: e.target.value })}
                   className="w-full px-3 py-2 border rounded"
-                >
-                  <option value="">Selecione...</option>
+                 aria-label="Bandeira do cartão na liquidação">
+                  <option value="">Selecione…</option>
                   <option value="Visa">Visa</option>
                   <option value="Mastercard">Mastercard</option>
                   <option value="Elo">Elo</option>
