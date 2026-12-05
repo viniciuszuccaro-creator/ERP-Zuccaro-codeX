@@ -222,11 +222,13 @@ export default function AgendamentoRelatorios({ empresaId }) {
               </div>
 
               <div>
-                <Label>Horário de Envio</Label>
+                <Label htmlFor="agendamento-horario-envio">Horário de Envio</Label>
                 <Input
+                  id="agendamento-horario-envio"
                   type="time"
                   value={agendamento.horario}
                   onChange={(e) => setAgendamento({...agendamento, horario: e.target.value})}
+                  aria-label="Horário de Envio"
                 />
               </div>
             </div>

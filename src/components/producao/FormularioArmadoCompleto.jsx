@@ -497,8 +497,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               className={elementoObrigatorio ? "border-red-300" : ""}
             />
             {elementoObrigatorio && (
-              <p className="text-xs text-red-600 mt-1">
-                ⚠️ Obrigatório: item processado por IA
+              <p className="text-xs text-red-600 mt-1" role="alert">
+                Obrigatório: item processado por IA
               </p>
             )}
             {!elementoEstrutural && descricaoAutomatica && (

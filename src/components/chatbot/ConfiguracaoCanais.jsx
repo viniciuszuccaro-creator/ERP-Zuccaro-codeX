@@ -472,6 +472,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleHorario"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
+              aria-label={`Ativar horário de ${diasLabels[dia]}`}
             />
             <Input
               type="time"
@@ -482,6 +483,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               })}
               disabled={!horarios[dia]?.ativo}
               className="w-28"
+              aria-label={`Horário início — ${diasLabels[dia]}`}
             />
             <span className="text-sm">até</span>
             <Input
@@ -493,6 +495,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               })}
               disabled={!horarios[dia]?.ativo}
               className="w-28"
+              aria-label={`Horário fim — ${diasLabels[dia]}`}
             />
           </div>
         ))}

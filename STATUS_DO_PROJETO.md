@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 62 PR #601: time Inputs restantes + role=alert
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** time Inputs em AgendamentoRelatorios e ConfiguracaoCanais; Switch/dia nos canais; `role=alert` nos avisos obrigatórios de Armado/Corte-Dobra.
+- **Provas:** `tests/time-inputs-alert-a11y-r62.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 61 PR #601: aria-label em Checkbox via Label vizinho
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
