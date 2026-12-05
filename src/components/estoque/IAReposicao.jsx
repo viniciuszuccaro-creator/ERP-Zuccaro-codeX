@@ -81,13 +81,13 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
       setSugestoes(lista);
       setAnalisando(false);
       toast({
-        title: 'Analise concluida (sugestao)',
+        title: 'Análise concluída (sugestão)',
         description: `${lista.length} produto(s) precisam de reposicao`,
       });
     },
     onError: (error) => {
       setAnalisando(false);
-      toast({ title: 'Erro na analise', description: String(error?.message || error), variant: 'destructive' });
+      toast({ title: 'Erro na análise', description: String(error?.message || error), variant: 'destructive' });
     },
   });
 
@@ -135,7 +135,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
       toast({ title: 'Solicitacao de compra gerada.' });
     },
     onError: (error) => {
-      toast({ title: 'Nao gerou solicitacao', description: String(error?.message || error), variant: 'destructive' });
+      toast({ title: 'Não gerou solicitação', description: String(error?.message || error), variant: 'destructive' });
     },
   });
 

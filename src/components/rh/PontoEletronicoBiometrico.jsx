@@ -172,7 +172,7 @@ Detecte anomalias:
       tracks.forEach(track => track.stop());
       
       setCameraAtiva(false);
-      toast({ title: "Foto capturada", description: "Captura concluida; identidade facial nao verificada." });
+      toast({ title: "Foto capturada", description: "Captura concluída; identidade facial não verificada." });
     }
   };
 
@@ -180,7 +180,7 @@ Detecte anomalias:
   const simularBiometria = () => {
     // Em produção, integraria com leitor biométrico real
     setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));
-    toast({ title: "Leitor biometrico indisponivel", description: "Nenhuma biometria foi validada." });
+    toast({ title: "Leitor biometrico indisponível", description: "Nenhuma biometria foi validada." });
   };
 
   // Registrar ponto
@@ -201,7 +201,7 @@ Detecte anomalias:
 
     // Validar com IA
     const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {
-      toast({ title: "Analise indisponivel", description: "Nao foi possivel validar a resposta da analise. Nenhum ponto foi registrado.", variant: "destructive" });
+      toast({ title: "Análise indisponível", description: "Não foi possível validar a resposta da análise. Nenhum ponto foi registrado.", variant: "destructive" });
       return null;
     });
     if (!validacao) return;

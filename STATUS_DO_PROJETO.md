@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 80 PR #601: useToast + NotificationCenter
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação pt-BR em `title`/`description` de useToast (~46 arquivos); NotificationCenter TabsList nomeada.
+- **Provas:** `tests/usetoast-notification-ptbr-r80.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable.
+
 ## 05/12/2026 — Recorte 79 PR #601: toasts/alerts fora de Cadastros pt-BR
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

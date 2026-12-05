@@ -106,7 +106,7 @@ export default function CentralIntegracoes() {
       return;
     }
     if (!podeEditarIntegracoes && !podeCriarIntegracoes) {
-      toast({ title: "Acesso negado", description: "Seu perfil nao permite alterar integracoes.", variant: "destructive" });
+      toast({ title: "Acesso negado", description: "Seu perfil não permite alterar integrações.", variant: "destructive" });
       await auditarIntegracao({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de alternar integracao sem permissao.",
@@ -124,7 +124,7 @@ export default function CentralIntegracoes() {
       const permitido = operacao === "editar" ? podeEditarIntegracoes : podeCriarIntegracoes;
       if (!permitido) {
         await auditarIntegracao({ acao: "Bloqueio por permissao", descricao: "Permissao incompativel com a operacao real da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo, operacao } });
-        toast({ title: "Acesso negado", description: "Seu perfil nao permite " + operacao + " esta integracao.", variant: "destructive" });
+        toast({ title: "Acesso negado", description: "Seu perfil não permite " + operacao + " esta integracao.", variant: "destructive" });
         return;
       }
 
@@ -174,7 +174,7 @@ export default function CentralIntegracoes() {
       return;
     }
     if (!podeVisualizarIntegracoes) {
-      toast({ title: "Acesso negado", description: "Seu perfil nao permite visualizar integracoes.", variant: "destructive" });
+      toast({ title: "Acesso negado", description: "Seu perfil não permite visualizar integrações.", variant: "destructive" });
       await auditarIntegracao({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de abrir configuracao de integracao sem permissao.",
@@ -201,8 +201,8 @@ export default function CentralIntegracoes() {
       );
     } else {
       toast({
-        title: "Configuracao indisponivel",
-        description: "Esta integracao ainda nao possui tela de configuracao.",
+        title: "Configuracao indisponível",
+        description: "Esta integracao ainda não possui tela de configuração.",
       });
     }
   };

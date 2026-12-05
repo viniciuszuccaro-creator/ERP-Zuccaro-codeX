@@ -133,7 +133,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
   const handleSubmitItem = (e) => {
     e.preventDefault();
     if (!acaoHabilitada) {
-      toast({ title: "Acao bloqueada", description: "Selecione um contexto de grupo/empresa e confirme sua permissao para editar tabela de preco.", variant: "destructive" });
+      toast({ title: "Ação bloqueada", description: "Selecione um contexto de grupo/empresa e confirme sua permissão para editar tabela de preço.", variant: "destructive" });
       return;
     }
     if (editingItem) {

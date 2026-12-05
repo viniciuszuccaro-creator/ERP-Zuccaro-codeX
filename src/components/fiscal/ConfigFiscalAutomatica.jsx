@@ -208,7 +208,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       toast({ title: "✅ Configuração fiscal salva!" });
     },
     onError: (error) => {
-      toast({ title: "Erro ao salvar configuracao fiscal", description: String(error?.message || error), variant: "destructive" });
+      toast({ title: "Erro ao salvar configuração fiscal", description: String(error?.message || error), variant: "destructive" });
     },
   });
 

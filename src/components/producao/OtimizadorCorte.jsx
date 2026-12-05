@@ -70,7 +70,7 @@ export default function OtimizadorCorte({ itens = [], onOtimizacaoCalculada }) {
         sucesso: false,
         dadosNovos: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' },
       });
-      toast({ title: 'Acesso negado', description: 'Selecione contexto valido e confirme permissao para otimizar corte.', variant: 'destructive' });
+      toast({ title: 'Acesso negado', description: 'Selecione contexto válido e confirme permissão para otimizar corte.', variant: 'destructive' });
       return;
     }
 

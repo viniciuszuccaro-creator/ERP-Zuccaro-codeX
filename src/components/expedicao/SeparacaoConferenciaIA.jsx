@@ -439,12 +439,12 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       queryClient.invalidateQueries({ queryKey: ["pedido-separacao-ia"] });
       queryClient.invalidateQueries({ queryKey: ["pedido"] });
       queryClient.invalidateQueries({ queryKey: ["separacoes"] });
-      toast({ title: "Separacao concluida", description: `${separacao.itens_separados.length} itens separados` });
+      toast({ title: "Separacao concluída", description: `${separacao.itens_separados.length} itens separados` });
       onClose?.();
     },
     onError: (error) => {
       if (error?.message !== "Finalizacao cancelada pelo usuario.") {
-        toast({ title: "Erro ao finalizar separacao", description: error?.message, variant: "destructive" });
+        toast({ title: "Erro ao finalizar separação", description: error?.message, variant: "destructive" });
       }
     }
   });
@@ -481,7 +481,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         sucesso: false,
         dadosNovos: { codigo, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
       });
-      toast({ title: "Operacao bloqueada", description: "Selecione contexto valido e confirme permissao.", variant: "destructive" });
+      toast({ title: "Operacao bloqueada", description: "Selecione contexto válido e confirme permissão.", variant: "destructive" });
       return;
     }
 
@@ -550,8 +550,8 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           dadosNovos: { codigo, produto_id: produto.id }
         });
         toast({
-          title: "Item nao esta no pedido",
-          description: "Codigo nao encontrado neste pedido",
+          title: "Item não esta no pedido",
+          description: "Codigo não encontrado neste pedido",
           variant: "destructive"
         });
       }
@@ -562,7 +562,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         sucesso: false,
         dadosNovos: { codigo }
       });
-      toast({ title: "Codigo nao encontrado", description: "Produto nao cadastrado", variant: "destructive" });
+      toast({ title: "Codigo não encontrado", description: "Produto não cadastrado", variant: "destructive" });
     }
 
     setCodigoBarras("");

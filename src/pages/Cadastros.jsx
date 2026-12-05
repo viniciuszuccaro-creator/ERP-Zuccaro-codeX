@@ -204,7 +204,7 @@ export default function Cadastros() {
     if (value === "apps-externos" && !podeVerAppsExternos) {
       toast({
         title: "Acesso negado",
-        description: "Seu perfil nao possui permissao para acessar Apps, Portais & Ambientes Externos.",
+        description: "Seu perfil não possui permissão para acessar Apps, Portais & Ambientes Externos.",
         variant: "destructive",
       });
       registrarAuditoriaCadastros("Bloqueio de acesso a Apps, Portais & Ambientes Externos", {

@@ -241,7 +241,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
     },
     onError: (error) => {
       toast({
-        title: "Recebimento nao confirmado",
+        title: "Recebimento não confirmado",
         description: error?.message || "Erro ao confirmar recebimento",
         variant: "destructive"
       });
@@ -269,7 +269,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         });
         toast({
           title: "Arquivo muito grande",
-          description: "Selecione um XML de ate 10 MB para processar com seguranca.",
+          description: "Selecione um XML de ate 10 MB para processar com segurança.",
           variant: "destructive"
         });
         e.target.value = "";

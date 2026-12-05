@@ -65,7 +65,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
     if (!podeTestar) {
       toast({
         title: "Permissao negada",
-        description: "Seu perfil nao permite executar testes de integracoes.",
+        description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
       await auditarTeste("Bloqueio por permissao", "Tentativa de testar transportadoras sem permissao.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso) });
@@ -134,11 +134,11 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
       });
     } catch (error) {
       console.warn("[TesteTransportadoras] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste de frete.' });
+      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de frete.' });
       await auditarTeste("Erro Teste Transportadoras", "Falha no teste simulado de transportadoras.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso), tipo_erro: error?.name || 'Error' });
       toast({
-        title: "Erro na cotacao de teste",
-        description: "Nao foi possivel concluir o teste de frete.",
+        title: "Erro na cotação de teste",
+        description: "Não foi possível concluir o teste de frete.",
         variant: "destructive"
       });
     } finally {

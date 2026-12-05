@@ -336,7 +336,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
           </Button>
 
           <Button
-            onClick={() => abrirPainelLogistica(DashboardLogisticaInteligente, { title: 'Dashboard Logistica IA', width: 1200, height: 700 }, "PedidoEntrega.analytics_abrir", canView)}
+            onClick={() => abrirPainelLogistica(DashboardLogisticaInteligente, { title: 'Dashboard Logística IA', width: 1200, height: 700 }, "PedidoEntrega.analytics_abrir", canView)}
             variant="outline"
             className="border-blue-300 text-blue-700 hover:bg-blue-50"
           >

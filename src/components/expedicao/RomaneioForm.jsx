@@ -137,7 +137,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
       if (!canGerarRomaneio) {
         await auditRomaneio({ acao: "Romaneio.gerar.bloqueado", sucesso: false, motivo: "permissao_negada" });
-        throw new Error("Voce nao tem permissao para gerar romaneio.");
+        throw new Error("Você não tem permissão para gerar romaneio.");
       }
 
       if (!checklistCompleto) {
@@ -347,7 +347,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
     if (!canGerarRomaneio) {
       await auditRomaneio({ acao: "Romaneio.gerar.bloqueado", sucesso: false, motivo: "permissao_negada" });
-      toast({ title: "Permissao negada", description: "Voce nao tem permissao para gerar romaneio.", variant: "destructive" });
+      toast({ title: "Permissao negada", description: "Você não tem permissão para gerar romaneio.", variant: "destructive" });
       return;
     }
 

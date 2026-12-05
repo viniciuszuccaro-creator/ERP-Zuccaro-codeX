@@ -231,7 +231,7 @@ export default function SincronizacaoMarketplacesAtiva() {
       });
       toast({
         title: 'Importacao bloqueada',
-        description: 'Nao foi possivel importar o pedido neste contexto.',
+        description: 'Não foi possível importar o pedido neste contexto.',
         variant: 'destructive'
       });
     }
@@ -250,7 +250,7 @@ export default function SincronizacaoMarketplacesAtiva() {
     if (!podeSincronizar) {
       toast({
         title: 'Permissao negada',
-        description: 'Seu perfil nao permite sincronizar marketplaces.',
+        description: 'Seu perfil não permite sincronizar marketplaces.',
         variant: 'destructive'
       });
       await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplaces sem permissao.');
@@ -268,7 +268,7 @@ export default function SincronizacaoMarketplacesAtiva() {
       if (!novosPedidos.length) {
         toast({
           title: 'Nenhum canal ativo',
-          description: 'Ative ao menos um marketplace na configuracao antes de sincronizar.',
+          description: 'Ative ao menos um marketplace na configuração antes de sincronizar.',
           variant: 'destructive'
         });
         await auditarMarketplace('Bloqueio marketplace inativo', 'Sincronizacao sem canais ativos.');
@@ -301,7 +301,7 @@ export default function SincronizacaoMarketplacesAtiva() {
 
       queryClient.invalidateQueries({ queryKey: ['pedidos-externos-pendentes'] });
       toast({
-        title: 'Sincronizacao local concluida',
+        title: 'Sincronizacao local concluída',
         description: `${criados} pedido(s) simulados nos canais ativos (nao importaveis ate API real).`
       });
     } catch (error) {

@@ -130,7 +130,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
     },
     onSuccess: (result) => {
       if (result?.cancelado) {
-        toast({ title: 'Execucao cancelada', description: 'Nenhuma acao da regua foi aplicada.' });
+        toast({ title: 'Execucao cancelada', description: 'Nenhuma ação da régua foi aplicada.' });
         return;
       }
       queryClient.invalidateQueries({ queryKey: ['titulos-vencidos-regua'] });

@@ -369,7 +369,7 @@ export default function ContasReceberTab({
 
   const handleBaixar = (conta) => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixar titulo', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixar título', variant: 'destructive' });
       return;
     }
     if (!podeBaixarReceber) {
@@ -391,7 +391,7 @@ export default function ContasReceberTab({
 
   const handleBaixarMultipla = () => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixa múltipla', variant: 'destructive' });
       return;
     }
     if (!podeBaixarMultiplaReceber) {
@@ -422,7 +422,7 @@ export default function ContasReceberTab({
       return;
     }
     if (!contaAtual && !podeBaixarMultiplaReceber) {
-      toast({ title: 'Sem permissao para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Sem permissão para baixa múltipla', variant: 'destructive' });
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
@@ -532,7 +532,7 @@ export default function ContasReceberTab({
         }, { title: '💰 Nova Conta a Receber', width: 900, height: 600 })}}
         onEnviarCaixa={() => { if (!hasPermission('Financeiro','ContaReceber','enviar_caixa') && !hasPermission('Financeiro','ContaReceber','editar')) { toast({ title: '⛔ Sem permissão para enviar ao Caixa', variant: 'destructive' }); return; }
           const titulos = contasList.filter(c => contasSelecionadas.includes(c.id));
-          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e titulos para enviar ao Caixa', variant: 'destructive' }); return; }
+          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e títulos para enviar ao Caixa', variant: 'destructive' }); return; }
           enviarParaCaixaMutation.mutate(titulos);
         }}
         baixarPending={baixarMultiplaMutation.isPending}

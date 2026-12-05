@@ -119,7 +119,7 @@ export default function CotacoesTab({ windowMode = false }) {
       });
     },
     onError: (error) => {
-      toast({ title: "Cotacao nao criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
+      toast({ title: "Cotacao não criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
     },
   });
 
@@ -172,11 +172,11 @@ export default function CotacoesTab({ windowMode = false }) {
       setComparativoModal(null);
       toast({
         title: "Ordem de compra gerada",
-        description: "OC criada com sucesso a partir da cotacao"
+        description: "OC criada com sucesso a partir da cotação"
       });
     },
     onError: (error) => {
-      toast({ title: "OC nao gerada", description: error?.message || "Erro ao gerar ordem de compra", variant: "destructive" });
+      toast({ title: "OC não gerada", description: error?.message || "Erro ao gerar ordem de compra", variant: "destructive" });
     },
   });
 

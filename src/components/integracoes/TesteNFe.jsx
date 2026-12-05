@@ -65,7 +65,7 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
     if (!podeTestar) {
       toast({
         title: "Permissao negada",
-        description: "Seu perfil nao permite executar testes de integracoes.",
+        description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
       await auditarTeste("Bloqueio por permissao", "Tentativa de testar NF-e sem permissao.", { pedido_informado: Boolean(pedidoTeste) });
@@ -118,11 +118,11 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
       });
     } catch (error) {
       console.warn("[TesteNFe] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste de NF-e.' });
+      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de NF-e.' });
       await auditarTeste("Erro Teste NF-e", "Falha no teste simulado de NF-e.", { pedido_informado: Boolean(pedidoTeste), tipo_erro: error?.name || 'Error' });
       toast({
-        title: "Erro na emissao de teste",
-        description: "Nao foi possivel concluir o teste de NF-e.",
+        title: "Erro na emissão de teste",
+        description: "Não foi possível concluir o teste de NF-e.",
         variant: "destructive"
       });
     } finally {
@@ -133,7 +133,7 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
   const abrirDocumento = async (url, tipo) => {
     if (!contextoValido || !podeVisualizar) {
       await auditarTeste(contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto", "Tentativa de abrir documento fiscal de teste.", { tipo });
-      toast({ title: "Acao bloqueada", variant: "destructive" });
+      toast({ title: "Ação bloqueada", variant: "destructive" });
       return;
     }
     try {
@@ -145,7 +145,7 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
     } catch (error) {
       console.warn("[TesteNFe] Falha ao abrir documento:", error);
       await auditarTeste("Erro Visualizacao documento", "Falha ao abrir documento fiscal de teste.", { tipo, tipo_erro: error?.name || 'Error' });
-      toast({ title: "Nao foi possivel abrir o documento.", variant: "destructive" });
+      toast({ title: "Não foi possível abrir o documento.", variant: "destructive" });
     }
   };
 

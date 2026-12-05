@@ -131,7 +131,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const visualizarNotaSeguro = async (nota) => {
     if (!contextoValido || !canViewNota || !notaMatchesFiscalScope(nota, scopeInput)) {
       await auditFiscalComercial('nota_fiscal_visualizar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'escopo_ou_permissao', nota_id: nota?.id }, false);
-      toast({ title: 'Sem contexto, escopo ou permissao para visualizar NF-e', variant: 'destructive' });
+      toast({ title: 'Sem contexto, escopo ou permissão para visualizar NF-e', variant: 'destructive' });
       return;
     }
     await auditFiscalComercial('nota_fiscal_visualizada', { nota_id: nota.id, empresa_id: nota.empresa_id });
@@ -142,7 +142,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const imprimirDanfeSeguro = async (nota) => {
     if (!contextoValido || !canPrintNota || !notaMatchesFiscalScope(nota, scopeInput)) {
       await auditFiscalComercial('nota_fiscal_imprimir_bloqueada', { motivo: 'contexto_escopo_ou_permissao', nota_id: nota?.id }, false);
-      toast({ title: 'Sem contexto, escopo ou permissao para imprimir DANFE', variant: 'destructive' });
+      toast({ title: 'Sem contexto, escopo ou permissão para imprimir DANFE', variant: 'destructive' });
       return;
     }
     const empresa = resolveEmpresaEmitente(nota, scopeInput);
@@ -169,7 +169,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
     const scoped = lista.filter((nota) => notaMatchesFiscalScope(nota, scopeInput));
     if (!contextoValido || !canExportNota || scoped.length !== lista.length) {
       await auditFiscalComercial('nota_fiscal_exportar_bloqueada', { motivo: 'contexto_escopo_ou_permissao', total: lista.length }, false);
-      toast({ title: 'Sem contexto, escopo ou permissao para exportar NF-e', variant: 'destructive' });
+      toast({ title: 'Sem contexto, escopo ou permissão para exportar NF-e', variant: 'destructive' });
       return;
     }
     if (!scoped.length) {
@@ -356,7 +356,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const handleEdit = async (nota) => {
     if (!contextoValido || !canEditNota || !notaMatchesFiscalScope(nota, scopeInput)) {
       await auditFiscalComercial('nota_fiscal_editar_bloqueada', { motivo: 'contexto_escopo_ou_permissao', nota_id: nota?.id }, false);
-      toast({ title: 'Sem contexto, escopo ou permissao para editar NF-e', variant: 'destructive' });
+      toast({ title: 'Sem contexto, escopo ou permissão para editar NF-e', variant: 'destructive' });
       return;
     }
     await auditFiscalComercial('nota_fiscal_edicao_aberta', { nota_id: nota.id, empresa_id: nota.empresa_id });

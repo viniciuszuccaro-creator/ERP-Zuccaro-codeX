@@ -134,7 +134,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
       toast({ title: '✅ Agendamento salvo!' });
     },
     onError: (error) => {
-      toast({ title: 'Agendamento nao salvo', description: error?.message || 'Verifique contexto e permissoes.', variant: 'destructive' });
+      toast({ title: 'Agendamento não salvo', description: error?.message || 'Verifique contexto e permissoes.', variant: 'destructive' });
     }
   });
 

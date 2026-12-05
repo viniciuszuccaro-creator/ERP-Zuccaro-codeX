@@ -57,12 +57,12 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
   const gerarPrevisao = async () => {
     if (!contextoValido) {
       await auditarPrevisao('Bloqueio sem contexto', 'Tentativa de gerar previsao logistica sem grupo e empresa.');
-      toast({ title: "Contexto obrigatorio", description: "Selecione grupo e empresa antes de executar a IA logistica.", variant: "destructive" });
+      toast({ title: "Contexto obrigatorio", description: "Selecione grupo e empresa antes de executar a IA logística.", variant: "destructive" });
       return;
     }
     if (!podeExecutarIA) {
       await auditarPrevisao('Bloqueio por permissao', 'Tentativa de gerar previsao logistica sem permissao.');
-      toast({ title: "Permissao negada", description: "Seu perfil nao permite executar previsoes logisticas com IA.", variant: "destructive" });
+      toast({ title: "Permissao negada", description: "Seu perfil não permite executar previsões logísticas com IA.", variant: "destructive" });
       return;
     }
     setAnalisando(true);
@@ -124,8 +124,8 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         tipo_erro: error?.name || 'Error'
       });
       toast({
-        title: "Erro na Analise",
-        description: 'Nao foi possivel gerar a previsao. Tente novamente.',
+        title: "Erro na Análise",
+        description: 'Não foi possível gerar a previsao. Tente novamente.',
         variant: "destructive"
       });
     } finally {
@@ -146,14 +146,14 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
       return;
     }
     if (!requireIaHumanConfirm('Registrar esta sugestao simulada como aplicada neste resultado? Nao altera rotas reais.')) {
-      toast({ title: "Cancelado", description: "Sugestao nao registrada." });
+      toast({ title: "Cancelado", description: "Sugestao não registrada." });
       return;
     }
     await auditarPrevisao('Aplicar Otimizacao Logistica', 'Sugestao simulada marcada como aplicada (sem efeito operacional).', {
       alerta_tipo: alerta?.tipo || 'desconhecido', indice, fonte: 'simulacao', modo: 'sugestao'
     });
     setOtimizacoesAplicadas((atuais) => new Set(atuais).add(indice));
-    toast({ title: "Sugestao registrada", description: "Marcacao local apenas — operacao real permanece inalterada." });
+    toast({ title: "Sugestao registrada", description: "Marcacao local apenas — operação real permanece inalterada." });
   };
 
   return (

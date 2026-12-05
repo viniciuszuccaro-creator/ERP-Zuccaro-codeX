@@ -245,7 +245,7 @@ export default function RepresentanteFormCompleto({ representante: representante
   };
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de representantes.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de representantes.", variant: "destructive" });
       return;
     }
     if (!contextoValido) {

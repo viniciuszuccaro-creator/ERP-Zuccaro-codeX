@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 80 (useToast + NotificationCenter)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** useToast titles/descriptions pt-BR; NotificationCenter filtro de abas.
+- **Roteiro HML curto:** Caixa permissão; Contas Pagar baixa múltipla; otimizar corte; sino notificações abas.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 79 (toasts/alerts gerais pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

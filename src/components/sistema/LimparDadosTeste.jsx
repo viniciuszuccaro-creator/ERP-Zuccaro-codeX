@@ -69,7 +69,7 @@ export default function LimparDadosTeste() {
     if (!podeExecutarLimpeza) {
       toast({
         title: "Acesso negado",
-        description: "Somente administrador ou perfil com permissao de exclusao no Sistema pode executar esta acao.",
+        description: "Somente administrador ou perfil com permissão de exclusão no Sistema pode executar esta ação.",
         variant: "destructive"
       });
       return;

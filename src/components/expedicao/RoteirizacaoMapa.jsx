@@ -105,7 +105,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
   const handleOtimizarRota = async () => {
     if (!contextoValido || !canOptimizeRoute) {
       await auditRota({ acao: "Rota.otimizar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissao para otimizar rotas.", variant: "destructive" });
+      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissão para otimizar rotas.", variant: "destructive" });
       return;
     }
 
@@ -185,7 +185,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
   const handleGerarRomaneio = async () => {
     if (!contextoValido || !canCreateRomaneio) {
       await auditRota({ acao: "Rota.gerar_romaneio.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissao para gerar romaneio.", variant: "destructive" });
+      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissão para gerar romaneio.", variant: "destructive" });
       return;
     }
 

@@ -423,7 +423,7 @@ export default function SeparacaoConferencia({
       });
       toast({
         title: "Acesso negado",
-        description: "Selecione contexto valido e confirme permissao para concluir a conferencia.",
+        description: "Selecione contexto válido e confirme permissão para concluir a conferência.",
         variant: "destructive"
       });
       return;
@@ -434,7 +434,7 @@ export default function SeparacaoConferencia({
       assertSeparacaoChecklist(checklist);
     } catch (policyError) {
       toast({
-        title: "Validacao de separacao",
+        title: "Validacao de separação",
         description: String(policyError?.message || policyError),
         variant: "destructive"
       });

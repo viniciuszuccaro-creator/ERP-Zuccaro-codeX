@@ -1050,7 +1050,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de clientes.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de clientes.", variant: "destructive" });
       return;
     }
     if (!contextoValido) {

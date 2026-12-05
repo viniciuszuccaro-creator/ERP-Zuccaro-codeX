@@ -155,7 +155,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       });
       toast({
         title: 'Erro ao salvar',
-        description: 'Nao foi possivel salvar a configuracao.',
+        description: 'Não foi possível salvar a configuração.',
         variant: 'destructive'
       });
     }
@@ -174,7 +174,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
     if (!podeExecutar) {
       toast({
         title: 'Permissao negada',
-        description: 'Seu perfil nao permite testar integracoes.',
+        description: 'Seu perfil não permite testar integrações.',
         variant: 'destructive'
       });
       await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de testar WhatsApp Business sem permissao.');
@@ -208,7 +208,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       } else {
         toast({ 
           title: '❌ Erro no teste',
-          description: 'O provedor nao confirmou o envio.',
+          description: 'O provedor não confirmou o envio.',
           variant: 'destructive'
         });
       }
@@ -218,7 +218,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       await auditarWhatsApp('Erro Teste WhatsApp Business', 'Falha ao testar envio WhatsApp Business.', { tipo_erro: 'unexpected_error', numero_informado: Boolean(telefoneNormalizado) });
       toast({ 
         title: '❌ Erro',
-        description: 'Nao foi possivel concluir o teste.',
+        description: 'Não foi possível concluir o teste.',
         variant: 'destructive'
       });
     } finally {

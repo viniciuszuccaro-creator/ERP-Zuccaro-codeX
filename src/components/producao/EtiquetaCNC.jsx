@@ -63,7 +63,7 @@ export default function EtiquetaCNC({ item, pedido }) {
       sucesso: false,
       dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" },
     });
-    toast({ title: "Acesso negado", description: "Selecione contexto valido e confirme permissao para exportar etiquetas.", variant: "destructive" });
+    toast({ title: "Acesso negado", description: "Selecione contexto válido e confirme permissão para exportar etiquetas.", variant: "destructive" });
     return false;
   };
 

@@ -64,7 +64,7 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
     if (!podeTestar) {
       toast({
         title: "Permissao negada",
-        description: "Seu perfil nao permite executar testes de integracoes.",
+        description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
       await auditarTeste("Bloqueio por permissao", "Tentativa de testar Google Maps sem permissao.", { endereco_informado: Boolean(enderecoTeste) });
@@ -129,11 +129,11 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
       });
     } catch (error) {
       console.warn("[TesteGoogleMaps] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste do Google Maps.' });
+      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste do Google Maps.' });
       await auditarTeste("Erro Teste Google Maps", "Falha no teste simulado de Google Maps.", { endereco_informado: Boolean(enderecoTeste), tipo_erro: error?.name || 'Error' });
       toast({
         title: "Erro no teste",
-        description: "Nao foi possivel concluir o teste do Google Maps.",
+        description: "Não foi possível concluir o teste do Google Maps.",
         variant: "destructive"
       });
     } finally {

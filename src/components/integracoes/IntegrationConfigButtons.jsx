@@ -26,7 +26,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
 
   const handleConfigurar = () => {
     if (!contextoValido || (!podeCriar && !podeEditar)) {
-      toast({ title: 'Acesso negado', description: 'Selecione um contexto valido e confirme sua permissao.', variant: 'destructive' });
+      toast({ title: 'Acesso negado', description: 'Selecione um contexto válido e confirme sua permissão.', variant: 'destructive' });
       void onAudit({ acao: 'Bloqueio Configuracao', integracao: integracao.id, sucesso: false });
       return;
     }

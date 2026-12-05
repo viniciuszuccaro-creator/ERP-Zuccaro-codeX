@@ -155,8 +155,8 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
   const buscarSugestoesIA = async () => {
     if (!podeUsarIA) {
       toast({
-        title: "Acao bloqueada",
-        description: "Selecione grupo e empresa e confirme permissao para sugestoes comerciais com IA.",
+        title: "Ação bloqueada",
+        description: "Selecione grupo e empresa e confirme permissão para sugestões comerciais com IA.",
         variant: "destructive"
       });
       return;
@@ -166,7 +166,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     if (!clienteId || !produtos.length || !pedidos.length) {
       toast({
         title: "Aviso",
-        description: "Nao ha dados suficientes de cliente, produtos ou pedidos para gerar sugestoes de IA.",
+        description: "Não há dados suficientes de cliente, produtos ou pedidos para gerar sugestões de IA.",
         variant: "destructive"
       });
       return;
@@ -290,7 +290,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       console.error("Erro ao buscar sugestoes de IA:", error);
       toast({
         title: "Erro na IA",
-        description: "Nao foi possivel gerar sugestoes com IA. Detalhes: " + (error.message || "Erro desconhecido"),
+        description: "Não foi possível gerar sugestões com IA. Detalhes: " + (error.message || "Erro desconhecido"),
         variant: "destructive"
       });
     } finally {

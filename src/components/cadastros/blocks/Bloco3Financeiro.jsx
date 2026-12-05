@@ -105,7 +105,7 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
     if (!canViewEntity(entidade)) {
       toast({
         title: "Acesso negado",
-        description: "Seu perfil nao possui permissao para visualizar este cadastro.",
+        description: "Seu perfil não possui permissão para visualizar este cadastro.",
         variant: "destructive",
       });
       registrarAuditoria(entidade, "Bloqueio por permissao", false, { motivo: "permissao_negada", titulo });

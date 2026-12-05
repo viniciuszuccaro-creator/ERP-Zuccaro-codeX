@@ -54,11 +54,11 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
       return;
     }
     if (!podeSalvar) {
-      toast({ title: "Seu perfil nao permite salvar configuracao de NF-e.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite salvar configuração de NF-e.", variant: "destructive" });
       return;
     }
     if (formData.autoriza_emissao_producao && !podeAutorizarProducao) {
-      toast({ title: "Sem permissao para autorizar emissao em producao.", variant: "destructive" });
+      toast({ title: "Sem permissão para autorizar emissão em producao.", variant: "destructive" });
       return;
     }
 

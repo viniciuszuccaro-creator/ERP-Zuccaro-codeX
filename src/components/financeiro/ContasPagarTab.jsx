@@ -338,7 +338,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const handleBaixar = (conta) => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para pagar titulo', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para pagar título', variant: 'destructive' });
       return;
     }
     if (!podeBaixarPagar) {
@@ -360,7 +360,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const handleBaixarMultipla = () => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixa múltipla', variant: 'destructive' });
       return;
     }
     if (!podeBaixarMultiplaPagar) {
@@ -391,7 +391,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       return;
     }
     if (!contaAtual && !podeBaixarMultiplaPagar) {
-      toast({ title: 'Sem permissao para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Sem permissão para baixa múltipla', variant: 'destructive' });
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
@@ -462,7 +462,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         onEnviarCaixa={() => {
           const titulos = contasList.filter(c => contasSelecionadas.includes(c.id));
           if (!hasPermission('Financeiro','ContaPagar','enviar_caixa') && !hasPermission('Financeiro','ContaPagar','editar')) { toast({ title: '⛔ Sem permissão para enviar ao Caixa', variant: 'destructive' }); return; }
-          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e titulos para enviar ao Caixa', variant: 'destructive' }); return; }
+          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e títulos para enviar ao Caixa', variant: 'destructive' }); return; }
           enviarParaCaixaMutation.mutate(titulos);
         }}
         empresaId={empresaId}

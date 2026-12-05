@@ -89,8 +89,8 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
     }
     if (!podeEditarNotificacoes) {
       toast({
-        title: 'Sem permissao',
-        description: 'Voce nao tem permissao para editar notificacoes.',
+        title: 'Sem permissão',
+        description: 'Você não tem permissão para editar notificacoes.',
         variant: 'destructive'
       });
       return;
@@ -160,8 +160,8 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
     }
     if (!podeEditarNotificacoes) {
       toast({
-        title: 'Sem permissao',
-        description: 'Voce nao tem permissao para restaurar padroes.',
+        title: 'Sem permissão',
+        description: 'Você não tem permissão para restaurar padroes.',
         variant: 'destructive'
       });
       return;

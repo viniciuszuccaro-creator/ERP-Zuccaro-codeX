@@ -320,7 +320,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de fornecedores.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de fornecedores.", variant: "destructive" });
       return;
     }
     const novoStatus = formData.status === 'Ativo' ? 'Inativo' : 'Ativo';

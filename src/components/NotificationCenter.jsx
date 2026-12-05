@@ -132,7 +132,7 @@ export default function NotificationCenter() {
             </div>
           </CardHeader>
           <Tabs defaultValue="nao-lidas" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-2" aria-label="Filtro de notificações">
               <TabsTrigger value="nao-lidas">
                 Não lidas ({naoLidas.length})
               </TabsTrigger>

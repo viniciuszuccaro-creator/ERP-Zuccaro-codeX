@@ -62,11 +62,11 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
       return;
     }
     if (transportadora?.id && !podeEditar) {
-      toast({ title: "Seu perfil nao permite editar transportadoras.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite editar transportadoras.", variant: "destructive" });
       return;
     }
     if (!transportadora?.id && !podeCriar) {
-      toast({ title: "Seu perfil nao permite criar transportadoras.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite criar transportadoras.", variant: "destructive" });
       return;
     }
     if (onSubmit) {
@@ -83,7 +83,7 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      toast({ title: "Seu perfil nao permite excluir transportadoras.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite excluir transportadoras.", variant: "destructive" });
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir a transportadora "${formData.razao_social}"? Esta ação não pode ser desfeita.`)) {

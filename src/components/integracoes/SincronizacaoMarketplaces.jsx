@@ -112,7 +112,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
       }
       if (!podeExecutar) {
         await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });
-        throw new Error('Seu perfil nao permite sincronizar marketplaces.');
+        throw new Error('Seu perfil não permite sincronizar marketplaces.');
       }
       assertMarketplaceAtivo({ configs: configuracoesSalvas, origem: marketplace });
 
@@ -225,7 +225,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
         'ConfiguracaoIntegracaoMarketplace',
         existente?.id || null
       );
-      toast({ title: 'Erro ao salvar marketplace', description: 'Nao foi possivel alterar o status.', variant: 'destructive' });
+      toast({ title: 'Erro ao salvar marketplace', description: 'Não foi possível alterar o status.', variant: 'destructive' });
     } finally {
       setSalvandoMarketplace(null);
     }
