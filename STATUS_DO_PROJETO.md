@@ -1,6 +1,6 @@
 ## Cadastros Gerais — lazy estados (05/12/2026)
 
-- Branch `cursor/cadastros-lazy-estados-3cfd`: estados distintos nos tiles (carregando ≠ sem permissão ≠ sem contexto), openTiming na abertura e tabela universal com gate pós-clique. Sem alteração em #640/#643/V24/`server/*`. Testes focados 42/42. Próximo: aceite browser HML (CPA↔3Z) e depois Comercial 360. [Handoff](docs/HANDOFF_ATUAL.md).
+- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) rebaseada em `82d6bd18` (conflito só em HANDOFF). Estados distintos nos tiles, openTiming e tabela com gate pós-clique. Sem #640/#643/V24/`server/*`. Roteiro HML curto no handoff. Próximo: CI verde + aceite browser CPA↔3Z; depois Comercial 360. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
