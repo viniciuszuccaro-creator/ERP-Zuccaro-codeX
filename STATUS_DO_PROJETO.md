@@ -1,6 +1,7 @@
 ## Clientes — aceite em HML pendente (05/12/2026)
 
-- A troca autenticada Grupo CPA → CPA → 3Z funcionou no seletor, mas o cartão de Clientes ficou desabilitado nos três contextos. Os 1.500 reativados não foram reprocessados. Próximo: reproduzir a divergência de contexto no clone sem alterar permissões. [Recibo](docs/HANDOFF_ATUAL.md).
+- A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo precisa confirmar o recebimento e repetir com login a abertura, a busca, a paginação e a edição com releitura em nova sessão. [Recibos](docs/HANDOFF_ATUAL.md).
+- Endereços fiscais: a pré-imagem dos dois candidatos foi confirmada em leitura na HML. A prova sintética passou em PostgreSQL. O HD Externo deve ensaiar o lote privado no clone restaurado e registrar reexecução e reversão antes de solicitar autorização de escrita. [Recibos](docs/HANDOFF_ATUAL.md#endereço-fiscal--retomada-somente-leitura-pela-pr-641-05122026).
 - Legado: os seis objetos do recorte têm cobertura verificada na VPS pelos recibos; a EMP03 está representada por diferencial e não foi aberta ali. Nenhum reenvio necessário para esse recorte. [Recibos e próximo passo](docs/HANDOFF_ATUAL.md).
 
 ## Comercial — orçamento direto validado no PostgreSQL (05/12/2026)
