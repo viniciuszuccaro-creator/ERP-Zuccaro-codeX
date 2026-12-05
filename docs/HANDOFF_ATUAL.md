@@ -1,6 +1,6 @@
 ## Pacote HML — detecção de mudanças no push inteiro (05/12/2026)
 
-- Nuvem: PR #644 integrada em `ec2863f8` após CI e três checks do Cursor aprovados no SHA `83a327e9`. [CI da integração](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47523120701) na fila. Próximo: conferir manifesto e hashes do artefato se gerado e verificar os requisitos de aceite antes de encaminhar para HML.
+- Nuvem: PR #644 integrada em `ec2863f8` após CI e três checks do Cursor aprovados no SHA `83a327e9`. [CI da integração](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47523120701): quatro jobs de testes aprovados. GitHub cancelou o empacotamento pendente por outra solicitação no grupo de concorrência da branch. Reexecução só do job cancelado solicitada no mesmo SHA. [PR #645](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/645) propõe fila por SHA para evitar nova substituição. Próximo: conferir manifesto e hashes assim que houver artefato e verificar os requisitos de aceite antes de encaminhar para HML.
 
 - Nuvem, `83a327e9`: tratados os dois apontamentos do Bugbot. Se o SHA anterior não existir, o workflow gera o pacote por precaução e verifica espaços em branco contra o pai do HEAD quando disponível. Seis cenários locais aprovados, incluindo branch nova com espaços históricos, base ausente e espaços novos recusados. [CI da PR no SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47522296545) e revisão de segurança aprovados. Bugbot e roteador do Cursor pendentes.
 
