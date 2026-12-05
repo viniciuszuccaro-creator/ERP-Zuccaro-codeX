@@ -1,6 +1,6 @@
 ## Cadastros Gerais — lazy estados (05/12/2026)
 
-- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) rebaseada em `82d6bd18` (conflito só em HANDOFF). Estados distintos nos tiles, openTiming e tabela com gate pós-clique. Sem #640/#643/V24/`server/*`. Roteiro HML curto no handoff. Próximo: CI verde + aceite browser CPA↔3Z; depois Comercial 360. [Handoff](docs/HANDOFF_ATUAL.md).
+- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) tip `17a9f6b8a`: corrigido TS1127 no CI (em-dash/seta em JSDoc de `openCadastroWindow.js`). Tiles/estados/openTiming mantidos. Sem #640/#643/V24/`server/*`. Comercial 360 filtros CPA↔3Z em [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647). Próximo: CI verde #646/#647 + aceite HML. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
