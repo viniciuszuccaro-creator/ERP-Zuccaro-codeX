@@ -18,6 +18,8 @@
 
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
+- HD Externo, base `85d7c311`: disco novo de 6 GiB no D: verificado por serial antes da formatação e montado `nodev,nosuid`. VM privada reiniciada normalmente, acesso apenas via loopback. PostgreSQL 16.15 descartável, socket próprio sem TCP e papéis recriados apenas pelos nomes, sem credenciais. Dump `f450a827` restaurado em uma transação no banco `fiscal_review_clone`; 17.472 mestres, 5.386.190.848 bytes livres após restauração. Próximo: ensaiar os dois candidatos `055ecff3` pelo importador canônico nesse banco com papel restrito, replay e reversão. Ainda não houve inserção de candidato, alteração na HML ou operação no ERP final.
+
 - HD Externo: contratos `legado-review-workflow` e `legado-consumir-lote-staging` do SHA `135b6ea3` passaram 35/35 na VM Linux do D:, Node `24.15.0`, sem mudar testes. A tentativa Windows foi 34/35 por ausência de `process.getuid` e não vale como aceite. Esta prova é sintética e de contrato; a Nuvem já tem a contraprova FISCAL em PostgreSQL abaixo. Falta o ensaio dos dois candidatos privados no banco restaurado e identificado. Nenhum dado foi escrito na HML.
 
 - Nuvem, `6e7caa50`: 8/8 no PostgreSQL 16 isolado. O ensaio sintético confirmou finalidade exclusiva FISCAL, número e país vazios, inatividade, reexecução sem duplicatas e reversão repetível. Próximo do HD Externo: reproduzir com os dois candidatos do pacote privado `055ecff3` no clone identificado e registrar o recibo antes de solicitar autorização de escrita em HML.
