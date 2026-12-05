@@ -1,3 +1,7 @@
+## Transferências — leitor encontrado, variante EMP03 distinta (05/12/2026)
+
+- Leitor nativo isolado da VPS contém um par de trabalho com hashes diferentes dos do HD. Não iniciar como substituto. Próximo: volume privado separado, leitor isolado com acesso ao HD ou export nativo. [Capacidade e recibo](docs/HANDOFF_ATUAL.md).
+
 ## Transferências — consulta isolada pronta (05/12/2026)
 
 - Consulta privada no HD preparada e validada por ScriptDom T-SQL 160. Falta executor SQL compatível com as três cópias READ_ONLY para ler a auditoria real. Nenhum vínculo aprovado ou gravado. [Recibo](docs/HANDOFF_ATUAL.md).

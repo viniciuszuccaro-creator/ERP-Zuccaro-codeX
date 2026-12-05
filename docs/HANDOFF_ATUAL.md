@@ -1,3 +1,8 @@
+## Transferências EMP03 — leitor nativo localizado, variante diferente (05/12/2026)
+
+- HD Externo, base `600cd2f3`: localizado leitor SQL Server x86-64 parado na VPS, sem rede ou portas, limitado a 3 GiB e 0,65 CPU. O volume é exclusivo e contém cópias de trabalho de EXETPS, Auditoria e EMP03. Releitura de seis arquivos verificou que o par EMP03 do leitor tem SHA-256 `35f9cce3` / `7f1a27ca`, diferente do par de origem `9cb02a39` / `7ff752c4`. Não foi usado como substituto nem iniciado.
+- A folga medida de 23.093.399.552 bytes não permite materializar o par exato nessa VPS mantendo o limite técnico do backup e a margem adicional. Com o último tamanho de banco registrado, faltam pelo menos 8.239.285.317 bytes só para EMP03, antes de logs, temporários ou outras cópias. Próximo: disponibilizar volume privado separado ou leitor isolado com acesso ao HD, ou receber o export nativo autorizado. A consulta `0204fb8c` está pronta. O par-base do diferencial não pode ser alterado. Sem export, carga, deploy ou escrita na HML.
+
 ## Transferências EMP03 — consulta de auditoria pronta no HD (05/12/2026)
 
 - HD Externo, base `356b3c71`: consulta privada `transferencias-emp03-auditoria.private.sql`, SHA-256 `0204fb8c36a6aec0ab595540c44f5ce3f604307f6fa18ce6ac34bb639709c374`. ScriptDom T-SQL 160: um batch, nove instruções, zero erros ou tokens de escrita. Não foi executada em banco.
