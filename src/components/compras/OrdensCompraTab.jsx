@@ -130,7 +130,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
       });
     } catch (error) {
       console.error('Falha ao auditar ordem de compra:', error);
-      throw new Error('Auditoria obrigatoria falhou para ordem de compra.');
+      throw new Error('Auditoria obrigatória falhou para ordem de compra.');
     }
   };
 

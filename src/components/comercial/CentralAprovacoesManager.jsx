@@ -118,7 +118,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error("[CentralAprovacoesManager] Falha ao auditar aprovacao", {
+      console.error("[CentralAprovacoesManager] Falha ao auditar aprovação", {
         error: error?.message || String(error),
         acao,
         pedido_id: pedido?.id || detalhes?.pedido_id || null,
@@ -140,7 +140,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
     mutationFn: async (/** @type {{pedidoId: string, dados: {valorFinal?: number, descontoGeralPercentual?: number, descontoGeralValor?: number, margemMedia?: number, comentarios?: string, itensAtualizados?: (Record<string, unknown> & {tipo: string})[]}, executarFechamento?: boolean}} */ { pedidoId, dados, executarFechamento = false }) => {
       if (!contextoValido || !podeEditarAprovacoes) {
         await auditAprovacao({
-          acao: "Aprovacao bloqueada",
+          acao: "Aprovação bloqueada",
           descricao: "Bloqueio ao aprovar pedido na central de aprovacoes",
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", executarFechamento }
@@ -166,7 +166,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       });
       if (!credito.aprovado) {
         await auditAprovacao({
-          acao: "Aprovacao bloqueada",
+          acao: "Aprovação bloqueada",
           pedido,
           descricao: "Bloqueio por limite de credito na central de aprovacoes",
           sucesso: false,
@@ -204,9 +204,9 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
         ...(itensCorteAtualizados.length > 0 && { itens_corte_dobra: itensCorteAtualizados }),
       });
       await auditAprovacao({
-        acao: executarFechamento ? "Aprovacao com fechamento" : "Aprovacao",
+        acao: executarFechamento ? "Aprovação com fechamento" : "Aprovação",
         pedido,
-        descricao: executarFechamento ? "Pedido aprovado com solicitacao de fechamento automatico" : "Pedido aprovado pela central de aprovacoes",
+        descricao: executarFechamento ? "Pedido aprovado com solicitação de fechamento automático" : "Pedido aprovado pela central de aprovações",
         detalhes: {
           executarFechamento,
           desconto_percentual: dados.descontoGeralPercentual || 0,
@@ -240,9 +240,9 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       // V21.6: Se deve executar fechamento, abrir modal de automação
       if (resultado.executarFechamento && resultado.pedido) {
         void auditAprovacao({
-          acao: "Automacao de fechamento aberta",
+          acao: "Automação de fechamento aberta",
           pedido: resultado.pedido,
-          descricao: "Abrir automacao de fechamento apos aprovacao",
+          descricao: "Abrir automação de fechamento após aprovação",
           detalhes: { executarFechamento: true }
         });
         setTimeout(() => {
@@ -444,7 +444,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                                 void auditAprovacao({
                                   acao: "Analise iniciada",
                                   pedido,
-                                  descricao: "Abrir analise de aprovacao de pedido",
+                                  descricao: "Abrir análise de aprovação de pedido",
                                   detalhes: { executarFechamento: false }
                                 });
                                 openWindow(
@@ -493,7 +493,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                               size="sm"
                               onClick={() => {
                                 void auditAprovacao({
-                                  acao: "Analise com fechamento iniciada",
+                                  acao: "Análise com fechamento iniciada",
                                   pedido,
                                   descricao: "Abrir analise para aprovar e fechar pedido",
                                   detalhes: { executarFechamento: true }

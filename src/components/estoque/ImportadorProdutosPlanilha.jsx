@@ -215,11 +215,11 @@ const [suggesting, setSuggesting] = useState(false);
   const withProdutoContexto = (payload = {}, produtoBase = {}, { confirmado = true } = {}) => {
     const group_id = produtoBase.group_id || payload.group_id || contextoGrupoId || null;
     if (!group_id) {
-      throw new Error('Grupo obrigatorio para migracao do ERP antigo.');
+      throw new Error('Grupo obrigatório para migração do ERP antigo.');
     }
     const codigoLegado = produtoBase.codigo_legado || payload.codigo_legado || payload.codigo || produtoBase.codigo;
     if (!String(codigoLegado || '').trim()) {
-      throw new Error('Codigo legado obrigatorio para migracao do ERP antigo.');
+      throw new Error('Código legado obrigatório para migração do ERP antigo.');
     }
     return stampMigracaoRecord({
       ...payload,
@@ -244,7 +244,7 @@ const [suggesting, setSuggesting] = useState(false);
         modulo: 'Estoque',
         entidade: 'Produto',
         tipo_auditoria: sucesso ? 'entidade' : 'seguranca',
-        descricao: motivo || 'Auditoria de importacao de produtos por planilha.',
+        descricao: motivo || 'Auditoria de importação de produtos por planilha.',
         group_id: contextoGrupoId || dados.group_id || null,
         grupo_id: contextoGrupoId || dados.group_id || null,
         empresa_id: contextoEmpresaId || dados.empresa_id || null,
@@ -258,8 +258,8 @@ const [suggesting, setSuggesting] = useState(false);
         data_hora: new Date().toISOString(),
       });
     } catch (error) {
-      console.warn('Falha ao auditar importacao de produtos:', error);
-      throw new Error('Auditoria obrigatoria falhou para importacao de migracao.');
+      console.warn('Falha ao auditar importação de produtos:', error);
+      throw new Error('Auditoria obrigatória falhou para importação de migração.');
     }
   };
   const { data: grupos = [] } = useQuery({
@@ -980,7 +980,7 @@ const [suggesting, setSuggesting] = useState(false);
           }
         }
       } catch (error) {
-        reportProductImportFailure('Criacao automatica de unidades ignorada com seguranca', error, {
+        reportProductImportFailure('Criação automática de unidades ignorada com segurança', error, {
           arquivo: f.name,
           grupoId,
           empresaId,
@@ -1024,7 +1024,7 @@ const [suggesting, setSuggesting] = useState(false);
       return;
     }
     if (!contextoGrupoId) {
-      setErro('Selecione um grupo de destino para migracao.');
+      setErro('Selecione um grupo de destino para migração.');
       toast.error('Migracao exige group_id. Selecione o grupo.');
       return;
     }
@@ -1038,7 +1038,7 @@ const [suggesting, setSuggesting] = useState(false);
     const produtosAlvoConfirmacao = getProdutosAlvo();
     const semLegadoPreview = produtosAlvoConfirmacao.filter((p) => !String(p?.codigo || p?.codigo_legado || '').trim());
     if (semLegadoPreview.length > 0) {
-      const motivo = `Codigo legado obrigatorio: ${semLegadoPreview.length} linha(s) sem codigo.`;
+      const motivo = `Código legado obrigatório: ${semLegadoPreview.length} linha(s) sem codigo.`;
       await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });
       setErro(motivo);
       toast.error(motivo);
@@ -1063,7 +1063,7 @@ const [suggesting, setSuggesting] = useState(false);
     const qtdSubstituir = duplicidades.filter((d) => escolhasDuplicidades[makeKey(d.empresa_id, d.codigo)] === 'substituir').length;
     const qtdPular = duplicidades.filter((d) => !['atualizar', 'substituir'].includes(escolhasDuplicidades[makeKey(d.empresa_id, d.codigo)])).length;
     const confirmado = window.confirm([
-      'Staging de migracao pronto. Confirma gravacao reconciliada?',
+      'Staging de migração pronto. Confirma gravação reconciliada?',
       'Arquivo: ' + (arquivo?.name || '-'),
       'Grupo: ' + contextoGrupoId,
       'Linhas staging: ' + previewReconciliacao.quantidade_origem,
@@ -1077,7 +1077,7 @@ const [suggesting, setSuggesting] = useState(false);
       await auditImportadorProdutos({
         acao: 'estoque.produtos.importacao_planilha.cancelada',
         sucesso: false,
-        motivo: 'Usuario cancelou a importacao de produtos.',
+        motivo: 'Usuário cancelou a importação de produtos.',
         dados: { produtos_alvo: produtosAlvoConfirmacao.length, qtd_atualizar: qtdAtualizar, qtd_substituir: qtdSubstituir, qtd_pular: qtdPular, reconciliacao: previewReconciliacao }
       });
       return;

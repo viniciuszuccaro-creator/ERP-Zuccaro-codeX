@@ -520,10 +520,10 @@ export default function GerenciamentoAcessosCompleto() {
     onSuccess: async (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
       await registrarAuditoriaAcesso({
-        acao: "Permissao por Empresa",
+        acao: "Permissão por Empresa",
         entidade: "PermissaoEmpresaModulo",
         registro_id: variables?.id,
-        descricao: "Configuracao de permissao por empresa/modulo",
+        descricao: "Configuração de permissão por empresa/módulo",
         dados_novos: variables,
       });
       setPermissaoDialogOpen(false);

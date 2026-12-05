@@ -43,7 +43,7 @@ export default function DashboardCliente({ clienteId: propClienteId, adminMode =
   const vinculoQuery = useQuery({
     queryKey: ['meu-cliente', user?.id, requestedClienteId, adminMode],
     queryFn: async () => {
-      if (!user?.id || authLoading || authError) throw new Error('Sessao do portal indisponivel.');
+      if (!user?.id || authLoading || authError) throw new Error('Sessão do portal indisponível.');
       if (requestedClienteId) {
         const res = await base44.entities.Cliente.filter({ id: requestedClienteId });
         return resolvePortalClienteVinculado(res, user, {requestedClienteId, adminMode});

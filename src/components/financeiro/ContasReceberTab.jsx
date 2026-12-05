@@ -168,20 +168,20 @@ export default function ContasReceberTab({
 
   const enviarParaCaixaMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>[]} */ titulos) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar titulos ao Caixa.');
-      if (!podeEnviarCaixaReceber) throw new Error('Sem permissão para enviar titulos ao Caixa.');
-      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar títulos ao Caixa.');
+      if (!podeEnviarCaixaReceber) throw new Error('Sem permissão para enviar títulos ao Caixa.');
+      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um título para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
-      if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
+      if (total <= 0) throw new Error('Valor total inválido para enviar ao Caixa.');
       if (!window.confirm(`Enviar ${titulos.length} título(s) a receber para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
-          descricao: 'Envio de contas a receber ao Caixa cancelado pelo usuario',
+          descricao: 'Envio de contas a receber ao Caixa cancelado pelo usuário',
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
-        throw new Error('Envio ao Caixa cancelado pelo usuario.');
+        throw new Error('Envio ao Caixa cancelado pelo usuário.');
       }
       const ordens = await Promise.all(titulos.map(async (titulo) => {
         return await createInContext('CaixaOrdemLiquidacao', {
@@ -214,7 +214,7 @@ export default function ContasReceberTab({
       await auditarFinanceiro({
         acao: 'Criacao',
         entidade: 'CaixaOrdemLiquidacao',
-        descricao: `${ordens.length} titulo(s) a receber enviados para o Caixa`,
+        descricao: `${ordens.length} título(s) a receber enviados para o Caixa`,
         dadosNovos: { quantidade: ordens.length, ordens_ids: ordens.map(ordem => ordem?.id).filter(Boolean) }
       });
       queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
@@ -223,14 +223,14 @@ export default function ContasReceberTab({
       setContasSelecionadas([]);
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao enviar titulos ao Caixa', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao enviar títulos ao Caixa', variant: 'destructive' });
     }
   });
 
   const baixarTituloMutation = useMutation({
     mutationFn: async (/** @type {{id: string, dados: typeof dadosBaixa}} */ { id, dados }) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar titulo.');
-      if (!podeBaixarReceber) throw new Error('Sem permissão para baixar titulo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar título.');
+      if (!podeBaixarReceber) throw new Error('Sem permissão para baixar título.');
       const conta = contasList.find(c => c.id === id);
       if (!conta) throw new Error('Título não encontrado para baixa.');
       const dadosSanitizados = {
@@ -284,7 +284,7 @@ export default function ContasReceberTab({
         acao: 'Edicao',
         entidade: 'ContaReceber',
         registroId: vars?.id,
-        descricao: 'Baixa de titulo registrada',
+        descricao: 'Baixa de título registrada',
         dadosAnteriores: contaAntes,
         dadosNovos: { ...vars?.dados, status: 'Recebido' }
       });
@@ -294,15 +294,15 @@ export default function ContasReceberTab({
       toast({ title: "✅ Título baixado com sucesso!" });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao baixar titulo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao baixar título', variant: 'destructive' });
     }
   });
 
   const baixarMultiplaMutation = useMutation({
     mutationFn: async (/** @type {typeof dadosBaixa} */ dados) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes da baixa multipla.');
-      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissão para baixa multipla.');
-      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um titulo para baixa multipla.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes da baixa múltipla.');
+      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissão para baixa múltipla.');
+      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um título para baixa múltipla.');
       await Promise.all(contasSelecionadas.map(async (contaId) => {
         const conta = contasList.find(c => c.id === contaId);
         if (conta) {
@@ -315,7 +315,7 @@ export default function ContasReceberTab({
       await auditarFinanceiro({
         acao: 'Edicao',
         entidade: 'ContaReceber',
-        descricao: `Baixa multipla de contas a receber (${contasSelecionadas.length})`,
+        descricao: `Baixa múltipla de contas a receber (${contasSelecionadas.length})`,
         dadosNovos: { ids: contasSelecionadas, quantidade: contasSelecionadas.length }
       });
       setContasSelecionadas([]);
@@ -323,7 +323,7 @@ export default function ContasReceberTab({
       toast({ title: `✅ ${contasSelecionadas.length} título(s) baixado(s)!` });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha na baixa multipla', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha na baixa múltipla', variant: 'destructive' });
     }
   });
 
@@ -502,7 +502,7 @@ export default function ContasReceberTab({
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : filteredContas;
           if (!window.confirm(`Exportar ${itens.length} título(s) a receber com contexto grupo/empresa?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportacao de contas a receber cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportação de contas a receber cancelada pelo usuário', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
           const headers = ['cliente','descricao','numero_documento','empresa_id','group_id','grupo_id','data_vencimento','valor','status'];
@@ -514,7 +514,7 @@ export default function ContasReceberTab({
           a.download = `contas_receber_${new Date().toISOString().slice(0,10)}.csv`;
           a.click();
           URL.revokeObjectURL(url);
-          void auditarFinanceiro({ acao: 'Exportacao', entidade: 'ContaReceber', descricao: `Exportados ${itens.length} titulos a receber`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
+          void auditarFinanceiro({ acao: 'Exportação', entidade: 'ContaReceber', descricao: `Exportados ${itens.length} títulos a receber`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
             .catch((error) => console.error('[ContasReceberTab] Falha ao auditar exportacao', error));
         }}
         onBaixarMultipla={handleBaixarMultipla}

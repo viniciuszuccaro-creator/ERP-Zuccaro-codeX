@@ -122,11 +122,11 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const enviarParaCaixaMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>[]} */ titulos) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar titulos ao Caixa.');
-      if (!podeEnviarCaixaPagar) throw new Error('Sem permissão para enviar titulos ao Caixa.');
-      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar títulos ao Caixa.');
+      if (!podeEnviarCaixaPagar) throw new Error('Sem permissão para enviar títulos ao Caixa.');
+      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um título para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
-      if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
+      if (total <= 0) throw new Error('Valor total inválido para enviar ao Caixa.');
       if (!window.confirm(`Enviar ${titulos.length} título(s) a pagar para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
@@ -171,20 +171,20 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       await auditarFinanceiro({
         acao: 'Criacao',
         entidade: 'CaixaOrdemLiquidacao',
-        descricao: `${ordens.length} titulo(s) a pagar enviados para o Caixa`,
+        descricao: `${ordens.length} título(s) a pagar enviados para o Caixa`,
         dadosNovos: { quantidade: ordens.length, ordens_ids: ordens.map(ordem => ordem?.id).filter(Boolean) }
       });
       setContasSelecionadas([]);
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao enviar titulos ao Caixa', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao enviar títulos ao Caixa', variant: 'destructive' });
     }
   });
 
   const baixarTituloMutation = useMutation({
     mutationFn: async (/** @type {{id: string, dados: typeof dadosBaixa}} */ { id, dados }) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de pagar titulo.');
-      if (!podeBaixarPagar) throw new Error('Sem permissão para pagar titulo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de pagar título.');
+      if (!podeBaixarPagar) throw new Error('Sem permissão para pagar título.');
       const conta = contasList.find(c => c.id === id);
       if (!conta) throw new Error('Título não encontrado para pagamento.');
       const dadosSanitizados = {
@@ -196,7 +196,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         observacoes: sanitizeText(dados.observacoes)
       };
       const valorTotal = Number(conta.valor || 0) + dadosSanitizados.juros + dadosSanitizados.multa - dadosSanitizados.desconto;
-      if (valorTotal <= 0) throw new Error('Valor total invalido para pagamento.');
+      if (valorTotal <= 0) throw new Error('Valor total inválido para pagamento.');
       
       await createInContext('CaixaMovimento', {
         empresa_id: conta.empresa_id || empresaId,
@@ -238,7 +238,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         acao: 'Edicao',
         entidade: 'ContaPagar',
         registroId: vars?.id,
-        descricao: 'Baixa de titulo a pagar registrada',
+        descricao: 'Baixa de título a pagar registrada',
         dadosAnteriores: contaAntes,
         dadosNovos: { ...vars?.dados, status: 'Pago' }
       });
@@ -249,15 +249,15 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       toast({ title: "✅ Título pago!" });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao pagar titulo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao pagar título', variant: 'destructive' });
     }
   });
 
   const baixarMultiplaMutation = useMutation({
     mutationFn: async (/** @type {typeof dadosBaixa} */ dados) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes do pagamento multiplo.');
-      if (!podeBaixarMultiplaPagar) throw new Error('Sem permissão para pagamento multiplo.');
-      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um titulo para pagamento multiplo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes do pagamento múltiplo.');
+      if (!podeBaixarMultiplaPagar) throw new Error('Sem permissão para pagamento múltiplo.');
+      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um título para pagamento múltiplo.');
       await Promise.all(contasSelecionadas.map(async (contaId) => {
         const conta = contasList.find(c => c.id === contaId);
         if (conta) {
@@ -269,7 +269,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       await auditarFinanceiro({
         acao: 'Edicao',
         entidade: 'ContaPagar',
-        descricao: `Pagamento multiplo de contas a pagar (${contasSelecionadas.length})`,
+        descricao: `Pagamento múltiplo de contas a pagar (${contasSelecionadas.length})`,
         dadosNovos: { ids: contasSelecionadas, quantidade: contasSelecionadas.length }
       });
       setContasSelecionadas([]);
@@ -277,7 +277,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       toast({ title: `✅ ${contasSelecionadas.length} título(s) pago(s)!` });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha no pagamento multiplo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha no pagamento múltiplo', variant: 'destructive' });
     }
   });
 
@@ -443,7 +443,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           a.download = `contas_pagar_${new Date().toISOString().slice(0,10)}.csv`;
           a.click();
           URL.revokeObjectURL(url);
-          void auditarFinanceiro({ acao: 'Exportacao', entidade: 'ContaPagar', descricao: `Exportados ${itens.length} titulos a pagar`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
+          void auditarFinanceiro({ acao: 'Exportação', entidade: 'ContaPagar', descricao: `Exportados ${itens.length} títulos a pagar`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
             .catch((error) => console.error('[ContasPagarTab] Falha ao auditar exportacao', error));
         }}
         onBaixarMultipla={handleBaixarMultipla}
@@ -490,7 +490,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           if (!contextoValido) { toast({ title: 'Selecione grupo ou empresa para aprovar pagamento', variant: 'destructive' }); return; }
           const conta = contasList.find(c => c.id === contaId);
           if (!window.confirm(`Aprovar pagamento ${conta?.numero_documento || conta?.descricao || contaId}?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', registroId: contaId, descricao: 'Aprovacao de pagamento cancelada pelo usuario', dadosAnteriores: conta, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', registroId: contaId, descricao: 'Aprovação de pagamento cancelada pelo usuário', dadosAnteriores: conta, sucesso: false });
             return;
           }
           aprovarPagamentoMutation.mutate(contaId);

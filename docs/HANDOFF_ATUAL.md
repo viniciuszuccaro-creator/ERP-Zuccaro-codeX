@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 103 (RBAC/compras/financeiro pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Guard RBAC; solicitação compra (null→ção); Central Aprovações; Convidar Usuário; importação migração; títulos receber/pagar.
+- **Roteiro HML curto:** Portal dashboard sem sessão; criar solicitação; aprovar pedido com fechamento; convidar usuário e-mail inválido; enviar títulos ao Caixa.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 102 (PedidosTab/comercial pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -98,7 +98,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
         modulo: 'Compras',
         entidade: 'SolicitacaoCompra',
         tipo_auditoria: sucesso ? 'entidade' : 'seguranca',
-        descricao: motivo || 'Auditoria de solicitacao de compra.',
+        descricao: motivo || 'Auditoria de solicitação de compra.',
         usuario: user?.email || user?.full_name || 'Sistema',
         usuario_id: user?.id || null,
         group_id: groupId || dados.group_id || null,
@@ -109,7 +109,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar solicitacao de compra:', error);
+      console.warn('Falha ao auditar solicitação de compra:', error);
     }
   };
 
@@ -128,7 +128,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { produto_id: data?.produto_id, produto_descricao: data?.produto_descricao }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitacao.' : 'Sem permissão para criar solicitacao.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitação.' : 'Sem permissão para criar solicitação.');
       }
       return createInContext('SolicitacaoCompra', {
       ...data,
@@ -149,7 +149,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
       toast({ title: "✅ Solicitação criada!" });
     },
     onError: (error) => {
-      toast({ title: "Solicitação não criada", description: error?.message || "Erro ao criar solicitacao.", variant: "destructive" });
+      toast({ title: "Solicitação não criada", description: error?.message || "Erro ao criar solicitação.", variant: "destructive" });
     },
   });
 
@@ -642,7 +642,7 @@ Retorne JSON com:
           {selectedSolicitacoes.length > 0 && (
             <Alert className="m-4 border-blue-300 bg-blue-50">
               <AlertDescription className="flex items-center justify-between">
-                <div className="text-blue-900 font-semibold">{selectedSolicitacoes.length} solicita e7 e3o(ões) selecionada(s)</div>
+                <div className="text-blue-900 font-semibold">{selectedSolicitacoes.length} solicitação(ões) selecionada(s)</div>
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => exportarSolicitacoesCSV(solList.filter(s => selectedSolicitacoes.includes(s.id)))}>
                     <Download className="w-4 h-4 mr-2" /> Exportar CSV
