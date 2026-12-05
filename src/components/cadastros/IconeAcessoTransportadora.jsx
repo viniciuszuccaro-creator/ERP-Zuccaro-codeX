@@ -52,7 +52,7 @@ export default function IconeAcessoTransportadora({ transportadora, variant = "d
       <Button
         variant="ghost"
         size="icon"
-        onClick={() = aria-label="Visualizar"> setPainelAberto(true)}
+        onClick={() => setPainelAberto(true)}
         title="Ver detalhes da transportadora"
        aria-label="Ver detalhes da transportadora">
         <Eye className="w-4 h-4"  aria-hidden />

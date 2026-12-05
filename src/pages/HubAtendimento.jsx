@@ -1055,7 +1055,7 @@ export default function HubAtendimento() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() = aria-label="Anexar"> fileInputRef.current?.click()}
+                      onClick={() => fileInputRef.current?.click()}
                       disabled={!podeUsarAnexos || atendimentoBloqueado}
                       title="Anexar arquivo"
                       aria-label="Anexar arquivo"
@@ -1092,7 +1092,7 @@ export default function HubAtendimento() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() = aria-label="Mensagem"> {
+                      onClick={() => {
                         setExibirPainelLateral(true);
                         setPainelLateralConteudo('respostas');
                       }}

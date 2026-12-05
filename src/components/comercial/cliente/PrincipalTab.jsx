@@ -324,7 +324,7 @@ export default function PrincipalTab({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() = aria-label="Excluir"> removerContato(index)}
+                    onClick={() => removerContato(index)}
                    aria-label="Excluir">
                     <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                   </Button>

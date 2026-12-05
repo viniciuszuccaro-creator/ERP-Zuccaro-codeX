@@ -52,7 +52,7 @@ export default function IconeAcessoFornecedor({ fornecedor, variant = "default" 
       <Button
         variant="ghost"
         size="icon"
-        onClick={() = aria-label="Visualizar"> setPainelAberto(true)}
+        onClick={() => setPainelAberto(true)}
         title="Ver detalhes do fornecedor"
        aria-label="Ver detalhes do fornecedor">
         <Eye className="w-4 h-4"  aria-hidden />

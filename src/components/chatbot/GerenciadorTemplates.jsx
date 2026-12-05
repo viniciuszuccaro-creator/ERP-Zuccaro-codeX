@@ -255,7 +255,7 @@ export default function GerenciadorTemplates() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() = aria-label="Copiar"> handleCopiar(template.conteudo)}
+                    onClick={() => handleCopiar(template.conteudo)}
                     className="h-8 w-8"
                     data-action="GerenciadorTemplates.copiar"
                     data-permission="CRM.Atendimento.visualizar"
@@ -266,7 +266,7 @@ export default function GerenciadorTemplates() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() = aria-label="Editar"> handleEditar(template)}
+                    onClick={() => handleEditar(template)}
                     className="h-8 w-8"
                     disabled={!contextoValido || !canEditTemplates}
                     data-action="GerenciadorTemplates.editar"
@@ -283,7 +283,7 @@ export default function GerenciadorTemplates() {
                     data-permission="CRM.Atendimento.editar"
                     data-context-required="group-or-company"
                     data-sensitive="true"
-                    onClick={() = aria-label="Excluir"> {
+                    onClick={() => {
                       if (confirm('Confirma exclusão?')) {
                         excluirTemplateMutation.mutate(template);
                       }

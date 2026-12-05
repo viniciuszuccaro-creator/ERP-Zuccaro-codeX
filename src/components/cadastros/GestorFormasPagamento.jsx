@@ -362,7 +362,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Editar"> handleEditar(forma)}
+                        onClick={() => handleEditar(forma)}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
                        aria-label="Editar">
@@ -371,7 +371,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Excluir"> {
+                        onClick={() => {
                           if (confirm(`Excluir "${forma.descricao}"?`)) {
                             deleteMutation.mutate(forma.id);
                           }

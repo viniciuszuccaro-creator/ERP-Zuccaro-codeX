@@ -58,19 +58,19 @@ export default function TabelaPagar({
         const vencida = r.status === 'Pendente' && new Date(r.data_vencimento) < new Date();
         return (
           <div className="flex gap-1 justify-center">
-            <Button data-permission="Financeiro.ContasPagar.exportar" variant="ghost" size="icon" onClick={() = aria-label="Imprimir"> onPrint(r, emp)} title="Imprimir" className="h-7 w-7" aria-label="Imprimir">
+            <Button data-permission="Financeiro.ContasPagar.exportar" variant="ghost" size="icon" onClick={() => onPrint(r, emp)} title="Imprimir" className="h-7 w-7" aria-label="Imprimir">
               <Printer className="w-3 h-3"  aria-hidden />
             </Button>
-            <Button data-permission="Financeiro.ContasPagar.editar" variant="ghost" size="icon" onClick={() = aria-label="Editar"> onEdit(r)} title="Editar" className="h-7 w-7" aria-label="Editar">
+            <Button data-permission="Financeiro.ContasPagar.editar" variant="ghost" size="icon" onClick={() => onEdit(r)} title="Editar" className="h-7 w-7" aria-label="Editar">
               <Edit2 className="w-3 h-3"  aria-hidden />
             </Button>
             {r.status === 'Pendente' && (
-              <Button data-permission="Financeiro.ContasPagar.aprovar" variant="ghost" size="icon" onClick={() = aria-label="Aprovar"> onAprovar(r.id)} disabled={aprovarPending} title="Aprovar" className="h-7 w-7" aria-label="Aprovar">
+              <Button data-permission="Financeiro.ContasPagar.aprovar" variant="ghost" size="icon" onClick={() => onAprovar(r.id)} disabled={aprovarPending} title="Aprovar" className="h-7 w-7" aria-label="Aprovar">
                 <Shield className="w-3 h-3 text-blue-600"  aria-hidden />
               </Button>
             )}
             {r.status === 'Aprovado' && (
-              <Button data-permission="Financeiro.ContasPagar.baixar" variant="ghost" size="icon" onClick={() = aria-label="Confirmar"> onBaixar(r)} title="Pagar" className="h-7 w-7" aria-label="Pagar">
+              <Button data-permission="Financeiro.ContasPagar.baixar" variant="ghost" size="icon" onClick={() => onBaixar(r)} title="Pagar" className="h-7 w-7" aria-label="Pagar">
                 <CheckCircle className="w-3 h-3 text-green-600"  aria-hidden />
               </Button>
             )}

@@ -204,7 +204,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Pausar"> toggleAtivoMutation.mutate({ id: gateway.id, ativo: gateway.ativo })}
+                        onClick={() => toggleAtivoMutation.mutate({ id: gateway.id, ativo: gateway.ativo })}
                         disabled={!contextoValido || !podeEditar || toggleAtivoMutation.isPending}
                         title={gateway.ativo ? "Desativar" : "Ativar"}
                        aria-label={gateway.ativo ? "Desativar" : "Ativar"}>
@@ -217,7 +217,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Editar"> openWindow(GatewayPagamentoForm, {
+                        onClick={() => openWindow(GatewayPagamentoForm, {
                           gateway,
                           windowMode: true,
                           onSubmit: async (data) => {
@@ -243,7 +243,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Excluir"> {
+                        onClick={() => {
                           if (confirm('Deseja realmente excluir este gateway?')) {
                             deleteMutation.mutate(gateway.id);
                           }

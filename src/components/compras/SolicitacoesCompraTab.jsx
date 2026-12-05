@@ -681,7 +681,7 @@ Retorne JSON com:
                           data-action="Compras.SolicitacaoCompra.aprovar"
                           data-context-required="group-or-company"
                           data-sensitive="true"
-                          onClick={() = aria-label="Confirmar"> handleAprovar(s)}
+                          onClick={() => handleAprovar(s)}
                           title="Aprovar"
                          aria-label="Aprovar">
                           <CheckCircle2 className="w-4 h-4 text-green-600"  aria-hidden />
@@ -695,7 +695,7 @@ Retorne JSON com:
                           data-action="Compras.SolicitacaoCompra.rejeitar"
                           data-context-required="group-or-company"
                           data-sensitive="true"
-                          onClick={() = aria-label="Fechar"> handleRejeitar(s)}
+                          onClick={() => handleRejeitar(s)}
                           title="Rejeitar"
                          aria-label="Rejeitar">
                           <XCircle className="w-4 h-4 text-red-600"  aria-hidden />

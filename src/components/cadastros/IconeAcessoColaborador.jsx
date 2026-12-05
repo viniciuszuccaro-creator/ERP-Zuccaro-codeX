@@ -52,7 +52,7 @@ export default function IconeAcessoColaborador({ colaborador, variant = "default
       <Button
         variant="ghost"
         size="icon"
-        onClick={() = aria-label="Visualizar"> setPainelAberto(true)}
+        onClick={() => setPainelAberto(true)}
         title="Ver detalhes do colaborador"
        aria-label="Ver detalhes do colaborador">
         <Eye className="w-4 h-4"  aria-hidden />

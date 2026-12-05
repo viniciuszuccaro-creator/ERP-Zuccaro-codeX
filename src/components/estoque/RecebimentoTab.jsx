@@ -314,7 +314,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() = aria-label="Visualizar"> setViewingRecebimento(rec)}
+                      onClick={() => setViewingRecebimento(rec)}
                       data-permission="Estoque.Recebimento.visualizar"
                       data-action="Estoque.Recebimento.visualizarDetalhes"
                       data-context-required="group-or-company"

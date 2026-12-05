@@ -191,7 +191,7 @@ export default function KanbanProducao({ onViewOP }) {
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        onClick={(e) = aria-label="Visualizar"> {
+                                        onClick={(e) => {
                                           e.stopPropagation();
                                           onViewOP?.(op);
                                         }}

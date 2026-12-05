@@ -188,7 +188,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Pausar"> toggleAtivaMutation.mutate({ id: config.id, ativa: config.ativa })}
+                        onClick={() => toggleAtivaMutation.mutate({ id: config.id, ativa: config.ativa })}
                         disabled={!contextoValido || !podeEditar || toggleAtivaMutation.isPending}
                         title={config.ativa ? "Desativar" : "Ativar"}
                        aria-label={config.ativa ? "Desativar" : "Ativar"}>
@@ -201,7 +201,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Editar"> openWindow(ConfiguracaoDespesaRecorrenteForm, {
+                        onClick={() => openWindow(ConfiguracaoDespesaRecorrenteForm, {
                           config,
                           windowMode: true,
                           onSubmit: async (data) => {
@@ -227,7 +227,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() = aria-label="Excluir"> {
+                        onClick={() => {
                           if (confirm('Deseja realmente excluir esta configuração?')) {
                             deleteMutation.mutate(config.id);
                           }

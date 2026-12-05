@@ -641,7 +641,7 @@ export default function ChatbotWidget({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={() = aria-label="Anexar"> fileInputRef.current?.click()}
+            onClick={() => fileInputRef.current?.click()}
             disabled={processando || !contextoValido || !canUseChatbot}
             className="flex-shrink-0"
             data-action="anexar-arquivo-chatbot"

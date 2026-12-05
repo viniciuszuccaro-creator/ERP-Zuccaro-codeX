@@ -62,7 +62,7 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
                   <Button type="button" variant="ghost" size="icon" aria-label="Baixar">
                     <Download className="w-4 h-4"  aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" onClick={() = aria-label="Excluir"> removerDocumento(index)} aria-label="Excluir">
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removerDocumento(index)} aria-label="Excluir">
                     <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                   </Button>
                 </div>
