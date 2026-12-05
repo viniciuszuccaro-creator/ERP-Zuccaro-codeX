@@ -258,7 +258,7 @@ export default function EventosNFe({ nfe }) {
                   value={textoCorrecao}
                   onChange={(e) => setTextoCorrecao(e.target.value)}
                   rows={5}
-                  placeholder="Descreva a correção necessária..."
+                  placeholder="Descreva a correção necessária…"
                   className="mt-2"
                 />
               </div>

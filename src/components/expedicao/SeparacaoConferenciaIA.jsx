@@ -649,7 +649,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                 }}
               >
                 <SelectTrigger id="separacao-ia-pedido" data-testid="separacao-ia-pedido-select">
-                  <SelectValue placeholder="Escolha um pedido elegível..." />
+                  <SelectValue placeholder="Escolha um pedido elegível…" />
                 </SelectTrigger>
                 <SelectContent>
                   {pedidosElegiveis.map((p) => (
@@ -741,7 +741,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <CardContent>
             <div className="flex gap-3 flex-col md:flex-row">
               <Input
-                placeholder="Escaneie ou digite o codigo..."
+                placeholder="Escaneie ou digite o codigo…"
                 value={codigoBarras}
                 onChange={(e) => setCodigoBarras(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleScanCodigoBarras()}

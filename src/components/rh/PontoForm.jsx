@@ -91,7 +91,7 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
                 required
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {colaboradores.filter(c => c.status === 'Ativo').map(c => (

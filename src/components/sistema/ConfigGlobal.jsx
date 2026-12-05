@@ -165,7 +165,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
               </div>
               <div>
                 <Label>Observações Padrão NF-e</Label>
-                <Textarea key={`obs-nfe-${eId}`} placeholder="Observações que aparecerão em todas as notas..." rows={2}
+                <Textarea key={`obs-nfe-${eId}`} placeholder="Observações que aparecerão em todas as notas…" rows={2}
                   defaultValue={getConfig('fiscal_obs_nfe')?.valor || ''}
                   data-permission={getFieldPermission('fiscal_obs_nfe', 'Fiscal')}
                   data-action="ConfigGlobal.Fiscal.obsNfe"

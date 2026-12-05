@@ -192,7 +192,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                       data-action="Compras.OrdemCompra.fornecedor"
                       data-context-required="group-or-company"
                     >
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {fornecedores.filter(f => f.status === 'Ativo').map(f => (
@@ -297,7 +297,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                   data-action="Compras.OrdemCompra.itemProduto"
                   data-context-required="group-or-company"
                 >
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo').map(p => (

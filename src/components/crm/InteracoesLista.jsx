@@ -78,10 +78,15 @@ export default function InteracoesLista({ interacoes = [], windowMode = false })
         </div>
         <div className="flex items-center gap-2">
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar interações do CRM"
             className="w-64"
-            placeholder="Buscar interação"
+            placeholder="Buscar interação…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="crm-interacoes-busca"
           />
           {canCreate && (
             <Button size="sm" onClick={() => abrirForm()}>

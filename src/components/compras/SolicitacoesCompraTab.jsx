@@ -517,7 +517,7 @@ Retorne JSON com:
                         data-action="Compras.SolicitacaoCompra.produto"
                         data-context-required="group-or-company"
                       >
-                        <SelectValue placeholder="Selecione..." />
+                        <SelectValue placeholder="Selecione…" />
                       </SelectTrigger>
                       <SelectContent>
                         {produtos.map(p => (
@@ -597,7 +597,7 @@ Retorne JSON com:
                     <Textarea
                       value={formData.justificativa}
                       onChange={(e) => setFormData({ ...formData, justificativa: e.target.value })}
-                      placeholder="Explique o motivo da compra..."
+                      placeholder="Explique o motivo da compra…"
                       required
                       rows={3}
                       data-permission="Compras.SolicitacaoCompra.criar"

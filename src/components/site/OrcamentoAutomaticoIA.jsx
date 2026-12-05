@@ -279,7 +279,7 @@ Retorne em JSON estruturado com todas as peças e um resumo.
               <Textarea
                 value={dados.descricao}
                 onChange={(e) => setDados({...dados, descricao: e.target.value})}
-                placeholder="Ex: Preciso de 50 colunas de 3m x 20cm, bitola 10mm..."
+                placeholder="Ex: Preciso de 50 colunas de 3m x 20cm, bitola 10mm…"
                 rows={4}
               />
             </div>

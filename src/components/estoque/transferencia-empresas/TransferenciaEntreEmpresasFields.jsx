@@ -43,7 +43,7 @@ export default function TransferenciaEntreEmpresasFields({
           <Label>Empresa Origem *</Label>
           <Select value={formData.empresa_origem_id} onValueChange={(value) => update({ empresa_origem_id: value })} disabled={disabled}>
             <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaOrigem" data-context-required="group-and-companies">
-              <SelectValue placeholder="Selecione..." />
+              <SelectValue placeholder="Selecione…" />
             </SelectTrigger>
             <SelectContent>
               {companies.map((empresa) => (
@@ -59,7 +59,7 @@ export default function TransferenciaEntreEmpresasFields({
           <Label>Empresa Destino *</Label>
           <Select value={formData.empresa_destino_id} onValueChange={(value) => update({ empresa_destino_id: value })} disabled={disabled}>
             <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaDestino" data-context-required="group-and-companies">
-              <SelectValue placeholder="Selecione..." />
+              <SelectValue placeholder="Selecione…" />
             </SelectTrigger>
             <SelectContent>
               {companies.map((empresa) => (
@@ -83,7 +83,7 @@ export default function TransferenciaEntreEmpresasFields({
           disabled={disabled}
         >
           <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.produto" data-context-required="group-and-companies">
-            <SelectValue placeholder="Selecione..." />
+            <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>
             {products.filter((product) => String(product.status || 'Ativo') === 'Ativo').map((product) => (

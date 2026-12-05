@@ -193,7 +193,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
                       data-action="Compras.SolicitacaoCompra.produto"
                       data-context-required="group-and-company"
                     >
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {produtos.filter(p => p.status === 'Ativo').map(p => (
@@ -271,7 +271,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
               <Label>Justificativa *</Label>
               <Textarea
                 {...register('justificativa')}
-                placeholder="Explique o motivo da compra..."
+                placeholder="Explique o motivo da compra…"
                 rows={3}
                 disabled={controlesBloqueados}
                 data-permission="Compras.SolicitacaoCompra.criar"

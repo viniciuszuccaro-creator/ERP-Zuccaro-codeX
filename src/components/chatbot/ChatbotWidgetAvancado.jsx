@@ -806,7 +806,7 @@ export default function ChatbotWidgetAvancado({
                 value={mensagemAtual}
                 onChange={(e) => setMensagemAtual(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleEnviar()}
-                placeholder="Digite sua mensagem..."
+                placeholder="Digite sua mensagem…"
                 disabled={processando || !contextoValido || !canUseChatbot}
                 className="flex-1 border-2 focus:border-blue-500 transition-colors"
                 data-action="digitar-mensagem-chatbot"

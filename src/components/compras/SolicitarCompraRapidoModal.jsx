@@ -274,7 +274,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
               disabled={controlesDesabilitados}
               required
               rows={3}
-              placeholder="Detalhe o motivo da compra..."
+              placeholder="Detalhe o motivo da compra…"
               data-permission="Compras.SolicitacaoCompra.criar"
               data-action="Compras.SolicitacaoCompraRapida.justificativa"
               data-context-required="group-or-company"

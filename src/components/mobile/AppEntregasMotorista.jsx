@@ -671,7 +671,7 @@ export default function AppEntregasMotorista() {
             <Input
               value={nomeRecebedor}
               onChange={(e) => setNomeRecebedor(e.target.value)}
-              placeholder="Nome completo..."
+              placeholder="Nome completo…"
               className="mt-1"
             />
           </div>

@@ -61,7 +61,7 @@ export default function MonitorPerformanceInput() {
             value={testValue}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder="Digite aqui para medir latência..."
+            placeholder="Digite aqui para medir latência…"
             className="bg-white"
           />
           <p className="text-xs text-blue-700 mt-2">

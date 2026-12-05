@@ -218,7 +218,7 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
               <Input
                 value={dados.cargo_recebedor}
                 onChange={(e) => setDados({ ...dados, cargo_recebedor: e.target.value })}
-                placeholder="Gerente, Porteiro..."
+                placeholder="Gerente, Porteiro…"
                 className="mt-2"
               />
             </div>

@@ -232,7 +232,7 @@ export default function ERPDataTable({
             value={globalSearchValue}
             onChange={(e) => audited.onGlobalSearchChange && audited.onGlobalSearchChange(e.target.value)}
             className="h-8 w-full sm:w-64 border rounded-sm px-2 text-sm"
-            placeholder="Busca global..."
+            placeholder="Busca global…"
           />
         )}
       </div>

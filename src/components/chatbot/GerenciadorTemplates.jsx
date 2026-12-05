@@ -228,10 +228,15 @@ export default function GerenciadorTemplates() {
       <Card>
         <CardContent className="p-4">
           <Input
-            placeholder="Buscar templates por nome, categoria ou conteúdo..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar templates por nome, categoria ou conteúdo"
+            placeholder="Buscar templates por nome, categoria ou conteúdo…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full"
+            data-action="chatbot-gerenciador-templates-busca"
           />
         </CardContent>
       </Card>
@@ -355,7 +360,7 @@ export default function GerenciadorTemplates() {
               <Textarea
                 value={formData.conteudo}
                 onChange={(e) => setFormData({ ...formData, conteudo: e.target.value })}
-                placeholder="Digite o template aqui... Use {{variavel}} para campos dinâmicos"
+                placeholder="Digite o template aqui… Use {{variavel}} para campos dinâmicos"
                 className="mt-1 h-32"
               />
               <p className="text-xs text-slate-500 mt-1">

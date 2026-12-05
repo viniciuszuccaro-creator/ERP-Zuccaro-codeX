@@ -342,7 +342,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                     <Input
                       value={formData.api_url}
                       onChange={(e) => setFormData({ ...formData, api_url: e.target.value })}
-                      placeholder="https://api.enotas.com.br/..."
+                      placeholder="https://api.enotas.com.br/…"
                       className="mt-2"
                     />
                   </div>

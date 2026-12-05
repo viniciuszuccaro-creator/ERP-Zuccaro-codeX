@@ -412,12 +412,12 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
         <div>
           <Label>Cargo/funcao do recebedor</Label>
-          <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
+          <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario…" disabled={!contextoValido || !canConfirmDelivery} />
         </div>
 
         <div>
           <Label>Observacoes da entrega</Label>
-          <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
+          <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias…" rows={3} disabled={!contextoValido || !canConfirmDelivery} />
         </div>
 
         <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>

@@ -597,7 +597,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       <Label className="text-xs">Access Key ID</Label>
                       <Input
                         type="password"
-                        placeholder="AKIA..."
+                        placeholder="AKIA…"
                         value={formData.aws_s3_config?.access_key_id || ''}
                         onChange={(e) => setFormData({
                           ...formData,

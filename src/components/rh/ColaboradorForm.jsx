@@ -189,7 +189,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Cargo"
                   valueId={formData.cargo_id}
                   fallbackLabel={formData.cargo}
-                  placeholder="Selecione o cargo oficial..."
+                  placeholder="Selecione o cargo oficial…"
                   labelFields={["nome_cargo", "nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, cargo_id: id || '', cargo: label })}
                 />
@@ -201,7 +201,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Departamento"
                   valueId={formData.departamento_id}
                   fallbackLabel={formData.departamento}
-                  placeholder="Selecione o departamento oficial..."
+                  placeholder="Selecione o departamento oficial…"
                   labelFields={["nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, departamento_id: id || '', departamento: label })}
                 />
@@ -213,7 +213,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Turno"
                   valueId={formData.turno_id}
                   fallbackLabel={formData.turno_nome}
-                  placeholder="Selecione o turno oficial..."
+                  placeholder="Selecione o turno oficial…"
                   labelFields={["nome_turno", "nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, turno_id: id || '', turno_nome: label })}
                 />

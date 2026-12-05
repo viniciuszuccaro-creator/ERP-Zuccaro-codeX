@@ -199,7 +199,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
 
               {configTransportadora.provider !== "Nenhum" && (
                 <>
-                  <div><Label>URL da API</Label><Input value={configTransportadora.api_url} onChange={(e) => updateTransportadora({ api_url: e.target.value })} placeholder="https://api.melhorenvio.com/..." className="mt-2" disabled={disabled} /></div>
+                  <div><Label>URL da API</Label><Input value={configTransportadora.api_url} onChange={(e) => updateTransportadora({ api_url: e.target.value })} placeholder="https://api.melhorenvio.com/…" className="mt-2" disabled={disabled} /></div>
                   <div><Label>API Token/Key</Label><Input type="password" value={configTransportadora.api_token} onChange={(e) => updateTransportadora({ api_token: e.target.value })} placeholder="Seu token de API" className="mt-2" disabled={disabled} /></div>
                   <div className="flex items-center gap-3 pt-3"><input type="checkbox" id="calc-frete" checked={configTransportadora.calcular_frete_auto} onChange={(e) => updateTransportadora({ calcular_frete_auto: e.target.checked })} disabled={disabled} /><label htmlFor="calc-frete" className="text-sm">Calcular frete automaticamente ao criar entrega</label></div>
                   <div className="flex items-center gap-3"><input type="checkbox" id="rastreamento" checked={configTransportadora.enviar_rastreamento_auto} onChange={(e) => updateTransportadora({ enviar_rastreamento_auto: e.target.checked })} disabled={disabled} /><label htmlFor="rastreamento" className="text-sm">Enviar código de rastreamento para o cliente</label></div>
@@ -254,7 +254,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center gap-3 p-3 bg-blue-50 rounded"><input type="checkbox" id="email-auto" checked={configEmail.enviar_auto} onChange={(e) => updateEmail({ enviar_auto: e.target.checked })} disabled={disabled} /><label htmlFor="email-auto" className="text-sm">Enviar e-mails automaticamente nas mudanças de status</label></div>
               <div><Label>Assunto - Saída para Entrega</Label><Input value={configEmail.assunto_saida} onChange={(e) => updateEmail({ assunto_saida: e.target.value })} className="mt-2" disabled={disabled} /></div>
-              <div><Label>Corpo do E-mail - Saída</Label><Textarea value={configEmail.corpo_saida} onChange={(e) => updateEmail({ corpo_saida: e.target.value })} rows={4} className="mt-2" placeholder="Olá {{cliente_nome}}, seu pedido {{numero_pedido}} saiu para entrega..." disabled={disabled} /></div>
+              <div><Label>Corpo do E-mail - Saída</Label><Textarea value={configEmail.corpo_saida} onChange={(e) => updateEmail({ corpo_saida: e.target.value })} rows={4} className="mt-2" placeholder="Olá {{cliente_nome}}, seu pedido {{numero_pedido}} saiu para entrega…" disabled={disabled} /></div>
               <div><Label>Assunto - Entrega Concluída</Label><Input value={configEmail.assunto_entregue} onChange={(e) => updateEmail({ assunto_entregue: e.target.value })} className="mt-2" disabled={disabled} /></div>
               <div><Label>Corpo do E-mail - Entregue</Label><Textarea value={configEmail.corpo_entregue} onChange={(e) => updateEmail({ corpo_entregue: e.target.value })} rows={4} className="mt-2" disabled={disabled} /></div>
               <p className="text-xs text-slate-500 p-3 bg-slate-50 rounded">O servidor SMTP é configurado em Integrações &gt; E-mail.</p>

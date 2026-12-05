@@ -287,7 +287,7 @@ export default function RelatorioPersonalizado() {
                     setConfig({ ...config, agrupamento: value });
                   }}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {entidadeAtual?.campos.map(campo => (

@@ -647,7 +647,7 @@ export default function SeparacaoConferencia({
                             disabled={!contextoValido || !canConcluirSeparacao}
                             data-permission="Expedicao.Separacao.criar"
                             data-context-required="true"
-                            placeholder="Obs..."
+                            placeholder="Obs…"
                             className="text-sm h-8"
                           />
                         </TableCell>

@@ -89,7 +89,17 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
 
   return (
     <div className="w-full flex flex-wrap items-center gap-2" data-permission="Expedicao.PainelLogistico.visualizar" data-context-required="true">
-      <Input placeholder="Buscar cliente, pedido..." value={filters.q || ''} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className="w-[220px]" />
+      <Input
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Buscar no painel logístico por cliente ou pedido"
+        placeholder="Buscar cliente, pedido…"
+        value={filters.q || ''}
+        onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+        className="w-[220px]"
+        data-action="painel-logistico-busca"
+      />
       <div className="flex flex-wrap gap-1">
         {ALL_STATUSES.map((s) => (
           <button key={s} onClick={() => toggleStatus(s)} className={`text-xs px-2 py-1 rounded border ${filters.statuses?.includes(s) ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 hover:bg-slate-50'}`}>{s}</button>

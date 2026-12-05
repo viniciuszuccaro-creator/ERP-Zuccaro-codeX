@@ -132,10 +132,15 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
         </div>
         <div className="flex items-center gap-2">
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar oportunidades por título, cliente ou código"
             className="w-64"
-            placeholder="Buscar título, cliente ou código"
+            placeholder="Buscar título, cliente ou código…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="crm-oportunidades-busca"
           />
           {canCreate && (
             <Button size="sm" onClick={() => abrirForm()}>

@@ -216,7 +216,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
                 id="cliente_teste"
                 value={clienteTeste}
                 onChange={(e) => setClienteTeste(e.target.value)}
-                placeholder="Nome do cliente..."
+                placeholder="Nome do cliente…"
                 maxLength={120}
                 disabled={!contextoValido || !podeTestar}
                 data-action="Integracoes.TesteBoletos.clienteTeste"

@@ -357,7 +357,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           <Textarea
             value={formData.mensagem_ausencia}
             onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}
-            placeholder="Estamos fora do horário..."
+            placeholder="Estamos fora do horário…"
             className="mt-1 h-20"
           />
         </div>
@@ -366,7 +366,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           <Textarea
             value={formData.mensagem_fila_espera}
             onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })}
-            placeholder="Aguarde um momento..."
+            placeholder="Aguarde um momento…"
             className="mt-1 h-20"
           />
         </div>
@@ -375,7 +375,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           <Textarea
             value={formData.mensagem_transferencia}
             onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })}
-            placeholder="Transferindo para um atendente..."
+            placeholder="Transferindo para um atendente…"
             className="mt-1 h-20"
           />
         </div>
@@ -578,7 +578,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
           <Textarea
             value={iaConfig.contexto_sistema}
             onChange={(e) => setIaConfig({ ...iaConfig, contexto_sistema: e.target.value })}
-            placeholder="Instruções de comportamento para a IA..."
+            placeholder="Instruções de comportamento para a IA…"
             className="mt-1 h-24"
           />
         </div>

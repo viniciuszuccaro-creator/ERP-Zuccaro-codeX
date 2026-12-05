@@ -90,7 +90,7 @@ export default function EntregaFormSections({
               onValueChange={(value) => setFormData({ ...formData, empresa_id: value })}
               required
             >
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {empresasDoGrupo.map((empresa) => (
                   <SelectItem key={empresa.id} value={empresa.id}>
@@ -223,7 +223,7 @@ export default function EntregaFormSections({
           </div>
           <div>
             <Label>Complemento / Referencia</Label>
-            <Input value={endereco.complemento || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, complemento: event.target.value } })} placeholder="Apto, bloco, proximo a..." />
+            <Input value={endereco.complemento || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, complemento: event.target.value } })} placeholder="Apto, bloco, proximo a…" />
           </div>
           <Card className="bg-purple-50 border-purple-300">
             <div className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -248,7 +248,7 @@ export default function EntregaFormSections({
             <div><Label>Nome do Contato</Label><Input value={contato.nome || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, nome: event.target.value } })} placeholder="Quem vai receber" /></div>
             <div><Label>Telefone/WhatsApp</Label><Input value={contato.whatsapp || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, whatsapp: event.target.value } })} placeholder="(11) 99999-9999" /></div>
           </div>
-          <div><Label>Instrucoes Especiais</Label><Textarea value={contato.instrucoes_especiais || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, instrucoes_especiais: event.target.value } })} rows={2} placeholder="Ligar antes, entregar na portaria..." /></div>
+          <div><Label>Instrucoes Especiais</Label><Textarea value={contato.instrucoes_especiais || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, instrucoes_especiais: event.target.value } })} rows={2} placeholder="Ligar antes, entregar na portaria…" /></div>
           <label className="flex items-center gap-2 p-3 bg-green-50 rounded border border-green-200 text-sm text-green-900">
             <input type="checkbox" checked={Boolean(formData.salvar_contato_no_cliente)} onChange={(event) => setFormData({ ...formData, salvar_contato_no_cliente: event.target.checked })} />
             Salvar este contato no cadastro do cliente
@@ -280,7 +280,7 @@ export default function EntregaFormSections({
           <div><Label>Codigo de Rastreamento</Label><Input value={formData.codigo_rastreamento || ''} onChange={(event) => setFormData({ ...formData, codigo_rastreamento: event.target.value })} placeholder="Sera preenchido pela integracao com transportadora" /></div>
         </section>
 
-        <div><Label>Observacoes Logisticas</Label><Textarea value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informacoes adicionais sobre a entrega..." /></div>
+        <div><Label>Observacoes Logisticas</Label><Textarea value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informacoes adicionais sobre a entrega…" /></div>
 
         {Number(formData.peso_total_kg || 0) > 1000 && (
           <Card className="bg-orange-50 border-orange-300"><div className="p-3 text-sm text-orange-800"><p className="font-semibold flex items-center gap-2"><AlertCircle className="w-4 h-4" /> Atencao: carga pesada</p><p className="text-xs mt-1">Verifique se o veiculo suporta {formData.peso_total_kg}kg. Considere reforco estrutural.</p></div></Card>

@@ -96,10 +96,15 @@ export default function PlanoDeContasTree({ empresaId }) {
     <div className="space-y-4">
       <div className="flex gap-3">
         <Input
-          placeholder="Buscar conta..."
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Buscar conta no plano de contas"
+          placeholder="Buscar conta…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1"
+          data-action="fiscal-plano-contas-busca"
         />
         <Button className="bg-blue-600">
           <Plus className="w-4 h-4 mr-2" />

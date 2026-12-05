@@ -480,7 +480,7 @@ export default function CotacoesTab({ windowMode = false }) {
                 <Textarea
                   value={formCotacao.observacoes_gerais}
                   onChange={(e) => setFormCotacao({ ...formCotacao, observacoes_gerais: e.target.value })}
-                  placeholder="Condições especiais, prazos, formas de pagamento..."
+                  placeholder="Condições especiais, prazos, formas de pagamento…"
                   rows={3}
                   data-permission="Compras.Cotacao.criar"
                   data-action="Compras.Cotacao.observacoesGerais"

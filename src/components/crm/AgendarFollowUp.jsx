@@ -151,7 +151,7 @@ Posso ajudar em algo? 😊`,
               onChange={(e) => setFollowUp({ ...followUp, mensagem: e.target.value })}
               rows={10}
               required
-              placeholder="Digite a mensagem ou roteiro do follow-up..."
+              placeholder="Digite a mensagem ou roteiro do follow-up…"
             />
             <p className="text-xs text-slate-500 mt-1">
               A mensagem será enviada automaticamente na data agendada

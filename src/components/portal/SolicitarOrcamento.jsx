@@ -165,7 +165,7 @@ export default function SolicitarOrcamento() {
             </Label>
             <Textarea
               id="descricao"
-              placeholder="Descreva o que você precisa, quantidades estimadas, especificações técnicas..."
+              placeholder="Descreva o que você precisa, quantidades estimadas, especificações técnicas…"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={6}
@@ -201,7 +201,7 @@ export default function SolicitarOrcamento() {
             <Label htmlFor="observacoes">Observações Adicionais</Label>
             <Textarea
               id="observacoes"
-              placeholder="Informações complementares..."
+              placeholder="Informações complementares…"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={3}

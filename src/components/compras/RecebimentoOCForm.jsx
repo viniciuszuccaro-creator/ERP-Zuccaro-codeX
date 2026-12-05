@@ -140,7 +140,7 @@ export default function RecebimentoOCForm({ ordemCompra, onSubmit, windowMode = 
               data-context-required="group-and-company"
               data-sensitive="true"
               rows={4}
-              placeholder="Condições da mercadoria, divergências, observações..."
+              placeholder="Condições da mercadoria, divergências, observações…"
               className="mt-1"
             />
           </div>

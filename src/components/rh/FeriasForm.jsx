@@ -140,7 +140,7 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
             <Textarea
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Informações adicionais..."
+              placeholder="Informações adicionais…"
               rows={3}
             />
           </div>

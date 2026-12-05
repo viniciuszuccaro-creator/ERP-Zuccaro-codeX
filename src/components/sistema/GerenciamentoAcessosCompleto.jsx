@@ -2034,7 +2034,7 @@ Forneça recomendações práticas de segurança.`,
                         <Label>Usuário *</Label>
                         <Select name="usuario" required>
                           <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Selecione..." />
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             {usuarios.map(u => (
@@ -2049,7 +2049,7 @@ Forneça recomendações práticas de segurança.`,
                         <Label>Empresa *</Label>
                         <Select name="empresa" required>
                           <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Selecione..." />
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             {empresas.map(emp => (
@@ -2066,7 +2066,7 @@ Forneça recomendações práticas de segurança.`,
                       <Label>Módulo *</Label>
                       <Select name="modulo" required>
                         <SelectTrigger className="mt-1">
-                          <SelectValue placeholder="Selecione..." />
+                          <SelectValue placeholder="Selecione…" />
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(ESTRUTURA_SISTEMA).map(([id, mod]) => (

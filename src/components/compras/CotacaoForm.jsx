@@ -336,7 +336,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
             <Textarea
               {...register('observacoes_gerais')}
               rows={3}
-              placeholder="Condições especiais, prazos..."
+              placeholder="Condições especiais, prazos…"
               data-permission="Compras.Cotacao.criar"
               data-action="Compras.CotacaoForm.observacoesGerais"
               data-context-required="group-and-company"

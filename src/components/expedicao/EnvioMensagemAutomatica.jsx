@@ -204,7 +204,7 @@ export default function EnvioMensagemAutomatica({ entrega, tipo = "saida_entrega
 
             <div>
               <Label>Ou escreva uma mensagem personalizada:</Label>
-              <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder="Digite sua mensagem..." rows={4} className="mt-2" disabled={disabled} />
+              <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder="Digite sua mensagem…" rows={4} className="mt-2" disabled={disabled} />
             </div>
 
             <Button onClick={() => handleEnviar(null)} disabled={disabled || !sanitizeText(mensagemCustom)} className="w-full bg-green-600 hover:bg-green-700" data-action="Entrega.whatsapp.enviar" data-permission="Expedicao.Comunicacao.criar" data-context-required="true" data-sensitive="true">

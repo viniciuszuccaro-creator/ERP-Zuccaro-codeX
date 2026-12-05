@@ -166,7 +166,7 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
               id="endereco_teste"
               value={enderecoTeste}
               onChange={(e) => setEnderecoTeste(e.target.value)}
-              placeholder="Digite um endereço completo..."
+              placeholder="Digite um endereço completo…"
               maxLength={200}
               disabled={!contextoValido || !podeTestar}
               data-action="Integracoes.TesteGoogleMaps.enderecoTeste"

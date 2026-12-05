@@ -273,7 +273,7 @@ export default function TransferirConversa({ conversa, onTransferido }) {
             value={nota}
             onChange={(e) => setNota(e.target.value)}
             disabled={!contextoValido || !canTransferir}
-            placeholder="Adicione contexto para o próximo atendente..."
+            placeholder="Adicione contexto para o próximo atendente…"
             className="h-20 text-sm"
           />
         </div>

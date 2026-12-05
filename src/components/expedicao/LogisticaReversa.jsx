@@ -263,7 +263,7 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
         <div>
           <Label>Motivo da Recusa</Label>
           <Select value={motivo} onValueChange={setMotivo} disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending}>
-            <SelectTrigger className="mt-1" data-testid="logistica-reversa-motivo" data-action="Entrega.logisticaReversa.motivo"><SelectValue placeholder="Selecione o motivo..." /></SelectTrigger>
+            <SelectTrigger className="mt-1" data-testid="logistica-reversa-motivo" data-action="Entrega.logisticaReversa.motivo"><SelectValue placeholder="Selecione o motivo…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Recusa de Recebimento">Recusa de Recebimento</SelectItem>
               <SelectItem value="Produto Danificado">Produto Danificado</SelectItem>
@@ -276,13 +276,13 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
 
         <div>
           <Label>Detalhes</Label>
-          <Textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu..." rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
+          <Textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu…" rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
         </div>
 
         <div>
           <Label>Ação a Tomar</Label>
           <Select value={acao} onValueChange={setAcao} disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending}>
-            <SelectTrigger className="mt-1" data-testid="logistica-reversa-acao" data-action="Entrega.logisticaReversa.acao"><SelectValue placeholder="Selecione a ação..." /></SelectTrigger>
+            <SelectTrigger className="mt-1" data-testid="logistica-reversa-acao" data-action="Entrega.logisticaReversa.acao"><SelectValue placeholder="Selecione a ação…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="devolver_estoque">Devolver ao Estoque</SelectItem>
               <SelectItem value="descartar">Descartar (Refugo)</SelectItem>

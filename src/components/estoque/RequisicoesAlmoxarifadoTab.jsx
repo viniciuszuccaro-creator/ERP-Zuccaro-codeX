@@ -361,7 +361,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                     data-permission="Estoque.Requisicoes.criar"
                     data-action="Estoque.Requisicoes.finalidade"
                     data-context-required="group-or-company"
-                    placeholder="Ex: Manutenção preventiva, Uso interno..."
+                    placeholder="Ex: Manutenção preventiva, Uso interno…"
                   />
                 </div>
               </div>

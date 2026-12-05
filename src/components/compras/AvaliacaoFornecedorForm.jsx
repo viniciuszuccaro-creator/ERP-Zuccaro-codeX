@@ -199,7 +199,7 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
               value={formData.comentario}
               onChange={(e) => setFormData({...formData, comentario: e.target.value})}
               rows={4}
-              placeholder="Comentários sobre a compra, qualidade, atendimento..."
+              placeholder="Comentários sobre a compra, qualidade, atendimento…"
               className="mt-2"
               disabled={!contextoValido || !canAvaliarFornecedor}
               data-permission="Compras.Fornecedores.avaliar"

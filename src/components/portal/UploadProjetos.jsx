@@ -190,7 +190,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
               <Textarea
                 value={descricaoProjeto}
                 onChange={(e) => setDescricaoProjeto(e.target.value)}
-                placeholder="Descreva brevemente seu projeto (opcional)..."
+                placeholder="Descreva brevemente seu projeto (opcional)…"
                 rows={3}
                 disabled={uploading}
               />

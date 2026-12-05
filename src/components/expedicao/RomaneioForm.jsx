@@ -676,7 +676,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
               value={formData.instrucoes_motorista}
               onChange={(e) => setFormData({ ...formData, instrucoes_motorista: e.target.value })}
               rows={3}
-              placeholder="Observações e instruções especiais..."
+              placeholder="Observações e instruções especiais…"
               className="mt-2"
             />
           </div>

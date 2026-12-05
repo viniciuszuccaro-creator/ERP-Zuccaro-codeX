@@ -125,7 +125,7 @@ export default function ScannerQRCode({
               value={codigoManual}
               onChange={(e) => setCodigoManual(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleScanManual()}
-              placeholder="Digite ou escaneie o código..."
+              placeholder="Digite ou escaneie o código…"
               className="text-lg font-mono"
               autoFocus
             />

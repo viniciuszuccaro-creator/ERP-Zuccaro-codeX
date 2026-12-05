@@ -219,7 +219,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <Input
               value={novoEndereco.complemento}
               onChange={(e) => setNovoEndereco({ ...novoEndereco, complemento: e.target.value })}
-              placeholder="Apto, bloco, próximo a..."
+              placeholder="Apto, bloco, próximo a…"
               className="mt-2"
             />
           </div>
@@ -254,7 +254,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <Input
               value={novoEndereco.mapa_url}
               onChange={(e) => setNovoEndereco({ ...novoEndereco, mapa_url: e.target.value })}
-              placeholder="https://maps.google.com/..."
+              placeholder="https://maps.google.com/…"
               className="mt-2"
             />
           </div>

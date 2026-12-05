@@ -186,7 +186,7 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
               <Input
                 value={novoDefeito.descricao}
                 onChange={(e) => setNovoDefeito({ ...novoDefeito, descricao: e.target.value })}
-                placeholder="Descreva o defeito..."
+                placeholder="Descreva o defeito…"
               />
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           rows={4}
-          placeholder="Detalhes da inspeção..."
+          placeholder="Detalhes da inspeção…"
         />
       </div>
 

@@ -142,7 +142,7 @@ export default function DriverChat({ entrega, onUpdated }) {
         <div ref={endRef} />
       </CardContent>
       <form onSubmit={handleSend} className="border-t p-2 flex gap-2" data-permission="Expedicao.Comunicacao.criar" data-context-required="true">
-        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder="Escreva uma mensagem..." className="flex-1" disabled={enviarMutation.isPending || !contextoValido || !canSend} />
+        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder="Escreva uma mensagem…" className="flex-1" disabled={enviarMutation.isPending || !contextoValido || !canSend} />
         <Button type="submit" disabled={!sanitizeText(msg) || enviarMutation.isPending || !contextoValido || !canSend} className="bg-blue-600 hover:bg-blue-700" data-action="Entrega.comunicacao.enviar" data-permission="Expedicao.Comunicacao.criar" data-context-required="true" data-sensitive="true">
           <Send className="w-4 h-4"/>
         </Button>

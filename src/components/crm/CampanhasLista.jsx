@@ -78,10 +78,15 @@ export default function CampanhasLista({ campanhas = [], windowMode = false }) {
         </div>
         <div className="flex items-center gap-2">
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar campanhas do CRM"
             className="w-64"
-            placeholder="Buscar campanha"
+            placeholder="Buscar campanha…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="crm-campanhas-busca"
           />
           {canCreate && (
             <Button size="sm" onClick={() => abrirForm()}>
