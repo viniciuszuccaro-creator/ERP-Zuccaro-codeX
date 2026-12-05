@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 74 (Progress/Slider/OTP + Export)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Progress/Slider/OTP defaults a11y; ExportButton; wizard pedido progresso.
+- **Roteiro HML curto:** Wizard pedido barra progresso; Exportar CSV/JSON; OTP 2FA se aplicável.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 73 (menu icons + Download pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

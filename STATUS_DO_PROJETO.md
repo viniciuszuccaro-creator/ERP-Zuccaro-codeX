@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 74 PR #601: Progress/Slider/OTP + ExportButton
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Progress com `aria-label`/`aria-valuetext` padrão; Slider e InputOTP nomeados; ExportButton a11y + acentuação; Progress do wizard de pedido nomeado.
+- **Provas:** `tests/progress-slider-otp-export-a11y-r74.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 73 PR #601: ícones de menu + Download pt-BR
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

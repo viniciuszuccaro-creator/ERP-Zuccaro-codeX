@@ -135,7 +135,7 @@ export default function WizardPedidoLateral({
               <span className="text-slate-600">Etapa {etapaAtual} de 4</span>
               <span className="font-semibold text-blue-600">{progresso.toFixed(0)}%</span>
             </div>
-            <Progress value={progresso} className="h-2" />
+            <Progress value={progresso} className="h-2" aria-label="Progresso do wizard do pedido" />
           </div>
 
           {/* Steps Navigation */}
