@@ -1,3 +1,7 @@
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem, `cursor/cliente360-cadastro-fail-closed-3cfd`: sem `cadastroAllowed` o botão Cadastro não monta (`data-action=central360-abrir-cadastro-cliente` ausente). Com editar+visualizar → monta. Stage51 via remainder. Browser: Cliente360 view-only → sem Cadastro; com editar → Cadastro. Sem abrir formulário Clientes #640/#643.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: em Chrome com sandbox, bundle e API `acb0e13b` do rebuild `61174c77` e PostgreSQL somente leitura. Na URL `localhost` (o layout redireciona `127.0.0.1` para HTTPS), login pelo formulário retornou 200, sessão foi persistida e Cadastros permaneceu aberto. Pessoas & Parceiros abriu; o cartão real de Clientes estava com `aria-disabled=true`, mensagem de contexto ausente e sem mensagem de falta de permissão. Zero chamadas de lista Clientes antes do clique. Não houve aceite da grade ou edição. Próximo HD Externo/Nuvem: repetir com seleção explícita de Grupo/Empresa e comparar o estado do seletor, sessão HTTP e `useContextoVisual` do cartão antes de propor correção. Nenhuma alteração de ACL, carga ou deploy.
