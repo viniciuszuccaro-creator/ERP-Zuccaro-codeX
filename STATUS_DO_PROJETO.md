@@ -1,3 +1,16 @@
+## 05/12/2026 — Recorte 13 PR #601: prova Chrome atalhos Dashboard + timeline entrega parcial + peel erros inline
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex.
+- **Dashboard atalhos (Chrome montado):**
+  - `tests/dashboard-mounted-states.test.js`: seed `group_atual_id`/`empresa_atual_id`/`contexto_atual` para `entityGuard`; clique real `Dashboard.atalho.comercial` no Grupo → `/Comercial?periodo=mes&scopeType=grupo&group_id=…` (sem `empresa_id`); CPA trimestre e 3Z validam `data-drilldown-url` com período/empresa.
+- **Comercial 360 entrega parcial (Chrome montado):**
+  - `tests/mounted-cadastro-select-and-comercial360.test.js`: cenário 8/8 `entregaParcial3z` — `estadoOperacional=entrega_parcial`, Expedição `parcial`, badge + CTA → `/Expedicao`.
+- **Peel erros inline:** `tests/pedido-ui-policy.test.js` cobre `orcamento-action-error` / `orcamento-conversion-error` / `pedido-form-error` com toast preservado.
+- **Capturas:** `docs/evidence/dashboard-atalhos-chrome-mounted-20261205.png`, `docs/evidence/comercial360-entrega-parcial-chrome-20261205.png`.
+- **Dependência Nuvem/Codex:** HML real de conversão Orçamento→Pedido com 4xx/5xx HTTP (feedback já wired no frontend); agregados NF-e/Recebimentos; consolidação `DashboardCorporativo`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.122/3.122 PASS**, `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** HML integrada CPA/3Z após merge; cards `quickAccess` do Dashboard ainda usam `createPageUrl` sem query (atalhos da barra superior já ok) — alinhar só com peel/hash Dashboard se a Nuvem autorizar; consolidação visual azul-claro dos dashboards paralelos.
+
 ## 05/12/2026 — Recorte 12 PR #601: Comercial 360 entrega parcial + erros inline + atalhos Dashboard com período/contexto
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

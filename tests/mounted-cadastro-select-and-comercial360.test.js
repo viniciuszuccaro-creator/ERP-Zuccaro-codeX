@@ -818,11 +818,13 @@ test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (se
       );
       await tick(30);
 
-      const timeline = document.querySelector ? null : window.document.querySelector('[data-block="central360-timeline-fluxo"]');
+      const timeline = window.document.querySelector('[data-block="central360-timeline-fluxo"]');
       const fatBtn = window.document.querySelector('[data-timeline-stage="faturamento"]');
       const finBtn = window.document.querySelector('[data-timeline-stage="financeiro"]');
+      const expBtn = window.document.querySelector('[data-timeline-stage="expedicao"]');
       const proxBox = window.document.querySelector('[data-block="central360-proxima-acao"]');
       const proxBtn = window.document.querySelector('[data-action="central360-proxima-acao-btn"]');
+      const parcialBadge = window.document.querySelector('[data-state="entrega_parcial"]');
       const pendNode = window.document.querySelector('[data-testid="pendencia-parada"]');
       if (proxBtn) {
         proxBtn.click();
@@ -833,6 +835,8 @@ test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (se
         financeiroEstado: timeline?.getAttribute("data-financeiro-estado") || null,
         faturamentoStatus: fatBtn?.getAttribute("data-timeline-status") || null,
         faturamentoAllowed: fatBtn?.getAttribute("data-timeline-allowed") || null,
+        expedicaoStatus: expBtn?.getAttribute("data-timeline-status") || null,
+        expedicaoText: expBtn?.textContent || "",
         financeiroStatus: finBtn?.getAttribute("data-timeline-status") || null,
         financeiroStageEstado: finBtn?.getAttribute("data-financeiro-estado") || null,
         financeiroAllowed: finBtn?.getAttribute("data-timeline-allowed") || null,
@@ -840,6 +844,7 @@ test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (se
         financeiroText: finBtn?.textContent || "",
         proximaAcaoText: proxBox?.textContent || "",
         proximaAcaoTarget: proxBtn?.getAttribute("data-target-stage") || null,
+        entregaParcialBadge: Boolean(parcialBadge),
         pendenciaText: pendNode?.textContent || "",
         navCalls,
       };
@@ -951,6 +956,26 @@ test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (se
       results.erroSnapshot = await renderCase({
         document: { ...basePedido, nota_fiscal_id: "nfe-880", numero_nfe: "000880", parcelas: [{ numero_parcela: 1, valor: 100 }] },
         financeiroSnapshot: { status: "error", titulos: null, errorMessage: "Consulta de titulos indisponivel (503)" },
+      });
+
+      // 8) Entrega parcial oficial (3Z) — Expedição parcial + CTA Continuar Entrega Parcial
+      results.entregaParcial3z = await renderCase({
+        document: {
+          id: "ped-parcial-3z-mounted",
+          numero: "PED-3Z-PARCIAL",
+          status: "PRONTO_ENTREGA",
+          tipo_operacao: "ENTREGA",
+          condicao_pagamento_id: "cp-1",
+          cliente_local_id: "loc-1",
+          empresa_id: "emp-3z",
+          itens: [{ id: "it-1", requer_producao: false, descricao: "Chapa 3Z" }],
+          entrega_parcial: {
+            ativada: true,
+            quantidade_pedida: 10,
+            quantidade_entregue: 4,
+          },
+        },
+        empresaId: "emp-3z",
       });
 
       await fetch("/result", { method: "POST", body: JSON.stringify(results) });
@@ -1068,7 +1093,16 @@ test("Mounted Chrome: PedidoTimelineFluxo exibe estados oficiais financeiros (se
     assert.equal(res.erroSnapshot.financeiroStatus, "indisponivel");
     assert.match(res.erroSnapshot.pendenciaText, /Consulta de titulos indisponivel/i);
 
-    t.diagnostic("Mounted Chrome PedidoTimelineFluxo financial states passed (7/7 scenarios)");
+    // 8) Entrega parcial 3Z
+    assert.equal(res.entregaParcial3z.estadoOperacional, "entrega_parcial");
+    assert.equal(res.entregaParcial3z.expedicaoStatus, "parcial");
+    assert.match(res.entregaParcial3z.expedicaoText, /Entrega parcial/i);
+    assert.equal(res.entregaParcial3z.entregaParcialBadge, true);
+    assert.equal(res.entregaParcial3z.proximaAcaoTarget, "expedicao");
+    assert.match(res.entregaParcial3z.proximaAcaoText, /Continuar Entrega Parcial/i);
+    assert.match(res.entregaParcial3z.navCalls[0], /^\/Expedicao\?.*pedido_id=ped-parcial-3z-mounted/);
+
+    t.diagnostic("Mounted Chrome PedidoTimelineFluxo financial + entrega parcial states passed (8/8 scenarios)");
   } finally {
     clearTimeout(timer);
     if (child.pid && child.exitCode === null && child.signalCode === null) {

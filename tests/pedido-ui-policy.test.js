@@ -433,6 +433,18 @@ test('PedidoCanonicoPanel: salvar reabre detalhe com tabela_preco gravada (espel
   assert.match(panel, /clientLabel\(selected\.cliente_empresa_id\)/);
 });
 
+test('OrcamentosTab e PedidoCanonicoPanel: Alert inline de falha (gravação/conversão) sem apagar toast', async () => {
+  const orc = await readFile(new URL('../src/components/comercial/OrcamentosTab.jsx', import.meta.url), 'utf8');
+  const panel = await readFile(new URL('../src/components/comercial/PedidoCanonicoPanel.jsx', import.meta.url), 'utf8');
+  assert.match(orc, /const \[actionError, setActionError\] = useState\(null\)/);
+  assert.match(orc, /data-testid="orcamento-action-error"/);
+  assert.match(orc, /data-testid="orcamento-conversion-error"/);
+  assert.match(orc, /setActionError\(msg\);\s*toast\.error\(msg\)/s);
+  assert.match(panel, /const \[formError,setFormError\]=useState\(null\)/);
+  assert.match(panel, /data-testid="pedido-form-error"/);
+  assert.match(panel, /setFormError\(msg\);toast\.error\(msg\)/);
+});
+
 
 test('Pedido convertido mantém vínculo de orçamento no payload de edição e pedido direto não o inventa',()=>{
   for (const origin of ['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', null]) {

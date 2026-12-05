@@ -1,3 +1,14 @@
+## 05/12/2026 — Handoff PR #601: Recorte 13 (Chrome atalhos + parcial timeline + peel erros)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta (provas, sem nova tela):**
+  1. Dashboard montado: clique atalho Comercial no Grupo preserva período/contexto; CPA/3Z com `data-drilldown-url` período+empresa; seed localStorage para `entityGuard`.
+  2. Timeline montada: entrega parcial 3Z (8º cenário) com badge/CTA Expedição.
+  3. Peel fonte: Alert inline Orçamento/Pedido + toast.
+- **Capturas:** `docs/evidence/dashboard-atalhos-chrome-mounted-20261205.png`, `docs/evidence/comercial360-entrega-parcial-chrome-20261205.png`.
+- **Roteiro HML:** `/Dashboard` Grupo → Atalho Comercial (URL com periodo/group); CPA trimestre → inspecionar `data-drilldown-url`; `/Comercial` 3Z pedido parcial → timeline; falha save → Alert.
+- **Próximo:** HML 4xx/5xx real na conversão; alinhar `quickAccess` do Dashboard (exige peel/hash) após ok Nuvem; consolidação DashboardCorporativo.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 12 (entrega parcial 3Z + erros inline + atalhos Dashboard)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

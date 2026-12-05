@@ -107,8 +107,15 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
         async function run() {
           await wait(() => typeof window.__rerender === 'function', 'harness ready');
           const results = {};
+          const seedScopeStorage = ({ groupId, empresaId = null, scopeType = 'empresa' }) => {
+            window.localStorage.setItem('group_atual_id', groupId);
+            window.localStorage.setItem('contexto_atual', scopeType === 'grupo' ? 'grupo' : 'empresa');
+            if (empresaId) window.localStorage.setItem('empresa_atual_id', empresaId);
+            else window.localStorage.removeItem('empresa_atual_id');
+          };
 
           // 1) Grupo CPA Consolidado
+          seedScopeStorage({ groupId: 'grp-cpa', scopeType: 'grupo' });
           window.__rerender({
             contexto: 'grupo',
             grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
@@ -172,6 +179,34 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
               : [],
           };
 
+          const atalhosGrupo = rootEl.querySelector('[data-block="dashboard-acoes-rapidas"]');
+          const atalhoComercialGrupo = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]');
+          const atalhoRelatoriosGrupo = rootEl.querySelector('[data-action="Dashboard.atalho.relatorios"]');
+          results.atalhosGrupo = {
+            present: Boolean(atalhosGrupo),
+            comercialUrl: atalhoComercialGrupo?.getAttribute('data-drilldown-url') || '',
+            relatoriosUrl: atalhoRelatoriosGrupo?.getAttribute('data-drilldown-url') || '',
+            keys: atalhosGrupo
+              ? Array.from(atalhosGrupo.querySelectorAll('[data-action^="Dashboard.atalho."]')).map((el) => el.getAttribute('data-action'))
+              : [],
+          };
+
+          // Prova de navegação real do atalho (ainda em /Dashboard) preservando período/contexto do Grupo
+          await wait(() => {
+            const btn = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]');
+            return Boolean(btn) && !btn.disabled && /scopeType=grupo/.test(btn.getAttribute('data-drilldown-url') || '');
+          }, 'atalho comercial Grupo habilitado');
+          rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]').click();
+          await wait(
+            () => String(window.__lastLocation || '').startsWith('/Comercial?')
+              && String(window.__lastLocation || '').includes('periodo=mes')
+              && String(window.__lastLocation || '').includes('scopeType=grupo')
+              && String(window.__lastLocation || '').includes('group_id=grp-cpa')
+              && !String(window.__lastLocation || '').includes('empresa_id='),
+            'atalho comercial Grupo navega com período/contexto',
+          );
+          results.atalhosGrupo.comercialLocation = window.__lastLocation;
+
           // Clique de drill-down deve navegar para /Relatorios com filtros iguais
           stripFatGrupo.click();
           await wait(() => String(window.__lastLocation || '').startsWith('/Relatorios?'), 'drilldown navigation');
@@ -179,6 +214,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
 
           // 2) Troca de contexto para Empresa CPA + preservação de período na ida ao Relatório e volta ao Dashboard
           window.localStorage.setItem('dashboard_periodo', 'trimestre');
+          seedScopeStorage({ groupId: 'grp-cpa', empresaId: 'emp-cpa', scopeType: 'empresa' });
           const cpaScenario = {
             contexto: 'empresa',
             grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
@@ -215,16 +251,33 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             return b && b.getAttribute('data-scope-type') === 'empresa' && b.textContent.includes('CPA Matriz');
           }, 'volta dashboard preserva filtros');
 
+          await wait(() => {
+            const btn = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]');
+            const fin = rootEl.querySelector('[data-action="Dashboard.atalho.financeiro"]');
+            const url = btn?.getAttribute('data-drilldown-url') || '';
+            const finUrl = fin?.getAttribute('data-drilldown-url') || '';
+            return Boolean(btn) && !btn.disabled
+              && /periodo=trimestre/.test(url)
+              && /empresa_id=emp-cpa/.test(url)
+              && /periodo=trimestre/.test(finUrl)
+              && /empresa_id=emp-cpa/.test(finUrl);
+          }, 'atalhos CPA prontos com trimestre');
+          const atalhoComercialUrlCpa = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]')?.getAttribute('data-drilldown-url') || '';
+          const atalhoFinanceiroUrlCpa = rootEl.querySelector('[data-action="Dashboard.atalho.financeiro"]')?.getAttribute('data-drilldown-url') || '';
+
           results.cpa = {
             bannerScope: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.getAttribute('data-scope-type'),
             drillDown: cpaDrillDownBefore,
             reportLocation: cpaReportLocation,
             preservedDrillDownAfterReturn: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-drilldown-url') || '',
             preservedPeriodBadge: rootEl.querySelector('[data-dashboard-period-range]')?.getAttribute('data-dashboard-period-range') || '',
+            atalhoComercialUrl: atalhoComercialUrlCpa,
+            atalhoFinanceiroUrl: atalhoFinanceiroUrlCpa,
           };
           window.localStorage.setItem('dashboard_periodo', 'mes');
 
           // 3) Troca de contexto para Empresa 3Z com zero confirmado em vendas e clientes
+          seedScopeStorage({ groupId: 'grp-cpa', empresaId: 'emp-3z', scopeType: 'empresa' });
           window.__rerender({
             contexto: 'empresa',
             grupoAtual: { id: 'grp-cpa', nome_do_grupo: 'Grupo CPA Sintetico' },
@@ -247,11 +300,15 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             return b && b.textContent.includes('3Z Filial') && c && c.getAttribute('data-indicator-state') === 'zero_confirmado';
           }, 'empresa 3Z zero confirmado');
 
+          const atalhoComercial3z = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]');
+          const atalhoCadastros3z = rootEl.querySelector('[data-action="Dashboard.atalho.cadastros"]');
           results.empresa3z = {
             bannerText: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.textContent || '',
             faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
             clientesState: rootEl.querySelector('[data-kpi-key="clientes_canonico"]')?.getAttribute('data-indicator-state'),
             drillDown: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-drilldown-url'),
+            atalhoComercialUrl: atalhoComercial3z?.getAttribute('data-drilldown-url') || '',
+            atalhoCadastrosUrl: atalhoCadastros3z?.getAttribute('data-drilldown-url') || '',
           };
 
           // 4) Perfil restrito (sem permissão Comercial/Financeiro)
@@ -931,6 +988,24 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.grupo.faturamentoDrillDown, /scopeType=grupo/);
     assert.match(res.drillDownLocation, /^\/Relatorios\?.*tab=vendas.*group_id=grp-cpa/);
 
+    // Atalhos do Dashboard no Grupo preservam período/contexto (sem empresa_id)
+    assert.equal(res.atalhosGrupo.present, true);
+    assert.match(res.atalhosGrupo.comercialUrl, /^\/Comercial\?/);
+    assert.match(res.atalhosGrupo.comercialUrl, /origem=dashboard/);
+    assert.match(res.atalhosGrupo.comercialUrl, /periodo=mes/);
+    assert.match(res.atalhosGrupo.comercialUrl, /scopeType=grupo/);
+    assert.match(res.atalhosGrupo.comercialUrl, /group_id=grp-cpa/);
+    assert.doesNotMatch(res.atalhosGrupo.comercialUrl, /empresa_id=/);
+    assert.match(res.atalhosGrupo.relatoriosUrl, /^\/Relatorios\?/);
+    assert.match(res.atalhosGrupo.relatoriosUrl, /periodo=mes/);
+    assert.ok(res.atalhosGrupo.keys.includes("Dashboard.atalho.comercial"));
+    assert.ok(res.atalhosGrupo.keys.includes("Dashboard.atalho.relatorios"));
+    assert.match(res.atalhosGrupo.comercialLocation, /^\/Comercial\?/);
+    assert.match(res.atalhosGrupo.comercialLocation, /periodo=mes/);
+    assert.match(res.atalhosGrupo.comercialLocation, /scopeType=grupo/);
+    assert.match(res.atalhosGrupo.comercialLocation, /group_id=grp-cpa/);
+    assert.doesNotMatch(res.atalhosGrupo.comercialLocation, /empresa_id=/);
+
     // Troca para Empresa CPA + ida a /Relatorios e volta preservando periodo=trimestre e contexto
     assert.equal(res.cpa.bannerScope, "empresa");
     assert.match(res.cpa.drillDown, /empresa_id=emp-cpa/);
@@ -938,12 +1013,22 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.cpa.reportLocation, /^\/Relatorios\?.*periodo=trimestre.*empresa_id=emp-cpa/);
     assert.match(res.cpa.preservedDrillDownAfterReturn, /periodo=trimestre/);
     assert.match(res.cpa.preservedDrillDownAfterReturn, /empresa_id=emp-cpa/);
+    assert.match(res.cpa.atalhoComercialUrl, /^\/Comercial\?/);
+    assert.match(res.cpa.atalhoComercialUrl, /periodo=trimestre/);
+    assert.match(res.cpa.atalhoComercialUrl, /empresa_id=emp-cpa/);
+    assert.match(res.cpa.atalhoFinanceiroUrl, /^\/Financeiro\?/);
+    assert.match(res.cpa.atalhoFinanceiroUrl, /periodo=trimestre/);
+    assert.match(res.cpa.atalhoFinanceiroUrl, /empresa_id=emp-cpa/);
 
     // Troca para Empresa 3Z + zero confirmado
     assert.match(res.empresa3z.bannerText, /3Z Filial/);
     assert.equal(res.empresa3z.faturamentoState, "zero_confirmado");
     assert.equal(res.empresa3z.clientesState, "zero_confirmado");
     assert.match(res.empresa3z.drillDown, /empresa_id=emp-3z/);
+    assert.match(res.empresa3z.atalhoComercialUrl, /empresa_id=emp-3z/);
+    assert.match(res.empresa3z.atalhoComercialUrl, /periodo=mes/);
+    assert.match(res.empresa3z.atalhoCadastrosUrl, /^\/Cadastros\?/);
+    assert.match(res.empresa3z.atalhoCadastrosUrl, /empresa_id=emp-3z/);
 
     // Perfil restrito
     assert.equal(res.restrito.faturamentoState, "sem_acesso");
