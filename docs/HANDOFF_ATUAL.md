@@ -1,3 +1,8 @@
+## Transferências — fonte de auditoria para a ponte de chaves (05/12/2026)
+
+- HD Externo: em leitura estática de `TRANSEST.EXE` (`35419747`), a rotina de inclusão consulta `TransferenciaEstoqueEmpresas.NrLancamento` e referencia o evento `TransferenciaEstoqueInclusão` em `TID_AUDITORIA.dbo.AuditoriaSistema`. A rotina de saída também referencia `MovimentacaoEstoque.Sequencia` separadamente; não assumir que sequência de movimento, lançamento e `NUMEROTI` são iguais.
+- Catálogo `467419ff`: auditoria dispõe de `EMPRESA`, `NUMEROLANCAMENTO`, `NOMETABELA`, `SEQUENCIA1/2/3`, data e tipo. Busca dirigida sem export dessas linhas. Próximo, HD Externo: consulta READ ONLY no leitor da cópia isolada de Auditoria, começando pelo evento de inclusão e cruzando EXETPS/EMP03 por identificador comprovado, material, quantidade e datas. Se a auditoria não trouxer identificador comum, manter as quatro pendências. Zero aptos, sem escrita.
+
 ## Transferências — chave de Empresa confirmada no relatório SCI (05/12/2026)
 
 - HD Externo, base `1c721994`: SQL embutido no `TRANSEST.EXE` (`35419747`) confirma `ESTOQUEORIGEM = Empresas.CODIGOEMPRESA` e `ESTOQUEDESTINO = Empresas.CODIGOEMPRESA`, com cabeçalho por `NRLANCAMENTO`. A prova é da regra do relatório EXETPS, não de vínculo para os quatro eventos EMP03. Reusar o mapa por documento dos códigos 1 e 3 para CPA e 2 para 3Z somente após validar a correspondência do evento; não atribuir 4/5.

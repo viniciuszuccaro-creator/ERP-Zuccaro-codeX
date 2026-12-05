@@ -1,3 +1,7 @@
+## Transferências — trilha de auditoria identificada (05/12/2026)
+
+- SCI referencia o evento de inclusão em `AuditoriaSistema`, com campos candidatos a ligar Empresa e lançamento. Falta consultar linhas reais na cópia isolada. Não equiparar lançamento, sequência e `NUMEROTI`. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Transferências — mapeamento de Empresa na EXETPS (05/12/2026)
 
 - O relatório do SCI liga origem e destino do cabeçalho EXETPS a `Empresas.CODIGOEMPRESA`. Falta provar a ponte com `NUMEROTI` dos quatro eventos EMP03. Zero aptos, sem carga. [Recibo](docs/HANDOFF_ATUAL.md).
