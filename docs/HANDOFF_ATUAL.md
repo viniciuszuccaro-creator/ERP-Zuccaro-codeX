@@ -4,6 +4,11 @@
 - Clone `erp-acb0e13b-clientes-clone.tar.gz`, SHA-256 `86e2687277c414db1324dffeef88565d580136be23106139741a4da5ea358542`. API e web no mesmo SHA, modo `UNPUBLISHED_VALIDATION`, marcador de leitura de Fornecedores, 2.241 arquivos conferidos pelo manifesto. Aguardando CI da composição e recibo no D:.
 - HD Externo: no clone, confirmar hash e SHA servido. Validar a abertura com login em Grupo CPA, CPA e 3Z. Para endereço, escolher em canal privado a amostra com finalidade cadastral comprovada, conferir detalhe e aba Endereços, salvar complemento sintético e reler em nova sessão. O export fiscal continua em fila própria; não atribuir finalidade cadastral por dedução.
 
+## Endereço cadastral — edição preservada na reexecução do importador (05/12/2026)
+
+- Nuvem, [PR #643](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/643), `a109e10f`: 8/8 em PostgreSQL 16 descartável. Endereço sintético `000042` com finalidade CADASTRAL importado, complemento editado pelo serviço oficial e confirmado em nova transação. A reexecução recusou sobrescrever a edição, preservou código literal, procedência e finalidade, e o local de entrega permaneceu intacto. O commit acrescenta apenas a prova de teste ao código já empacotado em `acb0e13b`.
+- HD Externo: selecionar amostra com finalidade cadastral comprovada no canal privado. Conferir o vínculo origem–mestre–local e a pré-imagem, testar a edição no clone autenticado e registrar o resultado sanitizado. O export fiscal descrito abaixo permanece separado.
+
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
 - HD Externo, base `65166919`: revisão `6b4d863c` da PR #641 conferida (`git diff --check` sem erros). Tarefa atribuída, em leitura: retomar pelo recibo, conferir o próximo passo e não ampliar autorizações. Reaproveitados os seis objetos já cobertos; nenhuma transferência ou operação em HML.
