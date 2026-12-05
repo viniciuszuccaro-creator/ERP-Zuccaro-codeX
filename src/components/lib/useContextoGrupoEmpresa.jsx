@@ -31,17 +31,22 @@ export function useContextoGrupoEmpresa() {
     if (isHttpBackendMode) {
       const session = await refreshErpHttpSessionFromServer({});
       if (!session?.token) return null;
-      await ensureHttpTenantLocalMirror({
-        token: session.token,
-        actorId: session.actorId,
-        groupId: session.groupId,
-        empresaId: session.empresaId,
-        groupName: session.groupName,
-        empresas: session.empresas,
-        permissoes: session.permissoes || {},
-        perfilAcessoId: `http_perfil_${session.actorId}`,
-        perfilNome: session.fullName || session.email,
-      });
+      try {
+        await ensureHttpTenantLocalMirror({
+          token: session.token,
+          actorId: session.actorId,
+          groupId: session.groupId,
+          empresaId: session.empresaId,
+          groupName: session.groupName,
+          empresas: session.empresas,
+          permissoes: session.permissoes || {},
+          perfilAcessoId: `http_perfil_${session.actorId}`,
+          perfilNome: session.fullName || session.email,
+        });
+      } catch {
+        // O espelho atende ao modo local. O contexto HTTP vem da sessão validada.
+        console.warn("Não foi possível atualizar o espelho local do contexto HTTP.");
+      }
       return buildHttpSessionUser(session);
     }
     if (isRemoteApiKeyMode) return localApiUser;
