@@ -571,7 +571,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
                   className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 cursor-pointer"
                   onClick={() => togglePedido(pedido.id)}
                 >
-                  <Checkbox checked={pedidosSelecionadosIds.includes(pedido.id)} onCheckedChange={() => togglePedido(pedido.id)} />
+                  <Checkbox checked={pedidosSelecionadosIds.includes(pedido.id)} onCheckedChange={() => togglePedido(pedido.id)} aria-label="# -" />
                   <div className="flex-1">
                     <p className="font-semibold text-sm">#{sanitizeText(pedido.numero_pedido)} - {sanitizeText(pedido.cliente_nome)}</p>
                     <p className="text-xs text-slate-600">

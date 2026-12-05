@@ -364,7 +364,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
                     data-permission="Cadastros.Produto.importar"
                     data-action="Cadastros.Produto.importar-xml.selecionar-item"
                     data-context-required="group-or-company"
-                  />
+                    aria-label={item.descricao} />
 
                   <div className="flex-1">
                     <div className="flex items-start justify-between">

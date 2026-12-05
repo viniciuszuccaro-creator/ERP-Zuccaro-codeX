@@ -204,7 +204,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                             setTiposSelecionados(tiposSelecionados.filter(t => t !== tipo));
                           }
                         }}
-                      />
+                        aria-label="Gateway Ativo" />
                       <label className="text-sm">{tipo}</label>
                     </div>
                   ))}

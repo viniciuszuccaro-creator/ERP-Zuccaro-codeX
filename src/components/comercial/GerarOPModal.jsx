@@ -490,6 +490,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                         checked={item.selecionado}
                         onCheckedChange={() => toggleItem(index)}
                         className="mt-1"
+                        aria-label={`Selecionar ${item.tipo_peca || 'item'} ${item.identificador || index + 1}`}
                       />
                       
                       <div className="flex-1">

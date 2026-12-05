@@ -363,7 +363,11 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               <Input type="date" value={dataDe} onChange={(e) => setDataDe(e.target.value)} className="h-8" data-testid="roteirizacao-data-de" aria-label="Data entrega de" />
               <Input type="date" value={dataAte} onChange={(e) => setDataAte(e.target.value)} className="h-8" data-testid="roteirizacao-data-ate" aria-label="Data entrega até" />
               <label className="flex items-center gap-2 text-xs text-slate-700" data-testid="roteirizacao-so-futuras">
-                <Checkbox checked={soFuturas} onCheckedChange={(checked) => setSoFuturas(checked === true)} />
+                <Checkbox
+                  checked={soFuturas}
+                  onCheckedChange={(checked) => setSoFuturas(checked === true)}
+                  aria-label="Só entregas futuras"
+                />
                 Só entregas futuras
               </label>
             </div>

@@ -512,6 +512,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   <Checkbox
                     checked={soFuturasRomaneio}
                     onCheckedChange={(checked) => setSoFuturasRomaneio(checked === true)}
+                    aria-label="Só entregas futuras"
                   />
                   Só entregas futuras
                 </label>
@@ -551,7 +552,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                           data-permission="Expedicao.Romaneios.criar"
                           data-context-required="true"
                           onCheckedChange={() => toggleEntrega(entrega.id)}
-                        />
+                          aria-label={`Selecionar ${entrega.id}`} />
                       </TableCell>
                       <TableCell className="font-medium">{entrega.numero_pedido || '-'}</TableCell>
                       <TableCell>{entrega.cliente_nome}</TableCell>

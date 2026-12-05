@@ -470,7 +470,7 @@ export default function CentralPerfisAcesso() {
                                           const IconeAcao = acao.icone;
                                           return (
                                             <label key={acao.id} className={`flex items-center gap-1 cursor-pointer px-2 py-1 rounded border text-xs transition-all ${marcado ? 'bg-blue-100 border-blue-300 text-blue-700 font-semibold' : 'bg-white border-slate-200 hover:bg-slate-50'}`}>
-                                              <Checkbox checked={marcado} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`} data-sensitive="true" onCheckedChange={() => togglePermissao(modId, secId, acao.id)} />
+                                              <Checkbox checked={marcado} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`} data-sensitive="true" onCheckedChange={() => togglePermissao(modId, secId, acao.id)} aria-label={acao.nome} />
                                               <IconeAcao className="w-3 h-3" />
                                               {acao.nome}
                                             </label>

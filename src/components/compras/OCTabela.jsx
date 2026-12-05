@@ -52,7 +52,7 @@ export default function OCTabela({
               <Checkbox
                 checked={selectedOCs.includes(oc.id)}
                 onCheckedChange={() => onToggleOC(oc.id)}
-              />
+                aria-label={`Selecionar ${oc.id}`} />
             </TableCell>
             <TableCell className="font-medium">{oc.numero_oc}</TableCell>
             <TableCell>{oc.fornecedor_nome}</TableCell>

@@ -259,7 +259,7 @@ export default function ConciliacaoEmLote() {
                         onClick={() => toggleSelecao(item.id)}
                       >
                         <div className="flex items-center gap-3">
-                          <Checkbox checked={selecionados.includes(item.id)} />
+                          <Checkbox checked={selecionados.includes(item.id)} aria-label={item.descricao} />
                           <div className="flex-1">
                             <p className="font-semibold text-slate-900">{item.descricao}</p>
                             <div className="flex items-center gap-3 text-sm text-slate-600">

@@ -204,7 +204,7 @@ export default function LiquidarReceberPagar() {
                       checked={selecionados.includes(conta.id)}
                       onCheckedChange={() => toggleSelecao(conta.id, tipo)}
                       disabled={bloqueado}
-                    />
+                      aria-label={`Selecionar ${conta.id}`} />
                   </TableCell>
                   <TableCell className="font-medium">{sanitizeText(isReceber ? conta.cliente : conta.fornecedor) || "-"}</TableCell>
                   <TableCell className="max-w-xs truncate">{sanitizeText(conta.descricao)}</TableCell>

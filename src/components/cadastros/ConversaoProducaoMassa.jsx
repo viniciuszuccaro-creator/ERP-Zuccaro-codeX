@@ -352,7 +352,7 @@ Retorne apenas os índices (0, 1, 2...) dos produtos que DEVEM ir para produçã
                           disabled={!contextoValido || !podeEditarProduto || processando}
                           data-permission="Cadastros.Produto.editar"
                           data-action="selecionar-produto-conversao-producao"
-                        />
+                          aria-label={produto.descricao} />
                         
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-1">

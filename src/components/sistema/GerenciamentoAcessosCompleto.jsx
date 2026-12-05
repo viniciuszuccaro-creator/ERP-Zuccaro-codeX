@@ -1671,7 +1671,7 @@ Forneça recomendações práticas de segurança.`,
                                               <Checkbox
                                                 checked={marcado}
                                                 onCheckedChange={() => togglePermissao(moduloId, secaoId, acao.id)}
-                                              />
+                                                aria-label={acao.nome} />
                                               <IconeAcao className="w-3.5 h-3.5" />
                                               <span className="text-sm">{acao.nome}</span>
                                             </label>

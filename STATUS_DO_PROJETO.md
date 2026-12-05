@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 67 PR #601: cobertura total Checkbox aria-label
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** fecha Checkboxes restantes (lotes financeiro, OC, entregas, Gerar OP, RBAC empresas/ações, filtro só futuras). Cobertura Checkbox sem nome → 0 (exceto primitivo ui).
+- **Provas:** `tests/checkbox-full-coverage-a11y-r67.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 66 PR #601: Checkbox DataTable / anexos / import XML
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

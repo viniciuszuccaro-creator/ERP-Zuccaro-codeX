@@ -230,6 +230,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-action={`RBAC.Usuario.empresa.${empresa.id}`}
       data-context-required="group-or-company"
       data-sensitive="true"
+      aria-label={empresa.nome_fantasia || empresa.razao_social || `Empresa ${empresa.id}`}
       />
       <div className="flex-1">
       <p className="font-medium text-sm">{empresa.nome_fantasia || empresa.razao_social}</p>

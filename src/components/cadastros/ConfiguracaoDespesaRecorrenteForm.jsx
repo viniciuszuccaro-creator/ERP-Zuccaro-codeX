@@ -609,7 +609,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                               });
                             }
                           }}
-                        />
+                          aria-label={empresa.nome_fantasia} />
                         <span className="flex-1 text-sm">{empresa.nome_fantasia}</span>
                         {rateio && (
                           <Input

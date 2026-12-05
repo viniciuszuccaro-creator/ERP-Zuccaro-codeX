@@ -205,7 +205,7 @@ export default function LiquidacaoEmLote({ onClose }) {
                 onClick={() => toggleSelecao(conta.id)}
               >
                 <div className="flex items-center gap-3">
-                  <Checkbox checked={selecionados.includes(conta.id)} />
+                  <Checkbox checked={selecionados.includes(conta.id)} aria-label={conta.descricao} />
                   <div className="flex-1">
                     <p className="font-semibold text-slate-900">{conta.descricao}</p>
                     <div className="flex items-center gap-3 text-sm text-slate-600">

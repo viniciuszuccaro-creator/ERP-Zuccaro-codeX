@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 67 (Checkbox cobertura total)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Checkboxes restantes nomeados; cobertura total no frontend não reservado.
+- **Roteiro HML curto:** Gerar OP selecionar peça; vincular empresa usuário; filtro só futuras; OC tabela.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 66 (Checkbox DataTable/XML)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

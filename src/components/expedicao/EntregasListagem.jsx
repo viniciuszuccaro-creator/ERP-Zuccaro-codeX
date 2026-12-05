@@ -373,6 +373,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                   checked={soFuturas}
                   onCheckedChange={(checked) => setSoFuturas(checked === true)}
                   data-action="Expedicao.entrega.filtro-futuras"
+                  aria-label="Só entregas futuras"
                 />
                 Só entregas futuras
               </label>
@@ -514,7 +515,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
 
                 return (
                   <TableRow key={entrega.id}>
-                    <TableCell><Checkbox /></TableCell>
+                    <TableCell><Checkbox aria-label={`Selecionar ${entrega.id}`} /></TableCell>
                     <TableCell className="font-medium text-sm">{entrega.numero_pedido || '-'}</TableCell>
                     <TableCell>
                       {cliente ? (
