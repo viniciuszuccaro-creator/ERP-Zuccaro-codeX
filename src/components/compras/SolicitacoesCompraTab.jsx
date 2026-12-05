@@ -149,7 +149,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
       toast({ title: "✅ Solicitação criada!" });
     },
     onError: (error) => {
-      toast({ title: "Solicitacao não criada", description: error?.message || "Erro ao criar solicitacao.", variant: "destructive" });
+      toast({ title: "Solicitação não criada", description: error?.message || "Erro ao criar solicitacao.", variant: "destructive" });
     },
   });
 

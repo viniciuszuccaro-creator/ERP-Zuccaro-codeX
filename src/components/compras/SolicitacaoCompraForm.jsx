@@ -124,7 +124,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
         dados: { produto_id: data?.produto_id, produto_descricao: data?.produto_descricao }
       });
       toast({
-        title: "Solicitacao bloqueada",
+        title: "Solicitação bloqueada",
         description: !contextoValido ? "Selecione grupo e empresa antes de criar." : "Sem permissao para criar solicitacao de compra.",
         variant: "destructive"
       });

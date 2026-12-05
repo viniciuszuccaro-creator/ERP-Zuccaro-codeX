@@ -58,7 +58,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
       return;
     }
     if (formData.autoriza_emissao_producao && !podeAutorizarProducao) {
-      toast({ title: "Sem permissão para autorizar emissão em producao.", variant: "destructive" });
+      toast({ title: "Sem permissão para autorizar emissão em produção.", variant: "destructive" });
       return;
     }
 
@@ -80,7 +80,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           ? await updateInContext('ConfiguracaoNFe', existentes[0].id, { ...existentes[0], ...payload })
           : await createInContext('ConfiguracaoNFe', payload);
 
-      toast({ title: "Configuracao NF-e salva!" });
+      toast({ title: "Configuração NF-e salva!" });
     } catch (error) {
       toast({ title: "Erro ao salvar NF-e", description: String(error?.message || error), variant: "destructive" });
     } finally {

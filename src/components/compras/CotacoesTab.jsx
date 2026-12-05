@@ -114,12 +114,12 @@ export default function CotacoesTab({ windowMode = false }) {
       setDialogOpen(false);
       resetForm();
       toast({
-        title: "Cotacao criada",
-        description: "Cotacao criada e enviada aos fornecedores"
+        title: "Cotação criada",
+        description: "Cotação criada e enviada aos fornecedores"
       });
     },
     onError: (error) => {
-      toast({ title: "Cotacao não criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
+      toast({ title: "Cotação não criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
     },
   });
 

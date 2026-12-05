@@ -96,7 +96,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
     },
     onError: (error) => {
       toast({
-        title: "Solicitacao não criada",
+        title: "Solicitação não criada",
         description: error?.message || "Erro ao criar solicitacao de compra.",
         variant: "destructive"
       });

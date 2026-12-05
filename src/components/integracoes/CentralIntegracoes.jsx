@@ -154,7 +154,7 @@ export default function CentralIntegracoes() {
     } catch (error) {
       console.warn("[CentralIntegracoes] Falha ao salvar toggle:", error);
       await auditarIntegracao({ acao: "Erro ao salvar", descricao: "Falha ao persistir estado da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo } });
-      toast({ title: "Erro ao salvar integracao", variant: "destructive" });
+      toast({ title: "Erro ao salvar integração", variant: "destructive" });
     } finally {
       setSalvandoKey(null);
     }
@@ -197,12 +197,12 @@ export default function CentralIntegracoes() {
           groupId: grupoAtivoId || null,
           scope,
         },
-        integracao.win || { title: "Configuracao", width: 1000, height: 700 }
+        integracao.win || { title: "Configuração", width: 1000, height: 700 }
       );
     } else {
       toast({
-        title: "Configuracao indisponível",
-        description: "Esta integracao ainda não possui tela de configuração.",
+        title: "Configuração indisponível",
+        description: "Esta integração ainda não possui tela de configuração.",
       });
     }
   };
@@ -217,7 +217,7 @@ export default function CentralIntegracoes() {
       descricao: "Emissao e validacao de NF-e",
       key: "integracao_nfe",
       cmp: ConfiguracaoNFeForm,
-      win: { title: "Configuracao NF-e", width: 1100, height: 700 },
+      win: { title: "Configuração NF-e", width: 1100, height: 700 },
     },
     {
       nome: "Boletos & Pagamentos",
@@ -228,7 +228,7 @@ export default function CentralIntegracoes() {
       descricao: "Geracao de boletos e links de pagamento",
       key: "integracao_boletos",
       cmp: ConfiguracaoBoletosForm,
-      win: { title: "Configuracao de Boletos", width: 1000, height: 700 },
+      win: { title: "Configuração de Boletos", width: 1000, height: 700 },
     },
     {
       nome: "WhatsApp Business",
@@ -239,7 +239,7 @@ export default function CentralIntegracoes() {
       descricao: "Chatbot e notificacoes automaticas",
       key: "integracao_whatsapp",
       cmp: ConfiguracaoWhatsAppForm,
-      win: { title: "Configuracao WhatsApp Business", width: 900, height: 680 },
+      win: { title: "Configuração WhatsApp Business", width: 900, height: 680 },
     },
     {
       nome: "Marketplaces",
@@ -250,7 +250,7 @@ export default function CentralIntegracoes() {
       descricao: "Mercado Livre, Shopee, Amazon",
       key: "integracao_marketplaces",
       cmp: SincronizacaoMarketplaces,
-      win: { title: "Sincronizacao de Marketplaces", width: 1200, height: 720 },
+      win: { title: "Sincronização de Marketplaces", width: 1200, height: 720 },
     },
     {
       nome: "Bancos (Open Banking)",

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 82 (toasts/attrs pt-BR restantes)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Toasts de cotação/solicitação/separação/configuração; aria backup; placeholders produção.
+- **Roteiro HML curto:** Cotação criada; Separação IA; Config NF-e; Central Integrações; backup produção.
+- **Próximo:** HML; icon buttons sem nome acessível; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 81 (labels/aria/title pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

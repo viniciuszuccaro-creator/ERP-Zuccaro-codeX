@@ -115,7 +115,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
     const dataFormatada = dataEntrega.toISOString().split("T")[0];
 
     setFormData(prev => ({ ...prev, data_prevista_entrega: dataFormatada }));
-    toast.success(`Data sugerida: ${diasProducao} dias de producao + ${diasFrete} dias de frete`);
+    toast.success(`Data sugerida: ${diasProdução} dias de produção + ${diasFrete} dias de frete`);
   };
 
   return (

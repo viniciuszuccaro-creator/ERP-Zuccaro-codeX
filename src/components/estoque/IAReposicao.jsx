@@ -132,7 +132,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['solicitacoes-compra'] });
-      toast({ title: 'Solicitacao de compra gerada.' });
+      toast({ title: 'Solicitação de compra gerada.' });
     },
     onError: (error) => {
       toast({ title: 'Não gerou solicitação', description: String(error?.message || error), variant: 'destructive' });

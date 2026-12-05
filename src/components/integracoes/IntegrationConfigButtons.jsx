@@ -84,7 +84,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
       } catch (error) {
         console.warn('[StatusIntegracoes] Falha ao salvar configuracao:', error);
         await onAudit({ acao: 'Erro ao salvar configuracao', integracao: integracao.id, sucesso: false });
-        toast({ title: 'Erro ao salvar integracao.', variant: 'destructive' });
+        toast({ title: 'Erro ao salvar integração.', variant: 'destructive' });
       }
     };
 

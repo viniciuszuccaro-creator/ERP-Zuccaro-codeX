@@ -169,7 +169,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
       console.error('Falha ao sincronizar marketplace:', error);
       await auditarMarketplace('Erro Sincronizar Marketplace', 'Falha ao sincronizar marketplace.', { tipo_erro: error?.name || 'Error', mensagem: error?.message });
       toast({
-        title: 'Sincronizacao bloqueada',
+        title: 'Sincronização bloqueada',
         description: error?.message || 'Nao foi possivel concluir a sincronizacao.',
         variant: 'destructive'
       });

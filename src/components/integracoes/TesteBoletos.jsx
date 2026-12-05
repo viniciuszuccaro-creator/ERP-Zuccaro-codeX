@@ -124,7 +124,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
       setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de boleto e PIX.' });
       await auditarTeste("Erro Teste Boleto PIX", "Falha no teste simulado de boleto e PIX.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste), tipo_erro: error?.name || 'Error' });
       toast({
-        title: "Erro na geracao de teste",
+        title: "Erro na geração de teste",
         description: "Não foi possível concluir o teste de boleto e PIX.",
         variant: "destructive"
       });

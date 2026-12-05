@@ -321,7 +321,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
           toast({ title: 'Pedido fechado com sucesso!' });
         }
       },
-      { title: `Automacao - Pedido ${pedido.numero_pedido}`, width: 1200, height: 700 }
+      { title: `Automação - Pedido ${pedido.numero_pedido}`, width: 1200, height: 700 }
     );
   };
 

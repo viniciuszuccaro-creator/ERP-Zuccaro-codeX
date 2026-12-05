@@ -345,7 +345,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
           </Button>
           
           <Button
-            onClick={() => abrirPainelLogistica(MapaRoteirizacaoIA, { title: 'Roteirizacao Inteligente', width: 1000, height: 700 }, "PedidoEntrega.roteirizacao_abrir", canRoute, true)}
+            onClick={() => abrirPainelLogistica(MapaRoteirizacaoIA, { title: 'Roteirização Inteligente', width: 1000, height: 700 }, "PedidoEntrega.roteirizacao_abrir", canRoute, true)}
             className="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700"
           >
             <Route className="w-4 h-4 mr-2" />

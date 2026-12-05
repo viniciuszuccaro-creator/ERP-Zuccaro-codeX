@@ -354,13 +354,13 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 <div key={campo} className="flex items-center justify-between">
                   <div>
                     <Label className="text-base">{campo.replace(/_/g, ' ')}</Label>
-                    <p className="text-sm text-slate-600">Obrigatorio para virada de producao</p>
+                    <p className="text-sm text-slate-600">Obrigatório para virada de produção</p>
                   </div>
                   <Switch
                     data-action={`Backup.virada.${campo}`}
                     checked={formData[campo] === true}
                     onCheckedChange={(checked) => setFormData({ ...formData, [campo]: checked })}
-                    aria-label="Obrigatorio para virada de producao" />
+                    aria-label="Obrigatório para virada de produção" />
                 </div>
               ))}
 

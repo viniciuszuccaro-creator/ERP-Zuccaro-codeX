@@ -309,7 +309,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       disabled={controlesDesabilitados}
       onChange={(e) => setRestricaoLista("departamentos_permitidos", e.target.value)}
       className="mt-1"
-      placeholder="Comercial, Financeiro, Producao"
+      placeholder="Comercial, Financeiro, Produção"
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.setoresPermitidos"
       data-context-required="group-or-company"

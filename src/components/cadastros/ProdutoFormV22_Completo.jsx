@@ -505,7 +505,7 @@ Caso contrário, sugira:
 
   const gerarImagemIA = async () => {
     if (isHttpBackendMode) {
-      toast.error('Geracao de imagem indisponivel ate a ativacao do Storage do ERP');
+      toast.error('Geração de imagem indisponivel ate a ativacao do Storage do ERP');
       return;
     }
     if (!formData.descricao) {

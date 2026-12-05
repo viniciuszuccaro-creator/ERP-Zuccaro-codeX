@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 82 PR #601: toasts/attrs pt-BR restantes
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação pt-BR em toasts title/description e attrs restantes (~21 arquivos: compras, expedição, integrações, financeiro, sistema).
+- **Provas:** `tests/toast-labels-ptbr-r82.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; icon buttons sem aria-label (lote); consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 81 PR #601: labels/aria/title pt-BR
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

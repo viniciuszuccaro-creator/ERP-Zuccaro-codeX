@@ -301,7 +301,7 @@ export default function SincronizacaoMarketplacesAtiva() {
 
       queryClient.invalidateQueries({ queryKey: ['pedidos-externos-pendentes'] });
       toast({
-        title: 'Sincronizacao local concluída',
+        title: 'Sincronização local concluída',
         description: `${criados} pedido(s) simulados nos canais ativos (nao importaveis ate API real).`
       });
     } catch (error) {

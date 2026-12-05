@@ -439,7 +439,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       queryClient.invalidateQueries({ queryKey: ["pedido-separacao-ia"] });
       queryClient.invalidateQueries({ queryKey: ["pedido"] });
       queryClient.invalidateQueries({ queryKey: ["separacoes"] });
-      toast({ title: "Separacao concluída", description: `${separacao.itens_separados.length} itens separados` });
+      toast({ title: "Separação concluída", description: `${separacao.itens_separados.length} itens separados` });
       onClose?.();
     },
     onError: (error) => {
@@ -481,7 +481,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         sucesso: false,
         dadosNovos: { codigo, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
       });
-      toast({ title: "Operacao bloqueada", description: "Selecione contexto válido e confirme permissão.", variant: "destructive" });
+      toast({ title: "Operação bloqueada", description: "Selecione contexto válido e confirme permissão.", variant: "destructive" });
       return;
     }
 

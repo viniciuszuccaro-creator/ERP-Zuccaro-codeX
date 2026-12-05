@@ -434,7 +434,7 @@ export default function SeparacaoConferencia({
       assertSeparacaoChecklist(checklist);
     } catch (policyError) {
       toast({
-        title: "Validacao de separação",
+        title: "Validação de separação",
         description: String(policyError?.message || policyError),
         variant: "destructive"
       });
