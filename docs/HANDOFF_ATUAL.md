@@ -1,3 +1,9 @@
+## Clientes — clone combinado de abertura e endereço cadastral (05/12/2026)
+
+- Nuvem: compôs a #640 (`98985bc2`) e a #643 (`e7d3e025`) sobre `b41d710e`, sem conflitos, na branch `codex/clientes-clone-composicao-20261205`, SHA `acb0e13b`. Os 47 testes locais passaram, incluindo sessão, abertura no Chrome, consulta cadastral montada e preservação dos contratos anteriores.
+- Clone `erp-acb0e13b-clientes-clone.tar.gz`, SHA-256 `86e2687277c414db1324dffeef88565d580136be23106139741a4da5ea358542`. API e web no mesmo SHA, modo `UNPUBLISHED_VALIDATION`, marcador de leitura de Fornecedores, 2.241 arquivos conferidos pelo manifesto. Aguardando CI da composição e recibo no D:.
+- HD Externo: no clone, confirmar hash e SHA servido. Validar a abertura com login em Grupo CPA, CPA e 3Z. Para endereço, escolher em canal privado a amostra com finalidade cadastral comprovada, conferir detalhe e aba Endereços, salvar complemento sintético e reler em nova sessão. O export fiscal continua em fila própria; não atribuir finalidade cadastral por dedução.
+
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
 - HD Externo, base `65166919`: revisão `6b4d863c` da PR #641 conferida (`git diff --check` sem erros). Tarefa atribuída, em leitura: retomar pelo recibo, conferir o próximo passo e não ampliar autorizações. Reaproveitados os seis objetos já cobertos; nenhuma transferência ou operação em HML.
