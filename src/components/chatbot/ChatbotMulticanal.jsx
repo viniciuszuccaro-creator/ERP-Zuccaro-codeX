@@ -221,6 +221,7 @@ export default function ChatbotMulticanal() {
                       onCheckedChange={(checked) => {
                         toggleCanalMutation.mutate({ canalId: canal.id, ativo: checked });
                       }}
+                      aria-label={`Ativar canal ${canal.nome}`}
                     />
                   </div>
                 </CardHeader>

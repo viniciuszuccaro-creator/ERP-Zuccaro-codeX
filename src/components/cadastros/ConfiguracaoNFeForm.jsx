@@ -200,6 +200,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                   setFormData({ ...formData, emitir_automatico: val });
                 }}
                 disabled={!contextoValido || salvando}
+                aria-label="Emitir Automaticamente após Faturamento"
               />
             </div>
 

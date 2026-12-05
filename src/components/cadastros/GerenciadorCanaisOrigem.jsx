@@ -420,6 +420,7 @@ export default function GerenciadorCanaisOrigem({ windowMode = false }) {
                         }}
                         disabled={toggleAtivo.isPending || !podeEditar}
                         data-permission="Cadastros.ParametroOrigemPedido.editar"
+                        aria-label={`Canal ${param.nome}`}
                       />
                     </div>
                   </div>

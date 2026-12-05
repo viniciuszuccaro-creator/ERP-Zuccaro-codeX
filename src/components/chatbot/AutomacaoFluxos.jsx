@@ -103,6 +103,7 @@ export default function AutomacaoFluxos({ canalConfig }) {
                   novas[idx].ativo = checked;
                   setAutomacoes(novas);
                 }}
+                aria-label={auto.nome || 'Automação'}
               />
             </div>
           </div>

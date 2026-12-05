@@ -154,6 +154,7 @@ export default function NotificacoesCanal({ canalConfig }) {
                     data-permission="Sistema.Integracoes.editar"
                     data-context-required="group-or-company"
                     onCheckedChange={() => toggleTipo(tipo.id)}
+                    aria-label={tipo.label}
                   />
                 </div>
               );

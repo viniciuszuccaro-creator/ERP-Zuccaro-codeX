@@ -220,6 +220,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, usar_ia_matching: checked })}
+              aria-label="Usar IA para matching"
             />
           </div>
 

@@ -299,6 +299,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                           onCheckedChange={() => toggleRegra(regra.id)}
                           disabled={!contextoValido || !podeEditarNotificacoes}
                           data-action={`Notificacoes.${regra.id}.ativo`}
+                          aria-label={regra.nome}
                         />
                         <div>
                           <p className="font-semibold text-slate-900">{regra.nome}</p>

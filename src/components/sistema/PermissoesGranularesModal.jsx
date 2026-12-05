@@ -149,6 +149,7 @@ export default function PermissoesGranularesModal({ open, onOpenChange, perfil, 
                               checked={permissoesGranulares?.[modulo]?.[funcId]?.[permId] || false}
                               onCheckedChange={() => togglePermissao(modulo, funcId, permId)}
                               disabled={disabled}
+                              aria-label={label}
                             />
                           </div>
                         ))}

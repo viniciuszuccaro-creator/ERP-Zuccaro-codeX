@@ -275,6 +275,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.restricao.proprios"
       data-sensitive="true"
+      aria-label="Visualizar apenas próprios registros"
       />
       </div>
 

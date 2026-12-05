@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 65 PR #601: Switches dinâmicos nomeados (cobertura total)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** aria-label dinâmico nos Switches restantes (WhatsApp eventos, multicanal, automações, marketplaces, RBAC granular, prefs categorias/prioridades, canais origem, NF-e automático). Cobertura Switch sem nome → 0 (exceto primitivo ui).
+- **Provas:** `tests/switch-dynamic-aria-r65.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 64 PR #601: Switch Label-depois / descrição lateral
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

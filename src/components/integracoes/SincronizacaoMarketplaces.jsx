@@ -303,6 +303,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
                         data-action="Integracoes.Marketplaces.alterarStatus"
                         data-permission={`Sistema.Integracoes.${operacao}`}
                         data-context-required="company"
+                        aria-label={`Marketplace ${mp.nome}`}
                       />
                       <Label className="text-sm">
                         {ativo ? 'Ativo' : 'Inativo'}

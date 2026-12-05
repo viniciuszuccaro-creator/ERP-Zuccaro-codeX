@@ -357,6 +357,7 @@ export default function ConfiguracoesUsuario() {
                               updateNotificationPref('canais.push', checked);
                             }}
                             disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                            aria-label="Push Desktop"
                           />
                         </div>
                       </div>
@@ -396,6 +397,7 @@ export default function ConfiguracoesUsuario() {
                               checked={preferencesForm.preferencias_notificacoes.categorias[cat.key]}
                               onCheckedChange={(checked) => updateNotificationPref(`categorias.${cat.key}`, checked)}
                               disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                              aria-label={cat.label}
                             />
                           </div>
                         ))}
@@ -427,6 +429,7 @@ export default function ConfiguracoesUsuario() {
                               checked={preferencesForm.preferencias_notificacoes.prioridades[prio.key]}
                               onCheckedChange={(checked) => updateNotificationPref(`prioridades.${prio.key}`, checked)}
                               disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                              aria-label={`Prioridade ${prio.label}`}
                             />
                           </div>
                         ))}
