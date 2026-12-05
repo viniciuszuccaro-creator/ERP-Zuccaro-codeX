@@ -73,6 +73,11 @@ const STAGE_STYLE = {
     badge: 'bg-sky-600 text-white border-sky-600',
     label: 'Etapa atual',
   },
+  parcial: {
+    card: 'border-amber-300 bg-amber-50/80 text-amber-950 ring-1 ring-amber-200',
+    badge: 'bg-amber-500 text-white border-amber-500',
+    label: 'Entrega parcial',
+  },
   pendente: {
     card: 'border-slate-200 bg-white text-slate-700',
     badge: 'bg-slate-100 text-slate-600 border-slate-200',
@@ -200,7 +205,7 @@ export default function PedidoTimelineFluxo({
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="text-slate-600">
             Parado em: <strong className="text-slate-900">{etapaAtual?.label || '—'}</strong>
-            {etapaAtual?.badgeLabel && etapaAtual?.key === 'financeiro' ? (
+            {etapaAtual?.badgeLabel && (etapaAtual?.key === 'financeiro' || etapaAtual?.key === 'expedicao') ? (
               <span className="text-slate-700 font-medium"> ({etapaAtual.badgeLabel})</span>
             ) : null}
             {etapaAtual?.hint ? <span className="text-slate-500"> · {etapaAtual.hint}</span> : null}
@@ -208,6 +213,10 @@ export default function PedidoTimelineFluxo({
           {pendencia ? (
             <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="pendencia_parametrizacao">
               Pendência de parametrização: {pendencia}
+            </Badge>
+          ) : estadoOperacional === 'entrega_parcial' ? (
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="entrega_parcial">
+              Entrega parcial em curso
             </Badge>
           ) : estadoOperacional === 'concluido' ? (
             <Badge variant="outline" className="text-[10px] border-emerald-300 bg-emerald-50 text-emerald-800" data-state="concluido">

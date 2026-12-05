@@ -101,6 +101,20 @@ export function buildDashboardViewModel(/** @type {any} */ {
       }),
     );
 
+  /** Atalhos de módulo preservando período + escopo multiempresa (mesma origem dos drill-downs). */
+  const moduleShortcutUrl = (path, kpi) =>
+    buildKpiDrillDownUrl(
+      path,
+      buildKpiDrillDownParams({
+        kpi,
+        periodo: periodoRange.periodo,
+        groupId,
+        empresaId: scopeType === "grupo" ? null : empresaId,
+        scopeType,
+        referenceDate,
+      }),
+    );
+
   const p = {
     comercial: Boolean(permissions.canSeeComercial),
     financeiro: Boolean(permissions.canSeeFinanceiro),
@@ -368,6 +382,16 @@ export function buildDashboardViewModel(/** @type {any} */ {
     relatoriosGeral: reportUrl("vendas", "resumo_periodo"),
   };
 
+  const shortcutUrls = {
+    comercial: moduleShortcutUrl("/Comercial", "atalho_comercial"),
+    financeiro: moduleShortcutUrl("/Financeiro", "atalho_financeiro"),
+    estoque: moduleShortcutUrl("/Estoque", "atalho_estoque"),
+    expedicao: moduleShortcutUrl("/Expedicao", "atalho_expedicao"),
+    producao: moduleShortcutUrl("/Producao", "atalho_producao"),
+    cadastros: moduleShortcutUrl("/Cadastros", "atalho_cadastros"),
+    relatorios: drillDownUrls.relatoriosGeral,
+  };
+
   const stripItems = [
     {
       key: "vendas_periodo",
@@ -560,6 +584,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
     states,
     failedSources,
     drillDownUrls,
+    shortcutUrls,
     stripItems,
     financialSeparation,
     effectiveValues: {

@@ -8,6 +8,7 @@ import {
   matchesCentralCodeOrNameSearch,
   matchesCentralPeriodFilter,
   readCentralListState,
+  resolvePedidoEntregaParcial,
   resolvePedidoFluxoSummary,
   resolveTituloModalidade,
   resolveTituloRowSummary,
@@ -797,5 +798,59 @@ test("Financeiro na Comercial 360: modalidade oficial e estados distintos (bolet
   }).stages.find((s) => s.key === "financeiro");
   assert.equal(cartaoStage.financeiroEstado, "titulo_aberto");
   assert.equal(cartaoStage.badgeLabel, "Cartão em aberto");
+});
+
+test("centralVendas360Flow: entrega_parcial oficial marca Expedição parcial e próxima ação Continuar Entrega Parcial", () => {
+  const semEvidencia = resolvePedidoEntregaParcial({
+    id: "ped-plain",
+    status: "PRONTO_ENTREGA",
+  });
+  assert.equal(semEvidencia, null);
+
+  const parcial = resolvePedidoEntregaParcial({
+    id: "ped-parcial",
+    status: "PRONTO_ENTREGA",
+    entrega_parcial: {
+      ativada: true,
+      quantidade_pedida: 10,
+      quantidade_entregue: 4,
+    },
+  });
+  assert.equal(parcial?.ativada, true);
+  assert.equal(parcial?.concluida, false);
+  assert.equal(parcial?.quantidade_pendente, 6);
+
+  const resumo = resolvePedidoFluxoSummary({
+    document: {
+      id: "ped-parcial-3z",
+      numero_pedido: "PED-3Z-PARCIAL",
+      status: "PRONTO_ENTREGA",
+      group_id: "grp-cpa",
+      empresa_id: "emp-3z",
+      tipo_operacao: "ENTREGA",
+      condicao_pagamento_id: "cp-1",
+      cliente_local_id: "loc-1",
+      itens: [{ id: "i1", requer_producao: false }],
+      entrega_parcial: {
+        ativada: true,
+        quantidade_pedida: 10,
+        quantidade_entregue: 4,
+      },
+    },
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-3z",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+
+  const expedicao = resumo.stages.find((s) => s.key === "expedicao");
+  assert.equal(expedicao.status, "parcial");
+  assert.equal(expedicao.badgeLabel, "Entrega parcial");
+  assert.match(expedicao.hint, /Entrega parcial em curso/i);
+  assert.equal(resumo.estadoOperacional, "entrega_parcial");
+  assert.equal(resumo.proximaAcao?.stageKey, "expedicao");
+  assert.equal(resumo.proximaAcao?.label, "Continuar Entrega Parcial na Expedição");
+  assert.match(resumo.proximaAcao?.href || "", /\/Expedicao\?.*pedido_id=ped-parcial-3z/);
 });
 

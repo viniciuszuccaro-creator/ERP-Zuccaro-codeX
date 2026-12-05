@@ -1,3 +1,15 @@
+## 05/12/2026 — Handoff PR #601: Recorte 12 (entrega parcial 3Z + erros inline + atalhos Dashboard)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Comercial 360: `resolvePedidoEntregaParcial` + etapa Expedição `parcial` / `estadoOperacional=entrega_parcial` / CTA Continuar Entrega Parcial (só com evidência oficial).
+  2. `PedidoTimelineFluxo`: estilo/badge `parcial`.
+  3. Erros inline: Orçamento (`orcamento-action-error` / `orcamento-conversion-error`) e Pedido (`pedido-form-error`) sem perder rascunho.
+  4. Dashboard: `shortcutUrls` no view-model propagados aos atalhos com `periodo` + `group_id`/`empresa_id` + `scopeType` + `origem=dashboard`.
+- **Roteiro HML curto:** `/Comercial` 3Z pedido com entrega parcial → badge/CTA; falha save/convert → Alert inline; `/Dashboard` mudar período → atalho Comercial/Relatórios leva query do período/contexto.
+- **Capturas:** `docs/evidence/comercial360-entrega-parcial-3z-20261205.png`, `docs/evidence/dashboard-atalhos-periodo-contexto-20261205.png`.
+- **Próximo:** prova Chrome montada dos atalhos; HML real de conversão com 4xx/5xx; consolidação DashboardCorporativo após Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 11 (Bugbot + elegibilidade cliente 3Z + inventário Base44)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

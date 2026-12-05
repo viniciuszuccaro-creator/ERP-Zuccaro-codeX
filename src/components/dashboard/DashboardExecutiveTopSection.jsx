@@ -233,6 +233,7 @@ export default function DashboardExecutiveTopSection({
         canSeeCadastros={canSeeCadastros}
         canSeeRelatorios={canSeeRelatorios}
         relatoriosUrl={viewModel?.drillDownUrls?.relatoriosGeral || ""}
+        shortcutUrls={viewModel?.shortcutUrls || null}
         onNavigate={onNavigate}
       />
     </div>

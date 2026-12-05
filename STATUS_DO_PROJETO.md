@@ -1,3 +1,22 @@
+## 05/12/2026 — Recorte 12 PR #601: Comercial 360 entrega parcial + erros inline + atalhos Dashboard com período/contexto
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Comercial 360 — entrega parcial (contrato oficial, sem inventar):**
+  - `centralVendas360Flow.js`: `resolvePedidoEntregaParcial` lê `entrega_parcial` / status parcial; etapa Expedição usa `status: 'parcial'`; `estadoOperacional: 'entrega_parcial'`; próxima ação `Continuar Entrega Parcial na Expedição`.
+  - `PedidoTimelineFluxo.jsx`: estilo `parcial`, badge `Entrega parcial em curso`, badgeLabel na Expedição.
+- **Feedback inline de erro (gravação/conversão):**
+  - `OrcamentosTab.jsx`: `actionError` + `Alert` `data-testid="orcamento-action-error"` / `orcamento-conversion-error` (toast mantido).
+  - `PedidoCanonicoPanel.jsx`: `formError` + `Alert` `data-testid="pedido-form-error"` (form preservado em falha/conflito de intenção).
+- **Dashboard — atalhos com período + contexto:**
+  - `dashboardViewModel.js`: `shortcutUrls` via `buildKpiDrillDownParams` (origem=dashboard, periodo, group_id/empresa_id, scopeType).
+  - `DashboardAcoesRapidas.jsx` + `DashboardExecutiveTopSection.jsx`: consomem `shortcutUrls`; `data-drilldown-url` nos botões.
+- **Testes:** `tests/comercial-360-flow.test.js` (entrega parcial 3Z), `tests/dashboard-overhaul-contracts.test.js` (shortcutUrls Grupo/Empresa), `tests/pedido-ui-policy.test.js` (peel pós-sucesso com `setFormError`).
+- **Capturas sintéticas:** `docs/evidence/comercial360-entrega-parcial-3z-20261205.png`, `docs/evidence/dashboard-atalhos-periodo-contexto-20261205.png`.
+- **Roteiro HML curto:** `/Comercial` na 3Z abrir pedido com `entrega_parcial` → timeline `parcial` + Continuar Entrega Parcial; forçar falha de gravar/converter e ver Alert inline; `/Dashboard` período mês/trimestre → atalho Comercial/Financeiro/Relatórios com query `periodo`+`group_id`/`empresa_id`.
+- **Dependências Nuvem/Codex (inalteradas):** agregados NF-e/Recebimentos no Dashboard; evidência oficial `entrega_parcial` na Expedição/Pedido HTTP; consolidação `DashboardCorporativo`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.121/3.121 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros; 2 warnings pré-existentes fora do lote), `npm run typecheck` PASS, `npm run build` PASS (12.57s), `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** prova Chrome montada de atalho Dashboard→módulo com período preservado; HML de conversão Orçamento→Pedido com erro 4xx/5xx real; consolidação visual azul-claro dos dashboards após decisão da Nuvem.
+
 ## 05/12/2026 — Recorte 11 PR #601: Bugbot (Dashboard/Cadastros/Fornecedor) + elegibilidade cliente Comercial 360 + inventário Base44 v22
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex.

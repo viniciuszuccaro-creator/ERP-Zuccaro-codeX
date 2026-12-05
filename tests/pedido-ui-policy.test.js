@@ -416,8 +416,13 @@ test('PedidoCanonicoPanel: salvar reabre detalhe com tabela_preco gravada (espel
   const saveLine = panel.split('\n').find((value) => value.includes('const save=async'));
   assert.ok(saveLine);
   // Pós-sucesso: fecha form, abre detalhe com o gravado e carrega histórico no mesmo ticket.
-  assert.match(saveLine, /setSelected\(saved\);setDirty\(false\);setFormOpen\(false\);setEditing\(null\);setDetailOpen\(true\)/);
+  // setFormError(null) limpa o alerta inline de falha anterior sem alterar o fluxo de reabertura.
+  assert.match(
+    saveLine,
+    /setSelected\(saved\);setDirty\(false\);(?:setFormError\(null\);)?setFormOpen\(false\);setEditing\(null\);setDetailOpen\(true\)/,
+  );
   assert.match(saveLine, /if\(saved\?\.id\)await loadHistory\(saved\.id,ticket\)/);
+  assert.match(panel, /data-testid="pedido-form-error"/);
   assert.match(panel, /pedido-detalhe-tabela-preco/);
   assert.match(panel, /tabelaLabel/);
   assert.match(panel, /condicaoLabel/);

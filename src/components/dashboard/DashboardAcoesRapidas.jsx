@@ -14,6 +14,8 @@ import { createPageUrl } from "@/utils";
 /**
  * DashboardAcoesRapidas — barra compacta de atalhos úteis (referência erp-integra-novo),
  * preservando rotas existentes e respeitando RBAC + contexto ativo.
+ * Quando `shortcutUrls` traz URLs com período/contexto (view-model), usa-as;
+ * senão cai no createPageUrl do módulo (fail-safe visual).
  */
 export default function DashboardAcoesRapidas({
   hasContextoAtivo = false,
@@ -25,8 +27,10 @@ export default function DashboardAcoesRapidas({
   canSeeCadastros = false,
   canSeeRelatorios = false,
   relatoriosUrl = "",
+  shortcutUrls = null,
   onNavigate,
 }) {
+  const urls = shortcutUrls && typeof shortcutUrls === "object" ? shortcutUrls : {};
   const shortcuts = [
     {
       key: "comercial",
@@ -34,7 +38,7 @@ export default function DashboardAcoesRapidas({
       icon: ShoppingCart,
       allowed: canSeeComercial,
       permission: "Comercial.visualizar",
-      url: createPageUrl("Comercial"),
+      url: urls.comercial || createPageUrl("Comercial"),
       accent: "text-blue-700 border-blue-200 hover:bg-blue-50",
     },
     {
@@ -43,7 +47,7 @@ export default function DashboardAcoesRapidas({
       icon: DollarSign,
       allowed: canSeeFinanceiro,
       permission: "Financeiro.visualizar",
-      url: createPageUrl("Financeiro"),
+      url: urls.financeiro || createPageUrl("Financeiro"),
       accent: "text-emerald-700 border-emerald-200 hover:bg-emerald-50",
     },
     {
@@ -52,7 +56,7 @@ export default function DashboardAcoesRapidas({
       icon: Package,
       allowed: canSeeEstoque,
       permission: "Estoque.visualizar",
-      url: createPageUrl("Estoque"),
+      url: urls.estoque || createPageUrl("Estoque"),
       accent: "text-amber-800 border-amber-200 hover:bg-amber-50",
     },
     {
@@ -61,7 +65,7 @@ export default function DashboardAcoesRapidas({
       icon: Truck,
       allowed: canSeeExpedicao,
       permission: "Expedicao.visualizar",
-      url: createPageUrl("Expedicao"),
+      url: urls.expedicao || createPageUrl("Expedicao"),
       accent: "text-sky-700 border-sky-200 hover:bg-sky-50",
     },
     {
@@ -70,7 +74,7 @@ export default function DashboardAcoesRapidas({
       icon: Factory,
       allowed: canSeeProducao,
       permission: "Producao.visualizar",
-      url: createPageUrl("Producao"),
+      url: urls.producao || createPageUrl("Producao"),
       accent: "text-purple-700 border-purple-200 hover:bg-purple-50",
     },
     {
@@ -79,7 +83,7 @@ export default function DashboardAcoesRapidas({
       icon: Database,
       allowed: canSeeCadastros,
       permission: "Cadastros.visualizar",
-      url: createPageUrl("Cadastros"),
+      url: urls.cadastros || createPageUrl("Cadastros"),
       accent: "text-slate-700 border-slate-200 hover:bg-slate-50",
     },
     {
@@ -88,7 +92,7 @@ export default function DashboardAcoesRapidas({
       icon: FileBarChart,
       allowed: canSeeRelatorios,
       permission: "Relatorios.visualizar",
-      url: relatoriosUrl || createPageUrl("Relatorios"),
+      url: urls.relatorios || relatoriosUrl || createPageUrl("Relatorios"),
       accent: "text-indigo-700 border-indigo-200 hover:bg-indigo-50",
     },
   ].filter((item) => item.allowed);
@@ -114,6 +118,7 @@ export default function DashboardAcoesRapidas({
           data-action={`Dashboard.atalho.${key}`}
           data-permission={permission}
           data-context-required="true"
+          data-drilldown-url={url}
         >
           <Icon className="w-3.5 h-3.5 mr-1.5 shrink-0" aria-hidden />
           {label}

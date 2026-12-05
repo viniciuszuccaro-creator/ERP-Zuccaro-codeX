@@ -733,6 +733,46 @@ const resolvePedidoProducaoState = (document, status) => {
 };
 
 /**
+ * Lê evidência oficial de entrega parcial no Pedido (contrato Expedição).
+ * Aceita `entrega_parcial` no próprio documento ou na primeira entrega vinculada.
+ * Não inventa parcialidade a partir de status genéricos sem evidência.
+ */
+export function resolvePedidoEntregaParcial(document = null) {
+  if (!document || typeof document !== 'object') return null;
+  const fromEntregas = Array.isArray(document.entregas)
+    ? document.entregas.find((row) => row && typeof row === 'object' && (
+      row.entrega_parcial
+      || /parcial/i.test(String(row.status || ''))
+    ))
+    : null;
+  const source = fromEntregas || document;
+  const parcialObj = source.entrega_parcial && typeof source.entrega_parcial === 'object'
+    ? source.entrega_parcial
+    : null;
+  const statusText = String(source.status || document.status_entrega || document.situacao_entrega || '');
+  const statusParcial = /parcial/i.test(statusText);
+  const ativada = Boolean(parcialObj?.ativada) || statusParcial;
+  if (!ativada && !parcialObj) return null;
+
+  const pedida = Number(parcialObj?.quantidade_pedida || source.quantidade_total || source.volumes || 0);
+  const entregue = Number(parcialObj?.quantidade_entregue || 0);
+  const pedidaSafe = Number.isFinite(pedida) && pedida > 0 ? pedida : null;
+  const entregueSafe = Number.isFinite(entregue) && entregue > 0 ? entregue : 0;
+  const pendente = pedidaSafe != null ? Math.max(0, pedidaSafe - entregueSafe) : null;
+  const concluida = pedidaSafe != null && pendente === 0 && entregueSafe > 0;
+  if (!ativada && !(entregueSafe > 0)) return null;
+
+  return {
+    ativada: true,
+    concluida,
+    quantidade_pedida: pedidaSafe,
+    quantidade_entregue: entregueSafe,
+    quantidade_pendente: pendente,
+    status_text: statusText || null,
+  };
+}
+
+/**
  * Monta a linha do tempo oficial de 8 etapas ligando:
  * Orçamento -> Pedido -> Aprovação -> Estoque -> Produção -> Expedição -> Faturamento -> Financeiro.
  * Respeita RBAC (fail-closed), regra multiempresa (NF-e somente em escopo de empresa)
@@ -876,15 +916,44 @@ export function buildPedidoFluxoTimeline({
           ? 'Itens com corte/dobra ou fabricação (OP oficial)'
           : 'Revenda (sem OP) — segue direto para Expedição/Faturamento',
     },
-    {
-      key: 'expedicao',
-      label: isRetirada ? 'Retirada' : 'Expedição',
-      moduleLabel: 'Expedição',
-      status: isOrcamento ? 'pendente' : stageStatus(4, rank >= 5),
-      allowed: hasContext && permExpedicao,
-      href: buildOfficialStageHref('/Expedicao', baseCtx),
-      hint: isRetirada ? 'Retirada no balcão/pátio' : 'Romaneio e entrega oficial',
-    },
+    (() => {
+      const entregaParcial = !isOrcamento && !isCancelado && !isRetirada
+        ? resolvePedidoEntregaParcial(document)
+        : null;
+      const baseExpedicaoStatus = isOrcamento ? 'pendente' : stageStatus(4, rank >= 5);
+      const parcialAtiva = Boolean(entregaParcial?.ativada && !entregaParcial?.concluida);
+      let expedicaoStatus = baseExpedicaoStatus;
+      if (parcialAtiva) {
+        // Parcial em curso mantém Expedição como etapa atual (mesmo após PRONTO_ENTREGA).
+        expedicaoStatus = 'parcial';
+      } else if (entregaParcial?.concluida && baseExpedicaoStatus === 'atual') {
+        expedicaoStatus = 'concluido';
+      }
+      const qtyHint = entregaParcial
+        ? [
+          entregaParcial.quantidade_entregue != null ? `${entregaParcial.quantidade_entregue} entregue` : null,
+          entregaParcial.quantidade_pendente != null ? `${entregaParcial.quantidade_pendente} pendente` : null,
+          entregaParcial.quantidade_pedida != null ? `de ${entregaParcial.quantidade_pedida}` : null,
+        ].filter(Boolean).join(' · ')
+        : null;
+      return {
+        key: 'expedicao',
+        label: isRetirada ? 'Retirada' : 'Expedição',
+        moduleLabel: 'Expedição',
+        status: expedicaoStatus,
+        badgeLabel: parcialAtiva ? 'Entrega parcial' : undefined,
+        entregaParcial: entregaParcial || undefined,
+        allowed: hasContext && permExpedicao,
+        href: buildOfficialStageHref('/Expedicao', baseCtx),
+        hint: isRetirada
+          ? 'Retirada no balcão/pátio'
+          : parcialAtiva
+            ? `Entrega parcial em curso${qtyHint ? ` (${qtyHint})` : ''} — continuar na Expedição da empresa`
+            : entregaParcial?.concluida
+              ? `Entrega concluída${qtyHint ? ` (${qtyHint})` : ''}`
+              : 'Romaneio e entrega oficial',
+      };
+    })(),
     {
       key: 'faturamento',
       label: 'Faturamento (NF-e)',
@@ -912,6 +981,9 @@ export function buildPedidoFluxoTimeline({
 
 const resolveProximaAcaoLabel = (stage) => {
   if (!stage) return null;
+  if (stage.key === 'expedicao' && stage.status === 'parcial') {
+    return 'Continuar Entrega Parcial na Expedição';
+  }
   if (stage.key === 'financeiro') {
     switch (stage.financeiroEstado) {
       case 'parcela_planejada':
@@ -971,7 +1043,7 @@ export function resolvePedidoFluxoSummary({
     pendenciasParametrizacao.push('Local operacional de entrega pendente');
   }
 
-  const isActiveStageStatus = (st) => st === 'atual' || st === 'indisponivel' || st === 'estornado';
+  const isActiveStageStatus = (st) => st === 'atual' || st === 'parcial' || st === 'indisponivel' || st === 'estornado';
 
   const etapaAtual = stages.find((s) => isActiveStageStatus(s.status))
     || (isCancelado ? stages.find((s) => s.status === 'cancelado') : null)
@@ -996,6 +1068,8 @@ export function resolvePedidoFluxoSummary({
     estadoOperacional = 'concluido';
   } else if (nextCandidate && !nextCandidate.allowed) {
     estadoOperacional = 'acesso_negado';
+  } else if (etapaAtual?.status === 'parcial') {
+    estadoOperacional = 'entrega_parcial';
   } else if (etapaAtual?.status === 'estornado') {
     estadoOperacional = 'estornado';
   } else if (etapaAtual?.status === 'indisponivel') {

@@ -206,6 +206,14 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.match(vmGrupo.drillDownUrls.inadimplencia, /tab=financeiro/);
   assert.match(vmGrupo.drillDownUrls.inadimplencia, /kpi=inadimplencia/);
   assert.doesNotMatch(vmGrupo.drillDownUrls.inadimplencia, /status=Atrasado/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /^\/Comercial\?/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /periodo=mes/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /scopeType=grupo/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /group_id=grp-cpa/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /origem=dashboard/);
+  assert.doesNotMatch(vmGrupo.shortcutUrls.comercial, /empresa_id=/);
+  assert.match(vmGrupo.shortcutUrls.relatorios, /^\/Relatorios\?/);
+  assert.equal(vmGrupo.shortcutUrls.relatorios, vmGrupo.drillDownUrls.relatoriosGeral);
 
   const vmRestrito = buildDashboardViewModel({
     hasContextoAtivo: true,
@@ -223,6 +231,10 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.equal(vmRestrito.states.fluxoCaixa.state, "sem_acesso");
   assert.equal(vmRestrito.states.produtosCount.state, "zero_confirmado");
   assert.match(vmRestrito.drillDownUrls.estoque, /empresa_id=emp-3z/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /^\/Financeiro\?/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /empresa_id=emp-3z/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /periodo=mes/);
+  assert.match(vmRestrito.shortcutUrls.cadastros, /empresa_id=emp-3z/);
 
   const vmErro = buildDashboardViewModel({
     hasContextoAtivo: true,
