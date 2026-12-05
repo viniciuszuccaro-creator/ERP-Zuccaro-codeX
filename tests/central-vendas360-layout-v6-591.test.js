@@ -67,6 +67,7 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
   let periodo = '30d';
   let responsavel = 'vendedor-cpa';
   let situacao = 'PRODUCAO';
+  let reviewDoc = 'doc-cpa';
   let epoch = 3;
   const scope = {
     selectionEpochRef: { current: 3 },
@@ -79,6 +80,7 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
     setPeriodoFilter: (v) => { periodo = v; },
     setResponsavelFilter: (v) => { responsavel = v; },
     setSituacaoId: (v) => { situacao = v; },
+    setReviewDocumentId: (v) => { reviewDoc = v; },
   };
   const run = runInNewContext(`() => {${effect[1]}}`, scope);
   run();
@@ -88,6 +90,7 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
   assert.equal(periodo, 'todos');
   assert.equal(responsavel, '');
   assert.equal(situacao, CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+  assert.equal(reviewDoc, null, 'troca de contexto cancela Revisar documento pendente');
   assert.equal(epoch, 4);
   assert.equal(scope.selectionEpochRef.current, 4);
 
