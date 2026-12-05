@@ -1,3 +1,8 @@
+## Comercial — orçamento direto e rollback conferidos no PostgreSQL (05/12/2026)
+
+- HD Externo, base `7a14f599`: checkout limpo `77403099`, banco `erp_test` novo na VM do HD, PostgreSQL 16 exclusivamente em loopback. Migrações e seed sintética iguais às do CI. `runtime08c-orcamento-postgres-e2e.test.ts`: 2/2, zero falhas/ignorados, 17,7 s; log privado `e9cb61d76d0ad22b92a8f6aa5628467d0222c6f0344c4f21c2127eb298c3052d`. PostgreSQL do ensaio encerrado.
+- Criar, reabrir, listar, editar e cancelar passaram com isolamento por Empresa. Falha artificial de auditoria reverteu criação, edição, cancelamento e avanço da sequência. É teste de serviço/repositório no SHA, não prova de POST autenticado do formulário em pacote publicado. Próximo: aceite do pacote exato no clone. Nenhuma mudança na HML ou no operacional.
+
 ## Comercial — conversão HTTP autenticada com PostgreSQL no SHA 77403099 (05/12/2026)
 
 - HD Externo, base `c5a21131`: cenário oficial focado de `runtime40-crm-postgres-e2e.test.ts`, checkout limpo `77403099`, PostgreSQL sintético na VM do HD e conexões separadas de Auth e dados com papéis restritos. 1/1, zero falhas ou ignorados, 155 s. Log privado SHA-256 `2bb7057083a7c2fbbc766fd710da7d452ec386153b6a92765bf837cc15d6fb20`. Cluster de teste encerrado.

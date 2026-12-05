@@ -1,3 +1,7 @@
+## Comercial — orçamento direto validado no PostgreSQL (05/12/2026)
+
+- `77403099`, 2/2 no PostgreSQL sintético: CRUD de orçamento, isolamento por Empresa e rollback de auditoria e sequência. Aceite do formulário autenticado no pacote exato continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Comercial — conversão autenticada verificada (05/12/2026)
 
 - `77403099`: 1/1 no cenário R40 HTTP com Bearer sintético, PostgreSQL real de ensaio, conexões restritas, replay e recusas por escopo. Aceite do tar e do formulário com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
