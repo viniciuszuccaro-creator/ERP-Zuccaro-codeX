@@ -1,3 +1,8 @@
+## Baixas históricas — contraprova SQL da PR #626 (05/12/2026)
+
+- Nuvem, checkout `7b7e850c`: PostgreSQL 16 descartável e tabela vazia sintética. Os scripts versionados recusaram destino divergente, abriram a janela limitada no destino conferido e fecharam duas vezes após o papel ficar NOLOGIN, sem permissões de carga ou política residual. Rollback confirmado e contêiner encerrado.
+- SHA-256 dos modelos: destino `4719820a3b74c81923a2a8795468e89fcc7c08ee7e22896269d2a14490b`, abertura `b4ff647cf6cc90f20fc31549cbc96caf4a6020e4f2067202b55a04f2063245cf`, fechamento `7edfa0039321f880abebcbd36e3860f596f5f06fdac8718ad7d81766becb6293`. O delta privado original `20f7f96f` segue pendente. Para uma sucessora, HD Externo confirma destino físico, papéis, Grupo, Empresas e manifesto pelo canal privado. Nuvem registra o hash do novo delta e o ensaio correspondente antes da decisão de escrita.
+
 ## Cadastros — pacote de clone da PR #640 verificado (05/12/2026)
 
 - Nuvem: [PR #640](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/640), `98985bc2`. A regressão sintética falhou antes da correção e passou depois. Foram 83 testes focados e dois no Chrome, com zero listas e contagens antes do clique. Falha do espelho local com sessão válida foi reproduzida. A causa do caso real ainda requer contraprova. [CI do SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47514344082).
