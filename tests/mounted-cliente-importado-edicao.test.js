@@ -40,6 +40,21 @@ window.IS_REACT_ACT_ENVIRONMENT = true;
 window.__writes = [];
 window.__locaisStore = [
   {
+    id: '00000000-0000-4000-8000-000000000001',
+    cliente_id: 'cli-sint-000123',
+    group_id: 'grp-sint-cpa',
+    nome: 'Matriz Cadastral',
+    ativo: true,
+    cep: '01001-000',
+    logradouro: 'Rua Matriz Cadastral',
+    numero: '120',
+    bairro: 'Sé',
+    cidade: 'São Paulo',
+    uf: 'SP',
+    pais: 'Brasil',
+    finalidades: [{ finalidade: 'CADASTRAL', principal: true }],
+  },
+  {
     id: '11111111-1111-4111-8111-111111111111',
     cliente_id: 'cli-sint-000123',
     group_id: 'grp-sint-cpa',
@@ -175,6 +190,16 @@ async function run() {
   };
 
   await renderForm(importedPj, '-v1');
+  await act(async () => { await new Promise((r) => setTimeout(r, 80)); });
+
+  // Endereço cadastral importado (cliente_locais CADASTRAL) espelhado nos campos oficiais
+  check('cadastral_mirror_fonte', document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') === 'cliente_locais_cadastral_mirror');
+  check('cadastral_mirror_cep', document.getElementById('cep')?.value === '01001-000');
+  check('cadastral_mirror_logradouro', document.getElementById('logradouro')?.value === 'Rua Matriz Cadastral');
+  check('cadastral_mirror_numero', document.getElementById('numero')?.value === '120');
+  check('cadastral_mirror_cidade_uf', document.getElementById('cidade')?.value === 'São Paulo' && document.getElementById('estado')?.value === 'SP');
+  check('cadastral_mirror_http_disabled', document.getElementById('cep')?.disabled === true && document.getElementById('logradouro')?.disabled === true);
+  check('cadastral_mirror_not_entrega', document.getElementById('logradouro')?.value !== 'Av. das Obras Norte');
 
   // Validar exibição nos campos próprios + zeros à esquerda preservados + procedência imutável
   check('pj_cnpj_leading_zero', document.getElementById('cnpj')?.value === '04.252.011/0001-10');
@@ -225,10 +250,28 @@ async function run() {
   await clickBtn((b) => /Endereços/i.test(b.textContent || ''), 'tab_enderecos');
   await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
   const endCardsInit = [...document.querySelectorAll('[data-endereco-card]')];
-  check('enderecos_initial_two_loaded', endCardsInit.length === 2, 'count=' + endCardsInit.length);
-  check('endereco_1_shows_finalidade_entrega', endCardsInit[0]?.getAttribute('data-endereco-finalidade')?.includes('Entrega'));
-  check('endereco_2_shows_multi_finalidades', endCardsInit[1]?.getAttribute('data-endereco-finalidade')?.includes('Cobrança') && endCardsInit[1]?.getAttribute('data-endereco-finalidade')?.includes('Entrega'));
-  check('endereco_badges_finalidade_visible', (rootEl.textContent || '').includes('Finalidade: Entrega') && (rootEl.textContent || '').includes('Finalidade: Cobrança'));
+  check('enderecos_initial_three_loaded', endCardsInit.length === 3, 'count=' + endCardsInit.length);
+  check('endereco_cadastral_finalidade', endCardsInit.some((c) => (c.getAttribute('data-endereco-finalidade') || '').includes('Cadastral')));
+  check('endereco_entrega_finalidade', endCardsInit.some((c) => (c.getAttribute('data-endereco-finalidade') || '').includes('Entrega')));
+  check('endereco_cobranca_finalidade', endCardsInit.some((c) => (c.getAttribute('data-endereco-finalidade') || '').includes('Cobrança')));
+  check('endereco_badges_finalidade_visible', (rootEl.textContent || '').includes('Finalidade: Entrega') && (rootEl.textContent || '').includes('Finalidade: Cobrança') && (rootEl.textContent || '').includes('Finalidade: Cadastral'));
+
+  // Editar o Cadastral (caminho canônico editável) e confirmar espelho + persistência
+  const cadastralCard = endCardsInit.find((c) => (c.getAttribute('data-endereco-finalidade') || '').includes('Cadastral'));
+  check('endereco_cadastral_card', Boolean(cadastralCard));
+  const editCadBtn = [...(cadastralCard?.querySelectorAll('button') || [])].find((b) => b.getAttribute('data-action') === 'Cadastros.Cliente.endereco.editar');
+  check('endereco_cadastral_edit_btn', Boolean(editCadBtn));
+  await act(async () => { editCadBtn.click(); });
+  const endDialogCad = document.querySelector('[data-dialog="open"]');
+  check('endereco_cadastral_dialog', Boolean(endDialogCad));
+  const cadLogradouro = [...endDialogCad.querySelectorAll('label')].find((l) => /Logradouro/i.test(l.textContent || ''))?.parentElement?.querySelector('input');
+  await setInput(cadLogradouro, 'Rua Matriz Cadastral Editada');
+  await clickBtn((b) => b.getAttribute('data-action') === 'Cadastros.Cliente.endereco.salvar', 'save_endereco_cadastral');
+  await clickBtn((b) => /Dados Gerais/i.test(b.textContent || ''), 'tab_dados_apos_edit_cadastral');
+  await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+  check('cadastral_mirror_after_edit', document.getElementById('logradouro')?.value === 'Rua Matriz Cadastral Editada');
+  await clickBtn((b) => /Endereços/i.test(b.textContent || ''), 'tab_enderecos_again');
+  await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
 
   await clickBtn((b) => b.getAttribute('data-action') === 'Cadastros.Cliente.endereco.adicionar', 'add_endereco_entrega_2');
   const endDialog = document.querySelector('[data-dialog="open"]');
@@ -250,7 +293,7 @@ async function run() {
   await setInput(endDialog.querySelector('[data-action="endereco-pais"]'), 'Brasil');
   await clickBtn((b) => b.getAttribute('data-action') === 'Cadastros.Cliente.endereco.salvar', 'save_endereco_entrega_2');
   const endCardsAfter = [...document.querySelectorAll('[data-endereco-card]')];
-  check('enderecos_multiple_delivery_added', endCardsAfter.length === 3 && (rootEl.textContent || '').includes('Galpão Sul Entrega'), 'count=' + endCardsAfter.length);
+  check('enderecos_multiple_delivery_added', endCardsAfter.length === 4 && (rootEl.textContent || '').includes('Galpão Sul Entrega'), 'count=' + endCardsAfter.length);
 
   // Voltar a Dados Gerais para salvar e validar erros de salvamento
   await clickBtn((b) => /Dados Gerais/i.test(b.textContent || ''), 'tab_dados_gerais');
@@ -282,9 +325,14 @@ async function run() {
   check('save_wire_preserves_origem', wirePj.origem === 'MIGRACAO');
   check('save_wire_edited_fields', wirePj.nome_fantasia === 'ALPHA ACO EDITADA' && wirePj.nome_social === 'Alpha Comercial Revisado' && wirePj.email === 'financeiro@alpha-sintetico.test' && wirePj.numero_caixa_postal === 'CP-0099');
   check('save_wire_omits_absent_extra', !Object.prototype.hasOwnProperty.call(wirePj, 'caixa_postal_cobranca'), JSON.stringify(wirePj));
+  check('save_wire_omits_endereco_principal', !Object.prototype.hasOwnProperty.call(wirePj, 'endereco_principal') || !wirePj.endereco_principal, JSON.stringify(wirePj.endereco_principal));
   check('save_wire_contatos_depto_ramal', Array.isArray(wirePj.contatos) && wirePj.contatos.length === 3 && wirePj.contatos[0]?.departamento === 'Compras Corporativas' && wirePj.contatos[0]?.ramal === '305' && wirePj.contatos[2]?.nome === 'Fernanda Logistica', JSON.stringify(wirePj.contatos));
   check('save_wire_contatos_omit_absent_optional_keys', wirePj.contatos[0]?.observacao === 'Horario comercial' && !Object.prototype.hasOwnProperty.call(wirePj.contatos[2], 'observacao') && !Object.prototype.hasOwnProperty.call(wirePj.contatos[2], 'principal'), JSON.stringify(wirePj.contatos));
   check('save_synced_multiple_locais', window.__locaisWrites.length >= 1 && window.__locaisStore.some((l) => l.nome === 'Galpão Sul Entrega'), JSON.stringify(window.__locaisWrites));
+  check('save_synced_cadastral_edit', window.__locaisStore.some((l) => {
+    const fins = Array.isArray(l.finalidades) ? l.finalidades.map((f) => String(f?.finalidade || '').toUpperCase()) : [];
+    return fins.includes('CADASTRAL') && String(l.logradouro || '').includes('Matriz Cadastral Editada');
+  }), JSON.stringify(window.__locaisStore.map((l) => ({ id: l.id, logradouro: l.logradouro, cep: l.cep, fins: l.finalidades }))));
 
   // 6) Reabrir com o registro persistido e confirmar reidratação fiel (incluindo múltiplos contatos e múltiplos endereços de entrega)
   const persistedPj = { ...importedPj, ...wirePj, id: importedPj.id };
@@ -296,9 +344,24 @@ async function run() {
   check('reopen_email', document.getElementById('email')?.value === 'financeiro@alpha-sintetico.test');
   check('reopen_caixa_postal', document.getElementById('numero_caixa_postal')?.value === 'CP-0099');
   check('reopen_absent_still_empty', document.getElementById('caixa_postal_cobranca')?.value === '');
+  await act(async () => {
+    for (let i = 0; i < 25; i += 1) {
+      await new Promise((r) => setTimeout(r, 40));
+      const fonte = document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte');
+      if (fonte === 'cliente_locais_cadastral_mirror' && document.getElementById('cep')?.value) break;
+    }
+  });
+  check(
+    'reopen_cadastral_mirror_cep',
+    String(document.getElementById('cep')?.value || '').replace(/\\D/g, '') === '01001000',
+    'cep=' + (document.getElementById('cep')?.value || '') + ' fonte=' + (document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') || ''),
+  );
+  check('reopen_cadastral_mirror_logradouro', document.getElementById('logradouro')?.value === 'Rua Matriz Cadastral Editada', document.getElementById('logradouro')?.value || '');
+  check('reopen_cadastral_mirror_fonte', document.querySelector('[data-endereco-principal-fonte]')?.getAttribute('data-endereco-principal-fonte') === 'cliente_locais_cadastral_mirror');
   await clickBtn((b) => /Endereços/i.test(b.textContent || ''), 'reopen_tab_enderecos');
   await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
-  check('reopen_preserves_3_locais', document.querySelectorAll('[data-endereco-card]').length === 3 && (rootEl.textContent || '').includes('Galpão Sul Entrega'));
+  check('reopen_preserves_4_locais', document.querySelectorAll('[data-endereco-card]').length === 4 && (rootEl.textContent || '').includes('Galpão Sul Entrega'));
+  check('reopen_preserves_cadastral_finalidade', (rootEl.textContent || '').includes('Finalidade: Cadastral'));
   await clickBtn((b) => /Contatos/i.test(b.textContent || ''), 'reopen_tab_contatos');
   check('reopen_preserves_3_contatos', (rootEl.textContent || '').includes('Mariana Costa') && (rootEl.textContent || '').includes('Ricardo Alves') && (rootEl.textContent || '').includes('Fernanda Logistica'));
 

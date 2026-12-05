@@ -326,6 +326,14 @@ async function mountCompleto(relPath, {
         code: error?.code || null,
       }),
     },
+    './clienteEnderecoPrincipalMirror': {
+      resolveEnderecoPrincipalForDisplay: ({ formPrincipal } = {}) => (
+        formPrincipal && typeof formPrincipal === 'object' ? formPrincipal : {}
+      ),
+      resolveEnderecoPrincipalMirrorFromLocais: () => null,
+      pickCadastralLocalForMirror: () => null,
+      isMeaningfulEnderecoPrincipal: () => false,
+    },
     './clienteSugestaoVinculoUi': {
       buildClienteSugestaoVinculoBanner: () => ({ visible: false }),
       buildClienteSugestaoVinculoRaceKey: () => '',

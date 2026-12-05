@@ -58,6 +58,7 @@ import ClienteDadosImportadosSection, {
   prepareClienteImportedMasterFields,
   formatClienteSaveError,
 } from "./ClienteDadosImportadosSection";
+import { resolveEnderecoPrincipalForDisplay } from "./clienteEnderecoPrincipalMirror";
 import {
   buildClienteSugestaoVinculoBanner,
   buildClienteSugestaoVinculoRaceKey,
@@ -1227,6 +1228,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     return 'loading';
   })();
 
+  /** HTTP: espelho CADASTRAL/FISCAL de cliente_locais nos campos visuais (sem gravar MASTER). */
+  const enderecoPrincipalDisplay = resolveEnderecoPrincipalForDisplay({
+    isHttp: isHttpBackendMode,
+    formPrincipal: formData.endereco_principal,
+    locais: locaisViewForUi,
+  });
+
   const applyContatosDraft = (novosContatos) => {
     if (formFieldsLocked) return;
     setFormData((prev) => {
@@ -1819,9 +1827,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 <div className="col-span-2 pt-4 border-t">
                   {isHttpBackendMode ? (
                     <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">
-                      Fiscal canônico = ClienteLocal (revisão abaixo). Campos MASTER.endereco_principal
-                      são legado/visual — HTTP rejeita gravação significativa; não copiam o fiscal operacional.
-                      Use «Revisar fiscal» (activate:false) e ativação explícita autorizada.
+                      Endereço canônico = cliente_locais (CADASTRAL/FISCAL). Os campos abaixo espelham o local
+                      cadastral/fiscal para leitura — HTTP rejeita gravação em MASTER.endereco_principal.
+                      Edite Cadastral/Fiscal na aba Endereços ou em «Revisar fiscal» (activate:false).
+                      ENTREGA ≠ CADASTRAL — finalidades permanecem separadas no sync.
                     </p>
                   ) : null}
                   <h3 className="font-semibold mb-3">Endereço Principal (Fiscal)</h3>
@@ -1829,12 +1838,14 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <fieldset
                     disabled={isHttpBackendMode || formFieldsLocked}
                     className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                    data-endereco-principal-fonte={String(enderecoPrincipalDisplay?._fonte || 'master')}
+                    data-endereco-principal-local-id={String(enderecoPrincipalDisplay?._local_id || '')}
                   >
                     <div>
                       <Label htmlFor="cep">CEP</Label>
                       <Input
                         id="cep"
-                        value={formData.endereco_principal?.cep || ""}
+                        value={enderecoPrincipalDisplay?.cep || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1862,7 +1873,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="logradouro">Logradouro</Label>
                       <Input
                         id="logradouro"
-                        value={formData.endereco_principal?.logradouro || ""}
+                        value={enderecoPrincipalDisplay?.logradouro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1879,7 +1890,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="numero">Número</Label>
                       <Input
                         id="numero"
-                        value={formData.endereco_principal?.numero || ""}
+                        value={enderecoPrincipalDisplay?.numero || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1896,7 +1907,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="bairro">Bairro</Label>
                       <Input
                         id="bairro"
-                        value={formData.endereco_principal?.bairro || ""}
+                        value={enderecoPrincipalDisplay?.bairro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1913,7 +1924,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cidade">Cidade</Label>
                       <Input
                         id="cidade"
-                        value={formData.endereco_principal?.cidade || ""}
+                        value={enderecoPrincipalDisplay?.cidade || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1930,7 +1941,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="estado">UF</Label>
                       <Input
                         id="estado"
-                        value={formData.endereco_principal?.estado || ""}
+                        value={enderecoPrincipalDisplay?.estado || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({

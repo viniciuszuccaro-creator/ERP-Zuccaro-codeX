@@ -1,3 +1,19 @@
+## 05/12/2026 — Recorte 18 PR #601: espelho endereço cadastral Cliente + skills #641 + 360 conversão/parcial
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Diagnóstico:** detalhe MASTER HTTP não traz `cep`/`logradouro` flat; endereço canônico = `cliente_locais` (CADASTRAL/FISCAL). Formulário ligava campos a `MASTER.endereco_principal` vazio/desabilitado — dados chegavam nos locais e não apareciam.
+- **Correção (só frontend existente + extração):**
+  - `clienteEnderecoPrincipalMirror.js` + `CadastroClienteCompleto.jsx`: espelho visual CADASTRAL→FISCAL nos campos oficiais sem mutar rascunho de save (HTTP continua rejeitando MASTER significativo).
+  - Edição canônica na aba Endereços (`GerenciarEnderecosClienteForm`, finalidade Cadastral); ENTREGA ≠ CADASTRAL.
+  - Peels `clienteLocalOperationalRemainder.js` / imported hunks atualizados; hash operacional preservado.
+- **Provas:** `tests/cliente-endereco-principal-mirror.test.js`; `tests/mounted-cliente-importado-edicao.test.js` (abrir→espelho→editar Cadastral→salvar→reabrir; read-only; wire omite `endereco_principal`); captura `docs/evidence/cliente-cadastral-mirror-chrome-20261205.png`.
+- **Skills #641:** branch `codex/skills-erp-piloto` @ `6b4d863c7`; skills no checkout; evidência `docs/evidence/skills-piloto-641-confirmacao-20261205.txt` (web-design + Playwright/Chrome + CONTINUE).
+- **Comercial 360 (paralelo):** conversão Orçamento→Pedido e entrega parcial já no Recortes 12–15; `tests/comercial-360-flow.test.js` 10/10 PASS. HML 4xx/5xx real = Nuvem.
+- **Roteiro Vinícius:** `docs/evidence/cliente-cadastral-mirror-roteiro-vinicius-20261205.txt`.
+- **Busca/paginação/zero rede pré-clique:** cobertos no Recorte 3B (`mounted-cadastros-layout-acoes`); sem regressão neste lote.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.137/3.137 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.55s), `git diff --check` PASS.
+- **Próximo:** HML autenticada do espelho Cadastral; HML conversão 4xx/5xx; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 17 PR #601: prova Chrome quickAccess + contexto 360 + a11y Fornecedor
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

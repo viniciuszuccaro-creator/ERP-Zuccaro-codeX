@@ -1,3 +1,15 @@
+## 05/12/2026 — Handoff PR #601: Recorte 18 (espelho Cadastral Cliente + skills #641)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Cliente: espelho CADASTRAL/FISCAL de `cliente_locais` nos campos Endereço Principal (leitura HTTP); edição na aba Endereços; prova Chrome abrir→editar→salvar→reabrir.
+  2. Skills #641 @ `6b4d863c7` confirmadas (`web-design-guidelines`, `vercel-react-best-practices`, `playwright-cli`, `erp-continue`); CONTINUE aplicado.
+  3. Comercial 360 conversão/parcial: já coberto (Recortes 12–15); suite flow verde.
+- **Roteiro HML (Vinícius):** `docs/evidence/cliente-cadastral-mirror-roteiro-vinicius-20261205.txt` — Dados Gerais espelha Cadastral; editar na aba Endereços; Salvar/reabrir; read-only; CPA→3Z.
+- **Evidências:** `docs/evidence/cliente-cadastral-mirror-chrome-20261205.png`, `docs/evidence/skills-piloto-641-confirmacao-20261205.txt`.
+- **Dependência Nuvem:** se GET locais sem CADASTRAL e MASTER sem endereço — devolver evidência sanitizada (campo/finalidade ausente no BFF). HML conversão 4xx/5xx.
+- **Próximo:** HML autenticada do espelho; consolidação DashboardCorporativo/Chatbot×Hub sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 17 (Chrome quickAccess + contexto 360 + Fornecedor a11y)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

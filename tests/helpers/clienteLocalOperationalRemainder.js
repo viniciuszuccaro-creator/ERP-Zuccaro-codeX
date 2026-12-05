@@ -7,6 +7,38 @@ export const clienteImportedEditableHunks = [
   formatClienteSaveError,
 } from "./ClienteDadosImportadosSection";
 `, ''],
+  ['import { resolveEnderecoPrincipalForDisplay } from "./clienteEnderecoPrincipalMirror";\n', ''],
+  [
+    '  /** HTTP: espelho CADASTRAL/FISCAL de cliente_locais nos campos visuais (sem gravar MASTER). */\n'
+    + '  const enderecoPrincipalDisplay = resolveEnderecoPrincipalForDisplay({\n'
+    + '    isHttp: isHttpBackendMode,\n'
+    + '    formPrincipal: formData.endereco_principal,\n'
+    + '    locais: locaisViewForUi,\n'
+    + '  });\n\n',
+    '',
+  ],
+  [
+    'value={enderecoPrincipalDisplay?.',
+    'value={formData.endereco_principal?.',
+    'all',
+  ],
+  [
+    '                  {isHttpBackendMode ? (\n'
+    + '                    <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">\n'
+    + '                      Endereço canônico = cliente_locais (CADASTRAL/FISCAL). Os campos abaixo espelham o local\n'
+    + '                      cadastral/fiscal para leitura — HTTP rejeita gravação em MASTER.endereco_principal.\n'
+    + '                      Edite Cadastral/Fiscal na aba Endereços ou em «Revisar fiscal» (activate:false).\n'
+    + '                      ENTREGA ≠ CADASTRAL — finalidades permanecem separadas no sync.\n'
+    + '                    </p>\n'
+    + '                  ) : null}\n',
+    '                  {isHttpBackendMode ? (\n'
+    + '                    <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">\n'
+    + '                      Fiscal canônico = ClienteLocal (revisão abaixo). Campos MASTER.endereco_principal\n'
+    + '                      são legado/visual — HTTP rejeita gravação significativa; não copiam o fiscal operacional.\n'
+    + '                      Use «Revisar fiscal» (activate:false) e ativação explícita autorizada.\n'
+    + '                    </p>\n'
+    + '                  ) : null}\n',
+  ],
   [`  const [saveError, setSaveError] = useState(null);
   const isReadOnlyMode = Boolean(
     contextoValido
@@ -116,6 +148,8 @@ export const clienteImportedEditableHunks = [
   [`                  <fieldset
                     disabled={isHttpBackendMode || formFieldsLocked}
                     className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                    data-endereco-principal-fonte={String(enderecoPrincipalDisplay?._fonte || 'master')}
+                    data-endereco-principal-local-id={String(enderecoPrincipalDisplay?._local_id || '')}
                   >`,
     `                  <div className="grid grid-cols-4 gap-4">`],
   [`                        maxLength={2}
@@ -243,7 +277,12 @@ export const clienteDocumentoHunks = [
 export function clienteDocumentoRemainder(text) {
   let source = text.replace(/\r\n/g, '\n');
   if (clienteImportedEditableHunks.some(([after]) => source.includes(after))) {
-    for (const [after, before] of clienteImportedEditableHunks) {
+    for (const [after, before, mode] of clienteImportedEditableHunks) {
+      if (mode === 'all') {
+        assert.ok(source.includes(after), 'exact imported-client replace-all hunk');
+        source = source.split(after).join(before);
+        continue;
+      }
       if (after === `                <fieldset
                   disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
                   className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
