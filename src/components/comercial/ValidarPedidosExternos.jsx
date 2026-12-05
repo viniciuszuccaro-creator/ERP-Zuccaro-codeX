@@ -217,7 +217,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
           ) : externos.length === 0 ? (
             <div className="p-8">
               <Alert>
-                <AlertDescription>Nenhum pedido externo encontrado.</AlertDescription>
+                <AlertDescription role="status" aria-live="polite">Nenhum pedido externo encontrado.</AlertDescription>
               </Alert>
             </div>
           ) : (

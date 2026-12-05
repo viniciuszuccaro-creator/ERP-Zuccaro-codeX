@@ -379,7 +379,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               <tbody>
                 {rotas.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center p-6 text-slate-500">
+                    <td colSpan={9} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                       Nenhuma rota gerada ainda
                     </td>
                   </tr>

@@ -156,8 +156,8 @@ export default function AlertasFinanceirosEmpresa({ empresaId, groupId, windowMo
 
       {alertas.every(a => a.quantidade === 0) && (
         <Card className="border-2 border-green-200 bg-green-50">
-          <CardContent className="p-8 text-center">
-            <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />
+          <CardContent className="p-8 text-center" role="status" aria-live="polite">
+            <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" aria-hidden />
             <p className="text-lg font-semibold text-green-800">Tudo em ordem!</p>
             <p className="text-sm text-green-700 mt-2">Não há alertas financeiros pendentes no momento.</p>
           </CardContent>

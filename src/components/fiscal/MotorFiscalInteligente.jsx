@@ -278,7 +278,7 @@ Retorne validação e alertas.`,
                     </tr>
                   ) : pedidosProntos.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="text-center p-6 text-slate-500">
+                      <td colSpan={6} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                         Nenhum pedido pronto para validação
                       </td>
                     </tr>

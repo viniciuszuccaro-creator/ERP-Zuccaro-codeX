@@ -111,7 +111,7 @@ export default function TagsCategorizacao({ conversa }) {
       {/* Tags Atuais */}
       <div className="flex flex-wrap gap-1">
         {tagsAtuais.length === 0 ? (
-          <span className="text-xs text-slate-400">Nenhuma tag</span>
+          <span className="text-xs text-slate-400" role="status" aria-live="polite">Nenhuma tag</span>
         ) : (
           tagsAtuais.map((tag, idx) => (
             <Badge 

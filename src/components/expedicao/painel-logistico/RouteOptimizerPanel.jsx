@@ -137,7 +137,7 @@ export default function RouteOptimizerPanel({ entregas = [], empresaId, groupId,
                 );
               })}
               {paradas.length === 0 && (
-                <Alert><AlertDescription>Nenhuma sequência sugerida para os filtros atuais.</AlertDescription></Alert>
+                <Alert><AlertDescription role="status" aria-live="polite">Nenhuma sequência sugerida para os filtros atuais.</AlertDescription></Alert>
               )}
             </ol>
           </div>

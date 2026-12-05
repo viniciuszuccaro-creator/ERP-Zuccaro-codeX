@@ -213,7 +213,7 @@ export default function ConciliacaoBancariaTab() {
               <tbody>
                 {conciliacoes.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center p-6 text-slate-500">
+                    <td colSpan={8} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                       Nenhuma conciliação encontrada
                     </td>
                   </tr>

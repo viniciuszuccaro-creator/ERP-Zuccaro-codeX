@@ -251,8 +251,8 @@ export default function CartoesACompensar() {
               <tbody>
                 {cartoesFiltrados.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="text-center p-6 text-slate-500">
-                      Nenhum cartao encontrado
+                    <td colSpan={11} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
+                      Nenhum cartão encontrado
                     </td>
                   </tr>
                 ) : (

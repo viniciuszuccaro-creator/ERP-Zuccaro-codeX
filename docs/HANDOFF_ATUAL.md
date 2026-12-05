@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 84 (empty states role=status)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Estados vazios anunciáveis em conciliação/cartões/rotas/fiscal/tags/bitolas.
+- **Roteiro HML curto:** Cartões a compensar vazio; Conciliação vazia; Roteirização sem rota; Tags chatbot vazias.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 83 (aria-label Button size=icon)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

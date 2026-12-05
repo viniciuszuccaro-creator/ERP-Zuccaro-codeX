@@ -236,7 +236,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500">Nenhuma sugestão</span>
+                        <span className="text-xs text-slate-500" role="status" aria-live="polite">Nenhuma sugestão</span>
                       )}
                     </TableCell>
                     <TableCell>

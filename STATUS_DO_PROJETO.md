@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 84 PR #601: empty states role=status
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX/a11y:** `role="status"` + `aria-live="polite"` em estados vazios (financeiro, expedição, fiscal, chatbot, produção); “cartão” acentuado.
+- **Provas:** `tests/empty-state-status-r84.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; próximos empty states inline; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 83 PR #601: aria-label em Button size=icon
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
