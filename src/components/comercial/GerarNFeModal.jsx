@@ -97,7 +97,7 @@ export default function GerarNFeModal({ open, onClose, pedidoData, onEmitir, win
       )}
 
       <div className="space-y-4">
-          <RadioGroup value={escopo} onValueChange={setEscopo}>
+          <RadioGroup value={escopo} onValueChange={setEscopo} aria-label="Escopo de emissão da NF-e">
             {/* Opção 1: Pedido Inteiro */}
             <div className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
               escopo === 'pedido_inteiro' ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:bg-slate-50'
@@ -108,7 +108,7 @@ export default function GerarNFeModal({ open, onClose, pedidoData, onEmitir, win
                 <div className="flex-1">
                   <Label htmlFor="pedido_inteiro" className="cursor-pointer">
                     <div className="flex items-center gap-2 mb-1">
-                      <FileText className="w-5 h-5 text-blue-600" />
+                      <FileText className="w-5 h-5 text-blue-600" aria-hidden />
                       <span className="font-bold text-slate-900">Faturar Pedido Inteiro</span>
                     </div>
                     <p className="text-sm text-slate-600">
@@ -154,7 +154,7 @@ export default function GerarNFeModal({ open, onClose, pedidoData, onEmitir, win
                 <div className="flex-1">
                   <Label htmlFor="etapa_especifica" className="cursor-pointer">
                     <div className="flex items-center gap-2 mb-1">
-                      <Layers className="w-5 h-5 text-purple-600" />
+                      <Layers className="w-5 h-5 text-purple-600" aria-hidden />
                       <span className="font-bold text-slate-900">Faturar por Etapa</span>
                     </div>
                     <p className="text-sm text-slate-600">

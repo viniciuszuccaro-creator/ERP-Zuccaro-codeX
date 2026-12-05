@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 75 PR #601: ExportMenu/Scroll/Alert/Radio
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** ExportMenu alerts/título com acentuação; ScrollBar nomeada; Alert `aria-live`; RadioGroup NF-e nomeado; toast PIX portal.
+- **Provas:** `tests/export-scroll-alert-a11y-r75.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 74 PR #601: Progress/Slider/OTP + ExportButton
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

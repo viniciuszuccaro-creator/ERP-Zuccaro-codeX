@@ -61,7 +61,7 @@ export default function BoletosList({ cliente }) {
       await navigator.clipboard.writeText(pix);
       toast.success('PIX copiado');
     } catch {
-      toast.error('Nao foi possivel copiar o PIX');
+      toast.error('Não foi possível copiar o PIX');
     }
   };
 

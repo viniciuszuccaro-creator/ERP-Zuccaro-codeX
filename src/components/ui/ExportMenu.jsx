@@ -36,7 +36,7 @@ const escapeHtml = (value) => sanitizeCell(value)
 export default function ExportMenu({
   data,
   fileName = "relatorio",
-  title = "Relatorio",
+  title = "Relatório",
   module = "Sistema",
   section = "Exportacao",
   disabled = false,
@@ -85,11 +85,11 @@ export default function ExportMenu({
         formato,
         sucesso: false
       });
-      alert("Selecione grupo/empresa e confirme permissao para exportar.");
+      alert("Selecione grupo/empresa e confirme permissão para exportar.");
       return false;
     }
     if (!safeData.length) {
-      alert("Nao ha dados para exportar");
+      alert("Não há dados para exportar");
       return false;
     }
     if (typeof onBeforeExport === "function") {
@@ -165,7 +165,7 @@ export default function ExportMenu({
 
     const printWindow = window.open("", "", "height=600,width=800");
     if (!printWindow) {
-      alert("Nao foi possivel abrir a janela de impressao.");
+      alert("Não foi possível abrir a janela de impressão.");
       return;
     }
     printWindow.document.write(htmlTable);
