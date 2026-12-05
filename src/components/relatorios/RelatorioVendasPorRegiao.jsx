@@ -133,7 +133,7 @@ export default function RelatorioVendasPorRegiao() {
           ? 'Exportação CSV do relatório de vendas por região'
           : (motivo || 'Bloqueio de exportacao do relatório de vendas por região por contexto ou RBAC'),
         usuario_id: user?.id || null,
-        usuario: user?.email || user?.full_name || 'Usuario',
+        usuario: user?.email || user?.full_name || 'Usuário',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -159,9 +159,9 @@ export default function RelatorioVendasPorRegiao() {
       return;
     }
 
-    const confirmado = window.confirm(`Exportar ${dadosPorRegiao.length} regioes para CSV?`);
+    const confirmado = window.confirm(`Exportar ${dadosPorRegiao.length} regiões para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportação CSV do relatório de vendas por região cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportação CSV do relatório de vendas por região cancelada pelo usuário.');
       return;
     }
 
