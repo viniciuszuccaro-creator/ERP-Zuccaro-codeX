@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 19 PR #601: descarte locais na troca de empresa + a11y Endereços
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cliente — troca de contexto:** `CadastroClienteCompleto` escuta `HTTP_CONTEXT_CHANGED` e descarta `locaisHttpView`/baseline/rascunho `locais_entrega` (espelho Cadastral incluso) — evita resposta antiga CPA↔3Z.
+- **Endereços (web-design-guidelines):** `GerenciarEnderecosClienteForm` — `htmlFor`/`id`/`name`, `autoComplete`, `type`/`inputMode` tel|url|decimal, `spellCheck={false}`, placeholders com `…`, checkbox com label associada; emoji removido do label Maps.
+- **Provas:** `tests/cliente-enderecos-a11y-contexto.test.js`; peels Completo; Chrome `mounted-cliente-importado-edicao` + reopen behavioral + documento mounted.
+- **Dependência Nuvem (inalterada):** HML autenticada do espelho Cadastral; conversão 4xx/5xx; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE ativa — suite completa na rodada seguinte se fila vazia):** typecheck PASS, `git diff --check` PASS, testes Completo/Endereços/Chrome importado PASS.
+- **Próximo:** suite completa se fila vazia; HML autenticada; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 18 PR #601: espelho endereço cadastral Cliente + skills #641 + 360 conversão/parcial
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -295,7 +295,7 @@ run()
           return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const resolveErpBackendMode = () => 'http';` };
         }
         if (args.path === 'session') {
-          return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const readErpHttpSession = () => ({ actorId: 'actor-sint', email: 'sint@erp.test', groupId: 'grp-sint-cpa', empresaId: window.__empresaId, token: 'tok-sint-hist' });` };
+          return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed'; export const readErpHttpSession = () => ({ actorId: 'actor-sint', email: 'sint@erp.test', groupId: 'grp-sint-cpa', empresaId: window.__empresaId, token: 'tok-sint-hist' });` };
         }
         if (args.path === 'httpApi') {
           return {

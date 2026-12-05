@@ -449,7 +449,7 @@ run()
           return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const isHttpBackendMode = true; export const base44 = { auth: { me: async () => ({ id: 'actor-sint', email: 'sint@erp.test' }) } };` };
         }
         if (args.path === 'session') {
-          return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const readErpHttpSession = () => ({ actorId: 'actor-sint', groupId: 'grp-sint-cpa', empresaId: 'emp-sint-cpa', token: 'tok-sint' });` };
+          return { loader: 'jsx', resolveDir: process.cwd(), contents: `export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed'; export const readErpHttpSession = () => ({ actorId: 'actor-sint', groupId: 'grp-sint-cpa', empresaId: 'emp-sint-cpa', token: 'tok-sint' });` };
         }
         if (args.path === 'httpApi') {
           return {

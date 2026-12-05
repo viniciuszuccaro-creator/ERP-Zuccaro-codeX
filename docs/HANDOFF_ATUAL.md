@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 19 (descarte locais + a11y Endereços)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Troca de empresa/grupo: `HTTP_CONTEXT_CHANGED` limpa catálogo/rascunho de locais (espelho Cadastral não fica stale).
+  2. Formulário Endereços alinhado a Contatos/Fornecedor (labels, autocomplete, types, placeholders `…`).
+- **Roteiro HML curto:** abrir Cliente → aba Endereços → Adicionar → conferir labels/tel/url; trocar CPA→3Z com formulário aberto → espelho/lista de endereços limpam até reabrir.
+- **Próximo:** suite completa; HML autenticada; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 18 (espelho Cadastral Cliente + skills #641)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

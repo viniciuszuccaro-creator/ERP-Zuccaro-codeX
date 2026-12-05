@@ -76,7 +76,7 @@ run().then(r=>fetch('/result',{method:'POST',body:JSON.stringify(r)})).catch(e=>
     b.onResolve({ filter: /^@\/components\/ui\// }, args => ({ path: args.path.split('/').at(-1), namespace: 'boundary' }));
     b.onLoad({ filter: /.*/, namespace: 'boundary' }, args => ({ loader: 'jsx', resolveDir: process.cwd(), contents:
       args.path === 'api' ? `export const isHttpBackendMode=true;export const base44={auth:{me:async()=>({id:'actor'})}};`
-        : args.path === 'session' ? `export const readErpHttpSession=()=>({actorId:'actor',groupId:'g',empresaId:null,token:'synthetic'});`
+        : args.path === 'session' ? `export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({actorId:'actor',groupId:'g',empresaId:null,token:'synthetic'});`
         : args.path === 'context' ? `import {toClienteMasterHttpPayload} from '@/api/clienteHttpPayload';const empty=async()=>[];export default()=>({grupoAtual:{id:'g'},empresaAtual:null,filterInContext:empty,updateInContext:async(_entity,id,payload)=>{const wire=toClienteMasterHttpPayload(payload,{mode:'update'});window.__writes.push({id,wire});if(window.__reject)throw Error('synthetic rejection');return{id,...wire};}});`
         : args.path === 'permissions' ? `export default()=>({canCreate:()=>true,canEdit:()=>true,canDelete:()=>false,hasPermission:()=>true});`
         : args.path === 'child' ? `export default()=>null;export const ResumoHistorico=()=>null;export const BotaoBuscaAutomatica=()=>null;`

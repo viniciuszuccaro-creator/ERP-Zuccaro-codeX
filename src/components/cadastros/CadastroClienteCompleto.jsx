@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { createHttpApiClient } from "@/api/httpApiClient";
-import { readErpHttpSession } from "@/api/erpHttpSession";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import {
   mapClienteLocalToUiEndereco,
   syncClienteLocaisViaHttp,
@@ -1201,6 +1201,28 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     })();
     return () => { cancelled = true; };
   }, [clienteBoundId, cliente?.id]);
+
+  /** Troca CPA↔3Z / grupo: descarta catálogo e rascunho de locais (espelho Cadastral incluso). */
+  useEffect(() => {
+    const discardLocaisOnContextChange = () => {
+      setLocaisHttpView(undefined);
+      locaisHttpBaselineRef.current = undefined;
+      locaisCatalogClientIdRef.current = undefined;
+      locaisDraftOwnedRef.current = false;
+      formSurfaceKeyRef.current += 1;
+      if (locaisPartialStampGateRef.current.allow) {
+        locaisPartialStampGateRef.current.allow = false;
+      }
+      setFormData((prev) => {
+        if (!Object.prototype.hasOwnProperty.call(prev, 'locais_entrega')) return prev;
+        const next = { ...prev };
+        delete next.locais_entrega;
+        return next;
+      });
+    };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);
+  }, []);
 
   /**
    * [] inicial do form ≠ catálogo HTTP confirmado.

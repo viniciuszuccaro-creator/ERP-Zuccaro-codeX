@@ -8,6 +8,32 @@ export const clienteImportedEditableHunks = [
 } from "./ClienteDadosImportadosSection";
 `, ''],
   ['import { resolveEnderecoPrincipalForDisplay } from "./clienteEnderecoPrincipalMirror";\n', ''],
+  ['import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";\n',
+    'import { readErpHttpSession } from "@/api/erpHttpSession";\n'],
+  [
+    '  /** Troca CPA↔3Z / grupo: descarta catálogo e rascunho de locais (espelho Cadastral incluso). */\n'
+    + '  useEffect(() => {\n'
+    + '    const discardLocaisOnContextChange = () => {\n'
+    + '      setLocaisHttpView(undefined);\n'
+    + '      locaisHttpBaselineRef.current = undefined;\n'
+    + '      locaisCatalogClientIdRef.current = undefined;\n'
+    + '      locaisDraftOwnedRef.current = false;\n'
+    + '      formSurfaceKeyRef.current += 1;\n'
+    + '      if (locaisPartialStampGateRef.current.allow) {\n'
+    + '        locaisPartialStampGateRef.current.allow = false;\n'
+    + '      }\n'
+    + '      setFormData((prev) => {\n'
+    + "        if (!Object.prototype.hasOwnProperty.call(prev, 'locais_entrega')) return prev;\n"
+    + '        const next = { ...prev };\n'
+    + '        delete next.locais_entrega;\n'
+    + '        return next;\n'
+    + '      });\n'
+    + '    };\n'
+    + '    window.addEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);\n'
+    + '    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);\n'
+    + '  }, []);\n\n',
+    '',
+  ],
   [
     '  /** HTTP: espelho CADASTRAL/FISCAL de cliente_locais nos campos visuais (sem gravar MASTER). */\n'
     + '  const enderecoPrincipalDisplay = resolveEnderecoPrincipalForDisplay({\n'

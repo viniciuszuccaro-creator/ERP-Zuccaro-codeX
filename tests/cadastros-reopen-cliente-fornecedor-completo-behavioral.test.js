@@ -163,6 +163,8 @@ async function mountCompleto(relPath, {
       confirm() {
         return true;
       },
+      addEventListener() {},
+      removeEventListener() {},
     },
     console,
     __react: react,
@@ -207,7 +209,10 @@ async function mountCompleto(relPath, {
     },
     '@/api/base44Client': { base44: { auth: { me: async () => null }, entities: {} }, isHttpBackendMode: false },
     '@/api/httpApiClient': { createHttpApiClient: () => ({ clientes: { listLocais: async () => [] } }) },
-    '@/api/erpHttpSession': { readErpHttpSession: () => null },
+    '@/api/erpHttpSession': {
+      HTTP_CONTEXT_CHANGED: 'erp-http-context-changed',
+      readErpHttpSession: () => null,
+    },
     '@/api/clienteHttpPayload': {
       hydrateClienteHttpRowForUi: localPayload.hydrateClienteHttpRowForUi,
       mapClienteLocalToUiEndereco: (row) => ({
