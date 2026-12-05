@@ -38,9 +38,17 @@ export default function Cadastros() {
   const acordeonAntesDaBuscaRef = useRef(null);
   const queryClient = useQueryClient();
   const { windows, activeWindowId } = useWindowManager();
-  const cadastroSelecionado = windows.some(window =>
+  const janelaCadastroAtiva = windows.find(window =>
     window.id === activeWindowId && !window.isMinimized &&
     /^Cadastros\..+\.visualizador$/.test(window.uniqueKey || ""));
+  const cadastroSelecionado = Boolean(janelaCadastroAtiva);
+  const openTimingKind = janelaCadastroAtiva?.props?.openTimingKind || null;
+  const openTimingMs = Number.isFinite(janelaCadastroAtiva?.props?.openTimingMs)
+    ? janelaCadastroAtiva.props.openTimingMs
+    : null;
+  const openCount = Number.isFinite(janelaCadastroAtiva?.props?.openCount)
+    ? janelaCadastroAtiva.props.openCount
+    : null;
   const { isAdmin, hasPermission } = usePermissions();
   const podeVerCadastros = isAdmin?.() || hasPermission("Cadastros", null, "visualizar") || hasPermission("Cadastros", null, "ver") || hasPermission("Cadastros", "Cadastros Gerais", "visualizar") || hasPermission("Cadastros", "Cadastros Gerais", "ver");
   const {
@@ -301,11 +309,16 @@ export default function Cadastros() {
                 className="text-slate-600"
                 data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}
                 data-contexto-carregando={contextoCarregando ? "true" : "false"}
+                data-open-timing-kind={openTimingKind || undefined}
+                data-open-timing-ms={openTimingMs != null ? String(openTimingMs) : undefined}
+                data-open-count={openCount != null ? String(openCount) : undefined}
               >
                 {contextoCarregando
                   ? "Sincronizando grupo/empresa…"
                   : cadastroSelecionado
-                    ? "Cadastro aberto em janela flutuante"
+                    ? (openTimingKind
+                      ? `Cadastro aberto (${openTimingKind}${openTimingMs != null ? ` · ${openTimingMs} ms` : ""}${openCount != null ? ` · #${openCount}` : ""})`
+                      : "Cadastro aberto em janela flutuante")
                     : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
               </span>
             </div>

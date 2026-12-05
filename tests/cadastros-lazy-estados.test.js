@@ -161,3 +161,12 @@ test('CadastrosTableUniversal só consulta após activated e distingue estados',
   assert.match(src, /enabled:\s*canFetch/);
   assert.match(src, /removeQueries/);
 });
+
+test('Cadastros.jsx expõe openTiming na barra de status para aceite HML', async () => {
+  const src = await readFile(new URL('../src/pages/Cadastros.jsx', import.meta.url), 'utf8');
+  assert.match(src, /data-open-timing-kind/);
+  assert.match(src, /data-open-timing-ms/);
+  assert.match(src, /data-open-count/);
+  assert.match(src, /openTimingKind/);
+  assert.match(src, /janelaCadastroAtiva/);
+});
