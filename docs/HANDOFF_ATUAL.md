@@ -1,6 +1,6 @@
 ## Comercial — Central Aprovações fail-closed UI (05/12/2026)
 
-- Nuvem, `cursor/comercial-aprovacoes-fail-closed-3cfd`: em `CentralAprovacoesManager`, botões `analisar-aprovacao-desconto` e `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Sem permissão/contexto o bloco `central-aprovacoes-acoes-sensiveis` fica vazio (lista continua visível). Mutações seguem bloqueadas no handler. Browser: abrir Aprovações sem `Comercial.Pedido.aprovar` → sem Analisar/Aprovar+Fechar. Com permissão + empresa → botões presentes. Sem server/V24/Clientes.
+- Nuvem, [PR #649](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/649): botões `analisar-aprovacao-desconto` / `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Proof SHA `3cd1cf8a…` mantido por remainder (CI `runtime-proof-source`). Browser: sem permissão → bloco `central-aprovacoes-acoes-sensiveis` vazio. Sem server/V24/Clientes.
 
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 

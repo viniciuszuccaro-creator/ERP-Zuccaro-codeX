@@ -1,6 +1,6 @@
 ## Comercial — aprovações fail-closed na UI (05/12/2026)
 
-- Nuvem: `cursor/comercial-aprovacoes-fail-closed-3cfd`. Analisar / Aprovar+Fechar só renderizam com contexto + `podeEditarAprovacoes` (não ficam disabled visíveis). Hashes de contrato browser/approval atualizados. 37/37 provas focadas. Paralelo #646/#647/#648. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #649](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/649). Analisar / Aprovar+Fechar só renderizam com contexto + `podeEditarAprovacoes`. SHA congelado de `approval-command-batch-types` preservado via `centralAprovacoesFailClosedRemainder` (não altera a lista de provas). Browser hash stage54 atualizado. 32/32 focadas incl. runtime-proof. Paralelo #646/#647/#648. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
