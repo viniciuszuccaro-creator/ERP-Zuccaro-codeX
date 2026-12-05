@@ -88,7 +88,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
     }
     const payload = buildPayload();
     if (!payload.descricao || !payload.tipo) {
-      alert("Descricao e tipo sao obrigatorios.");
+      alert("Descrição e tipo são obrigatórios.");
       return;
     }
     onSubmit(payload);
@@ -96,7 +96,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert("Sem permissao para excluir formas de pagamento.");
+      alert("Sem permissão para excluir formas de pagamento.");
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir a forma de pagamento "${sanitizeText(formData.descricao, 180)}"? Esta acao nao pode ser desfeita.`)) {
@@ -109,7 +109,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      alert("Sem permissao para alterar status da forma de pagamento.");
+      alert("Sem permissão para alterar status da forma de pagamento.");
       return;
     }
     const novoStatus = !formData.ativa;

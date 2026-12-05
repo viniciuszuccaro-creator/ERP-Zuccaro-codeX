@@ -146,7 +146,7 @@ export default function GerenciarEnderecosClienteForm({
     const principalChanged = before ? Boolean(before.principal) !== Boolean(novoEndereco.principal)
       || before.tipo_endereco !== novoEndereco.tipo_endereco : novoEndereco.principal === true;
     if (principalChanged && !localAllowed('principal')) {
-      toast.error('Sem permissao para alterar finalidade ou endereco principal.');
+      toast.error('Sem permissão para alterar finalidade ou endereço principal.');
       return;
     }
 

@@ -34,7 +34,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de roteirizacao.');
+      alert('Sem permissão para salvar parâmetros de roteirização.');
       return;
     }
     onSubmit({

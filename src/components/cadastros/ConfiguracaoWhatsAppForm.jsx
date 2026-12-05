@@ -76,7 +76,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
     };
 
     if (!payload.provedor || !payload.numero_whatsapp) {
-      alert("Provedor e numero do WhatsApp sao obrigatorios.");
+      alert("Provedor e número do WhatsApp são obrigatórios.");
       return;
     }
 

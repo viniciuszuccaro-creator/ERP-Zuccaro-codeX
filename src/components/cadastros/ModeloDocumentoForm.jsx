@@ -37,7 +37,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!current.current.podeSalvar || current.current.identity !== identity || !scope.isCurrent()) {
-      toast.error('Contexto ou permissao indisponiveis. Reabra o modelo antes de salvar.');
+      toast.error('Contexto ou permissão indisponíveis. Reabra o modelo antes de salvar.');
       return;
     }
     try {

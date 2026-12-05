@@ -50,7 +50,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
     }
     const empresaId = empresaAtual?.id || formData.empresa_id || dadosIniciais?.empresa_id;
     if (!empresaId) {
-      alert("Empresa obrigatoria para configuracao de marketplace.");
+      alert("Empresa obrigatória para configuração de marketplace.");
       return;
     }
     const payload = {

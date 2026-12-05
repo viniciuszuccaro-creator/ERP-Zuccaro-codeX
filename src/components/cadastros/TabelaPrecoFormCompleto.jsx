@@ -349,7 +349,7 @@ RETORNE:
       return;
     }
     if (!podeExcluir) {
-      toast.error('Seu perfil nao permite excluir tabelas de preco');
+      toast.error('Seu perfil não permite excluir tabelas de preço');
       return;
     }
     if (tabela?.id) {
@@ -373,11 +373,11 @@ RETORNE:
     }
 
     if (!contextoValido) {
-      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preco');
+      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preço');
       return;
     }
     if (tabela?.id ? !podeEditar : !podeCriar) {
-      toast.error('Seu perfil nao permite salvar tabelas de preco');
+      toast.error('Seu perfil não permite salvar tabelas de preço');
       return;
     }
 

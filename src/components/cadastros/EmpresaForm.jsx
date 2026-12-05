@@ -196,7 +196,7 @@ export default function EmpresaForm({
       return;
     }
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Seu perfil nao permite editar empresas." : "Seu perfil nao permite criar empresas.");
+      toast.error(dadosIniciais?.id ? "Seu perfil não permite editar empresas." : "Seu perfil não permite criar empresas.");
       return;
     }
     if (!contextoValido) {
@@ -206,11 +206,11 @@ export default function EmpresaForm({
 
     const payload = buildPayload();
     if (dadosIniciais?.id && payload.id !== dadosIniciais.id) {
-      toast.error("ID da empresa nao pode ser alterado.");
+      toast.error("ID da empresa não pode ser alterado.");
       return;
     }
     if (!payload.razao_social || !payload.cnpj) {
-      toast.error("Razao Social e CNPJ sao obrigatorios.");
+      toast.error("Razão Social e CNPJ são obrigatórios.");
       return;
     }
     persistBusy.current = true;

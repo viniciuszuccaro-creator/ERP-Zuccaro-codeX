@@ -46,11 +46,11 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
     e.preventDefault();
     if (isSubmitting) return;
     if (dadosIniciais?.id && !podeEditar) {
-      alert("Sem permissao para editar plano de contas.");
+      alert("Sem permissão para editar plano de contas.");
       return;
     }
     if (!dadosIniciais?.id && !podeCriar) {
-      alert("Sem permissao para criar plano de contas.");
+      alert("Sem permissão para criar plano de contas.");
       return;
     }
     if (!contextoValido) {

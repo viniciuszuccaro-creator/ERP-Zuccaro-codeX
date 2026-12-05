@@ -107,11 +107,11 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
       return;
     }
     if (perfil && !podeEditar) {
-      toast.error('Seu perfil nao permite editar perfis de acesso.');
+      toast.error('Seu perfil não permite editar perfis de acesso.');
       return;
     }
     if (!perfil && !podeCriar) {
-      toast.error('Seu perfil nao permite criar perfis de acesso.');
+      toast.error('Seu perfil não permite criar perfis de acesso.');
       return;
     }
     
@@ -124,7 +124,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
     const temConflitoCritico = await validarSegregacaoFuncao();
     if (!scope.isCurrent() || current.current.identity !== identity
       || !(perfil ? current.current.podeEditar : current.current.podeCriar)) {
-      toast.error('Contexto ou permissao alterados. Reabra o perfil antes de salvar.');
+      toast.error('Contexto ou permissão alterados. Reabra o perfil antes de salvar.');
       return;
     }
     
@@ -139,7 +139,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
 
   const handleExcluir = () => {
     if (!scope.isCurrent() || current.current.identity !== identity || !current.current.podeExcluir) {
-      toast.error('Seu perfil nao permite excluir perfis de acesso.');
+      toast.error('Seu perfil não permite excluir perfis de acesso.');
       return;
     }
     try {

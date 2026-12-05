@@ -37,7 +37,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de conciliacao bancaria.');
+      alert('Sem permissão para salvar parâmetros de conciliação bancária.');
       return;
     }
     onSubmit({

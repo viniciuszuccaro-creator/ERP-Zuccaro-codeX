@@ -43,7 +43,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar APIs externas.');
+      alert('Sem permissão para salvar APIs externas.');
       return;
     }
     await onSubmit({

@@ -61,7 +61,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar intents do chatbot.');
+      alert('Sem permissão para salvar intents do chatbot.');
       return;
     }
     await onSubmit({

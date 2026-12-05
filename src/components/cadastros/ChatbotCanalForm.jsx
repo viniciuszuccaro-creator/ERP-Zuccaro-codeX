@@ -43,7 +43,7 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar canais de chatbot.');
+      alert('Sem permissão para salvar canais de chatbot.');
       return;
     }
     await onSubmit({

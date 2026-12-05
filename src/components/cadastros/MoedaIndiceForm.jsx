@@ -68,11 +68,11 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
   const handleSubmit = (e) => {
     e.preventDefault();
     if (moedaBoundId && !podeEditar) {
-      alert("Sem permissao para editar moedas e indices.");
+      alert("Sem permissão para editar moedas e índices.");
       return;
     }
     if (!moedaBoundId && !podeCriar) {
-      alert("Sem permissao para criar moedas e indices.");
+      alert("Sem permissão para criar moedas e índices.");
       return;
     }
     if (!contextoValido) {

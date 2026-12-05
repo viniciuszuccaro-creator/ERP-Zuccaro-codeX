@@ -53,7 +53,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar cargos.');
+      alert('Sem permissão para salvar cargos.');
       return;
     }
     onSubmit({
@@ -67,7 +67,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert('Sem permissao para excluir cargos.');
+      alert('Sem permissão para excluir cargos.');
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o cargo "${formData.nome_cargo}"? Esta ação não pode ser desfeita.`)) {

@@ -46,11 +46,11 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
     e.preventDefault();
     if (isSubmitting) return;
     if (centroBoundId && !podeEditar) {
-      alert("Sem permissao para editar centros de custo.");
+      alert("Sem permissão para editar centros de custo.");
       return;
     }
     if (!centroBoundId && !podeCriar) {
-      alert("Sem permissao para criar centros de custo.");
+      alert("Sem permissão para criar centros de custo.");
       return;
     }
     if (!contextoValido) {
@@ -76,7 +76,7 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert("Sem permissao para excluir centros de custo.");
+      alert("Sem permissão para excluir centros de custo.");
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o centro de custo "${formData.descricao}"? Esta ação não pode ser desfeita.`)) {

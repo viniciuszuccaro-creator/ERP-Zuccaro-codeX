@@ -54,7 +54,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       nome: sanitizeCode(formData.codigo) + " - " + sanitizeText(formData.descricao, 120)
     };
     if (!payload.tipo_cadastro || !payload.codigo) {
-      alert('Preencha os campos obrigatorios');
+      alert('Preencha os campos obrigatórios');
       return;
     }
     onSubmit(payload);

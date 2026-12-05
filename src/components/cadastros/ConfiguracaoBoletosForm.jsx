@@ -75,7 +75,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
     };
 
     if (!payload.provedor || !payload.api_key) {
-      alert("Provedor e API Key sao obrigatorios.");
+      alert("Provedor e API Key são obrigatórios.");
       return;
     }
 

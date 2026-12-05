@@ -38,7 +38,7 @@ export default function ParametroRecebimentoNFeForm({ parametro, onSubmit, windo
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de recebimento de NF-e.');
+      alert('Sem permissão para salvar parâmetros de recebimento de NF-e.');
       return;
     }
     onSubmit({

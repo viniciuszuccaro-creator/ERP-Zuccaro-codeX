@@ -123,7 +123,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert("Sem permissao para excluir grupo empresarial.");
+      alert("Sem permissão para excluir grupo empresarial.");
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o grupo "${sanitizeText(formData.nome, 180)}"? Esta acao nao pode ser desfeita.`)) {
@@ -137,7 +137,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
   const handleAlternarStatus = () => {
     if (isHttpBackendMode) return;
     if (!podeEditar) {
-      alert("Sem permissao para alterar status do grupo empresarial.");
+      alert("Sem permissão para alterar status do grupo empresarial.");
       return;
     }
     const novoStatus = formData.status === "Ativo" ? "Inativo" : "Ativo";

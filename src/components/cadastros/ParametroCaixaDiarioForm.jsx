@@ -36,7 +36,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros do caixa diario.');
+      alert('Sem permissão para salvar parâmetros do caixa diário.');
       return;
     }
     onSubmit({

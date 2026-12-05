@@ -154,7 +154,7 @@ export default function OperadorCaixaForm({
       return;
     }
     if (!podeSalvar) {
-      toast.error("Seu perfil nao permite salvar operador de caixa.");
+      toast.error("Seu perfil não permite salvar operador de caixa.");
       return;
     }
     // Botão desabilitado ≠ proteção: handler bloqueia mesmo se submit for disparado direto.

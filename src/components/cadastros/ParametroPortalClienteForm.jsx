@@ -36,7 +36,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros do portal do cliente.');
+      alert('Sem permissão para salvar parâmetros do portal do cliente.');
       return;
     }
     onSubmit({

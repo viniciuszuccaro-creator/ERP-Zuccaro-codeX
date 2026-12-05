@@ -36,7 +36,7 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar webhooks.');
+      alert('Sem permissão para salvar webhooks.');
       return;
     }
     onSubmit({

@@ -53,11 +53,11 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
     e.preventDefault();
     if (isSubmitting) return;
     if (bancoBoundId && !podeEditar) {
-      alert("Sem permissao para editar bancos.");
+      alert("Sem permissão para editar bancos.");
       return;
     }
     if (!bancoBoundId && !podeCriar) {
-      alert("Sem permissao para criar bancos.");
+      alert("Sem permissão para criar bancos.");
       return;
     }
     if (!formData.nome_banco || !formData.agencia || !formData.conta) {

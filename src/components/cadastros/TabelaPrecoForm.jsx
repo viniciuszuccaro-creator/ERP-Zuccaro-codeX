@@ -57,7 +57,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
     };
     if (!podeEditarCodigoLegado) delete payload.codigo_tabela_legado;
     if (!payload.nome || !payload.tipo || !payload.data_inicio) {
-      alert('Preencha os campos obrigatorios');
+      alert('Preencha os campos obrigatórios');
       return;
     }
     onSubmit(payload);

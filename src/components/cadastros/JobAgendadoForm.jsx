@@ -88,7 +88,7 @@ export default function JobAgendadoForm({
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar jobs agendados.');
+      alert('Sem permissão para salvar jobs agendados.');
       return;
     }
     await onSubmit({

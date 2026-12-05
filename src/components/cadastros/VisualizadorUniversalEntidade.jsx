@@ -226,7 +226,7 @@ export default function VisualizadorUniversalEntidade({
   // ── Delete ──
   const handleDelete = useCallback(async (item) => {
     if (!canDeleteCadastro) {
-      alert("Sem permissao para excluir.");
+      alert("Sem permissão para excluir.");
       return;
     }
     if (!window.confirm(`Confirma exclusão de "${item.nome || item.descricao || item.id}"?`)) return;

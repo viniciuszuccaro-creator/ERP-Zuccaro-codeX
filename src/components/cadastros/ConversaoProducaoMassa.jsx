@@ -91,7 +91,7 @@ export default function ConversaoProducaoMassa({ produtos, onConcluido }) {
     }
     if (!podeEditarProduto) {
       await auditConversao({ acao: 'Produto.conversao_producao_ia_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { etapa: 'ia' } });
-      toast.error('Sem permissao para editar produtos.');
+      toast.error('Sem permissão para editar produtos.');
       return;
     }
     setAnalisandoIA(true);
@@ -161,7 +161,7 @@ Retorne apenas os índices (0, 1, 2...) dos produtos que DEVEM ir para produçã
     }
     if (!podeEditarProduto) {
       await auditConversao({ acao: 'Produto.conversao_producao_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { total_produtos: produtosSelecionados.length } });
-      toast.error('Sem permissao para editar produtos.');
+      toast.error('Sem permissão para editar produtos.');
       return;
     }
 

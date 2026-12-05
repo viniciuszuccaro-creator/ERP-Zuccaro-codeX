@@ -182,7 +182,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
         motivo: 'Codigo legado obrigatorio em todas as linhas.',
         dados: { total_linhas: payloadsStaging.length, sem_legado: semLegado.length },
       });
-      toast.error(`Mapeie a coluna de codigo: ${semLegado.length} linha(s) sem codigo legado.`);
+      toast.error(`Mapeie a coluna de código: ${semLegado.length} linha(s) sem código legado.`);
       return;
     }
 

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 78 (Cadastros alerts pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** alerts/toasts de Cadastros com acentuação (45 arquivos; V24 intocado).
+- **Roteiro HML curto:** Cargo/Empresa/Região/Produto/Banco salvar sem permissão; campos obrigatórios.
+- **Próximo:** HML; toasts fora de Cadastros; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 77 (AdminTabs + toasts pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -50,7 +50,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar departamentos.');
+      alert('Sem permissão para salvar departamentos.');
       return;
     }
     onSubmit({
@@ -63,7 +63,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert('Sem permissao para excluir departamentos.');
+      alert('Sem permissão para excluir departamentos.');
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o departamento "${formData.nome}"? Esta ação não pode ser desfeita.`)) {

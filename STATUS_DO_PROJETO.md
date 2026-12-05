@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 78 PR #601: alerts/toasts Cadastros pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação pt-BR em alerts/toasts dos formulários de Cadastros (permissão, obrigatórios, região, preço, empresa, etc.). Cobertura sem acento → 0 (exceto V24 reservado).
+- **Provas:** `tests/cadastros-alerts-ptbr-r78.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; toasts/alerts fora de Cadastros; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 77 PR #601: AdminTabs mobile + toasts pt-BR
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

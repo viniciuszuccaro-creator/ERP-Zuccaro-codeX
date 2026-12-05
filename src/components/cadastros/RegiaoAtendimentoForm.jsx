@@ -187,12 +187,12 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
           setFormData(mapped);
         } else {
           setLoadFailed(true);
-          toast.error('Carga incompleta da regiao. Reabra o cadastro.');
+          toast.error('Carga incompleta da região. Reabra o cadastro.');
         }
       }).catch(() => {
         if (cancelled || !isFormScopeCurrent()) return;
         setLoadFailed(true);
-        toast.error('Falha ao carregar regiao. Reabra o cadastro.');
+        toast.error('Falha ao carregar região. Reabra o cadastro.');
       }).finally(() => {
         if (!cancelled && isFormScopeCurrent()) setLoading(false);
       });
@@ -250,12 +250,12 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
       return;
     }
     if (!contextoValido) {
-      toast.error("Selecione um grupo ou empresa antes de salvar a regiao.");
+      toast.error("Selecione um grupo ou empresa antes de salvar a região.");
       return;
     }
     const payload = buildPayload();
     if (!payload.nome_regiao) {
-      toast.error("Nome da regiao e obrigatorio");
+      toast.error("Nome da região é obrigatório");
       return;
     }
     if (onSubmit) {
@@ -270,7 +270,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
 
   const handleExcluir = () => {
     if (!podeExcluir || !loadReady || !isFormScopeCurrent()) {
-      toast.error("Sem permissao para excluir regiao.");
+      toast.error("Sem permissão para excluir região.");
       return;
     }
     if (window.confirm("Tem certeza que deseja excluir esta regiao?")) {
@@ -281,7 +281,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
 
   const handleAlternarStatus = () => {
     if (!podeEditar || !loadReady || !isFormScopeCurrent()) {
-      toast.error("Sem permissao para alterar status da regiao.");
+      toast.error("Sem permissão para alterar status da região.");
       return;
     }
     setFormData({ ...formData, ativo: !formData.ativo });

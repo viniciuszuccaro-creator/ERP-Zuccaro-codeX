@@ -380,7 +380,7 @@ Caso contrÃ¡rio, sugira:
 
   const handleSubmit = async (_, __) => {
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Sem permissao para editar produtos." : "Sem permissao para criar produtos.");
+      toast.error(dadosIniciais?.id ? "Sem permissão para editar produtos." : "Sem permissão para criar produtos.");
       return;
     }
     if (!contextoValido) {

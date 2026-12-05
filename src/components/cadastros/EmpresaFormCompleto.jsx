@@ -166,11 +166,11 @@ export default function EmpresaFormCompleto({
     }
     const editando = Boolean(dadosIniciaisProps?.id);
     if (editando && !podeEditar) {
-      toast.error('Seu perfil nao permite editar empresas.');
+      toast.error('Seu perfil não permite editar empresas.');
       return;
     }
     if (!editando && !podeCriar) {
-      toast.error('Seu perfil nao permite criar empresas.');
+      toast.error('Seu perfil não permite criar empresas.');
       return;
     }
     if (!contextoValido) {
@@ -179,7 +179,7 @@ export default function EmpresaFormCompleto({
     }
     const payload = buildPayload();
     if (!payload.razao_social || !payload.cnpj) {
-      toast.error('Preencha Razao Social e CNPJ');
+      toast.error('Preencha Razão Social e CNPJ');
       return;
     }
     onSubmit(payload);
@@ -187,7 +187,7 @@ export default function EmpresaFormCompleto({
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      toast.error('Seu perfil nao permite excluir empresas.');
+      toast.error('Seu perfil não permite excluir empresas.');
       return;
     }
     if (!contextoValido) {
@@ -200,7 +200,7 @@ export default function EmpresaFormCompleto({
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast.error('Seu perfil nao permite alterar status de empresas.');
+      toast.error('Seu perfil não permite alterar status de empresas.');
       return;
     }
     setFormData({ ...formData, status: formData.status === 'Ativa' ? 'Inativa' : 'Ativa' });

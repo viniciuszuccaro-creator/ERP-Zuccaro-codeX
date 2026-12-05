@@ -57,11 +57,11 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
     e.preventDefault();
     if (isSubmitting) return;
     if (dadosIniciais?.id && !podeEditar) {
-      alert("Sem permissao para editar tipos de despesa.");
+      alert("Sem permissão para editar tipos de despesa.");
       return;
     }
     if (!dadosIniciais?.id && !podeCriar) {
-      alert("Sem permissao para criar tipos de despesa.");
+      alert("Sem permissão para criar tipos de despesa.");
       return;
     }
     if (!contextoValido) {

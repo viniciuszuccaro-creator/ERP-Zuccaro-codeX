@@ -185,7 +185,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
     }
     if (!podeCriarProduto) {
       await auditImportacaoNFe({ acao: 'Produto.importacao_nfe_negada', sucesso: false, motivo: 'Permissao negada para criar produtos.', dados: { total_itens: itensCriar.length } });
-      toast.error('Sem permissao para criar produtos.');
+      toast.error('Sem permissão para criar produtos.');
       return;
     }
 

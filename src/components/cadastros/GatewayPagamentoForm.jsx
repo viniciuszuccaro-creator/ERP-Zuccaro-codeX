@@ -68,7 +68,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar gateways de pagamento.');
+      alert('Sem permissão para salvar gateways de pagamento.');
       return;
     }
     onSubmit?.({

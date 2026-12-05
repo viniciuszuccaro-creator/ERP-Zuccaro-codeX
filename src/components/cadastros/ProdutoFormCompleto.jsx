@@ -121,7 +121,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
       return;
     }
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Sem permissao para editar produtos." : "Sem permissao para criar produtos.");
+      toast.error(dadosIniciais?.id ? "Sem permissão para editar produtos." : "Sem permissão para criar produtos.");
       return;
     }
 
@@ -148,7 +148,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
       return;
     }
     if (!podeCriar) {
-      toast.error("Sem permissao para criar produtos por importacao.");
+      toast.error("Sem permissão para criar produtos por importação.");
       return;
     }
 

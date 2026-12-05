@@ -112,7 +112,7 @@ export default function FilialForm({
     };
 
     if (!payload.razao_social || !payload.cnpj) {
-      alert('Preencha os campos obrigatorios');
+      alert('Preencha os campos obrigatórios');
       return;
     }
     onSubmit(payload);

@@ -550,7 +550,7 @@ Caso contrário, sugira:
       return;
     }
     if (produto?.id ? !podeEditar : !podeCriar) {
-      toast.error('Seu perfil nao permite salvar produtos');
+      toast.error('Seu perfil não permite salvar produtos');
       return;
     }
 
@@ -572,7 +572,7 @@ Caso contrário, sugira:
         }
       } catch (error) {
         console.error('Erro ao verificar código duplicado:', error);
-        toast.error('Nao foi possivel validar o codigo do produto. Tente novamente.');
+        toast.error('Não foi possível validar o código do produto. Tente novamente.');
         setAbaAtiva('dados-gerais');
         return;
       }
@@ -652,7 +652,7 @@ Caso contrário, sugira:
       return;
     }
     if (!podeExcluir) {
-      toast.error('Seu perfil nao permite excluir produtos');
+      toast.error('Seu perfil não permite excluir produtos');
       return;
     }
     if (produto?.id) {

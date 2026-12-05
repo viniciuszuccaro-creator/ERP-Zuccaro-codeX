@@ -128,7 +128,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!current.current.podeSalvar || current.current.identity !== identity || !scope.isCurrent()) {
-      toast.error('Contexto ou permissao indisponiveis. Reabra a despesa antes de salvar.');
+      toast.error('Contexto ou permissão indisponíveis. Reabra a despesa antes de salvar.');
       return;
     }
     if (!podeConsultar || ![fornecedoresReady, centrosCustoReady, formasPagamentoReady, empresasReady, tiposDespesaReady, planoContasReady, centrosResultadoReady].every(Boolean)) {

@@ -41,7 +41,7 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar eventos/notificacoes.');
+      alert('Sem permissão para salvar eventos/notificações.');
       return;
     }
     await onSubmit({

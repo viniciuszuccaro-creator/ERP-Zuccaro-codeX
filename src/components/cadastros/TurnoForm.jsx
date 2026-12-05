@@ -63,7 +63,7 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar turnos.');
+      alert('Sem permissão para salvar turnos.');
       return;
     }
     onSubmit({
