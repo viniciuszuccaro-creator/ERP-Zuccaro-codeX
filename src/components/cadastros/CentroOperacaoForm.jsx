@@ -142,7 +142,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       )}
 
       <div className="flex items-center space-x-2 p-3 border rounded-lg">
-        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="alternar-estoque-centro-operacao" data-sensitive />
+        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="alternar-estoque-centro-operacao" data-sensitive aria-label="Permite controle de estoque" />
         <Label>Permite controle de estoque</Label>
       </div>
 

@@ -495,7 +495,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
               <Checkbox
                 checked={posicaoAtual.variavel}
                 onCheckedChange={(checked) => setPosicaoAtual({ ...posicaoAtual, variavel: checked })}
-              />
+                aria-label="Medida Variável" />
               <Label className="cursor-pointer">Medida Variável</Label>
             </div>
 

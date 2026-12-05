@@ -279,7 +279,7 @@ export default function LogsAuditoria() {
                   onCheckedChange={(checked) => setFiltroCritico(checked === true)}
                   data-action="LogsAuditoria.filtroCritico"
                   data-permission="Sistema.Auditoria.visualizar"
-                />
+                  aria-label="Somente criticos" />
                 <span className="text-sm text-slate-700">Somente criticos</span>
               </div>
             </div>

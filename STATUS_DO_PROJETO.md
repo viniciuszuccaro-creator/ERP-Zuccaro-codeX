@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 61 PR #601: aria-label em Checkbox via Label vizinho
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `aria-label` em ~31 Checkboxes (14 arquivos) a partir do Label/texto vizinho (comunicação, cobrança, romaneio, cliente fiscal).
+- **Provas:** `tests/checkbox-aria-label-a11y-r61.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; restante Switches/Checkboxes sem Label estático; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 60 PR #601: aria-label em Switch via Label vizinho
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

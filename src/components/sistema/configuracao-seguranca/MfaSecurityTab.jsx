@@ -66,7 +66,7 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   });
   }
   }}
-  />
+  aria-label="Métodos Disponíveis" />
   <Label className="font-normal cursor-pointer">{metodo}</Label>
   </div>
   ))}

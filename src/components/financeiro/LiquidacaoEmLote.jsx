@@ -190,7 +190,7 @@ export default function LiquidacaoEmLote({ onClose }) {
             <Checkbox
               checked={selecionados.length === contas.length && contas.length > 0}
               onCheckedChange={selecionarTodos}
-            />
+              aria-label="Selecionar/Desmarcar Todos" />
             <span className="text-sm font-semibold">Selecionar/Desmarcar Todos</span>
           </div>
 

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 61 (Checkbox aria-label)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ~31 Checkboxes com aria-label (EnviarComunicacao anexos, Configuração Cobrança, Romaneio, Fiscal cliente).
+- **Roteiro HML curto:** Modal comunicação anexos NF-e/Boleto; Cobrança ativar empresa; Liquidação em lote selecionar todos.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 60 (Switch aria-label)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

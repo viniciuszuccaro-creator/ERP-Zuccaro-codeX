@@ -263,7 +263,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <Checkbox
               checked={salvarNoCliente}
               onCheckedChange={setSalvarNoCliente}
-            />
+              aria-label="💾 Salvar este endereço no cadastro do cliente" />
             <Label className="text-sm text-green-900 cursor-pointer">
               💾 Salvar este endereço no cadastro do cliente
             </Label>

@@ -188,7 +188,7 @@ export default function EntregaTab({
                         return { ...prev, locais_entrega: novos };
                       });
                     }}
-                  />
+                    aria-label="Marcar como endereço principal de entrega" />
                   <Label>Marcar como endereço principal de entrega</Label>
                 </div>
               </div>

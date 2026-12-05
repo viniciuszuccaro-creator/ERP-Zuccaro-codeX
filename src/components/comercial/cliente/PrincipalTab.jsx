@@ -317,7 +317,7 @@ export default function PrincipalTab({
                       return { ...prev, contatos: novos };
                     });
                   }}
-                />
+                  aria-label="Principal" />
                 <Label className="text-sm">Principal</Label>
                 {formData.contatos.length > 1 && (
                   <Button

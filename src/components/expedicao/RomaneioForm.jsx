@@ -633,28 +633,28 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                 <Checkbox
                   checked={checklist.documentos_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, documentos_ok: v })}
-                />
+                  aria-label="Documentos conferidos (NF-e, romaneio, etc.)" />
                 <Label>Documentos conferidos (NF-e, romaneio, etc.)</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.veiculo_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, veiculo_ok: v })}
-                />
+                  aria-label="Veículo em boas condições" />
                 <Label>Veículo em boas condições</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.carga_conferida}
                   onCheckedChange={(v) => setChecklist({ ...checklist, carga_conferida: v })}
-                />
+                  aria-label="Carga conferida e amarrada" />
                 <Label>Carga conferida e amarrada</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.combustivel_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, combustivel_ok: v })}
-                />
+                  aria-label="Combustível suficiente" />
                 <Label>Combustível suficiente</Label>
               </div>
               <div className="mt-3">

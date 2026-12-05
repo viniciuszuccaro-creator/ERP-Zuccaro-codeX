@@ -374,7 +374,7 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
                   <Checkbox
                     checked={anexos.nfe}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, nfe: checked })}
-                  />
+                    aria-label="Nota Fiscal (NF-e)" />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <FileText className="w-4 h-4" />
                     Nota Fiscal (NF-e)
@@ -384,7 +384,7 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
                   <Checkbox
                     checked={anexos.romaneio}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, romaneio: checked })}
-                  />
+                    aria-label="Romaneio de Carga" />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <Package className="w-4 h-4" />
                     Romaneio de Carga
@@ -394,7 +394,7 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
                   <Checkbox
                     checked={anexos.boleto}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, boleto: checked })}
-                  />
+                    aria-label="Boleto Bancário" />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <FileText className="w-4 h-4" />
                     Boleto Bancário
@@ -404,7 +404,7 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
                   <Checkbox
                     checked={anexos.contrato}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, contrato: checked })}
-                  />
+                    aria-label="Contrato" />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <FileText className="w-4 h-4" />
                     Contrato

@@ -153,7 +153,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.ativo}
                   onCheckedChange={(v) => setConfig({ ...config, ativo: v })}
-                />
+                  aria-label="Ativar cobrança para esta empresa" />
                 <Label className="text-base font-semibold">Ativar cobrança para esta empresa</Label>
               </div>
 
@@ -227,21 +227,21 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.habilitar_boleto}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_boleto: v })}
-                />
+                  aria-label="Boleto Bancário" />
                 <Label className="text-base">Boleto Bancário</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.habilitar_pix}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_pix: v })}
-                />
+                  aria-label="PIX" />
                 <Label className="text-base">PIX</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.habilitar_cartao}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_cartao: v })}
-                />
+                  aria-label="Cartão de Crédito" />
                 <Label className="text-base">Cartão de Crédito</Label>
               </div>
             </CardContent>
@@ -374,14 +374,14 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.enviar_email_automatico}
                   onCheckedChange={(v) => setConfig({ ...config, enviar_email_automatico: v })}
-                />
+                  aria-label="Enviar e-mail automaticamente ao gerar cobrança" />
                 <Label>Enviar e-mail automaticamente ao gerar cobrança</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.enviar_whatsapp_automatico}
                   onCheckedChange={(v) => setConfig({ ...config, enviar_whatsapp_automatico: v })}
-                />
+                  aria-label="Enviar WhatsApp automaticamente ao gerar cobrança" />
                 <Label>Enviar WhatsApp automaticamente ao gerar cobrança</Label>
               </div>
             </CardContent>
@@ -397,7 +397,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     <Checkbox
                       checked={config.modo_simulacao}
                       onCheckedChange={(v) => setConfig({ ...config, modo_simulacao: v })}
-                    />
+                      aria-label="Modo Simulação" />
                     <Label className="font-semibold text-yellow-900">Modo Simulação</Label>
                   </div>
                   <p className="text-sm text-yellow-800">

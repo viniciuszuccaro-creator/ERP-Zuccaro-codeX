@@ -45,7 +45,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, isento_ipi: checked },
                 }))
               }
-            />
+              aria-label="Isento de IPI" />
             <Label>Isento de IPI</Label>
           </div>
 
@@ -58,7 +58,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, isento_icms: checked },
                 }))
               }
-            />
+              aria-label="Isento de ICMS" />
             <Label>Isento de ICMS</Label>
           </div>
 
@@ -71,7 +71,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, contribuinte_icms: checked },
                 }))
               }
-            />
+              aria-label="Contribuinte de ICMS" />
             <Label>Contribuinte de ICMS</Label>
           </div>
 
@@ -84,7 +84,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, substituicao_tributaria_especial: checked },
                 }))
               }
-            />
+              aria-label="Substituição Tributária Especial" />
             <Label>Substituição Tributária Especial</Label>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function FiscalTab({ formData, setFormData }) {
                     configuracao_fiscal: { ...prev.configuracao_fiscal, utilizar_nfe_interna: checked },
                   }))
                 }
-              />
+                aria-label="Habilitar NF-e Interna (Requer Aprovação)" />
               <Label>Habilitar NF-e Interna (Requer Aprovação)</Label>
             </div>
           </div>

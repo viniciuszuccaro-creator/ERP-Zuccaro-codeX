@@ -355,7 +355,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Checkbox
                       checked={dadosPeca.dobra_l1}
                       onCheckedChange={(checked) => setDadosPeca({ ...dadosPeca, dobra_l1: checked })}
-                    />
+                      aria-label="Dobra L1 (cm)" />
                     <Label>Dobra L1 (cm)</Label>
                     {dadosPeca.dobra_l1 && (
                       <Input
@@ -370,7 +370,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Checkbox
                       checked={dadosPeca.dobra_l2}
                       onCheckedChange={(checked) => setDadosPeca({ ...dadosPeca, dobra_l2: checked })}
-                    />
+                      aria-label="Dobra L2 (cm)" />
                     <Label>Dobra L2 (cm)</Label>
                     {dadosPeca.dobra_l2 && (
                       <Input
