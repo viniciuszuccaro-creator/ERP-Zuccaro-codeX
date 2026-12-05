@@ -31,7 +31,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
   const auditarPrevisao = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -125,7 +125,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
       });
       toast({
         title: "Erro na Análise",
-        description: 'Não foi possível gerar a previsao. Tente novamente.',
+        description: 'Não foi possível gerar a previsão. Tente novamente.',
         variant: "destructive"
       });
     } finally {

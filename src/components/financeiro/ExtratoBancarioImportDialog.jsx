@@ -140,7 +140,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
     }catch{
       if(alive.current&&!signal.aborted)setError(uncertain.current
         ?'Resultado financeiro nao confirmado. Preserve o ID e repita somente a mesma operacao.'
-        :'Nao foi possivel validar o vinculo bancario. Confira fonte, movimento e permissoes.');
+        :'Não foi possível validar o vínculo bancário. Confira fonte, movimento e permissões.');
     }finally{busy.current=false;if(alive.current)setPending(false);}
   }
   /** @param {number} value */
@@ -212,7 +212,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
         {page&&<>
           <p>{page.total} transacoes no lote</p>
           <div className="overflow-x-auto"><table className="w-full text-sm" aria-label="Tabela do extrato bancário importado"><thead><tr>
-            <th className="text-left p-2">Identificador bancario</th><th className="text-left p-2">Data original</th>
+            <th className="text-left p-2">Identificador bancário</th><th className="text-left p-2">Data original</th>
             <th className="text-right p-2">Valor original (BRL)</th></tr></thead><tbody>
             {page.data.map(row=><tr key={row.identityHash}><td className="p-2 break-all">{row.sourceId}</td>
               <td className="p-2">{row.postedRaw}</td><td className="p-2 text-right">{row.amountRaw}</td></tr>)}
@@ -226,7 +226,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
           </div>
         </>}
         {canReadMovements&&page&&<section className="border-t pt-3 space-y-3 min-w-0">
-          <Label htmlFor="source-reconcile-row">Lancamento bancario</Label>
+          <Label htmlFor="source-reconcile-row">Lançamento bancário</Label>
           <select id="source-reconcile-row" className="w-full border rounded p-2" value={sourceIdentityHash} disabled={pending||pinned}
             onChange={event=>{setSourceIdentityHash(event.target.value);command.current=null;setLinkReceipt(null);}}>
             <option value="">Selecione...</option>{page.data.map(row=><option key={row.identityHash} value={row.identityHash}>{row.sourceId} | {row.amountRaw}</option>)}
@@ -241,7 +241,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
             <Button variant="outline" size="icon" title="Movimentos anteriores" aria-label="Movimentos anteriores" disabled={pending||pinned||movementOffset===0}
               onClick={()=>{setMovementOffset(Math.max(0,movementOffset-20));setMovementId('');}}><ArrowLeft size={16}/></Button>
             <span>{movements.data?`${movements.data.total} movimentos`:'Movimentos'}</span>
-            <Button variant="outline" size="icon" title="Proximos movimentos" aria-label="Proximos movimentos" disabled={pending||pinned||!movements.data||movementOffset+20>=movements.data.total}
+            <Button variant="outline" size="icon" title="Próximos movimentos" aria-label="Próximos movimentos" disabled={pending||pinned||!movements.data||movementOffset+20>=movements.data.total}
               onClick={()=>{setMovementOffset(movementOffset+20);setMovementId('');}}><ArrowRight size={16}/></Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -269,7 +269,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
             <Button variant="outline" disabled={pending||(uncertain.current&&command.current?.operationId!==row.operationId)} onClick={()=>recoverLink(row.operationId)}>Abrir vinculo</Button>
           </div>)}
           <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Vinculos anteriores" aria-label="Vinculos anteriores" disabled={pending||linkOffset===0} onClick={()=>setLinkOffset(Math.max(0,linkOffset-20))}><ArrowLeft size={16}/></Button>
-            <span>{links.data?`${links.data.total} vinculos`:'Vinculos'}</span><Button size="icon" variant="outline" title="Proximos vinculos" aria-label="Proximos vinculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
+            <span>{links.data?`${links.data.total} vinculos`:'Vinculos'}</span><Button size="icon" variant="outline" title="Próximos vínculos" aria-label="Próximos vínculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
           {linkReceipt?.active&&!page&&<Button disabled={pending||!canReverseLink} onClick={()=>{if(window.confirm('Desfazer somente o vinculo recuperado?'))reconcileSource(true);}}>Desfazer vinculo recuperado</Button>}
         </section>}
       </div>

@@ -56,7 +56,7 @@ export default function IntegracoesIndex({ initialTab }) {
   const auditIntegracao = async ({ acao, descricao, dadosNovos }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaAtual?.id || null,
         group_id: grupoAtivoId || null,

@@ -286,7 +286,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
       <Alert className="border-blue-200 bg-blue-50">
         <FileText className="w-4 h-4 text-blue-600" />
         <AlertDescription className="text-sm text-blue-900">
-          <strong>Importar de NF-e:</strong> XML com staging, codigo legado, lote e reconciliacao (Gate 18).
+          <strong>Importar de NF-e:</strong> XML com staging, código legado, lote e reconciliação (Gate 18).
         </AlertDescription>
       </Alert>
 

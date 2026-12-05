@@ -50,7 +50,7 @@ export default function OrdensLiquidacaoPendentes() {
         registro_id: ordem?.id || null,
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         empresa_id: ordem?.empresa_id || empresaId,
         group_id: ordem?.group_id || groupId,
         grupo_id: ordem?.grupo_id || ordem?.group_id || groupId,

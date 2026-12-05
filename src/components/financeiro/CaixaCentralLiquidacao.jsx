@@ -103,7 +103,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
   const modules = [
     { title: "Visao Geral", description: "Pendencias consolidadas", icon: List, color: "blue", component: VisaoGeralPendencias, windowTitle: "Visao Geral Pendencias", props: { contasReceber, contasPagar }, sensitive: false },
-    { title: "Movimentos Diarios", description: "Fluxo de caixa diario", icon: Calendar, color: "slate", component: MovimentosDiarios, windowTitle: "Movimentos Diarios", sensitive: false },
+    { title: "Movimentos Diarios", description: "Fluxo de caixa diário", icon: Calendar, color: "slate", component: MovimentosDiarios, windowTitle: "Movimentos Diarios", sensitive: false },
     { title: "Liquidar", description: "Receber e pagar títulos", icon: TrendingUp, color: "green", component: LiquidarReceberPagar, windowTitle: "Liquidacao de Titulos", sensitive: true },
     { title: "Liquidação em Lote", description: "Baixa múltipla com filtros", icon: DollarSign, color: "emerald", component: LiquidacaoEmLote, windowTitle: "Liquidacao em Lote", sensitive: true, props: { onClose: () => {} } },
     { title: "Ordens Pendentes", description: "Aguardando processamento", icon: Clock, color: "orange", component: OrdensLiquidacaoPendentes, windowTitle: "Ordens de Liquidacao", sensitive: true },

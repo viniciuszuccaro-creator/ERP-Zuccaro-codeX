@@ -50,7 +50,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
   ) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,

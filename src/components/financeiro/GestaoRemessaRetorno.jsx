@@ -74,7 +74,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
         registro_id: registroId || null,
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -308,7 +308,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
     const file = e.target.files?.[0];
     if (file) {
       if (!window.confirm(`Processar arquivo de retorno ${file.name}? Esta ação pode baixar títulos automaticamente.`)) {
-        auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou processamento de retorno CNAB.', dadosNovos: { arquivo_nome: file.name }, sucesso: false });
+        auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuário cancelou processamento de retorno CNAB.', dadosNovos: { arquivo_nome: file.name }, sucesso: false });
         return;
       }
       setArquivoRetorno(file);
@@ -620,7 +620,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                       return;
                     }
                     if (!window.confirm(`Gerar remessa com ${titulosSelecionados.length} título(s) selecionado(s)?`)) {
-                      auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou geracao de remessa CNAB.', dadosNovos: { titulosSelecionados, bancoSelecionado }, sucesso: false });
+                      auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuário cancelou geração de remessa CNAB.', dadosNovos: { titulosSelecionados, bancoSelecionado }, sucesso: false });
                       return;
                     }
                     gerarRemessaMutation.mutate({

@@ -162,7 +162,7 @@ export default function DocumentosCliente() {
   }
 
   if (!clienteId) {
-    return <div className="p-6 text-sm text-amber-700">Usuario sem vinculo de cliente no portal.</div>;
+    return <div className="p-6 text-sm text-amber-700">Usuário sem vínculo de cliente no portal.</div>;
   }
 
   return (

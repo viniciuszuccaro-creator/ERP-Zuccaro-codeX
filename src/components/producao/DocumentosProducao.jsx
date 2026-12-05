@@ -29,7 +29,7 @@ export default function DocumentosProducao({ pedido, itensProducao }) {
   const auditarDocumento = async ({ acao, descricao, sucesso = true, dadosNovos = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,

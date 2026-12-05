@@ -114,7 +114,7 @@ export default function FormularioEntrega({
       sonnerToast.success('Previsao sugerida pela IA. Confirme para aplicar no formulario.');
     } catch (error) {
       await auditEntrega({ acao: 'Entrega.previsao_ia.erro', sucesso: false, motivo: error instanceof Error ? error.message : 'erro_ia' });
-      sonnerToast.error('Erro ao calcular previsao.');
+      sonnerToast.error('Erro ao calcular previsão.');
     } finally {
       setCalculandoPrevisao(false);
     }

@@ -60,7 +60,7 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null, conectado = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId || null,
         group_id: groupId || null,

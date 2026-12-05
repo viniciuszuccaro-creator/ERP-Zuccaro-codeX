@@ -110,8 +110,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.piloto"
       data-sensitive="true"
-      aria-label="Usuario piloto" />
-      <Label className="cursor-pointer">Usuario piloto</Label>
+      aria-label="Usuário piloto" />
+      <Label className="cursor-pointer">Usuário piloto</Label>
       </div>
       <div>
       <Label htmlFor="useraccessformse-papel-no-piloto">Papel no piloto</Label>

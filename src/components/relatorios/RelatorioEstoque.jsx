@@ -100,7 +100,7 @@ export default function RelatorioEstoque() {
         entidade: "RelatorioEstoque",
         descricao: sucesso ? `Exportacao CSV do relatório de estoque: ${nome}` : (motivo || `Exportacao bloqueada no relatório de estoque: ${nome}`),
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,

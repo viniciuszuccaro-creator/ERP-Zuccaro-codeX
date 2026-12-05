@@ -52,7 +52,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   const auditEstoqueControle = async (acao, detalhes = {}, sucesso = true) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         acao,
         modulo: 'Estoque',
@@ -177,7 +177,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
     onError: (error) => {
       auditEstoqueControle('inventario_bloqueado', { erro: error?.message }, false);
       toast({
-        title: "Erro no inventario",
+        title: "Erro no inventário",
         description: error?.message || "Nao foi possivel ajustar o inventario",
         variant: "destructive",
       });

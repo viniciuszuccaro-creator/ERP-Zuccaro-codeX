@@ -135,7 +135,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <div>
-          <Label>Usuario Ativo</Label>
+          <Label>Usuário Ativo</Label>
           <p className="text-xs text-slate-500">Permite login no sistema</p>
         </div>
         <Switch
@@ -145,7 +145,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
           data-permission="Sistema.Usuario.editar"
           data-action="alternar-usuario-ativo"
           data-sensitive
-          aria-label="Usuario Ativo" />
+          aria-label="Usuário Ativo" />
       </div>
 
       <Alert className="border-blue-200 bg-blue-50">

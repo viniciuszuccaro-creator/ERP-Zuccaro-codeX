@@ -34,7 +34,7 @@ export default function SegurancaGovernancaIndex() {
     window.history.replaceState(null, '', `${window.location.pathname}?${nextParams.toString()}`);
     try {
       void createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaAtual?.id || null,
         group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,

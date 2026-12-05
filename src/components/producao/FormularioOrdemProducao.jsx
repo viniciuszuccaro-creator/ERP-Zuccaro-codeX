@@ -80,7 +80,7 @@ export default function FormularioOrdemProducao({ op, onClose }) {
   const auditarOP = async ({ acao, descricao, sucesso = true, dadosNovos = null, dadosAnteriores = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: formData?.empresa_id || empresaId || null,
         group_id: formData?.group_id || groupId || null,

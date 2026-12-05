@@ -123,7 +123,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
         entidade: "FluxoCaixaProjetado",
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: scopeType === 'grupo' ? null : empresaId,
         group_id: groupId,
         grupo_id: groupId,

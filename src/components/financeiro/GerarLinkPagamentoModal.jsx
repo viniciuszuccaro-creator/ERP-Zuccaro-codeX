@@ -210,7 +210,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
               <Alert className="border-blue-200 bg-blue-50">
                 <AlertDescription className="text-sm text-blue-900">
-                  <p className="font-semibold mb-1">Proximos passos:</p>
+                  <p className="font-semibold mb-1">Próximos passos:</p>
                   <ul className="text-xs space-y-1 ml-4 list-disc">
                     <li>Envie o link ao cliente via WhatsApp ou e-mail</li>
                     <li>Cliente paga via PIX ou cartao</li>

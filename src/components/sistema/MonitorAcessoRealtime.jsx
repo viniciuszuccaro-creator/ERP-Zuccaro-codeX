@@ -73,7 +73,7 @@ export default function MonitorAcessoRealtime() {
   useEffect(() => {
     if (contextoValido && podeVisualizarMonitor) return;
     createInContext('AuditLog', {
-      usuario: user?.full_name || user?.email || 'Usuario local',
+      usuario: user?.full_name || user?.email || 'Usuário local',
       usuario_id: user?.id || null,
       acao: 'MonitorAcessoRealtime.bloqueado',
       modulo: 'Sistema',

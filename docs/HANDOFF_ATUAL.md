@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 96 (pt-BR UI restante)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Usuário Ativo/piloto/local; extrato bancário; inventário; limpar seleção NF; previsão logística.
+- **Roteiro HML curto:** Usuário form ativo; Extrato import lançamento; Caixa fluxo diário; NF limpar seleção; Portal documentos sem vínculo.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 95 (alertas permissão pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

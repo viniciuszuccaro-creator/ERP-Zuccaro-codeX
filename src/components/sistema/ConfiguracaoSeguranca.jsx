@@ -56,7 +56,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const auditarSeguranca = async ({ acao, descricao, dadosNovos = null, dadosAnteriores = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         acao,
         modulo: 'Seguranca',

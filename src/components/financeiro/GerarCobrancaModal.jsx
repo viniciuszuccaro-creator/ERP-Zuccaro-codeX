@@ -409,7 +409,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <TabsContent value="boleto" className="space-y-4">
                 <Alert className="border-orange-300 bg-orange-50">
                   <AlertDescription>
-                    <strong>Boleto bancario</strong> - Prazo conforme vencimento
+                    <strong>Boleto bancário</strong> - Prazo conforme vencimento
                   </AlertDescription>
                 </Alert>
                 <Button

@@ -151,7 +151,7 @@ export default function ContasReceberTab({
         registro_id: registroId || null,
         descricao,
         usuario_id: authUser?.id || null,
-        usuario: authUser?.full_name || authUser?.email || 'Usuario local',
+        usuario: authUser?.full_name || authUser?.email || 'Usuário local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -431,7 +431,7 @@ export default function ContasReceberTab({
         acao: 'Cancelamento',
         entidade: 'ContaReceber',
         registroId: contaAtual?.id,
-        descricao: 'Usuario cancelou a confirmacao de baixa de conta a receber.',
+        descricao: 'Usuário cancelou a confirmação de baixa de conta a receber.',
         dadosNovos: { totalTitulos, dadosBaixa },
         sucesso: false
       });

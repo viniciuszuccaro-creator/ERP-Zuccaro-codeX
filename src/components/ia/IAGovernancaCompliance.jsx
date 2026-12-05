@@ -62,7 +62,7 @@ export default function IAGovernancaCompliance() {
   const auditarIA = async ({ acao, descricao, dadosNovos = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: scope.empresa_id || null,
         group_id: scope.group_id || null,

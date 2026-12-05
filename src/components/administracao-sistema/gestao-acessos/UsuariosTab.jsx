@@ -70,7 +70,7 @@ export default function UsuariosTab() {
   const auditarUsuario = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
         group_id: grupoAtivoId || null,

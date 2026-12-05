@@ -45,7 +45,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
   const auditarKanban = async ({ acao, descricao, sucesso = true, dadosNovos = null, dadosAnteriores = null, registroId = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaId || dadosNovos?.empresa_id || dadosAnteriores?.empresa_id || null,
         group_id: groupId || dadosNovos?.group_id || dadosAnteriores?.group_id || null,

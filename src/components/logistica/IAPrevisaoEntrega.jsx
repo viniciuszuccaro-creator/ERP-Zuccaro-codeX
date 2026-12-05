@@ -87,7 +87,7 @@ Retorne apenas sugestao; nao execute alteracao no pedido.`);
       toast.success("Previsão sugerida pela IA (pedido não alterado).");
     } catch (error) {
       if (!isCurrent()) return;
-      toast.error("Erro ao calcular previsao: " + (error?.message || error));
+      toast.error("Erro ao calcular previsão: " + (error?.message || error));
     } finally {
       activeScope.pending = false;
       if (isCurrent()) setCarregando(false);

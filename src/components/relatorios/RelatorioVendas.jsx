@@ -105,7 +105,7 @@ export default function RelatorioVendas() {
         entidade: "RelatorioVendas",
         descricao: sucesso ? `Exportacao CSV do relatório de vendas: ${nome}` : (motivo || `Exportacao bloqueada no relatório de vendas: ${nome}`),
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,

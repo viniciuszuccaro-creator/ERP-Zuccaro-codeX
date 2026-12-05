@@ -99,7 +99,7 @@ export default function GestaoUsuariosAvancada({
   const auditarAlteracaoUsuario = async ({ antes, depois }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.name || user?.email || "Usuário local",
         usuario_id: user?.id || user?.email || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -129,7 +129,7 @@ export default function GestaoUsuariosAvancada({
   const auditarBloqueioUsuario = async ({ acao, motivo, detalhes = {} }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.name || user?.email || "Usuário local",
         usuario_id: user?.id || user?.email || null,
         empresa_id: empresaId,
         group_id: groupId,

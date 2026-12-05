@@ -70,7 +70,7 @@ export default function ExtratoBancarioResumo() {
         entidade: 'ExtratoBancario',
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,

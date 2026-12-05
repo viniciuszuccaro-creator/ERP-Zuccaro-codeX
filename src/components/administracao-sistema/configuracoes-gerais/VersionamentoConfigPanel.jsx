@@ -50,7 +50,7 @@ export default function VersionamentoConfigPanel() {
       if (empresaAtual?.id) payload.empresa_id = empresaAtual.id;
       const result = await updateInContext('ConfiguracaoSistema', registroId, payload);
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaAtual?.id || null,
         group_id: grupoAtual?.id || null,

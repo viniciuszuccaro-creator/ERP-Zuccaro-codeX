@@ -57,7 +57,7 @@ export default function CartoesACompensar() {
         registro_id: cartao?.id || null,
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: cartao?.empresa_id || empresaId,
         group_id: cartao?.group_id || groupId,
         grupo_id: cartao?.grupo_id || cartao?.group_id || groupId,
