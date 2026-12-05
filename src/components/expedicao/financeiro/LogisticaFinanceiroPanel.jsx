@@ -193,7 +193,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
       await auditFinanceiro({ acao: "FinanceiroLogistica.conciliarCP.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { conta_id: cp?.id } });
       return;
     }
-    if (!window.confirm("Confirma conciliar esta despesa logistica?")) {
+    if (!window.confirm("Confirma conciliar esta despesa logística?")) {
       await auditFinanceiro({ acao: "FinanceiroLogistica.conciliarCP.cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { conta_id: cp?.id } });
       return;
     }

@@ -103,7 +103,7 @@ export default function LiquidarReceberPagar() {
         await auditLiquidacao("bloqueado_valor_invalido", false, { tipo, total });
         throw new Error("Os titulos selecionados nao possuem valor valido.");
       }
-      const confirmado = window.confirm(`Enviar ${lista.length} titulo(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta acao sera auditada.`);
+      const confirmado = window.confirm(`Enviar ${lista.length} título(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta ação será auditada.`);
       if (!confirmado) {
         await auditLiquidacao("cancelado_pelo_usuario", false, { tipo, quantidade: lista.length, total });
         throw new Error("Envio cancelado pelo usuario.");

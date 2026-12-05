@@ -69,7 +69,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
       empresa_id: empresaId,
     };
     if (!payload.marketplace && !payload.nome_integracao) {
-      alert("Nome da integracao ou marketplace e obrigatorio");
+      alert("Nome da integração ou marketplace é obrigatório");
       return;
     }
     await onSubmit(payload);

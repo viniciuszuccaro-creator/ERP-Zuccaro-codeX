@@ -211,7 +211,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarSeguranca) {
-      toast.error('Sem permissao para editar configuracoes de seguranca.');
+      toast.error('Sem permissão para editar configurações de segurança.');
       auditarSeguranca({
         acao: 'Bloqueio por permissao',
         descricao: 'Tentativa de salvar configuracoes de seguranca sem permissao.',
@@ -225,7 +225,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       toast.error(issues[0]);
       return;
     }
-    if (!window.confirm('Regra-Mae: confirma salvar configuracoes de seguranca para o contexto atual? Esta acao sensivel sera auditada.')) {
+    if (!window.confirm('Regra-Mãe: confirma salvar configurações de segurança para o contexto atual? Esta ação sensível será auditada.')) {
       return;
     }
     setSalvando(true);

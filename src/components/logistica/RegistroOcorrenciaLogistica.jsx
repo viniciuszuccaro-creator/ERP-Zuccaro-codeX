@@ -72,7 +72,7 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
     if (!file) return;
     if (!contextoValido || !canRegister) {
       await auditarOcorrencia({ acao: "OcorrenciaLogistica.upload_foto_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast.error("Contexto e permissao sao obrigatorios para enviar foto.");
+      toast.error("Contexto e permissão são obrigatórios para enviar foto.");
       return;
     }
     if (!file.type?.startsWith("image/") || file.size > 8 * 1024 * 1024) {
@@ -85,7 +85,7 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setFotoUrl(file_url);
       await auditarOcorrencia({ acao: "OcorrenciaLogistica.upload_foto", detalhes: { pedido_id: pedido?.id, entrega_id: entrega?.id } });
-      toast.success("Foto da ocorrencia enviada.");
+      toast.success("Foto da ocorrência enviada.");
     } catch (error) {
       await auditarOcorrencia({ acao: "OcorrenciaLogistica.upload_foto_erro", sucesso: false, motivo: "erro_upload", detalhes: { erro: error?.message } });
       toast.error("Erro ao enviar foto: " + error.message);
@@ -100,7 +100,7 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
         await auditarOcorrencia({ acao: "OcorrenciaLogistica.registrar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { tipoOcorrencia } });
         throw new Error("Contexto e permissao sao obrigatorios para registrar ocorrencia.");
       }
-      if (!window.confirm("Confirma registrar esta ocorrencia logistica?")) {
+      if (!window.confirm("Confirma registrar esta ocorrência logística?")) {
         await auditarOcorrencia({ acao: "OcorrenciaLogistica.registrar_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { tipoOcorrencia } });
         throw new Error("Registro cancelado pelo usuario.");
       }
@@ -232,7 +232,7 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
       queryClient.invalidateQueries({ queryKey: ["entregas-comercial"] });
       queryClient.invalidateQueries({ queryKey: ["pedidos"] });
       queryClient.invalidateQueries({ queryKey: ["pedidos-entrega"] });
-      toast.success("Ocorrencia registrada.");
+      toast.success("Ocorrência registrada.");
       onClose?.();
     },
     onError: (error) => {

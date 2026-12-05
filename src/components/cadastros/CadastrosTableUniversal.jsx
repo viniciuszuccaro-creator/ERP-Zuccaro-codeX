@@ -222,7 +222,7 @@ export default function CadastrosTableUniversal({
                               size="sm"
                               variant="ghost"
                               onClick={() => {
-                                if (window.confirm(`Regra-Mae: confirma excluir este registro de ${entityName}? Esta acao sera auditada.`)) {
+                                if (window.confirm(`Regra-Mãe: confirma excluir este registro de ${entityName}? Esta ação será auditada.`)) {
                                   onDelete(item);
                                 }
                               }}

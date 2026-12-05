@@ -224,7 +224,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarBackup) {
-      toast.error('Sem permissao para editar configuracoes de backup.');
+      toast.error('Sem permissão para editar configurações de backup.');
       return;
     }
     setSalvando(true);
@@ -237,7 +237,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       return;
     }
     if (!podeExecutarBackup) {
-      toast.error('Sem permissao para executar backup manual.');
+      toast.error('Sem permissão para executar backup manual.');
       return;
     }
     executarBackupManualMutation.mutate();

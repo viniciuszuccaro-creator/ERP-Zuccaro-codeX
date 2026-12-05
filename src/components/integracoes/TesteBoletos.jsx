@@ -147,7 +147,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
       try {
         await navigator.clipboard.writeText(resultado.pix.copia_cola);
         await auditarTeste("Copiar PIX", "Codigo PIX copia e cola copiado em teste.", { id_cobranca: resultado?.id_cobranca || null });
-        toast({ title: "Codigo PIX copiado!", description: "Cole no app do seu banco" });
+        toast({ title: "Código PIX copiado!", description: "Cole no app do seu banco" });
       } catch (error) {
         console.warn("[TesteBoletos] Falha ao copiar PIX:", error);
         await auditarTeste("Erro Copiar PIX", "Falha ao copiar codigo PIX de teste.", { id_cobranca: resultado?.id_cobranca || null, tipo_erro: error?.name || 'Error' });

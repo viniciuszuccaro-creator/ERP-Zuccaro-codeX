@@ -59,7 +59,7 @@ export default function MotorFiscalInteligente({ windowMode = false }) {
       if (!pedido) throw new Error("Pedido nao encontrado no contexto.");
       const empresa = empresas.find((e) => e.id === pedido?.empresa_id) || empresaAtual;
 
-      toast.info("IA validando operacao fiscal (apenas sugestao)...");
+      toast.info("IA validando operação fiscal (apenas sugestão)...");
 
       const result = await invokeErpIa('fiscal_validacao', {
         group_id: ctx.group_id,
@@ -132,9 +132,9 @@ Retorne validação e alertas.`,
     onSuccess: ({ pedidoId, validacao }) => {
       setPedidoValidacao({ pedidoId, ...validacao });
       if (validacao.valido) {
-        toast.success("Sugestao fiscal sem alertas criticos. Revise antes de emitir NF.");
+        toast.success("Sugestão fiscal sem alertas críticos. Revise antes de emitir NF.");
       } else {
-        toast.warning("Sugestao fiscal com alertas. IA nao emite NF.");
+        toast.warning("Sugestão fiscal com alertas. IA não emite NF.");
       }
     },
     onError: (error) => {

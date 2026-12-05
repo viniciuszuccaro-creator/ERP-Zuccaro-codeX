@@ -80,7 +80,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
       if (carrinho.length === 0) throw new Error('Carrinho vazio');
       if (!contextoValido || !empresaId) throw new Error('Selecione uma empresa do grupo antes de criar pedido.');
       if (!podeCriarPedido) throw new Error('Sem permissao para criar pedido pelo chat.');
-      const confirmado = window.confirm('Criar pedido pelo chat e vincular a conversa? Esta acao sera auditada.');
+      const confirmado = window.confirm('Criar pedido pelo chat e vincular a conversa? Esta ação será auditada.');
       if (!confirmado) throw new Error('Criacao de pedido cancelada pelo usuario.');
 
       const valorTotal = carrinho.reduce((sum, item) => sum + (item.preco * item.quantidade), 0);

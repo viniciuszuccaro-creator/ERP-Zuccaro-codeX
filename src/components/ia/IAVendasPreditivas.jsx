@@ -74,7 +74,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
         sucesso: true,
         data_hora: new Date().toISOString(),
       });
-      toast.success(`Sugestao: ${(resultado.previsoes || []).length} cliente(s) com alta probabilidade.`);
+      toast.success(`Sugestão: ${(resultado.previsoes || []).length} cliente(s) com alta probabilidade.`);
     } catch (error) {
       toast.error(String(error?.message || error));
     } finally {

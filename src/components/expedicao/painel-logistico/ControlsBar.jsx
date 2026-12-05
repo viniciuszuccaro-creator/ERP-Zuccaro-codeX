@@ -34,7 +34,7 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
         await onAudit?.({ acao: "PainelLogistico.simulacao.bloqueada", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
         return;
       }
-      const confirmado = window.confirm('Confirma executar a simulacao logistica com os parametros atuais?');
+      const confirmado = window.confirm('Confirma executar a simulação logística com os parâmetros atuais?');
       if (!confirmado) {
         await onAudit?.({ acao: 'PainelLogistico.simulacao.cancelada', sucesso: false, motivo: 'confirmacao_cancelada' });
         return;

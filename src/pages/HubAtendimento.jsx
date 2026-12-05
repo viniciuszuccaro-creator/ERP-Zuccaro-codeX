@@ -1035,7 +1035,7 @@ export default function HubAtendimento() {
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file && !podeUsarAnexos) {
-                          toast.error('Seu perfil nao tem permissao para anexar arquivos.');
+                          toast.error('Seu perfil não tem permissão para anexar arquivos.');
                           e.target.value = '';
                           return;
                         }

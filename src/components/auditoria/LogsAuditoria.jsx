@@ -89,7 +89,7 @@ export default function LogsAuditoria() {
       return;
     }
     if (!canExportAudit) {
-      toast.error('Sem permissao para exportar logs de auditoria.');
+      toast.error('Sem permissão para exportar logs de auditoria.');
       return;
     }
 

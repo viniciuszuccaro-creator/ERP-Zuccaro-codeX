@@ -96,7 +96,7 @@ export default function MapaRoteirizacaoIA({ pedidosSelecionados = [], windowMod
 
   const otimizarRotaComIA = async () => {
     if (!contextoValido || !canView) {
-      toast.error("Contexto (grupo+empresa) ou permissao obrigatoria");
+      toast.error("Contexto (grupo+empresa) ou permissão obrigatória");
       try {
         await auditMapa({ acao: "MapaRoteirizacaoIA.otimizar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
       } catch (e) {
@@ -105,7 +105,7 @@ export default function MapaRoteirizacaoIA({ pedidosSelecionados = [], windowMod
       return;
     }
     if (!pedidosRoteirizaveis.length) {
-      toast.error("Nenhum pedido elegivel para roteirizacao");
+      toast.error("Nenhum pedido elegível para roteirização");
       return;
     }
 

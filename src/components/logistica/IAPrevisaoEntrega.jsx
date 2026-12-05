@@ -84,7 +84,7 @@ Retorne apenas sugestao; nao execute alteracao no pedido.`);
       const validada = validarPrevisaoEntregaIA(resultado);
       iaResultScope.current = activeScope;
       setPrevisao(validada);
-      toast.success("Previsao sugerida pela IA (pedido nao alterado).");
+      toast.success("Previsão sugerida pela IA (pedido não alterado).");
     } catch (error) {
       if (!isCurrent()) return;
       toast.error("Erro ao calcular previsao: " + (error?.message || error));

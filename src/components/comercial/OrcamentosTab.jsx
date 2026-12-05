@@ -783,7 +783,7 @@ const convertToPedido = async () => {
       const opened = { ...renderedScope.current };
       const mayReadPedidos = hasPermission('Comercial', 'pedido', 'visualizar');
       const mayReadOrcamentos = canUseOrcamentoAction(hasPermission, 'visualizar');
-      if (!mayReadPedidos && !mayReadOrcamentos) { toast.error('Seu perfil nao possui permissao para consultar documentos anteriores.'); return; }
+      if (!mayReadPedidos && !mayReadOrcamentos) { toast.error('Seu perfil não possui permissão para consultar documentos anteriores.'); return; }
       const [pedidosRes, orcamentosRes] = await Promise.allSettled([
         mayReadPedidos ? pedidosApi.list({ limit: 5, offset: 0, clienteEmpresaId }) : Promise.resolve(null),
         mayReadOrcamentos ? api.list({ limit: 5, offset: 0, clienteEmpresaId }) : Promise.resolve(null),
@@ -807,7 +807,7 @@ const convertToPedido = async () => {
       const chosen = candidatos[0];
       let source = chosen.row;
       if (!(chosen.kind === 'pedido' ? hasPermission('Comercial', 'pedido', 'visualizar') : canUseOrcamentoAction(hasPermission, 'visualizar'))) {
-        toast.error('Permissao de leitura alterada. Reabra o documento.'); return;
+        toast.error('Permissão de leitura alterada. Reabra o documento.'); return;
       }
       if (chosen.kind === 'pedido' && source?.id) {
         source = await pedidosApi.get(source.id);

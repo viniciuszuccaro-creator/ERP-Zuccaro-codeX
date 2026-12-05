@@ -173,7 +173,7 @@ export default function ContasReceberTab({
       if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
       if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
-      if (!window.confirm(`Enviar ${titulos.length} titulo(s) a receber para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
+      if (!window.confirm(`Enviar ${titulos.length} título(s) a receber para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
@@ -426,7 +426,7 @@ export default function ContasReceberTab({
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
-    if (!window.confirm(`Confirmar baixa de ${totalTitulos} titulo(s) a receber?`)) {
+    if (!window.confirm(`Confirmar baixa de ${totalTitulos} título(s) a receber?`)) {
       auditarFinanceiro({
         acao: 'Cancelamento',
         entidade: 'ContaReceber',
@@ -501,7 +501,7 @@ export default function ContasReceberTab({
           const itens = contasSelecionadas.length > 0
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : filteredContas;
-          if (!window.confirm(`Exportar ${itens.length} titulo(s) a receber com contexto grupo/empresa?`)) {
+          if (!window.confirm(`Exportar ${itens.length} título(s) a receber com contexto grupo/empresa?`)) {
             auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportacao de contas a receber cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }

@@ -94,7 +94,7 @@ export default function SegmentoClienteForm({
 
     const payload = buildPayload();
     if (!payload.nome_segmento) {
-      alert('Nome do segmento e obrigatorio.');
+      alert('Nome do segmento é obrigatório.');
       return;
     }
 

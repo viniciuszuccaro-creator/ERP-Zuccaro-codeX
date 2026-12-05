@@ -102,7 +102,7 @@ export default function DetalhesEntregaView({
         sucesso: false,
         dadosNovos: { status_novo: novoStatus, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" },
       });
-      toast.error("Selecione contexto valido e confirme permissao para alterar a entrega.");
+      toast.error("Selecione contexto válido e confirme permissão para alterar a entrega.");
       return;
     }
 
@@ -110,12 +110,12 @@ export default function DetalhesEntregaView({
     let quantidadeParcial = null;
     if (precisaOcorrencia) {
       if (!canOcorrencia) {
-        toast.error("Sem permissao para registrar ocorrencia.");
+        toast.error("Sem permissão para registrar ocorrência.");
         return;
       }
       motivoOcorrencia = window.prompt("Informe o motivo da entrega frustrada:");
       if (!String(motivoOcorrencia || '').trim()) {
-        toast.error("Ocorrencia exige motivo.");
+        toast.error("Ocorrência exige motivo.");
         return;
       }
     }
@@ -123,7 +123,7 @@ export default function DetalhesEntregaView({
       const rawQty = window.prompt("Informe a quantidade entregue (parcial):");
       quantidadeParcial = Number(rawQty);
       if (!(quantidadeParcial > 0)) {
-        toast.error("Quantidade entregue obrigatoria na entrega parcial.");
+        toast.error("Quantidade entregue obrigatória na entrega parcial.");
         return;
       }
     }

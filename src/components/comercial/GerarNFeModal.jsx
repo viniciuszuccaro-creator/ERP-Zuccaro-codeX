@@ -30,7 +30,7 @@ export default function GerarNFeModal({ open, onClose, pedidoData, onEmitir, win
   const handleEmitir = async () => {
     if (!contextoEmissaoValido) {
       await registrarAuditoria('nfe_modal_emitir_bloqueada', { motivo: !empresaId ? 'empresa_faturadora_obrigatoria' : 'contexto_ou_permissao', pedido_id: pedidoData?.id }, false);
-      toast.error('Selecione uma empresa faturadora e confirme permissao para emitir NF-e.');
+      toast.error('Selecione uma empresa faturadora e confirme permissão para emitir NF-e.');
       return;
     }
 

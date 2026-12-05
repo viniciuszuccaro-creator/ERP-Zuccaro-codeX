@@ -89,7 +89,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
         throw new Error("Contexto e permissao sao obrigatorios para registrar ocorrencia.");
       }
       if (!texto) throw new Error("Descricao obrigatoria.");
-      const confirmado = window.confirm("Confirma incluir esta ocorrencia na entrega selecionada?");
+      const confirmado = window.confirm("Confirma incluir esta ocorrência na entrega selecionada?");
       if (!confirmado) {
         await auditOcorrencia({ acao: "Entrega.ocorrencia.criar.cancelado", sucesso: false, motivo: "confirmacao_cancelada" });
         throw new Error("Inclusao cancelada pelo usuario.");

@@ -307,7 +307,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (!window.confirm(`Processar arquivo de retorno ${file.name}? Esta acao pode baixar titulos automaticamente.`)) {
+      if (!window.confirm(`Processar arquivo de retorno ${file.name}? Esta ação pode baixar títulos automaticamente.`)) {
         auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou processamento de retorno CNAB.', dadosNovos: { arquivo_nome: file.name }, sucesso: false });
         return;
       }
@@ -619,7 +619,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                       toast.error("Selecione um banco");
                       return;
                     }
-                    if (!window.confirm(`Gerar remessa com ${titulosSelecionados.length} titulo(s) selecionado(s)?`)) {
+                    if (!window.confirm(`Gerar remessa com ${titulosSelecionados.length} título(s) selecionado(s)?`)) {
                       auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou geracao de remessa CNAB.', dadosNovos: { titulosSelecionados, bancoSelecionado }, sucesso: false });
                       return;
                     }

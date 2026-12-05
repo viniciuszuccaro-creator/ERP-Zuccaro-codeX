@@ -192,7 +192,7 @@ export default function AdicionarItemRevendaModal({
 
   const handleAdicionarItem = () => {
     if (!acaoHabilitada) {
-      alert("Selecione um contexto de grupo/empresa e confirme permissao para alterar pedido comercial.");
+      alert("Selecione um contexto de grupo/empresa e confirme permissão para alterar pedido comercial.");
       return;
     }
 

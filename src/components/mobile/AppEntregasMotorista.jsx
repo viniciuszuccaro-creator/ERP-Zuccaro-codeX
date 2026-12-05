@@ -336,7 +336,7 @@ export default function AppEntregasMotorista() {
           const reader = new FileReader();
           reader.onload = () => {
             setFotoComprovante(String(reader.result || ''));
-            toast.success('Foto salva offline (sera enviada no sync)');
+            toast.success('Foto salva offline (será enviada no sync)');
           };
           reader.onerror = () => toast.error('Falha ao ler foto offline');
           reader.readAsDataURL(file);

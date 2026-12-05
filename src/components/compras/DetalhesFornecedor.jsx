@@ -117,7 +117,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
         motivo: error?.message || 'erro_ao_atualizar_fornecedor',
         dados: { fornecedor_id: variables?.id }
       });
-      toast.error("Fornecedor nao atualizado. Verifique os dados e tente novamente.");
+      toast.error("Fornecedor não atualizado. Verifique os dados e tente novamente.");
     },
   });
 

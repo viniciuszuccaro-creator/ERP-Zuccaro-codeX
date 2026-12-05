@@ -1810,7 +1810,7 @@ Forneça recomendações práticas de segurança.`,
                               size="sm"
                               onClick={() => {
                                 if (!contextoValido) {
-                                  toast.error("Selecione um grupo ou empresa antes de alterar permissoes.");
+                                  toast.error("Selecione um grupo ou empresa antes de alterar permissões.");
                                   return;
                                 }
                                 setPerfilParaGranular(perfil);

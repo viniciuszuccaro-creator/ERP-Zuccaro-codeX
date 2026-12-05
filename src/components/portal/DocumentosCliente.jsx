@@ -141,7 +141,7 @@ export default function DocumentosCliente() {
       }
       if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX não disponível.');
       await navigator.clipboard.writeText(pix);
-      toast.success('Codigo PIX copiado');
+      toast.success('Código PIX copiado');
     } catch (error) {
       toast.error(error?.message || 'PIX não disponível');
     }

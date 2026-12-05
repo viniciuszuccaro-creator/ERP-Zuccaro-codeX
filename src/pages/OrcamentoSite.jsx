@@ -99,7 +99,7 @@ export default function OrcamentoSite() {
     const preco = resolvePrecoSite(produto, precoMap) || produto._precoResolvido || 0;
     const enriched = { ...produto, _precoResolvido: preco };
     if (!isProdutoDisponivelSite(enriched, qty)) {
-      toast.error("Produto indisponivel no estoque online ou sem preco.");
+      toast.error("Produto indisponível no estoque online ou sem preço.");
       return;
     }
     const id = produto.id;

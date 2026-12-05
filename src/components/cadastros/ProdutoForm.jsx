@@ -390,7 +390,7 @@ Caso contrÃ¡rio, sugira:
 
     const payload = buildPayload();
     if (!payload.descricao) {
-      toast.error("Descricao do produto e obrigatoria.");
+      toast.error("Descrição do produto é obrigatória.");
       return;
     }
     onSubmit(payload);

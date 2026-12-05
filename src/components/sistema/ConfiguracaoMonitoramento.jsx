@@ -140,7 +140,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarMonitoramento) {
-      toast.error('Sem permissao para editar configuracoes de monitoramento.');
+      toast.error('Sem permissão para editar configurações de monitoramento.');
       return;
     }
     setSalvando(true);

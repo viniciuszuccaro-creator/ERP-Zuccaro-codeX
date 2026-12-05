@@ -127,7 +127,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
       if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
-      if (!window.confirm(`Enviar ${titulos.length} titulo(s) a pagar para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
+      if (!window.confirm(`Enviar ${titulos.length} título(s) a pagar para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
@@ -395,7 +395,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
-    if (!window.confirm(`Confirmar pagamento de ${totalTitulos} titulo(s) a pagar?`)) {
+    if (!window.confirm(`Confirmar pagamento de ${totalTitulos} título(s) a pagar?`)) {
       auditarFinanceiro({
         acao: 'Cancelamento',
         entidade: 'ContaPagar',
@@ -430,7 +430,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           const itens = contasSelecionadas.length > 0
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : contasFiltradas;
-          if (!window.confirm(`Exportar ${itens.length} titulo(s) a pagar com contexto grupo/empresa?`)) {
+          if (!window.confirm(`Exportar ${itens.length} título(s) a pagar com contexto grupo/empresa?`)) {
             auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportacao de contas a pagar cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }

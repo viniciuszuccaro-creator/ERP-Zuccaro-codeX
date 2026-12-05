@@ -104,7 +104,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }
       const gateway = allowedGateways.has(config.gateway) ? config.gateway : "asaas";
       const validadeDias = Math.min(Math.max(Number(config.validade_dias) || 7, 1), 30);
-      const confirmado = window.confirm("Gerar link de pagamento e ordem de liquidacao pendente? Esta acao sera auditada.");
+      const confirmado = window.confirm("Gerar link de pagamento e ordem de liquidação pendente? Esta ação será auditada.");
       if (!confirmado) {
         await auditLink("cancelado_pelo_usuario", false, { valor, gateway });
         throw new Error("Geracao cancelada pelo usuario.");

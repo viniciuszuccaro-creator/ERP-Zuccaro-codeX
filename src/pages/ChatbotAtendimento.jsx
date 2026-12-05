@@ -85,7 +85,7 @@ function ChatbotAtendimentoContent() {
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {string} */ msg) => {
       if (!contextoValido || !canUseChatbot) {
-        throw new Error('Contexto (grupo+empresa) ou permissao obrigatoria para o chatbot.');
+        throw new Error('Contexto (grupo+empresa) ou permissão obrigatória para o chatbot.');
       }
       if (!sessaoAtual) {
         throw new Error('Sessao do chatbot nao inicializada.');
@@ -363,7 +363,7 @@ function ChatbotAtendimentoContent() {
   const handleEnviar = () => {
     if (!mensagem.trim()) return;
     if (!contextoValido || !canUseChatbot) {
-      toast.error('Selecione grupo/empresa e garanta permissao de atendimento');
+      toast.error('Selecione grupo/empresa e garanta permissão de atendimento');
       return;
     }
     enviarMensagemMutation.mutate(mensagem);

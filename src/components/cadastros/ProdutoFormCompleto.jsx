@@ -127,7 +127,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
 
     const payload = buildPayload({ ...formData, ...ecommercePatch });
     if (!payload.descricao) {
-      toast.error("Descricao do produto e obrigatoria.");
+      toast.error("Descrição do produto é obrigatória.");
       return;
     }
     if (!onSubmit) return;

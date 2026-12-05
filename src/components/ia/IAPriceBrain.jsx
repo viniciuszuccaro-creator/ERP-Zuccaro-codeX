@@ -133,7 +133,7 @@ export default function IAPriceBrain({ tabelaPrecoId, produtoId, onSugestaoAplic
       return;
     }
     onSugestaoAplicada(precoSugerido);
-    toast.success('Preco sugerido aplicado apos confirmacao.');
+    toast.success('Preço sugerido aplicado após confirmação.');
   };
 
   if (!produto) {

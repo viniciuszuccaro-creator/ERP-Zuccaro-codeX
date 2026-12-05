@@ -69,7 +69,7 @@ export default function VersionamentoConfigPanel() {
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       queryClient.invalidateQueries({ queryKey: ['cfg-sistema-grupo'] });
       queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa'] });
-      toast.success('Configuracao restaurada e auditada.');
+      toast.success('Configuração restaurada e auditada.');
     },
     onError: (error) => {
       toast.error(error?.message || 'Nao foi possivel restaurar a configuracao.');

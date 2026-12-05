@@ -87,7 +87,7 @@ export default function PermissoesGranularesModal({ open, onOpenChange, perfil, 
 
   const togglePermissao = (modulo, funcionalidade, permissao) => {
     if (disabled) {
-      toast.error("Selecione um grupo ou empresa antes de alterar permissoes.");
+      toast.error("Selecione um grupo ou empresa antes de alterar permissões.");
       return;
     }
     setPermissoesGranulares(prev => {
@@ -102,7 +102,7 @@ export default function PermissoesGranularesModal({ open, onOpenChange, perfil, 
 
   const handleSalvar = () => {
     if (disabled) {
-      toast.error("Selecione um grupo ou empresa antes de salvar permissoes.");
+      toast.error("Selecione um grupo ou empresa antes de salvar permissões.");
       return;
     }
     if (onSave) {

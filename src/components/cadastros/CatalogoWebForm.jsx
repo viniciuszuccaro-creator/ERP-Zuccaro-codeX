@@ -88,7 +88,7 @@ export default function CatalogoWebForm({
     }
     const empresaId = empresaAtual?.id || formData.empresa_id || dadosIniciais?.empresa_id;
     if (!empresaId) {
-      alert('Empresa obrigatoria para catalogo do site.');
+      alert('Empresa obrigatória para catálogo do site.');
       return;
     }
     onSubmit({

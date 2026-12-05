@@ -61,7 +61,7 @@ export default function ExportarConversas() {
   const carregarConversasPeriodo = async (formato) => {
     if (!contextoValido || !canExportConversas) {
       await auditarExportacao({ formato, sucesso: false, motivo: 'Contexto grupo/empresa ou permissao RBAC ausente.' });
-      toast.error('Selecione grupo/empresa e confirme permissao para exportar conversas');
+      toast.error('Selecione grupo/empresa e confirme permissão para exportar conversas');
       return null;
     }
 

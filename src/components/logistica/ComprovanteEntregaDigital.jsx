@@ -85,7 +85,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
   const capturarGeolocalizacao = () => {
     if (!contextoValido || !canConfirmDelivery) {
       auditComprovante({ acao: "Entrega.comprovante.gps.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast.error("Contexto ou permissao obrigatoria para capturar GPS.");
+      toast.error("Contexto ou permissão obrigatória para capturar GPS.");
       return;
     }
 
@@ -116,7 +116,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
     if (!contextoValido || !canConfirmDelivery) {
       await auditComprovante({ acao: "Entrega.comprovante.foto.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast.error("Contexto ou permissao obrigatoria para enviar foto.");
+      toast.error("Contexto ou permissão obrigatória para enviar foto.");
       return;
     }
 

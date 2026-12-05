@@ -273,7 +273,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
       toast.error("Sem permissão para excluir região.");
       return;
     }
-    if (window.confirm("Tem certeza que deseja excluir esta regiao?")) {
+    if (window.confirm("Tem certeza que deseja excluir esta região?")) {
       onSubmit({ ...buildPayload(), _delete: true });
       onOpenChange(false);
     }

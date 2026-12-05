@@ -126,7 +126,7 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeCriarIntegracoes) {
-      toast.error("Seu perfil nao permite criar estrutura base de integracoes.");
+      toast.error("Seu perfil não permite criar estrutura base de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de criar estrutura base de integracoes sem permissao.",
@@ -179,7 +179,7 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeEditarIntegracoes) {
-      toast.error("Seu perfil nao permite testar webhooks de integracoes.");
+      toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de testar webhook Asaas sem permissao.",
@@ -225,7 +225,7 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeEditarIntegracoes) {
-      toast.error("Seu perfil nao permite testar webhooks de integracoes.");
+      toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de testar webhook NF-e sem permissao.",
@@ -263,7 +263,7 @@ export default function IntegracoesIndex({ initialTab }) {
 
   const handleCopy = async (text) => {
     if (!contextoValido || !podeEditarIntegracoes) {
-      toast.error("Selecione um contexto e confirme permissao antes de copiar URL sensivel.");
+      toast.error("Selecione um contexto e confirme permissão antes de copiar URL sensível.");
       await auditIntegracao({
         acao: contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto",
         descricao: "Tentativa de copiar URL de webhook sem contexto/permissao.",
@@ -286,7 +286,7 @@ export default function IntegracoesIndex({ initialTab }) {
         descricao: "Falha ao copiar URL de webhook.",
         dadosNovos: { recurso: "legacyIntegrationsMirror" },
       });
-      toast.error("Nao foi possivel copiar a URL.");
+      toast.error("Não foi possível copiar a URL.");
     }
   };
 

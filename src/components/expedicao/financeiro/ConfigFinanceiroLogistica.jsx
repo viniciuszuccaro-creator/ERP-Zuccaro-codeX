@@ -108,7 +108,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
         custo_km: Math.max(0, Number(values.custo_km || 0)),
         dias_vencimento: Math.max(0, Number(values.dias_vencimento || 0))
       };
-      const confirmado = window.confirm("Confirma salvar a configuracao financeira logistica para o contexto atual?");
+      const confirmado = window.confirm("Confirma salvar a configuração financeira logística para o contexto atual?");
       if (!confirmado) {
         await auditConfig({ acao: "FinanceiroLogistica.config.salvar.cancelado", sucesso: false, motivo: "confirmacao_cancelada" });
         throw new Error("Salvamento cancelado pelo usuario.");

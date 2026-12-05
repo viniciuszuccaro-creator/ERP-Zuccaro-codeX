@@ -80,7 +80,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
       return;
     }
     if (!canEditConfigByPermission(hasPermission, chave, categoria)) {
-      toast.error('Sem permissao para editar esta configuracao.');
+      toast.error('Sem permissão para editar esta configuração.');
       return;
     }
     if (savingField[chave]) return;

@@ -89,7 +89,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       return;
     }
     if (!podeEditarFerramenta) {
-      toast.error("Seu perfil nao permite executar seed administrativo.");
+      toast.error("Seu perfil não permite executar seed administrativo.");
       await auditFerramenta({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de executar seed leve sem permissao.",
@@ -145,7 +145,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       return;
     }
     if (!podeExecutarFerramenta) {
-      toast.error("Seu perfil nao permite executar dry-run administrativo.");
+      toast.error("Seu perfil não permite executar dry-run administrativo.");
       await auditFerramenta({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de executar dry-run de backfill sem permissao.",
@@ -197,7 +197,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       return;
     }
     if (!podeEditarFerramenta) {
-      toast.error("Seu perfil nao permite aplicar correcoes administrativas.");
+      toast.error("Seu perfil não permite aplicar correções administrativas.");
       await auditFerramenta({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de aplicar backfill multiempresa sem permissao.",

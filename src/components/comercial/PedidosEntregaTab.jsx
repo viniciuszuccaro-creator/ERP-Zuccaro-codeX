@@ -155,7 +155,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       toast.error("Contexto e permissão são obrigatórios para esta ação.");
       return;
     }
-    if (sensivel && !window.confirm("Confirmar abertura desta acao logistica sensivel?")) {
+    if (sensivel && !window.confirm("Confirmar abertura desta ação logística sensível?")) {
       await auditEntrega({ acao: `${acao}.cancelado`, sucesso: false, motivo: "confirmacao_cancelada", detalhes: { tela: config?.title } });
       return;
     }

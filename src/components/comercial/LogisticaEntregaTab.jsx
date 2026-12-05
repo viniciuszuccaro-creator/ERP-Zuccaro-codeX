@@ -85,7 +85,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const calcularFreteAutomatico = async () => {
     if (!formData?.endereco_entrega_principal?.cep) {
-      toast.error("Configure o endereco de entrega primeiro");
+      toast.error("Configure o endereço de entrega primeiro");
       return;
     }
 

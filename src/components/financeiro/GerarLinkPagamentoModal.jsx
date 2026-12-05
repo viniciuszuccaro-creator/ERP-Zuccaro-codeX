@@ -73,7 +73,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
         await auditLinkPagamento("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
         throw new Error("Sem permissao para gerar link de pagamento.");
       }
-      const confirmado = window.confirm("Gerar link de pagamento para este titulo? Esta acao sera auditada.");
+      const confirmado = window.confirm("Gerar link de pagamento para este título? Esta ação será auditada.");
       if (!confirmado) {
         await auditLinkPagamento("cancelado_pelo_usuario", false, { valor: contaReceber?.valor || 0 });
         throw new Error("Geracao cancelada pelo usuario.");

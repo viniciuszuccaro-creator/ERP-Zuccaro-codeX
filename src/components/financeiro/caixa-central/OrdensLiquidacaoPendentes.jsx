@@ -192,7 +192,7 @@ export default function OrdensLiquidacaoPendentes() {
       return;
     }
 
-    if (!window.confirm('Confirmar liquidacao desta ordem e baixa dos titulos vinculados?')) {
+    if (!window.confirm('Confirmar liquidação desta ordem e baixa dos títulos vinculados?')) {
       await auditarOrdem({
         acao: 'Cancelamento',
         ordem: ordemSelecionada,
@@ -269,7 +269,7 @@ export default function OrdensLiquidacaoPendentes() {
                           size="sm" 
                           variant="outline" 
                           onClick={() => {
-                            if (!window.confirm('Cancelar esta ordem de liquidacao?')) {
+                            if (!window.confirm('Cancelar esta ordem de liquidação?')) {
                               auditarOrdem({ acao: 'Cancelamento', ordem, descricao: 'Usuario cancelou a confirmacao de cancelamento da ordem.', sucesso: false });
                               return;
                             }

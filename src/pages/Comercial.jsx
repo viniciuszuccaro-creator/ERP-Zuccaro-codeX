@@ -488,7 +488,7 @@ function ComercialContent() {
         : canViewComercial(module.sectionKey || module.title));
     if (!allowed) {
       auditComercial('comercial_modulo_bloqueado', { modulo: module.title, sectionKey: module.sectionKey || module.title, motivo: 'permissao_negada' }, false);
-      toast.error('Sem permissao para visualizar esta area do Comercial.');
+      toast.error('Sem permissão para visualizar esta área do Comercial.');
       return;
     }
     React.startTransition(() => {

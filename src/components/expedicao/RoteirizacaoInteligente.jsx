@@ -275,7 +275,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
             onClick={() => {
               if (!contextoValido || !canGenerateRoteirizacao) {
                 auditIA({ acao: "RoteirizacaoIA.gerar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-                toast.error("Contexto (grupo+empresa) ou permissao obrigatoria para gerar rota com IA");
+                toast.error("Contexto (grupo+empresa) ou permissão obrigatória para gerar rota com IA");
                 return;
               }
               if (!motoristaSelecionado || !veiculoSelecionado) {

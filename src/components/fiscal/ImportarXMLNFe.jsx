@@ -548,7 +548,7 @@ export default function ImportarXMLNFe({ empresaId }) {
       return;
     }
 
-    const confirmado = window.confirm(`Confirma importar a NF-e ${dadosNFe.numeroNFe} e executar as acoes selecionadas no financeiro/estoque/compras?`);
+    const confirmado = window.confirm(`Confirma importar a NF-e ${dadosNFe.numeroNFe} e executar as ações selecionadas no financeiro/estoque/compras?`);
     if (!confirmado) {
       await auditImportacaoXML({
         acao: 'ImportarXMLNFe.importacao_cancelada',

@@ -227,7 +227,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const togglePermissao = (modulo, secao, acao) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: togglePermissaoState({ permissoes: prev.permissoes, modulo, secao, acao }),
@@ -235,7 +235,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoSecao = (modulo, secao) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleSecaoPermissoesState({ permissoes: prev.permissoes, modulo, secao, acoes: ACOES }),
@@ -243,7 +243,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoModulo = (modulo) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleModuloPermissoesState({
@@ -256,7 +256,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoGlobal = () => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleGlobalPermissoesState({

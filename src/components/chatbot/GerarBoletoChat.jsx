@@ -104,7 +104,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         await auditBoletoChat("bloqueado_sem_permissao", false, { titulo_id: titulo.id, permissao: "Financeiro.ContaReceber.editar" });
         throw new Error("Sem permissao para gerar boleto pelo chat.");
       }
-      const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta acao sera auditada.");
+      const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta ação será auditada.");
       if (!confirmado) {
         await auditBoletoChat("cancelado_pelo_usuario", false, { titulo_id: titulo.id, valor: titulo.valor || 0 });
         throw new Error("Geracao cancelada pelo usuario.");

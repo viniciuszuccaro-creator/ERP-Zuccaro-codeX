@@ -176,7 +176,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
       toast({ title: 'Nenhuma NF-e selecionada para exportar' });
       return;
     }
-    if (!window.confirm('Confirmar exportacao das NF-e selecionadas?')) {
+    if (!window.confirm('Confirmar exportação das NF-e selecionadas?')) {
       await auditFiscalComercial('nota_fiscal_exportacao_cancelada', { motivo: 'confirmacao_cancelada', total: scoped.length }, false);
       return;
     }

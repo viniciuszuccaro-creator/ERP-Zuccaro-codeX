@@ -106,7 +106,7 @@ Escopo obrigatorio da operacao:
 
   const iniciarGravacao = async () => {
     if (!contextoValido || !canTranscrever) {
-      toast.error('Selecione grupo/empresa e confirme permissao para transcrever audio');
+      toast.error('Selecione grupo/empresa e confirme permissão para transcrever áudio');
       return;
     }
 

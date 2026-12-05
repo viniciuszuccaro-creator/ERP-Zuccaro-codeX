@@ -133,7 +133,7 @@ export default function UsuariosTab() {
 
   const handleInvite = async () => {
     if (!podeConvidar) {
-      toast.error("Sem permissao para convidar usuario.");
+      toast.error("Sem permissão para convidar usuário.");
       await auditarUsuario({
         acao: "Bloqueio por permissao",
         descricao: "Tentativa de convidar usuario sem permissao.",
@@ -183,7 +183,7 @@ export default function UsuariosTab() {
         dadosNovos: dadosContextoConvite({ erro_tipo: e?.name || "Error" }),
         sucesso: false
       });
-      toast.error("Nao foi possivel enviar o convite.");
+      toast.error("Não foi possível enviar o convite.");
     }
   };
 
