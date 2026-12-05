@@ -6,7 +6,7 @@
 ## Clientes — clone combinado de abertura e endereço cadastral (05/12/2026)
 
 - Nuvem: compôs a #640 (`98985bc2`) e a #643 (`e7d3e025`) sobre `b41d710e`, sem conflitos, na branch `codex/clientes-clone-composicao-20261205`, SHA `acb0e13b`. Os 47 testes locais passaram, incluindo sessão, abertura no Chrome, consulta cadastral montada e preservação dos contratos anteriores.
-- Clone `erp-acb0e13b-clientes-clone.tar.gz`, SHA-256 `86e2687277c414db1324dffeef88565d580136be23106139741a4da5ea358542`. API e web no mesmo SHA, modo `UNPUBLISHED_VALIDATION`, marcador de leitura de Fornecedores, 2.241 arquivos conferidos pelo manifesto. Aguardando CI da composição e recibo no D:.
+- Clone `erp-acb0e13b-clientes-clone.tar.gz`, SHA-256 `86e2687277c414db1324dffeef88565d580136be23106139741a4da5ea358542`. API e web no mesmo SHA, modo `UNPUBLISHED_VALIDATION`, marcador de leitura de Fornecedores, 2.241 arquivos conferidos pelo manifesto. [CI da composição](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47518259365) aprovado, incluindo PostgreSQL. Recibo no D: pendente.
 - HD Externo: no clone, confirmar hash e SHA servido. Validar a abertura com login em Grupo CPA, CPA e 3Z. Para endereço, escolher em canal privado a amostra com finalidade cadastral comprovada, conferir detalhe e aba Endereços, salvar complemento sintético e reler em nova sessão. O export fiscal continua em fila própria; não atribuir finalidade cadastral por dedução.
 
 ## Endereço cadastral — edição preservada na reexecução do importador (05/12/2026)
