@@ -441,7 +441,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
           <div className="space-y-2">
             <Label>Observações</Label>
             <Textarea
-              placeholder="Informações adicionais sobre o apontamento..."
+              placeholder="Informações adicionais sobre o apontamento…"
               value={apontamento.observacoes}
               onChange={(e) => setApontamento(prev => ({ ...prev, observacoes: e.target.value }))}
               rows={3}

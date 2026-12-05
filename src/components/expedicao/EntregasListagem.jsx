@@ -270,9 +270,13 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_12rem_auto] gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
               <Input
-                placeholder="Buscar por pedido, cliente, rastreio, motorista, cidade, bairro, regiao..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar entregas por pedido, cliente, rastreio, motorista ou local"
+                placeholder="Buscar por pedido, cliente, rastreio, motorista, cidade, bairro, região…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 h-8"
@@ -281,8 +285,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
               />
             </div>
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-              <SelectTrigger className="w-48 h-8" data-testid="entrega-list-status">
-                <SelectValue placeholder="Status" />
+              <SelectTrigger className="w-48 h-8" aria-label="Filtrar status das entregas" data-testid="entrega-list-status">
+                <SelectValue placeholder="Status…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>

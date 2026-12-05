@@ -307,8 +307,19 @@ export default function CentralPerfisAcesso() {
       )}
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-        <Input placeholder="Buscar perfis..." value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-10" data-action="RBAC.Perfil.buscar" data-permission="Sistema.Controle de Acesso.visualizar" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
+        <Input
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Buscar perfis de acesso"
+          placeholder="Buscar perfis…"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          className="pl-10"
+          data-action="RBAC.Perfil.buscar"
+          data-permission="Sistema.Controle de Acesso.visualizar"
+        />
       </div>
 
       <div className="space-y-3">

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 42 (RBAC, Contratos, Entregas, Chatbot)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** buscas RBAC/perfis/usuários; Contratos; EntregasListagem; Chatbot templates/base/pedido.
+- **Roteiro HML curto:** Sistema → acessos/perfis; Contratos busca; listagem entregas; Chatbot templates.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 41 (Estoque tabs, Portal, Produção)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

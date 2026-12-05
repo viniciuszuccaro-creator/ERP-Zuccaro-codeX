@@ -1040,18 +1040,23 @@ Forneça recomendações práticas de segurança.`,
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px] relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
               <Input
-                placeholder="Buscar perfis, usuários..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar perfis e usuários de acesso"
+                placeholder="Buscar perfis, usuários…"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 className="pl-9"
+                data-action="sistema-acessos-busca"
               />
             </div>
 
             <Select value={filtroNivel} onValueChange={setFiltroNivel}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Nível" />
+              <SelectTrigger className="w-[180px]" aria-label="Filtrar nível de acesso">
+                <SelectValue placeholder="Nível…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos os Níveis</SelectItem>

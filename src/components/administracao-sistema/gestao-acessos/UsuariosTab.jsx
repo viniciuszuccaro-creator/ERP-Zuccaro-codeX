@@ -206,11 +206,23 @@ export default function UsuariosTab() {
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex flex-wrap gap-2 flex-1">
           <div className="relative min-w-[180px] flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-slate-400" />
-            <Input className="pl-8" placeholder="Buscar usuario..." value={search} onChange={e => setSearch(e.target.value)} data-action="RBAC.Usuario.buscar" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company" />
+            <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-slate-400" aria-hidden />
+            <Input
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar usuários de acesso"
+              className="pl-8"
+              placeholder="Buscar usuário…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              data-action="RBAC.Usuario.buscar"
+              data-permission="Sistema.Controle de Acesso.visualizar"
+              data-context-required="group-or-company"
+            />
           </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-32" data-action="RBAC.Usuario.filtroRole" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-32" aria-label="Filtrar papel do usuário" data-action="RBAC.Usuario.filtroRole" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>

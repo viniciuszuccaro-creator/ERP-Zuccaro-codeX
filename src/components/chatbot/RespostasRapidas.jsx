@@ -93,10 +93,15 @@ export default function RespostasRapidas({ onSelecionarResposta, contextoConvers
       </div>
 
       <Input
-        placeholder="Buscar resposta..."
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Buscar respostas rápidas"
+        placeholder="Buscar resposta…"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
         className="w-full"
+        data-action="chatbot-respostas-rapidas-busca"
       />
 
       <div className="space-y-2 max-h-[400px] overflow-y-auto">

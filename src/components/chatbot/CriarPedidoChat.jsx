@@ -232,7 +232,11 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
         {/* Busca de Produtos */}
         <div className="relative">
           <Input
-            placeholder="Buscar produto por nome ou código..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar produto por nome ou código no chat"
+            placeholder="Buscar produto por nome ou código…"
             value={buscaProduto}
             onChange={(e) => {
               setBuscaProduto(e.target.value);

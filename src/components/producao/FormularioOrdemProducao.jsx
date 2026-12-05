@@ -453,7 +453,7 @@ Retorne sugestões de:
                   value={formData.observacoes}
                   onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                   rows={4}
-                  placeholder="Observações sobre a ordem de produção..."
+                  placeholder="Observações sobre a ordem de produção…"
                 />
               </div>
 

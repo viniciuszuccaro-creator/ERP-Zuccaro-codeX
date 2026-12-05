@@ -118,7 +118,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                   data-action="Estoque.Requisicoes.produto"
                   data-context-required="group-or-company"
                 >
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo' && (p.estoque_disponivel || p.estoque_atual) > 0).map(p => (
@@ -207,7 +207,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                 data-permission="Estoque.Requisicoes.criar"
                 data-action="Estoque.Requisicoes.finalidade"
                 data-context-required="group-or-company"
-                placeholder="Para que será utilizado..."
+                placeholder="Para que será utilizado…"
                 required
                 rows={2}
               />

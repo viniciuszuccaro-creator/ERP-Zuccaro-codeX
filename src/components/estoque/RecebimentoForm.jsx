@@ -115,7 +115,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                   data-action="Estoque.Recebimento.ordemCompra"
                   data-context-required="group-or-company"
                 >
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {ordensCompra.filter(o => o.status === 'Enviada ao Fornecedor' || o.status === 'Em Processo').map(o => (
@@ -244,7 +244,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
               data-action="Estoque.Recebimento.observacoes"
               data-context-required="group-or-company"
               rows={3}
-              placeholder="Avarias, divergências, condições da entrega..."
+              placeholder="Avarias, divergências, condições da entrega…"
             />
           </div>
         </CardContent>

@@ -46,8 +46,18 @@ export default function ContratosOverview({
     </Tabs>
 
     <Card><CardContent className="p-4"><div className="relative">
-      <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-      <Input placeholder="Buscar por número, contratante, objeto, tipo, status, responsável, forma pagamento..." value={searchTerm} onChange={(event) => onSearchChange(event.target.value)} className="pl-10" />
+      <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Input
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Buscar contratos por número, contratante, objeto, tipo, status ou responsável"
+        placeholder="Buscar por número, contratante, objeto, tipo, status, responsável, forma pagamento…"
+        value={searchTerm}
+        onChange={(event) => onSearchChange(event.target.value)}
+        className="pl-10"
+        data-action="contratos-busca"
+      />
     </div></CardContent></Card>
 
     <Card>

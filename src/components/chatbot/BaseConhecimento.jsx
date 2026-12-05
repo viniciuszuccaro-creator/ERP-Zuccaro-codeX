@@ -122,9 +122,14 @@ export default function BaseConhecimento() {
             </div>
           )}
           <Input
-            placeholder="Buscar na base de conhecimento..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar na base de conhecimento"
+            placeholder="Buscar na base de conhecimento…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="chatbot-base-conhecimento-busca"
           />
         </CardContent>
       </Card>

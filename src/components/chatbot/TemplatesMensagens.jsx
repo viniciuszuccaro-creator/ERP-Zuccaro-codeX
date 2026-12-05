@@ -203,12 +203,17 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex-1 w-full sm:w-auto">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar templates de mensagens"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar templates..."
+                placeholder="Buscar templates…"
                 className="pl-9"
+                data-action="chatbot-templates-busca"
               />
             </div>
           </div>

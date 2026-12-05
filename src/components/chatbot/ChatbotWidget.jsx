@@ -652,7 +652,7 @@ export default function ChatbotWidget({
             value={mensagemAtual}
             onChange={(e) => setMensagemAtual(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleEnviar()}
-            placeholder="Digite sua mensagem..."
+            placeholder="Digite sua mensagem…"
             disabled={processando || !contextoValido || !canUseChatbot}
             className="flex-1"
             data-action="digitar-mensagem-chatbot"

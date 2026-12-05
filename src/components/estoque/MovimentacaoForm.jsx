@@ -107,7 +107,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-action="Estoque.Movimentacoes.form.tipo"
                   data-context-required="group-or-company"
                 >
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Entrada">
@@ -142,7 +142,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-action="Estoque.Movimentacoes.form.produto"
                   data-context-required="group-or-company"
                 >
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo').map(p => (
@@ -197,7 +197,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                 value={formData.documento_referencia}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, documento_referencia: e.target.value })}
-                placeholder="NF, OC, OP..."
+                placeholder="NF, OC, OP…"
                 data-permission="Estoque.Movimentacoes.criar"
                 data-action="Estoque.Movimentacoes.form.documento"
                 data-context-required="group-or-company"

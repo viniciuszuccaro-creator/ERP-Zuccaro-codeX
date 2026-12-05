@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 42 PR #601: RBAC, Contratos, Entregas e Chatbot buscas a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Sistema:** GerenciamentoAcessos, CentralPerfis, MatrizPermissões, UsuariosTab tipados.
+- **Contratos/Expedição UI:** ContratosOverview + EntregasListagem (componente; página `Expedicao.jsx` intacta).
+- **Chatbot:** Templates, BaseConhecimento, RespostasRápidas, CriarPedidoChat; forms Estoque/Produção/`…`.
+- **Provas:** `tests/rbac-contratos-expedicao-chatbot-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 41 PR #601: Estoque tabs, Portal e Produção buscas a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

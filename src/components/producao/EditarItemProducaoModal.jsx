@@ -71,7 +71,7 @@ export default function EditarItemProducaoModal({ item, isOpen, onClose, onSave 
             <Input
               value={editedItem.observacoes || ''}
               onChange={(e) => setEditedItem({...editedItem, observacoes: e.target.value})}
-              placeholder="Observações técnicas..."
+              placeholder="Observações técnicas…"
             />
           </div>
 

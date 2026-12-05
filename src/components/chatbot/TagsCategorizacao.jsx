@@ -144,7 +144,7 @@ export default function TagsCategorizacao({ conversa }) {
             <Input
               value={novaTag}
               onChange={(e) => setNovaTag(e.target.value)}
-              placeholder="Nova tag..."
+              placeholder="Nova tag…"
               className="text-xs h-7"
               onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)}
             />

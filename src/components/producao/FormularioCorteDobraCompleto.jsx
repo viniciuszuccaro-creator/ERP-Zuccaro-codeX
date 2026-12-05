@@ -398,7 +398,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <Input
           value={elementoEstrutural}
           onChange={(e) => setElementoEstrutural(e.target.value)}
-          placeholder="V1, V2, C1, C2, B1..."
+          placeholder="V1, V2, C1, C2, B1…"
           required={elementoObrigatorio}
           className={elementoObrigatorio ? "border-red-300" : ""}
         />

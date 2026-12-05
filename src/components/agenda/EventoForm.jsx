@@ -200,7 +200,7 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
                 onValueChange={(v) => setFormData({ ...formData, pedido_id: v })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={null}>Nenhum</SelectItem>
@@ -227,7 +227,7 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
               <Input
                 value={formData.link_reuniao}
                 onChange={(e) => setFormData({ ...formData, link_reuniao: e.target.value })}
-                placeholder="https://meet.google.com/..."
+                placeholder="https://meet.google.com/…"
               />
             </div>
 
