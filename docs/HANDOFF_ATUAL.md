@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 71 (UI primitives pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** breadcrumb/carousel/pagination/sidebar a11y em português.
+- **Roteiro HML curto:** Sidebar alternar; paginação shadcn; carrossel prev/next; breadcrumb ellipsis.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 70 (ResizableHandle + DialogTitle)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

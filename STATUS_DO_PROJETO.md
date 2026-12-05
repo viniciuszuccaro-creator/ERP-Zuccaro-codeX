@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 71 PR #601: primitives UI a11y pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Localização pt-BR de rótulos a11y em breadcrumb, carousel, pagination e sidebar (trilha, slides, paginação Anterior/Próxima, alternar barra lateral).
+- **Provas:** `tests/ui-primitives-ptbr-a11y-r71.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 70 PR #601: ResizableHandle + DialogTitle
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
