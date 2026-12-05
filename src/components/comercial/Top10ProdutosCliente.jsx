@@ -360,7 +360,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     return (
       <div className="w-full h-full flex justify-center items-center min-h-48" data-context-required="true" data-permission="Comercial.Pedido.visualizar">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600" />
-        <p className="ml-4 text-amber-700">Carregando historico e produtos...</p>
+        <p className="ml-4 text-amber-700" role="status" aria-live="polite" aria-busy="true">Carregando historico e produtos...</p>
       </div>
     );
   }

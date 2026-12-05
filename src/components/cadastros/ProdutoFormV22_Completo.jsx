@@ -1227,7 +1227,7 @@ Caso contrário, sugira:
 
         {/* ABA 4: E-COMMERCE */}
         <TabsContent value="ecommerce" className="space-y-6">
-          <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Carregando conteúdo do produto...</div>}>
+          <Suspense fallback={<div className="p-4 text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Carregando conteúdo do produto...</div>}>
             <ProdutoPimSection formData={formData} setFormData={setFormData} />
           </Suspense>
           {produtoHttp && produto?.id && empresaAtual?.id && (

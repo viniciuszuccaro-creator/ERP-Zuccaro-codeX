@@ -75,7 +75,7 @@ export default function ConciliacaoBancariaTab() {
   const podeAnalisarFonte = podeLerMovimentos && hasPermission('IA','financeiro_conciliacao','visualizar');
   const controlesDesabilitados = controlesBloqueados;
 
-  if (isLoading) return <div className="p-6">Carregando conciliações...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando conciliações...</div>;
 
   return (
     <div className="space-y-6">

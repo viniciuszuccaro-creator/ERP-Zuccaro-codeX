@@ -794,7 +794,7 @@ export default function HubAtendimento() {
             <CardContent className="p-0 flex-1">
               <div className="h-[500px] lg:h-[600px] overflow-y-auto">
                 {isLoading ? (
-                  <div className="p-4 text-center text-slate-500">Carregando...</div>
+                  <div className="p-4 text-center text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
                 ) : conversasFiltradas.length === 0 ? (
                   <div className="p-4 text-center text-slate-500" role="status" aria-live="polite">Nenhuma conversa encontrada</div>
                 ) : (

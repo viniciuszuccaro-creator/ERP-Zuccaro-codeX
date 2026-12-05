@@ -158,7 +158,7 @@ export default function DocumentosCliente() {
   );
 
   if (loadingCtx) {
-    return <div className="p-6 text-sm text-slate-500">Carregando documentos do portal...</div>;
+    return <div className="p-6 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando documentos do portal...</div>;
   }
 
   if (!clienteId) {
@@ -198,7 +198,7 @@ export default function DocumentosCliente() {
 
         <TabsContent value="nfes" className="space-y-4 mt-6 w-full">
           {loadingNFe ? (
-            <p>Carregando notas fiscais...</p>
+            <p role="status" aria-live="polite" aria-busy="true">Carregando notas fiscais...</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredNFes.map((nfe) => (
@@ -274,7 +274,7 @@ export default function DocumentosCliente() {
 
         <TabsContent value="boletos" className="space-y-4 mt-6 w-full">
           {loadingBoletos ? (
-            <p>Carregando boletos...</p>
+            <p role="status" aria-live="polite" aria-busy="true">Carregando boletos...</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredBoletos.map((conta) => {

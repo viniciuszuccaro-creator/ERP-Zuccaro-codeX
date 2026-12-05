@@ -217,7 +217,7 @@ export default function AppLayoutShell({
 
           <div className="flex-1 min-h-0 overflow-auto">
             <ErrorBoundary>
-              <Suspense fallback={<div className="p-6 text-slate-500">Carregando…</div>}>
+              <Suspense fallback={<div className="p-6 text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando…</div>}>
                 <BootstrapGuard>
                   <ProtectedSection module={moduleName || 'Sistema'} section={null} action="ver" fallback={<div className="p-10 text-center text-slate-600">Acesso negado a este módulo.</div>}>
                     <GuardRails currentPageName={currentPageName}>

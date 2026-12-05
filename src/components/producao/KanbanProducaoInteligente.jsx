@@ -196,7 +196,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
     }
   };
 
-  if (isLoading) return <div className="p-6">Carregando Kanban...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando Kanban...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-hidden" : "h-full flex flex-col bg-gradient-to-br from-slate-50 to-blue-50";
 

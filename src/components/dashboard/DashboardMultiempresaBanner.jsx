@@ -42,7 +42,7 @@ export default function DashboardMultiempresaBanner({
         <div className="flex items-center gap-2.5 min-w-0">
           <Loader2 className="w-4 h-4 text-sky-600 animate-spin shrink-0" aria-hidden />
           <div className="text-xs sm:text-sm">
-            <span className="font-semibold">Carregando contexto da empresa…</span>{" "}
+            <span className="font-semibold" role="status" aria-live="polite" aria-busy="true">Carregando contexto da empresa…</span>{" "}
             Aguardando confirmação do grupo e empresa ativos antes de consultar indicadores.
           </div>
         </div>

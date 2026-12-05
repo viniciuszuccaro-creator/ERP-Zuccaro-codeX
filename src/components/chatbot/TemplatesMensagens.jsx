@@ -342,7 +342,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
         {/* Lista de Templates */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isLoading ? (
-            <div className="col-span-full text-center py-8 text-slate-500">
+            <div className="col-span-full text-center py-8 text-slate-500" role="status" aria-live="polite" aria-busy="true">
               Carregando templates...
             </div>
           ) : templatesFiltrados.length === 0 ? (

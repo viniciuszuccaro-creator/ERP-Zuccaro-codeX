@@ -169,7 +169,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
       <DistribuicaoFormasPagamento porForma={porForma} />
 
-      <Suspense fallback={<div className="p-4 text-sm text-slate-500">Carregando modulos do Caixa...</div>}>
+      <Suspense fallback={<div className="p-4 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando modulos do Caixa...</div>}>
         <CaixaModulosGrid modules={modules} onModuleClick={handleModuleClick} />
       </Suspense>
     </div>

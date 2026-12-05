@@ -158,7 +158,7 @@ export default function RepresentantesTab() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12">Carregando...</div>
+        <div className="text-center py-12" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
       ) : representantesFiltrados.length === 0 ? (
         <div className="text-center py-12 text-slate-500">
           <Users className="w-16 h-16 mx-auto mb-4 opacity-30" />

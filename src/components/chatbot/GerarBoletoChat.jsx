@@ -203,7 +203,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600" />
-            <span className="text-sm text-slate-600">Carregando titulos...</span>
+            <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando titulos...</span>
           </div>
         </CardContent>
       </Card>

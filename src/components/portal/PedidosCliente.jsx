@@ -93,7 +93,7 @@ export default function PedidosCliente() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Carregando pedidos...</div>;
+    return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando pedidos...</div>;
   }
 
   return (

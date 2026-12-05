@@ -195,7 +195,7 @@ export default function GerenciarContatosCliente({ clienteId }) {
 
   if (!clienteId) return null;
   if (isLoading || (isFetching && !loaded && !isError)) {
-    return <p className="text-sm text-slate-500 p-3">Carregando contatos…</p>;
+    return <p className="text-sm text-slate-500 p-3" role="status" aria-live="polite" aria-busy="true">Carregando contatos…</p>;
   }
   // Erro de leitura ≠ formulário vazio editável (evita sobrescrita com []).
   if (isError) {

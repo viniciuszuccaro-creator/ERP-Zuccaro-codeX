@@ -58,7 +58,7 @@ export default function ChamadosWidget({ cliente }) {
       </Card>
 
       <div className="space-y-2">
-        {isLoading && <div className="text-sm text-muted-foreground">Carregando chamados...</div>}
+        {isLoading && <div className="text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Carregando chamados...</div>}
         {chamados.map((c) => (
           <Card key={c.id}>
             <CardContent className="p-4">

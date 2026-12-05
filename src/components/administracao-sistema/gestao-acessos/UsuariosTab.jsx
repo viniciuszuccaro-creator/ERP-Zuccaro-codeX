@@ -238,7 +238,7 @@ export default function UsuariosTab() {
       </div>
 
       {loadingUsers ? (
-        <div className="text-sm text-slate-500 p-4">Carregando...</div>
+        <div className="text-sm text-slate-500 p-4" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
       ) : (
         <div className="grid gap-2 min-h-0">
           {filtered.length === 0 && (

@@ -191,7 +191,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
               </div>
             ) : isLoading ? (
               <div className="text-center py-12">
-                <p className="text-slate-500">Carregando produtos...</p>
+                <p className="text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando produtos...</p>
               </div>
             ) : produtosFiltrados.length === 0 ? (
               <div className="text-center py-12">

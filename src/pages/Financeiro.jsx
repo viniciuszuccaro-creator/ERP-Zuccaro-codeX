@@ -581,7 +581,7 @@ export default function Financeiro() {
     return (
       <div className="flex items-center justify-center min-h-screen" role="status" aria-live="polite" aria-busy="true">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" aria-hidden="true" />
-        <span className="sr-only">Carregando permissões do Financeiro…</span>
+        <span className="sr-only" role="status" aria-live="polite" aria-busy="true">Carregando permissões do Financeiro…</span>
       </div>
     );
   }

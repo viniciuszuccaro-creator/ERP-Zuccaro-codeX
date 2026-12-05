@@ -158,7 +158,7 @@ export default function CartoesACompensar() {
     .filter(c => c.status_compensacao === "Compensado")
     .reduce((acc, c) => acc + (c.valor_liquido || 0), 0);
 
-  if (isLoading) return <div className="p-6">Carregando cartoes...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando cartoes...</div>;
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Financeiro.Cartoes.visualizar" data-context-required="group-or-company">

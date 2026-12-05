@@ -166,7 +166,7 @@ export default function DashboardKPIStrip({ items = [], onNavigate }) {
                     </span>
                   )}
                   {state === "carregando" && (
-                    <span className="px-1 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                    <span className="px-1 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0" role="status" aria-live="polite" aria-busy="true">
                       Carregando
                     </span>
                   )}

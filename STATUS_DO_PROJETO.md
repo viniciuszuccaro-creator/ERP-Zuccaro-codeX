@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 58 PR #601: loading states role=status aria-busy
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `role="status"` + `aria-live="polite"` + `aria-busy="true"` em ~47 mensagens Carregando/Loading/Aguarde (42 arquivos).
+- **Provas:** `tests/loading-states-status-a11y-r58.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; ícones Button size=icon sem nome acessível; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 57 PR #601: empty states role=status
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

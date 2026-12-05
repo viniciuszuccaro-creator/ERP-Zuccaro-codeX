@@ -146,7 +146,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
           <div className="md:col-span-3 flex items-center gap-2 text-xs">
             <input type="file" accept="image/*" onChange={(e)=> e.target.files?.[0] && uploadFoto(e.target.files[0])} disabled={!contextoValido || !canCreateOccurrence || uploading} data-permission="Expedicao.Ocorrencias.criar" data-context-required="true" />
             {fotoUrl && <Badge variant="outline">Foto anexada</Badge>}
-            {uploading && <span className="text-slate-500">Carregando...</span>}
+            {uploading && <span className="text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</span>}
             <Button onClick={()=>addMutation.mutate()} disabled={!sanitizeText(descricao) || addMutation.isPending || !contextoValido || !canCreateOccurrence} className="ml-auto" data-action="Entrega.ocorrencia.criar" data-permission="Expedicao.Ocorrencias.criar" data-context-required="true" data-sensitive="true">Adicionar</Button>
           </div>
         </div>

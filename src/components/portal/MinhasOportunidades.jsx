@@ -86,7 +86,7 @@ export default function MinhasOportunidades() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Carregando oportunidades...</div>;
+    return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando oportunidades...</div>;
   }
 
   const valorTotalPipeline = oportunidades

@@ -156,7 +156,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             </p>
           )}
           {isLoading ? (
-            <p className="text-xs text-slate-500">Carregando cenarios...</p>
+            <p className="text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando cenarios...</p>
           ) : (
             <div className="grid md:grid-cols-2 gap-2">
               {CENARIOS_PILOTO.map((cenario) => {

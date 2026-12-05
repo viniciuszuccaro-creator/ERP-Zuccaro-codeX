@@ -44,7 +44,7 @@ const reportComercialRealtimeFailure = (operation, error, context = {}) => {
 
 export default function Comercial() {
   if (new URLSearchParams(window.location.search).get('conferencia_legado') === '1') {
-    return <Suspense fallback={<p>Carregando conferência…</p>}><ClientesTab /></Suspense>;
+    return <Suspense fallback={<p role="status" aria-live="polite" aria-busy="true">Carregando conferência…</p>}><ClientesTab /></Suspense>;
   }
   return <ComercialContent />;
 }

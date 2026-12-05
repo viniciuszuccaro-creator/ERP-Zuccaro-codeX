@@ -260,7 +260,7 @@ export default function ParametrosOrigemPedidoTab() {
 
         <TabsContent value="canais" className="mt-0">
           {isLoading ? (
-            <div className="text-center py-12 text-slate-500">
+            <div className="text-center py-12 text-slate-500" role="status" aria-live="polite" aria-busy="true">
               Carregando parâmetros...
             </div>
           ) : isError ? (

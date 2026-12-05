@@ -674,7 +674,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
           <div className="py-12 text-center">
             <Loader2 className="w-16 h-16 text-amber-600 animate-spin mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-slate-900 mb-2">Gerando Ordem de Produção...</h3>
-            <p className="text-slate-600 mb-4">Aguarde enquanto criamos a OP e reservamos estoque</p>
+            <p className="text-slate-600 mb-4" role="status" aria-live="polite" aria-busy="true">Aguarde enquanto criamos a OP e reservamos estoque</p>
             
             <div className="max-w-md mx-auto space-y-3">
               <div className="flex items-center gap-3 text-sm">

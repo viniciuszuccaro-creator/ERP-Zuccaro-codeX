@@ -458,7 +458,7 @@ export default function SeparacaoConferencia({
   const itensDivergentes = itens.filter(i => i.divergencia);
 
   if (isLoading || pedidoLoading) {
-    return <p>Carregando dados da entrega...</p>;
+    return <p role="status" aria-live="polite" aria-busy="true">Carregando dados da entrega...</p>;
   }
 
   if (isError) {

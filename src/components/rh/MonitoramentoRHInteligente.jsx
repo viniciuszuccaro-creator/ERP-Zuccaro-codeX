@@ -25,7 +25,7 @@ export default function MonitoramentoRHInteligente({ windowMode = false }) {
     m.analise_comportamental_ia?.risco_turnover === "Crítico"
   );
 
-  if (isLoading) return <div className="p-6">Carregando monitoramento...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando monitoramento...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6";
 

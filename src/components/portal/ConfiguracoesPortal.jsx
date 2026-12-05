@@ -116,7 +116,7 @@ export default function ConfiguracoesPortal() {
   };
 
   if (loadingUser || (user?.id && loadingCliente)) {
-    return <div className="p-6" data-portal-state="carregando">Carregando configurações...</div>;
+    return <div className="p-6" data-portal-state="carregando" role="status" aria-live="polite" aria-busy="true">Carregando configurações...</div>;
   }
 
   if (userFetched && (!user || (clienteFetched && !cliente))) {

@@ -380,7 +380,7 @@ export default function CentralVendas360Shell({
   const pesoSelecionado = sumCentralPesoKg(selectionForView?.itens);
   const mainPanel = (
     <div className="w-full h-full min-h-0 flex flex-col gap-2 overflow-hidden">
-      <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-slate-500">Carregando superfície…</div>}>
+      <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando superfície…</div>}>
         {situacao.kind === 'orcamento' ? (
           <OrcamentosTab
             groupId={groupId}
@@ -872,7 +872,7 @@ export default function CentralVendas360Shell({
                       Selecione um orçamento/pedido para carregar o Cliente360 contextual (RBAC do módulo dono).
                     </p>
                   ) : (
-                    <Suspense fallback={<p className="p-3 text-xs text-slate-500">Carregando Cliente360…</p>}>
+                    <Suspense fallback={<p className="p-3 text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando Cliente360…</p>}>
                       <CentralCliente360Panel
                         clienteId={clienteForView}
                         groupId={groupId}

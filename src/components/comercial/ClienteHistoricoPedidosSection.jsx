@@ -544,7 +544,7 @@ export default function ClienteHistoricoPedidosSection({
           </div>
         </CardHeader>
         <CardContent className="p-4">
-          <Suspense fallback={<div className="p-6 text-sm text-slate-500">Carregando detalhe oficial do pedido…</div>}>
+          <Suspense fallback={<div className="p-6 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando detalhe oficial do pedido…</div>}>
             <PedidoCanonicoPanel
               groupId={groupId}
               empresaId={openedPedido.empresa_id || empresaConsultaId}

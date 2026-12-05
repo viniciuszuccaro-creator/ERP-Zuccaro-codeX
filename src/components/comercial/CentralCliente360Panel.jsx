@@ -123,7 +123,7 @@ function CrmLegadoAdapterBlock({ clienteId, groupId, empresaId, actorId, session
           Abrir CRM
         </Button>
       </div>
-      {query.isLoading && <p className="text-xs text-slate-500">Carregando oportunidades do cliente…</p>}
+      {query.isLoading && <p className="text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando oportunidades do cliente…</p>}
       {query.isError && (
         <p className="text-xs text-red-700">Falha ao ler CRM legado (fonte Oportunidade). Tente novamente.</p>
       )}
@@ -359,7 +359,7 @@ export default function CentralCliente360Panel({
   }
 
   if (query.isLoading && !query.data) {
-    return <p className="text-sm text-slate-500 mb-4">Carregando Central 360…</p>;
+    return <p className="text-sm text-slate-500 mb-4" role="status" aria-live="polite" aria-busy="true">Carregando Central 360…</p>;
   }
 
   if (query.isError) {

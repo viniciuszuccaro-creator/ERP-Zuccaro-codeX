@@ -103,7 +103,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600" />
-            <span className="text-sm text-slate-600">Carregando entregas...</span>
+            <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando entregas...</span>
           </div>
         </CardContent>
       </Card>

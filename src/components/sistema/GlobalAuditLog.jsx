@@ -131,7 +131,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
         <ScrollArea className="h-[400px]">
           <div className="p-4 space-y-3">
             {isLoading ? (
-              <p className="text-center text-slate-500 py-8">Carregando logs...</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite" aria-busy="true">Carregando logs...</p>
             ) : logsFiltrados.length === 0 ? (
               <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum log encontrado</p>
             ) : (

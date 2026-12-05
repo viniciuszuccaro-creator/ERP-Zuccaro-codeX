@@ -100,7 +100,7 @@ export default function RelatorioPersonalizado() {
 
   const renderVisualizacao = () => {
     if (isLoading) {
-      return <div className="text-center py-12">Carregando dados...</div>;
+      return <div className="text-center py-12" role="status" aria-live="polite" aria-busy="true">Carregando dados...</div>;
     }
 
     if (!dados.length) {

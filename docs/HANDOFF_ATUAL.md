@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 58 (loading status/busy)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** role=status + aria-busy em ~47 loadings (Portal, Comercial 360, AppLayout, Financeiro, etc.).
+- **Roteiro HML curto:** Portal pedidos loading; shell AppLayout; Central Cliente 360 carregando.
+- **Próximo:** HML; Button size=icon sem aria-label; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 57 (empty states status)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
