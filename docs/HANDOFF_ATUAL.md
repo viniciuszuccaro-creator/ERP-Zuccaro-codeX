@@ -1,3 +1,9 @@
+## Baixas históricas — permissão efetiva por modo (05/12/2026)
+
+- Nuvem: [PR #642](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/642), `3f76444f`, complementa a #626. O executor verifica no mesmo escopo e transação as permissões da seção histórica de Fornecedores: `visualizar` na prévia, `importar` na aplicação e `estornar` na reversão do histórico.
+- Nove testes sintéticos e nove verificações com os guards reais sob papel restrito no PostgreSQL 16 descartável passaram. A prévia foi permitida ao perfil de leitura, aplicação e reversão foram recusadas para esse perfil, as permissões explícitas passaram e o wildcard global e uma Empresa fora do escopo foram recusados. Banco sintético encerrado.
+- HD Externo: reproduzir permissão efetiva e recusa no clone restaurado com o papel candidato e conferir a proteção e o delta pelos bytes. O original `20f7f96f` ou uma sucessora renderizada com hash próprio e a aprovação específica seguem pendentes. Nenhuma alteração na HML.
+
 ## Baixas históricas — contraprova SQL da PR #626 (05/12/2026)
 
 - Nuvem, checkout `7b7e850c`: PostgreSQL 16 descartável e tabela vazia sintética. Os scripts versionados recusaram destino divergente, abriram a janela limitada no destino conferido e fecharam duas vezes após o papel ficar NOLOGIN, sem permissões de carga ou política residual. Rollback confirmado e contêiner encerrado.
