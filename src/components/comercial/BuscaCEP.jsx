@@ -123,15 +123,23 @@ export default function BuscaCEP({ onEnderecoEncontrado, enderecoAtual, label = 
 
   return (
     <div>
-      <Label>{label}</Label>
+      <Label htmlFor="busca-cep-input">{label}</Label>
       <div className="flex gap-2 mt-2">
         <Input
+          id="busca-cep-input"
+          type="text"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          spellCheck={false}
+          aria-label={label || 'CEP'}
+          aria-busy={buscando ? 'true' : 'false'}
           value={cep}
           onChange={(e) => setCep(formatarCEP(e.target.value))}
-          placeholder="00000-000"
+          placeholder="00000-000…"
           maxLength={9}
           onKeyPress={(e) => e.key === 'Enter' && buscarCEP()}
           className={encontrado ? 'border-green-500' : ''}
+          data-action="busca-cep-input"
         />
         <Button
           type="button"
@@ -139,18 +147,20 @@ export default function BuscaCEP({ onEnderecoEncontrado, enderecoAtual, label = 
           disabled={buscando || cep.replace(/\D/g, '').length !== 8}
           variant="outline"
           className={encontrado ? 'bg-green-50 border-green-500' : ''}
+          aria-label={buscando ? 'Buscando CEP' : encontrado ? 'CEP encontrado' : 'Buscar CEP'}
+          data-action="busca-cep-botao"
         >
           {buscando ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
           ) : encontrado ? (
-            <Check className="w-4 h-4 text-green-600" />
+            <Check className="w-4 h-4 text-green-600" aria-hidden />
           ) : (
-            <Search className="w-4 h-4" />
+            <Search className="w-4 h-4" aria-hidden />
           )}
         </Button>
       </div>
-      <p className="text-xs text-slate-500 mt-1">
-        💡 Digite o CEP e clique para preencher automaticamente o endereço
+      <p className="text-xs text-slate-500 mt-1" role="note">
+        Digite o CEP e clique para preencher automaticamente o endereço
       </p>
     </div>
   );

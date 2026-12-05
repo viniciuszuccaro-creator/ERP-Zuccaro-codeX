@@ -71,15 +71,15 @@ export default function NotificationCenter() {
   const getIconByType = (tipo) => {
     switch (tipo) {
       case 'sucesso':
-        return <CheckCircle2 className="w-5 h-5 text-green-600" />;
+        return <CheckCircle2 className="w-5 h-5 text-green-600" aria-hidden />;
       case 'erro':
-        return <XCircle className="w-5 h-5 text-red-600" />;
+        return <XCircle className="w-5 h-5 text-red-600" aria-hidden />;
       case 'aviso':
-        return <AlertTriangle className="w-5 h-5 text-amber-600" />;
+        return <AlertTriangle className="w-5 h-5 text-amber-600" aria-hidden />;
       case 'urgente':
-        return <AlertTriangle className="w-5 h-5 text-red-600 animate-pulse" />;
+        return <AlertTriangle className="w-5 h-5 text-red-600 animate-pulse" aria-hidden />;
       default:
-        return <Info className="w-5 h-5 text-blue-600" />;
+        return <Info className="w-5 h-5 text-blue-600" aria-hidden />;
     }
   };
 
@@ -95,11 +95,18 @@ export default function NotificationCenter() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="w-5 h-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={naoLidas.length > 0 ? `Notificações, ${naoLidas.length} não lidas` : 'Notificações'}
+          data-action="notification-center-abrir"
+        >
+          <Bell className="w-5 h-5" aria-hidden />
           {naoLidas.length > 0 && (
             <Badge 
               className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-600"
+              aria-hidden
             >
               {naoLidas.length > 9 ? '9+' : naoLidas.length}
             </Badge>
@@ -118,7 +125,7 @@ export default function NotificationCenter() {
                   onClick={() => marcarTodasComoLidasMutation.mutate()}
                   disabled={marcarTodasComoLidasMutation.isPending}
                 >
-                  <Check className="w-4 h-4 mr-2" />
+                  <Check className="w-4 h-4 mr-2" aria-hidden />
                   Marcar todas como lidas
                 </Button>
               )}
@@ -136,8 +143,8 @@ export default function NotificationCenter() {
             <ScrollArea className="h-96">
               <TabsContent value="nao-lidas" className="m-0">
                 {naoLidas.length === 0 ? (
-                  <div className="p-8 text-center text-slate-500">
-                    <Bell className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                  <div className="p-8 text-center text-slate-500" role="status">
+                    <Bell className="w-12 h-12 mx-auto mb-2 opacity-30" aria-hidden />
                     <p>Nenhuma notificação não lida</p>
                   </div>
                 ) : (
@@ -161,12 +168,13 @@ export default function NotificationCenter() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6 flex-shrink-0"
+                                aria-label={`Arquivar notificação ${notif.titulo || ''}`.trim()}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   arquivarMutation.mutate(notif.id);
                                 }}
                               >
-                                <X className="w-4 h-4" />
+                                <X className="w-4 h-4" aria-hidden />
                               </Button>
                             </div>
                             <p className="text-sm text-slate-600 line-clamp-2">
@@ -194,8 +202,8 @@ export default function NotificationCenter() {
               </TabsContent>
               <TabsContent value="todas" className="m-0">
                 {notificacoes.length === 0 ? (
-                  <div className="p-8 text-center text-slate-500">
-                    <Bell className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                  <div className="p-8 text-center text-slate-500" role="status">
+                    <Bell className="w-12 h-12 mx-auto mb-2 opacity-30" aria-hidden />
                     <p>Nenhuma notificação</p>
                   </div>
                 ) : (
@@ -221,12 +229,13 @@ export default function NotificationCenter() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-6 w-6 flex-shrink-0"
+                                aria-label={`Arquivar notificação ${notif.titulo || ''}`.trim()}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   arquivarMutation.mutate(notif.id);
                                 }}
                               >
-                                <X className="w-4 h-4" />
+                                <X className="w-4 h-4" aria-hidden />
                               </Button>
                             </div>
                             <p className="text-sm text-slate-600 line-clamp-2">

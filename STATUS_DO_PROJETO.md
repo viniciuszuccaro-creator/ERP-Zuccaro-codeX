@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 44 PR #601: EmptyState, Notificações, Dashboard Corporativo, CEP
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Shared:** EmptyState `role=status`; NotificationCenter aria no sino/arquivar; layout Ctrl+K.
+- **Dashboard Corporativo:** filtros período/empresa com aria (sem consolidação Chatbot×Hub).
+- **Comercial/Financeiro:** BuscaCEP tipado; Conciliação em lote `type=search`.
+- **Provas:** `tests/empty-notif-dashboard-cep-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 43 PR #601: placeholders … em lote + CRM/Fiscal/Painel
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

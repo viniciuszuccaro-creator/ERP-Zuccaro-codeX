@@ -160,8 +160,9 @@ export default function ConciliacaoEmLote() {
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
                 className="flex-1 px-3 py-2 border rounded"
+                aria-label="Selecionar período da conciliação em lote"
               >
-                <option value="">Selecione o período</option>
+                <option value="">Selecione o período…</option>
                 <option value="7">Últimos 7 dias</option>
                 <option value="15">Últimos 15 dias</option>
                 <option value="30">Últimos 30 dias</option>
@@ -169,16 +170,20 @@ export default function ConciliacaoEmLote() {
               </select>
             ) : (
               <input
-                type="text"
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={`Buscar conciliação em lote por ${criterio === 'cliente' ? 'nome do cliente' : criterio}`}
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
-                placeholder={`Digite o ${criterio === 'cliente' ? 'nome do cliente' : criterio}...`}
+                placeholder={`Digite o ${criterio === 'cliente' ? 'nome do cliente' : criterio}…`}
                 className="flex-1 px-3 py-2 border rounded"
+                data-action="financeiro-conciliacao-lote-filtro"
               />
             )}
             
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Search className="w-4 h-4 mr-2" />
+            <Button className="bg-blue-600 hover:bg-blue-700" aria-label="Buscar itens para conciliação em lote">
+              <Search className="w-4 h-4 mr-2" aria-hidden />
               Buscar
             </Button>
           </div>

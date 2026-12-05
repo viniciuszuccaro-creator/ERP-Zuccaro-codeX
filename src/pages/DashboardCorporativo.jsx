@@ -307,7 +307,7 @@ export default function DashboardCorporativo() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
-              <Building2 className="w-8 h-8 text-blue-600" />
+              <Building2 className="w-8 h-8 text-blue-600" aria-hidden />
               Dashboard Corporativo
             </h1>
             <p className="text-slate-600 mt-1">
@@ -317,9 +317,9 @@ export default function DashboardCorporativo() {
 
           <div className="flex gap-3 flex-wrap">
             <Select value={periodoSelecionado} onValueChange={setPeriodoSelecionado}>
-              <SelectTrigger className="w-48">
-                <Calendar className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Selecione o período" />
+              <SelectTrigger className="w-48" aria-label="Selecionar período do dashboard corporativo">
+                <Calendar className="w-4 h-4 mr-2" aria-hidden />
+                <SelectValue placeholder="Selecione o período…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="mes_atual">Mês Atual</SelectItem>
@@ -331,9 +331,9 @@ export default function DashboardCorporativo() {
             </Select>
 
             <Select value={empresaSelecionada} onValueChange={setEmpresaSelecionada}>
-              <SelectTrigger className="w-48">
-                <Building2 className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Filtrar por empresa" />
+              <SelectTrigger className="w-48" aria-label="Filtrar dashboard corporativo por empresa">
+                <Building2 className="w-4 h-4 mr-2" aria-hidden />
+                <SelectValue placeholder="Filtrar por empresa…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todas">Todas as Empresas</SelectItem>
