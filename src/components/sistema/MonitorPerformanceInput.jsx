@@ -62,8 +62,7 @@ export default function MonitorPerformanceInput() {
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             placeholder="Digite aqui para medir latência…"
-            className="bg-white"
-          />
+            className="bg-white" aria-label="Digite aqui para medir latência…" />
           <p className="text-xs text-blue-700 mt-2">
             Digite naturalmente. A latência entre tecla pressionada e onChange será medida.
           </p>

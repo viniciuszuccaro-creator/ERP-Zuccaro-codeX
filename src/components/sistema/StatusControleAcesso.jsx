@@ -197,7 +197,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
               disabled
               title="Conclua papeis e cenarios"
             >
-              Homologacao incompleta
+              Homologação incompleta
             </Button>
           )}
         </div>

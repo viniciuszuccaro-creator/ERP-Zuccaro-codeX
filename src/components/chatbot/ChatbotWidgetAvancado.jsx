@@ -814,8 +814,7 @@ export default function ChatbotWidgetAvancado({
                 disabled={processando || !contextoValido || !canUseChatbot}
                 className="flex-1 border-2 focus:border-blue-500 transition-colors"
                 data-action="digitar-mensagem-chatbot"
-                data-permission="CRM.Atendimento.visualizar"
-              />
+                data-permission="CRM.Atendimento.visualizar" aria-label="Digite sua mensagem…" />
 
               {/* Botão enviar */}
               <Button

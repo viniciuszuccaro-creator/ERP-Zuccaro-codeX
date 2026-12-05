@@ -746,8 +746,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                 onChange={(e) => setCodigoBarras(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleScanCodigoBarras()}
                 className="text-lg"
-                autoFocus
-              />
+                autoFocus aria-label="Escaneie ou digite o codigo…" />
               <Button
                 onClick={handleScanCodigoBarras}
                 className="bg-sky-600 hover:bg-sky-700"

@@ -42,7 +42,7 @@ export default function HistoricoLiquidacoes() {
       {(!contextoValido || !canViewHistorico) && (
         <Alert className="m-4 border-amber-300 bg-amber-50" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar historico de liquidacoes.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar histórico de liquidações.</AlertDescription>
         </Alert>
       )}
       <CardHeader className="bg-slate-50 border-b">

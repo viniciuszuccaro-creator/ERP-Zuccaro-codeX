@@ -93,7 +93,7 @@ export default function LiquidarReceberPagar() {
       }
       if (!podeEnviarCaixa) {
         await auditLiquidacao("bloqueado_sem_permissao", false, { tipo, quantidade: lista.length });
-        throw new Error("Sem permissao para enviar titulos ao caixa.");
+        throw new Error("Sem permissão para enviar títulos ao caixa.");
       }
       if (!lista.length) {
         throw new Error("Selecione pelo menos um titulo.");
@@ -251,7 +251,7 @@ export default function LiquidarReceberPagar() {
           <AlertDescription className="text-amber-900">
             {!contextoValido || !empresaId
               ? "Selecione uma empresa do grupo antes de enviar titulos ao Caixa."
-              : "Seu perfil nao tem permissao para enviar titulos ao Caixa."}
+              : "Seu perfil não tem permissão para enviar títulos ao Caixa."}
           </AlertDescription>
         </Alert>
       )}

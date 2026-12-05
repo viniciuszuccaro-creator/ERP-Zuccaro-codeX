@@ -374,8 +374,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.Cotacao.itemQuantidade"
                           data-context-required="group-and-company"
-                          data-sensitive="true"
-                        />
+                          data-sensitive="true" aria-label="Qtd" />
                       </div>
                       <div className="col-span-2">
                         <Select
@@ -412,8 +411,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           placeholder="Obs"
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.Cotacao.itemObservacoes"
-                          data-context-required="group-and-company"
-                        />
+                          data-context-required="group-and-company" aria-label="Obs" />
                       </div>
                       <div className="col-span-1 flex items-center justify-center">
                         {formCotacao.itens.length > 1 && (

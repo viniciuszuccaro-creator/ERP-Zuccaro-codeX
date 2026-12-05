@@ -189,7 +189,7 @@ export default function ClienteLocaisRevisao({
     </div>}
     {!valid ? <p role="alert">Leitura indisponivel neste contexto ou sem permissao.</p>
       : !visible ? <p role="status">Carregando revisao...</p>
-      : state.error ? <p role="alert">Nao foi possivel consultar os locais. Nenhum total confirmado.</p>
+      : state.error ? <p role="alert">Não foi possível consultar os locais. Nenhum total confirmado.</p>
       : <>
         <p role="status">{state.page.meta.total} locais {finalidade === 'FISCAL' ? 'fiscais' : 'de entrega'} inativos; pagina {Math.floor(offset / 50) + 1}.</p>
         {state.page.data.length === 0 && <p role="status" aria-live="polite">Nenhum local {finalidade === 'FISCAL' ? 'fiscal' : 'de entrega'} inativo encontrado neste recorte.</p>}

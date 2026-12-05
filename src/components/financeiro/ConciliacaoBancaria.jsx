@@ -335,11 +335,11 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <Input type="date" aria-label="Data do crédito" placeholder="Data do Crédito…" />
                   </div>
                   <div>
-                    <Input type="number" inputMode="decimal" step="0.01" placeholder="Valor no Extrato" />
+                    <Input type="number" inputMode="decimal" step="0.01" placeholder="Valor no Extrato" aria-label="Valor no Extrato" />
                   </div>
                 </div>
 
-                <Input placeholder="Descrição no Extrato (opcional)" />
+                <Input placeholder="Descrição no Extrato (opcional)" aria-label="Descrição no Extrato (opcional)" />
               </div>
 
               <div className="flex gap-3">

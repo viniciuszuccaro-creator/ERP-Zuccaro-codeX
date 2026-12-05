@@ -11,7 +11,7 @@ import { useState, useEffect } from 'react';
  * Exemplo:
  * const [searchDebounced, searchImmediate, setSearch] = useSearchDebounce('', 300);
  * 
- * <Input value={searchImmediate} onChange={(e) => setSearch(e.target.value)} />
+ * <Input value={searchImmediate} onChange={(e) => setSearch(e.target.value)} aria-label="Campo — useSearchDebounce" />
  * // Use searchDebounced para filtros/queries
  */
 export function useSearchDebounce(initialValue = '', delay = 300) {

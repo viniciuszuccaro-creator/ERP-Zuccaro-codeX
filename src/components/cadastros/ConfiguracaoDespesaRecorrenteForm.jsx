@@ -627,8 +627,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                                     : er
                                 )
                               });
-                            }}
-                          />
+                            }} aria-label="%" />
                         )}
                       </div>
                     );

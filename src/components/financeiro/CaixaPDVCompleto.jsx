@@ -787,8 +787,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                               setFormasPagamentoVenda(novas);
                             }}
                             placeholder="Valor"
-                            className="h-8 w-24"
-                          />
+                            className="h-8 w-24" aria-label="Valor" />
                           {permiteParcelar && (
                             <Input
                               type="number" inputMode="numeric"
@@ -801,8 +800,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                                 setFormasPagamentoVenda(novas);
                               }}
                               placeholder="Parc"
-                              className="h-8 w-16"
-                            />
+                              className="h-8 w-16" aria-label="Parc" />
                           )}
                           {formasPagamentoVenda.length > 1 && (
                             <Button

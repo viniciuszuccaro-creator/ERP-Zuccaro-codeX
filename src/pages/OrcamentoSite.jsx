@@ -365,7 +365,7 @@ export default function OrcamentoSite() {
                       </CardContent>
                       <CardFooter className="pt-2">
                         <div className="flex items-center gap-2 w-full">
-                          <Input type="number" inputMode="numeric" min={1} defaultValue={1} className="w-20" onChange={(e) => { const v = Math.max(1, Number(e.target.value)||1); e.target.dataset.q = String(v); }} />
+                          <Input type="number" inputMode="numeric" min={1} defaultValue={1} className="w-20" onChange={(e) => { const v = Math.max(1, Number(e.target.value)||1); e.target.dataset.q = String(v); }} aria-label="Campo — OrcamentoSite" />
                           <Button
                             className="flex-1 bg-blue-600 hover:bg-blue-700"
                             disabled={!disponivel}
@@ -406,7 +406,7 @@ export default function OrcamentoSite() {
                       <div className="text-xs text-slate-600">R$ {it.precoUnit.toLocaleString("pt-BR", {minimumFractionDigits:2})} • {it.produto.unidade_principal || it.produto.unidade_medida || "UN"}</div>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-xs">Qtd.</span>
-                        <Input type="number" inputMode="numeric" min={0} value={it.qty} className="w-20 h-8" onChange={(e) => updateQty(it.produto.id, e.target.value)} />
+                        <Input type="number" inputMode="numeric" min={0} value={it.qty} className="w-20 h-8" onChange={(e) => updateQty(it.produto.id, e.target.value)} aria-label="Campo — OrcamentoSite (2)" />
                         <Button size="sm" variant="ghost" onClick={() => removeItem(it.produto.id)}>Remover</Button>
                       </div>
                     </div>

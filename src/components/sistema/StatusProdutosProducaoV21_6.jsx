@@ -89,7 +89,7 @@ export default function StatusProdutosProducaoV21_6() {
             <p className="text-xs text-slate-600 mb-2">Em Produção</p>
             <p className="text-3xl font-bold text-orange-700">{produtosProducao}</p>
             <div className="flex items-center gap-2 mt-2">
-              <Progress value={percentualConversao} className="h-1 flex-1" aria-label="Progresso — Status Produtos Producao V21 6" />
+              <Progress value={percentualConversao} className="h-1 flex-1" aria-label="Progresso — status de produtos de produção" />
               <span className="text-xs font-semibold text-orange-600">{percentualConversao}%</span>
             </div>
           </div>

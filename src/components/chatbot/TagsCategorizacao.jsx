@@ -147,8 +147,7 @@ export default function TagsCategorizacao({ conversa }) {
               onChange={(e) => setNovaTag(e.target.value)}
               placeholder="Nova tag…"
               className="text-xs h-7"
-              onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)}
-            />
+              onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)} aria-label="Nova tag…" />
             <Button
               size="sm"
               onClick={() => adicionarTag(novaTag)}

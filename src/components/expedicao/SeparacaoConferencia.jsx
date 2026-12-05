@@ -627,8 +627,7 @@ export default function SeparacaoConferencia({
                             disabled={!contextoValido || !canConcluirSeparacao}
                             data-permission="Expedicao.Separacao.criar"
                             data-context-required="true"
-                            className="text-center font-semibold h-10"
-                          />
+                            className="text-center font-semibold h-10" aria-label="Campo da separação e conferência" />
                         </TableCell>
                         <TableCell>
                           {item.divergencia ? (
@@ -648,8 +647,7 @@ export default function SeparacaoConferencia({
                             data-permission="Expedicao.Separacao.criar"
                             data-context-required="true"
                             placeholder="Obs…"
-                            className="text-sm h-8"
-                          />
+                            className="text-sm h-8" aria-label="Obs…" />
                         </TableCell>
                       </TableRow>
                     ))}

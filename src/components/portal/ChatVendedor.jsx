@@ -255,8 +255,7 @@ export default function ChatVendedor({ clienteId }) {
             onChange={(e) => setMensagem(e.target.value)}
             placeholder="Digite sua mensagem…"
             className="flex-1"
-            disabled={enviarMensagemMutation.isPending}
-          />
+            disabled={enviarMensagemMutation.isPending} aria-label="Digite sua mensagem…" />
           <Button
             type="submit"
             disabled={!mensagem.trim() || enviarMensagemMutation.isPending}

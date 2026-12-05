@@ -394,8 +394,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Input
                   value={formData.cor_identificacao}
                   onChange={(e) => setFormData({ ...formData, cor_identificacao: e.target.value })}
-                  placeholder="#3B82F6"
-                />
+                  placeholder="#3B82F6" aria-label="#3B82F6" />
               </div>
             </div>
           </div>
@@ -440,13 +439,11 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Input
                   placeholder="CEP Inicial"
                   value={novaCidade.cep_inicial}
-                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_inicial: e.target.value })}
-                />
+                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_inicial: e.target.value })} aria-label="CEP Inicial" />
                 <Input
                   placeholder="CEP Final"
                   value={novaCidade.cep_final}
-                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_final: e.target.value })}
-                />
+                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_final: e.target.value })} aria-label="CEP Final" />
                 <Button type="button" onClick={adicionarCidade} size="sm">
                   <Plus className="w-4 h-4" />
                 </Button>

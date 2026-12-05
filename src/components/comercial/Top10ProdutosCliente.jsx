@@ -360,7 +360,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     return (
       <div className="w-full h-full flex justify-center items-center min-h-48" data-context-required="true" data-permission="Comercial.Pedido.visualizar">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600" />
-        <p className="ml-4 text-amber-700" role="status" aria-live="polite" aria-busy="true">Carregando historico e produtos...</p>
+        <p className="ml-4 text-amber-700" role="status" aria-live="polite" aria-busy="true">Carregando histórico e produtos...</p>
       </div>
     );
   }
@@ -384,7 +384,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     return (
       <div className="w-full h-full text-center py-8 text-slate-500 border rounded-lg bg-white p-6 shadow-sm" data-context-required="true" data-permission="Comercial.Pedido.visualizar" data-action="top10-produtos-sem-historico">
         <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-        <p className="text-sm">Cliente sem historico de compras</p>
+        <p className="text-sm">Cliente sem histórico de compras</p>
         <Button size="sm" variant="outline" onClick={buscarSugestoesIA} disabled={usandoIA || !podeUsarIA || isLoadingProdutos} className="mt-3 border-purple-300 text-purple-700 hover:bg-purple-50" data-permission="Comercial.Pedido.criar" data-action="buscar-sugestoes-ia-cliente" data-sensitive="true">
           {usandoIA ? "Analisando..." : "Buscar sugestoes com IA"}
         </Button>

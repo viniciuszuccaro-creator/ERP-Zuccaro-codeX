@@ -160,7 +160,7 @@ export default function MatrizPermissoesVisual({ perfis = [], estruturaSistema }
       <Card className="w-full">
         <ScrollArea className="w-full h-[600px]">
           <div className="min-w-max">
-            <table className="w-full border-collapse" aria-label="Tabela Matriz Permissoes Visual">
+            <table className="w-full border-collapse" aria-label="Tabela da matriz de permissões">
               <thead className="sticky top-0 bg-white z-10">
                 <tr>
                   <th className="border p-3 bg-slate-100 text-left min-w-[200px]">

@@ -486,8 +486,7 @@ export default function AnalisePedidoAprovacao({
                             placeholder="0"
                             disabled={!podeEditarAprovacao}
                             data-action="ajustar-desconto-item-percentual"
-                            data-sensitive="true"
-                          />
+                            data-sensitive="true" aria-label="0" />
                         </TableCell>
                         <TableCell>
                           <Input
@@ -499,8 +498,7 @@ export default function AnalisePedidoAprovacao({
                             placeholder="0.00"
                             disabled={!podeEditarAprovacao}
                             data-action="ajustar-desconto-item-valor"
-                            data-sensitive="true"
-                          />
+                            data-sensitive="true" aria-label="0.00" />
                         </TableCell>
                         <TableCell className="font-bold text-green-600">
                           R$ {valores.valorLiquido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}

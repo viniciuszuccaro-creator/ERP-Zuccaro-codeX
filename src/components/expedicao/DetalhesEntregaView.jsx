@@ -612,7 +612,7 @@ export default function DetalhesEntregaView({
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum historico disponivel</p>
+            <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum histórico disponível</p>
           )}
         </TabsContent>
 

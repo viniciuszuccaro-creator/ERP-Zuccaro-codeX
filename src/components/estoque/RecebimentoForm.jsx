@@ -216,8 +216,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadeRecebida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Campo — RecebimentoForm" />
                   </TableCell>
                   <TableCell>
                     {item.divergencia && (

@@ -255,8 +255,7 @@ export default function RecebimentoLegacyDialog({
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadePedida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Qtd Pedida" />
                   </div>
                   <div className="col-span-2">
                     <Input
@@ -267,8 +266,7 @@ export default function RecebimentoLegacyDialog({
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadeRecebida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Qtd Recebida" />
                   </div>
                   <div className="col-span-3">
                     <Select value={item.status_item} onValueChange={(value) => handleItemChange(index, "status_item", value)}>

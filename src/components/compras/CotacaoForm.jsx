@@ -241,8 +241,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.itemQuantidade"
                     data-context-required="group-and-company"
-                    data-sensitive="true"
-                  />
+                    data-sensitive="true" aria-label="Qtd" />
                   {errors.itens?.[idx]?.quantidade && <p className="text-red-600 text-xs mt-1">{errors.itens[idx].quantidade.message}</p>}
                 </div>
                 <div className="col-span-2">
@@ -273,8 +272,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                     {...register(`itens.${idx}.observacoes`)}
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.itemObservacoes"
-                    data-context-required="group-and-company"
-                  />
+                    data-context-required="group-and-company" aria-label="Obs" />
                 </div>
                 <div className="col-span-1 flex items-center justify-center">
                   {fields.length > 1 && (

@@ -970,8 +970,7 @@ RETORNE:
                     placeholder="30"
                     data-permission="Cadastros.TabelaPreco.editar"
                     data-action="editar-valor-calculo-tabela-preco"
-                    data-sensitive
-                  />
+                    data-sensitive aria-label="30" />
                   <p className="text-xs text-slate-500 mt-1">
                     {regraCalculo.tipo === 'markup' && 'Preço = Custo × (1 + Markup%)'}
                     {regraCalculo.tipo === 'margem' && 'Preço = Custo ÷ (1 - Margem%)'}

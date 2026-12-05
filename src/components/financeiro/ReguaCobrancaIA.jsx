@@ -173,7 +173,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   if (!contextoValido) {
     return (
       <div className="w-full p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm">
-        Selecione grupo e empresa para a regua de cobranca.
+        Selecione grupo e empresa para a régua de cobrança.
       </div>
     );
   }
@@ -181,7 +181,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   if (!canView) {
     return (
       <div className="w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar a regua de cobranca.
+        Sem permissão para visualizar a régua de cobrança.
       </div>
     );
   }

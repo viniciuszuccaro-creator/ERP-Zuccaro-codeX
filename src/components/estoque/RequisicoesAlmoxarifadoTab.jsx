@@ -414,8 +414,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           data-permission="Estoque.Requisicoes.criar"
                           data-action="Estoque.Requisicoes.quantidade"
                           data-context-required="group-or-company"
-                          data-sensitive="true"
-                        />
+                          data-sensitive="true" aria-label="Qtd" />
                       </div>
                       <div className="col-span-2">
                         <Input
@@ -424,8 +423,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           className="bg-slate-50"
                           data-permission="Estoque.Requisicoes.visualizar"
                           data-action="Estoque.Requisicoes.unidadeMedida"
-                          data-context-required="group-or-company"
-                        />
+                          data-context-required="group-or-company" aria-label="Campo da requisição (2)" />
                       </div>
                       <div className="col-span-1 flex items-center">
                         <Button

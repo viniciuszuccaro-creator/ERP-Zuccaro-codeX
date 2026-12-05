@@ -119,8 +119,7 @@ export default function WebhooksTester({ canalConfig }) {
           <Input
             value={canalConfig?.webhook_url || 'local-ingest (sem URL externa)'}
             disabled
-            className="font-mono text-xs"
-          />
+            className="font-mono text-xs" aria-label="Campo — WebhooksTester" />
         </div>
 
         <div>

@@ -152,8 +152,7 @@ export default function EntregaTab({
                           return { ...prev, locais_entrega: novos };
                         });
                       }}
-                      placeholder="Telefone"
-                    />
+                      placeholder="Telefone" aria-label="Telefone" />
                   </div>
                 </div>
 

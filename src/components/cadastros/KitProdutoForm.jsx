@@ -188,8 +188,7 @@ export default function KitProdutoForm({
                     novosItens[idx] = { ...novosItens[idx], produto_id: e.target.value };
                     setFormData({ ...formData, itens_kit: novosItens });
                   }}
-                  data-action="editar-produto-item-kit"
-                />
+                  data-action="editar-produto-item-kit" aria-label="ID do Produto" />
               </div>
               <div className="w-24">
                 <Input
@@ -205,8 +204,7 @@ export default function KitProdutoForm({
                     };
                     setFormData({ ...formData, itens_kit: novosItens });
                   }}
-                  data-action="editar-quantidade-item-kit"
-                />
+                  data-action="editar-quantidade-item-kit" aria-label="Qtd" />
               </div>
               <Button
                 type="button"

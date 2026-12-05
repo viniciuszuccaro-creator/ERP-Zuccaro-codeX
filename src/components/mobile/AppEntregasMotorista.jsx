@@ -482,7 +482,7 @@ export default function AppEntregasMotorista() {
             <AlertDescription className="text-sm text-amber-800">
               Sem conexão: você pode enviar sua localização por SMS para o centro de operações.
               <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <Input placeholder="Número do gateway SMS (ex.: 28900)" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />
+                <Input placeholder="Número do gateway SMS (ex.: 28900)" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label="Número do gateway SMS (ex.: 28900)" />
                 <Button variant="outline" onClick={()=>{
                   const lat = localizacao?.latitude?.toFixed(6) || 'LAT';
                   const lng = localizacao?.longitude?.toFixed(6) || 'LNG';
@@ -740,7 +740,7 @@ export default function AppEntregasMotorista() {
           <AlertDescription className="text-sm text-amber-800">
             Sem conexão: envie sua posição via SMS.
             <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />
+              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label="Número do gateway SMS" />
               <Button variant="outline" onClick={()=>{
                 const lat = localizacao?.latitude?.toFixed(6) || 'LAT';
                 const lng = localizacao?.longitude?.toFixed(6) || 'LNG';

@@ -661,8 +661,7 @@ export default function ChatbotWidget({
             disabled={processando || !contextoValido || !canUseChatbot}
             className="flex-1"
             data-action="digitar-mensagem-chatbot"
-            data-permission="CRM.Atendimento.visualizar"
-          />
+            data-permission="CRM.Atendimento.visualizar" aria-label="Digite sua mensagem…" />
 
           {/* Botão enviar */}
           <Button

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 93 (pt-BR + Input aria)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Textos pt-BR; Inputs sem Label; checkbox conciliação em lote.
+- **Roteiro HML curto:** Régua cobrança; Top10 histórico; Boletos Produção rótulo; Liquidar títulos; Conciliação em lote selecionar.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 91 (table HTML aria + pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

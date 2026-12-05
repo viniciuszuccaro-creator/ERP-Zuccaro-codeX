@@ -94,7 +94,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-green-600" />
-            Configuracao Boletos & PIX
+            Configuração Boletos & PIX
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -123,7 +123,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Sandbox">Sandbox (Testes)</SelectItem>
-                  <SelectItem value="Producao">Producao</SelectItem>
+                  <SelectItem value="Producao">Produção</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -187,7 +187,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
           <div className="flex items-center gap-3 mb-6 pb-4 border-b">
             <DollarSign className="w-8 h-8 text-green-600" />
             <h2 className="text-2xl font-bold text-slate-900">
-              {dadosIniciais ? "Editar Configuracao Boletos & PIX" : "Nova Configuracao Boletos & PIX"}
+              {dadosIniciais ? "Editar Configuração Boletos & PIX" : "Nova Configuração Boletos & PIX"}
             </h2>
           </div>
           {form}

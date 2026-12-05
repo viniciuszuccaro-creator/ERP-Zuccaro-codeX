@@ -171,8 +171,7 @@ export default function BaseConhecimento() {
               <Input
                 placeholder="Pergunta"
                 value={form.pergunta}
-                onChange={(e) => setForm({ ...form, pergunta: e.target.value })}
-              />
+                onChange={(e) => setForm({ ...form, pergunta: e.target.value })} aria-label="Pergunta" />
             </div>
             <div>
               <Textarea

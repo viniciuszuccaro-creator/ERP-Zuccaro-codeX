@@ -427,8 +427,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                       onChange={(e) => setFormData({ ...formData, motorista: e.target.value })}
                       required
                       className="mt-2"
-                      placeholder="Nome do motorista (cadastro vazio)"
-                    />
+                      placeholder="Nome do motorista (cadastro vazio)" aria-label="Nome do motorista (cadastro vazio)" />
                   ) : null}
                 </div>
                 <div>
