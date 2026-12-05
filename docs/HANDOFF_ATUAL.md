@@ -8,6 +8,8 @@
 
 - HD Externo: checkout limpo no D: de `codex/skills-erp-piloto`, SHA `4289cd8132a657de2033f01da7cd0acd64b1cded`, Codex CLI `0.172.0`, sessão nova, efêmera e somente leitura. A sessão reconheceu `supabase-postgres-best-practices` no contexto inicial; metadados do `SKILL.md` conferidos fora da sessão: versão `1.1.1`.
 - Revisão sintética da prévia #626 não concluída: o sandbox da sessão bloqueou a abertura de PowerShell para ler o checkout. Não ampliei permissões nem habilitei configuração local não confiável. Próximo: repetir em executor local autorizado que permita somente leitura do checkout e das fontes do SHA do executor #626, sem credenciais ou acesso à HML.
+- Contraprova posterior: Codex CLI `0.172.0` em sessão efêmera somente leitura, skill `1.1.1` no checkout `4289cd81`, revisou três fontes versionados de `7b7e850c` fornecidos via stdin, sem dados reais ou banco. Prévia e escrita estão separadas; prévia retorna antes de DML/auditoria e usa `readOnlySnapshot` por lote. Conferência complementar do cliente versionado confirma `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY`.
+- Antes de aplicação: o callback de autorização do executor de escrita verifica Empresa–Grupo, mas ignora o modo; a aprovação compara o ator declarado. Demonstrar no fluxo canônico a autorização efetiva do ator por modo e recusar ator sem permissão no clone. Conferir os bytes do delta e backup no procedimento externo: o executor compara os hashes declarados e não relê esses artefatos. Revisão estática não é aceite nem decisão de escrita. Delta `20f7f96f` ainda pendente; nenhuma operação na HML.
 
 ## Clientes — aceite autenticado bloqueado no cartão (05/12/2026)
 
