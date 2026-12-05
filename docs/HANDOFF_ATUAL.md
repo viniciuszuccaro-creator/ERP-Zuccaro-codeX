@@ -1,3 +1,8 @@
+## Endereços fiscais: verificação do adaptador (05/12/2026)
+
+- HD Externo, base `63526510`: o adaptador privado `a511113b` conferiu oito arquivos sem conectar ao banco e recusou aplicação sem decisão específica. A consulta de fechamento passou em leitura na HML `1936c057`: zero políticas temporárias do lote e sem SELECT, INSERT ou UPDATE de estado no mapa pelo papel da API. A consulta usa somente as permissões e políticas, sem depender da conciliação dos registros. Node 22 já disponível no host.
+- Próximo: validar a trava e testar o adaptador final de ponta a ponta em clone, incluindo falha entre commits e fechamento mesmo com divergência cadastral. Depois atualizar o dossiê e pedir decisão vinculada aos hashes finais. Escopo: dois endereços fiscais inativos, sem os 117 locais de entrega e sem alteração do cadastro mestre. Nenhuma escrita ou publicação na HML.
+
 ## Pacote HML — detecção de mudanças no push inteiro (05/12/2026)
 
 - Nuvem: PR #645 pronta para revisão em `fb04386b`. [CI da PR](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47524555841), [CI do push no mesmo SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47524550053) e Bugbot aprovados. Revisão de segurança e roteador do Cursor retornaram `failed_precondition` ao iniciar. A API GitHub recusou a reexecução dos dois checks com 403, sem permissão da integração. Próximo: retomar a revisão pelo Cursor antes de integrar.
