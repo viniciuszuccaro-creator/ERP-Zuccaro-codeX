@@ -54,7 +54,7 @@ export default function HistoricoImportacoesXML({ empresaId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Histórico Importações XML">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

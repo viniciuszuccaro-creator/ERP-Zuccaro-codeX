@@ -225,7 +225,7 @@ export default function ExportarConversas() {
             data-context-required="group-or-company"
             data-sensitive="true"
           >
-            <Table className="w-4 h-4" />
+            <Table className="w-4 h-4" / aria-label="Tabela Exportar Conversas">
             CSV
           </Button>
           <Button

@@ -451,7 +451,7 @@ Retorne APENAS posições claramente identificadas.`,
           <CardContent className="p-0">
             {formData.itens_corte_dobra && formData.itens_corte_dobra.length > 0 ? (
               <div className="max-h-96 overflow-auto">
-                <Table>
+                <Table aria-label="Tabela Corte Dobra IA">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Pos</TableHead>

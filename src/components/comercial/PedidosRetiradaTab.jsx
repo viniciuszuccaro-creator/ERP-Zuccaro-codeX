@@ -261,7 +261,7 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
       {/* Lista de Pedidos */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Pedidos Retirada">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>

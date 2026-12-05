@@ -351,7 +351,7 @@ export default function DashboardInadimplencia({ empresaId }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Dashboard Inadimplência">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Cliente</TableHead>

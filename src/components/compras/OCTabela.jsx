@@ -20,7 +20,7 @@ export default function OCTabela({
   onAvaliar,
 }) {
   return (
-    <Table>
+    <Table aria-label="Tabela OCela">
       <TableHeader>
         <TableRow className="bg-slate-50">
           <TableHead />

@@ -125,7 +125,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
       </div>
 
       <div className="w-full overflow-auto">
-        <Table>
+        <Table aria-label="Tabela Audit Trail">
           <TableHeader>
             <TableRow className="bg-slate-50">
               <TableHead>Quando</TableHead>

@@ -29,7 +29,7 @@ export default function ArmadoPadraoItems({ itens, onConsolidar, onGerarRevenda,
         </CardHeader>
         <CardContent className="p-0">
           {itens.length > 0 ? (
-            <Table className="min-w-[760px]">
+            <Table className="min-w-[760px]" aria-label="Tabela Armado Padrao Items">
               <TableHeader><TableRow className="bg-slate-50">
                 <TableHead>ID</TableHead><TableHead>Etapa Obra</TableHead><TableHead>Descrição Técnica</TableHead>
                 <TableHead>Qtd</TableHead><TableHead>Peso (kg)</TableHead><TableHead>Preço</TableHead><TableHead className="text-center">Ação</TableHead>

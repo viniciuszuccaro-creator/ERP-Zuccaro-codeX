@@ -297,7 +297,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
 
       <Card className="border-0 shadow-md w-full">
         <CardContent className="p-0 w-full overflow-x-auto">
-          <Table className="w-full">
+          <Table className="w-full" aria-label="Tabela Chamados cliente">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº</TableHead>

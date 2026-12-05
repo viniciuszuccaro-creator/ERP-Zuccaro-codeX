@@ -147,7 +147,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor Gateways Pagamento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nome</TableHead>

@@ -240,7 +240,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                 <CardTitle className="text-base">Detalhamento</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela Relatório Financeiro">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Forma</TableHead>

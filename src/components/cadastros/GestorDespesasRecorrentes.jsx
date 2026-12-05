@@ -149,7 +149,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor Despesas Recorrentes">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Descrição</TableHead>

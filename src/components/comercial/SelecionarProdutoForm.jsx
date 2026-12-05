@@ -62,7 +62,7 @@ export default function SelecionarProdutoForm({ onSelect, windowMode = false }) 
       </div>
 
       <div className="border rounded-lg overflow-hidden max-h-[60vh] overflow-y-auto">
-        <Table>
+        <Table aria-label="Tabela Selecionar Produto">
           <TableHeader className="bg-slate-50 sticky top-0">
             <TableRow>
               <TableHead>Código</TableHead>

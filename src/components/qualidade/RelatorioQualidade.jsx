@@ -230,7 +230,7 @@ export default function RelatorioQualidade({ empresaId }) {
           <CardTitle className="text-base">Performance dos Inspetores</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Relatório Qualidade">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Inspetor</TableHead>

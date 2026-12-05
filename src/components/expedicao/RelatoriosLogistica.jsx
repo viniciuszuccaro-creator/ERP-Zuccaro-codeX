@@ -280,7 +280,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               <CardTitle className="text-base">Desempenho por Motorista</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela Relatórios Logística">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Motorista</TableHead>

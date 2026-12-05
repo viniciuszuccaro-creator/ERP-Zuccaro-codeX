@@ -289,7 +289,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de histórico de backups">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data/Hora</TableHead>

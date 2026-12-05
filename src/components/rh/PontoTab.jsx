@@ -301,7 +301,7 @@ export default function PontoTab({ pontos, colaboradores }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela de ponto">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

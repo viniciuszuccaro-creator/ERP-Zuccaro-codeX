@@ -588,7 +588,7 @@ export default function SeparacaoConferencia({
                 <CardTitle className="text-base">Itens para Separação</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela Separação Conferência">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Item</TableHead>

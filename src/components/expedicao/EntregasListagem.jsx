@@ -492,7 +492,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
             onPageChange={(p) => setPage(p)}
             onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
           />
-          {EXIBIR_TABELA_LEGADA && (<Table>
+          {EXIBIR_TABELA_LEGADA && (<Table aria-label="Tabela de listagem de entregas">
             <TableHeader className="sticky top-0 bg-slate-50 z-10">
               <TableRow>
                 <TableHead className="w-10"><Checkbox aria-label="Selecionar todos" /></TableHead>

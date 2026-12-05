@@ -367,7 +367,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
           </div>
 
-          <Table>
+          <Table aria-label="Tabela Ordem Compra">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Produto</TableHead>

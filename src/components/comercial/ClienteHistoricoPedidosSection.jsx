@@ -821,7 +821,7 @@ export default function ClienteHistoricoPedidosSection({
               </div>
             ) : (
             <div ref={listContainerRef} className="overflow-x-auto border rounded-lg bg-white">
-              <Table>
+              <Table aria-label="Tabela cliente Histórico Pedidos seção">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="text-xs">Data</TableHead>

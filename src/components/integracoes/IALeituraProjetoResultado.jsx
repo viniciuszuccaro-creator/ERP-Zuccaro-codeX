@@ -27,7 +27,7 @@ export default function IALeituraProjetoResultado({ resultado, onClear }) {
       </CardHeader>
       <CardContent className="p-0">
         <div className="w-full overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela IALeitura Projeto resultado">
             <TableHeader><TableRow className="bg-slate-50">
               <TableHead>Elemento</TableHead><TableHead>Posicao</TableHead><TableHead>Tipo</TableHead>
               <TableHead>Bitola Principal</TableHead><TableHead>Barras</TableHead><TableHead>C (mm)</TableHead>

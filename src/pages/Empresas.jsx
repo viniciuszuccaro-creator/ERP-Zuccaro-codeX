@@ -243,7 +243,7 @@ export default function Empresas() {
       {/* Lista de Empresas */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Empresas">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Empresa</TableHead>

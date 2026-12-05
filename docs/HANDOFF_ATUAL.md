@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 89 (Table aria-label lote restante)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Tabelas restantes nomeadas; labels polidos em compras/caixa/entregas.
+- **Roteiro HML curto:** Movimentações estoque; Entregas; Ponto; Backups; Empresas; Compras compacta.
+- **Próximo:** HML; Progress a11y; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 88 (Table aria-label lote 1)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

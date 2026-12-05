@@ -517,7 +517,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   Só entregas futuras
                 </label>
               </div>
-              <Table>
+              <Table aria-label="Tabela Romaneio">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">

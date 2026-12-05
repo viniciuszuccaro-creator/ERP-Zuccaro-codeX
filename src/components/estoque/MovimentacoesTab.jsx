@@ -388,7 +388,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela de movimentações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

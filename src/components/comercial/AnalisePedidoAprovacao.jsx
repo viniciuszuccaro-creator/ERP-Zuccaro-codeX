@@ -409,7 +409,7 @@ export default function AnalisePedidoAprovacao({
             </h3>
             
             <div className="overflow-x-auto">
-              <Table>
+              <Table aria-label="Tabela Analise Pedido Aprovacao">
                 <TableHeader>
                   <TableRow className="bg-slate-100">
                     <TableHead>Tipo</TableHead>

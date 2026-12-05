@@ -269,7 +269,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           <CardTitle>Formas Cadastradas ({formasFiltradas.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor as Pagamento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead className="w-12">

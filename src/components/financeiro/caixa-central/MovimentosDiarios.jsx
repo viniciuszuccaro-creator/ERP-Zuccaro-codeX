@@ -232,7 +232,7 @@ export default function MovimentosDiarios() {
               </div>
 
               <div className="max-h-96 overflow-auto">
-                <Table>
+                <Table aria-label="Tabela de movimentos diários">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Hora</TableHead>

@@ -502,7 +502,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Histórico Produtos cliente">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

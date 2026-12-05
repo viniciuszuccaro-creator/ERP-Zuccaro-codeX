@@ -366,7 +366,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                 />
               </div>
 
-              <Table>
+              <Table aria-label="Tabela ela Preco Itens Modal">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Código</TableHead>

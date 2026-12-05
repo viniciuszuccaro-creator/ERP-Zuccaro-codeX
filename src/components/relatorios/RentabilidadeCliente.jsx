@@ -447,7 +447,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Rentabilidade cliente">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>#</TableHead>

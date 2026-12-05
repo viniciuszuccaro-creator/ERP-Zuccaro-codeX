@@ -326,7 +326,7 @@ export default function ValidadorEstoquePedido({
           </div>
         ) : null}
 
-        <Table>
+        <Table aria-label="Tabela Validador Estoque Pedido">
           <TableHeader>
             <TableRow className="bg-white">
               <TableHead>Produto</TableHead>

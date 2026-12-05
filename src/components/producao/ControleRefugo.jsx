@@ -108,7 +108,7 @@ export default function ControleRefugo({ ops }) {
           <CardTitle className="text-base">Detalhamento de Refugos</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Controle Refugo">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

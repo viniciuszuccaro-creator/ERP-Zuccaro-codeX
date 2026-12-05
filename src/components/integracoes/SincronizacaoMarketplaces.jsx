@@ -338,7 +338,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
           <CardTitle className="text-base">Últimos Pedidos Externos</CardTitle>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Sincronização marketplaces">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Origem</TableHead>

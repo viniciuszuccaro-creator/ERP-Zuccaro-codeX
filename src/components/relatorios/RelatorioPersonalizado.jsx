@@ -116,7 +116,7 @@ export default function RelatorioPersonalizado() {
       case 'tabela':
         return (
           <div className="rounded-lg border">
-            <Table>
+            <Table aria-label="Tabela Relatório Personalizado">
               <TableHeader>
                 <TableRow>
                   {camposExibir.map(campo => (

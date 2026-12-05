@@ -63,7 +63,7 @@ export default function ContratosOverview({
     <Card>
       <CardHeader><CardTitle>Contratos</CardTitle></CardHeader>
       <CardContent>
-        <div className="overflow-x-auto"><Table className="min-w-[980px]">
+        <div className="overflow-x-auto"><Table className="min-w-[980px]" aria-label="Tabela Contratos visão geral">
           <TableHeader><TableRow>
             <TableHead>Número</TableHead><TableHead>ID técnico</TableHead><TableHead>Tipo</TableHead><TableHead>Parte Contratante</TableHead><TableHead>Objeto</TableHead>
             <TableHead>Vigência</TableHead><TableHead>Valor Mensal</TableHead><TableHead>Status</TableHead><TableHead>Ações</TableHead>

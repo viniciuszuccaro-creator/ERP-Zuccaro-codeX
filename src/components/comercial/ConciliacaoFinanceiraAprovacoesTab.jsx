@@ -265,7 +265,7 @@ export default function ConciliacaoFinanceiraAprovacoesTab({
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Conciliação Financeira Aprovacoes">
               <TableHeader>
                 <TableRow>
                   <TableHead>Referência</TableHead>

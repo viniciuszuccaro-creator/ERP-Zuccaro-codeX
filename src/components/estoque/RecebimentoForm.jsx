@@ -186,7 +186,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
         <CardContent className="p-6 space-y-4">
           <h3 className="font-bold">Itens Recebidos</h3>
 
-          <Table>
+          <Table aria-label="Tabela Recebimento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Produto</TableHead>

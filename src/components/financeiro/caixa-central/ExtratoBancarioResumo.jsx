@@ -294,7 +294,7 @@ export default function ExtratoBancarioResumo() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-96 overflow-auto">
-            <Table>
+            <Table aria-label="Tabela Extrato Bancario Resumo">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>

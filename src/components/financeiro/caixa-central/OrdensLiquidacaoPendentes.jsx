@@ -224,7 +224,7 @@ export default function OrdensLiquidacaoPendentes() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-[500px] overflow-auto">
-            <Table>
+            <Table aria-label="Tabela Ordens Liquidação Pendentes">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>

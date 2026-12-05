@@ -157,7 +157,7 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Solicitações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>

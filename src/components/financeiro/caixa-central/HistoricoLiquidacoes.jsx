@@ -53,7 +53,7 @@ export default function HistoricoLiquidacoes() {
       </CardHeader>
       <CardContent className="p-0">
         <div className="max-h-[500px] overflow-auto">
-          <Table>
+          <Table aria-label="Tabela Histórico Liquidações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data Processamento</TableHead>

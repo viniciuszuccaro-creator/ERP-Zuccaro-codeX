@@ -442,7 +442,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
 
             <div className="bg-white border border-green-200 rounded-lg p-3 overflow-x-auto">
               <p className="text-sm font-semibold mb-2">Itens da NF-e:</p>
-              <Table>
+              <Table aria-label="Tabela Importacao NFe Recebimento">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>

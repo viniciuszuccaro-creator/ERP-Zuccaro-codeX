@@ -20,7 +20,7 @@ export default function ItensTabela({ itens = [], quantidadeItens = 0 }) {
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Itens ela">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>#</TableHead>

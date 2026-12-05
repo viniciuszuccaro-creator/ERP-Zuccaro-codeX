@@ -39,7 +39,7 @@ function PedidoProducao({ pedido }) {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4">
-            <Table>
+            <Table aria-label="Tabela de pedidos legados do portal">
               <TableHeader>
                 <TableRow className="bg-white">
                   <TableHead>Produto</TableHead>

@@ -192,7 +192,7 @@ export default function ControleLotesValidade({ empresaId }) {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Controle Lotes Validade">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Produto</TableHead>

@@ -178,7 +178,7 @@ export default function LiquidarReceberPagar() {
     return (
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela liquidar receber e pagar">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead className="w-12">

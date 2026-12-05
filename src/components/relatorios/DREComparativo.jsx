@@ -304,7 +304,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela DRE comparativo">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Mês</TableHead>

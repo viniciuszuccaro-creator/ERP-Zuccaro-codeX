@@ -281,7 +281,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Recebimento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº Recebimento</TableHead>

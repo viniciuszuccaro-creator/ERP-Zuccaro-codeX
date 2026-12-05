@@ -349,7 +349,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
         </CardHeader>
         <CardContent className="p-0">
           {formData.itens_revenda && formData.itens_revenda.length > 0 ? (
-            <Table>
+            <Table aria-label="Tabela Itens Revenda">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>SKU</TableHead>

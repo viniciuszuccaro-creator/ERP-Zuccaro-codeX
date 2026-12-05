@@ -222,7 +222,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <Table data-action="Comercial.PedidoExterno.visualizar" data-permission="Comercial.PedidoExterno.visualizar" data-context-required="true">
+              <Table data-action="Comercial.PedidoExterno.visualizar" data-permission="Comercial.PedidoExterno.visualizar" data-context-required="true" aria-label="Tabela Validar Pedidos Externos">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Status</TableHead>

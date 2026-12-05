@@ -26,7 +26,7 @@ export default function ClientesVinculadosModal({ tabela, clientes, isOpen, onCl
       )}
 
         {clientes.length > 0 ? (
-          <Table>
+          <Table aria-label="Tabela clientes Vinculados Modal">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Cliente</TableHead>

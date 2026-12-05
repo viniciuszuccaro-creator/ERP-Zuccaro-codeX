@@ -106,7 +106,7 @@ function GradeItens({ title, rows, testId, columns }) {
         <Badge variant="secondary" className="text-[10px]">{rows.length}</Badge>
       </div>
       <div className="overflow-auto flex-1">
-        <Table>
+        <Table aria-label="Tabela Central Vendas360Shell">
           <TableHeader>
             <TableRow>
               {columns.includes('item') && <TableHead className="text-xs">Item</TableHead>}

@@ -33,7 +33,7 @@ export default function ItensTab({ formData, setFormData }) {
       </div>
 
       {formData.itens?.length > 0 ? (
-        <Table>
+        <Table aria-label="Tabela Itens">
           <TableHeader>
             <TableRow>
               <TableHead>#</TableHead>

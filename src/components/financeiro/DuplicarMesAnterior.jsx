@@ -177,7 +177,7 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
           {contasMesAnterior.length > 0 && (
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de duplicação do mês anterior">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">

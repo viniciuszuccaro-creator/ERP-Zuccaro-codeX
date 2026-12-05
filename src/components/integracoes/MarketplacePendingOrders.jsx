@@ -36,7 +36,7 @@ export default function MarketplacePendingOrders({ contextValid, canImport, canV
         <CardTitle className="text-base">Pedidos Pendentes de Importacao ({orders.length})</CardTitle>
       </CardHeader>
       <CardContent className="p-0 overflow-x-auto">
-        <Table>
+        <Table aria-label="Tabela Marketplace pendentes pedidos">
           <TableHeader>
             <TableRow className="bg-slate-50">
               <TableHead>Origem</TableHead><TableHead>No. Pedido</TableHead><TableHead>Cliente</TableHead>

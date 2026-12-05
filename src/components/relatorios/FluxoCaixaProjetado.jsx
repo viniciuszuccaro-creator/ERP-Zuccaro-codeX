@@ -335,7 +335,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Fluxo Caixa Projetado">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Mês</TableHead>

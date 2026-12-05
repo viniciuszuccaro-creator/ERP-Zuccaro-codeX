@@ -481,7 +481,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Requisições Almoxarifado">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº Requisição</TableHead>

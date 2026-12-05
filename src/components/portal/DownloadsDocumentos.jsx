@@ -62,7 +62,7 @@ export default function DownloadsDocumentos({ clienteId, notasFiscais = [] }) {
 
         {/* Tabela */}
         <div className="border rounded-lg overflow-hidden">
-          <Table>
+          <Table aria-label="Tabela Downloads Documentos">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Número/Série</TableHead>
