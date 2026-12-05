@@ -1,3 +1,7 @@
+## Transferências — consulta isolada pronta (05/12/2026)
+
+- Consulta privada no HD preparada e validada por ScriptDom T-SQL 160. Falta executor SQL compatível com as três cópias READ_ONLY para ler a auditoria real. Nenhum vínculo aprovado ou gravado. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Transferências — trilha de auditoria identificada (05/12/2026)
 
 - SCI referencia o evento de inclusão em `AuditoriaSistema`, com campos candidatos a ligar Empresa e lançamento. Falta consultar linhas reais na cópia isolada. Não equiparar lançamento, sequência e `NUMEROTI`. [Recibo](docs/HANDOFF_ATUAL.md).

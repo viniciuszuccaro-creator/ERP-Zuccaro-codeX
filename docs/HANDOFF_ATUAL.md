@@ -1,3 +1,8 @@
+## Transferências EMP03 — consulta de auditoria pronta no HD (05/12/2026)
+
+- HD Externo, base `356b3c71`: consulta privada `transferencias-emp03-auditoria.private.sql`, SHA-256 `0204fb8c36a6aec0ab595540c44f5ce3f604307f6fa18ce6ac34bb639709c374`. ScriptDom T-SQL 160: um batch, nove instruções, zero erros ou tokens de escrita. Não foi executada em banco.
+- A consulta exige conexão local, papel não administrador, as três bases de trabalho online e READ_ONLY e a coorte de quatro chaves. Retorna somente contagens de candidatos por lançamento, sequência, material e quantidade; datas coincidentes não comprovam vínculo. Próximo: executar em leitor SQL isolado compatível com cópias de EMP03, EXETPS e Auditoria. Zero vínculos comprovados, sem escrita na HML.
+
 ## Transferências — fonte de auditoria para a ponte de chaves (05/12/2026)
 
 - HD Externo: em leitura estática de `TRANSEST.EXE` (`35419747`), a rotina de inclusão consulta `TransferenciaEstoqueEmpresas.NrLancamento` e referencia o evento `TransferenciaEstoqueInclusão` em `TID_AUDITORIA.dbo.AuditoriaSistema`. A rotina de saída também referencia `MovimentacaoEstoque.Sequencia` separadamente; não assumir que sequência de movimento, lançamento e `NUMEROTI` são iguais.
