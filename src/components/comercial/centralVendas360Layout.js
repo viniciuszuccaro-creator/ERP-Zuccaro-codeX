@@ -99,6 +99,33 @@ export function situacaoById(id) {
 }
 
 /**
+ * Alvo de teclado (setas/Home/End) nas abas de situação da Central 360.
+ * Ignora ids bloqueados (ex.: proposalMode). Retorna null se a tecla não aplica.
+ * @param {{ key?: string, situacaoIds?: string[], currentId?: string|null, blockedIds?: string[] }} [opts]
+ * @returns {string|null}
+ */
+export function resolveCentralSituacaoKeyboardTarget({
+  key = '',
+  situacaoIds = CENTRAL_VENDAS360_SITUACOES.map((s) => s.id),
+  currentId = null,
+  blockedIds = [],
+} = {}) {
+  const blocked = new Set((blockedIds || []).map(String));
+  const enabled = (situacaoIds || []).filter((id) => id && !blocked.has(String(id)));
+  if (!enabled.length) return null;
+  const idx = Math.max(0, enabled.indexOf(currentId));
+  if (key === 'Home') return enabled[0];
+  if (key === 'End') return enabled[enabled.length - 1];
+  if (key === 'ArrowRight' || key === 'ArrowDown') {
+    return enabled[Math.min(enabled.length - 1, idx + 1)] || null;
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowUp') {
+    return enabled[Math.max(0, idx - 1)] || null;
+  }
+  return null;
+}
+
+/**
  * Preferências de colunas da grade Central — escopo obrigatório usuário+grupo+empresa.
  * Sem actor/group/empresa: fail-closed (sem ler/gravar storage compartilhado).
  * @param {{ actorId?: string, groupId?: string, empresaId?: string } | null | undefined} scope

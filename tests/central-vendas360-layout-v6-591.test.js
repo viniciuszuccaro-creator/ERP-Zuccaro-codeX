@@ -19,6 +19,7 @@ import {
   isCentralVendas360Module,
   partitionCentralItens,
   readCentralColumnHiddenKeys,
+  resolveCentralSituacaoKeyboardTarget,
   sumCentralPesoKg,
   writeCentralColumnHiddenKeys,
 } from '../src/components/comercial/centralVendas360Layout.js';
@@ -159,6 +160,37 @@ test('Shell real oculta selecao carregada sem permissao da entidade ativa', asyn
   }
 });
 
+test('resolveCentralSituacaoKeyboardTarget: setas/Home/End respeitam abas bloqueadas', () => {
+  const ids = CENTRAL_VENDAS360_SITUACOES.map((s) => s.id);
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'ArrowRight', situacaoIds: ids, currentId: ids[0] }),
+    ids[1],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'ArrowLeft', situacaoIds: ids, currentId: ids[0] }),
+    ids[0],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'End', situacaoIds: ids, currentId: ids[0] }),
+    ids[ids.length - 1],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'Home', situacaoIds: ids, currentId: ids[3] }),
+    ids[0],
+  );
+  const blocked = ids.filter((id) => id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({
+      key: 'ArrowRight',
+      situacaoIds: ids,
+      currentId: CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+      blockedIds: blocked,
+    }),
+    CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+  );
+  assert.equal(resolveCentralSituacaoKeyboardTarget({ key: 'Enter', situacaoIds: ids, currentId: ids[0] }), null);
+});
+
 test('contrato visual v6: 12 colunas na ordem aprovada', () => {
   assert.equal(CENTRAL_VENDAS360_COLUMNS.length, 12);
   assert.deepEqual(CENTRAL_VENDAS360_COLUMNS.map((c) => c.label), [
@@ -224,6 +256,9 @@ test('CentralVendas360Shell: faixa, situações, grades dual, Cliente360', () =>
   assert.match(src, /data-layout="versao6"/);
   assert.match(src, /central360-faixa-compacta/);
   assert.match(src, /central360-situacoes/);
+  assert.match(src, /onKeyDown=\{onSituacaoTabListKeyDown\}/);
+  assert.match(src, /resolveCentralSituacaoKeyboardTarget/);
+  assert.match(src, /tabIndex=\{active \? 0 : -1\}/);
   assert.match(src, /central360-grades-simultaneas/);
   assert.match(src, /central360-grade-corte/);
   assert.match(src, /central360-grade-revenda/);

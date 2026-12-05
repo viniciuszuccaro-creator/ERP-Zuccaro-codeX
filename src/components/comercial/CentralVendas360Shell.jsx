@@ -36,6 +36,7 @@ import {
   CENTRAL_VENDAS360_SITUACOES,
   CENTRAL_VENDAS360_TITLE,
   partitionCentralItens,
+  resolveCentralSituacaoKeyboardTarget,
   situacaoById,
   sumCentralPesoKg,
 } from './centralVendas360Layout';
@@ -233,6 +234,34 @@ export default function CentralVendas360Shell({
     setSelected(row || null);
     setSelectedClienteId(meta.clienteId || row?.cliente_id || null);
   }, []);
+
+  const selectSituacao = useCallback((nextId) => {
+    if (!nextId || nextId === situacaoId) return;
+    if (proposalMode && nextId !== CENTRAL_VENDAS360_DEFAULT_SITUACAO) return;
+    const nextEpoch = selectionEpochRef.current + 1;
+    selectionEpochRef.current = nextEpoch;
+    setSelectionEpoch(nextEpoch);
+    setSituacaoId(nextId);
+    setSelected(null);
+    setSelectedClienteId(null);
+  }, [situacaoId, proposalMode]);
+
+  const onSituacaoTabListKeyDown = useCallback((event) => {
+    const blockedIds = proposalMode
+      ? CENTRAL_VENDAS360_SITUACOES.map((s) => s.id).filter((id) => id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO)
+      : [];
+    const target = resolveCentralSituacaoKeyboardTarget({
+      key: event.key,
+      situacaoIds: CENTRAL_VENDAS360_SITUACOES.map((s) => s.id),
+      currentId: situacao.id,
+      blockedIds,
+    });
+    if (!target) return;
+    event.preventDefault();
+    selectSituacao(target);
+    const btn = event.currentTarget?.querySelector?.(`[data-action="central360-situacao-${target}"]`);
+    if (btn && typeof btn.focus === 'function') btn.focus();
+  }, [proposalMode, situacao.id, selectSituacao]);
 
   useEffect(() => {
     if (canViewDocument) return;
@@ -617,6 +646,7 @@ export default function CentralVendas360Shell({
         aria-label="Situações"
         data-block="central360-situacoes"
         data-situacao-ativa={situacao.id}
+        onKeyDown={onSituacaoTabListKeyDown}
       >
         {CENTRAL_VENDAS360_SITUACOES.map((s) => {
           const active = situacao.id === s.id;
@@ -630,17 +660,10 @@ export default function CentralVendas360Shell({
               className={active ? 'bg-sky-700 hover:bg-sky-800' : 'bg-white border-sky-100'}
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               disabled={blocked}
               data-action={`central360-situacao-${s.id}`}
-              onClick={() => {
-                if (blocked) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(s.id);
-                setSelected(null);
-                setSelectedClienteId(null);
-              }}
+              onClick={() => selectSituacao(s.id)}
             >
               {s.label}
             </Button>
