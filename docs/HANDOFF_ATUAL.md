@@ -16,6 +16,8 @@
 
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
+- HD Externo, base `2edc25ca`: pacote privado no D:, `REVIEW_ONLY_NOT_EXECUTABLE`, dois candidatos, 959 bytes, SHA-256 `055ecff30ab4afc8301eb8998a573d123eb510954c8c854b08f6bfb58c30547e`, conferido após gravação. Vincula código literal/linha de origem ao ID mestre e Grupo, fingerprint do mestre no snapshot `f450a827`, zero locais e zero finalidades fiscais esperadas. Próximo: prévia restrita ao vivo dos dois IDs, recalcular a pré-imagem com o mesmo contrato e verificar identidade, locais e finalidades antes de propor escrita. Nenhuma transferência para VPS ou alteração de banco.
+
 - HD Externo, base `65166919`: revisão `6b4d863c` da PR #641 conferida (`git diff --check` sem erros). Tarefa atribuída, em leitura: retomar pelo recibo, conferir o próximo passo e não ampliar autorizações. Reaproveitados os seis objetos já cobertos; nenhuma transferência ou operação em HML.
 - O mapeamento canônico de EXETPS `Clientes.CODIGOCLIENTE` preserva `ENDERECO`, `COMPLEMENTOENDERECO`, `BAIRRO`, `CIDADE`, `CODIGOUF` e `CEPCLIENTE` como origem do endereço fiscal. Cobrança fica separada; número e país não estão mapeados nesse extrato nativo. O importador marca a identidade nativa como prova de origem, não como vínculo de destino.
 - Nenhuma linha real foi cruzada nesta conferência. Próximo HD Externo: localizar export verificado com essa chave, cruzar amostra com o ID do mestre e comparar os campos oficiais por pré-imagem antes de propor lote. Manter os 117 locais de entrega fora. Pacote de clone de Cadastros `98985bc2` não encontrado no recebimento do D:; edição e reabertura não verificadas nesta rodada.
