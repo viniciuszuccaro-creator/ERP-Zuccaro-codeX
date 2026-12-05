@@ -72,8 +72,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
           {/* Identificação */}
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Identificador *</Label>
-              <Input
+              <Label htmlFor="editaritemproducao-identificador">Identificador *</Label>
+              <Input id="editaritemproducao-identificador"
                 value={formData.identificador || ''}
                 onChange={(e) => setFormData({ ...formData, identificador: e.target.value })}
                 placeholder="COLUNA-01"
@@ -100,8 +100,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
               </Select>
             </div>
             <div>
-              <Label>Modelo Base</Label>
-              <Input
+              <Label htmlFor="editaritemproducao-modelo-base">Modelo Base</Label>
+              <Input id="editaritemproducao-modelo-base"
                 value={formData.modelo_base || ''}
                 onChange={(e) => setFormData({ ...formData, modelo_base: e.target.value })}
                 placeholder="Modelo ou referência"
@@ -114,8 +114,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
             <Label className="text-base font-semibold mb-3 block">Dimensões (cm)</Label>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Comprimento</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-comprimento">Comprimento</Label>
+                <Input id="editaritemproducao-comprimento"
                   type="number"
                   step="0.1"
                   value={formData.comprimento || 0}
@@ -123,8 +123,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Largura</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-largura">Largura</Label>
+                <Input id="editaritemproducao-largura"
                   type="number"
                   step="0.1"
                   value={formData.largura || 0}
@@ -132,8 +132,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Altura</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-altura">Altura</Label>
+                <Input id="editaritemproducao-altura"
                   type="number"
                   step="0.1"
                   value={formData.altura || 0}
@@ -168,8 +168,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                   </Select>
                 </div>
                 <div>
-                  <Label>Quantidade</Label>
-                  <Input
+                  <Label htmlFor="editaritemproducao-quantidade">Quantidade</Label>
+                  <Input id="editaritemproducao-quantidade"
                     type="number"
                     value={formData.ferro_principal_quantidade || 4}
                     onChange={(e) => setFormData({ ...formData, ferro_principal_quantidade: parseInt(e.target.value) || 0 })}
@@ -192,8 +192,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                   </Select>
                 </div>
                 <div>
-                  <Label>Distância (cm)</Label>
-                  <Input
+                  <Label htmlFor="editaritemproducao-distancia-cm">Distância (cm)</Label>
+                  <Input id="editaritemproducao-distancia-cm"
                     type="number"
                     value={formData.estribo_distancia || 15}
                     onChange={(e) => setFormData({ ...formData, estribo_distancia: parseInt(e.target.value) || 0 })}
@@ -208,8 +208,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
             <Label className="text-base font-semibold mb-3 block">Quantidade e Peso</Label>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Quantidade de Peças *</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-quantidade-de-pecas">Quantidade de Peças *</Label>
+                <Input id="editaritemproducao-quantidade-de-pecas"
                   type="number"
                   value={formData.quantidade || 1}
                   onChange={(e) => {
@@ -219,8 +219,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Peso Unitário (kg)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-peso-unitario-kg">Peso Unitário (kg)</Label>
+                <Input id="editaritemproducao-peso-unitario-kg"
                   type="number"
                   step="0.01"
                   value={formData.peso_unitario_kg || 0}
@@ -231,8 +231,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Peso Total (kg)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-peso-total-kg">Peso Total (kg)</Label>
+                <Input id="editaritemproducao-peso-total-kg"
                   type="number"
                   step="0.01"
                   value={formData.peso_total_kg || 0}
@@ -258,8 +258,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
             <Label className="text-base font-semibold mb-3 block">Custos</Label>
             <div className="grid grid-cols-4 gap-4">
               <div>
-                <Label>Custo Material (R$)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-custo-material-r">Custo Material (R$)</Label>
+                <Input id="editaritemproducao-custo-material-r"
                   type="number"
                   step="0.01"
                   value={formData.custo_material || 0}
@@ -270,8 +270,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Custo Mão de Obra (R$)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-custo-mao-de-obra-r">Custo Mão de Obra (R$)</Label>
+                <Input id="editaritemproducao-custo-mao-de-obra-r"
                   type="number"
                   step="0.01"
                   value={formData.custo_mao_obra || 0}
@@ -282,8 +282,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Overhead (R$)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-overhead-r">Overhead (R$)</Label>
+                <Input id="editaritemproducao-overhead-r"
                   type="number"
                   step="0.01"
                   value={formData.custo_overhead || 0}
@@ -291,8 +291,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Custo Total (R$)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-custo-total-r">Custo Total (R$)</Label>
+                <Input id="editaritemproducao-custo-total-r"
                   type="number"
                   step="0.01"
                   value={formData.custo_total || 0}
@@ -318,8 +318,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
             <Label className="text-base font-semibold mb-3 block">Preço de Venda</Label>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Preço Unit (R$) *</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-preco-unit-r">Preço Unit (R$) *</Label>
+                <Input id="editaritemproducao-preco-unit-r"
                   type="number"
                   step="0.01"
                   value={formData.preco_venda_unitario || 0}
@@ -330,8 +330,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Preço Total (R$)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-preco-total-r">Preço Total (R$)</Label>
+                <Input id="editaritemproducao-preco-total-r"
                   type="number"
                   step="0.01"
                   value={formData.preco_venda_total || 0}
@@ -340,8 +340,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                 />
               </div>
               <div>
-                <Label>Margem (%)</Label>
-                <Input
+                <Label htmlFor="editaritemproducao-margem">Margem (%)</Label>
+                <Input id="editaritemproducao-margem"
                   value={
                     formData.preco_venda_total > 0
                       ? ((((formData.preco_venda_total || 0) - (formData.custo_total || 0)) / (formData.preco_venda_total || 1)) * 100).toFixed(1)
@@ -356,8 +356,8 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
 
           {/* Observações */}
           <div>
-            <Label>Observações Técnicas</Label>
-            <Textarea
+            <Label htmlFor="editaritemproducao-observacoes-tecnicas">Observações Técnicas</Label>
+            <Textarea id="editaritemproducao-observacoes-tecnicas"
               value={formData.observacoes_tecnicas || ''}
               onChange={(e) => setFormData({ ...formData, observacoes_tecnicas: e.target.value })}
               rows={3}

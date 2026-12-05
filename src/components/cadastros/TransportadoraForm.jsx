@@ -167,8 +167,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Razão Social *</Label>
-              <Input
+              <Label htmlFor="transportadora-razao-social">Razão Social *</Label>
+              <Input id="transportadora-razao-social"
                 value={formData.razao_social}
                 onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })}
                 required
@@ -176,16 +176,16 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Nome Fantasia</Label>
-              <Input
+              <Label htmlFor="transportadora-nome-fantasia">Nome Fantasia</Label>
+              <Input id="transportadora-nome-fantasia"
                 value={formData.nome_fantasia}
                 onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}
               />
             </div>
 
             <div>
-              <Label>CNPJ *</Label>
-              <Input
+              <Label htmlFor="transportadora-cnpj">CNPJ *</Label>
+              <Input id="transportadora-cnpj"
                 value={formData.cnpj}
                 onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })}
                 required
@@ -204,16 +204,16 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Inscrição Estadual</Label>
-              <Input
+              <Label htmlFor="transportadora-inscricao-estadual">Inscrição Estadual</Label>
+              <Input id="transportadora-inscricao-estadual"
                 value={formData.inscricao_estadual}
                 onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })}
               />
             </div>
 
             <div>
-              <Label>RNTRC (ANTT)</Label>
-              <Input
+              <Label htmlFor="transportadora-rntrc-antt">RNTRC (ANTT)</Label>
+              <Input id="transportadora-rntrc-antt"
                 value={formData.rntrc}
                 onChange={(e) => setFormData({ ...formData, rntrc: e.target.value })}
                 placeholder="Registro Nacional"
@@ -231,8 +231,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>CEP</Label>
-              <Input
+              <Label htmlFor="transportadora-cep">CEP</Label>
+              <Input id="transportadora-cep"
                 value={formData.cep}
                 onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
                 placeholder="00000-000"
@@ -250,8 +250,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div className="col-span-2">
-              <Label>Endereço</Label>
-              <Input
+              <Label htmlFor="transportadora-endereco">Endereço</Label>
+              <Input id="transportadora-endereco"
                 value={formData.endereco}
                 onChange={(e) => setFormData({ ...formData, endereco: e.target.value })}
                 placeholder="Rua, Número, Bairro"
@@ -259,16 +259,16 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Cidade</Label>
-              <Input
+              <Label htmlFor="transportadora-cidade">Cidade</Label>
+              <Input id="transportadora-cidade"
                 value={formData.cidade}
                 onChange={(e) => setFormData({ ...formData, cidade: e.target.value })}
               />
             </div>
 
             <div>
-              <Label>Estado</Label>
-              <Input
+              <Label htmlFor="transportadora-estado">Estado</Label>
+              <Input id="transportadora-estado"
                 value={formData.estado}
                 onChange={(e) => setFormData({ ...formData, estado: e.target.value })}
                 maxLength={2}
@@ -277,8 +277,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Email</Label>
-              <Input
+              <Label htmlFor="transportadora-email">Email</Label>
+              <Input id="transportadora-email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -286,16 +286,16 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Telefone</Label>
-              <Input
+              <Label htmlFor="transportadora-telefone">Telefone</Label>
+              <Input id="transportadora-telefone"
                 value={formData.telefone}
                 onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
               />
             </div>
 
             <div>
-              <Label>WhatsApp</Label>
-              <Input
+              <Label htmlFor="transportadora-whatsapp">WhatsApp</Label>
+              <Input id="transportadora-whatsapp"
                 value={formData.whatsapp}
                 onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                 placeholder="(00) 00000-0000"
@@ -303,8 +303,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Contato Responsável</Label>
-              <Input
+              <Label htmlFor="transportadora-contato-responsavel">Contato Responsável</Label>
+              <Input id="transportadora-contato-responsavel"
                 value={formData.contato_responsavel}
                 onChange={(e) => setFormData({ ...formData, contato_responsavel: e.target.value })}
                 placeholder="Nome do responsável"
@@ -312,8 +312,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Prazo Entrega Padrão (dias)</Label>
-              <Input
+              <Label htmlFor="transportadora-prazo-entrega-padrao-dias">Prazo Entrega Padrão (dias)</Label>
+              <Input id="transportadora-prazo-entrega-padrao-dias"
                 type="number"
                 value={formData.prazo_entrega_padrao}
                 onChange={(e) => setFormData({ ...formData, prazo_entrega_padrao: parseInt(e.target.value) || 0 })}
@@ -334,8 +334,8 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="transportadora-observacoes">Observações</Label>
+              <Textarea id="transportadora-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}

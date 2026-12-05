@@ -239,8 +239,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Intervalo de Coleta (segundos)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-intervalo-de-coleta-segundos">Intervalo de Coleta (segundos)</Label>
+                  <Input id="configuracaomonito-intervalo-de-coleta-segundos"
                     type="number"
                     min="10"
                     max="300"
@@ -250,8 +250,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Retenção de Logs (dias)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-retencao-de-logs-dias">Retenção de Logs (dias)</Label>
+                  <Input id="configuracaomonito-retencao-de-logs-dias"
                     type="number"
                     min="7"
                     max="365"
@@ -330,8 +330,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-xs">Query Lenta (ms)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-query-lenta-ms" className="text-xs">Query Lenta (ms)</Label>
+                  <Input id="configuracaomonito-query-lenta-ms"
                     type="number"
                     value={formData.thresholds?.query_lenta_ms || 1000}
                     onChange={(e) => setFormData({
@@ -342,8 +342,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">API Lenta (ms)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-api-lenta-ms" className="text-xs">API Lenta (ms)</Label>
+                  <Input id="configuracaomonito-api-lenta-ms"
                     type="number"
                     value={formData.thresholds?.api_lenta_ms || 2000}
                     onChange={(e) => setFormData({
@@ -354,8 +354,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Page Load Lenta (ms)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-page-load-lenta-ms" className="text-xs">Page Load Lenta (ms)</Label>
+                  <Input id="configuracaomonito-page-load-lenta-ms"
                     type="number"
                     value={formData.thresholds?.page_load_lenta_ms || 3000}
                     onChange={(e) => setFormData({
@@ -366,8 +366,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Export Lento (ms)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-export-lento-ms" className="text-xs">Export Lento (ms)</Label>
+                  <Input id="configuracaomonito-export-lento-ms"
                     type="number"
                     value={formData.thresholds?.export_lento_ms || 10000}
                     onChange={(e) => setFormData({
@@ -378,8 +378,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">CPU Alta (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-cpu-alta" className="text-xs">CPU Alta (%)</Label>
+                  <Input id="configuracaomonito-cpu-alta"
                     type="number"
                     min="50"
                     max="100"
@@ -392,8 +392,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Memória Alta (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-memoria-alta" className="text-xs">Memória Alta (%)</Label>
+                  <Input id="configuracaomonito-memoria-alta"
                     type="number"
                     min="50"
                     max="100"
@@ -406,8 +406,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Taxa de Erro Máxima (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-taxa-de-erro-maxima" className="text-xs">Taxa de Erro Máxima (%)</Label>
+                  <Input id="configuracaomonito-taxa-de-erro-maxima"
                     type="number"
                     min="0"
                     max="100"
@@ -420,8 +420,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Disponibilidade Mínima (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-disponibilidade-minima" className="text-xs">Disponibilidade Mínima (%)</Label>
+                  <Input id="configuracaomonito-disponibilidade-minima"
                     type="number"
                     min="90"
                     max="100"
@@ -474,8 +474,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               {formData.notificar_email && (
                 <div>
-                  <Label>E-mails para Notificação</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-e-mails-para-notificacao">E-mails para Notificação</Label>
+                  <Input id="configuracaomonito-e-mails-para-notificacao"
                     placeholder="admin@empresa.com, ti@empresa.com"
                     value={(formData.emails_notificacao || []).join(', ')}
                     onChange={(e) => setFormData({
@@ -503,8 +503,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               {formData.agrupar_alertas_similares && (
                 <div>
-                  <Label>Janela de Agrupamento (minutos)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-janela-de-agrupamento-minutos">Janela de Agrupamento (minutos)</Label>
+                  <Input id="configuracaomonito-janela-de-agrupamento-minutos"
                     type="number"
                     min="5"
                     max="60"
@@ -553,8 +553,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               {formData.detectar_anomalias_ia && (
                 <div>
-                  <Label>Confiança Mínima IA (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-confianca-minima-ia">Confiança Mínima IA (%)</Label>
+                  <Input id="configuracaomonito-confianca-minima-ia"
                     type="number"
                     min="50"
                     max="100"
@@ -590,8 +590,8 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               {formData.samplear_requisicoes && (
                 <div>
-                  <Label>Taxa de Amostragem (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-taxa-de-amostragem">Taxa de Amostragem (%)</Label>
+                  <Input id="configuracaomonito-taxa-de-amostragem"
                     type="number"
                     min="1"
                     max="100"

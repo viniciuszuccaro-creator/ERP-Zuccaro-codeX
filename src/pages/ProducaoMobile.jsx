@@ -463,8 +463,8 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Quantidade Produzida *</Label>
-                <Input
+                <Label htmlFor="producaomobile-quantidade-produzida" className="text-base mb-2 block">Quantidade Produzida *</Label>
+                <Input id="producaomobile-quantidade-produzida"
                   type="number"
                   value={apontamento.quantidade_produzida}
                   onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value) })}
@@ -478,8 +478,8 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Peso Produzido (kg)</Label>
-                <Input
+                <Label htmlFor="producaomobile-peso-produzido-kg" className="text-base mb-2 block">Peso Produzido (kg)</Label>
+                <Input id="producaomobile-peso-produzido-kg"
                   type="number"
                   step="0.1"
                   value={apontamento.peso_produzido_kg}
@@ -493,8 +493,8 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
-                <Input
+                <Label htmlFor="producaomobile-tempo-gasto-minutos" className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
+                <Input id="producaomobile-tempo-gasto-minutos"
                   type="number"
                   value={apontamento.tempo_minutos}
                   onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value) })}
@@ -504,8 +504,8 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Observações</Label>
-                <Textarea
+                <Label htmlFor="producaomobile-observacoes" className="text-base mb-2 block">Observações</Label>
+                <Textarea id="producaomobile-observacoes"
                   value={apontamento.observacoes}
                   onChange={(e) => setApontamento({ ...apontamento, observacoes: e.target.value })}
                   className="min-h-24 text-base"

@@ -133,8 +133,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Nome do Gateway *</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-nome-do-gateway">Nome do Gateway *</Label>
+                  <Input id="gatewaypagamento-nome-do-gateway"
                     value={formData.nome}
                     onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                     placeholder="Ex: Pagar.me Principal"
@@ -181,8 +181,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   </Select>
                 </div>
                 <div>
-                  <Label>Prioridade</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-prioridade">Prioridade</Label>
+                  <Input id="gatewaypagamento-prioridade"
                     type="number"
                     value={formData.prioridade}
                     onChange={(e) => setFormData({ ...formData, prioridade: parseInt(e.target.value) })}
@@ -225,8 +225,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
 
             <TabsContent value="credenciais" className="space-y-4 mt-4">
               <div>
-                <Label>Chave API Pública *</Label>
-                <Input
+                <Label htmlFor="gatewaypagamento-chave-api-publica">Chave API Pública *</Label>
+                <Input id="gatewaypagamento-chave-api-publica"
                   value={formData.chave_api_publica}
                   onChange={(e) => setFormData({ ...formData, chave_api_publica: e.target.value })}
                   placeholder="pk_test_…"
@@ -234,8 +234,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 />
               </div>
               <div>
-                <Label>Chave API Secreta *</Label>
-                <Input
+                <Label htmlFor="gatewaypagamento-chave-api-secreta">Chave API Secreta *</Label>
+                <Input id="gatewaypagamento-chave-api-secreta"
                   value={formData.chave_api_secreta}
                   onChange={(e) => setFormData({ ...formData, chave_api_secreta: e.target.value })}
                   placeholder="sk_test_…"
@@ -243,16 +243,16 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 />
               </div>
               <div>
-                <Label>URL do Webhook</Label>
-                <Input
+                <Label htmlFor="gatewaypagamento-url-do-webhook">URL do Webhook</Label>
+                <Input id="gatewaypagamento-url-do-webhook"
                   value={formData.webhook_url}
                   onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })}
                   placeholder="https://api.seuapp.com/webhooks/pagamentos"
                 />
               </div>
               <div>
-                <Label>Secret do Webhook</Label>
-                <Input
+                <Label htmlFor="gatewaypagamento-secret-do-webhook">Secret do Webhook</Label>
+                <Input id="gatewaypagamento-secret-do-webhook"
                   value={formData.webhook_secret}
                   onChange={(e) => setFormData({ ...formData, webhook_secret: e.target.value })}
                   placeholder="whsec_…"
@@ -264,8 +264,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
             <TabsContent value="taxas" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Taxa Boleto (Fixa em R$)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-taxa-boleto-fixa-em-r">Taxa Boleto (Fixa em R$)</Label>
+                  <Input id="gatewaypagamento-taxa-boleto-fixa-em-r"
                     type="number"
                     step="0.01"
                     value={formData.taxas_gateway?.taxa_boleto_fixa || 0}
@@ -279,8 +279,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Taxa PIX (%)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-taxa-pix">Taxa PIX (%)</Label>
+                  <Input id="gatewaypagamento-taxa-pix"
                     type="number"
                     step="0.01"
                     value={formData.taxas_gateway?.taxa_pix_percentual || 0}
@@ -294,8 +294,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Taxa Cartão Débito (%)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-taxa-cartao-debito">Taxa Cartão Débito (%)</Label>
+                  <Input id="gatewaypagamento-taxa-cartao-debito"
                     type="number"
                     step="0.01"
                     value={formData.taxas_gateway?.taxa_cartao_debito_percentual || 0}
@@ -309,8 +309,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Taxa Cartão Crédito (%)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-taxa-cartao-credito">Taxa Cartão Crédito (%)</Label>
+                  <Input id="gatewaypagamento-taxa-cartao-credito"
                     type="number"
                     step="0.01"
                     value={formData.taxas_gateway?.taxa_cartao_credito_percentual || 0}
@@ -329,8 +329,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
             <TabsContent value="config" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Valor Mínimo Transação (R$)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-valor-minimo-transacao-r">Valor Mínimo Transação (R$)</Label>
+                  <Input id="gatewaypagamento-valor-minimo-transacao-r"
                     type="number"
                     step="0.01"
                     value={formData.limites_transacao?.valor_minimo || 0}
@@ -344,8 +344,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Valor Máximo Transação (R$)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-valor-maximo-transacao-r">Valor Máximo Transação (R$)</Label>
+                  <Input id="gatewaypagamento-valor-maximo-transacao-r"
                     type="number"
                     step="0.01"
                     value={formData.limites_transacao?.valor_maximo || 0}
@@ -359,8 +359,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Limite Diário (R$)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-limite-diario-r">Limite Diário (R$)</Label>
+                  <Input id="gatewaypagamento-limite-diario-r"
                     type="number"
                     step="0.01"
                     value={formData.limites_transacao?.limite_diario || 0}
@@ -374,8 +374,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Limite Mensal (R$)</Label>
-                  <Input
+                  <Label htmlFor="gatewaypagamento-limite-mensal-r">Limite Mensal (R$)</Label>
+                  <Input id="gatewaypagamento-limite-mensal-r"
                     type="number"
                     step="0.01"
                     value={formData.limites_transacao?.limite_mensal || 0}
@@ -391,8 +391,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
               </div>
 
               <div>
-                <Label>Observações</Label>
-                <Textarea
+                <Label htmlFor="gatewaypagamento-observacoes">Observações</Label>
+                <Textarea id="gatewaypagamento-observacoes"
                   value={formData.observacoes || ''}
                   onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                   placeholder="Informações adicionais sobre este gateway…"

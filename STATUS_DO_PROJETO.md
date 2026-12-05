@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 49 PR #601: Label htmlFor em formulários prioritários
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** ~210 vínculos Label↔Input/Textarea (ItemProdução, Representante, Transportadora, Gateway, PrincipalTab, Evento, Colaborador, Oportunidade, Portal, Produção Mobile, etc.).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r49.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** demais Label+htmlFor; suite completa quando fila esvaziar; HML.
+
 ## 05/12/2026 — Recorte 48 PR #601: selects nativos restantes
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -72,8 +72,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Título *</Label>
-              <Input
+              <Label htmlFor="oportunidade-titulo">Título *</Label>
+              <Input id="oportunidade-titulo"
                 value={formData.titulo}
                 onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
                 required
@@ -81,8 +81,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div className="col-span-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="oportunidade-descricao">Descrição</Label>
+              <Textarea id="oportunidade-descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
                 rows={2}
@@ -90,8 +90,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Cliente *</Label>
-              <Input
+              <Label htmlFor="oportunidade-cliente">Cliente *</Label>
+              <Input id="oportunidade-cliente"
                 value={formData.cliente_nome}
                 onChange={(e) => setFormData({ ...formData, cliente_nome: e.target.value })}
                 required
@@ -99,8 +99,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Email do Cliente</Label>
-              <Input
+              <Label htmlFor="oportunidade-email-do-cliente">Email do Cliente</Label>
+              <Input id="oportunidade-email-do-cliente"
                 type="email"
                 value={formData.cliente_email}
                 onChange={(e) => setFormData({ ...formData, cliente_email: e.target.value })}
@@ -108,8 +108,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Telefone</Label>
-              <Input
+              <Label htmlFor="oportunidade-telefone">Telefone</Label>
+              <Input id="oportunidade-telefone"
                 value={formData.cliente_telefone}
                 onChange={(e) => setFormData({ ...formData, cliente_telefone: e.target.value })}
               />
@@ -134,8 +134,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Responsável</Label>
-              <Input
+              <Label htmlFor="oportunidade-responsavel">Responsável</Label>
+              <Input id="oportunidade-responsavel"
                 value={formData.responsavel}
                 onChange={(e) => setFormData({ ...formData, responsavel: e.target.value })}
               />
@@ -159,8 +159,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Valor Estimado (R$)</Label>
-              <Input
+              <Label htmlFor="oportunidade-valor-estimado-r">Valor Estimado (R$)</Label>
+              <Input id="oportunidade-valor-estimado-r"
                 type="number"
                 step="0.01"
                 value={formData.valor_estimado}
@@ -169,8 +169,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Probabilidade (%)</Label>
-              <Input
+              <Label htmlFor="oportunidade-probabilidade">Probabilidade (%)</Label>
+              <Input id="oportunidade-probabilidade"
                 type="number"
                 min="0"
                 max="100"
@@ -194,8 +194,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Previsão de Fechamento</Label>
-              <Input
+              <Label htmlFor="oportunidade-previsao-de-fechamento">Previsão de Fechamento</Label>
+              <Input id="oportunidade-previsao-de-fechamento"
                 type="date"
                 value={formData.data_previsao}
                 onChange={(e) => setFormData({ ...formData, data_previsao: e.target.value })}
@@ -203,8 +203,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div className="col-span-2">
-              <Label>Necessidades do Cliente</Label>
-              <Textarea
+              <Label htmlFor="oportunidade-necessidades-do-cliente">Necessidades do Cliente</Label>
+              <Textarea id="oportunidade-necessidades-do-cliente"
                 value={formData.necessidades}
                 onChange={(e) => setFormData({ ...formData, necessidades: e.target.value })}
                 rows={3}
@@ -212,8 +212,8 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="oportunidade-observacoes">Observações</Label>
+              <Textarea id="oportunidade-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={2}

@@ -338,8 +338,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               {formData.provedor_nf !== "Nenhum" && (
                 <>
                   <div>
-                    <Label>URL da API</Label>
-                    <Input
+                    <Label htmlFor="configfiscalautoma-url-da-api">URL da API</Label>
+                    <Input id="configfiscalautoma-url-da-api"
                       value={formData.api_url}
                       onChange={(e) => setFormData({ ...formData, api_url: e.target.value })}
                       placeholder="https://api.enotas.com.br/…"
@@ -347,8 +347,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                     />
                   </div>
                   <div>
-                    <Label>API Key / Token</Label>
-                    <Input
+                    <Label htmlFor="configfiscalautoma-api-key-token">API Key / Token</Label>
+                    <Input id="configfiscalautoma-api-key-token"
                       type="password"
                       value={formData.api_key}
                       onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
@@ -435,8 +435,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Data de Validade</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-data-de-validade">Data de Validade</Label>
+                  <Input id="configfiscalautoma-data-de-validade"
                     type="date"
                     value={formData.data_validade_certificado?.slice(0, 10)}
                     readOnly={formData.certificado_tipo === 'A1'}
@@ -467,16 +467,16 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
                 <div>
-                  <Label>Série</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-serie">Série</Label>
+                  <Input id="configfiscalautoma-serie"
                     value={formData.serie_nfe}
                     onChange={(e) => setFormData({ ...formData, serie_nfe: e.target.value })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Próximo Número</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-proximo-numero">Próximo Número</Label>
+                  <Input id="configfiscalautoma-proximo-numero"
                     type="number"
                     value={formData.proximo_numero_nfe}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfe: parseInt(e.target.value) })}
@@ -492,16 +492,16 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
                 <div>
-                  <Label>Série</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-serie-2">Série</Label>
+                  <Input id="configfiscalautoma-serie-2"
                     value={formData.serie_nfce}
                     onChange={(e) => setFormData({ ...formData, serie_nfce: e.target.value })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Próximo Número</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-proximo-numero-2">Próximo Número</Label>
+                  <Input id="configfiscalautoma-proximo-numero-2"
                     type="number"
                     value={formData.proximo_numero_nfce}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfce: parseInt(e.target.value) })}
@@ -517,16 +517,16 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               </CardHeader>
               <CardContent className="p-6 space-y-4">
                 <div>
-                  <Label>Série</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-serie-3">Série</Label>
+                  <Input id="configfiscalautoma-serie-3"
                     value={formData.serie_nfse}
                     onChange={(e) => setFormData({ ...formData, serie_nfse: e.target.value })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Próximo Número</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-proximo-numero-3">Próximo Número</Label>
+                  <Input id="configfiscalautoma-proximo-numero-3"
                     type="number"
                     value={formData.proximo_numero_nfse}
                     onChange={(e) => setFormData({ ...formData, proximo_numero_nfse: parseInt(e.target.value) })}
@@ -547,8 +547,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
             <CardContent className="p-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>CFOP Dentro do Estado</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-cfop-dentro-do-estado">CFOP Dentro do Estado</Label>
+                  <Input id="configfiscalautoma-cfop-dentro-do-estado"
                     value={formData.cfop_padrao_dentro_estado}
                     onChange={(e) => setFormData({ ...formData, cfop_padrao_dentro_estado: e.target.value })}
                     placeholder="5102"
@@ -557,8 +557,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   <p className="text-xs text-slate-500 mt-1">Ex: 5102 - Venda de mercadoria</p>
                 </div>
                 <div>
-                  <Label>CFOP Fora do Estado</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-cfop-fora-do-estado">CFOP Fora do Estado</Label>
+                  <Input id="configfiscalautoma-cfop-fora-do-estado"
                     value={formData.cfop_padrao_fora_estado}
                     onChange={(e) => setFormData({ ...formData, cfop_padrao_fora_estado: e.target.value })}
                     placeholder="6102"
@@ -577,8 +577,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
             <CardContent className="p-6">
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>ICMS (%)</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-icms">ICMS (%)</Label>
+                  <Input id="configfiscalautoma-icms"
                     type="number"
                     step="0.01"
                     value={formData.aliquota_padrao_icms}
@@ -587,8 +587,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   />
                 </div>
                 <div>
-                  <Label>PIS (%)</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-pis">PIS (%)</Label>
+                  <Input id="configfiscalautoma-pis"
                     type="number"
                     step="0.01"
                     value={formData.aliquota_padrao_pis}
@@ -597,8 +597,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   />
                 </div>
                 <div>
-                  <Label>COFINS (%)</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-cofins">COFINS (%)</Label>
+                  <Input id="configfiscalautoma-cofins"
                     type="number"
                     step="0.01"
                     value={formData.aliquota_padrao_cofins}
@@ -607,8 +607,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   />
                 </div>
                 <div>
-                  <Label>IPI (%)</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-ipi">IPI (%)</Label>
+                  <Input id="configfiscalautoma-ipi"
                     type="number"
                     step="0.01"
                     value={formData.aliquota_padrao_ipi}
@@ -617,8 +617,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   />
                 </div>
                 <div>
-                  <Label>ISS (%)</Label>
-                  <Input
+                  <Label htmlFor="configfiscalautoma-iss">ISS (%)</Label>
+                  <Input id="configfiscalautoma-iss"
                     type="number"
                     step="0.01"
                     value={formData.aliquota_padrao_iss}
@@ -635,8 +635,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               <CardTitle className="text-base">Observações Padrão</CardTitle>
             </CardHeader>
             <CardContent className="p-6">
-              <Label>Mensagem que aparece em todas as NF-e</Label>
-              <Textarea
+              <Label htmlFor="configfiscalautoma-mensagem-que-aparece-em-todas-as-nf-e">Mensagem que aparece em todas as NF-e</Label>
+              <Textarea id="configfiscalautoma-mensagem-que-aparece-em-todas-as-nf-e"
                 value={formData.observacoes_padrao_nfe}
                 onChange={(e) => setFormData({ ...formData, observacoes_padrao_nfe: e.target.value })}
                 rows={3}

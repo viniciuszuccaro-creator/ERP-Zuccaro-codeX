@@ -259,20 +259,20 @@ export default function ConfiguracoesPortal() {
             <h3 className="font-semibold text-lg mb-4">Meus Dados</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm text-slate-600">Nome</Label>
-                <Input value={user?.full_name || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-nome" className="text-sm text-slate-600">Nome</Label>
+                <Input id="configuracoesporta-nome" value={user?.full_name || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">E-mail</Label>
-                <Input value={user?.email || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-e-mail" className="text-sm text-slate-600">E-mail</Label>
+                <Input id="configuracoesporta-e-mail" value={user?.email || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">Empresa</Label>
-                <Input value={cliente?.nome || cliente?.razao_social || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-empresa" className="text-sm text-slate-600">Empresa</Label>
+                <Input id="configuracoesporta-empresa" value={cliente?.nome || cliente?.razao_social || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">CNPJ/CPF</Label>
-                <Input value={cliente?.cnpj || cliente?.cpf || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-cnpj-cpf" className="text-sm text-slate-600">CNPJ/CPF</Label>
+                <Input id="configuracoesporta-cnpj-cpf" value={cliente?.cnpj || cliente?.cpf || ''} disabled className="bg-slate-50" />
               </div>
             </div>
             <p className="text-xs text-slate-500 mt-3">

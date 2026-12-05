@@ -75,16 +75,16 @@ export default function PrincipalTab({
         {formData.tipo === "Pessoa Jurídica" ? (
           <>
             <div className="col-span-2">
-              <Label>Razão Social *</Label>
-              <Input
+              <Label htmlFor="principaltab-razao-social">Razão Social *</Label>
+              <Input id="principaltab-razao-social"
                 value={formData.nome || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, nome: e.target.value }))}
                 required
               />
             </div>
             <div>
-              <Label>Nome Fantasia</Label>
-              <Input
+              <Label htmlFor="principaltab-nome-fantasia">Nome Fantasia</Label>
+              <Input id="principaltab-nome-fantasia"
                 value={formData.nome_fantasia || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, nome_fantasia: e.target.value }))}
               />
@@ -109,15 +109,15 @@ export default function PrincipalTab({
               </div>
             </div>
             <div>
-              <Label>Inscrição Estadual</Label>
-              <Input
+              <Label htmlFor="principaltab-inscricao-estadual">Inscrição Estadual</Label>
+              <Input id="principaltab-inscricao-estadual"
                 value={formData.inscricao_estadual || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, inscricao_estadual: e.target.value }))}
               />
             </div>
             <div>
-              <Label>Inscrição Municipal</Label>
-              <Input
+              <Label htmlFor="principaltab-inscricao-municipal">Inscrição Municipal</Label>
+              <Input id="principaltab-inscricao-municipal"
                 value={formData.inscricao_municipal || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, inscricao_municipal: e.target.value }))}
               />
@@ -126,16 +126,16 @@ export default function PrincipalTab({
         ) : (
           <>
             <div className="col-span-2">
-              <Label>Nome Completo *</Label>
-              <Input
+              <Label htmlFor="principaltab-nome-completo">Nome Completo *</Label>
+              <Input id="principaltab-nome-completo"
                 value={formData.nome || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, nome: e.target.value }))}
                 required
               />
             </div>
             <div>
-              <Label>CPF *</Label>
-              <Input
+              <Label htmlFor="principaltab-cpf">CPF *</Label>
+              <Input id="principaltab-cpf"
                 value={formData.cpf || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, cpf: e.target.value }))}
                 placeholder="000.000.000-00"
@@ -143,8 +143,8 @@ export default function PrincipalTab({
               />
             </div>
             <div>
-              <Label>RG</Label>
-              <Input
+              <Label htmlFor="principaltab-rg">RG</Label>
+              <Input id="principaltab-rg"
                 value={formData.rg || ""}
                 onChange={(e) => setFormData((prev) => ({ ...prev, rg: e.target.value }))}
               />
@@ -181,8 +181,8 @@ export default function PrincipalTab({
             </div>
           </div>
           <div>
-            <Label>Número *</Label>
-            <Input
+            <Label htmlFor="principaltab-numero">Número *</Label>
+            <Input id="principaltab-numero"
               value={formData.endereco_principal?.numero || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -194,8 +194,8 @@ export default function PrincipalTab({
             />
           </div>
           <div className="col-span-2">
-            <Label>Logradouro *</Label>
-            <Input
+            <Label htmlFor="principaltab-logradouro">Logradouro *</Label>
+            <Input id="principaltab-logradouro"
               value={formData.endereco_principal?.logradouro || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -207,8 +207,8 @@ export default function PrincipalTab({
             />
           </div>
           <div>
-            <Label>Complemento</Label>
-            <Input
+            <Label htmlFor="principaltab-complemento">Complemento</Label>
+            <Input id="principaltab-complemento"
               value={formData.endereco_principal?.complemento || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -219,8 +219,8 @@ export default function PrincipalTab({
             />
           </div>
           <div>
-            <Label>Bairro *</Label>
-            <Input
+            <Label htmlFor="principaltab-bairro">Bairro *</Label>
+            <Input id="principaltab-bairro"
               value={formData.endereco_principal?.bairro || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -232,8 +232,8 @@ export default function PrincipalTab({
             />
           </div>
           <div>
-            <Label>Cidade *</Label>
-            <Input
+            <Label htmlFor="principaltab-cidade">Cidade *</Label>
+            <Input id="principaltab-cidade"
               value={formData.endereco_principal?.cidade || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -245,8 +245,8 @@ export default function PrincipalTab({
             />
           </div>
           <div>
-            <Label>Estado *</Label>
-            <Input
+            <Label htmlFor="principaltab-estado">Estado *</Label>
+            <Input id="principaltab-estado"
               value={formData.endereco_principal?.estado || ""}
               onChange={(e) =>
                 setFormData((prev) => ({
@@ -295,8 +295,8 @@ export default function PrincipalTab({
                 </Select>
               </div>
               <div className="col-span-2">
-                <Label>Valor</Label>
-                <Input
+                <Label htmlFor="principaltab-valor">Valor</Label>
+                <Input id="principaltab-valor"
                   value={contato.valor}
                   onChange={(e) => {
                     setFormData((prev) => {
@@ -336,8 +336,8 @@ export default function PrincipalTab({
       </div>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea
+        <Label htmlFor="principaltab-observacoes">Observações</Label>
+        <Textarea id="principaltab-observacoes"
           value={formData.observacoes || ""}
           onChange={(e) => setFormData((prev) => ({ ...prev, observacoes: e.target.value }))}
           rows={3}

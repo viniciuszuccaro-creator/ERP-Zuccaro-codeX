@@ -251,8 +251,8 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Título *</Label>
-                <Input
+                <Label htmlFor="chamadoscliente-titulo">Título *</Label>
+                <Input id="chamadoscliente-titulo"
                   value={formChamado.titulo}
                   onChange={(e) => setFormChamado({ ...formChamado, titulo: e.target.value })}
                   placeholder="Resumo do problema"
@@ -261,8 +261,8 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Descrição Detalhada *</Label>
-                <Textarea
+                <Label htmlFor="chamadoscliente-descricao-detalhada">Descrição Detalhada *</Label>
+                <Textarea id="chamadoscliente-descricao-detalhada"
                   value={formChamado.descricao}
                   onChange={(e) => setFormChamado({ ...formChamado, descricao: e.target.value })}
                   placeholder="Descreva o problema com o máximo de detalhes possível…"

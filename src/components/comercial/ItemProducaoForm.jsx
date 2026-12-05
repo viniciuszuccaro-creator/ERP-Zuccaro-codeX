@@ -308,8 +308,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>ID da Peça *</Label>
-              <Input
+              <Label htmlFor="itemproducao-id-da-peca">ID da Peça *</Label>
+              <Input id="itemproducao-id-da-peca"
                 value={formData.identificador}
                 onChange={(e) => updateField('identificador', e.target.value)}
                 placeholder="P1, P2…"
@@ -335,8 +335,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               </Select>
             </div>
             <div>
-              <Label>Quantidade *</Label>
-              <Input
+              <Label htmlFor="itemproducao-quantidade">Quantidade *</Label>
+              <Input id="itemproducao-quantidade"
                 type="number"
                 value={formData.quantidade}
                 onChange={(e) => updateField('quantidade', parseInt(e.target.value) || 1)}
@@ -356,24 +356,24 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           {(formData.tipo_peca === "Coluna" || formData.tipo_peca === "Viga" || formData.tipo_peca === "Bloco") && (
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Comprimento *</Label>
-                <Input
+                <Label htmlFor="itemproducao-comprimento">Comprimento *</Label>
+                <Input id="itemproducao-comprimento"
                   type="number"
                   value={formData.comprimento}
                   onChange={(e) => updateField('comprimento', parseFloat(e.target.value) || 0)}
                 />
               </div>
               <div>
-                <Label>Largura *</Label>
-                <Input
+                <Label htmlFor="itemproducao-largura">Largura *</Label>
+                <Input id="itemproducao-largura"
                   type="number"
                   value={formData.largura}
                   onChange={(e) => updateField('largura', parseFloat(e.target.value) || 0)}
                 />
               </div>
               <div>
-                <Label>Altura *</Label>
-                <Input
+                <Label htmlFor="itemproducao-altura">Altura *</Label>
+                <Input id="itemproducao-altura"
                   type="number"
                   value={formData.altura}
                   onChange={(e) => updateField('altura', parseFloat(e.target.value) || 0)}
@@ -385,16 +385,16 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           {(formData.tipo_peca === "Estaca" || formData.tipo_peca === "Broca") && (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Comprimento *</Label>
-                <Input
+                <Label htmlFor="itemproducao-comprimento-2">Comprimento *</Label>
+                <Input id="itemproducao-comprimento-2"
                   type="number"
                   value={formData.comprimento}
                   onChange={(e) => updateField('comprimento', parseFloat(e.target.value) || 0)}
                 />
               </div>
               <div>
-                <Label>Diâmetro *</Label>
-                <Input
+                <Label htmlFor="itemproducao-diametro">Diâmetro *</Label>
+                <Input id="itemproducao-diametro"
                   type="number"
                   value={formData.diametro}
                   onChange={(e) => updateField('diametro', parseFloat(e.target.value) || 0)}
@@ -439,8 +439,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 </Select>
               </div>
               <div>
-                <Label>Quantidade Barras *</Label>
-                <Input
+                <Label htmlFor="itemproducao-quantidade-barras">Quantidade Barras *</Label>
+                <Input id="itemproducao-quantidade-barras"
                   type="number"
                   value={formData.ferro_principal_quantidade}
                   onChange={(e) => updateField('ferro_principal_quantidade', parseInt(e.target.value) || 0)}
@@ -473,8 +473,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               <div className="grid grid-cols-2 gap-4 mt-4">
                 {formData.dobra_le && (
                   <div>
-                    <Label>Tamanho Dobra LE (cm)</Label>
-                    <Input
+                    <Label htmlFor="itemproducao-tamanho-dobra-le-cm">Tamanho Dobra LE (cm)</Label>
+                    <Input id="itemproducao-tamanho-dobra-le-cm"
                       type="number"
                       value={formData.tamanho_dobra_le}
                       onChange={(e) => updateField('tamanho_dobra_le', parseFloat(e.target.value) || 0)}
@@ -483,8 +483,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 )}
                 {formData.dobra_ld && (
                   <div>
-                    <Label>Tamanho Dobra LD (cm)</Label>
-                    <Input
+                    <Label htmlFor="itemproducao-tamanho-dobra-ld-cm">Tamanho Dobra LD (cm)</Label>
+                    <Input id="itemproducao-tamanho-dobra-ld-cm"
                       type="number"
                       value={formData.tamanho_dobra_ld}
                       onChange={(e) => updateField('tamanho_dobra_ld', parseFloat(e.target.value) || 0)}
@@ -508,8 +508,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 {formData.tem_reforco && (
                   <div className="grid grid-cols-3 gap-4 mt-3 p-3 bg-green-50 rounded border border-green-200">
                     <div>
-                      <Label>Qtd Reforço</Label>
-                      <Input
+                      <Label htmlFor="itemproducao-qtd-reforco">Qtd Reforço</Label>
+                      <Input id="itemproducao-qtd-reforco"
                         type="number"
                         value={formData.reforco_quantidade}
                         onChange={(e) => updateField('reforco_quantidade', parseInt(e.target.value) || 0)}
@@ -580,8 +580,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 </Select>
               </div>
               <div>
-                <Label>Largura (Auto)</Label>
-                <Input
+                <Label htmlFor="itemproducao-largura-auto">Largura (Auto)</Label>
+                <Input id="itemproducao-largura-auto"
                   type="number"
                   value={formData.estribo_largura}
                   disabled
@@ -590,8 +590,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 <p className="text-xs text-slate-500 mt-1">Largura - 2×{COBRIMENTO_PADRAO}cm</p>
               </div>
               <div>
-                <Label>Altura (Auto)</Label>
-                <Input
+                <Label htmlFor="itemproducao-altura-auto">Altura (Auto)</Label>
+                <Input id="itemproducao-altura-auto"
                   type="number"
                   value={formData.estribo_altura}
                   disabled
@@ -600,8 +600,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 <p className="text-xs text-slate-500 mt-1">Altura - 2×{COBRIMENTO_PADRAO}cm</p>
               </div>
               <div>
-                <Label>Espaçamento (cm) *</Label>
-                <Input
+                <Label htmlFor="itemproducao-espacamento-cm">Espaçamento (cm) *</Label>
+                <Input id="itemproducao-espacamento-cm"
                   type="number"
                   value={formData.estribo_distancia}
                   onChange={(e) => updateField('estribo_distancia', parseFloat(e.target.value) || 0)}
@@ -629,8 +629,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 </div>
                 {(formData.lado_sem_estribo_le || formData.lado_sem_estribo_ld) && (
                   <div>
-                    <Label>Comprimento sem Estribo (cm)</Label>
-                    <Input
+                    <Label htmlFor="itemproducao-comprimento-sem-estribo-cm">Comprimento sem Estribo (cm)</Label>
+                    <Input id="itemproducao-comprimento-sem-estribo-cm"
                       type="number"
                       value={formData.comprimento_sem_estribo}
                       onChange={(e) => updateField('comprimento_sem_estribo', parseFloat(e.target.value) || 0)}
@@ -679,8 +679,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 </Select>
               </div>
               <div>
-                <Label>Diâmetro Estribo (Auto)</Label>
-                <Input
+                <Label htmlFor="itemproducao-diametro-estribo-auto">Diâmetro Estribo (Auto)</Label>
+                <Input id="itemproducao-diametro-estribo-auto"
                   type="number"
                   value={formData.estribo_diametro}
                   disabled
@@ -689,8 +689,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 <p className="text-xs text-slate-500 mt-1">Diâmetro - 2×{COBRIMENTO_PADRAO}cm</p>
               </div>
               <div>
-                <Label>Espaçamento Espiral (cm) *</Label>
-                <Input
+                <Label htmlFor="itemproducao-espacamento-espiral-cm">Espaçamento Espiral (cm) *</Label>
+                <Input id="itemproducao-espacamento-espiral-cm"
                   type="number"
                   value={formData.estribo_distancia}
                   onChange={(e) => updateField('estribo_distancia', parseFloat(e.target.value) || 0)}
@@ -732,16 +732,16 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 </Select>
               </div>
               <div>
-                <Label>Espaçamento (cm) *</Label>
-                <Input
+                <Label htmlFor="itemproducao-espacamento-cm-2">Espaçamento (cm) *</Label>
+                <Input id="itemproducao-espacamento-cm-2"
                   type="number"
                   value={formData.espacamento_malha}
                   onChange={(e) => updateField('espacamento_malha', parseFloat(e.target.value) || 15)}
                 />
               </div>
               <div>
-                <Label>Qtd Ferro (Auto)</Label>
-                <Input
+                <Label htmlFor="itemproducao-qtd-ferro-auto">Qtd Ferro (Auto)</Label>
+                <Input id="itemproducao-qtd-ferro-auto"
                   type="number"
                   value={formData.quantidade_ferro_malha}
                   disabled
@@ -750,8 +750,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 <p className="text-xs text-slate-500 mt-1">Calculado automaticamente</p>
               </div>
               <div>
-                <Label>Qtd Costela (Reforço)</Label>
-                <Input
+                <Label htmlFor="itemproducao-qtd-costela-reforco">Qtd Costela (Reforço)</Label>
+                <Input id="itemproducao-qtd-costela-reforco"
                   type="number"
                   value={formData.quantidade_costela}
                   onChange={(e) => updateField('quantidade_costela', parseInt(e.target.value) || 0)}
@@ -789,8 +789,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-4 gap-4 mb-4">
             <div>
-              <Label>Custo Material (Auto) *</Label>
-              <Input
+              <Label htmlFor="itemproducao-custo-material-auto">Custo Material (Auto) *</Label>
+              <Input id="itemproducao-custo-material-auto"
                 type="number"
                 value={formData.custo_material || 0}
                 disabled
@@ -801,8 +801,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               </p>
             </div>
             <div>
-              <Label>Custo Mão de Obra</Label>
-              <Input
+              <Label htmlFor="itemproducao-custo-mao-de-obra">Custo Mão de Obra</Label>
+              <Input id="itemproducao-custo-mao-de-obra"
                 type="number"
                 step="0.01"
                 value={formData.custo_mao_obra || 0}
@@ -811,8 +811,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
             </div>
             {formData.tipo_peca === "Bloco" && (
               <div>
-                <Label>Custo Laçamento</Label>
-                <Input
+                <Label htmlFor="itemproducao-custo-lacamento">Custo Laçamento</Label>
+                <Input id="itemproducao-custo-lacamento"
                   type="number"
                   step="0.01"
                   value={formData.custo_lacamento || 0}
@@ -821,8 +821,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               </div>
             )}
             <div>
-              <Label>Custo Overhead</Label>
-              <Input
+              <Label htmlFor="itemproducao-custo-overhead">Custo Overhead</Label>
+              <Input id="itemproducao-custo-overhead"
                 type="number"
                 step="0.01"
                 value={formData.custo_overhead || 0}
@@ -830,8 +830,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               />
             </div>
             <div>
-              <Label>Custo Total</Label>
-              <Input
+              <Label htmlFor="itemproducao-custo-total">Custo Total</Label>
+              <Input id="itemproducao-custo-total"
                 type="number"
                 value={formData.custo_total || 0}
                 disabled
@@ -842,8 +842,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Preço Venda Unit. *</Label>
-              <Input
+              <Label htmlFor="itemproducao-preco-venda-unit">Preço Venda Unit. *</Label>
+              <Input id="itemproducao-preco-venda-unit"
                 type="number"
                 step="0.01"
                 value={formData.preco_venda_unitario || 0}
@@ -855,8 +855,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               </p>
             </div>
             <div>
-              <Label>Preço Total</Label>
-              <Input
+              <Label htmlFor="itemproducao-preco-total">Preço Total</Label>
+              <Input id="itemproducao-preco-total"
                 type="number"
                 value={formData.preco_venda_total || 0}
                 disabled
@@ -864,8 +864,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               />
             </div>
             <div>
-              <Label>Tempo Produção</Label>
-              <Input
+              <Label htmlFor="itemproducao-tempo-producao">Tempo Produção</Label>
+              <Input id="itemproducao-tempo-producao"
                 type="number"
                 value={formData.tempo_producao_horas || 0}
                 disabled
@@ -951,8 +951,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
             </div>
 
             <div>
-              <Label>Observações Detalhadas</Label>
-              <Textarea
+              <Label htmlFor="itemproducao-observacoes-detalhadas">Observações Detalhadas</Label>
+              <Textarea id="itemproducao-observacoes-detalhadas"
                 value={formData.observacoes_tecnicas}
                 onChange={(e) => updateField('observacoes_tecnicas', e.target.value)}
                 rows={3}
@@ -962,8 +962,8 @@ export default function ItemProducaoForm({ item, onChange, index }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Prazo Entrega (dias)</Label>
-                <Input
+                <Label htmlFor="itemproducao-prazo-entrega-dias">Prazo Entrega (dias)</Label>
+                <Input id="itemproducao-prazo-entrega-dias"
                   type="number"
                   value={formData.prazo_entrega_dias}
                   onChange={(e) => updateField('prazo_entrega_dias', parseInt(e.target.value) || 7)}
