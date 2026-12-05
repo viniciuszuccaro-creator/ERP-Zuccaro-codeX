@@ -1,6 +1,7 @@
 ## Vendas e Expedição — integridade dos pacotes exclusivos de clone (05/12/2026)
 
 - Nuvem, base `9bfd958f`: conferiu o inventário, o tamanho e o SHA-256 de cada arquivo regular listado no manifesto dos tars de Vendas `77403099` (2.240 arquivos) e Expedição `56bd6690` (2.241 arquivos). Ambos registram `UNPUBLISHED_VALIDATION`; os manifestos indicam ausência de banco e segredos e execução de migrações desativada no empacotamento.
+- CI do checkpoint `3556527e` [aprovado no run 47508624518](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47508624518): frontend, backend com PostgreSQL, Expedição/Comercial e A1. O commit é documental. A geração e o envio do pacote geral foram pulados e o run encerrou com zero artefatos.
 - HD Externo: conferir SHA-256 no D: após a transferência privada e registrar o recibo. No clone autenticado, executar os roteiros dos dois pacotes, começando pelo POST de conversão da 3Z e pela entrega parcial. A verificação da Nuvem cobre os arquivos disponíveis na origem.
 
 ## Comercial — orçamento direto e rollback conferidos no PostgreSQL (05/12/2026)
