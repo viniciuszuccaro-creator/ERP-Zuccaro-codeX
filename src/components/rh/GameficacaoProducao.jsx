@@ -138,7 +138,7 @@ export default function GameficacaoProducao({ empresaId }) {
             );
           })}
           {topOperadores.length === 0 && (
-            <p className="text-center text-slate-500 py-8 text-sm">Sem dados de produção</p>
+            <p className="text-center text-slate-500 py-8 text-sm" role="status" aria-live="polite">Sem dados de produção</p>
           )}
         </CardContent>
       </Card>
@@ -176,7 +176,7 @@ export default function GameficacaoProducao({ empresaId }) {
             );
           })}
           {topVendedores.length === 0 && (
-            <p className="text-center text-slate-500 py-8 text-sm">Sem dados de vendas</p>
+            <p className="text-center text-slate-500 py-8 text-sm" role="status" aria-live="polite">Sem dados de vendas</p>
           )}
         </CardContent>
       </Card>
@@ -209,7 +209,7 @@ export default function GameficacaoProducao({ empresaId }) {
             );
           })}
           {topMotoristas.length === 0 && (
-            <p className="text-center text-slate-500 py-8 text-sm">Sem dados de entregas</p>
+            <p className="text-center text-slate-500 py-8 text-sm" role="status" aria-live="polite">Sem dados de entregas</p>
           )}
         </CardContent>
       </Card>

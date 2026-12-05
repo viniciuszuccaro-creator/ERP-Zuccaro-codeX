@@ -131,7 +131,7 @@ export default function DownloadsDocumentos({ clienteId, notasFiscais = [] }) {
         {documentosFiltrados.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum documento encontrado</p>
+            <p role="status" aria-live="polite">Nenhum documento encontrado</p>
           </div>
         )}
       </CardContent>

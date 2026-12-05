@@ -370,7 +370,7 @@ export default function CentralPerfisAcesso() {
               );
             })}
           </div>
-          {perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm">Nenhum perfil encontrado</p></div>}
+          {perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm" role="status" aria-live="polite">Nenhum perfil encontrado</p></div>}
       </div>
 
       {/* MODAL: CRIAR/EDITAR PERFIL */}

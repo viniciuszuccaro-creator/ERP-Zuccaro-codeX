@@ -367,7 +367,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               {auditoriaGlobal.filter(a => a.nivel_risco === 'Alto' || a.nivel_risco === 'Crítico').length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <CheckCircle className="w-16 h-16 mx-auto mb-3 opacity-30" />
-                  <p>Nenhuma ação de alto risco detectada</p>
+                  <p role="status" aria-live="polite">Nenhuma ação de alto risco detectada</p>
                 </div>
               )}
             </CardContent>

@@ -260,7 +260,7 @@ export default function MonitorAcessoRealtime() {
             {usuariosOnline.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <Users className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p>Nenhum usuário online</p>
+                <p role="status" aria-live="polite">Nenhum usuário online</p>
               </div>
             )}
           </ScrollArea>
@@ -377,7 +377,7 @@ export default function MonitorAcessoRealtime() {
               {acessosNegados24h.length === 0 && loginsFalhados.length === 0 && usuariosBloqueados.length === 0 && (
                 <div className="text-center py-12 text-green-600">
                   <CheckCircle className="w-12 h-12 mx-auto mb-3" />
-                  <p className="font-medium">Nenhum alerta de segurança</p>
+                  <p className="font-medium" role="status" aria-live="polite">Nenhum alerta de segurança</p>
                   <p className="text-sm">Sistema operando normalmente</p>
                 </div>
               )}

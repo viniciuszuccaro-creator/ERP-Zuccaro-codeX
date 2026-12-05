@@ -315,7 +315,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               {dadosMotoristas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum dado disponivel</p>
+                  <p role="status" aria-live="polite">Nenhum dado disponivel</p>
                 </div>
               )}
             </CardContent>

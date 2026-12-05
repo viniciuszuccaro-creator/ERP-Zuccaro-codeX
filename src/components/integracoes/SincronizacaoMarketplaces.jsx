@@ -376,7 +376,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
           {pedidosExternos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <ShoppingCart className="w-16 h-16 mx-auto mb-3 opacity-30" />
-              <p>Nenhum pedido externo sincronizado</p>
+              <p role="status" aria-live="polite">Nenhum pedido externo sincronizado</p>
             </div>
           )}
         </CardContent>

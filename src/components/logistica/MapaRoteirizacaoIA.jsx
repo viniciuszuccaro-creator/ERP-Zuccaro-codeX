@@ -631,7 +631,7 @@ Retorne a rota otimizada com:
           {pedidosRoteirizaveis.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <MapPin className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido com coordenadas disponível</p>
+              <p role="status" aria-live="polite">Nenhum pedido com coordenadas disponível</p>
               <p className="text-sm mt-2">Adicione endereços com geolocalização aos pedidos</p>
             </div>
           )}

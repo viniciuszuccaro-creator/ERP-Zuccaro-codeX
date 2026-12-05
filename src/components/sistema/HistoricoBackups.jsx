@@ -405,7 +405,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           {backupsAtivos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Database className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum backup realizado</p>
+              <p role="status" aria-live="polite">Nenhum backup realizado</p>
             </div>
           )}
         </CardContent>

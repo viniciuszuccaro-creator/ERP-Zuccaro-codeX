@@ -636,7 +636,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
                   ) : (
                     <div className="text-center py-12 text-slate-500">
                       <Star className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                      <p>Nenhuma avaliação registrada</p>
+                      <p role="status" aria-live="polite">Nenhuma avaliação registrada</p>
                       <p className="text-sm text-slate-400 mt-2">
                         Avaliações são criadas automaticamente ao receber Ordens de Compra
                       </p>

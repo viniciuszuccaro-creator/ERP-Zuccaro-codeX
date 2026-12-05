@@ -348,7 +348,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
           ) : templatesFiltrados.length === 0 ? (
             <div className="col-span-full text-center py-8 text-slate-400">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhum template encontrado</p>
+              <p role="status" aria-live="polite">Nenhum template encontrado</p>
             </div>
           ) : (
             templatesFiltrados.map(template => (

@@ -229,7 +229,7 @@ export default function RastreamentoRealtime() {
           <Card>
             <CardContent className="p-16 text-center">
               <Truck className="w-20 h-20 text-slate-300 mx-auto mb-4" />
-              <p className="text-lg font-medium text-slate-600">Nenhuma entrega em andamento</p>
+              <p className="text-lg font-medium text-slate-600" role="status" aria-live="polite">Nenhuma entrega em andamento</p>
               <p className="text-sm text-slate-500 mt-2">
                 Quando houver entregas em trânsito, você poderá rastreá-las aqui em tempo real
               </p>

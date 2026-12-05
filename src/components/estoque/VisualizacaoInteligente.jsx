@@ -191,7 +191,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             )}
 
             {totalReservas === 0 && (
-              <p className="text-center text-slate-500 py-8">Nenhuma reserva ativa</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhuma reserva ativa</p>
             )}
           </div>
         </DialogContent>

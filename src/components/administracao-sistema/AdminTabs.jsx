@@ -202,7 +202,7 @@ export default function AdminTabs({
       </TabsList>
 
       {!firstAllowedTab && (
-        <p className="mt-4 p-4 text-sm text-slate-500" data-rbac-empty-state>
+        <p className="mt-4 p-4 text-sm text-slate-500" data-rbac-empty-state role="status" aria-live="polite">
           Nenhuma área administrativa foi liberada para este perfil.
         </p>
       )}

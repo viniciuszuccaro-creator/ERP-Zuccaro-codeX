@@ -27,7 +27,7 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
       {documentos.length === 0 ? (
         <Card className="p-8 text-center">
           <Paperclip className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">Nenhum documento anexado</p>
+          <p className="text-slate-500" role="status" aria-live="polite">Nenhum documento anexado</p>
         </Card>
       ) : (
         <div className="space-y-2">

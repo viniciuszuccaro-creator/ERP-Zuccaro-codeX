@@ -238,7 +238,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Briefcase className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhuma OP registrada</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhuma OP registrada</p>
                   </div>
                 )}
               </TabsContent>
@@ -271,7 +271,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Award className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhuma mudança de cargo</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhuma mudança de cargo</p>
                   </div>
                 )}
               </TabsContent>
@@ -325,7 +325,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Clock className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhum ponto registrado</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhum ponto registrado</p>
                   </div>
                 )}
               </TabsContent>
@@ -368,7 +368,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Calendar className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhum período de férias</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhum período de férias</p>
                   </div>
                 )}
               </TabsContent>

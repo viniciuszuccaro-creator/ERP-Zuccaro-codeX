@@ -235,7 +235,7 @@ export default function LiquidarReceberPagar() {
           {lista.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CheckCircle2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma conta {isReceber ? "a receber" : "a pagar"} pendente</p>
+              <p role="status" aria-live="polite">Nenhuma conta {isReceber ? "a receber" : "a pagar"} pendente</p>
             </div>
           )}
         </CardContent>

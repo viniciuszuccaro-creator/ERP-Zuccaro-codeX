@@ -253,7 +253,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                   ) : (
                     <div className="text-center py-10 text-slate-500">
                       <Zap className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                      <p>Nenhuma configuraÃ§Ã£o de IA cadastrada ainda.</p>
+                      <p role="status" aria-live="polite">Nenhuma configuraÃ§Ã£o de IA cadastrada ainda.</p>
                       <p className="text-xs mt-1">Use "Criar Padroes" para iniciar a configuracao local deste escopo.</p>
                     </div>
                   )}
@@ -269,7 +269,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="text-center py-10 text-slate-500 border rounded-lg">
                   <Zap className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                  <p className="font-medium">Nenhuma otimizaÃ§Ã£o ativa no momento</p>
+                  <p className="font-medium" role="status" aria-live="polite">Nenhuma otimizaÃ§Ã£o ativa no momento</p>
                   <p className="text-sm mt-1">Ative PriceBrain e ChurnDetection nos mÃ³dulos e defina modelos na aba âIA e Modelosâ.</p>
                 </div>
                 <div className="p-4 border rounded-lg bg-slate-50">

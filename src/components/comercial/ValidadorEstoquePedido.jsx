@@ -261,7 +261,7 @@ export default function ValidadorEstoquePedido({
       <Card className="border-slate-200">
         <CardContent className="p-4 text-center text-slate-500">
           <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-          <p className="text-sm">Nenhum item neste documento para validar estoque</p>
+          <p className="text-sm" role="status" aria-live="polite">Nenhum item neste documento para validar estoque</p>
         </CardContent>
       </Card>
     );

@@ -263,7 +263,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
           {gatewaysFiltrados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CreditCard className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum gateway de pagamento configurado</p>
+              <p role="status" aria-live="polite">Nenhum gateway de pagamento configurado</p>
             </div>
           )}
         </CardContent>

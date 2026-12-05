@@ -246,7 +246,7 @@ export default function PainelDinamicoTransportadora({ transportadora, isOpen, o
               ) : (
                 <div className="text-center py-6 text-slate-500">
                   <Package className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                  <p className="text-xs">Nenhum romaneio registrado</p>
+                  <p className="text-xs" role="status" aria-live="polite">Nenhum romaneio registrado</p>
                 </div>
               )}
             </div>
@@ -312,7 +312,7 @@ export default function PainelDinamicoTransportadora({ transportadora, isOpen, o
               ) : (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p className="text-sm">Nenhuma entrega registrada</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhuma entrega registrada</p>
                 </div>
               )}
           </div>

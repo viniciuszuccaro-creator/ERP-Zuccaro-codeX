@@ -451,7 +451,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
               {filteredItens.length === 0 && (
                 <div className="text-center py-12">
                   <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                  <p className="text-slate-500">Nenhum produto cadastrado nesta tabela</p>
+                  <p className="text-slate-500" role="status" aria-live="polite">Nenhum produto cadastrado nesta tabela</p>
                   {podeEditar && (
                     <Button 
                       onClick={() => setShowItemForm(true)}

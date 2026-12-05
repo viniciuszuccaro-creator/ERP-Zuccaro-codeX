@@ -469,7 +469,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
         {sugestoesExibir.length === 0 && (
           <div className="text-center py-8 text-slate-500" data-action="top10-produtos-sem-itens">
             <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma sugestao encontrada para este cliente.</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma sugestao encontrada para este cliente.</p>
             <Button size="sm" variant="outline" onClick={buscarSugestoesIA} disabled={usandoIA || !podeUsarIA || isLoadingProdutos || isLoadingPedidos} className="mt-3 border-purple-300 text-purple-700 hover:bg-purple-50" data-permission="Comercial.Pedido.criar" data-action="tentar-sugestoes-ia-cliente" data-sensitive="true">
               {usandoIA ? "Analisando..." : "Tentar buscar com IA"}
             </Button>

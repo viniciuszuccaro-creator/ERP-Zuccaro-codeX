@@ -58,7 +58,7 @@ export default function HistoricoTab({ cliente, formData }) {
             </div>
           </div>
         ) : (
-          <p className="text-slate-500 text-center py-4">Nenhuma ação agendada no CRM</p>
+          <p className="text-slate-500 text-center py-4" role="status" aria-live="polite">Nenhuma ação agendada no CRM</p>
         )}
       </Card>
 

@@ -525,7 +525,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         <CardContent className="p-3">
           <div className="text-center py-8 text-slate-500">
             <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Nenhuma importacao realizada ainda</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma importacao realizada ainda</p>
           </div>
         </CardContent>
       </Card>

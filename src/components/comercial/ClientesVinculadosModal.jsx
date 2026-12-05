@@ -82,7 +82,7 @@ export default function ClientesVinculadosModal({ tabela, clientes, isOpen, onCl
         ) : (
           <div className="text-center py-12">
             <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500">Nenhum cliente vinculado a esta tabela</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhum cliente vinculado a esta tabela</p>
             <p className="text-sm text-slate-400 mt-2">
               Configure a tabela de preço no cadastro do cliente (Cadastros Gerais)
             </p>

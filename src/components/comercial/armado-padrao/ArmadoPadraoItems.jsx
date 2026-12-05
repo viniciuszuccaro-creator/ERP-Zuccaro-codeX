@@ -49,7 +49,7 @@ export default function ArmadoPadraoItems({ itens, onConsolidar, onGerarRevenda,
                 </TableRow>
               ))}</TableBody>
             </Table>
-          ) : <div className="text-center py-12 text-slate-500"><Box className="w-16 h-16 mx-auto mb-4 opacity-30" /><p>Nenhuma peça adicionada</p><p className="text-sm mt-1">Selecione um tipo de peça acima para começar</p></div>}
+          ) : <div className="text-center py-12 text-slate-500"><Box className="w-16 h-16 mx-auto mb-4 opacity-30" /><p role="status" aria-live="polite">Nenhuma peça adicionada</p><p className="text-sm mt-1">Selecione um tipo de peça acima para começar</p></div>}
         </CardContent>
       </Card>
       {itens.length > 0 && <Card className="border-2 border-green-300 bg-green-50">

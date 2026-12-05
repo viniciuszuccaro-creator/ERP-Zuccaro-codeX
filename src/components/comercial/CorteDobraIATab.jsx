@@ -522,7 +522,7 @@ Retorne APENAS posições claramente identificadas.`,
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <Upload className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma posição adicionada</p>
+                <p role="status" aria-live="polite">Nenhuma posição adicionada</p>
                 <p className="text-sm mt-1">Use IA ou adicione manualmente</p>
               </div>
             )}

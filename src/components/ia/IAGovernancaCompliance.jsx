@@ -377,7 +377,7 @@ export default function IAGovernancaCompliance() {
           ) : (
             <div className="text-center py-8 text-slate-500">
               <CheckCircle className="w-12 h-12 mx-auto mb-2 text-green-500" />
-              <p>Nenhum conflito de SoD detectado</p>
+              <p role="status" aria-live="polite">Nenhum conflito de SoD detectado</p>
             </div>
           )}
         </CardContent>

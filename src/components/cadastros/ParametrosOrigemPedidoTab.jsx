@@ -275,7 +275,7 @@ export default function ParametrosOrigemPedidoTab() {
             <Card>
               <CardContent className="py-12 text-center">
                 <Settings className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-                <p className="text-slate-600 font-medium">
+                <p className="text-slate-600 font-medium" role="status" aria-live="polite">
                   Nenhum parâmetro configurado
                 </p>
                 <p className="text-sm text-slate-500 mt-1">

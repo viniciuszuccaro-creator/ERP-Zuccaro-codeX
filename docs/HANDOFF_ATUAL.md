@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 57 (empty states status)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** role=status em empty states (~225); BitolasDisponiveis; NotificationCenter sem status aninhado.
+- **Roteiro HML curto:** Empresas lista vazia; Hub sem conversas; Produção bitolas; sino de notificações vazio.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 56 (date Inputs)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

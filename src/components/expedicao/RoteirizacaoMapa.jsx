@@ -374,7 +374,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               </Alert>
             )}
             {entregasPendentes.length === 0 ? (
-              <p className="text-sm text-slate-500 text-center">Nenhuma entrega disponível para roteirização.</p>
+              <p className="text-sm text-slate-500 text-center" role="status" aria-live="polite">Nenhuma entrega disponível para roteirização.</p>
             ) : (
               entregasPendentes.map(entrega => {
                 const selecionada = entregasSelecionadas.find(e => e.id === entrega.id);

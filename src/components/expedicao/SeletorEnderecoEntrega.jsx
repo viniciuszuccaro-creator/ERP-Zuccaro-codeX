@@ -132,7 +132,7 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
             <Card className="border-dashed">
               <CardContent className="p-8 text-center text-slate-500">
                 <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p>Nenhum endereço cadastrado</p>
+                <p role="status" aria-live="polite">Nenhum endereço cadastrado</p>
                 <p className="text-sm mt-1">Clique em "Novo Endereço" para adicionar</p>
               </CardContent>
             </Card>

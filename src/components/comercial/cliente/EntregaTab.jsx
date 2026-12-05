@@ -27,7 +27,7 @@ export default function EntregaTab({
       {locaisEntrega.length === 0 ? (
         <Card className="p-8 text-center">
           <MapPinned className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">Nenhum local de entrega cadastrado</p>
+          <p className="text-slate-500" role="status" aria-live="polite">Nenhum local de entrega cadastrado</p>
           <Button type="button" variant="outline" onClick={onAddLocal} className="mt-4">
             <Plus className="w-4 h-4 mr-2" />
             Adicionar Primeiro Local

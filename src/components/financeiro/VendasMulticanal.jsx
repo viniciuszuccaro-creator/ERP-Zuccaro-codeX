@@ -352,7 +352,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           {pedidosFinal.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Globe className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido de canais digitais encontrado</p>
+              <p role="status" aria-live="polite">Nenhum pedido de canais digitais encontrado</p>
             </div>
           )}
         </CardContent>
@@ -406,7 +406,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           {pagamentosOmnichannel.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pagamento omnichannel registrado</p>
+              <p role="status" aria-live="polite">Nenhum pagamento omnichannel registrado</p>
             </div>
           )}
         </CardContent>

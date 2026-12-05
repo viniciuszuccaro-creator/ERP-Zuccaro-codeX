@@ -71,7 +71,7 @@ export default function ChamadosWidget({ cliente }) {
           </Card>
         ))}
         {(!isLoading && chamados.length === 0) && (
-          <div className="text-sm text-muted-foreground">Nenhum chamado encontrado.</div>
+          <div className="text-sm text-muted-foreground" role="status" aria-live="polite">Nenhum chamado encontrado.</div>
         )}
       </div>
     </div>

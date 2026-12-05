@@ -131,7 +131,7 @@ export default function SelecionarProdutoModal({ isOpen, onClose, onSelect }) {
             {produtosFiltrados.length === 0 && (
               <div className="text-center py-12">
                 <Package className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                <p className="text-slate-500">Nenhum produto encontrado</p>
+                <p className="text-slate-500" role="status" aria-live="polite">Nenhum produto encontrado</p>
               </div>
             )}
           </div>

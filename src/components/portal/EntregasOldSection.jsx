@@ -114,7 +114,7 @@ export default function EntregasOldSection({ entregas = [] }) {
           {entregasVisiveis.length === 0 && (
             <div className="text-center py-16 text-slate-500">
               <Truck className="w-20 h-20 mx-auto mb-4 opacity-20" />
-              <p className="text-lg font-medium">Nenhuma entrega em andamento</p>
+              <p className="text-lg font-medium" role="status" aria-live="polite">Nenhuma entrega em andamento</p>
               <p className="text-sm mt-2">Suas entregas concluídas estão disponíveis na aba "Docs & Boletos"</p>
             </div>
           )}

@@ -226,7 +226,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
                   })}
               </div>
             ) : (
-              <p className="text-center text-slate-500 py-6">Nenhuma atualizacao ainda</p>
+              <p className="text-center text-slate-500 py-6" role="status" aria-live="polite">Nenhuma atualizacao ainda</p>
             )}
           </CardContent>
         </Card>

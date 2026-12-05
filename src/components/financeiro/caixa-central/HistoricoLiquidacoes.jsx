@@ -104,7 +104,7 @@ export default function HistoricoLiquidacoes() {
         {ordensLiquidadas.length === 0 && ordensCanceladas.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <CheckCircle2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum histórico ainda</p>
+            <p role="status" aria-live="polite">Nenhum histórico ainda</p>
           </div>
         )}
       </CardContent>

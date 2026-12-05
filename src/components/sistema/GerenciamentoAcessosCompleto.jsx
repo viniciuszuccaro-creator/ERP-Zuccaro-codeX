@@ -1394,7 +1394,7 @@ Forneça recomendações práticas de segurança.`,
                   ) : (
                     <div className="text-center py-8 text-green-600">
                       <ShieldCheck className="w-10 h-10 mx-auto mb-2" />
-                      <p className="text-sm">Nenhum conflito detectado!</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum conflito detectado!</p>
                     </div>
                   )}
                 </ScrollArea>
@@ -1881,7 +1881,7 @@ Forneça recomendações práticas de segurança.`,
               {perfisFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Shield className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum perfil encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum perfil encontrado</p>
                 </div>
               )}
             </CardContent>
@@ -1982,7 +1982,7 @@ Forneça recomendações práticas de segurança.`,
               {usuariosFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Users className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum usuário encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum usuário encontrado</p>
                 </div>
               )}
             </CardContent>
@@ -2154,7 +2154,7 @@ Forneça recomendações práticas de segurança.`,
               {permissoesEmpresa.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma permissão específica configurada</p>
+                  <p role="status" aria-live="polite">Nenhuma permissão específica configurada</p>
                 </div>
               )}
             </CardContent>
@@ -2227,7 +2227,7 @@ Forneça recomendações práticas de segurança.`,
               {auditoriaAcessos.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <History className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum registro de auditoria</p>
+                  <p role="status" aria-live="polite">Nenhum registro de auditoria</p>
                 </div>
               )}
             </CardContent>

@@ -378,7 +378,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
           {chamados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="font-semibold">Nenhum chamado aberto</p>
+              <p className="font-semibold" role="status" aria-live="polite">Nenhum chamado aberto</p>
               <p className="text-sm mt-2">Abra um chamado para solicitar suporte</p>
             </div>
           )}

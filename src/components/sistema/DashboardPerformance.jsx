@@ -364,7 +364,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
                 {queriesLentas.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-600" />
-                    <p>Nenhuma query lenta detectada</p>
+                    <p role="status" aria-live="polite">Nenhuma query lenta detectada</p>
                   </div>
                 )}
               </div>
@@ -481,7 +481,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
                 {erros.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-600" />
-                    <p>Nenhum erro detectado</p>
+                    <p role="status" aria-live="polite">Nenhum erro detectado</p>
                   </div>
                 )}
               </div>
@@ -570,7 +570,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
                 {alertas.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-600" />
-                    <p>Nenhum alerta ativo</p>
+                    <p role="status" aria-live="polite">Nenhum alerta ativo</p>
                   </div>
                 )}
               </div>

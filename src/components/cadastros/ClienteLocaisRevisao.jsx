@@ -192,7 +192,7 @@ export default function ClienteLocaisRevisao({
       : state.error ? <p role="alert">Nao foi possivel consultar os locais. Nenhum total confirmado.</p>
       : <>
         <p role="status">{state.page.meta.total} locais {finalidade === 'FISCAL' ? 'fiscais' : 'de entrega'} inativos; pagina {Math.floor(offset / 50) + 1}.</p>
-        {state.page.data.length === 0 && <p>Nenhum local {finalidade === 'FISCAL' ? 'fiscal' : 'de entrega'} inativo encontrado neste recorte.</p>}
+        {state.page.data.length === 0 && <p role="status" aria-live="polite">Nenhum local {finalidade === 'FISCAL' ? 'fiscal' : 'de entrega'} inativo encontrado neste recorte.</p>}
         <ul className="divide-y">
           {state.page.data.map(row => <li key={row.id} className="py-3 text-sm break-words">
             <h4 className="font-medium">{row.nome || 'Local sem nome informado'}</h4>

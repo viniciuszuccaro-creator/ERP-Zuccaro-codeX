@@ -796,7 +796,7 @@ export default function HubAtendimento() {
                 {isLoading ? (
                   <div className="p-4 text-center text-slate-500">Carregando...</div>
                 ) : conversasFiltradas.length === 0 ? (
-                  <div className="p-4 text-center text-slate-500">Nenhuma conversa encontrada</div>
+                  <div className="p-4 text-center text-slate-500" role="status" aria-live="polite">Nenhuma conversa encontrada</div>
                 ) : (
                   conversasFiltradas.map((conversa) => (
                     <motion.button

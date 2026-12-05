@@ -182,7 +182,7 @@ export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm 
       </Card>
 
       {filteredTiles.length === 0 && (
-        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center">
+        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center" role="status" aria-live="polite">
           Nenhum cadastro de Estrutura Organizacional corresponde à busca.
         </div>
       )}

@@ -23,7 +23,7 @@ export default function MarketplacePendingOrders({ contextValid, canImport, canV
       <Alert className="border-green-300 bg-green-50">
         <CheckCircle2 className="w-5 h-5 text-green-600" />
         <AlertDescription>
-          <p className="font-semibold text-green-900">Nenhum pedido pendente de importacao</p>
+          <p className="font-semibold text-green-900" role="status" aria-live="polite">Nenhum pedido pendente de importacao</p>
           <p className="text-sm text-green-700 mt-1">Todos os pedidos externos foram processados</p>
         </AlertDescription>
       </Alert>

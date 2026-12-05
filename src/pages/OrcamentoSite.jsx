@@ -342,7 +342,7 @@ export default function OrcamentoSite() {
             {isLoading ? (
               <div className="p-6 text-slate-500">Carregando produtos...</div>
             ) : produtosFiltrados.length === 0 ? (
-              <div className="p-6 text-slate-500">Nenhum produto encontrado.</div>
+              <div className="p-6 text-slate-500" role="status" aria-live="polite">Nenhum produto encontrado.</div>
             ) : (
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
                 {produtosFiltrados.map((p) => {

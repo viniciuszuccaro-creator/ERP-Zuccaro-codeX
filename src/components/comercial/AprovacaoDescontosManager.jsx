@@ -463,7 +463,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           {pedidosPendentes.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido pendente de aprovação</p>
+              <p role="status" aria-live="polite">Nenhum pedido pendente de aprovação</p>
             </div>
           )}
         </CardContent>
@@ -523,7 +523,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma aprovação registrada ainda</p>
+              <p role="status" aria-live="polite">Nenhuma aprovação registrada ainda</p>
             </div>
           )}
         </CardContent>

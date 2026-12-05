@@ -215,7 +215,7 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
             ))}
           </div>
         ) : (
-          <p className="text-slate-500 text-center py-6">
+          <p className="text-slate-500 text-center py-6" role="status" aria-live="polite">
             Nenhum endereço cadastrado. Clique em "Novo Endereço" para adicionar.
           </p>
         )}

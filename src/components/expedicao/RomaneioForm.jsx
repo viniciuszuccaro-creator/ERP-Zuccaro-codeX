@@ -580,11 +580,11 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
               {entregas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma entrega pronta para romaneio</p>
+                  <p role="status" aria-live="polite">Nenhuma entrega pronta para romaneio</p>
                 </div>
               )}
               {entregas.length > 0 && entregasFiltradas.length === 0 && (
-                <div className="text-center py-8 text-slate-500 text-sm" data-testid="romaneio-entregas-filtro-vazio">
+                <div className="text-center py-8 text-slate-500 text-sm" data-testid="romaneio-entregas-filtro-vazio" role="status" aria-live="polite">
                   Nenhuma entrega corresponde aos filtros de cidade/futuras.
                 </div>
               )}

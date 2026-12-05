@@ -447,7 +447,7 @@ Detecte anomalias:
         </CardHeader>
         <CardContent>
           {pontosHoje.length === 0 ? (
-            <div className="text-center py-8 text-slate-500">
+            <div className="text-center py-8 text-slate-500" role="status" aria-live="polite">
               Nenhum ponto registrado hoje
             </div>
           ) : (

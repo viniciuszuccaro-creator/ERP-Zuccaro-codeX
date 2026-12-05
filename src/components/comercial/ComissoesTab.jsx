@@ -559,7 +559,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
         {comissoesFiltradas.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhuma comissão encontrada</p>
+            <p role="status" aria-live="polite">Nenhuma comissão encontrada</p>
             <p className="text-sm mt-2">Use "Calcular Comissões" para gerar automaticamente</p>
           </div>
         )}
@@ -629,7 +629,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
           )}
           {canViewRelatorioComissao && relatorioPorVendedor().length === 0 && (
             <div className="text-center py-8 text-slate-500">
-              <p>Nenhum dado para exibir</p>
+              <p role="status" aria-live="polite">Nenhum dado para exibir</p>
             </div>
           )}
         </CardContent>

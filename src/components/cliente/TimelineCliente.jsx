@@ -153,7 +153,7 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
         {eventosFiltrados.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum evento encontrado</p>
+            <p role="status" aria-live="polite">Nenhum evento encontrado</p>
           </div>
         )}
 

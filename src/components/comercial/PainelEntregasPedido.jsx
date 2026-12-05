@@ -62,7 +62,7 @@ export default function PainelEntregasPedido({ pedidoId, windowMode = false }) {
         <Card className="border-dashed">
           <CardContent className="p-8 text-center text-slate-500">
             <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Nenhuma entrega criada para este pedido</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma entrega criada para este pedido</p>
           </CardContent>
         </Card>
       ) : (

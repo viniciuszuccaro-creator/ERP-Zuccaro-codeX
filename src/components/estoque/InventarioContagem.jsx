@@ -77,7 +77,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
           </div>
 
           {itens.length === 0 && (
-            <div className="px-3 py-6 text-sm text-slate-500 text-center">
+            <div className="px-3 py-6 text-sm text-slate-500 text-center" role="status" aria-live="polite">
               Nenhum item informado para esta contagem.
             </div>
           )}

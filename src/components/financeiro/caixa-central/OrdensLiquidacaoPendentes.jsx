@@ -294,7 +294,7 @@ export default function OrdensLiquidacaoPendentes() {
           {ordensPendentes.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma ordem pendente de liquidação</p>
+              <p role="status" aria-live="polite">Nenhuma ordem pendente de liquidação</p>
             </div>
           )}
         </CardContent>

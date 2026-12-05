@@ -577,7 +577,7 @@ function ChatbotAtendimentoContent() {
                 </div>
               ))}
               {intentsConfig.filter(i => i.requer_autenticacao).length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum intent configurado</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum intent configurado</p>
               )}
             </CardContent>
           </Card>
@@ -603,7 +603,7 @@ function ChatbotAtendimentoContent() {
                 </div>
               ))}
               {intentsConfig.filter(i => !i.requer_autenticacao).length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum intent configurado</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum intent configurado</p>
               )}
             </CardContent>
           </Card>

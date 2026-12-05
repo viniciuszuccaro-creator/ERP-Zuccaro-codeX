@@ -290,7 +290,7 @@ export default function MovimentosDiarios() {
                       <TableRow>
                         <TableCell colSpan={6} className="text-center py-12 text-slate-500">
                           <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                          <p>Nenhum movimento registrado</p>
+                          <p role="status" aria-live="polite">Nenhum movimento registrado</p>
                         </TableCell>
                       </TableRow>
                     )}

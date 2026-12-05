@@ -550,7 +550,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               {pedidosPendentes.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum pedido pendente de aprovação de desconto</p>
+                  <p role="status" aria-live="polite">Nenhum pedido pendente de aprovação de desconto</p>
                 </div>
               )}
             </CardContent>
@@ -609,7 +609,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma aprovação registrada</p>
+                  <p role="status" aria-live="polite">Nenhuma aprovação registrada</p>
                 </div>
               )}
             </CardContent>

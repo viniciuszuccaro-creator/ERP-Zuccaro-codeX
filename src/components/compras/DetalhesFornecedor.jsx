@@ -329,7 +329,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
               ) : (
                 <div className="text-center py-12 text-slate-500">
                   <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma ordem de compra realizada</p>
+                  <p role="status" aria-live="polite">Nenhuma ordem de compra realizada</p>
                 </div>
               )}
             </TabsContent>
@@ -581,7 +581,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                   {(!fornecedor.documentos || fornecedor.documentos.length === 0) && (
                     <div className="text-center py-8 text-slate-500">
                       <Upload className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">Nenhum documento vinculado</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum documento vinculado</p>
                     </div>
                   )}
                 </div>

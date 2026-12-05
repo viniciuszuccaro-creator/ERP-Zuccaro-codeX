@@ -173,7 +173,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {pedidos.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum pedido encontrado</p>
+                <p role="status" aria-live="polite">Nenhum pedido encontrado</p>
               </div>
             )}
           </TabsContent>
@@ -235,7 +235,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {contasReceber.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma conta a receber</p>
+                <p role="status" aria-live="polite">Nenhuma conta a receber</p>
               </div>
             )}
           </TabsContent>
@@ -286,7 +286,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {entregas.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma entrega encontrada</p>
+                <p role="status" aria-live="polite">Nenhuma entrega encontrada</p>
               </div>
             )}
           </TabsContent>
@@ -335,7 +335,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {notasFiscais.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma nota fiscal encontrada</p>
+                <p role="status" aria-live="polite">Nenhuma nota fiscal encontrada</p>
               </div>
             )}
           </TabsContent>

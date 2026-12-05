@@ -154,7 +154,7 @@ export default function IALeadsPriorizacao({ oportunidades = [] }) {
         {leadsClassificados.length === 0 && (
           <div className="text-center py-8 text-purple-600">
             <Sparkles className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Nenhuma oportunidade para analisar</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma oportunidade para analisar</p>
           </div>
         )}
       </CardContent>

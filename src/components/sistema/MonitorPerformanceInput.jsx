@@ -93,7 +93,7 @@ export default function MonitorPerformanceInput() {
         <div className="space-y-2 max-h-64 overflow-auto">
           <p className="text-sm font-semibold text-slate-700">Últimas Medições:</p>
           {measurements.length === 0 && (
-            <p className="text-sm text-slate-500 italic">Nenhuma medição ainda. Digite no campo acima.</p>
+            <p className="text-sm text-slate-500 italic" role="status" aria-live="polite">Nenhuma medição ainda. Digite no campo acima.</p>
           )}
           {measurements.slice().reverse().map((m, idx) => (
             <div key={idx} className="flex items-center justify-between p-2 bg-white rounded border text-xs">

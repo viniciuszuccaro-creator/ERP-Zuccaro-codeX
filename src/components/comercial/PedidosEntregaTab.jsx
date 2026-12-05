@@ -565,7 +565,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
               {pedidosFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum pedido para entrega encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum pedido para entrega encontrado</p>
                 </div>
               )}
             </CardContent>

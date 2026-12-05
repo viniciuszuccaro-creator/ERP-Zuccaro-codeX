@@ -196,7 +196,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
             ) : produtosFiltrados.length === 0 ? (
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500 font-semibold mb-2">Nenhum produto encontrado</p>
+                <p className="text-slate-500 font-semibold mb-2" role="status" aria-live="polite">Nenhum produto encontrado</p>
                 <p className="text-sm text-slate-400">
                   Ajuste os filtros ou cadastre novos produtos
                 </p>

@@ -107,7 +107,7 @@ export default function TabelaPagar({
         {contas.length === 0 && (
           <div className="text-center py-12 text-slate-500" role="status" aria-live="polite" data-testid="financeiro-pagar-lista-vazia">
             <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" aria-hidden />
-            <p>Nenhuma conta a pagar encontrada</p>
+            <p role="status" aria-live="polite">Nenhuma conta a pagar encontrada</p>
           </div>
         )}
       </CardContent>

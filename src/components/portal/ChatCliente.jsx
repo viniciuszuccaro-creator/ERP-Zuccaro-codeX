@@ -107,7 +107,7 @@ export default function ChatCliente({ clienteId, clienteNome }) {
         {!conversaAtiva || (conversaAtiva.mensagens || []).length === 0 ? (
           <div className="text-center py-12 text-slate-500">
             <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p className="font-semibold">Nenhuma conversa iniciada</p>
+            <p className="font-semibold" role="status" aria-live="polite">Nenhuma conversa iniciada</p>
             <p className="text-sm mt-2">Envie uma mensagem para iniciar o atendimento</p>
           </div>
         ) : (

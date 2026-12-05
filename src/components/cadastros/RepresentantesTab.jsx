@@ -162,7 +162,7 @@ export default function RepresentantesTab() {
       ) : representantesFiltrados.length === 0 ? (
         <div className="text-center py-12 text-slate-500">
           <Users className="w-16 h-16 mx-auto mb-4 opacity-30" />
-          <p className="font-medium">Nenhum representante encontrado</p>
+          <p className="font-medium" role="status" aria-live="polite">Nenhum representante encontrado</p>
           <p className="text-sm">Clique em "Novo Representante" para começar</p>
         </div>
       ) : (

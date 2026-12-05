@@ -133,7 +133,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
             {isLoading ? (
               <p className="text-center text-slate-500 py-8">Carregando logs...</p>
             ) : logsFiltrados.length === 0 ? (
-              <p className="text-center text-slate-500 py-8">Nenhum log encontrado</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum log encontrado</p>
             ) : (
               logsFiltrados.map((log, idx) => (
                 <div key={log.id || idx} className="flex items-start gap-3 p-3 border rounded hover:bg-slate-50 transition-colors">

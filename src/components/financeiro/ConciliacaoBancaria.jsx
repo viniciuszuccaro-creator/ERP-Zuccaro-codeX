@@ -188,7 +188,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-8 text-slate-500">
                         <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-green-500" />
-                        <p>Nenhum extrato pendente</p>
+                        <p role="status" aria-live="polite">Nenhum extrato pendente</p>
                       </TableCell>
                     </TableRow>
                   )}
@@ -281,7 +281,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-8 text-slate-500">
                         <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-green-500" />
-                        <p>Nenhuma divergência encontrada</p>
+                        <p role="status" aria-live="polite">Nenhuma divergência encontrada</p>
                       </TableCell>
                     </TableRow>
                   )}

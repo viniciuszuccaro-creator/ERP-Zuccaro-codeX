@@ -99,7 +99,7 @@ export default function ContratosOverview({
             </TableRow>;
           })}</TableBody>
         </Table></div>
-        {filtrados.length === 0 && <div className="py-12 text-center"><FileText className="mx-auto mb-3 h-12 w-12 text-slate-400" /><p className="text-slate-500">Nenhum contrato encontrado</p></div>}
+        {filtrados.length === 0 && <div className="py-12 text-center"><FileText className="mx-auto mb-3 h-12 w-12 text-slate-400" /><p className="text-slate-500" role="status" aria-live="polite">Nenhum contrato encontrado</p></div>}
       </CardContent>
     </Card>
   </>;

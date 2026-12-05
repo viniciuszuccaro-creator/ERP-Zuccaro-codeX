@@ -242,7 +242,7 @@ export default function UsuariosTab() {
       ) : (
         <div className="grid gap-2 min-h-0">
           {filtered.length === 0 && (
-            <div className="text-sm text-slate-400 p-6 text-center">Nenhum usuario encontrado.</div>
+            <div className="text-sm text-slate-400 p-6 text-center" role="status" aria-live="polite">Nenhum usuario encontrado.</div>
           )}
           {filtered.map((u) => (
             <Card key={u.id} className="hover:shadow-md transition-shadow">

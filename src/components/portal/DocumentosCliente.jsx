@@ -264,7 +264,7 @@ export default function DocumentosCliente() {
                 <Card>
                   <CardContent className="p-12 text-center">
                     <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-500">Nenhuma nota fiscal encontrada</p>
+                    <p className="text-slate-500" role="status" aria-live="polite">Nenhuma nota fiscal encontrada</p>
                   </CardContent>
                 </Card>
               )}
@@ -365,7 +365,7 @@ export default function DocumentosCliente() {
                 <Card>
                   <CardContent className="p-12 text-center">
                     <CreditCard className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-500">Nenhum boleto encontrado</p>
+                    <p className="text-slate-500" role="status" aria-live="polite">Nenhum boleto encontrado</p>
                   </CardContent>
                 </Card>
               )}

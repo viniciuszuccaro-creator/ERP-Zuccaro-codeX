@@ -391,7 +391,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           {formasFiltradas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CreditCard className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma forma de pagamento encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma forma de pagamento encontrada</p>
             </div>
           )}
         </CardContent>
@@ -559,7 +559,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                 ))}
                 {formasPagamento.filter(f => f.gerar_cobranca_online).length === 0 && (
                   <div className="text-center py-8 text-slate-500">
-                    <p>Nenhuma forma configurada para cobrança online</p>
+                    <p role="status" aria-live="polite">Nenhuma forma configurada para cobrança online</p>
                   </div>
                 )}
               </div>

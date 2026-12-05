@@ -79,7 +79,7 @@ export default function DashboardTempoRealOperations({ kpis, pedidosRecentes, en
                 {pedidosRecentes.length === 0 && (
                   <div className="text-center py-8 text-slate-500">
                     <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>Nenhum pedido recente</p>
+                    <p role="status" aria-live="polite">Nenhum pedido recente</p>
                   </div>
                 )}
               </div>

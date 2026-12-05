@@ -229,7 +229,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                 ) : (
                   <div className="text-center py-12 text-slate-500">
                     <CreditCard className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>Nenhum recebimento registrado</p>
+                    <p role="status" aria-live="polite">Nenhum recebimento registrado</p>
                   </div>
                 )}
               </CardContent>

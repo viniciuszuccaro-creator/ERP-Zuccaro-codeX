@@ -41,7 +41,7 @@ export default function HistoricoAlteracoesPedido({ historico = [] }) {
       <Card className="border-0 shadow-sm">
         <CardContent className="p-8 text-center text-slate-500">
           <Clock className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p>Nenhuma alteração registrada ainda</p>
+          <p role="status" aria-live="polite">Nenhuma alteração registrada ainda</p>
           <p className="text-xs mt-1">O histórico será criado automaticamente conforme você fizer alterações</p>
         </CardContent>
       </Card>

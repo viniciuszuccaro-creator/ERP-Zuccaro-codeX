@@ -388,7 +388,7 @@ export default function CaixaCentral({ windowMode = false }) {
         <Card className="p-8">
           <div className="text-center text-slate-500">
             <Wallet className="w-12 h-12 mx-auto mb-3 text-slate-400" />
-            <p className="text-lg font-medium">Nenhuma ordem encontrada</p>
+            <p className="text-lg font-medium" role="status" aria-live="polite">Nenhuma ordem encontrada</p>
             <p className="text-sm">Altere os filtros ou aguarde novas movimentações</p>
           </div>
         </Card>

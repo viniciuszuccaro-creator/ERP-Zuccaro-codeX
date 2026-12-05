@@ -432,7 +432,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 {titulosAptosRemessa.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum título apto para remessa</p>
+                    <p role="status" aria-live="polite">Nenhum título apto para remessa</p>
                     <p className="text-xs mt-2">Títulos devem ter forma de cobrança "Boleto"</p>
                   </div>
                 )}
@@ -556,7 +556,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 {arquivos.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum arquivo processado ainda</p>
+                    <p role="status" aria-live="polite">Nenhum arquivo processado ainda</p>
                   </div>
                 )}
               </CardContent>

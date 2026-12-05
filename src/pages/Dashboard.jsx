@@ -1265,7 +1265,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
                     const hasAnomaly = anomaliasIA?.anomaly === true || list.length > 0;
                     if (!hasAnomaly) {
                       return (
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-slate-600" role="status" aria-live="polite">
                           Nenhuma anomalia relevante{anomaliasIA?.modo === 'sugestao' ? ' (modo sugestão)' : ''}.
                         </p>
                       );

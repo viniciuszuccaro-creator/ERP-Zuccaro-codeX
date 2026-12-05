@@ -169,7 +169,7 @@ export default function HerancaOverridesPanel() {
               <div className="max-h-[420px] overflow-auto">
                 {(cfgGrupo || []).map(renderLinha)}
                 {(!cfgGrupo || cfgGrupo.length === 0) && (
-                  <div className="p-3 text-sm text-slate-500">Nenhuma configuração no grupo.</div>
+                  <div className="p-3 text-sm text-slate-500" role="status" aria-live="polite">Nenhuma configuração no grupo.</div>
                 )}
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function HerancaOverridesPanel() {
                   </div>
                 ))}
                 {(!cfgEmpresa || cfgEmpresa.length === 0) && (
-                  <div className="p-3 text-sm text-slate-500">Nenhum override na empresa.</div>
+                  <div className="p-3 text-sm text-slate-500" role="status" aria-live="polite">Nenhum override na empresa.</div>
                 )}
               </div>
             </div>

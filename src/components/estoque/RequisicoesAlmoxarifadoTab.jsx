@@ -515,7 +515,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
         {filteredRequisicoes.length === 0 && (
           <div className="text-center py-12">
             <PackageMinus className="w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400" />
-            <p className="text-slate-500">Nenhuma requisição de almoxarifado registrada</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhuma requisição de almoxarifado registrada</p>
           </div>
         )}
       </Card>

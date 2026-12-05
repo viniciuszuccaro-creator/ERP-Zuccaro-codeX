@@ -142,7 +142,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         {entregas.length === 0 && entregasRecentes.length === 0 ? (
           <div className="text-center py-6 text-slate-400">
             <Truck className="w-10 h-10 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma entrega encontrada</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma entrega encontrada</p>
           </div>
         ) : (
           <>

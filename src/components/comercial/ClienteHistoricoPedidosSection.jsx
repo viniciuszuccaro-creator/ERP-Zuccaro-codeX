@@ -803,7 +803,7 @@ export default function ClienteHistoricoPedidosSection({
                 role="status"
                 data-historico-mensagem="pagina-sem-periodo"
               >
-                <p className="text-sm text-amber-900 font-medium">
+                <p className="text-sm text-amber-900 font-medium" role="status" aria-live="polite">
                   Nenhum pedido nesta página corresponde ao período selecionado.
                 </p>
                 <p className="text-xs text-amber-800">

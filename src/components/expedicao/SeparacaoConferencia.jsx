@@ -481,7 +481,7 @@ export default function SeparacaoConferencia({
             <p className="text-red-600 text-sm">Sem permissão para Separação/Conferência.</p>
           )}
           {candidatas.length === 0 ? (
-            <p className="text-gray-500">Nenhuma entrega candidata no contexto atual.</p>
+            <p className="text-gray-500" role="status" aria-live="polite">Nenhuma entrega candidata no contexto atual.</p>
           ) : (
             <div className="space-y-2 max-h-[60vh] overflow-auto">
               {candidatas.map((e) => {

@@ -151,7 +151,7 @@ export default function OrdersLegacySection({ pedidos = [], onVerDetalhesPedido 
           {pedidos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <ShoppingCart className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido encontrado</p>
+              <p role="status" aria-live="polite">Nenhum pedido encontrado</p>
             </div>
           )}
         </div>

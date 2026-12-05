@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 57 PR #601: empty states role=status
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `role="status"` + `aria-live="polite"` em ~225 mensagens de vazio (Nenhum/Nenhuma/Sem registros); BitolasDisponiveis; evita status aninhado no NotificationCenter.
+- **Provas:** `tests/empty-states-status-a11y-r57.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 56 PR #601: aria-label em Inputs type=date
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

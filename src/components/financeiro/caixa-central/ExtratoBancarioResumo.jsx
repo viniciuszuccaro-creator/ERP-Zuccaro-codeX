@@ -346,7 +346,7 @@ export default function ExtratoBancarioResumo() {
           {extratos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum lançamento bancário encontrado no período</p>
+              <p role="status" aria-live="polite">Nenhum lançamento bancário encontrado no período</p>
             </div>
           )}
         </CardContent>

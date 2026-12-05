@@ -7,7 +7,7 @@ function GroupList({ title, groups, onSelectEntrega, contextoValido = true, canV
       <CardHeader className="pb-2"><CardTitle className="text-base">{title}</CardTitle></CardHeader>
       <CardContent className="space-y-2 overflow-auto max-h-[32vh]">
         {Object.keys(groups).length === 0 && (
-          <div className="text-sm text-slate-500">Sem itens.</div>
+          <div className="text-sm text-slate-500" role="status" aria-live="polite">Sem itens.</div>
         )}
         {Object.entries(groups).sort((a,b) => (b[1]?.length||0)-(a[1]?.length||0)).map(([key, list]) => (
           <div key={key} className="border rounded p-2">

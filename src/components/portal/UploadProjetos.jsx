@@ -298,7 +298,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <Upload className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="font-semibold">Nenhum projeto enviado</p>
+              <p className="font-semibold" role="status" aria-live="polite">Nenhum projeto enviado</p>
               <p className="text-sm mt-2">Envie seus projetos para receber orçamentos rápidos</p>
             </div>
           )}

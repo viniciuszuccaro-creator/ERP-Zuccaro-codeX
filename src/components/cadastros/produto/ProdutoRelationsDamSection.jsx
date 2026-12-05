@@ -212,7 +212,7 @@ export default function ProdutoRelationsDamSection({
           published {outboxMetrics.byStatus.published ?? 0}
         </p>
       ) : <p className="text-sm text-muted-foreground">Metricas indisponiveis</p>}
-      {deadLetters.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum dead-letter deste produto</p> : (
+      {deadLetters.length === 0 ? <p className="text-sm text-muted-foreground" role="status" aria-live="polite">Nenhum dead-letter deste produto</p> : (
         <ul className="space-y-1 text-sm">
           {deadLetters.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center gap-2 border-b py-1">

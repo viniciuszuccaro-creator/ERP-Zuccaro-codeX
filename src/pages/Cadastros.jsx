@@ -610,7 +610,7 @@ export default function Cadastros() {
             <Card className="rounded-sm border border-slate-200 bg-slate-50" data-cadastros-empty-search="true">
               <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-2">
                 <SearchX className="w-7 h-7 text-slate-400" aria-hidden />
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-sm font-medium text-slate-800" role="status" aria-live="polite">
                   Nenhum cadastro corresponde a &quot;{searchTerm.trim()}&quot;
                 </p>
                 <p className="text-xs text-slate-500">

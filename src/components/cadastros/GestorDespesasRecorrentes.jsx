@@ -247,7 +247,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
           {configsFiltradas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Repeat className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma configuração de despesa recorrente encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma configuração de despesa recorrente encontrada</p>
             </div>
           )}
         </CardContent>

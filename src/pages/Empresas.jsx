@@ -337,7 +337,7 @@ export default function Empresas() {
           {filteredEmpresas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma empresa encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma empresa encontrada</p>
             </div>
           )}
         </CardContent>

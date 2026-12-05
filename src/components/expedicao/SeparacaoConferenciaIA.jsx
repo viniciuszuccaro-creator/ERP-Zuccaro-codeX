@@ -660,7 +660,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                 </SelectContent>
               </Select>
               {pedidosElegiveis.length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum pedido elegível no contexto atual.</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum pedido elegível no contexto atual.</p>
               )}
             </CardContent>
           </Card>
@@ -810,7 +810,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           </CardHeader>
           <CardContent>
             {separacao.itens_separados.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">
+              <div className="text-center py-8 text-slate-500" role="status" aria-live="polite">
                 Nenhum item separado ainda. Use o scanner acima.
               </div>
             ) : (

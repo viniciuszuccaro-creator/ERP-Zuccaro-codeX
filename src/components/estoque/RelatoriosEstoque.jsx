@@ -469,7 +469,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               {itensParados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500 opacity-50" />
-                  <p className="text-green-700 font-semibold">Nenhum item parado!</p>
+                  <p className="text-green-700 font-semibold" role="status" aria-live="polite">Nenhum item parado!</p>
                   <p className="text-sm">Todo o estoque está em movimento</p>
                 </div>
               )}

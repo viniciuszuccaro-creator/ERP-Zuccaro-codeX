@@ -360,7 +360,7 @@ export default function DashboardClienteInterativo() {
               {pedidosAtivos.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShoppingBag className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhum pedido ativo</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhum pedido ativo</p>
                 </div>
               )}
             </div>
@@ -413,7 +413,7 @@ export default function DashboardClienteInterativo() {
               {atividadesRecentes.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Clock className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhuma atividade recente</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhuma atividade recente</p>
                 </div>
               )}
             </div>

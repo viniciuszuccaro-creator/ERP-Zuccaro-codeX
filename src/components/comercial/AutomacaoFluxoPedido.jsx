@@ -488,7 +488,7 @@ export default function AutomacaoFluxoPedido({
         <CardContent>
           <div className="space-y-2 max-h-96 overflow-y-auto">
             {logs.length === 0 ? (
-              <p className="text-sm text-slate-500 text-center py-8">
+              <p className="text-sm text-slate-500 text-center py-8" role="status" aria-live="polite">
                 Nenhuma ação executada ainda
               </p>
             ) : (

@@ -198,7 +198,7 @@ export default function ClientesTabOptimized({ onEdit, onCreate }) {
           <Card className="border-2 border-dashed">
             <CardContent className="p-12 text-center">
               <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-600">Nenhum cliente encontrado</p>
+              <p className="text-slate-600" role="status" aria-live="polite">Nenhum cliente encontrado</p>
             </CardContent>
           </Card>
         ) : (

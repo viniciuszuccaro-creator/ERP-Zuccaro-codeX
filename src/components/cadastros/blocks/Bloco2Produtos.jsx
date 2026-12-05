@@ -211,7 +211,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
       </Card>
 
       {!showProdutoTile && filteredTiles.length === 0 && (
-        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center">
+        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center" role="status" aria-live="polite">
           Nenhum cadastro de Produtos &amp; Serviços corresponde à busca.
         </div>
       )}

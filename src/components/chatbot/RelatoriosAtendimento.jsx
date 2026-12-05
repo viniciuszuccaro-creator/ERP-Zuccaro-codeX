@@ -451,7 +451,7 @@ export default function RelatoriosAtendimento() {
           <Card>
             <CardContent className="p-12 text-center">
               <FileText className="w-16 h-16 mx-auto mb-4 text-slate-300" />
-              <p className="text-slate-500">Nenhum dado disponível para o período selecionado</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhum dado disponível para o período selecionado</p>
             </CardContent>
           </Card>
         )}

@@ -351,7 +351,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               {reservas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Lock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma reserva ativa</p>
+                  <p role="status" aria-live="polite">Nenhuma reserva ativa</p>
                 </div>
               )}
             </CardContent>
@@ -451,7 +451,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                 {produtosComLote.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum produto com controle de lote</p>
+                    <p role="status" aria-live="polite">Nenhum produto com controle de lote</p>
                   </div>
                 )}
               </CardContent>

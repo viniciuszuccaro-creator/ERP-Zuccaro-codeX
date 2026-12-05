@@ -356,7 +356,7 @@ export default function AprovacaoDescontos({ windowMode = false, empresaId = nul
         <Card className="p-8">
           <div className="text-center text-slate-500">
             <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500" />
-            <p className="text-lg font-medium">Nenhum pedido pendente</p>
+            <p className="text-lg font-medium" role="status" aria-live="polite">Nenhum pedido pendente</p>
             <p className="text-sm">Todos os descontos foram aprovados ou rejeitados</p>
           </div>
         </Card>

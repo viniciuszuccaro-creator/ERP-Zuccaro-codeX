@@ -387,7 +387,7 @@ Motivo: ${motivo || 'Não informado'}`
           ) : (
             <div className="text-center py-16 text-slate-500">
               <FileText className="w-20 h-20 mx-auto mb-4 opacity-30" />
-              <p className="text-lg font-medium">Nenhum orçamento pendente</p>
+              <p className="text-lg font-medium" role="status" aria-live="polite">Nenhum orçamento pendente</p>
               <p className="text-sm mt-2">Seus orçamentos aprovados viram pedidos automaticamente</p>
             </div>
           )}

@@ -64,7 +64,7 @@ export default function ItensTab({ formData, setFormData }) {
       ) : (
         <div className="text-center py-12 text-slate-500">
           <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-          <p>Nenhum item adicionado</p>
+          <p role="status" aria-live="polite">Nenhum item adicionado</p>
           <p className="text-xs">Clique em "Adicionar Item" para começar</p>
         </div>
       )}

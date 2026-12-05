@@ -241,7 +241,7 @@ export default function ProducaoMobile() {
               <Card className="bg-white/90">
                 <CardContent className="p-12 text-center text-slate-500">
                   <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p className="text-lg">Nenhuma OP disponível</p>
+                  <p className="text-lg" role="status" aria-live="polite">Nenhuma OP disponível</p>
                   <p className="text-sm mt-2">Aguarde novas ordens de produção</p>
                 </CardContent>
               </Card>

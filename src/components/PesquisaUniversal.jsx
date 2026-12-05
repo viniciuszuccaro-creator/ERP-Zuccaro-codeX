@@ -950,7 +950,7 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
           ) : query.length >= 2 && !buscando ? (
             <div className="text-center py-12 text-slate-500" role="status">
               <Search className="w-12 h-12 mx-auto mb-2 opacity-30" aria-hidden />
-              <p className="text-sm">Nenhum resultado encontrado para "{query}"</p>
+              <p className="text-sm" role="status" aria-live="polite">Nenhum resultado encontrado para "{query}"</p>
             </div>
           ) : (
             <div className="text-center py-12 text-slate-500" role="status">

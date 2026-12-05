@@ -260,7 +260,7 @@ export default function KanbanProducao({ onViewOP }) {
                         {opsColuna.length === 0 && (
                           <div className="text-center py-12 text-slate-400">
                             <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                            <p className="text-sm">Nenhuma OP</p>
+                            <p className="text-sm" role="status" aria-live="polite">Nenhuma OP</p>
                           </div>
                         )}
                       </div>

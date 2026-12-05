@@ -377,7 +377,7 @@ export default function PontoTab({ pontos, colaboradores }) {
         {pontos.length === 0 && (
           <div className="text-center py-12">
             <Clock className="w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400" />
-            <p className="text-slate-500">Nenhum registro de ponto encontrado</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhum registro de ponto encontrado</p>
           </div>
         )}
       </Card>

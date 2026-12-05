@@ -119,7 +119,7 @@ export default function PlanoDeContasTree({ empresaId }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma conta cadastrada</p>
+              <p role="status" aria-live="polite">Nenhuma conta cadastrada</p>
               <p className="text-sm mt-2">Crie o plano de contas da empresa</p>
             </div>
           )}

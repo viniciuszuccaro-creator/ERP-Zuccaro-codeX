@@ -137,7 +137,7 @@ export default function IADetectorAnomalias() {
           <Card className="border-2 border-green-300 bg-green-50">
             <CardContent className="p-6 text-center">
               <Shield className="w-12 h-12 text-green-600 mx-auto mb-3" />
-              <p className="text-lg font-semibold text-green-900">Nenhuma anomalia detectada!</p>
+              <p className="text-lg font-semibold text-green-900" role="status" aria-live="polite">Nenhuma anomalia detectada!</p>
               <p className="text-sm text-slate-600">Suas operações financeiras estão saudáveis.</p>
             </CardContent>
           </Card>

@@ -720,7 +720,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                   ) : (
                     <div className="text-center py-8 text-slate-500">
                       <MapPin className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">Nenhum endereço operacional listado neste painel</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum endereço operacional listado neste painel</p>
                     </div>
                   )}
 
@@ -836,7 +836,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500 text-center py-4">Nenhum pedido</p>
+                    <p className="text-xs text-slate-500 text-center py-4" role="status" aria-live="polite">Nenhum pedido</p>
                   )}
                 </CardContent>
             </Card>

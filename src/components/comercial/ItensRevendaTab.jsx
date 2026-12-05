@@ -413,7 +413,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum item de revenda adicionado</p>
+              <p role="status" aria-live="polite">Nenhum item de revenda adicionado</p>
               <p className="text-sm mt-1">Use a busca acima para adicionar produtos</p>
             </div>
           )}

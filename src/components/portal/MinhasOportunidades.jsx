@@ -241,7 +241,7 @@ export default function MinhasOportunidades() {
           <Card>
             <CardContent className="p-12 text-center">
               <Target className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nenhuma oportunidade em andamento</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhuma oportunidade em andamento</p>
               <p className="text-sm text-slate-400 mt-2">
                 Solicite um orçamento para iniciar uma nova negociação
               </p>

@@ -429,7 +429,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
 
         {filteredMovimentacoes.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-slate-500">Nenhuma movimentação encontrada.</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhuma movimentação encontrada.</p>
           </div>
         )}
       </Card>

@@ -202,7 +202,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
         {titulosVencidos.length === 0 ? (
           <div className="text-center py-8 text-green-600">
             <TrendingUp className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="font-semibold">Nenhum título vencido!</p>
+            <p className="font-semibold" role="status" aria-live="polite">Nenhum título vencido!</p>
             <p className="text-sm">Situação financeira em dia</p>
           </div>
         ) : (

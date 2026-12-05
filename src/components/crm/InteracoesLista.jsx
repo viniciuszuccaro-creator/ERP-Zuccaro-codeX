@@ -98,7 +98,7 @@ export default function InteracoesLista({ interacoes = [], windowMode = false })
 
       <div className="border rounded-lg divide-y bg-white">
         {lista.length === 0 && (
-          <p className="p-6 text-sm text-slate-500">Nenhuma interação no contexto atual.</p>
+          <p className="p-6 text-sm text-slate-500" role="status" aria-live="polite">Nenhuma interação no contexto atual.</p>
         )}
         {lista.map((item) => (
           <div key={item.id} className="p-3 flex flex-wrap items-center gap-3 justify-between hover:bg-slate-50">

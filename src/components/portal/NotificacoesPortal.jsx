@@ -124,7 +124,7 @@ export default function NotificacoesPortal() {
           ) : (
             <div className="p-12 text-center text-slate-500" role="status">
               <Bell className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden />
-              <p className="text-sm">Nenhuma notificação</p>
+              <p className="text-sm" role="status" aria-live="polite">Nenhuma notificação</p>
             </div>
           )}
         </div>

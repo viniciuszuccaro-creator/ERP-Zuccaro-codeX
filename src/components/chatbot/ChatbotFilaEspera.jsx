@@ -153,7 +153,7 @@ export default function ChatbotFilaEspera() {
           {conversasOrdenadas.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
               <Users className="w-12 h-12 mx-auto mb-2 opacity-30" />
-              <p>Nenhuma conversa aguardando atendimento</p>
+              <p role="status" aria-live="polite">Nenhuma conversa aguardando atendimento</p>
             </div>
           ) : (
             <div className="space-y-2">

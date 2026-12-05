@@ -457,7 +457,7 @@ export default function RelatorioVendasPorRegiao() {
           {dadosPorRegiao.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <MapPin className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma região cadastrada ou sem vendas no período</p>
+              <p role="status" aria-live="polite">Nenhuma região cadastrada ou sem vendas no período</p>
             </div>
           )}
         </CardContent>

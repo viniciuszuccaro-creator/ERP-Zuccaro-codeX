@@ -437,7 +437,7 @@ export default function RelatoriosProducao({ ops = [] }) {
               {dadosOperadores.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Factory className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum apontamento registrado</p>
+                  <p role="status" aria-live="polite">Nenhum apontamento registrado</p>
                 </div>
               )}
             </CardContent>

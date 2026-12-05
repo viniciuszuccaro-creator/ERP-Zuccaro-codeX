@@ -439,7 +439,7 @@ export default function DashboardInadimplencia({ empresaId }) {
             {dadosFiltrados.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <TrendingDown className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum cliente com inadimplência no filtro selecionado</p>
+                <p role="status" aria-live="polite">Nenhum cliente com inadimplência no filtro selecionado</p>
               </div>
             )}
           </div>

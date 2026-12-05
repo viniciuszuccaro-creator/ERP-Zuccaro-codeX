@@ -33,7 +33,7 @@ export default function VisaoGeralPendencias({ contasReceber, contasPagar, onSel
             ))}
             {contasReceber.length === 0 && (
               <div className="text-center py-8 text-slate-500">
-                <p className="text-sm">Nenhuma conta a receber pendente</p>
+                <p className="text-sm" role="status" aria-live="polite">Nenhuma conta a receber pendente</p>
               </div>
             )}
           </div>
@@ -68,7 +68,7 @@ export default function VisaoGeralPendencias({ contasReceber, contasPagar, onSel
             ))}
             {contasPagar.length === 0 && (
               <div className="text-center py-8 text-slate-500">
-                <p className="text-sm">Nenhuma conta a pagar pendente</p>
+                <p className="text-sm" role="status" aria-live="polite">Nenhuma conta a pagar pendente</p>
               </div>
             )}
           </div>

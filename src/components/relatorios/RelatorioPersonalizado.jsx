@@ -104,7 +104,7 @@ export default function RelatorioPersonalizado() {
     }
 
     if (!dados.length) {
-      return <div className="text-center py-12 text-slate-500">Nenhum dado encontrado</div>;
+      return <div className="text-center py-12 text-slate-500" role="status" aria-live="polite">Nenhum dado encontrado</div>;
     }
 
     const camposExibir = secure.data?.fields || [];
