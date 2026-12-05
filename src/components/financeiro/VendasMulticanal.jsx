@@ -241,7 +241,11 @@ export default function VendasMulticanal({ windowMode = false }) {
             <CardTitle>📦 Pedidos por Canal</CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="🔍 Buscar pedido ou cliente..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar vendas multicanal por pedido ou cliente"
+                placeholder="Buscar pedido ou cliente…"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 data-permission="Financeiro.Vendas Multicanal.visualizar"
@@ -249,7 +253,7 @@ export default function VendasMulticanal({ windowMode = false }) {
                 className="w-64"
               />
               <Select value={canalFiltro} onValueChange={setCanalFiltro}>
-                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
+                <SelectTrigger className="w-40" aria-label="Filtrar canal das vendas multicanal" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

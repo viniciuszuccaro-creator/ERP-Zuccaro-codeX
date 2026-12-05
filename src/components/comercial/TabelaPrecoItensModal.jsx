@@ -360,7 +360,9 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                 <SearchInput
                   value={searchTerm}
                   onChange={setSearchTerm}
-                  placeholder="Buscar produtos na tabela..."
+                  placeholder="Buscar produtos na tabela…"
+                  aria-label="Buscar produtos na tabela de preço"
+                  data-action="comercial-tabela-preco-itens-busca"
                 />
               </div>
 

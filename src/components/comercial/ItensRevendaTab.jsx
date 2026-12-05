@@ -190,12 +190,17 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
         <CardContent className="space-y-4">
           <div className="flex gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
-                placeholder="Buscar produto por código ou nome..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar produto de revenda por código ou nome"
+                placeholder="Buscar produto por código ou nome…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-10"
+                data-action="comercial-itens-revenda-busca"
               />
             </div>
             <Button

@@ -560,10 +560,15 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
             <Card>
               <CardHeader className="pb-3">
                 <Input
-                  placeholder="🔍 Buscar produto..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar produto no PDV"
+                  placeholder="Buscar produto…"
                   value={buscaProduto}
                   onChange={(e) => setBuscaProduto(e.target.value)}
                   disabled={controlesDesabilitados}
+                  data-action="financeiro-pdv-busca-produto"
                 />
               </CardHeader>
               <CardContent className="max-h-[500px] overflow-auto">
@@ -600,8 +605,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
               <CardContent className="space-y-3">
                 <div className="max-h-[280px] overflow-auto space-y-2">
                   {carrinho.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400">
-                      <ShoppingCart className="w-12 h-12 mx-auto mb-2" />
+                    <div className="text-center py-8 text-slate-400" role="status">
+                      <ShoppingCart className="w-12 h-12 mx-auto mb-2" aria-hidden />
                       <p className="text-sm">Carrinho vazio</p>
                     </div>
                   ) : (
@@ -628,11 +633,16 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                   <div>
                     <Label className="text-xs">Cliente</Label>
                     <Input
-                      placeholder="Buscar cliente..."
+                      type="search"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label="Buscar cliente no PDV"
+                      placeholder="Buscar cliente…"
                       value={buscaCliente}
                       onChange={(e) => setBuscaCliente(e.target.value)}
                       className="h-8"
                       disabled={controlesDesabilitados}
+                      data-action="financeiro-pdv-busca-cliente"
                     />
                     {buscaCliente && clientesFiltrados.length > 0 && (
                       <div className="max-h-24 overflow-auto border rounded mt-1 bg-white">

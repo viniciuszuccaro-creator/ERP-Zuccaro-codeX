@@ -622,15 +622,19 @@ export default function ClienteHistoricoPedidosSection({
                 Código do pedido
               </Label>
               <div className="relative mt-1">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" aria-hidden />
                 <Input
                   id="hist-pedido-busca"
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar histórico de pedidos por código"
                   value={searchInput}
                   onChange={(e) => {
                     setSearchInput(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Buscar por código..."
+                  placeholder="Buscar por código…"
                   className="pl-8 h-8 text-xs bg-white"
                   data-filter="historico-busca"
                 />

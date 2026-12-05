@@ -152,12 +152,17 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
       <Card>
         <CardContent className="p-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
             <Input
-              placeholder="Buscar por histórico ou documento..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar conciliação por histórico ou documento"
+              placeholder="Buscar por histórico ou documento…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
+              data-action="financeiro-conciliacao-busca"
             />
           </div>
         </CardContent>

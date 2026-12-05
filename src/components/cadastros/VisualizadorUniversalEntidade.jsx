@@ -267,12 +267,17 @@ export default function VisualizadorUniversalEntidade({
       {/* ── Toolbar ── */}
       <div className="flex items-center gap-2 flex-wrap shrink-0">
         <div className="relative flex-1 min-w-[160px]">
-          <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+          <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400 pointer-events-none" aria-hidden />
           <Input
-            placeholder={`Buscar ${TITULO}...`}
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={`Buscar ${TITULO}`}
+            placeholder={`Buscar ${TITULO}…`}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-8 bg-white border-slate-200 h-9 rounded-sm text-sm"
+            data-action="cadastros-visualizador-busca"
           />
         </div>
 
@@ -280,6 +285,7 @@ export default function VisualizadorUniversalEntidade({
           value={pageSize}
           onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
           className="border border-slate-200 rounded-sm h-9 px-2 text-sm text-slate-700 bg-white cursor-pointer"
+          aria-label="Itens por página do visualizador"
         >
           {PAGE_SIZES.map((ps) => (
             <option key={ps} value={ps}>{ps} / pág.</option>

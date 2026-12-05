@@ -667,7 +667,11 @@ RETORNE:
                 </CardHeader>
                 <CardContent className="p-4 space-y-3">
                   <Input
-                    placeholder="Digite para buscar..."
+                    type="search"
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Buscar produto para incluir na tabela de preço"
+                    placeholder="Digite para buscar…"
                     value={searchProduto}
                     onChange={(e) => setSearchProduto(e.target.value)}
                     data-permission="Cadastros.TabelaPreco.visualizar"
