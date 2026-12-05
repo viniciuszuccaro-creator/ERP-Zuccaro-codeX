@@ -98,6 +98,7 @@
 
 ## Fornecedores #626 — entradas da prévia e da escrita (04/12/2026)
 
+- Nuvem, checkout `7b7e850c`: 9/9 testes sintéticos do executor e 1/1 do contrato HTTP aprovados. A consulta autenticada exige permissão explícita e exclui registros arquivados antes da paginação. O executor verificou vínculos do manifesto, prévia sem escrita e aprovação vinculada a destino, manifesto, backup e delta. Os testes locais usaram dados sintéticos.
 - Nuvem conferiu o CLI de `7b7e850c`. A prévia somente leitura recebe manifesto, SHA-256 esperado e configuração privada do ator e destino. O delta `20f7f96f` e seu SHA-256 integral continuam pendentes para a decisão de escrita.
 - HD Externo pode repetir a prévia assim que reconferir a configuração privada e o papel efetivo do destino. Registrar os totais 9.963 e 141 e a comparação com o destino, sem aplicar DDL. A decisão de escrita continua separada.
 
