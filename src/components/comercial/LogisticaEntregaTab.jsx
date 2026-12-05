@@ -45,7 +45,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const handleCriarEtapa = (novaEtapa) => {
     if (!canManageStages) {
-      toast.error("Sem permissao para criar etapa de entrega.");
+      toast.error("Sem permissão para criar etapa de entrega.");
       return;
     }
     if (!window.confirm("Confirma incluir esta nova etapa de entrega/faturamento no pedido?")) return;
@@ -70,7 +70,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const removerEtapa = (etapaId) => {
     if (!canManageStages) {
-      toast.error("Sem permissao para remover etapa de entrega.");
+      toast.error("Sem permissão para remover etapa de entrega.");
       return;
     }
     if (!window.confirm("Confirma remover esta etapa do pedido?")) return;

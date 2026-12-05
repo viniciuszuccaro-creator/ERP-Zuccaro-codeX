@@ -122,7 +122,7 @@ export default function FormularioOrdemProducao({ op, onClose }) {
       const statusNorm = String(data.status || '').toLowerCase();
       if ((statusNorm.includes('conclu') || statusNorm.includes('pronta') || statusNorm.includes('exped')) && !canAprovarOP) {
         await auditarOP({ acao: "OP.bloqueada", descricao: "Tentativa de concluir/liberar OP sem aprovacao.", sucesso: false, dadosNovos: data });
-        throw new Error("Sem permissao para concluir ou liberar OP.");
+        throw new Error("Sem permissão para concluir ou liberar OP.");
       }
       const stamped = {
         ...data,
@@ -445,7 +445,7 @@ Retorne sugestões de:
                       const next = e.target.value;
                       const nextNorm = String(next || '').toLowerCase();
                       if ((nextNorm.includes('conclu') || nextNorm.includes('pronta') || nextNorm.includes('exped')) && !canAprovarOP) {
-                        toast.error('Sem permissao para concluir ou liberar OP.');
+                        toast.error('Sem permissão para concluir ou liberar OP.');
                         return;
                       }
                       setFormData({ ...formData, status: next });

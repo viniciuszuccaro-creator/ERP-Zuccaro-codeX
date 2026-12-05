@@ -92,15 +92,15 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
     const statusSensivel = ['Aprovado', 'Concluido', 'Concluído', 'Cancelado'].includes(status);
     if (!contextoValido) {
       await auditInventario({ acao: 'Inventario.salvar_bloqueado', sucesso: false, motivo: 'Contexto de grupo ou empresa obrigatorio.', dados: { status } });
-      return toast.error('Selecione um grupo ou empresa antes de salvar inventario.');
+      return toast.error('Selecione um grupo ou empresa antes de salvar inventário.');
     }
     if (!podeSalvar) {
       await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissao negada para salvar inventario.', dados: { status } });
-      return toast.error('Sem permissao para salvar inventario.');
+      return toast.error('Sem permissão para salvar inventário.');
     }
     if (status === 'Aprovado' && !podeAprovar) {
       await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissao de aprovar obrigatoria.', dados: { status } });
-      return toast.error('Sem permissao para aprovar inventario.');
+      return toast.error('Sem permissão para aprovar inventário.');
     }
     if (statusSensivel && options.confirmar !== false) {
       const confirmado = window.confirm(`Confirma alterar o inventario para "${status}"? Esta acao sera auditada.`);
@@ -133,25 +133,25 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
       });
 
       setInv(res);
-      toast.success('Inventario salvo');
+      toast.success('Inventário salvo');
     } catch (e) {
-      await auditInventario({ acao: 'Inventario.erro_salvar', sucesso: false, motivo: e?.message || 'Erro ao salvar inventario.', dados: { status } });
-      toast.error(e?.message || 'Erro ao salvar inventario.');
+      await auditInventario({ acao: 'Inventario.erro_salvar', sucesso: false, motivo: e?.message || 'Erro ao salvar inventário.', dados: { status } });
+      toast.error(e?.message || 'Erro ao salvar inventário.');
     } finally { setSalvando(false); }
   };
 
   const aprovar = async () => {
     if (!contextoValido) {
       await auditInventario({ acao: 'Inventario.aprovar_bloqueado', sucesso: false, motivo: 'Contexto de grupo ou empresa obrigatorio.', dados: { status: 'Aprovado' } });
-      return toast.error('Selecione um grupo ou empresa antes de aprovar inventario.');
+      return toast.error('Selecione um grupo ou empresa antes de aprovar inventário.');
     }
     if (!podeAprovar) {
       await auditInventario({ acao: 'Inventario.aprovar_negado', sucesso: false, motivo: 'Permissao negada para aprovar inventario.', dados: { status: 'Aprovado' } });
-      return toast.error('Sem permissao para aprovar inventario.');
+      return toast.error('Sem permissão para aprovar inventário.');
     }
     if (!inv.id) {
       await auditInventario({ acao: 'Inventario.aprovar_bloqueado', sucesso: false, motivo: 'Inventario precisa ser salvo antes da aprovacao.', dados: { status: 'Aprovado' } });
-      return toast.error('Salve o inventario antes de aprovar');
+      return toast.error('Salve o inventário antes de aprovar');
     }
     await salvar('Aprovado');
     try {
@@ -174,7 +174,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
         motivo: error?.message || 'Falha ao aplicar ajustes',
         dados: { registro_id: inv.id, status: 'Aprovado' },
       });
-      toast.error(error?.message || 'Falha ao aplicar ajustes do inventario');
+      toast.error(error?.message || 'Falha ao aplicar ajustes do inventário');
     }
   };
 
@@ -226,7 +226,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
               disabled={controlesDesabilitados}
               onValueChange={(v) => {
                 if (v === 'Aprovado' && !podeAprovar) {
-                  toast.error('Sem permissao para aprovar inventario.');
+                  toast.error('Sem permissão para aprovar inventário.');
                   return;
                 }
                 setInv({ ...inv, status: v });

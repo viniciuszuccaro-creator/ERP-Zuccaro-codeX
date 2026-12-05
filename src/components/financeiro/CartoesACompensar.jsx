@@ -117,7 +117,7 @@ export default function CartoesACompensar() {
         dadosAnteriores: cartao,
         sucesso: false
       });
-      toast.error("Selecione grupo/empresa e confirme permissao para conciliar.");
+      toast.error("Selecione grupo/empresa e confirme permissão para conciliar.");
       return;
     }
     if (Number(cartao?.valor_liquido || 0) <= 0) {

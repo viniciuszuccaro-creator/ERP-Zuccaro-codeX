@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 77 PR #601: AdminTabs mobile + toasts pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** AdminTabs abas nomeadas no mobile; toasts com acentuação (inventário, portal docs/PIX, cartões, OP, entrega, motorista, relatório).
+- **Provas:** `tests/admin-tabs-toast-ptbr-r77.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable (alerts cadastros restantes).
+
 ## 05/12/2026 — Recorte 76 PR #601: Tabs/Portal/Sonner/video
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

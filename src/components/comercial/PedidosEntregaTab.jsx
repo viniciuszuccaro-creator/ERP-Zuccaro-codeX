@@ -152,7 +152,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirPainelLogistica = async (Component, config, acao, permitido = canView, sensivel = false) => {
     if (!contextoValido || !permitido) {
       await auditEntrega({ acao: `${acao}.bloqueado`, sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { tela: config?.title } });
-      toast.error("Contexto e permissao sao obrigatorios para esta acao.");
+      toast.error("Contexto e permissão são obrigatórios para esta ação.");
       return;
     }
     if (sensivel && !window.confirm("Confirmar abertura desta acao logistica sensivel?")) {
@@ -166,7 +166,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirDialogEntrega = async (tipo, pedido, entrega, permitido = true) => {
     if (!contextoValido || !permitido) {
       await auditEntrega({ acao: `PedidoEntrega.${tipo}_bloqueado`, sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido?.id }, registroId: pedido?.id });
-      toast.error("Contexto e permissao sao obrigatorios para esta acao.");
+      toast.error("Contexto e permissão são obrigatórios para esta ação.");
       return;
     }
     setEntregaSelecionada({ pedido, entrega });
@@ -179,7 +179,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirRomaneio = async () => {
     if (!contextoValido || !canCreateRomaneio) {
       await auditEntrega({ acao: "PedidoEntrega.romaneio_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedidos: pedidosFiltrados.length } });
-      toast.error("Contexto e permissao sao obrigatorios para criar romaneio.");
+      toast.error("Contexto e permissão são obrigatórios para criar romaneio.");
       return;
     }
     if (!window.confirm("Confirmar criacao de romaneio com os pedidos filtrados?")) {
@@ -800,7 +800,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                         const entrega = entregaSelecionada.entrega;
                         if (!contextoValido || !(canEntregar || canRegisterProof) || !canStockMove) {
                           await auditEntrega({ acao: "PedidoEntrega.confirmar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          toast.error("Contexto e permissoes de entrega/estoque sao obrigatorios.");
+                          toast.error("Contexto e permissões de entrega/estoque são obrigatórios.");
                           return;
                         }
                         if (!entrega?.comprovante_entrega?.nome_recebedor) {

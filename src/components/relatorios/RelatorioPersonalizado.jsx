@@ -75,7 +75,7 @@ export default function RelatorioPersonalizado() {
 
   const handleExportarCSV = async () => {
     try { await secure.exportCsv(); }
-    catch { toast.error('Exportacao nao concluida. Verifique autorizacao, filtros e disponibilidade.'); }
+    catch { toast.error('Exportação não concluída. Verifique autorização, filtros e disponibilidade.'); }
   };
   const handleExportarExcel = handleExportarCSV;
 

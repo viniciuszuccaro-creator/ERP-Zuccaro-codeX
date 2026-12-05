@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 77 (AdminTabs + toasts pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** AdminTabs mobile; toasts inventário/portal/entrega/OP/cartões/motorista.
+- **Roteiro HML curto:** Admin Sistema abas no celular; inventário salvar/aprovar; portal XML/PIX; app motorista assinatura.
+- **Próximo:** HML; alerts de cadastros restantes; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 76 (Tabs/Portal/Sonner/video)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

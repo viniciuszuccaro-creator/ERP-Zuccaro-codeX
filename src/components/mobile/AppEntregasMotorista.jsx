@@ -110,7 +110,7 @@ export default function AppEntregasMotorista() {
     let drawing = false; let lastX = 0; let lastY = 0;
     const start = (x, y) => { drawing = true; lastX = x; lastY = y; };
     const move = (x, y) => { if (!drawing) return; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y; };
-    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Nao foi possivel capturar a assinatura.'); } };
+    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Não foi possível capturar a assinatura.'); } };
     const getPos = (e) => { if (e.touches?.[0]) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; } const rect = canvas.getBoundingClientRect(); return { x: e.offsetX ?? 0, y: e.offsetY ?? 0 }; };
     const mdown = (e) => { const p = getPos(e); start(p.x, p.y); };
     const mmove = (e) => { const p = getPos(e); move(p.x, p.y); e.preventDefault(); };
@@ -370,7 +370,7 @@ export default function AppEntregasMotorista() {
       if (canvas instanceof HTMLCanvasElement) assinatura = canvas.toDataURL('image/png');
     } catch (error) {
       console.error('[Entrega] Falha ao preparar assinatura.', error);
-      toast.error('Nao foi possivel preparar a assinatura da entrega.');
+      toast.error('Não foi possível preparar a assinatura da entrega.');
       return;
     }
 

@@ -172,18 +172,22 @@ export default function AdminTabs({
 
   return (
     <Tabs value={resolvedTab} onValueChange={handleTabChange} className="w-full h-full">
-      <TabsList className="flex flex-wrap gap-1 h-auto bg-slate-100 p-1 rounded-xl">
+      <TabsList
+        className="flex flex-wrap gap-1 h-auto bg-slate-100 p-1 rounded-xl"
+        aria-label="Navegação da administração do sistema"
+      >
         {visibleTabs.map((tab) => {
           const { value, label, icon: Icon, color } = tab;
           return (
           <TabsTrigger
             key={value}
             value={value}
+            aria-label={label}
             data-action={`AdminTabs.${value}`}
             data-permission={getTabPermissionKey(tab)}
             className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${triggerClass(color)}`}
           >
-            <Icon className="w-4 h-4 shrink-0" />
+            <Icon className="w-4 h-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">{label}</span>
           </TabsTrigger>
           );
@@ -191,11 +195,12 @@ export default function AdminTabs({
         {canAccessFerramentas && (
           <TabsTrigger
             value="ferramentas"
+            aria-label={FERRAMENTAS_TAB.label}
             data-action="AdminTabs.ferramentas"
             data-permission={getTabPermissionKey(FERRAMENTAS_TAB)}
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium data-[state=active]:bg-orange-600 data-[state=active]:text-white"
           >
-            <Wrench className="w-4 h-4 shrink-0" />
+            <Wrench className="w-4 h-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Ferramentas</span>
           </TabsTrigger>
         )}

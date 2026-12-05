@@ -107,7 +107,7 @@ export default function DocumentosCliente() {
     try {
       const links = buildPortalDocumentoLinks({ nfe, clienteId });
       if (isSafeHttpUrl(links.xml)) window.open(links.xml, '_blank', 'noopener,noreferrer');
-      else toast.error('XML nao disponivel');
+      else toast.error('XML não disponível');
     } catch (error) {
       toast.error(error?.message || 'Download bloqueado');
     }
@@ -139,11 +139,11 @@ export default function DocumentosCliente() {
         assertPortalTituloDoCliente({titulo: updated, clienteId});
         pix = updated.pix_copia_cola;
       }
-      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX nao disponivel.');
+      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX não disponível.');
       await navigator.clipboard.writeText(pix);
       toast.success('Codigo PIX copiado');
     } catch (error) {
-      toast.error(error?.message || 'PIX nao disponivel');
+      toast.error(error?.message || 'PIX não disponível');
     }
   };
 
