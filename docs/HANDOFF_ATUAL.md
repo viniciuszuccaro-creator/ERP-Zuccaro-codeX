@@ -1,3 +1,9 @@
+## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
+
+- HD Externo, base `65166919`: revisão `6b4d863c` da PR #641 conferida (`git diff --check` sem erros). Tarefa atribuída, em leitura: retomar pelo recibo, conferir o próximo passo e não ampliar autorizações. Reaproveitados os seis objetos já cobertos; nenhuma transferência ou operação em HML.
+- O mapeamento canônico de EXETPS `Clientes.CODIGOCLIENTE` preserva `ENDERECO`, `COMPLEMENTOENDERECO`, `BAIRRO`, `CIDADE`, `CODIGOUF` e `CEPCLIENTE` como origem do endereço fiscal. Cobrança fica separada; número e país não estão mapeados nesse extrato nativo. O importador marca a identidade nativa como prova de origem, não como vínculo de destino.
+- Nenhuma linha real foi cruzada nesta conferência. Próximo HD Externo: localizar export verificado com essa chave, cruzar amostra com o ID do mestre e comparar os campos oficiais por pré-imagem antes de propor lote. Manter os 117 locais de entrega fora. Pacote de clone de Cadastros `98985bc2` não encontrado no recebimento do D:; edição e reabertura não verificadas nesta rodada.
+
 ## Baixas históricas — permissão efetiva por modo (05/12/2026)
 
 - Nuvem: [PR #642](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/642), `3f76444f`, complementa a #626. O executor verifica no mesmo escopo e transação as permissões da seção histórica de Fornecedores: `visualizar` na prévia, `importar` na aplicação e `estornar` na reversão do histórico.
