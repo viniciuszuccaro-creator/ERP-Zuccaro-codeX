@@ -1,3 +1,7 @@
+## Produto–Empresa — FOR SHARE validado no clone (05/12/2026)
+
+- Papel efetivo: comprovada a diferença entre SELECT e FOR SHARE. Policy candidata permitiu o bloqueio apenas na Empresa vinculada, sem alteração do Produto ou acesso cruzado; rollback conferido. Próximo: POST autenticado no pacote candidato exato. HML intacta. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Produto–Empresa — 041 e rollback validados (05/12/2026)
 
 - HML tem a chave composta requerida e não tem `produto_empresas`. No clone restaurado, 041 criou tabela vazia com RLS forçada e sem grants para `PUBLIC`; rollback preservou funções e Produtos. Próximo: aceite no pacote candidato exato, sem aplicação automática na HML. [Recibo](docs/HANDOFF_ATUAL.md).

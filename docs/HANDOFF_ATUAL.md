@@ -1,3 +1,9 @@
+## Produto–Empresa — bloqueio e segregação ensaiados com papel efetivo (05/12/2026)
+
+- HD Externo, base `2a0eb977`, clone restaurado `9ee3363d` no HD: 041 aplicada dentro de transação; vínculo de teste não persistido. Papel efetivo da HML, sem superusuário/BYPASSRLS: `SELECT` em `produto_empresas` sem privilégio de atualização não permite `FOR SHARE`. Permissão por coluna `updated_at` permitiu bloquear vínculo e Empresa, mas o mestre compartilhado ainda aparecia em SELECT e não em FOR SHARE.
+- Contraprova no clone: policy candidata de UPDATE com `USING` restrito ao mestre ativo do Grupo com vínculo ativo e habilitado na Empresa selecionada, e `WITH CHECK (false)`. Bloqueio do mestre e do vínculo passou na Empresa vinculada, tentativa de atualização barrada e segunda Empresa sem visibilidade do vínculo nem bloqueio do mestre. Rollback integral e PostgreSQL encerrado. Nenhuma policy/grant na HML.
+- Próximo, Nuvem/HD Externo: validar o delta mínimo no pacote candidato exato com POST autenticado de orçamento e auditoria, sem reaproveitar permissões amplas dos fixtures. Este teste SQL não é aceite HTTP/navegador nem autorização de deploy. Pacotes `77403099` e `56bd6690` continuam sem recebimento comprovado no diretório de recebimento consultado.
+
 ## Produto–Empresa — migração 041 ensaiada no clone restaurado (05/12/2026)
 
 - HD Externo, base `01f350aa`: inspeção READ ONLY da HML confirmou chave única `empresas(id, group_id)` e presença das duas funções de proteção de itens. `produto_empresas` segue ausente. Nenhum DDL ou grant na HML.
