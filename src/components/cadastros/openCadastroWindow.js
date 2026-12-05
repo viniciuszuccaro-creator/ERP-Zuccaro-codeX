@@ -2,8 +2,8 @@
  * Abertura única de Visualizador de Cadastros Gerais.
  * Usa uniqueKey do WindowManager para impedir duas janelas no mesmo clique
  * (Card + botão Abrir / duplo clique). Guard síncrono cobre race do setState.
- * Mede latência real da abertura (primeira vs reabertura) para aceite HML —
- * openTimingMs = tempo até openWindow retornar, não intervalo entre cliques.
+ * Mede latencia real da abertura (primeira vs reabertura) para aceite HML -
+ * openTimingMs = tempo ate openWindow retornar, nao o intervalo entre cliques.
  */
 
 /** @type {Set<string>} */
@@ -52,7 +52,7 @@ export function completeCadastroOpenTiming(uniqueKey, begun) {
 }
 
 /**
- * Completa begin→complete no mesmo tick (latência do próprio registro, ~0).
+ * Completa begin->complete no mesmo tick (latencia do proprio registro, ~0).
  * Preferir begin/complete em torno de openWindow na abertura real.
  */
 export function recordCadastroOpenTiming(uniqueKey) {
@@ -60,7 +60,7 @@ export function recordCadastroOpenTiming(uniqueKey) {
   return completeCadastroOpenTiming(uniqueKey, begun);
 }
 
-/** @param {string} [uniqueKey] — se omitido, limpa tudo (testes). */
+/** @param {string} [uniqueKey] - se omitido, limpa tudo (testes). */
 export function resetCadastroOpenTiming(uniqueKey) {
   if (uniqueKey) openTimingByKey.delete(uniqueKey);
   else openTimingByKey.clear();
