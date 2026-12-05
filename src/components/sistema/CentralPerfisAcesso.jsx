@@ -422,7 +422,7 @@ export default function CentralPerfisAcesso() {
                 </div>
                 <div><Label className="text-xs">Setores permitidos</Label><Input value={(formPerfil.setores_permitidos || []).join(", ")} onChange={(e) => setSetoresPerfil(e.target.value)} placeholder="Comercial, Financeiro, Producao" className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.setoresPermitidos" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" /></div>
               </div>
-              <div><Label className="text-xs">Descrição</Label><Textarea value={formPerfil.descricao} onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })} placeholder="Responsabilidades do perfil" className="mt-1" rows={2} disabled={!canManageOpenProfile} data-action="RBAC.Perfil.descricao" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} /></div>
+              <div><Label className="text-xs">Descrição</Label><Textarea value={formPerfil.descricao} onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })} placeholder="Responsabilidades do perfil" className="mt-1" rows={2} disabled={!canManageOpenProfile} data-action="RBAC.Perfil.descricao" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} aria-label="Descrição" /></div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">

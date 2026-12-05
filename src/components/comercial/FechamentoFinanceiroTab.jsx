@@ -198,7 +198,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 className="w-full p-3 border rounded-lg"
                 rows={2}
                 placeholder="Ex: Cliente especial, campanha promocional…"
-              />
+                aria-label="Justificativa do Desconto" />
             </div>
           )}
         </CardContent>
@@ -303,6 +303,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               className="w-full p-3 border rounded-lg"
               rows={3}
               placeholder="Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei…"
+              aria-label="Observações da NF-e (Dados Adicionais)"
             />
           </div>
 
@@ -395,7 +396,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               className="w-full p-3 border rounded-lg"
               rows={3}
               placeholder="Observações que aparecerão no orçamento/pedido…"
-            />
+              aria-label="Observações Públicas (visíveis ao cliente)" />
           </div>
 
           <div>
@@ -409,7 +410,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               className="w-full p-3 border rounded-lg"
               rows={3}
               placeholder="Anotações internas que não aparecem para o cliente…"
-            />
+              aria-label="Observações Internas (uso interno)" />
           </div>
         </CardContent>
       </Card>

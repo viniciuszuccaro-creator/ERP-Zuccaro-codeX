@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 69 PR #601: cobertura Textarea aria-label
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** aria-label em Textareas restantes (fechamento, expedição WhatsApp, logística, SEO, chamados, base conhecimento, etc.). Cobertura Textarea sem nome → 0.
+- **Provas:** `tests/textarea-aria-label-a11y-r69.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 68 PR #601: file Inputs + Skeleton a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -165,6 +165,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
               onChange={(e) => setFormData(prev => ({...prev, descricao_seo: e.target.value}))}
               placeholder="Descrição detalhada para SEO (150-250 palavras)…"
               className="min-h-[150px]"
+              aria-label="Descrição SEO do produto"
             />
 
             <p className="text-xs text-slate-500">

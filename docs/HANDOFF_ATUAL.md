@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 69 (Textarea aria-label)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Textareas nomeadas (fechamento NF-e, modelos WhatsApp expedição, SEO produto, chamados).
+- **Roteiro HML curto:** Fechamento observações NF-e; Config Expedição modelos; portal chamado; SEO produto.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 68 (file Inputs + Skeleton)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

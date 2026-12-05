@@ -157,11 +157,11 @@ export default function ConflitosRevisaoPanel() {
           <div className="grid md:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Atual (JSON)</label>
-              <Textarea className="min-h-[160px] font-mono text-xs" value={currentJson} onChange={(e) => setCurrentJson(e.target.value)} data-action="Conflitos.jsonAtual" />
+              <Textarea className="min-h-[160px] font-mono text-xs" value={currentJson} onChange={(e) => setCurrentJson(e.target.value)} data-action="Conflitos.jsonAtual" aria-label="Atual (JSON)" />
             </div>
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Entrante (JSON)</label>
-              <Textarea className="min-h-[160px] font-mono text-xs" value={incomingJson} onChange={(e) => setIncomingJson(e.target.value)} data-action="Conflitos.jsonEntrante" />
+              <Textarea className="min-h-[160px] font-mono text-xs" value={incomingJson} onChange={(e) => setIncomingJson(e.target.value)} data-action="Conflitos.jsonEntrante" aria-label="Entrante (JSON)" />
             </div>
           </div>
 

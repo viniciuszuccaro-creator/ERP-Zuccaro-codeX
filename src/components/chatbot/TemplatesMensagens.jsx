@@ -286,7 +286,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                       onChange={(e) => setNovoTemplate({ ...novoTemplate, conteudo: e.target.value })}
                       placeholder="Digite o template… Use {{variavel}} para campos dinâmicos"
                       className="mt-1 h-24"
-                    />
+                      aria-label="Conteúdo" />
                     
                     {/* Variáveis disponíveis */}
                     <div className="flex flex-wrap gap-1 mt-2">

@@ -180,6 +180,7 @@ export default function BaseConhecimento() {
                 value={form.resposta}
                 onChange={(e) => setForm({ ...form, resposta: e.target.value })}
                 className="h-24"
+                aria-label="Resposta"
               />
             </div>
             <div>

@@ -197,7 +197,7 @@ export default function AvaliacaoAtendimento({ conversa, onAvaliacaoEnviada }) {
                 onChange={(e) => setFeedback(e.target.value)}
                 placeholder="O que podemos melhorar? O que você gostou?"
                 className="mt-1 h-24"
-              />
+                aria-label="Conte-nos mais (opcional)" />
             </div>
 
             <div className="flex gap-2">

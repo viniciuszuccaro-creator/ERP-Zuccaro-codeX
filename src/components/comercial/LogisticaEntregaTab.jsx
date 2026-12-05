@@ -332,6 +332,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
             className="w-full p-3 border rounded-lg"
             rows={4}
             placeholder="Ex: Portaria 2, avisar com 30 min de antecedencia…"
+            aria-label="Instruções de Entrega"
           />
         </CardContent>
       </Card>

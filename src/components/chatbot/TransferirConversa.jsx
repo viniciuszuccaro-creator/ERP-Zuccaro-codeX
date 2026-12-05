@@ -275,7 +275,7 @@ export default function TransferirConversa({ conversa, onTransferido }) {
             disabled={!contextoValido || !canTransferir}
             placeholder="Adicione contexto para o próximo atendente…"
             className="h-20 text-sm"
-          />
+            aria-label="Nota (opcional)" />
         </div>
 
         {/* Botão transferir */}

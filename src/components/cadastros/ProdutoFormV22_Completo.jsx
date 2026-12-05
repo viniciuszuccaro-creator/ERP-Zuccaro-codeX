@@ -1314,6 +1314,7 @@ Caso contrário, sugira:
                   data-permission="Cadastros.Produto.editar"
                   data-action="editar-descricao-seo-produto"
                   data-sensitive
+                  aria-label="Descrição SEO do produto"
                 />
 
                 <div>

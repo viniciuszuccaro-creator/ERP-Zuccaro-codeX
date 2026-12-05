@@ -203,7 +203,7 @@ export default function DetalhesLiquidacao({ item, onClose }) {
               className="w-full px-3 py-2 border rounded"
               rows="3"
               placeholder="Informações adicionais sobre a liquidação…"
-            />
+              aria-label="Observações" />
           </div>
         </div>
 

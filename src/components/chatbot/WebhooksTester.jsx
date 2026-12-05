@@ -130,7 +130,7 @@ export default function WebhooksTester({ canalConfig }) {
             onChange={(e) => setPayload(e.target.value)}
             className="font-mono text-xs h-32"
             disabled={!contextoValido || !canTestWebhook}
-          />
+            aria-label="Payload de Teste (JSON):" />
         </div>
 
         <Button

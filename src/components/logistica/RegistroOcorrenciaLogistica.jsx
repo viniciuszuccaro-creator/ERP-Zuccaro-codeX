@@ -273,8 +273,8 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
           </Select>
         </div>
 
-        <div><Label>Descricao Detalhada *</Label><Textarea value={descricao} onChange={(e) => setDescricao(sanitizeText(e.target.value))} placeholder="Descreva o que aconteceu em detalhes…" rows={4} /></div>
-        <div><Label>Acao Tomada / Resolucao</Label><Textarea value={resolucao} onChange={(e) => setResolucao(sanitizeText(e.target.value))} placeholder="O que foi feito para resolver? Quando sera reagendado?" rows={3} /></div>
+        <div><Label>Descricao Detalhada *</Label><Textarea value={descricao} onChange={(e) => setDescricao(sanitizeText(e.target.value))} placeholder="Descreva o que aconteceu em detalhes…" rows={4} aria-label="Descricao Detalhada" /></div>
+        <div><Label>Acao Tomada / Resolucao</Label><Textarea value={resolucao} onChange={(e) => setResolucao(sanitizeText(e.target.value))} placeholder="O que foi feito para resolver? Quando sera reagendado?" rows={3} aria-label="Acao Tomada / Resolucao" /></div>
 
         <Card className="bg-slate-50"><CardContent className="p-4"><Label className="mb-2 block">Foto da Ocorrencia (opcional)</Label><div className="flex gap-3"><Button variant="outline" onClick={() => document.getElementById("foto-ocorrencia-input").click()} disabled={uploadando || !contextoValido || !canRegister} className="flex-1"><Camera className="w-4 h-4 mr-2" />{uploadando ? "Enviando..." : fotoUrl ? "Foto enviada" : "Enviar Foto"}</Button>{fotoUrl && <><Button variant="outline" onClick={() => /^https?:\/\//i.test(String(fotoUrl || "")) && window.open(fotoUrl, "_blank", "noopener,noreferrer")}>Ver</Button><Button variant="outline" onClick={() => setFotoUrl(null)} className="text-red-600"><X className="w-4 h-4" /></Button></>}</div><input id="foto-ocorrencia-input" type="file" accept="image/*" capture="environment" onChange={handleFotoUpload} className="hidden" /></CardContent></Card>
 
