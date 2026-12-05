@@ -301,8 +301,8 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                     disabled={bloqueado}
                     data-action="reduzir-quantidade-pedido-chat"
                     data-permission="Comercial.Pedidos.criar"
-                  >
-                    <Minus className="w-3 h-3" />
+                   aria-label="Remover">
+                    <Minus className="w-3 h-3"  aria-hidden />
                   </Button>
                   <span className="w-8 text-center font-bold">{item.quantidade}</span>
                   <Button
@@ -313,8 +313,8 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                     disabled={bloqueado}
                     data-action="aumentar-quantidade-pedido-chat"
                     data-permission="Comercial.Pedidos.criar"
-                  >
-                    <Plus className="w-3 h-3" />
+                   aria-label="Adicionar">
+                    <Plus className="w-3 h-3"  aria-hidden />
                   </Button>
                 </div>
 
@@ -330,8 +330,8 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                   disabled={bloqueado}
                   data-action="remover-produto-pedido-chat"
                   data-permission="Comercial.Pedidos.criar"
-                >
-                  <Trash2 className="w-4 h-4" />
+                 aria-label="Excluir">
+                  <Trash2 className="w-4 h-4"  aria-hidden />
                 </Button>
               </div>
             ))}

@@ -324,17 +324,21 @@ Retorne sugestões de:
             <TabsContent value="geral" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Número OP</Label>
+                  <Label htmlFor="op-numero">Número OP</Label>
                   <Input
+                    id="op-numero"
+                    aria-label="Número da ordem de produção"
                     value={formData.numero_op}
                     onChange={(e) => setFormData({ ...formData, numero_op: e.target.value })}
-                    placeholder="Gerado ao salvar"
+                    placeholder="Gerado ao salvar…"
                   />
                 </div>
 
                 <div>
-                  <Label>Tipo de Produção *</Label>
+                  <Label htmlFor="op-tipo-producao">Tipo de Produção *</Label>
                   <select
+                    id="op-tipo-producao"
+                    aria-label="Tipo de produção"
                     value={formData.tipo_producao}
                     onChange={(e) => setFormData({ ...formData, tipo_producao: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg"
@@ -347,8 +351,10 @@ Retorne sugestões de:
                 </div>
 
                 <div>
-                  <Label>Pedido Origem</Label>
+                  <Label htmlFor="op-pedido-origem">Pedido Origem</Label>
                   <select
+                    id="op-pedido-origem"
+                    aria-label="Pedido de origem da ordem de produção"
                     value={formData.pedido_id}
                     onChange={(e) => {
                       const pedido = pedidos.find(p => p.id === e.target.value);
@@ -362,7 +368,7 @@ Retorne sugestões de:
                     }}
                     className="w-full px-3 py-2 border rounded-lg"
                   >
-                    <option value="">Selecione...</option>
+                    <option value="">Selecione…</option>
                     {pedidos.map(p => (
                       <option key={p.id} value={p.id}>
                         {p.numero_pedido} - {p.cliente_nome}
@@ -372,22 +378,27 @@ Retorne sugestões de:
                 </div>
 
                 <div>
-                  <Label>Cliente</Label>
+                  <Label htmlFor="op-cliente-nome">Cliente</Label>
                   <Input
+                    id="op-cliente-nome"
+                    aria-label="Nome do cliente da ordem de produção"
+                    autoComplete="organization"
                     value={formData.cliente_nome}
                     onChange={(e) => setFormData({ ...formData, cliente_nome: e.target.value })}
-                    placeholder="Nome do cliente"
+                    placeholder="Nome do cliente…"
                   />
                 </div>
 
                 <div>
-                  <Label>Empresa Produção</Label>
+                  <Label htmlFor="op-empresa-producao">Empresa Produção</Label>
                   <select
+                    id="op-empresa-producao"
+                    aria-label="Empresa de produção"
                     value={formData.empresa_id}
                     onChange={(e) => setFormData({ ...formData, empresa_id: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg"
                   >
-                    <option value="">Selecione...</option>
+                    <option value="">Selecione…</option>
                     {empresas.map(emp => (
                       <option key={emp.id} value={emp.id}>
                         {emp.nome_fantasia || emp.razao_social}
@@ -397,17 +408,22 @@ Retorne sugestões de:
                 </div>
 
                 <div>
-                  <Label>Peso Total (KG)</Label>
+                  <Label htmlFor="op-peso-total">Peso Total (KG)</Label>
                   <Input
+                    id="op-peso-total"
                     type="number"
+                    inputMode="decimal"
+                    aria-label="Peso total em quilogramas"
                     value={formData.peso_total_kg}
                     onChange={(e) => setFormData({ ...formData, peso_total_kg: parseFloat(e.target.value) })}
                   />
                 </div>
 
                 <div>
-                  <Label>Prioridade</Label>
+                  <Label htmlFor="op-prioridade">Prioridade</Label>
                   <select
+                    id="op-prioridade"
+                    aria-label="Prioridade da ordem de produção"
                     value={formData.prioridade}
                     onChange={(e) => setFormData({ ...formData, prioridade: e.target.value })}
                     className="w-full px-3 py-2 border rounded-lg"
@@ -420,8 +436,10 @@ Retorne sugestões de:
                 </div>
 
                 <div>
-                  <Label>Status</Label>
+                  <Label htmlFor="op-status">Status</Label>
                   <select
+                    id="op-status"
+                    aria-label="Status da ordem de produção"
                     value={formData.status}
                     onChange={(e) => {
                       const next = e.target.value;

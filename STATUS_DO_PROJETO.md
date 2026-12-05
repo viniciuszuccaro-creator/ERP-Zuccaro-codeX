@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 46 PR #601: ações de listagem, OP, Chatbot, Assinatura
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Listagens:** aria-label em ícones de Entregas, Comissões, Orçamentos, Contas a Pagar, gestores Cadastros, Chatbot, Compras, Fiscal, Sistema.
+- **Produção / Chatbot / Assinatura:** FormularioOrdemProducao labels/selects; Templates/Canais; AssinaturaEletronicaModal htmlFor.
+- **Provas:** `tests/listagens-op-assinatura-a11y-r46.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 45 PR #601: Agenda, Hub, Aprovação Descontos, Kanban, Portal, Financeiro
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

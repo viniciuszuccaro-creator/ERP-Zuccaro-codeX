@@ -260,8 +260,8 @@ export default function GerenciadorTemplates() {
                     data-action="GerenciadorTemplates.copiar"
                     data-permission="CRM.Atendimento.visualizar"
                     data-context-required="group-or-company"
-                  >
-                    <Copy className="w-4 h-4" />
+                   aria-label="Copiar">
+                    <Copy className="w-4 h-4"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -272,8 +272,8 @@ export default function GerenciadorTemplates() {
                     data-action="GerenciadorTemplates.editar"
                     data-permission="CRM.Atendimento.editar"
                     data-context-required="group-or-company"
-                  >
-                    <Edit2 className="w-4 h-4" />
+                   aria-label="Editar">
+                    <Edit2 className="w-4 h-4"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -289,8 +289,8 @@ export default function GerenciadorTemplates() {
                       }
                     }}
                     className="h-8 w-8 text-red-600 hover:text-red-700"
-                  >
-                    <Trash2 className="w-4 h-4" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4"  aria-hidden />
                   </Button>
                 </div>
               </div>

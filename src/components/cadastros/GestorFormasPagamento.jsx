@@ -365,8 +365,8 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                         onClick={() => handleEditar(forma)}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
-                      >
-                        <Edit className="w-4 h-4 text-blue-600" />
+                       aria-label="Editar">
+                        <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -378,8 +378,8 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
                         title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                       </Button>
                     </div>
                   </TableCell>

@@ -485,8 +485,8 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                         data-context-required="true"
                         title="Imprimir Comissão"
                         className="text-slate-600"
-                      >
-                        <Printer className="w-4 h-4" />
+                       aria-label="Imprimir Comissão">
+                        <Printer className="w-4 h-4"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -497,8 +497,8 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                         data-permission="Comercial.Comissao.visualizar"
                         data-context-required="true"
                         title="Ver detalhes"
-                      >
-                        <FileText className="w-4 h-4" />
+                       aria-label="Ver detalhes">
+                        <FileText className="w-4 h-4"  aria-hidden />
                       </Button>
                       {comissao.status === 'Pendente' && (
                         <>
@@ -513,8 +513,8 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                             data-permission="Comercial.Comissao.aprovar"
                             data-context-required="true"
                             data-sensitive="true"
-                          >
-                            <CheckCircle2 className="w-4 h-4" /> {/* Changed icon to CheckCircle2 */}
+                           aria-label="Aprovar">
+                            <CheckCircle2 className="w-4 h-4"  aria-hidden /> {/* Changed icon to CheckCircle2 */}
                           </Button>
                           <Button
                             variant="ghost"
@@ -527,8 +527,8 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                             data-permission="Comercial.Comissao.recusar"
                             data-context-required="true"
                             data-sensitive="true"
-                          >
-                            <XCircle className="w-4 h-4" />
+                           aria-label="Recusar">
+                            <XCircle className="w-4 h-4"  aria-hidden />
                           </Button>
                         </>
                       )}
@@ -544,8 +544,8 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                           data-permission="Comercial.Comissao.pagar"
                           data-context-required="true"
                           data-sensitive="true"
-                        >
-                          <DollarSign className="w-4 h-4" />
+                         aria-label="Gerar Pagamento">
+                          <DollarSign className="w-4 h-4"  aria-hidden />
                         </Button>
                       )}
                     </div>

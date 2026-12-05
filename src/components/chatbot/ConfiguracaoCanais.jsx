@@ -332,6 +332,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           value={formData.modo_atendimento}
           onChange={(e) => setFormData({ ...formData, modo_atendimento: e.target.value })}
           className="w-full px-3 py-2 border rounded-md mt-1"
+          aria-label="Modo de atendimento do canal"
         >
           <option value="Apenas Bot">Apenas Bot</option>
           <option value="Bot com Transbordo">Bot com Transbordo (Recomendado)</option>
@@ -544,6 +545,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               value={iaConfig.modelo}
               onChange={(e) => setIaConfig({ ...iaConfig, modelo: e.target.value })}
               className="w-full mt-1 px-3 py-2 border rounded-md"
+              aria-label="Modelo de IA do canal"
             >
               <option value="gpt-4">GPT-4</option>
               <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>

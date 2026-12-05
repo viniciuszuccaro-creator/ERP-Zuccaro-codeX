@@ -123,8 +123,8 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                           setDetalhesOpen(true);
                         }}
                         title="Ver detalhes"
-                      >
-                        <Eye className="w-4 h-4" />
+                       aria-label="Ver detalhes">
+                        <Eye className="w-4 h-4"  aria-hidden />
                       </Button>
                       {imp.arquivo_xml_url && (
                         <Button
@@ -132,8 +132,8 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                           size="icon"
                           onClick={() => window.open(imp.arquivo_xml_url, '_blank')}
                           title="Download XML"
-                        >
-                          <Download className="w-4 h-4" />
+                         aria-label="Download XML">
+                          <Download className="w-4 h-4"  aria-hidden />
                         </Button>
                       )}
                     </div>

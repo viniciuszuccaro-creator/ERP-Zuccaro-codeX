@@ -358,8 +358,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                         }}
                         title="Ver detalhes"
                         data-action="Backup.Historico.verDetalhes"
-                      >
-                        <Eye className="w-4 h-4" />
+                       aria-label="Ver detalhes">
+                        <Eye className="w-4 h-4"  aria-hidden />
                       </Button>
                       {isStatusBackupConcluido(backup.status) && (
                         <>
@@ -375,8 +375,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             className="text-blue-600 hover:text-blue-700"
                             data-action="Backup.Historico.restaurar"
                             disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}
-                          >
-                            <RefreshCw className="w-4 h-4" />
+                           aria-label="Restaurar">
+                            <RefreshCw className="w-4 h-4"  aria-hidden />
                           </Button>
                           <Button
                             variant="ghost"
@@ -390,8 +390,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             className="text-red-600 hover:text-red-700"
                             data-action="Backup.Historico.expirar"
                             disabled={excluirMutation.isPending || !contextoValido || !canExpirar}
-                          >
-                            <Trash2 className="w-4 h-4" />
+                           aria-label="Excluir">
+                            <Trash2 className="w-4 h-4"  aria-hidden />
                           </Button>
                         </>
                       )}

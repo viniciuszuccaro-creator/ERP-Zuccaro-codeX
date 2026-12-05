@@ -207,9 +207,9 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         onClick={() => toggleAtivoMutation.mutate({ id: gateway.id, ativo: gateway.ativo })}
                         disabled={!contextoValido || !podeEditar || toggleAtivoMutation.isPending}
                         title={gateway.ativo ? "Desativar" : "Ativar"}
-                      >
+                       aria-label={gateway.ativo ? "Desativar" : "Ativar"}>
                         {gateway.ativo ? (
-                          <Pause className="w-4 h-4 text-orange-600" />
+                          <Pause className="w-4 h-4 text-orange-600"  aria-hidden />
                         ) : (
                           <Play className="w-4 h-4 text-green-600" />
                         )}
@@ -237,8 +237,8 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         })}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
-                      >
-                        <Edit2 className="w-4 h-4 text-blue-600" />
+                       aria-label="Editar">
+                        <Edit2 className="w-4 h-4 text-blue-600"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -250,8 +250,8 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
                         title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                       </Button>
                     </div>
                   </TableCell>

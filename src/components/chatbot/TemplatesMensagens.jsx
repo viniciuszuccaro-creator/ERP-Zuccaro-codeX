@@ -223,6 +223,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
               value={categoriaFiltro}
               onChange={(e) => setCategoriaFiltro(e.target.value)}
               className="px-3 py-2 border rounded-md text-sm bg-white flex-1 sm:flex-none"
+              aria-label="Filtrar templates por categoria"
             >
               <option value="Todas">Todas Categorias</option>
               {categorias.map(cat => (
@@ -269,6 +270,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                         value={novoTemplate.categoria}
                         onChange={(e) => setNovoTemplate({ ...novoTemplate, categoria: e.target.value })}
                         className="mt-1 w-full px-3 py-2 border rounded-md text-sm"
+                        aria-label="Categoria do novo template"
                       >
                         {categorias.map(cat => (
                           <option key={cat} value={cat}>{cat}</option>
@@ -373,8 +375,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           data-action="TemplatesMensagens.copiar"
                           data-permission="CRM.Atendimento.visualizar"
                           data-context-required="group-or-company"
-                        >
-                          <Copy className="w-3 h-3" />
+                         aria-label="Copiar">
+                          <Copy className="w-3 h-3"  aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
@@ -385,8 +387,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           data-action="TemplatesMensagens.editar"
                           data-permission="CRM.Atendimento.editar"
                           data-context-required="group-or-company"
-                        >
-                          <Edit2 className="w-3 h-3" />
+                         aria-label="Editar">
+                          <Edit2 className="w-3 h-3"  aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
@@ -402,8 +404,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                               excluirTemplateMutation.mutate(template);
                             }
                           }}
-                        >
-                          <Trash2 className="w-3 h-3" />
+                         aria-label="Excluir">
+                          <Trash2 className="w-3 h-3"  aria-hidden />
                         </Button>
                       </div>
                     </div>

@@ -414,8 +414,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     data-permission="Expedicao.Entrega.visualizar" data-context-required="true"
                     data-action="Entrega.visualizar"
                     data-testid="entrega-list-abrir-detalhe"
-                  >
-                    <Eye className="w-3 h-3" />
+                   aria-label="Visualizar">
+                    <Eye className="w-3 h-3"  aria-hidden />
                   </Button>
                   {canEditEntrega && (
                     <Button
@@ -425,8 +425,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       className="h-7 w-7"
                       data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive="true"
                       data-action="Entrega.editar"
-                    >
-                      <Edit className="w-3 h-3" />
+                     aria-label="Editar">
+                      <Edit className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                   {canSeparar && ['Aguardando Separacao', 'Aguardando Separação', 'Em Separacao', 'Em Separação'].includes(e.status) && (
@@ -449,8 +449,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       data-action="Entrega.separacao"
                       data-testid="entrega-list-abrir-separacao"
                       title="Abrir separação/conferência"
-                    >
-                      <Package className="w-3 h-3" />
+                     aria-label="Abrir separação/conferência">
+                      <Package className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                   {canLogisticaReversa && isEntregaElegivelLogisticaReversa(e.status) && (
@@ -465,8 +465,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       data-action="Entrega.logisticaReversa.abrir"
                       data-testid="entrega-list-abrir-logistica-reversa"
                       title="Processar logística reversa / devolução"
-                    >
-                      <RotateCcw className="w-3 h-3" />
+                     aria-label="Processar logística reversa / devolução">
+                      <RotateCcw className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                 </div>
@@ -552,8 +552,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           data-permission="Expedicao.Entrega.visualizar"
                           data-context-required="true"
                           data-testid="entrega-list-abrir-detalhe"
-                        >
-                          <Eye className="w-3 h-3" />
+                         aria-label="Visualizar">
+                          <Eye className="w-3 h-3"  aria-hidden />
                         </Button>
                         {canEditEntrega && (
                           <Button
@@ -564,8 +564,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                             data-action="Entrega.editar"
                             data-permission="Expedicao.Entrega.editar"
                             data-context-required="true"
-                          >
-                            <Edit className="w-3 h-3" />
+                           aria-label="Editar">
+                            <Edit className="w-3 h-3"  aria-hidden />
                           </Button>
                         )}
                         {canLogisticaReversa && isEntregaElegivelLogisticaReversa(entrega.status) && (
@@ -579,8 +579,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                             data-context-required="true"
                             data-testid="entrega-list-abrir-logistica-reversa"
                             title="Processar logística reversa / devolução"
-                          >
-                            <RotateCcw className="w-3 h-3" />
+                           aria-label="Processar logística reversa / devolução">
+                            <RotateCcw className="w-3 h-3"  aria-hidden />
                           </Button>
                         )}
                       </div>

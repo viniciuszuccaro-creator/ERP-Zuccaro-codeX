@@ -684,8 +684,8 @@ Retorne JSON com:
                           data-sensitive="true"
                           onClick={() => handleAprovar(s)}
                           title="Aprovar"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                         aria-label="Aprovar">
+                          <CheckCircle2 className="w-4 h-4 text-green-600"  aria-hidden />
                         </Button>
                       )}
                       {canRejectSolicitacao && (
@@ -698,8 +698,8 @@ Retorne JSON com:
                           data-sensitive="true"
                           onClick={() => handleRejeitar(s)}
                           title="Rejeitar"
-                        >
-                          <XCircle className="w-4 h-4 text-red-600" />
+                         aria-label="Rejeitar">
+                          <XCircle className="w-4 h-4 text-red-600"  aria-hidden />
                         </Button>
                       )}
                     </>

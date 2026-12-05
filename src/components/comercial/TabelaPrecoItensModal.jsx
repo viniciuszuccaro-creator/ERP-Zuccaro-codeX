@@ -429,16 +429,16 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                               size="icon"
                               onClick={() => handleEditItem(item)}
                               title="Editar"
-                            >
-                              <Edit className="w-4 h-4" />
+                             aria-label="Editar">
+                              <Edit className="w-4 h-4"  aria-hidden />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
                               onClick={() => handleDeleteItem(item)}
                               title="Remover"
-                            >
-                              <Trash2 className="w-4 h-4 text-red-600" />
+                             aria-label="Remover">
+                              <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                             </Button>
                           </div>
                         </TableCell>
