@@ -125,28 +125,28 @@ export function assertHistoricoHttpScope({
   expectedSessionKey = null,
 }) {
   if (!session?.token || !session?.actorId || !session?.groupId) {
-    throw Object.assign(new Error("Sessao HTTP ausente para historico de produtos."), {
+    throw Object.assign(new Error("Sessão HTTP ausente para histórico de produtos."), {
       code: "HTTP_SESSION_REQUIRED",
     });
   }
   if (expectedActorId && session.actorId !== expectedActorId) {
-    throw Object.assign(new Error("Sessao trocou de usuario durante o historico."), {
+    throw Object.assign(new Error("Sessão trocou de usuário durante o histórico."), {
       code: "SESSION_ACTOR_CHANGED",
     });
   }
   if (expectedSessionKey && historicoSessionCacheKey(session) !== expectedSessionKey) {
-    throw Object.assign(new Error("Sessao HTTP rotacionou durante o historico."), {
+    throw Object.assign(new Error("Sessão HTTP rotacionou durante o histórico."), {
       code: "SESSION_ROTATED",
     });
   }
   const effectiveGroup = groupId || session.groupId;
   if (session.groupId !== effectiveGroup) {
-    throw Object.assign(new Error("Grupo da sessao diverge do contexto do historico."), {
+    throw Object.assign(new Error("Grupo da sessão diverge do contexto do histórico."), {
       code: "GROUP_CONTEXT_MISMATCH",
     });
   }
   if (!empresaId) {
-    throw Object.assign(new Error("Historico HTTP exige empresa no contexto."), {
+    throw Object.assign(new Error("Histórico HTTP exige empresa no contexto."), {
       code: "EMPRESA_CONTEXT_REQUIRED",
     });
   }
@@ -171,7 +171,7 @@ export async function loadPedidosHistoricoHttp({
     expectedSessionKey,
   });
   if (!clienteId) {
-    throw Object.assign(new Error("Historico HTTP exige clienteId."), {
+    throw Object.assign(new Error("Histórico HTTP exige clienteId."), {
       code: "CLIENTE_ID_REQUIRED",
     });
   }
@@ -306,13 +306,13 @@ export default function HistoricoProdutosCliente({ clienteId }) {
       const epoch = sessionEpochRef.current;
       // Fail-closed: revalida permissão/contexto na execução (enabled sozinho não basta).
       if (!clienteId || !contextoValido || !podeVisualizarHistorico) {
-        throw Object.assign(new Error("Historico bloqueado: contexto ou permissao ausente."), {
+        throw Object.assign(new Error("Histórico bloqueado: contexto ou permissão ausente."), {
           code: "HISTORICO_CONTEXT_DENIED",
         });
       }
       if (httpMode) {
         if (!empresaId) {
-          throw Object.assign(new Error("Historico HTTP exige empresa no contexto."), {
+          throw Object.assign(new Error("Histórico HTTP exige empresa no contexto."), {
             code: "EMPRESA_CONTEXT_REQUIRED",
           });
         }
@@ -327,7 +327,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
           expectedSessionKey: sessionCacheKey,
         });
         if (epoch !== sessionEpochRef.current) {
-          throw Object.assign(new Error("Contexto alterado durante consulta do historico."), {
+          throw Object.assign(new Error("Contexto alterado durante consulta do histórico."), {
             code: "CONTEXT_CHANGED",
           });
         }
@@ -341,7 +341,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
         LEGADO_PEDIDOS_LIMIT,
       );
       if (epoch !== sessionEpochRef.current) {
-        throw Object.assign(new Error("Contexto alterado durante consulta do historico."), {
+        throw Object.assign(new Error("Contexto alterado durante consulta do histórico."), {
           code: "CONTEXT_CHANGED",
         });
       }

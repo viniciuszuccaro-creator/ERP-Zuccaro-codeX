@@ -100,7 +100,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
         data_hora: new Date().toISOString(),
       });
     } catch (error) {
-      console.warn('Falha ao auditar comissao:', error);
+      console.warn('Falha ao auditar comissão:', error);
     }
   };
 
@@ -160,7 +160,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
   const handleAprovar = async (comissao) => {
     if (!contextoValido || !canApproveComissao) {
       await auditComissao('comissao_aprovar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);
-      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissão para aprovar comissao');
+      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissão para aprovar comissão');
       return;
     }
     const aprovador = prompt("Digite seu nome para aprovar:");
@@ -173,7 +173,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
   const handleRecusar = async (comissao) => {
     if (!contextoValido || !canRejectComissao) {
       await auditComissao('comissao_recusar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);
-      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de recusar' : 'Sem permissão para recusar comissao');
+      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de recusar' : 'Sem permissão para recusar comissão');
       return;
     }
     const motivo = prompt("Digite o motivo da recusa:");
@@ -225,7 +225,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
   const imprimirComissaoSeguro = async (comissao) => {
     if (!contextoValido || !canPrintComissao) {
       await auditComissao('comissao_imprimir_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);
-      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissão para imprimir comissao');
+      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissão para imprimir comissão');
       return;
     }
     const empresa = empresas?.find(e => e.id === comissao.empresa_id);
@@ -236,7 +236,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
   const visualizarComissaoSeguro = async (comissao) => {
     if (!contextoValido || !canViewComissao) {
       await auditComissao('comissao_visualizar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);
-      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar comissao');
+      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar comissão');
       return;
     }
     await auditComissao('comissao_visualizada', { comissao_id: comissao?.id, vendedor: comissao?.vendedor });
@@ -304,7 +304,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
       return;
     }
     if (!linhas.length) {
-      sonnerToast.info('Nenhum dado de comissao para exportar');
+      sonnerToast.info('Nenhum dado de comissão para exportar');
       return;
     }
     const headers = ['vendedor', 'total_vendas', 'total_comissao', 'pendentes', 'aprovadas', 'pagas'];

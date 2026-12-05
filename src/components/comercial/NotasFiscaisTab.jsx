@@ -117,7 +117,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
       });
     } catch (error) {
       console.error('Falha ao auditar nota fiscal comercial:', error);
-      throw new Error('Auditoria obrigatoria falhou para nota fiscal.');
+      throw new Error('Auditoria obrigatória falhou para nota fiscal.');
     }
   };
 
