@@ -1,5 +1,7 @@
 ## Endereços fiscais: verificação do adaptador (05/12/2026)
 
+- HD Externo, base `8311bf21`: PostgreSQL descartável, worker `c8d0a03c` adaptado exclusivamente ao clone, com trava `flock`. Após o primeiro commit, o ensaio introduziu divergência na marca e encerrou com a janela aberta. A conciliação recusou a marca; a recuperação fechou a janela e restaurou a ACL sem reaplicar. Após remover a divergência de teste, a retomada criou 1, reexecutou 1 e conciliou 2; a nova execução retornou `ALREADY_RECONCILED`. A consulta de ACL do adaptador também foi conferida separadamente no PostgreSQL do clone (0/2/0 políticas). Próximo: conferir os pontos de entrada do supervisor operacional e consolidar o dossiê com os hashes finais. Nenhuma execução em HML.
+
 - HD Externo, base `63526510`: o adaptador privado `a511113b` conferiu oito arquivos sem conectar ao banco e recusou aplicação sem decisão específica. A consulta de fechamento passou em leitura na HML `1936c057`: zero políticas temporárias do lote e sem SELECT, INSERT ou UPDATE de estado no mapa pelo papel da API. A consulta usa somente as permissões e políticas, sem depender da conciliação dos registros. Node 22 já disponível no host.
 - Próximo: validar a trava e testar o adaptador final de ponta a ponta em clone, incluindo falha entre commits e fechamento mesmo com divergência cadastral. Depois atualizar o dossiê e pedir decisão vinculada aos hashes finais. Escopo: dois endereços fiscais inativos, sem os 117 locais de entrega e sem alteração do cadastro mestre. Nenhuma escrita ou publicação na HML.
 
