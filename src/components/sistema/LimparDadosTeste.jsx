@@ -444,7 +444,7 @@ export default function LimparDadosTeste() {
 
             {executando && (
               <div>
-                <Progress value={progresso} className="h-2" />
+                <Progress value={progresso} className="h-2" aria-label="Progresso — Limpar Dados Teste" />
                 <p className="text-xs text-slate-500 mt-1 text-center">
                   {progresso}% concluído
                 </p>

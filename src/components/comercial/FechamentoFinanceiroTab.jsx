@@ -105,7 +105,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 R$ {valorFaturado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} / R$ {valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </span>
             </div>
-            <Progress value={percentualFaturado} className="h-3" />
+            <Progress value={percentualFaturado} className="h-3" aria-label="Percentual faturado" />
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-600">
                 {etapas.filter(e => e.faturada).length} de {etapas.length} etapa(s) faturada(s)

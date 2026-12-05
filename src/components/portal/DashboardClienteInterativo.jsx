@@ -344,7 +344,7 @@ export default function DashboardClienteInterativo() {
                         </Badge>
                       </div>
 
-                      <Progress value={progress} className="mb-2 h-2" />
+                      <Progress value={progress} className="mb-2 h-2" aria-label="Progresso do indicador" />
 
                       <div className="flex justify-between items-center text-sm">
                         <p className="text-slate-600">{progress}% concluído</p>

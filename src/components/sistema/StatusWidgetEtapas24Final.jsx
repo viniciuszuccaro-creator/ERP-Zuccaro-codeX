@@ -100,7 +100,7 @@ export default function StatusWidgetEtapas24Final() {
               {produtosEtapa2.length}/4
             </Badge>
           </div>
-          <Progress value={(produtosEtapa2.length / 4) * 100} className="h-2" />
+          <Progress value={(produtosEtapa2.length / 4) * 100} className="h-2" aria-label="Progresso da etapa" />
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-1">
               <CheckCircle2 className={`w-4 h-4 ${produtosEtapa2.length >= 4 ? 'text-green-600' : 'text-gray-400'}`} />
@@ -134,7 +134,7 @@ export default function StatusWidgetEtapas24Final() {
                 {perfisFinanceiros.length}/6
               </Badge>
             </div>
-            <Progress value={(perfisFinanceiros.length / 6) * 100} className="h-1.5" />
+            <Progress value={(perfisFinanceiros.length / 6) * 100} className="h-1.5" aria-label="Progresso da etapa (2)" />
           </div>
 
           <div className="space-y-2">
@@ -144,7 +144,7 @@ export default function StatusWidgetEtapas24Final() {
                 {perfisAprovacao.length}/4
               </Badge>
             </div>
-            <Progress value={(perfisAprovacao.length / 4) * 100} className="h-1.5" />
+            <Progress value={(perfisAprovacao.length / 4) * 100} className="h-1.5" aria-label="Progresso da etapa (3)" />
           </div>
 
           <div className="space-y-2">
@@ -154,7 +154,7 @@ export default function StatusWidgetEtapas24Final() {
                 {pedidosEtapa4.length}/2
               </Badge>
             </div>
-            <Progress value={(pedidosEtapa4.length / 2) * 100} className="h-1.5" />
+            <Progress value={(pedidosEtapa4.length / 2) * 100} className="h-1.5" aria-label="Progresso da etapa (4)" />
           </div>
         </div>
 

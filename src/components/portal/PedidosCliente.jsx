@@ -148,7 +148,7 @@ export default function PedidosCliente() {
                     <span className="text-slate-600">Progresso do Pedido</span>
                     <span className="font-medium">{progress}%</span>
                   </div>
-                  <Progress value={progress} className="h-2" />
+                  <Progress value={progress} className="h-2" aria-label="Progresso do pedido" />
                 </div>
 
                 {entrega && (

@@ -125,7 +125,7 @@ function DashboardLogisticaInteligente({ windowMode = false }) {
                 <Clock className="w-6 h-6 text-white" />
               </div>
             </div>
-            <Progress value={analytics.taxaPontualidade} className="mt-4" />
+            <Progress value={analytics.taxaPontualidade} className="mt-4" aria-label="Progresso do indicador logístico" />
           </CardContent>
         </Card>
 
@@ -143,7 +143,7 @@ function DashboardLogisticaInteligente({ windowMode = false }) {
                 <CheckCircle2 className="w-6 h-6 text-white" />
               </div>
             </div>
-            <Progress value={analytics.taxaSucesso} className="mt-4" />
+            <Progress value={analytics.taxaSucesso} className="mt-4" aria-label="Progresso do indicador logístico (2)" />
           </CardContent>
         </Card>
 

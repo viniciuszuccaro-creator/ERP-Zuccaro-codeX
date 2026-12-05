@@ -387,7 +387,7 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
                           <span>Participação</span>
                           <span>{participacao.toFixed(1)}%</span>
                         </div>
-                        <Progress value={participacao} className="h-2" />
+                        <Progress value={participacao} className="h-2" aria-label="Progresso do canal de origem" />
                       </div>
                     </div>
                   );
@@ -470,7 +470,7 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
                       <div className="flex-1">
                         <p className="font-semibold text-sm">{metrica.nome}</p>
                         <div className="flex items-center gap-2 mt-1">
-                          <Progress value={metrica.taxaConversao} className="flex-1 h-2" />
+                          <Progress value={metrica.taxaConversao} className="flex-1 h-2" aria-label="Progresso do canal de origem (2)" />
                           <span className="text-sm font-bold text-green-600">
                             {metrica.taxaConversao.toFixed(0)}%
                           </span>

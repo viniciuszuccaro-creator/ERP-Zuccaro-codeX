@@ -397,7 +397,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
 
           {processando && (
             <div className="space-y-2">
-              <Progress value={60} className="h-2" />
+              <Progress value={60} className="h-2" aria-label="Progresso da importação de NF-e" />
               <p className="text-xs text-slate-600 text-center">
                 IA analisando XML e identificando produtos...
               </p>

@@ -131,7 +131,7 @@ export default function IALeadsPriorizacao({ oportunidades = [] }) {
                         </div>
                         <p className="text-xs text-slate-600">{lead.cliente_nome}</p>
                         <div className="flex items-center gap-2 mt-2">
-                          <Progress value={lead.score} className="h-1 flex-1" />
+                          <Progress value={lead.score} className="h-1 flex-1" aria-label="Progresso — IALeads Priorizacao" />
                           <span className="text-xs font-semibold text-slate-700">
                             {lead.score}%
                           </span>

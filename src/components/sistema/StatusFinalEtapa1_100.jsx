@@ -123,7 +123,7 @@ export default function StatusFinalEtapa1_100() {
             <span className="text-sm font-semibold text-slate-700">Progresso Geral</span>
             <span className="text-2xl font-bold text-green-600">{progresso}%</span>
           </div>
-          <Progress value={progresso} className="h-3 bg-green-200" />
+          <Progress value={progresso} className="h-3 bg-green-200" aria-label="Progresso — Status Final Etapa1 100" />
         </div>
 
         {/* Itens Validados */}

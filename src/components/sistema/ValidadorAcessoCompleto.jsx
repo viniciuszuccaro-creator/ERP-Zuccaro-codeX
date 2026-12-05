@@ -259,7 +259,7 @@ export default function ValidadorAcessoCompleto() {
                 </Badge>
               </div>
 
-              <Progress value={resultado.seguranca.scoreGeral} className="h-3 mb-2" />
+              <Progress value={resultado.seguranca.scoreGeral} className="h-3 mb-2" aria-label="Progresso — Validador Acesso Completo" />
               <p className="text-center text-sm text-slate-600">
                 {resultado.seguranca.scoreGeral >= 90 ? '🏆 Sistema altamente seguro!' :
                  resultado.seguranca.scoreGeral >= 75 ? '✅ Boa configuração de segurança' :

@@ -114,7 +114,7 @@ export default function DashboardEstabilizacao() {
               </div>
               <Shield className="w-10 h-10 text-blue-200" />
             </div>
-            <Progress value={healthScore} className="mt-2 h-2 bg-blue-400" />
+            <Progress value={healthScore} className="mt-2 h-2 bg-blue-400" aria-label="Progresso da estabilização" />
           </CardContent>
         </Card>
 
@@ -206,8 +206,7 @@ export default function DashboardEstabilizacao() {
                   </p>
                   <Progress 
                     value={Math.min(100, (1000 - stats.tempoMedioResposta) / 10)} 
-                    className="mt-2 h-2"
-                  />
+                    className="mt-2 h-2" aria-label="Progresso da estabilização (2)" />
                   <p className="text-xs text-slate-500 mt-2">
                     {stats.tempoMedioResposta < 100 ? '✅ Excelente' :
                      stats.tempoMedioResposta < 500 ? '⚠️ Bom' :
@@ -226,8 +225,7 @@ export default function DashboardEstabilizacao() {
                     value={stats.acoesExecutadas > 0
                       ? ((stats.acoesExecutadas - stats.errosUI) / stats.acoesExecutadas) * 100
                       : 100}
-                    className="mt-2 h-2"
-                  />
+                    className="mt-2 h-2" aria-label="Progresso da estabilização (3)" />
                   <p className="text-xs text-slate-500 mt-2">
                     {stats.errosUI === 0 ? '✅ Perfeito' : '⚠️ Com erros'}
                   </p>
@@ -238,7 +236,7 @@ export default function DashboardEstabilizacao() {
                   <p className="text-3xl font-bold text-purple-600">
                     {stats.elementosInterativos}
                   </p>
-                  <Progress value={100} className="mt-2 h-2" />
+                  <Progress value={100} className="mt-2 h-2" aria-label="Progresso da estabilização (4)" />
                   <p className="text-xs text-slate-500 mt-2">
                     ✅ Monitorados ativamente
                   </p>

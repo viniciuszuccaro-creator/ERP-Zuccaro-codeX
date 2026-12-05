@@ -137,7 +137,7 @@ export default function WidgetCanaisOrigem({ empresaId }) {
                   <BadgeOrigemPedido origemPedido={canal.origem} showLock={false} />
                   <span className="text-xs text-slate-600">{canal.count} pedidos</span>
                 </div>
-                <Progress value={canal.percentual} className="h-1.5" />
+                <Progress value={canal.percentual} className="h-1.5" aria-label="Progresso — Widget Canais Origem" />
               </div>
               <span className="text-xs font-semibold text-slate-700 w-10 text-right">
                 {canal.percentual.toFixed(0)}%

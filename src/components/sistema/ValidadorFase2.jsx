@@ -155,7 +155,7 @@ export default function ValidadorFase2() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Progress value={validacao.score} className="h-3" />
+          <Progress value={validacao.score} className="h-3" aria-label="Progresso — Validador Fase2" />
           
           <div className="grid grid-cols-3 gap-4">
             <div className="bg-white rounded-lg p-4 border-2 border-blue-200">

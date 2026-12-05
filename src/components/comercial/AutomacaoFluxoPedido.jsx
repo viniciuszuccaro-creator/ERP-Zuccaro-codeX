@@ -441,7 +441,7 @@ export default function AutomacaoFluxoPedido({
               <span className="text-slate-600">Progresso do Fluxo</span>
               <span className="font-bold text-blue-600">{progresso}%</span>
             </div>
-            <Progress value={progresso} className="h-2" />
+            <Progress value={progresso} className="h-2" aria-label="Progresso da automação do pedido" />
           </div>
         </CardContent>
       </Card>

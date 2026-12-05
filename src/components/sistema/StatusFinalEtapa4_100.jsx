@@ -84,7 +84,7 @@ export default function StatusFinalEtapa4_100() {
               <span className="text-lg font-semibold text-slate-700">Progresso Geral da Etapa 4</span>
               <span className="text-4xl font-bold text-green-600">100%</span>
             </div>
-            <Progress value={100} className="h-4 bg-green-200" />
+            <Progress value={100} className="h-4 bg-green-200" aria-label="Progresso da etapa 4" />
             <p className="text-sm text-green-600 font-semibold mt-2 flex items-center gap-2">
               <CheckCircle className="w-4 h-4" />
               Sistema financeiro 100% centralizado e rastreável!
@@ -113,7 +113,7 @@ export default function StatusFinalEtapa4_100() {
                         <p className="text-xs text-slate-600">{item.descricao}</p>
                       </div>
                     </div>
-                    <Progress value={item.progresso} className="h-2 mb-3" />
+                    <Progress value={item.progresso} className="h-2 mb-3" aria-label="Progresso da etapa 4 (2)" />
                     <div className="flex flex-wrap gap-1">
                       {item.componentes.map((comp, i) => (
                         <Badge key={i} variant="outline" className="text-xs bg-white">

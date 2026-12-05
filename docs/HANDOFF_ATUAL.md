@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 90 (Progress aria-label contextual)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Progress bars com nome acessível específico (wizard pedido, crédito, SLA, estoque, portal).
+- **Roteiro HML curto:** Wizard pedido progresso; Limite crédito; Monitor SLA; Portal pedidos; Estoque disponível.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 89 (Table aria-label lote restante)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

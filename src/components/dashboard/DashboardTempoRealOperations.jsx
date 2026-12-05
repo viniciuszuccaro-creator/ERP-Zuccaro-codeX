@@ -170,9 +170,9 @@ export default function DashboardTempoRealOperations({ kpis, pedidosRecentes, en
           <CardTitle className="text-base">Operações em Andamento</CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-4">
-          <ProgressRow label="Produção" color="purple" percentual={percentualProducao} detail={`${kpis.producao.opsEmAndamento} OPs em andamento`} />
+          <ProgressRow label="Produção" color="purple" percentual={percentualProducao} detail={`${kpis.producao.opsEmAndamento} OPs em andamento`} aria-label="Progresso — Dashboard Tempo Real Operations" />
           {kpis.expedicao.entregasHoje > 0 && (
-            <ProgressRow label="Entregas Hoje" color="orange" percentual={percentualEntregas} detail={`${kpis.expedicao.realizadas} de ${kpis.expedicao.entregasHoje} concluídas`} />
+            <ProgressRow label="Entregas Hoje" color="orange" percentual={percentualEntregas} detail={`${kpis.expedicao.realizadas} de ${kpis.expedicao.entregasHoje} concluídas`} aria-label="Progresso — Dashboard Tempo Real Operations (2)" />
           )}
         </CardContent>
       </Card>

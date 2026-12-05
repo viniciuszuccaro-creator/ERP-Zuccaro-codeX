@@ -205,7 +205,7 @@ export default function MinhasOportunidades() {
                     <span className="text-slate-600">Etapa: {oportunidade.etapa}</span>
                     <span className="font-medium">{progress}%</span>
                   </div>
-                  <Progress value={progress} className="h-2" />
+                  <Progress value={progress} className="h-2" aria-label="Progresso da oportunidade" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">

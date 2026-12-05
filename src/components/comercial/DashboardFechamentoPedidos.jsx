@@ -352,7 +352,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                 <p className="text-xs text-slate-600">{metrica.label}</p>
                 {metrica.total != null && metrica.percentual != null && (
                   <div className="mt-2">
-                    <Progress value={metrica.percentual} className="h-1" />
+                    <Progress value={metrica.percentual} className="h-1" aria-label="Progresso da métrica de fechamento" />
                     <p className="text-xs text-slate-500 mt-1">
                       {metrica.percentual.toFixed(0)}% de {metrica.total}
                     </p>

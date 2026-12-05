@@ -1180,7 +1180,7 @@ Forneça recomendações práticas de segurança.`,
                   </div>
                   <UserCheck className="w-8 h-8 text-purple-200" />
                 </div>
-                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-purple-400" />
+                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-purple-400" aria-label="Progresso do indicador de acessos" />
               </CardContent>
             </Card>
 
@@ -1223,7 +1223,7 @@ Forneça recomendações práticas de segurança.`,
                   </div>
                   <ShieldCheck className="w-8 h-8 text-indigo-200" />
                 </div>
-                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-indigo-400" />
+                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-indigo-400" aria-label="Progresso do indicador de acessos (2)" />
               </CardContent>
             </Card>
           </div>
@@ -2261,7 +2261,7 @@ Forneça recomendações práticas de segurança.`,
                       <span className="text-sm">Cobertura de Perfis</span>
                       <span className="font-semibold">{estatisticas.cobertura}%</span>
                     </div>
-                    <Progress value={estatisticas.cobertura} className="h-2" />
+                    <Progress value={estatisticas.cobertura} className="h-2" aria-label="Progresso do indicador de acessos (3)" />
                     
                     <div className="flex items-center justify-between pt-2">
                       <span className="text-sm">Conflitos SoD Detectados</span>

@@ -313,7 +313,7 @@ Retorne apenas os índices (0, 1, 2...) dos produtos que DEVEM ir para produçã
               <p className="font-semibold text-blue-900">Convertendo produtos...</p>
               <span className="text-sm text-blue-700">{progresso}%</span>
             </div>
-            <Progress value={progresso} className="h-2" />
+            <Progress value={progresso} className="h-2" aria-label="Progresso da conversão em massa" />
           </CardContent>
         </Card>
       )}

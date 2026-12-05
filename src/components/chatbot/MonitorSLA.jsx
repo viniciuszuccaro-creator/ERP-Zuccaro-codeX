@@ -155,7 +155,7 @@ export default function MonitorSLA() {
                   <span className="text-sm text-slate-600">Tempo Médio</span>
                   <span className="text-2xl font-bold text-blue-600">{metricas.tfrMedio}min</span>
                 </div>
-                <Progress value={(Number(metricas.tfrMedio) / metasSLA.tempo_primeira_resposta_minutos) * 100} className="h-2" />
+                <Progress value={(Number(metricas.tfrMedio) / metasSLA.tempo_primeira_resposta_minutos) * 100} className="h-2" aria-label="Progresso da meta de SLA" />
                 <p className="text-xs text-slate-500 mt-1">Meta: {metasSLA.tempo_primeira_resposta_minutos} minutos</p>
               </div>
 
@@ -198,7 +198,7 @@ export default function MonitorSLA() {
                   <span className="text-sm text-slate-600">Tempo Médio</span>
                   <span className="text-2xl font-bold text-purple-600">{metricas.trMedio}min</span>
                 </div>
-                <Progress value={(Number(metricas.trMedio) / metasSLA.tempo_resolucao_minutos) * 100} className="h-2" />
+                <Progress value={(Number(metricas.trMedio) / metasSLA.tempo_resolucao_minutos) * 100} className="h-2" aria-label="Progresso da meta de SLA (2)" />
                 <p className="text-xs text-slate-500 mt-1">Meta: {metasSLA.tempo_resolucao_minutos} minutos</p>
               </div>
 

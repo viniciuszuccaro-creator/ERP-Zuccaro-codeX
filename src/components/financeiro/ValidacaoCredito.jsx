@@ -168,8 +168,7 @@ export default function ValidacaoCredito({ clienteId, valorPedido, pedidoId }) {
                 percentualUtilizado > 100 ? "[&>div]:bg-red-600" :
                 percentualUtilizado > 90 ? "[&>div]:bg-orange-600" :
                 "[&>div]:bg-green-600"
-              }`}
-            />
+              }`} aria-label="Percentual de crédito utilizado" />
           </div>
         )}
 

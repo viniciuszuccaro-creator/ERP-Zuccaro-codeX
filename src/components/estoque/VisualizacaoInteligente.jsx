@@ -105,8 +105,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             </div>
             <Progress 
               value={percentualDisponivel} 
-              className={`h-2 ${critico ? 'bg-red-200' : 'bg-slate-200'}`}
-            />
+              className={`h-2 ${critico ? 'bg-red-200' : 'bg-slate-200'}`} aria-label="Percentual de estoque disponível" />
           </div>
 
           {critico && (
