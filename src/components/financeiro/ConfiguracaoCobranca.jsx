@@ -183,8 +183,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>URL da API</Label>
-                      <Input
+                      <Label htmlFor="configuracaocobran-url-da-api">URL da API</Label>
+                      <Input id="configuracaocobran-url-da-api"
                         value={config.api_url}
                         onChange={(e) => setConfig({ ...config, api_url: e.target.value })}
                         placeholder="https://api.asaas.com/v3"
@@ -192,8 +192,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                       />
                     </div>
                     <div>
-                      <Label>API Key</Label>
-                      <Input
+                      <Label htmlFor="configuracaocobran-api-key">API Key</Label>
+                      <Input id="configuracaocobran-api-key"
                         type="password"
                         value={config.api_key}
                         onChange={(e) => setConfig({ ...config, api_key: e.target.value })}
@@ -204,8 +204,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   </div>
 
                   <div>
-                    <Label>ID da Conta no Provedor</Label>
-                    <Input
+                    <Label htmlFor="configuracaocobran-id-da-conta-no-provedor">ID da Conta no Provedor</Label>
+                    <Input id="configuracaocobran-id-da-conta-no-provedor"
                       value={config.conta_id}
                       onChange={(e) => setConfig({ ...config, conta_id: e.target.value })}
                       placeholder="acc_xxx…"
@@ -255,8 +255,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
             <CardContent className="p-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Dias até Vencimento</Label>
-                  <Input
+                  <Label htmlFor="configuracaocobran-dias-ate-vencimento">Dias até Vencimento</Label>
+                  <Input id="configuracaocobran-dias-ate-vencimento"
                     type="number"
                     value={config.dias_vencimento_padrao}
                     onChange={(e) => setConfig({ ...config, dias_vencimento_padrao: parseInt(e.target.value) })}
@@ -264,8 +264,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   />
                 </div>
                 <div>
-                  <Label>Multa após Vencimento (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaocobran-multa-apos-vencimento">Multa após Vencimento (%)</Label>
+                  <Input id="configuracaocobran-multa-apos-vencimento"
                     type="number"
                     step="0.01"
                     value={config.multa_pos_vencimento_percent}
@@ -274,8 +274,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   />
                 </div>
                 <div>
-                  <Label>Juros ao Dia (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaocobran-juros-ao-dia">Juros ao Dia (%)</Label>
+                  <Input id="configuracaocobran-juros-ao-dia"
                     type="number"
                     step="0.001"
                     value={config.juros_ao_dia_percent}
@@ -284,8 +284,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   />
                 </div>
                 <div>
-                  <Label>Desconto Antecipação (%)</Label>
-                  <Input
+                  <Label htmlFor="configuracaocobran-desconto-antecipacao">Desconto Antecipação (%)</Label>
+                  <Input id="configuracaocobran-desconto-antecipacao"
                     type="number"
                     step="0.01"
                     value={config.desconto_antecipacao_percent}
@@ -324,8 +324,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     </Select>
                   </div>
                   <div>
-                    <Label>Chave PIX</Label>
-                    <Input
+                    <Label htmlFor="configuracaocobran-chave-pix">Chave PIX</Label>
+                    <Input id="configuracaocobran-chave-pix"
                       value={config.pix_chave}
                       onChange={(e) => setConfig({ ...config, pix_chave: e.target.value })}
                       placeholder="00.000.000/0001-00"
@@ -344,8 +344,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Mensagem Boleto</Label>
-                <Textarea
+                <Label htmlFor="configuracaocobran-mensagem-boleto">Mensagem Boleto</Label>
+                <Textarea id="configuracaocobran-mensagem-boleto"
                   value={config.mensagem_padrao_boleto}
                   onChange={(e) => setConfig({ ...config, mensagem_padrao_boleto: e.target.value })}
                   rows={2}
@@ -353,8 +353,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 />
               </div>
               <div>
-                <Label>Mensagem PIX</Label>
-                <Textarea
+                <Label htmlFor="configuracaocobran-mensagem-pix">Mensagem PIX</Label>
+                <Textarea id="configuracaocobran-mensagem-pix"
                   value={config.mensagem_padrao_pix}
                   onChange={(e) => setConfig({ ...config, mensagem_padrao_pix: e.target.value })}
                   rows={2}

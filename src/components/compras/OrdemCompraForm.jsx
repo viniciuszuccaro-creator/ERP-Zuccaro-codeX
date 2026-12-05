@@ -162,8 +162,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Número OC</Label>
-              <Input
+              <Label htmlFor="ordemcompra-numero-oc">Número OC</Label>
+              <Input id="ordemcompra-numero-oc"
                 {...register('numero_oc')}
                 placeholder="Gerado ao salvar"
                 disabled={!ordemCompra?.numero_oc}
@@ -206,8 +206,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Data Solicitação *</Label>
-              <Input
+              <Label htmlFor="ordemcompra-data-solicitacao">Data Solicitação *</Label>
+              <Input id="ordemcompra-data-solicitacao"
                 type="date"
                 {...register('data_solicitacao')}
                 data-permission="Compras.OrdemCompra.criar"
@@ -218,8 +218,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Entrega Prevista</Label>
-              <Input
+              <Label htmlFor="ordemcompra-entrega-prevista">Entrega Prevista</Label>
+              <Input id="ordemcompra-entrega-prevista"
                 type="date"
                 {...register('data_entrega_prevista')}
                 data-permission="Compras.OrdemCompra.criar"
@@ -229,8 +229,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Prazo Entrega (dias)</Label>
-              <Input
+              <Label htmlFor="ordemcompra-prazo-entrega-dias">Prazo Entrega (dias)</Label>
+              <Input id="ordemcompra-prazo-entrega-dias"
                 type="number"
                 {...register('prazo_entrega_acordado', { valueAsNumber: true })}
                 data-permission="Compras.OrdemCompra.criar"
@@ -265,8 +265,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="ordemcompra-observacoes">Observações</Label>
+              <Textarea id="ordemcompra-observacoes"
                 {...register('observacoes')}
                 rows={2}
                 data-permission="Compras.OrdemCompra.criar"
@@ -310,8 +310,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Qtd</Label>
-              <Input
+              <Label htmlFor="ordemcompra-qtd" className="text-xs">Qtd</Label>
+              <Input id="ordemcompra-qtd"
                 type="number"
                 step="0.01"
                 value={novoItem.quantidade_solicitada}
@@ -325,8 +325,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Unidade</Label>
-              <Input
+              <Label htmlFor="ordemcompra-unidade" className="text-xs">Unidade</Label>
+              <Input id="ordemcompra-unidade"
                 value={novoItem.unidade}
                 readOnly
                 className="h-9 text-xs bg-slate-100"
@@ -337,8 +337,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Valor Unit.</Label>
-              <Input
+              <Label htmlFor="ordemcompra-valor-unit" className="text-xs">Valor Unit.</Label>
+              <Input id="ordemcompra-valor-unit"
                 type="number"
                 step="0.01"
                 value={novoItem.valor_unitario}

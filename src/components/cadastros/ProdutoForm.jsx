@@ -495,8 +495,8 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CÃ³digo/SKU</Label>
-              <Input
+              <Label htmlFor="produto-codigo-sku">Código/SKU</Label>
+              <Input id="produto-codigo-sku"
                 value={formData.codigo}
                 onChange={(e) => setFormData(prev => ({...prev, codigo: e.target.value}))}
                 placeholder="SKU-001"
@@ -617,8 +617,8 @@ Caso contrÃ¡rio, sugira:
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>DiÃ¢metro (mm) *</Label>
-                <Input
+                <Label htmlFor="produto-dia-metro-mm">DiÃ¢metro (mm) *</Label>
+                <Input id="produto-dia-metro-mm"
                   type="number"
                   step="0.1"
                   value={formData.bitola_diametro_mm}
@@ -628,8 +628,8 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div>
-                <Label>Peso TeÃ³rico (kg/m) *</Label>
-                <Input
+                <Label htmlFor="produto-peso-tea3rico-kg-m">Peso TeÃ³rico (kg/m) *</Label>
+                <Input id="produto-peso-tea3rico-kg-m"
                   type="number"
                   step="0.001"
                   value={formData.peso_teorico_kg_m}
@@ -654,8 +654,8 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div className="col-span-3">
-                <Label>Comprimento PadrÃ£o da Barra (metros)</Label>
-                <Input
+                <Label htmlFor="produto-comprimento-padra-o-da-barra-metros">Comprimento PadrÃ£o da Barra (metros)</Label>
+                <Input id="produto-comprimento-padra-o-da-barra-metros"
                   type="number"
                   step="0.1"
                   value={formData.comprimento_barra_padrao_m}
@@ -774,8 +774,8 @@ Caso contrÃ¡rio, sugira:
           <div className="grid grid-cols-3 gap-4">
             <ProtectedField module="Estoque" submodule="Produto" tab="Precificacao" field="custo_aquisicao" action="visualizar" asText>
               <div>
-                <Label>Custo AquisiÃ§Ã£o</Label>
-                <Input
+                <Label htmlFor="produto-custo-aquisia-a-o">Custo AquisiÃ§Ã£o</Label>
+                <Input id="produto-custo-aquisia-a-o"
                   type="number"
                   step="0.01"
                   value={formData.custo_aquisicao}
@@ -786,8 +786,8 @@ Caso contrÃ¡rio, sugira:
             </ProtectedField>
 
             <div>
-              <Label>PreÃ§o Venda</Label>
-              <Input
+              <Label htmlFor="produto-prea-o-venda">PreÃ§o Venda</Label>
+              <Input id="produto-prea-o-venda"
                 type="number"
                 step="0.01"
                 value={formData.preco_venda}
@@ -798,8 +798,8 @@ Caso contrÃ¡rio, sugira:
 
             <ProtectedField module="Estoque" submodule="Produto" tab="Precificacao" field="margem_percentual" action="visualizar" asText>
               <div>
-                <Label>Margem (%)</Label>
-                <Input
+                <Label htmlFor="produto-margem">Margem (%)</Label>
+                <Input id="produto-margem"
                   type="number"
                   value={formData.custo_aquisicao > 0 ? (((formData.preco_venda - formData.custo_aquisicao) / formData.custo_aquisicao) * 100).toFixed(2) : 0}
                   disabled
@@ -827,8 +827,8 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Peso LÃ­quido (kg)</Label>
-              <Input
+              <Label htmlFor="produto-peso-la-quido-kg">Peso LÃ­quido (kg)</Label>
+              <Input id="produto-peso-la-quido-kg"
                 type="number"
                 step="0.001"
                 value={formData.peso_liquido_kg}
@@ -839,8 +839,8 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Peso Bruto (kg)</Label>
-              <Input
+              <Label htmlFor="produto-peso-bruto-kg">Peso Bruto (kg)</Label>
+              <Input id="produto-peso-bruto-kg"
                 type="number"
                 step="0.001"
                 value={formData.peso_bruto_kg}
@@ -853,8 +853,8 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <Label>Altura (cm)</Label>
-              <Input
+              <Label htmlFor="produto-altura-cm">Altura (cm)</Label>
+              <Input id="produto-altura-cm"
                 type="number"
                 step="0.1"
                 value={formData.altura_cm}
@@ -864,8 +864,8 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Largura (cm)</Label>
-              <Input
+              <Label htmlFor="produto-largura-cm">Largura (cm)</Label>
+              <Input id="produto-largura-cm"
                 type="number"
                 step="0.1"
                 value={formData.largura_cm}
@@ -875,8 +875,8 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Comprimento (cm)</Label>
-              <Input
+              <Label htmlFor="produto-comprimento-cm">Comprimento (cm)</Label>
+              <Input id="produto-comprimento-cm"
                 type="number"
                 step="0.1"
                 value={formData.comprimento_cm}
@@ -886,8 +886,8 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Volume (mÂ³)</Label>
-              <Input
+              <Label htmlFor="produto-volume-ma3">Volume (mÂ³)</Label>
+              <Input id="produto-volume-ma3"
                 type="number"
                 value={formData.volume_m3?.toFixed(6) || 0}
                 disabled
@@ -919,7 +919,7 @@ Caso contrÃ¡rio, sugira:
         <CardContent className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4 items-end">
             <div>
-              <Label htmlFor="ncm">NCM (CÃ³digo Fiscal)</Label>
+              <Label htmlFor="ncm">NCM (Código Fiscal)</Label>
               <Input
                 id="ncm"
                 value={formData.ncm || ""}

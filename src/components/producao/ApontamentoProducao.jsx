@@ -407,8 +407,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Quantidade Produzida *</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-quantidade-produzida">Quantidade Produzida *</Label>
+              <Input id="apontamentoproduca-quantidade-produzida"
                 type="number"
                 value={formApontamento.quantidade_produzida}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_produzida: parseInt(e.target.value) || 0 })}
@@ -417,8 +417,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Peso Produzido (kg) *</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-peso-produzido-kg">Peso Produzido (kg) *</Label>
+              <Input id="apontamentoproduca-peso-produzido-kg"
                 type="number"
                 step="0.01"
                 value={formApontamento.peso_produzido_kg}
@@ -428,8 +428,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Quantidade Refugada</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-quantidade-refugada">Quantidade Refugada</Label>
+              <Input id="apontamentoproduca-quantidade-refugada"
                 type="number"
                 value={formApontamento.quantidade_refugada}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_refugada: parseInt(e.target.value) || 0 })}
@@ -437,8 +437,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Peso Refugado (kg)</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-peso-refugado-kg">Peso Refugado (kg)</Label>
+              <Input id="apontamentoproduca-peso-refugado-kg"
                 type="number"
                 step="0.01"
                 value={formApontamento.peso_refugado_kg}
@@ -468,16 +468,16 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
               </div>
             )}
             <div>
-              <Label>Tempo em Minutos</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-tempo-em-minutos">Tempo em Minutos</Label>
+              <Input id="apontamentoproduca-tempo-em-minutos"
                 type="number"
                 value={formApontamento.tempo_minutos}
                 onChange={(e) => setFormApontamento({ ...formApontamento, tempo_minutos: parseInt(e.target.value) || 0 })}
               />
             </div>
             <div>
-              <Label>Hora Início</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-hora-inicio">Hora Início</Label>
+              <Input id="apontamentoproduca-hora-inicio"
                 type="time"
                 value={formApontamento.hora_inicio}
                 onChange={(e) => setFormApontamento({ ...formApontamento, hora_inicio: e.target.value })}
@@ -485,8 +485,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Hora Fim</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-hora-fim">Hora Fim</Label>
+              <Input id="apontamentoproduca-hora-fim"
                 type="time"
                 value={formApontamento.hora_fim}
                 onChange={(e) => setFormApontamento({ ...formApontamento, hora_fim: e.target.value })}
@@ -494,8 +494,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="apontamentoproduca-observacoes">Observações</Label>
+              <Textarea id="apontamentoproduca-observacoes"
                 value={formApontamento.observacoes}
                 onChange={(e) => setFormApontamento({ ...formApontamento, observacoes: e.target.value })}
                 rows={3}

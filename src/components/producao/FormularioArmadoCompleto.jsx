@@ -518,16 +518,16 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Identificador Interno</Label>
-                  <Input
+                  <Label htmlFor="ularioarmado-identificador-interno">Identificador Interno</Label>
+                  <Input id="ularioarmado-identificador-interno"
                     value={formData.identificador}
                     disabled // Disable editing of internal ID
                     placeholder={`Ex: ${tipoSelecionado}-01`}
                   />
                 </div>
                 <div>
-                  <Label>Quantidade de Peças *</Label>
-                  <Input
+                  <Label htmlFor="ularioarmado-quantidade-de-pecas">Quantidade de Peças *</Label>
+                  <Input id="ularioarmado-quantidade-de-pecas"
                     type="number"
                     min="1"
                     value={formData.quantidade}
@@ -622,8 +622,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   {formData.usar_costelas && (
                     <div className="grid grid-cols-2 gap-4 p-4 bg-yellow-50 rounded border border-yellow-200">
                       <div>
-                        <Label>Quantidade de Costelas *</Label>
-                        <Input
+                        <Label htmlFor="ularioarmado-quantidade-de-costelas">Quantidade de Costelas *</Label>
+                        <Input id="ularioarmado-quantidade-de-costelas"
                           type="number"
                           min="0"
                           value={formData.quantidade_costelas}
@@ -650,8 +650,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               ) : tipoSelecionado === "Estaca/Broca" ? (
                 <>
                   <div>
-                    <Label>Comprimento (cm) *</Label>
-                    <Input
+                    <Label htmlFor="ularioarmado-comprimento-cm">Comprimento (cm) *</Label>
+                    <Input id="ularioarmado-comprimento-cm"
                       type="number"
                       step="1"
                       value={formData.comprimento}
@@ -676,8 +676,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Quantidade de Ferros</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-quantidade-de-ferros">Quantidade de Ferros</Label>
+                      <Input id="ularioarmado-quantidade-de-ferros"
                         type="number"
                         min="1"
                         value={formData.ferro_principal_quantidade}
@@ -688,8 +688,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <Label>Diâmetro do Estribo (cm)</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-diametro-do-estribo-cm">Diâmetro do Estribo (cm)</Label>
+                      <Input id="ularioarmado-diametro-do-estribo-cm"
                         type="number"
                         step="1"
                         value={formData.estribo_diametro}
@@ -698,8 +698,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Distância entre Estribos (cm)</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
+                      <Input id="ularioarmado-distancia-entre-estribos-cm"
                         type="number"
                         step="1"
                         value={formData.estribo_distancia}
@@ -726,8 +726,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               ) : ( // Default for Coluna, Viga
                 <>
                   <div>
-                    <Label>Comprimento (cm) *</Label>
-                    <Input
+                    <Label htmlFor="ularioarmado-comprimento-cm-2">Comprimento (cm) *</Label>
+                    <Input id="ularioarmado-comprimento-cm-2"
                       type="number"
                       step="1"
                       value={formData.comprimento}
@@ -752,8 +752,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Quantidade de Ferros</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-quantidade-de-ferros-2">Quantidade de Ferros</Label>
+                      <Input id="ularioarmado-quantidade-de-ferros-2"
                         type="number"
                         min="1"
                         value={formData.ferro_principal_quantidade}
@@ -764,8 +764,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <Label>Largura Estribo (cm)</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-largura-estribo-cm">Largura Estribo (cm)</Label>
+                      <Input id="ularioarmado-largura-estribo-cm"
                         type="number"
                         step="1"
                         value={formData.estribo_largura}
@@ -774,8 +774,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Altura Estribo (cm)</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-altura-estribo-cm">Altura Estribo (cm)</Label>
+                      <Input id="ularioarmado-altura-estribo-cm"
                         type="number"
                         step="1"
                         value={formData.estribo_altura}
@@ -784,8 +784,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Distância (cm)</Label>
-                      <Input
+                      <Label htmlFor="ularioarmado-distancia-cm">Distância (cm)</Label>
+                      <Input id="ularioarmado-distancia-cm"
                         type="number"
                         step="1"
                         value={formData.estribo_distancia}

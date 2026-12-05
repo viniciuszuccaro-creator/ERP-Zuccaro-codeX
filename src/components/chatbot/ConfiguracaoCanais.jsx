@@ -345,8 +345,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
       {/* Mensagens Automáticas */}
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <Label>Mensagem de Boas-Vindas</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-de-boas-vindas">Mensagem de Boas-Vindas</Label>
+          <Textarea id="configuracaocanais-mensagem-de-boas-vindas"
             value={formData.mensagem_boas_vindas}
             onChange={(e) => setFormData({ ...formData, mensagem_boas_vindas: e.target.value })}
             placeholder="Olá! 👋 Como posso ajudar?"
@@ -354,8 +354,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           />
         </div>
         <div>
-          <Label>Mensagem Fora de Horário</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-fora-de-horario">Mensagem Fora de Horário</Label>
+          <Textarea id="configuracaocanais-mensagem-fora-de-horario"
             value={formData.mensagem_ausencia}
             onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}
             placeholder="Estamos fora do horário…"
@@ -363,8 +363,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           />
         </div>
         <div>
-          <Label>Mensagem Fila de Espera</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-fila-de-espera">Mensagem Fila de Espera</Label>
+          <Textarea id="configuracaocanais-mensagem-fila-de-espera"
             value={formData.mensagem_fila_espera}
             onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })}
             placeholder="Aguarde um momento…"
@@ -372,8 +372,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           />
         </div>
         <div>
-          <Label>Mensagem de Transferência</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-de-transferencia">Mensagem de Transferência</Label>
+          <Textarea id="configuracaocanais-mensagem-de-transferencia"
             value={formData.mensagem_transferencia}
             onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })}
             placeholder="Transferindo para um atendente…"
@@ -383,8 +383,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
       </div>
 
       <div>
-        <Label>Mensagem de Encerramento</Label>
-        <Textarea
+        <Label htmlFor="configuracaocanais-mensagem-de-encerramento">Mensagem de Encerramento</Label>
+        <Textarea id="configuracaocanais-mensagem-de-encerramento"
           value={formData.mensagem_encerramento}
           onChange={(e) => setFormData({ ...formData, mensagem_encerramento: e.target.value })}
           placeholder="Obrigado pelo contato! 😊"
@@ -394,8 +394,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
 
       {/* Timeout */}
       <div>
-        <Label>Tempo de Timeout (minutos)</Label>
-        <Input
+        <Label htmlFor="configuracaocanais-tempo-de-timeout-minutos">Tempo de Timeout (minutos)</Label>
+        <Input id="configuracaocanais-tempo-de-timeout-minutos"
           type="number"
           value={formData.tempo_timeout_minutos}
           onChange={(e) => setFormData({ ...formData, tempo_timeout_minutos: parseInt(e.target.value) || 30 })}
@@ -565,8 +565,8 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
             />
           </div>
           <div>
-            <Label>Max Tokens</Label>
-            <Input
+            <Label htmlFor="configuracaocanais-max-tokens">Max Tokens</Label>
+            <Input id="configuracaocanais-max-tokens"
               type="number"
               value={iaConfig.max_tokens}
               onChange={(e) => setIaConfig({ ...iaConfig, max_tokens: parseInt(e.target.value) })}
@@ -576,8 +576,8 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
         </div>
 
         <div>
-          <Label>Contexto do Sistema</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-contexto-do-sistema">Contexto do Sistema</Label>
+          <Textarea id="configuracaocanais-contexto-do-sistema"
             value={iaConfig.contexto_sistema}
             onChange={(e) => setIaConfig({ ...iaConfig, contexto_sistema: e.target.value })}
             placeholder="Instruções de comportamento para a IA…"
@@ -663,8 +663,8 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-3 gap-4">
           <div>
-            <Label>Primeira Resposta (min)</Label>
-            <Input
+            <Label htmlFor="configuracaocanais-primeira-resposta-min">Primeira Resposta (min)</Label>
+            <Input id="configuracaocanais-primeira-resposta-min"
               type="number"
               value={slaConfig.tempo_primeira_resposta_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_primeira_resposta_minutos: parseInt(e.target.value) })}
@@ -672,8 +672,8 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
             />
           </div>
           <div>
-            <Label>Resolução (min)</Label>
-            <Input
+            <Label htmlFor="configuracaocanais-resolucao-min">Resolução (min)</Label>
+            <Input id="configuracaocanais-resolucao-min"
               type="number"
               value={slaConfig.tempo_resolucao_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_resolucao_minutos: parseInt(e.target.value) })}
@@ -681,8 +681,8 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
             />
           </div>
           <div>
-            <Label>Espera Fila (min)</Label>
-            <Input
+            <Label htmlFor="configuracaocanais-espera-fila-min">Espera Fila (min)</Label>
+            <Input id="configuracaocanais-espera-fila-min"
               type="number"
               value={slaConfig.tempo_espera_fila_maximo_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_espera_fila_maximo_minutos: parseInt(e.target.value) })}

@@ -144,8 +144,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
       {modo === "novo" && (
         <div className="space-y-4">
           <div>
-            <Label>Apelido do Endereço</Label>
-            <Input
+            <Label htmlFor="seletorenderecoent-apelido-do-endereco">Apelido do Endereço</Label>
+            <Input id="seletorenderecoent-apelido-do-endereco"
               value={novoEndereco.apelido}
               onChange={(e) => setNovoEndereco({ ...novoEndereco, apelido: e.target.value })}
               placeholder="Ex: Obra Centro, Depósito Sul"
@@ -167,8 +167,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
 
           <div className="grid grid-cols-4 gap-4">
             <div className="col-span-3">
-              <Label>Logradouro *</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-logradouro">Logradouro *</Label>
+              <Input id="seletorenderecoent-logradouro"
                 value={novoEndereco.logradouro}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, logradouro: e.target.value })}
                 required
@@ -176,8 +176,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
               />
             </div>
             <div>
-              <Label>Número *</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-numero">Número *</Label>
+              <Input id="seletorenderecoent-numero"
                 value={novoEndereco.numero}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, numero: e.target.value })}
                 required
@@ -188,24 +188,24 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Bairro</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-bairro">Bairro</Label>
+              <Input id="seletorenderecoent-bairro"
                 value={novoEndereco.bairro}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, bairro: e.target.value })}
                 className="mt-2"
               />
             </div>
             <div>
-              <Label>Cidade</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-cidade">Cidade</Label>
+              <Input id="seletorenderecoent-cidade"
                 value={novoEndereco.cidade}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, cidade: e.target.value })}
                 className="mt-2"
               />
             </div>
             <div>
-              <Label>UF</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-uf">UF</Label>
+              <Input id="seletorenderecoent-uf"
                 value={novoEndereco.estado}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, estado: e.target.value })}
                 maxLength={2}
@@ -215,8 +215,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
           </div>
 
           <div>
-            <Label>Complemento / Referência</Label>
-            <Input
+            <Label htmlFor="seletorenderecoent-complemento-referencia">Complemento / Referência</Label>
+            <Input id="seletorenderecoent-complemento-referencia"
               value={novoEndereco.complemento}
               onChange={(e) => setNovoEndereco({ ...novoEndereco, complemento: e.target.value })}
               placeholder="Apto, bloco, próximo a…"
@@ -226,8 +226,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Latitude (GPS)</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-latitude-gps">Latitude (GPS)</Label>
+              <Input id="seletorenderecoent-latitude-gps"
                 type="number"
                 step="0.000001"
                 value={novoEndereco.latitude || ""}
@@ -237,8 +237,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
               />
             </div>
             <div>
-              <Label>Longitude (GPS)</Label>
-              <Input
+              <Label htmlFor="seletorenderecoent-longitude-gps">Longitude (GPS)</Label>
+              <Input id="seletorenderecoent-longitude-gps"
                 type="number"
                 step="0.000001"
                 value={novoEndereco.longitude || ""}
@@ -250,8 +250,8 @@ export default function SeletorEnderecoEntrega({ cliente, onEnderecoSelecionado 
           </div>
 
           <div>
-            <Label>Link Google Maps</Label>
-            <Input
+            <Label htmlFor="seletorenderecoent-link-google-maps">Link Google Maps</Label>
+            <Input id="seletorenderecoent-link-google-maps"
               value={novoEndereco.mapa_url}
               onChange={(e) => setNovoEndereco({ ...novoEndereco, mapa_url: e.target.value })}
               placeholder="https://maps.google.com/…"

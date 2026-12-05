@@ -384,8 +384,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Horário de Execução</Label>
-                  <Input
+                  <Label htmlFor="configuracaobackup-horario-de-execucao">Horário de Execução</Label>
+                  <Input id="configuracaobackup-horario-de-execucao"
                     type="time"
                     value={formData.horario_execucao}
                     onChange={(e) => setFormData({...formData, horario_execucao: e.target.value})}
@@ -417,8 +417,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
                 {formData.frequencia === 'Mensal' && (
                   <div>
-                    <Label>Dia do Mês</Label>
-                    <Input
+                    <Label htmlFor="configuracaobackup-dia-do-mes">Dia do Mês</Label>
+                    <Input id="configuracaobackup-dia-do-mes"
                       type="number"
                       min="1"
                       max="31"
@@ -446,8 +446,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Retenção (dias)</Label>
-                  <Input
+                  <Label htmlFor="configuracaobackup-retencao-dias">Retenção (dias)</Label>
+                  <Input id="configuracaobackup-retencao-dias"
                     type="number"
                     min="7"
                     max="365"
@@ -570,8 +570,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   <p className="text-sm font-semibold text-slate-900">Configuração AWS S3</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Bucket Name</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-bucket-name" className="text-xs">Bucket Name</Label>
+                      <Input id="configuracaobackup-bucket-name"
                         placeholder="my-backups"
                         value={formData.aws_s3_config?.bucket_name || ''}
                         onChange={(e) => setFormData({
@@ -582,8 +582,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Region</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-region" className="text-xs">Region</Label>
+                      <Input id="configuracaobackup-region"
                         placeholder="us-east-1"
                         value={formData.aws_s3_config?.region || ''}
                         onChange={(e) => setFormData({
@@ -594,8 +594,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Access Key ID</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-access-key-id" className="text-xs">Access Key ID</Label>
+                      <Input id="configuracaobackup-access-key-id"
                         type="password"
                         placeholder="AKIA…"
                         value={formData.aws_s3_config?.access_key_id || ''}
@@ -607,8 +607,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Secret Access Key</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-secret-access-key" className="text-xs">Secret Access Key</Label>
+                      <Input id="configuracaobackup-secret-access-key"
                         type="password"
                         placeholder="***"
                         value={formData.aws_s3_config?.secret_access_key || ''}
@@ -706,8 +706,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       </Select>
                     </div>
                     <div>
-                      <Label className="text-xs">Nível (1-9)</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-nivel-1-9" className="text-xs">Nível (1-9)</Label>
+                      <Input id="configuracaobackup-nivel-1-9"
                         type="number"
                         min="1"
                         max="9"
@@ -747,8 +747,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
               {formData.notificar_email && (
                 <div>
-                  <Label>E-mails para Notificação</Label>
-                  <Input
+                  <Label htmlFor="configuracaobackup-e-mails-para-notificacao">E-mails para Notificação</Label>
+                  <Input id="configuracaobackup-e-mails-para-notificacao"
                     placeholder="admin@empresa.com, ti@empresa.com"
                     value={(formData.emails_notificacao || []).join(', ')}
                     onChange={(e) => setFormData({

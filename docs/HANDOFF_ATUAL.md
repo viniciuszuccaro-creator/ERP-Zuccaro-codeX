@@ -1,3 +1,17 @@
+## 05/12/2026 — Handoff PR #601: Recorte 50 (Label htmlFor lote 2)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ~158 Label htmlFor (Produto/Empresa/Armado/Endereços/Fiscal/Chatbot/Cobrança/Banco/Backup/Apontamento/OC).
+- **Roteiro HML curto:** ProdutoForm; Empresa; Armado padrão; Ordem de compra.
+- **Próximo:** restantes Label+htmlFor; suite completa; HML.
+
+## 05/12/2026 — Handoff PR #601: Recorte 49 (Label htmlFor formulários)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ~210 Label htmlFor↔id em formulários prioritários (Cadastros/Comercial/RH/CRM/Portal/Produção Mobile).
+- **Roteiro HML curto:** Cliente PrincipalTab; Representante; Produção Mobile apontamento; Portal configurações.
+- **Próximo:** restantes Label+htmlFor; suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 48 (selects nativos restantes)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

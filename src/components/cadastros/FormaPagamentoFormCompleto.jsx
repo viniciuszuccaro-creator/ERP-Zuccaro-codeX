@@ -193,8 +193,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             />
 
             <div>
-              <Label>Descrição *</Label>
-              <Input
+              <Label htmlFor="apagamento-descricao">Descrição *</Label>
+              <Input id="apagamento-descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({...formData, descricao: e.target.value})}
                 placeholder="Ex: PIX"
@@ -239,8 +239,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Cor (Hex)</Label>
-              <Input
+              <Label htmlFor="apagamento-cor-hex">Cor (Hex)</Label>
+              <Input id="apagamento-cor-hex"
                 value={formData.cor}
                 onChange={(e) => setFormData({...formData, cor: e.target.value})}
                 placeholder="#10b981"
@@ -248,8 +248,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             </div>
 
             <div>
-              <Label>Ordem Exibição</Label>
-              <Input
+              <Label htmlFor="apagamento-ordem-exibicao">Ordem Exibição</Label>
+              <Input id="apagamento-ordem-exibicao"
                 type="number"
                 value={formData.ordem_exibicao}
                 onChange={(e) => setFormData({...formData, ordem_exibicao: parseInt(e.target.value) || 0})}
@@ -330,8 +330,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
           </div>
 
           <div>
-            <Label>Prazo de Compensação (dias)</Label>
-            <Input
+            <Label htmlFor="apagamento-prazo-de-compensacao-dias">Prazo de Compensação (dias)</Label>
+            <Input id="apagamento-prazo-de-compensacao-dias"
               type="number"
               min="0"
               value={formData.prazo_compensacao_dias}
@@ -367,8 +367,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Máximo de Parcelas</Label>
-                  <Input
+                  <Label htmlFor="apagamento-maximo-de-parcelas">Máximo de Parcelas</Label>
+                  <Input id="apagamento-maximo-de-parcelas"
                     type="number"
                     min="2"
                     max="36"
@@ -380,8 +380,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                 {formData.tipo !== 'Cartão Crédito' && (
                   <>
                     <div>
-                      <Label>Intervalo (dias) - Genérico</Label>
-                      <Input
+                      <Label htmlFor="apagamento-intervalo-dias-generico">Intervalo (dias) - Genérico</Label>
+                      <Input id="apagamento-intervalo-dias-generico"
                         type="number"
                         min="7"
                         max="90"
@@ -391,8 +391,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     </div>
 
                     <div>
-                      <Label>Taxa por Parcela (%) - Genérica</Label>
-                      <Input
+                      <Label htmlFor="apagamento-taxa-por-parcela-generica">Taxa por Parcela (%) - Genérica</Label>
+                      <Input id="apagamento-taxa-por-parcela-generica"
                         type="number"
                         step="0.01"
                         min="0"
@@ -447,8 +447,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                               </div>
                               <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                  <Label className="text-xs">Dias até vencimento</Label>
-                                  <Input
+                                  <Label htmlFor="apagamento-dias-ate-vencimento" className="text-xs">Dias até vencimento</Label>
+                                  <Input id="apagamento-dias-ate-vencimento"
                                     type="number"
                                     min="0"
                                     max="365"
@@ -465,8 +465,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                                   </p>
                                 </div>
                                 <div>
-                                  <Label className="text-xs">Taxa desta parcela (%)</Label>
-                                  <Input
+                                  <Label htmlFor="apagamento-taxa-desta-parcela" className="text-xs">Taxa desta parcela (%)</Label>
+                                  <Input id="apagamento-taxa-desta-parcela"
                                     type="number"
                                     step="0.01"
                                     min="0"
@@ -656,8 +656,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="apagamento-observacoes">Observações</Label>
+            <Textarea id="apagamento-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
               placeholder="Observações sobre uso desta forma de pagamento…"

@@ -224,21 +224,21 @@ export default function EmpresaFormCompleto({
             </div>
           )}
           <div>
-            <Label>Razão Social *</Label>
-            <Input value={formData.razao_social} onChange={(e) => setFormData({...formData, razao_social: e.target.value})} />
+            <Label htmlFor="empresa-razao-social">Razão Social *</Label>
+            <Input id="empresa-razao-social" value={formData.razao_social} onChange={(e) => setFormData({...formData, razao_social: e.target.value})} />
           </div>
           <div>
-            <Label>Nome Fantasia</Label>
-            <Input value={formData.nome_fantasia} onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})} />
+            <Label htmlFor="empresa-nome-fantasia">Nome Fantasia</Label>
+            <Input id="empresa-nome-fantasia" value={formData.nome_fantasia} onChange={(e) => setFormData({...formData, nome_fantasia: e.target.value})} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CNPJ *</Label>
-              <Input value={formData.cnpj} onChange={(e) => setFormData({...formData, cnpj: e.target.value})} placeholder="00.000.000/0000-00…" />
+              <Label htmlFor="empresa-cnpj">CNPJ *</Label>
+              <Input id="empresa-cnpj" value={formData.cnpj} onChange={(e) => setFormData({...formData, cnpj: e.target.value})} placeholder="00.000.000/0000-00…" />
             </div>
             <div>
-              <Label>Inscrição Estadual</Label>
-              <Input value={formData.inscricao_estadual} onChange={(e) => setFormData({...formData, inscricao_estadual: e.target.value})} />
+              <Label htmlFor="empresa-inscricao-estadual">Inscrição Estadual</Label>
+              <Input id="empresa-inscricao-estadual" value={formData.inscricao_estadual} onChange={(e) => setFormData({...formData, inscricao_estadual: e.target.value})} />
             </div>
           </div>
           <div>
@@ -293,12 +293,12 @@ export default function EmpresaFormCompleto({
           </label>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Série NF-e</Label>
-              <Input value={formData.configuracao_fiscal?.serie_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, serie_nfe: e.target.value}})} />
+              <Label htmlFor="empresa-serie-nf-e">Série NF-e</Label>
+              <Input id="empresa-serie-nf-e" value={formData.configuracao_fiscal?.serie_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, serie_nfe: e.target.value}})} />
             </div>
             <div>
-              <Label>Próximo Número</Label>
-              <Input type="number" value={formData.configuracao_fiscal?.proximo_numero_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, proximo_numero_nfe: Number(e.target.value)}})} />
+              <Label htmlFor="empresa-proximo-numero">Próximo Número</Label>
+              <Input id="empresa-proximo-numero" type="number" value={formData.configuracao_fiscal?.proximo_numero_nfe} onChange={(e) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, proximo_numero_nfe: Number(e.target.value)}})} />
             </div>
           </div>
           <div>
@@ -328,29 +328,29 @@ export default function EmpresaFormCompleto({
           <BuscaCEP onEnderecoEncontrado={handleCEPFound} />
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Logradouro</Label>
-              <Input value={formData.endereco?.logradouro || ''} onChange={(e) => setFormData({...formData, endereco: {...formData.endereco, logradouro: e.target.value}})} />
+              <Label htmlFor="empresa-logradouro">Logradouro</Label>
+              <Input id="empresa-logradouro" value={formData.endereco?.logradouro || ''} onChange={(e) => setFormData({...formData, endereco: {...formData.endereco, logradouro: e.target.value}})} />
             </div>
             <div>
-              <Label>Número</Label>
-              <Input value={formData.endereco?.numero || ''} onChange={(e) => setFormData({...formData, endereco: {...formData.endereco, numero: e.target.value}})} />
+              <Label htmlFor="empresa-numero">Número</Label>
+              <Input id="empresa-numero" value={formData.endereco?.numero || ''} onChange={(e) => setFormData({...formData, endereco: {...formData.endereco, numero: e.target.value}})} />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <div><Label>Cidade</Label><Input value={formData.endereco?.cidade || ''} disabled /></div>
-            <div><Label>Estado</Label><Input value={formData.endereco?.estado || ''} disabled /></div>
-            <div><Label>CEP</Label><Input value={formData.endereco?.cep || ''} disabled /></div>
+            <div><Label htmlFor="empresa-cidade">Cidade</Label><Input id="empresa-cidade" value={formData.endereco?.cidade || ''} disabled /></div>
+            <div><Label htmlFor="empresa-estado">Estado</Label><Input id="empresa-estado" value={formData.endereco?.estado || ''} disabled /></div>
+            <div><Label htmlFor="empresa-cep">CEP</Label><Input id="empresa-cep" value={formData.endereco?.cep || ''} disabled /></div>
           </div>
         </TabsContent>
 
         <TabsContent value="webhooks" className="space-y-4">
           <div>
-            <Label>Webhook: Pagamento Recebido</Label>
-            <Input value={formData.urls_webhook_padrao?.pagamento_recebido || ''} onChange={(e) => setFormData({...formData, urls_webhook_padrao: {...formData.urls_webhook_padrao, pagamento_recebido: e.target.value}})} placeholder="https://api.seusite.com/webhook/pagamento" />
+            <Label htmlFor="empresa-webhook-pagamento-recebido">Webhook: Pagamento Recebido</Label>
+            <Input id="empresa-webhook-pagamento-recebido" value={formData.urls_webhook_padrao?.pagamento_recebido || ''} onChange={(e) => setFormData({...formData, urls_webhook_padrao: {...formData.urls_webhook_padrao, pagamento_recebido: e.target.value}})} placeholder="https://api.seusite.com/webhook/pagamento" />
           </div>
           <div>
-            <Label>Webhook: NF-e Emitida</Label>
-            <Input value={formData.urls_webhook_padrao?.nfe_emitida || ''} onChange={(e) => setFormData({...formData, urls_webhook_padrao: {...formData.urls_webhook_padrao, nfe_emitida: e.target.value}})} placeholder="https://api.seusite.com/webhook/nfe" />
+            <Label htmlFor="empresa-webhook-nf-e-emitida">Webhook: NF-e Emitida</Label>
+            <Input id="empresa-webhook-nf-e-emitida" value={formData.urls_webhook_padrao?.nfe_emitida || ''} onChange={(e) => setFormData({...formData, urls_webhook_padrao: {...formData.urls_webhook_padrao, nfe_emitida: e.target.value}})} placeholder="https://api.seusite.com/webhook/nfe" />
           </div>
           <Card className="border-slate-200 bg-slate-50">
             <CardContent className="p-3">

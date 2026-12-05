@@ -71,8 +71,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
 
           <div className="grid grid-cols-2 gap-4 items-end">
             <div>
-              <Label>NCM (CÃ³digo Fiscal)</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-ncm-codigo-fiscal">NCM (Código Fiscal)</Label>
+              <Input id="fiscalcontabilsect-ncm-codigo-fiscal"
                 value={formData.ncm || ""}
                 onChange={(e) => setFormData(prev => ({ ...prev, ncm: sanitizeCode(e.target.value, 8) }))}
                 placeholder="00000000"
@@ -103,8 +103,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CEST</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-cest">CEST</Label>
+              <Input id="fiscalcontabilsect-cest"
                 value={formData.cest || ""}
                 onChange={(e) => setFormData(prev => ({ ...prev, cest: sanitizeCode(e.target.value, 10) }))}
                 placeholder="00.000.00"
@@ -115,8 +115,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               />
             </div>
             <div>
-              <Label>CFOP PadrÃ£o Venda</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-cfop-padra-o-venda">CFOP PadrÃ£o Venda</Label>
+              <Input id="fiscalcontabilsect-cfop-padra-o-venda"
                 value={formData.cfop_padrao_venda || ""}
                 onChange={(e) => setFormData(prev => ({ ...prev, cfop_padrao_venda: sanitizeCode(e.target.value, 8) }))}
                 placeholder="5102"
@@ -127,8 +127,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               />
             </div>
             <div>
-              <Label>CFOP PadrÃ£o Compra</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-cfop-padra-o-compra">CFOP PadrÃ£o Compra</Label>
+              <Input id="fiscalcontabilsect-cfop-padra-o-compra"
                 value={formData.cfop_padrao_compra || ""}
                 onChange={(e) => setFormData(prev => ({ ...prev, cfop_padrao_compra: sanitizeCode(e.target.value, 8) }))}
                 placeholder="1102"
@@ -150,8 +150,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
           <h4 className="font-bold text-slate-800 mt-6 mb-3 pt-4 border-t">Detalhes da TributaÃ§Ã£o</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <Label>ICMS CST</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-icms-cst">ICMS CST</Label>
+              <Input id="fiscalcontabilsect-icms-cst"
                 value={formData.tributacao?.icms_cst || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, icms_cst: sanitizeCode(e.target.value, 8) } }))}
                 placeholder="00"
@@ -162,8 +162,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               />
             </div>
             <div>
-              <Label>ICMS AlÃ­quota (%)</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-icms-ala-quota">ICMS AlÃ­quota (%)</Label>
+              <Input id="fiscalcontabilsect-icms-ala-quota"
                 type="number" step="0.01"
                 value={formData.tributacao?.icms_aliquota || 0}
                 onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, icms_aliquota: toNumber(e.target.value, 0) } }))}
@@ -174,8 +174,8 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               />
             </div>
             <div>
-              <Label>PIS CST</Label>
-              <Input
+              <Label htmlFor="fiscalcontabilsect-pis-cst">PIS CST</Label>
+              <Input id="fiscalcontabilsect-pis-cst"
                 value={formData.tributacao?.pis_cst || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, pis_cst: sanitizeCode(e.target.value, 8) } }))}
                 placeholder="01"
@@ -186,24 +186,24 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               />
             </div>
             <div>
-              <Label>PIS AlÃ­quota (%)</Label>
-              <Input type="number" step="0.01" value={formData.tributacao?.pis_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, pis_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-pis-aliquota-produto" data-sensitive />
+              <Label htmlFor="fiscalcontabilsect-pis-ala-quota">PIS AlÃ­quota (%)</Label>
+              <Input id="fiscalcontabilsect-pis-ala-quota" type="number" step="0.01" value={formData.tributacao?.pis_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, pis_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-pis-aliquota-produto" data-sensitive />
             </div>
             <div>
-              <Label>COFINS CST</Label>
-              <Input value={formData.tributacao?.cofins_cst || ''} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, cofins_cst: sanitizeCode(e.target.value, 8) } }))} placeholder="01" disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-cofins-cst-produto" data-sensitive />
+              <Label htmlFor="fiscalcontabilsect-cofins-cst">COFINS CST</Label>
+              <Input id="fiscalcontabilsect-cofins-cst" value={formData.tributacao?.cofins_cst || ''} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, cofins_cst: sanitizeCode(e.target.value, 8) } }))} placeholder="01" disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-cofins-cst-produto" data-sensitive />
             </div>
             <div>
-              <Label>COFINS AlÃ­quota (%)</Label>
-              <Input type="number" step="0.01" value={formData.tributacao?.cofins_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, cofins_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-cofins-aliquota-produto" data-sensitive />
+              <Label htmlFor="fiscalcontabilsect-cofins-ala-quota">COFINS AlÃ­quota (%)</Label>
+              <Input id="fiscalcontabilsect-cofins-ala-quota" type="number" step="0.01" value={formData.tributacao?.cofins_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, cofins_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-cofins-aliquota-produto" data-sensitive />
             </div>
             <div>
-              <Label>IPI CST</Label>
-              <Input value={formData.tributacao?.ipi_cst || ''} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, ipi_cst: sanitizeCode(e.target.value, 8) } }))} placeholder="50" disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-ipi-cst-produto" data-sensitive />
+              <Label htmlFor="fiscalcontabilsect-ipi-cst">IPI CST</Label>
+              <Input id="fiscalcontabilsect-ipi-cst" value={formData.tributacao?.ipi_cst || ''} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, ipi_cst: sanitizeCode(e.target.value, 8) } }))} placeholder="50" disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-ipi-cst-produto" data-sensitive />
             </div>
             <div>
-              <Label>IPI AlÃ­quota (%)</Label>
-              <Input type="number" step="0.01" value={formData.tributacao?.ipi_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, ipi_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-ipi-aliquota-produto" data-sensitive />
+              <Label htmlFor="fiscalcontabilsect-ipi-ala-quota">IPI AlÃ­quota (%)</Label>
+              <Input id="fiscalcontabilsect-ipi-ala-quota" type="number" step="0.01" value={formData.tributacao?.ipi_aliquota || 0} onChange={(e) => setFormData(prev => ({ ...prev, tributacao: { ...prev.tributacao, ipi_aliquota: toNumber(e.target.value, 0) } }))} disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="editar-ipi-aliquota-produto" data-sensitive />
             </div>
           </div>
         </CardContent>

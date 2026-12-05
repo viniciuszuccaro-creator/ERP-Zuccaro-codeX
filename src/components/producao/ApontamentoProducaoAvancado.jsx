@@ -342,8 +342,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </div>
 
             <div className="space-y-2">
-              <Label>Máquina/Equipamento</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-maquina-equipamento">Máquina/Equipamento</Label>
+              <Input id="apontamentoproduca-maquina-equipamento"
                 placeholder="Ex: Torno CNC 01"
                 value={apontamento.maquina_nome}
                 onChange={(e) => setApontamento(prev => ({ ...prev, maquina_nome: e.target.value }))}
@@ -351,8 +351,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </div>
 
             <div className="space-y-2">
-              <Label>Peça/Item</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-peca-item">Peça/Item</Label>
+              <Input id="apontamentoproduca-peca-item"
                 placeholder="Descrição da peça"
                 value={apontamento.peca_descricao}
                 onChange={(e) => setApontamento(prev => ({ ...prev, peca_descricao: e.target.value }))}
@@ -360,8 +360,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </div>
 
             <div className="space-y-2">
-              <Label>Quantidade Produzida</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-quantidade-produzida">Quantidade Produzida</Label>
+              <Input id="apontamentoproduca-quantidade-produzida"
                 type="number"
                 value={apontamento.quantidade_produzida}
                 onChange={(e) => setApontamento(prev => ({ ...prev, quantidade_produzida: Number(e.target.value) }))}
@@ -369,8 +369,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </div>
 
             <div className="space-y-2">
-              <Label>Peso Produzido (kg)</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-peso-produzido-kg">Peso Produzido (kg)</Label>
+              <Input id="apontamentoproduca-peso-produzido-kg"
                 type="number"
                 step="0.01"
                 value={apontamento.peso_produzido_kg}
@@ -387,16 +387,16 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label>Quantidade Refugo</Label>
-                <Input
+                <Label htmlFor="apontamentoproduca-quantidade-refugo">Quantidade Refugo</Label>
+                <Input id="apontamentoproduca-quantidade-refugo"
                   type="number"
                   value={apontamento.quantidade_refugo}
                   onChange={(e) => setApontamento(prev => ({ ...prev, quantidade_refugo: Number(e.target.value) }))}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Peso Refugo (kg)</Label>
-                <Input
+                <Label htmlFor="apontamentoproduca-peso-refugo-kg">Peso Refugo (kg)</Label>
+                <Input id="apontamentoproduca-peso-refugo-kg"
                   type="number"
                   step="0.01"
                   value={apontamento.peso_refugo_kg}
@@ -404,8 +404,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
                 />
               </div>
               <div className="space-y-2">
-                <Label>Motivo do Refugo</Label>
-                <Input
+                <Label htmlFor="apontamentoproduca-motivo-do-refugo">Motivo do Refugo</Label>
+                <Input id="apontamentoproduca-motivo-do-refugo"
                   placeholder="Ex: Medida incorreta"
                   value={apontamento.motivo_refugo}
                   onChange={(e) => setApontamento(prev => ({ ...prev, motivo_refugo: e.target.value }))}
@@ -439,8 +439,8 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
           </div>
 
           <div className="space-y-2">
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="apontamentoproduca-observacoes">Observações</Label>
+            <Textarea id="apontamentoproduca-observacoes"
               placeholder="Informações adicionais sobre o apontamento…"
               value={apontamento.observacoes}
               onChange={(e) => setApontamento(prev => ({ ...prev, observacoes: e.target.value }))}

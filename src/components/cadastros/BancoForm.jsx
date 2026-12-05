@@ -95,8 +95,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Banco *</Label>
-          <Input
+          <Label htmlFor="banco-nome-do-banco">Nome do Banco *</Label>
+          <Input id="banco-nome-do-banco"
             value={formData.nome_banco}
             onChange={(e) => setFormData({...formData, nome_banco: e.target.value})}
             placeholder="Ex: Banco do Brasil"
@@ -108,8 +108,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Código do Banco</Label>
-          <Input
+          <Label htmlFor="banco-codigo-do-banco">Código do Banco</Label>
+          <Input id="banco-codigo-do-banco"
             value={formData.codigo_banco}
             onChange={(e) => setFormData({...formData, codigo_banco: e.target.value})}
             placeholder="001, 033, 237"
@@ -124,8 +124,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Agência *</Label>
-          <Input
+          <Label htmlFor="banco-agencia">Agência *</Label>
+          <Input id="banco-agencia"
             value={formData.agencia}
             onChange={(e) => setFormData({...formData, agencia: e.target.value})}
             placeholder="1234"
@@ -137,8 +137,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Dígito Agência</Label>
-          <Input
+          <Label htmlFor="banco-digito-agencia">Dígito Agência</Label>
+          <Input id="banco-digito-agencia"
             value={formData.agencia_digito}
             onChange={(e) => setFormData({...formData, agencia_digito: e.target.value})}
             placeholder="5"
@@ -167,8 +167,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Conta *</Label>
-          <Input
+          <Label htmlFor="banco-conta">Conta *</Label>
+          <Input id="banco-conta"
             value={formData.conta}
             onChange={(e) => setFormData({...formData, conta: e.target.value})}
             placeholder="12345-6"
@@ -180,8 +180,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Dígito Conta</Label>
-          <Input
+          <Label htmlFor="banco-digito-conta">Dígito Conta</Label>
+          <Input id="banco-digito-conta"
             value={formData.conta_digito}
             onChange={(e) => setFormData({...formData, conta_digito: e.target.value})}
             placeholder="7"
@@ -196,8 +196,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Chave PIX</Label>
-          <Input
+          <Label htmlFor="banco-chave-pix">Chave PIX</Label>
+          <Input id="banco-chave-pix"
             value={formData.chave_pix}
             onChange={(e) => setFormData({...formData, chave_pix: e.target.value})}
             placeholder="00.000.000/0001-00"
@@ -227,8 +227,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Saldo Inicial</Label>
-          <Input
+          <Label htmlFor="banco-saldo-inicial">Saldo Inicial</Label>
+          <Input id="banco-saldo-inicial"
             type="number"
             step="0.01"
             value={formData.saldo_inicial}
@@ -242,8 +242,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Limite Especial</Label>
-          <Input
+          <Label htmlFor="banco-limite-especial">Limite Especial</Label>
+          <Input id="banco-limite-especial"
             type="number"
             step="0.01"
             value={formData.limite_especial}

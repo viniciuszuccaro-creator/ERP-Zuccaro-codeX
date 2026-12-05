@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 50 PR #601: Label htmlFor lote 2 (Produto/Empresa/Armado)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** ~158 vínculos adicionais (Produto, Empresa, Armado, Endereços, FiscalContabil, Chatbot canais, Cobrança, Banco, Backup, Apontamento, OC).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r50.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** demais Label+htmlFor; suite completa quando fila esvaziar; HML.
+
 ## 05/12/2026 — Recorte 49 PR #601: Label htmlFor em formulários prioritários
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
