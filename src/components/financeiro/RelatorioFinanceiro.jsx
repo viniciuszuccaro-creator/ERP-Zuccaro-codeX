@@ -170,9 +170,9 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
               />
             </div>
             <div>
-              <Label>Cliente</Label>
+              <Label htmlFor="relatoriofinance-cliente">Cliente</Label>
               <Select value={filtroCliente} onValueChange={setFiltroCliente}>
-                <SelectTrigger className="mt-2 w-48">
+                <SelectTrigger className="mt-2 w-48" id="relatoriofinance-cliente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

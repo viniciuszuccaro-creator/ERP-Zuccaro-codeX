@@ -100,9 +100,9 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
           ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaowhat-provedor">Provedor *</Label>
               <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.WhatsApp.editar" data-action="selecionar-provedor-whatsapp" data-sensitive>
+                <SelectTrigger data-permission="Sistema.WhatsApp.editar" data-action="selecionar-provedor-whatsapp" data-sensitive id="configuracaowhat-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

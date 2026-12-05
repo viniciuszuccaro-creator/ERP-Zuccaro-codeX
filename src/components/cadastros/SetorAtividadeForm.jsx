@@ -110,9 +110,9 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
       </div>
 
       <div>
-        <Label>Tipo de Operação</Label>
+        <Label htmlFor="setoratividade-tipo-de-operacao">Tipo de Operação</Label>
         <Select value={formData.tipo_operacao} onValueChange={(v) => setFormData({...formData, tipo_operacao: v})}>
-          <SelectTrigger data-action="selecionar-tipo-operacao-setor-atividade">
+          <SelectTrigger data-action="selecionar-tipo-operacao-setor-atividade" id="setoratividade-tipo-de-operacao">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

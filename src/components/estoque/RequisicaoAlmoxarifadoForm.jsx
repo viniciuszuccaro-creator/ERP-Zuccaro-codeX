@@ -107,7 +107,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div className="col-span-2">
-              <Label>Produto *</Label>
+              <Label htmlFor="requisicaoalmoxa-produto">Produto *</Label>
               <Select
                 value={formData.produto_id}
                 onValueChange={handleProdutoChange}
@@ -116,7 +116,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                 <SelectTrigger
                   data-permission="Estoque.Requisicoes.criar"
                   data-action="Estoque.Requisicoes.produto"
-                  data-context-required="group-or-company">
+                  data-context-required="group-or-company" id="requisicaoalmoxa-produto">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -151,7 +151,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Setor Solicitante *</Label>
+              <Label htmlFor="requisicaoalmoxa-setor-solicitante">Setor Solicitante *</Label>
               <Select
                 value={formData.setor_solicitante}
                 onValueChange={(v) => setFormData({ ...formData, setor_solicitante: v })}
@@ -161,7 +161,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                   data-permission="Estoque.Requisicoes.criar"
                   data-action="Estoque.Requisicoes.setorSolicitante"
                   data-context-required="group-or-company"
-                >
+                 id="requisicaoalmoxa-setor-solicitante">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

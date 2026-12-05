@@ -183,9 +183,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardHeader className="bg-blue-50 border-b"><CardTitle className="text-base">Integração com Transportadoras</CardTitle></CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Provedor</Label>
+                <Label htmlFor="configuracaoexpedicao-provedor">Provedor</Label>
                 <Select value={configTransportadora.provider} onValueChange={(v) => updateTransportadora({ provider: v })} disabled={disabled}>
-                  <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="mt-2" id="configuracaoexpedicao-provedor"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Nenhum">Nenhum</SelectItem>
                     <SelectItem value="Melhor Envio">Melhor Envio</SelectItem>
@@ -218,9 +218,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardHeader className="bg-green-50 border-b"><CardTitle className="text-base">Integração WhatsApp</CardTitle></CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Provedor WhatsApp</Label>
+                <Label htmlFor="configuracaoexpedicao-provedor-whatsapp">Provedor WhatsApp</Label>
                 <Select value={configWhatsApp.provider} onValueChange={(v) => updateWhatsApp({ provider: v })} disabled={disabled}>
-                  <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="mt-2" id="configuracaoexpedicao-provedor-whatsapp"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Nenhum">Nenhum</SelectItem>
                     <SelectItem value="Twilio">Twilio</SelectItem>

@@ -78,9 +78,9 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               />
             </div>
             <div>
-              <Label>Tipo de API</Label>
+              <Label htmlFor="apiexterna-tipo-de-api">Tipo de API</Label>
               <Select value={formData.tipo_api} onValueChange={(val) => setFormData({ ...formData, tipo_api: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.ApiExterna.editar" data-action="editar-tipo-api-externa" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.ApiExterna.editar" data-action="editar-tipo-api-externa" data-sensitive id="apiexterna-tipo-de-api">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

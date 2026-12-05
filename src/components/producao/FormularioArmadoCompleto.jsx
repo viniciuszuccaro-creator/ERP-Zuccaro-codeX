@@ -592,12 +592,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   </div>
 
                   <div>
-                    <Label>Bitola Ferros Principais</Label>
+                    <Label htmlFor="formularioarmado-bitola-ferros-principais">Bitola Ferros Principais</Label>
                     <Select
                       value={formData.ferro_principal_bitola}
                       onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="formularioarmado-bitola-ferros-principais"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                           <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -631,12 +631,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                         />
                       </div>
                       <div>
-                        <Label>Bitola das Costelas *</Label>
+                        <Label htmlFor="formularioarmado-bitola-das-costelas">Bitola das Costelas *</Label>
                         <Select
                           value={formData.bitola_costelas}
                           onValueChange={(v) => setFormData({ ...formData, bitola_costelas: v })}
                         >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger id="formularioarmado-bitola-das-costelas"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 6.3 && parseFloat(b) <= 10.0).map(bitola => (
                               <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -661,12 +661,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>Bitola Principal</Label>
+                      <Label htmlFor="formularioarmado-bitola-principal-2">Bitola Principal</Label>
                       <Select
                         value={formData.ferro_principal_bitola}
                         onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-principal-2"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                             <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -708,12 +708,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Bitola Estribos</Label>
+                      <Label htmlFor="formularioarmado-bitola-estribos-2">Bitola Estribos</Label>
                       <Select
                         value={formData.estribo_bitola}
                         onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-estribos-2"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="4.2">4.2mm</SelectItem>
                           <SelectItem value="5.0">5.0mm</SelectItem>
@@ -737,12 +737,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>Bitola Principal</Label>
+                      <Label htmlFor="formularioarmado-bitola-principal">Bitola Principal</Label>
                       <Select
                         value={formData.ferro_principal_bitola}
                         onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-principal"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                             <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -795,12 +795,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   </div>
 
                   <div>
-                    <Label>Bitola Estribos</Label>
+                    <Label htmlFor="formularioarmado-bitola-estribos">Bitola Estribos</Label>
                     <Select
                       value={formData.estribo_bitola}
                       onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="formularioarmado-bitola-estribos"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="4.2">4.2mm</SelectItem>
                         <SelectItem value="5.0">5.0mm</SelectItem>

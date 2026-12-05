@@ -71,9 +71,9 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Tipo de Lançamento</Label>
+              <Label htmlFor="parametroconcili-tipo-de-lancamento">Tipo de Lançamento</Label>
               <Select value={formData.tipo_lancamento} onValueChange={(val) => setFormData({ ...formData, tipo_lancamento: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.ParametroConciliacaoBancaria.editar" data-action="editar-tipo-lancamento-conciliacao" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.ParametroConciliacaoBancaria.editar" data-action="editar-tipo-lancamento-conciliacao" data-sensitive id="parametroconcili-tipo-de-lancamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -114,13 +114,13 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
 
             <TabsContent value="geral" className="space-y-4 mt-4">
               <div>
-                <Label>Empresa *</Label>
+                <Label htmlFor="gatewaypagamento-empresa">Empresa *</Label>
                 <Select
                   value={formData.empresa_id || ''}
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                   required
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione a empresa…" /></SelectTrigger>
+                  <SelectTrigger id="gatewaypagamento-empresa"><SelectValue placeholder="Selecione a empresa…" /></SelectTrigger>
                   <SelectContent>
                     {empresas.map(emp => (
                       <SelectItem key={emp.id} value={emp.id}>
@@ -142,12 +142,12 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   />
                 </div>
                 <div>
-                  <Label>Provedor *</Label>
+                  <Label htmlFor="gatewaypagamento-provedor">Provedor *</Label>
                   <Select
                     value={formData.provedor}
                     onValueChange={(v) => setFormData({ ...formData, provedor: v })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="gatewaypagamento-provedor"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Pagar.me">Pagar.me</SelectItem>
                       <SelectItem value="Stripe">Stripe</SelectItem>
@@ -167,12 +167,12 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Ambiente *</Label>
+                  <Label htmlFor="gatewaypagamento-ambiente">Ambiente *</Label>
                   <Select
                     value={formData.ambiente}
                     onValueChange={(v) => setFormData({ ...formData, ambiente: v })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="gatewaypagamento-ambiente"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Teste">Teste</SelectItem>
                       <SelectItem value="Homologação">Homologação</SelectItem>

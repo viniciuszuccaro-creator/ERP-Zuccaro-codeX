@@ -317,12 +317,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               />
             </div>
             <div>
-              <Label>Tipo de Peça *</Label>
+              <Label htmlFor="itemproducao-tipo-de-peca">Tipo de Peça *</Label>
               <Select
                 value={formData.tipo_peca}
                 onValueChange={(value) => updateField('tipo_peca', value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="itemproducao-tipo-de-peca">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -421,12 +421,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           <CardContent className="p-4">
             <div className="grid grid-cols-4 gap-4">
               <div>
-                <Label>Bitola *</Label>
+                <Label htmlFor="itemproducao-bitola">Bitola *</Label>
                 <Select
                   value={formData.ferro_principal_bitola}
                   onValueChange={(value) => updateField('ferro_principal_bitola', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="itemproducao-bitola">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -516,12 +516,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                       />
                     </div>
                     <div>
-                      <Label>Bitola Reforço</Label>
+                      <Label htmlFor="itemproducao-bitola-reforco">Bitola Reforço</Label>
                       <Select
                         value={formData.reforco_bitola}
                         onValueChange={(value) => updateField('reforco_bitola', value)}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="itemproducao-bitola-reforco">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -564,12 +564,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           <CardContent className="p-4">
             <div className="grid grid-cols-4 gap-4">
               <div>
-                <Label>Bitola Estribo *</Label>
+                <Label htmlFor="itemproducao-bitola-estribo-2">Bitola Estribo *</Label>
                 <Select
                   value={formData.estribo_bitola}
                   onValueChange={(value) => updateField('estribo_bitola', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="itemproducao-bitola-estribo-2">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -663,12 +663,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           <CardContent className="p-4">
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Bitola Estribo *</Label>
+                <Label htmlFor="itemproducao-bitola-estribo">Bitola Estribo *</Label>
                 <Select
                   value={formData.estribo_bitola}
                   onValueChange={(value) => updateField('estribo_bitola', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="itemproducao-bitola-estribo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -716,12 +716,12 @@ export default function ItemProducaoForm({ item, onChange, index }) {
           <CardContent className="p-4">
             <div className="grid grid-cols-4 gap-4">
               <div>
-                <Label>Bitola Malha *</Label>
+                <Label htmlFor="itemproducao-bitola-malha">Bitola Malha *</Label>
                 <Select
                   value={formData.bitola_malha}
                   onValueChange={(value) => updateField('bitola_malha', value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="itemproducao-bitola-malha">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

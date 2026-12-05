@@ -104,9 +104,9 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo de Veículo *</Label>
+          <Label htmlFor="veiculo-tipo-de-veiculo">Tipo de Veículo *</Label>
           <Select value={formData.tipo_veiculo} onValueChange={(v) => setFormData({...formData, tipo_veiculo: v})}>
-            <SelectTrigger>
+            <SelectTrigger id="veiculo-tipo-de-veiculo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

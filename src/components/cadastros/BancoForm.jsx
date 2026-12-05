@@ -151,9 +151,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Tipo de Conta</Label>
+          <Label htmlFor="banco-tipo-de-conta">Tipo de Conta</Label>
           <Select value={formData.tipo_conta} onValueChange={(v) => setFormData({...formData, tipo_conta: v})}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-conta-banco" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-conta-banco" data-sensitive id="banco-tipo-de-conta">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -209,9 +209,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Tipo Chave PIX</Label>
+          <Label htmlFor="banco-tipo-chave-pix">Tipo Chave PIX</Label>
           <Select value={formData.tipo_chave_pix} onValueChange={(v) => setFormData({...formData, tipo_chave_pix: v})}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-chave-pix-banco" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-chave-pix-banco" data-sensitive id="banco-tipo-chave-pix">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

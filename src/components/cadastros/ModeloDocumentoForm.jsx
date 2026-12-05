@@ -61,9 +61,9 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
           />
         </div>
         <div>
-          <Label>Tipo de Documento *</Label>
+          <Label htmlFor="modelodocumento-tipo-de-documento">Tipo de Documento *</Label>
           <Select value={formData.tipo_documento} onValueChange={(v) => setFormData({ ...formData, tipo_documento: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-tipo-de-documento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -78,9 +78,9 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Formato</Label>
+          <Label htmlFor="modelodocumento-formato">Formato</Label>
           <Select value={formData.formato_saida} onValueChange={(v) => setFormData({ ...formData, formato_saida: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-formato">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,9 +91,9 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
           </Select>
         </div>
         <div>
-          <Label>Tamanho Papel</Label>
+          <Label htmlFor="modelodocumento-tamanho-papel">Tamanho Papel</Label>
           <Select value={formData.tamanho_papel} onValueChange={(v) => setFormData({ ...formData, tamanho_papel: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-tamanho-papel">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

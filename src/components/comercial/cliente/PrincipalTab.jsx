@@ -23,12 +23,12 @@ export default function PrincipalTab({
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo de Pessoa *</Label>
+          <Label htmlFor="principal-tipo-de-pessoa">Tipo de Pessoa *</Label>
           <Select
             value={formData.tipo}
             onValueChange={(value) => setFormData((prev) => ({ ...prev, tipo: value }))}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="principal-tipo-de-pessoa"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Pessoa Física">Pessoa Física</SelectItem>
               <SelectItem value="Pessoa Jurídica">Pessoa Jurídica</SelectItem>
@@ -37,12 +37,12 @@ export default function PrincipalTab({
         </div>
 
         <div>
-          <Label>Status *</Label>
+          <Label htmlFor="principal-status">Status *</Label>
           <Select
             value={formData.status}
             onValueChange={(value) => setFormData((prev) => ({ ...prev, status: value }))}
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="principal-status"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Prospect">Prospect</SelectItem>
               <SelectItem value="Ativo">Ativo</SelectItem>
@@ -54,12 +54,12 @@ export default function PrincipalTab({
 
         {(formData.status === "Inativo" || formData.status === "Bloqueado") && (
           <div className="col-span-2">
-            <Label>Motivo da Inativação/Bloqueio *</Label>
+            <Label htmlFor="principal-motivo-da-inativacao-bloqueio">Motivo da Inativação/Bloqueio *</Label>
             <Select
               value={formData.motivo_inatividade}
               onValueChange={(value) => setFormData((prev) => ({ ...prev, motivo_inatividade: value }))}
             >
-              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+              <SelectTrigger id="principal-motivo-da-inativacao-bloqueio"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Preço Alto">Preço Alto</SelectItem>
                 <SelectItem value="Fechou">Empresa Fechou</SelectItem>
@@ -274,7 +274,7 @@ export default function PrincipalTab({
           <Card key={index} className="mb-3 p-4">
             <div className="grid grid-cols-4 gap-3">
               <div>
-                <Label>Tipo</Label>
+                <Label htmlFor="principal-tipo">Tipo</Label>
                 <Select
                   value={contato.tipo}
                   onValueChange={(value) => {
@@ -285,7 +285,7 @@ export default function PrincipalTab({
                     });
                   }}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="principal-tipo"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Telefone">Telefone</SelectItem>
                     <SelectItem value="WhatsApp">WhatsApp</SelectItem>

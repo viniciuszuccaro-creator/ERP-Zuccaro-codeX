@@ -116,9 +116,9 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Origem</Label>
+              <Label htmlFor="oportunidade-origem">Origem</Label>
               <Select value={formData.origem} onValueChange={(v) => setFormData({ ...formData, origem: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="oportunidade-origem">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,9 +142,9 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Etapa do Funil</Label>
+              <Label htmlFor="oportunidade-etapa-do-funil">Etapa do Funil</Label>
               <Select value={formData.etapa} onValueChange={(v) => setFormData({ ...formData, etapa: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="oportunidade-etapa-do-funil">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -180,9 +180,9 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Temperatura</Label>
+              <Label htmlFor="oportunidade-temperatura">Temperatura</Label>
               <Select value={formData.temperatura} onValueChange={(v) => setFormData({ ...formData, temperatura: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="oportunidade-temperatura">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

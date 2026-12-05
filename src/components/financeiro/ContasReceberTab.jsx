@@ -631,9 +631,9 @@ export default function ContasReceberTab({
             </div>
 
             <div>
-              <Label>Forma de Recebimento *</Label>
+              <Label htmlFor="contasreceber-forma-de-recebimento">Forma de Recebimento *</Label>
               <Select value={dadosBaixa.forma_recebimento} onValueChange={(v) => setDadosBaixa({ ...dadosBaixa, forma_recebimento: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="contasreceber-forma-de-recebimento"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {formasPagamento.map(forma => (
                     <SelectItem key={forma.id} value={forma.descricao}>

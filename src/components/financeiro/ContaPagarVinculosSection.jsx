@@ -7,9 +7,9 @@ export default function ContaPagarVinculosSection({ formData, setFormData, orden
   return (
     <div className="space-y-4">
       <div>
-        <Label>Ordem de Compra Vinculada</Label>
+        <Label htmlFor="contapagarvincul-ordem-de-compra-vinculada">Ordem de Compra Vinculada</Label>
         <Select value={formData.ordem_compra_id} onValueChange={(v) => setFormData({ ...formData, ordem_compra_id: v })}>
-          <SelectTrigger>
+          <SelectTrigger id="contapagarvincul-ordem-de-compra-vinculada">
             <SelectValue placeholder="Nenhuma OC vinculada…" />
           </SelectTrigger>
           <SelectContent>
@@ -24,7 +24,7 @@ export default function ContaPagarVinculosSection({ formData, setFormData, orden
       </div>
 
       <div>
-        <Label>Centro de Custo *</Label>
+        <Label htmlFor="contapagarvincul-centro-de-custo">Centro de Custo *</Label>
         <Select
           value={formData.centro_custo_id}
           onValueChange={(v) => {
@@ -32,7 +32,7 @@ export default function ContaPagarVinculosSection({ formData, setFormData, orden
             setFormData({ ...formData, centro_custo_id: v, centro_custo: cc?.nome || "" });
           }}
         >
-          <SelectTrigger>
+          <SelectTrigger id="contapagarvincul-centro-de-custo">
             <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>
@@ -46,9 +46,9 @@ export default function ContaPagarVinculosSection({ formData, setFormData, orden
       </div>
 
       <div>
-        <Label>Plano de Contas *</Label>
+        <Label htmlFor="contapagarvincul-plano-de-contas">Plano de Contas *</Label>
         <Select value={formData.plano_contas_id} onValueChange={(v) => setFormData({ ...formData, plano_contas_id: v })}>
-          <SelectTrigger>
+          <SelectTrigger id="contapagarvincul-plano-de-contas">
             <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>

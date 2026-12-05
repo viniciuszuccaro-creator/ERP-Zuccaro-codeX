@@ -426,12 +426,12 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Bitola (mm)</Label>
+              <Label htmlFor="formulariocorted-bitola-mm">Bitola (mm)</Label>
               <Select
                 value={posicaoAtual.bitola}
                 onValueChange={(v) => setPosicaoAtual({ ...posicaoAtual, bitola: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="formulariocorted-bitola-mm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -455,12 +455,12 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Formato</Label>
+              <Label htmlFor="formulariocorted-formato">Formato</Label>
               <Select
                 value={posicaoAtual.formato}
                 onValueChange={handleFormatoChange}
               >
-                <SelectTrigger>
+                <SelectTrigger id="formulariocorted-formato">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

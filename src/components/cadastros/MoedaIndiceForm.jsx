@@ -131,9 +131,9 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo</Label>
+          <Label htmlFor="moedaindice-tipo">Tipo</Label>
           <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.MoedaIndice.editar" data-action="selecionar-tipo-moeda-indice" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.MoedaIndice.editar" data-action="selecionar-tipo-moeda-indice" data-sensitive id="moedaindice-tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

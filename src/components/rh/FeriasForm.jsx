@@ -62,13 +62,13 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </h3>
 
           <div>
-            <Label>Colaborador *</Label>
+            <Label htmlFor="ferias-colaborador">Colaborador *</Label>
             <Select 
               value={formData.colaborador_id} 
               onValueChange={(v) => setFormData({...formData, colaborador_id: v})}
               required
             >
-              <SelectTrigger>
+              <SelectTrigger id="ferias-colaborador">
                 <SelectValue placeholder="Selecione o colaborador" />
               </SelectTrigger>
               <SelectContent>
@@ -119,12 +119,12 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </div>
 
           <div>
-            <Label>Tipo</Label>
+            <Label htmlFor="ferias-tipo">Tipo</Label>
             <Select 
               value={formData.tipo} 
               onValueChange={(v) => setFormData({...formData, tipo: v})}
             >
-              <SelectTrigger>
+              <SelectTrigger id="ferias-tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

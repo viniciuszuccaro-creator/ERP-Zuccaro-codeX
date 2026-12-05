@@ -104,7 +104,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Ordem de Compra *</Label>
+              <Label htmlFor="recebimento-ordem-de-compra">Ordem de Compra *</Label>
               <Select
                 value={formData.ordem_compra_id}
                 onValueChange={handleOCChange}
@@ -114,7 +114,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                   data-permission="Estoque.Recebimento.criar"
                   data-action="Estoque.Recebimento.ordemCompra"
                   data-context-required="group-or-company"
-                >
+                 id="recebimento-ordem-de-compra">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>

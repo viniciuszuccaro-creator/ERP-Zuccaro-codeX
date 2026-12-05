@@ -257,9 +257,9 @@ export default function EmpresaForm({
       </div>
 
       <div>
-        <Label>Regime Tributario</Label>
+        <Label htmlFor="empresa-regime-tributario">Regime Tributario</Label>
         <Select value={formData.regime_tributario} onValueChange={(v) => setFormData({ ...formData, regime_tributario: v })} disabled={!podeEditarFiscal || saveBlocked || !supportsRegime}>
-          <SelectTrigger data-permission={fiscalPermission} data-action="selecionar-regime-tributario-empresa" data-sensitive>
+          <SelectTrigger data-permission={fiscalPermission} data-action="selecionar-regime-tributario-empresa" data-sensitive id="empresa-regime-tributario">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -294,9 +294,9 @@ export default function EmpresaForm({
           </div>
 
           <div>
-            <Label>Tipo</Label>
+            <Label htmlFor="empresa-tipo">Tipo</Label>
             <Select value={formData.certificado_digital?.tipo || "A1"} onValueChange={(v) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, tipo: v } })} disabled={!podeEditarCertificado || saveBlocked}>
-              <SelectTrigger data-permission={permissaoCertificado} data-action="selecionar-tipo-certificado" data-sensitive>
+              <SelectTrigger data-permission={permissaoCertificado} data-action="selecionar-tipo-certificado" data-sensitive id="empresa-tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

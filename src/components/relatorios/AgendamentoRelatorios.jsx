@@ -177,12 +177,12 @@ export default function AgendamentoRelatorios({ empresaId }) {
           <>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Relatório</Label>
+                <Label htmlFor="agendamentorelatori-relatorio">Relatório</Label>
                 <Select
                   value={agendamento.relatorio}
                   onValueChange={(v) => setAgendamento({...agendamento, relatorio: v})}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="agendamentorelatori-relatorio"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="dre">DRE Mensal</SelectItem>
                     <SelectItem value="inadimplencia">Inadimplência</SelectItem>
@@ -194,12 +194,12 @@ export default function AgendamentoRelatorios({ empresaId }) {
               </div>
 
               <div>
-                <Label>Frequência</Label>
+                <Label htmlFor="agendamentorelatori-frequencia">Frequência</Label>
                 <Select
                   value={agendamento.frequencia}
                   onValueChange={(v) => setAgendamento({...agendamento, frequencia: v})}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="agendamentorelatori-frequencia"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="diario">Diário</SelectItem>
                     <SelectItem value="semanal">Semanal</SelectItem>

@@ -149,9 +149,9 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
           />
         </div>
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="marca-categoria">Categoria</Label>
           <Select value={formData.categoria} onValueChange={(v) => setFormData({...formData, categoria: v})}>
-            <SelectTrigger data-action="selecionar-categoria-marca">
+            <SelectTrigger data-action="selecionar-categoria-marca" id="marca-categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

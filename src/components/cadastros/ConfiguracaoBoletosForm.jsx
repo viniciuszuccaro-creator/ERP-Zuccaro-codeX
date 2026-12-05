@@ -100,9 +100,9 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaobole-provedor">Provedor *</Label>
               <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-provedor-boletos" data-sensitive>
+                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-provedor-boletos" data-sensitive id="configuracaobole-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,9 +116,9 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
             </div>
 
             <div>
-              <Label>Ambiente</Label>
+              <Label htmlFor="configuracaobole-ambiente">Ambiente</Label>
               <Select value={formData.ambiente} onValueChange={(val) => setFormData({ ...formData, ambiente: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-ambiente-boletos" data-sensitive>
+                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-ambiente-boletos" data-sensitive id="configuracaobole-ambiente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

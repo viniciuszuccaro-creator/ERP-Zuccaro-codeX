@@ -602,12 +602,12 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                 />
               </div>
               <div>
-                <Label>Turno</Label>
+                <Label htmlFor="gerarop-turno">Turno</Label>
                 <Select 
                   value={configGlobal.turno} 
                   onValueChange={(value) => setConfigGlobal(prev => ({...prev, turno: value}))}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="gerarop-turno"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Manhã">Manhã</SelectItem>
                     <SelectItem value="Tarde">Tarde</SelectItem>
@@ -617,12 +617,12 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                 </Select>
               </div>
               <div>
-                <Label>Prioridade</Label>
+                <Label htmlFor="gerarop-prioridade">Prioridade</Label>
                 <Select 
                   value={configGlobal.prioridade} 
                   onValueChange={(value) => setConfigGlobal(prev => ({...prev, prioridade: value}))}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="gerarop-prioridade"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Baixa">Baixa</SelectItem>
                     <SelectItem value="Normal">Normal</SelectItem>

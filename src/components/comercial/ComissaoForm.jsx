@@ -75,13 +75,13 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Pedido *</Label>
+              <Label htmlFor="comissao-pedido">Pedido *</Label>
               <Select
                 value={formData.pedido_id}
                 onValueChange={handlePedidoChange}
                 required
               >
-                <SelectTrigger>
+                <SelectTrigger id="comissao-pedido">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>

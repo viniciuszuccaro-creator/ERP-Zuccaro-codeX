@@ -196,12 +196,12 @@ export default function ConfigWhatsApp() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Provedor WhatsApp</Label>
+                <Label htmlFor="configwhatsapp-provedor-whatsapp">Provedor WhatsApp</Label>
                 <Select
                   value={config.exp_notif_provedor}
                   onValueChange={(v) => setConfig({ ...config, exp_notif_provedor: v })}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="configwhatsapp-provedor-whatsapp"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="zenvia">Zenvia</SelectItem>
                     <SelectItem value="twilio">Twilio</SelectItem>

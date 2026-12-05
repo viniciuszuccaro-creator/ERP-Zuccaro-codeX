@@ -51,9 +51,9 @@ export default function DescontosItemPedido({ item, onAtualizarItem }) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label>Tipo de Desconto</Label>
+          <Label htmlFor="descontositemped-tipo-de-desconto">Tipo de Desconto</Label>
           <Select value={tipoDesconto} onValueChange={setTipoDesconto}>
-            <SelectTrigger>
+            <SelectTrigger id="descontositemped-tipo-de-desconto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

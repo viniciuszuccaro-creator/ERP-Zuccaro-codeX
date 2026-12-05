@@ -960,9 +960,9 @@ Caso contrário, sugira:
                 </div>
 
                 <div>
-                  <Label>Tipo de Item</Label>
+                  <Label htmlFor="produtoformv22-tipo-de-item">Tipo de Item</Label>
                   <Select value={formData.tipo_item} onValueChange={(v) => setFormData(prev => ({...prev, tipo_item: v}))}>
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-item-produto" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-item-produto" data-sensitive id="produtoformv22-tipo-de-item">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1081,9 +1081,9 @@ Caso contrário, sugira:
                   </div>
 
                   <div>
-                    <Label>Tipo de Aço</Label>
+                    <Label htmlFor="produtoformv22-tipo-de-aco">Tipo de Aço</Label>
                     <Select value={formData.tipo_aco} onValueChange={(v) => setFormData(prev => ({...prev, tipo_aco: v}))}>
-                      <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-aco-produto" data-sensitive>
+                      <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-aco-produto" data-sensitive id="produtoformv22-tipo-de-aco">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1135,9 +1135,9 @@ Caso contrário, sugira:
           {/* STATUS */}
           <Card className="bg-white/60 backdrop-blur-md border-white/40 shadow-lg">
             <CardContent className="p-4">
-              <Label>Status</Label>
+              <Label htmlFor="produtoformv22-status">Status</Label>
               <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({...prev, status: v}))}>
-                <SelectTrigger data-permission="Cadastros.Produto.alterarStatus" data-action="selecionar-status-produto" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.Produto.alterarStatus" data-action="selecionar-status-produto" data-sensitive id="produtoformv22-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1163,9 +1163,9 @@ Caso contrário, sugira:
               </Alert>
 
               <div>
-                <Label>Unidade Principal (Relatórios) *</Label>
+                <Label htmlFor="produtoformv22-unidade-principal-relatorios">Unidade Principal (Relatórios) *</Label>
                 <Select value={formData.unidade_principal} onValueChange={(v) => setFormData(prev => ({...prev, unidade_principal: v, unidade_medida: v }))}>
-                  <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-unidade-principal-produto" data-sensitive>
+                  <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-unidade-principal-produto" data-sensitive id="produtoformv22-unidade-principal-relatorios">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

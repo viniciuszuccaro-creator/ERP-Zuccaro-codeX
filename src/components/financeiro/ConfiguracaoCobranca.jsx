@@ -158,12 +158,12 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
               </div>
 
               <div>
-                <Label>Provedor *</Label>
+                <Label htmlFor="configuracaocobr-provedor">Provedor *</Label>
                 <Select
                   value={config.provedor_cobranca}
                   onValueChange={(v) => setConfig({ ...config, provedor_cobranca: v })}
                 >
-                  <SelectTrigger className="mt-2">
+                  <SelectTrigger className="mt-2" id="configuracaocobr-provedor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -306,12 +306,12 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
               <CardContent className="p-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Tipo de Chave</Label>
+                    <Label htmlFor="configuracaocobr-tipo-de-chave">Tipo de Chave</Label>
                     <Select
                       value={config.pix_tipo}
                       onValueChange={(v) => setConfig({ ...config, pix_tipo: v })}
                     >
-                      <SelectTrigger className="mt-2">
+                      <SelectTrigger className="mt-2" id="configuracaocobr-tipo-de-chave">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

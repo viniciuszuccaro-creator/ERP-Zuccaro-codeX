@@ -114,13 +114,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       <Label className="cursor-pointer">Usuario piloto</Label>
       </div>
       <div>
-      <Label>Papel no piloto</Label>
+      <Label htmlFor="useraccessformse-papel-no-piloto">Papel no piloto</Label>
       <Select
       value={formData.papel_piloto || ''}
       disabled={controlesDesabilitados || !formData.usuario_piloto}
       onValueChange={(v) => setFormData({ ...formData, papel_piloto: v })}
       >
-      <SelectTrigger className="mt-1" data-action="RBAC.Usuario.papel_piloto">
+      <SelectTrigger className="mt-1" data-action="RBAC.Usuario.papel_piloto" id="useraccessformse-papel-no-piloto">
       <SelectValue placeholder="Selecione o papel" />
       </SelectTrigger>
       <SelectContent>
@@ -143,13 +143,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </CardTitle>
       </CardHeader>
       <CardContent className="p-4">
-      <Label>Perfil de Acesso *</Label>
+      <Label htmlFor="useraccessformse-perfil-de-acesso">Perfil de Acesso *</Label>
       <Select
       value={formData.perfil_acesso_id}
       disabled={controlesDesabilitados}
       onValueChange={(v) => setFormData({ ...formData, perfil_acesso_id: v })}
       >
-      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.perfil" data-sensitive="true">
+      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.perfil" data-sensitive="true" id="useraccessformse-perfil-de-acesso">
       <SelectValue placeholder="Selecionar perfil" />
       </SelectTrigger>
       <SelectContent>
@@ -179,13 +179,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </CardHeader>
       <CardContent className="p-4 space-y-3">
       <div>
-      <Label>Tipo de acesso</Label>
+      <Label htmlFor="useraccessformse-tipo-de-acesso">Tipo de acesso</Label>
       <Select
       value={formData.nivel_acesso_contexto}
       disabled={controlesDesabilitados}
       onValueChange={(v) => setFormData({ ...formData, nivel_acesso_contexto: v })}
       >
-      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.escopoAcesso" data-context-required="group-or-company" data-sensitive="true">
+      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.escopoAcesso" data-context-required="group-or-company" data-sensitive="true" id="useraccessformse-tipo-de-acesso">
       <SelectValue />
       </SelectTrigger>
       <SelectContent>

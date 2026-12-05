@@ -43,9 +43,9 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
         <CardContent className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Origem da Mercadoria</Label>
+              <Label htmlFor="fiscalcontabil-origem-da-mercadoria">Origem da Mercadoria</Label>
               <Select value={formData.origem_mercadoria} onValueChange={(v) => setFormData(prev => ({...prev, origem_mercadoria: sanitizeText(v, 120)}))}>
-                <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-origem-mercadoria-produto" data-sensitive><SelectValue /></SelectTrigger>
+                <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-origem-mercadoria-produto" data-sensitive id="fiscalcontabil-origem-da-mercadoria"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {origensMercadoria.map(variants => (
                     <SelectItem key={variants[0]} value={variants.includes(formData.origem_mercadoria) ? formData.origem_mercadoria : variants[0]}>{variants[0]}</SelectItem>
@@ -57,9 +57,9 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
               </Select>
             </div>
             <div>
-              <Label>Regime TributÃ¡rio do Produto</Label>
+              <Label htmlFor="fiscalcontabil-regime-tributa-rio-do-produto">Regime TributÃ¡rio do Produto</Label>
               <Select value={formData.regime_tributario_produto} onValueChange={(v) => setFormData(prev => ({...prev, regime_tributario_produto: sanitizeText(v, 80)}))}>
-                <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-regime-tributario-produto" data-sensitive><SelectValue /></SelectTrigger>
+                <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-regime-tributario-produto" data-sensitive id="fiscalcontabil-regime-tributa-rio-do-produto"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Simples Nacional">Simples Nacional</SelectItem>
                   <SelectItem value="Lucro Presumido">Lucro Presumido</SelectItem>
@@ -218,9 +218,9 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
         </CardHeader>
         <CardContent className="p-4">
           <div>
-            <Label>Conta ContÃ¡bil</Label>
+            <Label htmlFor="fiscalcontabil-conta-conta-bil">Conta ContÃ¡bil</Label>
             <Select value={formData.conta_contabil_id || ''} onValueChange={(v) => setFormData(prev => ({ ...prev, conta_contabil_id: sanitizeCode(v, 120) }))}>
-              <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-conta-contabil-produto" data-sensitive>
+              <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-conta-contabil-produto" data-sensitive id="fiscalcontabil-conta-conta-bil">
                 <SelectValue placeholder="Selecione a conta contábil…" />
               </SelectTrigger>
               <SelectContent>

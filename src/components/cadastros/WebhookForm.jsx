@@ -70,9 +70,9 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Evento Gatilho *</Label>
+          <Label htmlFor="webhook-evento-gatilho">Evento Gatilho *</Label>
           <Select value={formData.evento_gatilho} onValueChange={(v) => setFormData({ ...formData, evento_gatilho: v })} disabled={!podeSalvar}>
-            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-evento-webhook" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-evento-webhook" data-sensitive id="webhook-evento-gatilho">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -87,9 +87,9 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
           </Select>
         </div>
         <div>
-          <Label>Método HTTP</Label>
+          <Label htmlFor="webhook-metodo-http">Método HTTP</Label>
           <Select value={formData.metodo_http} onValueChange={(v) => setFormData({ ...formData, metodo_http: v })} disabled={!podeSalvar}>
-            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-metodo-webhook" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-metodo-webhook" data-sensitive id="webhook-metodo-http">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

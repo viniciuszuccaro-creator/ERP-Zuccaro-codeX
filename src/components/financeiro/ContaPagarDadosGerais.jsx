@@ -18,7 +18,7 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Fornecedor *</Label>
+          <Label htmlFor="contapagardadosg-fornecedor">Fornecedor *</Label>
           <Select
             value={formData.fornecedor_id}
             onValueChange={(v) => {
@@ -30,7 +30,7 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
               });
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagardadosg-fornecedor">
               <SelectValue placeholder="Selecione o fornecedor…" />
             </SelectTrigger>
             <SelectContent>
@@ -44,12 +44,12 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
         </div>
 
         <div>
-          <Label>Empresa *</Label>
+          <Label htmlFor="contapagardadosg-empresa">Empresa *</Label>
           <Select
             value={formData.empresa_id}
             onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagardadosg-empresa">
               <SelectValue placeholder="Selecione a empresa…" />
             </SelectTrigger>
             <SelectContent>

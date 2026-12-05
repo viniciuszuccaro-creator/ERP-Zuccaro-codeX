@@ -353,9 +353,9 @@ export default function OrdensLiquidacaoPendentes() {
 
               <div className="space-y-4">
                 <div>
-                  <Label>Forma de Pagamento *</Label>
+                  <Label htmlFor="ordensliquidacao-forma-de-pagamento">Forma de Pagamento *</Label>
                   <Select value={formaPagamentoLiquidacao} onValueChange={setFormaPagamentoLiquidacao} disabled={!contextoValido || !podeLiquidar || liquidarOrdemMutation.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+                    <SelectTrigger id="ordensliquidacao-forma-de-pagamento"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Dinheiro">💵 Dinheiro</SelectItem>
                       <SelectItem value="Cartão Crédito">💳 Cartão Crédito</SelectItem>

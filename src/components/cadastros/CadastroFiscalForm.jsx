@@ -69,9 +69,9 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
         action="id-tecnico-cadastro-fiscal"
       />
       <div>
-        <Label>Tipo de Cadastro *</Label>
+        <Label htmlFor="cadastrofiscal-tipo-de-cadastro">Tipo de Cadastro *</Label>
         <Select value={formData.tipo_cadastro} onValueChange={(v) => setFormData({...formData, tipo_cadastro: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.CadastroFiscal.editar" data-action="editar-tipo-cadastro-fiscal" data-sensitive>
+          <SelectTrigger data-permission="Cadastros.CadastroFiscal.editar" data-action="editar-tipo-cadastro-fiscal" data-sensitive id="cadastrofiscal-tipo-de-cadastro">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

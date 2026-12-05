@@ -120,9 +120,9 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
         <div className="space-y-4 flex-1 overflow-auto">
           <div>
-            <Label>Empresa (Opcional)</Label>
+            <Label htmlFor="duplicarmesanter-empresa-opcional">Empresa (Opcional)</Label>
             <Select value={empresaSelecionada} onValueChange={setEmpresaSelecionada}>
-              <SelectTrigger>
+              <SelectTrigger id="duplicarmesanter-empresa-opcional">
                 <SelectValue placeholder="Todas as empresas" />
               </SelectTrigger>
               <SelectContent>

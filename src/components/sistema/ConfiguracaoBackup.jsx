@@ -366,12 +366,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Frequência</Label>
+                  <Label htmlFor="configuracaoback-frequencia">Frequência</Label>
                   <Select
                     value={formData.frequencia}
                     onValueChange={(value) => setFormData({...formData, frequencia: value})}
                   >
-                    <SelectTrigger data-action="Backup.frequencia">
+                    <SelectTrigger data-action="Backup.frequencia" id="configuracaoback-frequencia">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -394,12 +394,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
                 {formData.frequencia === 'Semanal' && (
                   <div>
-                    <Label>Dia da Semana</Label>
+                    <Label htmlFor="configuracaoback-dia-da-semana">Dia da Semana</Label>
                     <Select
                       value={formData.dia_semana}
                       onValueChange={(value) => setFormData({...formData, dia_semana: value})}
                     >
-                      <SelectTrigger data-action="Backup.diaSemana">
+                      <SelectTrigger data-action="Backup.diaSemana" id="configuracaoback-dia-da-semana">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -429,12 +429,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 )}
 
                 <div>
-                  <Label>Tipo de Backup</Label>
+                  <Label htmlFor="configuracaoback-tipo-de-backup">Tipo de Backup</Label>
                   <Select
                     value={formData.tipo_backup_padrao}
                     onValueChange={(value) => setFormData({...formData, tipo_backup_padrao: value})}
                   >
-                    <SelectTrigger data-action="Backup.tipoBackupPadrao">
+                    <SelectTrigger data-action="Backup.tipoBackupPadrao" id="configuracaoback-tipo-de-backup">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -512,12 +512,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label>Provedor</Label>
+                <Label htmlFor="configuracaoback-provedor">Provedor</Label>
                 <Select
                   value={formData.provider_storage}
                   onValueChange={(value) => setFormData({...formData, provider_storage: value})}
                 >
-                  <SelectTrigger data-action="Backup.providerStorage">
+                  <SelectTrigger data-action="Backup.providerStorage" id="configuracaoback-provedor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -689,12 +689,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 {formData.compressao_ativa && (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Algoritmo</Label>
+                      <Label htmlFor="configuracaoback-algoritmo" className="text-xs">Algoritmo</Label>
                       <Select
                         value={formData.algoritmo_compressao}
                         onValueChange={(value) => setFormData({...formData, algoritmo_compressao: value})}
                       >
-                        <SelectTrigger className="text-sm" data-action="Backup.algoritmoCompressao">
+                        <SelectTrigger className="text-sm" data-action="Backup.algoritmoCompressao" id="configuracaoback-algoritmo">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

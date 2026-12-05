@@ -162,9 +162,9 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <Label>Canal de Comunicacao</Label>
+          <Label htmlFor="notificadorautom-canal-de-comunicacao">Canal de Comunicacao</Label>
           <Select value={canal} onValueChange={setCanal}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="notificadorautom-canal-de-comunicacao"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="WhatsApp"><div className="flex items-center gap-2"><MessageCircle className="w-4 h-4 text-green-600" />WhatsApp{whatsappPrincipal && <Badge variant="outline" className="ml-2 text-xs">{whatsappPrincipal}</Badge>}</div></SelectItem>
               <SelectItem value="E-mail"><div className="flex items-center gap-2"><Mail className="w-4 h-4 text-blue-600" />E-mail{emailPrincipal && <Badge variant="outline" className="ml-2 text-xs">{emailPrincipal}</Badge>}</div></SelectItem>

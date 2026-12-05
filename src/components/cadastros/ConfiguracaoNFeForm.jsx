@@ -100,9 +100,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaonfe-provedor">Provedor *</Label>
               <Select value={formData.provedor} disabled={!contextoValido || salvando} onValueChange={(val) => setFormData({ ...formData, provedor: val })}>
-                <SelectTrigger>
+                <SelectTrigger id="configuracaonfe-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -115,9 +115,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
             </div>
 
             <div>
-              <Label>Ambiente</Label>
+              <Label htmlFor="configuracaonfe-ambiente">Ambiente</Label>
               <Select value={formData.ambiente} disabled={!contextoValido || salvando} onValueChange={(val) => setFormData({ ...formData, ambiente: val })}>
-                <SelectTrigger>
+                <SelectTrigger id="configuracaonfe-ambiente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

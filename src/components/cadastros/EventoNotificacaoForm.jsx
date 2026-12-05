@@ -76,9 +76,9 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
               />
             </div>
             <div>
-              <Label>Tipo de Evento</Label>
+              <Label htmlFor="eventonotificaca-tipo-de-evento">Tipo de Evento</Label>
               <Select value={formData.tipo_evento} onValueChange={(val) => setFormData({ ...formData, tipo_evento: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-tipo-evento-notificacao" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-tipo-evento-notificacao" data-sensitive id="eventonotificaca-tipo-de-evento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -121,9 +121,9 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
           </div>
 
           <div>
-            <Label>Prioridade</Label>
+            <Label htmlFor="eventonotificaca-prioridade">Prioridade</Label>
             <Select value={formData.prioridade} onValueChange={(val) => setFormData({ ...formData, prioridade: val })} disabled={!podeSalvar}>
-              <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-prioridade-evento-notificacao" data-sensitive>
+              <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-prioridade-evento-notificacao" data-sensitive id="eventonotificaca-prioridade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

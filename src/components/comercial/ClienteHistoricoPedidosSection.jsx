@@ -642,7 +642,7 @@ export default function ClienteHistoricoPedidosSection({
             </div>
 
             <div>
-              <Label className="text-xs text-slate-600">Período</Label>
+              <Label htmlFor="clientehistorico-periodo" className="text-xs text-slate-600">Período</Label>
               <Select
                 value={periodoFilter}
                 onValueChange={(value) => {
@@ -650,7 +650,7 @@ export default function ClienteHistoricoPedidosSection({
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-periodo">
+                <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-periodo" id="clientehistorico-periodo">
                   <Calendar className="w-3.5 h-3.5 mr-1.5 text-slate-400" />
                   <SelectValue />
                 </SelectTrigger>
@@ -663,7 +663,7 @@ export default function ClienteHistoricoPedidosSection({
             </div>
 
             <div>
-              <Label className="text-xs text-slate-600">Situação</Label>
+              <Label htmlFor="clientehistorico-situacao" className="text-xs text-slate-600">Situação</Label>
               <Select
                 value={statusFilter}
                 onValueChange={(value) => {
@@ -671,7 +671,7 @@ export default function ClienteHistoricoPedidosSection({
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-situacao">
+                <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-situacao" id="clientehistorico-situacao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

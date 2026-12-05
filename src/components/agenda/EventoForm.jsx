@@ -96,9 +96,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="evento-tipo">Tipo</Label>
               <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -114,9 +114,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Prioridade</Label>
+              <Label htmlFor="evento-prioridade">Prioridade</Label>
               <Select value={formData.prioridade} onValueChange={(v) => setFormData({ ...formData, prioridade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-prioridade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -194,12 +194,12 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Pedido Relacionado</Label>
+              <Label htmlFor="evento-pedido-relacionado">Pedido Relacionado</Label>
               <Select
                 value={formData.pedido_id}
                 onValueChange={(v) => setFormData({ ...formData, pedido_id: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="evento-pedido-relacionado">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,9 +250,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="evento-status">Status</Label>
               <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

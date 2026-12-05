@@ -148,12 +148,12 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
         {/* ABA 4: CONFIGURAÇÕES */}
         <TabsContent value="config" className="space-y-4">
           <div>
-            <Label>Origem do Título</Label>
+            <Label htmlFor="contareceber-origem-do-titulo">Origem do Título</Label>
             <Select
               value={formData.origem_tipo}
               onValueChange={(v) => setFormData({...formData, origem_tipo: v})}
             >
-              <SelectTrigger>
+              <SelectTrigger id="contareceber-origem-do-titulo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

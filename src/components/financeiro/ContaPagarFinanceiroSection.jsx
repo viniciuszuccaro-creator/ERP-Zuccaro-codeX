@@ -8,12 +8,12 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="contapagarfinanc-categoria">Categoria</Label>
           <Select
             value={formData.categoria}
             onValueChange={(v) => setFormData({ ...formData, categoria: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagarfinanc-categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -33,7 +33,7 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
         </div>
 
         <div>
-          <Label>Forma de Pagamento</Label>
+          <Label htmlFor="contapagarfinanc-forma-de-pagamento">Forma de Pagamento</Label>
           <Select
             value={formData.forma_pagamento_id || formData.forma_pagamento}
             onValueChange={(formaId) => {
@@ -45,7 +45,7 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
               });
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagarfinanc-forma-de-pagamento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

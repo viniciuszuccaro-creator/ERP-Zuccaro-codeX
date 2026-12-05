@@ -243,12 +243,12 @@ Seja preciso e cite a legislação aplicável.`,
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Regime Tributário *</Label>
+                  <Label htmlFor="tabelafiscal-regime-tributario">Regime Tributário *</Label>
                   <Select
                     value={formData.regime_tributario}
                     onValueChange={(value) => setFormData({ ...formData, regime_tributario: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-regime-tributario">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -260,12 +260,12 @@ Seja preciso e cite a legislação aplicável.`,
                 </div>
 
                 <div>
-                  <Label>Cenário de Operação *</Label>
+                  <Label htmlFor="tabelafiscal-cenario-de-operacao">Cenário de Operação *</Label>
                   <Select
                     value={formData.cenario_operacao}
                     onValueChange={(value) => setFormData({ ...formData, cenario_operacao: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-cenario-de-operacao">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -303,12 +303,12 @@ Seja preciso e cite a legislação aplicável.`,
                 </div>
 
                 <div>
-                  <Label>Destino</Label>
+                  <Label htmlFor="tabelafiscal-destino">Destino</Label>
                   <Select
                     value={formData.destino_operacao}
                     onValueChange={(value) => setFormData({ ...formData, destino_operacao: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-destino">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -321,12 +321,12 @@ Seja preciso e cite a legislação aplicável.`,
               </div>
 
               <div>
-                <Label>Tipo de Cliente</Label>
+                <Label htmlFor="tabelafiscal-tipo-de-cliente">Tipo de Cliente</Label>
                 <Select
                   value={formData.tipo_cliente}
                   onValueChange={(value) => setFormData({ ...formData, tipo_cliente: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tabelafiscal-tipo-de-cliente">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -552,12 +552,12 @@ Seja preciso e cite a legislação aplicável.`,
                     </div>
 
                     <div>
-                      <Label className="text-xs">Origem da Mercadoria</Label>
+                      <Label htmlFor="tabelafiscal-origem-da-mercadoria" className="text-xs">Origem da Mercadoria</Label>
                       <Select
                         value={formData.origem_mercadoria}
                         onValueChange={(value) => setFormData({ ...formData, origem_mercadoria: value })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="tabelafiscal-origem-da-mercadoria">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

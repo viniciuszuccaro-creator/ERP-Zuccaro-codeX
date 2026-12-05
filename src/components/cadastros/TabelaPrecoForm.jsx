@@ -124,9 +124,9 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
       </div>
 
       <div>
-        <Label>Tipo de Tabela *</Label>
+        <Label htmlFor="tabelapreco-tipo-de-tabela">Tipo de Tabela *</Label>
         <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive id="tabelapreco-tipo-de-tabela"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="Padrao">Padrao</SelectItem>
             <SelectItem value="Atacado">Atacado</SelectItem>

@@ -9,12 +9,12 @@ export default function GeralTab({ formData, setFormData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Tipo *</Label>
+          <Label htmlFor="geral-tipo">Tipo *</Label>
           <Select
             value={formData.tipo}
             onValueChange={(value) => setFormData({ ...formData, tipo: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="geral-tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,12 +91,12 @@ export default function GeralTab({ formData, setFormData }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Finalidade</Label>
+          <Label htmlFor="geral-finalidade">Finalidade</Label>
           <Select
             value={formData.finalidade}
             onValueChange={(value) => setFormData({ ...formData, finalidade: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="geral-finalidade">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -109,12 +109,12 @@ export default function GeralTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Ambiente</Label>
+          <Label htmlFor="geral-ambiente">Ambiente</Label>
           <Select
             value={formData.ambiente}
             onValueChange={(value) => setFormData({ ...formData, ambiente: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="geral-ambiente">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

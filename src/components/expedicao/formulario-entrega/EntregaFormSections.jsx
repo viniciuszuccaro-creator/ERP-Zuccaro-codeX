@@ -84,13 +84,13 @@ export default function EntregaFormSections({
       >
         {estaNoGrupo && (
           <div className="p-4 bg-blue-50 border border-blue-200 rounded">
-            <Label>Empresa Responsavel *</Label>
+            <Label htmlFor="entregaformsecti-empresa-responsavel">Empresa Responsavel *</Label>
             <Select
               value={formData.empresa_id || ''}
               onValueChange={(value) => setFormData({ ...formData, empresa_id: value })}
               required
             >
-              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+              <SelectTrigger id="entregaformsecti-empresa-responsavel"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {empresasDoGrupo.map((empresa) => (
                   <SelectItem key={empresa.id} value={empresa.id}>
@@ -106,9 +106,9 @@ export default function EntregaFormSections({
           <h3 className="font-semibold text-slate-900 border-b pb-2">Dados Gerais</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Pedido Relacionado</Label>
+              <Label htmlFor="entregaformsecti-pedido-relacionado">Pedido Relacionado</Label>
               <Select value={formData.pedido_id || ''} onValueChange={onPedidoChange}>
-                <SelectTrigger><SelectValue placeholder="Selecione um pedido" /></SelectTrigger>
+                <SelectTrigger id="entregaformsecti-pedido-relacionado"><SelectValue placeholder="Selecione um pedido" /></SelectTrigger>
                 <SelectContent>
                   {pedidos.map((pedido) => (
                     <SelectItem key={pedido.id} value={pedido.id}>
@@ -119,9 +119,9 @@ export default function EntregaFormSections({
               </Select>
             </div>
             <div>
-              <Label>Cliente *</Label>
+              <Label htmlFor="entregaformsecti-cliente">Cliente *</Label>
               <Select value={formData.cliente_id || ''} onValueChange={onClienteChange} required>
-                <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
+                <SelectTrigger id="entregaformsecti-cliente"><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
                 <SelectContent>
                   {clientes.map((cliente) => (
                     <SelectItem key={cliente.id} value={cliente.id}>
@@ -169,9 +169,9 @@ export default function EntregaFormSections({
               )}
             </div>
             <div>
-              <Label>Prioridade</Label>
+              <Label htmlFor="entregaformsecti-prioridade">Prioridade</Label>
               <Select value={formData.prioridade || ''} onValueChange={(value) => setFormData({ ...formData, prioridade: value })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="entregaformsecti-prioridade"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Baixa">Baixa</SelectItem>
                   <SelectItem value="Normal">Normal</SelectItem>
@@ -181,9 +181,9 @@ export default function EntregaFormSections({
               </Select>
             </div>
             <div>
-              <Label>Status Inicial</Label>
+              <Label htmlFor="entregaformsecti-status-inicial">Status Inicial</Label>
               <Select value={formData.status || ''} onValueChange={(value) => setFormData({ ...formData, status: value })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="entregaformsecti-status-inicial"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Aguardando Separação">Aguardando</SelectItem>
                   <SelectItem value="Em Separação">Em Separacao</SelectItem>
@@ -259,9 +259,9 @@ export default function EntregaFormSections({
           <h3 className="font-semibold text-slate-900 border-b pb-2">Transporte</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Frete</Label>
+              <Label htmlFor="entregaformsecti-tipo-de-frete">Tipo de Frete</Label>
               <Select value={formData.tipo_frete || ''} onValueChange={(value) => setFormData({ ...formData, tipo_frete: value })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="entregaformsecti-tipo-de-frete"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="CIF">CIF (Pagamos)</SelectItem><SelectItem value="FOB">FOB (Cliente Paga)</SelectItem><SelectItem value="Retira">Cliente Retira</SelectItem><SelectItem value="Outro">Outro</SelectItem></SelectContent>
               </Select>
             </div>

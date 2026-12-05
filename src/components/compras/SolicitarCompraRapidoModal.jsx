@@ -243,7 +243,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
 
           {/* PRIORIDADE */}
           <div>
-            <Label>Prioridade *</Label>
+            <Label htmlFor="solicitarcomprar-prioridade">Prioridade *</Label>
             <Select
               value={formData.prioridade}
               onValueChange={(v) => setFormData({ ...formData, prioridade: v })}
@@ -253,7 +253,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
                 data-permission="Compras.SolicitacaoCompra.criar"
                 data-action="Compras.SolicitacaoCompraRapida.prioridade"
                 data-context-required="group-or-company"
-              >
+               id="solicitarcomprar-prioridade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

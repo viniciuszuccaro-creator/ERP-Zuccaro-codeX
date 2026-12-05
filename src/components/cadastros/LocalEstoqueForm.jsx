@@ -174,13 +174,13 @@ export default function LocalEstoqueForm({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo *</Label>
+              <Label htmlFor="localestoque-tipo">Tipo *</Label>
               <Select
                 value={formData.tipo}
                 onValueChange={(value) => setFormData({ ...formData, tipo: value })}
                 disabled={!podeSalvar}
               >
-                <SelectTrigger data-permission="Cadastros.LocalEstoque.editar">
+                <SelectTrigger data-permission="Cadastros.LocalEstoque.editar" id="localestoque-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -112,9 +112,9 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       </div>
 
       <div>
-        <Label>Tipo *</Label>
+        <Label htmlFor="centrooperacao-tipo">Tipo *</Label>
         <Select value={formData.tipo} onValueChange={(value) => setFormData({ ...formData, tipo: value })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-tipo-centro-operacao" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-tipo-centro-operacao" data-sensitive id="centrooperacao-tipo"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="CD">Centro de Distribuicao</SelectItem>
             <SelectItem value="Obra">Obra (Temporario)</SelectItem>
@@ -126,9 +126,9 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       </div>
 
       <div>
-        <Label>Responsavel</Label>
+        <Label htmlFor="centrooperacao-responsavel">Responsavel</Label>
         <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>
-          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive id="centrooperacao-responsavel"><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
           <SelectContent>
             {colaboradores.map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
           </SelectContent>

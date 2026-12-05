@@ -246,7 +246,7 @@ export default function OperadorCaixaForm({
           <CardContent className="p-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Colaborador *</Label>
+                <Label htmlFor="operadorcaixa-colaborador">Colaborador *</Label>
                 <Select
                   value={formData.colaborador_id}
                   onValueChange={(v) => {
@@ -258,7 +258,7 @@ export default function OperadorCaixaForm({
                     });
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="operadorcaixa-colaborador">
                     <SelectValue placeholder="Selecione o colaborador…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -270,12 +270,12 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Empresa *</Label>
+                <Label htmlFor="operadorcaixa-empresa">Empresa *</Label>
                 <Select
                   value={formData.empresa_id}
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="operadorcaixa-empresa">
                     <SelectValue placeholder="Selecione a empresa…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -333,12 +333,12 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Turno</Label>
+                <Label htmlFor="operadorcaixa-turno">Turno</Label>
                 <Select
                   value={formData.turno_id}
                   onValueChange={(v) => setFormData({ ...formData, turno_id: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="operadorcaixa-turno">
                     <SelectValue placeholder="Selecione…" />
                   </SelectTrigger>
                   <SelectContent>

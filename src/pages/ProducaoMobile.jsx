@@ -445,12 +445,12 @@ export default function ProducaoMobile() {
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div>
-                <Label className="text-base mb-2 block">Setor *</Label>
+                <Label htmlFor="producaomobile-setor" className="text-base mb-2 block">Setor *</Label>
                 <Select
                   value={apontamento.setor}
                   onValueChange={(v) => setApontamento({ ...apontamento, setor: v })}
                 >
-                  <SelectTrigger className="h-14 text-lg">
+                  <SelectTrigger className="h-14 text-lg" id="producaomobile-setor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

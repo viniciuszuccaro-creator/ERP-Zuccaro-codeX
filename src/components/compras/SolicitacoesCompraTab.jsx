@@ -498,7 +498,7 @@ Retorne JSON com:
               >
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Produto *</Label>
+                    <Label htmlFor="solicitacoescomp-produto">Produto *</Label>
                     <Select
                       value={formData.produto_id}
                       onValueChange={(v) => {
@@ -516,7 +516,7 @@ Retorne JSON com:
                         data-permission="Compras.SolicitacaoCompra.criar"
                         data-action="Compras.SolicitacaoCompra.produto"
                         data-context-required="group-or-company"
-                      >
+                       id="solicitacoescomp-produto">
                         <SelectValue placeholder="Selecione…" />
                       </SelectTrigger>
                       <SelectContent>
@@ -559,7 +559,7 @@ Retorne JSON com:
                   </div>
 
                   <div>
-                    <Label>Prioridade</Label>
+                    <Label htmlFor="solicitacoescomp-prioridade">Prioridade</Label>
                     <Select
                       value={formData.prioridade}
                       onValueChange={(v) => setFormData({ ...formData, prioridade: v })}
@@ -567,7 +567,7 @@ Retorne JSON com:
                       <SelectTrigger
                         data-permission="Compras.SolicitacaoCompra.criar"
                         data-action="Compras.SolicitacaoCompra.prioridade"
-                        data-context-required="group-or-company">
+                        data-context-required="group-or-company" id="solicitacoescomp-prioridade">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

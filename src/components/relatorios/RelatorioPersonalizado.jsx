@@ -234,11 +234,11 @@ export default function RelatorioPersonalizado() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <Label>Entidade</Label>
+                <Label htmlFor="relatoriopersona-entidade">Entidade</Label>
                 <Select value={config.entidade} onValueChange={(value) => {
                   setConfig({ ...config, entidade: value, campos: [], filtros: {} });
                 }}>
-                  <SelectTrigger>
+                  <SelectTrigger id="relatoriopersona-entidade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -252,11 +252,11 @@ export default function RelatorioPersonalizado() {
               </div>
 
               <div>
-                <Label>Tipo de Visualização</Label>
+                <Label htmlFor="relatoriopersona-tipo-de-visualizacao">Tipo de Visualização</Label>
                 <Select value={config.tipo_visualizacao} onValueChange={(value) => {
                   setConfig({ ...config, tipo_visualizacao: value });
                 }}>
-                  <SelectTrigger>
+                  <SelectTrigger id="relatoriopersona-tipo-de-visualizacao">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,11 +282,11 @@ export default function RelatorioPersonalizado() {
 
               {config.tipo_visualizacao !== 'tabela' && (
                 <div>
-                  <Label>Agrupar por</Label>
+                  <Label htmlFor="relatoriopersona-agrupar-por">Agrupar por</Label>
                   <Select value={config.agrupamento} onValueChange={(value) => {
                     setConfig({ ...config, agrupamento: value });
                   }}>
-                    <SelectTrigger>
+                    <SelectTrigger id="relatoriopersona-agrupar-por">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>

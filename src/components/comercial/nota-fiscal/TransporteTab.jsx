@@ -8,7 +8,7 @@ export default function TransporteTab({ formData, setFormData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Modalidade de Frete</Label>
+          <Label htmlFor="transporte-modalidade-de-frete">Modalidade de Frete</Label>
           <Select
             value={formData.transportadora?.modalidade_frete || "CIF"}
             onValueChange={(value) => setFormData({
@@ -16,7 +16,7 @@ export default function TransporteTab({ formData, setFormData }) {
               transportadora: { ...formData.transportadora, modalidade_frete: value }
             })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="transporte-modalidade-de-frete">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

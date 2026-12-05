@@ -155,12 +155,12 @@ export default function ContaPagarForm({ conta, onSubmit, isSubmitting, windowMo
           </Alert>
 
           <div>
-            <Label>Status do Pagamento</Label>
+            <Label htmlFor="contapagar-status-do-pagamento">Status do Pagamento</Label>
             <Select
               value={formData.status_pagamento}
               onValueChange={(v) => setFormData({...formData, status_pagamento: v})}
             >
-              <SelectTrigger>
+              <SelectTrigger id="contapagar-status-do-pagamento">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

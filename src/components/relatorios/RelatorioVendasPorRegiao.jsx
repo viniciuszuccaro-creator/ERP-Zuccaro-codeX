@@ -229,9 +229,9 @@ export default function RelatorioVendasPorRegiao() {
         <CardContent className="p-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Período</Label>
+              <Label htmlFor="relatoriovendasp-periodo">Período</Label>
               <Select value={periodoSelecionado} onValueChange={setPeriodoSelecionado}>
-                <SelectTrigger>
+                <SelectTrigger id="relatoriovendasp-periodo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -246,9 +246,9 @@ export default function RelatorioVendasPorRegiao() {
             </div>
 
             <div>
-              <Label>Vendedor</Label>
+              <Label htmlFor="relatoriovendasp-vendedor">Vendedor</Label>
               <Select value={vendedorSelecionado} onValueChange={setVendedorSelecionado}>
-                <SelectTrigger>
+                <SelectTrigger id="relatoriovendasp-vendedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

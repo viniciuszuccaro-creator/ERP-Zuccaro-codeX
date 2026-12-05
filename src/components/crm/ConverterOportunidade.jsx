@@ -67,9 +67,9 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
           </div>
 
           {!canonical && <div>
-            <Label>Converter em *</Label>
+            <Label htmlFor="converteroportun-converter-em">Converter em *</Label>
             <Select value={tipoConversao} onValueChange={setTipoConversao}>
-              <SelectTrigger>
+              <SelectTrigger id="converteroportun-converter-em">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -99,25 +99,25 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
             <p className="text-sm text-blue-900">Criar Pedido a partir do Orçamento já vinculado. Os preços gravados serão preservados.</p>
             <p className="text-sm">Oportunidade: {oportunidade?.codigo||oportunidade?.codigo_oportunidade||'Sem código'}</p>
             <p className="text-sm">Orçamento {quoteNumero||'vinculado'} <span className="text-xs font-mono text-slate-500" title="ID técnico do Orçamento">· ID {String(oportunidade?.orcamento_id||'').slice(0,8)}</span></p>
-            <Label>Operação *</Label>
+            <Label htmlFor="converteroportun-operacao">Operação *</Label>
             <Select disabled={pending||Boolean(result)} value={operation.tipo_operacao} onValueChange={value=>setOperation({...operation,tipo_operacao:value})}>
-              <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+              <SelectTrigger id="converteroportun-operacao"><SelectValue /></SelectTrigger><SelectContent>
                 <SelectItem value="RETIRADA">Retirada</SelectItem><SelectItem value="ENTREGA">Entrega</SelectItem>
               </SelectContent>
             </Select>
             <Label htmlFor="converteroportunid-data-e-hora-solicitadas-pelo-cliente">Data e hora solicitadas pelo cliente *</Label>
             <Input id="converteroportunid-data-e-hora-solicitadas-pelo-cliente" type="datetime-local" disabled={pending||Boolean(result)} value={operation.data_entrega_solicitada} onChange={event=>setOperation({...operation,data_entrega_solicitada:event.target.value})} />
             {operation.tipo_operacao==='ENTREGA' && <>
-              <Label>Local do cliente *</Label>
+              <Label htmlFor="converteroportun-local-do-cliente">Local do cliente *</Label>
               <Select disabled={pending||Boolean(result)} value={operation.cliente_local_id} onValueChange={value=>setOperation({...operation,cliente_local_id:value})}>
-                <SelectTrigger><SelectValue placeholder="Selecione o local" /></SelectTrigger><SelectContent>
+                <SelectTrigger id="converteroportun-local-do-cliente"><SelectValue placeholder="Selecione o local" /></SelectTrigger><SelectContent>
                   {locais.filter(local=>local.ativo).map(local=><SelectItem key={local.id} value={local.id}>{local.nome||local.cidade||'Local'} · {local.codigo||'Sem código'}</SelectItem>)}
                 </SelectContent>
               </Select>
             </>}
-            <Label>Obra (opcional)</Label>
+            <Label htmlFor="converteroportun-obra-opcional">Obra (opcional)</Label>
             <Select disabled={pending||Boolean(result)} value={operation.obra_id||'none'} onValueChange={value=>setOperation({...operation,obra_id:value==='none'?'':value})}>
-              <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+              <SelectTrigger id="converteroportun-obra-opcional"><SelectValue /></SelectTrigger><SelectContent>
                 <SelectItem value="none">Sem Obra</SelectItem>
                 {obras.filter(obra=>obra.ativo).map(obra=><SelectItem key={obra.id} value={obra.id}>{obra.nome} · {obra.codigo||'Sem código'}</SelectItem>)}
               </SelectContent>

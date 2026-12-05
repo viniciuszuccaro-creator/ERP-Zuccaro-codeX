@@ -213,12 +213,12 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label>Categoria *</Label>
+                <Label htmlFor="chamadoscliente-categoria">Categoria *</Label>
                 <Select
                   value={formChamado.categoria}
                   onValueChange={(value) => setFormChamado({ ...formChamado, categoria: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="chamadoscliente-categoria">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -233,12 +233,12 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Prioridade *</Label>
+                <Label htmlFor="chamadoscliente-prioridade">Prioridade *</Label>
                 <Select
                   value={formChamado.prioridade}
                   onValueChange={(value) => setFormChamado({ ...formChamado, prioridade: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="chamadoscliente-prioridade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

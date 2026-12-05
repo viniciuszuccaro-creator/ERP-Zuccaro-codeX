@@ -133,9 +133,9 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
       </div>
 
       <div>
-        <Label>Tipo de Pagamento *</Label>
+        <Label htmlFor="formapagamento-tipo-de-pagamento">Tipo de Pagamento *</Label>
         <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.FormaPagamento.editar" data-action="selecionar-tipo-forma-pagamento" data-sensitive>
+          <SelectTrigger data-permission="Cadastros.FormaPagamento.editar" data-action="selecionar-tipo-forma-pagamento" data-sensitive id="formapagamento-tipo-de-pagamento">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -1505,12 +1505,12 @@ Forneça recomendações práticas de segurança.`,
                         />
                       </div>
                       <div>
-                        <Label>Nível do Perfil</Label>
+                        <Label htmlFor="gerenciamentoace-nivel-do-perfil">Nível do Perfil</Label>
                         <Select
                           value={formPerfil.nivel_perfil}
                           onValueChange={(v) => aplicarTemplateNivel(v)}
                         >
-                          <SelectTrigger className="mt-1">
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-nivel-do-perfil">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -2031,9 +2031,9 @@ Forneça recomendações práticas de segurança.`,
                   >
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Usuário *</Label>
+                        <Label htmlFor="gerenciamentoace-usuario">Usuário *</Label>
                         <Select name="usuario" required>
-                          <SelectTrigger className="mt-1">
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-usuario">
                             <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
@@ -2046,9 +2046,9 @@ Forneça recomendações práticas de segurança.`,
                         </Select>
                       </div>
                       <div>
-                        <Label>Empresa *</Label>
+                        <Label htmlFor="gerenciamentoace-empresa">Empresa *</Label>
                         <Select name="empresa" required>
-                          <SelectTrigger className="mt-1">
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-empresa">
                             <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
@@ -2063,9 +2063,9 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div>
-                      <Label>Módulo *</Label>
+                      <Label htmlFor="gerenciamentoace-modulo">Módulo *</Label>
                       <Select name="modulo" required>
-                        <SelectTrigger className="mt-1">
+                        <SelectTrigger className="mt-1" id="gerenciamentoace-modulo">
                           <SelectValue placeholder="Selecione…" />
                         </SelectTrigger>
                         <SelectContent>
@@ -2079,9 +2079,9 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div>
-                      <Label>Nível de Acesso *</Label>
+                      <Label htmlFor="gerenciamentoace-nivel-de-acesso">Nível de Acesso *</Label>
                       <Select name="nivel" required defaultValue="Visualizar">
-                        <SelectTrigger className="mt-1">
+                        <SelectTrigger className="mt-1" id="gerenciamentoace-nivel-de-acesso">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

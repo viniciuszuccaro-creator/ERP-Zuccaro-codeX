@@ -98,9 +98,9 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Categoria</Label>
+        <Label htmlFor="tipodespesa-categoria">Categoria</Label>
         <Select value={formData.categoria} onValueChange={(v) => setFormData({ ...formData, categoria: v })}>
-          <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-categoria-tipo-despesa" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-categoria-tipo-despesa" data-sensitive id="tipodespesa-categoria"><SelectValue /></SelectTrigger>
           <SelectContent>
             {['Fixa','Variável','Operacional','Administrativa','Comercial','Fiscal','Investimento','Utilidades','Outros'].map(c => (
               <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -110,12 +110,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Conta Contábil Padrão</Label>
+        <Label htmlFor="tipodespesa-conta-contabil-padrao">Conta Contábil Padrão</Label>
         <Select value={formData.conta_contabil_padrao_id || ''} onValueChange={(v) => {
           const conta = contasContabeis.find(c => c.id === v);
           setFormData({ ...formData, conta_contabil_padrao_id: v, conta_contabil_padrao_nome: conta?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione a conta…" /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive id="tipodespesa-conta-contabil-padrao"><SelectValue placeholder="Selecione a conta…" /></SelectTrigger>
           <SelectContent>
             {contasContabeis.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>
@@ -123,12 +123,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Centro de Resultado Padrão</Label>
+        <Label htmlFor="tipodespesa-centro-de-resultado-padrao">Centro de Resultado Padrão</Label>
         <Select value={formData.centro_resultado_padrao_id || ''} onValueChange={(v) => {
           const centro = centrosResultado.find(c => c.id === v);
           setFormData({ ...formData, centro_resultado_padrao_id: v, centro_resultado_padrao_nome: centro?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione o centro…" /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive id="tipodespesa-centro-de-resultado-padrao"><SelectValue placeholder="Selecione o centro…" /></SelectTrigger>
           <SelectContent>
             {centrosResultado.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>

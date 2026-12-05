@@ -107,9 +107,9 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>Nivel de Acesso</Label>
+        <Label htmlFor="usuario-nivel-de-acesso">Nivel de Acesso</Label>
         <Select value={formData.role} onValueChange={(v) => setFormData({...formData, role: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-nivel-usuario" data-sensitive>
+          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-nivel-usuario" data-sensitive id="usuario-nivel-de-acesso">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -120,9 +120,9 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>Perfil de Acesso</Label>
+        <Label htmlFor="usuario-perfil-de-acesso">Perfil de Acesso</Label>
         <Select value={formData.perfil_acesso_id} onValueChange={(v) => setFormData({...formData, perfil_acesso_id: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-perfil-usuario" data-sensitive>
+          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-perfil-usuario" data-sensitive id="usuario-perfil-de-acesso">
             <SelectValue placeholder="Selecione o perfil" />
           </SelectTrigger>
           <SelectContent>

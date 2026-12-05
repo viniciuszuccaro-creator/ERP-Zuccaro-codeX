@@ -205,12 +205,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo Base *</Label>
+              <Label htmlFor="formapagamentofo-tipo-base">Tipo Base *</Label>
               <Select
                 value={formData.tipo}
                 onValueChange={(v) => setFormData({...formData, tipo: v})}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formapagamentofo-tipo-base"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {tiposPagamento.map(tipo => (
                     <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
@@ -220,12 +220,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             </div>
 
             <div>
-              <Label>Ícone</Label>
+              <Label htmlFor="formapagamentofo-icone">Ícone</Label>
               <Select
                 value={formData.icone}
                 onValueChange={(v) => setFormData({...formData, icone: v})}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formapagamentofo-icone"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {iconesDisponiveis.map(({ icon, label }) => (
                     <SelectItem key={icon} value={icon}>
@@ -570,7 +570,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
               {formData.usa_gateway ? (
                 <div>
-                  <Label>Gateway de Pagamento *</Label>
+                  <Label htmlFor="formapagamentofo-gateway-de-pagamento">Gateway de Pagamento *</Label>
                   <Select
                     value={formData.gateway_pagamento_id || ''}
                     onValueChange={(v) => {
@@ -582,7 +582,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione o gateway…" /></SelectTrigger>
+                    <SelectTrigger id="formapagamentofo-gateway-de-pagamento"><SelectValue placeholder="Selecione o gateway…" /></SelectTrigger>
                     <SelectContent>
                       {gateways.map(g => (
                         <SelectItem key={g.id} value={g.id}>
@@ -599,12 +599,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               ) : (
                 bancos.length > 0 && (
                   <div>
-                    <Label>Banco Vinculado (Boleto/PIX Bancário)</Label>
+                    <Label htmlFor="formapagamentofo-banco-vinculado-boleto-pix-bancario">Banco Vinculado (Boleto/PIX Bancário)</Label>
                     <Select
                       value={formData.banco_vinculado_id || ''}
                       onValueChange={(v) => setFormData({...formData, banco_vinculado_id: v})}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecione o banco…" /></SelectTrigger>
+                      <SelectTrigger id="formapagamentofo-banco-vinculado-boleto-pix-bancario"><SelectValue placeholder="Selecione o banco…" /></SelectTrigger>
                       <SelectContent>
                         {bancos.map(banco => (
                           <SelectItem key={banco.id} value={banco.id}>

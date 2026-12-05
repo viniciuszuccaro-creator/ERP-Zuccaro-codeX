@@ -77,7 +77,7 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Colaborador *</Label>
+              <Label htmlFor="ponto-colaborador">Colaborador *</Label>
               <Select
                 value={formData.colaborador_id}
                 onValueChange={(v) => {
@@ -90,7 +90,7 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
                 }}
                 required
               >
-                <SelectTrigger>
+                <SelectTrigger id="ponto-colaborador">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -114,12 +114,12 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Tipo de Dia</Label>
+              <Label htmlFor="ponto-tipo-de-dia">Tipo de Dia</Label>
               <Select
                 value={formData.tipo_dia}
                 onValueChange={(v) => setFormData({ ...formData, tipo_dia: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="ponto-tipo-de-dia"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Normal">Normal</SelectItem>
                   <SelectItem value="Feriado">Feriado</SelectItem>

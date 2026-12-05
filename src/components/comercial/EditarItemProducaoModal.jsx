@@ -80,12 +80,12 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
               />
             </div>
             <div>
-              <Label>Tipo de Peça</Label>
+              <Label htmlFor="editaritemproduc-tipo-de-peca">Tipo de Peça</Label>
               <Select
                 value={formData.tipo_peca || 'Coluna'}
                 onValueChange={(value) => setFormData({ ...formData, tipo_peca: value })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="editaritemproduc-tipo-de-peca">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -149,12 +149,12 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
               <Label className="text-base font-semibold mb-3 block">Armação</Label>
               <div className="grid grid-cols-4 gap-4">
                 <div>
-                  <Label>Ferro Principal - Bitola</Label>
+                  <Label htmlFor="editaritemproduc-ferro-principal-bitola">Ferro Principal - Bitola</Label>
                   <Select
                     value={formData.ferro_principal_bitola || '10.0mm'}
                     onValueChange={(value) => setFormData({ ...formData, ferro_principal_bitola: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="editaritemproduc-ferro-principal-bitola">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -176,12 +176,12 @@ export default function EditarItemProducaoModal({ open, onClose, item, onSave, w
                   />
                 </div>
                 <div>
-                  <Label>Estribo - Bitola</Label>
+                  <Label htmlFor="editaritemproduc-estribo-bitola">Estribo - Bitola</Label>
                   <Select
                     value={formData.estribo_bitola || '6.3mm'}
                     onValueChange={(value) => setFormData({ ...formData, estribo_bitola: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="editaritemproduc-estribo-bitola">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

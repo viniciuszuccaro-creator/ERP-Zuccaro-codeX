@@ -315,12 +315,12 @@ Retorne APENAS posições claramente identificadas.`,
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Bitola</Label>
+                    <Label htmlFor="cortedobraia-bitola" className="text-xs">Bitola</Label>
                     <Select
                       value={editando.bitola}
                       onValueChange={(value) => setEditando({ ...editando, bitola: value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="cortedobraia-bitola">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -333,7 +333,7 @@ Retorne APENAS posições claramente identificadas.`,
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs">Formato</Label>
+                    <Label htmlFor="cortedobraia-formato" className="text-xs">Formato</Label>
                     <Select
                       value={editando.formato}
                       onValueChange={(value) => {
@@ -343,7 +343,7 @@ Retorne APENAS posições claramente identificadas.`,
                         setEditando({ ...editando, formato: value, medidas });
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="cortedobraia-formato">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">

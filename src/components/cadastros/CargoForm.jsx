@@ -119,9 +119,9 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Nível Hierárquico</Label>
+        <Label htmlFor="cargo-nivel-hierarquico">Nível Hierárquico</Label>
         <Select value={formData.nivel_hierarquico} onValueChange={(v) => setFormData({...formData, nivel_hierarquico: v})}>
-          <SelectTrigger disabled={!podeSalvar} data-permission="Cadastros.Cargo.editar" data-action="selecionar-nivel-cargo" data-sensitive>
+          <SelectTrigger disabled={!podeSalvar} data-permission="Cadastros.Cargo.editar" data-action="selecionar-nivel-cargo" data-sensitive id="cargo-nivel-hierarquico">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

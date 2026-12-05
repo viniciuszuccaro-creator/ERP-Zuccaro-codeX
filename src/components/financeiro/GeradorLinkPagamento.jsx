@@ -230,12 +230,12 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
             )}
 
             <div>
-              <Label>Gateway de Pagamento</Label>
+              <Label htmlFor="geradorlinkpagam-gateway-de-pagamento">Gateway de Pagamento</Label>
               <Select
                 value={config.gateway}
                 onValueChange={(v) => setConfig({ ...config, gateway: allowedGateways.has(v) ? v : "asaas" })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="geradorlinkpagam-gateway-de-pagamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

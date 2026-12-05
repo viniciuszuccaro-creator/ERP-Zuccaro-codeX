@@ -131,9 +131,9 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
           />
         </div>
         <div>
-          <Label>Categoria CNH *</Label>
+          <Label htmlFor="motorista-categoria-cnh">Categoria CNH *</Label>
           <Select value={formData.cnh_categoria} onValueChange={(v) => setFormData({...formData, cnh_categoria: v})}>
-            <SelectTrigger>
+            <SelectTrigger id="motorista-categoria-cnh">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -186,9 +186,9 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       </div>
 
       <div>
-        <Label>Vincular a Colaborador</Label>
+        <Label htmlFor="motorista-vincular-a-colaborador">Vincular a Colaborador</Label>
         <Select value={formData.colaborador_id} onValueChange={(v) => setFormData({...formData, colaborador_id: v})}>
-          <SelectTrigger>
+          <SelectTrigger id="motorista-vincular-a-colaborador">
             <SelectValue placeholder="Selecione o colaborador" />
           </SelectTrigger>
           <SelectContent>
@@ -200,9 +200,9 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       </div>
 
       <div>
-        <Label>Status</Label>
+        <Label htmlFor="motorista-status">Status</Label>
         <Select value={formData.status} onValueChange={(v) => setFormData({...formData, status: v})}>
-          <SelectTrigger>
+          <SelectTrigger id="motorista-status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

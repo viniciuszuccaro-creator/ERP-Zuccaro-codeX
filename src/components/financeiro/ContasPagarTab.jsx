@@ -549,9 +549,9 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Forma de Pagamento *</Label>
+              <Label htmlFor="contaspagar-forma-de-pagamento">Forma de Pagamento *</Label>
               <Select value={dadosBaixa.forma_pagamento} onValueChange={(v) => setDadosBaixa({ ...dadosBaixa, forma_pagamento: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="contaspagar-forma-de-pagamento"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {formasPagamento.map(forma => (
                     <SelectItem key={forma.id} value={forma.descricao}>

@@ -74,9 +74,9 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
               />
             </div>
             <div>
-              <Label>Tipo de Canal</Label>
+              <Label htmlFor="chatbotcanal-tipo-de-canal">Tipo de Canal</Label>
               <Select value={formData.tipo_canal} onValueChange={(val) => setFormData({ ...formData, tipo_canal: val })}>
-                <SelectTrigger>
+                <SelectTrigger id="chatbotcanal-tipo-de-canal">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

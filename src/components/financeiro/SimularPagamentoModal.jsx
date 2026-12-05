@@ -207,12 +207,12 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Forma de Pagamento *</Label>
+                    <Label htmlFor="simularpagamento-forma-de-pagamento">Forma de Pagamento *</Label>
                     <Select 
                       value={dadosSimulacao.forma_pagamento}
                       onValueChange={(v) => setDadosSimulacao({...dadosSimulacao, forma_pagamento: v})}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="simularpagamento-forma-de-pagamento">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

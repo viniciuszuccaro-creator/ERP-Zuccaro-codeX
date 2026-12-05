@@ -99,9 +99,9 @@ export default function CondicaoComercialForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo de Condição</Label>
+          <Label htmlFor="condicaocomercia-tipo-de-condicao">Tipo de Condição</Label>
           <Select value={formData.tipo_condicao} onValueChange={(v) => setFormData({ ...formData, tipo_condicao: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-tipo-de-condicao">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -115,9 +115,9 @@ export default function CondicaoComercialForm({
         </div>
 
         <div>
-          <Label>Forma de Pagamento</Label>
+          <Label htmlFor="condicaocomercia-forma-de-pagamento">Forma de Pagamento</Label>
           <Select value={formData.forma_pagamento} onValueChange={(v) => setFormData({ ...formData, forma_pagamento: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-forma-de-pagamento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -165,9 +165,9 @@ export default function CondicaoComercialForm({
           />
         </div>
         <div>
-          <Label>Tipo de Frete</Label>
+          <Label htmlFor="condicaocomercia-tipo-de-frete">Tipo de Frete</Label>
           <Select value={formData.tipo_frete} onValueChange={(v) => setFormData({ ...formData, tipo_frete: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-tipo-de-frete">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

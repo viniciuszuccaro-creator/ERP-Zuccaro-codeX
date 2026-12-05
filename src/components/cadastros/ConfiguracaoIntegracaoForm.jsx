@@ -102,9 +102,9 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
           </div>
 
           <div>
-            <Label>Tipo de Integracao</Label>
+            <Label htmlFor="configuracaointe-tipo-de-integracao">Tipo de Integracao</Label>
             <Select value={formData.tipo_integracao} onValueChange={(val) => setFormData({ ...formData, tipo_integracao: val })} disabled={!podeSalvar}>
-              <SelectTrigger data-permission="Sistema.Integracoes.editar" data-action="selecionar-tipo-integracao" data-sensitive><SelectValue /></SelectTrigger>
+              <SelectTrigger data-permission="Sistema.Integracoes.editar" data-action="selecionar-tipo-integracao" data-sensitive id="configuracaointe-tipo-de-integracao"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="API REST">API REST</SelectItem>
                 <SelectItem value="SOAP">SOAP</SelectItem>

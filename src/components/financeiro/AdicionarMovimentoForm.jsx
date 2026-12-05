@@ -135,13 +135,13 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
       <div className="flex-1 space-y-4 overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Tipo *</Label>
+            <Label htmlFor="adicionarmovimen-tipo">Tipo *</Label>
             <Select
               value={formMovimento.tipo}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, tipo: v, categoria: '' })}
               disabled={controlesDesabilitados}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-tipo"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="entrada">
                   <div className="flex items-center gap-2">
@@ -179,13 +179,13 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Forma de Pagamento *</Label>
+            <Label htmlFor="adicionarmovimen-forma-de-pagamento">Forma de Pagamento *</Label>
             <Select
               value={formMovimento.forma_pagamento}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, forma_pagamento: v })}
               disabled={controlesDesabilitados}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-forma-de-pagamento"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Dinheiro">💵 Dinheiro</SelectItem>
                 <SelectItem value="PIX">🔷 PIX</SelectItem>
@@ -197,14 +197,14 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           </div>
 
           <div>
-            <Label>Categoria *</Label>
+            <Label htmlFor="adicionarmovimen-categoria">Categoria *</Label>
             <Select
               value={formMovimento.categoria}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, categoria: v })}
               disabled={controlesDesabilitados}
               required
             >
-              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-categoria"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {formMovimento.tipo === 'entrada' ? (
                   <>

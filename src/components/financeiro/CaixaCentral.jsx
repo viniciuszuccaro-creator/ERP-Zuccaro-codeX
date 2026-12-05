@@ -234,9 +234,9 @@ export default function CaixaCentral({ windowMode = false }) {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="caixacentral-tipo">Tipo</Label>
               <Select value={filtros.tipo} onValueChange={(v) => setFiltros({...filtros, tipo: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,9 +247,9 @@ export default function CaixaCentral({ windowMode = false }) {
               </Select>
             </div>
             <div>
-              <Label>Origem</Label>
+              <Label htmlFor="caixacentral-origem">Origem</Label>
               <Select value={filtros.origem} onValueChange={(v) => setFiltros({...filtros, origem: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-origem">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -262,9 +262,9 @@ export default function CaixaCentral({ windowMode = false }) {
               </Select>
             </div>
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="caixacentral-status">Status</Label>
               <Select value={filtros.status} onValueChange={(v) => setFiltros({...filtros, status: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -407,13 +407,13 @@ export default function CaixaCentral({ windowMode = false }) {
             <CardContent className="space-y-4 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Forma de Pagamento *</Label>
+                  <Label htmlFor="caixacentral-forma-de-pagamento">Forma de Pagamento *</Label>
                   <Select
                     value={dadosLiquidacao.forma_pagamento}
                     onValueChange={(v) => setDadosLiquidacao({...dadosLiquidacao, forma_pagamento: v})}
                     disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="caixacentral-forma-de-pagamento">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>

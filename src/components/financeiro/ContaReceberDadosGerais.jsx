@@ -18,7 +18,7 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Cliente *</Label>
+          <Label htmlFor="contareceberdado-cliente">Cliente *</Label>
           <Select
             value={formData.cliente_id}
             onValueChange={(v) => {
@@ -30,7 +30,7 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
               });
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contareceberdado-cliente">
               <SelectValue placeholder="Selecione o cliente…" />
             </SelectTrigger>
             <SelectContent>
@@ -44,12 +44,12 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
         </div>
 
         <div>
-          <Label>Empresa *</Label>
+          <Label htmlFor="contareceberdado-empresa">Empresa *</Label>
           <Select
             value={formData.empresa_id}
             onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contareceberdado-empresa">
               <SelectValue placeholder="Selecione a empresa…" />
             </SelectTrigger>
             <SelectContent>

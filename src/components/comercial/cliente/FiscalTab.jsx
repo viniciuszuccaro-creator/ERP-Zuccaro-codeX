@@ -12,7 +12,7 @@ export default function FiscalTab({ formData, setFormData }) {
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Regime Tributário</Label>
+          <Label htmlFor="fiscal-regime-tributario">Regime Tributário</Label>
           <Select
             value={formData.configuracao_fiscal?.regime_tributario || "Simples Nacional"}
             onValueChange={(value) =>
@@ -22,7 +22,7 @@ export default function FiscalTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="fiscal-regime-tributario"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Simples Nacional">Simples Nacional</SelectItem>
               <SelectItem value="Lucro Presumido">Lucro Presumido</SelectItem>

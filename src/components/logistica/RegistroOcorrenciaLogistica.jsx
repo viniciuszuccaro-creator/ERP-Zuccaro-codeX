@@ -258,9 +258,9 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <Label>Tipo de Ocorrencia *</Label>
+          <Label htmlFor="registroocorrenc-tipo-de-ocorrencia">Tipo de Ocorrencia *</Label>
           <Select value={tipoOcorrencia} onValueChange={setTipoOcorrencia}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="registroocorrenc-tipo-de-ocorrencia"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Atraso">Atraso na Entrega</SelectItem>
               <SelectItem value="Avaria">Avaria/Dano ao Produto</SelectItem>

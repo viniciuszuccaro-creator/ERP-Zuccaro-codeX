@@ -169,9 +169,9 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Tipo de Contrato</Label>
+                <Label htmlFor="colaborador-tipo-de-contrato">Tipo de Contrato</Label>
                 <Select value={formData.tipo_contrato} onValueChange={(v) => setFormData({ ...formData, tipo_contrato: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="colaborador-tipo-de-contrato">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -230,9 +230,9 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Status</Label>
+                <Label htmlFor="colaborador-status">Status</Label>
                 <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="colaborador-status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

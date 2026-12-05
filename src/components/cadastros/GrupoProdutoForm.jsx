@@ -127,9 +127,9 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
       </div>
 
       <div>
-        <Label>Natureza *</Label>
+        <Label htmlFor="grupoproduto-natureza">Natureza *</Label>
         <Select value={formData.natureza} disabled={camposBloqueados} onValueChange={(v) => setFormData({...formData, natureza: v})}>
-          <SelectTrigger data-action="selecionar-natureza-grupo-produto">
+          <SelectTrigger data-action="selecionar-natureza-grupo-produto" id="grupoproduto-natureza">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -107,9 +107,9 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
         <CardContent className="p-3">
           <div className="flex gap-3">
             <div className="flex-1">
-              <Label className="text-xs">Empresa</Label>
+              <Label htmlFor="conciliacaobanca-empresa" className="text-xs">Empresa</Label>
               <Select value={empresaSelecionada} onValueChange={setEmpresaSelecionada}>
-                <SelectTrigger className="h-8">
+                <SelectTrigger className="h-8" id="conciliacaobanca-empresa">
                   <SelectValue placeholder="Todas" />
                 </SelectTrigger>
                 <SelectContent>

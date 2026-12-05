@@ -456,7 +456,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                         </DialogHeader>
                         <div className="space-y-4">
                           <div>
-                            <Label>Tipo</Label>
+                            <Label htmlFor="detalhesforneced-tipo">Tipo</Label>
                             <Select
                               value={documentoForm.tipo}
                               onValueChange={(v) => setDocumentoForm({...documentoForm, tipo: v})}
@@ -465,7 +465,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                                 data-permission="Compras.Fornecedores.documentos"
                                 data-action="Compras.Fornecedores.documentoTipo"
                                 data-context-required="group-and-company"
-                              >
+                               id="detalhesforneced-tipo">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

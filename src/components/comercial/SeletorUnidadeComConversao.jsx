@@ -54,9 +54,9 @@ export default function SeletorUnidadeComConversao({
         </div>
 
         <div>
-          <Label>Unidade *</Label>
+          <Label htmlFor="seletorunidadeco-unidade">Unidade *</Label>
           <Select value={unidade} onValueChange={setUnidade}>
-            <SelectTrigger>
+            <SelectTrigger id="seletorunidadeco-unidade">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

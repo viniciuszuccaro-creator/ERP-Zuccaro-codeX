@@ -115,9 +115,9 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Tipo de Conta *</Label>
+          <Label htmlFor="planocontas-tipo-de-conta">Tipo de Conta *</Label>
           <Select value={formData.tipo_conta} onValueChange={(v) => setFormData({ ...formData, tipo_conta: v })}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="selecionar-tipo-plano-contas" data-sensitive><SelectValue /></SelectTrigger>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="selecionar-tipo-plano-contas" data-sensitive id="planocontas-tipo-de-conta"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Receita">Receita</SelectItem>
               <SelectItem value="Despesa">Despesa</SelectItem>
@@ -128,9 +128,9 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
           </Select>
         </div>
         <div>
-          <Label>Natureza</Label>
+          <Label htmlFor="planocontas-natureza">Natureza</Label>
           <Select value={formData.natureza} onValueChange={(v) => setFormData({ ...formData, natureza: v })}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="selecionar-natureza-plano-contas" data-sensitive><SelectValue /></SelectTrigger>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="selecionar-natureza-plano-contas" data-sensitive id="planocontas-natureza"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Devedora">Devedora</SelectItem>
               <SelectItem value="Credora">Credora</SelectItem>

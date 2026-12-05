@@ -396,9 +396,9 @@ export default function CentralPerfisAcesso() {
             }} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div><Label className="text-xs">Nome *</Label><Input value={formPerfil.nome_perfil} onChange={(e) => setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })} placeholder="Ex: Vendedor" className="mt-1" required disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} /></div>
-                <div><Label className="text-xs">Nível</Label>
+                <div><Label htmlFor="centralperfisace-nivel" className="text-xs">Nível</Label>
                   <Select value={formPerfil.nivel_perfil} onValueChange={(v) => setFormPerfil({ ...formPerfil, nivel_perfil: v })}>
-                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} id="centralperfisace-nivel"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {["Administrador","Gerencial","Operacional","Consulta","Personalizado"].map(n => (<SelectItem key={n} value={n}>{n}</SelectItem>))}
                     </SelectContent>
@@ -409,9 +409,9 @@ export default function CentralPerfisAcesso() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><Label className="text-xs">Escopo de liberacao</Label>
+                <div><Label htmlFor="centralperfisace-escopo-de-liberacao" className="text-xs">Escopo de liberacao</Label>
                   <Select value={formPerfil.escopo_acesso} onValueChange={(v) => setFormPerfil({ ...formPerfil, escopo_acesso: v })}>
-                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.escopoAcesso" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.escopoAcesso" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" id="centralperfisace-escopo-de-liberacao"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="grupo">Somente Grupo</SelectItem>
                       <SelectItem value="empresa">Somente Empresas</SelectItem>

@@ -80,9 +80,9 @@ export default function EstoqueAvancadoSection({ formData, setFormData, locaisEs
         <h4 className="font-bold text-slate-800 mt-6 mb-3 pt-4 border-t">Localização Física</h4>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Almoxarifado/Local</Label>
+            <Label htmlFor="estoqueavancado-almoxarifado-local">Almoxarifado/Local</Label>
             <Select value={formData.almoxarifado_id || ''} onValueChange={(v) => setFormData(prev => ({ ...prev, almoxarifado_id: v }))}>
-              <SelectTrigger disabled={!canEdit} data-permission="Estoque.Produto.editar" data-action="selecionar-almoxarifado-produto" data-sensitive>
+              <SelectTrigger disabled={!canEdit} data-permission="Estoque.Produto.editar" data-action="selecionar-almoxarifado-produto" data-sensitive id="estoqueavancado-almoxarifado-local">
                 <SelectValue placeholder="Selecione o local…" />
               </SelectTrigger>
               <SelectContent>

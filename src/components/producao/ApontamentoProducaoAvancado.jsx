@@ -297,7 +297,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Operador *</Label>
+              <Label htmlFor="apontamentoprodu-operador">Operador *</Label>
               <Select
                 value={apontamento.operador_id}
                 onValueChange={(value) => {
@@ -309,7 +309,7 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
                   }));
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-operador">
                   <SelectValue placeholder="Selecione o operador" />
                 </SelectTrigger>
                 <SelectContent>
@@ -323,12 +323,12 @@ export default function ApontamentoProducaoAvancado({ opId, opNumero, onClose })
             </div>
 
             <div className="space-y-2">
-              <Label>Tipo de Apontamento</Label>
+              <Label htmlFor="apontamentoprodu-tipo-de-apontamento">Tipo de Apontamento</Label>
               <Select
                 value={apontamento.tipo_apontamento}
                 onValueChange={(value) => setApontamento(prev => ({ ...prev, tipo_apontamento: value }))}
               >
-                <SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-tipo-de-apontamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

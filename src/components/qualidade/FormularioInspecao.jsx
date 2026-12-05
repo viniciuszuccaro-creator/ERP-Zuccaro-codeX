@@ -76,9 +76,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Inspeção</Label>
+              <Label htmlFor="formularioinspec-tipo-de-inspecao">Tipo de Inspeção</Label>
               <Select value={formData.tipo_inspecao} onValueChange={(v) => setFormData({ ...formData, tipo_inspecao: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-tipo-de-inspecao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -90,9 +90,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Status da Qualidade</Label>
+              <Label htmlFor="formularioinspec-status-da-qualidade">Status da Qualidade</Label>
               <Select value={formData.status_qualidade} onValueChange={(v) => setFormData({ ...formData, status_qualidade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-status-da-qualidade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -146,9 +146,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="formularioinspec-tipo">Tipo</Label>
               <Select value={novoDefeito.tipo} onValueChange={(v) => setNovoDefeito({ ...novoDefeito, tipo: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,9 +161,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Severidade</Label>
+              <Label htmlFor="formularioinspec-severidade">Severidade</Label>
               <Select value={novoDefeito.severidade} onValueChange={(v) => setNovoDefeito({ ...novoDefeito, severidade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-severidade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

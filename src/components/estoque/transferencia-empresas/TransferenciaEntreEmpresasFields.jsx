@@ -40,9 +40,9 @@ export default function TransferenciaEntreEmpresasFields({
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label>Empresa Origem *</Label>
+          <Label htmlFor="transferenciaent-empresa-origem">Empresa Origem *</Label>
           <Select value={formData.empresa_origem_id} onValueChange={(value) => update({ empresa_origem_id: value })} disabled={disabled}>
-            <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaOrigem" data-context-required="group-and-companies">
+            <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaOrigem" data-context-required="group-and-companies" id="transferenciaent-empresa-origem">
               <SelectValue placeholder="Selecione…" />
             </SelectTrigger>
             <SelectContent>
@@ -56,9 +56,9 @@ export default function TransferenciaEntreEmpresasFields({
         </div>
 
         <div>
-          <Label>Empresa Destino *</Label>
+          <Label htmlFor="transferenciaent-empresa-destino">Empresa Destino *</Label>
           <Select value={formData.empresa_destino_id} onValueChange={(value) => update({ empresa_destino_id: value })} disabled={disabled}>
-            <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaDestino" data-context-required="group-and-companies">
+            <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.empresaDestino" data-context-required="group-and-companies" id="transferenciaent-empresa-destino">
               <SelectValue placeholder="Selecione…" />
             </SelectTrigger>
             <SelectContent>
@@ -73,7 +73,7 @@ export default function TransferenciaEntreEmpresasFields({
       </div>
 
       <div>
-        <Label>Produto *</Label>
+        <Label htmlFor="transferenciaent-produto">Produto *</Label>
         <Select
           value={formData.produto_id}
           onValueChange={(value) => {
@@ -82,7 +82,7 @@ export default function TransferenciaEntreEmpresasFields({
           }}
           disabled={disabled}
         >
-          <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.produto" data-context-required="group-and-companies">
+          <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.produto" data-context-required="group-and-companies" id="transferenciaent-produto">
             <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>
@@ -147,9 +147,9 @@ export default function TransferenciaEntreEmpresasFields({
       </div>
 
       <div>
-        <Label>Motivo *</Label>
+        <Label htmlFor="transferenciaent-motivo">Motivo *</Label>
         <Select value={formData.motivo} onValueChange={(value) => update({ motivo: value })} disabled={disabled}>
-          <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.motivo" data-context-required="group-and-companies">
+          <SelectTrigger data-permission="Estoque.Transferencias.criar" data-action="Estoque.Transferencias.motivo" data-context-required="group-and-companies" id="transferenciaent-motivo">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

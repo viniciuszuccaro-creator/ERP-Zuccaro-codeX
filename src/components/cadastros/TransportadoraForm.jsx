@@ -321,9 +321,9 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             </div>
 
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="transportadora-status">Status</Label>
               <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="transportadora-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="z-[99999]">

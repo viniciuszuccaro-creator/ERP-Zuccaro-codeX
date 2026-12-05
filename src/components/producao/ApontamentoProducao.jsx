@@ -370,13 +370,13 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
         <form onSubmit={(e) => { e.preventDefault(); salvarApontamentoMutation.mutate(); }} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Item / Elemento *</Label>
+              <Label htmlFor="apontamentoprodu-item-elemento">Item / Elemento *</Label>
               <Select
                 value={formApontamento.item_elemento}
                 onValueChange={(v) => setFormApontamento({ ...formApontamento, item_elemento: v })}
                 required
               >
-                <SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-item-elemento">
                   <SelectValue placeholder="Selecione o item" />
                 </SelectTrigger>
                 <SelectContent>
@@ -391,12 +391,12 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Setor *</Label>
+              <Label htmlFor="apontamentoprodu-setor">Setor *</Label>
               <Select
                 value={formApontamento.setor}
                 onValueChange={(v) => setFormApontamento({ ...formApontamento, setor: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-setor"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Em Corte">Corte</SelectItem>
                   <SelectItem value="Em Dobra">Dobra</SelectItem>
@@ -448,12 +448,12 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
 
             {formApontamento.quantidade_refugada > 0 && (
               <div className="col-span-2">
-                <Label>Motivo do Refugo</Label>
+                <Label htmlFor="apontamentoprodu-motivo-do-refugo">Motivo do Refugo</Label>
                 <Select
                   value={formApontamento.motivo_refugo}
                   onValueChange={(v) => setFormApontamento({ ...formApontamento, motivo_refugo: v })}
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
+                  <SelectTrigger id="apontamentoprodu-motivo-do-refugo"><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Corte Errado">Corte Errado</SelectItem>
                     <SelectItem value="Dobra Errada">Dobra Errada</SelectItem>

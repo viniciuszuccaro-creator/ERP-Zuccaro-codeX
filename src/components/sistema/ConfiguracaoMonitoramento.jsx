@@ -217,12 +217,12 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
               </div>
 
               <div>
-                <Label>Nível de Monitoramento</Label>
+                <Label htmlFor="configuracaomoni-nivel-de-monitoramento">Nível de Monitoramento</Label>
                 <Select
                   value={formData.nivel_monitoramento}
                   onValueChange={(value) => setFormData({...formData, nivel_monitoramento: value})}
                 >
-                  <SelectTrigger data-action="Monitoramento.nivel">
+                  <SelectTrigger data-action="Monitoramento.nivel" id="configuracaomoni-nivel-de-monitoramento">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

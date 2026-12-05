@@ -127,9 +127,9 @@ export default function JobAgendadoForm({
               />
             </div>
             <div>
-              <Label>Tipo de Job</Label>
+              <Label htmlFor="jobagendado-tipo-de-job">Tipo de Job</Label>
               <Select value={formData.tipo_job} onValueChange={(val) => setFormData({ ...formData, tipo_job: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.JobAgendado.editar" data-action="selecionar-tipo-job-agendado">
+                <SelectTrigger data-permission="Cadastros.JobAgendado.editar" data-action="selecionar-tipo-job-agendado" id="jobagendado-tipo-de-job">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,9 +161,9 @@ export default function JobAgendadoForm({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Frequência</Label>
+              <Label htmlFor="jobagendado-frequencia">Frequência</Label>
               <Select value={formData.frequencia} onValueChange={(val) => setFormData({ ...formData, frequencia: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.JobAgendado.editar" data-action="selecionar-frequencia-job-agendado">
+                <SelectTrigger data-permission="Cadastros.JobAgendado.editar" data-action="selecionar-frequencia-job-agendado" id="jobagendado-frequencia">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

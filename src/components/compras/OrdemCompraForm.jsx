@@ -288,14 +288,14 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-5 gap-3 p-4 bg-slate-50 rounded-lg">
             <div>
-              <Label className="text-xs">Produto</Label>
+              <Label htmlFor="ordemcompra-produto" className="text-xs">Produto</Label>
               <Select value={novoItem.produto_id} onValueChange={handleProdutoChange}>
                 <SelectTrigger
                   className="h-9 text-xs"
                   data-permission="Compras.OrdemCompra.criar"
                   data-action="Compras.OrdemCompra.itemProduto"
                   data-context-required="group-or-company"
-                >
+                 id="ordemcompra-produto">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>

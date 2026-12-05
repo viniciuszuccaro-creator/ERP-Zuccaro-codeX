@@ -364,12 +364,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Bitola Ferros Principais</Label>
+              <Label htmlFor="formulariobloco-bitola-ferros-principais">Bitola Ferros Principais</Label>
               <Select
                 value={formData.bitola_principal}
                 onValueChange={(v) => setFormData({ ...formData, bitola_principal: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-ferros-principais"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                     <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -379,12 +379,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
             </div>
 
             <div>
-              <Label>Bitola Costelas</Label>
+              <Label htmlFor="formulariobloco-bitola-costelas">Bitola Costelas</Label>
               <Select
                 value={formData.bitola_costelas}
                 onValueChange={(v) => setFormData({ ...formData, bitola_costelas: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-costelas"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 6.3 && parseFloat(b) <= 10.0).map(bitola => (
                     <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -394,12 +394,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
             </div>
 
             <div>
-              <Label>Bitola Estribos</Label>
+              <Label htmlFor="formulariobloco-bitola-estribos">Bitola Estribos</Label>
               <Select
                 value={formData.estribo_bitola}
                 onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-estribos"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="4.2">4.2mm</SelectItem>
                   <SelectItem value="5.0">5.0mm</SelectItem>

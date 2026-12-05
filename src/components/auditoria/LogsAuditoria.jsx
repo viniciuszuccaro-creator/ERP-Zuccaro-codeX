@@ -198,9 +198,9 @@ export default function LogsAuditoria() {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
             <div>
-              <Label>Módulo</Label>
+              <Label htmlFor="logsauditoria-modulo">Módulo</Label>
               <Select value={filtroModulo} onValueChange={setFiltroModulo}>
-                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroModulo" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroModulo" data-permission="Sistema.Auditoria.visualizar" id="logsauditoria-modulo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,9 +213,9 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Ação</Label>
+              <Label htmlFor="logsauditoria-acao">Ação</Label>
               <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroAcao" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroAcao" data-permission="Sistema.Auditoria.visualizar" id="logsauditoria-acao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

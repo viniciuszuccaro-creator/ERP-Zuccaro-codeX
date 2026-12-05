@@ -384,9 +384,9 @@ export default function RepresentanteFormCompleto({ representante: representante
               />
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Tipo de Pessoa *</Label>
+                  <Label htmlFor="representantefor-tipo-de-pessoa">Tipo de Pessoa *</Label>
                   <Select value={formData.tipo_pessoa} onValueChange={(v) => setFormData({ ...formData, tipo_pessoa: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-pessoa"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Pessoa Física">Pessoa Física</SelectItem>
                       <SelectItem value="Pessoa Jurídica">Pessoa Jurídica</SelectItem>
@@ -395,9 +395,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Tipo de Representante *</Label>
+                  <Label htmlFor="representantefor-tipo-de-representante">Tipo de Representante *</Label>
                   <Select value={formData.tipo_representante} onValueChange={(v) => setFormData({ ...formData, tipo_representante: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-representante"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Representante Comercial">🤝 Representante Comercial</SelectItem>
                       <SelectItem value="Construtor">🏗️ Construtor</SelectItem>
@@ -551,9 +551,9 @@ export default function RepresentanteFormCompleto({ representante: representante
             <TabsContent value="comissao" className="space-y-4 m-0 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Tipo de Comissão *</Label>
+                  <Label htmlFor="representantefor-tipo-de-comissao">Tipo de Comissão *</Label>
                   <Select value={formData.tipo_comissao} onValueChange={(v) => setFormData({ ...formData, tipo_comissao: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-comissao"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Percentual">📊 Percentual sobre venda</SelectItem>
                       <SelectItem value="Valor Fixo por Venda">💵 Valor fixo por venda</SelectItem>
@@ -565,9 +565,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Status do Contrato</Label>
+                  <Label htmlFor="representantefor-status-do-contrato">Status do Contrato</Label>
                   <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-status-do-contrato"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Ativo">✅ Ativo</SelectItem>
                       <SelectItem value="Inativo">❌ Inativo</SelectItem>
@@ -650,9 +650,9 @@ export default function RepresentanteFormCompleto({ representante: representante
             <TabsContent value="pagamento" className="space-y-4 m-0 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Forma de Pagamento Preferencial</Label>
+                  <Label htmlFor="representantefor-forma-de-pagamento-preferencial">Forma de Pagamento Preferencial</Label>
                   <Select value={formData.forma_pagamento_comissao} onValueChange={(v) => setFormData({ ...formData, forma_pagamento_comissao: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-forma-de-pagamento-preferencial"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="PIX">PIX</SelectItem>
                       <SelectItem value="Transferência">Transferência</SelectItem>
@@ -664,9 +664,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Tipo de Chave PIX</Label>
+                  <Label htmlFor="representantefor-tipo-de-chave-pix">Tipo de Chave PIX</Label>
                   <Select value={formData.dados_bancarios?.tipo_pix || "CPF"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_pix: v } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-chave-pix"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="CPF">CPF</SelectItem>
                       <SelectItem value="CNPJ">CNPJ</SelectItem>
@@ -698,9 +698,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Tipo de Conta</Label>
+                  <Label htmlFor="representantefor-tipo-de-conta">Tipo de Conta</Label>
                   <Select value={formData.dados_bancarios?.tipo_conta || "Corrente"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_conta: v } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-conta"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Corrente">Corrente</SelectItem>
                       <SelectItem value="Poupança">Poupança</SelectItem>

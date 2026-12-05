@@ -91,9 +91,9 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
       </div>
 
       <div>
-        <Label>Tipo de Grandeza</Label>
+        <Label htmlFor="unidademedida-tipo-de-grandeza">Tipo de Grandeza</Label>
         <Select value={formData.tipo_grandeza} onValueChange={(v) => setFormData({ ...formData, tipo_grandeza: v })}>
-          <SelectTrigger data-action="selecionar-tipo-grandeza-unidade-medida">
+          <SelectTrigger data-action="selecionar-tipo-grandeza-unidade-medida" id="unidademedida-tipo-de-grandeza">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -111,9 +111,9 @@ export default function RepresentanteForm({ representante, item, data, initialDa
           />
         </div>
         <div>
-          <Label>Tipo de Contrato</Label>
+          <Label htmlFor="representante-tipo-de-contrato">Tipo de Contrato</Label>
           <Select value={formData.tipo_contrato} onValueChange={(v) => setFormData({...formData, tipo_contrato: v})} disabled={!podeSalvarBound}>
-            <SelectTrigger data-permission="Cadastros.Representante.editar" data-action="editar-contrato-representante" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Representante.editar" data-action="editar-contrato-representante" data-sensitive id="representante-tipo-de-contrato">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

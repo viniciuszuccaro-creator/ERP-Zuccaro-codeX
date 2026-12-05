@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 53 (Label ↔ Select shadcn)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ~290 Label htmlFor + SelectTrigger id; filtros/agendamento relatórios; config expedição; conciliação manual.
+- **Roteiro HML curto:** filtros globais de relatórios; config WhatsApp expedição; conciliação decisão.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 52 (SelectTrigger ↔ htmlFor)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

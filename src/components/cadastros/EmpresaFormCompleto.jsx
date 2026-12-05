@@ -242,9 +242,9 @@ export default function EmpresaFormCompleto({
             </div>
           </div>
           <div>
-            <Label>Regime Tributário</Label>
+            <Label htmlFor="empresaform-regime-tributario">Regime Tributário</Label>
             <Select value={formData.regime_tributario} onValueChange={(value) => setFormData({...formData, regime_tributario: value})}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="empresaform-regime-tributario"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Simples Nacional">Simples Nacional</SelectItem>
                 <SelectItem value="Lucro Presumido">Lucro Presumido</SelectItem>
@@ -268,9 +268,9 @@ export default function EmpresaFormCompleto({
 
         <TabsContent value="fiscal" className="space-y-4">
           <div>
-            <Label>Ambiente NF-e</Label>
+            <Label htmlFor="empresaform-ambiente-nf-e">Ambiente NF-e</Label>
             <Select value={formData.configuracao_fiscal?.ambiente_nfe} onValueChange={(value) => setFormData({...formData, configuracao_fiscal: {...formData.configuracao_fiscal, ambiente_nfe: value}})}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="empresaform-ambiente-nf-e"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Homologação">Homologação (Testes)</SelectItem>
                 <SelectItem value="Produção">Produção (Real)</SelectItem>

@@ -95,7 +95,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Movimentação *</Label>
+              <Label htmlFor="movimentacao-tipo-de-movimentacao">Tipo de Movimentação *</Label>
               <Select
                 value={formData.tipo_movimento}
                 disabled={controlesDesabilitados}
@@ -106,7 +106,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-permission="Estoque.Movimentacoes.criar"
                   data-action="Estoque.Movimentacoes.form.tipo"
                   data-context-required="group-or-company"
-                >
+                 id="movimentacao-tipo-de-movimentacao">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -130,7 +130,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Produto *</Label>
+              <Label htmlFor="movimentacao-produto">Produto *</Label>
               <Select
                 value={formData.produto_id}
                 disabled={controlesDesabilitados}
@@ -141,7 +141,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-permission="Estoque.Movimentacoes.criar"
                   data-action="Estoque.Movimentacoes.form.produto"
                   data-context-required="group-or-company"
-                >
+                 id="movimentacao-produto">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>

@@ -11,7 +11,7 @@ export default function ComercialTab({ formData, setFormData }) {
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tabela de Preço *</Label>
+          <Label htmlFor="comercial-tabela-de-preco">Tabela de Preço *</Label>
           <Select
             value={formData.condicao_comercial?.tabela_preco_nome || ""}
             onValueChange={(value) =>
@@ -21,7 +21,7 @@ export default function ComercialTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+            <SelectTrigger id="comercial-tabela-de-preco"><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Tabela Padrão">Tabela Padrão</SelectItem>
               <SelectItem value="Tabela VIP">Tabela VIP</SelectItem>
@@ -65,7 +65,7 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Condição de Pagamento *</Label>
+          <Label htmlFor="comercial-condicao-de-pagamento">Condição de Pagamento *</Label>
           <Select
             value={formData.condicao_comercial?.condicao_pagamento || "À Vista"}
             onValueChange={(value) =>
@@ -75,7 +75,7 @@ export default function ComercialTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="comercial-condicao-de-pagamento"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="À Vista">À Vista</SelectItem>
               <SelectItem value="7 dias">7 dias</SelectItem>

@@ -504,14 +504,14 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Tipo de Item</Label>
+              <Label htmlFor="produto-tipo-de-item">Tipo de Item</Label>
               <Select value={formData.tipo_item} onValueChange={(v) => {
                 setFormData(prev => ({...prev, tipo_item: v}));
                 if (isProdutoMateriaPrima(v)) {
                   setModoManual(false);
                 }
               }}>
-                <SelectTrigger>
+                <SelectTrigger id="produto-tipo-de-item">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -640,9 +640,9 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div>
-                <Label>Tipo de AÃ§o</Label>
+                <Label htmlFor="produto-tipo-de-aa-o">Tipo de AÃ§o</Label>
                 <Select value={formData.tipo_aco} onValueChange={(v) => setFormData(prev => ({...prev, tipo_aco: v}))}>
-                  <SelectTrigger>
+                  <SelectTrigger id="produto-tipo-de-aa-o">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -703,9 +703,9 @@ Caso contrÃ¡rio, sugira:
           </Alert>
 
           <div>
-            <Label>Unidade Principal (RelatÃ³rios e Dashboard)</Label>
+            <Label htmlFor="produto-unidade-principal-relata3rios-e-dashboard">Unidade Principal (RelatÃ³rios e Dashboard)</Label>
             <Select value={formData.unidade_principal} onValueChange={(v) => setFormData(prev => ({...prev, unidade_principal: v}))}>
-              <SelectTrigger>
+              <SelectTrigger id="produto-unidade-principal-relata3rios-e-dashboard">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -969,9 +969,9 @@ Caso contrÃ¡rio, sugira:
           </div>
 
           <div>
-            <Label>Status do Produto</Label>
+            <Label htmlFor="produto-status-do-produto">Status do Produto</Label>
             <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({...prev, status: v}))}>
-              <SelectTrigger>
+              <SelectTrigger id="produto-status-do-produto">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -106,12 +106,12 @@ Posso ajudar em algo? 😊`,
             </div>
 
             <div>
-              <Label>Tipo *</Label>
+              <Label htmlFor="agendarfollowup-tipo">Tipo *</Label>
               <Select
                 value={followUp.tipo}
                 onValueChange={(value) => handleSelecionarTemplate(value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="agendarfollowup-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

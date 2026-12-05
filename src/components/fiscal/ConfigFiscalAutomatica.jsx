@@ -289,12 +289,12 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Ambiente *</Label>
+                <Label htmlFor="configfiscalauto-ambiente">Ambiente *</Label>
                 <Select
                   value={formData.ambiente_nfe}
                   onValueChange={(v) => setFormData({ ...formData, ambiente_nfe: v })}
                 >
-                  <SelectTrigger className="mt-2">
+                  <SelectTrigger className="mt-2" id="configfiscalauto-ambiente">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -315,12 +315,12 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
               </div>
 
               <div>
-                <Label>Provedor de NF-e *</Label>
+                <Label htmlFor="configfiscalauto-provedor-de-nf-e">Provedor de NF-e *</Label>
                 <Select
                   value={formData.provedor_nf}
                   onValueChange={(v) => setFormData({ ...formData, provedor_nf: v })}
                 >
-                  <SelectTrigger className="mt-2">
+                  <SelectTrigger className="mt-2" id="configfiscalauto-provedor-de-nf-e">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -411,7 +411,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Tipo de Certificado</Label>
+                <Label htmlFor="configfiscalauto-tipo-de-certificado">Tipo de Certificado</Label>
                 <Select
                   value={formData.certificado_tipo}
                   onValueChange={(v) => setFormData({ ...formData, certificado_tipo: v })}

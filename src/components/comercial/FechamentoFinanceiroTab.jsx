@@ -214,7 +214,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Forma de Pagamento</Label>
+            <Label htmlFor="fechamentofinanceiro-forma-pagamento">Forma de Pagamento</Label>
             <Select
               value={formData?.forma_pagamento_id || formData?.forma_pagamento || ''}
               onValueChange={(formaId) => {
@@ -228,7 +228,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 }));
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id="fechamentofinanceiro-forma-pagamento">
                 <SelectValue placeholder="Selecione a forma de pagamento…" />
               </SelectTrigger>
               <SelectContent>

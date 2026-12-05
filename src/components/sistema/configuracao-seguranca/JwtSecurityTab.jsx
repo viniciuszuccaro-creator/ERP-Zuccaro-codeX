@@ -45,13 +45,13 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   <>
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Algoritmo</Label>
+  <Label htmlFor="jwtsecurity-algoritmo">Algoritmo</Label>
   <Select
   value={formData.jwt_algoritmo}
   disabled={controlesDesabilitados}
   onValueChange={(value) => setFormData({...formData, jwt_algoritmo: value})}
   >
-  <SelectTrigger data-action="Seguranca.jwt.algoritmo">
+  <SelectTrigger data-action="Seguranca.jwt.algoritmo" id="jwtsecurity-algoritmo">
   <SelectValue />
   </SelectTrigger>
   <SelectContent>

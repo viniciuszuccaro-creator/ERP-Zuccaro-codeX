@@ -115,13 +115,13 @@ export default function TipoFreteForm({
       </div>
 
       <div>
-        <Label>Modalidade *</Label>
+        <Label htmlFor="tipofrete-modalidade">Modalidade *</Label>
         <Select
           value={formData.modalidade}
           onValueChange={(v) => setFormData({ ...formData, modalidade: v })}
           disabled={!podeSalvar}
         >
-          <SelectTrigger data-permission="Cadastros.TipoFrete.editar">
+          <SelectTrigger data-permission="Cadastros.TipoFrete.editar" id="tipofrete-modalidade">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -152,13 +152,13 @@ export default function TipoFreteForm({
       {formData.cobra_frete && (
         <>
           <div>
-            <Label>Fórmula de Cálculo</Label>
+            <Label htmlFor="tipofrete-formula-de-calculo">Fórmula de Cálculo</Label>
             <Select
               value={formData.formula_calculo}
               onValueChange={(v) => setFormData({ ...formData, formula_calculo: v })}
               disabled={!podeSalvar}
             >
-              <SelectTrigger>
+              <SelectTrigger id="tipofrete-formula-de-calculo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

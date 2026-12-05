@@ -1547,9 +1547,9 @@ const [suggesting, setSuggesting] = useState(false);
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label>Grupo (opcional)</Label>
+            <Label htmlFor="importadorprodut-grupo-opcional">Grupo (opcional)</Label>
             <Select value={grupoId} onValueChange={(v) => { setGrupoId(v); setEmpresaId(''); }}>
-              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-grupo">
+              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-grupo" id="importadorprodut-grupo-opcional">
                 <SelectValue placeholder="Selecione o grupo (opcional)" />
               </SelectTrigger>
               <SelectContent>
@@ -1562,9 +1562,9 @@ const [suggesting, setSuggesting] = useState(false);
             </Select>
           </div>
           <div className="space-y-1">
-            <Label>Empresa de destino</Label>
+            <Label htmlFor="importadorprodut-empresa-de-destino">Empresa de destino</Label>
             <Select value={empresaId} onValueChange={setEmpresaId} disabled={!!grupoId}>
-              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-empresa">
+              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-empresa" id="importadorprodut-empresa-de-destino">
                 <SelectValue placeholder="Selecione a empresa" />
               </SelectTrigger>
               <SelectContent>
@@ -1717,14 +1717,14 @@ const [suggesting, setSuggesting] = useState(false);
             <CardContent className="p-3 space-y-3">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <Label className="text-sm font-semibold">Estratégia Global:</Label>
+                  <Label htmlFor="importadorprodut-estrategia-global" className="text-sm font-semibold">Estratégia Global:</Label>
                   <Select value={estrategiaDuplicidadeGlobal} onValueChange={(v) => {
                     setEstrategiaDuplicidadeGlobal(v);
                     const all = {};
                     duplicidades.forEach(d => { all[makeKey(d.empresa_id, d.codigo)] = v; });
                     setEscolhasDuplicidades(all);
                   }}>
-                    <SelectTrigger className="w-64">
+                    <SelectTrigger className="w-64" id="importadorprodut-estrategia-global">
                       <SelectValue placeholder="Escolha o que fazer" />
                     </SelectTrigger>
                     <SelectContent>

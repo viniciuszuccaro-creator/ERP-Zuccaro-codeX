@@ -191,12 +191,12 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
           {/* Tipo e Categoria */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Documento *</Label>
+              <Label htmlFor="rateiomultiempre-tipo-de-documento">Tipo de Documento *</Label>
               <Select
                 value={formRateio.tipo_documento}
                 onValueChange={(v) => setFormRateio({ ...formRateio, tipo_documento: v })}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="rateiomultiempre-tipo-de-documento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -207,12 +207,12 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             </div>
 
             <div>
-              <Label>Categoria</Label>
+              <Label htmlFor="rateiomultiempre-categoria">Categoria</Label>
               <Select
                 value={formRateio.categoria}
                 onValueChange={(v) => setFormRateio({ ...formRateio, categoria: v })}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="rateiomultiempre-categoria">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

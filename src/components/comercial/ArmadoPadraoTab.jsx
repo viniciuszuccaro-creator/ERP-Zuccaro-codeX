@@ -266,12 +266,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   />
                 </div>
                 <div>
-                  <Label>Bitola Principal</Label>
+                  <Label htmlFor="armadopadrao-bitola-principal">Bitola Principal</Label>
                   <Select
                     value={dadosPeca.bitola_principal}
                     onValueChange={(value) => setDadosPeca({ ...dadosPeca, bitola_principal: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="armadopadrao-bitola-principal">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
@@ -291,12 +291,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   <div>
-                    <Label>Bitola Principal (CA-50)</Label>
+                    <Label htmlFor="armadopadrao-bitola-principal-ca-50">Bitola Principal (CA-50)</Label>
                     <Select
                       value={dadosPeca.bitola_principal}
                       onValueChange={(value) => setDadosPeca({ ...dadosPeca, bitola_principal: value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="armadopadrao-bitola-principal-ca-50">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -318,12 +318,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     />
                   </div>
                   <div>
-                    <Label>Bitola Reforço (CA-50)</Label>
+                    <Label htmlFor="armadopadrao-bitola-reforco-ca-50">Bitola Reforço (CA-50)</Label>
                     <Select
                       value={dadosPeca.reforco_bitola || ''}
                       onValueChange={(value) => setDadosPeca({ ...dadosPeca, reforco_bitola: value === '__nenhum__' ? '' : value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="armadopadrao-bitola-reforco-ca-50">
                         <SelectValue placeholder="Opcional" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -388,12 +388,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   <h3 className="font-semibold mb-3">Configuração de Estribos</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div>
-                      <Label>Bitola Estribo</Label>
+                      <Label htmlFor="armadopadrao-bitola-estribo">Bitola Estribo</Label>
                       <Select
                         value={dadosPeca.estribo_bitola}
                         onValueChange={(value) => setDadosPeca({ ...dadosPeca, estribo_bitola: value })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="armadopadrao-bitola-estribo">
                           <SelectValue placeholder="Selecione" />
                         </SelectTrigger>
                         <SelectContent className="z-[99999]">
@@ -449,12 +449,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   {(tipoPeca === 'coluna' || tipoPeca === 'viga') && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                       <div>
-                        <Label>Lado Sem Estribo</Label>
+                        <Label htmlFor="armadopadrao-lado-sem-estribo">Lado Sem Estribo</Label>
                         <Select
                           value={dadosPeca.lado_sem_estribo}
                           onValueChange={(value) => setDadosPeca({ ...dadosPeca, lado_sem_estribo: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="armadopadrao-lado-sem-estribo">
                             <SelectValue placeholder="Selecione" />
                           </SelectTrigger>
                           <SelectContent className="z-[99999]">

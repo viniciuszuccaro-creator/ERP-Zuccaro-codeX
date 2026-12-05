@@ -493,14 +493,14 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                     });
                   }} className="space-y-4">
                     <div>
-                      <Label>Produto *</Label>
+                      <Label htmlFor="controleestoque-produto">Produto *</Label>
                       <Select name="produto" required>
                         <SelectTrigger
                           className="mt-2"
                           data-action="Estoque.Inventario.contagemRotativa.produto"
                           data-permission="Estoque.Inventario.criar"
                           data-context-required="group-or-company"
-                        >
+                         id="controleestoque-produto">
                           <SelectValue placeholder="Selecione o produto" />
                         </SelectTrigger>
                         <SelectContent>

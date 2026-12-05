@@ -650,13 +650,13 @@ export default function ConfiguracaoProducao({ empresaId }) {
           </CardHeader>
           <CardContent className="p-6 space-y-4">
             <div>
-              <Label className="text-base mb-3 block">Modo de Integração com Estoque *</Label>
+              <Label htmlFor="configuracaoprod-modo-de-integracao-com-estoque" className="text-base mb-3 block">Modo de Integração com Estoque *</Label>
               <Select
                 value={formData.modo_integracao_estoque}
                 onValueChange={(v) => setFormData({ ...formData, modo_integracao_estoque: v })}
                 disabled={isDisabled}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="configuracaoprod-modo-de-integracao-com-estoque">
                   <SelectValue placeholder="Selecione o modo de integração…" />
                 </SelectTrigger>
                 <SelectContent>
