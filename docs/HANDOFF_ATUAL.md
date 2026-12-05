@@ -1,3 +1,8 @@
+## Revenda — lista privada de 224 materiais pronta (05/12/2026)
+
+- HD Externo, base `469dbc70`: CSV privado de conferência com 224 códigos únicos, hash da linha de origem e IDs de Produto e unidade do destino lidos da HML. Empresa, local, unidade de origem e corte seguem em branco; 224 marcados como não elegíveis. São 34.761 bytes, SHA-256 `c8c287cd96b06915558d4b945b2435c9ca5641321568a86c13c68a4a614682df`, confirmado na VPS privada e no HD.
+- Busca dirigida no acervo não encontrou export nativo por Empresa e corte. `SALDODIA.TPS` é arquivo de saldo bancário sem registros no catálogo, não estoque. Próximo: executar os relatórios do SCI em ambiente isolado e cruzar pela lista privada. Sem carga ou escrita na HML.
+
 ## Revenda — fonte das 224 linhas e relatório do SCI localizados (05/12/2026)
 
 - HD Externo, base `eba7b684`: as 224 linhas com identidade única no recorte `9f6b8e3f` provêm de `LEGACY_TID_EMP03.dbo.EstoqueMateriais`. O catálogo `467419ff` registra somente `CODIGOMATERIAL`, `ESTOQUE` e `ESTOQUEUNIDADEPARALELA`. O CSV não informa Empresa, local ou corte. EMP03 não identifica, por si só, a Empresa proprietária.

@@ -1,3 +1,7 @@
+## Revenda — lista de conferência preparada (05/12/2026)
+
+- 224 materiais conciliados por código e ID de destino em lista privada conferida na VPS e no HD. Zero aptos sem o relatório nativo com Empresa, unidade, local e corte. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Revenda — relatório nativo identificado (05/12/2026)
 
 - As 224 linhas prioritárias vêm de `EMP03.dbo.EstoqueMateriais`, sem campos de Empresa, local ou corte. `CONTREST.EXE` contém os rótulos da conferência Grupo × Empresa e do inventário relativo à data. Próximo: abrir os relatórios em SCI isolado e conciliar o export. Nenhuma linha apta. [Recibo](docs/HANDOFF_ATUAL.md).
