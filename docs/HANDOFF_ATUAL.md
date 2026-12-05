@@ -16,6 +16,8 @@
 
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
+- HD Externo, base `40ab410f`: prévia estrutural ao vivo dos dois candidatos do pacote `055ecff3`, SHA revalidado no HD. Via SSH privado e papel efetivo da API sem superusuário/BYPASSRLS, destino `hml344_restore_20261104.hml344_cpa_20261104` conferido, RLS ativa nas três tabelas e transação `REPEATABLE READ READ ONLY` encerrada com rollback. 2/2 mestres ativos por ID, Grupo e código legado literal; 2/2 sem locais e sem finalidade fiscal visível ao papel. Zero divergência nesses critérios. Falta recalcular fingerprint completo e ensaiar complemento parcial com retorno, sem presumir número/país nem solicitar escrita antes disso. Sem arquivos gravados na VPS ou dados alterados.
+
 - HD Externo, base `2edc25ca`: pacote privado no D:, `REVIEW_ONLY_NOT_EXECUTABLE`, dois candidatos, 959 bytes, SHA-256 `055ecff30ab4afc8301eb8998a573d123eb510954c8c854b08f6bfb58c30547e`, conferido após gravação. Vincula código literal/linha de origem ao ID mestre e Grupo, fingerprint do mestre no snapshot `f450a827`, zero locais e zero finalidades fiscais esperadas. Próximo: prévia restrita ao vivo dos dois IDs, recalcular a pré-imagem com o mesmo contrato e verificar identidade, locais e finalidades antes de propor escrita. Nenhuma transferência para VPS ou alteração de banco.
 
 - HD Externo, base `65166919`: revisão `6b4d863c` da PR #641 conferida (`git diff --check` sem erros). Tarefa atribuída, em leitura: retomar pelo recibo, conferir o próximo passo e não ampliar autorizações. Reaproveitados os seis objetos já cobertos; nenhuma transferência ou operação em HML.
