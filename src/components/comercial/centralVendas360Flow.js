@@ -316,13 +316,16 @@ export function resolvePedidoFluxoSummary({
 
   // Parametrização pendente: próxima ação oficial é revisar Pedido/Orçamento
   // (não "Abrir Produção" bloqueado / etapa atual). Etapa atual na timeline permanece.
+  // mode=revisar_documento: UI abre o detalhe/edição existente (Comercial.jsx não consome deep-link).
   let actionStage = nextCandidate;
   let actionLabelPrefix = 'Abrir';
+  let actionMode = 'navegar_etapa';
   if (pendenciasParametrizacao.length > 0 && !isCancelado) {
     const docStage = stages.find((s) => s.key === (kind === 'orcamento' ? 'orcamento' : 'pedido')) || null;
     if (docStage) {
       actionStage = docStage;
       actionLabelPrefix = 'Revisar';
+      actionMode = 'revisar_documento';
     }
   }
 
@@ -332,6 +335,7 @@ export function resolvePedidoFluxoSummary({
       label: `${actionLabelPrefix} ${actionStage.label}`,
       moduleLabel: actionStage.moduleLabel,
       href: actionStage.href,
+      mode: actionMode,
       allowed: actionStage.allowed,
       blockedReason: actionStage.allowed
         ? null

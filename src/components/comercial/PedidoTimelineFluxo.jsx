@@ -87,6 +87,8 @@ export default function PedidoTimelineFluxo({
   empresaResponsavelNome = null,
   hasPermission = null,
   onNavigate = null,
+  /** Abre detalhe/edição do documento selecionado (evita deep-link morto em /Comercial). */
+  onReviewDocument = null,
   compact = false,
 }) {
   if (!document || !document.id) return null;
@@ -102,7 +104,16 @@ export default function PedidoTimelineFluxo({
   const { stages, fluxoTipo, etapaAtual, estadoOperacional, pendencia, proximaAcao } = summary;
 
   const handleOpenStage = (stage) => {
-    if (!stage || !stage.allowed || !stage.href) return;
+    if (!stage || !stage.allowed) return;
+    if (stage.mode === 'revisar_documento') {
+      if (typeof onReviewDocument === 'function') {
+        onReviewDocument(document, stage);
+        return;
+      }
+      // Sem callback: não fazer location.assign — Comercial.jsx ignora pedido_id/aba.
+      return;
+    }
+    if (!stage.href) return;
     if (typeof onNavigate === 'function') {
       onNavigate(stage.href, stage);
       return;
