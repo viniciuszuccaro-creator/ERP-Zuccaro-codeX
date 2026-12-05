@@ -1,3 +1,7 @@
+## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
+
+- Nuvem: branch `cursor/comercial-360-filtro-contexto-3cfd` sobre Casa `a8a3f7e19`. Troca de grupo/empresa/ator/sessão na CentralVendas360Shell zera busca, responsável, período e situação (exceto `proposalMode`), além da seleção já invalidada por epoch. Observabilidade: `data-action="central360-filtro-busca"` e `data-situacao-ativa`. Provas 14/14 em `central-vendas360-layout-v6-591.test.js`. Sem server/V24/#640/#643/#599. Cadastros lazy segue na #646. Próximo: CI desta PR + roteiro HML CPA↔3Z nos filtros; depois alinhar etapa/próxima ação oficial. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo precisa confirmar o recebimento e repetir com login a abertura, a busca, a paginação e a edição com releitura em nova sessão. [Recibos](docs/HANDOFF_ATUAL.md).

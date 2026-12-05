@@ -242,14 +242,21 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
+  // Security: grupo/empresa/ator/sessão — limpar seleção, Cliente360 e filtros do shell
+  // (CPA↔3Z não pode herdar busca/responsável/período/situação do contexto anterior).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
     selectionEpochRef.current = nextEpoch;
     setSelectionEpoch(nextEpoch);
     setSelected(null);
     setSelectedClienteId(null);
-  }, [groupId, empresaId, actorId, sessionIdentity]);
+    setUniversalSearch('');
+    setPeriodoFilter('todos');
+    setResponsavelFilter('');
+    if (!proposalMode) {
+      setSituacaoId(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+    }
+  }, [groupId, empresaId, actorId, sessionIdentity, proposalMode]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -472,6 +479,7 @@ export default function CentralVendas360Shell({
               placeholder="Buscar por código, nome do cliente, CNPJ ou nº orçamento/pedido…"
               className="pl-8 bg-white border-sky-100"
               aria-label="Pesquisa universal da Central por código e nome"
+              data-action="central360-filtro-busca"
               maxLength={80}
             />
           </div>
@@ -599,7 +607,13 @@ export default function CentralVendas360Shell({
       )}
 
       {/* Situações */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-2" role="tablist" aria-label="Situações" data-block="central360-situacoes">
+      <div
+        className="flex flex-wrap items-center gap-1.5 mb-2"
+        role="tablist"
+        aria-label="Situações"
+        data-block="central360-situacoes"
+        data-situacao-ativa={situacao.id}
+      >
         {CENTRAL_VENDAS360_SITUACOES.map((s) => {
           const active = situacao.id === s.id;
           const blocked = proposalMode && s.id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO;

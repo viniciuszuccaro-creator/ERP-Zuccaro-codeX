@@ -48,6 +48,54 @@ test('Shell invalida callback antigo apos negar e restaurar permissao no mesmo c
   assert.equal(selected.id, 'fresh'); assert.equal(cliente, 'fresh-client');
 });
 
+test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)', () => {
+  const source = read('src/components/comercial/CentralVendas360Shell.jsx');
+  const effect = source.match(
+    /useEffect\(\(\) => \{\n(    const nextEpoch = selectionEpochRef\.current \+ 1;[\s\S]*?setSituacaoId\(CENTRAL_VENDAS360_DEFAULT_SITUACAO\);[\s\S]*?)\n  \}, \[groupId, empresaId, actorId, sessionIdentity, proposalMode\]\);/,
+  );
+  assert.ok(effect, 'efeito de troca de contexto deve resetar filtros do shell');
+  assert.match(source, /data-action="central360-filtro-busca"/);
+  assert.match(source, /data-situacao-ativa=\{situacao\.id\}/);
+
+  let selected = { id: 'cpa-pedido' };
+  let cliente = 'cpa-cliente';
+  let search = 'PED-CPA-99';
+  let periodo = '30d';
+  let responsavel = 'vendedor-cpa';
+  let situacao = 'PRODUCAO';
+  let epoch = 3;
+  const scope = {
+    selectionEpochRef: { current: 3 },
+    proposalMode: false,
+    CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+    setSelectionEpoch: (v) => { epoch = v; },
+    setSelected: (v) => { selected = v; },
+    setSelectedClienteId: (v) => { cliente = v; },
+    setUniversalSearch: (v) => { search = v; },
+    setPeriodoFilter: (v) => { periodo = v; },
+    setResponsavelFilter: (v) => { responsavel = v; },
+    setSituacaoId: (v) => { situacao = v; },
+  };
+  const run = runInNewContext(`() => {${effect[1]}}`, scope);
+  run();
+  assert.equal(selected, null);
+  assert.equal(cliente, null);
+  assert.equal(search, '');
+  assert.equal(periodo, 'todos');
+  assert.equal(responsavel, '');
+  assert.equal(situacao, CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+  assert.equal(epoch, 4);
+  assert.equal(scope.selectionEpochRef.current, 4);
+
+  // Em proposalMode a aba Orçamentos permanece; demais filtros ainda zeram.
+  situacao = 'ENTREGA';
+  search = 'ainda-cpa';
+  scope.proposalMode = true;
+  run();
+  assert.equal(search, '');
+  assert.equal(situacao, 'ENTREGA', 'proposalMode não reescreve situação forçada pelo modo');
+});
+
 test('Shell real oculta selecao carregada sem permissao da entidade ativa', async () => {
   const require = createRequire(import.meta.url);
   const source = read('src/components/comercial/CentralVendas360Shell.jsx');
