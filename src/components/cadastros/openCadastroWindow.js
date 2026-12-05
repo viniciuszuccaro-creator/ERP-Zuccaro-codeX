@@ -2,36 +2,62 @@
  * Abertura única de Visualizador de Cadastros Gerais.
  * Usa uniqueKey do WindowManager para impedir duas janelas no mesmo clique
  * (Card + botão Abrir / duplo clique). Guard síncrono cobre race do setState.
- * Mede primeira abertura vs reabertura (openTimingMs) para aceite HML.
+ * Mede latência real da abertura (primeira vs reabertura) para aceite HML —
+ * openTimingMs = tempo até openWindow retornar, não intervalo entre cliques.
  */
 
 /** @type {Set<string>} */
 const pendingOpenKeys = new Set();
 
-/** @type {Map<string, { firstOpenAt: number, lastOpenAt: number, openCount: number }>} */
+/** @type {Map<string, { firstOpenAt: number, lastOpenAt: number, openCount: number, lastOpenTimingMs: number }>} */
 const openTimingByKey = new Map();
 
-/**
- * @param {string} uniqueKey
- * @returns {{ kind: 'primeira'|'reabertura', openTimingMs: number, openCount: number }}
- */
-export function recordCadastroOpenTiming(uniqueKey) {
-  const now = typeof performance !== 'undefined' && typeof performance.now === 'function'
+function nowMs() {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
     ? performance.now()
     : Date.now();
+}
+
+/**
+ * Inicia medição de abertura (marcador de ativação / clique Abrir).
+ * @param {string} uniqueKey
+ * @returns {{ kind: 'primeira'|'reabertura', openCount: number, startedAt: number }}
+ */
+export function beginCadastroOpenTiming(uniqueKey) {
+  const startedAt = nowMs();
   const prev = openTimingByKey.get(uniqueKey);
   if (!prev) {
-    openTimingByKey.set(uniqueKey, { firstOpenAt: now, lastOpenAt: now, openCount: 1 });
-    return { kind: 'primeira', openTimingMs: 0, openCount: 1 };
+    return { kind: 'primeira', openCount: 1, startedAt };
   }
-  const openTimingMs = Math.max(0, Math.round(now - prev.lastOpenAt));
-  const openCount = prev.openCount + 1;
+  return { kind: 'reabertura', openCount: prev.openCount + 1, startedAt };
+}
+
+/**
+ * Fecha a medição no marco de janela criada (retorno de openWindow).
+ * @param {string} uniqueKey
+ * @param {{ kind: 'primeira'|'reabertura', openCount: number, startedAt: number }} begun
+ * @returns {{ kind: 'primeira'|'reabertura', openTimingMs: number, openCount: number }}
+ */
+export function completeCadastroOpenTiming(uniqueKey, begun) {
+  const endedAt = nowMs();
+  const openTimingMs = Math.max(0, Math.round(endedAt - begun.startedAt));
+  const prev = openTimingByKey.get(uniqueKey);
   openTimingByKey.set(uniqueKey, {
-    firstOpenAt: prev.firstOpenAt,
-    lastOpenAt: now,
-    openCount,
+    firstOpenAt: prev?.firstOpenAt ?? begun.startedAt,
+    lastOpenAt: endedAt,
+    openCount: begun.openCount,
+    lastOpenTimingMs: openTimingMs,
   });
-  return { kind: 'reabertura', openTimingMs, openCount };
+  return { kind: begun.kind, openTimingMs, openCount: begun.openCount };
+}
+
+/**
+ * Completa begin→complete no mesmo tick (latência do próprio registro, ~0).
+ * Preferir begin/complete em torno de openWindow na abertura real.
+ */
+export function recordCadastroOpenTiming(uniqueKey) {
+  const begun = beginCadastroOpenTiming(uniqueKey);
+  return completeCadastroOpenTiming(uniqueKey, begun);
 }
 
 /** @param {string} [uniqueKey] — se omitido, limpa tudo (testes). */
@@ -61,29 +87,35 @@ export function openCadastroEntityWindow(openWindow, {
   if (component == null) throw new TypeError('Componente de cadastro obrigatorio.');
   const entity = String(entityName || '').trim();
   const uniqueKey = entity ? `Cadastros.${entity}.visualizador` : `Cadastros.${String(title || 'janela')}`;
-  const timing = recordCadastroOpenTiming(uniqueKey);
+  const begun = beginCadastroOpenTiming(uniqueKey);
+  // Objeto mutável: openTimingMs é preenchido após openWindow, ainda no mesmo tick
+  // (antes do paint do setState), para refletir latência de criação/reuso da janela.
   const mergedProps = {
     ...props,
-    openTimingKind: timing.kind,
-    openTimingMs: timing.openTimingMs,
-    openCount: timing.openCount,
+    openTimingKind: begun.kind,
+    openTimingMs: 0,
+    openCount: begun.openCount,
   };
+  const options = {
+    title: title || entity || 'Cadastro',
+    width,
+    height,
+    uniqueKey,
+  };
+
+  const openWithLatency = () => {
+    const windowId = openWindow(component, mergedProps, options);
+    const timing = completeCadastroOpenTiming(uniqueKey, begun);
+    mergedProps.openTimingMs = timing.openTimingMs;
+    return windowId;
+  };
+
   if (pendingOpenKeys.has(uniqueKey)) {
-    return openWindow(component, mergedProps, {
-      title: title || entity || 'Cadastro',
-      width,
-      height,
-      uniqueKey,
-    });
+    return openWithLatency();
   }
   pendingOpenKeys.add(uniqueKey);
   try {
-    return openWindow(component, mergedProps, {
-      title: title || entity || 'Cadastro',
-      width,
-      height,
-      uniqueKey,
-    });
+    return openWithLatency();
   } finally {
     queueMicrotask(() => {
       pendingOpenKeys.delete(uniqueKey);

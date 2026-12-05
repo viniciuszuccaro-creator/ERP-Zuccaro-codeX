@@ -94,8 +94,10 @@ test('Cadastro valid open preserves unique key, dimensions, return ID and microt
  assert.equal(calls[0][1].id,'synthetic');
  assert.equal(calls[0][1].openTimingKind,'primeira');
  assert.equal(calls[0][1].openCount,1);
+ assert.ok(Number.isFinite(calls[0][1].openTimingMs) && calls[0][1].openTimingMs >= 0);
  assert.equal(calls[1][1].openTimingKind,'reabertura');
  assert.equal(calls[1][1].openCount,2);
+ assert.ok(Number.isFinite(calls[1][1].openTimingMs) && calls[1][1].openTimingMs >= 0);
  assert.deepEqual(calls[0][2],{title:'Synthetic',width:700,height:500,uniqueKey:'Cadastros.Synthetic.visualizador'});
  assert.deepEqual(calls[1][2],calls[0][2]);await Promise.resolve();
  assert.throws(()=>openCadastroEntityWindow(()=>{throw Error('synthetic');},args),/synthetic/);await Promise.resolve();

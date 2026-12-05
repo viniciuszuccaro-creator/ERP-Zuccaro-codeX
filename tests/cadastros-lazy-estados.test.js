@@ -11,6 +11,8 @@ import {
 } from '../src/components/cadastros/cadastrosSearchFilter.js';
 import {
   openCadastroEntityWindow,
+  beginCadastroOpenTiming,
+  completeCadastroOpenTiming,
   recordCadastroOpenTiming,
   resetCadastroOpenTiming,
 } from '../src/components/cadastros/openCadastroWindow.js';
@@ -92,22 +94,28 @@ test('resolveCadastroListGateState: idle ≠ sem_permissao ≠ vazio ≠ erro', 
   }), 'ok');
 });
 
-test('openTiming: primeira vs reabertura com openCount e openTimingMs', () => {
+test('openTiming: mede latência de abertura, não intervalo entre cliques', async () => {
   resetCadastroOpenTiming();
   const key = 'Cadastros.Marca.visualizador';
-  const first = recordCadastroOpenTiming(key);
-  assert.equal(first.kind, 'primeira');
+
+  const begunFirst = beginCadastroOpenTiming(key);
+  assert.equal(begunFirst.kind, 'primeira');
+  await new Promise((r) => setTimeout(r, 25));
+  const first = completeCadastroOpenTiming(key, begunFirst);
   assert.equal(first.openCount, 1);
-  assert.equal(first.openTimingMs, 0);
+  assert.ok(first.openTimingMs >= 20, `primeira latência esperada >=20ms, veio ${first.openTimingMs}`);
 
-  const second = recordCadastroOpenTiming(key);
-  assert.equal(second.kind, 'reabertura');
-  assert.equal(second.openCount, 2);
-  assert.ok(second.openTimingMs >= 0);
+  // Espera longa entre cliques NÃO deve entrar no openTimingMs da reabertura.
+  await new Promise((r) => setTimeout(r, 40));
 
-  const calls = [];
+  let capturedProps = null;
+  let capturedOptions = null;
   openCadastroEntityWindow((c, props, options) => {
-    calls.push({ props, options });
+    // Simula custo de criar/reusar a janela (incluido na latência).
+    const start = Date.now();
+    while (Date.now() - start < 15) { /* busy */ }
+    capturedProps = props;
+    capturedOptions = options;
     return 'w';
   }, {
     component: 'X',
@@ -115,9 +123,16 @@ test('openTiming: primeira vs reabertura com openCount e openTimingMs', () => {
     title: 'Marcas',
     props: { nomeEntidade: 'Marca' },
   });
-  assert.equal(calls[0].props.openTimingKind, 'reabertura');
-  assert.equal(calls[0].props.openCount, 3);
-  assert.equal(calls[0].options.uniqueKey, key);
+  assert.equal(capturedProps.openTimingKind, 'reabertura');
+  assert.equal(capturedProps.openCount, 2);
+  assert.equal(capturedOptions.uniqueKey, key);
+  // Após o retorno de openWindow, o mesmo objeto de props recebe a latência medida.
+  assert.ok(capturedProps.openTimingMs >= 10, `reabertura latência >=10ms, veio ${capturedProps.openTimingMs}`);
+  assert.ok(capturedProps.openTimingMs < 40, `não deve incluir os 40ms entre cliques, veio ${capturedProps.openTimingMs}`);
+
+  const unit = recordCadastroOpenTiming('Cadastros.Unit.visualizador');
+  assert.equal(unit.kind, 'primeira');
+  assert.ok(unit.openTimingMs >= 0);
   resetCadastroOpenTiming();
 });
 
