@@ -188,7 +188,7 @@ export default function MovimentosDiarios() {
         </CardHeader>
         <CardContent className="p-0">
           <Tabs value={abaOperador} onValueChange={setAbaOperador}>
-            <TabsList className="w-full justify-start border-b rounded-none bg-slate-50">
+            <TabsList className="w-full justify-start border-b rounded-none bg-slate-50" aria-label="Abas de movimentos diários">
               <TabsTrigger value="todos">
                 📊 Todos ({movimentosCaixa.length})
               </TabsTrigger>

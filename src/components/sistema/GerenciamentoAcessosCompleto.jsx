@@ -1083,7 +1083,7 @@ Forneça recomendações práticas de segurança.`,
 
       {/* Tabs Principais */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-white border shadow-sm flex-wrap h-auto">
+        <TabsList className="bg-white border shadow-sm flex-wrap h-auto" aria-label="Abas de gerenciamento de acessos">
           <TabsTrigger value="dashboard" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             <LayoutDashboard className="w-4 h-4 mr-2" />
             Dashboard

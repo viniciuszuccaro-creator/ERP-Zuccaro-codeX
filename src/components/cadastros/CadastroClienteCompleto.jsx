@@ -1614,7 +1614,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50">
+        <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de cliente">
             <TabsTrigger value="dados-gerais" className="text-xs">
               <User className="w-3 h-3 mr-1" />
               Dados Gerais

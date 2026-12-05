@@ -637,7 +637,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
             {/* COLUNA 3: Endereços e Top Produtos */}
             <div className="space-y-4">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1" aria-label="Abas do painel do cliente">
                   <TabsTrigger value="enderecos" className="text-xs">
                     <MapPin className="w-3 h-3 mr-1" />
                     Endereços

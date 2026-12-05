@@ -126,7 +126,7 @@ A **Etapa 3** do Sistema ERP Zuccaro foi concluída com **100% de êxito**, esta
 ```jsx
 // Padrão de abas
 <DynamicTabs>
-  <TabsList>...</TabsList>
+  <TabsList aria-label="Abas de certificação oficial">...</TabsList>
   <DynamicTabContent>
     {/* Altura calculada automaticamente */}
   </DynamicTabContent>

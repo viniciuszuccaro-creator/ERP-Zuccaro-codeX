@@ -77,7 +77,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6 mb-6">
+          <TabsList className="grid w-full grid-cols-6 mb-6" aria-label="Abas de detalhes do cadastro">
             <TabsTrigger value="historico" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Clock className="w-4 h-4 mr-2" />
               Timeline

@@ -298,7 +298,7 @@ export default function Cadastros() {
 
       <Tabs value={abaGerenciamento} onValueChange={handleAbaChange} className="w-full h-full">
         <div className="overflow-x-auto pb-1">
-          <TabsList className="inline-flex flex-nowrap min-w-max gap-2 mb-2">
+          <TabsList className="inline-flex flex-nowrap min-w-max gap-2 mb-2" aria-label="Abas de cadastros">
             <TabsTrigger value="cadastros" data-permission="Cadastros.visualizar" data-action="abrir-aba-cadastros-gerais">📋 Cadastros Gerais</TabsTrigger>
             <TabsTrigger value="apps-externos" disabled={!podeVerAppsExternos} data-permission="Sistema.Integracoes.visualizar" data-action="abrir-aba-apps-externos">📱 Apps, Portais & Ambientes Externos</TabsTrigger>
           </TabsList>

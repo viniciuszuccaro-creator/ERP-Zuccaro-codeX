@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 87 (TabsList aria-label lote restante)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** TabsList restantes nomeadas (Cadastros, DashboardCorporativo, PedidoTabsNav, sistema/admin).
+- **Roteiro HML curto:** Cadastros abas; Dashboard corporativo; Pedido tabs; Config segurança; Produto form.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 86 (TabsList aria-label lote 1)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -204,7 +204,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
 
       {/* Abas do FormulÃ¡rio */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="w-full h-full">
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas do cadastro de produto">
           <TabsTrigger value="dados-gerais" className="flex items-center gap-2">
             <Package className="w-4 h-4" />
             Dados Gerais

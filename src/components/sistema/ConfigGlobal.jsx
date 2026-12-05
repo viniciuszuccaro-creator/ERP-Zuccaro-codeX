@@ -122,7 +122,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
-          <TabsList className="inline-flex flex-nowrap min-w-max bg-white border shadow-sm">
+          <TabsList className="inline-flex flex-nowrap min-w-max bg-white border shadow-sm" aria-label="Abas de configuração global">
             <TabsTrigger value="fiscal"><FileText className="w-4 h-4 mr-1.5" />Fiscal</TabsTrigger>
             <TabsTrigger value="notificacoes"><Bell className="w-4 h-4 mr-1.5" />Notificações</TabsTrigger>
             <TabsTrigger value="seguranca"><Shield className="w-4 h-4 mr-1.5" />Segurança</TabsTrigger>

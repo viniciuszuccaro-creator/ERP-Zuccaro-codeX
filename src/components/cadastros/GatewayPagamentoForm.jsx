@@ -93,7 +93,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
       <form onSubmit={handleSubmit} className={windowMode ? "flex-1 flex flex-col overflow-hidden" : ""}>
         <div className={windowMode ? "flex-1 overflow-auto p-6" : ""}>
           <Tabs defaultValue="geral" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-4" aria-label="Abas do gateway de pagamento">
               <TabsTrigger value="geral">
                 <Settings className="w-4 h-4 mr-2" />
                 Geral

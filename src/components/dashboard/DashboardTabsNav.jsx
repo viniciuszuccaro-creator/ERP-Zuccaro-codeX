@@ -4,7 +4,7 @@ import { Activity, BarChart3 } from "lucide-react";
 
 export default function DashboardTabsNav() {
   return (
-    <TabsList className="bg-white border shadow-sm">
+    <TabsList className="bg-white border shadow-sm" aria-label="Abas do dashboard">
       <TabsTrigger value="tempo-real" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
         <Activity className="w-4 h-4 mr-2" />
         Tempo Real

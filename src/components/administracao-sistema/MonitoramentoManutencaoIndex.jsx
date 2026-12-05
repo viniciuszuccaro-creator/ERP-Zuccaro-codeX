@@ -78,7 +78,7 @@ export default function MonitoramentoManutencaoIndex({ initialTab = "monitoramen
   return (
     <div className="w-full h-full flex flex-col" data-permission="Sistema.Monitoramento.visualizar" data-context-required="true">
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full" data-context-required="true" data-permission="Sistema.Monitoramento.visualizar">
-        <TabsList className="flex flex-wrap gap-2">
+        <TabsList className="flex flex-wrap gap-2" aria-label="Abas de monitoramento e manutenção">
           <TabsTrigger value="monitoramento" disabled={!contextoValido || !canViewTab("monitoramento")} data-action="Monitoramento.tab.monitoramento" data-permission="Sistema.Monitoramento.visualizar" data-context-required="true">Monitoramento</TabsTrigger>
           <TabsTrigger value="backup" disabled={!contextoValido || !canViewTab("backup")} data-action="Monitoramento.tab.backup" data-permission="Sistema.Backup.visualizar" data-context-required="true">Backup</TabsTrigger>
           <TabsTrigger value="notificacoes" disabled={!contextoValido || !canViewTab("notificacoes")} data-action="Monitoramento.tab.notificacoes" data-permission="Sistema.Notificacoes.visualizar" data-context-required="true">Notificações</TabsTrigger>

@@ -223,7 +223,7 @@ Seja preciso e cite a legislação aplicável.`,
           )}
 
           <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-            <TabsList className="grid grid-cols-3 w-full">
+            <TabsList className="grid grid-cols-3 w-full" aria-label="Abas da tabela fiscal">
               <TabsTrigger value="configuracao">⚙️ Configuração</TabsTrigger>
               <TabsTrigger value="tributos">💰 Tributos</TabsTrigger>
               <TabsTrigger value="validacao">✅ Validação</TabsTrigger>

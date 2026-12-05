@@ -54,7 +54,7 @@ export default function SegurancaGovernancaIndex() {
   return (
     <div className="w-full h-full min-h-0 flex flex-col overflow-auto">
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full h-full min-h-0">
-        <TabsList className="flex flex-wrap gap-2">
+        <TabsList className="flex flex-wrap gap-2" aria-label="Abas de segurança e governança">
           <TabsTrigger value="politicas" data-action="Seguranca.tab.politicas" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Políticas</TabsTrigger>
           <TabsTrigger value="manutencao" data-action="Seguranca.tab.manutencao" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Monitoramento & Manutenção</TabsTrigger>
           <TabsTrigger value="compliance" data-action="Seguranca.tab.compliance" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Compliance IA</TabsTrigger>

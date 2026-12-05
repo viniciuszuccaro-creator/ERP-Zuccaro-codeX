@@ -322,7 +322,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
         action="codigo-registro-regiao-atendimento"
       />
 <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de região de atendimento">
           <TabsTrigger value="geral" data-permission="Cadastros.RegiaoAtendimento.visualizar" data-action="Cadastros.RegiaoAtendimento.tab.geral">
             <MapPin className="w-4 h-4 mr-2" />
             Geral

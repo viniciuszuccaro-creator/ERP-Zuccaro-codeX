@@ -35,7 +35,7 @@ export default function ContratosOverview({
 
     <Tabs value={activeTab} onValueChange={onTabChange}>
       <div className="overflow-x-auto pb-1">
-        <TabsList className="grid min-w-[760px] grid-cols-5 mb-4">
+        <TabsList className="grid min-w-[760px] grid-cols-5 mb-4" aria-label="Abas de contratos">
           <TabsTrigger value="todos">Todos ({contratos.length})</TabsTrigger>
           <TabsTrigger value="Vigente">Vigentes ({resumo.vigentes.length})</TabsTrigger>
           <TabsTrigger value="Aguardando Assinatura">Aguardando Assinatura ({resumo.aguardando.length})</TabsTrigger>

@@ -201,7 +201,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
             </h3>
 
             <Tabs defaultValue="ops" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2" aria-label="Abas do painel do colaborador">
                 <TabsTrigger value="ops">Produção</TabsTrigger>
                 <TabsTrigger value="cargos">Cargos</TabsTrigger>
               </TabsList>
@@ -281,7 +281,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
         {/* Coluna 3: Ponto e Férias */}
         <div className="space-y-4">
             <Tabs defaultValue="ponto" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2" aria-label="Abas do painel do colaborador">
                 <TabsTrigger value="ponto">Ponto</TabsTrigger>
                 <TabsTrigger value="ferias">Férias</TabsTrigger>
               </TabsList>

@@ -171,7 +171,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
         </div>
       )}
       <Tabs defaultValue="transportadora">
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de configuração de expedição">
           <TabsTrigger value="transportadora"><Truck className="w-4 h-4 mr-2" />Transportadoras</TabsTrigger>
           <TabsTrigger value="whatsapp"><MessageCircle className="w-4 h-4 mr-2" />WhatsApp</TabsTrigger>
           <TabsTrigger value="email"><Mail className="w-4 h-4 mr-2" />E-mail</TabsTrigger>

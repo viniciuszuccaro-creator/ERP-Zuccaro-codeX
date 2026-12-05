@@ -166,7 +166,7 @@ export default function DashboardEstabilizacao() {
 
       {/* Tabs */}
       <Tabs defaultValue="validador" className="w-full h-full flex flex-col flex-1">
-        <TabsList className="bg-white border shadow-sm w-full flex-shrink-0">
+        <TabsList className="bg-white border shadow-sm w-full flex-shrink-0" aria-label="Abas do dashboard de estabilização">
           <TabsTrigger value="validador" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white flex-1">
             <Shield className="w-4 h-4 mr-2" />
             Validador

@@ -706,7 +706,7 @@ Caso contrário, sugira:
 
       {/* ABAS DO FORMULÁRIO - 7 ABAS ETAPA 4 */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-7 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-7 w-full bg-slate-100" aria-label="Abas do cadastro de produto">
           <TabsTrigger value="dados-gerais">
             <Package className="w-4 h-4 mr-1" />
             Dados Gerais

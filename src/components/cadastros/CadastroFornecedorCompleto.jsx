@@ -504,7 +504,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50">
+        <TabsList className="grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de fornecedor">
             <TabsTrigger value="dados-gerais" className="text-xs">
               <Building2 className="w-3 h-3 mr-1" />
               Dados Gerais

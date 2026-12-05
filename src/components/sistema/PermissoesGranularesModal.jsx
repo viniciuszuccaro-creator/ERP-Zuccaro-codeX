@@ -123,7 +123,7 @@ export default function PermissoesGranularesModal({ open, onOpenChange, perfil, 
         </DialogHeader>
 
         <Tabs defaultValue="comercial" className="flex-1 overflow-hidden flex flex-col">
-          <TabsList className="grid grid-cols-3 md:grid-cols-6 gap-1">
+          <TabsList className="grid grid-cols-3 md:grid-cols-6 gap-1" aria-label="Abas de permissões granulares">
             {Object.keys(PERMISSOES_GRANULARES).map(mod => (
               <TabsTrigger key={mod} value={mod} className="text-xs" data-action={`RBAC.PermissoesGranulares.tab.${mod}`} data-permission="Sistema.Controle de Acesso.visualizar">
                 {mod.charAt(0).toUpperCase() + mod.slice(1)}

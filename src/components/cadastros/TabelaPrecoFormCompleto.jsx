@@ -476,7 +476,7 @@ RETORNE:
       </Alert>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-3" aria-label="Abas da tabela de preço">
           <TabsTrigger value="config">
             <DollarSign className="w-4 h-4 mr-2" />
             Configuração

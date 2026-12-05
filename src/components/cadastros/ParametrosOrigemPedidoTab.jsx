@@ -210,7 +210,7 @@ export default function ParametrosOrigemPedidoTab() {
       {/* Tabs: Canais vs Dashboard */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
         <div className="flex gap-3 items-center mb-4 flex-wrap">
-          <TabsList className="bg-slate-100">
+          <TabsList className="bg-slate-100" aria-label="Abas de parâmetros de origem do pedido">
             <TabsTrigger value="canais">
               <List className="w-4 h-4 mr-2" />
               Canais Configurados

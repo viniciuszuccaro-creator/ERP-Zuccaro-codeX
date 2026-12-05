@@ -220,7 +220,7 @@ export default function DetalhesColaborador({ colaborador, onClose, windowMode =
 
         <CardContent className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsList className="grid w-full grid-cols-3 mb-6" aria-label="Abas de detalhes do colaborador">
               <TabsTrigger value="historico">
                 <FileText className="w-4 h-4 mr-2" />
                 Histórico

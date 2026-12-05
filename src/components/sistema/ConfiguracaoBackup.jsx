@@ -312,7 +312,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       </Alert>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de backup">
           <TabsTrigger value="geral" data-action="Backup.tab.geral">
             <Settings className="w-4 h-4 mr-2" />
             Geral

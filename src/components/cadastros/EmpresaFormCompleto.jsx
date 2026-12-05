@@ -209,7 +209,7 @@ export default function EmpresaFormCompleto({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-4 w-full" aria-label="Abas do cadastro de empresa">
           <TabsTrigger value="dados"><Building2 className="w-4 h-4 mr-2" />Dados</TabsTrigger>
           <TabsTrigger value="fiscal"><FileText className="w-4 h-4 mr-2" />Fiscal</TabsTrigger>
           <TabsTrigger value="endereco"><MapPin className="w-4 h-4 mr-2" />Endereço</TabsTrigger>

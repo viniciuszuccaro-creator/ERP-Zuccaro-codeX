@@ -240,7 +240,7 @@ export default function ConfiguracoesUsuario() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de configurações do usuário">
           <TabsTrigger value="notificacoes" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             <Bell className="w-4 h-4 mr-2" />
             Notificações

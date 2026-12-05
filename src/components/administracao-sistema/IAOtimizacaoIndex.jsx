@@ -168,7 +168,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   return (
     <div className="w-full h-full flex flex-col">
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
-        <TabsList className="flex flex-wrap gap-2 h-auto">
+        <TabsList className="flex flex-wrap gap-2 h-auto" aria-label="Abas de IA e otimização">
           <TabsTrigger value="ia" data-action="IAOtimizacao.tab.ia"><Brain className="w-4 h-4 mr-2" /> IA e Modelos</TabsTrigger>
           <TabsTrigger value="otimizacao" data-action="IAOtimizacao.tab.otimizacao"><Zap className="w-4 h-4 mr-2" /> OtimizaÃ§Ã£o</TabsTrigger>
         </TabsList>

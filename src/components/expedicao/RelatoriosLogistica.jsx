@@ -227,7 +227,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
       </Card>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="w-full sm:w-auto">
+        <TabsList className="w-full sm:w-auto" aria-label="Abas de relatórios de logística">
           <TabsTrigger value="geral">
             <BarChart3 className="w-4 h-4 mr-2" />
             Geral

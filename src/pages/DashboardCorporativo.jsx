@@ -349,7 +349,7 @@ export default function DashboardCorporativo() {
 
         {/* Tabs de Navegação */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-white border shadow-sm w-full flex-wrap h-auto">
+          <TabsList className="bg-white border shadow-sm w-full flex-wrap h-auto" aria-label="Abas do dashboard corporativo">
             <TabsTrigger value="visao-geral" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <BarChart3 className="w-4 h-4 mr-2" />
               Visão Geral

@@ -348,7 +348,7 @@ export default function DetalhesEntregaView({
       )}
 
       <Tabs defaultValue="info" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de detalhes da entrega">
           <TabsTrigger value="info">Informacoes</TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
           <TabsTrigger value="notificacoes">Notificacoes</TabsTrigger>

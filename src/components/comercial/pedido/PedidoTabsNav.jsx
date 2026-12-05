@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 
 export default function PedidoTabsNav({ abas = [], activeTab, setActiveTab }) {
   return (
-    <TabsList className="flex-shrink-0 bg-white border-b px-6 py-0 h-auto rounded-none flex-wrap justify-start">
+    <TabsList className="flex-shrink-0 bg-white border-b px-6 py-0 h-auto rounded-none flex-wrap justify-start" aria-label="Abas do pedido">
       {abas.map((aba) => {
         const Icon = aba.icon;
         return (

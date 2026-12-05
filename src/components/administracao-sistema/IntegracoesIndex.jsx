@@ -293,7 +293,7 @@ export default function IntegracoesIndex({ initialTab }) {
    return (
     <div className="w-full h-full flex flex-col">
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
-        <TabsList className="flex flex-wrap gap-2 h-auto">
+        <TabsList className="flex flex-wrap gap-2 h-auto" aria-label="Abas de integrações">
           <TabsTrigger value="gerenciamento" data-action="Integracoes.tab.gerenciamento" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><CheckCircle2 className="w-4 h-4 mr-2" />Gerenciamento</TabsTrigger>
           <TabsTrigger value="status" data-action="Integracoes.tab.status" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><CheckCircle2 className="w-4 h-4 mr-2" />Status</TabsTrigger>
           <TabsTrigger value="nfe" data-action="Integracoes.tab.nfe" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><FileText className="w-4 h-4 mr-2" />NF-e</TabsTrigger>

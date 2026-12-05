@@ -257,7 +257,7 @@ export default function LiquidarReceberPagar() {
       )}
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de liquidação receber e pagar">
           <TabsTrigger value="receber" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
             <TrendingUp className="w-4 h-4 mr-2" />
             Liquidar Receber

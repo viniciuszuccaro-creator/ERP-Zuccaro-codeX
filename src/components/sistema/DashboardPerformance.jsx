@@ -293,7 +293,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
       </div>
 
       <Tabs defaultValue="queries" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas do dashboard de performance">
           <TabsTrigger value="queries" data-action="Performance.tab.queries">
             <Database className="w-4 h-4 mr-2" />
             Queries Lentas

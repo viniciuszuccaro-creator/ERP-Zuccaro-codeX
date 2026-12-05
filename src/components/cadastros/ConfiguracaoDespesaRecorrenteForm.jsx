@@ -197,7 +197,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
             </p>
           ) : null}
           <Tabs defaultValue="geral" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-4" aria-label="Abas de despesa recorrente">
               <TabsTrigger value="geral">
                 <DollarSign className="w-4 h-4 mr-2" />
                 Geral

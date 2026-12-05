@@ -178,7 +178,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       </Alert>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de monitoramento">
           <TabsTrigger value="geral" data-action="Monitoramento.tab.geral">
             <Settings className="w-4 h-4 mr-2" />
             Geral
