@@ -89,12 +89,88 @@ export function FornecedorContatoEnderecoSection({ formData, setFormData, handle
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <div><Label htmlFor="email">E-mail</Label><Input id="email" type="email" value={formData.email || ""} onChange={(e) => setFormData({ ...formData, email: e.target.value })} /></div>
-      <div><Label htmlFor="telefone">Telefone</Label><Input id="telefone" value={formData.telefone || ""} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} /></div>
-      <div><Label htmlFor="whatsapp">WhatsApp</Label><Input id="whatsapp" value={formData.whatsapp || ""} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 90000-0000" /></div>
-      <div><Label htmlFor="contato_responsavel">Contato Responsável</Label><Input id="contato_responsavel" value={formData.contato_responsavel || ""} onChange={(e) => setFormData({ ...formData, contato_responsavel: e.target.value })} placeholder="Nome do responsável" /></div>
-      <div className="md:col-span-2"><Label htmlFor="website">Website</Label><Input id="website" type="url" value={formData.website || ""} onChange={(e) => setFormData({ ...formData, website: e.target.value })} placeholder="https://empresa.com.br" maxLength={240} disabled={!canEditContact} data-permission="Cadastros.Pessoas.Fornecedor.contato.editar" /></div>
-      <div><Label htmlFor="cep">CEP</Label><Input id="cep" value={formData.cep || ""} onChange={(e) => setFormData({ ...formData, cep: e.target.value })} placeholder="00000-000" /></div>
+      <div>
+        <Label htmlFor="email">E-mail</Label>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          spellCheck={false}
+          value={formData.email || ""}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder="contato@empresa.com.br…"
+        />
+      </div>
+      <div>
+        <Label htmlFor="telefone">Telefone</Label>
+        <Input
+          id="telefone"
+          name="tel"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          spellCheck={false}
+          value={formData.telefone || ""}
+          onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+          placeholder="(11) 3333-4444…"
+        />
+      </div>
+      <div>
+        <Label htmlFor="whatsapp">WhatsApp</Label>
+        <Input
+          id="whatsapp"
+          name="whatsapp"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          spellCheck={false}
+          value={formData.whatsapp || ""}
+          onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+          placeholder="(11) 90000-0000…"
+        />
+      </div>
+      <div>
+        <Label htmlFor="contato_responsavel">Contato Responsável</Label>
+        <Input
+          id="contato_responsavel"
+          name="contato_responsavel"
+          autoComplete="name"
+          value={formData.contato_responsavel || ""}
+          onChange={(e) => setFormData({ ...formData, contato_responsavel: e.target.value })}
+          placeholder="Ex.: Maria Silva…"
+        />
+      </div>
+      <div className="md:col-span-2">
+        <Label htmlFor="website">Website</Label>
+        <Input
+          id="website"
+          name="website"
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          spellCheck={false}
+          value={formData.website || ""}
+          onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+          placeholder="https://empresa.com.br…"
+          maxLength={240}
+          disabled={!canEditContact}
+          data-permission="Cadastros.Pessoas.Fornecedor.contato.editar"
+        />
+      </div>
+      <div>
+        <Label htmlFor="cep">CEP</Label>
+        <Input
+          id="cep"
+          name="postal_code"
+          autoComplete="postal-code"
+          spellCheck={false}
+          value={formData.cep || ""}
+          onChange={(e) => setFormData({ ...formData, cep: e.target.value })}
+          placeholder="00000-000…"
+        />
+      </div>
       <div><Label>&nbsp;</Label><BotaoBuscaAutomatica tipo="cep" valor={formData.cep} onDadosEncontrados={handleDadosCEP} disabled={!formData.cep || formData.cep.replace(/\D/g, "").length < 8} /></div>
       <div className="md:col-span-2"><Label htmlFor="endereco">Endereço Completo</Label><Input id="endereco" value={formData.endereco || ""} onChange={(e) => setFormData({ ...formData, endereco: e.target.value })} placeholder="Rua e número" /></div>
       <div><Label htmlFor="bairro">Bairro</Label><Input id="bairro" value={formData.bairro || ""} onChange={(e) => setFormData({ ...formData, bairro: e.target.value })} maxLength={120} disabled={!canEditContact} data-permission="Cadastros.Pessoas.Fornecedor.contato.editar" data-sensitive /></div>

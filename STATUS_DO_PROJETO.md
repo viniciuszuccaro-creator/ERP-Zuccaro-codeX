@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 17 PR #601: prova Chrome quickAccess + contexto 360 + a11y Fornecedor
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Dashboard (prova Chrome):** `tests/dashboard-mounted-states.test.js` valida cards Acesso Rápido (`Dashboard.abrir.Comercial e Vendas` / Financeiro) com `data-drilldown-url` em CPA trimestre e 3Z mês (`periodo` + `empresa_id` + `origem=dashboard`), alinhados à barra de atalhos.
+- **Comercial 360:** `central360-contexto` com badge Escopo Grupo/Empresa, `data-scope-type` / `data-empresa-id` / `data-group-id` e aviso NF-e no Grupo.
+- **Cadastros Fornecedor:** `FornecedorFormSections` contato — `type`/`inputMode` email|tel|url, autocomplete, spellCheck=false, placeholders com `…` (web-design-guidelines).
+- **Dependências Nuvem (inalteradas):** HML autenticada; agregados NF-e/Recebimentos; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.133/3.133 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.60s), `git diff --check` PASS.
+- **Próximo:** HML autenticada CPA/3Z; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 16 PR #601: quickAccess período/contexto + motivo timeline compacta + Pedido oficial
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

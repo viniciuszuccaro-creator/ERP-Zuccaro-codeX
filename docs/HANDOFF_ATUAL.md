@@ -1,3 +1,13 @@
+## 05/12/2026 — Handoff PR #601: Recorte 17 (Chrome quickAccess + contexto 360 + Fornecedor a11y)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Prova Chrome: cards Acesso Rápido CPA/3Z com `data-drilldown-url` período/empresa/`origem=dashboard`.
+  2. Central 360: badge Escopo Grupo/Empresa + data-attrs no cabeçalho.
+  3. Fornecedor contato: type/autocomplete/placeholders `…`.
+- **Roteiro HML curto:** `/Dashboard` → inspecionar card Comercial; `/Comercial` → badge Escopo; `/Cadastros` Fornecedor → e-mail/tel com type correto.
+- **Próximo:** HML autenticada; consolidação DashboardCorporativo/Chatbot×Hub sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 16 (quickAccess + motivo timeline + Pedido oficial)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

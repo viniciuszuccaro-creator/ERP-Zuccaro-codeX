@@ -264,6 +264,8 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           }, 'atalhos CPA prontos com trimestre');
           const atalhoComercialUrlCpa = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]')?.getAttribute('data-drilldown-url') || '';
           const atalhoFinanceiroUrlCpa = rootEl.querySelector('[data-action="Dashboard.atalho.financeiro"]')?.getAttribute('data-drilldown-url') || '';
+          const quickAccessComercialCpa = rootEl.querySelector('[data-action="Dashboard.abrir.Comercial e Vendas"]')?.getAttribute('data-drilldown-url') || '';
+          const quickAccessFinanceiroCpa = rootEl.querySelector('[data-action="Dashboard.abrir.Financeiro e Contábil"]')?.getAttribute('data-drilldown-url') || '';
 
           results.cpa = {
             bannerScope: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.getAttribute('data-scope-type'),
@@ -273,6 +275,8 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             preservedPeriodBadge: rootEl.querySelector('[data-dashboard-period-range]')?.getAttribute('data-dashboard-period-range') || '',
             atalhoComercialUrl: atalhoComercialUrlCpa,
             atalhoFinanceiroUrl: atalhoFinanceiroUrlCpa,
+            quickAccessComercialUrl: quickAccessComercialCpa,
+            quickAccessFinanceiroUrl: quickAccessFinanceiroCpa,
           };
           window.localStorage.setItem('dashboard_periodo', 'mes');
 
@@ -302,6 +306,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
 
           const atalhoComercial3z = rootEl.querySelector('[data-action="Dashboard.atalho.comercial"]');
           const atalhoCadastros3z = rootEl.querySelector('[data-action="Dashboard.atalho.cadastros"]');
+          const quickAccessComercial3z = rootEl.querySelector('[data-action="Dashboard.abrir.Comercial e Vendas"]')?.getAttribute('data-drilldown-url') || '';
           results.empresa3z = {
             bannerText: rootEl.querySelector('[data-block="dashboard-multiempresa-banner"]')?.textContent || '',
             faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
@@ -309,6 +314,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             drillDown: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-drilldown-url'),
             atalhoComercialUrl: atalhoComercial3z?.getAttribute('data-drilldown-url') || '',
             atalhoCadastrosUrl: atalhoCadastros3z?.getAttribute('data-drilldown-url') || '',
+            quickAccessComercialUrl: quickAccessComercial3z,
           };
 
           // 4) Perfil restrito (sem permissão Comercial/Financeiro)
@@ -1019,6 +1025,14 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.cpa.atalhoFinanceiroUrl, /^\/Financeiro\?/);
     assert.match(res.cpa.atalhoFinanceiroUrl, /periodo=trimestre/);
     assert.match(res.cpa.atalhoFinanceiroUrl, /empresa_id=emp-cpa/);
+    // Cards Acesso Rápido (Recorte 16/17) — mesma query de período/contexto que a barra de atalhos
+    assert.match(res.cpa.quickAccessComercialUrl, /^\/Comercial\?/);
+    assert.match(res.cpa.quickAccessComercialUrl, /periodo=trimestre/);
+    assert.match(res.cpa.quickAccessComercialUrl, /empresa_id=emp-cpa/);
+    assert.match(res.cpa.quickAccessComercialUrl, /origem=dashboard/);
+    assert.match(res.cpa.quickAccessFinanceiroUrl, /^\/Financeiro\?/);
+    assert.match(res.cpa.quickAccessFinanceiroUrl, /periodo=trimestre/);
+    assert.match(res.cpa.quickAccessFinanceiroUrl, /empresa_id=emp-cpa/);
 
     // Troca para Empresa 3Z + zero confirmado
     assert.match(res.empresa3z.bannerText, /3Z Filial/);
@@ -1029,6 +1043,10 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.empresa3z.atalhoComercialUrl, /periodo=mes/);
     assert.match(res.empresa3z.atalhoCadastrosUrl, /^\/Cadastros\?/);
     assert.match(res.empresa3z.atalhoCadastrosUrl, /empresa_id=emp-3z/);
+    assert.match(res.empresa3z.quickAccessComercialUrl, /^\/Comercial\?/);
+    assert.match(res.empresa3z.quickAccessComercialUrl, /empresa_id=emp-3z/);
+    assert.match(res.empresa3z.quickAccessComercialUrl, /periodo=mes/);
+    assert.match(res.empresa3z.quickAccessComercialUrl, /origem=dashboard/);
 
     // Perfil restrito
     assert.equal(res.restrito.faturamentoState, "sem_acesso");

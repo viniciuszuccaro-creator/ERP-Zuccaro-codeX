@@ -145,6 +145,27 @@ test('Dashboard quickAccess: cards usam shortcutUrls + navigate direto (período
   assert.match(grid, /data-drilldown-url=\{module\.url/);
 });
 
+test('FornecedorContatoEnderecoSection: type/autocomplete/placeholders (web-design-guidelines)', () => {
+  const src = read('src/components/cadastros/fornecedor/FornecedorFormSections.jsx');
+  assert.match(src, /id="email"/);
+  assert.match(src, /type="email"/);
+  assert.match(src, /autoComplete="email"/);
+  assert.match(src, /type="tel"/);
+  assert.match(src, /autoComplete="tel"/);
+  assert.match(src, /placeholder="contato@empresa\.com\.br…"/);
+  assert.match(src, /placeholder="\(11\) 90000-0000…"/);
+  assert.match(src, /placeholder="https:\/\/empresa\.com\.br…"/);
+});
+
+test('CentralVendas360Shell: contexto Grupo/Empresa visível com data-scope-type', () => {
+  const src = read('src/components/comercial/CentralVendas360Shell.jsx');
+  assert.match(src, /data-block="central360-contexto"/);
+  assert.match(src, /data-scope-type=\{scopeType\}/);
+  assert.match(src, /data-contexto-escopo=\{scopeType\}/);
+  assert.match(src, /Escopo: Grupo/);
+  assert.match(src, /NF-e exige Empresa responsável/);
+});
+
 test('ClientesTab Comercial: colunas alinhadas ao MASTER HTTP', () => {
   const src = read('src/components/comercial/ClientesTab.jsx');
   assert.match(src, /documento/);

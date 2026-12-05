@@ -542,10 +542,30 @@ export default function CentralVendas360Shell({
           </div>
           <div className="min-w-0">
             <h2 className="text-lg sm:text-xl font-semibold text-sky-950 truncate">{CENTRAL_VENDAS360_TITLE}</h2>
-            <p className="text-xs text-slate-500 truncate" data-block="central360-contexto">
-              Contexto autorizado: {contextoLabel}
-              {groupId ? ` · grupo ${String(groupId).slice(0, 8)}…` : ''}
-              {empresaId ? ` · empresa ${String(empresaId).slice(0, 8)}…` : ''}
+            <p
+              className="text-xs text-slate-500 truncate flex flex-wrap items-center gap-1.5"
+              data-block="central360-contexto"
+              data-scope-type={scopeType}
+              data-group-id={groupId || ''}
+              data-empresa-id={empresaId || ''}
+              role="status"
+            >
+              <span
+                className={`inline-flex items-center rounded border px-1.5 py-0 text-[10px] font-semibold ${
+                  scopeType === 'grupo'
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-800'
+                    : 'border-sky-200 bg-sky-50 text-sky-800'
+                }`}
+                data-contexto-escopo={scopeType}
+              >
+                {scopeType === 'grupo' ? 'Escopo: Grupo' : 'Escopo: Empresa'}
+              </span>
+              <span className="truncate">
+                {contextoLabel}
+                {groupId ? ` · grupo ${String(groupId).slice(0, 8)}…` : ''}
+                {empresaId ? ` · empresa ${String(empresaId).slice(0, 8)}…` : ''}
+                {scopeType === 'grupo' ? ' · NF-e exige Empresa responsável' : ''}
+              </span>
             </p>
           </div>
         </div>
