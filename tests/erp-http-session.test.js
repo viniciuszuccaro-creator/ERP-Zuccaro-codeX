@@ -210,7 +210,7 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
   assert.deepEqual(selected, [EMPRESA_A]);
 });
 
-test('hook de Cadastros ignora carregamento antigo após evento de troca Empresa', async () => {
+async function verificarTrocaContextoCadastros({ falhaEspelho = false } = {}) {
   const groupSession = { token: 'synthetic-token', groupId: GROUP, empresaId: null, scopeType: 'grupo', actorId: ACTOR };
   const companySession = { ...groupSession, empresaId: EMPRESA_A, scopeType: 'empresa',
     empresas: [{ id: EMPRESA_A, group_id: GROUP, status: 'Ativa' }] };
@@ -233,8 +233,10 @@ test('hook de Cadastros ignora carregamento antigo após evento de troca Empresa
       empresaPertenceAoGrupo: () => true },
     '@/api/erpHttpSession': { HTTP_CONTEXT_CHANGED: 'erp-http-context-changed',
       refreshErpHttpSessionFromServer: () => (++refreshCount === 1
-        ? new Promise(resolve => { releaseOld = resolve; }) : Promise.resolve(companySession)),
-      ensureHttpTenantLocalMirror: async () => {},
+        ? new Promise(resolve => { releaseOld = resolve; }) : Promise.resolve(activeSession)),
+      ensureHttpTenantLocalMirror: async () => {
+        if (falhaEspelho) throw new Error("Espelho sintético indisponível");
+      },
       buildHttpSessionUser: session => ({ id: ACTOR, contexto_atual: session.scopeType,
         grupo_atual_id: GROUP, empresa_atual_id: session.empresaId }),
       readErpHttpSession: () => activeSession,
@@ -250,7 +252,17 @@ test('hook de Cadastros ignora carregamento antigo após evento de troca Empresa
   const companyUpdates = updates.filter(update => update.index === 4 && update.value?.id);
   assert.equal(companyUpdates.at(-1)?.value.id, EMPRESA_A, JSON.stringify(updates));
   assert.equal(updates.some(update => update.index === 4 && update.value === null), false);
-});
+  activeSession = null;
+  contextChanged();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(updates.filter(update => update.index === 3).at(-1)?.value, null);
+  assert.equal(updates.filter(update => update.index === 4).at(-1)?.value, null);
+}
+
+test('hook de Cadastros ignora carregamento antigo após evento de troca Empresa', () => verificarTrocaContextoCadastros());
+
+test('hook de Cadastros mantém o contexto HTTP válido quando o espelho falha', () =>
+  verificarTrocaContextoCadastros({ falhaEspelho: true }));
 
 test('UserContext real ignora falha antiga após carregar usuário da Empresa nova', async () => {
   const state = [];
