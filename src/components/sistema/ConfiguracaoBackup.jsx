@@ -360,7 +360,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action={`Backup.virada.${campo}`}
                     checked={formData[campo] === true}
                     onCheckedChange={(checked) => setFormData({ ...formData, [campo]: checked })}
-                  />
+                    aria-label="Obrigatorio para virada de producao" />
                 </div>
               ))}
 

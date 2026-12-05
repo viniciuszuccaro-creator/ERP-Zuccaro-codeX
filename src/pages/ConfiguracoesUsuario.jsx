@@ -276,7 +276,7 @@ export default function ConfiguracoesUsuario() {
                   onCheckedChange={(checked) =>
                     updateNotificationPref('notificacoes_ativadas', checked)
                   }
-                />
+                  aria-label="Ativar ou desativar todas as notificações do sistema" />
               </div>
 
               {!preferencesForm.preferencias_notificacoes.notificacoes_ativadas && (
@@ -310,7 +310,7 @@ export default function ConfiguracoesUsuario() {
                           onCheckedChange={(checked) =>
                             updateNotificationPref('canais.sistema', checked)
                           }
-                        />
+                          aria-label="Notificações dentro do sistema" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -323,7 +323,7 @@ export default function ConfiguracoesUsuario() {
                           onCheckedChange={(checked) =>
                             updateNotificationPref('canais.email', checked)
                           }
-                        />
+                          aria-label="Receber notificações por e-mail" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -450,7 +450,7 @@ export default function ConfiguracoesUsuario() {
                           checked={preferencesForm.preferencias_notificacoes.horario_silencioso.ativo}
                           onCheckedChange={(checked) => updateNotificationPref('horario_silencioso.ativo', checked)}
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Pausar notificações em horários específicos" />
                       </div>
 
                       {preferencesForm.preferencias_notificacoes.horario_silencioso.ativo && (
@@ -494,7 +494,7 @@ export default function ConfiguracoesUsuario() {
                           checked={preferencesForm.preferencias_notificacoes.resumo_email.ativo}
                           onCheckedChange={(checked) => updateNotificationPref('resumo_email.ativo', checked)}
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Receba um resumo das notificações por e-mail" />
                       </div>
 
                       {preferencesForm.preferencias_notificacoes.resumo_email.ativo && (
@@ -547,7 +547,7 @@ export default function ConfiguracoesUsuario() {
                             updateNotificationPref('som_notificacao', checked)
                           }
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Reproduzir som ao receber notificação" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -561,7 +561,7 @@ export default function ConfiguracoesUsuario() {
                             updateNotificationPref('notificacao_desktop', checked)
                           }
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Mostrar notificações mesmo quando não estiver no sistema" />
                       </div>
                     </div>
                   </div>

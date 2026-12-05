@@ -592,7 +592,7 @@ Seja preciso e cite a legislação aplicável.`,
                 disabled={!podeSalvar}
                 data-permission="Cadastros.TabelaFiscal.alterarStatus"
                 data-sensitive="true"
-              />
+                aria-label="Regra Ativa" />
               <Label>Regra Ativa</Label>
             </div>
 

@@ -281,7 +281,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
                 data-action="Integracoes.WhatsApp.ativo"
                 data-permission={`Sistema.Integracoes.${operacaoSalvar}`}
                 data-context-required="group-or-company"
-              />
+                aria-label="Habilitar envios automáticos" />
             </div>
 
             <div>

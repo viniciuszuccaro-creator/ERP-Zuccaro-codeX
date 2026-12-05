@@ -605,7 +605,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleHistoricoIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Usar histórico" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Base conhecimento</span>
@@ -616,7 +616,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleBaseConhecimentoIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Base conhecimento" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Detectar idioma</span>
@@ -627,7 +627,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleIdiomaIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Detectar idioma" />
           </div>
         </div>
 
@@ -711,7 +711,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleAlertaSLA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Alertar gestores ao exceder SLA" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Escalar automaticamente</span>
@@ -722,7 +722,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleEscalaSLA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Escalar automaticamente" />
           </div>
         </div>
 

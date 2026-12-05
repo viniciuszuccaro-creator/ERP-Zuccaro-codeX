@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 64 (Switch Label-depois)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** +23 Switches (prefs notificação, canais IA/SLA, item produção, 2FA/piloto).
+- **Roteiro HML curto:** Configurações Usuário toggles; Canais IA Usar histórico; Item Produção Gerar OP.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 63 (Progress + range)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -210,7 +210,7 @@ export default function NotificacoesCanal({ canalConfig }) {
             data-permission="Sistema.Integracoes.editar"
             data-context-required="group-or-company"
             onCheckedChange={(checked) => setConfigLocal(prev => ({ ...prev, som_ativado: checked }))}
-          />
+            aria-label="Som de notificação" />
         </div>
 
         {/* Salvar */}

@@ -454,7 +454,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                     <Switch
                       checked={formData.dobra_le}
                       onCheckedChange={(checked) => updateField('dobra_le', checked)}
-                    />
+                      aria-label="Dobra LE" />
                     <Label>Dobra LE</Label>
                   </div>
                   <div className="flex items-center gap-2 mt-6">
@@ -501,7 +501,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                   <Switch
                     checked={formData.tem_reforco}
                     onCheckedChange={(checked) => updateField('tem_reforco', checked)}
-                  />
+                    aria-label="Adicionar Reforço?" />
                   <Label>Adicionar Reforço?</Label>
                 </div>
 
@@ -974,7 +974,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 <Switch
                   checked={formData.gerar_op_automaticamente}
                   onCheckedChange={(checked) => updateField('gerar_op_automaticamente', checked)}
-                />
+                  aria-label="Gerar OP Automaticamente" />
                 <Label>Gerar OP Automaticamente</Label>
               </div>
             </div>

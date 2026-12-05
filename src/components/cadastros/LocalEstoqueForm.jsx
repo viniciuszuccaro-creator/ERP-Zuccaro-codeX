@@ -293,7 +293,7 @@ export default function LocalEstoqueForm({
                 data-permission="Cadastros.LocalEstoque.alterarStatus"
                 data-sensitive="true"
                 onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })}
-              />
+                aria-label="Local Ativo" />
               <Label>Local Ativo</Label>
             </div>
 

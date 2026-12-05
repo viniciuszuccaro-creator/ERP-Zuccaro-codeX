@@ -96,7 +96,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.2fa"
       data-sensitive="true"
-      />
+      aria-label="Autenticação 2FA" />
       <Label className="cursor-pointer flex items-center gap-2">
       <Fingerprint className="w-4 h-4 text-green-600" />
       Autenticação 2FA
@@ -110,7 +110,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.piloto"
       data-sensitive="true"
-      />
+      aria-label="Usuario piloto" />
       <Label className="cursor-pointer">Usuario piloto</Label>
       </div>
       <div>

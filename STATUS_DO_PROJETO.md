@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 64 PR #601: Switch Label-depois / descrição lateral
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** +23 Switches com aria-label (Label após o switch ou texto descritivo ao lado): Configurações Usuário, Canais IA/SLA, Item Produção, 2FA, etc.
+- **Provas:** `tests/switch-label-after-a11y-r64.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; Switches dinâmicos restantes (~14); consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 63 PR #601: Progress progressbar + range Temperatura
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

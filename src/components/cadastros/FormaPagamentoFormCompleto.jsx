@@ -263,7 +263,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                 disabled={!podeSalvar}
                 data-permission="Cadastros.FormaPagamento.alterarStatus"
                 data-sensitive="true"
-              />
+                aria-label="Ativa" />
               <Label>Ativa</Label>
             </div>
           </div>
