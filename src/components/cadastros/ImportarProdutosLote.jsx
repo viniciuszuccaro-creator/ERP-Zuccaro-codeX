@@ -301,7 +301,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Descrição do Produto *</label>
                   <Select value={mapeamento.descricao} onValueChange={(v) => setMapeamento({...mapeamento, descricao: v})}>
-                    <SelectTrigger aria-label="Selecione coluna">
+                    <SelectTrigger aria-label="Coluna da descrição do produto">
                       <SelectValue placeholder="Selecione coluna" />
                     </SelectTrigger>
                     <SelectContent>
@@ -315,7 +315,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Código/SKU</label>
                   <Select value={mapeamento.codigo} onValueChange={(v) => setMapeamento({...mapeamento, codigo: v})}>
-                    <SelectTrigger aria-label="(Opcional)">
+                    <SelectTrigger aria-label="Coluna do código/SKU">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -330,7 +330,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">NCM</label>
                   <Select value={mapeamento.ncm} onValueChange={(v) => setMapeamento({...mapeamento, ncm: v})}>
-                    <SelectTrigger aria-label="(Opcional)">
+                    <SelectTrigger aria-label="Coluna do NCM">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -345,7 +345,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Unidade</label>
                   <Select value={mapeamento.unidade_medida} onValueChange={(v) => setMapeamento({...mapeamento, unidade_medida: v})}>
-                    <SelectTrigger aria-label="(Opcional)">
+                    <SelectTrigger aria-label="Coluna da unidade">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -360,7 +360,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Custo</label>
                   <Select value={mapeamento.custo_aquisicao} onValueChange={(v) => setMapeamento({...mapeamento, custo_aquisicao: v})}>
-                    <SelectTrigger aria-label="(Opcional)">
+                    <SelectTrigger aria-label="Coluna do custo">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -375,7 +375,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Preço Venda</label>
                   <Select value={mapeamento.preco_venda} onValueChange={(v) => setMapeamento({...mapeamento, preco_venda: v})}>
-                    <SelectTrigger aria-label="(Opcional)">
+                    <SelectTrigger aria-label="Coluna do preço de venda">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>

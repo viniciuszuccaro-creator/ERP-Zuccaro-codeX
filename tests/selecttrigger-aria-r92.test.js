@@ -57,9 +57,9 @@ describe('Recorte 92 — SelectTrigger aria-label', () => {
       ['src/components/FiltroEmpresaContexto.jsx', /aria-label="Filtrar por empresa"/],
       ['src/components/FiltroEscopoMultiempresa.jsx', /aria-label="Escopo multiempresa"/],
       ['src/components/estoque/InventarioForm.jsx', /aria-label="Status do inventário"/],
-      ['src/components/expedicao/EntregasListagem.jsx', /aria-label="Filtro de entregas"/],
+      ['src/components/expedicao/EntregasListagem.jsx', /aria-label="Filtrar status das entregas"/],
       ['src/components/financeiro/VendasMulticanal.jsx', /aria-label="Filtro de vendas multicanal"/],
-      ['src/components/cadastros/ImportarProdutosLote.jsx', /aria-label="Campo da importação em lote"/],
+      ['src/components/cadastros/ImportarProdutosLote.jsx', /aria-label="Coluna da descrição do produto"/],
     ];
     for (const [file, re] of samples) {
       assert.match(readFileSync(file, 'utf8'), re, file);

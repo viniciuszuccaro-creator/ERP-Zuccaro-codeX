@@ -1,3 +1,10 @@
+## 05/12/2026 — Recorte 92b PR #601: ajustar labels SelectTrigger
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados.
+- **Correção:** Labels da importação em lote por coluna; prova alinhada aos aria reais de EntregasListagem.
+- **Provas:** `tests/selecttrigger-aria-r92.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 91 PR #601: table HTML aria + pt-BR restante
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
