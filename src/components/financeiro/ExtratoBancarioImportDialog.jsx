@@ -48,13 +48,13 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
   const movements=useQuery({queryKey:['bank-source-movements',scope.actorId,scope.groupId,scope.empresaId,accountId,movementOffset],
     enabled:canReadMovements&&!!page&&!!accountId,
     queryFn:({signal})=>{
-      if(!permissions.current.canReadMovements||!page||!accountId)throw new Error('Leitura financeira indisponivel.');
+      if(!permissions.current.canReadMovements||!page||!accountId)throw new Error('Leitura financeira indisponível.');
       return financialMovementApi.list(scope,{accountId,limit:20,offset:movementOffset},{signal});
     },retry:false});
   const pinned=!!command.current&&(uncertain.current||linkReceipt?.active===true);
   const links=useQuery({queryKey:['bank-links',scope.actorId,scope.groupId,scope.empresaId,accountId,linkOffset],
     enabled:canReadMovements&&!!accountId,retry:false,queryFn:({signal})=>{
-      if(!permissions.current.canReadMovements||!accountId)throw new Error('Historico indisponivel.');
+      if(!permissions.current.canReadMovements||!accountId)throw new Error('Histórico indisponível.');
       return financialMovementApi.links(scope,{accountId,limit:20,offset:linkOffset},{signal});
     }});
   /** @param {string} operationId */
@@ -68,7 +68,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
       if(!alive.current||signal.aborted||!permissions.current.canReadMovements)return;
       if(!result.link){
         if(linkReceipt?.active)throw new Error('invalid');
-        uncertain.current=false;setError('Operacao nao encontrada na conta consultada. Nenhuma escrita executada.');return;
+        uncertain.current=false;setError('Operação não encontrada na conta consultada. Nenhuma escrita executada.');return;
       }
       const row=result.link;
       command.current={accountId:row.accountId,operationId:row.operationId,movementId:row.movementId,
@@ -76,7 +76,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
       uncertain.current=false;setLinkReceipt({id:row.operationId,active:row.active,replay:true});setRecoveryId(row.operationId);
       setBatchId(row.batchId);setMovementId(row.movementId);setSourceIdentityHash(row.identityHash);
       if(!row.active)command.current=null;
-    }catch{if(alive.current&&!signal.aborted)setError('Nao foi possivel recuperar o resultado financeiro. Nenhuma escrita executada.');}
+    }catch{if(alive.current&&!signal.aborted)setError('Não foi possível recuperar o resultado financeiro. Nenhuma escrita executada.');}
     finally{busy.current=false;if(alive.current)setPending(false);}
   }
   async function analyzeSource(){
@@ -92,11 +92,11 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
       const result=await invokeErpIa('financeiro_conciliacao',{prompt:evidence.prompt,group_id:scope.groupId,empresa_id:scope.empresaId,signal});
       if(!allowed())throw new Error('invalid');
       setProposals(parseBankAnalysis(result,evidence));
-    }catch{if(alive.current&&!signal.aborted)setError('Analise bancaria indisponivel ou invalida. Nenhum vinculo foi aplicado.');}
+    }catch{if(alive.current&&!signal.aborted)setError('Análise bancária indisponível ou inválida. Nenhum vínculo foi aplicado.');}
     finally{busy.current=false;if(alive.current)setPending(false);}
   }
   function requestClose(){
-    if(busy.current||uncertain.current){setError('Operacao pendente ou nao confirmada. Preserve o ID antes de sair.');return;}
+    if(busy.current||uncertain.current){setError('Operação pendente ou não confirmada. Preserve o ID antes de sair.');return;}
     onClose();
   }
 
@@ -136,10 +136,10 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
       }
       setProposals([]);
       try{await movements.refetch();await links.refetch();}
-      catch{if(alive.current&&!signal.aborted)setError('Vinculo confirmado; nao foi possivel atualizar a listagem.');}
+      catch{if(alive.current&&!signal.aborted)setError('Vínculo confirmado; não foi possível atualizar a listagem.');}
     }catch{
       if(alive.current&&!signal.aborted)setError(uncertain.current
-        ?'Resultado financeiro nao confirmado. Preserve o ID e repita somente a mesma operacao.'
+        ?'Resultado financeiro não confirmado. Preserve o ID e repita somente a mesma operação.'
         :'Não foi possível validar o vínculo bancário. Confira fonte, movimento e permissões.');
     }finally{busy.current=false;if(alive.current)setPending(false);}
   }
@@ -167,17 +167,17 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
       if(!alive.current||signal.aborted)return;
       setPage(result);setOffset(nextOffset);
     }catch{
-      if(alive.current&&!signal.aborted)setError('Nao foi possivel concluir a operacao. Confira conta, lote e permissoes.');
+      if(alive.current&&!signal.aborted)setError('Não foi possível concluir a operação. Confira conta, lote e permissões.');
     }finally{
       busy.current=false;if(alive.current)setPending(false);
     }
   }
   return <Dialog open onOpenChange={open=>{if(!open)requestClose();}}>
     <DialogContent className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-      <DialogHeader><DialogTitle>Extrato bancario</DialogTitle>
-        <DialogDescription>Fonte bancaria e vinculo manual, sem baixa ou criacao de movimento.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Extrato bancário</DialogTitle>
+        <DialogDescription>Fonte bancária e vínculo manual, sem baixa ou criação de movimento.</DialogDescription></DialogHeader>
       <div className="space-y-3 min-w-0">
-        <Label htmlFor="source-bank-account">Conta bancaria</Label>
+        <Label htmlFor="source-bank-account">Conta bancária</Label>
         <select id="source-bank-account" className="w-full border rounded p-2" value={accountId} disabled={pending||pinned}
           onChange={event=>{setAccountId(event.target.value);setPage(null);setFile(null);setBatchId('');setOffset(0);
             setProposals([]);setLinkOffset(0);setRecoveryId('');
@@ -192,7 +192,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
           <Button variant="outline" size="icon" title="Contas anteriores" aria-label="Contas anteriores" disabled={pending||pinned||accountOffset===0}
             onClick={()=>moveAccounts(Math.max(0,accountOffset-20))}><ArrowLeft size={16}/></Button>
           <span>{accounts.data?`${accounts.data.total} contas`:accounts.isFetching?'Carregando...':'Contas'}</span>
-          <Button variant="outline" size="icon" title="Proximas contas" aria-label="Proximas contas"
+          <Button variant="outline" size="icon" title="Próximas contas" aria-label="Próximas contas"
             disabled={pending||pinned||!accounts.data||accountOffset+20>=accounts.data.total}
             onClick={()=>moveAccounts(accountOffset+20)}><ArrowRight size={16}/></Button>
         </div>
@@ -218,10 +218,10 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
               <td className="p-2">{row.postedRaw}</td><td className="p-2 text-right">{row.amountRaw}</td></tr>)}
           </tbody></table></div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" title="Transacoes anteriores" aria-label="Transacoes anteriores" disabled={pending||pinned||offset===0}
+            <Button variant="outline" size="icon" title="Transações anteriores" aria-label="Transações anteriores" disabled={pending||pinned||offset===0}
               onClick={()=>load(false,Math.max(0,offset-50))}><ArrowLeft size={16}/></Button>
             <span>{offset+1}-{offset+page.data.length} / {page.total}</span>
-            <Button variant="outline" size="icon" title="Proximas transacoes" aria-label="Proximas transacoes" disabled={pending||pinned||offset+50>=page.total}
+            <Button variant="outline" size="icon" title="Próximas transações" aria-label="Próximas transações" disabled={pending||pinned||offset+50>=page.total}
               onClick={()=>load(false,offset+50)}><ArrowRight size={16}/></Button>
           </div>
         </>}
@@ -246,31 +246,31 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
           </div>
           <div className="flex flex-wrap gap-2">
             <Button disabled={pending||!canReconcile||!sourceIdentityHash||!movementId||linkReceipt?.active===true}
-              onClick={()=>{if(window.confirm('Vincular somente este lancamento e este movimento?'))reconcileSource(false);}}>Vincular 1:1</Button>
+              onClick={()=>{if(window.confirm('Vincular somente este lançamento e este movimento?'))reconcileSource(false);}}>Vincular 1:1</Button>
             <Button variant="outline" disabled={pending||!canReverseLink||(!linkReceipt?.active&&!uncertain.current)}
-              onClick={()=>{if(window.confirm('Desfazer somente o vinculo, sem estornar o movimento?'))reconcileSource(true);}}>Desfazer vinculo</Button>
+              onClick={()=>{if(window.confirm('Desfazer somente o vínculo, sem estornar o movimento?'))reconcileSource(true);}}>Desfazer vínculo</Button>
           </div>
-          {canAnalyze&&<Button variant="outline" disabled={pending||pinned} onClick={analyzeSource}>Analisar paginas com IA</Button>}
-          {proposals.length>0&&<div className="space-y-2"><p>Sugestoes nao verificadas destas paginas: {proposals.length}</p>
+          {canAnalyze&&<Button variant="outline" disabled={pending||pinned} onClick={analyzeSource}>Analisar páginas com IA</Button>}
+          {proposals.length>0&&<div className="space-y-2"><p>Sugestões não verificadas destas páginas: {proposals.length}</p>
             {proposals.map(proposal=><div key={proposal.identityHash} className="border-b py-2 min-w-0">
-              <p className="break-all">{proposal.movementId} | Confianca sugerida: {proposal.confidence}%</p><p className="break-words">{proposal.reason}</p>
+              <p className="break-all">{proposal.movementId} | Confiança sugerida: {proposal.confidence}%</p><p className="break-words">{proposal.reason}</p>
               <Button variant="outline" disabled={pending||pinned} onClick={()=>{setSourceIdentityHash(proposal.identityHash);setMovementId(proposal.movementId);command.current=null;setLinkReceipt(null);}}>Revisar par</Button>
             </div>)}</div>}
-          {command.current&&<p className="break-all">Operacao: {command.current.operationId}</p>}
-          {linkReceipt&&<p role="status">{linkReceipt.active?'Vinculo confirmado':'Vinculo desfeito'} | {linkReceipt.id}</p>}
+          {command.current&&<p className="break-all">Operação: {command.current.operationId}</p>}
+          {linkReceipt&&<p role="status">{linkReceipt.active?'Vínculo confirmado':'Vínculo desfeito'} | {linkReceipt.id}</p>}
         </section>}
         {canReadMovements&&accountId&&<section className="border-t pt-3 space-y-3 min-w-0">
           <Label htmlFor="bank-link-recovery">Consultar operação</Label>
           <Input id="bank-link-recovery" value={recoveryId} disabled={pending} onChange={event=>setRecoveryId(event.target.value)}/>
           <Button variant="outline" disabled={pending||!recoveryId} onClick={()=>recoverLink(recoveryId)}>Recuperar resultado</Button>
-          {links.isError&&<p role="alert">Historico financeiro indisponivel.</p>}
+          {links.isError&&<p role="alert">Histórico financeiro indisponível.</p>}
           {(links.data?.data??[]).map(row=><div key={row.operationId} className="border-b py-2 min-w-0">
             <p className="break-all">{row.operationId} | {row.active?'Ativo':'Desfeito'} | {row.movementId}</p>
-            <Button variant="outline" disabled={pending||(uncertain.current&&command.current?.operationId!==row.operationId)} onClick={()=>recoverLink(row.operationId)}>Abrir vinculo</Button>
+            <Button variant="outline" disabled={pending||(uncertain.current&&command.current?.operationId!==row.operationId)} onClick={()=>recoverLink(row.operationId)}>Abrir vínculo</Button>
           </div>)}
-          <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Vinculos anteriores" aria-label="Vinculos anteriores" disabled={pending||linkOffset===0} onClick={()=>setLinkOffset(Math.max(0,linkOffset-20))}><ArrowLeft size={16}/></Button>
-            <span>{links.data?`${links.data.total} vinculos`:'Vinculos'}</span><Button size="icon" variant="outline" title="Próximos vínculos" aria-label="Próximos vínculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
-          {linkReceipt?.active&&!page&&<Button disabled={pending||!canReverseLink} onClick={()=>{if(window.confirm('Desfazer somente o vinculo recuperado?'))reconcileSource(true);}}>Desfazer vinculo recuperado</Button>}
+          <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Vínculos anteriores" aria-label="Vínculos anteriores" disabled={pending||linkOffset===0} onClick={()=>setLinkOffset(Math.max(0,linkOffset-20))}><ArrowLeft size={16}/></Button>
+            <span>{links.data?`${links.data.total} vínculos`:'Vínculos'}</span><Button size="icon" variant="outline" title="Próximos vínculos" aria-label="Próximos vínculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
+          {linkReceipt?.active&&!page&&<Button disabled={pending||!canReverseLink} onClick={()=>{if(window.confirm('Desfazer somente o vínculo recuperado?'))reconcileSource(true);}}>Desfazer vínculo recuperado</Button>}
         </section>}
       </div>
     </DialogContent>

@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 98 PR #601: extrato bancário + inventário pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação no diálogo de extrato (título, vínculos, erros, IA) e mensagens de inventário/liquidação de títulos.
+- **Provas:** `tests/ptbr-extrato-inventario-r98.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable.
+
 ## 05/12/2026 — Recorte 97 PR #601: portal/financeiro pt-BR fail-closed
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

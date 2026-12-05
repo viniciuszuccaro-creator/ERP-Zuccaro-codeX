@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 98 (extrato + inventário pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ExtratoBancarioImportDialog (vínculo/operação/páginas); inventário fail-closed; janela Liquidação de Títulos.
+- **Roteiro HML curto:** Extrato abrir vínculo/desfazer; Analisar páginas; Inventário salvar sem permissão; Caixa liquidar títulos.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 97 (portal/financeiro pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

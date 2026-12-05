@@ -126,8 +126,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   // Fazer inventário
   const fazerInventarioMutation = useMutation({
     mutationFn: async ({ produtoId, quantidadeContada, lote, observacao }) => {
-      if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de fazer inventario.");
-      if (!canAjustarInventario) throw new Error("Sem permissão para ajustar inventario.");
+      if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de fazer inventário.");
+      if (!canAjustarInventario) throw new Error("Sem permissão para ajustar inventário.");
       if (!Number.isFinite(quantidadeContada) || quantidadeContada < 0) throw new Error("Quantidade contada invalida.");
       const produto = produtos.find(p => p.id === produtoId);
       if (!produto) throw new Error("Produto não encontrado");
@@ -178,7 +178,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
       auditEstoqueControle('inventario_bloqueado', { erro: error?.message }, false);
       toast({
         title: "Erro no inventário",
-        description: error?.message || "Nao foi possivel ajustar o inventario",
+        description: error?.message || "Não foi possível ajustar o inventário",
         variant: "destructive",
       });
     },

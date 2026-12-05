@@ -60,7 +60,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
         group_id: dados.group_id || grupoContextoId,
         grupo_id: dados.group_id || grupoContextoId,
         tipo_auditoria: sucesso ? 'entidade' : 'seguranca',
-        descricao: motivo || 'Auditoria do inventario.',
+        descricao: motivo || 'Auditoria do inventário.',
         dados_anteriores: dados.dados_anteriores || null,
         dados_novos: {
           ...dados,
@@ -95,15 +95,15 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
       return toast.error('Selecione um grupo ou empresa antes de salvar inventário.');
     }
     if (!podeSalvar) {
-      await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissao negada para salvar inventario.', dados: { status } });
+      await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissão negada para salvar inventário.', dados: { status } });
       return toast.error('Sem permissão para salvar inventário.');
     }
     if (status === 'Aprovado' && !podeAprovar) {
-      await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissao de aprovar obrigatoria.', dados: { status } });
+      await auditInventario({ acao: 'Inventario.salvar_negado', sucesso: false, motivo: 'Permissão de aprovar obrigatória.', dados: { status } });
       return toast.error('Sem permissão para aprovar inventário.');
     }
     if (statusSensivel && options.confirmar !== false) {
-      const confirmado = window.confirm(`Confirma alterar o inventario para "${status}"? Esta acao sera auditada.`);
+      const confirmado = window.confirm(`Confirma alterar o inventário para "${status}"? Esta ação será auditada.`);
       if (!confirmado) {
         await auditInventario({ acao: 'Inventario.salvar_cancelado', sucesso: false, motivo: 'Confirmacao cancelada pelo usuario.', dados: { status } });
         return;
@@ -146,11 +146,11 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
       return toast.error('Selecione um grupo ou empresa antes de aprovar inventário.');
     }
     if (!podeAprovar) {
-      await auditInventario({ acao: 'Inventario.aprovar_negado', sucesso: false, motivo: 'Permissao negada para aprovar inventario.', dados: { status: 'Aprovado' } });
+      await auditInventario({ acao: 'Inventario.aprovar_negado', sucesso: false, motivo: 'Permissão negada para aprovar inventário.', dados: { status: 'Aprovado' } });
       return toast.error('Sem permissão para aprovar inventário.');
     }
     if (!inv.id) {
-      await auditInventario({ acao: 'Inventario.aprovar_bloqueado', sucesso: false, motivo: 'Inventario precisa ser salvo antes da aprovacao.', dados: { status: 'Aprovado' } });
+      await auditInventario({ acao: 'Inventario.aprovar_bloqueado', sucesso: false, motivo: 'Inventário precisa ser salvo antes da aprovação.', dados: { status: 'Aprovado' } });
       return toast.error('Salve o inventário antes de aprovar');
     }
     await salvar('Aprovado');
@@ -163,7 +163,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
       await auditInventario({
         acao: 'Inventario.ajustes_aplicados',
         sucesso: true,
-        motivo: 'Ajustes de inventario aplicados apos aprovacao.',
+        motivo: 'Ajustes de inventário aplicados após aprovação.',
         dados: { registro_id: inv.id, status: 'Aprovado', movimentos_count: res?.data?.movimentos_count },
       });
       toast.success(`Ajustes aplicados (${res?.data?.movimentos_count || 0} movimentos)`);
