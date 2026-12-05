@@ -51,11 +51,14 @@ test('Shell invalida callback antigo apos negar e restaurar permissao no mesmo c
 test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)', () => {
   const source = read('src/components/comercial/CentralVendas360Shell.jsx');
   const effect = source.match(
-    /useEffect\(\(\) => \{\n(    const nextEpoch = selectionEpochRef\.current \+ 1;[\s\S]*?setSituacaoId\(CENTRAL_VENDAS360_DEFAULT_SITUACAO\);[\s\S]*?)\n  \}, \[groupId, empresaId, actorId, sessionIdentity, proposalMode\]\);/,
+    /useEffect\(\(\) => \{\n(    const nextEpoch = selectionEpochRef\.current \+ 1;[\s\S]*?setSituacaoId\(CENTRAL_VENDAS360_DEFAULT_SITUACAO\);[\s\S]*?)\n  \}, \[liveGroupId, liveEmpresaId, actorId, sessionIdentity, proposalMode\]\);/,
   );
   assert.ok(effect, 'efeito de troca de contexto deve resetar filtros do shell');
+  assert.match(source, /const liveGroupId = contextoVisual\.grupoAtual\?\.id \|\| groupId \|\| null;/);
+  assert.match(source, /const liveEmpresaId = contextoVisual\.empresaAtual\?\.id \|\| empresaId \|\| null;/);
   assert.match(source, /data-action="central360-filtro-busca"/);
   assert.match(source, /data-situacao-ativa=\{situacao\.id\}/);
+  assert.match(source, /value=\{liveEmpresaId \|\| ''\}/);
 
   let selected = { id: 'cpa-pedido' };
   let cliente = 'cpa-cliente';

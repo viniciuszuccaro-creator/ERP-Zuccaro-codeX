@@ -170,6 +170,10 @@ export default function CentralVendas360Shell({
   const { openWindow } = useWindow();
   const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
   const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa } = contextoVisual;
+  // Props de janela podem ficar congelados sem refreshPropsOnReuse; CPA↔3Z via
+  // central360-filtro-empresa / header atualiza o contexto ao vivo.
+  const liveGroupId = contextoVisual.grupoAtual?.id || groupId || null;
+  const liveEmpresaId = contextoVisual.empresaAtual?.id || empresaId || null;
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
@@ -256,7 +260,7 @@ export default function CentralVendas360Shell({
     if (!proposalMode) {
       setSituacaoId(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
     }
-  }, [groupId, empresaId, actorId, sessionIdentity, proposalMode]);
+  }, [liveGroupId, liveEmpresaId, actorId, sessionIdentity, proposalMode]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -507,7 +511,7 @@ export default function CentralVendas360Shell({
             <select
               aria-label="Filtrar empresa autorizada na Central 360"
               data-action="central360-filtro-empresa"
-              value={empresaId || ''}
+              value={liveEmpresaId || ''}
               onChange={(e) => {
                 if (e.target.value) selecionarEmpresa(e.target.value);
               }}
