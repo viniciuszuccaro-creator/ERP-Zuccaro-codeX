@@ -31,7 +31,7 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
             }}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Selecione o cliente..." />
+              <SelectValue placeholder="Selecione o cliente…" />
             </SelectTrigger>
             <SelectContent>
               {clientes.map((c) => (
@@ -50,7 +50,7 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
             onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Selecione a empresa..." />
+              <SelectValue placeholder="Selecione a empresa…" />
             </SelectTrigger>
             <SelectContent>
               {empresas.map((e) => (

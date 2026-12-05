@@ -326,7 +326,7 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
               <Input
                 value={novoEndereco.link_mapa}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, link_mapa: e.target.value })}
-                placeholder="https://maps.google.com/..."
+                placeholder="https://maps.google.com/…"
               />
             </div>
 

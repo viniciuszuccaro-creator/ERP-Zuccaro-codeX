@@ -312,7 +312,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
               <Input
                 value={formData.identificador}
                 onChange={(e) => updateField('identificador', e.target.value)}
-                placeholder="P1, P2..."
+                placeholder="P1, P2…"
                 className="font-mono font-bold"
               />
             </div>
@@ -956,7 +956,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                 value={formData.observacoes_tecnicas}
                 onChange={(e) => updateField('observacoes_tecnicas', e.target.value)}
                 rows={3}
-                placeholder="Especificações técnicas, requisitos especiais, detalhes de montagem..."
+                placeholder="Especificações técnicas, requisitos especiais, detalhes de montagem…"
               />
             </div>
 

@@ -197,7 +197,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 }))}
                 className="w-full p-3 border rounded-lg"
                 rows={2}
-                placeholder="Ex: Cliente especial, campanha promocional..."
+                placeholder="Ex: Cliente especial, campanha promocional…"
               />
             </div>
           )}
@@ -229,7 +229,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecione a forma de pagamento..." />
+                <SelectValue placeholder="Selecione a forma de pagamento…" />
               </SelectTrigger>
               <SelectContent>
                 {formasPagamento.map(forma => {
@@ -302,7 +302,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei..."
+              placeholder="Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei…"
             />
           </div>
 
@@ -394,7 +394,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Observações que aparecerão no orçamento/pedido..."
+              placeholder="Observações que aparecerão no orçamento/pedido…"
             />
           </div>
 
@@ -408,7 +408,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Anotações internas que não aparecem para o cliente..."
+              placeholder="Anotações internas que não aparecem para o cliente…"
             />
           </div>
         </CardContent>

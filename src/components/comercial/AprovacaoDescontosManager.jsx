@@ -612,7 +612,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
                 <Textarea
                   value={comentariosAprovacao}
                   onChange={(e) => setComentariosAprovacao(e.target.value)}
-                  placeholder="Informe o motivo da decisão..."
+                  placeholder="Informe o motivo da decisão…"
                   rows={4}
                 />
               </div>

@@ -42,7 +42,7 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
               onValueChange={(value) => onChange({ forma_pagamento: value })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">À Vista</SelectItem>
@@ -63,7 +63,7 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
               onValueChange={(value) => onChange({ condicao_pagamento: value })}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">À Vista</SelectItem>

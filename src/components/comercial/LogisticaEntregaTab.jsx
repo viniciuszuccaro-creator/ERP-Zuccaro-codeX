@@ -176,7 +176,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
                     mapa_url: sanitizeUrl(e.target.value)
                   }
                 }))}
-                placeholder="Cole o link do Google Maps aqui..."
+                placeholder="Cole o link do Google Maps aqui…"
                 className="flex-1"
               />
               {formData?.endereco_entrega_principal?.mapa_url && (
@@ -331,7 +331,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
             onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), instrucoes_entrega: sanitizeText(e.target.value) } }))}
             className="w-full p-3 border rounded-lg"
             rows={4}
-            placeholder="Ex: Portaria 2, avisar com 30 min de antecedencia..."
+            placeholder="Ex: Portaria 2, avisar com 30 min de antecedencia…"
           />
         </CardContent>
       </Card>

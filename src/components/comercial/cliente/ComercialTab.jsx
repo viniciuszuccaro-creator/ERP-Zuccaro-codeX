@@ -21,7 +21,7 @@ export default function ComercialTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Tabela Padrão">Tabela Padrão</SelectItem>
               <SelectItem value="Tabela VIP">Tabela VIP</SelectItem>

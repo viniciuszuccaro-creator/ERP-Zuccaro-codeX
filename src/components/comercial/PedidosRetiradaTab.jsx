@@ -399,7 +399,7 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                   <Textarea
                     value={observacoes}
                     onChange={(e) => setObservacoes(e.target.value)}
-                    placeholder="Ex: Retirado pessoalmente pelo responsável..."
+                    placeholder="Ex: Retirado pessoalmente pelo responsável…"
                     rows={3}
                   />
                 </div>

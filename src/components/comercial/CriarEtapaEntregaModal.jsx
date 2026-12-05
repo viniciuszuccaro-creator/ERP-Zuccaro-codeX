@@ -152,7 +152,7 @@ export default function CriarEtapaEntregaModal({ open, onClose, pedidoData, onCr
               <Textarea
                 value={etapaForm.descricao_etapa}
                 onChange={(e) => setEtapaForm(prev => ({ ...prev, descricao_etapa: e.target.value }))}
-                placeholder="Detalhes da etapa..."
+                placeholder="Detalhes da etapa…"
                 rows={2}
               />
             </div>

@@ -947,8 +947,8 @@ function Agenda() {
 
             <div className="flex items-center gap-3">
               <Select value={filtroUsuario} onValueChange={setFiltroUsuario}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Filtrar por usuário" />
+                <SelectTrigger className="w-40" aria-label="Filtrar agenda por usuário">
+                  <SelectValue placeholder="Filtrar por usuário…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos</SelectItem>
@@ -1152,7 +1152,7 @@ function Agenda() {
                           onValueChange={(value) => setEventoForm({ ...eventoForm, pedido_id: value })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecione..." />
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value={null}>Nenhum</SelectItem>
@@ -1171,7 +1171,7 @@ function Agenda() {
                           id="local"
                           value={eventoForm.local}
                           onChange={(e) => setEventoForm({ ...eventoForm, local: e.target.value })}
-                          placeholder="Endereço ou sala"
+                          placeholder="Endereço ou sala…"
                         />
                       </div>
 
@@ -1181,7 +1181,7 @@ function Agenda() {
                           id="link_reuniao"
                           value={eventoForm.link_reuniao}
                           onChange={(e) => setEventoForm({ ...eventoForm, link_reuniao: e.target.value })}
-                          placeholder="https://meet.google.com/..."
+                          placeholder="https://meet.google.com/…"
                         />
                       </div>
 

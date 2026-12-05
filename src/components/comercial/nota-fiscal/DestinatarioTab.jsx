@@ -40,7 +40,7 @@ export default function DestinatarioTab({ formData, setFormData }) {
                   ...formData,
                   cliente_endereco: { ...formData.cliente_endereco, logradouro: e.target.value }
                 })}
-                placeholder="Rua, Avenida..."
+                placeholder="Rua, Avenida…"
               />
             </div>
             <div>

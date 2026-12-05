@@ -208,7 +208,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     <Input
                       value={config.conta_id}
                       onChange={(e) => setConfig({ ...config, conta_id: e.target.value })}
-                      placeholder="acc_xxx..."
+                      placeholder="acc_xxx…"
                       className="mt-2"
                     />
                   </div>

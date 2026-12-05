@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 39 PR #601: placeholders … Agenda/Comercial/Financeiro restantes
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Pages:** Agenda (filtro usuário aria + meet/`…`); ProducaoMobile observação `…`.
+- **Comercial/Financeiro:** Fechamento, wizard, revenda, comissão, ContaReceberDadosGerais, cobrança, ordens — sem `placeholder="..."`.
+- **Provas:** `tests/comercial-financeiro-placeholders-r39.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 38 PR #601: pages Empresas/Site/Hub + forms Financeiro a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

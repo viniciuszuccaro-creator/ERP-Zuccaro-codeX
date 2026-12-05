@@ -82,7 +82,7 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
                 required
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {pedidos.filter(p => p.status === 'Aprovado' || p.status === 'Faturado').map(p => (
@@ -169,7 +169,7 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}
-                placeholder="Observações sobre a comissão..."
+                placeholder="Observações sobre a comissão…"
               />
             </div>
           </div>

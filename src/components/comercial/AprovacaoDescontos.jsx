@@ -396,7 +396,7 @@ export default function AprovacaoDescontos({ windowMode = false, empresaId = nul
             <div>
               <Label>Comentários *</Label>
               <Textarea 
-                placeholder="Explique sua decisão..."
+                placeholder="Explique sua decisão…"
                 value={decisao.comentarios}
                 onChange={(e) => setDecisao({...decisao, comentarios: e.target.value})}
                 rows={3}

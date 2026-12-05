@@ -145,7 +145,7 @@ export default function CriarEtapaEntregaForm({ pedidoData, onCriarEtapa, window
           <Textarea
             value={etapaForm.descricao_etapa}
             onChange={(e) => setEtapaForm(prev => ({ ...prev, descricao_etapa: e.target.value }))}
-            placeholder="Detalhes da etapa..."
+            placeholder="Detalhes da etapa…"
             rows={2}
             className="mt-1"
           />

@@ -560,7 +560,7 @@ export default function AnalisePedidoAprovacao({
           <Textarea
             value={comentarios}
             onChange={(e) => setComentarios(e.target.value)}
-            placeholder="Informe o motivo da decisão..."
+            placeholder="Informe o motivo da decisão…"
             rows={4}
           />
         </div>

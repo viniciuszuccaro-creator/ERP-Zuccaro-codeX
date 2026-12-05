@@ -335,7 +335,7 @@ export default function AdicionarItemRevendaModal({
           <div>
             <Label>Buscar Produto *</Label>
             <Input
-              placeholder="Digite código, descrição ou código de barras..."
+              placeholder="Digite código, descrição ou código de barras…"
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -615,7 +615,7 @@ export default function AdicionarItemRevendaModal({
                   <Textarea
                     value={justificativaDesconto}
                     onChange={(e) => setJustificativaDesconto(e.target.value)}
-                    placeholder="Explique o motivo do desconto acima do permitido..."
+                    placeholder="Explique o motivo do desconto acima do permitido…"
                     className="border-red-300"
                     rows={3}
                   />
@@ -627,7 +627,7 @@ export default function AdicionarItemRevendaModal({
                 <Textarea
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}
-                  placeholder="Observações adicionais..."
+                  placeholder="Observações adicionais…"
                   rows={2}
                 />
               </div>

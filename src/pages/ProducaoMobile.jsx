@@ -509,7 +509,7 @@ export default function ProducaoMobile() {
                   value={apontamento.observacoes}
                   onChange={(e) => setApontamento({ ...apontamento, observacoes: e.target.value })}
                   className="min-h-24 text-base"
-                  placeholder="Alguma observação sobre esta produção..."
+                  placeholder="Alguma observação sobre esta produção…"
                   rows={3}
                 />
               </div>

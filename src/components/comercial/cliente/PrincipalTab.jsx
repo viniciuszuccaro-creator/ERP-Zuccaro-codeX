@@ -59,7 +59,7 @@ export default function PrincipalTab({
               value={formData.motivo_inatividade}
               onValueChange={(value) => setFormData((prev) => ({ ...prev, motivo_inatividade: value }))}
             >
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Preço Alto">Preço Alto</SelectItem>
                 <SelectItem value="Fechou">Empresa Fechou</SelectItem>

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 39 (placeholders … Agenda/Comercial/Financeiro)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Agenda/ProducaoMobile + lote Comercial/Financeiro sem `placeholder="..."` (exceto V24 reservado).
+- **Roteiro HML curto:** Agenda → filtro usuário/meet; Produção mobile observação; wizard pedido selects.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 38 (pages Empresas/Site/Hub + Financeiro)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

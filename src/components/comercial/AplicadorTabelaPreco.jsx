@@ -127,7 +127,7 @@ export default function AplicadorTabelaPreco({
         onValueChange={handleTrocarTabela}
       >
         <SelectTrigger>
-          <SelectValue placeholder="Selecione uma tabela de preço..." />
+          <SelectValue placeholder="Selecione uma tabela de preço…" />
         </SelectTrigger>
         <SelectContent>
           {tabelasVigentes.map(tabela => (

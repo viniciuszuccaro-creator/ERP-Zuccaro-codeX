@@ -355,7 +355,7 @@ export default function OrdensLiquidacaoPendentes() {
                 <div>
                   <Label>Forma de Pagamento *</Label>
                   <Select value={formaPagamentoLiquidacao} onValueChange={setFormaPagamentoLiquidacao} disabled={!contextoValido || !podeLiquidar || liquidarOrdemMutation.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Dinheiro">💵 Dinheiro</SelectItem>
                       <SelectItem value="Cartão Crédito">💳 Cartão Crédito</SelectItem>
@@ -372,7 +372,7 @@ export default function OrdensLiquidacaoPendentes() {
                   <Textarea
                     value={observacoesLiquidacao}
                     onChange={(e) => setObservacoesLiquidacao(e.target.value)}
-                    placeholder="Observações sobre a liquidação..."
+                    placeholder="Observações sobre a liquidação…"
                     rows={3}
                   />
                 </div>
