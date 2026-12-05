@@ -172,7 +172,7 @@ export default function SegmentoClienteForm({
           data-permission="Cadastros.SegmentoCliente.alterarStatus"
           data-action="Cadastros.SegmentoCliente.ativo"
           data-sensitive
-        />
+          aria-label="Segmento Ativo" />
       </div>
 
       <Button

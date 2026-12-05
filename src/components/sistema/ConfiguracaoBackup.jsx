@@ -347,7 +347,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.automatico.ativo"
                   checked={formData.ativo}
                   onCheckedChange={(checked) => setFormData({...formData, ativo: checked})}
-                />
+                  aria-label="Backup Automático" />
               </div>
 
               {VIRADA_CHECKLIST.map((campo) => (
@@ -470,7 +470,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.incluirAnexos"
                     checked={formData.incluir_anexos}
                     onCheckedChange={(checked) => setFormData({...formData, incluir_anexos: checked})}
-                  />
+                    aria-label="Incluir Anexos" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -482,7 +482,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.incluirLogs"
                     checked={formData.incluir_logs}
                     onCheckedChange={(checked) => setFormData({...formData, incluir_logs: checked})}
-                  />
+                    aria-label="Incluir Logs de Auditoria" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -494,7 +494,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.validarIntegridade"
                     checked={formData.validar_integridade}
                     onCheckedChange={(checked) => setFormData({...formData, validar_integridade: checked})}
-                  />
+                    aria-label="Validar Integridade" />
                 </div>
               </div>
             </CardContent>
@@ -632,7 +632,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.replicacaoGeografica"
                   checked={formData.replicacao_geografica}
                   onCheckedChange={(checked) => setFormData({...formData, replicacao_geografica: checked})}
-                />
+                  aria-label="Replicação Geográfica" />
               </div>
             </CardContent>
           </Card>
@@ -657,7 +657,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.criptografiaAtiva"
                   checked={formData.criptografia_ativa}
                   onCheckedChange={(checked) => setFormData({...formData, criptografia_ativa: checked})}
-                />
+                  aria-label="Criptografia" />
               </div>
 
               {formData.criptografia_ativa && (
@@ -683,7 +683,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.compressaoAtiva"
                     checked={formData.compressao_ativa}
                     onCheckedChange={(checked) => setFormData({...formData, compressao_ativa: checked})}
-                  />
+                    aria-label="Compressão" />
                 </div>
 
                 {formData.compressao_ativa && (
@@ -742,7 +742,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.notificarEmail"
                   checked={formData.notificar_email}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_email: checked})}
-                />
+                  aria-label="Notificar por E-mail" />
               </div>
 
               {formData.notificar_email && (
@@ -771,7 +771,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.notificarApenasErro"
                   checked={formData.notificar_apenas_erro}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_apenas_erro: checked})}
-                />
+                  aria-label="Notificar Apenas Erros" />
               </div>
             </CardContent>
           </Card>

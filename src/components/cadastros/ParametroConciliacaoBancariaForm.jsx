@@ -94,7 +94,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-usar-nsu"
                   data-sensitive
-                />
+                  aria-label="Usar NSU" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Usar Histórico</Label>
@@ -105,7 +105,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-usar-historico"
                   data-sensitive
-                />
+                  aria-label="Usar Histórico" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Usar IA Aprendizado</Label>
@@ -116,7 +116,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.ia"
                   data-action="alternar-ia-conciliacao-bancaria"
                   data-sensitive
-                />
+                  aria-label="Usar IA Aprendizado" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Conciliação Automática</Label>
@@ -127,7 +127,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-conciliacao-automatica"
                   data-sensitive
-                />
+                  aria-label="Conciliação Automática" />
               </div>
             </div>
 

@@ -279,7 +279,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                   <Switch
                     checked={formData.aceita_desconto}
                     onCheckedChange={(v) => setFormData({...formData, aceita_desconto: v})}
-                  />
+                    aria-label="Permite Desconto" />
                 </div>
                 {formData.aceita_desconto && (
                   <div>
@@ -307,7 +307,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                   <Switch
                     checked={formData.aplicar_acrescimo}
                     onCheckedChange={(v) => setFormData({...formData, aplicar_acrescimo: v})}
-                  />
+                    aria-label="Aplicar Acréscimo" />
                 </div>
                 {formData.aplicar_acrescimo && (
                   <div>
@@ -360,7 +360,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     : formData.configuracao_parcelas_cartao
                 });
               }}
-            />
+              aria-label="Permite Parcelamento" />
           </div>
 
           {formData.permite_parcelamento && (
@@ -547,7 +547,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <Switch
               checked={formData.gerar_cobranca_online}
               onCheckedChange={(v) => setFormData({...formData, gerar_cobranca_online: v})}
-            />
+              aria-label="Gerar Cobrança Online" />
           </div>
 
           {formData.gerar_cobranca_online && (
@@ -565,7 +565,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     banco_vinculado_id: v ? '' : formData.banco_vinculado_id,
                     gateway_pagamento_id: v ? formData.gateway_pagamento_id : ''
                   })}
-                />
+                  aria-label="Usar Gateway de Pagamento" />
               </div>
 
               {formData.usa_gateway ? (
@@ -628,7 +628,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <Switch
               checked={formData.integracao_obrigatoria}
               onCheckedChange={(v) => setFormData({...formData, integracao_obrigatoria: v})}
-            />
+              aria-label="Integração Obrigatória" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -640,7 +640,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               <Switch
                 checked={formData.disponivel_pdv}
                 onCheckedChange={(v) => setFormData({...formData, disponivel_pdv: v})}
-              />
+                aria-label="Disponível no PDV" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border">
@@ -651,7 +651,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               <Switch
                 checked={formData.disponivel_ecommerce}
                 onCheckedChange={(v) => setFormData({...formData, disponivel_ecommerce: v})}
-              />
+                aria-label="Disponível no E-commerce" />
             </div>
           </div>
 

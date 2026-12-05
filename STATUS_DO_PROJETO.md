@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 60 PR #601: aria-label em Switch via Label vizinho
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `aria-label` em ~184 Switches com Label estático imediato (67 arquivos); self-closing preservados.
+- **Provas:** `tests/switch-aria-label-a11y-r60.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; Checkbox labels; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 59 PR #601: corrige selectselect/ButtonButton + a11y nativa
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

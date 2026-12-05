@@ -488,7 +488,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.ajuste_inflacao}
                   onCheckedChange={(checked) => setFormData({ ...formData, ajuste_inflacao: checked })}
-                />
+                  aria-label="Ajustar por Inflação" />
               </div>
 
               {formData.ajuste_inflacao && (
@@ -530,7 +530,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.gerar_automaticamente}
                   onCheckedChange={(checked) => setFormData({ ...formData, gerar_automaticamente: checked })}
-                />
+                  aria-label="Gerar Automaticamente" />
               </div>
 
               {formData.gerar_automaticamente && (
@@ -555,7 +555,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                     <Switch
                       checked={formData.notificar_criacao}
                       onCheckedChange={(checked) => setFormData({ ...formData, notificar_criacao: checked })}
-                    />
+                      aria-label="Notificar na Criação" />
                   </div>
                 </>
               )}
@@ -568,7 +568,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.ativa}
                   onCheckedChange={(checked) => setFormData({ ...formData, ativa: checked })}
-                />
+                  aria-label="Configuração Ativa" />
               </div>
             </TabsContent>
 
@@ -581,7 +581,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.rateio_automatico}
                   onCheckedChange={(checked) => setFormData({ ...formData, rateio_automatico: checked })}
-                />
+                  aria-label="Rateio Automático entre Empresas" />
               </div>
 
               {formData.rateio_automatico && (

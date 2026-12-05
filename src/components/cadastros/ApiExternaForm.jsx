@@ -154,7 +154,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               data-permission="Cadastros.ApiExterna.editar"
               data-action="alternar-api-externa"
               data-sensitive
-            />
+              aria-label="API Ativa" />
           </div>
         </CardContent>
       </Card>

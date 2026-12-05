@@ -213,7 +213,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.ativo"
                   checked={formData.ativo}
                   onCheckedChange={(checked) => setFormData({...formData, ativo: checked})}
-                />
+                  aria-label="Monitoramento Ativo" />
               </div>
 
               <div>
@@ -271,7 +271,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarQueries"
                     checked={formData.monitorar_queries}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_queries: checked})}
-                  />
+                    aria-label="Monitorar Queries" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -283,7 +283,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarApis"
                     checked={formData.monitorar_apis}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_apis: checked})}
-                  />
+                    aria-label="Monitorar APIs" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -295,7 +295,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarIntegracao"
                     checked={formData.monitorar_integracao}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_integracao: checked})}
-                  />
+                    aria-label="Monitorar Integrações" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarExports"
                     checked={formData.monitorar_exports}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_exports: checked})}
-                  />
+                    aria-label="Monitorar Exportações" />
                 </div>
               </div>
             </CardContent>
@@ -457,7 +457,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.alertasAutomaticos"
                   checked={formData.gerar_alertas_automaticos}
                   onCheckedChange={(checked) => setFormData({...formData, gerar_alertas_automaticos: checked})}
-                />
+                  aria-label="Gerar Alertas Automáticos" />
               </div>
 
               <div className="flex items-center justify-between">
@@ -469,7 +469,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.notificarEmail"
                   checked={formData.notificar_email}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_email: checked})}
-                />
+                  aria-label="Notificar por E-mail" />
               </div>
 
               {formData.notificar_email && (
@@ -498,7 +498,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.agruparAlertas"
                   checked={formData.agrupar_alertas_similares}
                   onCheckedChange={(checked) => setFormData({...formData, agrupar_alertas_similares: checked})}
-                />
+                  aria-label="Agrupar Alertas Similares" />
               </div>
 
               {formData.agrupar_alertas_similares && (
@@ -523,7 +523,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.alertarApenasCriticos"
                   checked={formData.alertar_apenas_criticos}
                   onCheckedChange={(checked) => setFormData({...formData, alertar_apenas_criticos: checked})}
-                />
+                  aria-label="Alertar Apenas Críticos" />
               </div>
             </CardContent>
           </Card>
@@ -548,7 +548,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.ia.detectarAnomalias"
                   checked={formData.detectar_anomalias_ia}
                   onCheckedChange={(checked) => setFormData({...formData, detectar_anomalias_ia: checked})}
-                />
+                  aria-label="Detectar Anomalias com IA" />
               </div>
 
               {formData.detectar_anomalias_ia && (
@@ -573,7 +573,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.profilingAtivo"
                   checked={formData.profiling_ativo}
                   onCheckedChange={(checked) => setFormData({...formData, profiling_ativo: checked})}
-                />
+                  aria-label="Profiling Ativo" />
               </div>
 
               <div className="flex items-center justify-between">
@@ -585,7 +585,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.samplearRequisicoes"
                   checked={formData.samplear_requisicoes}
                   onCheckedChange={(checked) => setFormData({...formData, samplear_requisicoes: checked})}
-                />
+                  aria-label="Samplear Requisições" />
               </div>
 
               {formData.samplear_requisicoes && (

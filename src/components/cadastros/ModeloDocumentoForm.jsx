@@ -108,7 +108,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
           <Switch
             checked={formData.incluir_qrcode}
             onCheckedChange={(v) => setFormData({ ...formData, incluir_qrcode: v })}
-          />
+            aria-label="QR Code" />
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
         <Switch
           checked={formData.ativo}
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Modelo Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-slate-600 hover:bg-slate-700">

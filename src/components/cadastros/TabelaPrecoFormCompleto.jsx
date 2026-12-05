@@ -601,7 +601,7 @@ RETORNE:
                     data-permission="Cadastros.TabelaPreco.compartilhar"
                     data-action="alternar-compartilhar-grupo-tabela-preco"
                     data-sensitive
-                  />
+                    aria-label="Compartilhar com Grupo" />
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-white rounded border">
@@ -616,7 +616,7 @@ RETORNE:
                     data-permission="Cadastros.TabelaPreco.alterarStatus"
                     data-action="alternar-status-tabela-preco"
                     data-sensitive
-                  />
+                    aria-label="Tabela Ativa" />
                 </div>
 
                 {podeAvancar && (

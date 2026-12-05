@@ -159,7 +159,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_pedidos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_pedidos: checked })}
-                />
+                  aria-label="Notificações de Pedidos" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -170,7 +170,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_entregas}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_entregas: checked })}
-                />
+                  aria-label="Notificações de Entregas" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -181,7 +181,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_boletos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_boletos: checked })}
-                />
+                  aria-label="Notificações de Boletos" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -192,7 +192,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_orcamentos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_orcamentos: checked })}
-                />
+                  aria-label="Notificações de Orçamentos" />
               </div>
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.email_marketing}
                   onCheckedChange={(checked) => setConfig({ ...config, email_marketing: checked })}
-                />
+                  aria-label="Receber E-mails Promocionais" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
@@ -250,7 +250,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.whatsapp_marketing}
                   onCheckedChange={(checked) => setConfig({ ...config, whatsapp_marketing: checked })}
-                />
+                  aria-label="Receber WhatsApp Marketing" />
               </div>
             </div>
           </div>

@@ -220,7 +220,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
           <Label>Governanca Consolidada</Label>
           <p className="text-xs text-slate-500">Sincroniza Plano de Contas entre empresas</p>
         </div>
-        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission="Cadastros.GrupoEmpresarial.governanca" data-action="alternar-governanca-grupo" data-sensitive />
+        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission="Cadastros.GrupoEmpresarial.governanca" data-action="alternar-governanca-grupo" data-sensitive aria-label="Governanca Consolidada" />
       </div>
 
       {!isHttpBackendMode && <Badge className="bg-blue-100 text-blue-700">

@@ -166,7 +166,7 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           data-permission="Financeiro.MoedaIndice.alterarStatus"
           data-action="alternar-status-moeda-indice"
           data-sensitive
-        />
+          aria-label="Ativo" />
       </div>
 
       <Button

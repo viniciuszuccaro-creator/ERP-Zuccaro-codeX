@@ -143,7 +143,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       <div className="grid grid-cols-2 gap-4">
         <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
           <Label>Exige Aprovação</Label>
-          <Switch checked={!!formData.exige_aprovacao} onCheckedChange={(v) => setFormData({ ...formData, exige_aprovacao: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="alternar-aprovacao-tipo-despesa" data-sensitive />
+          <Switch checked={!!formData.exige_aprovacao} onCheckedChange={(v) => setFormData({ ...formData, exige_aprovacao: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="alternar-aprovacao-tipo-despesa" data-sensitive aria-label="Exige Aprovação" />
         </div>
         {formData.exige_aprovacao && (
           <div>
@@ -156,12 +156,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
 
       <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
         <Label>Pode ser Recorrente</Label>
-        <Switch checked={!!formData.pode_ser_recorrente} onCheckedChange={(v) => setFormData({ ...formData, pode_ser_recorrente: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="alternar-recorrencia-tipo-despesa" data-sensitive />
+        <Switch checked={!!formData.pode_ser_recorrente} onCheckedChange={(v) => setFormData({ ...formData, pode_ser_recorrente: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="alternar-recorrencia-tipo-despesa" data-sensitive aria-label="Pode ser Recorrente" />
       </div>
 
       <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
         <Label className="font-semibold">Tipo Ativo</Label>
-        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.alterarStatus" data-action="alternar-status-tipo-despesa" data-sensitive />
+        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.alterarStatus" data-action="alternar-status-tipo-despesa" data-sensitive aria-label="Tipo Ativo" />
       </div>
 
       <Button

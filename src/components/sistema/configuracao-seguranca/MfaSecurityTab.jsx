@@ -38,7 +38,7 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.exigir_mfa}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, exigir_mfa: checked})}
-  />
+  aria-label="Exigir MFA" />
   </div>
 
   {formData.exigir_mfa && (
@@ -95,7 +95,7 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.mfa_exigir_novo_ip}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, mfa_exigir_novo_ip: checked})}
-  />
+  aria-label="Novo IP Address" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -105,7 +105,7 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.mfa_exigir_novo_dispositivo}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, mfa_exigir_novo_dispositivo: checked})}
-  />
+  aria-label="Novo Dispositivo" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -115,7 +115,7 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.mfa_exigir_horario_incomum}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, mfa_exigir_horario_incomum: checked})}
-  />
+  aria-label="Horário Incomum" />
   </div>
   </div>
   </>

@@ -144,7 +144,7 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
               data-permission="Cadastros.EventoNotificacao.editar"
               data-action="alternar-evento-notificacao"
               data-sensitive
-            />
+              aria-label="Notificação Ativa" />
           </div>
         </CardContent>
       </Card>

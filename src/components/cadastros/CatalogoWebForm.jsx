@@ -165,7 +165,7 @@ export default function CatalogoWebForm({
             data-action="alternar-exibir-site-catalogo-web"
             data-sensitive="true"
             onCheckedChange={(v) => applyCatalogoFlags({ exibir_site: v, exibir_no_site: v })}
-          />
+            aria-label="Exibir no Site" />
         </div>
         <div className="flex items-center justify-between p-3 border border-sky-100 rounded bg-sky-50/50">
           <Label>Exibir no Marketplace</Label>
@@ -176,7 +176,7 @@ export default function CatalogoWebForm({
             data-action="alternar-exibir-marketplace-catalogo-web"
             data-sensitive="true"
             onCheckedChange={(v) => applyCatalogoFlags({ exibir_marketplace: v, exibir_no_marketplace: v })}
-          />
+            aria-label="Exibir no Marketplace" />
         </div>
       </div>
 
@@ -201,7 +201,7 @@ export default function CatalogoWebForm({
           data-action="alternar-status-catalogo-web"
           data-sensitive="true"
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Catálogo Ativo" />
       </div>
 
       <Button

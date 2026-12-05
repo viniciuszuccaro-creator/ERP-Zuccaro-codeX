@@ -79,7 +79,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-exigir-abertura-caixa"
                   data-sensitive
-                />
+                  aria-label="Exigir Abertura Caixa" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Exigir Fechamento Caixa</Label>
@@ -90,7 +90,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-exigir-fechamento-caixa"
                   data-sensitive
-                />
+                  aria-label="Exigir Fechamento Caixa" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Permitir Sangria</Label>
@@ -101,7 +101,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-permitir-sangria"
                   data-sensitive
-                />
+                  aria-label="Permitir Sangria" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Permitir Suprimento</Label>
@@ -112,7 +112,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-permitir-suprimento"
                   data-sensitive
-                />
+                  aria-label="Permitir Suprimento" />
               </div>
             </div>
 

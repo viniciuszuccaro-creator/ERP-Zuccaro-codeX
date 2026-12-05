@@ -269,7 +269,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
           data-permission="Financeiro.Banco.editar"
           data-action="alternar-conta-principal-banco"
           data-sensitive
-        />
+          aria-label="Conta Principal" />
       </div>
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -281,7 +281,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
           data-permission="Financeiro.Banco.alterarStatus"
           data-action="alternar-status-banco"
           data-sensitive
-        />
+          aria-label="Conta Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

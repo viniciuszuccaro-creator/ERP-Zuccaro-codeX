@@ -174,7 +174,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
           data-permission={permissao("editar", "alterarStatus")}
           data-action="alternar-status-grupo-produto"
           data-sensitive="true"
-        />
+          aria-label="Grupo Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

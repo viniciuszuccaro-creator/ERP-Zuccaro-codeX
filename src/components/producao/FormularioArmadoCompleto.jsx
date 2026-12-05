@@ -616,7 +616,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <Switch
                       checked={formData.usar_costelas}
                       onCheckedChange={(checked) => setFormData({ ...formData, usar_costelas: checked })}
-                    />
+                      aria-label="Reforço - Bitola (Opcional)" />
                   </div>
 
                   {formData.usar_costelas && (

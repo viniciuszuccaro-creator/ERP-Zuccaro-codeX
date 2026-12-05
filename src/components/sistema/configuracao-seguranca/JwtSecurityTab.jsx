@@ -38,7 +38,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_ativo}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_ativo: checked})}
-  />
+  aria-label="JWT Ativo" />
   </div>
 
   {formData.jwt_ativo && (
@@ -105,7 +105,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_rotacao_refresh}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_rotacao_refresh: checked})}
-  />
+  aria-label="Rotação de Refresh Tokens" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -118,7 +118,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_familia_tokens}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_familia_tokens: checked})}
-  />
+  aria-label="Família de Tokens" />
   </div>
 
   {formData.jwt_familia_tokens && (
@@ -132,7 +132,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_revogar_familia_em_suspeita}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_revogar_familia_em_suspeita: checked})}
-  />
+  aria-label="Revogar Família em Suspeita" />
   </div>
   )}
   </div>

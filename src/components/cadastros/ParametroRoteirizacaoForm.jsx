@@ -67,7 +67,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.ia"
                   data-action="alternar-ia-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Usar IA para Otimização" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Considerar Janela Horário</Label>
@@ -78,7 +78,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-janela-horario-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Considerar Janela Horário" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Priorizar Urgência</Label>
@@ -89,7 +89,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-urgencia-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Priorizar Urgência" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Agrupar por Região</Label>
@@ -100,7 +100,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-regiao-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Agrupar por Região" />
               </div>
             </div>
 

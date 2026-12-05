@@ -117,7 +117,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
                   exibir_no_site: v,
                   exibir_site: v,
                 }))}
-              />
+                aria-label="Exibir no Site" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-white rounded-lg border">
@@ -132,7 +132,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
                   exibir_no_marketplace: v,
                   exibir_marketplace: v,
                 }))}
-              />
+                aria-label="Sincronizar com Marketplace" />
             </div>
           </div>
         </CardContent>

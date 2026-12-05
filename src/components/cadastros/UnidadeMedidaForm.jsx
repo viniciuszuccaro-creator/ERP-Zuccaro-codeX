@@ -140,7 +140,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-estoque-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_estoque: v })}
-          />
+            aria-label="Usa em Estoque" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Usa em Compras</Label>
@@ -151,7 +151,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-compras-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_compras: v })}
-          />
+            aria-label="Usa em Compras" />
         </div>
       </div>
 
@@ -165,7 +165,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-vendas-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_vendas: v })}
-          />
+            aria-label="Usa em Vendas" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded bg-slate-50">
           <Label className="font-semibold">Ativo</Label>
@@ -176,7 +176,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-status-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-          />
+            aria-label="Ativo" />
         </div>
       </div>
 

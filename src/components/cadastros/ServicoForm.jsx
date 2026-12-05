@@ -210,7 +210,7 @@ export default function ServicoForm({
           data-permission="Cadastros.Servico.alterarStatus"
           data-action="alternar-status-servico"
           data-sensitive="true"
-        />
+          aria-label="Serviço Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t border-sky-100">

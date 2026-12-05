@@ -145,7 +145,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
           data-permission="Sistema.Usuario.editar"
           data-action="alternar-usuario-ativo"
           data-sensitive
-        />
+          aria-label="Usuario Ativo" />
       </div>
 
       <Alert className="border-blue-200 bg-blue-50">

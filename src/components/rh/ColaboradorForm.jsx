@@ -253,7 +253,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <Switch
                 checked={formData.pode_apontar_producao}
                 onCheckedChange={(v) => setFormData({ ...formData, pode_apontar_producao: v })}
-              />
+                aria-label="Pode Apontar Produção?" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -264,7 +264,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <Switch
                 checked={formData.pode_dirigir}
                 onCheckedChange={(v) => setFormData({ ...formData, pode_dirigir: v })}
-              />
+                aria-label="Pode Dirigir Veículos?" />
             </div>
 
             {formData.pode_dirigir && (

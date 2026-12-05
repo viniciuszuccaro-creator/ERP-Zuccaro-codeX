@@ -195,7 +195,7 @@ export default function JobAgendadoForm({
               disabled={!podeSalvar}
               data-permission="Cadastros.JobAgendado.alterarStatus"
               data-action="alternar-status-job-agendado"
-            />
+              aria-label="Job Ativo" />
           </div>
 
           <div>

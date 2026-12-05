@@ -175,7 +175,7 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
           data-permission="Cadastros.Marca.alterarStatus"
           data-action="alternar-status-marca"
           data-sensitive="true"
-        />
+          aria-label="Marca Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

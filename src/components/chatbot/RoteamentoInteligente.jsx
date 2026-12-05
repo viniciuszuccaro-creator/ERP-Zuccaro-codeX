@@ -191,7 +191,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, priorizar_ultimo_atendente: checked })}
-            />
+              aria-label="Priorizar último atendente" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -203,7 +203,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, considerar_carga_trabalho: checked })}
-            />
+              aria-label="Considerar carga de trabalho" />
           </div>
 
           <div className="flex items-center justify-between">

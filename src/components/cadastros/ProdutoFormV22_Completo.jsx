@@ -698,7 +698,7 @@ Caso contrário, sugira:
                 data-permission="Cadastros.Produto.editar"
                 data-action="alternar-modo-manual-produto"
                 data-sensitive
-              />
+                aria-label="Preencher manualmente" />
             </div>
           </div>
         </AlertDescription>
@@ -1042,7 +1042,7 @@ Caso contrário, sugira:
                   }));
                 }
               }}
-            />
+              aria-label="É uma Bitola de Aço?" />
           </div>
 
           {/* CAMPOS DE BITOLA */}
@@ -1261,7 +1261,7 @@ Caso contrário, sugira:
                     data-permission="Cadastros.Produto.editar"
                     data-action="alternar-exibir-site-produto"
                     data-sensitive
-                  />
+                    aria-label="Exibir no Site" />
                 </div>
 
                 <div className="flex items-center justify-between p-4 bg-white rounded-lg border">
@@ -1276,7 +1276,7 @@ Caso contrário, sugira:
                     data-permission="Cadastros.Produto.editar"
                     data-action="alternar-exibir-marketplace-produto"
                     data-sensitive
-                  />
+                    aria-label="Sincronizar Marketplace" />
                 </div>
               </div>
             </CardContent>

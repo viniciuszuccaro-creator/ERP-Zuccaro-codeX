@@ -170,7 +170,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
             data-action="AgendamentoRelatorios.alterarAtivo"
             data-permission="Sistema.Relatorios.editar"
             data-context-required="group-or-company"
-          />
+            aria-label="Ativar Envio Automático" />
         </div>
 
         {agendamento.ativo && (
@@ -250,7 +250,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
                 checked={agendamento.incluir_graficos}
                 disabled={!contextoValido || !canEditAgendamento}
                 onCheckedChange={(v) => setAgendamento({...agendamento, incluir_graficos: v})}
-              />
+                aria-label="Incluir Gráficos" />
             </div>
           </>
         )}

@@ -224,7 +224,7 @@ export default function LocalEstoqueForm({
                     ...formData,
                     estrutura_fisica: { ...formData.estrutura_fisica, tem_corredores: checked },
                   })}
-                />
+                  aria-label="Tem Corredores?" />
               </div>
 
               {formData.estrutura_fisica?.tem_corredores && (
@@ -256,7 +256,7 @@ export default function LocalEstoqueForm({
                     ...formData,
                     estrutura_fisica: { ...formData.estrutura_fisica, tem_prateleiras: checked },
                   })}
-                />
+                  aria-label="Tem Prateleiras?" />
               </div>
 
               <div className="flex items-center justify-between">
@@ -270,7 +270,7 @@ export default function LocalEstoqueForm({
                     ...formData,
                     controla_temperatura: checked,
                   })}
-                />
+                  aria-label="Controla Temperatura?" />
               </div>
             </CardContent>
           </Card>

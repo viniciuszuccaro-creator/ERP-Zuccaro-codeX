@@ -198,7 +198,7 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
           disabled={!podeSalvar}
           data-permission="Cadastros.Veiculo.editar"
           data-sensitive="true"
-        />
+          aria-label="Rastreador GPS Instalado" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

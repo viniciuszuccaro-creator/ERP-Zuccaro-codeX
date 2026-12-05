@@ -167,7 +167,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
           <Label>Permite Parcelamento</Label>
           <p className="text-xs text-slate-500">Habilita parcelamento nesta forma</p>
         </div>
-        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="alternar-parcelamento" data-sensitive />
+        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="alternar-parcelamento" data-sensitive aria-label="Permite Parcelamento" />
       </div>
 
       {formData.permite_parcelamento && (
@@ -186,7 +186,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <Label>Forma Ativa</Label>
-        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.alterarStatus" data-action="alternar-forma-ativa" data-sensitive />
+        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.alterarStatus" data-action="alternar-forma-ativa" data-sensitive aria-label="Forma Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

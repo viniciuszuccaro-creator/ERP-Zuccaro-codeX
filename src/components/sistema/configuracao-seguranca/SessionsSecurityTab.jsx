@@ -37,7 +37,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   checked={formData.sessao_unica}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, sessao_unica: checked})}
-  />
+  aria-label="Sessão Única" />
   </div>
 
   {!formData.sessao_unica && (
@@ -99,7 +99,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   checked={formData.encerrar_sessoes_antigas_auto}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, encerrar_sessoes_antigas_auto: checked})}
-  />
+  aria-label="Encerrar Sessões Antigas Automaticamente" />
   </div>
   </CardContent>
   </Card>

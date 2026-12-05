@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 60 (Switch aria-label)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ~184 Switches com aria-label do Label vizinho (Cadastros forms, Portal, Chatbot roteamento, etc.).
+- **Roteiro HML curto:** Cargo Form switch Ativo; Aba e-commerce Exibir no Site; Roteamento Inteligente toggles.
+- **Próximo:** HML; Checkbox; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 59 (selectselect/ButtonButton + a11y)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

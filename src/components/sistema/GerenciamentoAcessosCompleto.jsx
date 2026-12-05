@@ -1531,7 +1531,7 @@ Forneça recomendações práticas de segurança.`,
                           <Switch
                             checked={formPerfil.ativo}
                             onCheckedChange={(v) => setFormPerfil({ ...formPerfil, ativo: v })}
-                          />
+                            aria-label="Status" />
                           <span className="text-sm">{formPerfil.ativo ? 'Ativo' : 'Inativo'}</span>
                         </div>
                       </div>

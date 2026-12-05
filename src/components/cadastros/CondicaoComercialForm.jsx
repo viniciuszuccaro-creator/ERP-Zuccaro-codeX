@@ -193,7 +193,7 @@ export default function CondicaoComercialForm({
         <Switch
           checked={formData.ativo}
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Condição Ativa" />
       </div>
 
       <Button

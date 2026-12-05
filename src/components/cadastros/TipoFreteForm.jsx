@@ -146,7 +146,7 @@ export default function TipoFreteForm({
           disabled={!podeSalvar}
           data-permission="Cadastros.TipoFrete.editar"
           data-sensitive="true"
-        />
+          aria-label="Cobra Frete" />
       </div>
 
       {formData.cobra_frete && (

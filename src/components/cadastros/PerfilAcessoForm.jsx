@@ -207,7 +207,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.cadastros?.criar_fornecedor}
               onCheckedChange={(v) => handlePermissaoChange('cadastros', 'criar_fornecedor', v)}
-            />
+              aria-label="Criar Fornecedor" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -215,7 +215,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.cadastros?.criar_cliente}
               onCheckedChange={(v) => handlePermissaoChange('cadastros', 'criar_cliente', v)}
-            />
+              aria-label="Criar Cliente" />
           </div>
 
           <h4 className="font-semibold pt-4">💰 Financeiro</h4>
@@ -225,7 +225,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.financeiro?.aprovar_pagamentos}
               onCheckedChange={(v) => handlePermissaoChange('financeiro', 'aprovar_pagamentos', v)}
-            />
+              aria-label="Aprovar Pagamentos" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -233,7 +233,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.financeiro?.gerar_cobranca}
               onCheckedChange={(v) => handlePermissaoChange('financeiro', 'gerar_cobranca', v)}
-            />
+              aria-label="Gerar Cobrança" />
           </div>
 
           <h4 className="font-semibold pt-4">🛒 Comercial</h4>
@@ -243,7 +243,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.comercial?.criar_pedido}
               onCheckedChange={(v) => handlePermissaoChange('comercial', 'criar_pedido', v)}
-            />
+              aria-label="Criar Pedido" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -251,7 +251,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.comercial?.aprovar_desconto_acima_10}
               onCheckedChange={(v) => handlePermissaoChange('comercial', 'aprovar_desconto_acima_10', v)}
-            />
+              aria-label="Aprovar Desconto Acima de 10%" />
           </div>
         </CardContent>
       </Card>

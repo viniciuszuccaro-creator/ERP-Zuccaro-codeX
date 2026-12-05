@@ -174,7 +174,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
           data-permission="Cadastros.Representante.editar"
           data-action="alternar-representante-ativo"
           data-sensitive
-        />
+          aria-label="Representante Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

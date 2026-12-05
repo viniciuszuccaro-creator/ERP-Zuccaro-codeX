@@ -209,7 +209,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                 checked={formData.enviar_email_automatico}
                 onCheckedChange={(val) => setFormData({ ...formData, enviar_email_automatico: val })}
                 disabled={!contextoValido || salvando}
-              />
+                aria-label="Enviar Email com DANFE Automaticamente" />
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -225,7 +225,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                   setFormData({ ...formData, autoriza_emissao_producao: val });
                 }}
                 disabled={!contextoValido || salvando || !podeAutorizarProducao}
-              />
+                aria-label="Autorizar emissao em producao" />
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -234,7 +234,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                 checked={formData.ativo}
                 onCheckedChange={(val) => setFormData({ ...formData, ativo: val })}
                 disabled={!contextoValido || salvando}
-              />
+                aria-label="Configuração Ativa" />
             </div>
           </div>
 

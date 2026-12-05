@@ -136,7 +136,7 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
           data-permission="Cadastros.Webhook.editar"
           data-action="alternar-webhook"
           data-sensitive
-        />
+          aria-label="Webhook Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={isSubmitting || !contextoValido || !podeSalvar} data-permission="Cadastros.Webhook.salvar" data-action="salvar-webhook" data-sensitive>

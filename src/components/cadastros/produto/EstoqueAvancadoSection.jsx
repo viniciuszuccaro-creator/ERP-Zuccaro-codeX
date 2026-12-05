@@ -35,7 +35,7 @@ export default function EstoqueAvancadoSection({ formData, setFormData, locaisEs
             data-permission="Estoque.Produto.editar"
             data-action="alternar-controle-lote-produto"
             data-sensitive
-          />
+            aria-label="Controla Lote" />
         </div>
 
         <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -50,7 +50,7 @@ export default function EstoqueAvancadoSection({ formData, setFormData, locaisEs
             data-permission="Estoque.Produto.editar"
             data-action="alternar-controle-validade-produto"
             data-sensitive
-          />
+            aria-label="Controla Validade" />
         </div>
 
         {formData.controla_validade && (

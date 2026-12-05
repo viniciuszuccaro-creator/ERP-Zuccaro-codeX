@@ -158,7 +158,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
             <Switch
               checked={formData.exige_autenticacao}
               onCheckedChange={(val) => setFormData({ ...formData, exige_autenticacao: val })}
-            />
+              aria-label="Exige Autenticação" />
           </div>
 
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -166,7 +166,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
             <Switch
               checked={formData.ativo}
               onCheckedChange={(val) => setFormData({ ...formData, ativo: val })}
-            />
+              aria-label="Intent Ativa" />
           </div>
         </CardContent>
       </Card>

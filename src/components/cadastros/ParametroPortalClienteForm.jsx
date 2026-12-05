@@ -79,7 +79,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-cliente"
                   data-sensitive
-                />
+                  aria-label="Habilitar Portal" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Visualizar Pedidos</Label>
@@ -90,7 +90,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-visualizar-pedidos"
                   data-sensitive
-                />
+                  aria-label="Visualizar Pedidos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Aprovar Orçamentos</Label>
@@ -101,7 +101,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-aprovar-orcamentos"
                   data-sensitive
-                />
+                  aria-label="Aprovar Orçamentos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Upload de Projetos</Label>
@@ -112,7 +112,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-upload-projetos"
                   data-sensitive
-                />
+                  aria-label="Upload de Projetos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Chat com Vendedor</Label>
@@ -123,7 +123,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-chat"
                   data-sensitive
-                />
+                  aria-label="Chat com Vendedor" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Chamados</Label>
@@ -134,7 +134,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-chamados"
                   data-sensitive
-                />
+                  aria-label="Chamados" />
               </div>
             </div>
 

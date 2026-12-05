@@ -156,7 +156,7 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
           data-permission="Cadastros.SetorAtividade.alterarStatus"
           data-action="alternar-status-setor-atividade"
           data-sensitive="true"
-        />
+          aria-label="Setor Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

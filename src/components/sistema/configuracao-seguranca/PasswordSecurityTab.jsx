@@ -75,7 +75,7 @@ politica_senha: {...formData.politica_senha, trocar_senha_dias: Number.isNaN(par
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_maiusculas: checked}
   })}
-  />
+  aria-label="Exigir Maiúsculas" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -88,7 +88,7 @@ politica_senha: {...formData.politica_senha, exigir_maiusculas: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_minusculas: checked}
   })}
-  />
+  aria-label="Exigir Minúsculas" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -101,7 +101,7 @@ politica_senha: {...formData.politica_senha, exigir_minusculas: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_numeros: checked}
   })}
-  />
+  aria-label="Exigir Números" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -114,7 +114,7 @@ politica_senha: {...formData.politica_senha, exigir_numeros: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_especiais: checked}
   })}
-  />
+  aria-label="Exigir Caracteres Especiais" />
   </div>
   </div>
 
@@ -183,7 +183,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.bloqueio_ip_suspeito}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, bloqueio_ip_suspeito: checked})}
-  />
+  aria-label="Bloquear IPs Suspeitos" />
   </div>
   </CardContent>
   </Card>
@@ -206,7 +206,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.detectar_anomalias_ia}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, detectar_anomalias_ia: checked})}
-  />
+  aria-label="IA para Detectar Anomalias" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -219,7 +219,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.registrar_dispositivos}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, registrar_dispositivos: checked})}
-  />
+  aria-label="Registrar Dispositivos" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -232,7 +232,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.notificar_novo_dispositivo}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, notificar_novo_dispositivo: checked})}
-  />
+  aria-label="Notificar Novo Dispositivo" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -245,7 +245,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.notificar_novo_ip}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, notificar_novo_ip: checked})}
-  />
+  aria-label="Notificar Novo IP" />
   </div>
   </CardContent>
   </Card>

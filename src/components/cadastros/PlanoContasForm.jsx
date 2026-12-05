@@ -152,32 +152,32 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
       <div className="grid grid-cols-2 gap-4">
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Conta Analítica</Label>
-          <Switch checked={!!formData.eh_analitica} onCheckedChange={(v) => setFormData({ ...formData, eh_analitica: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-conta-analitica" data-sensitive />
+          <Switch checked={!!formData.eh_analitica} onCheckedChange={(v) => setFormData({ ...formData, eh_analitica: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-conta-analitica" data-sensitive aria-label="Conta Analítica" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Conta Sintética</Label>
-          <Switch checked={!!formData.eh_sintetica} onCheckedChange={(v) => setFormData({ ...formData, eh_sintetica: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-conta-sintetica" data-sensitive />
+          <Switch checked={!!formData.eh_sintetica} onCheckedChange={(v) => setFormData({ ...formData, eh_sintetica: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-conta-sintetica" data-sensitive aria-label="Conta Sintética" />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Lançamento Manual</Label>
-          <Switch checked={!!formData.aceita_lancamento_manual} onCheckedChange={(v) => setFormData({ ...formData, aceita_lancamento_manual: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-lancamento-manual-plano-contas" data-sensitive />
+          <Switch checked={!!formData.aceita_lancamento_manual} onCheckedChange={(v) => setFormData({ ...formData, aceita_lancamento_manual: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-lancamento-manual-plano-contas" data-sensitive aria-label="Lançamento Manual" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Usa em SPED</Label>
-          <Switch checked={!!formData.usa_em_sped} onCheckedChange={(v) => setFormData({ ...formData, usa_em_sped: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-sped-plano-contas" data-sensitive />
+          <Switch checked={!!formData.usa_em_sped} onCheckedChange={(v) => setFormData({ ...formData, usa_em_sped: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-sped-plano-contas" data-sensitive aria-label="Usa em SPED" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Apenas Gerencial</Label>
-          <Switch checked={!!formData.usa_apenas_gerencial} onCheckedChange={(v) => setFormData({ ...formData, usa_apenas_gerencial: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-gerencial-plano-contas" data-sensitive />
+          <Switch checked={!!formData.usa_apenas_gerencial} onCheckedChange={(v) => setFormData({ ...formData, usa_apenas_gerencial: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="alternar-gerencial-plano-contas" data-sensitive aria-label="Apenas Gerencial" />
         </div>
       </div>
 
       <div className="flex items-center justify-between p-3 border rounded bg-slate-50">
         <Label className="font-semibold">Conta Ativa</Label>
-        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.alterarStatus" data-action="alternar-status-plano-contas" data-sensitive />
+        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.alterarStatus" data-action="alternar-status-plano-contas" data-sensitive aria-label="Conta Ativa" />
       </div>
 
       <Button

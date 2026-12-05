@@ -134,7 +134,7 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
             <Switch
               checked={formData.transfere_para_humano}
               onCheckedChange={(val) => setFormData({ ...formData, transfere_para_humano: val })}
-            />
+              aria-label="Transfere para Humano" />
           </div>
 
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -142,7 +142,7 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
             <Switch
               checked={formData.ativo}
               onCheckedChange={(val) => setFormData({ ...formData, ativo: val })}
-            />
+              aria-label="Canal Ativo" />
           </div>
         </CardContent>
       </Card>

@@ -180,7 +180,7 @@ export default function ConfigWhatsApp() {
               <Switch
                 checked={config.exp_notif_whatsapp_ativo}
                 onCheckedChange={(v) => setConfig({ ...config, exp_notif_whatsapp_ativo: v })}
-              />
+                aria-label="WhatsApp Automático" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-green-50 rounded border border-green-200">
@@ -191,7 +191,7 @@ export default function ConfigWhatsApp() {
               <Switch
                 checked={config.exp_notif_email_ativo}
                 onCheckedChange={(v) => setConfig({ ...config, exp_notif_email_ativo: v })}
-              />
+                aria-label="E-mail Automático" />
             </div>
 
             <div className="grid grid-cols-2 gap-4">

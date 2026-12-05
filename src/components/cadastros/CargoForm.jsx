@@ -170,7 +170,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
           data-permission="Cadastros.Cargo.alterarStatus"
           data-action="alternar-status-cargo"
           data-sensitive
-        />
+          aria-label="Cargo Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

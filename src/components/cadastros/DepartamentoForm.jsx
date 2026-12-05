@@ -128,7 +128,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
           data-permission="Cadastros.Departamento.alterarStatus"
           data-action="alternar-status-departamento"
           data-sensitive
-        />
+          aria-label="Departamento Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

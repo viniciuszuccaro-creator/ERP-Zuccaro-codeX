@@ -125,7 +125,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
             <div><Label htmlFor="configuracaointegr-max-tentativas-retry">Max. Tentativas Retry</Label><Input id="configuracaointegr-max-tentativas-retry" type="number" inputMode="numeric" value={formData.max_tentativas_retry} onChange={(e) => setFormData({ ...formData, max_tentativas_retry: parseInt(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-retry-integracao" data-sensitive /></div>
           </div>
 
-          <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Integracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.alterarStatus" data-action="alternar-integracao-ativa" data-sensitive /></div>
+          <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Integracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.alterarStatus" data-action="alternar-integracao-ativa" data-sensitive aria-label="Integracao Ativa" /></div>
           <div><Label htmlFor="configuracaointegr-observacoes">Observacoes</Label><Textarea id="configuracaointegr-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-observacoes-integracao" data-sensitive /></div>
         </CardContent>
       </Card>

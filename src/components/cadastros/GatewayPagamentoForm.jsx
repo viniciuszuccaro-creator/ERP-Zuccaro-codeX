@@ -219,7 +219,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 <Switch
                   checked={formData.ativo}
                   onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })}
-                />
+                  aria-label="Gateway Ativo" />
               </div>
             </TabsContent>
 

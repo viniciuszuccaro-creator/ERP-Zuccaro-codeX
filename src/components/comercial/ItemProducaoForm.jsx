@@ -461,7 +461,7 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                     <Switch
                       checked={formData.dobra_ld}
                       onCheckedChange={(checked) => updateField('dobra_ld', checked)}
-                    />
+                      aria-label="Dobra LE" />
                     <Label>Dobra LD</Label>
                   </div>
                 </>
@@ -617,14 +617,14 @@ export default function ItemProducaoForm({ item, onChange, index }) {
                   <Switch
                     checked={formData.lado_sem_estribo_le}
                     onCheckedChange={(checked) => updateField('lado_sem_estribo_le', checked)}
-                  />
+                    aria-label="Lados sem Estribo (Opcional)" />
                   <Label>Lado Esquerdo</Label>
                 </div>
                 <div className="flex items-center gap-2">
                   <Switch
                     checked={formData.lado_sem_estribo_ld}
                     onCheckedChange={(checked) => updateField('lado_sem_estribo_ld', checked)}
-                  />
+                    aria-label="Lado Esquerdo" />
                   <Label>Lado Direito</Label>
                 </div>
                 {(formData.lado_sem_estribo_le || formData.lado_sem_estribo_ld) && (

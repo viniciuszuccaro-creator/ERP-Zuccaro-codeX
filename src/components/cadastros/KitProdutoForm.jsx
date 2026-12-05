@@ -246,7 +246,7 @@ export default function KitProdutoForm({
             data-action="alternar-desconto-kit-produto"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, aplicar_desconto_kit: v })}
-          />
+            aria-label="Aplicar Desconto" />
         </div>
       </div>
 
@@ -273,7 +273,7 @@ export default function KitProdutoForm({
           data-action="alternar-status-kit-produto"
           data-sensitive="true"
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Kit Ativo" />
       </div>
 
       <Button

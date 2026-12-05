@@ -322,7 +322,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           data-action="ConfiguracaoCanais.toggleCanal"
           data-permission="Sistema.Integracoes.editar"
           data-context-required="group-or-company"
-        />
+          aria-label="Canal Ativo" />
       </div>
 
       {/* Modo de Atendimento */}

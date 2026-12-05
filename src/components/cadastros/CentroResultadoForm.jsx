@@ -124,7 +124,7 @@ export default function CentroResultadoForm({
 
       <div className="flex items-center justify-between p-3 border border-sky-100 rounded bg-sky-50/50">
         <Label className="font-semibold">Centro Ativo</Label>
-        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.alterarStatus" data-action="alternar-status-centro-resultado" data-sensitive />
+        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.alterarStatus" data-action="alternar-status-centro-resultado" data-sensitive aria-label="Centro Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={!contextoValido || !podeSalvar} data-permission="Cadastros.CentroResultado.salvar" data-action="salvar-centro-resultado" data-sensitive>

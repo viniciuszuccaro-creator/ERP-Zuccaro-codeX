@@ -150,7 +150,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <Label>Tabela Ativa</Label>
-        <Switch checked={formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.alterarStatus" data-action="alternar-status-tabela-preco" data-sensitive />
+        <Switch checked={formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.alterarStatus" data-action="alternar-status-tabela-preco" data-sensitive aria-label="Tabela Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

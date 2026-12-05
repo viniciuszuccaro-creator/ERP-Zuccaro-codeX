@@ -411,7 +411,7 @@ Caso contrÃ¡rio, sugira:
               <Switch
                 checked={modoManual}
                 onCheckedChange={setModoManual}
-              />
+                aria-label="Preencher manualmente (ignorar IA)" />
             </div>
           </div>
         </AlertDescription>
@@ -606,7 +606,7 @@ Caso contrÃ¡rio, sugira:
               }));
             }
           }}
-        />
+          aria-label="Ã‰ uma Bitola de AÃ§o?" />
       </div>
 
       {/* SEÃ‡ÃƒO 3: CAMPOS DE BITOLA */}

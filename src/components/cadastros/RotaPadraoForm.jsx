@@ -184,7 +184,7 @@ export default function RotaPadraoForm({
           data-action="alternar-status-rota-padrao"
           data-sensitive="true"
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Rota Ativa" />
       </div>
 
       <Button
