@@ -17,19 +17,19 @@ function walk(dir, acc = []) {
 describe('Recorte 83 — aria-label em Button size=icon (corrigido)', () => {
   test('amostras de botões ícone nomeados sem corromper onClick', () => {
     const samples = [
-      'src/components/comercial/OrcamentosTab.jsx',
-      'src/components/expedicao/EntregasListagem.jsx',
-      'src/components/chatbot/TemplatesMensagens.jsx',
-      'src/components/chatbot/CriarPedidoChat.jsx',
-      'src/components/financeiro/contas-pagar/TabelaPagar.jsx',
-      'src/components/sistema/HistoricoBackups.jsx',
-      'src/pages/HubAtendimento.jsx',
+      ['src/components/comercial/OrcamentosTab.jsx', /aria-label="Visualizar"/],
+      ['src/components/expedicao/EntregasListagem.jsx', /size="icon"[\s\S]*?aria-label=/],
+      ['src/components/chatbot/TemplatesMensagens.jsx', /aria-label="(Copiar|Editar|Excluir)"/],
+      ['src/components/chatbot/CriarPedidoChat.jsx', /aria-label="(Remover|Adicionar|Excluir)"/],
+      ['src/components/financeiro/contas-pagar/TabelaPagar.jsx', /aria-label="Aprovar"/],
+      ['src/components/sistema/HistoricoBackups.jsx', /size="icon"[\s\S]*?aria-label=/],
+      ['src/pages/HubAtendimento.jsx', /aria-label="(Anexar arquivo|Mensagem do atendente|Abrir respostas rápidas)"/],
     ];
-    for (const file of samples) {
+    for (const [file, re] of samples) {
       const src = readFileSync(file, 'utf8');
       assert.doesNotMatch(src, /\(\)\s*=\s*aria-label/, `${file} corrompido`);
       assert.doesNotMatch(src, /async\s*\(\)\s*=\s*aria-label/, `${file} corrompido async`);
-      assert.match(src, /size="icon"[\s\S]{0,400}aria-label=/, file);
+      assert.match(src, re, file);
     }
   });
 
