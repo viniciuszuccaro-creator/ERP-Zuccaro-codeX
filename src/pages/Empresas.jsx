@@ -190,12 +190,17 @@ export default function Empresas() {
       {/* Filtros e Ações */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar empresa..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar empresa por nome ou documento"
+            placeholder="Buscar empresa…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="empresas-busca"
           />
         </div>
 

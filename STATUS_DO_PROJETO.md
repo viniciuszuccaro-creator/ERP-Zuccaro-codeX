@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 38 PR #601: pages Empresas/Site/Hub + forms Financeiro a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Pages:** Empresas, OrcamentoSite (busca + contato tipado), HubAtendimento e Chatbot (mensagem/`…`) — sem consolidar Hub×Chatbot.
+- **Financeiro:** ContaPagar/Receber/Movimento/Caixa/Liquidação placeholders `…`.
+- **Provas:** `tests/pages-financeiro-a11y-r38.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 37 PR #601: placeholders … em forms Cadastros
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -706,12 +706,17 @@ export default function HubAtendimento() {
           <CardContent className="p-3 lg:p-4">
             <div className="flex flex-wrap items-center gap-2 lg:gap-3">
               <div className="flex-1 min-w-[180px] relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
                 <Input
-                  placeholder="Buscar cliente, assunto..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar atendimento por cliente ou assunto"
+                  placeholder="Buscar cliente, assunto…"
                   value={buscaTexto}
                   onChange={(e) => setBuscaTexto(e.target.value)}
                   className="pl-9 w-full"
+                  data-action="hub-atendimento-busca"
                 />
               </div>
 
@@ -719,6 +724,7 @@ export default function HubAtendimento() {
                 value={filtroStatus}
                 onChange={(e) => setFiltroStatus(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar status do atendimento"
               >
                 <option value="Todas">Todos Status</option>
                 <option value="Em Progresso">Em Progresso</option>
@@ -1056,6 +1062,10 @@ export default function HubAtendimento() {
                     </Button>
                     
                     <Input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={true}
+                      aria-label="Mensagem do atendente"
                       value={mensagemAtendente}
                       onChange={(e) => setMensagemAtendente(e.target.value)}
                       onKeyPress={(e) => {
@@ -1067,9 +1077,10 @@ export default function HubAtendimento() {
                           }
                         }
                       }}
-                      placeholder="Digite sua mensagem... (Enter para enviar)"
+                      placeholder="Digite sua mensagem… (Enter para enviar)"
                       disabled={enviarMensagemMutation.isPending || atendimentoBloqueado}
                       className="flex-1"
+                      data-action="hub-atendimento-mensagem"
                     />
                     
                     <Button

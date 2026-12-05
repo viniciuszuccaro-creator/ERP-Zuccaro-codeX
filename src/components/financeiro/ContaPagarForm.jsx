@@ -179,7 +179,7 @@ export default function ContaPagarForm({ conta, onSubmit, isSubmitting, windowMo
             <Textarea
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Observações sobre pagamento..."
+              placeholder="Observações sobre pagamento…"
               rows={4}
             />
           </div>

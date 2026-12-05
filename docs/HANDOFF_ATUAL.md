@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 38 (pages Empresas/Site/Hub + Financeiro)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** busca Empresas/OrcamentoSite/Hub; mensagens Hub/Chatbot; placeholders ContaPagar/Receber/Movimento.
+- **Roteiro HML curto:** `/Empresas` busca; site catálogo + checkout contato; Hub busca/mensagem; Contas a Pagar selects.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 37 (placeholders … forms Cadastros)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

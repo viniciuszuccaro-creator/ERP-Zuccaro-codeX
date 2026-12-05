@@ -498,7 +498,7 @@ export default function CaixaCentral({ windowMode = false }) {
               <div>
                 <Label>Observações</Label>
                 <Textarea 
-                  placeholder="Informações adicionais..."
+                  placeholder="Informações adicionais…"
                   value={dadosLiquidacao.observacoes}
                   onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, observacoes: e.target.value})}
                   rows={3}

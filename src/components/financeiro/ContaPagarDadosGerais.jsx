@@ -11,7 +11,7 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
         <Input
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-          placeholder="Ex: Compra de Matéria-Prima - OC #456"
+          placeholder="Ex.: Compra de Matéria-Prima - OC #456…"
           required
         />
       </div>
@@ -31,7 +31,7 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
             }}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Selecione o fornecedor..." />
+              <SelectValue placeholder="Selecione o fornecedor…" />
             </SelectTrigger>
             <SelectContent>
               {fornecedores.map((f) => (
@@ -50,7 +50,7 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
             onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Selecione a empresa..." />
+              <SelectValue placeholder="Selecione a empresa…" />
             </SelectTrigger>
             <SelectContent>
               {empresas.map((e) => (

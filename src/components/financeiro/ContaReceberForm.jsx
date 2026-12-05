@@ -184,7 +184,7 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
             <Textarea
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Observações adicionais..."
+              placeholder="Observações adicionais…"
               rows={4}
             />
           </div>

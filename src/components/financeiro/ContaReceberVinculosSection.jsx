@@ -10,7 +10,7 @@ export default function ContaReceberVinculosSection({ formData, setFormData, ped
         <Label>Pedido Vinculado</Label>
         <Select value={formData.pedido_id} onValueChange={(v) => setFormData({ ...formData, pedido_id: v })}>
           <SelectTrigger>
-            <SelectValue placeholder="Nenhum pedido vinculado..." />
+            <SelectValue placeholder="Nenhum pedido vinculado…" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={null}>Nenhum</SelectItem>
@@ -33,7 +33,7 @@ export default function ContaReceberVinculosSection({ formData, setFormData, ped
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Selecione..." />
+            <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>
             {centrosCusto.map((cc) => (
@@ -49,7 +49,7 @@ export default function ContaReceberVinculosSection({ formData, setFormData, ped
         <Label>Plano de Contas *</Label>
         <Select value={formData.plano_contas_id} onValueChange={(v) => setFormData({ ...formData, plano_contas_id: v })}>
           <SelectTrigger>
-            <SelectValue placeholder="Selecione..." />
+            <SelectValue placeholder="Selecione…" />
           </SelectTrigger>
           <SelectContent>
             {planosContas.map((pc) => (
@@ -66,7 +66,7 @@ export default function ContaReceberVinculosSection({ formData, setFormData, ped
         <Input
           value={formData.projeto_obra}
           onChange={(e) => setFormData({ ...formData, projeto_obra: e.target.value })}
-          placeholder="Nome do projeto ou obra..."
+          placeholder="Nome do projeto ou obra…"
         />
       </div>
     </div>

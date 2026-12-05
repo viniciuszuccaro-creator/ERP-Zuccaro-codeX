@@ -204,7 +204,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
               disabled={controlesDesabilitados}
               required
             >
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {formMovimento.tipo === 'entrada' ? (
                   <>
@@ -234,7 +234,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           <Input
             value={formMovimento.descricao}
             onChange={(e) => setFormMovimento({ ...formMovimento, descricao: e.target.value })}
-            placeholder="Descreva o movimento..."
+            placeholder="Descreva o movimento…"
             disabled={controlesDesabilitados}
             required
           />
@@ -246,7 +246,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
             <Input
               value={formMovimento.documento}
               onChange={(e) => setFormMovimento({ ...formMovimento, documento: e.target.value })}
-              placeholder="Nº NF, Pedido, Cupom..."
+              placeholder="Nº NF, Pedido, Cupom…"
             />
           </div>
 
@@ -255,7 +255,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
             <Input
               value={formMovimento.responsavel}
               onChange={(e) => setFormMovimento({ ...formMovimento, responsavel: e.target.value })}
-              placeholder="Cliente ou Fornecedor"
+              placeholder="Cliente ou Fornecedor…"
             />
           </div>
         </div>

@@ -493,8 +493,8 @@ function ChatbotAtendimentoContent() {
               ))}
 
               {ultimasInteracoes.length === 0 && (
-                <div className="text-center py-12 text-slate-400">
-                  <Bot className="w-16 h-16 mx-auto mb-3 opacity-30" />
+                <div className="text-center py-12 text-slate-400" role="status">
+                  <Bot className="w-16 h-16 mx-auto mb-3 opacity-30" aria-hidden />
                   <p>Inicie a conversa enviando uma mensagem</p>
                 </div>
               )}
@@ -502,11 +502,16 @@ function ChatbotAtendimentoContent() {
 
             <div className="flex gap-2">
               <Input
+                type="text"
+                autoComplete="off"
+                spellCheck={true}
+                aria-label="Mensagem do chatbot"
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleEnviar()}
-                placeholder="Digite sua mensagem..."
+                placeholder="Digite sua mensagem…"
                 disabled={enviarMensagemMutation.isPending}
+                data-action="chatbot-mensagem"
               />
               <Button 
                 onClick={handleEnviar} 

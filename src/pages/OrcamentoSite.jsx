@@ -283,17 +283,27 @@ export default function OrcamentoSite() {
       <div className="max-w-7xl mx-auto space-y-4">
         <header className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2"><Store className="w-6 h-6 text-blue-600"/> Catálogo • OrcamentoSite</h1>
+            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2"><Store className="w-6 h-6 text-blue-600" aria-hidden /> Catálogo • OrcamentoSite</h1>
             <p className="text-slate-600 text-sm lg:text-base">Multiempresa • Estoque por filial • Tabelas de preço</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar produtos..." className="pl-9 w-[260px]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
+              <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar produtos do catálogo do site"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar produtos…"
+                className="pl-9 w-[260px]"
+                data-action="orcamento-site-busca-produtos"
+              />
             </div>
             <Select value={tabelaId} onValueChange={setTabelaId}>
-              <SelectTrigger className="w-[220px]">
-                <SelectValue placeholder="Tabela de preço" />
+              <SelectTrigger className="w-[220px]" aria-label="Selecionar tabela de preço">
+                <SelectValue placeholder="Tabela de preço…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="auto">Padrão da filial ({tabelas?.[0]?.descricao || "-"})</SelectItem>
@@ -404,10 +414,10 @@ export default function OrcamentoSite() {
                   </div>
                 ))}
                 <div className="space-y-2 pt-2 border-t">
-                  <Input placeholder="Nome" value={contato.nome} onChange={(e) => setContato((c) => ({ ...c, nome: e.target.value }))} />
-                  <Input placeholder="E-mail" value={contato.email} onChange={(e) => setContato((c) => ({ ...c, email: e.target.value }))} />
-                  <Input placeholder="Telefone" value={contato.telefone} onChange={(e) => setContato((c) => ({ ...c, telefone: e.target.value }))} />
-                  <Input placeholder="CPF/CNPJ" value={contato.documento} onChange={(e) => setContato((c) => ({ ...c, documento: e.target.value }))} />
+                  <Input type="text" autoComplete="name" spellCheck={false} aria-label="Nome do contato" placeholder="Nome…" value={contato.nome} onChange={(e) => setContato((c) => ({ ...c, nome: e.target.value }))} />
+                  <Input type="email" autoComplete="email" spellCheck={false} aria-label="E-mail do contato" placeholder="E-mail…" value={contato.email} onChange={(e) => setContato((c) => ({ ...c, email: e.target.value }))} />
+                  <Input type="tel" inputMode="tel" autoComplete="tel" spellCheck={false} aria-label="Telefone do contato" placeholder="Telefone…" value={contato.telefone} onChange={(e) => setContato((c) => ({ ...c, telefone: e.target.value }))} />
+                  <Input type="text" inputMode="numeric" autoComplete="off" spellCheck={false} aria-label="CPF ou CNPJ do contato" placeholder="CPF/CNPJ…" value={contato.documento} onChange={(e) => setContato((c) => ({ ...c, documento: e.target.value }))} />
                 </div>
               </CardContent>
               <Separator />

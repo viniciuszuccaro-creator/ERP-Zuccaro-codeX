@@ -202,7 +202,7 @@ export default function DetalhesLiquidacao({ item, onClose }) {
               onChange={(e) => setDados({ ...dados, observacoes_liquidacao: e.target.value })}
               className="w-full px-3 py-2 border rounded"
               rows="3"
-              placeholder="Informações adicionais sobre a liquidação..."
+              placeholder="Informações adicionais sobre a liquidação…"
             />
           </div>
         </div>
