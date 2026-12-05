@@ -1,3 +1,7 @@
+## Produto–Empresa — 041 e rollback validados (05/12/2026)
+
+- HML tem a chave composta requerida e não tem `produto_empresas`. No clone restaurado, 041 criou tabela vazia com RLS forçada e sem grants para `PUBLIC`; rollback preservou funções e Produtos. Próximo: aceite no pacote candidato exato, sem aplicação automática na HML. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Leitor SQL — volume separado dimensionado (05/12/2026)
 
 - VPS não tem segundo filesystem de dados montado. Os três pares exigem 14,23 GB brutos; prever 20 GiB livres em volume separado ou usar leitor isolado no HD. Nenhum recurso contratado ou banco aberto. [Recibo](docs/HANDOFF_ATUAL.md).

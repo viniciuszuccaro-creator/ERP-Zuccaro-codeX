@@ -1,3 +1,9 @@
+## Produto–Empresa — migração 041 ensaiada no clone restaurado (05/12/2026)
+
+- HD Externo, base `01f350aa`: inspeção READ ONLY da HML confirmou chave única `empresas(id, group_id)` e presença das duas funções de proteção de itens. `produto_empresas` segue ausente. Nenhum DDL ou grant na HML.
+- No PostgreSQL descartável restaurado de `9ee3363d`, VM no HD e socket privado, SQL 041 SHA-256 `a827b21c952bf159d8575d0e6881bef11bea52a2d7227d28e0507549f342ba03`: aplicação em transação passou. Tabela sem backfill, RLS ativa e forçada, policy presente e zero privilégios para `PUBLIC`. Rollback removeu a tabela e preservou os hashes das duas funções e a contagem de Produtos. PostgreSQL do ensaio encerrado.
+- Próximo, Nuvem/HD Externo: validar o pacote candidato exato com o schema correspondente e o comportamento autenticado; este ensaio não autoriza escrita, não cria vínculos operacionais e não torna saldos aptos. Nenhum export ou delta novo da #626 localizado na entrada privada consultada.
+
 ## Leitor SQL — capacidade e volume separado (05/12/2026)
 
 - HD Externo, base `4298c100`: `lsblk` e `df -T` confirmaram que área privada, Docker e temporários da VPS usam a mesma partição ext4 `/dev/sda1`, com 23.093.370.880 bytes livres. Não há segundo volume de dados montado. HD local com 137.388.457.984 bytes livres; serviço Windows `ERPZLEGACY` segue parado e não foi iniciado.
