@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -9,7 +10,9 @@ import { build } from 'esbuild';
 
 test('Pedido: baixa parcial retoma o mesmo evento e reabre quitada', { timeout: 60000 }, async () => {
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
-    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync));
+  assert.ok(chrome, 'Informe CHROME_BIN ou instale Chrome/Chromium para testar a baixa do Pedido.');
   const entry = `
 import React from 'react';
 import {createRoot} from 'react-dom/client';
