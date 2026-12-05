@@ -1,5 +1,7 @@
 ## Pacote HML — detecção de mudanças no push inteiro (05/12/2026)
 
+- Nuvem, `83a327e9`: tratados os dois apontamentos do Bugbot. Se o SHA anterior não existir, o workflow gera o pacote por precaução e verifica espaços em branco contra o pai do HEAD quando disponível. Seis cenários locais aprovados, incluindo branch nova com espaços históricos, base ausente e espaços novos recusados. CI e revisão pendentes neste novo SHA.
+
 - Nuvem, [PR #644](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/644), `472942bd`: a detecção olhava apenas o pai do HEAD e podia pular o pacote quando um push de runtime terminava com documentação. A candidata usa o SHA anterior ao push e mantém a conferência do checkout exato. 4/4 provas locais para push misto, só documentação, solicitação explícita e criação de branch. [CI da PR](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47521070012) aprovado no SHA exato. PR pronta para revisão cruzada antes de integrar. Nenhum pacote ou instalação decorrente desta PR.
 
 ## Comercial 360 — jornada sintética até quitação (05/12/2026)
