@@ -1,6 +1,6 @@
 ## Comercial 360 — próxima ação vs parametrização (05/12/2026)
 
-- Nuvem: [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648) rebaseada sobre #647. Bugbot: painéis/timeline usam `liveGroupId`/`liveEmpresaId`; troca de situação/contexto limpa review + bump `reviewRequestId`; Revisar abre edição com permissão editar (sem gate EM_ABERTO). 17/17 layout+flow. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648) rebaseada sobre #647. Live IDs nos painéis; review limpa na troca situação/CPA↔3Z. Revisar: edita só se `canEdit` (EM_ABERTO — update backend); senão abre detalhe com pendências (não formulário que não grava). 17/17. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
 

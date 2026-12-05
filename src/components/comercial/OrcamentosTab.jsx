@@ -432,9 +432,9 @@ export default function OrcamentosTab({
       toast.message('Negociação sintética — sem gravação nem reserva de código operacional.');
     }
   };
-  const canEditForReview = () => typeof hasPermission === 'function' && hasPermission('Comercial', 'orcamento', 'editar');
-  const openEdit = (row, { forReview = false } = {}) => {
-    if (!proposalMode && !(forReview ? canEditForReview() : canEdit(row))) return;
+  // Persistência de orçamento exige EM_ABERTO (canUseOrcamentoAction). Revisar só edita se canEdit.
+  const openEdit = (row) => {
+    if (!proposalMode && !canEdit(row)) return;
     formScope.current = renderedScope.current;
     setEditing(row);
     setForm({
@@ -563,15 +563,15 @@ export default function OrcamentosTab({
     const marker = JSON.stringify([groupId, empresaId, actorId, initialSelectedId, active.token, reopenRequestId, initialReviewEdit]);
     if (initialOpened.current === marker) return;
     initialOpened.current = marker;
-    if (initialReviewEdit && canEditForReview()) {
+    if (initialReviewEdit) {
       void (async () => {
         const request = ++detailRequest.current;
         const opened = { ...renderedScope.current, token: activeScope()?.token };
         try {
           const detail = await api.get(initialSelectedId);
-          if (request === detailRequest.current && sameOrcamentoScope(opened, renderedScope.current, activeScope())) {
-            openEdit(detail, { forReview: true });
-          }
+          if (request !== detailRequest.current || !sameOrcamentoScope(opened, renderedScope.current, activeScope())) return;
+          if (canEdit(detail)) openEdit(detail);
+          else { setSelected(detail); setDetailOpen(true); }
         } catch (error) {
           if (request === detailRequest.current && sameOrcamentoScope(opened, renderedScope.current, activeScope())) {
             toast.error(errorMessage(error));
@@ -581,7 +581,7 @@ export default function OrcamentosTab({
       return;
     }
     void showDetail({ id: initialSelectedId });
-  }, [initialSelectedId, groupId, empresaId, actorId, initialToken, reopenRequestId, initialReviewEdit, canView, contextReady, hasPermission]);
+  }, [initialSelectedId, groupId, empresaId, actorId, initialToken, reopenRequestId, initialReviewEdit, canView, contextReady]);
   // Central 360 → Novo orçamento: abre formulário existente com vínculo pré-selecionado (sem segundo fluxo).
   useEffect(() => {
     if (proposalMode || !contextReady || !canCreate || !isCanonicalComercialId(initialCreateClienteEmpresaId)) return;

@@ -164,9 +164,11 @@ test("centralVendas360Flow: filtro por periodo, busca por codigo/nome, pendencia
   assert.match(shellSrc, /initialReviewEdit=\{reviewOpenEdit\}/);
   assert.match(shellSrc, /groupId=\{liveGroupId\}/);
   assert.match(shellSrc, /empresaId=\{liveEmpresaId\}/);
+  // Revisar: edita só se canEdit (EM_ABERTO); senão detalhe — update backend rejeita outros status.
   const pedidoSrc = readFileSync(new URL("../src/components/comercial/PedidoCanonicoPanel.jsx", import.meta.url), "utf8");
-  assert.match(pedidoSrc, /openEdit\(doc,\s*\{\s*forReview:\s*true\s*\}\)/);
-  assert.match(pedidoSrc, /forReview\s*\?\s*canEditForReview\(\)/);
+  assert.match(pedidoSrc, /Persistência de Pedido só aceita EM_ABERTO/);
+  assert.match(pedidoSrc, /if\(canEdit\(detail\)\)openEdit\(detail\)/);
+  assert.doesNotMatch(pedidoSrc, /forReview:\s*true/);
 
   const store = new Map();
   const fakeStorage = {
