@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 63 (Progress + range)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Progress UI progressbar; ConfiguracaoCanais Temperatura range nomeado.
+- **Roteiro HML curto:** qualquer barra Progress; canais IA temperatura.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 62 (time Inputs + alert)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

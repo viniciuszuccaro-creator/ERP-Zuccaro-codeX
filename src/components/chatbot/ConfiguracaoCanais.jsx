@@ -556,8 +556,11 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
             </select>
           </div>
           <div>
-            <Label>Temperatura ({iaConfig.temperatura})</Label>
+            <Label htmlFor="configuracaocanais-temperatura-ia">
+              Temperatura ({iaConfig.temperatura})
+            </Label>
             <input
+              id="configuracaocanais-temperatura-ia"
               type="range"
               min="0"
               max="1"
@@ -565,6 +568,10 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               value={iaConfig.temperatura}
               onChange={(e) => setIaConfig({ ...iaConfig, temperatura: parseFloat(e.target.value) })}
               className="w-full mt-3"
+              aria-label="Temperatura da IA"
+              aria-valuemin={0}
+              aria-valuemax={1}
+              aria-valuenow={iaConfig.temperatura}
             />
           </div>
           <div>

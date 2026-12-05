@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 63 PR #601: Progress progressbar + range Temperatura
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `Progress` com `role=progressbar` + aria-value*; range Temperatura em ConfiguracaoCanais com Label/htmlFor.
+- **Provas:** `tests/progress-range-a11y-r63.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; Switches restantes sem Label estático; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 62 PR #601: time Inputs restantes + role=alert
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
