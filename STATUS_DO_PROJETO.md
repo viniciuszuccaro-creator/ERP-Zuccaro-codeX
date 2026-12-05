@@ -1,3 +1,7 @@
+## Dashboard — atalhos fail-closed sem contexto (05/12/2026)
+
+- Nuvem: branch `cursor/dashboard-atalhos-fail-closed-3cfd` tip `f62d66354` (base Casa). Em `DashboardAcoesRapidas`, sem `hasContextoAtivo` a faixa fica em `data-context-state=sem-contexto` e **não** monta `Dashboard.atalho.*` (antes disabled). Com contexto + RBAC, botões montam habilitados. 2/2 provas. Sem server/V24/Clientes/#640/#643. Paralelo #646–#649. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). A API do clone respondeu no SHA esperado e passou com login sintético em Grupo CPA, CPA e 3Z para listagem, busca por código e segunda página (`eeffae7d`). Próximo do HD Externo: testar a abertura do cartão e a edição com releitura no navegador, em cópia descartável. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).
