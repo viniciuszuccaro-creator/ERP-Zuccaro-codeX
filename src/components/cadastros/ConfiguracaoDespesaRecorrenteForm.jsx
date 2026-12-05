@@ -236,7 +236,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   }}
                   required
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione um tipo..." /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Selecione um tipo…" /></SelectTrigger>
                   <SelectContent>
                     {tiposDespesa.map(td => (
                       <SelectItem key={td.id} value={td.id}>{td.nome} ({td.categoria})</SelectItem>
@@ -265,7 +265,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v, origem: 'empresa' })}
                   required={!formData.rateio_automatico}
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione a empresa..." /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Selecione a empresa…" /></SelectTrigger>
                   <SelectContent>
                     {empresas.map(emp => (
                       <SelectItem key={emp.id} value={emp.id}>{emp.nome_fantasia || emp.razao_social}</SelectItem>
@@ -291,7 +291,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {fornecedores.map(f => (
                         <SelectItem key={f.id} value={f.id}>{f.nome}</SelectItem>
@@ -312,7 +312,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {centrosCusto.map(cc => (
                         <SelectItem key={cc.id} value={cc.id}>{cc.descricao}</SelectItem>
@@ -336,7 +336,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione…" /></SelectTrigger>
                     <SelectContent>
                       {planoContas.map(pc => (
                         <SelectItem key={pc.id} value={pc.id}>{pc.codigo} - {pc.nome}</SelectItem>
@@ -360,7 +360,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione…" /></SelectTrigger>
                     <SelectContent>
                       {centrosResultado.map(cr => (
                         <SelectItem key={cr.id} value={cr.id}>{cr.codigo} - {cr.nome}</SelectItem>
@@ -397,7 +397,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {formasPagamento.map(f => (
                         <SelectItem key={f.id} value={f.id}>{f.descricao}</SelectItem>

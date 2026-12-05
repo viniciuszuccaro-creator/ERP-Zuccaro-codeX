@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 34 PR #601: buscas Cadastros compartilhadas + Despesas a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Compartilhado:** `CadastrosTableUniversal` e `CadastroEntitySelect` com `type=search`/`…`; empty com `role=status`.
+- **Gestores:** Formas de Pagamento, Despesas Recorrentes e Origem Pedido com busca tipada; selects Despesa `…`.
+- **Provas:** `tests/cadastros-buscas-compartilhadas-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 33 PR #601: Gateways/Filial/forms + Remessa + Produto a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

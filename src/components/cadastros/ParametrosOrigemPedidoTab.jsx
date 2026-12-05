@@ -232,13 +232,18 @@ export default function ParametrosOrigemPedidoTab() {
           {abaAtiva === 'canais' && (
             <>
               <div className="flex-1 relative min-w-[12rem]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
                 <Input
-                  placeholder="Buscar por nome ou canal..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar parâmetros de origem por nome ou canal"
+                  placeholder="Buscar por nome ou canal…"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   className="pl-10"
                   disabled={!contextoValido || !podeVer}
+                  data-action="cadastros-origem-pedido-busca"
                 />
               </div>
               <Button

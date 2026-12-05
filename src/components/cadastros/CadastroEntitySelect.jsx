@@ -350,7 +350,9 @@ export default function CadastroEntitySelect(/** @type {any} */ {
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" aria-hidden />
                 <input
                   ref={searchInputRef}
-                  type="text"
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value.slice(0, 80))}
                   onKeyDown={(e) => {
@@ -358,7 +360,7 @@ export default function CadastroEntitySelect(/** @type {any} */ {
                       e.stopPropagation();
                     }
                   }}
-                  placeholder={`Buscar por código ou nome (${entityName})...`}
+                  placeholder={`Buscar por código ou nome (${entityName})…`}
                   aria-label={`Buscar em ${entityName} por código ou descrição`}
                   data-cadastro-select-search={entityName}
                   className="w-full h-7 pl-7 pr-6 rounded border border-slate-200 bg-slate-50/70 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
@@ -371,7 +373,7 @@ export default function CadastroEntitySelect(/** @type {any} */ {
                     data-action="cadastro-select-clear-search-icon"
                     className="absolute right-1.5 text-slate-400 hover:text-slate-700"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden />
                   </button>
                 )}
               </div>

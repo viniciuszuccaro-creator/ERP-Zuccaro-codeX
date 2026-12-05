@@ -106,15 +106,20 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-sky-600" />
+              <Repeat className="w-5 h-5 text-sky-600" aria-hidden />
               Despesas Recorrentes
             </CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="Buscar..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar despesas recorrentes"
+                placeholder="Buscar…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="max-w-xs"
+                data-action="cadastros-despesas-recorrentes-busca"
               />
               <Button
                 onClick={() => openWindow(ConfiguracaoDespesaRecorrenteForm, {

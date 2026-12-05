@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 34 (buscas Cadastros compartilhadas + Despesas)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** TableUniversal/EntitySelect busca tipada; Formas/Despesas/Origem Pedido; selects Despesa `…`.
+- **Roteiro HML curto:** tabela universal → busca; seletor entidade → busca; Formas de Pagamento/Despesas/Origem.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 33 (Gateways/Filial/forms + Remessa + Produto)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

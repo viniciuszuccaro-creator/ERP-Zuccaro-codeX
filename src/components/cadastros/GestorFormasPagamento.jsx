@@ -238,15 +238,22 @@ export default function GestorFormasPagamento({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="flex gap-3">
             <Input
-              placeholder="Buscar por nome, tipo ou código..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar formas de pagamento por nome, tipo ou código"
+              placeholder="Buscar por nome, tipo ou código…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               className="max-w-md"
+              data-action="cadastros-formas-pagamento-busca"
             />
             <select
               value={filtroStatus}
               onChange={(e) => setFiltroStatus(e.target.value)}
               className="px-4 py-2 border rounded-lg"
+              aria-label="Filtrar status das formas de pagamento"
+              data-action="cadastros-formas-pagamento-filtro-status"
             >
               <option value="todas">Todas</option>
               <option value="ativas">Ativas</option>
