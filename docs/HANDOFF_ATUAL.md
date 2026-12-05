@@ -1,3 +1,7 @@
+## Comercial 360 — próxima ação alinhada à parametrização (05/12/2026)
+
+- Nuvem, `cursor/comercial-360-proxima-acao-3cfd` (`4e54ede79`): em `pendencia_parametrizacao`, a timeline mantém a etapa atual (ex.: Produção) e o botão `central360-proxima-acao-btn` aponta `data-target-stage=pedido` com label “Revisar Pedido”. A faixa de pendências não mostra `proximo_passo` inventado (ex.: “Pronto para entrega”) enquanto condição/local faltam. Provas: `comercial-360-flow` + contrato Dashboard (28/28). Browser: Pedido EM_PRODUCAO sem condição → badge + Revisar Pedido; com params ok → chip de próximo status volta. Sem V24/server/Clientes. #646/#647 seguem em paralelo.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: API compilada do tar `61174c77`, com login sintético HTTP 200 no `fiscal_review_clone` por socket Unix, somente leitura e papel sem superusuário/BYPASSRLS. Em Grupo CPA e nas duas Empresas ativas do Grupo: listagem HTTP 200, página seguinte distinta e busca exata por código confirmadas 3/3. Sem mudanças de ACL ou dados; servidor HTTP encerrado. Prova da API, não da abertura do cartão. Próximo: servir o bundle do mesmo tar em loopback, abrir Chrome com sandbox e testar o fluxo com login; edição só em cópia descartável sob perfil autorizado, preservando fiscal e entrega.

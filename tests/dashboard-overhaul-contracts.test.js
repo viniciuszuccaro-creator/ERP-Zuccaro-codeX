@@ -807,9 +807,12 @@ test("Comercial 360 resolvePedidoFluxoSummary diferencia Revenda vs Produção, 
   assert.equal(prodSummary.estadoOperacional, "pendencia_parametrizacao");
   assert.match(prodSummary.pendencia, /Condição de pagamento pendente/);
   assert.match(prodSummary.pendencia, /Local operacional de entrega pendente/);
-  assert.equal(prodSummary.proximaAcao.stageKey, "producao");
-  assert.equal(prodSummary.proximaAcao.allowed, false);
-  assert.match(prodSummary.proximaAcao.blockedReason, /Produção/);
+  // Etapa atual permanece Produção; próxima ação oficial aponta para revisar Pedido.
+  assert.equal(prodSummary.etapaAtual.key, "producao");
+  assert.equal(prodSummary.proximaAcao.stageKey, "pedido");
+  assert.equal(prodSummary.proximaAcao.mode, "revisar_documento");
+  assert.equal(prodSummary.proximaAcao.allowed, true);
+  assert.match(prodSummary.proximaAcao.label, /Revisar Pedido/);
   assert.equal(matchesCentralPeriodFilter({ data_pedido: "2026-11-01" }, "todos"), true);
 });
 

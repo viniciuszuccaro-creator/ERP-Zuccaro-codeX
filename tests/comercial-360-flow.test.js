@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
@@ -8,6 +9,7 @@ import {
   matchesCentralCodeOrNameSearch,
   matchesCentralPeriodFilter,
   readCentralListState,
+  resolvePedidoFluxoSummary,
   writeCentralListState,
 } from "../src/components/comercial/centralVendas360Flow.js";
 
@@ -110,7 +112,55 @@ test("centralVendas360Flow: filtro por periodo, busca por codigo/nome, pendencia
   });
   assert.ok(pendencias.some((p) => p.id === "condicao_pagamento"));
   assert.ok(pendencias.some((p) => p.id === "local_entrega"));
-  assert.ok(pendencias.some((p) => p.id === "proximo_passo"));
+  assert.equal(
+    pendencias.some((p) => p.id === "proximo_passo"),
+    false,
+    "não inventar próximo status enquanto parametrização está pendente",
+  );
+
+  const summaryPendente = resolvePedidoFluxoSummary({
+    document: {
+      id: "ped-1",
+      status: "EM_PRODUCAO",
+      tipo_operacao: "ENTREGA",
+      condicao_pagamento_id: null,
+      cliente_local_id: null,
+      itens: [{ requer_producao: true }],
+    },
+    kind: "pedido",
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasPermission: () => true,
+  });
+  assert.equal(summaryPendente.estadoOperacional, "pendencia_parametrizacao");
+  assert.equal(summaryPendente.etapaAtual.key, "producao");
+  assert.equal(summaryPendente.proximaAcao.stageKey, "pedido");
+  assert.equal(summaryPendente.proximaAcao.mode, "revisar_documento");
+  assert.match(summaryPendente.proximaAcao.label, /Revisar Pedido/);
+
+  const pendenciasOk = buildCentralPendencias({
+    selectedDocument: {
+      id: "ped-2",
+      status: "EM_PRODUCAO",
+      tipo_operacao: "ENTREGA",
+      condicao_pagamento_id: "cp-1",
+      cliente_local_id: "loc-1",
+    },
+    kind: "pedido",
+    hasPermission: () => true,
+  });
+  assert.ok(pendenciasOk.some((p) => p.id === "proximo_passo"), "com params ok, chip de próximo status permanece");
+
+  // Timeline: revisar_documento não usa location.assign; chama onReviewDocument.
+  const timelineSrc = readFileSync(new URL("../src/components/comercial/PedidoTimelineFluxo.jsx", import.meta.url), "utf8");
+  assert.match(timelineSrc, /onReviewDocument/);
+  assert.match(timelineSrc, /stage\.mode === 'revisar_documento'/);
+  assert.match(timelineSrc, /Comercial\.jsx ignora pedido_id/);
+  const shellSrc = readFileSync(new URL("../src/components/comercial/CentralVendas360Shell.jsx", import.meta.url), "utf8");
+  assert.match(shellSrc, /onReviewDocument=\{requestReviewDocument\}/);
+  assert.match(shellSrc, /reopenRequestId=\{reviewRequestId\}/);
+  assert.match(shellSrc, /initialSelectedId=\{reviewDocumentId\}/);
 
   const store = new Map();
   const fakeStorage = {

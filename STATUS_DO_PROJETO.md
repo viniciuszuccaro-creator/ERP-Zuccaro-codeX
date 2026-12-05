@@ -1,3 +1,7 @@
+## Comercial 360 — próxima ação vs parametrização (05/12/2026)
+
+- Nuvem: branch `cursor/comercial-360-proxima-acao-3cfd`. Com `pendencia_parametrizacao`, `resolvePedidoFluxoSummary` mantém etapa atual e aponta próxima ação para Revisar Pedido/Orçamento; `buildCentralPendencias` não inventa chip `proximo_passo` da máquina de status. 28/28 provas focadas. Sem server/V24/#640/#643. Filtros CPA↔3Z em #647; Cadastros lazy em #646. Próximo: CI + HML no detalhe com condição ausente. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). A API do clone respondeu no SHA esperado e passou com login sintético em Grupo CPA, CPA e 3Z para listagem, busca por código e segunda página (`eeffae7d`). Próximo do HD Externo: testar a abertura do cartão e a edição com releitura no navegador, em cópia descartável. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).
