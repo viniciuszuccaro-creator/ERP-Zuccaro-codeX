@@ -487,11 +487,14 @@ export default function CentralCliente360Panel({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={openCadastro}
-            disabled={!cadastroAllowed || Boolean(openingRecord.cliente)}
-            title="Editar cadastro do cliente" data-permission="Cadastros.Cliente.editar" data-action="central360-abrir-cadastro-cliente">
-            <Building2 className="mr-2 h-4 w-4" /> Cadastro
-          </Button>
+          {/* Fail-closed UI: Cadastro só monta com permissão editar (≠ só disabled). */}
+          {cadastroAllowed ? (
+            <Button type="button" size="sm" variant="outline" onClick={openCadastro}
+              disabled={Boolean(openingRecord.cliente)}
+              title="Editar cadastro do cliente" data-permission="Cadastros.Cliente.editar" data-action="central360-abrir-cadastro-cliente">
+              <Building2 className="mr-2 h-4 w-4" />{openingRecord.cliente ? ' Abrindo…' : ' Cadastro'}
+            </Button>
+          ) : null}
           {canCreateOrcamento ? (
             <Button type="button" size="sm" variant="outline" className="border-sky-200 text-sky-800"
               onClick={() => void openCreate('orcamento')}

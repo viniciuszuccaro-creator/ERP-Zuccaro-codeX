@@ -220,6 +220,9 @@ test('component wiring forwards technical ID and receipt to the existing editor,
   assert.ok(central.includes('cadastroAllowedRef.current'));
   assert.ok(central.includes('central360-abrir-cadastro-cliente'));
   assert.ok(central.includes("import('@/components/comercial/ClientesTab')"));
+  // Fail-closed UI: botão Cadastro só monta com cadastroAllowed (como Novo orçamento/pedido).
+  assert.match(central, /\{cadastroAllowed \? \(/);
+  assert.doesNotMatch(central, /disabled=\{!cadastroAllowed \|\| Boolean\(openingRecord\.cliente\)\}/);
 });
 
 test('Group view preserves its canonical scope instead of impersonating the Central target company', async () => {
