@@ -228,11 +228,16 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Usuário</Label>
+              <Label htmlFor="logs-auditoria-usuario">Usuário</Label>
               <div className="relative mt-2">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
                 <Input
-                  placeholder="Buscar..."
+                  id="logs-auditoria-usuario"
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar logs de auditoria por usuário"
+                  placeholder="Buscar…"
                   value={filtroUsuario}
                   onChange={(e) => setFiltroUsuario(e.target.value)}
                   className="pl-9"

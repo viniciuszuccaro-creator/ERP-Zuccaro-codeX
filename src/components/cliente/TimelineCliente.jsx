@@ -105,14 +105,19 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
                 <Input
-                  placeholder="Buscar na timeline..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar na timeline do cliente"
+                  placeholder="Buscar na timeline…"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   className="w-full"
+                  data-action="cliente-timeline-busca"
                 />
               </div>
               <Select value={filtroModulo} onValueChange={setFiltroModulo}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Filtrar módulo da timeline">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -169,17 +169,22 @@ export default function EmpresaSwitcher() {
                 {nomeAtual || '—'}
               </span>
             </div>
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden />
           </div>
         </SelectTrigger>
         
         <SelectContent className="w-64 md:w-72 lg:w-[280px]">
            <div className="p-2 sticky top-0 bg-white border-b border-slate-200">
              <Input
+               type="search"
+               autoComplete="off"
+               spellCheck={false}
+               aria-label="Buscar empresa por nome ou CNPJ"
                value={termo}
                onChange={(e) => setTermo(e.target.value)}
-               placeholder="Buscar empresa por nome ou CNPJ..."
+               placeholder="Buscar empresa por nome ou CNPJ…"
                className="h-8 text-sm"
+               data-action="empresa-switcher-busca"
              />
            </div>
           {/* GRUPOS DISPONÍVEIS */}

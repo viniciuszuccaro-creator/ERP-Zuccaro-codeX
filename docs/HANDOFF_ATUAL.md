@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 40 (switcher, pesquisa, estoque, compras, auditoria)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** EmpresaSwitcher + PesquisaUniversal; Timeline; Movimentações; OC/Fornecedores; Logs Auditoria.
+- **Roteiro HML curto:** trocar empresa → busca; Ctrl+K pesquisa universal; Estoque movimentações; Compras OC/fornecedores; Auditoria usuário.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 39 (placeholders … Agenda/Comercial/Financeiro)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

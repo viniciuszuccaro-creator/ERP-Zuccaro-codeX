@@ -231,9 +231,13 @@ export default function FornecedoresTabOptimized({ onEdit, onCreate }) {
       {/* Filtros */}
       <div className="flex gap-3 items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
           <Input
-            placeholder="Buscar por nome, razão, CNPJ, CPF, telefone, email, categoria, tipo..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar fornecedores por nome, documento, telefone, e-mail, categoria ou tipo"
+            placeholder="Buscar por nome, razão, CNPJ, CPF, telefone, email, categoria, tipo…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -248,6 +252,7 @@ export default function FornecedoresTabOptimized({ onEdit, onCreate }) {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="px-3 py-2 border rounded-md text-sm"
+          aria-label="Filtrar status dos fornecedores"
           disabled={!contextoValido || !canViewFornecedor}
           data-permission="Compras.Fornecedores.visualizar"
           data-action="Compras.FornecedoresOptimized.filtrarStatus"

@@ -184,9 +184,13 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
     >
       <div className="flex justify-between items-center mb-4">
         <div className="relative flex-1 max-w-md mr-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
           <Input
-            placeholder="Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar movimentações de estoque por produto, documento, lote ou responsável"
+            placeholder="Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
