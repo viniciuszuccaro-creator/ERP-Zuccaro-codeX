@@ -1,3 +1,17 @@
+## 05/12/2026 — Recorte 16 PR #601: quickAccess período/contexto + motivo timeline compacta + Pedido oficial
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Dashboard — cards Acesso Rápido:**
+  - `quickAccess` passa a usar `dashboardViewModel.shortcutUrls` (período + `group_id`/`empresa_id` + `scopeType` + `origem=dashboard`) e navega via `handleNavigateDirect` (evita duplicar query em `handleDrillDown`).
+  - `QuickAccessModulesGrid`: `data-drilldown-url` para inspeção HML.
+  - Peel `restoreDashboardCadastroCounts.js` atualizado; `DASHBOARD_PIN` preservado.
+- **Comercial 360:**
+  - `PedidoTimelineFluxo`: em `compact`, etapas bloqueadas exibem `stage.hint` (`data-timeline-stage-motivo`) — motivo deixou de ficar só no `title`.
+  - `PedidoCanonicoPanel.message`: prioriza corpo oficial da API (paridade com Orçamentos).
+- **Dependências Nuvem:** HML autenticada; agregados NF-e/Recebimentos; consolidação DashboardCorporativo (hash-pinned — sem merge sem decisão).
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.131/3.131 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.54s), `git diff --check` PASS. `DASHBOARD_PIN` preservado.
+- **Próximo:** HML CPA/3Z dos cards quickAccess + timeline bloqueada; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 15 PR #601: Abrir Cadastros (blocos 2–6) + mensagem oficial conversão 360
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -1038,7 +1038,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       description: "Gestão de Clientes e Vendas",
       icon: ShoppingCart,
       color: "from-blue-500 to-blue-600",
-      url: createPageUrl("Comercial"),
+      url: dashboardViewModel.shortcutUrls?.comercial || createPageUrl("Comercial"),
       permission: "Comercial.visualizar",
       count: isExactState(vmStates.pedidosPeriodo) ? (vmEffective.pedidosPeriodoCount ?? pedidosPeriodo.length) : null
     },
@@ -1047,7 +1047,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       description: "Produtos e Movimentações",
       icon: Box,
       color: "from-indigo-500 to-indigo-600",
-      url: createPageUrl("Estoque"),
+      url: dashboardViewModel.shortcutUrls?.estoque || createPageUrl("Estoque"),
       permission: "Estoque.visualizar",
       count: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0 ? vmEffective.produtosBaixoEstoque : null,
       alert: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0
@@ -1057,7 +1057,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       description: "Entregas e Logística",
       icon: Truck,
       color: "from-orange-500 to-orange-600",
-      url: createPageUrl("Expedicao"),
+      url: dashboardViewModel.shortcutUrls?.expedicao || createPageUrl("Expedicao"),
       permission: "Expedicao.visualizar",
       count: isExactState(vmStates.entregas) ? vmEffective.entregasPendentes : null
     },
@@ -1066,7 +1066,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       description: "Contas e Fluxo de Caixa",
       icon: DollarSign,
       color: "from-green-500 to-green-600",
-      url: createPageUrl("Financeiro"),
+      url: dashboardViewModel.shortcutUrls?.financeiro || createPageUrl("Financeiro"),
       permission: "Financeiro.visualizar",
       count: null
     },
@@ -1466,7 +1466,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
           </ProtectedSection>
 
           {/* Módulos de Acesso Rápido */}
-          <QuickAccessModulesGrid modules={quickAccess} onClick={handleDrillDown} />
+          <QuickAccessModulesGrid modules={quickAccess} onClick={handleNavigateDirect} />
 
           {/* Separação Comercial × Fiscal × Financeiro */}
           {(canSeeFinanceiro || canSeeComercial || canSeeFiscal) && (

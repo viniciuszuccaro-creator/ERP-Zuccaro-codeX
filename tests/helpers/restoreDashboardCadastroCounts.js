@@ -669,7 +669,7 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       description: "Gestão de Clientes e Vendas",
       icon: ShoppingCart,
       color: "from-blue-500 to-blue-600",
-      url: createPageUrl("Comercial"),
+      url: dashboardViewModel.shortcutUrls?.comercial || createPageUrl("Comercial"),
       permission: "Comercial.visualizar",
       count: isExactState(vmStates.pedidosPeriodo) ? (vmEffective.pedidosPeriodoCount ?? pedidosPeriodo.length) : null
     },
@@ -678,7 +678,7 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       description: "Produtos e Movimentações",
       icon: Box,
       color: "from-indigo-500 to-indigo-600",
-      url: createPageUrl("Estoque"),
+      url: dashboardViewModel.shortcutUrls?.estoque || createPageUrl("Estoque"),
       permission: "Estoque.visualizar",
       count: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0 ? vmEffective.produtosBaixoEstoque : null,
       alert: isExactState(vmStates.estoqueBaixo) && Number(vmEffective.produtosBaixoEstoque) > 0
@@ -688,7 +688,7 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       description: "Entregas e Logística",
       icon: Truck,
       color: "from-orange-500 to-orange-600",
-      url: createPageUrl("Expedicao"),
+      url: dashboardViewModel.shortcutUrls?.expedicao || createPageUrl("Expedicao"),
       permission: "Expedicao.visualizar",
       count: isExactState(vmStates.entregas) ? vmEffective.entregasPendentes : null
     },`, `  const quickAccessBase = [
@@ -720,6 +720,14 @@ import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.j
       permission: "Expedicao.visualizar",
       count: entregasPendentes
     },`);
+  restoreCountHunk(
+    `          <QuickAccessModulesGrid modules={quickAccess} onClick={handleNavigateDirect} />`,
+    `          <QuickAccessModulesGrid modules={quickAccess} onClick={handleDrillDown} />`,
+  );
+  restoreCountHunk(
+    `      url: dashboardViewModel.shortcutUrls?.financeiro || createPageUrl("Financeiro"),`,
+    `      url: createPageUrl("Financeiro"),`,
+  );
   restoreCountHunk(`          {/* Separação Comercial × Fiscal × Financeiro */}
           {(canSeeFinanceiro || canSeeComercial || canSeeFiscal) && (
           <FinancialSummary

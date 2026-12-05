@@ -93,8 +93,19 @@ const isLocalEntregaOperacional = (x) => {
 };
 const money = (value) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(value||0));
 const date = (value) => value ? new Intl.DateTimeFormat('pt-BR').format(new Date(value)) : '-';
-const message = (error) => explainPedidoPersistenceError(error)
-  || (error?.status===403?'Seu perfil não possui permissão para esta ação.':error?.status===404?'Pedido não encontrado neste contexto.':error?.status===409?'O estado atual não permite esta ação.':error?.body?.error?.message||error?.message||'Não foi possível concluir a operação.');
+const message = (error) => {
+  const schema = explainPedidoPersistenceError(error);
+  if (schema) return schema;
+  // Preferir corpo oficial da API (vínculo, alçada, estoque) antes dos fallbacks de status.
+  const official = typeof error?.body?.error?.message === 'string'
+    ? error.body.error.message.trim()
+    : (typeof error?.body?.message === 'string' ? error.body.message.trim() : '');
+  if (official) return official;
+  if (error?.status === 403) return 'Seu perfil não possui permissão para esta ação.';
+  if (error?.status === 404) return 'Pedido não encontrado neste contexto.';
+  if (error?.status === 409) return 'O estado atual não permite esta ação.';
+  return error?.message || 'Não foi possível concluir a operação.';
+};
 
 export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actorEmail, sessionToken=undefined, hasPermission, filterInContext, windowMode=false, empresaAtual=null, empresas=[], initialSelectedId=null, reopenRequestId=null, initialCreateClienteEmpresaId=null, createRequestId=null, centralLayout=false, centralSituacao=null, centralSearch='', centralPeriodo='todos', centralResponsavel='', onNavigate=null, onSelectEmpresaResponsavel=null, selectionEpoch=0, onCentralSelect=null, selectedCentralId=null, onFinanceiroSnapshotChange=null, onDetailClosed=null, detailOnly=false }) {
   const queryClient=useQueryClient();

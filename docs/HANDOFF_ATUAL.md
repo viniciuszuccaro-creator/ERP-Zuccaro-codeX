@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 16 (quickAccess + motivo timeline + Pedido oficial)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Dashboard: cards Acesso Rápido usam `shortcutUrls` + `handleNavigateDirect`; `data-drilldown-url`; peel/hash Dashboard preservado.
+  2. Comercial 360: timeline compacta mostra motivo de etapa bloqueada; Pedido prioriza mensagem oficial da API.
+- **Roteiro HML curto:** `/Dashboard` mudar período/empresa → card Comercial `data-drilldown-url` com query; `/Comercial` Grupo sem empresa → etapa Faturamento bloqueada com hint visível (não só tooltip).
+- **Próximo:** HML autenticada CPA/3Z; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 15 (Abrir blocos 2–6 + mensagem oficial conversão)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

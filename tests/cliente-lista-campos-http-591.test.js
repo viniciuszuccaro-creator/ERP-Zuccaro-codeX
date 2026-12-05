@@ -116,6 +116,35 @@ test('OrcamentosTab: mensagem oficial do corpo HTTP precede fallbacks de status 
   assert.match(src, /data-testid="orcamento-conversion-error"/);
 });
 
+test('PedidoCanonicoPanel: mensagem oficial do corpo HTTP precede fallbacks de status', () => {
+  const src = read('src/components/comercial/PedidoCanonicoPanel.jsx');
+  const start = src.indexOf('const message = (error) =>');
+  const end = src.indexOf('export default function PedidoCanonicoPanel', start);
+  assert.ok(start > 0 && end > start);
+  const fn = src.slice(start, end);
+  assert.match(fn, /body\?\.error\?\.message/);
+  assert.match(fn, /if \(official\) return official;/);
+  assert.ok(fn.indexOf('if (official) return official;') < fn.indexOf("error?.status === 403"));
+  assert.match(src, /data-testid="pedido-form-error"/);
+});
+
+test('PedidoTimelineFluxo: motivo de etapa bloqueada visível mesmo em compact', () => {
+  const src = read('src/components/comercial/PedidoTimelineFluxo.jsx');
+  assert.match(src, /data-timeline-stage-motivo=\{stage\.key\}/);
+  assert.match(src, /\(!compact \|\| !stage\.allowed\) && stage\.hint/);
+});
+
+test('Dashboard quickAccess: cards usam shortcutUrls + navigate direto (período/contexto)', () => {
+  const dash = read('src/pages/Dashboard.jsx');
+  assert.match(dash, /url: dashboardViewModel\.shortcutUrls\?\.comercial \|\| createPageUrl\("Comercial"\)/);
+  assert.match(dash, /url: dashboardViewModel\.shortcutUrls\?\.estoque \|\| createPageUrl\("Estoque"\)/);
+  assert.match(dash, /url: dashboardViewModel\.shortcutUrls\?\.expedicao \|\| createPageUrl\("Expedicao"\)/);
+  assert.match(dash, /url: dashboardViewModel\.shortcutUrls\?\.financeiro \|\| createPageUrl\("Financeiro"\)/);
+  assert.match(dash, /<QuickAccessModulesGrid modules=\{quickAccess\} onClick=\{handleNavigateDirect\} \/>/);
+  const grid = read('src/components/dashboard/QuickAccessModulesGrid.jsx');
+  assert.match(grid, /data-drilldown-url=\{module\.url/);
+});
+
 test('ClientesTab Comercial: colunas alinhadas ao MASTER HTTP', () => {
   const src = read('src/components/comercial/ClientesTab.jsx');
   assert.match(src, /documento/);

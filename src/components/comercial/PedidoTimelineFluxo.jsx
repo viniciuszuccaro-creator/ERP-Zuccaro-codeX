@@ -319,9 +319,16 @@ export default function PedidoTimelineFluxo({
                     {badgeText}
                   </Badge>
                 </div>
-                {!compact && (
-                  <span className="text-[10px] text-slate-500 line-clamp-2">{stage.hint}</span>
-                )}
+                {/* Em compact (Central 360) o motivo da etapa bloqueada continua visível — não só no title. */}
+                {(!compact || !stage.allowed) && stage.hint ? (
+                  <span
+                    className={`text-[10px] line-clamp-2 ${stage.allowed ? 'text-slate-500' : 'text-red-800'}`}
+                    data-timeline-stage-motivo={stage.key}
+                    data-timeline-stage-blocked={stage.allowed ? 'false' : 'true'}
+                  >
+                    {stage.hint}
+                  </span>
+                ) : null}
               </button>
             </li>
           );
