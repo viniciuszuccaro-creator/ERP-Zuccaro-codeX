@@ -112,18 +112,23 @@ export default function RepresentantesTab() {
       <div className="flex items-center justify-between gap-4">
         <div className="flex-1 flex items-center gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
             <Input
-              placeholder="Buscar por nome, CPF, CNPJ, e-mail..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar representantes por nome, CPF, CNPJ ou e-mail"
+              placeholder="Buscar por nome, CPF, CNPJ, e-mail…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10"
+              data-action="cadastros-representantes-busca"
             />
           </div>
 
           <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-            <SelectTrigger className="w-64">
-              <Filter className="w-4 h-4 mr-2" />
+            <SelectTrigger className="w-64" aria-label="Filtrar tipo de representante">
+              <Filter className="w-4 h-4 mr-2" aria-hidden />
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="z-[99999]">
@@ -134,7 +139,7 @@ export default function RepresentantesTab() {
           </Select>
 
           <Select value={filtroStatus} onValueChange={setFiltroStatus}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Filtrar status do representante">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="z-[99999]">

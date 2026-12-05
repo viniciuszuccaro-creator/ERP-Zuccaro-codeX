@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 32 (endereço Cliente + ContatoB2B + Representantes)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** endereço principal tipado no Cliente Completo; ContatoB2B com labels/tel/email; Representantes busca tipada; empty contatos com status.
+- **Roteiro HML curto:** Cliente → endereço; Contato B2B → e-mail/tel; Representantes → busca/filtros.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 31 (nomes Cliente + KPIs/Header Financeiro)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

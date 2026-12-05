@@ -188,10 +188,10 @@ export default function ContatoB2BForm({ contato, contatoB2B, item, data, initia
         </AlertDescription>
       </Alert>
       <div>
-        <Label>Cliente *</Label>
+        <Label htmlFor="contato-b2b-cliente">Cliente *</Label>
         <Select value={formData.cliente_id} onValueChange={(v) => setFormData({ ...formData, cliente_id: v })} disabled={!contextoValido || !podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.cliente" data-sensitive>
-            <SelectValue placeholder="Selecione o cliente" />
+          <SelectTrigger id="contato-b2b-cliente" data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.cliente" data-sensitive>
+            <SelectValue placeholder="Selecione o cliente…" />
           </SelectTrigger>
           <SelectContent>
             {clientes.map((cliente) => (
@@ -202,20 +202,44 @@ export default function ContatoB2BForm({ contato, contatoB2B, item, data, initia
       </div>
 
       <div>
-        <Label>Nome do Contato *</Label>
-        <Input value={formData.nome_contato} onChange={(e) => setFormData({ ...formData, nome_contato: e.target.value })} placeholder="Nome completo" disabled={!podeSalvar} data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.nome_contato" data-sensitive />
+        <Label htmlFor="contato-b2b-nome">Nome do Contato *</Label>
+        <Input
+          id="contato-b2b-nome"
+          type="text"
+          autoComplete="name"
+          spellCheck={false}
+          value={formData.nome_contato}
+          onChange={(e) => setFormData({ ...formData, nome_contato: e.target.value })}
+          placeholder="Nome completo…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.ContatoB2B.editar"
+          data-action="Cadastros.ContatoB2B.nome_contato"
+          data-sensitive
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Cargo</Label>
-          <Input value={formData.cargo} onChange={(e) => setFormData({ ...formData, cargo: e.target.value })} placeholder="Ex: Gerente de Compras" disabled={!podeSalvar} data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.cargo" data-sensitive />
+          <Label htmlFor="contato-b2b-cargo">Cargo</Label>
+          <Input
+            id="contato-b2b-cargo"
+            type="text"
+            autoComplete="organization-title"
+            spellCheck={false}
+            value={formData.cargo}
+            onChange={(e) => setFormData({ ...formData, cargo: e.target.value })}
+            placeholder="Ex.: Gerente de Compras…"
+            disabled={!podeSalvar}
+            data-permission="Cadastros.ContatoB2B.editar"
+            data-action="Cadastros.ContatoB2B.cargo"
+            data-sensitive
+          />
         </div>
         <div>
-          <Label>Departamento</Label>
+          <Label htmlFor="contato-b2b-departamento">Departamento</Label>
           <Select value={formData.departamento} onValueChange={(v) => setFormData({ ...formData, departamento: v })} disabled={!podeSalvar}>
-            <SelectTrigger data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.departamento" data-sensitive>
-              <SelectValue />
+            <SelectTrigger id="contato-b2b-departamento" data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.departamento" data-sensitive>
+              <SelectValue placeholder="Selecione o departamento…" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="Compras">Compras</SelectItem>
@@ -230,18 +254,56 @@ export default function ContatoB2BForm({ contato, contatoB2B, item, data, initia
       </div>
 
       <div>
-        <Label>E-mail *</Label>
-        <Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="contato@empresa.com" disabled={!podeSalvar} data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.email" data-sensitive />
+        <Label htmlFor="contato-b2b-email">E-mail *</Label>
+        <Input
+          id="contato-b2b-email"
+          type="email"
+          autoComplete="email"
+          spellCheck={false}
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder="contato@empresa.com…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.ContatoB2B.editar"
+          data-action="Cadastros.ContatoB2B.email"
+          data-sensitive
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Telefone</Label>
-          <Input value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.telefone" data-sensitive />
+          <Label htmlFor="contato-b2b-telefone">Telefone</Label>
+          <Input
+            id="contato-b2b-telefone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            spellCheck={false}
+            value={formData.telefone}
+            onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+            placeholder="(00) 0000-0000…"
+            disabled={!podeSalvar}
+            data-permission="Cadastros.ContatoB2B.editar"
+            data-action="Cadastros.ContatoB2B.telefone"
+            data-sensitive
+          />
         </div>
         <div>
-          <Label>WhatsApp</Label>
-          <Input value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.ContatoB2B.editar" data-action="Cadastros.ContatoB2B.whatsapp" data-sensitive />
+          <Label htmlFor="contato-b2b-whatsapp">WhatsApp</Label>
+          <Input
+            id="contato-b2b-whatsapp"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            spellCheck={false}
+            value={formData.whatsapp}
+            onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+            placeholder="(00) 00000-0000…"
+            disabled={!podeSalvar}
+            data-permission="Cadastros.ContatoB2B.editar"
+            data-action="Cadastros.ContatoB2B.whatsapp"
+            data-sensitive
+          />
         </div>
       </div>
       <p className="text-[11px] text-slate-500 -mt-2" data-regra="whatsapp-campo-proprio" role="note">

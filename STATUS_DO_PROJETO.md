@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 32 PR #601: endereço Cliente + ContatoB2B + Representantes a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cliente Completo:** logradouro/número/bairro/cidade/UF com `autoComplete` e placeholders `…`.
+- **ContatoB2B:** `htmlFor`, e-mail/tel tipados, placeholders `…`.
+- **Representantes:** busca `type=search` + aria; filtros tipados; empty contatos Cliente com `role=status`.
+- **Provas:** `tests/cliente-endereco-contatob2b-representantes-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 31 PR #601: nomes Cliente + KPIs/Header Financeiro a11y
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

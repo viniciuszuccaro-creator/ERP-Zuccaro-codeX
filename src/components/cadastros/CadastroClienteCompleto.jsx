@@ -1919,6 +1919,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="logradouro">Logradouro</Label>
                       <Input
                         id="logradouro"
+                        type="text"
+                        autoComplete="address-line1"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.logradouro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1929,6 +1932,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             logradouro: e.target.value
                           }
                         })}
+                        placeholder="Logradouro…"
                       />
                     </div>
 
@@ -1936,6 +1940,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="numero">Número</Label>
                       <Input
                         id="numero"
+                        type="text"
+                        inputMode="text"
+                        autoComplete="address-line2"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.numero || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1946,6 +1954,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             numero: e.target.value
                           }
                         })}
+                        placeholder="Nº…"
                       />
                     </div>
 
@@ -1953,6 +1962,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="bairro">Bairro</Label>
                       <Input
                         id="bairro"
+                        type="text"
+                        autoComplete="address-level3"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.bairro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1963,6 +1975,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             bairro: e.target.value
                           }
                         })}
+                        placeholder="Bairro…"
                       />
                     </div>
 
@@ -1970,6 +1983,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cidade">Cidade</Label>
                       <Input
                         id="cidade"
+                        type="text"
+                        autoComplete="address-level2"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.cidade || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1980,6 +1996,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             cidade: e.target.value
                           }
                         })}
+                        placeholder="Cidade…"
                       />
                     </div>
 
@@ -1987,6 +2004,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="estado">UF</Label>
                       <Input
                         id="estado"
+                        type="text"
+                        autoComplete="address-level1"
+                        spellCheck={false}
                         value={enderecoPrincipalDisplay?.estado || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
@@ -1998,6 +2018,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         })}
                         maxLength={2}
+                        placeholder="UF…"
                       />
                     </div>
                   </fieldset>

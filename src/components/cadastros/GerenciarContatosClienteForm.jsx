@@ -303,8 +303,8 @@ export default function GerenciarContatosClienteForm({
         </div>
       ) : (
         <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg bg-slate-50">
-          <Phone className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-          <p className="text-slate-500 text-sm">Nenhum contato cadastrado</p>
+          <Phone className="w-12 h-12 text-slate-300 mx-auto mb-2" aria-hidden />
+          <p className="text-slate-500 text-sm" role="status">Nenhum contato cadastrado</p>
           <Button 
             onClick={abrirNovo}
             variant="outline"
