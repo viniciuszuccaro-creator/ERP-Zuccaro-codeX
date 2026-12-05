@@ -268,9 +268,22 @@ jobs:
       - name: Check exact published source and detect package changes
         id: package
         shell: bash
+        env:
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          git diff --check "$GITHUB_SHA^" "$GITHUB_SHA"
+          # A new ref or a rewritten history may not have a comparable base.
+          package_base=""
+          if [[ "$PUSH_BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$PUSH_BEFORE_SHA" =~ ^0{40}$ ]]; then
+            package_base="$(git rev-parse --verify --quiet "${PUSH_BEFORE_SHA}^{commit}" || true)"
+          fi
+          whitespace_base="$package_base"
+          if [ -z "$whitespace_base" ]; then
+            whitespace_base="$(git rev-parse --verify --quiet "$GITHUB_SHA^" || true)"
+          fi
+          if [ -n "$whitespace_base" ]; then
+            git diff --check "$whitespace_base" "$GITHUB_SHA"
+          fi
           actual_sha="$(git rev-parse HEAD)"
           if [ "$actual_sha" != "$GITHUB_SHA" ]; then
             echo "::error::PACKAGE_SHA_MISMATCH actual=$actual_sha expected=$GITHUB_SHA"
@@ -284,7 +297,11 @@ jobs:
           fi
           # A release coordinator can request a package from a documentation-only HEAD.
           package_requested="$(git show -s --format='%(trailers:key=HML-Package,valueonly,unfold)' "$GITHUB_SHA")"
-          if [ "$package_requested" = required ] || git diff --name-only "$GITHUB_SHA^" "$GITHUB_SHA" | grep -Eq '^(base44/|src/|tests/|server/(src/|tests/|package[^/]*json$|tsconfig)|scripts/vps/(hml-bootstrap|package-hml-runtime)\.mjs$|package[^/]*json$|vite\.config|\.github/workflows/erp-runtime-ci\.yml$)'; then
+          changed_files=""
+          if [ -n "$package_base" ]; then
+            changed_files="$(git diff --name-only "$package_base" "$GITHUB_SHA")"
+          fi
+          if [ -z "$package_base" ] || [ "$package_requested" = required ] || grep -Eq '^(base44/|src/|tests/|server/(src/|tests/|package[^/]*json$|tsconfig)|scripts/vps/(hml-bootstrap|package-hml-runtime)\.mjs$|package[^/]*json$|vite\.config|\.github/workflows/erp-runtime-ci\.yml$)' <<< "$changed_files"; then
             echo 'required=true' >> "$GITHUB_OUTPUT"
           else
             echo 'required=false' >> "$GITHUB_OUTPUT"
