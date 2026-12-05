@@ -8,7 +8,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
-import { fornecedorReadApi } from '@/api/httpApiClient';
+import { createHttpApiClient, fornecedorReadApi } from '@/api/httpApiClient';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -287,9 +287,10 @@ export default function VisualizadorUniversalEntidadeV24({
   const TITULO   = tituloDisplay || ENTITY;
   const fornecedorHttp = ENTITY === "Fornecedor" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';
   const produtoHttp = ENTITY === "Produto" && isHttpProdutoEnabled;
-  const canonicalRead = fornecedorHttp || produtoHttp;
+  const priceTableHttp = ENTITY === "TabelaPreco" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_READ === 'true';
+  const canonicalRead = fornecedorHttp || produtoHttp || priceTableHttp;
   const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
-  const _camposPrincipais = camposPrincipais || [];
+  const _camposPrincipais = priceTableHttp ? ["codigo", "codigo_tabela_legado", "nome", "ativo"] : camposPrincipais || [];
   const _extraColors      = extraColors || {};
   const _pageSizeProp     = pageSizeProp || 20;
 
@@ -331,9 +332,9 @@ export default function VisualizadorUniversalEntidadeV24({
     isLoading: permissionsLoading,
   };
   const canViewCadastro = hasCadastroEntityPermission(ENTITY, "visualizar", permCheckers);
-  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
-  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
-  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
+  const canCreateCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
+  const canEditCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const canDeleteCadastro = !priceTableHttp && !produtoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
   const [supplierEpoch, setSupplierEpoch] = useState(0);
   const [supplierDetail, setSupplierDetail] = useState(null);
   const scopedPageRead = canonicalRead || clienteHttpPage;
@@ -353,6 +354,90 @@ export default function VisualizadorUniversalEntidadeV24({
     window.addEventListener(HTTP_CONTEXT_CHANGED, reset);
     return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, reset);
   }, [scopedPageRead]);
+  const [priceDetail, setPriceDetail] = useState(null);
+  const showPriceDetail = priceTableHttp && empresaId && supplierMatches && canViewCadastro
+    && priceDetail?.scope === supplierScope;
+  const priceDetailQuery = useQuery({
+    queryKey: ['tabela-preco-http-detalhe', supplierScope, priceDetail?.id, priceDetail?.page],
+    enabled: Boolean(showPriceDetail),
+    queryFn: async ({ signal }) => {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+      const [header, page] = await Promise.all([
+        api.get(priceDetail.id, { signal }),
+        api.listItens(priceDetail.id, { ativo: true, limit: 20, offset: priceDetail.page * 20 }, { signal }),
+      ]);
+      assertSupplierScope();
+      if (header?.id !== priceDetail.id || !Array.isArray(page?.data)
+          || typeof page.meta?.hasMore !== 'boolean') throw new Error('TABELA_PRECO_DETAIL_INVALID');
+      return { header, items: page.data, hasMore: page.meta.hasMore };
+    },
+  });
+  const canSavePriceDetail = showPriceDetail && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_WRITE === 'true'
+    && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const [priceSave, setPriceSave] = useState(null);
+  const priceSaveLock = useRef(false);
+  const priceEditKey = JSON.stringify([supplierScope, priceDetail?.id, priceDetail?.page]);
+  const priceSaving = priceSave?.key === priceEditKey && priceSave.pending;
+  const [priceProductSearch, setPriceProductSearch] = useState(null);
+  const productSearch = priceProductSearch?.key === priceEditKey ? priceProductSearch.term : '';
+  const priceProducts = useQuery({
+    queryKey: ['tabela-preco-produtos', priceEditKey, productSearch],
+    enabled: Boolean(canSavePriceDetail && productSearch),
+    queryFn: async ({ signal }) => {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} });
+      const result = await api.preparedEntities.Produto.listCatalogPage({ search: productSearch, limit: 20, offset: 0, signal });
+      assertSupplierScope();
+      if (!Array.isArray(result?.data)) throw new Error('PRODUTO_PAGE_INVALID');
+      return result.data.filter(product => product.ativo && product.unidade_medida_id);
+    },
+  });
+  const savePriceDetail = async event => {
+    event.preventDefault();
+    const detail = priceDetailQuery.data;
+    if (!canSavePriceDetail || !detail || priceDetailQuery.isError || priceDetailQuery.isFetching || priceSaveLock.current) return;
+    const fields = new FormData(event.currentTarget);
+    const nome = String(fields.get('nome') ?? '').trim();
+    const inativar = fields.getAll('inativar');
+    const productId = fields.get('novo-produto');
+    const newPrice = String(fields.get('novo-preco') ?? '').trim().replace(',', '.');
+    const product = priceProducts.data?.find(row => row.id === productId);
+    if ((productId || newPrice) && (!product || !newPrice)) {
+      setPriceSave({ key: priceEditKey, error: true, message: 'Selecione o produto e informe o preço do novo item.' });
+      return;
+    }
+    const criar = product ? [{ produto_id: product.id, unidade_medida_id: product.unidade_medida_id, preco: newPrice }] : [];
+    const atualizar = detail.items.flatMap(item => {
+      if (inativar.includes(item.id)) return [];
+      const preco = String(fields.get(item.id) ?? '').trim().replace(',', '.');
+      return preco === String(item.preco) ? [] : [{ id: item.id, preco }];
+    });
+    if (nome === detail.header.nome && !atualizar.length && !inativar.length && !criar.length) return;
+    const body = {
+      ...(nome !== detail.header.nome ? { nome } : {}),
+      ...(atualizar.length || inativar.length || criar.length ? { itens: { atualizar, inativar, criar } } : {}),
+    };
+    priceSaveLock.current = true;
+    setPriceSave({ key: priceEditKey, pending: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined });
+    try {
+      assertSupplierScope();
+      const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+      await api.update(detail.header.id, body);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tabela-preco-http-detalhe', supplierScope, detail.header.id] }),
+        queryClient.invalidateQueries({ queryKey: ['viz-v33', ENTITY] }),
+      ]);
+      setPriceProductSearch(null);
+      setPriceSave({ key: priceEditKey, savedAt: Date.now(), message: 'Alterações salvas.' });
+    } catch (error) {
+      setPriceSave({ key: priceEditKey, error: true, savedAt: priceSave?.key === priceEditKey ? priceSave.savedAt : undefined, message: error?.status === 403
+        ? 'Seu perfil não tem permissão para salvar estas alterações.'
+        : 'Não foi possível confirmar a gravação. Confira a tabela antes de tentar novamente.' });
+    } finally {
+      priceSaveLock.current = false;
+    }
+  };
   const showSupplierDetail = fornecedorHttp && supplierMatches && canViewCadastro && supplierDetail?.scope === supplierScope;
   const supplierDetailQuery = useQuery({
     queryKey: ['fornecedor-http-detalhe', supplierScope, supplierDetail?.id],
@@ -402,12 +487,12 @@ export default function VisualizadorUniversalEntidadeV24({
         return {
           field: c,
           label: FIELD_LABELS[c] || c.replace(/_/g, " ").replace(/\b\w/g, function(x) { return x.toUpperCase(); }),
-          sortable: true,
+          sortable: !priceTableHttp || c === "codigo" || c === "nome",
         };
       });
     }
     return [{ field: "nome", label: "Nome", sortable: true }, { field: "status", label: "Status", sortable: false }];
-  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais), fornecedorHttp]);
+  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais), fornecedorHttp, priceTableHttp]);
 
   // ── estado ──────────────────────────────────────────────────────────────────
   const [sortField, setSortField] = useState("updated_date");
@@ -609,6 +694,19 @@ export default function VisualizadorUniversalEntidadeV24({
             typeof meta.hasMore !== 'boolean') throw new Error('PRODUTO_PAGE_INVALID');
         return { items: data, total: meta.total, hasMore: meta.hasMore };
       }
+      if (priceTableHttp) {
+        assertSupplierScope();
+        const orderBy = ['nome', 'codigo'].includes(sortField) ? sortField : 'created_at';
+        const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+        const result = await api.list({
+          search: debouncedSearch?.trim(), limit: pageSize, offset: skip, order_by: orderBy, order_dir: sortDir,
+        }, { signal });
+        assertSupplierScope();
+        const { data, meta } = result || {};
+        if (!Array.isArray(data) || !Number.isSafeInteger(meta?.total) || meta.total < data.length ||
+            typeof meta.hasMore !== 'boolean') throw new Error('TABELA_PRECO_PAGE_INVALID');
+        return { items: data, total: meta.total, hasMore: meta.hasMore };
+      }
       if (fornecedorHttp) {
         assertSupplierScope();
         const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });
@@ -650,9 +748,9 @@ export default function VisualizadorUniversalEntidadeV24({
       return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);
     },
     // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).
-    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),
+    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!priceTableHttp || !!empresaId),
   });
-  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const canonicalCatalogTotal = (produtoHttp || priceTableHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
   const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
 
   // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão
@@ -1240,6 +1338,9 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       );
     }
+    if (priceTableHttp && !empresaId) {
+      return <p role="status" className="p-4">Selecione uma Empresa para consultar preços oficiais.</p>;
+    }
     if (scopedPageRead && !supplierMatches) {
       return <p role="status" className="p-4" data-fonte-estado="aguardando-contexto">Aguarde a confirmação do contexto.</p>;
     }
@@ -1354,6 +1455,13 @@ export default function VisualizadorUniversalEntidadeV24({
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                     )}
+                    {priceTableHttp && (
+                      <button type="button" aria-label="Visualizar tabela de preço"
+                        onClick={e => { e.stopPropagation(); setPriceSave(null); setPriceDetail({ id: item.id, scope: supplierScope, page: 0 }); }}
+                        className="h-7 w-7 flex items-center justify-center rounded-sm text-slate-600 hover:bg-blue-50">
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {fornecedorHttp && (
                       <button type="button" title="Visualizar fornecedor" aria-label="Visualizar fornecedor"
                         onClick={e => { e.stopPropagation(); setSupplierDetail({ id: item.id, scope: supplierScope }); }}
@@ -1411,7 +1519,7 @@ export default function VisualizadorUniversalEntidadeV24({
             title={countsUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
             data-counts-unavailable={countsUnavailable ? "true" : "false"}
           >
-            {produtoTotal !== undefined ? produtoTotal.toLocaleString("pt-BR") : countsUnavailable
+            {canonicalCatalogTotal !== undefined ? canonicalCatalogTotal.toLocaleString("pt-BR") : countsUnavailable
               ? <span aria-label="Contagem indisponível">—</span>
               : !countKnown
                 ? <span className="animate-pulse text-[10px]" data-counts-unknown-during-load="true" aria-label="Contagem carregando">···</span>
@@ -1605,7 +1713,7 @@ export default function VisualizadorUniversalEntidadeV24({
           Pág. {page} · {items.length} exibidos ·{" "}
           {scopedPageRead && !supplierMatches ? "aguardando contexto" : clienteHttpPage
             ? clientePageTotal !== undefined ? clientePageTotal + " total" : isError ? "total indisponível" : "total …"
-            : produtoTotal !== undefined ? produtoTotal + " total" : countsUnavailable
+            : canonicalCatalogTotal !== undefined ? canonicalCatalogTotal + " total" : countsUnavailable
             ? "total indisponível"
             : !countKnown
               ? "total …"
@@ -1637,6 +1745,95 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       </div>
 
+      {showPriceDetail && (
+        <Dialog open onOpenChange={open => { if (!open) setPriceDetail(null); }}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Tabela de Preço</DialogTitle></DialogHeader>
+            {priceDetailQuery.isPending && <p role="status">Carregando tabela e itens...</p>}
+            {priceDetailQuery.isError && <p role="alert">Não foi possível consultar a tabela e seus itens.</p>}
+            {!priceDetailQuery.isError && priceDetailQuery.data && (
+              <form className="space-y-3" key={JSON.stringify([priceEditKey, priceSave?.key === priceEditKey && priceSave.savedAt])} onSubmit={savePriceDetail}>
+                <p className="font-semibold">{priceDetailQuery.data.header.codigo} · {priceDetailQuery.data.header.nome}</p>
+                {canSavePriceDetail && (
+                  <label className="block text-sm">Nome
+                    <Input name="nome" required maxLength={160} disabled={priceSaving}
+                      defaultValue={priceDetailQuery.data.header.nome} />
+                  </label>
+                )}
+                {priceDetailQuery.data.header.codigo_tabela_legado && (
+                  <p>Código legado: {priceDetailQuery.data.header.codigo_tabela_legado}</p>
+                )}
+                <p>{priceDetailQuery.data.header.descricao}</p>
+                <p>Vigência: {priceDetailQuery.data.header.vigencia_inicio} a {priceDetailQuery.data.header.vigencia_fim || 'sem término'}</p>
+                {priceDetailQuery.data.items.length === 0 ? <p>Nenhum item nesta página.</p> : (
+                  <div className="max-h-64 overflow-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead><tr><th>Produto</th><th>Unidade</th><th>Preço (BRL)</th>{canSavePriceDetail && <th>Inativar</th>}</tr></thead>
+                      <tbody>{priceDetailQuery.data.items.map(item => (
+                        <tr key={item.id} className="border-t">
+                          <td className="break-all">{item.produto_descricao || item.produto_id}</td>
+                          <td className="break-all">{item.unidade_sigla || item.unidade_medida_id}</td>
+                          <td>{canSavePriceDetail ? (
+                            <Input name={item.id} aria-label={`Preço de ${item.produto_descricao || item.produto_id}`}
+                              inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,6})?" required disabled={priceSaving}
+                              defaultValue={item.preco} />
+                          ) : item.preco}</td>
+                          {canSavePriceDetail && (
+                            <td className="text-center">
+                              <input type="checkbox" name="inativar" value={item.id} disabled={priceSaving}
+                                aria-label={`Inativar ${item.produto_descricao || item.produto_id}`} />
+                            </td>
+                          )}
+                        </tr>
+                      ))}</tbody>
+                    </table>
+                  </div>
+                )}
+                {canSavePriceDetail && (
+                  <fieldset className="space-y-2" disabled={priceSaving}>
+                    <legend className="text-sm font-medium">Incluir item</legend>
+                    <label className="block text-sm">Buscar produto por nome ou código
+                      <Input maxLength={120} onChange={() => setPriceProductSearch(null)}
+                        onKeyDown={event => {
+                          if (event.key !== 'Enter') return;
+                          event.preventDefault();
+                          setPriceProductSearch({ key: priceEditKey, term: event.currentTarget.value.trim() });
+                        }} />
+                    </label>
+                    <p className="text-xs text-slate-600">Pressione Enter para buscar. O item usa a unidade principal do produto.</p>
+                    {productSearch && priceProducts.isFetching && <p role="status">Buscando produtos...</p>}
+                    {productSearch && priceProducts.isError && <p role="alert">Não foi possível consultar produtos.</p>}
+                    {productSearch && priceProducts.data && (
+                      <label className="block text-sm">Produto do novo item
+                        <select key={productSearch} name="novo-produto" className="block w-full rounded border p-2">
+                          <option value="">Selecione um produto</option>
+                          {priceProducts.data.map(product => (
+                            <option key={product.id} value={product.id}>{product.codigo} · {product.descricao}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <label className="block text-sm">Preço do novo item (BRL)
+                      <Input name="novo-preco" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,6})?" />
+                    </label>
+                  </fieldset>
+                )}
+                {canSavePriceDetail && <Button type="submit" disabled={priceSaving || priceDetailQuery.isFetching}>Salvar alterações</Button>}
+              </form>
+            )}
+            {priceSave?.key === priceEditKey && priceSave.message && (
+              <p role={priceSave.error ? 'alert' : 'status'}>{priceSave.message}</p>
+            )}
+            <div className="flex items-center justify-between gap-2">
+              <Button type="button" variant="outline" disabled={priceSaving || priceDetail.page === 0}
+                onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page - 1 }))}>Anterior</Button>
+              <span>Página {priceDetail.page + 1}</span>
+              <Button type="button" variant="outline" disabled={priceSaving || priceDetailQuery.isError || !priceDetailQuery.data?.hasMore}
+                onClick={() => setPriceDetail(prev => ({ ...prev, page: prev.page + 1 }))}>Próxima</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
       {showSupplierDetail && (
         <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>
           <DialogContent>
