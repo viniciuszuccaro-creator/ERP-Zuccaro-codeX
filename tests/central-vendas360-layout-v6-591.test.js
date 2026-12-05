@@ -68,6 +68,8 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
   let responsavel = 'vendedor-cpa';
   let situacao = 'PRODUCAO';
   let reviewDoc = 'doc-cpa';
+  let reviewEdit = true;
+  let reviewReq = 7;
   let epoch = 3;
   const scope = {
     selectionEpochRef: { current: 3 },
@@ -81,6 +83,8 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
     setResponsavelFilter: (v) => { responsavel = v; },
     setSituacaoId: (v) => { situacao = v; },
     setReviewDocumentId: (v) => { reviewDoc = v; },
+    setReviewOpenEdit: (v) => { reviewEdit = v; },
+    setReviewRequestId: (fn) => { reviewReq = typeof fn === 'function' ? fn(reviewReq) : fn; },
   };
   const run = runInNewContext(`() => {${effect[1]}}`, scope);
   run();
@@ -91,6 +95,8 @@ test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)
   assert.equal(responsavel, '');
   assert.equal(situacao, CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   assert.equal(reviewDoc, null, 'troca de contexto cancela Revisar documento pendente');
+  assert.equal(reviewEdit, false);
+  assert.equal(reviewReq, 8, 'bump invalida in-flight de Revisar');
   assert.equal(epoch, 4);
   assert.equal(scope.selectionEpochRef.current, 4);
 

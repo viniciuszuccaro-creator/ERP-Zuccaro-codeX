@@ -1,6 +1,6 @@
 ## Comercial 360 — próxima ação vs parametrização (05/12/2026)
 
-- Nuvem: [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648) tip `c89b9c9d6` rebaseada sobre #647 (`e11adf698`). Com `pendencia_parametrizacao`, próxima ação = Revisar Pedido/Orçamento (`mode=revisar_documento` → `initialSelectedId`/`reopenRequestId`); efeito CPA↔3Z também zera `reviewDocumentId`. Prova layout+flow 17/17. Sem server/V24/#640/#643. Paralelo #646/#649. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648) rebaseada sobre #647. Bugbot: painéis/timeline usam `liveGroupId`/`liveEmpresaId`; troca de situação/contexto limpa review + bump `reviewRequestId`; Revisar abre edição com permissão editar (sem gate EM_ABERTO). 17/17 layout+flow. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
 

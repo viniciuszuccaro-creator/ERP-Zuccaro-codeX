@@ -185,9 +185,11 @@ export default function CentralVendas360Shell({
   /** Nonce + id para PedidoCanonicoPanel/OrcamentosTab abrirem o detalhe (Revisar documento). */
   const [reviewDocumentId, setReviewDocumentId] = useState(null);
   const [reviewRequestId, setReviewRequestId] = useState(0);
+  const [reviewOpenEdit, setReviewOpenEdit] = useState(false);
   const requestReviewDocument = useCallback((doc) => {
     if (!doc?.id) return;
     setReviewDocumentId(doc.id);
+    setReviewOpenEdit(true);
     setReviewRequestId((n) => n + 1);
   }, []);
   /** Epoch da seleção na Central: troca de situação invalida GET tardio do painel desmontado. */
@@ -252,6 +254,10 @@ export default function CentralVendas360Shell({
     setSituacaoId(nextId);
     setSelected(null);
     setSelectedClienteId(null);
+    // Troca orçamento↔pedido não pode reusar initialSelectedId do documento anterior.
+    setReviewDocumentId(null);
+    setReviewOpenEdit(false);
+    setReviewRequestId((n) => n + 1);
   }, [situacaoId, proposalMode]);
 
   const onSituacaoTabListKeyDown = useCallback((event) => {
@@ -298,6 +304,8 @@ export default function CentralVendas360Shell({
       setSituacaoId(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
     }
     setReviewDocumentId(null);
+    setReviewOpenEdit(false);
+    setReviewRequestId((n) => n + 1);
   }, [liveGroupId, liveEmpresaId, actorId, sessionIdentity, proposalMode]);
 
   const openHub = () => {
@@ -332,7 +340,7 @@ export default function CentralVendas360Shell({
   };
 
   const openAprovacoes = () => {
-    openWindow(CentralAprovacoesManager, { windowMode: true, groupId, empresaId }, {
+    openWindow(CentralAprovacoesManager, { windowMode: true, groupId: liveGroupId, empresaId: liveEmpresaId }, {
       title: 'Aprovações pendentes',
       width: 1400,
       height: 800,
@@ -346,8 +354,8 @@ export default function CentralVendas360Shell({
       <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-slate-500">Carregando superfície…</div>}>
         {situacao.kind === 'orcamento' ? (
           <OrcamentosTab
-            groupId={groupId}
-            empresaId={empresaId}
+            groupId={liveGroupId}
+            empresaId={liveEmpresaId}
             actorId={actorId}
             actorEmail={actorEmail}
             sessionToken={sessionIdentity}
@@ -366,11 +374,12 @@ export default function CentralVendas360Shell({
             selectedCentralId={selectionForView?.id || null}
             initialSelectedId={reviewDocumentId}
             reopenRequestId={reviewRequestId}
+            initialReviewEdit={reviewOpenEdit}
           />
         ) : (
           <PedidoCanonicoPanel
-            groupId={groupId}
-            empresaId={empresaId}
+            groupId={liveGroupId}
+            empresaId={liveEmpresaId}
             actorId={actorId}
             actorEmail={actorEmail}
             sessionToken={sessionIdentity}
@@ -390,6 +399,7 @@ export default function CentralVendas360Shell({
             selectedCentralId={selectionForView?.id || null}
             initialSelectedId={reviewDocumentId}
             reopenRequestId={reviewRequestId}
+            initialReviewEdit={reviewOpenEdit}
           />
         )}
       </Suspense>
@@ -397,9 +407,9 @@ export default function CentralVendas360Shell({
         <PedidoTimelineFluxo
           document={selectionForView}
           kind={situacao.kind}
-          groupId={groupId}
-          empresaId={empresaId}
-          scopeType={scopeType}
+          groupId={liveGroupId}
+          empresaId={liveEmpresaId}
+          scopeType={liveEmpresaId ? 'empresa' : (liveGroupId ? 'grupo' : scopeType)}
           empresaResponsavelNome={selectedEmpresaResponsavelNome}
           hasPermission={hasPermission}
           onNavigate={onNavigate}

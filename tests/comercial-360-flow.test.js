@@ -161,6 +161,12 @@ test("centralVendas360Flow: filtro por periodo, busca por codigo/nome, pendencia
   assert.match(shellSrc, /onReviewDocument=\{requestReviewDocument\}/);
   assert.match(shellSrc, /reopenRequestId=\{reviewRequestId\}/);
   assert.match(shellSrc, /initialSelectedId=\{reviewDocumentId\}/);
+  assert.match(shellSrc, /initialReviewEdit=\{reviewOpenEdit\}/);
+  assert.match(shellSrc, /groupId=\{liveGroupId\}/);
+  assert.match(shellSrc, /empresaId=\{liveEmpresaId\}/);
+  const pedidoSrc = readFileSync(new URL("../src/components/comercial/PedidoCanonicoPanel.jsx", import.meta.url), "utf8");
+  assert.match(pedidoSrc, /openEdit\(doc,\s*\{\s*forReview:\s*true\s*\}\)/);
+  assert.match(pedidoSrc, /forReview\s*\?\s*canEditForReview\(\)/);
 
   const store = new Map();
   const fakeStorage = {
