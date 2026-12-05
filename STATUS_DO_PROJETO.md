@@ -1,3 +1,7 @@
+## Transferências — mapeamento de Empresa na EXETPS (05/12/2026)
+
+- O relatório do SCI liga origem e destino do cabeçalho EXETPS a `Empresas.CODIGOEMPRESA`. Falta provar a ponte com `NUMEROTI` dos quatro eventos EMP03. Zero aptos, sem carga. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Transferências EMP03 — fonte candidata identificada (05/12/2026)
 
 - Quatro eventos conferidos em leitura, zero com as duas pontas no destino. O SCI referencia cabeçalho e itens de transferência na EXETPS; falta comprovar a ponte para `NUMEROTI` e resolver Empresa/local. Zero aptos. [Recibo](docs/HANDOFF_ATUAL.md).

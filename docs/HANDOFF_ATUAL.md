@@ -1,3 +1,8 @@
+## Transferências — chave de Empresa confirmada no relatório SCI (05/12/2026)
+
+- HD Externo, base `1c721994`: SQL embutido no `TRANSEST.EXE` (`35419747`) confirma `ESTOQUEORIGEM = Empresas.CODIGOEMPRESA` e `ESTOQUEDESTINO = Empresas.CODIGOEMPRESA`, com cabeçalho por `NRLANCAMENTO`. A prova é da regra do relatório EXETPS, não de vínculo para os quatro eventos EMP03. Reusar o mapa por documento dos códigos 1 e 3 para CPA e 2 para 3Z somente após validar a correspondência do evento; não atribuir 4/5.
+- O executável não referencia `NUMEROTI`. Próximo: no leitor isolado, procurar chave documentada entre os eventos EMP03 e o cabeçalho EXETPS; validar material, quantidade, documento, datas, unidade e local. Não usar igualdade de número como prova. Zero eventos aptos, nenhuma escrita.
+
 ## Transferências EMP03 — fonte candidata de origem e destino (05/12/2026)
 
 - HD Externo, base `ad0c24a2`: CSV `f4815a92` tem quatro chaves distintas e oito códigos de Produto. Comparação READ ONLY pelo código legado na HML encontrou uma ponta de entrada e uma de saída, em eventos diferentes; zero eventos com as duas pontas no destino. Os quatro continuam em quarentena.
