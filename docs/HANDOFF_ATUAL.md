@@ -16,6 +16,8 @@
 
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
 
+- HD Externo: contratos `legado-review-workflow` e `legado-consumir-lote-staging` do SHA `135b6ea3` passaram 35/35 na VM Linux do D:, Node `24.15.0`, sem mudar testes. A tentativa Windows foi 34/35 por ausência de `process.getuid` e não vale como aceite. Esta prova é sintética e de contrato; a Nuvem já tem a contraprova FISCAL em PostgreSQL abaixo. Falta o ensaio dos dois candidatos privados no banco restaurado e identificado. Nenhum dado foi escrito na HML.
+
 - Nuvem, `6e7caa50`: 8/8 no PostgreSQL 16 isolado. O ensaio sintético confirmou finalidade exclusiva FISCAL, número e país vazios, inatividade, reexecução sem duplicatas e reversão repetível. Próximo do HD Externo: reproduzir com os dois candidatos do pacote privado `055ecff3` no clone identificado e registrar o recibo antes de solicitar autorização de escrita em HML.
 
 - HD Externo, base `333a9b6e`: conferência ao vivo da pré-imagem completa do pacote `055ecff3` com papel efetivo restrito, RLS ativa e `REPEATABLE READ READ ONLY`. Os hashes dos 34 campos do mestre coincidiram em 2/2 com `f450a827`; zero mestre ausente, diferente ou novo vínculo de local/finalidade fiscal no recorte visível. Rollback da leitura. Próximo: ensaiar no clone o fluxo canônico de persistência de endereço incompleto com retenção da inatividade, replay e retorno; só então propor lote e autorização específica. Sem arquivo gravado na VPS nem mudança na HML.
