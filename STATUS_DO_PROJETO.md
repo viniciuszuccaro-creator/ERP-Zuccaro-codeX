@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 72 PR #601: Calendar pt-BR + FilterBar/Select
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Calendar com `locale=ptBR` e labels de navegação em português; FilterBar corrige import de `Button` e nomeia filtros/limpar; Select chevron/scroll a11y; PedidoTabsNav ícones decorativos ocultos.
+- **Provas:** `tests/calendar-filterbar-a11y-r72.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 71 PR #601: primitives UI a11y pt-BR
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

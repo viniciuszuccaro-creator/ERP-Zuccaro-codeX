@@ -1,19 +1,34 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DayPicker } from "react-day-picker"
+import { ptBR } from "date-fns/locale"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+
+const calendarLabels = {
+  labelMonthDropdown: () => "Mês",
+  labelYearDropdown: () => "Ano",
+  labelNext: () => "Próximo mês",
+  labelPrevious: () => "Mês anterior",
+  labelWeekday: (day) =>
+    day.toLocaleDateString("pt-BR", { weekday: "long" }),
+  labelWeekNumber: (weekNumber) => `Semana ${weekNumber}`,
+}
 
 function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  locale = ptBR,
+  labels,
   ...props
 }) {
   return (
     (<DayPicker
       showOutsideDays={showOutsideDays}
+      locale={locale}
+      labels={{ ...calendarLabels, ...labels }}
       className={cn("p-3", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
@@ -56,11 +71,11 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        IconLeft: ({ className, ...props }) => (
-          <ChevronLeft className={cn("h-4 w-4", className)} {...props} />
+        IconLeft: ({ className, ...iconProps }) => (
+          <ChevronLeft className={cn("h-4 w-4", className)} aria-hidden {...iconProps} />
         ),
-        IconRight: ({ className, ...props }) => (
-          <ChevronRight className={cn("h-4 w-4", className)} {...props} />
+        IconRight: ({ className, ...iconProps }) => (
+          <ChevronRight className={cn("h-4 w-4", className)} aria-hidden {...iconProps} />
         ),
       }}
       {...props} />)

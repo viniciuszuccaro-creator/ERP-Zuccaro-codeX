@@ -15,12 +15,12 @@ export default function PedidoTabsNav({ abas = [], activeTab, setActiveTab }) {
             onClick={() => setActiveTab?.(aba.id)}
             className="data-[state=active]:bg-blue-600 data-[state=active]:text-white relative px-4 py-3"
           >
-            {Icon && <Icon className="w-4 h-4 mr-2" />}
+            {Icon && <Icon className="w-4 h-4 mr-2" aria-hidden />}
             {aba.label}
             {aba.novo && (
               <Badge className="ml-2 bg-sky-600 text-xs">NOVO</Badge>
             )}
-            {aba.valido && <Check className="w-4 h-4 ml-2 text-green-600" />}
+            {aba.valido && <Check className="w-4 h-4 ml-2 text-green-600" aria-hidden />}
             {aba.count > 0 && (
               <Badge className="ml-2 bg-orange-600 text-xs">{aba.count}</Badge>
             )}
