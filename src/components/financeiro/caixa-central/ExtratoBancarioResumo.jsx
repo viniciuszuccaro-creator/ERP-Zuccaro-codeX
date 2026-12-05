@@ -182,7 +182,7 @@ export default function ExtratoBancarioResumo() {
                 />
                 <span className="text-slate-500">até</span>
                 <Input
-                  type="date" aria-label="Data início"
+                  type="date" aria-label="Data fim"
                   value={dataFim}
                   onChange={(e) => setDataFim(e.target.value)}
                   className="w-40 h-8"

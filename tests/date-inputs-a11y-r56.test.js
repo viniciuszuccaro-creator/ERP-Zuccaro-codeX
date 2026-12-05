@@ -47,8 +47,8 @@ test('amostras Extrato / Pedido / Relatório logístico', () => {
   const extrato = readFileSync('src/components/financeiro/caixa-central/ExtratoBancarioResumo.jsx', 'utf8');
   const pedido = readFileSync('src/components/comercial/PedidoCanonicoPanel.jsx', 'utf8');
   const rel = readFileSync('src/components/expedicao/financeiro/RelatorioFinanceiroLogistica.jsx', 'utf8');
-  assert.match(extrato, /type="date" aria-label="Data início"/);
-  assert.match(extrato, /type="date" aria-label="Data fim"/);
+  assert.match(extrato, /value=\{dataInicio\}[\s\S]{0,40}aria-label="Data início"|aria-label="Data início"[\s\S]{0,40}value=\{dataInicio\}/);
+  assert.match(extrato, /value=\{dataFim\}[\s\S]{0,40}aria-label="Data fim"|aria-label="Data fim"[\s\S]{0,40}value=\{dataFim\}/);
   assert.match(pedido, /type="date" aria-label="Data de entrega solicitada"/);
   assert.match(rel, /aria-label="Data início do relatório logístico"/);
 });
