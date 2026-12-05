@@ -181,6 +181,11 @@ export function primitiveUiBoundaryRemainder(file, source) {
     }
   }
   if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('carregandoTotalProdutos')) {
+    const orderValueLabel = '<p className="text-sm text-blue-700 font-medium">Valor dos pedidos</p>';
+    if (source.includes(orderValueLabel)) {
+      assert.equal(source.split(orderValueLabel).length, 2, 'Exact corporate order value label edit required');
+      source = source.replace(orderValueLabel, '<p className="text-sm text-blue-700 font-medium">Faturamento Total</p>');
+    }
     for (const [after, before] of corporateCountEdits) {
       if (source.split(after).length !== 2) throw new Error('Exact corporate count edit required');
       source = source.replace(after, () => before);
