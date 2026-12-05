@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 26 (busca Pedidos + destaque deep-link)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. PedidoCanonicoPanel: buscas tipadas + aria nos filtros.
+  2. DataTable `focusedRowId` → Contas a Receber destaca `conta_receber_id` do deep-link 360.
+- **Roteiro HML curto:** deep-link com título existente → linha com `data-deeplink-focus=true`; lista de pedidos com busca tipada.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 25 (a11y Contas a Pagar + busca Central 360)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

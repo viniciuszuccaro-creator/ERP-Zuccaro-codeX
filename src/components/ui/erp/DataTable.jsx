@@ -51,6 +51,8 @@ export default function ERPDataTable({
   onBulkExportSelected = undefined,
   // Densidade visual
   density = "comfortable",
+  /** Destaque visual/a11y de uma linha (ex.: deep-link Financeiro). */
+  focusedRowId = null,
 }) {
   const [colWidths, setColWidths] = useState({});
   const headerRefs = useRef({});
@@ -337,8 +339,14 @@ export default function ERPDataTable({
               ))
             ) : (
               data.map((row) => {
+                const isFocused = focusedRowId != null && String(row.id) === String(focusedRowId);
                 const tr = (
-                  <TableRow key={row.id} className="hover:bg-blue-50/40">
+                  <TableRow
+                    key={row.id}
+                    className={isFocused ? "bg-sky-50/90 ring-1 ring-inset ring-sky-200 hover:bg-sky-50" : "hover:bg-blue-50/40"}
+                    data-deeplink-focus={isFocused ? "true" : undefined}
+                    aria-current={isFocused ? "true" : undefined}
+                  >
                     <TableCell className={`${padX} ${padYCell}`}>
                       {isRowSelectable(row) ? (
                         <Checkbox checked={selectedSet.has(row.id)} onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)} />

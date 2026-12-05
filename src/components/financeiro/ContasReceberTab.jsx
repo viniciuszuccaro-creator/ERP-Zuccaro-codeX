@@ -544,6 +544,7 @@ export default function ContasReceberTab({
         empresas={empresasData}
         statusColors={statusColors}
         contasSelecionadas={contasSelecionadas}
+        focusedRowId={deepLinkBanner ? (deepLinkFocus?.contaReceberId || null) : null}
         toggleSelecao={toggleSelecao}
         onPrint={(conta, empresa) => ImprimirBoleto({ conta, empresa, tipo: 'receber' })}
         onEdit={(conta, editar = false) => { if (editar && !hasPermission('Financeiro','ContaReceber','editar')) { toast({ title: '⛔ Sem permissão para editar', variant: 'destructive' }); return; } openWindow(ContaReceberForm, {

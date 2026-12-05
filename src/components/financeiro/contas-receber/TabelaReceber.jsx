@@ -28,7 +28,8 @@ export default function TabelaReceber({
   configsCobranca,
   sortField = undefined,
   sortDirection = undefined,
-  onSortChange = undefined
+  onSortChange = undefined,
+  focusedRowId = null,
 }) {
   const obterConfigEmpresa = (empresaId) => configsCobranca.find(c => c.empresa_id === empresaId);
 
@@ -156,11 +157,12 @@ export default function TabelaReceber({
           }}
           isRowSelectable={isRowSelectable}
           permission="Financeiro.ContasReceber.visualizar"
+          focusedRowId={focusedRowId}
         />
 
         {contas.length === 0 && (
-          <div className="text-center py-12 text-slate-500">
-            <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />
+          <div className="text-center py-12 text-slate-500" role="status" aria-live="polite" data-testid="financeiro-receber-lista-vazia">
+            <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" aria-hidden />
             <p>Nenhuma conta a receber encontrada</p>
           </div>
         )}
