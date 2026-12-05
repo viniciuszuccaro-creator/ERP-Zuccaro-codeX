@@ -1,3 +1,7 @@
+## Comercial — conversão autenticada verificada (05/12/2026)
+
+- `77403099`: 1/1 no cenário R40 HTTP com Bearer sintético, PostgreSQL real de ensaio, conexões restritas, replay e recusas por escopo. Aceite do tar e do formulário com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Comercial — 13 contratos HTTP aprovados (05/12/2026)
 
 - SHA `77403099`, VM do HD: 13/13 em Orçamento/Produto–Empresa, incluindo escopo, RBAC e rollback de auditoria. Aceite do tar com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).

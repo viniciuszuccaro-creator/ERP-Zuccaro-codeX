@@ -1,3 +1,8 @@
+## Comercial — conversão HTTP autenticada com PostgreSQL no SHA 77403099 (05/12/2026)
+
+- HD Externo, base `c5a21131`: cenário oficial focado de `runtime40-crm-postgres-e2e.test.ts`, checkout limpo `77403099`, PostgreSQL sintético na VM do HD e conexões separadas de Auth e dados com papéis restritos. 1/1, zero falhas ou ignorados, 155 s. Log privado SHA-256 `2bb7057083a7c2fbbc766fd710da7d452ec386153b6a92765bf837cc15d6fb20`. Cluster de teste encerrado.
+- POST HTTP de conversão via CRM vinculou Pedido ao Orçamento; replay devolveu o mesmo Pedido. Sessão Bearer sintética, acesso e escopo validados, recusas 401/403/404 sem alterar o snapshot e sem vazamento de contexto nas conexões. Prova do checkout, não do tar, login de senha no navegador ou POST direto do formulário com a policy candidata. Próximo: receber o pacote exato e executar o aceite do clone. Nenhum deploy ou carga em HML.
+
 ## Comercial — contratos HTTP aprovados no código 77403099 (05/12/2026)
 
 - HD Externo, base `a44bfbf6`: checkout limpo `77403099` na VM do HD. Testes focados `runtime08c-orcamento-http`, `runtime08c-orcamento-security` e `produto-empresa-http`: 13/13, zero falhas ou ignorados, 71 s. Log privado SHA-256 `ade7c2f81a4720336bcc458fd1102809e385d7ba982b741f095c4074881cc0db`.
