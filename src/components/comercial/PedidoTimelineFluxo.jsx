@@ -225,23 +225,23 @@ export default function PedidoTimelineFluxo({
             {etapaAtual?.hint ? <span className="text-slate-500"> · {etapaAtual.hint}</span> : null}
           </span>
           {pendencia ? (
-            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="pendencia_parametrizacao">
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="pendencia_parametrizacao" role="status">
               Pendência de parametrização: {pendencia}
             </Badge>
           ) : estadoOperacional === 'entrega_parcial' ? (
-            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="entrega_parcial">
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="entrega_parcial" role="status">
               Entrega parcial em curso
             </Badge>
           ) : estadoOperacional === 'concluido' ? (
-            <Badge variant="outline" className="text-[10px] border-emerald-300 bg-emerald-50 text-emerald-800" data-state="concluido">
+            <Badge variant="outline" className="text-[10px] border-emerald-300 bg-emerald-50 text-emerald-800" data-state="concluido" role="status">
               Fluxo concluído
             </Badge>
           ) : estadoOperacional === 'estornado' ? (
-            <Badge variant="outline" className="text-[10px] border-orange-300 bg-orange-50 text-orange-900" data-state="estornado">
+            <Badge variant="outline" className="text-[10px] border-orange-300 bg-orange-50 text-orange-900" data-state="estornado" role="status">
               Estorno financeiro registrado
             </Badge>
           ) : estadoOperacional === 'dados_indisponiveis' ? (
-            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="dados_indisponiveis">
+            <Badge variant="outline" className="text-[10px] border-amber-300 bg-amber-50 text-amber-900" data-state="dados_indisponiveis" role="status">
               Dados financeiros indisponíveis
             </Badge>
           ) : null}
@@ -254,7 +254,8 @@ export default function PedidoTimelineFluxo({
                 onClick={() => handleOpenStage(proximaAcao)}
                 data-action="central360-proxima-acao-btn"
                 data-target-stage={proximaAcao.stageKey}
-                className="inline-flex items-center gap-1 rounded border border-sky-600 bg-sky-600 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-sky-700 transition"
+                aria-label={`Próxima ação: ${proximaAcao.label}`}
+                className="inline-flex items-center gap-1 rounded border border-sky-600 bg-sky-600 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition"
               >
                 <span>Próxima ação: {proximaAcao.label}</span>
                 <StageGlyph kind="arrow" className="w-3 h-3 shrink-0" />
@@ -264,6 +265,7 @@ export default function PedidoTimelineFluxo({
                 <span
                   className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] text-red-800"
                   data-state="acesso_negado"
+                  role="status"
                 >
                   <StageGlyph kind="lock" className="w-3 h-3 shrink-0" />
                   <span>{proximaAcao.blockedReason}</span>
@@ -274,7 +276,8 @@ export default function PedidoTimelineFluxo({
                     onClick={() => onSelectEmpresaResponsavel(document.empresa_id)}
                     data-action="central360-ativar-empresa-responsavel"
                     data-empresa-id={document.empresa_id}
-                    className="inline-flex items-center gap-1 rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100 transition"
+                    aria-label="Ativar Empresa responsável para emissão de NF-e"
+                    className="inline-flex items-center gap-1 rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
                   >
                     Ativar Empresa responsável
                   </button>
@@ -299,6 +302,8 @@ export default function PedidoTimelineFluxo({
                 data-financeiro-estado={stage.financeiroEstado || undefined}
                 data-timeline-allowed={stage.allowed ? 'true' : 'false'}
                 data-timeline-href={stage.href}
+                aria-label={stage.allowed ? `${stage.label}: ${stage.hint || badgeText}` : `${stage.label}: sem acesso (${stage.hint || badgeText})`}
+                aria-disabled={!stage.allowed}
                 title={stage.allowed ? `${stage.label}: ${stage.hint}` : `${stage.label}: sem acesso ou bloqueado no contexto (${stage.hint})`}
                 className={`w-full h-full text-left rounded-md border px-2 py-1.5 transition flex flex-col justify-between gap-1 ${st.card} ${
                   stage.allowed

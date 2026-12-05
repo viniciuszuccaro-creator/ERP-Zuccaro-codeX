@@ -299,11 +299,13 @@ export default function ClienteDadosImportadosSection({
             <Label htmlFor="nome_social">Nome Social</Label>
             <Input
               id="nome_social"
+              name="nome_social"
               value={formData?.nome_social ?? ""}
               disabled={readOnly}
               readOnly={readOnly}
               onChange={(e) => updateScalarField("nome_social", e.target.value)}
-              placeholder="Opcional"
+              autoComplete="nickname"
+              placeholder="Opcional…"
               data-campo="nome_social"
             />
           </div>
@@ -312,12 +314,15 @@ export default function ClienteDadosImportadosSection({
             <Label htmlFor="codigo_legado">Código Legado</Label>
             <Input
               id="codigo_legado"
+              name="codigo_legado"
               value={formData?.codigo_legado ?? ""}
               disabled={disableProvenance}
               readOnly={disableProvenance}
               className={`font-mono tabular-nums ${disableProvenance ? "bg-slate-50" : ""}`}
               onChange={(e) => setFormData((prev) => ({ ...prev, codigo_legado: e.target.value }))}
-              placeholder="Preserva zeros à esquerda (ex.: 000123)"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Preserva zeros à esquerda (ex.: 000123)…"
               data-campo="codigo_legado"
             />
             {provenanceLocked ? (
@@ -415,12 +420,16 @@ export default function ClienteDadosImportadosSection({
             <Label htmlFor="email">E-mail Principal</Label>
             <Input
               id="email"
+              name="email"
               type="email"
+              inputMode="email"
               value={formData?.email ?? ""}
               disabled={readOnly}
               readOnly={readOnly}
               onChange={(e) => updateScalarField("email", e.target.value)}
-              placeholder="contato@empresa.com.br"
+              autoComplete="email"
+              spellCheck={false}
+              placeholder="contato@empresa.com.br…"
               data-campo="email"
             />
           </div>
@@ -428,11 +437,16 @@ export default function ClienteDadosImportadosSection({
             <Label htmlFor="telefone">Telefone Principal</Label>
             <Input
               id="telefone"
+              name="telefone"
+              type="tel"
+              inputMode="tel"
               value={formData?.telefone ?? ""}
               disabled={readOnly}
               readOnly={readOnly}
               onChange={(e) => updateScalarField("telefone", e.target.value)}
-              placeholder="(00) 0000-0000"
+              autoComplete="tel"
+              spellCheck={false}
+              placeholder="(00) 0000-0000…"
               data-campo="telefone"
             />
           </div>
@@ -440,11 +454,16 @@ export default function ClienteDadosImportadosSection({
             <Label htmlFor="celular">Celular Principal</Label>
             <Input
               id="celular"
+              name="celular"
+              type="tel"
+              inputMode="tel"
               value={formData?.celular ?? ""}
               disabled={readOnly}
               readOnly={readOnly}
               onChange={(e) => updateScalarField("celular", e.target.value)}
-              placeholder="(00) 90000-0000"
+              autoComplete="tel"
+              spellCheck={false}
+              placeholder="(00) 90000-0000…"
               data-campo="celular"
             />
           </div>
@@ -474,11 +493,14 @@ export default function ClienteDadosImportadosSection({
                 <Label htmlFor={key}>{CLIENTE_MASTER_EXTRA_LABELS[key] || key}</Label>
                 <Input
                   id={key}
+                  name={key}
                   value={formData?.[key] ?? ""}
                   disabled={readOnly}
                   readOnly={readOnly}
                   onChange={(e) => updateMasterExtra(key, e.target.value)}
-                  placeholder={isCep ? "00000-000" : "Não informado"}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={isCep ? "00000-000…" : "Não informado…"}
                   data-campo={key}
                   data-persistencia={classification.status === "absent" ? "nao-carregado" : "rascunho"}
                 />

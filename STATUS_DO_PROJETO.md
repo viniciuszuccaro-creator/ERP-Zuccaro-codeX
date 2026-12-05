@@ -1,3 +1,15 @@
+## 05/12/2026 — Recorte 21 PR #601: a11y estados/ações 360 (parcial + conversão) + importados
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Comercial 360:**
+  - `PedidoTimelineFluxo`: badges operacionais com `role="status"`; CTAs próxima ação / ativar empresa com `aria-label` + focus-visible; etapas com `aria-label`/`aria-disabled`.
+  - Diálogo Fechar→Pedido: `htmlFor`/ids em Operação e Data; local de entrega com `aria-labelledby`.
+- **Cliente importados:** e-mail/tel/celular com `type`/`inputMode`/`autoComplete`/`spellCheck={false}` e placeholders `…`.
+- **Provas:** `tests/comercial360-a11y-estados.test.js`; `comercial-360-flow` + orçamento + Chrome importado PASS.
+- **Dependência Nuvem:** HML autenticada; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 20 PR #601: prova Chrome descarte contexto + a11y conversão 360
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -1,3 +1,13 @@
+## 05/12/2026 — Handoff PR #601: Recorte 21 (a11y 360 parcial/conversão + importados)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Timeline: `role="status"` em entrega parcial e demais estados; CTAs com `aria-label`/focus-visible.
+  2. Conversão Orçamento→Pedido: labels associadas a Operação/Data/Local.
+  3. Cliente importados: e-mail/tel tipados + placeholders `…`.
+- **Roteiro HML curto:** `/Comercial` pedido com entrega parcial → badge + CTA com rótulo acessível; Fechar orçamento → campos rotulados; Cliente → e-mail/tel com type correto.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 20 (prova Chrome descarte + a11y conversão)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
