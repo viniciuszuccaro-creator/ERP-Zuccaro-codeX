@@ -15,7 +15,7 @@ import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { createPoolDbClient } from '../src/db/client.ts';
 
 // The same synthetic journey runs locally and in the mandatory isolated PostgreSQL job.
-async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?: Awaited<ReturnType<typeof realCrmFixture>>) {
+async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?: Awaited<ReturnType<typeof realCrmFixture>>, split = false) {
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgresql://synthetic@localhost/erp_test', ENABLE_CRM_HTTP: 'true' });
   const runtime = createApp({ config, db: f.admin, useMemory: false,
     expedicaoPedidoPort: new PostgresExpedicaoPedidoPort(), expedicaoEstoquePort: new PostgresExpedicaoEstoquePort() });
@@ -46,6 +46,29 @@ async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?
   const deliveryInput = { pedido_id: order.id, pedido_numero: order.numero, cliente_empresa_id: link.id,
     tipo_frete: 'ENTREGA', data_entrega_solicitada: conversion.data_entrega_solicitada, idempotency_key: 'composition-delivery',
     itens: order.itens.map(i => ({ produto_id: i.produto_id, descricao: i.descricao, unidade_sigla: i.unidade_sigla, quantidade_pedida: i.quantidade })) };
+  if (split) {
+    await f.exec(await readFile(new URL('../schema-candidates/expedicao_entregas_por_pedido.sql', import.meta.url), 'utf8'));
+    const fraction = (key: string, quantity: string) => ({
+      ...deliveryInput, fracionada: true, idempotency_key: key,
+      itens: deliveryInput.itens.map(item => ({ ...item, quantidade_pedida: quantity })),
+    });
+    const attempts = await Promise.allSettled(['split-first', 'split-rival'].map(async key => ({
+      key, delivery: await runtime.expedicaoService.createEntrega(ctx, fraction(key, '2')),
+    })));
+    const first = attempts.find(result => result.status === 'fulfilled');
+    const rejected = attempts.find(result => result.status === 'rejected');
+    assert.ok(first && rejected);
+    assert.equal(rejected.reason.code, 'ENTREGA_PEDIDO_ITENS_DIVERGENTES');
+    const second = await runtime.expedicaoService.createEntrega(ctx, fraction('split-second', '1'));
+    assert.notEqual(first.value.delivery.id, second.id);
+    assert.equal((await runtime.expedicaoService.createEntrega(ctx, fraction(first.value.key, '2'))).id, first.value.delivery.id);
+    await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction(first.value.key, '1')),
+      { code: 'ENTREGA_IDEMPOTENCY_CONFLICT' });
+    await assert.rejects(() => runtime.expedicaoService.createEntrega(ctx, fraction('split-third', '0.000001')),
+      { code: 'ENTREGA_PEDIDO_ITENS_DIVERGENTES' });
+    await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaA2 }, fraction('split-cross', '1')));
+    return;
+  }
   await assert.rejects(() => runtime.expedicaoService.createEntrega(denied, deliveryInput), (e: any) => e.statusCode === 403);
   await assert.rejects(() => runtime.expedicaoService.createEntrega({ ...ctx, empresaId: ID.empresaB }, deliveryInput));
   const count = async (table: string) => Number((await f.admin.query('SELECT count(*)::text AS n FROM ' + table)).rows[0].n);
@@ -366,9 +389,19 @@ test('Composição persistida: Cliente→Orçamento→Pedido→Expedição, roll
   try { await journey(f); } finally { await f.close(); }
 });
 
+test('Expedição fracionada aloca saldo sob o Pedido e preserva replay e Empresa', async () => {
+  const f = await localCrmFixture();
+  try { await journey(f, undefined, true); } finally { await f.close(); }
+});
+
 if (process.env.DATABASE_URL) test('Composição PostgreSQL real isolado executa o mesmo percurso canônico', async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!, { restrictedLogin: true });
   try { await journey(f, f); } finally { await f.close(); }
+});
+
+if (process.env.DATABASE_URL) test('Expedição fracionada concorrente em PostgreSQL isolado', async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!, { restrictedLogin: true });
+  try { await journey(f, f, true); } finally { await f.close(); }
 });
 
 test('Leitores comerciais persistidos nao promovem ator nem tenant trocados durante validacao SQL', async () => {
