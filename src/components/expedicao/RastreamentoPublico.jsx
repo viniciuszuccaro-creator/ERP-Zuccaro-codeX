@@ -82,7 +82,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Codigo nao encontrado</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Codigo não encontrado</h2>
             <p className="text-slate-600">
               O codigo de rastreamento nao existe ou foi digitado incorretamente.
             </p>

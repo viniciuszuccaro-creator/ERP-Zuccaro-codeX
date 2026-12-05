@@ -224,7 +224,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
         "Apenas SUGIRA. Nao execute pedido nem altere estoque.",
         "",
         "CONTEXTO:",
-        "Grupo: " + (groupId || "nao informado"),
+        "Grupo: " + (groupId || "não informado"),
         "Empresa: " + (empresaId || "nao informada"),
         "",
         "HISTORICO DE PEDIDOS:",

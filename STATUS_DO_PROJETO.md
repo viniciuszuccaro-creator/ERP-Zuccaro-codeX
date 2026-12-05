@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 97 PR #601: portal/financeiro pt-BR fail-closed
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Acentuação em mensagens fail-closed do portal (cliente não identificado/operações) e financeiro (título/cobrança/gateway).
+- **Provas:** `tests/ptbr-portal-financeiro-r97.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable.
+
 ## 05/12/2026 — Recorte 96 PR #601: pt-BR UI restante
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

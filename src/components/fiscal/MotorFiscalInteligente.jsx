@@ -56,7 +56,7 @@ export default function MotorFiscalInteligente({ windowMode = false }) {
       if (!canView) throw new Error("Sem permissão para validacao fiscal com IA.");
 
       const pedido = pedidos.find((p) => p.id === pedidoId);
-      if (!pedido) throw new Error("Pedido nao encontrado no contexto.");
+      if (!pedido) throw new Error("Pedido não encontrado no contexto.");
       const empresa = empresas.find((e) => e.id === pedido?.empresa_id) || empresaAtual;
 
       toast.info("IA validando operação fiscal (apenas sugestão)...");

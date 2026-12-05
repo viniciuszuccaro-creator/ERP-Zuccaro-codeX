@@ -98,7 +98,7 @@ export default function DetalhesEntregaView({
     if (!contextoValido || !podeAgir) {
       await auditarEntrega({
         acao: "DetalhesEntrega.status_bloqueado",
-        descricao: "Tentativa de alterar status da entrega sem contexto ou permissao.",
+        descricao: "Tentativa de alterar status da entrega sem contexto ou permissão.",
         sucesso: false,
         dadosNovos: { status_novo: novoStatus, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" },
       });

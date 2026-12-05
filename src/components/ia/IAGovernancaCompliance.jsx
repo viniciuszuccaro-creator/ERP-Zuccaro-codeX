@@ -108,7 +108,7 @@ export default function IAGovernancaCompliance() {
       assertIaUiContext({ groupId, empresaId, scopeType });
       if (!podeExecutar) {
         await auditarIA({
-          acao: 'Bloqueio por permissao',
+          acao: 'Bloqueio por permissão',
           descricao: 'Tentativa de executar IA de governanca sem permissão.',
           dadosNovos: scope
         });
@@ -171,7 +171,7 @@ export default function IAGovernancaCompliance() {
           contexto_execucao: 'Sistema',
           entidade_relacionada: 'PerfilAcesso',
           entidade_id: item.perfil_id,
-          acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" apos confirmacao`,
+          acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" após confirmação`,
           confianca_ia: 95,
           ...scope,
           dados_saida: { conflitos: item.conflitos },
@@ -179,7 +179,7 @@ export default function IAGovernancaCompliance() {
       }
       await auditarIA({
         acao: 'Gravar SoD',
-        descricao: 'Conflitos SoD gravados apos confirmacao humana.',
+        descricao: 'Conflitos SoD gravados após confirmação humana.',
         dadosNovos: { perfis: lista.length },
       });
       return lista.length;

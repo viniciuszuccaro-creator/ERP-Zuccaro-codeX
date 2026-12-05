@@ -151,7 +151,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       const pedidosCompletos = await filterInContext("Pedido", { id: pedidoId }, undefined, 1);
       const pedido = pedidosCompletos[0];
       if (!pedido) {
-        throw new Error("Pedido nao encontrado no contexto.");
+        throw new Error("Pedido não encontrado no contexto.");
       }
 
       const pedidoParaCredito = {

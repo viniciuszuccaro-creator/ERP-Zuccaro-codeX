@@ -274,7 +274,7 @@ Motivo: ${motivo || 'Não informado'}`
     });
   };
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-4 w-full h-full">
       <Card className="border-2 border-blue-300 bg-blue-50 shadow-lg w-full">

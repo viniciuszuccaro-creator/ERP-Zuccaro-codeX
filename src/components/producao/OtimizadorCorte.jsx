@@ -66,7 +66,7 @@ export default function OtimizadorCorte({ itens = [], onOtimizacaoCalculada }) {
     if (!contextoValido || !canOptimize) {
       await auditarOtimizador({
         acao: 'OtimizadorCorte.calculo_bloqueado',
-        descricao: 'Tentativa de calcular otimizacao sem contexto ou permissao.',
+        descricao: 'Tentativa de calcular otimização sem contexto ou permissão.',
         sucesso: false,
         dadosNovos: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' },
       });

@@ -67,7 +67,7 @@ export default function SoDChecker() {
   useEffect(() => {
     if (podeExecutar) return;
     void audit({
-      acao: "Bloqueio por permissao",
+      acao: "Bloqueio por permissão",
       entidade: "SoD",
       descricao: "Tentativa de visualizar execucao SoD sem permissão de edicao.",
       dadosNovos: { motivo: "permissao_negada" },
@@ -81,7 +81,7 @@ export default function SoDChecker() {
     try {
       if (!podeExecutar) {
         await audit({
-          acao: "Bloqueio por permissao",
+          acao: "Bloqueio por permissão",
           entidade: "SoD",
           descricao: "Tentativa de executar analise SoD sem permissão.",
           dadosNovos: { motivo: "permissao_negada" },
@@ -141,7 +141,7 @@ export default function SoDChecker() {
     try {
       if (!podeExecutar) {
         await audit({
-          acao: "Bloqueio por permissao",
+          acao: "Bloqueio por permissão",
           entidade: "PerfilAcesso",
           descricao: "Tentativa de persistir conflitos SoD sem permissão.",
           dadosNovos: { motivo: "permissao_negada" },

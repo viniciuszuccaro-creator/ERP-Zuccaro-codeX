@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 97 (portal/financeiro pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Portal sem cliente; PIX indisponível; títulos/cobrança/gateway; bloqueio por permissão.
+- **Roteiro HML curto:** Portal histórico sem cliente; Boletos PIX; Gerar cobrança sem gateway; Contas pagar título ausente.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 96 (pt-BR UI restante)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

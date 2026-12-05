@@ -22,7 +22,7 @@ export default function ValidadorEventListeners() {
 
     try {
       if (!readEventListeners) {
-        throw new Error('getEventListeners() nao disponivel neste navegador/contexto.');
+        throw new Error('getEventListeners() não disponível neste navegador/contexto.');
       }
       // Escanear listeners no document
       const docListeners = readEventListeners(document) || {};

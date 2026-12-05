@@ -55,7 +55,7 @@ export default function EmpresaSwitcher() {
               grupos.push(grupo);
             }
           } catch (error) {
-            console.warn(`Grupo ${vinculo.grupo_id} nao encontrado:`, error);
+            console.warn(`Grupo ${vinculo.grupo_id} não encontrado:`, error);
           }
         }
       }

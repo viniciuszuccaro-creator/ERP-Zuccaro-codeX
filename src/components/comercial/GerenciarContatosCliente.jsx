@@ -90,7 +90,7 @@ export default function GerenciarContatosCliente({ clienteId }) {
         const status = Number(readErr?.status);
         const msg = String(readErr?.message || "");
         const notFound = status === 404
-          || /nao encontrado|não encontrado|not found/i.test(msg);
+          || /não encontrado|não encontrado|not found/i.test(msg);
         if (!notFound) throw readErr;
         row = null;
       }

@@ -67,7 +67,7 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar Google Maps sem permissão.", { endereco_informado: Boolean(enderecoTeste) });
+      await auditarTeste("Bloqueio por permissão", "Tentativa de testar Google Maps sem permissão.", { endereco_informado: Boolean(enderecoTeste) });
       return;
     }
     if (!enderecoTeste) {

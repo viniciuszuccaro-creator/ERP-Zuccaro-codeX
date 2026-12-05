@@ -58,7 +58,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
 
   const uploadProjetoMutation = useMutation({
     mutationFn: async (/** @type {File} */ file) => {
-      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal nao identificado.');
+      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');
       setUploading(true);
       
       // Upload do arquivo
@@ -142,7 +142,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
     }
   };
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       <div>

@@ -186,7 +186,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de pagar titulo.');
       if (!podeBaixarPagar) throw new Error('Sem permissão para pagar titulo.');
       const conta = contasList.find(c => c.id === id);
-      if (!conta) throw new Error('Titulo nao encontrado para pagamento.');
+      if (!conta) throw new Error('Título não encontrado para pagamento.');
       const dadosSanitizados = {
         ...dados,
         juros: Number(dados.juros || 0),
@@ -286,7 +286,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de aprovar pagamento.');
       if (!podeAprovarPagar) throw new Error('Sem permissão para aprovar pagamento.');
       const conta = contasList.find(c => c.id === contaId);
-      if (!conta) throw new Error('Titulo nao encontrado para aprovacao.');
+      if (!conta) throw new Error('Título não encontrado para aprovação.');
       return await updateInContext('ContaPagar', contaId, {
         group_id: conta.group_id || groupId,
         grupo_id: conta.grupo_id || conta.group_id || groupId,

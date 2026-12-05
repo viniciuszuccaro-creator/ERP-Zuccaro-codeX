@@ -61,7 +61,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
       return;
     }
     if (!podeExecutarIA) {
-      await auditarPrevisao('Bloqueio por permissao', 'Tentativa de gerar previsao logistica sem permissão.');
+      await auditarPrevisao('Bloqueio por permissão', 'Tentativa de gerar previsao logistica sem permissão.');
       toast({ title: "Permissao negada", description: "Seu perfil não permite executar previsões logísticas com IA.", variant: "destructive" });
       return;
     }
@@ -137,10 +137,10 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
     if (!contextoValido || !podeExecutarIA) {
       toast({
         title: !contextoValido ? "Contexto obrigatorio" : "Permissao negada",
-        description: !contextoValido ? "Selecione grupo e empresa antes de aplicar sugestoes." : "Seu perfil nao permite aplicar sugestoes logisticas.",
+        description: !contextoValido ? "Selecione grupo e empresa antes de aplicar sugestoes." : "Seu perfil não permite aplicar sugestoes logisticas.",
         variant: "destructive"
       });
-      await auditarPrevisao(!contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissao', 'Tentativa de aplicar otimizacao logistica bloqueada.', {
+      await auditarPrevisao(!contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissão', 'Tentativa de aplicar otimizacao logistica bloqueada.', {
         alerta_tipo: alerta?.tipo || 'desconhecido', indice
       });
       return;

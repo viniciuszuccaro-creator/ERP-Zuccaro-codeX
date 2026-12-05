@@ -124,7 +124,7 @@ export default function FormularioEntrega({
     if (!previsaoIA?.data_prevista || !window.confirm('Aplicar a data prevista sugerida pela IA no formulario de entrega?')) return;
     setFormData((previous) => ({ ...previous, data_previsao: String(previsaoIA.data_prevista) }));
     await auditEntrega({ acao: 'Entrega.previsao_ia.aplicar', dadosNovos: { data_previsao_aplicada: true } });
-    sonnerToast.success('Data prevista aplicada apos confirmacao.');
+    sonnerToast.success('Data prevista aplicada após confirmação.');
   };
 
   /** @param {EntregaFormData} data */

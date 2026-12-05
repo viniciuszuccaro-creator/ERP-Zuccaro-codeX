@@ -178,7 +178,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         const produtos = await filterInContext('Produto', { id: item.produto_id }, 'descricao', 1);
         const produtoAtual = Array.isArray(produtos) ? produtos[0] : null;
         if (!produtoAtual) {
-          throw new Error(`Produto ${item.produto_id} nao encontrado no contexto do grupo/empresa.`);
+          throw new Error(`Produto ${item.produto_id} não encontrado no contexto do grupo/empresa.`);
         }
         await createInContext('MovimentacaoEstoque', {
           origem_movimento: "nfe",

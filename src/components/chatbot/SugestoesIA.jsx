@@ -76,7 +76,7 @@ CONTEXTO DA CONVERSA:
 - EmpresaId: ${empresaId || 'sem-empresa'}
 - Canal: ${sanitizePromptText(conversa.canal, 80)}
 - Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}
-- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}
+- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}
 - Status: ${sanitizePromptText(conversa.status, 80)}
 
 Gere 3 respostas curtas e profissionais que o atendente pode usar.

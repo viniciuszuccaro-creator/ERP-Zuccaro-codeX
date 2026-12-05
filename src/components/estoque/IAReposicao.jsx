@@ -123,7 +123,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
         acao: 'Criar',
         modulo: 'Estoque',
         entidade: 'SolicitacaoCompra',
-        descricao: 'Solicitacao de compra criada apos confirmacao da previsao de reposicao',
+        descricao: 'Solicitacao de compra criada após confirmação da previsao de reposicao',
         dados_novos: { produto_id: sugestao.produto_id, quantidade: sugestao.quantidade_sugerida },
         sucesso: true,
         data_hora: new Date().toISOString(),

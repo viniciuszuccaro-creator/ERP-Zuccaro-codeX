@@ -239,7 +239,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const atualizarStatusMutation = useMutation({
     mutationFn: async (/** @type {AtualizarStatusEntregaCommand} */ { pedido, pedidoId, entrega, novoStatus, motivo }) => {
       const pedidoAlvo = pedido || pedidos.find(p => p.id === pedidoId);
-      if (!pedidoAlvo) throw new Error("Pedido nao encontrado para atualizar status.");
+      if (!pedidoAlvo) throw new Error("Pedido não encontrado para atualizar status.");
       if (!contextoValido || !(canEdit || canEntregar)) {
         await auditEntrega({ acao: "PedidoEntrega.status_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Contexto e permissao sao obrigatorios para alterar status.");

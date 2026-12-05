@@ -105,7 +105,7 @@ export default function IAChurnDetection({ clientes = [] }) {
         acao: 'Criar',
         modulo: 'CRM',
         entidade: 'Oportunidade',
-        descricao: 'Oportunidades de churn gravadas apos confirmacao humana',
+        descricao: 'Oportunidades de churn gravadas após confirmação humana',
         dados_novos: { quantidade: criadas.length },
         sucesso: true,
         data_hora: new Date().toISOString(),

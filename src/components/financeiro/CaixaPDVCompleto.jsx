@@ -222,7 +222,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       }
       if (entregaBloqueada) {
         await auditCaixaAction('pdv_entrega_bloqueada', { motivo: 'empresa_cliente_ou_permissao', entidade: 'Entrega', cliente_id: clienteSelecionado?.id || null }, false);
-        throw new Error("Entrega pelo PDV exige empresa, cliente e permissao de expedicao.");
+        throw new Error("Entrega pelo PDV exige empresa, cliente e permissão de expedição.");
       }
       if (nfeBloqueada) {
         await auditCaixaAction('pdv_nfe_bloqueada', { motivo: 'empresa_cliente_ou_permissao', entidade: 'NotaFiscal', cliente_id: clienteSelecionado?.id || null }, false);

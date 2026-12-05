@@ -93,7 +93,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
   const porForma = {};
   [...contasReceber, ...contasPagar].forEach((c) => {
-    const forma = c.forma_recebimento || c.forma_pagamento || "Nao definido";
+    const forma = c.forma_recebimento || c.forma_pagamento || "Não definido";
     if (!porForma[forma]) porForma[forma] = { receber: 0, pagar: 0 };
     if (c.valor) {
       if (contasReceber.includes(c)) porForma[forma].receber += Number(c.valor || 0);

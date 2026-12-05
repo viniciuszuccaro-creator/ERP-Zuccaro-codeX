@@ -106,7 +106,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         description: "Seu perfil não possui permissão para visualizar produtos.",
         variant: "destructive",
       });
-      registrarAuditoria("Produto", "Bloqueio por permissao", false, { motivo: "permissao_negada", titulo: "Todos os Produtos", modulo_permissao: "Estoque" });
+      registrarAuditoria("Produto", "Bloqueio por permissão", false, { motivo: "permissao_negada", titulo: "Todos os Produtos", modulo_permissao: "Estoque" });
       return;
     }
     registrarAuditoria("Produto", "Visualizacao", true, { titulo: "Todos os Produtos", modulo_permissao: "Estoque", visualizador: "VisualizadorProdutos", window_mode: true });
@@ -134,7 +134,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         description: "Seu perfil não possui permissão para visualizar este cadastro.",
         variant: "destructive",
       });
-      registrarAuditoria(entidade, "Bloqueio por permissao", false, { motivo: "permissao_negada", titulo });
+      registrarAuditoria(entidade, "Bloqueio por permissão", false, { motivo: "permissao_negada", titulo });
       return;
     }
     registrarAuditoria(entidade, "Visualizacao", true, { titulo, campos_principais: campos, visualizador: "VisualizadorUniversalEntidadeV24", window_mode: true });

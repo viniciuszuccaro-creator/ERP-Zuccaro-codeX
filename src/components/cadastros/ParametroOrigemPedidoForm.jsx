@@ -59,7 +59,7 @@ export default function ParametroOrigemPedidoForm({
   const mutation = useMutation({
     mutationFn: (data) => {
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de salvar.");
-      if (!podeSalvar) throw new Error("Seu perfil nao permite salvar canais de origem.");
+      if (!podeSalvar) throw new Error("Seu perfil não permite salvar canais de origem.");
       const payload = {
         ...data,
         ...(empresaAtual?.id && !data.empresa_id ? { empresa_id: empresaAtual.id } : {}),

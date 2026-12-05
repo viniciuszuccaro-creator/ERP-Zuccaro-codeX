@@ -68,7 +68,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
         const permitido = operacao === 'editar' ? podeEditar : podeCriar;
         if (!permitido) {
           toast({ title: 'Acesso negado', description: `Seu perfil não permite ${operacao} esta integração.`, variant: 'destructive' });
-          await onAudit({ acao: 'Bloqueio por permissao', integracao: integracao.id, sucesso: false, operacao });
+          await onAudit({ acao: 'Bloqueio por permissão', integracao: integracao.id, sucesso: false, operacao });
           return;
         }
         const payload = { chave, categoria: 'Integracoes', ...scope, [cfg.key]: data };

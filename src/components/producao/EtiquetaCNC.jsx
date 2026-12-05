@@ -59,7 +59,7 @@ export default function EtiquetaCNC({ item, pedido }) {
 
     await auditarEtiqueta({
       acao: `${acao}_bloqueado`,
-      descricao: "Tentativa de exportar etiqueta CNC sem contexto ou permissao.",
+      descricao: "Tentativa de exportar etiqueta CNC sem contexto ou permissão.",
       sucesso: false,
       dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" },
     });

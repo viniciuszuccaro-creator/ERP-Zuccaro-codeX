@@ -80,7 +80,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
     }
 
     if (!podeProcessar) {
-      await auditarLeituraProjeto('Bloqueio por permissao', 'Tentativa de processar leitura de projeto sem permissão.', resumoArquivo());
+      await auditarLeituraProjeto('Bloqueio por permissão', 'Tentativa de processar leitura de projeto sem permissão.', resumoArquivo());
       toast({ title: "Permissao negada", description: "Seu perfil não permite processar projetos com IA.", variant: "destructive" });
       return;
     }

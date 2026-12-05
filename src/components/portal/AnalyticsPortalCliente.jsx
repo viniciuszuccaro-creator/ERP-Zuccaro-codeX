@@ -59,7 +59,7 @@ export default function AnalyticsPortalCliente({ clienteId }) {
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">

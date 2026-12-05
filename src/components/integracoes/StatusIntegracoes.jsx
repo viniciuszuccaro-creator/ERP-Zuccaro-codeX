@@ -91,7 +91,7 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const podeVerificar = async (integracao, setStatus) => {
     if (contextoValido && podeExecutarIntegracoes) return true;
     setStatus(summarizeIntegrationStatus({ erro: true }));
-    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissao' : 'Bloqueio sem contexto', integracao, sucesso: false });
+    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissão' : 'Bloqueio sem contexto', integracao, sucesso: false });
     return false;
   };
 

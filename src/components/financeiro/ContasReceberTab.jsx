@@ -232,7 +232,7 @@ export default function ContasReceberTab({
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar titulo.');
       if (!podeBaixarReceber) throw new Error('Sem permissão para baixar titulo.');
       const conta = contasList.find(c => c.id === id);
-      if (!conta) throw new Error('Titulo nao encontrado para baixa.');
+      if (!conta) throw new Error('Título não encontrado para baixa.');
       const dadosSanitizados = {
         ...dados,
         juros: Number(dados.juros || 0),

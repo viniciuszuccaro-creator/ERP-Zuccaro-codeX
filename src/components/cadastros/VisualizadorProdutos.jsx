@@ -111,7 +111,7 @@ export default function VisualizadorProdutos(props) {
   const updateSetorMutation = useMutation({
     mutationFn: async (/** @type {{setorId: string, setorNome?: string}} */ { setorId, setorNome }) => {
       if (!contextoValido) throw new Error('Selecione um grupo ou empresa antes de atualizar produtos.');
-      if (!podeEditarProduto) throw new Error('Seu perfil nao permite editar produtos.');
+      if (!podeEditarProduto) throw new Error('Seu perfil não permite editar produtos.');
       await registrarAuditoriaProduto('Atualizacao em massa', 'Inicio da atualizacao de setor em massa de produtos', {
         setor_id: setorId,
         setor_nome: setorNome,

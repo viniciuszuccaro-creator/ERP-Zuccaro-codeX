@@ -664,10 +664,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       const targetId = clienteBoundId || formData?.id || null;
       let saved;
       if (targetId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar clientes.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar clientes.");
         saved = await updateInContext('Cliente', targetId, payload);
       } else {
-        if (!podeCriar) throw new Error("Seu perfil nao permite criar clientes.");
+        if (!podeCriar) throw new Error("Seu perfil não permite criar clientes.");
         saved = await createInContext('Cliente', payload);
       }
 
@@ -1018,7 +1018,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     mutationFn: async (id) => {
       assertFormScopeCurrent();
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de excluir clientes.");
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir clientes.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir clientes.");
       return deleteInContext('Cliente', id);
     },
     onSuccess: () => {

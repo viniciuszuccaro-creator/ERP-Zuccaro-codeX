@@ -64,7 +64,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
       return;
     }
     if (!podeTestar) {
-      await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de enviar teste WhatsApp sem permissão.', { telefone_informado: Boolean(telefoneNormalizado) });
+      await auditarWhatsApp('Bloqueio por permissão', 'Tentativa de enviar teste WhatsApp sem permissão.', { telefone_informado: Boolean(telefoneNormalizado) });
       toast({ title: "Permissao negada", description: "Seu perfil não permite testar WhatsApp.", variant: "destructive" });
       return;
     }

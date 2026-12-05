@@ -108,7 +108,7 @@ export default function CentralIntegracoes() {
     if (!podeEditarIntegracoes && !podeCriarIntegracoes) {
       toast({ title: "Acesso negado", description: "Seu perfil não permite alterar integrações.", variant: "destructive" });
       await auditarIntegracao({
-        acao: "Bloqueio por permissao",
+        acao: "Bloqueio por permissão",
         descricao: "Tentativa de alternar integracao sem permissão.",
         integracao: key,
         sucesso: false,
@@ -123,7 +123,7 @@ export default function CentralIntegracoes() {
       const operacao = existentes?.length ? "editar" : "criar";
       const permitido = operacao === "editar" ? podeEditarIntegracoes : podeCriarIntegracoes;
       if (!permitido) {
-        await auditarIntegracao({ acao: "Bloqueio por permissao", descricao: "Permissao incompativel com a operacao real da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo, operacao } });
+        await auditarIntegracao({ acao: "Bloqueio por permissão", descricao: "Permissao incompativel com a operacao real da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo, operacao } });
         toast({ title: "Acesso negado", description: "Seu perfil não permite " + operacao + " esta integração.", variant: "destructive" });
         return;
       }
@@ -176,7 +176,7 @@ export default function CentralIntegracoes() {
     if (!podeVisualizarIntegracoes) {
       toast({ title: "Acesso negado", description: "Seu perfil não permite visualizar integrações.", variant: "destructive" });
       await auditarIntegracao({
-        acao: "Bloqueio por permissao",
+        acao: "Bloqueio por permissão",
         descricao: "Tentativa de abrir configuracao de integracao sem permissão.",
         integracao: integracao.key || integracao.nome,
         sucesso: false,

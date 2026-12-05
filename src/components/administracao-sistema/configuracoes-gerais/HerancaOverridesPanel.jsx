@@ -113,7 +113,7 @@ export default function HerancaOverridesPanel() {
       }
       const existente = (cfgEmpresa || []).find(c => c.chave === chave);
       if (!existente) {
-        throw new Error('Override nao encontrado para esta empresa.');
+        throw new Error('Override não encontrado para esta empresa.');
       }
       await deleteInContext('ConfiguracaoSistema', existente.id);
       await registrarAuditoria({

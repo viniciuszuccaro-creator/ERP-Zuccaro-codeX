@@ -105,8 +105,8 @@ export default function SincronizacaoMarketplacesAtiva() {
         throw new Error('Selecione grupo e empresa antes de importar pedidos.');
       }
       if (!podeImportar) {
-        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissão.', { pedido_externo_id: pedidoExterno?.id });
-        throw new Error('Seu perfil nao permite importar pedidos externos.');
+        await auditarMarketplace('Bloqueio por permissão', 'Tentativa de importar pedido externo sem permissão.', { pedido_externo_id: pedidoExterno?.id });
+        throw new Error('Seu perfil não permite importar pedidos externos.');
       }
       assertPedidoExternoImportavel(pedidoExterno);
       const pedidoNoEscopo = pedidoExterno?.group_id === groupId && pedidoExterno?.empresa_id === empresaId;
@@ -253,7 +253,7 @@ export default function SincronizacaoMarketplacesAtiva() {
         description: 'Seu perfil não permite sincronizar marketplaces.',
         variant: 'destructive'
       });
-      await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplaces sem permissão.');
+      await auditarMarketplace('Bloqueio por permissão', 'Tentativa de sincronizar marketplaces sem permissão.');
       return;
     }
     setSincronizando(true);

@@ -57,7 +57,7 @@ export default function BoletosList({ cliente }) {
     try {
       assertPortalTituloDoCliente({titulo, clienteId: cliente?.id});
       const pix = titulo.pix_copia_cola;
-      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX nao disponivel.');
+      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX não disponível.');
       await navigator.clipboard.writeText(pix);
       toast.success('PIX copiado');
     } catch {

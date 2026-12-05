@@ -79,7 +79,7 @@ export default function GestaoAcessosIndex() {
   React.useEffect(() => {
     if (podeVer) return;
     void auditarGestaoAcessos({
-      acao: 'Bloqueio por permissao',
+      acao: 'Bloqueio por permissão',
       descricao: 'Tentativa de acessar Gestao de Acessos sem permissão de visualizacao.',
       dadosNovos: { motivo: 'permissao_negada' },
       sucesso: false,

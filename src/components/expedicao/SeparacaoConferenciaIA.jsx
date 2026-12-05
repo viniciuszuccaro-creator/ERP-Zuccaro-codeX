@@ -167,7 +167,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
       if (!contextoValido || !canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.validacao_bloqueada",
-          descricao: "Tentativa de validar item por IA sem contexto ou permissao.",
+          descricao: "Tentativa de validar item por IA sem contexto ou permissão.",
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", item }
         });
@@ -219,7 +219,7 @@ Identifique divergencias e sugira acoes operacionais:
       if (!contextoValido || !canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.rota_bloqueada",
-          descricao: "Tentativa de otimizar rota de picking sem contexto ou permissao.",
+          descricao: "Tentativa de otimizar rota de picking sem contexto ou permissão.",
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
@@ -271,7 +271,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
   const finalizarSeparacaoMutation = useMutation({
     mutationFn: async () => {
-      if (!pedido) throw new Error("Pedido nao encontrado para separacao.");
+      if (!pedido) throw new Error("Pedido não encontrado para separacao.");
       if (!contextoValido) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
@@ -477,7 +477,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
     if (!contextoValido || !canUseSeparacaoIA) {
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.scan_bloqueado",
-        descricao: "Tentativa de escanear item sem contexto ou permissao.",
+        descricao: "Tentativa de escanear item sem contexto ou permissão.",
         sucesso: false,
         dadosNovos: { codigo, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
       });

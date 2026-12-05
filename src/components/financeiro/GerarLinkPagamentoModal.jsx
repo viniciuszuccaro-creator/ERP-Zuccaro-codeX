@@ -63,7 +63,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
   const gerarLinkMutation = useMutation({
     mutationFn: async () => {
       if (!contaReceber?.id) {
-        throw new Error("Titulo financeiro nao informado.");
+        throw new Error("Título financeiro não informado.");
       }
       if (!contextoValido || !empresaId) {
         await auditLinkPagamento("bloqueado_sem_contexto", false, { motivo: "Grupo/empresa obrigatorios" });

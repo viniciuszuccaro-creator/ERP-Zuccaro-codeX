@@ -152,7 +152,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
       if (!produto) {
         await auditComprovante({ acao: "Entrega.comprovante.estoque.produto_nao_encontrado", sucesso: false, motivo: "produto_nao_encontrado", detalhes: { produto_id: item.produto_id } });
-        throw new Error("Produto nao encontrado para baixa: " + (item.descricao || item.produto_descricao || item.produto_id));
+        throw new Error("Produto não encontrado para baixa: " + (item.descricao || item.produto_descricao || item.produto_id));
       }
 
       if (estoqueAtual < quantidade) {

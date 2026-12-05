@@ -260,11 +260,11 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
       // Identidade do rascunho (boundId), não props — evita salvar A em B após reject switch.
       const targetId = fornecedorBoundId || formData?.id || null;
       if (targetId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar fornecedores.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar fornecedores.");
         return updateInContext('Fornecedor', targetId, payload, 'empresa_dona_id');
       }
 
-      if (!podeCriar) throw new Error("Seu perfil nao permite criar fornecedores.");
+      if (!podeCriar) throw new Error("Seu perfil não permite criar fornecedores.");
       return createInContext('Fornecedor', payload, 'empresa_dona_id');
     },
     onSuccess: () => {
@@ -288,7 +288,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
       assertFormScopeCurrent();
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir fornecedores.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir fornecedores.");
       return deleteInContext('Fornecedor', id);
     },
     onSuccess: () => {

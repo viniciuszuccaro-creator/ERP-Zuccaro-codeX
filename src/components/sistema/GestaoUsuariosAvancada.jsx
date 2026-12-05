@@ -235,7 +235,7 @@ export default function GestaoUsuariosAvancada({
       toast.error("Sem permissão para alterar empresas vinculadas.");
       void auditarBloqueioUsuario({
         acao: "Bloqueio empresas vinculadas",
-        motivo: "Tentativa de alterar empresas vinculadas sem contexto ou permissao.",
+        motivo: "Tentativa de alterar empresas vinculadas sem contexto ou permissão.",
         detalhes: { empresa_tentada_id: empresaId, nivel_acesso_contexto: formData.nivel_acesso_contexto }
       });
       return;

@@ -193,10 +193,10 @@ export default function RepresentanteFormCompleto({ representante: representante
       const payload = buildPayload(data);
 
       if (representanteBoundId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar representantes.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar representantes.");
         return updateInContext('Representante', representanteBoundId, payload);
       }
-      if (!podeCriar) throw new Error("Seu perfil nao permite criar representantes.");
+      if (!podeCriar) throw new Error("Seu perfil não permite criar representantes.");
       return createInContext('Representante', payload);
     },
     onSuccess: (_result, savedPayload) => {
@@ -218,7 +218,7 @@ export default function RepresentanteFormCompleto({ representante: representante
     mutationFn: (id) => {
       assertFormScopeCurrent();
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de excluir representantes.");
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir representantes.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir representantes.");
       return deleteInContext('Representante', id);
     },
     onSuccess: () => {

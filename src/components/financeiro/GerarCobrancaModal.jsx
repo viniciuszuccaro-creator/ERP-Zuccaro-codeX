@@ -79,14 +79,14 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
   };
 
   const validarAcaoSensivel = async (tipo) => {
-    if (!contaReceber?.id) throw new Error("Titulo financeiro nao informado.");
+    if (!contaReceber?.id) throw new Error("Título financeiro não informado.");
     if (!contextoValido || !empresaId) {
       await auditCobranca(`bloqueado_${tipo}_sem_contexto`, false, { tipo });
       throw new Error("Selecione uma empresa do grupo antes de gerar cobrança.");
     }
     if (!podeGerarCobranca) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
-      throw new Error("Seu perfil nao permite gerar cobrancas.");
+      throw new Error("Seu perfil não permite gerar cobranças.");
     }
     if (!valorTitulo || valorTitulo <= 0) {
       await auditCobranca(`bloqueado_${tipo}_valor_invalido`, false, { tipo, valor: valorTitulo });
@@ -289,7 +289,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertDescription className="text-amber-900">
                 {!contextoValido || !empresaId
                   ? "Selecione uma empresa do grupo antes de gerar cobrança."
-                  : "Seu perfil não tem permissão para gerar cobrancas."}
+                  : "Seu perfil não tem permissão para gerar cobranças."}
               </AlertDescription>
             </Alert>
           )}
@@ -321,7 +321,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertDescription>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 space-y-2">
-                    <p className="font-semibold text-amber-800">Gateway de pagamento nao configurado</p>
+                    <p className="font-semibold text-amber-800">Gateway de pagamento não configurado</p>
                     <p className="text-xs text-amber-700">
                       Para preparar {tipoGatewayLabel} em producao, cadastre um gateway ativo (Cadastros → Gateways de Pagamento)
                       ou complete a Configuracao de Cobranca da empresa. Mesmo apos o cadastro, este modal gera apenas simulacao

@@ -55,7 +55,7 @@ export default function ChatVendedor({ clienteId }) {
 
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {string} */ mensagemTexto) => {
-      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal nao identificado.');
+      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');
       // 1. Criar interação de chat
       const interacao = await base44.entities.ChatbotInteracao.create({
         cliente_id: clienteId,
@@ -95,7 +95,7 @@ export default function ChatVendedor({ clienteId }) {
 
   const responderMutation = useMutation({
     mutationFn: async (/** @type {{interacaoId: string, resposta: string}} */ { interacaoId, resposta }) => {
-      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal nao identificado.');
+      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');
       await base44.entities.ChatbotInteracao.update(interacaoId, {
         resposta_agente: resposta,
         status: 'respondido',
@@ -117,7 +117,7 @@ export default function ChatVendedor({ clienteId }) {
     enviarMensagemMutation.mutate(mensagem);
   };
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">

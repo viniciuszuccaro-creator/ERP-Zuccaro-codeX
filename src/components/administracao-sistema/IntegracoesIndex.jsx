@@ -128,7 +128,7 @@ export default function IntegracoesIndex({ initialTab }) {
     if (!podeCriarIntegracoes) {
       toast.error("Seu perfil não permite criar estrutura base de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
+        acao: "Bloqueio por permissão",
         descricao: "Tentativa de criar estrutura base de integracoes sem permissão.",
         dadosNovos: { scope },
       });
@@ -181,7 +181,7 @@ export default function IntegracoesIndex({ initialTab }) {
     if (!podeEditarIntegracoes) {
       toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
+        acao: "Bloqueio por permissão",
         descricao: "Tentativa de testar webhook Asaas sem permissão.",
         dadosNovos: { provider: "asaas" },
       });
@@ -227,7 +227,7 @@ export default function IntegracoesIndex({ initialTab }) {
     if (!podeEditarIntegracoes) {
       toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
+        acao: "Bloqueio por permissão",
         descricao: "Tentativa de testar webhook NF-e sem permissão.",
         dadosNovos: { provider: "enotas" },
       });
@@ -265,7 +265,7 @@ export default function IntegracoesIndex({ initialTab }) {
     if (!contextoValido || !podeEditarIntegracoes) {
       toast.error("Selecione um contexto e confirme permissão antes de copiar URL sensível.");
       await auditIntegracao({
-        acao: contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto",
+        acao: contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto",
         descricao: "Tentativa de copiar URL de webhook sem contexto/permissao.",
         dadosNovos: { recurso: "legacyIntegrationsMirror" },
       });

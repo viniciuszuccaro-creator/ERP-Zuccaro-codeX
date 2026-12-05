@@ -302,7 +302,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
 
             <div className="space-y-2 text-sm text-slate-600">
               <p>Link expira em {config.validade_dias} dias</p>
-              <p>Pagamento sera registrado automaticamente apos confirmacao</p>
+              <p>Pagamento sera registrado automaticamente após confirmação</p>
               <p>Cliente recebera notificacao por e-mail/WhatsApp</p>
             </div>
 

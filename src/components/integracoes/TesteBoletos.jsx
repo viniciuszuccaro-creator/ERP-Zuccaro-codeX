@@ -68,7 +68,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar boleto/PIX sem permissão.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
+      await auditarTeste("Bloqueio por permissão", "Tentativa de testar boleto/PIX sem permissão.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
       return;
     }
     if (!valorTeste || parseFloat(valorTeste) <= 0) {
@@ -140,7 +140,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
         description: "Selecione contexto e confirme permissão para copiar código sensível.",
         variant: "destructive"
       });
-      await auditarTeste(contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto", "Tentativa de copiar codigo PIX sem contexto/permissao.");
+      await auditarTeste(contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto", "Tentativa de copiar codigo PIX sem contexto/permissao.");
       return;
     }
     if (resultado?.pix?.copia_cola) {
@@ -158,7 +158,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
 
   const abrirBoleto = async () => {
     if (!contextoValido || !podeVisualizar) {
-      await auditarTeste(contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto", "Tentativa de abrir boleto de teste.");
+      await auditarTeste(contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto", "Tentativa de abrir boleto de teste.");
       toast({ title: "Ação bloqueada", variant: "destructive" });
       return;
     }

@@ -114,7 +114,7 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
         description: "Seu perfil não possui permissão para visualizar este cadastro.",
         variant: "destructive",
       });
-      registrarAuditoria(entidade, "Bloqueio por permissao", false, {
+      registrarAuditoria(entidade, "Bloqueio por permissão", false, {
         motivo: "permissao_negada",
         titulo,
       });
