@@ -1,3 +1,9 @@
+## Transferências EMP03 — fonte candidata de origem e destino (05/12/2026)
+
+- HD Externo, base `ad0c24a2`: CSV `f4815a92` tem quatro chaves distintas e oito códigos de Produto. Comparação READ ONLY pelo código legado na HML encontrou uma ponta de entrada e uma de saída, em eventos diferentes; zero eventos com as duas pontas no destino. Os quatro continuam em quarentena.
+- Leitura estática de `TRANSEST.EXE` (`35419747`) identificou `TransferenciaEstoqueEmpresas` e `TransferenciaEstoqueItens`. O catálogo `467419ff` confirma ambas na EXETPS: cabeçalho por `NRLANCAMENTO`, `ESTOQUEORIGEM`, `ESTOQUEDESTINO`, datas de saída e recebimento; itens por `NRLANCAMENTO`, com material, quantidade e unidade paralela. Não foi encontrado export dessas tabelas no acervo dirigido.
+- Próximo, HD Externo: no leitor isolado, conferir se há ponte nativa entre `NRLANCAMENTO` e `NUMEROTI`, e se os códigos de estoque resolvem Empresa e local nas duas pontas. Não parear só pelo número ou pela data e não misturar os quatro eventos com o saldo no corte. Zero aptos; nenhuma escrita em HML ou operacional.
+
 ## Revenda — lista privada de 224 materiais pronta (05/12/2026)
 
 - HD Externo, base `469dbc70`: CSV privado de conferência com 224 códigos únicos, hash da linha de origem e IDs de Produto e unidade do destino lidos da HML. Empresa, local, unidade de origem e corte seguem em branco; 224 marcados como não elegíveis. São 34.761 bytes, SHA-256 `c8c287cd96b06915558d4b945b2435c9ca5641321568a86c13c68a4a614682df`, confirmado na VPS privada e no HD.

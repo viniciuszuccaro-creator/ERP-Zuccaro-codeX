@@ -1,3 +1,7 @@
+## Transferências EMP03 — fonte candidata identificada (05/12/2026)
+
+- Quatro eventos conferidos em leitura, zero com as duas pontas no destino. O SCI referencia cabeçalho e itens de transferência na EXETPS; falta comprovar a ponte para `NUMEROTI` e resolver Empresa/local. Zero aptos. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Revenda — lista de conferência preparada (05/12/2026)
 
 - 224 materiais conciliados por código e ID de destino em lista privada conferida na VPS e no HD. Zero aptos sem o relatório nativo com Empresa, unidade, local e corte. [Recibo](docs/HANDOFF_ATUAL.md).
