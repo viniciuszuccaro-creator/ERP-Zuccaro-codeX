@@ -21,14 +21,21 @@ import TabelaPrecoFormCompleto from "@/components/cadastros/TabelaPrecoFormCompl
 import KitProdutoForm from "@/components/cadastros/KitProdutoForm";
 import CatalogoWebForm from "@/components/cadastros/CatalogoWebForm";
 import UnidadeMedidaForm from "@/components/cadastros/UnidadeMedidaForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
   return tiles.filter(({ k, title }) => matchesCadastroEntitySearch(searchTerm, k, title));
 }
 
-export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
+export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
@@ -181,8 +188,12 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
   }, [searchTerm, contextoValido, filteredTiles.length, showProdutoTile]);
 
   const podeVerProduto = canViewEntity("Produto", "Estoque");
-  const produtoBloqueado = !contextoValido || !podeVerProduto;
-  const produtoTileState = !contextoValido ? "sem_contexto" : !podeVerProduto ? "sem_permissao" : "liberado";
+  const produtoTileState = resolveCadastroTileState({
+    contextoCarregando,
+    contextoValido,
+    permitido: podeVerProduto,
+  });
+  const produtoBloqueado = produtoTileState !== "liberado";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" data-cadastros-grid="bloco2">
@@ -211,7 +222,8 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         role="button"
         tabIndex={produtoBloqueado ? -1 : 0}
         aria-disabled={produtoBloqueado}
-        aria-label={`Produtos: ${!contextoValido ? "selecione grupo ou empresa" : !podeVerProduto ? "sem permissão" : "abrir cadastro"}`}
+        aria-label={cadastroTileAriaLabel("Produtos", produtoTileState)}
+        aria-busy={produtoTileState === "carregando" ? "true" : undefined}
         data-cadastros-tile="true"
         data-tile-entity="Produto"
         data-tile-state={produtoTileState}
@@ -237,36 +249,36 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
               className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
               onClick={(e) => { e.stopPropagation(); if (!produtoBloqueado) openProdutos(); }}
               disabled={produtoBloqueado}
-              aria-label="Abrir Produtos"
+              aria-busy={produtoTileState === "carregando" ? "true" : undefined}
+              aria-label={produtoTileState === "carregando" ? "Carregando Produtos" : "Abrir Produtos"}
               data-action="Cadastros.Produto.abrir"
               data-context-required="group-or-company"
               data-tile-state={produtoTileState}
             >
-              Abrir
+              {cadastroTileButtonText(produtoTileState)}
             </Button>
           </div>
         </CardHeader>
         <CardContent className="p-3 text-xs text-slate-500">
-          {!contextoValido
-            ? "Selecione grupo ou empresa para abrir."
-            : !podeVerProduto
-              ? "Sem permissão para visualizar produtos."
-              : "Listagem e edição completa com filtros avançados."}
+          {cadastroTileBodyHint(produtoTileState, {
+            liberadoHint: "Listagem e edição completa com filtros avançados.",
+          })}
         </CardContent>
       </Card>
       )}
 
       {filteredTiles.map(({ k, title, Icon, campos, form: FormComp }) => {
         const permitido = canViewEntity(k);
-        const bloqueado = !contextoValido || !permitido;
-        const tileState = !contextoValido ? "sem_contexto" : !permitido ? "sem_permissao" : "liberado";
+        const tileState = resolveCadastroTileState({ contextoCarregando, contextoValido, permitido });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, title, Icon, campos, FormComp);
         return (
         <Card key={k}
           role="button"
           tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
-          aria-label={`${title}: ${!contextoValido ? "selecione grupo ou empresa" : !permitido ? "sem permissão" : "abrir cadastro"}`}
+          aria-busy={tileState === "carregando" ? "true" : undefined}
+          aria-label={cadastroTileAriaLabel(title, tileState)}
           data-cadastros-tile="true"
           data-tile-entity={k}
           data-tile-state={tileState}
@@ -292,21 +304,20 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
                 onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
-                aria-label={`Abrir ${title}`}
+                aria-busy={tileState === "carregando" ? "true" : undefined}
+                aria-label={tileState === "carregando" ? `Carregando ${title}` : `Abrir ${title}`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company"
                 data-tile-state={tileState}
               >
-                Abrir
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {!contextoValido
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar."}
+            {cadastroTileBodyHint(tileState, {
+              liberadoHint: "Clique ou pressione Enter para listar, criar e editar.",
+            })}
           </CardContent>
         </Card>
         );

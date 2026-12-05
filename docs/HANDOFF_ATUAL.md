@@ -1,3 +1,13 @@
+## 05/12/2026 — Handoff PR #601: Recorte 23 (tile Abrir `carregando` na troca de empresa)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. `cadastrosSearchFilter.resolveCadastroTileState` + labels `Carregando…`.
+  2. `/Cadastros` propaga `contextoCarregando` aos blocos 1–6.
+  3. Tiles desabilitados com `data-tile-state=carregando` / `aria-busy` durante sync HTTP (não confundir com RBAC).
+- **Roteiro HML curto:** `/Cadastros` CPA → trocar 3Z → tiles `Carregando…` até barra `data-cadastros-contexto-estado=ativo` → Abrir Cliente/Produto liberado.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 22 (deep-link 360 → Financeiro)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

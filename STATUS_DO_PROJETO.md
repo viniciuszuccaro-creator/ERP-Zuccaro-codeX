@@ -1,3 +1,15 @@
+## 05/12/2026 — Recorte 23 PR #601: tile Abrir Cadastros com estado `carregando` na troca CPA↔3Z
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cadastros (existente):**
+  - `resolveCadastroTileState` prioriza `carregando` sobre `sem_contexto`/`sem_permissao` durante hidratação HTTP.
+  - Blocos 1–6 recebem `contextoCarregando` da barra oficial; botão mostra `Carregando…` + `aria-busy` (não “Acesso negado”).
+  - GrupoEmpresarial (Bloco5) preserva exceção de contexto.
+- **Provas:** `tests/cadastro-tile-carregando.test.js` + pins Abrir em `cliente-lista-campos-http-591` PASS.
+- **Dependência Nuvem:** HML autenticada da janela CPA↔3Z; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 22 PR #601: deep-link Comercial 360 → Financeiro (pedido/título)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

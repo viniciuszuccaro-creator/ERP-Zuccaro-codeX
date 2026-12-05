@@ -19,14 +19,21 @@ import RepresentanteFormCompleto from "@/components/cadastros/RepresentanteFormC
 import ContatoB2BForm from "@/components/cadastros/ContatoB2BForm";
 import SegmentoClienteForm from "@/components/cadastros/SegmentoClienteForm";
 import RegiaoAtendimentoForm from "@/components/cadastros/RegiaoAtendimentoForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
   return tiles.filter(({ k, t }) => matchesCadastroEntitySearch(searchTerm, k, t));
 }
 
-export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
+export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
@@ -181,15 +188,16 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
 
       {filteredTiles.map(({ k, t, i: Icon, c, f: FormComp }) => {
         const permitido = canViewEntity(k);
-        const bloqueado = !contextoValido || !permitido;
-        const tileState = !contextoValido ? "sem_contexto" : !permitido ? "sem_permissao" : "liberado";
+        const tileState = resolveCadastroTileState({ contextoCarregando, contextoValido, permitido });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, t, Icon, c, FormComp);
         return (
         <Card key={k}
           role="button"
           tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
-          aria-label={`${t}: ${!contextoValido ? "selecione grupo ou empresa" : !permitido ? "sem permissão" : "abrir cadastro"}`}
+          aria-busy={tileState === "carregando" ? "true" : undefined}
+          aria-label={cadastroTileAriaLabel(t, tileState)}
           data-cadastros-tile="true"
           data-tile-entity={k}
           data-tile-state={tileState}
@@ -220,21 +228,18 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                 className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
                 onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
-                aria-label={`Abrir ${t}`}
+                aria-busy={tileState === "carregando" ? "true" : undefined}
+                aria-label={tileState === "carregando" ? `Carregando ${t}` : `Abrir ${t}`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company"
                 data-tile-state={tileState}
               >
-                Abrir
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {!contextoValido
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar em janela flutuante."}
+            {cadastroTileBodyHint(tileState)}
           </CardContent>
         </Card>
         );

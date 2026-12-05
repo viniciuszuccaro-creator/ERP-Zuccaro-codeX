@@ -46,8 +46,13 @@ test('Bloco1 Pessoas: Abrir Cliente não usa data-permission que mascara canView
   assert.match(src, /data-tile-entity=\{k\}/);
   assert.match(src, /hasPermission\('Cadastros', entidade, 'visualizar'\)/);
   // Botão Abrir: gate via canViewEntity + disabled; sem data-permission no Button
-  const openBtn = src.slice(src.indexOf('aria-label={`Abrir ${t}`}'), src.indexOf('</Button>', src.indexOf('aria-label={`Abrir ${t}`}')));
-  assert.match(openBtn, /data-action=\{`Cadastros\.\$\{k\}\.abrir`\}/);
+  const marker = 'data-action={`Cadastros.${k}.abrir`}';
+  const actionIdx = src.lastIndexOf(marker);
+  assert.ok(actionIdx > 0, 'data-action Abrir ausente');
+  const btnStart = src.lastIndexOf('<Button', actionIdx);
+  assert.ok(btnStart >= 0 && btnStart < actionIdx, 'Button Abrir ausente');
+  const openBtn = src.slice(btnStart, src.indexOf('</Button>', actionIdx));
+  assert.match(openBtn, /Abrir \$\{t\}/);
   assert.doesNotMatch(openBtn, /data-permission=/);
 });
 
@@ -82,23 +87,37 @@ test('Cadastros blocos 2–6: Abrir sem data-permission + data-tile-state (mesmo
     const src = read(file);
     assert.match(src, /data-tile-state=\{tileState\}/, file);
     assert.match(src, /data-tile-entity=\{k\}/, file);
-    // Botões Abrir: extrair trechos entre aria-label Abrir e </Button>
+    // Botões Abrir: data-action *.abrir deve estar DENTRO de <Button>…</Button> (não no Card)
     let from = 0;
     let foundOpen = 0;
     while (true) {
-      const start = src.indexOf('aria-label={`Abrir', from);
-      const startAlt = src.indexOf('aria-label="Abrir', from);
-      const idx = start >= 0 && (startAlt < 0 || start < startAlt) ? start : startAlt;
-      if (idx < 0) break;
-      const end = src.indexOf('</Button>', idx);
-      assert.ok(end > idx, `Button Abrir sem fechamento em ${file}`);
-      const btn = src.slice(idx, end);
+      const idx = src.indexOf('data-action={`Cadastros.', from);
+      const idxAlt = src.indexOf('data-action="Cadastros.', from);
+      const actionIdx = idx >= 0 && (idxAlt < 0 || idx < idxAlt) ? idx : idxAlt;
+      if (actionIdx < 0) break;
+      const btnStart = src.lastIndexOf('<Button', actionIdx);
+      const closedBefore = src.lastIndexOf('</Button>', actionIdx);
+      // data-action no Card fica entre o </Button> anterior e o próximo <Button>
+      if (btnStart < 0 || closedBefore > btnStart) {
+        from = actionIdx + 1;
+        continue;
+      }
+      const btnEnd = src.indexOf('</Button>', actionIdx);
+      if (btnEnd < 0 || actionIdx > btnEnd) {
+        from = actionIdx + 1;
+        continue;
+      }
+      const btn = src.slice(btnStart, btnEnd);
+      if (!/\.abrir[`"]/.test(btn)) {
+        from = btnEnd + 1;
+        continue;
+      }
       assert.doesNotMatch(btn, /data-permission=/, `${file} Abrir ainda tem data-permission`);
       assert.match(btn, /data-tile-state=/, `${file} Abrir sem data-tile-state`);
       foundOpen += 1;
-      from = end + 1;
+      from = btnEnd + 1;
     }
-    assert.ok(foundOpen >= 1, `${file} sem botão Abrir com aria-label`);
+    assert.ok(foundOpen >= 1, `${file} sem botão Abrir com data-action`);
   }
 });
 
