@@ -31,6 +31,7 @@ import {
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
   contaReceberMatchesDeepLinkSearch,
+  buildFinanceiroDeepLinkEmptyMessage,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 export default function ContasReceberTab({
@@ -471,6 +472,19 @@ export default function ContasReceberTab({
             >
               Limpar foco
             </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {deepLinkBanner && filteredContas.length === 0 ? (
+        <Alert
+          className="border-amber-200 bg-amber-50 text-amber-950"
+          role="status"
+          aria-live="polite"
+          data-testid="financeiro-deeplink-empty"
+          data-deeplink-empty="true"
+        >
+          <AlertDescription className="text-sm">
+            {buildFinanceiroDeepLinkEmptyMessage(deepLinkFocus) || 'Nenhum título no foco do Comercial 360 neste contexto — sem presumir quitação.'}
           </AlertDescription>
         </Alert>
       ) : null}

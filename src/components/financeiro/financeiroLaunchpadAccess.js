@@ -310,6 +310,21 @@ export function evaluateFinanceiroDeepLinkGate({
 }
 
 /**
+ * Mensagem fail-closed quando o deep-link do 360 não encontra título na página carregada.
+ * Nunca sugere quitação/zero — orienta conferência no escopo atual.
+ */
+export function buildFinanceiroDeepLinkEmptyMessage(link) {
+  if (!link) return null;
+  if (link.contaReceberId) {
+    return `Nenhum título com id ${link.contaReceberId} neste contexto. Confira empresa/período ou abra pelo Comercial 360 novamente — sem presumir quitação.`;
+  }
+  if (link.numero || link.pedidoId) {
+    return `Nenhum título do pedido ${link.numero || link.pedidoId} na listagem carregada deste contexto. Amplie a busca ou reabra pelo 360 — sem presumir quitação.`;
+  }
+  return 'Nenhum título corresponde ao foco do Comercial 360 neste contexto — sem presumir quitação.';
+}
+
+/**
  * Amplia o filtro textual de Contas a Receber para IDs oficiais do deep-link
  * (id do título, pedido_id, número e parcela) sem inventar quitação.
  */

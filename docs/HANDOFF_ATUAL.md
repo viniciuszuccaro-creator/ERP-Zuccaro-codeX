@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 24 (deep-link Financeiro vazio fail-closed)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** banner `financeiro-deeplink-empty` quando o foco `pedido_id`/`conta_receber_id` não casa título na listagem — sem presumir quitação.
+- **Roteiro HML curto:** deep-link com id inexistente no contexto → alerta âmbar + lista vazia; Limpar foco restaura busca.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 23 (tile Abrir `carregando` na troca de empresa)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

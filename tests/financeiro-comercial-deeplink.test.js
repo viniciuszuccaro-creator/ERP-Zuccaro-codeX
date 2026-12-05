@@ -10,6 +10,7 @@ import {
   buildFinanceiroDeepLinkSearchTerm,
   evaluateFinanceiroDeepLinkGate,
   contaReceberMatchesDeepLinkSearch,
+  buildFinanceiroDeepLinkEmptyMessage,
 } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
 
 test('parseFinanceiroComercialDeepLink lê pedido/conta/aba oficiais do 360', () => {
@@ -91,8 +92,21 @@ test('Financeiro e ContasReceber consomem deep-link com banner e limpeza na troc
   assert.match(tab, /initialSearchTerm/);
   assert.match(tab, /deepLinkFocus/);
   assert.match(tab, /financeiro-deeplink-banner/);
+  assert.match(tab, /financeiro-deeplink-empty/);
+  assert.match(tab, /buildFinanceiroDeepLinkEmptyMessage/);
   assert.match(tab, /contaReceberMatchesDeepLinkSearch/);
   assert.match(tab, /setDeepLinkBanner\(null\)/);
   assert.match(filtros, /aria-label="Buscar títulos a receber por cliente, documento, pedido ou id"/);
   assert.match(filtros, /placeholder="Buscar por cliente, documento, pedido, id…"/);
+});
+
+test('empty deep-link message nunca presume quitação', () => {
+  const msg = buildFinanceiroDeepLinkEmptyMessage({
+    contaReceberId: 'cr-missing',
+    pedidoId: 'ped-1',
+    numero: 'PV-1',
+  });
+  assert.match(msg, /cr-missing/);
+  assert.match(msg, /sem presumir quitação/i);
+  assert.equal(buildFinanceiroDeepLinkEmptyMessage(null), null);
 });
