@@ -1,6 +1,10 @@
+## Comercial 360 — próxima ação vs parametrização (05/12/2026)
+
+- Nuvem: branch `cursor/comercial-360-proxima-acao-3cfd` rebaseada sobre #647. Com `pendencia_parametrizacao`, próxima ação = Revisar Pedido/Orçamento (`mode=revisar_documento` abre detalhe); sem chip `proximo_passo` divergente. Inclui filtros CPA↔3Z + teclado das abas da #647. Sem server/V24/#640/#643. Paralelo #646/#649. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
 
-- Nuvem: branch `cursor/comercial-360-filtro-contexto-3cfd` sobre Casa `a8a3f7e19`. Troca de grupo/empresa/ator/sessão na CentralVendas360Shell zera busca, responsável, período e situação (exceto `proposalMode`), além da seleção já invalidada por epoch. Observabilidade: `data-action="central360-filtro-busca"` e `data-situacao-ativa`. Provas 14/14 em `central-vendas360-layout-v6-591.test.js`. Sem server/V24/#640/#643/#599. Cadastros lazy segue na #646. Próximo: CI desta PR + roteiro HML CPA↔3Z nos filtros; depois alinhar etapa/próxima ação oficial. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647) tip `e11adf698`: liveGroupId/liveEmpresaId + teclado setas/Home/End nas situações. Incorporada na #648 via rebase.
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
