@@ -84,6 +84,7 @@ export default function DashboardAcoesRapidas({
     },
     {
       key: "relatorios",
+      action: "Dashboard.atalho_relatorios",
       label: "Relatórios do Período",
       icon: FileBarChart,
       allowed: canSeeRelatorios,
@@ -102,7 +103,7 @@ export default function DashboardAcoesRapidas({
       className="w-full flex flex-wrap items-center gap-2 px-3 py-2 bg-white rounded-lg border border-slate-200 shadow-sm"
     >
       <span className="text-xs font-semibold text-slate-500 mr-1">Atalhos:</span>
-      {shortcuts.map(({ key, label, icon: Icon, permission, url, accent }) => (
+      {shortcuts.map(({ key, action, label, icon: Icon, permission, url, accent }) => (
         <Button
           key={key}
           type="button"
@@ -111,7 +112,7 @@ export default function DashboardAcoesRapidas({
           disabled={!hasContextoAtivo}
           onClick={() => typeof onNavigate === "function" && onNavigate(url)}
           className={`h-7 px-2.5 text-xs bg-white ${accent}`}
-          data-action={`Dashboard.atalho.${key}`}
+          data-action={action || `Dashboard.atalho.${key}`}
           data-permission={permission}
           data-context-required="true"
         >
