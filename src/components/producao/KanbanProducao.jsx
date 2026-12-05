@@ -47,7 +47,7 @@ export default function KanbanProducao({ onViewOP }) {
       if (!canMover) throw new Error('Sem permissão para alterar OP no Kanban.');
       const statusNorm = String(novoStatus || '').toLowerCase();
       if ((statusNorm.includes('pronta') || statusNorm.includes('exped') || statusNorm.includes('conclu')) && !canAprovar) {
-        throw new Error('Sem permissão para liberar OP para expedicao.');
+        throw new Error('Sem permissão para liberar OP para expedição.');
       }
       const atual = ops.find(op => op.id === opId);
       return updateInContext('OrdemProducao', opId, {
@@ -128,8 +128,8 @@ export default function KanbanProducao({ onViewOP }) {
         <Card>
           <CardContent className="p-6 text-sm text-slate-600">
             {!canView
-              ? 'Sem permissão para visualizar o Kanban de producao.'
-              : 'Selecione grupo e empresa antes de operar o Kanban de producao.'}
+              ? 'Sem permissão para visualizar o Kanban de produção.'
+              : 'Selecione grupo e empresa antes de operar o Kanban de produção.'}
           </CardContent>
         </Card>
       </div>

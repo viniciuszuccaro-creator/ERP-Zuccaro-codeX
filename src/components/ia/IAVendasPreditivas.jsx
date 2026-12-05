@@ -85,7 +85,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   if (!contextoValido) {
     return (
       <div className="p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm">
-        Selecione grupo e empresa para usar a previsao de recompra.
+        Selecione grupo e empresa para usar a previsão de recompra.
       </div>
     );
   }

@@ -55,7 +55,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   const analisarMutation = useMutation({
     mutationFn: async () => {
       assertForecastUiContext({ groupId, empresaId, scopeType });
-      if (!podeAnalisar) throw new Error('Sem permissão para executar analise de reposicao.');
+      if (!podeAnalisar) throw new Error('Sem permissão para executar análise de reposição.');
       setAnalisando(true);
       const resultado = buildReposicaoSuggestions({
         produtos,
@@ -70,7 +70,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
         acao: 'Analise',
         modulo: 'Estoque',
         entidade: 'IA_Reposicao',
-        descricao: 'Previsao de reposicao gerou sugestoes sem gravar solicitacao',
+        descricao: 'Previsão de reposição gerou sugestões sem gravar solicitação',
         dados_novos: { total: resultado.total, modo: resultado.modo, fonte: resultado.fonte },
         sucesso: true,
         data_hora: new Date().toISOString(),
@@ -82,7 +82,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
       setAnalisando(false);
       toast({
         title: 'Análise concluída (sugestão)',
-        description: `${lista.length} produto(s) precisam de reposicao`,
+        description: `${lista.length} produto(s) precisam de reposição`,
       });
     },
     onError: (error) => {
@@ -123,7 +123,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
         acao: 'Criar',
         modulo: 'Estoque',
         entidade: 'SolicitacaoCompra',
-        descricao: 'Solicitacao de compra criada após confirmação da previsao de reposicao',
+        descricao: 'Solicitação de compra criada após confirmação da previsão de reposição',
         dados_novos: { produto_id: sugestao.produto_id, quantidade: sugestao.quantidade_sugerida },
         sucesso: true,
         data_hora: new Date().toISOString(),
@@ -142,7 +142,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   if (!contextoValido) {
     return (
       <div className="p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm">
-        Selecione grupo e empresa para usar a previsao de reposicao.
+        Selecione grupo e empresa para usar a previsão de reposição.
       </div>
     );
   }
@@ -150,7 +150,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   if (!podeAnalisar) {
     return (
       <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissão para analisar reposicao de estoque.
+        Sem permissão para analisar reposição de estoque.
       </div>
     );
   }

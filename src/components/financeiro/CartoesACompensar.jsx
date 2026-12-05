@@ -113,7 +113,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Bloqueio",
         cartao,
-        descricao: "Conciliação de cartão bloqueada por falta de contexto ou permissao.",
+        descricao: "Conciliação de cartão bloqueada por falta de contexto ou permissão.",
         dadosAnteriores: cartao,
         sucesso: false
       });

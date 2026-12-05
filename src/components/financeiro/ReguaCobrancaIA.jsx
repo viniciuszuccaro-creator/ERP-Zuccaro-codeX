@@ -53,9 +53,9 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   const executarReguaMutation = useMutation({
     mutationFn: async () => {
       assertAutomacaoContext({ groupId, empresaId, scopeType });
-      if (!canExecutar) throw new Error('Sem permissão para executar a regua de cobranca.');
+      if (!canExecutar) throw new Error('Sem permissão para executar a régua de cobrança.');
       if (!requireAutomacaoHumanConfirm(
-        `Confirmar sugestoes da regua para ${titulosVencidos.length} titulo(s)? Nenhuma baixa sera feita; apenas interacoes CRM sugeridas.`,
+        `Confirmar sugestões da régua para ${titulosVencidos.length} título(s)? Nenhuma baixa será feita; apenas interações CRM sugeridas.`,
       )) {
         return stampAutomacaoResult({ executado: false, acoes: [], cancelado: true });
       }
@@ -75,7 +75,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'amigavel',
-            mensagem: `Sugestao: lembrete WhatsApp para titulo ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,
+            mensagem: `Sugestão: lembrete WhatsApp para título ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,
           };
         } else if (diasAtraso >= 4 && diasAtraso <= 10) {
           acao = {
@@ -83,7 +83,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'firme',
-            mensagem: `Sugestao: multi-canal para titulo ${titulo.numero_documento} (${diasAtraso} dias).`,
+            mensagem: `Sugestão: multi-canal para título ${titulo.numero_documento} (${diasAtraso} dias).`,
           };
         } else if (diasAtraso > 10) {
           acao = {
@@ -91,7 +91,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'cobranca',
-            mensagem: `Sugestao CRM: titulo com ${diasAtraso} dias de atraso.`,
+            mensagem: `Sugestão CRM: título com ${diasAtraso} dias de atraso.`,
           };
           await createInContext('Interacao', {
             tipo: 'Ligação',
@@ -119,7 +119,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
         modulo: 'Financeiro',
         tipo_auditoria: 'ia',
         entidade: 'ReguaCobranca',
-        descricao: `Regua de cobranca executada com confirmacao (${acoes.length} sugestoes)`,
+        descricao: `Régua de cobrança executada com confirmação (${acoes.length} sugestões)`,
         empresa_id: empresaId,
         group_id: groupId,
         dados_novos: stampAutomacaoResult({ executado: true, total: acoes.length, tipos: acoes.map((a) => a.tipo) }),
@@ -137,12 +137,12 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
       queryClient.invalidateQueries({ queryKey: ['interacoes'] });
       toast({
         title: 'Regua confirmada',
-        description: `${(result?.acoes || []).length} sugestao(oes) processada(s) (sem baixa automatica)`,
+        description: `${(result?.acoes || []).length} sugestão(ões) processada(s) (sem baixa automática)`,
       });
     },
     onError: (error) => {
       toast({
-        title: 'Falha na regua',
+        title: 'Falha na régua',
         description: String(error?.message || error),
         variant: 'destructive',
       });

@@ -72,7 +72,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
       modulo: "Financeiro",
       entidade: "ContaReceber",
       registro_id: contaReceber?.id || null,
-      descricao: `Geracao de cobranca: ${acao}`,
+      descricao: `Geração de cobrança: ${acao}`,
       empresa_id: empresaId,
       group_id: groupId,
     });
@@ -90,7 +90,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     }
     if (!valorTitulo || valorTitulo <= 0) {
       await auditCobranca(`bloqueado_${tipo}_valor_invalido`, false, { tipo, valor: valorTitulo });
-      throw new Error("Titulo sem valor valido para cobranca.");
+      throw new Error("Título sem valor válido para cobrança.");
     }
     const confirmado = window.confirm(`Gerar ${tipo === "pix" ? "PIX" : "boleto"} para este titulo? Esta acao sera auditada.`);
     if (!confirmado) {
@@ -462,7 +462,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                       </div>
                     </div>
                     <p className="text-xs text-slate-500 text-center">
-                      Valido ate: {new Date(cobrancaGerada.dados.expirationDate).toLocaleString("pt-BR")}
+                      Válido até: {new Date(cobrancaGerada.dados.expirationDate).toLocaleString("pt-BR")}
                     </p>
                   </CardContent>
                 </Card>

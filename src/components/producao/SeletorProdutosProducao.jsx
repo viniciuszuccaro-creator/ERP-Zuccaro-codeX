@@ -90,7 +90,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
 
   const handleSelecionarProduto = (produto) => {
     if (!contextoValido || !canSelectProduto) {
-      auditarSelecaoProduto({ produto, sucesso: false, descricao: "Tentativa de selecionar produto de produÃ§Ã£o sem contexto ou permissÃ£o." });
+      auditarSelecaoProduto({ produto, sucesso: false, descricao: "Tentativa de selecionar produto de produção sem contexto ou permissão." });
       return;
     }
     auditarSelecaoProduto({ produto, descricao: "Produto de produÃ§Ã£o selecionado para OP." });

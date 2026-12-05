@@ -145,7 +145,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           empresa_id: cli?.empresa_id || undefined,
           group_id: cli?.group_id || undefined
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alcada de aprovacao', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alçada de aprovação', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
 
       // 4. Vincular pedido
       await base44.entities.OrcamentoCliente.update(orcamento.id, {
