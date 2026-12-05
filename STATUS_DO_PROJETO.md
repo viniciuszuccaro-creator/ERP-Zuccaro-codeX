@@ -1,3 +1,7 @@
+## Caixa Central — tiles sensíveis fail-closed (05/12/2026)
+
+- Nuvem: [PR #652](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/652) `cursor/caixa-tiles-fail-closed-3cfd`. Tiles sensíveis só montam com `canOpenSensitive` (grants canônicos `contas_receber`/`contas_pagar` + legado); perfil em carga bloqueia. 11/11 focados. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). A API do clone respondeu no SHA esperado e passou com login sintético em Grupo CPA, CPA e 3Z para listagem, busca por código e segunda página (`eeffae7d`). Próximo do HD Externo: testar a abertura do cartão e a edição com releitura no navegador, em cópia descartável. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).
