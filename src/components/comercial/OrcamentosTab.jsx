@@ -58,11 +58,16 @@ const errorMessage = (error) => {
   if (pedidoSchema) return pedidoSchema;
   if (error?.message === 'COMERCIAL_REFERENCE_PAGINATION_REQUIRED') return 'Catalogo auxiliar incompleto para esta selecao.';
   if (error?.message === 'COMERCIAL_MASTERS_INVALID') return 'Nao foi possivel validar os cadastros vinculados nesta empresa.';
+  // Preferir mensagem oficial do corpo HTTP (ex.: vínculo cliente_empresa ausente na 3Z).
+  const official = typeof error?.body?.error?.message === 'string'
+    ? error.body.error.message.trim()
+    : (typeof error?.body?.message === 'string' ? error.body.message.trim() : '');
+  if (official) return official;
   if (error?.status === 401) return 'Sua sessao expirou. Entre novamente.';
   if (error?.status === 403) return 'Seu perfil não possui permissão para esta ação.';
   if (error?.status === 404) return 'Orçamento não encontrado neste contexto.';
   if (error?.status === 409) return 'O orçamento foi alterado e não está mais em aberto.';
-  if (error?.status === 422) return error?.body?.error?.message || 'Revise os dados informados.';
+  if (error?.status === 422) return 'Revise os dados informados.';
   if (error?.status === 400) return 'Contexto ou identificador inválido.';
   return 'Não foi possível comunicar com o servidor. Tente novamente.';
 };

@@ -267,6 +267,39 @@ test('Orcamento real: GET inicial atrasado não sobrescreve seleção posterior'
 });
 
 
+test('Orcamento real: conversão 409/422 exibe mensagem oficial da API no Alert inline (CPA/3Z sintético)', async () => {
+  for (const sample of [
+    { status: 409, body: { error: { message: 'Cliente sem vínculo elegível para venda nesta empresa (3Z).' } } },
+    { status: 422, body: { error: { message: 'Local de entrega inapto para o cliente nesta empresa.' } } },
+  ]) {
+    const h = await mount();
+    h.setProps({ ...cpa, empresaId: '3z' });
+    h.setSession({ ...cpa, empresaId: '3z' });
+    h.render();
+    h.render();
+    await h.title('Visualizar').props.onClick();
+    h.render();
+    h.button('Fechar → pedido').props.onClick();
+    h.render();
+    h.nodes().filter((n) => n.type === 'Select' && n.props.value === 'ENTREGA').at(-1).props.onValueChange('RETIRADA');
+    h.render();
+    h.nodes().filter((n) => n.type === 'Input' && n.props.type === 'date').at(-1).props.onChange({ target: { value: '2027-02-01' } });
+    h.render();
+    h.pending.convert = deferred();
+    const result = h.button('Confirmar fechamento').props.onClick();
+    h.pending.convert.reject(sample);
+    await result;
+    await flush();
+    h.render();
+    const alert = h.nodes().find((n) => n.props?.['data-testid'] === 'orcamento-conversion-error');
+    assert.ok(alert, 'Alert orcamento-conversion-error ausente após falha oficial');
+    const text = (node) => (typeof node === 'string' ? node : (node?.children || []).map(text).join(''));
+    assert.match(text(alert), new RegExp(sample.body.error.message.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.ok(h.messages.some((m) => m.kind === 'error' && m.text === sample.body.error.message));
+    assert.equal(h.nodes().some((n) => n.type === 'Dialog' && n.props.open === true), true, 'dialogo de conversão permanece aberto com rascunho');
+  }
+});
+
 for (const method of ['update', 'cancel', 'convert']) {
   test(`346 session rotation blocks captured ${method} before transport`, async () => {
     const h = await mount();

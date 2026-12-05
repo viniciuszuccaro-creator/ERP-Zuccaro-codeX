@@ -1,3 +1,15 @@
+## 05/12/2026 — Recorte 15 PR #601: Abrir Cadastros (blocos 2–6) + mensagem oficial conversão 360
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cadastros — mesmo gate do cartão Clientes em todos os blocos:**
+  - `Bloco2Produtos` (tile Produtos + auxiliares), `Bloco3Financeiro`, `Bloco4Logistica` (Abrir + App Motorista), `Bloco5Organizacional`, `Bloco6Tecnologia`: Button Abrir sem `data-permission` que mascarava `canViewEntity`; `data-tile-state` / `data-tile-entity`; `tabIndex`/teclado bloqueados quando `sem_contexto`/`sem_permissao`; `aria-label` no Abrir.
+- **Comercial 360 — conversão Orçamento→Pedido:**
+  - `OrcamentosTab.errorMessage`: prioriza `body.error.message` (ou `body.message`) oficial antes dos fallbacks 403/409/422 — cobre vínculo cliente inelegível na empresa e demais condições HTTP.
+  - Prova sintética (não HML): `tests/orcamento-component-behavior.test.js` com 409/422 + Alert `orcamento-conversion-error` mantendo o diálogo aberto.
+- **Dependências Nuvem (inalteradas):** HML real CPA/3Z com 4xx/5xx; agregados Dashboard; peel `quickAccess` (hash Dashboard); consolidação DashboardCorporativo/Home/Chatbot×Hub.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.128/3.128 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.85s), `git diff --check` PASS.
+- **Próximo:** HML conversão autenticada; `quickAccess` só com autorização peel; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 14 PR #601: skills piloto + cartão Clientes + contexto 360 + inventário v22
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

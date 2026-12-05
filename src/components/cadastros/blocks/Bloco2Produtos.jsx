@@ -182,6 +182,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
 
   const podeVerProduto = canViewEntity("Produto", "Estoque");
   const produtoBloqueado = !contextoValido || !podeVerProduto;
+  const produtoTileState = !contextoValido ? "sem_contexto" : !podeVerProduto ? "sem_permissao" : "liberado";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" data-cadastros-grid="bloco2">
@@ -208,30 +209,39 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
       {showProdutoTile && (
       <Card
         role="button"
-        tabIndex={0}
+        tabIndex={produtoBloqueado ? -1 : 0}
         aria-disabled={produtoBloqueado}
+        aria-label={`Produtos: ${!contextoValido ? "selecione grupo ou empresa" : !podeVerProduto ? "sem permissão" : "abrir cadastro"}`}
         data-cadastros-tile="true"
+        data-tile-entity="Produto"
+        data-tile-state={produtoTileState}
         className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${produtoBloqueado ? "opacity-75" : ""}`}
-        onClick={openProdutos}
-        onKeyDown={(e) => handleCadastroTileKeyDown(e, openProdutos)}
+        onClick={produtoBloqueado ? undefined : openProdutos}
+        onKeyDown={produtoBloqueado ? undefined : (e) => handleCadastroTileKeyDown(e, openProdutos)}
         data-permission="Cadastros.Produto.visualizar"
         data-action="Cadastros.Produto.abrir"
         data-context-required="group-or-company">
         <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700">
-              <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                <Package className="w-4 h-4 text-sky-600" />
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700 min-w-0">
+              <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors shrink-0">
+                <Package className="w-4 h-4 text-sky-600" aria-hidden="true" />
               </div>
-              Produtos
+              <span className="truncate">Produtos</span>
               <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
             </CardTitle>
-            <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-              onClick={(e) => { e.stopPropagation(); openProdutos(); }}
+            {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
+            <Button
+              type="button"
+              size="sm"
+              className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+              onClick={(e) => { e.stopPropagation(); if (!produtoBloqueado) openProdutos(); }}
               disabled={produtoBloqueado}
-              data-permission="Cadastros.Produto.visualizar"
+              aria-label="Abrir Produtos"
               data-action="Cadastros.Produto.abrir"
-              data-context-required="group-or-company">
+              data-context-required="group-or-company"
+              data-tile-state={produtoTileState}
+            >
               Abrir
             </Button>
           </div>
@@ -249,34 +259,44 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
       {filteredTiles.map(({ k, title, Icon, campos, form: FormComp }) => {
         const permitido = canViewEntity(k);
         const bloqueado = !contextoValido || !permitido;
+        const tileState = !contextoValido ? "sem_contexto" : !permitido ? "sem_permissao" : "liberado";
         const handleOpen = openList(k, title, Icon, campos, FormComp);
         return (
         <Card key={k}
           role="button"
-          tabIndex={0}
+          tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
+          aria-label={`${title}: ${!contextoValido ? "selecione grupo ou empresa" : !permitido ? "sem permissão" : "abrir cadastro"}`}
           data-cadastros-tile="true"
+          data-tile-entity={k}
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
-          onClick={handleOpen}
-          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
+          onClick={bloqueado ? undefined : handleOpen}
+          onKeyDown={bloqueado ? undefined : (e) => handleCadastroTileKeyDown(e, handleOpen)}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company">
           <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700">
-                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                  <Icon className="w-4 h-4 text-sky-600" />
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700 min-w-0">
+                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors shrink-0">
+                  <Icon className="w-4 h-4 text-sky-600" aria-hidden="true" />
                 </div>
-                {title}
+                <span className="truncate">{title}</span>
                 <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
               </CardTitle>
-              <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+              {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
+              <Button
+                type="button"
+                size="sm"
+                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+                onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
-                data-permission={`Cadastros.${k}.visualizar`}
+                aria-label={`Abrir ${title}`}
                 data-action={`Cadastros.${k}.abrir`}
-                data-context-required="group-or-company">
+                data-context-required="group-or-company"
+                data-tile-state={tileState}
+              >
                 Abrir
               </Button>
             </div>

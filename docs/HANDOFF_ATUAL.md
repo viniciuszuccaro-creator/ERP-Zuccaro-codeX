@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 15 (Abrir blocos 2–6 + mensagem oficial conversão)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Cadastros: Bloco2–6 (incl. tile Produtos e App Motorista) alinhados ao gate do Bloco1 — Abrir sem `data-permission`, com `data-tile-state`.
+  2. Comercial 360: `errorMessage` da conversão prioriza corpo oficial da API; prova sintética 409/422 com Alert inline.
+- **Roteiro HML curto:** `/Cadastros` → Abrir em Produtos/Financeiro/Logística/Organizacional/Tecnologia ≠ “Acesso negado” com perfil módulo; `/Comercial` 3Z converter orçamento com 409 de vínculo → ler texto oficial no Alert (não só toast genérico).
+- **Próximo:** HML autenticada CPA/3Z; peel `quickAccess` Dashboard se Nuvem autorizar; consolidação DashboardCorporativo.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 14 (skills + Clientes Abrir + contexto 360 + inventário v22)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

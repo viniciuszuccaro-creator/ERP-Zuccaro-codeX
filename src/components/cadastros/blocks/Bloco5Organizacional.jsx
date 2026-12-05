@@ -184,34 +184,44 @@ export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm 
         const permitido = canViewEntity(k);
         const faltaContexto = !contextoValido && k !== "GrupoEmpresarial";
         const bloqueado = faltaContexto || !permitido;
+        const tileState = faltaContexto ? "sem_contexto" : !permitido ? "sem_permissao" : "liberado";
         const handleOpen = openList(k, t, Icon, c, FormComp);
         return (
         <Card key={k}
           role="button"
-          tabIndex={0}
+          tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
+          aria-label={`${t}: ${faltaContexto ? "selecione grupo ou empresa" : !permitido ? "sem permissão" : "abrir cadastro"}`}
           data-cadastros-tile="true"
+          data-tile-entity={k}
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
-          onClick={handleOpen}
-          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
+          onClick={bloqueado ? undefined : handleOpen}
+          onKeyDown={bloqueado ? undefined : (e) => handleCadastroTileKeyDown(e, handleOpen)}
           data-permission={dataPermissionFor(k)}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required={k === "GrupoEmpresarial" ? "group" : "group-or-company"}>
           <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700">
-                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                  <Icon className="w-4 h-4 text-sky-600" />
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700 min-w-0">
+                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors shrink-0">
+                  <Icon className="w-4 h-4 text-sky-600" aria-hidden="true" />
                 </div>
-                {t}
+                <span className="truncate">{t}</span>
                 <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
               </CardTitle>
-              <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+              {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
+              <Button
+                type="button"
+                size="sm"
+                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+                onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
-                data-permission={dataPermissionFor(k)}
+                aria-label={`Abrir ${t}`}
                 data-action={`Cadastros.${k}.abrir`}
-                data-context-required={k === "GrupoEmpresarial" ? "group" : "group-or-company"}>
+                data-context-required={k === "GrupoEmpresarial" ? "group" : "group-or-company"}
+                data-tile-state={tileState}
+              >
                 Abrir
               </Button>
             </div>

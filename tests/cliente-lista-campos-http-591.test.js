@@ -70,6 +70,52 @@ test('PedidoTimelineFluxo: contexto empresa sempre visível (nome, grupo, id ou 
   assert.match(src, /proximaAcao\.blockedReason/);
 });
 
+test('Cadastros blocos 2–6: Abrir sem data-permission + data-tile-state (mesmo gate do Bloco1)', () => {
+  const files = [
+    'src/components/cadastros/blocks/Bloco2Produtos.jsx',
+    'src/components/cadastros/blocks/Bloco3Financeiro.jsx',
+    'src/components/cadastros/blocks/Bloco4Logistica.jsx',
+    'src/components/cadastros/blocks/Bloco5Organizacional.jsx',
+    'src/components/cadastros/blocks/Bloco6Tecnologia.jsx',
+  ];
+  for (const file of files) {
+    const src = read(file);
+    assert.match(src, /data-tile-state=\{tileState\}/, file);
+    assert.match(src, /data-tile-entity=\{k\}/, file);
+    // Botões Abrir: extrair trechos entre aria-label Abrir e </Button>
+    let from = 0;
+    let foundOpen = 0;
+    while (true) {
+      const start = src.indexOf('aria-label={`Abrir', from);
+      const startAlt = src.indexOf('aria-label="Abrir', from);
+      const idx = start >= 0 && (startAlt < 0 || start < startAlt) ? start : startAlt;
+      if (idx < 0) break;
+      const end = src.indexOf('</Button>', idx);
+      assert.ok(end > idx, `Button Abrir sem fechamento em ${file}`);
+      const btn = src.slice(idx, end);
+      assert.doesNotMatch(btn, /data-permission=/, `${file} Abrir ainda tem data-permission`);
+      assert.match(btn, /data-tile-state=/, `${file} Abrir sem data-tile-state`);
+      foundOpen += 1;
+      from = end + 1;
+    }
+    assert.ok(foundOpen >= 1, `${file} sem botão Abrir com aria-label`);
+  }
+});
+
+test('OrcamentosTab: mensagem oficial do corpo HTTP precede fallbacks de status na conversão', () => {
+  const src = read('src/components/comercial/OrcamentosTab.jsx');
+  const start = src.indexOf('const errorMessage = (error) =>');
+  const end = src.indexOf('let orcamentoSessionSequence', start);
+  assert.ok(start > 0 && end > start);
+  const fn = src.slice(start, end);
+  assert.match(fn, /body\?\.error\?\.message/);
+  assert.match(fn, /if \(official\) return official;/);
+  // official antes dos fallbacks 403/409
+  assert.ok(fn.indexOf('if (official) return official;') < fn.indexOf("error?.status === 403"));
+  assert.ok(fn.indexOf('if (official) return official;') < fn.indexOf("error?.status === 409"));
+  assert.match(src, /data-testid="orcamento-conversion-error"/);
+});
+
 test('ClientesTab Comercial: colunas alinhadas ao MASTER HTTP', () => {
   const src = read('src/components/comercial/ClientesTab.jsx');
   assert.match(src, /documento/);
