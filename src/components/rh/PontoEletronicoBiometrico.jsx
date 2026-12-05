@@ -307,10 +307,17 @@ Detecte anomalias:
               
               {cameraAtiva ? (
                 <div className="space-y-3">
-                  <video ref={videoRef} autoPlay className="w-full rounded border" />
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    className="w-full rounded border"
+                    aria-label="Pré-visualização da câmera para captura facial"
+                  />
                   <div className="flex gap-2">
                     <Button onClick={capturarFotoFacial} className="flex-1 bg-green-600 hover:bg-green-700">
-                      <CheckCircle className="w-4 h-4 mr-2" />
+                      <CheckCircle className="w-4 h-4 mr-2" aria-hidden />
                       Capturar
                     </Button>
                     <Button onClick={() => setCameraAtiva(false)} variant="outline">

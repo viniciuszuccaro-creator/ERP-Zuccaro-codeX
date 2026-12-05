@@ -111,7 +111,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             data-action="abrir-conversao-producao"
             data-sensitive
           >
-            <ArrowUpRight className="w-4 h-4 mr-2" />
+            <ArrowUpRight className="w-4 h-4 mr-2" aria-hidden />
             Converter Produtos
           </Button>
         )}

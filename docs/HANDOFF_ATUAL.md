@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 76 (Tabs/Portal/Sonner/video)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** TabsList padrão; PortalTabsNav mobile; Sonner fechar; video ponto biométrico.
+- **Roteiro HML curto:** Portal cliente abas no celular; toast fechar; RH ponto facial câmera.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 75 (ExportMenu/Scroll/Alert/Radio)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

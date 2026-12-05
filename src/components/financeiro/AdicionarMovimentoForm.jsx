@@ -145,13 +145,13 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
               <SelectContent>
                 <SelectItem value="entrada">
                   <div className="flex items-center gap-2">
-                    <ArrowUpCircle className="w-4 h-4 text-green-600" />
+                    <ArrowUpCircle className="w-4 h-4 text-green-600" aria-hidden />
                     Entrada
                   </div>
                 </SelectItem>
                 <SelectItem value="saida">
                   <div className="flex items-center gap-2">
-                    <ArrowDownCircle className="w-4 h-4 text-red-600" />
+                    <ArrowDownCircle className="w-4 h-4 text-red-600" aria-hidden />
                     Saída
                   </div>
                 </SelectItem>
@@ -299,7 +299,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           disabled={controlesDesabilitados}
           className={formMovimento.tipo === 'entrada' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}
         >
-          {formMovimento.tipo === 'entrada' ? <ArrowUpCircle className="w-4 h-4 mr-2" /> : <ArrowDownCircle className="w-4 h-4 mr-2" />}
+          {formMovimento.tipo === 'entrada' ? <ArrowUpCircle className="w-4 h-4 mr-2" aria-hidden /> : <ArrowDownCircle className="w-4 h-4 mr-2" aria-hidden />}
           Registrar {formMovimento.tipo === 'entrada' ? 'Entrada' : 'Saída'}
         </Button>
       </div>

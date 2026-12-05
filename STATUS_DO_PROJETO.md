@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 76 PR #601: Tabs/Portal/Sonner/video
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** TabsList `aria-label` padrão; PortalTabsNav abas nomeadas (mobile icon-only); Sonner “Fechar notificação”; video biométrico nomeado; ícones decorativos.
+- **Provas:** `tests/tabs-portal-sonner-a11y-r76.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 75 PR #601: ExportMenu/Scroll/Alert/Radio
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
