@@ -4,6 +4,11 @@
 - Pacote exclusivo de clone `erp-98985bc2-cadastros-clone.tar.gz`, SHA-256 `43aa4b0d2fb254d544e6eaa79d7df3253639f15addae18b38f536ad40151832d`. API e web em `98985bc2`, marcador de leitura de Fornecedores presente e 2.241 arquivos conferidos pelo manifesto. Artefato disponível na origem para repasse privado.
 - HD Externo: conferir o SHA-256 no D: e registrar o recibo. Com login no clone, conferir o SHA servido e executar em Grupo CPA, CPA e 3Z. Cobrir a entrada direta e via Comercial, a troca CPA → 3Z, zero listas antes do clique, busca, página 2 e descarte de respostas antigas. Se o cartão continuar bloqueado, registrar o status sanitizado da revalidação da sessão e se o aviso do espelho apareceu, sem tokens nem dados pessoais.
 
+## Skills — descoberta confirmada no Codex local (05/12/2026)
+
+- HD Externo: checkout limpo no D: de `codex/skills-erp-piloto`, SHA `4289cd8132a657de2033f01da7cd0acd64b1cded`, Codex CLI `0.172.0`, sessão nova, efêmera e somente leitura. A sessão reconheceu `supabase-postgres-best-practices` no contexto inicial; metadados do `SKILL.md` conferidos fora da sessão: versão `1.1.1`.
+- Revisão sintética da prévia #626 não concluída: o sandbox da sessão bloqueou a abertura de PowerShell para ler o checkout. Não ampliei permissões nem habilitei configuração local não confiável. Próximo: repetir em executor local autorizado que permita somente leitura do checkout e das fontes do SHA do executor #626, sem credenciais ou acesso à HML.
+
 ## Clientes — aceite autenticado bloqueado no cartão (05/12/2026)
 
 - HD Externo, HML na última revisão registrada `1936c057` (SHA não revalidado pelo navegador): sessão real autenticada. Em Grupo CPA, CPA e 3Z, o seletor confirmou o contexto esperado. Em cada contexto, Cadastros Gerais → Pessoas & Parceiros deixou Clientes desabilitado com “Selecione grupo ou empresa para abrir”. A troca de contexto no cabeçalho funcionou; a grade não abriu.
