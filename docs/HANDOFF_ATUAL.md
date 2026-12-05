@@ -11,7 +11,7 @@
 
 ## Endereço cadastral — edição preservada na reexecução do importador (05/12/2026)
 
-- Nuvem, [PR #643](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/643), `a109e10f`: 8/8 em PostgreSQL 16 descartável. Endereço sintético `000042` com finalidade CADASTRAL importado, complemento editado pelo serviço oficial e confirmado em nova transação. A reexecução recusou sobrescrever a edição, preservou código literal, procedência e finalidade, e o local de entrega permaneceu intacto. O commit acrescenta apenas a prova de teste ao código já empacotado em `acb0e13b`.
+- Nuvem, [PR #643](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/643), `a109e10f`: 8/8 em PostgreSQL 16 descartável. Endereço sintético `000042` com finalidade CADASTRAL importado, complemento editado pelo serviço oficial e confirmado em nova transação. A reexecução recusou sobrescrever a edição, preservou código literal, procedência e finalidade, e o local de entrega permaneceu intacto. O commit acrescenta apenas a prova de teste ao código já empacotado em `acb0e13b`. [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47518456289) concluído com sucesso.
 - HD Externo: selecionar amostra com finalidade cadastral comprovada no canal privado. Conferir o vínculo origem–mestre–local e a pré-imagem, testar a edição no clone autenticado e registrar o resultado sanitizado. O export fiscal descrito abaixo permanece separado.
 
 ## Endereço fiscal — retomada somente leitura pela PR #641 (05/12/2026)
