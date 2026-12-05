@@ -129,7 +129,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
         <div>
           <Label htmlFor="representante-e-mail">E-mail</Label>
           <Input id="representante-e-mail"
-            type="email"
+            type="email" autoComplete="email"
             value={formData.email}
             onChange={(e) => setFormData({...formData, email: e.target.value})}
             disabled={!podeSalvarBound}

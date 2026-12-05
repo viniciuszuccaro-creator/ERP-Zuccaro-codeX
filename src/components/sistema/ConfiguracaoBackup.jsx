@@ -596,7 +596,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     <div>
                       <Label htmlFor="configuracaobackup-access-key-id" className="text-xs">Access Key ID</Label>
                       <Input id="configuracaobackup-access-key-id"
-                        type="password"
+                        type="password" autoComplete="off"
                         placeholder="AKIA…"
                         value={formData.aws_s3_config?.access_key_id || ''}
                         onChange={(e) => setFormData({
@@ -609,7 +609,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     <div>
                       <Label htmlFor="configuracaobackup-secret-access-key" className="text-xs">Secret Access Key</Label>
                       <Input id="configuracaobackup-secret-access-key"
-                        type="password"
+                        type="password" autoComplete="off"
                         placeholder="***"
                         value={formData.aws_s3_config?.secret_access_key || ''}
                         onChange={(e) => setFormData({

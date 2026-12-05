@@ -108,7 +108,7 @@ export default function IntegracaoWhatsApp() {
             <div>
               <Label htmlFor="integracaowhatsapp-access-token">Access Token</Label>
               <Input id="integracaowhatsapp-access-token"
-                type="password"
+                type="password" autoComplete="off"
                 value={config.token}
                 onChange={(e) => setConfig({ ...config, token: e.target.value })}
                 placeholder="EAAxxxxxxxxxxxx"

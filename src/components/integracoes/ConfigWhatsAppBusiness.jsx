@@ -304,7 +304,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
             <div>
               <Label htmlFor="configwhatsappbusi-api-token-opcional">API Token (Opcional)</Label>
               <Input id="configwhatsappbusi-api-token-opcional"
-                type="password"
+                type="password" autoComplete="off"
                 value={config.api_token}
                 onChange={(e) => setConfig({ ...config, api_token: e.target.value })}
                 placeholder="Token da API WhatsApp Business"

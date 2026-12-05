@@ -129,7 +129,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="configuracaowhatsa-api-key">API Key</Label>
-              <Input id="configuracaowhatsa-api-key" type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
+              <Input id="configuracaowhatsa-api-key" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
             </div>
 
             <div>

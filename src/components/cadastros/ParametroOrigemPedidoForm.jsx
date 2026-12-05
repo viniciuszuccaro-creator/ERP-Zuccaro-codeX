@@ -323,7 +323,7 @@ export default function ParametroOrigemPedidoForm({
                 <Label htmlFor="api_token">Token de Autenticação</Label>
                 <Input
                   id="api_token"
-                  type="password"
+                  type="password" autoComplete="off"
                   value={formData.api_token}
                   onChange={(e) => setFormData({ ...formData, api_token: e.target.value })}
                   placeholder="Token secreto da API"

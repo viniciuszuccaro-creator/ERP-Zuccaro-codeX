@@ -349,7 +349,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   <div>
                     <Label htmlFor="configfiscalautoma-api-key-token">API Key / Token</Label>
                     <Input id="configfiscalautoma-api-key-token"
-                      type="password"
+                      type="password" autoComplete="off"
                       value={formData.api_key}
                       onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
                       placeholder="Sua chave de API"

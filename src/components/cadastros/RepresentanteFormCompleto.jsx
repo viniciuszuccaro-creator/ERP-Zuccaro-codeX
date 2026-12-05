@@ -464,7 +464,7 @@ export default function RepresentanteFormCompleto({ representante: representante
 
                 <div>
                   <Label htmlFor="representante-e-mail">E-mail</Label>
-                  <Input id="representante-e-mail" type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                  <Input id="representante-e-mail" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                 </div>
 
                 <div>

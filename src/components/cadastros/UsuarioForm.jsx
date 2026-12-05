@@ -95,7 +95,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       <div>
         <Label htmlFor="usuario-e-mail">E-mail *</Label>
         <Input id="usuario-e-mail"
-          type="email"
+          type="email" autoComplete="email"
           value={formData.email}
           onChange={(e) => setFormData({...formData, email: e.target.value})}
           placeholder="usuario@empresa.com"

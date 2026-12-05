@@ -204,7 +204,7 @@ function ExemploFormulario({ data, onSave, onCancel }) {
       <div>
         <label className="text-sm font-medium">Email</label>
         <input
-          type="email"
+          type="email" autoComplete="email"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           className="w-full mt-1 px-3 py-2 border rounded-md"

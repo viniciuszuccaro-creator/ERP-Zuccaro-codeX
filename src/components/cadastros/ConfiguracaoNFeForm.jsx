@@ -141,7 +141,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           <div>
             <Label htmlFor="configuracaonfe-api-key">API Key *</Label>
             <Input id="configuracaonfe-api-key"
-              type="password"
+              type="password" autoComplete="off"
               value={formData.api_key}
               onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
               placeholder="Insira a chave da API"
@@ -152,7 +152,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           <div>
             <Label htmlFor="configuracaonfe-senha-do-certificado-digital">Senha do Certificado Digital</Label>
             <Input id="configuracaonfe-senha-do-certificado-digital"
-              type="password"
+              type="password" autoComplete="off"
               value={formData.senha_certificado}
               onChange={(e) => setFormData({ ...formData, senha_certificado: e.target.value })}
               placeholder="Senha do certificado A1"

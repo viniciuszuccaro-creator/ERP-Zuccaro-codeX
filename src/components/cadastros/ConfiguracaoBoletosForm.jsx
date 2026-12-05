@@ -136,7 +136,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
 
           <div>
             <Label htmlFor="configuracaoboleto-api-key">API Key *</Label>
-            <Input id="configuracaoboleto-api-key" type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
+            <Input id="configuracaoboleto-api-key" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
           </div>
 
           <div>

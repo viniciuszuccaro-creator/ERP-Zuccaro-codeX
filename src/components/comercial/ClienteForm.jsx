@@ -239,7 +239,7 @@ const setFormData = (updater) => {
             name="email"
             render={({ field }) => (
               <>
-                <Input id="email" type="email" {...field} />
+                <Input id="email" type="email" autoComplete="email" {...field} />
                 {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
               </>
             )}

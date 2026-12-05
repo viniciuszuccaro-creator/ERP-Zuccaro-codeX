@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 54 (autoComplete email/password)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** autoComplete em emails e passwords/API keys (Cliente, Motorista, Gateways, NFe, WhatsApp, Backup, etc.).
+- **Roteiro HML curto:** cadastro cliente e-mail; motorista login; gateway API key.
+- **Próximo:** inputMode number; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: pós-R53 + suite
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601).

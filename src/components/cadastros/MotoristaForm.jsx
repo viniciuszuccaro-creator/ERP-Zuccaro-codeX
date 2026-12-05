@@ -167,7 +167,7 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       <div>
         <Label htmlFor="motorista-e-mail-login-do-motorista">E-mail (login do motorista)</Label>
         <Input id="motorista-e-mail-login-do-motorista"
-          type="email"
+          type="email" autoComplete="username"
           value={formData.email || ''}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           placeholder="motorista@empresa.com"

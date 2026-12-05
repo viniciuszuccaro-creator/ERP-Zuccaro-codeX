@@ -110,7 +110,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
             <div>
               <Label htmlFor="apiexterna-api-key">API Key</Label>
               <Input id="apiexterna-api-key"
-                type="password"
+                type="password" autoComplete="off"
                 value={formData.api_key}
                 onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
                 disabled={!podeSalvar}
@@ -122,7 +122,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
             <div>
               <Label htmlFor="apiexterna-api-secret">API Secret</Label>
               <Input id="apiexterna-api-secret"
-                type="password"
+                type="password" autoComplete="off"
                 value={formData.api_secret}
                 onChange={(e) => setFormData({ ...formData, api_secret: e.target.value })}
                 disabled={!podeSalvar}

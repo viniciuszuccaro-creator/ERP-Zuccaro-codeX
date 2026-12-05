@@ -101,7 +101,7 @@ export default function OportunidadeForm({ oportunidade, onSubmit, windowMode = 
             <div>
               <Label htmlFor="oportunidade-email-do-cliente">Email do Cliente</Label>
               <Input id="oportunidade-email-do-cliente"
-                type="email"
+                type="email" autoComplete="email"
                 value={formData.cliente_email}
                 onChange={(e) => setFormData({ ...formData, cliente_email: e.target.value })}
               />

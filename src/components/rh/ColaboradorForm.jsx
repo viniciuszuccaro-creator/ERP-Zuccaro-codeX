@@ -122,7 +122,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <div>
                 <Label htmlFor="colaborador-email">Email</Label>
                 <Input id="colaborador-email"
-                  type="email"
+                  type="email" autoComplete="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />

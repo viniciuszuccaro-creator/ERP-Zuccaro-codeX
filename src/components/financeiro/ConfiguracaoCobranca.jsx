@@ -194,7 +194,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     <div>
                       <Label htmlFor="configuracaocobran-api-key">API Key</Label>
                       <Input id="configuracaocobran-api-key"
-                        type="password"
+                        type="password" autoComplete="off"
                         value={config.api_key}
                         onChange={(e) => setConfig({ ...config, api_key: e.target.value })}
                         placeholder="Sua chave de API"

@@ -213,7 +213,7 @@ export default function ConfigWhatsApp() {
               <div>
                 <Label htmlFor="configwhatsapp-token-api-key">Token/API Key</Label>
                 <Input id="configwhatsapp-token-api-key"
-                  type="password"
+                  type="password" autoComplete="off"
                   value={config.exp_notif_token}
                   onChange={(e) => setConfig({ ...config, exp_notif_token: e.target.value })}
                   placeholder="Chave de API do provedor"

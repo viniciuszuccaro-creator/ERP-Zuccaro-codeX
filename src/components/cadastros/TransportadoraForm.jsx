@@ -279,7 +279,7 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
             <div>
               <Label htmlFor="transportadora-email">Email</Label>
               <Input id="transportadora-email"
-                type="email"
+                type="email" autoComplete="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />

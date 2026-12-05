@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 54 PR #601: autoComplete email/password
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** `autoComplete="email"`/`username` em emails; `autoComplete="off"` em password/API keys (28 campos, 24 arquivos).
+- **Provas:** `tests/autocomplete-email-password-a11y-r54.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** inputMode em number; suite snapshots; HML.
+
 ## 05/12/2026 — Suite npm test após R53 (PR #601)
 
 - **Resultado:** `npm test` → 3042 pass / 196 fail (snapshots “runtime unchanged” e contratos de estágio pré-existentes ao tocar a11y).

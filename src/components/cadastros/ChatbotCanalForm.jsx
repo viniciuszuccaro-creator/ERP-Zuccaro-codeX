@@ -103,7 +103,7 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
               <div>
                 <Label htmlFor="chatbotcanal-token-api">Token API</Label>
                 <Input id="chatbotcanal-token-api"
-                  type="password"
+                  type="password" autoComplete="off"
                   value={formData.whatsapp_token}
                   onChange={(e) => setFormData({ ...formData, whatsapp_token: e.target.value })}
                 />

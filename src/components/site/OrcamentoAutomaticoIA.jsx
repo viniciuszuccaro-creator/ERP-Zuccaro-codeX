@@ -247,7 +247,7 @@ Retorne em JSON estruturado com todas as peças e um resumo.
               <div>
                 <Label htmlFor="orcamentoautomatic-e-mail">E-mail *</Label>
                 <Input id="orcamentoautomatic-e-mail"
-                  type="email"
+                  type="email" autoComplete="email"
                   value={dados.email}
                   onChange={(e) => setDados({...dados, email: e.target.value})}
                   placeholder="seu@email.com"

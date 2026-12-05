@@ -239,7 +239,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   value={formData.chave_api_secreta}
                   onChange={(e) => setFormData({ ...formData, chave_api_secreta: e.target.value })}
                   placeholder="sk_test_…"
-                  type="password"
+                  type="password" autoComplete="off"
                 />
               </div>
               <div>
@@ -256,7 +256,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   value={formData.webhook_secret}
                   onChange={(e) => setFormData({ ...formData, webhook_secret: e.target.value })}
                   placeholder="whsec_…"
-                  type="password"
+                  type="password" autoComplete="off"
                 />
               </div>
             </TabsContent>
