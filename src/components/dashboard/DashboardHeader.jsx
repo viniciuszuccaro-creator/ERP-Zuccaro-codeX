@@ -13,6 +13,8 @@ const formatBrDate = (iso) => {
 
 export default function DashboardHeader({
   empresaAtual,
+  groupId,
+  empresaId,
   estaNoGrupo,
   grupoAtual,
   autoRefresh,
@@ -108,6 +110,9 @@ export default function DashboardHeader({
             className="h-8 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
             data-permission="Relatorios.visualizar"
             data-action="Dashboard.abrir_relatorios"
+            data-group-id={groupId}
+            data-empresa-id={estaNoGrupo ? undefined : empresaId}
+            data-scope-type={estaNoGrupo ? "grupo" : "empresa"}
             disabled={!canSeeDashboard}
             onClick={onOpenRelatorios}
           >
