@@ -1,3 +1,9 @@
+## Revenda — fonte das 224 linhas e relatório do SCI localizados (05/12/2026)
+
+- HD Externo, base `eba7b684`: as 224 linhas com identidade única no recorte `9f6b8e3f` provêm de `LEGACY_TID_EMP03.dbo.EstoqueMateriais`. O catálogo `467419ff` registra somente `CODIGOMATERIAL`, `ESTOQUE` e `ESTOQUEUNIDADEPARALELA`. O CSV não informa Empresa, local ou corte. EMP03 não identifica, por si só, a Empresa proprietária.
+- Leitura estática de `CONTREST.EXE` (`934567b2`) identificou “Relatório Conferência Estoque Grupo X Empresa”, “Relatório Inventário Relativo à Data”, “Relatório de Estoque com Peso e Unidade” e “Localização Estoque”. Os rótulos não provam o resultado. O catálogo também não atribui Empresa diretamente a `MovimentacaoEstoque`; não imputar titularidade pelo nome da base ou somar por documento sem vínculo comprovado.
+- Próximo, HD Externo: em SCI/SQL isolados, executar os relatórios de conferência e inventário por Empresa e corte, verificar se os dois exportam a mesma chave de Material, unidade e local e cruzar as 224 linhas. Não acionar importação de inventário nem manutenção. Zero aptos, sem execução do SCI, sem carga ou alteração na HML.
+
 ## Revenda — ocorrências repetidas separadas (05/12/2026)
 
 - HD Externo, base `7bf6cdca`: dos 316 saldos com Produto correspondente na HML, 224 têm código sem outra ocorrência no recorte; 92 linhas pertencem a 46 códigos repetidos. O export marca 84 dessas 92 linhas com saldo divergente e oito com coincidência exata. Das 1.157 linhas sem Produto, 360 pertencem a códigos repetidos. Nenhum saldo foi somado.

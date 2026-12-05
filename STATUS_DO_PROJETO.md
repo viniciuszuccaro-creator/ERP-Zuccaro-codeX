@@ -1,3 +1,7 @@
+## Revenda — relatório nativo identificado (05/12/2026)
+
+- As 224 linhas prioritárias vêm de `EMP03.dbo.EstoqueMateriais`, sem campos de Empresa, local ou corte. `CONTREST.EXE` contém os rótulos da conferência Grupo × Empresa e do inventário relativo à data. Próximo: abrir os relatórios em SCI isolado e conciliar o export. Nenhuma linha apta. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Revenda — recorte prioritário de 224 saldos (05/12/2026)
 
 - Entre as 316 linhas com Produto correspondente, 224 não têm segunda ocorrência no export. As outras 92 ficam separadas, 84 marcadas com saldo divergente. Priorizar relatório nativo para as 224, sem assumir que estão aptas. [Recibo](docs/HANDOFF_ATUAL.md).
