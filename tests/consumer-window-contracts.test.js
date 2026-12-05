@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import ts from 'typescript';
 import React from 'react';
-import {openCadastroEntityWindow} from '../src/components/cadastros/openCadastroWindow.js';
+import {openCadastroEntityWindow,resetCadastroOpenTiming} from '../src/components/cadastros/openCadastroWindow.js';
 import {consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
@@ -86,13 +86,21 @@ test('Cadastro missing arguments/component never calls window manager',()=>{
  assert.equal(calls,0);
 });
 test('Cadastro valid open preserves unique key, dimensions, return ID and microtask release after failure',async()=>{
+ resetCadastroOpenTiming();
  const args={component:'Synthetic',entityName:'Synthetic',title:'Synthetic',props:{id:'synthetic'},width:700,height:500};
  const calls=[];const open=(...values)=>{calls.push(values);return 'synthetic-id';};
  assert.equal(openCadastroEntityWindow(open,args),'synthetic-id');assert.equal(openCadastroEntityWindow(open,args),'synthetic-id');
- assert.deepEqual(calls[0],['Synthetic',{id:'synthetic'},{title:'Synthetic',width:700,height:500,uniqueKey:'Cadastros.Synthetic.visualizador'}]);
- assert.deepEqual(calls[0],calls[1]);await Promise.resolve();
+ assert.equal(calls[0][0],'Synthetic');
+ assert.equal(calls[0][1].id,'synthetic');
+ assert.equal(calls[0][1].openTimingKind,'primeira');
+ assert.equal(calls[0][1].openCount,1);
+ assert.equal(calls[1][1].openTimingKind,'reabertura');
+ assert.equal(calls[1][1].openCount,2);
+ assert.deepEqual(calls[0][2],{title:'Synthetic',width:700,height:500,uniqueKey:'Cadastros.Synthetic.visualizador'});
+ assert.deepEqual(calls[1][2],calls[0][2]);await Promise.resolve();
  assert.throws(()=>openCadastroEntityWindow(()=>{throw Error('synthetic');},args),/synthetic/);await Promise.resolve();
  assert.equal(openCadastroEntityWindow(open,args),'synthetic-id');
+ resetCadastroOpenTiming();
 });
 function find(source,predicate){
  const root=ts.createSourceFile('synthetic.jsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX),result=[];

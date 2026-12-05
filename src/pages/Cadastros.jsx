@@ -51,13 +51,14 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : []);
-  const { empresaAtual, grupoAtual, contexto, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, createInContext, isLoading: contextoLoading } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
   const contextoAtivo = Boolean(empresaAtual?.id || grupoAtual?.id);
+  const contextoCarregando = Boolean(contextoLoading);
   const escopoLabel = contexto === "grupo"
     ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
     : empresaAtual
@@ -296,10 +297,16 @@ export default function Cadastros() {
                 <Layers className="w-3 h-3 mr-1" aria-hidden />
                 {escopoLabel}
               </Badge>
-              <span className="text-slate-600" data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}>
-                {cadastroSelecionado
-                  ? "Cadastro aberto em janela flutuante"
-                  : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
+              <span
+                className="text-slate-600"
+                data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}
+                data-contexto-carregando={contextoCarregando ? "true" : "false"}
+              >
+                {contextoCarregando
+                  ? "Sincronizando grupo/empresa…"
+                  : cadastroSelecionado
+                    ? "Cadastro aberto em janela flutuante"
+                    : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
               </span>
             </div>
             <div className="flex items-center gap-2">

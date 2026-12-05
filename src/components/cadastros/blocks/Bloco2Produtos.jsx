@@ -21,7 +21,14 @@ import TabelaPrecoFormCompleto from "@/components/cadastros/TabelaPrecoFormCompl
 import KitProdutoForm from "@/components/cadastros/KitProdutoForm";
 import CatalogoWebForm from "@/components/cadastros/CatalogoWebForm";
 import UnidadeMedidaForm from "@/components/cadastros/UnidadeMedidaForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
@@ -30,13 +37,14 @@ function filterTiles(tiles, searchTerm) {
 
 export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
-  const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
+  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId || empresaId);
+  const contextoCarregando = Boolean(contextoLoading || permissionsLoading);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
@@ -84,6 +92,14 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
   };
 
   const openProdutos = () => {
+    if (contextoCarregando) {
+      toast({
+        title: "Aguardando contexto",
+        description: "Sincronizando grupo/empresa e permissões antes de abrir o cadastro.",
+      });
+      return;
+    }
+
     if (!contextoValido) {
       toast({
         title: "Selecione grupo ou empresa",
@@ -112,6 +128,14 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
   };
 
   const openList = (entidade, titulo, Icon, campos, FormComp) => () => {
+    if (contextoCarregando) {
+      toast({
+        title: "Aguardando contexto",
+        description: "Sincronizando grupo/empresa e permissões antes de abrir o cadastro.",
+      });
+      return;
+    }
+
     if (!contextoValido) {
       toast({
         title: "Selecione grupo ou empresa",
@@ -181,7 +205,12 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
   }, [searchTerm, contextoValido, filteredTiles.length, showProdutoTile]);
 
   const podeVerProduto = canViewEntity("Produto", "Estoque");
-  const produtoBloqueado = !contextoValido || !podeVerProduto;
+  const produtoTileState = resolveCadastroTileState({
+    contextoCarregando,
+    contextoValido,
+    permitido: podeVerProduto,
+  });
+  const produtoBloqueado = produtoTileState !== "liberado";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" data-cadastros-grid="bloco2">
@@ -210,7 +239,10 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         role="button"
         tabIndex={0}
         aria-disabled={produtoBloqueado}
+        aria-label={cadastroTileAriaLabel("Produtos", produtoTileState)}
+        aria-busy={produtoTileState === "carregando"}
         data-cadastros-tile="true"
+        data-tile-state={produtoTileState}
         className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${produtoBloqueado ? "opacity-75" : ""}`}
         onClick={openProdutos}
         onKeyDown={(e) => handleCadastroTileKeyDown(e, openProdutos)}
@@ -232,30 +264,36 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
               data-permission="Cadastros.Produto.visualizar"
               data-action="Cadastros.Produto.abrir"
               data-context-required="group-or-company">
-              Abrir
+              {cadastroTileButtonText(produtoTileState)}
             </Button>
           </div>
         </CardHeader>
         <CardContent className="p-3 text-xs text-slate-500">
-          {!contextoValido
-            ? "Selecione grupo ou empresa para abrir."
-            : !podeVerProduto
-              ? "Sem permissão para visualizar produtos."
-              : "Listagem e edição completa com filtros avançados."}
+          {cadastroTileBodyHint(produtoTileState, {
+            liberadoHint: "Listagem e edição completa com filtros avançados.",
+          })}
         </CardContent>
       </Card>
       )}
 
       {filteredTiles.map(({ k, title, Icon, campos, form: FormComp }) => {
         const permitido = canViewEntity(k);
-        const bloqueado = !contextoValido || !permitido;
+        const tileState = resolveCadastroTileState({
+          contextoCarregando,
+          contextoValido,
+          permitido,
+        });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, title, Icon, campos, FormComp);
         return (
         <Card key={k}
           role="button"
           tabIndex={0}
           aria-disabled={bloqueado}
+          aria-label={cadastroTileAriaLabel(title, tileState)}
+          aria-busy={tileState === "carregando"}
           data-cadastros-tile="true"
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
           onClick={handleOpen}
           onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
@@ -277,16 +315,12 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 data-permission={`Cadastros.${k}.visualizar`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company">
-                Abrir
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {!contextoValido
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar."}
+            {cadastroTileBodyHint(tileState)}
           </CardContent>
         </Card>
         );

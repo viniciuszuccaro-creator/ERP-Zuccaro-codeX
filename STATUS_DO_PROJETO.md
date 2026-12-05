@@ -1,3 +1,7 @@
+## Cadastros Gerais — lazy estados (05/12/2026)
+
+- Branch `cursor/cadastros-lazy-estados-3cfd`: estados distintos nos tiles (carregando ≠ sem permissão ≠ sem contexto), openTiming na abertura e tabela universal com gate pós-clique. Sem alteração em #640/#643/V24/`server/*`. Testes focados 42/42. Próximo: aceite browser HML (CPA↔3Z) e depois Comercial 360. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo precisa confirmar o recebimento e repetir com login a abertura, a busca, a paginação e a edição com releitura em nova sessão. [Recibos](docs/HANDOFF_ATUAL.md).

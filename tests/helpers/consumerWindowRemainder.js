@@ -18,6 +18,15 @@ export const consumerWindowHunks = {
     ['  sortField = undefined,\n  sortDirection = undefined,\n  onSortChange = undefined', '  sortField,\n  sortDirection,\n  onSortChange'],
   ],
   'src/components/cadastros/openCadastroWindow.js': [
+    [' * Mede primeira abertura vs reabertura (openTimingMs) para aceite HML.\n', ''],
+    [
+      "\n/** @type {Map<string, { firstOpenAt: number, lastOpenAt: number, openCount: number }>} */\nconst openTimingByKey = new Map();\n\n/**\n * @param {string} uniqueKey\n * @returns {{ kind: 'primeira'|'reabertura', openTimingMs: number, openCount: number }}\n */\nexport function recordCadastroOpenTiming(uniqueKey) {\n  const now = typeof performance !== 'undefined' && typeof performance.now === 'function'\n    ? performance.now()\n    : Date.now();\n  const prev = openTimingByKey.get(uniqueKey);\n  if (!prev) {\n    openTimingByKey.set(uniqueKey, { firstOpenAt: now, lastOpenAt: now, openCount: 1 });\n    return { kind: 'primeira', openTimingMs: 0, openCount: 1 };\n  }\n  const openTimingMs = Math.max(0, Math.round(now - prev.lastOpenAt));\n  const openCount = prev.openCount + 1;\n  openTimingByKey.set(uniqueKey, {\n    firstOpenAt: prev.firstOpenAt,\n    lastOpenAt: now,\n    openCount,\n  });\n  return { kind: 'reabertura', openTimingMs, openCount };\n}\n\n/** @param {string} [uniqueKey] — se omitido, limpa tudo (testes). */\nexport function resetCadastroOpenTiming(uniqueKey) {\n  if (uniqueKey) openTimingByKey.delete(uniqueKey);\n  else openTimingByKey.clear();\n}\n",
+      '',
+    ],
+    [
+      "  const timing = recordCadastroOpenTiming(uniqueKey);\n  const mergedProps = {\n    ...props,\n    openTimingKind: timing.kind,\n    openTimingMs: timing.openTimingMs,\n    openCount: timing.openCount,\n  };\n  if (pendingOpenKeys.has(uniqueKey)) {\n    return openWindow(component, mergedProps, {\n      title: title || entity || 'Cadastro',\n      width,\n      height,\n      uniqueKey,\n    });\n  }\n  pendingOpenKeys.add(uniqueKey);\n  try {\n    return openWindow(component, mergedProps, {\n      title: title || entity || 'Cadastro',\n      width,\n      height,\n      uniqueKey,\n    });\n  } finally {\n    queueMicrotask(() => {\n      pendingOpenKeys.delete(uniqueKey);\n    });\n  }\n}",
+      "  if (pendingOpenKeys.has(uniqueKey)) {\n    return openWindow(component, props, {\n      title: title || entity || 'Cadastro',\n      width,\n      height,\n      uniqueKey,\n    });\n  }\n  pendingOpenKeys.add(uniqueKey);\n  try {\n    return openWindow(component, props, {\n      title: title || entity || 'Cadastro',\n      width,\n      height,\n      uniqueKey,\n    });\n  } finally {\n    queueMicrotask(() => {\n      pendingOpenKeys.delete(uniqueKey);\n    });\n  }\n}",
+    ],
     ["}) {\n  if (component == null) throw new TypeError('Componente de cadastro obrigatorio.');", '} = {}) {'],
   ],
   'src/components/lib/exportacaoPDF.jsx': [
