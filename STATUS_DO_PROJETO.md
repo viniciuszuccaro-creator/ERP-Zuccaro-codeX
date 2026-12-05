@@ -1,3 +1,7 @@
+## Comercial — 13 contratos HTTP aprovados (05/12/2026)
+
+- SHA `77403099`, VM do HD: 13/13 em Orçamento/Produto–Empresa, incluindo escopo, RBAC e rollback de auditoria. Aceite do tar com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Comercial — R41 aprovado no SHA 77403099 (05/12/2026)
 
 - Teste oficial com PostgreSQL sintético no HD: 2/2, zero ignorados. Não substitui POST com login no pacote candidato nem valida a policy candidata via HTTP. [Recibo](docs/HANDOFF_ATUAL.md).

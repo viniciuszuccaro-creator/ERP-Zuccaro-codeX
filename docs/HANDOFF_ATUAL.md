@@ -1,3 +1,8 @@
+## Comercial — contratos HTTP aprovados no código 77403099 (05/12/2026)
+
+- HD Externo, base `a44bfbf6`: checkout limpo `77403099` na VM do HD. Testes focados `runtime08c-orcamento-http`, `runtime08c-orcamento-security` e `produto-empresa-http`: 13/13, zero falhas ou ignorados, 71 s. Log privado SHA-256 `ade7c2f81a4720336bcc458fd1102809e385d7ba982b741f095c4074881cc0db`.
+- Cobre POST/GET/PATCH/cancelamento de Orçamento, escopo, RBAC fail-closed, troca de Empresa e rollback por falha de auditoria. Testes de contrato em loopback com fixtures; não é login no navegador, pacote montado ou aceite HTTP da policy candidata com papel da HML. Próximo: receber o tar exato e executar o POST com perfil autenticado no clone. Sem publicação ou escrita na HML.
+
 ## Comercial — R41 aprovado no código exato de Vendas (05/12/2026)
 
 - HD Externo, base `428d6392`: checkout limpo `77403099` na VM do HD, Node 24 e PostgreSQL 16 sintético, somente loopback, banco `erp_crm_test_r41`. Arquivo oficial `runtime41-produto-empresa-postgres-e2e.test.ts`: 2/2, zero falhas e zero ignorados; Produto de Grupo → Empresa → Orçamento → Pedido, autorização, concorrência, snapshot e RLS. Tempo total do relatório Node 144 s. O filtro do wrapper esperava TAP e retornou 1 apesar dos dois testes aprovados no log; conferência direta confirmou resultado e encerramento do PostgreSQL.
