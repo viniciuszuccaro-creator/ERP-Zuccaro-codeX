@@ -189,10 +189,10 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
         </select>
         {accounts.isError&&<p role="alert">Nao foi possivel consultar as contas bancarias.</p>}
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" title="Contas anteriores" disabled={pending||pinned||accountOffset===0}
+          <Button variant="outline" size="icon" title="Contas anteriores" aria-label="Contas anteriores" disabled={pending||pinned||accountOffset===0}
             onClick={()=>moveAccounts(Math.max(0,accountOffset-20))}><ArrowLeft size={16}/></Button>
           <span>{accounts.data?`${accounts.data.total} contas`:accounts.isFetching?'Carregando...':'Contas'}</span>
-          <Button variant="outline" size="icon" title="Proximas contas"
+          <Button variant="outline" size="icon" title="Proximas contas" aria-label="Proximas contas"
             disabled={pending||pinned||!accounts.data||accountOffset+20>=accounts.data.total}
             onClick={()=>moveAccounts(accountOffset+20)}><ArrowRight size={16}/></Button>
         </div>
@@ -218,10 +218,10 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
               <td className="p-2">{row.postedRaw}</td><td className="p-2 text-right">{row.amountRaw}</td></tr>)}
           </tbody></table></div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" title="Transacoes anteriores" disabled={pending||pinned||offset===0}
+            <Button variant="outline" size="icon" title="Transacoes anteriores" aria-label="Transacoes anteriores" disabled={pending||pinned||offset===0}
               onClick={()=>load(false,Math.max(0,offset-50))}><ArrowLeft size={16}/></Button>
             <span>{offset+1}-{offset+page.data.length} / {page.total}</span>
-            <Button variant="outline" size="icon" title="Proximas transacoes" disabled={pending||pinned||offset+50>=page.total}
+            <Button variant="outline" size="icon" title="Proximas transacoes" aria-label="Proximas transacoes" disabled={pending||pinned||offset+50>=page.total}
               onClick={()=>load(false,offset+50)}><ArrowRight size={16}/></Button>
           </div>
         </>}
@@ -238,10 +238,10 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
           </select>
           {movements.isError&&<p role="alert">Nao foi possivel consultar movimentos financeiros.</p>}
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" title="Movimentos anteriores" disabled={pending||pinned||movementOffset===0}
+            <Button variant="outline" size="icon" title="Movimentos anteriores" aria-label="Movimentos anteriores" disabled={pending||pinned||movementOffset===0}
               onClick={()=>{setMovementOffset(Math.max(0,movementOffset-20));setMovementId('');}}><ArrowLeft size={16}/></Button>
             <span>{movements.data?`${movements.data.total} movimentos`:'Movimentos'}</span>
-            <Button variant="outline" size="icon" title="Proximos movimentos" disabled={pending||pinned||!movements.data||movementOffset+20>=movements.data.total}
+            <Button variant="outline" size="icon" title="Proximos movimentos" aria-label="Proximos movimentos" disabled={pending||pinned||!movements.data||movementOffset+20>=movements.data.total}
               onClick={()=>{setMovementOffset(movementOffset+20);setMovementId('');}}><ArrowRight size={16}/></Button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -268,8 +268,8 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
             <p className="break-all">{row.operationId} | {row.active?'Ativo':'Desfeito'} | {row.movementId}</p>
             <Button variant="outline" disabled={pending||(uncertain.current&&command.current?.operationId!==row.operationId)} onClick={()=>recoverLink(row.operationId)}>Abrir vinculo</Button>
           </div>)}
-          <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Vinculos anteriores" disabled={pending||linkOffset===0} onClick={()=>setLinkOffset(Math.max(0,linkOffset-20))}><ArrowLeft size={16}/></Button>
-            <span>{links.data?`${links.data.total} vinculos`:'Vinculos'}</span><Button size="icon" variant="outline" title="Proximos vinculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
+          <div className="flex items-center gap-2"><Button size="icon" variant="outline" title="Vinculos anteriores" aria-label="Vinculos anteriores" disabled={pending||linkOffset===0} onClick={()=>setLinkOffset(Math.max(0,linkOffset-20))}><ArrowLeft size={16}/></Button>
+            <span>{links.data?`${links.data.total} vinculos`:'Vinculos'}</span><Button size="icon" variant="outline" title="Proximos vinculos" aria-label="Proximos vinculos" disabled={pending||!links.data||linkOffset+20>=links.data.total} onClick={()=>setLinkOffset(linkOffset+20)}><ArrowRight size={16}/></Button></div>
           {linkReceipt?.active&&!page&&<Button disabled={pending||!canReverseLink} onClick={()=>{if(window.confirm('Desfazer somente o vinculo recuperado?'))reconcileSource(true);}}>Desfazer vinculo recuperado</Button>}
         </section>}
       </div>

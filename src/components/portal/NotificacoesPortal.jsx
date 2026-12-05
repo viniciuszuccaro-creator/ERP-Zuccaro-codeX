@@ -81,10 +81,16 @@ export default function NotificacoesPortal() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="w-5 h-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={notificacoes.length > 0 ? `Notificações do portal, ${notificacoes.length} não lidas` : 'Notificações do portal'}
+          data-action="portal-notificacoes-abrir"
+        >
+          <Bell className="w-5 h-5" aria-hidden />
           {notificacoes.length > 0 && (
-            <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center bg-red-600 text-white text-xs">
+            <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center bg-red-600 text-white text-xs" aria-hidden>
               {notificacoes.length}
             </Badge>
           )}
@@ -116,8 +122,8 @@ export default function NotificacoesPortal() {
               </div>
             ))
           ) : (
-            <div className="p-12 text-center text-slate-500">
-              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30" />
+            <div className="p-12 text-center text-slate-500" role="status">
+              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden />
               <p className="text-sm">Nenhuma notificação</p>
             </div>
           )}

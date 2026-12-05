@@ -153,8 +153,8 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
               <Zap className="w-5 h-5 text-green-600" />
               Simular Pagamento (Webhook Gateway)
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar simulação de pagamento">
+              <X className="w-4 h-4" aria-hidden />
             </Button>
           </div>
         </CardHeader>

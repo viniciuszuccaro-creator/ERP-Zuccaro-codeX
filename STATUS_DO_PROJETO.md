@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 45 PR #601: Agenda, Hub, Aprovação Descontos, Kanban, Portal, Financeiro
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Agenda / Hub:** navegação período; filtros canal/prioridade; anexar/enviar/respostas rápidas.
+- **Comercial / Produção / Fiscal:** Aprovação Descontos filtros tipados; Kanban empresa; editar conta no plano.
+- **Portal / Financeiro / UI:** Notificações Portal; fechar cobrança/simulação/conciliação; Extrato import nav; PaginationControls ícones.
+- **Provas:** `tests/agenda-hub-aprovacao-kanban-a11y-r45.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 44 PR #601: EmptyState, Notificações, Dashboard Corporativo, CEP
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

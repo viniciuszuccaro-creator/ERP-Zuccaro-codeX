@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 45 (Agenda, Hub, Aprovação, Kanban, Portal)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Agenda nav; Hub filtros/composer; Aprovação Descontos; Kanban empresa; Plano Contas edit; Portal sino; modais financeiro; Extrato; paginação.
+- **Roteiro HML curto:** Agenda ←/→; Hub canal/prioridade/anexo; Aprovação Descontos filtros; Kanban empresa; Portal notificações.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 44 (EmptyState, Notificações, Dashboard, CEP)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

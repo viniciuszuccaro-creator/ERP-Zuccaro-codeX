@@ -118,7 +118,7 @@ export default function PaginationControls({
             title="Primeira página"
             aria-label="Primeira página"
           >
-            <ChevronsLeft className="h-4 w-4" />
+            <ChevronsLeft className="h-4 w-4" aria-hidden />
           </Button>
           <Button
             variant="outline"
@@ -129,7 +129,7 @@ export default function PaginationControls({
             title="Página anterior"
             aria-label="Página anterior"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden />
           </Button>
           
           <div className="flex items-center gap-2 px-3 tabular-nums">
@@ -148,7 +148,7 @@ export default function PaginationControls({
             title="Próxima página"
             aria-label="Próxima página"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
           <Button
             variant="outline"
@@ -159,7 +159,7 @@ export default function PaginationControls({
             title="Última página"
             aria-label="Última página"
           >
-            <ChevronsRight className="h-4 w-4" />
+            <ChevronsRight className="h-4 w-4" aria-hidden />
           </Button>
         </div>
       </div>

@@ -254,8 +254,8 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <CreditCard className="w-5 h-5 text-sky-600" />
               Gerar Cobranca
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose} title="Fechar">
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={onClose} title="Fechar" aria-label="Fechar geração de cobrança">
+              <X className="w-4 h-4" aria-hidden />
             </Button>
           </div>
         </CardHeader>

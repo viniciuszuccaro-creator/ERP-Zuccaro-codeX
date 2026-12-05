@@ -932,14 +932,14 @@ function Agenda() {
           <div className="flex flex-col sm:flex-row justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={navegarAnterior}>
-                  <ChevronLeft className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={navegarAnterior} aria-label="Período anterior da agenda">
+                  <ChevronLeft className="w-4 h-4" aria-hidden />
                 </Button>
-                <Button variant="outline" onClick={irParaHoje}>
+                <Button variant="outline" onClick={irParaHoje} aria-label="Ir para hoje na agenda">
                   Hoje
                 </Button>
-                <Button variant="outline" size="icon" onClick={navegarProximo}>
-                  <ChevronRight className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={navegarProximo} aria-label="Próximo período da agenda">
+                  <ChevronRight className="w-4 h-4" aria-hidden />
                 </Button>
               </div>
               <h2 className="text-xl font-semibold">{getTituloCalendario()}</h2>

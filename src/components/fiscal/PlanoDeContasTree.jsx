@@ -76,8 +76,8 @@ export default function PlanoDeContasTree({ empresaId }) {
             </Badge>
           )}
 
-          <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Edit className="w-3 h-3" />
+          <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar conta ${conta.codigo_conta || conta.descricao_conta || ''}`.trim()}>
+            <Edit className="w-3 h-3" aria-hidden />
           </Button>
         </div>
 

@@ -261,17 +261,27 @@ export default function AprovacaoDescontos({ windowMode = false, empresaId = nul
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Vendedor</Label>
-              <Input 
-                placeholder="Filtrar por vendedor"
+              <Label htmlFor="aprovacao-descontos-vendedor">Vendedor</Label>
+              <Input
+                id="aprovacao-descontos-vendedor"
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Filtrar aprovação de descontos por vendedor"
+                placeholder="Filtrar por vendedor…"
                 value={filtros.vendedor}
                 onChange={(e) => setFiltros({...filtros, vendedor: e.target.value})}
               />
             </div>
             <div>
-              <Label>Cliente</Label>
-              <Input 
-                placeholder="Filtrar por cliente"
+              <Label htmlFor="aprovacao-descontos-cliente">Cliente</Label>
+              <Input
+                id="aprovacao-descontos-cliente"
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Filtrar aprovação de descontos por cliente"
+                placeholder="Filtrar por cliente…"
                 value={filtros.cliente}
                 onChange={(e) => setFiltros({...filtros, cliente: e.target.value})}
               />
@@ -384,18 +394,23 @@ export default function AprovacaoDescontos({ windowMode = false, empresaId = nul
             </div>
 
             <div>
-              <Label>Desconto Ajustado (%) - Opcional para aprovação parcial</Label>
-              <Input 
+              <Label htmlFor="aprovacao-descontos-ajustado">Desconto Ajustado (%) - Opcional para aprovação parcial</Label>
+              <Input
+                id="aprovacao-descontos-ajustado"
                 type="number"
-                placeholder="Ex: 5"
+                inputMode="decimal"
+                aria-label="Desconto ajustado percentual"
+                placeholder="Ex.: 5…"
                 value={decisao.desconto_ajustado_percentual}
                 onChange={(e) => setDecisao({...decisao, desconto_ajustado_percentual: parseFloat(e.target.value) || 0})}
               />
             </div>
 
             <div>
-              <Label>Comentários *</Label>
-              <Textarea 
+              <Label htmlFor="aprovacao-descontos-comentarios">Comentários *</Label>
+              <Textarea
+                id="aprovacao-descontos-comentarios"
+                aria-label="Comentários da decisão de desconto"
                 placeholder="Explique sua decisão…"
                 value={decisao.comentarios}
                 onChange={(e) => setDecisao({...decisao, comentarios: e.target.value})}

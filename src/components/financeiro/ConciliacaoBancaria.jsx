@@ -306,8 +306,8 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                   <Link2 className="w-5 h-5 text-blue-600" />
                   Conciliação Manual
                 </CardTitle>
-                <Button variant="ghost" size="icon" onClick={() => setMovimentoParaConciliar(null)}>
-                  <X className="w-4 h-4" />
+                <Button variant="ghost" size="icon" onClick={() => setMovimentoParaConciliar(null)} aria-label="Fechar conciliação manual">
+                  <X className="w-4 h-4" aria-hidden />
                 </Button>
               </div>
             </CardHeader>

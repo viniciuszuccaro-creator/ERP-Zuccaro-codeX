@@ -737,6 +737,7 @@ export default function HubAtendimento() {
                 value={filtroCanal}
                 onChange={(e) => setFiltroCanal(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar canal do atendimento"
               >
                 <option value="Todos">Todos Canais</option>
                 <option value="WhatsApp">WhatsApp</option>
@@ -753,12 +754,13 @@ export default function HubAtendimento() {
                 value={filtroPrioridade}
                 onChange={(e) => setFiltroPrioridade(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar prioridade do atendimento"
               >
                 <option value="Todas">Todas Prioridades</option>
-                <option value="Urgente">🔴 Urgente</option>
-                <option value="Alta">🟠 Alta</option>
-                <option value="Normal">🟢 Normal</option>
-                <option value="Baixa">⚪ Baixa</option>
+                <option value="Urgente">Urgente</option>
+                <option value="Alta">Alta</option>
+                <option value="Normal">Normal</option>
+                <option value="Baixa">Baixa</option>
               </select>
 
               <Button
@@ -1014,8 +1016,10 @@ export default function HubAtendimento() {
                       <Paperclip className="w-4 h-4 text-blue-600" />
                       <span className="flex-1 truncate">{arquivoAnexo.name}</span>
                       <button
+                        type="button"
                         onClick={() => setArquivoAnexo(null)}
                         className="text-red-600 hover:text-red-700"
+                        aria-label="Remover anexo"
                       >
                         ×
                       </button>
@@ -1053,12 +1057,13 @@ export default function HubAtendimento() {
                       onClick={() => fileInputRef.current?.click()}
                       disabled={!podeUsarAnexos || atendimentoBloqueado}
                       title="Anexar arquivo"
+                      aria-label="Anexar arquivo"
                       data-action="HubAtendimento.anexarArquivo"
                       data-permission="CRM.Atendimento.anexar"
                       data-context-required="group-or-company"
                       data-sensitive="true"
                     >
-                      <Paperclip className="w-4 h-4" />
+                      <Paperclip className="w-4 h-4" aria-hidden />
                     </Button>
                     
                     <Input
@@ -1091,8 +1096,9 @@ export default function HubAtendimento() {
                         setPainelLateralConteudo('respostas');
                       }}
                       title="Respostas Rápidas"
+                      aria-label="Abrir respostas rápidas"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <MessageCircle className="w-4 h-4" aria-hidden />
                     </Button>
                     
                     <Button
@@ -1108,8 +1114,9 @@ export default function HubAtendimento() {
                       data-permission="CRM.Atendimento.editar"
                       data-context-required="group-or-company"
                       data-sensitive="true"
+                      aria-label="Enviar mensagem"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4" aria-hidden />
                     </Button>
                   </div>
                 </div>
@@ -1118,8 +1125,8 @@ export default function HubAtendimento() {
               </>
             ) : (
               <CardContent className="flex-1 flex items-center justify-center text-slate-400">
-                <div className="text-center">
-                  <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                <div className="text-center" role="status">
+                  <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-30" aria-hidden />
                   <p>Selecione uma conversa para iniciar o atendimento</p>
                 </div>
               </CardContent>

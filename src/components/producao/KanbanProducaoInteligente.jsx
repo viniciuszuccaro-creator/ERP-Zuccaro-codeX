@@ -214,6 +214,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
               value={filtroEmpresa}
               onChange={(e) => setFiltroEmpresa(e.target.value)}
               className="px-3 py-2 border rounded-lg"
+              aria-label="Filtrar kanban de produção por empresa"
               data-permission="Produção.Kanban.visualizar"
               data-action="filtrar-kanban-por-empresa"
               data-context-required="true"
