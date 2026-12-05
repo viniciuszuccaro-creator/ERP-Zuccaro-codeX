@@ -1,3 +1,7 @@
+## Pacote HML — detecção de mudanças no push inteiro (05/12/2026)
+
+- Nuvem, [PR #644](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/644), `472942bd`: a detecção olhava apenas o pai do HEAD e podia pular o pacote quando um push de runtime terminava com documentação. A candidata usa o SHA anterior ao push e mantém a conferência do checkout exato. 4/4 provas locais para push misto, só documentação, solicitação explícita e criação de branch. Próximo da Nuvem: conferir CI da PR e integrar pelo fluxo vigente. Nenhum pacote ou instalação decorrente desta PR.
+
 ## Comercial 360 — jornada sintética até quitação (05/12/2026)
 
 - Nuvem, checkout `acb0e13b`: caso focado de [composição persistida](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/acb0e13b/server/tests/comercial-expedicao-composicao.test.ts) passou 1/1 em PostgreSQL 16 descartável, loopback e papel restrito. Cliente, orçamento, pedido, expedição com entrega parcial, faturamento de teste e baixa parcial/final. Faturamento reexecutado sem duplicidade, falha de auditoria reverteu a operação e o outro contexto de Empresa foi recusado. Reenvio da baixa retornou replay e a releitura HTTP mostrou saldo `0.00` por parcela. O contêiner foi encerrado.
