@@ -3,6 +3,11 @@
 - HD Externo, HML na última revisão registrada `1936c057` (SHA não revalidado pelo navegador): sessão real autenticada. Em Grupo CPA, CPA e 3Z, o seletor confirmou o contexto esperado. Em cada contexto, Cadastros Gerais → Pessoas & Parceiros deixou Clientes desabilitado com “Selecione grupo ou empresa para abrir”. A troca de contexto no cabeçalho funcionou; a grade não abriu.
 - A prova não contradiz a reativação conciliada de 1.500 registros nem demonstra falta de dados. Busca, paginação e visibilidade na grade não foram verificadas. Nenhum dado, permissão ou armazenamento foi alterado. Próximo, Nuvem: reproduzir no clone e comparar o contexto do seletor com o contexto e a permissão efetiva usados pelo cartão. HD Externo: repetir nos três contextos quando houver candidata apta.
 
+## Legado — saldo do recorte de seis variantes conciliado por recibo (05/12/2026)
+
+- HD Externo, base `0e1ce423`: os recibos abaixo substituem o saldo antigo de 17.769.431.040 bytes brutos para este recorte. EXETPS: 177.604.013 bytes transportados; EMP01: 547.128.940; Auditoria: 336.888.817; EMP03: 12.068.011 em diferencial. Total histórico transportado HD → VPS: 1.073.689.781 bytes. Zero objetos sem cobertura verificada dentre os seis deste recorte; não é nova leitura integral do acervo.
+- A EMP03 exata foi conferida por reconstrução em fluxo, não materializada nem aberta na VPS. Preserve o par-base, o manifesto e os blocos do diferencial. Próximo, HD Externo: leitor compatível isolado para a cópia de trabalho do HD ou export nativo do SCI por Empresa e corte. Nenhum envio novo, remoção, escrita ou publicação nesta conferência.
+
 ## Vendas e Expedição — integridade dos pacotes exclusivos de clone (05/12/2026)
 
 - Nuvem, base `9bfd958f`: conferiu o inventário, o tamanho e o SHA-256 de cada arquivo regular listado no manifesto dos tars de Vendas `77403099` (2.240 arquivos) e Expedição `56bd6690` (2.241 arquivos). Ambos registram `UNPUBLISHED_VALIDATION`; os manifestos indicam ausência de banco e segredos e execução de migrações desativada no empacotamento.

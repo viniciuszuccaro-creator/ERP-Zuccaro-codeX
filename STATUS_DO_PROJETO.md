@@ -1,6 +1,7 @@
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A troca autenticada Grupo CPA → CPA → 3Z funcionou no seletor, mas o cartão de Clientes ficou desabilitado nos três contextos. Os 1.500 reativados não foram reprocessados. Próximo: reproduzir a divergência de contexto no clone sem alterar permissões. [Recibo](docs/HANDOFF_ATUAL.md).
+- Legado: os seis objetos do recorte têm cobertura verificada na VPS pelos recibos; a EMP03 está representada por diferencial e não foi aberta ali. Nenhum reenvio necessário para esse recorte. [Recibos e próximo passo](docs/HANDOFF_ATUAL.md).
 
 ## Comercial — orçamento direto validado no PostgreSQL (05/12/2026)
 
