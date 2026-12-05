@@ -43,8 +43,8 @@ export default function ArmadoPadraoItems({ itens, onConsolidar, onGerarRevenda,
                   <TableCell className="font-semibold">{peca.peso_total_kg?.toFixed(2)} kg</TableCell>
                   <TableCell className="font-semibold text-green-600">R$ {peca.preco_venda_total?.toFixed(2)}</TableCell>
                   <TableCell className="text-center"><div className="flex items-center justify-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => onEditar(index)} className="text-blue-600 hover:bg-blue-50" title="Editar Peça"><Pencil className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => onRemover(index)} className="text-red-600 hover:bg-red-50" title="Remover Peça"><Trash2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => onEditar(index)} className="text-blue-600 hover:bg-blue-50" title="Editar Peça" aria-label="Editar Peça"><Pencil className="w-4 h-4"  aria-hidden /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => onRemover(index)} className="text-red-600 hover:bg-red-50" title="Remover Peça" aria-label="Remover Peça"><Trash2 className="w-4 h-4"  aria-hidden /></Button>
                   </div></TableCell>
                 </TableRow>
               ))}</TableBody>

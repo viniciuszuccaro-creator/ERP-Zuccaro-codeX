@@ -148,8 +148,8 @@ export default function BaseConhecimento() {
                     setEditando(item);
                     setForm(item);
                     setDialogAberto(true);
-                  }}>
-                    <Edit2 className="w-4 h-4" />
+                  }} aria-label="Editar">
+                    <Edit2 className="w-4 h-4"  aria-hidden />
                   </Button>
                 </div>
               </div>

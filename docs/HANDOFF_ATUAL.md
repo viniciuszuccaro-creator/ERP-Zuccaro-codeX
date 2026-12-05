@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 47 (ícones restantes + selects)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** cobertura dos `size="icon"` restantes; selects Contas/Roteirização/Rentabilidade.
+- **Roteiro HML curto:** fechar detalhes cliente/fornecedor; ponto aprovar/rejeitar; contas pageSize; rota motorista/veículo.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 46 (listagens, OP, Chatbot, Assinatura)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

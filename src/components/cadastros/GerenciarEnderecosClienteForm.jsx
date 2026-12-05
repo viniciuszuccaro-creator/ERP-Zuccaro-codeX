@@ -398,8 +398,8 @@ export default function GerenciarEnderecosClienteForm({
                     disabled={bloqueado || !podeEditar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.editar"
                     data-action="Cadastros.Cliente.endereco.editar"
-                  >
-                    <Edit className="w-4 h-4 text-blue-600" />
+                   aria-label="Editar">
+                    <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -408,8 +408,8 @@ export default function GerenciarEnderecosClienteForm({
                     disabled={bloqueado || !podeInativar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.inativar"
                     data-action="Cadastros.Cliente.endereco.excluir"
-                  >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                   </Button>
                 </div>
               </div>

@@ -70,8 +70,8 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             <h2 className="text-xl font-bold text-slate-900">
               {tipo === 'cliente' ? 'Histórico Completo do Cliente' : 'Detalhes'}
             </h2>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar detalhes do cadastro">
+              <X className="w-5 h-5" aria-hidden />
             </Button>
           </div>
         )}

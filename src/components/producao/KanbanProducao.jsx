@@ -196,8 +196,8 @@ export default function KanbanProducao({ onViewOP }) {
                                           onViewOP?.(op);
                                         }}
                                         className="h-6 w-6"
-                                      >
-                                        <Eye className="w-3 h-3" />
+                                       aria-label="Visualizar">
+                                        <Eye className="w-3 h-3"  aria-hidden />
                                       </Button>
                                     </div>
 

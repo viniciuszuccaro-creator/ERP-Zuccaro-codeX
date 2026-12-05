@@ -419,7 +419,7 @@ export default function CotacoesTab({ windowMode = false }) {
                       </div>
                       <div className="col-span-1 flex items-center justify-center">
                         {formCotacao.itens.length > 1 && (
-                          <Button
+                          <ButtonButton
                             type="button"
                             variant="ghost"
                             size="icon"
@@ -428,7 +428,7 @@ export default function CotacoesTab({ windowMode = false }) {
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.removerItem"
                             data-context-required="group-and-company"
-                          >
+                           aria-label="Remover item da cotação">
                             ×
                           </Button>
                         )}

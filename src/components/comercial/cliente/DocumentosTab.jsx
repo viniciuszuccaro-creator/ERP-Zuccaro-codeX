@@ -59,11 +59,11 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
                   {doc.data_validade && <p className="text-xs text-slate-500 mt-1">⚠️ Alerta 30 dias antes</p>}
                 </div>
                 <div className="flex gap-1 justify-end">
-                  <Button type="button" variant="ghost" size="icon">
-                    <Download className="w-4 h-4" />
+                  <Button type="button" variant="ghost" size="icon" aria-label="Baixar">
+                    <Download className="w-4 h-4"  aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => removerDocumento(index)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removerDocumento(index)} aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                   </Button>
                 </div>
               </div>

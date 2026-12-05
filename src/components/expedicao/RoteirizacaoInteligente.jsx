@@ -245,10 +245,11 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               value={motoristaSelecionado}
               onChange={(e) => setMotoristaSelecionado(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"
+              aria-label="Selecionar motorista da rota"
               data-permission="Expedicao.Rotas.criar"
               data-context-required="true"
             >
-              <option value="">Selecione...</option>
+              <option value="">Selecione…</option>
               {motoristas.map((m) => (
                 <option key={m.id} value={m.id}>{m.nome_completo || m.nome || m.full_name || m.id}</option>
               ))}
@@ -260,10 +261,11 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               value={veiculoSelecionado}
               onChange={(e) => setVeiculoSelecionado(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"
+              aria-label="Selecionar veículo da rota"
               data-permission="Expedicao.Rotas.criar"
               data-context-required="true"
             >
-              <option value="">Selecione...</option>
+              <option value="">Selecione…</option>
               {veiculos.map((v) => (
                 <option key={v.id} value={v.id}>{v.placa || v.descricao || v.modelo || v.id}</option>
               ))}

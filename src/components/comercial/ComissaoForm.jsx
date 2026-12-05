@@ -148,8 +148,8 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
                   variant="outline"
                   size="icon"
                   title="Calcular"
-                >
-                  <Calculator className="w-4 h-4" />
+                 aria-label="Calcular">
+                  <Calculator className="w-4 h-4"  aria-hidden />
                 </Button>
               </div>
             </div>

@@ -235,8 +235,8 @@ export default function ClientesTabOptimized({ onEdit, onCreate }) {
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-7 w-7">
-                              <MoreVertical className="w-4 h-4" />
+                            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Mais opções">
+                              <MoreVertical className="w-4 h-4"  aria-hidden />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">

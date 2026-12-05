@@ -211,8 +211,8 @@ export default function DetalhesColaborador({ colaborador, onClose, windowMode =
               </div>
             </div>
             {!windowMode && (
-              <Button variant="ghost" size="icon" onClick={onClose}>
-                <X className="w-5 h-5" />
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar detalhes do colaborador">
+                <X className="w-5 h-5" aria-hidden />
               </Button>
             )}
           </div>

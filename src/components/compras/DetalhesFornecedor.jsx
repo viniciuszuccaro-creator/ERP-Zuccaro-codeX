@@ -209,12 +209,12 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onClose}
+                onClick={onClose} aria-label="Fechar detalhes do fornecedor"
                 data-permission="Compras.Fornecedores.visualizar"
                 data-action="Compras.Fornecedores.fecharDetalhes"
                 data-context-required="group-and-company"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden />
               </Button>
             )}
           </div>

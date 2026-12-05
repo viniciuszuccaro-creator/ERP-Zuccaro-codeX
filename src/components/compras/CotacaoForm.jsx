@@ -289,8 +289,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                       data-permission="Compras.Cotacao.criar"
                       data-action="Compras.CotacaoForm.removerItem"
                       data-context-required="group-and-company"
-                    >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                     aria-label="Excluir">
+                      <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                     </Button>
                   )}
                 </div>

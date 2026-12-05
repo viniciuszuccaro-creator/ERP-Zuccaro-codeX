@@ -318,8 +318,8 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
                       data-permission="Estoque.Recebimento.visualizar"
                       data-action="Estoque.Recebimento.visualizarDetalhes"
                       data-context-required="group-or-company"
-                    >
-                      <Eye className="w-4 h-4" />
+                     aria-label="Visualizar">
+                      <Eye className="w-4 h-4"  aria-hidden />
                     </Button>
                   </TableCell>
                 </TableRow>

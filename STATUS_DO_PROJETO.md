@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 47 PR #601: ícones restantes e selects operacionais
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Ícones:** restante de `size="icon"` sem aria-label coberto (exceto sidebar shadcn); fechar detalhes; upload; ponto RH; remover item.
+- **Selects:** Contas Pagar/Receber pageSize; Roteirização motorista/veículo; RentabilidadeProduto.
+- **Provas:** `tests/icones-selects-a11y-r47.test.js` PASS (inclui varredura de ícones).
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 46 PR #601: ações de listagem, OP, Chatbot, Assinatura
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

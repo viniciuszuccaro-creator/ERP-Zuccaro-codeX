@@ -396,8 +396,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                       data-action="Compras.OrdemCompra.removerItem"
                       data-context-required="group-or-company"
                       data-sensitive="true"
-                    >
-                      <Trash2 className="w-4 h-4" />
+                     aria-label="Excluir">
+                      <Trash2 className="w-4 h-4"  aria-hidden />
                     </Button>
                   </TableCell>
                 </TableRow>

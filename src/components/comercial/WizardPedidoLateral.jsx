@@ -123,8 +123,8 @@ export default function WizardPedidoLateral({
               <SheetTitle className="text-2xl">
                 {pedido ? 'Editar Pedido' : 'Novo Pedido'}
               </SheetTitle>
-              <Button variant="ghost" size="icon" onClick={onClose}>
-                <X className="w-5 h-5" />
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar wizard do pedido">
+                <X className="w-5 h-5" aria-hidden />
               </Button>
             </div>
           </SheetHeader>

@@ -168,6 +168,7 @@ export default function RentabilidadeProduto({ empresaId }) {
             value={periodo}
             onChange={(e) => setPeriodo(parseInt(e.target.value))}
             className="border rounded-lg px-3 py-2"
+            aria-label="Período da rentabilidade por produto"
           >
             <option value={3}>3 meses</option>
             <option value={6}>6 meses</option>
@@ -178,6 +179,7 @@ export default function RentabilidadeProduto({ empresaId }) {
             value={ordenacao}
             onChange={(e) => setOrdenacao(e.target.value)}
             className="border rounded-lg px-3 py-2"
+            aria-label="Ordenação da rentabilidade por produto"
           >
             <option value="margem_valor">Margem (R$)</option>
             <option value="margem_percentual">Margem (%)</option>

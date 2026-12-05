@@ -372,8 +372,8 @@ export default function ERPDataTable({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-sm">
-                                    <MoreVertical className="w-4 h-4" />
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-sm" aria-label="Mais opções">
+                                    <MoreVertical className="w-4 h-4"  aria-hidden />
                                   </Button>
                                 </DropdownMenuTrigger>
                               </TooltipTrigger>

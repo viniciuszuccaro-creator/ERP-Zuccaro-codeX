@@ -68,8 +68,8 @@ export default function IconeAcessoCliente({ cliente, variant = "default" }) {
           { title: `Cliente: ${cliente.nome || cliente.razao_social}`, width: 1200, height: 700 }
         )}
         title="Ver detalhes do cliente"
-      >
-        <Eye className="w-4 h-4" />
+       aria-label="Ver detalhes do cliente">
+        <Eye className="w-4 h-4"  aria-hidden />
       </Button>
 
     </>

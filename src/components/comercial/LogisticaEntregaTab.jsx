@@ -180,8 +180,8 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
                 className="flex-1"
               />
               {formData?.endereco_entrega_principal?.mapa_url && (
-                <Button variant="outline" size="icon" onClick={() => window.open(formData.endereco_entrega_principal.mapa_url, "_blank", "noopener,noreferrer")}>
-                  <MapPin className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={() => window.open(formData.endereco_entrega_principal.mapa_url, "_blank", "noopener,noreferrer")} aria-label="Localização">
+                  <MapPin className="w-4 h-4"  aria-hidden />
                 </Button>
               )}
             </div>

@@ -555,8 +555,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
                       <td className="p-2 text-right">{pos.peso_unitario.toFixed(2)} kg</td>
                       <td className="p-2 text-right font-bold text-green-600">{pos.peso_total.toFixed(2)} kg</td>
                       <td className="p-2 text-center">
-                        <Button size="icon" variant="ghost" onClick={() => removerPosicao(index)}>
-                          <Trash2 className="w-4 h-4 text-red-500" />
+                        <Button size="icon" variant="ghost" onClick={() => removerPosicao(index)} aria-label="Excluir">
+                          <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                         </Button>
                       </td>
                     </tr>

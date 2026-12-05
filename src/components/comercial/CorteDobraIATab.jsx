@@ -510,8 +510,8 @@ Retorne APENAS posições claramente identificadas.`,
                               removerPosicao(index);
                             }}
                             className="text-red-600"
-                          >
-                            <Trash2 className="w-4 h-4" />
+                           aria-label="Excluir">
+                            <Trash2 className="w-4 h-4"  aria-hidden />
                           </Button>
                         </TableCell>
                       </TableRow>

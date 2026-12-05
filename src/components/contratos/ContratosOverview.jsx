@@ -114,7 +114,7 @@ function Kpi({ label, value, detail, icon: Icon, color, compact = false }) {
 
 /** @param {{title: string, onClick: () => void, icon: React.ComponentType<{className?: string}>, className?: string, disabled?: boolean}} props */
 function Action({ title, onClick, icon: Icon, className = '', disabled = false }) {
-  return <Button variant="ghost" size="icon" onClick={onClick} title={title} className={className} disabled={disabled}><Icon className="h-4 w-4" /></Button>;
+  return <Button variant="ghost" size="icon" onClick={onClick} title={title} className={className} disabled={disabled} aria-label={title}><Icon className="h-4 w-4"  aria-hidden /></Button>;
 }
 
 /** @param {Contrato} contrato */

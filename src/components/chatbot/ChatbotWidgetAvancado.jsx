@@ -797,8 +797,8 @@ export default function ChatbotWidgetAvancado({
                 data-action="anexar-arquivo-chatbot"
                 data-permission="CRM.Atendimento.visualizar"
                 data-context-required="group_id|empresa_id"
-              >
-                <Paperclip className="w-5 h-5" />
+               aria-label="Anexar arquivo">
+                <Paperclip className="w-5 h-5"  aria-hidden />
               </Button>
 
               {/* Input mensagem */}

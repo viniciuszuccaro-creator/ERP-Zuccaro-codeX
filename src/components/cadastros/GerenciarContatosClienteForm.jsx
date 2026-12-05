@@ -283,8 +283,8 @@ export default function GerenciarContatosClienteForm({
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.editar"
-                  >
-                    <Edit className="w-4 h-4 text-sky-600" />
+                   aria-label="Editar">
+                    <Edit className="w-4 h-4 text-sky-600"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -293,8 +293,8 @@ export default function GerenciarContatosClienteForm({
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.excluir"
-                  >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                   </Button>
                 </div>
               </div>

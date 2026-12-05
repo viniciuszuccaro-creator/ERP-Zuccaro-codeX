@@ -87,8 +87,8 @@ export default function PedidoItensEditor({
                 variant="ghost"
                 onClick={() => remove(index)}
                 disabled={fields.length === 1}
-              >
-                <Trash2 className="w-4 h-4 text-red-500" />
+               aria-label="Excluir">
+                <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
               </Button>
             </div>
           </div>

@@ -643,8 +643,8 @@ export default function ChatbotWidget({
             data-action="anexar-arquivo-chatbot"
             data-permission="CRM.Atendimento.visualizar"
             data-context-required="group_id|empresa_id"
-          >
-            <Paperclip className="w-4 h-4" />
+           aria-label="Anexar">
+            <Paperclip className="w-4 h-4"  aria-hidden />
           </Button>
 
           {/* Input mensagem */}

@@ -557,11 +557,11 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
                             </p>
                           </div>
                           <div className="flex items-center gap-1">
-                            <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moverPonto(index, -1)}>
-                              <ArrowUp className="w-4 h-4" />
+                            <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moverPonto(index, -1)} aria-label="Mover para cima">
+                              <ArrowUp className="w-4 h-4"  aria-hidden />
                             </Button>
-                            <Button type="button" size="icon" variant="ghost" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)}>
-                              <ArrowDown className="w-4 h-4" />
+                            <Button type="button" size="icon" variant="ghost" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)} aria-label="Mover para baixo">
+                              <ArrowDown className="w-4 h-4"  aria-hidden />
                             </Button>
                           </div>
                           <div className="text-right text-xs text-slate-600">

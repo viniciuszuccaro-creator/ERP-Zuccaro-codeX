@@ -429,7 +429,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                         />
                       </div>
                       <div className="col-span-1 flex items-center">
-                        <Button
+                        <ButtonButton
                           type="button"
                           size="icon"
                           variant="ghost"
@@ -438,7 +438,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           data-permission="Estoque.Requisicoes.criar"
                           data-action="Estoque.Requisicoes.removerItem"
                           data-context-required="group-or-company"
-                        >
+                         aria-label="Remover item da requisição">
                           ×
                         </Button>
                       </div>
