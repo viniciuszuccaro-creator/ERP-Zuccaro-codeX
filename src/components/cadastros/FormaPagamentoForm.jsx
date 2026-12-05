@@ -121,7 +121,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label>Descricao *</Label>
-          <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex: PIX, Boleto 30 dias" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
+          <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex.: PIX, Boleto 30 dias…" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
         </div>
 
       <CadastroCodigoRegistroField

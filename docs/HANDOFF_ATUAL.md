@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 37 (placeholders … forms Cadastros)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** placeholders tipográficos em Gateway/Operador/Empresa/Grupo/Representante/WhatsApp/Boletos/Integração e seções Produto; UTF-8 contábil.
+- **Roteiro HML curto:** abrir forms Cadastros → placeholders com `…`; Produto → conta contábil.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 36 (buscas Financeiro/Comercial restantes)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -423,7 +423,7 @@ export default function RepresentanteFormCompleto({ representante: representante
                     </div>
                     <div>
                       <Label>CNPJ</Label>
-                      <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00" />
+                      <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" />
                     </div>
                     <div className="col-span-2">
                       <BotaoBuscaAutomatica tipo="cnpj" valor={formData.cnpj} onDadosEncontrados={handleDadosCNPJ} disabled={!formData.cnpj || formData.cnpj.replace(/\D/g, '').length < 14} />
@@ -435,7 +435,7 @@ export default function RepresentanteFormCompleto({ representante: representante
                   <>
                     <div>
                       <Label>CPF</Label>
-                      <Input value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder="000.000.000-00" />
+                      <Input value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder="000.000.000-00…" />
                     </div>
                     <div>
                       <Label>&nbsp;</Label>
@@ -453,7 +453,7 @@ export default function RepresentanteFormCompleto({ representante: representante
                   <>
                     <div>
                       <Label>CREA / CAU</Label>
-                      <Input value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder="Número do registro profissional" />
+                      <Input value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder="Número do registro profissional…" />
                     </div>
                     <div>
                       <Label>Registro Profissional</Label>
@@ -474,7 +474,7 @@ export default function RepresentanteFormCompleto({ representante: representante
 
                 <div className="col-span-2">
                   <Label>WhatsApp</Label>
-                  <Input value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 00000-0000" />
+                  <Input value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 00000-0000…" />
                 </div>
 
                 <div className="col-span-2 pt-4 border-t">

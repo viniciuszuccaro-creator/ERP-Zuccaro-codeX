@@ -107,7 +107,7 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           <Input
             value={formData.codigo}
             onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
-            placeholder="USD, EUR, IPCA..."
+            placeholder="USD, EUR, IPCA…"
             required
             disabled={!podeSalvar}
             data-permission="Financeiro.MoedaIndice.editar"

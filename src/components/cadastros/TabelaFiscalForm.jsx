@@ -574,7 +574,7 @@ Seja preciso e cite a legislação aplicável.`,
                     <Textarea
                       value={formData.legislacao_base || ""}
                       onChange={(e) => setFormData({ ...formData, legislacao_base: e.target.value })}
-                      placeholder="Referência à legislação..."
+                      placeholder="Referência à legislação…"
                       rows={2}
                     />
                   </div>

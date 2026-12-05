@@ -93,7 +93,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       />
         <div>
           <Label>Nome *</Label>
-          <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Energia Elétrica" required disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-nome-tipo-despesa" data-sensitive />
+          <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Energia Elétrica…" required disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-nome-tipo-despesa" data-sensitive />
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
           const conta = contasContabeis.find(c => c.id === v);
           setFormData({ ...formData, conta_contabil_padrao_id: v, conta_contabil_padrao_nome: conta?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione a conta..." /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione a conta…" /></SelectTrigger>
           <SelectContent>
             {contasContabeis.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>
@@ -128,7 +128,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
           const centro = centrosResultado.find(c => c.id === v);
           setFormData({ ...formData, centro_resultado_padrao_id: v, centro_resultado_padrao_nome: centro?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione o centro..." /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione o centro…" /></SelectTrigger>
           <SelectContent>
             {centrosResultado.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>

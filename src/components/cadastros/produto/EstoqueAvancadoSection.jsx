@@ -83,7 +83,7 @@ export default function EstoqueAvancadoSection({ formData, setFormData, locaisEs
             <Label>Almoxarifado/Local</Label>
             <Select value={formData.almoxarifado_id || ''} onValueChange={(v) => setFormData(prev => ({ ...prev, almoxarifado_id: v }))}>
               <SelectTrigger disabled={!canEdit} data-permission="Estoque.Produto.editar" data-action="selecionar-almoxarifado-produto" data-sensitive>
-                <SelectValue placeholder="Selecione o local..." />
+                <SelectValue placeholder="Selecione o local…" />
               </SelectTrigger>
               <SelectContent>
                 {locaisEstoque.map(local => (

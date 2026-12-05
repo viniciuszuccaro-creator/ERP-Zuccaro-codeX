@@ -93,11 +93,11 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label>Marketplace *</Label>
-              <Input value={formData.marketplace} onChange={(e) => setFormData({ ...formData, marketplace: e.target.value })} placeholder="Ex: Mercado Livre, Amazon, Magalu" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-marketplace-integracao" data-sensitive />
+              <Input value={formData.marketplace} onChange={(e) => setFormData({ ...formData, marketplace: e.target.value })} placeholder="Ex.: Mercado Livre, Amazon, Magalu…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-marketplace-integracao" data-sensitive />
             </div>
             <div>
               <Label>Nome da Integracao</Label>
-              <Input value={formData.nome_integracao} onChange={(e) => setFormData({ ...formData, nome_integracao: e.target.value })} placeholder="Ex: ML Producao" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-nome-integracao" data-sensitive />
+              <Input value={formData.nome_integracao} onChange={(e) => setFormData({ ...formData, nome_integracao: e.target.value })} placeholder="Ex.: ML Produção…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-nome-integracao" data-sensitive />
             </div>
           </div>
 
@@ -116,9 +116,9 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
             </Select>
           </div>
 
-          <div><Label>URL Base</Label><Input value={formData.url_base} onChange={(e) => setFormData({ ...formData, url_base: e.target.value })} placeholder="https://api.exemplo.com/v1" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-url-integracao" data-sensitive /></div>
-          <div><Label>API Key / Token</Label><Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira o token de autenticacao" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-token-integracao" data-sensitive /></div>
-          <div><Label>Descricao</Label><Textarea value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o proposito desta integracao" rows={3} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-descricao-integracao" data-sensitive /></div>
+          <div><Label>URL Base</Label><Input value={formData.url_base} onChange={(e) => setFormData({ ...formData, url_base: e.target.value })} placeholder="https://api.exemplo.com/v1…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-url-integracao" data-sensitive /></div>
+          <div><Label>API Key / Token</Label><Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira o token de autenticacao…" disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-token-integracao" data-sensitive /></div>
+          <div><Label>Descricao</Label><Textarea value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descreva o proposito desta integracao…" rows={3} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-descricao-integracao" data-sensitive /></div>
 
           <div className="grid grid-cols-2 gap-4">
             <div><Label>Timeout (segundos)</Label><Input type="number" value={formData.timeout_segundos} onChange={(e) => setFormData({ ...formData, timeout_segundos: parseInt(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Integracoes.editar" data-action="editar-timeout-integracao" data-sensitive /></div>

@@ -234,7 +234,7 @@ export default function EmpresaFormCompleto({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>CNPJ *</Label>
-              <Input value={formData.cnpj} onChange={(e) => setFormData({...formData, cnpj: e.target.value})} placeholder="00.000.000/0000-00" />
+              <Input value={formData.cnpj} onChange={(e) => setFormData({...formData, cnpj: e.target.value})} placeholder="00.000.000/0000-00…" />
             </div>
             <div>
               <Label>Inscrição Estadual</Label>

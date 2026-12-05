@@ -163,7 +163,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
             <Textarea
               value={formData.descricao_seo || ''}
               onChange={(e) => setFormData(prev => ({...prev, descricao_seo: e.target.value}))}
-              placeholder="Descrição detalhada para SEO (150-250 palavras)..."
+              placeholder="Descrição detalhada para SEO (150-250 palavras)…"
               className="min-h-[150px]"
             />
 

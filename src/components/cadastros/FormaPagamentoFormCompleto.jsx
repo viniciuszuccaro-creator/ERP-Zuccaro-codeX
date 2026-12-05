@@ -660,7 +660,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <Textarea
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Observações sobre uso desta forma de pagamento..."
+              placeholder="Observações sobre uso desta forma de pagamento…"
               rows={3}
             />
           </div>

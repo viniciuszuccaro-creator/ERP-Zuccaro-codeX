@@ -247,7 +247,7 @@ export default function EmpresaForm({
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label>CNPJ *</Label>
-          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
+          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
         </div>
 
         <div>

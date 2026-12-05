@@ -73,7 +73,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
           <Input
             value={formData.sigla}
             onChange={(e) => setFormData({ ...formData, sigla: e.target.value.toUpperCase() })}
-            placeholder="KG, MT, UN..."
+            placeholder="KG, MT, UN…"
             required
             data-action="editar-sigla-unidade-medida"
           />
@@ -83,7 +83,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
           <Input
             value={formData.nome_completo}
             onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
-            placeholder="Quilograma, Metro, Unidade..."
+            placeholder="Quilograma, Metro, Unidade…"
             required
             data-action="editar-nome-unidade-medida"
           />
@@ -114,7 +114,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
           <Input
             value={formData.unidade_base_conversao || ''}
             onChange={(e) => setFormData({ ...formData, unidade_base_conversao: e.target.value })}
-            placeholder="KG, MT..."
+            placeholder="KG, MT…"
             data-action="editar-unidade-base-conversao"
           />
         </div>

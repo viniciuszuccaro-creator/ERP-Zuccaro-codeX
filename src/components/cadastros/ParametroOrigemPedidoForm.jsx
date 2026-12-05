@@ -202,7 +202,7 @@ export default function ParametroOrigemPedidoForm({
                 id="descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                placeholder="Descreva como este canal funciona..."
+                placeholder="Descreva como este canal funciona…"
                 rows={2}
               />
             </div>

@@ -259,7 +259,7 @@ export default function OperadorCaixaForm({
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione o colaborador..." />
+                    <SelectValue placeholder="Selecione o colaborador…" />
                   </SelectTrigger>
                   <SelectContent>
                     {colaboradores.map(c => (
@@ -276,7 +276,7 @@ export default function OperadorCaixaForm({
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione a empresa..." />
+                    <SelectValue placeholder="Selecione a empresa…" />
                   </SelectTrigger>
                   <SelectContent>
                     {empresas.map(e => (
@@ -339,7 +339,7 @@ export default function OperadorCaixaForm({
                   onValueChange={(v) => setFormData({ ...formData, turno_id: v })}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
+                    <SelectValue placeholder="Selecione…" />
                   </SelectTrigger>
                   <SelectContent>
                     {turnos.map(t => (
@@ -404,7 +404,7 @@ export default function OperadorCaixaForm({
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}
-                placeholder="Observações sobre o operador..."
+                placeholder="Observações sobre o operador…"
               />
             </div>
 

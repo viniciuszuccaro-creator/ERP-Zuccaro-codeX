@@ -165,18 +165,18 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
       />
       <div>
         <Label>Nome do Grupo *</Label>
-        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex: Grupo CPA" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
+        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex.: Grupo CPA…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
       </div>
 
       <div>
         <Label>Descricao</Label>
-        <Textarea value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial..." rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
+        <Textarea value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label>CNPJ do Grupo</Label>
-          <Input value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
+          <Input value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
         </div>
 
         <div>

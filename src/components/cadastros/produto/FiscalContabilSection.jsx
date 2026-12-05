@@ -221,7 +221,7 @@ export default function FiscalContabilSection({ formData, setFormData, sugestoes
             <Label>Conta ContÃ¡bil</Label>
             <Select value={formData.conta_contabil_id || ''} onValueChange={(v) => setFormData(prev => ({ ...prev, conta_contabil_id: sanitizeCode(v, 120) }))}>
               <SelectTrigger disabled={!canEdit} data-permission="Fiscal.Produto.editar" data-action="selecionar-conta-contabil-produto" data-sensitive>
-                <SelectValue placeholder="Selecione a conta contÃ¡bil..." />
+                <SelectValue placeholder="Selecione a conta contábil…" />
               </SelectTrigger>
               <SelectContent>
                 {planoContas.filter(c => c.tipo === 'Receita' || c.tipo === 'Despesa').map(conta => (

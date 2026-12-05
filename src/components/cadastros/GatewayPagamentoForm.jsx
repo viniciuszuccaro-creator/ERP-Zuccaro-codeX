@@ -120,7 +120,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                   required
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione a empresa..." /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Selecione a empresa…" /></SelectTrigger>
                   <SelectContent>
                     {empresas.map(emp => (
                       <SelectItem key={emp.id} value={emp.id}>
@@ -229,7 +229,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 <Input
                   value={formData.chave_api_publica}
                   onChange={(e) => setFormData({ ...formData, chave_api_publica: e.target.value })}
-                  placeholder="pk_test_..."
+                  placeholder="pk_test_…"
                   type="text"
                 />
               </div>
@@ -238,7 +238,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 <Input
                   value={formData.chave_api_secreta}
                   onChange={(e) => setFormData({ ...formData, chave_api_secreta: e.target.value })}
-                  placeholder="sk_test_..."
+                  placeholder="sk_test_…"
                   type="password"
                 />
               </div>
@@ -255,7 +255,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 <Input
                   value={formData.webhook_secret}
                   onChange={(e) => setFormData({ ...formData, webhook_secret: e.target.value })}
-                  placeholder="whsec_..."
+                  placeholder="whsec_…"
                   type="password"
                 />
               </div>
@@ -395,7 +395,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                 <Textarea
                   value={formData.observacoes || ''}
                   onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
-                  placeholder="Informações adicionais sobre este gateway..."
+                  placeholder="Informações adicionais sobre este gateway…"
                   rows={3}
                 />
               </div>

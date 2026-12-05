@@ -117,24 +117,24 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
 
             <div>
               <Label>Numero WhatsApp *</Label>
-              <Input value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
+              <Input value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
             </div>
           </div>
 
           <div>
             <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
+            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label>API Key</Label>
-              <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticacao" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
+              <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
             </div>
 
             <div>
               <Label>Instance ID</Label>
-              <Input value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instancia" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
+              <Input value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instância…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
             </div>
           </div>
 

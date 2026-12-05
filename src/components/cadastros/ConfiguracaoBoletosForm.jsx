@@ -131,17 +131,17 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
 
           <div>
             <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
+            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
           </div>
 
           <div>
             <Label>API Key *</Label>
-            <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
+            <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
           </div>
 
           <div>
             <Label>Wallet ID</Label>
-            <Input value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicavel)" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
+            <Input value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicável)…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -153,7 +153,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
 
           <div>
             <Label>Webhook URL</Label>
-            <Input value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
+            <Input value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
           </div>
 
           <div className="space-y-3 border-t pt-4">
