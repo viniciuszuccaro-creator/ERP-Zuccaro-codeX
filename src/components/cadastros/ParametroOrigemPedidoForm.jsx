@@ -289,7 +289,7 @@ export default function ParametroOrigemPedidoForm({
                     </p>
                   </div>
                   <Switch
-                    id="bloquear_edicao"
+                    id="bloquear_edicao" aria-label="Bloquear edição automática"
                     checked={formData.bloquear_edicao_automatico}
                     onCheckedChange={(checked) => 
                       setFormData({ ...formData, bloquear_edicao_automatico: checked })

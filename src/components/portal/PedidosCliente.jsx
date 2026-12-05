@@ -233,7 +233,7 @@ export default function PedidosCliente() {
                 <div>
                   <h4 className="font-semibold mb-2">Itens do Pedido</h4>
                   <div className="border rounded-lg overflow-hidden">
-                    <table className="w-full">
+                    <table className="w-full" aria-label="Tabela Pedidos Cliente">
                       <thead className="bg-slate-50">
                         <tr>
                           <th className="text-left p-3 text-sm font-medium">Produto</th>

@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 91 PR #601: table HTML aria + pt-BR restante
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX/a11y:** `aria-label` em 31 `<table>` nativas; acentuação em frete/separação/integração/extrato; Switch de fechamento automático nomeado.
+- **Provas:** `tests/native-table-ptbr-r91.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; SelectTrigger restantes; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 90 PR #601: Progress aria-label contextual
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

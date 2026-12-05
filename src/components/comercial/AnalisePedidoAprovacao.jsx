@@ -409,7 +409,7 @@ export default function AnalisePedidoAprovacao({
             </h3>
             
             <div className="overflow-x-auto">
-              <Table aria-label="Tabela Analise Pedido Aprovacao">
+              <Table aria-label="Tabela de análise de aprovação do pedido">
                 <TableHeader>
                   <TableRow className="bg-slate-100">
                     <TableHead>Tipo</TableHead>
@@ -608,7 +608,7 @@ export default function AnalisePedidoAprovacao({
                 checked={fecharAutomatico}
                 onCheckedChange={setFecharAutomatico}
                 disabled={!podeEditarAprovacao}
-                id="auto-close-approval"
+                id="auto-close-approval" aria-label="Fechamento automático após aprovação"
                 data-action="alternar-fechamento-automatico"
                 data-sensitive="true"
               />

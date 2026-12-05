@@ -89,7 +89,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageCircle className="w-5 h-5 text-sky-600" />
-            Configuracao WhatsApp Business
+            Configuração WhatsApp Business
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

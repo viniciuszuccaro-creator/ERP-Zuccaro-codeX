@@ -140,7 +140,7 @@ export default function CadastrosTableUniversal({
             <div className="p-8 text-center text-slate-500" role="status">Nenhum registro encontrado</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Cadastros Table Universal">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                   <tr>
                     {columns.map((col) => (

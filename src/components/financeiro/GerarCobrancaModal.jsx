@@ -299,8 +299,8 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900 text-sm">
                 Gateway/provedor cadastrado no escopo, mas a geracao de {tipoGatewayLabel} neste modal
-                permanece em <strong>simulacao</strong> ate a integracao validada. Nao trate boleto/PIX
-                gerado aqui como cobranca real.
+                permanece em <strong>simulacao</strong> até a integração validada. Não trate boleto/PIX
+                gerado aqui como cobrança real.
               </AlertDescription>
             </Alert>
           )}

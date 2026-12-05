@@ -180,7 +180,7 @@ export default function DocumentosProducao({ pedido, itensProducao }) {
               </div>
 
               {/* Itens */}
-              <table className="w-full border-2 border-black mb-6">
+              <table className="w-full border-2 border-black mb-6" aria-label="Tabela Documentos Produção">
                 <thead className="bg-gray-200">
                   <tr>
                     <th className="border-2 border-black p-3 text-left">ITEM</th>
@@ -268,7 +268,7 @@ export default function DocumentosProducao({ pedido, itensProducao }) {
                   </div>
 
                   {item.tipo_servico === "corte_dobra" && item.posicoes && (
-                    <table className="w-full border-2 border-black">
+                    <table className="w-full border-2 border-black" aria-label="Tabela Documentos Produção (2)">
                       <thead className="bg-gray-200">
                         <tr>
                           <th className="border-2 border-black p-2">Posição</th>
@@ -337,7 +337,7 @@ export default function DocumentosProducao({ pedido, itensProducao }) {
               {/* Aço por Bitola */}
               <div className="mb-8">
                 <h2 className="text-3xl font-bold mb-4 bg-blue-100 p-3">🔩 AÇO CA-50</h2>
-                <table className="w-full border-2 border-black">
+                <table className="w-full border-2 border-black" aria-label="Tabela Documentos Produção (3)">
                   <thead className="bg-gray-200">
                     <tr>
                       <th className="border-2 border-black p-3">BITOLA</th>

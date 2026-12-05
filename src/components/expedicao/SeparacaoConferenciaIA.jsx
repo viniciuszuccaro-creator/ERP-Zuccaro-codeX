@@ -879,7 +879,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
             data-sensitive="true"
           >
             <CheckCircle className="w-4 h-4 mr-2" />
-            Finalizar Separacao
+            Finalizar Separação
           </Button>
         </div>
       </div>

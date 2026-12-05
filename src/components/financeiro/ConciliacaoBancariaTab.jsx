@@ -197,7 +197,7 @@ export default function ConciliacaoBancariaTab() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela de conciliações bancárias">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 text-sm font-semibold">Data</th>

@@ -81,7 +81,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Link2 className="w-5 h-5 text-sky-600" />
-            Configuracao de Integracao
+            Configuração de Integração
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

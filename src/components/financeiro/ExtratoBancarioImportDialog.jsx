@@ -187,7 +187,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
             {account.identity.bankId} - {account.identity.branchId??''}/{account.identity.accountId}
           </option>)}
         </select>
-        {accounts.isError&&<p role="alert">Nao foi possivel consultar as contas bancarias.</p>}
+        {accounts.isError&&<p role="alert">Não foi possível consultar as contas bancárias.</p>}
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" title="Contas anteriores" aria-label="Contas anteriores" disabled={pending||pinned||accountOffset===0}
             onClick={()=>moveAccounts(Math.max(0,accountOffset-20))}><ArrowLeft size={16}/></Button>
@@ -211,7 +211,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
         {error&&<p role="alert">{error}</p>}
         {page&&<>
           <p>{page.total} transacoes no lote</p>
-          <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr>
+          <div className="overflow-x-auto"><table className="w-full text-sm" aria-label="Tabela do extrato bancário importado"><thead><tr>
             <th className="text-left p-2">Identificador bancario</th><th className="text-left p-2">Data original</th>
             <th className="text-right p-2">Valor original (BRL)</th></tr></thead><tbody>
             {page.data.map(row=><tr key={row.identityHash}><td className="p-2 break-all">{row.sourceId}</td>
@@ -236,7 +236,7 @@ export default function ExtratoBancarioImportDialog({scope,canImport,onClose,can
             onChange={event=>{setMovementId(event.target.value);command.current=null;setLinkReceipt(null);}}>
             <option value="">Selecione...</option>{(movements.data?.data??[]).map(row=><option key={row.id} value={row.id} disabled={row.linked||row.state!=='POSTED'}>{row.id} | {row.amountMinor} centavos | {row.occurredAt}</option>)}
           </select>
-          {movements.isError&&<p role="alert">Nao foi possivel consultar movimentos financeiros.</p>}
+          {movements.isError&&<p role="alert">Não foi possível consultar movimentos financeiros.</p>}
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" title="Movimentos anteriores" aria-label="Movimentos anteriores" disabled={pending||pinned||movementOffset===0}
               onClick={()=>{setMovementOffset(Math.max(0,movementOffset-20));setMovementId('');}}><ArrowLeft size={16}/></Button>

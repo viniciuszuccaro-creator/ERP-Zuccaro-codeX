@@ -183,7 +183,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
         {(!contextoValido || !canViewReports) && (
           <Card className="bg-red-50 border-red-300">
             <CardContent className="p-4 text-sm text-red-800">
-              <p className="font-semibold">Relatorio bloqueado</p>
+              <p className="font-semibold">Relatório bloqueado</p>
               <p>{!contextoValido ? (contexto === 'grupo' ? 'Selecione um grupo para visualizar os indicadores logisticos.' : 'Selecione uma empresa vinculada a um grupo para visualizar os indicadores logisticos.') : "Seu perfil nao tem permissao para visualizar relatorios logisticos."}</p>
             </CardContent>
           </Card>

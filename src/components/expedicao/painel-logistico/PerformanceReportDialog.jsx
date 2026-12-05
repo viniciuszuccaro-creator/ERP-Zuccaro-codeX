@@ -85,7 +85,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
               )}
             </div>
             <div className="border rounded">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Performance Report Dialog">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="text-left p-2">Motorista</th>
@@ -120,7 +120,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
               )}
             </div>
             <div className="border rounded">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Performance Report Dialog (2)">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="text-left p-2">Rota</th>

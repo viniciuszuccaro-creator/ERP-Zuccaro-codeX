@@ -212,7 +212,7 @@ export default function DashboardRepresentantes() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" aria-label="Tabela Dashboard Representantes">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 font-semibold">#</th>

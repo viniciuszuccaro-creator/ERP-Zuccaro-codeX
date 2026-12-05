@@ -280,7 +280,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <CardTitle className="text-base flex items-center gap-2"><Truck className="w-5 h-5 text-orange-600" />Informacoes de Frete</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Truck className="w-5 h-5 text-orange-600" />Informações de Frete</CardTitle>
             <Button size="sm" variant="outline" onClick={calcularFreteAutomatico} data-action="Pedido.frete.calcular" data-sensitive="true">
               <Calculator className="w-4 h-4 mr-2" />Calcular Frete
             </Button>

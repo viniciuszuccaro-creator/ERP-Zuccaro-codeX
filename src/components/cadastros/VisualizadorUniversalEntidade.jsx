@@ -335,7 +335,7 @@ export default function VisualizadorUniversalEntidade({
             )}
           </div>
         ) : (
-          <table className="w-full text-sm table-auto">
+          <table className="w-full text-sm table-auto" aria-label="Tabela Visualizador Universal Entidade">
             <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
               <tr>
                 {COLUMNS.map((col) => (

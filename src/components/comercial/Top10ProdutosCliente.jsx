@@ -374,7 +374,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       >
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Nao foi possivel carregar o historico de pedidos deste cliente. Erro ≠ ausencia de compras.
+          Não foi possível carregar o histórico de pedidos deste cliente. Erro ≠ ausência de compras.
         </AlertDescription>
       </Alert>
     );

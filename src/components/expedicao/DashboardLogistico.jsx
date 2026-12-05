@@ -159,7 +159,7 @@ export default function DashboardLogistico({ empresaId, entregas: entregasProp =
             <CardTitle className="text-lg flex items-center gap-2"><Activity className="w-4 h-4 text-teal-600"/> Painel Logistico</CardTitle>
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="text-xs">{filtradas.length} entregas</Badge>
-              <Button size="sm" variant="outline" onClick={() => { auditPainel({ acao: "PainelLogistico.relatorio.abrir" }); setShowReport(true); }} disabled={!contextoValido || !canExportReport} data-permission="Expedicao.Relatorios.exportar" data-action="PainelLogistico.relatorio.abrir" data-context-required="true" data-sensitive="true">Relatorio</Button>
+              <Button size="sm" variant="outline" onClick={() => { auditPainel({ acao: "PainelLogistico.relatorio.abrir" }); setShowReport(true); }} disabled={!contextoValido || !canExportReport} data-permission="Expedicao.Relatorios.exportar" data-action="PainelLogistico.relatorio.abrir" data-context-required="true" data-sensitive="true">Relatório</Button>
             </div>
           </div>
         </CardHeader>
@@ -169,7 +169,7 @@ export default function DashboardLogistico({ empresaId, entregas: entregasProp =
             <div className="mt-3 grid md:grid-cols-3 gap-2 text-sm">
               <div className="border rounded p-2">Distancia Total: <span className="font-medium">{(simResult?.total_distance_km ?? simResult?.distance_km ?? 0).toLocaleString('pt-BR')} km</span></div>
               <div className="border rounded p-2">Duracao Total: <span className="font-medium">{(simResult?.total_duration_min ?? simResult?.duration_min ?? 0)} min</span></div>
-              <div className="border rounded p-2">Nao Alocados: <span className="font-medium">{(simResult?.unassigned?.length || 0)}</span></div>
+              <div className="border rounded p-2">Não Alocados: <span className="font-medium">{(simResult?.unassigned?.length || 0)}</span></div>
             </div>
           )}
 

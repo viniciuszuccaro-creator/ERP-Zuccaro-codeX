@@ -529,7 +529,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Formulario Corte Dobra Completo">
                 <thead className="bg-slate-100">
                   <tr>
                     <th className="p-2 text-left">Código</th>

@@ -387,7 +387,7 @@ export default function ChatbotDashboard() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela Chatbot Dashboard">
               <thead>
                 <tr className="border-b text-left">
                   <th className="pb-3 text-xs font-semibold text-slate-600">Cliente</th>
