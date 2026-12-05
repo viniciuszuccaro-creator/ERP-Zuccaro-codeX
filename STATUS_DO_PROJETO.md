@@ -1,3 +1,7 @@
+## Clientes — aceite em HML pendente (05/12/2026)
+
+- A troca autenticada Grupo CPA → CPA → 3Z funcionou no seletor, mas o cartão de Clientes ficou desabilitado nos três contextos. Os 1.500 reativados não foram reprocessados. Próximo: reproduzir a divergência de contexto no clone sem alterar permissões. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Comercial — orçamento direto validado no PostgreSQL (05/12/2026)
 
 - `77403099`, 2/2 no PostgreSQL sintético: CRUD de orçamento, isolamento por Empresa e rollback de auditoria e sequência. Aceite do formulário autenticado no pacote exato continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).

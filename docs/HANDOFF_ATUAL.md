@@ -1,3 +1,8 @@
+## Clientes — aceite autenticado bloqueado no cartão (05/12/2026)
+
+- HD Externo, HML na última revisão registrada `1936c057` (SHA não revalidado pelo navegador): sessão real autenticada. Em Grupo CPA, CPA e 3Z, o seletor confirmou o contexto esperado. Em cada contexto, Cadastros Gerais → Pessoas & Parceiros deixou Clientes desabilitado com “Selecione grupo ou empresa para abrir”. A troca de contexto no cabeçalho funcionou; a grade não abriu.
+- A prova não contradiz a reativação conciliada de 1.500 registros nem demonstra falta de dados. Busca, paginação e visibilidade na grade não foram verificadas. Nenhum dado, permissão ou armazenamento foi alterado. Próximo, Nuvem: reproduzir no clone e comparar o contexto do seletor com o contexto e a permissão efetiva usados pelo cartão. HD Externo: repetir nos três contextos quando houver candidata apta.
+
 ## Vendas e Expedição — integridade dos pacotes exclusivos de clone (05/12/2026)
 
 - Nuvem, base `9bfd958f`: conferiu o inventário, o tamanho e o SHA-256 de cada arquivo regular listado no manifesto dos tars de Vendas `77403099` (2.240 arquivos) e Expedição `56bd6690` (2.241 arquivos). Ambos registram `UNPUBLISHED_VALIDATION`; os manifestos indicam ausência de banco e segredos e execução de migrações desativada no empacotamento.
