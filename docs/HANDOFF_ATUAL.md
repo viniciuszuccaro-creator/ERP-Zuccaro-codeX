@@ -1,3 +1,8 @@
+## Leitor SQL — capacidade e volume separado (05/12/2026)
+
+- HD Externo, base `4298c100`: `lsblk` e `df -T` confirmaram que área privada, Docker e temporários da VPS usam a mesma partição ext4 `/dev/sda1`, com 23.093.370.880 bytes livres. Não há segundo volume de dados montado. HD local com 137.388.457.984 bytes livres; serviço Windows `ERPZLEGACY` segue parado e não foi iniciado.
+- Dimensionamento para EMP03, EXETPS e Auditoria: seis membros somam 14.227.734.528 bytes brutos. Um volume privado separado com 20 GiB efetivamente livres deixaria 7.247.101.952 bytes para runtime, logs, temporários e exports; medir e limitar o uso antes de abrir. Alternativa: leitor isolado compatível com acesso ao HD ou export nativo autorizado. Nenhum recurso contratado, arquivo enviado, banco aberto ou escrita na HML.
+
 ## Transferências EMP03 — leitor nativo localizado, variante diferente (05/12/2026)
 
 - HD Externo, base `600cd2f3`: localizado leitor SQL Server x86-64 parado na VPS, sem rede ou portas, limitado a 3 GiB e 0,65 CPU. O volume é exclusivo e contém cópias de trabalho de EXETPS, Auditoria e EMP03. Releitura de seis arquivos verificou que o par EMP03 do leitor tem SHA-256 `35f9cce3` / `7f1a27ca`, diferente do par de origem `9cb02a39` / `7ff752c4`. Não foi usado como substituto nem iniciado.

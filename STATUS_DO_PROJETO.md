@@ -1,3 +1,7 @@
+## Leitor SQL — volume separado dimensionado (05/12/2026)
+
+- VPS não tem segundo filesystem de dados montado. Os três pares exigem 14,23 GB brutos; prever 20 GiB livres em volume separado ou usar leitor isolado no HD. Nenhum recurso contratado ou banco aberto. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Transferências — leitor encontrado, variante EMP03 distinta (05/12/2026)
 
 - Leitor nativo isolado da VPS contém um par de trabalho com hashes diferentes dos do HD. Não iniciar como substituto. Próximo: volume privado separado, leitor isolado com acesso ao HD ou export nativo. [Capacidade e recibo](docs/HANDOFF_ATUAL.md).
