@@ -1,3 +1,8 @@
+## Cadastros Gerais — lazy estados / openTiming (05/12/2026)
+
+- Nuvem, [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) `cursor/cadastros-lazy-estados-3cfd`: tiles dos 6 blocos usam `resolveCadastroTileState` (`carregando` / `sem_contexto` / `sem_permissao` / `liberado`) com `data-tile-state`, botão “Carregando…” e aria distintos; abertura bloqueada enquanto contexto/RBAC hidrata. `openCadastroEntityWindow` mede `openTimingKind`/`openTimingMs`/`openCount` como latência begin→retorno de `openWindow` (não intervalo entre cliques; P2 Codex) e passa `refreshPropsOnReuse: true` para a reabertura atualizar a barra (Bugbot). Typecheck: JSDoc sem em-dash/seta unicode. `CadastrosTableUniversal` só consulta com `activated`. Sem V24/#640/#643. Provas focadas de timing/uniqueKey verdes.
+- Roteiro HML curto (login Vinícius): (1) Cadastros Gerais abre sem listagem até o clique; (2) expandir bloco e observar tile `data-tile-state`; (3) trocar CPA↔3Z e confirmar “Carregando…” (não “sem permissão”); (4) Abrir Marca — `openTimingKind=primeira` e `openTimingMs` = latência da janela; esperar e reabrir → `reabertura` com latência própria (não o tempo de espera); (5) sem contexto / sem permissão → mensagens distintas. Clientes só via #640/#643.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: API compilada do tar `61174c77`, com login sintético HTTP 200 no `fiscal_review_clone` por socket Unix, somente leitura e papel sem superusuário/BYPASSRLS. Em Grupo CPA e nas duas Empresas ativas do Grupo: listagem HTTP 200, página seguinte distinta e busca exata por código confirmadas 3/3. Sem mudanças de ACL ou dados; servidor HTTP encerrado. Prova da API, não da abertura do cartão. Próximo: servir o bundle do mesmo tar em loopback, abrir Chrome com sandbox e testar o fluxo com login; edição só em cópia descartável sob perfil autorizado, preservando fiscal e entrega.
@@ -11,6 +16,7 @@
 - Para a Nuvem: entregar pelo canal privado o runtime original de Clientes `erp-acb0e13b-clientes-clone.tar.gz`, SHA-256 `86e2687277c414db1324dffeef88565d580136be23106139741a4da5ea358542`. O run `47518259365` passou no SHA exato, mas o ZIP conferido no D: só contém A1. Nenhum tar correspondente encontrado na área privada consultada da VPS. O chat Nuvem estava em execução e não aceitou mensagem adicional. HD Externo mantém checkout do SHA exato e cache de build no D: como alternativa para ensaio, sem substituir recibo do original ou pacote de implantação.
 - Os 15 itens da lista antiga de 32 a 256 MiB bateram com o recibo final por tamanho e SHA-256; saldo zero nessa lista. Seis variantes já cobertas pelo recibo de transporte, sem reenvio. EMP03 de trabalho no D: 8.301.314.048 bytes, MDF `9cb02a39` e LDF `7ff752c4` relidos integralmente. Instância ERPZLEGACY parada e com caminhos de sistema no C:; usar leitor isolado compatível em outro executor ou export nativo. Folga na área privada: 23.089.451.008 bytes.
 - API da HML reconfirmada em `1936c057`. Os 1.500 reativados não serão reaplicados; aceite de abertura, busca, paginação e edição CADASTRAL com login depende do runtime no clone. Nesta conferência: zero dados transferidos, cargas, exclusões ou publicações. O dossiê fiscal R3 segue aguardando decisão específica.
+
 
 ## Endereços fiscais: verificação do adaptador (05/12/2026)
 
