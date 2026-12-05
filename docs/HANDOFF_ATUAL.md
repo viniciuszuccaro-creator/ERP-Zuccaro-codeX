@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 52 (SelectTrigger ↔ htmlFor)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** SelectTrigger com id nos formulários Label+Select; limpeza de ids que colidiam com Input.
+- **Roteiro HML curto:** Agenda status; Configurações idioma/timezone; Cliente tipo; Centro de custo status.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 51 (Label htmlFor restante)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

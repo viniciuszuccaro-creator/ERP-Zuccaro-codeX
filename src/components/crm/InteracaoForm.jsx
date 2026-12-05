@@ -61,7 +61,7 @@ export default function InteracaoForm({ interacao, onSubmit, windowMode = false 
             value={formData.tipo}
             onValueChange={(value) => setFormData({ ...formData, tipo: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -134,7 +134,7 @@ export default function InteracaoForm({ interacao, onSubmit, windowMode = false 
             value={formData.resultado}
             onValueChange={(value) => setFormData({ ...formData, resultado: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="resultado">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

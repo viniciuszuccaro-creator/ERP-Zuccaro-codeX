@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 52 PR #601: SelectTrigger id ↔ Label htmlFor
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Selects shadcn:** ids nos SelectTrigger alinhados ao htmlFor (Agenda, Configurações Usuário, Cliente, CentroCusto, etc.); revertidos ids incorretos que colidiam com Input.
+- **Provas:** `tests/selecttrigger-htmlfor-a11y-r52.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 51 PR #601: Label htmlFor restante (varredura)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

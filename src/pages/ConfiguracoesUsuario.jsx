@@ -505,7 +505,7 @@ export default function ConfiguracoesUsuario() {
                               value={preferencesForm.preferencias_notificacoes.resumo_email.frequencia}
                               onValueChange={(value) => updateNotificationPref('resumo_email.frequencia', value)}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger id="frequencia">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -585,7 +585,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.tema}
                     onValueChange={(value) => updateSystemPref('tema', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tema">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -602,7 +602,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.idioma}
                     onValueChange={(value) => updateSystemPref('idioma', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="idioma">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -619,7 +619,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.formato_data}
                     onValueChange={(value) => updateSystemPref('formato_data', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="formato_data">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -636,7 +636,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.formato_moeda}
                     onValueChange={(value) => updateSystemPref('formato_moeda', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="formato_moeda">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -653,7 +653,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.timezone}
                     onValueChange={(value) => updateSystemPref('timezone', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="timezone">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

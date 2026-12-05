@@ -254,7 +254,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                       data-permission="Estoque.Movimentacoes.criar"
                       data-action="Estoque.Movimentacoes.tipo"
                       data-context-required="group-or-company"
-                    >
+                     id="tipo_movimentacao">
                       <SelectValue placeholder="Selecione o tipo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -278,7 +278,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                       data-permission="Estoque.Movimentacoes.criar"
                       data-action="Estoque.Movimentacoes.produto"
                       data-context-required="group-or-company"
-                    >
+                     id="produto">
                       <SelectValue placeholder="Selecione um produto" />
                     </SelectTrigger>
                     <SelectContent>

@@ -1040,7 +1040,7 @@ function Agenda() {
                           value={eventoForm.tipo}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, tipo: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="tipo">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1061,7 +1061,7 @@ function Agenda() {
                           value={eventoForm.prioridade}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, prioridade: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="prioridade">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1151,7 +1151,7 @@ function Agenda() {
                           value={eventoForm.pedido_id}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, pedido_id: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="pedido_id">
                             <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
@@ -1191,7 +1191,7 @@ function Agenda() {
                           value={eventoForm.status}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, status: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

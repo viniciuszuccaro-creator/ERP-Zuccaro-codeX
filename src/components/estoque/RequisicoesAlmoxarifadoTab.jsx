@@ -337,7 +337,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                       data-permission="Estoque.Requisicoes.criar"
                       data-action="Estoque.Requisicoes.setor"
                       data-context-required="group-or-company"
-                    >
+                     id="setor">
                       <SelectValue placeholder="Selecione o setor" />
                     </SelectTrigger>
                     <SelectContent>

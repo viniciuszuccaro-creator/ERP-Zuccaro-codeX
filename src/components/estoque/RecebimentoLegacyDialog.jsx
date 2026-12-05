@@ -160,7 +160,7 @@ export default function RecebimentoLegacyDialog({
                   data-permission="Estoque.Recebimento.criar"
                   data-action="Estoque.Recebimento.ordemCompra"
                   data-context-required="group-or-company"
-                >
+                 id="ordem_compra">
                   <SelectValue placeholder="Selecione uma OC" />
                 </SelectTrigger>
                 <SelectContent>

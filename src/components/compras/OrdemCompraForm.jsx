@@ -249,8 +249,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                     <SelectTrigger
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.condicaoPagamento"
-                      data-context-required="group-or-company"
-                    >
+                      data-context-required="group-or-company">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

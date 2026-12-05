@@ -196,7 +196,7 @@ export default function PontoTab({ pontos, colaboradores }) {
                       });
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="colaborador">
                       <SelectValue placeholder="Selecione o colaborador" />
                     </SelectTrigger>
                     <SelectContent>
@@ -226,7 +226,7 @@ export default function PontoTab({ pontos, colaboradores }) {
                     value={formData.tipo_dia}
                     onValueChange={(value) => setFormData({ ...formData, tipo_dia: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tipo_dia">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

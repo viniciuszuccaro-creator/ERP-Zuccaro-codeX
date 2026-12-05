@@ -128,7 +128,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.canal}
                   onValueChange={(value) => setFormData({ ...formData, canal: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="canal">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -153,7 +153,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.tipo_criacao}
                   onValueChange={(value) => setFormData({ ...formData, tipo_criacao: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tipo_criacao">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -170,7 +170,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.cor_badge}
                   onValueChange={(value) => setFormData({ ...formData, cor_badge: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="cor_badge">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -228,7 +228,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.origem_pedido_manual}
                   onValueChange={(value) => setFormData({ ...formData, origem_pedido_manual: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="origem_pedido_manual">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -260,7 +260,7 @@ export default function ParametroOrigemPedidoForm({
                     value={formData.origem_pedido_automatico}
                     onValueChange={(value) => setFormData({ ...formData, origem_pedido_automatico: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="origem_pedido_automatico">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

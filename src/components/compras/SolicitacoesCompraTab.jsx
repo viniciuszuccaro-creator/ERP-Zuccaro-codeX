@@ -567,8 +567,7 @@ Retorne JSON com:
                       <SelectTrigger
                         data-permission="Compras.SolicitacaoCompra.criar"
                         data-action="Compras.SolicitacaoCompra.prioridade"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

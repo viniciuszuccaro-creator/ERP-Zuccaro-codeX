@@ -653,7 +653,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.fornecedor"
                       data-context-required="group-and-company"
-                    >
+                     id="fornecedor">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
@@ -727,7 +727,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.condicaoPagamento"
                       data-context-required="group-and-company"
-                    >
+                     id="condicao_pagamento">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -748,7 +748,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.formaPagamento"
                       data-context-required="group-and-company"
-                    >
+                     id="forma_pagamento">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

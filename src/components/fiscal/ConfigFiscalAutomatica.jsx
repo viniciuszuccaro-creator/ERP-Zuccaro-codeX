@@ -416,7 +416,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
                   value={formData.certificado_tipo}
                   onValueChange={(v) => setFormData({ ...formData, certificado_tipo: v })}
                 >
-                  <SelectTrigger className="mt-2">
+                  <SelectTrigger className="mt-2" id="emite-nfse">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

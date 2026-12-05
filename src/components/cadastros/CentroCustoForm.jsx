@@ -109,7 +109,7 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
             value={formData.tipo}
             onValueChange={(value) => setFormData({ ...formData, tipo: value })}
           >
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.editar" data-action="selecionar-tipo-centro-custo" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.editar" data-action="selecionar-tipo-centro-custo" data-sensitive id="tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -140,7 +140,7 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
             value={formData.categoria}
             onValueChange={(value) => setFormData({ ...formData, categoria: value })}
           >
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.editar" data-action="selecionar-categoria-centro-custo" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.editar" data-action="selecionar-categoria-centro-custo" data-sensitive id="categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -190,7 +190,7 @@ export default function CentroCustoForm({ centroCusto, item, data, initialData, 
             value={formData.status}
             onValueChange={(value) => setFormData({ ...formData, status: value })}
           >
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.alterarStatus" data-action="selecionar-status-centro-custo" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.CentroCusto.alterarStatus" data-action="selecionar-status-centro-custo" data-sensitive id="status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -246,7 +246,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
             <div>
               <Label htmlFor="modoLeitura">Modo de Leitura</Label>
               <Select value={modoLeitura} onValueChange={setModoLeitura} disabled={!contextoValido || !podeProcessar}>
-                <SelectTrigger>
+                <SelectTrigger id="modoLeitura">
                   <SelectValue placeholder="Selecione o modo de leitura" />
                 </SelectTrigger>
                 <SelectContent>

@@ -116,8 +116,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                 <SelectTrigger
                   data-permission="Estoque.Requisicoes.criar"
                   data-action="Estoque.Requisicoes.produto"
-                  data-context-required="group-or-company"
-                >
+                  data-context-required="group-or-company">
                   <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>

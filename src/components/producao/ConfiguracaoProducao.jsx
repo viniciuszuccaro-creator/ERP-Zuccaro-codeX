@@ -691,7 +691,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 onValueChange={(v) => setFormData({ ...formData, produto_arame_recozido_id: v })}
                 disabled={isDisabled}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="produto_arame_recozido_id">
                   <SelectValue placeholder="Selecione o produto…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -716,7 +716,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 onValueChange={(v) => setFormData({ ...formData, produto_sucata_id: v })}
                 disabled={isDisabled}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="produto_sucata_id">
                   <SelectValue placeholder="Selecione o produto…" />
                 </SelectTrigger>
                 <SelectContent>

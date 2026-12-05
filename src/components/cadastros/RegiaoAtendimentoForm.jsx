@@ -368,7 +368,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
             <div>
               <Label htmlFor="tipo_regiao">Tipo de Região</Label>
               <Select value={formData.tipo_regiao} onValueChange={(value) => setFormData({ ...formData, tipo_regiao: value })}>
-                <SelectTrigger>
+                <SelectTrigger id="tipo_regiao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -577,7 +577,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                   logistica: { ...formData.logistica, dificuldade_acesso: value }
                 })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="dificuldade_acesso">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="z-[99999]">
@@ -660,7 +660,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 comercial: { ...formData.comercial, prioridade_atendimento: value }
               })}
             >
-              <SelectTrigger>
+              <SelectTrigger id="prioridade_atendimento">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="z-[99999]">
