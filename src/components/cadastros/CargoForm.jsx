@@ -93,8 +93,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       />
 
       <div>
-        <Label>Nome do Cargo *</Label>
-        <Input
+        <Label htmlFor="cargo-nome-do-cargo">Nome do Cargo *</Label>
+        <Input id="cargo-nome-do-cargo"
           value={formData.nome_cargo}
           onChange={(e) => setFormData({...formData, nome_cargo: e.target.value})}
           placeholder="Ex: Analista Financeiro, Operador de Produção"
@@ -106,8 +106,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Código CBO</Label>
-        <Input
+        <Label htmlFor="cargo-codigo-cbo">Código CBO</Label>
+        <Input id="cargo-codigo-cbo"
           value={formData.codigo_cbo}
           onChange={(e) => setFormData({...formData, codigo_cbo: e.target.value})}
           placeholder="Ex: 2522-10"
@@ -135,8 +135,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Salário Base (R$)</Label>
-        <Input
+        <Label htmlFor="cargo-salario-base-r">Salário Base (R$)</Label>
+        <Input id="cargo-salario-base-r"
           type="number"
           step="0.01"
           value={formData.salario_base}
@@ -149,8 +149,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="cargo-descricao">Descrição</Label>
+        <Textarea id="cargo-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={3}

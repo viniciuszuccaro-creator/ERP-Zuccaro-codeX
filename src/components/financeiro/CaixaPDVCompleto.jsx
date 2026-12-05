@@ -469,8 +469,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
               </CardContent>
             </Card>
             <div>
-              <Label>Saldo Inicial em Dinheiro (R$)</Label>
-              <Input
+              <Label htmlFor="caixapdv-saldo-inicial-em-dinheiro-r">Saldo Inicial em Dinheiro (R$)</Label>
+              <Input id="caixapdv-saldo-inicial-em-dinheiro-r"
                 type="number"
                 step="0.01"
                 value={saldoInicial}
@@ -631,8 +631,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
                 <div className="border-t pt-3 space-y-3">
                   <div>
-                    <Label className="text-xs">Cliente</Label>
-                    <Input
+                    <Label htmlFor="caixapdv-cliente" className="text-xs">Cliente</Label>
+                    <Input id="caixapdv-cliente"
                       type="search"
                       autoComplete="off"
                       spellCheck={false}

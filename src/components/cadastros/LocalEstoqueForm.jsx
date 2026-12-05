@@ -153,8 +153,8 @@ export default function LocalEstoqueForm({
         <form onSubmit={handleSubmitForm} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nome do Local *</Label>
-              <Input
+              <Label htmlFor="localestoque-nome-do-local">Nome do Local *</Label>
+              <Input id="localestoque-nome-do-local"
                 value={formData.nome}
                 onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                 placeholder="Ex: Almoxarifado Central"
@@ -196,8 +196,8 @@ export default function LocalEstoqueForm({
             </div>
 
             <div>
-              <Label>Capacidade (m³)</Label>
-              <Input
+              <Label htmlFor="localestoque-capacidade-m3">Capacidade (m³)</Label>
+              <Input id="localestoque-capacidade-m3"
                 type="number"
                 step="0.01"
                 value={formData.capacidade_m3}
@@ -229,8 +229,8 @@ export default function LocalEstoqueForm({
 
               {formData.estrutura_fisica?.tem_corredores && (
                 <div>
-                  <Label className="text-xs">Quantidade de Corredores</Label>
-                  <Input
+                  <Label htmlFor="localestoque-quantidade-de-corredores" className="text-xs">Quantidade de Corredores</Label>
+                  <Input id="localestoque-quantidade-de-corredores"
                     type="number"
                     value={formData.estrutura_fisica?.quantidade_corredores || 0}
                     disabled={!podeSalvar}
@@ -276,8 +276,8 @@ export default function LocalEstoqueForm({
           </Card>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="localestoque-observacoes">Observações</Label>
+            <Textarea id="localestoque-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={3}

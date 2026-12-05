@@ -116,8 +116,8 @@ export default function JobAgendadoForm({
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Nome do Job *</Label>
-              <Input
+              <Label htmlFor="jobagendado-nome-do-job">Nome do Job *</Label>
+              <Input id="jobagendado-nome-do-job"
                 value={formData.nome_job}
                 onChange={(e) => setFormData({ ...formData, nome_job: e.target.value })}
                 placeholder="Ex: Validação Fiscal Diária"
@@ -148,8 +148,8 @@ export default function JobAgendadoForm({
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="jobagendado-descricao">Descrição</Label>
+            <Textarea id="jobagendado-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={2}
@@ -175,8 +175,8 @@ export default function JobAgendadoForm({
               </Select>
             </div>
             <div>
-              <Label>Horário de Execução</Label>
-              <Input
+              <Label htmlFor="jobagendado-horario-de-execucao">Horário de Execução</Label>
+              <Input id="jobagendado-horario-de-execucao"
                 type="time"
                 value={formData.horario_execucao}
                 onChange={(e) => setFormData({ ...formData, horario_execucao: e.target.value })}
@@ -199,8 +199,8 @@ export default function JobAgendadoForm({
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="jobagendado-observacoes">Observações</Label>
+            <Textarea id="jobagendado-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={2}

@@ -667,8 +667,8 @@ export default function AppEntregasMotorista() {
           </div>
 
           <div>
-            <Label>Nome de Quem Recebeu *</Label>
-            <Input
+            <Label htmlFor="appentregasmotoris-nome-de-quem-recebeu">Nome de Quem Recebeu *</Label>
+            <Input id="appentregasmotoris-nome-de-quem-recebeu"
               value={nomeRecebedor}
               onChange={(e) => setNomeRecebedor(e.target.value)}
               placeholder="Nome completo…"
@@ -677,8 +677,8 @@ export default function AppEntregasMotorista() {
           </div>
 
           <div>
-            <Label>CPF/RG (Opcional)</Label>
-            <Input
+            <Label htmlFor="appentregasmotoris-cpf-rg-opcional">CPF/RG (Opcional)</Label>
+            <Input id="appentregasmotoris-cpf-rg-opcional"
               value={documentoRecebedor}
               onChange={(e) => setDocumentoRecebedor(e.target.value)}
               placeholder="000.000.000-00"
@@ -695,8 +695,8 @@ export default function AppEntregasMotorista() {
           </div>
           {entregaParcial && (
             <div>
-              <Label>Quantidade entregue *</Label>
-              <Input
+              <Label htmlFor="appentregasmotoris-quantidade-entregue">Quantidade entregue *</Label>
+              <Input id="appentregasmotoris-quantidade-entregue"
                 type="number"
                 value={qtdParcial}
                 onChange={(e) => setQtdParcial(parseFloat(e.target.value) || 0)}

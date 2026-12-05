@@ -570,16 +570,16 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Data de Emissão</Label>
-                <Input
+                <Label htmlFor="gerarop-data-de-emissao">Data de Emissão</Label>
+                <Input id="gerarop-data-de-emissao"
                   type="date"
                   value={configGlobal.data_emissao}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, data_emissao: e.target.value}))}
                 />
               </div>
               <div>
-                <Label>Data Início Prevista *</Label>
-                <Input
+                <Label htmlFor="gerarop-data-inicio-prevista">Data Início Prevista *</Label>
+                <Input id="gerarop-data-inicio-prevista"
                   type="date"
                   value={configGlobal.data_inicio_prevista}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, data_inicio_prevista: e.target.value}))}
@@ -587,15 +587,15 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                 />
               </div>
               <div>
-                <Label>Setor de Produção</Label>
-                <Input
+                <Label htmlFor="gerarop-setor-de-producao">Setor de Produção</Label>
+                <Input id="gerarop-setor-de-producao"
                   value={configGlobal.setor_producao}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, setor_producao: e.target.value}))}
                 />
               </div>
               <div>
-                <Label>Responsável</Label>
-                <Input
+                <Label htmlFor="gerarop-responsavel">Responsável</Label>
+                <Input id="gerarop-responsavel"
                   value={configGlobal.responsavel}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, responsavel: e.target.value}))}
                   placeholder="Nome do responsável"

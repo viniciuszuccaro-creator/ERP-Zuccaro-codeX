@@ -8,8 +8,8 @@ export default function TributosTab({ formData, setFormData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Valor Produtos</Label>
-          <Input
+          <Label htmlFor="tributos-valor-produtos">Valor Produtos</Label>
+          <Input id="tributos-valor-produtos"
             type="number"
             step="0.01"
             value={formData.valor_produtos}
@@ -18,8 +18,8 @@ export default function TributosTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Valor Serviços</Label>
-          <Input
+          <Label htmlFor="tributos-valor-servicos">Valor Serviços</Label>
+          <Input id="tributos-valor-servicos"
             type="number"
             step="0.01"
             value={formData.valor_servicos}
@@ -28,8 +28,8 @@ export default function TributosTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Desconto</Label>
-          <Input
+          <Label htmlFor="tributos-desconto">Desconto</Label>
+          <Input id="tributos-desconto"
             type="number"
             step="0.01"
             value={formData.valor_desconto}
@@ -38,8 +38,8 @@ export default function TributosTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Frete</Label>
-          <Input
+          <Label htmlFor="tributos-frete">Frete</Label>
+          <Input id="tributos-frete"
             type="number"
             step="0.01"
             value={formData.valor_frete}
@@ -48,8 +48,8 @@ export default function TributosTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Seguro</Label>
-          <Input
+          <Label htmlFor="tributos-seguro">Seguro</Label>
+          <Input id="tributos-seguro"
             type="number"
             step="0.01"
             value={formData.valor_seguro}
@@ -58,8 +58,8 @@ export default function TributosTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Outras Despesas</Label>
-          <Input
+          <Label htmlFor="tributos-outras-despesas">Outras Despesas</Label>
+          <Input id="tributos-outras-despesas"
             type="number"
             step="0.01"
             value={formData.outras_despesas}

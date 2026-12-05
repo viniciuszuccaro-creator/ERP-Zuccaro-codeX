@@ -107,8 +107,8 @@ export default function DepartamentoForm({ departamento, item, data, initialData
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="departamento-descricao">Descrição</Label>
+        <Textarea id="departamento-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={3}

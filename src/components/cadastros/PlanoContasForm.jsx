@@ -86,8 +86,8 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
       />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Código da Conta *</Label>
-          <Input
+          <Label htmlFor="planocontas-codigo-da-conta">Código da Conta *</Label>
+          <Input id="planocontas-codigo-da-conta"
             value={formData.codigo_conta}
             onChange={(e) => setFormData({ ...formData, codigo_conta: e.target.value })}
             placeholder="1.1.1.01"
@@ -99,8 +99,8 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
           />
         </div>
         <div>
-          <Label>Nome da Conta *</Label>
-          <Input
+          <Label htmlFor="planocontas-nome-da-conta">Nome da Conta *</Label>
+          <Input id="planocontas-nome-da-conta"
             value={formData.nome_conta}
             onChange={(e) => setFormData({ ...formData, nome_conta: e.target.value })}
             placeholder="Caixa Geral"
@@ -138,15 +138,15 @@ export default function PlanoContasForm({ conta, item, data, onSubmit, onSave, o
           </Select>
         </div>
         <div>
-          <Label>Nível Hierárquico</Label>
-          <Input type="number" value={formData.nivel_hierarquico}
+          <Label htmlFor="planocontas-nivel-hierarquico">Nível Hierárquico</Label>
+          <Input id="planocontas-nivel-hierarquico" type="number" value={formData.nivel_hierarquico}
             onChange={(e) => setFormData({ ...formData, nivel_hierarquico: parseInt(e.target.value) || 1 })} min="1" disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="editar-nivel-plano-contas" data-sensitive />
         </div>
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="editar-descricao-plano-contas" data-sensitive />
+        <Label htmlFor="planocontas-descricao">Descrição</Label>
+        <Textarea id="planocontas-descricao" value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Financeiro.PlanoDeContas.editar" data-action="editar-descricao-plano-contas" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">

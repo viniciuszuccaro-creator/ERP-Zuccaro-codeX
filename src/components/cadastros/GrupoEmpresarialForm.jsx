@@ -164,24 +164,24 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
         action="codigo-registro-grupo-empresarial"
       />
       <div>
-        <Label>Nome do Grupo *</Label>
-        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex.: Grupo CPA…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
+        <Label htmlFor="grupoempresarial-nome-do-grupo">Nome do Grupo *</Label>
+        <Input id="grupoempresarial-nome-do-grupo" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex.: Grupo CPA…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
+        <Label htmlFor="grupoempresarial-descricao">Descricao</Label>
+        <Textarea id="grupoempresarial-descricao" value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ do Grupo</Label>
-          <Input value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
+          <Label htmlFor="grupoempresarial-cnpj-do-grupo">CNPJ do Grupo</Label>
+          <Input id="grupoempresarial-cnpj-do-grupo" value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
         </div>
 
         <div>
-          <Label>Inscricao Estadual</Label>
-          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action="editar-inscricao-grupo" data-sensitive />
+          <Label htmlFor="grupoempresarial-inscricao-estadual">Inscricao Estadual</Label>
+          <Input id="grupoempresarial-inscricao-estadual" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action="editar-inscricao-grupo" data-sensitive />
         </div>
       </div>
 

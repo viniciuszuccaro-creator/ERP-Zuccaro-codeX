@@ -432,16 +432,16 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   ) : null}
                 </div>
                 <div>
-                  <Label>Telefone Motorista</Label>
-                  <Input
+                  <Label htmlFor="romaneio-telefone-motorista">Telefone Motorista</Label>
+                  <Input id="romaneio-telefone-motorista"
                     value={formData.motorista_telefone}
                     onChange={(e) => setFormData({ ...formData, motorista_telefone: e.target.value })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Veículo</Label>
-                  <Input
+                  <Label htmlFor="romaneio-veiculo">Veículo</Label>
+                  <Input id="romaneio-veiculo"
                     value={formData.veiculo}
                     onChange={(e) => setFormData({ ...formData, veiculo: e.target.value })}
                     placeholder="Ex: Caminhão Iveco"
@@ -449,8 +449,8 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   />
                 </div>
                 <div>
-                  <Label>Placa</Label>
-                  <Input
+                  <Label htmlFor="romaneio-placa">Placa</Label>
+                  <Input id="romaneio-placa"
                     value={formData.placa}
                     onChange={(e) => setFormData({ ...formData, placa: e.target.value })}
                     placeholder="ABC-1234"
@@ -658,8 +658,8 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                 <Label>Combustível suficiente</Label>
               </div>
               <div className="mt-3">
-                <Label>Observações do Checklist</Label>
-                <Textarea
+                <Label htmlFor="romaneio-observacoes-do-checklist">Observações do Checklist</Label>
+                <Textarea id="romaneio-observacoes-do-checklist"
                   value={checklist.observacoes}
                   onChange={(e) => setChecklist({ ...checklist, observacoes: e.target.value })}
                   rows={2}
@@ -671,8 +671,8 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
           {/* Instruções */}
           <div>
-            <Label>Instruções para o Motorista</Label>
-            <Textarea
+            <Label htmlFor="romaneio-instrucoes-para-o-motorista">Instruções para o Motorista</Label>
+            <Textarea id="romaneio-instrucoes-para-o-motorista"
               value={formData.instrucoes_motorista}
               onChange={(e) => setFormData({ ...formData, instrucoes_motorista: e.target.value })}
               rows={3}

@@ -25,8 +25,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
         </Alert>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Peso LÃ­quido (kg)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-peso-la-quido-kg">Peso LÃ­quido (kg)</Label>
+            <Input id="pesodimensoes-peso-la-quido-kg"
               type="number"
               step="0.001"
               value={formData.peso_liquido_kg}
@@ -38,8 +38,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Peso Bruto (kg)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-peso-bruto-kg">Peso Bruto (kg)</Label>
+            <Input id="pesodimensoes-peso-bruto-kg"
               type="number"
               step="0.001"
               value={formData.peso_bruto_kg}
@@ -53,8 +53,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
         </div>
         <div className="grid grid-cols-4 gap-4">
           <div>
-            <Label>Altura (cm)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-altura-cm">Altura (cm)</Label>
+            <Input id="pesodimensoes-altura-cm"
               type="number"
               step="0.1"
               value={formData.altura_cm}
@@ -66,8 +66,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Largura (cm)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-largura-cm">Largura (cm)</Label>
+            <Input id="pesodimensoes-largura-cm"
               type="number"
               step="0.1"
               value={formData.largura_cm}
@@ -79,8 +79,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Comprimento (cm)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-comprimento-cm">Comprimento (cm)</Label>
+            <Input id="pesodimensoes-comprimento-cm"
               type="number"
               step="0.1"
               value={formData.comprimento_cm}
@@ -92,8 +92,8 @@ export default function PesoDimensoesSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Volume (mÂ³)</Label>
-            <Input
+            <Label htmlFor="pesodimensoes-volume-ma3">Volume (mÂ³)</Label>
+            <Input id="pesodimensoes-volume-ma3"
               type="number"
               value={formData.volume_m3?.toFixed(6) || 0}
               disabled

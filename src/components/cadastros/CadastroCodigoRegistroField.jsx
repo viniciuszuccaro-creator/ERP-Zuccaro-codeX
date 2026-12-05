@@ -27,8 +27,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
     }
     return (
       <div>
-        <Label>ID técnico</Label>
-        <Input
+        <Label htmlFor="cadastrocodigoregi-id-tecnico">ID técnico</Label>
+        <Input id="cadastrocodigoregi-id-tecnico"
           value={String(entityId)}
           readOnly
           disabled
@@ -44,8 +44,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
     return (
       <div className="space-y-3">
         <div>
-          <Label>Código de registro</Label>
-          <Input
+          <Label htmlFor="cadastrocodigoregi-codigo-de-registro">Código de registro</Label>
+          <Input id="cadastrocodigoregi-codigo-de-registro"
             value={value != null && value !== '' ? String(value) : ''}
             readOnly
             disabled
@@ -56,8 +56,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
         </div>
         {entityId != null && String(entityId).trim() !== '' ? (
           <div>
-            <Label>ID técnico</Label>
-            <Input
+            <Label htmlFor="cadastrocodigoregi-id-tecnico-2">ID técnico</Label>
+            <Input id="cadastrocodigoregi-id-tecnico-2"
               value={String(entityId)}
               readOnly
               disabled

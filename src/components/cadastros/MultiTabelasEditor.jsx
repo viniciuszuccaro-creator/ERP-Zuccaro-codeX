@@ -372,8 +372,8 @@ Responda com:
               </div>
 
               <div>
-                <Label>Valor</Label>
-                <Input
+                <Label htmlFor="multitabelaseditor-valor">Valor</Label>
+                <Input id="multitabelaseditor-valor"
                   type="number"
                   step="0.01"
                   value={regraGlobal.valor}

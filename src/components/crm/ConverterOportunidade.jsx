@@ -105,8 +105,8 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
                 <SelectItem value="RETIRADA">Retirada</SelectItem><SelectItem value="ENTREGA">Entrega</SelectItem>
               </SelectContent>
             </Select>
-            <Label>Data e hora solicitadas pelo cliente *</Label>
-            <Input type="datetime-local" disabled={pending||Boolean(result)} value={operation.data_entrega_solicitada} onChange={event=>setOperation({...operation,data_entrega_solicitada:event.target.value})} />
+            <Label htmlFor="converteroportunid-data-e-hora-solicitadas-pelo-cliente">Data e hora solicitadas pelo cliente *</Label>
+            <Input id="converteroportunid-data-e-hora-solicitadas-pelo-cliente" type="datetime-local" disabled={pending||Boolean(result)} value={operation.data_entrega_solicitada} onChange={event=>setOperation({...operation,data_entrega_solicitada:event.target.value})} />
             {operation.tipo_operacao==='ENTREGA' && <>
               <Label>Local do cliente *</Label>
               <Select disabled={pending||Boolean(result)} value={operation.cliente_local_id} onValueChange={value=>setOperation({...operation,cliente_local_id:value})}>

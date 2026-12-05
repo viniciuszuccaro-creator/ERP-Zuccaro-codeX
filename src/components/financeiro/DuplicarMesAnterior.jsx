@@ -136,16 +136,16 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Mês de Referência (Origem)</Label>
-              <Input
+              <Label htmlFor="duplicarmesanterio-mes-de-referencia-origem">Mês de Referência (Origem)</Label>
+              <Input id="duplicarmesanterio-mes-de-referencia-origem"
                 type="month"
                 value={mesReferencia}
                 onChange={(e) => setMesReferencia(e.target.value)}
               />
             </div>
             <div>
-              <Label>Mês Destino</Label>
-              <Input
+              <Label htmlFor="duplicarmesanterio-mes-destino">Mês Destino</Label>
+              <Input id="duplicarmesanterio-mes-destino"
                 type="month"
                 value={mesDestino}
                 onChange={(e) => setMesDestino(e.target.value)}

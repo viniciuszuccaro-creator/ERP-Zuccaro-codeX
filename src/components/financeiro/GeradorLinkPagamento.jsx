@@ -247,8 +247,8 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
             </div>
 
             <div>
-              <Label>Validade do Link (dias)</Label>
-              <Input
+              <Label htmlFor="geradorlinkpagamen-validade-do-link-dias">Validade do Link (dias)</Label>
+              <Input id="geradorlinkpagamen-validade-do-link-dias"
                 type="number"
                 min="1"
                 max="30"

@@ -89,8 +89,8 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
         action="codigo-registro-setor-atividade"
       />
       <div>
-        <Label>Nome do Setor *</Label>
-        <Input
+        <Label htmlFor="setoratividade-nome-do-setor">Nome do Setor *</Label>
+        <Input id="setoratividade-nome-do-setor"
           value={formData.nome}
           onChange={(e) => setFormData({...formData, nome: e.target.value})}
           placeholder="Ex: Revenda, Almoxarifado, Fábrica"
@@ -100,8 +100,8 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="setoratividade-descricao">Descrição</Label>
+        <Textarea id="setoratividade-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           placeholder="Detalhes sobre este setor de atividade"
@@ -127,8 +127,8 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Ícone (Emoji)</Label>
-          <Input
+          <Label htmlFor="setoratividade-icone-emoji">Ícone (Emoji)</Label>
+          <Input id="setoratividade-icone-emoji"
             value={formData.icone}
             onChange={(e) => setFormData({...formData, icone: e.target.value})}
             placeholder="📦"
@@ -137,8 +137,8 @@ export default function SetorAtividadeForm({ setor, setorAtividade, item, data, 
         </div>
 
         <div>
-          <Label>Cor</Label>
-          <Input
+          <Label htmlFor="setoratividade-cor">Cor</Label>
+          <Input id="setoratividade-cor"
             type="color"
             value={formData.cor}
             onChange={(e) => setFormData({...formData, cor: e.target.value})}

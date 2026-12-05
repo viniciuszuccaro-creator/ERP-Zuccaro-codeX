@@ -266,8 +266,8 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
 
               <div className="grid grid-cols-4 gap-3">
                 <div>
-                  <Label className="text-xs">Quantidade</Label>
-                  <Input
+                  <Label htmlFor="itensrevenda-quantidade" className="text-xs">Quantidade</Label>
+                  <Input id="itensrevenda-quantidade"
                     type="number"
                     min="0.01"
                     step="0.01"
@@ -300,8 +300,8 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Desconto (%)</Label>
-                  <Input
+                  <Label htmlFor="itensrevenda-desconto" className="text-xs">Desconto (%)</Label>
+                  <Input id="itensrevenda-desconto"
                     type="number"
                     min="0"
                     max="100"
@@ -312,8 +312,8 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Valor Total</Label>
-                  <Input
+                  <Label htmlFor="itensrevenda-valor-total" className="text-xs">Valor Total</Label>
+                  <Input id="itensrevenda-valor-total"
                     value={`R$ ${((produtoSelecionado.preco_venda * quantidade) * (1 - descontoItem / 100)).toFixed(2)}`}
                     disabled
                     className="font-bold text-green-600"

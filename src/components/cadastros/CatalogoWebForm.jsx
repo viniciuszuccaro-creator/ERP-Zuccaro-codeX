@@ -120,8 +120,8 @@ export default function CatalogoWebForm({
       />
 
       <div>
-        <Label>Nome do Catálogo *</Label>
-        <Input
+        <Label htmlFor="catalogoweb-nome-do-catalogo">Nome do Catálogo *</Label>
+        <Input id="catalogoweb-nome-do-catalogo"
           value={formData.nome_catalogo}
           onChange={(e) => setFormData({ ...formData, nome_catalogo: e.target.value })}
           required
@@ -132,8 +132,8 @@ export default function CatalogoWebForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="catalogoweb-descricao">Descrição</Label>
+        <Textarea id="catalogoweb-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={3}
@@ -144,8 +144,8 @@ export default function CatalogoWebForm({
       </div>
 
       <div>
-        <Label>ID do Produto</Label>
-        <Input
+        <Label htmlFor="catalogoweb-id-do-produto">ID do Produto</Label>
+        <Input id="catalogoweb-id-do-produto"
           value={formData.produto_id}
           onChange={(e) => setFormData({ ...formData, produto_id: e.target.value })}
           placeholder="ID do produto associado"
@@ -181,8 +181,8 @@ export default function CatalogoWebForm({
       </div>
 
       <div>
-        <Label>Ordem de Exibição</Label>
-        <Input
+        <Label htmlFor="catalogoweb-ordem-de-exibicao">Ordem de Exibição</Label>
+        <Input id="catalogoweb-ordem-de-exibicao"
           type="number"
           value={formData.ordem_exibicao}
           onChange={(e) => setFormData({ ...formData, ordem_exibicao: parseInt(e.target.value, 10) || 0 })}

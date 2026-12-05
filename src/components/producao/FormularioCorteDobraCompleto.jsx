@@ -306,8 +306,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4"> {/* Changed to 2 columns as Elemento Estrutural moved */}
             <div>
-              <Label>Nome do Projeto / Obra *</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-nome-do-projeto-obra">Nome do Projeto / Obra *</Label>
+              <Input id="formulariocortedob-nome-do-projeto-obra"
                 value={formData.nome_projeto}
                 onChange={(e) => setFormData({ ...formData, nome_projeto: e.target.value })}
                 placeholder="Ex: Edifício Solar, Casa Sr. João"
@@ -315,8 +315,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
             {/* Removed Elemento Estrutural Input from here - now a separate section */}
             <div>
-              <Label>Quantidade de Elementos (Repetições)</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-quantidade-de-elementos-repeticoes">Quantidade de Elementos (Repetições)</Label>
+              <Input id="formulariocortedob-quantidade-de-elementos-repeticoes"
                 type="number"
                 value={formData.quantidade_elementos}
                 onChange={(e) => setFormData({ ...formData, quantidade_elementos: parseInt(e.target.value) || 1 })}
@@ -417,8 +417,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <Label>Código da Posição</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-codigo-da-posicao">Código da Posição</Label>
+              <Input id="formulariocortedob-codigo-da-posicao"
                 value={posicaoAtual.codigo}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, codigo: e.target.value })}
                 placeholder="N1"
@@ -445,8 +445,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Quantidade de Barras</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-quantidade-de-barras">Quantidade de Barras</Label>
+              <Input id="formulariocortedob-quantidade-de-barras"
                 type="number"
                 value={posicaoAtual.quantidade_barras}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, quantidade_barras: parseInt(e.target.value) || 0 })}
@@ -500,8 +500,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div className="flex-1">
-              <Label>Observações</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-observacoes">Observações</Label>
+              <Input id="formulariocortedob-observacoes"
                 value={posicaoAtual.observacoes}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, observacoes: e.target.value })}
                 placeholder="Ex: dobra só lado esquerdo, 3 cortes, etc"

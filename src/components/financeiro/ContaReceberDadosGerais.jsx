@@ -7,8 +7,8 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
   return (
     <>
       <div>
-        <Label>Descrição *</Label>
-        <Input
+        <Label htmlFor="contareceberdadosg-descricao">Descrição *</Label>
+        <Input id="contareceberdadosg-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           placeholder="Ex: Venda de Produtos - Pedido #123"
@@ -80,8 +80,8 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
         </div>
 
         <div>
-          <Label>Data Emissão *</Label>
-          <Input
+          <Label htmlFor="contareceberdadosg-data-emissao">Data Emissão *</Label>
+          <Input id="contareceberdadosg-data-emissao"
             type="date"
             value={formData.data_emissao}
             onChange={(e) => setFormData({ ...formData, data_emissao: e.target.value })}
@@ -90,8 +90,8 @@ export default function ContaReceberDadosGerais({ formData, setFormData, cliente
         </div>
 
         <div>
-          <Label>Data Vencimento *</Label>
-          <Input
+          <Label htmlFor="contareceberdadosg-data-vencimento">Data Vencimento *</Label>
+          <Input id="contareceberdadosg-data-vencimento"
             type="date"
             value={formData.data_vencimento}
             onChange={(e) => setFormData({ ...formData, data_vencimento: e.target.value })}

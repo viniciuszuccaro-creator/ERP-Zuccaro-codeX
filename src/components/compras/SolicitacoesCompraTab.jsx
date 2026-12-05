@@ -531,8 +531,8 @@ Retorne JSON com:
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <Label>Quantidade *</Label>
-                      <Input
+                      <Label htmlFor="solicitacoescompra-quantidade">Quantidade *</Label>
+                      <Input id="solicitacoescompra-quantidade"
                         type="number"
                         step="0.01"
                         min="0.01"
@@ -546,8 +546,8 @@ Retorne JSON com:
                       />
                     </div>
                     <div>
-                      <Label>Unidade</Label>
-                      <Input
+                      <Label htmlFor="solicitacoescompra-unidade">Unidade</Label>
+                      <Input id="solicitacoescompra-unidade"
                         value={formData.unidade_medida}
                         readOnly
                         className="bg-slate-50"
@@ -581,8 +581,8 @@ Retorne JSON com:
                   </div>
 
                   <div>
-                    <Label>Data Necessidade</Label>
-                    <Input
+                    <Label htmlFor="solicitacoescompra-data-necessidade">Data Necessidade</Label>
+                    <Input id="solicitacoescompra-data-necessidade"
                       type="date"
                       value={formData.data_necessidade}
                       onChange={(e) => setFormData({ ...formData, data_necessidade: e.target.value })}
@@ -593,8 +593,8 @@ Retorne JSON com:
                   </div>
 
                   <div className="col-span-2">
-                    <Label>Justificativa *</Label>
-                    <Textarea
+                    <Label htmlFor="solicitacoescompra-justificativa">Justificativa *</Label>
+                    <Textarea id="solicitacoescompra-justificativa"
                       value={formData.justificativa}
                       onChange={(e) => setFormData({ ...formData, justificativa: e.target.value })}
                       placeholder="Explique o motivo da compra…"

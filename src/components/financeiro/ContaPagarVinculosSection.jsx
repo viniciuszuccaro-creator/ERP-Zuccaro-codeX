@@ -62,8 +62,8 @@ export default function ContaPagarVinculosSection({ formData, setFormData, orden
       </div>
 
       <div>
-        <Label>Projeto/Obra</Label>
-        <Input
+        <Label htmlFor="contapagarvinculos-projeto-obra">Projeto/Obra</Label>
+        <Input id="contapagarvinculos-projeto-obra"
           value={formData.projeto_obra}
           onChange={(e) => setFormData({ ...formData, projeto_obra: e.target.value })}
           placeholder="Nome do projeto ou obra…"

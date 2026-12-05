@@ -248,8 +248,8 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Período Início</Label>
-              <Input
+              <Label htmlFor="logsauditoria-periodo-inicio">Período Início</Label>
+              <Input id="logsauditoria-periodo-inicio"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -260,8 +260,8 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Período Fim</Label>
-              <Input
+              <Label htmlFor="logsauditoria-periodo-fim">Período Fim</Label>
+              <Input id="logsauditoria-periodo-fim"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}

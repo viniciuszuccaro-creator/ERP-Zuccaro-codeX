@@ -85,8 +85,8 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
       />
 
       <div>
-        <Label>Nome do Turno *</Label>
-        <Input
+        <Label htmlFor="turno-nome-do-turno">Nome do Turno *</Label>
+        <Input id="turno-nome-do-turno"
           value={formData.nome_turno}
           onChange={(e) => setFormData({...formData, nome_turno: e.target.value})}
           placeholder="Ex: Manhã, Tarde, Noite"
@@ -99,8 +99,8 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Horário Início *</Label>
-          <Input
+          <Label htmlFor="turno-horario-inicio">Horário Início *</Label>
+          <Input id="turno-horario-inicio"
             type="time"
             value={formData.horario_inicio}
             onChange={(e) => setFormData({...formData, horario_inicio: e.target.value})}
@@ -111,8 +111,8 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
           />
         </div>
         <div>
-          <Label>Horário Fim *</Label>
-          <Input
+          <Label htmlFor="turno-horario-fim">Horário Fim *</Label>
+          <Input id="turno-horario-fim"
             type="time"
             value={formData.horario_fim}
             onChange={(e) => setFormData({...formData, horario_fim: e.target.value})}
@@ -126,8 +126,8 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Intervalo Início</Label>
-          <Input
+          <Label htmlFor="turno-intervalo-inicio">Intervalo Início</Label>
+          <Input id="turno-intervalo-inicio"
             type="time"
             value={formData.intervalo_inicio}
             onChange={(e) => setFormData({...formData, intervalo_inicio: e.target.value})}
@@ -138,8 +138,8 @@ export default function TurnoForm({ turno, item, data, initialData, defaultValue
           />
         </div>
         <div>
-          <Label>Intervalo Fim</Label>
-          <Input
+          <Label htmlFor="turno-intervalo-fim">Intervalo Fim</Label>
+          <Input id="turno-intervalo-fim"
             type="time"
             value={formData.intervalo_fim}
             onChange={(e) => setFormData({...formData, intervalo_fim: e.target.value})}

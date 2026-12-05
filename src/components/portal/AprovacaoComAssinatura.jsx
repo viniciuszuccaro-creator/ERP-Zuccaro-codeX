@@ -424,8 +424,8 @@ Motivo: ${motivo || 'Não informado'}`
 
             {/* Nome do Assinante */}
             <div>
-              <Label>Nome Completo do Assinante *</Label>
-              <Input
+              <Label htmlFor="aprovacaocomassina-nome-completo-do-assinante">Nome Completo do Assinante *</Label>
+              <Input id="aprovacaocomassina-nome-completo-do-assinante"
                 value={nomeAssinante}
                 onChange={(e) => setNomeAssinante(e.target.value)}
                 placeholder="Digite seu nome completo"

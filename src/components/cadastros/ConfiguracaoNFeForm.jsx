@@ -129,8 +129,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input
+            <Label htmlFor="configuracaonfe-url-da-api">URL da API</Label>
+            <Input id="configuracaonfe-url-da-api"
               value={formData.api_url}
               onChange={(e) => setFormData({ ...formData, api_url: e.target.value })}
               placeholder="https://api.enotas.com.br"
@@ -139,8 +139,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>API Key *</Label>
-            <Input
+            <Label htmlFor="configuracaonfe-api-key">API Key *</Label>
+            <Input id="configuracaonfe-api-key"
               type="password"
               value={formData.api_key}
               onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
@@ -150,8 +150,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>Senha do Certificado Digital</Label>
-            <Input
+            <Label htmlFor="configuracaonfe-senha-do-certificado-digital">Senha do Certificado Digital</Label>
+            <Input id="configuracaonfe-senha-do-certificado-digital"
               type="password"
               value={formData.senha_certificado}
               onChange={(e) => setFormData({ ...formData, senha_certificado: e.target.value })}
@@ -162,8 +162,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Série NF-e</Label>
-              <Input
+              <Label htmlFor="configuracaonfe-serie-nf-e">Série NF-e</Label>
+              <Input id="configuracaonfe-serie-nf-e"
                 value={formData.serie_nfe}
                 onChange={(e) => setFormData({ ...formData, serie_nfe: e.target.value })}
                 placeholder="1"
@@ -171,8 +171,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
               />
             </div>
             <div>
-              <Label>Próximo Número</Label>
-              <Input
+              <Label htmlFor="configuracaonfe-proximo-numero">Próximo Número</Label>
+              <Input id="configuracaonfe-proximo-numero"
                 type="number"
                 value={formData.proximo_numero}
                 onChange={(e) => setFormData({ ...formData, proximo_numero: e.target.value === "" ? "" : parseInt(e.target.value, 10) || 1 })}
@@ -239,8 +239,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="configuracaonfe-observacoes">Observações</Label>
+            <Textarea id="configuracaonfe-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={2}

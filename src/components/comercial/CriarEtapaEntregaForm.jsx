@@ -131,8 +131,8 @@ export default function CriarEtapaEntregaForm({ pedidoData, onCriarEtapa, window
     <div className={`space-y-4 ${windowMode ? 'p-6 h-full overflow-auto' : ''}`}>
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
-          <Label>Nome da Etapa *</Label>
-          <Input
+          <Label htmlFor="criaretapaentrega-nome-da-etapa">Nome da Etapa *</Label>
+          <Input id="criaretapaentrega-nome-da-etapa"
             value={etapaForm.nome_etapa}
             onChange={(e) => setEtapaForm(prev => ({ ...prev, nome_etapa: e.target.value }))}
             placeholder="Ex: Etapa 1 - Fundação"
@@ -141,8 +141,8 @@ export default function CriarEtapaEntregaForm({ pedidoData, onCriarEtapa, window
         </div>
 
         <div className="col-span-2">
-          <Label>Descrição</Label>
-          <Textarea
+          <Label htmlFor="criaretapaentrega-descricao">Descrição</Label>
+          <Textarea id="criaretapaentrega-descricao"
             value={etapaForm.descricao_etapa}
             onChange={(e) => setEtapaForm(prev => ({ ...prev, descricao_etapa: e.target.value }))}
             placeholder="Detalhes da etapa…"
@@ -152,8 +152,8 @@ export default function CriarEtapaEntregaForm({ pedidoData, onCriarEtapa, window
         </div>
 
         <div>
-          <Label>Data Prevista de Entrega</Label>
-          <Input
+          <Label htmlFor="criaretapaentrega-data-prevista-de-entrega">Data Prevista de Entrega</Label>
+          <Input id="criaretapaentrega-data-prevista-de-entrega"
             type="date"
             value={etapaForm.data_prevista_entrega}
             onChange={(e) => setEtapaForm(prev => ({ ...prev, data_prevista_entrega: e.target.value }))}

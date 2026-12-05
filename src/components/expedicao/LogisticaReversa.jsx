@@ -275,8 +275,8 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
         </div>
 
         <div>
-          <Label>Detalhes</Label>
-          <Textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu…" rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
+          <Label htmlFor="logisticareversa-detalhes">Detalhes</Label>
+          <Textarea id="logisticareversa-detalhes" value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu…" rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
         </div>
 
         <div>

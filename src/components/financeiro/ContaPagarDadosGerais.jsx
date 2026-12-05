@@ -7,8 +7,8 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
   return (
     <>
       <div>
-        <Label>Descrição *</Label>
-        <Input
+        <Label htmlFor="contapagardadosger-descricao">Descrição *</Label>
+        <Input id="contapagardadosger-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           placeholder="Ex.: Compra de Matéria-Prima - OC #456…"
@@ -80,8 +80,8 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
         </div>
 
         <div>
-          <Label>Data Emissão *</Label>
-          <Input
+          <Label htmlFor="contapagardadosger-data-emissao">Data Emissão *</Label>
+          <Input id="contapagardadosger-data-emissao"
             type="date"
             value={formData.data_emissao}
             onChange={(e) => setFormData({ ...formData, data_emissao: e.target.value })}
@@ -90,8 +90,8 @@ export default function ContaPagarDadosGerais({ formData, setFormData, fornecedo
         </div>
 
         <div>
-          <Label>Data Vencimento *</Label>
-          <Input
+          <Label htmlFor="contapagardadosger-data-vencimento">Data Vencimento *</Label>
+          <Input id="contapagardadosger-data-vencimento"
             type="date"
             value={formData.data_vencimento}
             onChange={(e) => setFormData({ ...formData, data_vencimento: e.target.value })}

@@ -533,13 +533,13 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             <div className="grid grid-cols-2 gap-4">
               {contaAtual && (
                 <div>
-                  <Label>Fornecedor</Label>
-                  <Input value={contaAtual?.fornecedor || ''} disabled />
+                  <Label htmlFor="contaspagar-fornecedor">Fornecedor</Label>
+                  <Input id="contaspagar-fornecedor" value={contaAtual?.fornecedor || ''} disabled />
                 </div>
               )}
               <div className={contaAtual ? '' : 'col-span-2'}>
-                <Label>Data Pagamento *</Label>
-                <Input
+                <Label htmlFor="contaspagar-data-pagamento">Data Pagamento *</Label>
+                <Input id="contaspagar-data-pagamento"
                   type="date"
                   value={dadosBaixa.data_pagamento}
                   onChange={(e) => setDadosBaixa({ ...dadosBaixa, data_pagamento: e.target.value })}
@@ -563,9 +563,9 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             </div>
 
             <div className="grid grid-cols-3 gap-4">
-              <div><Label>Juros (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Multa (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Desconto (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-juros-r">Juros (R$)</Label><Input id="contaspagar-juros-r" type="number" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-multa-r">Multa (R$)</Label><Input id="contaspagar-multa-r" type="number" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-desconto-r">Desconto (R$)</Label><Input id="contaspagar-desconto-r" type="number" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
             </div>
 
             {contaAtual && (

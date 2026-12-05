@@ -608,8 +608,8 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
 
               {/* COMENTÁRIOS */}
               <div>
-                <Label>Comentários da Aprovação/Negação</Label>
-                <Textarea
+                <Label htmlFor="aprovacaodescontos-comentarios-da-aprovacao-negacao">Comentários da Aprovação/Negação</Label>
+                <Textarea id="aprovacaodescontos-comentarios-da-aprovacao-negacao"
                   value={comentariosAprovacao}
                   onChange={(e) => setComentariosAprovacao(e.target.value)}
                   placeholder="Informe o motivo da decisão…"

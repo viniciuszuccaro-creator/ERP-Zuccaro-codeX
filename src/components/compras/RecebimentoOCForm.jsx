@@ -105,8 +105,8 @@ export default function RecebimentoOCForm({ ordemCompra, onSubmit, windowMode = 
           </div>
 
           <div>
-            <Label>Data de Recebimento *</Label>
-            <Input
+            <Label htmlFor="recebimentooc-data-de-recebimento">Data de Recebimento *</Label>
+            <Input id="recebimentooc-data-de-recebimento"
               type="date"
               {...register('data_entrega_real')}
               className="mt-1"
@@ -119,8 +119,8 @@ export default function RecebimentoOCForm({ ordemCompra, onSubmit, windowMode = 
           </div>
 
           <div>
-            <Label>Nota Fiscal de Entrada</Label>
-            <Input
+            <Label htmlFor="recebimentooc-nota-fiscal-de-entrada">Nota Fiscal de Entrada</Label>
+            <Input id="recebimentooc-nota-fiscal-de-entrada"
               {...register('nota_fiscal_entrada')}
               disabled={controlesBloqueados}
               data-permission="Compras.OrdemCompra.receber"
@@ -132,8 +132,8 @@ export default function RecebimentoOCForm({ ordemCompra, onSubmit, windowMode = 
           </div>
 
           <div>
-            <Label>Observações do Recebimento</Label>
-            <Textarea
+            <Label htmlFor="recebimentooc-observacoes-do-recebimento">Observações do Recebimento</Label>
+            <Textarea id="recebimentooc-observacoes-do-recebimento"
               {...register('observacoes')}
               disabled={controlesBloqueados}
               data-permission="Compras.OrdemCompra.receber"

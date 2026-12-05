@@ -231,8 +231,8 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
 
           {/* Descrição */}
           <div>
-            <Label>Descrição *</Label>
-            <Input
+            <Label htmlFor="rateiomultiempresa-descricao">Descrição *</Label>
+            <Input id="rateiomultiempresa-descricao"
               value={formRateio.descricao}
               onChange={(e) => setFormRateio({ ...formRateio, descricao: e.target.value })}
               placeholder="Ex: Aluguel Dezembro 2024"
@@ -244,8 +244,8 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
           {/* Valor e Vencimento */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Valor Total *</Label>
-              <Input
+              <Label htmlFor="rateiomultiempresa-valor-total">Valor Total *</Label>
+              <Input id="rateiomultiempresa-valor-total"
                 type="number"
                 step="0.01"
                 value={formRateio.valor_total}
@@ -266,8 +266,8 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             </div>
 
             <div>
-              <Label>Data Vencimento *</Label>
-              <Input
+              <Label htmlFor="rateiomultiempresa-data-vencimento">Data Vencimento *</Label>
+              <Input id="rateiomultiempresa-data-vencimento"
                 type="date"
                 value={formRateio.data_vencimento}
                 onChange={(e) => setFormRateio({ ...formRateio, data_vencimento: e.target.value })}

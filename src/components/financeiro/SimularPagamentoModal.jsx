@@ -225,8 +225,8 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
                   </div>
 
                   <div>
-                    <Label>Valor Pago *</Label>
-                    <Input
+                    <Label htmlFor="simularpagamento-valor-pago">Valor Pago *</Label>
+                    <Input id="simularpagamento-valor-pago"
                       type="number"
                       step="0.01"
                       value={dadosSimulacao.valor_pago}
@@ -239,8 +239,8 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
                 </div>
 
                 <div>
-                  <Label>Data do Pagamento *</Label>
-                  <Input
+                  <Label htmlFor="simularpagamento-data-do-pagamento">Data do Pagamento *</Label>
+                  <Input id="simularpagamento-data-do-pagamento"
                     type="date"
                     value={dadosSimulacao.data_pagamento}
                     onChange={(e) => setDadosSimulacao({

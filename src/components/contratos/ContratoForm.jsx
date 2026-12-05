@@ -68,7 +68,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
             value={formData.tipo}
             onValueChange={(value) => setFormData({ ...formData, tipo: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -84,8 +84,9 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
 
         {contrato?.id ? (
           <div className="col-span-2">
-            <Label>ID técnico</Label>
+            <Label htmlFor="contrato-id-tecnico">ID técnico</Label>
             <Input
+              id="contrato-id-tecnico"
               value={String(contrato.id)}
               readOnly
               disabled
@@ -191,7 +192,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
             value={formData.indice_reajuste}
             onValueChange={(value) => setFormData({ ...formData, indice_reajuste: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="indice_reajuste">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -222,7 +223,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
             value={formData.forma_pagamento}
             onValueChange={(value) => setFormData({ ...formData, forma_pagamento: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="forma_pagamento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -272,7 +273,7 @@ export default function ContratoForm({ contrato, onSubmit, clientes = [], fornec
             value={formData.status}
             onValueChange={(value) => setFormData({ ...formData, status: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

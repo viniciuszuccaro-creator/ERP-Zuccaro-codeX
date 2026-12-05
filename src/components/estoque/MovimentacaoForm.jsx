@@ -178,8 +178,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="movimentacao-data">Data *</Label>
+              <Input id="movimentacao-data"
                 type="date"
                 value={formData.data_movimentacao}
                 disabled={controlesDesabilitados}
@@ -192,8 +192,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Nº Documento</Label>
-              <Input
+              <Label htmlFor="movimentacao-no-documento">Nº Documento</Label>
+              <Input id="movimentacao-no-documento"
                 value={formData.documento_referencia}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, documento_referencia: e.target.value })}
@@ -205,8 +205,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Responsável</Label>
-              <Input
+              <Label htmlFor="movimentacao-responsavel">Responsável</Label>
+              <Input id="movimentacao-responsavel"
                 value={formData.responsavel}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, responsavel: e.target.value })}
@@ -218,8 +218,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="movimentacao-observacoes">Observações</Label>
+              <Textarea id="movimentacao-observacoes"
                 value={formData.observacoes}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}

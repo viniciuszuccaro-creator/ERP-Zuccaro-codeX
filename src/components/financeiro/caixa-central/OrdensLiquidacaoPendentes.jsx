@@ -368,8 +368,8 @@ export default function OrdensLiquidacaoPendentes() {
                 </div>
 
                 <div>
-                  <Label>Observações</Label>
-                  <Textarea
+                  <Label htmlFor="ordensliquidacaope-observacoes">Observações</Label>
+                  <Textarea id="ordensliquidacaope-observacoes"
                     value={observacoesLiquidacao}
                     onChange={(e) => setObservacoesLiquidacao(e.target.value)}
                     placeholder="Observações sobre a liquidação…"

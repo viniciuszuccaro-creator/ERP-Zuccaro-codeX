@@ -29,8 +29,8 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Transportadora</Label>
-          <Input
+          <Label htmlFor="transporte-transportadora">Transportadora</Label>
+          <Input id="transporte-transportadora"
             value={formData.transportadora?.nome || ""}
             onChange={(e) => setFormData({
               ...formData,
@@ -43,8 +43,8 @@ export default function TransporteTab({ formData, setFormData }) {
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Volumes</Label>
-          <Input
+          <Label htmlFor="transporte-volumes">Volumes</Label>
+          <Input id="transporte-volumes"
             type="number"
             value={formData.transportadora?.volumes || 0}
             onChange={(e) => setFormData({
@@ -55,8 +55,8 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Peso Bruto (kg)</Label>
-          <Input
+          <Label htmlFor="transporte-peso-bruto-kg">Peso Bruto (kg)</Label>
+          <Input id="transporte-peso-bruto-kg"
             type="number"
             step="0.001"
             value={formData.transportadora?.peso_bruto || 0}
@@ -68,8 +68,8 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Peso Líquido (kg)</Label>
-          <Input
+          <Label htmlFor="transporte-peso-liquido-kg">Peso Líquido (kg)</Label>
+          <Input id="transporte-peso-liquido-kg"
             type="number"
             step="0.001"
             value={formData.transportadora?.peso_liquido || 0}

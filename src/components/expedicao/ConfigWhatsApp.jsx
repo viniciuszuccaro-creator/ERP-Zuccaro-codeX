@@ -211,8 +211,8 @@ export default function ConfigWhatsApp() {
                 </Select>
               </div>
               <div>
-                <Label>Token/API Key</Label>
-                <Input
+                <Label htmlFor="configwhatsapp-token-api-key">Token/API Key</Label>
+                <Input id="configwhatsapp-token-api-key"
                   type="password"
                   value={config.exp_notif_token}
                   onChange={(e) => setConfig({ ...config, exp_notif_token: e.target.value })}
@@ -222,8 +222,8 @@ export default function ConfigWhatsApp() {
             </div>
 
             <div>
-              <Label>URL da API (se Custom)</Label>
-              <Input
+              <Label htmlFor="configwhatsapp-url-da-api-se-custom">URL da API (se Custom)</Label>
+              <Input id="configwhatsapp-url-da-api-se-custom"
                 value={config.exp_notif_url}
                 onChange={(e) => setConfig({ ...config, exp_notif_url: e.target.value })}
                 placeholder="https://api.provedor.com/v1/messages"
@@ -231,8 +231,8 @@ export default function ConfigWhatsApp() {
             </div>
 
             <div>
-              <Label>Telefone Remetente</Label>
-              <Input
+              <Label htmlFor="configwhatsapp-telefone-remetente">Telefone Remetente</Label>
+              <Input id="configwhatsapp-telefone-remetente"
                 value={config.exp_notif_telefone_remetente}
                 onChange={(e) => setConfig({ ...config, exp_notif_telefone_remetente: e.target.value })}
                 placeholder="5511999999999"
@@ -254,8 +254,8 @@ export default function ConfigWhatsApp() {
           </CardHeader>
           <CardContent className="p-6 space-y-4">
             <div>
-              <Label>Mensagem: Saiu para Entrega</Label>
-              <Textarea
+              <Label htmlFor="configwhatsapp-mensagem-saiu-para-entrega">Mensagem: Saiu para Entrega</Label>
+              <Textarea id="configwhatsapp-mensagem-saiu-para-entrega"
                 value={config.exp_notif_modelo_saiu}
                 onChange={(e) => setConfig({ ...config, exp_notif_modelo_saiu: e.target.value })}
                 rows={3}
@@ -263,8 +263,8 @@ export default function ConfigWhatsApp() {
             </div>
 
             <div>
-              <Label>Mensagem: Em Rota / Chegando</Label>
-              <Textarea
+              <Label htmlFor="configwhatsapp-mensagem-em-rota-chegando">Mensagem: Em Rota / Chegando</Label>
+              <Textarea id="configwhatsapp-mensagem-em-rota-chegando"
                 value={config.exp_notif_modelo_em_rota}
                 onChange={(e) => setConfig({ ...config, exp_notif_modelo_em_rota: e.target.value })}
                 rows={2}
@@ -272,8 +272,8 @@ export default function ConfigWhatsApp() {
             </div>
 
             <div>
-              <Label>Mensagem: Entregue</Label>
-              <Textarea
+              <Label htmlFor="configwhatsapp-mensagem-entregue">Mensagem: Entregue</Label>
+              <Textarea id="configwhatsapp-mensagem-entregue"
                 value={config.exp_notif_modelo_entregue}
                 onChange={(e) => setConfig({ ...config, exp_notif_modelo_entregue: e.target.value })}
                 rows={2}
@@ -281,8 +281,8 @@ export default function ConfigWhatsApp() {
             </div>
 
             <div>
-              <Label>Mensagem: Falha na Entrega</Label>
-              <Textarea
+              <Label htmlFor="configwhatsapp-mensagem-falha-na-entrega">Mensagem: Falha na Entrega</Label>
+              <Textarea id="configwhatsapp-mensagem-falha-na-entrega"
                 value={config.exp_notif_modelo_falha}
                 onChange={(e) => setConfig({ ...config, exp_notif_modelo_falha: e.target.value })}
                 rows={3}

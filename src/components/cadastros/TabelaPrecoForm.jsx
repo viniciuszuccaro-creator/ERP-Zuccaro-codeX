@@ -139,12 +139,12 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Data Inicio *</Label>
-          <Input type="date" value={formData.data_inicio} onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-inicio-tabela-preco" data-sensitive />
+          <Label htmlFor="tabelapreco-data-inicio">Data Inicio *</Label>
+          <Input id="tabelapreco-data-inicio" type="date" value={formData.data_inicio} onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-inicio-tabela-preco" data-sensitive />
         </div>
         <div>
-          <Label>Data Fim</Label>
-          <Input type="date" value={formData.data_fim} onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-fim-tabela-preco" data-sensitive />
+          <Label htmlFor="tabelapreco-data-fim">Data Fim</Label>
+          <Input id="tabelapreco-data-fim" type="date" value={formData.data_fim} onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-fim-tabela-preco" data-sensitive />
         </div>
       </div>
 

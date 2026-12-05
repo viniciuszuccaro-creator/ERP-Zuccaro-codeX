@@ -179,8 +179,8 @@ export default function EnviarProducaoParaItensButton({
                       Defina o preço por KG que será aplicado aos itens de produção
                     </p>
                     <div className="flex items-center gap-3">
-                      <Label className="text-blue-900">R$ /kg</Label>
-                      <Input
+                      <Label htmlFor="enviarproducaopara-r-kg" className="text-blue-900">R$ /kg</Label>
+                      <Input id="enviarproducaopara-r-kg"
                         type="number"
                         min="0"
                         step="0.01"

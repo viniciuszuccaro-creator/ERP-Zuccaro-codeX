@@ -157,8 +157,8 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nº Solicitação</Label>
-              <Input
+              <Label htmlFor="solicitacaocompra-no-solicitacao">Nº Solicitação</Label>
+              <Input id="solicitacaocompra-no-solicitacao"
                 {...register('numero_solicitacao')}
                 readOnly
                 className="bg-slate-50"
@@ -169,8 +169,8 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="solicitacaocompra-data">Data *</Label>
+              <Input id="solicitacaocompra-data"
                 type="date"
                 {...register('data_solicitacao')}
                 disabled={controlesBloqueados}
@@ -256,8 +256,8 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
             </div>
 
             <div className="col-span-2">
-              <Label>Data Necessidade</Label>
-              <Input
+              <Label htmlFor="solicitacaocompra-data-necessidade">Data Necessidade</Label>
+              <Input id="solicitacaocompra-data-necessidade"
                 type="date"
                 {...register('data_necessidade')}
                 disabled={controlesBloqueados}
@@ -268,8 +268,8 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
             </div>
 
             <div className="col-span-2">
-              <Label>Justificativa *</Label>
-              <Textarea
+              <Label htmlFor="solicitacaocompra-justificativa">Justificativa *</Label>
+              <Textarea id="solicitacaocompra-justificativa"
                 {...register('justificativa')}
                 placeholder="Explique o motivo da compra…"
                 rows={3}
@@ -282,8 +282,8 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="solicitacaocompra-observacoes">Observações</Label>
+              <Textarea id="solicitacaocompra-observacoes"
                 {...register('observacoes')}
                 rows={2}
                 disabled={controlesBloqueados}

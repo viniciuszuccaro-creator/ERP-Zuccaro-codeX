@@ -56,8 +56,8 @@ export default function CalculadoraImpostos({
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Valor Unitário (R$)</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-valor-unitario-r">Valor Unitário (R$)</Label>
+              <Input id="calculadoraimposto-valor-unitario-r"
                 type="number"
                 step="0.01"
                 value={dados.valor_unitario}
@@ -65,8 +65,8 @@ export default function CalculadoraImpostos({
               />
             </div>
             <div>
-              <Label>Quantidade</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-quantidade">Quantidade</Label>
+              <Input id="calculadoraimposto-quantidade"
                 type="number"
                 value={dados.quantidade}
                 onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value) || 1})}
@@ -76,8 +76,8 @@ export default function CalculadoraImpostos({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>NCM</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-ncm">NCM</Label>
+              <Input id="calculadoraimposto-ncm"
                 value={dados.ncm}
                 onChange={(e) => setDados({...dados, ncm: e.target.value})}
                 placeholder="00000000"
@@ -85,8 +85,8 @@ export default function CalculadoraImpostos({
               />
             </div>
             <div>
-              <Label>CFOP</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-cfop">CFOP</Label>
+              <Input id="calculadoraimposto-cfop"
                 value={dados.cfop}
                 onChange={(e) => setDados({...dados, cfop: e.target.value})}
                 placeholder="5102"

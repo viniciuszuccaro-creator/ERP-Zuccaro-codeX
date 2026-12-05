@@ -298,16 +298,16 @@ Retorne APENAS posições claramente identificadas.`,
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Código</Label>
-                    <Input
+                    <Label htmlFor="cortedobraia-codigo" className="text-xs">Código</Label>
+                    <Input id="cortedobraia-codigo"
                       placeholder="Ex: N1"
                       value={editando.codigo}
                       onChange={(e) => setEditando({ ...editando, codigo: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Quantidade</Label>
-                    <Input
+                    <Label htmlFor="cortedobraia-quantidade" className="text-xs">Quantidade</Label>
+                    <Input id="cortedobraia-quantidade"
                       type="number"
                       min="1"
                       value={editando.quantidade}

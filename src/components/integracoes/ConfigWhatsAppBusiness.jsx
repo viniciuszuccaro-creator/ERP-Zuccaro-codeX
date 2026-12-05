@@ -285,8 +285,8 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
             </div>
 
             <div>
-              <Label>Número WhatsApp da Empresa</Label>
-              <Input
+              <Label htmlFor="configwhatsappbusi-numero-whatsapp-da-empresa">Número WhatsApp da Empresa</Label>
+              <Input id="configwhatsappbusi-numero-whatsapp-da-empresa"
                 value={config.numero_whatsapp}
                 onChange={(e) => setConfig({ ...config, numero_whatsapp: e.target.value })}
                 placeholder="(11) 98765-4321"
@@ -302,8 +302,8 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
             </div>
 
             <div>
-              <Label>API Token (Opcional)</Label>
-              <Input
+              <Label htmlFor="configwhatsappbusi-api-token-opcional">API Token (Opcional)</Label>
+              <Input id="configwhatsappbusi-api-token-opcional"
                 type="password"
                 value={config.api_token}
                 onChange={(e) => setConfig({ ...config, api_token: e.target.value })}

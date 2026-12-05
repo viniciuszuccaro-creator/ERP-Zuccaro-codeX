@@ -103,8 +103,8 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
       />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Código *</Label>
-          <Input
+          <Label htmlFor="moedaindice-codigo">Código *</Label>
+          <Input id="moedaindice-codigo"
             value={formData.codigo}
             onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
             placeholder="USD, EUR, IPCA…"
@@ -116,8 +116,8 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           />
         </div>
         <div>
-          <Label>Nome *</Label>
-          <Input
+          <Label htmlFor="moedaindice-nome">Nome *</Label>
+          <Input id="moedaindice-nome"
             value={formData.nome}
             onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
             required
@@ -143,8 +143,8 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           </Select>
         </div>
         <div>
-          <Label>Cotação Atual</Label>
-          <Input
+          <Label htmlFor="moedaindice-cotacao-atual">Cotação Atual</Label>
+          <Input id="moedaindice-cotacao-atual"
             type="number"
             step="0.0001"
             value={formData.cotacao_atual}

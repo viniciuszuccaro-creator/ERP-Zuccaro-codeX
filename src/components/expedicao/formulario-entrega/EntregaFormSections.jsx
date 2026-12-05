@@ -208,22 +208,22 @@ export default function EntregaFormSections({
           />
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="md:col-span-3">
-              <Label>Logradouro</Label>
-              <Input value={endereco.logradouro || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, logradouro: event.target.value } })} />
+              <Label htmlFor="entregaformsection-logradouro">Logradouro</Label>
+              <Input id="entregaformsection-logradouro" value={endereco.logradouro || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, logradouro: event.target.value } })} />
             </div>
             <div>
-              <Label>Numero</Label>
-              <Input value={endereco.numero || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, numero: event.target.value } })} />
+              <Label htmlFor="entregaformsection-numero">Numero</Label>
+              <Input id="entregaformsection-numero" value={endereco.numero || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, numero: event.target.value } })} />
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div><Label>Bairro</Label><Input value={endereco.bairro || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, bairro: event.target.value } })} /></div>
-            <div><Label>Cidade</Label><Input value={endereco.cidade || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, cidade: event.target.value } })} /></div>
-            <div><Label>UF</Label><Input value={endereco.estado || ''} maxLength={2} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, estado: event.target.value } })} /></div>
+            <div><Label htmlFor="entregaformsection-bairro">Bairro</Label><Input id="entregaformsection-bairro" value={endereco.bairro || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, bairro: event.target.value } })} /></div>
+            <div><Label htmlFor="entregaformsection-cidade">Cidade</Label><Input id="entregaformsection-cidade" value={endereco.cidade || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, cidade: event.target.value } })} /></div>
+            <div><Label htmlFor="entregaformsection-uf">UF</Label><Input id="entregaformsection-uf" value={endereco.estado || ''} maxLength={2} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, estado: event.target.value } })} /></div>
           </div>
           <div>
-            <Label>Complemento / Referencia</Label>
-            <Input value={endereco.complemento || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, complemento: event.target.value } })} placeholder="Apto, bloco, proximo a…" />
+            <Label htmlFor="entregaformsection-complemento-referencia">Complemento / Referencia</Label>
+            <Input id="entregaformsection-complemento-referencia" value={endereco.complemento || ''} onChange={(event) => setFormData({ ...formData, endereco_entrega_completo: { ...endereco, complemento: event.target.value } })} placeholder="Apto, bloco, proximo a…" />
           </div>
           <Card className="bg-purple-50 border-purple-300">
             <div className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -245,10 +245,10 @@ export default function EntregaFormSections({
         <section className="space-y-4">
           <h3 className="font-semibold text-slate-900 border-b pb-2 flex items-center gap-2"><Phone className="w-5 h-5" /> Contato para Entrega</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><Label>Nome do Contato</Label><Input value={contato.nome || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, nome: event.target.value } })} placeholder="Quem vai receber" /></div>
-            <div><Label>Telefone/WhatsApp</Label><Input value={contato.whatsapp || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, whatsapp: event.target.value } })} placeholder="(11) 99999-9999" /></div>
+            <div><Label htmlFor="entregaformsection-nome-do-contato">Nome do Contato</Label><Input id="entregaformsection-nome-do-contato" value={contato.nome || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, nome: event.target.value } })} placeholder="Quem vai receber" /></div>
+            <div><Label htmlFor="entregaformsection-telefone-whatsapp">Telefone/WhatsApp</Label><Input id="entregaformsection-telefone-whatsapp" value={contato.whatsapp || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, whatsapp: event.target.value } })} placeholder="(11) 99999-9999" /></div>
           </div>
-          <div><Label>Instrucoes Especiais</Label><Textarea value={contato.instrucoes_especiais || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, instrucoes_especiais: event.target.value } })} rows={2} placeholder="Ligar antes, entregar na portaria…" /></div>
+          <div><Label htmlFor="entregaformsection-instrucoes-especiais">Instrucoes Especiais</Label><Textarea id="entregaformsection-instrucoes-especiais" value={contato.instrucoes_especiais || ''} onChange={(event) => setFormData({ ...formData, contato_entrega: { ...contato, instrucoes_especiais: event.target.value } })} rows={2} placeholder="Ligar antes, entregar na portaria…" /></div>
           <label className="flex items-center gap-2 p-3 bg-green-50 rounded border border-green-200 text-sm text-green-900">
             <input type="checkbox" checked={Boolean(formData.salvar_contato_no_cliente)} onChange={(event) => setFormData({ ...formData, salvar_contato_no_cliente: event.target.checked })} />
             Salvar este contato no cadastro do cliente
@@ -265,22 +265,22 @@ export default function EntregaFormSections({
                 <SelectContent><SelectItem value="CIF">CIF (Pagamos)</SelectItem><SelectItem value="FOB">FOB (Cliente Paga)</SelectItem><SelectItem value="Retira">Cliente Retira</SelectItem><SelectItem value="Outro">Outro</SelectItem></SelectContent>
               </Select>
             </div>
-            <div><Label>Transportadora</Label><Input value={formData.transportadora || ''} onChange={(event) => setFormData({ ...formData, transportadora: event.target.value })} /></div>
+            <div><Label htmlFor="entregaformsection-transportadora">Transportadora</Label><Input id="entregaformsection-transportadora" value={formData.transportadora || ''} onChange={(event) => setFormData({ ...formData, transportadora: event.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div><Label>Motorista</Label><Input value={formData.motorista || ''} onChange={(event) => setFormData({ ...formData, motorista: event.target.value })} /></div>
-            <div><Label>Telefone Motorista</Label><Input value={formData.motorista_telefone || ''} onChange={(event) => setFormData({ ...formData, motorista_telefone: event.target.value })} /></div>
-            <div><Label>Placa</Label><Input value={formData.placa || ''} onChange={(event) => setFormData({ ...formData, placa: event.target.value })} /></div>
+            <div><Label htmlFor="entregaformsection-motorista">Motorista</Label><Input id="entregaformsection-motorista" value={formData.motorista || ''} onChange={(event) => setFormData({ ...formData, motorista: event.target.value })} /></div>
+            <div><Label htmlFor="entregaformsection-telefone-motorista">Telefone Motorista</Label><Input id="entregaformsection-telefone-motorista" value={formData.motorista_telefone || ''} onChange={(event) => setFormData({ ...formData, motorista_telefone: event.target.value })} /></div>
+            <div><Label htmlFor="entregaformsection-placa">Placa</Label><Input id="entregaformsection-placa" value={formData.placa || ''} onChange={(event) => setFormData({ ...formData, placa: event.target.value })} /></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div><Label>Volumes</Label><Input type="number" min="1" value={formData.volumes || 1} onChange={(event) => setFormData({ ...formData, volumes: parseInt(event.target.value, 10) || 1 })} /></div>
-            <div><Label>Peso (kg)</Label><Input type="number" step="0.01" value={formData.peso_total_kg || 0} onChange={(event) => setFormData({ ...formData, peso_total_kg: parseFloat(event.target.value) || 0 })} /></div>
-            <div><Label>Valor Frete</Label><Input type="number" step="0.01" value={formData.valor_frete || 0} onChange={(event) => setFormData({ ...formData, valor_frete: parseFloat(event.target.value) || 0 })} /></div>
+            <div><Label htmlFor="entregaformsection-volumes">Volumes</Label><Input id="entregaformsection-volumes" type="number" min="1" value={formData.volumes || 1} onChange={(event) => setFormData({ ...formData, volumes: parseInt(event.target.value, 10) || 1 })} /></div>
+            <div><Label htmlFor="entregaformsection-peso-kg">Peso (kg)</Label><Input id="entregaformsection-peso-kg" type="number" step="0.01" value={formData.peso_total_kg || 0} onChange={(event) => setFormData({ ...formData, peso_total_kg: parseFloat(event.target.value) || 0 })} /></div>
+            <div><Label htmlFor="entregaformsection-valor-frete">Valor Frete</Label><Input id="entregaformsection-valor-frete" type="number" step="0.01" value={formData.valor_frete || 0} onChange={(event) => setFormData({ ...formData, valor_frete: parseFloat(event.target.value) || 0 })} /></div>
           </div>
-          <div><Label>Codigo de Rastreamento</Label><Input value={formData.codigo_rastreamento || ''} onChange={(event) => setFormData({ ...formData, codigo_rastreamento: event.target.value })} placeholder="Sera preenchido pela integracao com transportadora" /></div>
+          <div><Label htmlFor="entregaformsection-codigo-de-rastreamento">Codigo de Rastreamento</Label><Input id="entregaformsection-codigo-de-rastreamento" value={formData.codigo_rastreamento || ''} onChange={(event) => setFormData({ ...formData, codigo_rastreamento: event.target.value })} placeholder="Sera preenchido pela integracao com transportadora" /></div>
         </section>
 
-        <div><Label>Observacoes Logisticas</Label><Textarea value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informacoes adicionais sobre a entrega…" /></div>
+        <div><Label htmlFor="entregaformsection-observacoes-logisticas">Observacoes Logisticas</Label><Textarea id="entregaformsection-observacoes-logisticas" value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informacoes adicionais sobre a entrega…" /></div>
 
         {Number(formData.peso_total_kg || 0) > 1000 && (
           <Card className="bg-orange-50 border-orange-300"><div className="p-3 text-sm text-orange-800"><p className="font-semibold flex items-center gap-2"><AlertCircle className="w-4 h-4" /> Atencao: carga pesada</p><p className="text-xs mt-1">Verifique se o veiculo suporta {formData.peso_total_kg}kg. Considere reforco estrutural.</p></div></Card>

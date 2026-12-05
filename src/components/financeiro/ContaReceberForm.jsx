@@ -180,8 +180,8 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="contareceber-observacoes">Observações</Label>
+            <Textarea id="contareceber-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
               placeholder="Observações adicionais…"

@@ -74,8 +74,8 @@ export default function MfaSecurityTab({ formData, setFormData, controlesDesabil
   </div>
 
   <div>
-  <Label>Validade do Código MFA (min)</Label>
-  <Input
+  <Label htmlFor="mfasecurity-validade-do-codigo-mfa-min">Validade do Código MFA (min)</Label>
+  <Input id="mfasecurity-validade-do-codigo-mfa-min"
   type="number"
   min="1"
   max="30"

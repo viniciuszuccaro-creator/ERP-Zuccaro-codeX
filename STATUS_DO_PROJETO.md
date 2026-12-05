@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 51 PR #601: Label htmlFor restante (varredura)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** ~546 vínculos Label↔Input/Textarea restantes; ContratoForm SelectTrigger ids; LEFT Label+Input = 0 (exceto reservados).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r51.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 50 PR #601: Label htmlFor lote 2 (Produto/Empresa/Armado)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -62,8 +62,8 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label>Número do Documento</Label>
-          <Input
+          <Label htmlFor="contapagarfinancei-numero-do-documento">Número do Documento</Label>
+          <Input id="contapagarfinancei-numero-do-documento"
             value={formData.numero_documento}
             onChange={(e) => setFormData({ ...formData, numero_documento: e.target.value })}
             placeholder="Ex: NF-789"
@@ -71,8 +71,8 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
         </div>
 
         <div>
-          <Label>Número Parcela</Label>
-          <Input
+          <Label htmlFor="contapagarfinancei-numero-parcela">Número Parcela</Label>
+          <Input id="contapagarfinancei-numero-parcela"
             value={formData.numero_parcela}
             onChange={(e) => setFormData({ ...formData, numero_parcela: e.target.value })}
             placeholder="Ex: 2/5"

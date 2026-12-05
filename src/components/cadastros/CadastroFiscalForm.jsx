@@ -84,8 +84,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       </div>
 
       <div>
-        <Label>Codigo *</Label>
-        <Input
+        <Label htmlFor="cadastrofiscal-codigo">Codigo *</Label>
+        <Input id="cadastrofiscal-codigo"
           value={formData.codigo}
           onChange={(e) => setFormData({...formData, codigo: e.target.value})}
           placeholder={
@@ -102,8 +102,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       </div>
 
       <div>
-        <Label>Descricao *</Label>
-        <Textarea
+        <Label htmlFor="cadastrofiscal-descricao">Descricao *</Label>
+        <Textarea id="cadastrofiscal-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}
@@ -117,8 +117,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
 
       {formData.tipo_cadastro === 'NCM' && (
         <div>
-          <Label>Aliquota Padrao IPI (%)</Label>
-          <Input
+          <Label htmlFor="cadastrofiscal-aliquota-padrao-ipi">Aliquota Padrao IPI (%)</Label>
+          <Input id="cadastrofiscal-aliquota-padrao-ipi"
             type="number"
             step="0.01"
             value={formData.aliquota_padrao}
@@ -132,8 +132,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       )}
 
       <div>
-        <Label>Observacoes</Label>
-        <Textarea
+        <Label htmlFor="cadastrofiscal-observacoes">Observacoes</Label>
+        <Textarea id="cadastrofiscal-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
           rows={2}

@@ -139,8 +139,8 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
             </div>
 
             <div>
-              <Label>Prazo de Expiração (dias)</Label>
-              <Input
+              <Label htmlFor="parametroportalcli-prazo-de-expiracao-dias">Prazo de Expiração (dias)</Label>
+              <Input id="parametroportalcli-prazo-de-expiracao-dias"
                 type="number"
                 value={formData.prazo_expiracao_link_dias}
                 onChange={(e) => setFormData({ ...formData, prazo_expiracao_link_dias: parseInt(e.target.value) })}

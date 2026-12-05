@@ -377,8 +377,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
 
               <div className="space-y-3">
                 <div>
-                  <Label>Nome de Quem Retirou *</Label>
-                  <Input
+                  <Label htmlFor="pedidosretirada-nome-de-quem-retirou">Nome de Quem Retirou *</Label>
+                  <Input id="pedidosretirada-nome-de-quem-retirou"
                     value={nomeRecebedor}
                     onChange={(e) => setNomeRecebedor(e.target.value)}
                     placeholder="Nome completo"
@@ -386,8 +386,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                 </div>
 
                 <div>
-                  <Label>CPF/RG de Quem Retirou</Label>
-                  <Input
+                  <Label htmlFor="pedidosretirada-cpf-rg-de-quem-retirou">CPF/RG de Quem Retirou</Label>
+                  <Input id="pedidosretirada-cpf-rg-de-quem-retirou"
                     value={docRecebedor}
                     onChange={(e) => setDocRecebedor(e.target.value)}
                     placeholder="Documento"
@@ -395,8 +395,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                 </div>
 
                 <div>
-                  <Label>Observações da Retirada</Label>
-                  <Textarea
+                  <Label htmlFor="pedidosretirada-observacoes-da-retirada">Observações da Retirada</Label>
+                  <Textarea id="pedidosretirada-observacoes-da-retirada"
                     value={observacoes}
                     onChange={(e) => setObservacoes(e.target.value)}
                     placeholder="Ex: Retirado pessoalmente pelo responsável…"

@@ -27,8 +27,8 @@ export default function GeralTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Número *</Label>
-          <Input
+          <Label htmlFor="geral-numero">Número *</Label>
+          <Input id="geral-numero"
             value={formData.numero}
             onChange={(e) => setFormData({ ...formData, numero: e.target.value })}
             placeholder="Ex: 12345"
@@ -37,8 +37,8 @@ export default function GeralTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Série *</Label>
-          <Input
+          <Label htmlFor="geral-serie">Série *</Label>
+          <Input id="geral-serie"
             value={formData.serie}
             onChange={(e) => setFormData({ ...formData, serie: e.target.value })}
             placeholder="Ex: 1"
@@ -49,8 +49,8 @@ export default function GeralTab({ formData, setFormData }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Data de Emissão *</Label>
-          <Input
+          <Label htmlFor="geral-data-de-emissao">Data de Emissão *</Label>
+          <Input id="geral-data-de-emissao"
             type="date"
             value={formData.data_emissao}
             onChange={(e) => setFormData({ ...formData, data_emissao: e.target.value })}
@@ -58,8 +58,8 @@ export default function GeralTab({ formData, setFormData }) {
           />
         </div>
         <div>
-          <Label>Data de Saída</Label>
-          <Input
+          <Label htmlFor="geral-data-de-saida">Data de Saída</Label>
+          <Input id="geral-data-de-saida"
             type="date"
             value={formData.data_saida}
             onChange={(e) => setFormData({ ...formData, data_saida: e.target.value })}
@@ -69,8 +69,8 @@ export default function GeralTab({ formData, setFormData }) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CFOP *</Label>
-          <Input
+          <Label htmlFor="geral-cfop">CFOP *</Label>
+          <Input id="geral-cfop"
             value={formData.cfop}
             onChange={(e) => setFormData({ ...formData, cfop: e.target.value })}
             placeholder="Ex: 5102"
@@ -79,8 +79,8 @@ export default function GeralTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Natureza da Operação *</Label>
-          <Input
+          <Label htmlFor="geral-natureza-da-operacao">Natureza da Operação *</Label>
+          <Input id="geral-natureza-da-operacao"
             value={formData.natureza_operacao}
             onChange={(e) => setFormData({ ...formData, natureza_operacao: e.target.value })}
             placeholder="Ex: Venda de mercadoria"
@@ -126,8 +126,8 @@ export default function GeralTab({ formData, setFormData }) {
       </div>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea
+        <Label htmlFor="geral-observacoes">Observações</Label>
+        <Textarea id="geral-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           placeholder="Observações internas"
@@ -136,8 +136,8 @@ export default function GeralTab({ formData, setFormData }) {
       </div>
 
       <div>
-        <Label>Informações Complementares (inf. adicional NF-e)</Label>
-        <Textarea
+        <Label htmlFor="geral-informacoes-complementares-inf-adicional-nf-e">Informações Complementares (inf. adicional NF-e)</Label>
+        <Textarea id="geral-informacoes-complementares-inf-adicional-nf-e"
           value={formData.informacoes_complementares}
           onChange={(e) => setFormData({ ...formData, informacoes_complementares: e.target.value })}
           placeholder="Informações adicionais que aparecerão na NF-e"

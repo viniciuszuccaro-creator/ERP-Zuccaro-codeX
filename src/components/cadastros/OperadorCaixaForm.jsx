@@ -291,8 +291,8 @@ export default function OperadorCaixaForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Código do Operador</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-codigo-do-operador">Código do Operador</Label>
+                <Input id="operadorcaixa-codigo-do-operador"
                   value={formData.codigo_operador}
                   onChange={(e) => setFormData({ ...formData, codigo_operador: e.target.value })}
                   placeholder="Ex: OP001"
@@ -300,8 +300,8 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Nome do Caixa *</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-nome-do-caixa">Nome do Caixa *</Label>
+                <Input id="operadorcaixa-nome-do-caixa"
                   value={formData.nome_caixa}
                   onChange={(e) => setFormData({ ...formData, nome_caixa: e.target.value })}
                   placeholder="Ex: Caixa 1"
@@ -312,8 +312,8 @@ export default function OperadorCaixaForm({
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Limite Desconto (%)</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-limite-desconto">Limite Desconto (%)</Label>
+                <Input id="operadorcaixa-limite-desconto"
                   type="number"
                   step="0.01"
                   value={formData.limite_desconto_percentual}
@@ -322,8 +322,8 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Limite Valor Venda (R$)</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-limite-valor-venda-r">Limite Valor Venda (R$)</Label>
+                <Input id="operadorcaixa-limite-valor-venda-r"
                   type="number"
                   step="0.01"
                   value={formData.limite_valor_venda}
@@ -399,8 +399,8 @@ export default function OperadorCaixaForm({
             </div>
 
             <div>
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="operadorcaixa-observacoes">Observações</Label>
+              <Textarea id="operadorcaixa-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}

@@ -225,16 +225,16 @@ export default function ExportacaoSPED({ empresaId }) {
               </select>
             </div>
             <div>
-              <Label>Período Inicial</Label>
-              <Input
+              <Label htmlFor="exportacaosped-periodo-inicial">Período Inicial</Label>
+              <Input id="exportacaosped-periodo-inicial"
                 type="date"
                 value={periodoInicial}
                 onChange={(e) => setPeriodoInicial(e.target.value)}
               />
             </div>
             <div>
-              <Label>Período Final</Label>
-              <Input
+              <Label htmlFor="exportacaosped-periodo-final">Período Final</Label>
+              <Input id="exportacaosped-periodo-final"
                 type="date"
                 value={periodoFinal}
                 onChange={(e) => setPeriodoFinal(e.target.value)}

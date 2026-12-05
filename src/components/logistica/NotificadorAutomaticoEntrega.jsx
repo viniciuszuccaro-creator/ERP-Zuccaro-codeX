@@ -173,8 +173,8 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
         </div>
 
         <div>
-          <Label>Mensagem (personalize ou use a padrao)</Label>
-          <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(sanitizeText(e.target.value))} placeholder={mensagemFinal} rows={8} className="font-mono text-sm" />
+          <Label htmlFor="notificadorautomat-mensagem-personalize-ou-use-a-padrao">Mensagem (personalize ou use a padrao)</Label>
+          <Textarea id="notificadorautomat-mensagem-personalize-ou-use-a-padrao" value={mensagemCustom} onChange={(e) => setMensagemCustom(sanitizeText(e.target.value))} placeholder={mensagemFinal} rows={8} className="font-mono text-sm" />
           <p className="text-xs text-slate-500 mt-1">Deixe em branco para usar a mensagem padrao automatica.</p>
         </div>
 

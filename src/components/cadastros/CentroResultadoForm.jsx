@@ -112,14 +112,14 @@ export default function CentroResultadoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome *</Label>
-          <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-nome-centro-resultado" data-sensitive />
+          <Label htmlFor="centroresultado-nome">Nome *</Label>
+          <Input id="centroresultado-nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-nome-centro-resultado" data-sensitive />
         </div>
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-descricao-centro-resultado" data-sensitive />
+        <Label htmlFor="centroresultado-descricao">Descricao</Label>
+        <Textarea id="centroresultado-descricao" value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-descricao-centro-resultado" data-sensitive />
       </div>
 
       <div className="flex items-center justify-between p-3 border border-sky-100 rounded bg-sky-50/50">

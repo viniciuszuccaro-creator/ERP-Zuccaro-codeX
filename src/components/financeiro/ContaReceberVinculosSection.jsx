@@ -62,8 +62,8 @@ export default function ContaReceberVinculosSection({ formData, setFormData, ped
       </div>
 
       <div>
-        <Label>Projeto/Obra</Label>
-        <Input
+        <Label htmlFor="contarecebervincul-projeto-obra">Projeto/Obra</Label>
+        <Input id="contarecebervincul-projeto-obra"
           value={formData.projeto_obra}
           onChange={(e) => setFormData({ ...formData, projeto_obra: e.target.value })}
           placeholder="Nome do projeto ou obra…"

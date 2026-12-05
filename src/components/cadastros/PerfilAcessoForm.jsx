@@ -165,8 +165,8 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
   const formContent = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Nome do Perfil *</Label>
-        <Input
+        <Label htmlFor="perfilacesso-nome-do-perfil">Nome do Perfil *</Label>
+        <Input id="perfilacesso-nome-do-perfil"
           value={formData.nome}
           onChange={(e) => setFormData({...formData, nome: e.target.value})}
           placeholder="Ex: Vendedor, Gerente Financeiro"
@@ -174,8 +174,8 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="perfilacesso-descricao">Descrição</Label>
+        <Textarea id="perfilacesso-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}

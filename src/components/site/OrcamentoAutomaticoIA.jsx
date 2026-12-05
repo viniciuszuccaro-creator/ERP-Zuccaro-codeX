@@ -237,16 +237,16 @@ Retorne em JSON estruturado com todas as peças e um resumo.
           <CardContent className="p-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Seu Nome *</Label>
-                <Input
+                <Label htmlFor="orcamentoautomatic-seu-nome">Seu Nome *</Label>
+                <Input id="orcamentoautomatic-seu-nome"
                   value={dados.nome}
                   onChange={(e) => setDados({...dados, nome: e.target.value})}
                   placeholder="Nome completo"
                 />
               </div>
               <div>
-                <Label>E-mail *</Label>
-                <Input
+                <Label htmlFor="orcamentoautomatic-e-mail">E-mail *</Label>
+                <Input id="orcamentoautomatic-e-mail"
                   type="email"
                   value={dados.email}
                   onChange={(e) => setDados({...dados, email: e.target.value})}
@@ -257,16 +257,16 @@ Retorne em JSON estruturado com todas as peças e um resumo.
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Telefone/WhatsApp *</Label>
-                <Input
+                <Label htmlFor="orcamentoautomatic-telefone-whatsapp">Telefone/WhatsApp *</Label>
+                <Input id="orcamentoautomatic-telefone-whatsapp"
                   value={dados.telefone}
                   onChange={(e) => setDados({...dados, telefone: e.target.value})}
                   placeholder="(00) 00000-0000"
                 />
               </div>
               <div>
-                <Label>CPF/CNPJ (opcional)</Label>
-                <Input
+                <Label htmlFor="orcamentoautomatic-cpf-cnpj-opcional">CPF/CNPJ (opcional)</Label>
+                <Input id="orcamentoautomatic-cpf-cnpj-opcional"
                   value={dados.cpf_cnpj}
                   onChange={(e) => setDados({...dados, cpf_cnpj: e.target.value})}
                   placeholder="000.000.000-00 ou 00.000.000/0000-00"
@@ -275,8 +275,8 @@ Retorne em JSON estruturado com todas as peças e um resumo.
             </div>
 
             <div>
-              <Label>Descreva o que você precisa (opcional)</Label>
-              <Textarea
+              <Label htmlFor="orcamentoautomatic-descreva-o-que-voce-precisa-opcional">Descreva o que você precisa (opcional)</Label>
+              <Textarea id="orcamentoautomatic-descreva-o-que-voce-precisa-opcional"
                 value={dados.descricao}
                 onChange={(e) => setDados({...dados, descricao: e.target.value})}
                 placeholder="Ex: Preciso de 50 colunas de 3m x 20cm, bitola 10mm…"

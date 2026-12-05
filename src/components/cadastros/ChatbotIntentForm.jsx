@@ -83,8 +83,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Nome da Intent *</Label>
-            <Input
+            <Label htmlFor="chatbotintent-nome-da-intent">Nome da Intent *</Label>
+            <Input id="chatbotintent-nome-da-intent"
               value={formData.nome_intent}
               onChange={(e) => setFormData({ ...formData, nome_intent: e.target.value })}
               placeholder="Ex: consultar_pedido, 2via_boleto"
@@ -92,8 +92,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="chatbotintent-descricao">Descrição</Label>
+            <Textarea id="chatbotintent-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={2}
@@ -101,8 +101,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Origem dos Dados</Label>
-            <Input
+            <Label htmlFor="chatbotintent-origem-dos-dados">Origem dos Dados</Label>
+            <Input id="chatbotintent-origem-dos-dados"
               value={formData.origem_dados}
               onChange={(e) => setFormData({ ...formData, origem_dados: e.target.value })}
               placeholder="Ex: Pedido, ContaReceber, Cliente"
@@ -143,8 +143,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Template de Resposta</Label>
-            <Textarea
+            <Label htmlFor="chatbotintent-template-de-resposta">Template de Resposta</Label>
+            <Textarea id="chatbotintent-template-de-resposta"
               value={formData.resposta_template}
               onChange={(e) => setFormData({ ...formData, resposta_template: e.target.value })}
               placeholder="Use {variavel} para campos dinâmicos"

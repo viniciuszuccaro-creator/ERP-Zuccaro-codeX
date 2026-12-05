@@ -301,8 +301,8 @@ export default function RelatorioPersonalizado() {
               )}
 
               <div>
-                <Label>Data Início</Label>
-                <Input
+                <Label htmlFor="relatoriopersonali-data-inicio">Data Início</Label>
+                <Input id="relatoriopersonali-data-inicio"
                   type="date"
                   value={config.data_inicio}
                   onChange={(e) => setConfig({ ...config, data_inicio: e.target.value })}
@@ -310,8 +310,8 @@ export default function RelatorioPersonalizado() {
               </div>
 
               <div>
-                <Label>Data Fim</Label>
-                <Input
+                <Label htmlFor="relatoriopersonali-data-fim">Data Fim</Label>
+                <Input id="relatoriopersonali-data-fim"
                   type="date"
                   value={config.data_fim}
                   onChange={(e) => setConfig({ ...config, data_fim: e.target.value })}

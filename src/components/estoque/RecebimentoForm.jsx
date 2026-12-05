@@ -128,8 +128,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Data Recebimento *</Label>
-              <Input
+              <Label htmlFor="recebimento-data-recebimento">Data Recebimento *</Label>
+              <Input id="recebimento-data-recebimento"
                 type="date"
                 value={formData.data_recebimento}
                 onChange={(e) => setFormData({ ...formData, data_recebimento: e.target.value })}
@@ -141,8 +141,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Nota Fiscal</Label>
-              <Input
+              <Label htmlFor="recebimento-nota-fiscal">Nota Fiscal</Label>
+              <Input id="recebimento-nota-fiscal"
                 value={formData.nota_fiscal}
                 onChange={(e) => setFormData({ ...formData, nota_fiscal: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -153,8 +153,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Transportadora</Label>
-              <Input
+              <Label htmlFor="recebimento-transportadora">Transportadora</Label>
+              <Input id="recebimento-transportadora"
                 value={formData.transportadora}
                 onChange={(e) => setFormData({ ...formData, transportadora: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -164,8 +164,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Conferente</Label>
-              <Input
+              <Label htmlFor="recebimento-conferente">Conferente</Label>
+              <Input id="recebimento-conferente"
                 value={formData.conferente}
                 onChange={(e) => setFormData({ ...formData, conferente: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -236,8 +236,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
           )}
 
           <div>
-            <Label>Observações do Recebimento</Label>
-            <Textarea
+            <Label htmlFor="recebimento-observacoes-do-recebimento">Observações do Recebimento</Label>
+            <Textarea id="recebimento-observacoes-do-recebimento"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               data-permission="Estoque.Recebimento.criar"

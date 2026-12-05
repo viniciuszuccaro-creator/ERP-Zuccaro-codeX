@@ -106,8 +106,8 @@ export default function IntegracaoWhatsApp() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Access Token</Label>
-              <Input
+              <Label htmlFor="integracaowhatsapp-access-token">Access Token</Label>
+              <Input id="integracaowhatsapp-access-token"
                 type="password"
                 value={config.token}
                 onChange={(e) => setConfig({ ...config, token: e.target.value })}
@@ -121,8 +121,8 @@ export default function IntegracaoWhatsApp() {
             </div>
 
             <div>
-              <Label>Phone Number ID</Label>
-              <Input
+              <Label htmlFor="integracaowhatsapp-phone-number-id">Phone Number ID</Label>
+              <Input id="integracaowhatsapp-phone-number-id"
                 value={config.phoneNumberId}
                 onChange={(e) => setConfig({ ...config, phoneNumberId: e.target.value })}
                 placeholder="123456789012345"
@@ -132,8 +132,8 @@ export default function IntegracaoWhatsApp() {
             </div>
 
             <div>
-              <Label>Business Account ID</Label>
-              <Input
+              <Label htmlFor="integracaowhatsapp-business-account-id">Business Account ID</Label>
+              <Input id="integracaowhatsapp-business-account-id"
                 value={config.businessAccountId}
                 onChange={(e) => setConfig({ ...config, businessAccountId: e.target.value })}
                 placeholder="123456789012345"
@@ -173,8 +173,8 @@ export default function IntegracaoWhatsApp() {
             </Alert>
 
             <div>
-              <Label>Webhook URL</Label>
-              <Input
+              <Label htmlFor="integracaowhatsapp-webhook-url">Webhook URL</Label>
+              <Input id="integracaowhatsapp-webhook-url"
                 value="https://api.base44.com/webhooks/whatsapp/[APP_ID]"
                 disabled
                 className="font-mono text-sm"
@@ -182,8 +182,8 @@ export default function IntegracaoWhatsApp() {
             </div>
 
             <div>
-              <Label>Verify Token</Label>
-              <Input
+              <Label htmlFor="integracaowhatsapp-verify-token">Verify Token</Label>
+              <Input id="integracaowhatsapp-verify-token"
                 value="base44_verify_token_secure"
                 disabled
                 className="font-mono text-sm"

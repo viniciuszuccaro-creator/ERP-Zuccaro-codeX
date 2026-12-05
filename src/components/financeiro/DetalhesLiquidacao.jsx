@@ -127,8 +127,8 @@ export default function DetalhesLiquidacao({ item, onClose }) {
                 </select>
               </div>
               <div>
-                <Label>Nº Autorização</Label>
-                <Input
+                <Label htmlFor="detalhesliquidacao-no-autorizacao">Nº Autorização</Label>
+                <Input id="detalhesliquidacao-no-autorizacao"
                   value={dados.numero_autorizacao}
                   onChange={(e) => setDados({ ...dados, numero_autorizacao: e.target.value })}
                   placeholder="Ex: 123456"
@@ -140,8 +140,8 @@ export default function DetalhesLiquidacao({ item, onClose }) {
           {/* Taxas e Valores */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Taxa Operadora (%)</Label>
-              <Input
+              <Label htmlFor="detalhesliquidacao-taxa-operadora">Taxa Operadora (%)</Label>
+              <Input id="detalhesliquidacao-taxa-operadora"
                 type="number"
                 step="0.01"
                 value={dados.taxa_operadora}
@@ -167,8 +167,8 @@ export default function DetalhesLiquidacao({ item, onClose }) {
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Data Recebido no Caixa *</Label>
-                <Input
+                <Label htmlFor="detalhesliquidacao-data-recebido-no-caixa">Data Recebido no Caixa *</Label>
+                <Input id="detalhesliquidacao-data-recebido-no-caixa"
                   type="date"
                   value={dados.data_recebimento_caixa}
                   onChange={(e) => setDados({ ...dados, data_recebimento_caixa: e.target.value })}
@@ -177,8 +177,8 @@ export default function DetalhesLiquidacao({ item, onClose }) {
                 <p className="text-xs text-slate-500 mt-1">Quando entrou no caixa</p>
               </div>
               <div>
-                <Label>Data Compensado no Banco</Label>
-                <Input
+                <Label htmlFor="detalhesliquidacao-data-compensado-no-banco">Data Compensado no Banco</Label>
+                <Input id="detalhesliquidacao-data-compensado-no-banco"
                   type="date"
                   value={dados.data_compensacao_banco}
                   onChange={(e) => setDados({ ...dados, data_compensacao_banco: e.target.value })}

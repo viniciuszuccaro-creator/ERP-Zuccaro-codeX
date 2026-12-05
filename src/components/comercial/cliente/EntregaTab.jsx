@@ -51,8 +51,8 @@ export default function EntregaTab({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <Label>Apelido *</Label>
-                  <Input
+                  <Label htmlFor="entrega-apelido">Apelido *</Label>
+                  <Input id="entrega-apelido"
                     value={local.apelido}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -65,8 +65,8 @@ export default function EntregaTab({
                   />
                 </div>
                 <div>
-                  <Label>CEP *</Label>
-                  <Input
+                  <Label htmlFor="entrega-cep">CEP *</Label>
+                  <Input id="entrega-cep"
                     value={local.cep}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -78,8 +78,8 @@ export default function EntregaTab({
                   />
                 </div>
                 <div>
-                  <Label>Número *</Label>
-                  <Input
+                  <Label htmlFor="entrega-numero">Número *</Label>
+                  <Input id="entrega-numero"
                     value={local.numero}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -95,8 +95,8 @@ export default function EntregaTab({
                   <Label className="text-sm font-semibold">Horário de Recebimento (CRÍTICO)</Label>
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     <div>
-                      <Label className="text-xs">Início</Label>
-                      <Input
+                      <Label htmlFor="entrega-inicio" className="text-xs">Início</Label>
+                      <Input id="entrega-inicio"
                         type="time"
                         value={local.horario_inicio}
                         onChange={(e) => {
@@ -109,8 +109,8 @@ export default function EntregaTab({
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Fim</Label>
-                      <Input
+                      <Label htmlFor="entrega-fim" className="text-xs">Fim</Label>
+                      <Input id="entrega-fim"
                         type="time"
                         value={local.horario_fim}
                         onChange={(e) => {

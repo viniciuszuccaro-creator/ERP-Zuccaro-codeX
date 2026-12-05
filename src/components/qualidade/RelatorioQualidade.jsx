@@ -113,16 +113,16 @@ export default function RelatorioQualidade({ empresaId }) {
         <CardContent className="p-4">
           <div className="flex gap-4 items-end">
             <div>
-              <Label className="text-xs">Período Inicial</Label>
-              <Input
+              <Label htmlFor="relatorioqualidade-periodo-inicial" className="text-xs">Período Inicial</Label>
+              <Input id="relatorioqualidade-periodo-inicial"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
               />
             </div>
             <div>
-              <Label className="text-xs">Período Final</Label>
-              <Input
+              <Label htmlFor="relatorioqualidade-periodo-final" className="text-xs">Período Final</Label>
+              <Input id="relatorioqualidade-periodo-final"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}

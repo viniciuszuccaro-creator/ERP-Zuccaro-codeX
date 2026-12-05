@@ -80,8 +80,8 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
         action="id-tecnico-usuario"
       />
       <div>
-        <Label>Nome Completo *</Label>
-        <Input
+        <Label htmlFor="usuario-nome-completo">Nome Completo *</Label>
+        <Input id="usuario-nome-completo"
           value={formData.full_name}
           onChange={(e) => setFormData({...formData, full_name: e.target.value})}
           placeholder="Nome do usuario"
@@ -93,8 +93,8 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>E-mail *</Label>
-        <Input
+        <Label htmlFor="usuario-e-mail">E-mail *</Label>
+        <Input id="usuario-e-mail"
           type="email"
           value={formData.email}
           onChange={(e) => setFormData({...formData, email: e.target.value})}

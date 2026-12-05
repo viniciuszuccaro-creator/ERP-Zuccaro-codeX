@@ -333,8 +333,8 @@ export default function GerenciadorTemplates() {
 
           <div className="space-y-4 py-4">
             <div>
-              <Label>Nome do Template</Label>
-              <Input
+              <Label htmlFor="gerenciadortemplat-nome-do-template">Nome do Template</Label>
+              <Input id="gerenciadortemplat-nome-do-template"
                 value={formData.nome}
                 onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                 placeholder="Ex: Saudação Padrão"
@@ -356,8 +356,8 @@ export default function GerenciadorTemplates() {
             </div>
 
             <div>
-              <Label>Conteúdo da Mensagem</Label>
-              <Textarea
+              <Label htmlFor="gerenciadortemplat-conteudo-da-mensagem">Conteúdo da Mensagem</Label>
+              <Textarea id="gerenciadortemplat-conteudo-da-mensagem"
                 value={formData.conteudo}
                 onChange={(e) => setFormData({ ...formData, conteudo: e.target.value })}
                 placeholder="Digite o template aqui… Use {{variavel}} para campos dinâmicos"

@@ -267,8 +267,8 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
 
           {/* JUSTIFICATIVA */}
           <div>
-            <Label>Justificativa *</Label>
-            <Textarea
+            <Label htmlFor="solicitarcomprarap-justificativa">Justificativa *</Label>
+            <Textarea id="solicitarcomprarap-justificativa"
               value={formData.justificativa}
               onChange={(e) => setFormData({ ...formData, justificativa: e.target.value })}
               disabled={controlesDesabilitados}

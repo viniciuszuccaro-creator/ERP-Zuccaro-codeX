@@ -291,16 +291,16 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Identificador *</Label>
-              <Input
+              <Label htmlFor="formulariobloco-identificador">Identificador *</Label>
+              <Input id="formulariobloco-identificador"
                 value={formData.identificador}
                 onChange={(e) => setFormData({ ...formData, identificador: e.target.value })}
                 placeholder="Ex: BLOCO-01"
               />
             </div>
             <div>
-              <Label>Quantidade de Blocos *</Label>
-              <Input
+              <Label htmlFor="formulariobloco-quantidade-de-blocos">Quantidade de Blocos *</Label>
+              <Input id="formulariobloco-quantidade-de-blocos"
                 type="number"
                 min="1"
                 value={formData.quantidade}
@@ -410,8 +410,8 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
           </div>
 
           <div>
-            <Label>Distância entre Estribos (cm)</Label>
-            <Input
+            <Label htmlFor="formulariobloco-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
+            <Input id="formulariobloco-distancia-entre-estribos-cm"
               type="number"
               step="1"
               value={formData.estribo_distancia}

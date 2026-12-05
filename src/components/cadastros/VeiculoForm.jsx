@@ -83,8 +83,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Placa *</Label>
-          <Input
+          <Label htmlFor="veiculo-placa">Placa *</Label>
+          <Input id="veiculo-placa"
             value={formData.placa}
             onChange={(e) => setFormData({...formData, placa: e.target.value.toUpperCase()})}
             placeholder="ABC-1234"
@@ -93,8 +93,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
         </div>
 
         <div>
-          <Label>Modelo *</Label>
-          <Input
+          <Label htmlFor="veiculo-modelo">Modelo *</Label>
+          <Input id="veiculo-modelo"
             value={formData.modelo}
             onChange={(e) => setFormData({...formData, modelo: e.target.value})}
             placeholder="Ex: VW 24.280 Constellation"
@@ -121,8 +121,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
         </div>
 
         <div>
-          <Label>Ano Fabricação</Label>
-          <Input
+          <Label htmlFor="veiculo-ano-fabricacao">Ano Fabricação</Label>
+          <Input id="veiculo-ano-fabricacao"
             type="number"
             value={formData.ano_fabricacao}
             onChange={(e) => setFormData({...formData, ano_fabricacao: parseInt(e.target.value) || new Date().getFullYear()})}
@@ -133,8 +133,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Capacidade (kg)</Label>
-          <Input
+          <Label htmlFor="veiculo-capacidade-kg">Capacidade (kg)</Label>
+          <Input id="veiculo-capacidade-kg"
             type="number"
             value={formData.capacidade_kg}
             onChange={(e) => setFormData({...formData, capacidade_kg: parseFloat(e.target.value) || 0})}
@@ -143,8 +143,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
         </div>
 
         <div>
-          <Label>Volume (m³)</Label>
-          <Input
+          <Label htmlFor="veiculo-volume-m3">Volume (m³)</Label>
+          <Input id="veiculo-volume-m3"
             type="number"
             step="0.1"
             value={formData.capacidade_m3}
@@ -154,8 +154,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
         </div>
 
         <div>
-          <Label>Consumo (km/l)</Label>
-          <Input
+          <Label htmlFor="veiculo-consumo-km-l">Consumo (km/l)</Label>
+          <Input id="veiculo-consumo-km-l"
             type="number"
             step="0.1"
             value={formData.consumo_medio_km_l}
@@ -167,8 +167,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>KM Atual</Label>
-          <Input
+          <Label htmlFor="veiculo-km-atual">KM Atual</Label>
+          <Input id="veiculo-km-atual"
             type="number"
             value={formData.km_atual}
             onChange={(e) => setFormData({...formData, km_atual: parseInt(e.target.value) || 0})}
@@ -177,8 +177,8 @@ export default function VeiculoForm({ veiculo, item, data, initialData, defaultV
         </div>
 
         <div>
-          <Label>Revisão a Cada (km)</Label>
-          <Input
+          <Label htmlFor="veiculo-revisao-a-cada-km">Revisão a Cada (km)</Label>
+          <Input id="veiculo-revisao-a-cada-km"
             type="number"
             value={formData.periodicidade_revisao_km}
             onChange={(e) => setFormData({...formData, periodicidade_revisao_km: parseInt(e.target.value) || 10000})}

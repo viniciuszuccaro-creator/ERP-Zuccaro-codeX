@@ -333,8 +333,8 @@ export default function AdicionarItemRevendaModal({
           )}
 
           <div>
-            <Label>Buscar Produto *</Label>
-            <Input
+            <Label htmlFor="adicionaritemreven-buscar-produto">Buscar Produto *</Label>
+            <Input id="adicionaritemreven-buscar-produto"
               placeholder="Digite código, descrição ou código de barras…"
               value={searchTerm}
               onChange={(e) => {
@@ -434,8 +434,8 @@ export default function AdicionarItemRevendaModal({
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Quantidade *</Label>
-                  <Input
+                  <Label htmlFor="adicionaritemreven-quantidade">Quantidade *</Label>
+                  <Input id="adicionaritemreven-quantidade"
                     type="number"
                     min="0.01"
                     step="0.01"
@@ -445,8 +445,8 @@ export default function AdicionarItemRevendaModal({
                 </div>
 
                 <div>
-                  <Label>Desconto (%) - Adicional</Label>
-                  <Input
+                  <Label htmlFor="adicionaritemreven-desconto-adicional">Desconto (%) - Adicional</Label>
+                  <Input id="adicionaritemreven-desconto-adicional"
                     type="number"
                     min="0"
                     max="100"
@@ -460,8 +460,8 @@ export default function AdicionarItemRevendaModal({
                 </div>
 
                 <div>
-                  <Label>Desconto (R$) - Adicional</Label>
-                  <Input
+                  <Label htmlFor="adicionaritemreven-desconto-r-adicional">Desconto (R$) - Adicional</Label>
+                  <Input id="adicionaritemreven-desconto-r-adicional"
                     type="number"
                     min="0"
                     step="0.01"
@@ -611,8 +611,8 @@ export default function AdicionarItemRevendaModal({
 
               {margemVioladaEfetiva && (
                 <div>
-                  <Label className="text-red-600">Justificativa do Desconto *</Label>
-                  <Textarea
+                  <Label htmlFor="adicionaritemreven-justificativa-do-desconto" className="text-red-600">Justificativa do Desconto *</Label>
+                  <Textarea id="adicionaritemreven-justificativa-do-desconto"
                     value={justificativaDesconto}
                     onChange={(e) => setJustificativaDesconto(e.target.value)}
                     placeholder="Explique o motivo do desconto acima do permitido…"
@@ -623,8 +623,8 @@ export default function AdicionarItemRevendaModal({
               )}
 
               <div>
-                <Label>Observações do Item</Label>
-                <Textarea
+                <Label htmlFor="adicionaritemreven-observacoes-do-item">Observações do Item</Label>
+                <Textarea id="adicionaritemreven-observacoes-do-item"
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}
                   placeholder="Observações adicionais…"

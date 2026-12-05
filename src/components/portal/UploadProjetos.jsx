@@ -186,8 +186,8 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
             </div>
 
             <div>
-              <Label>Descrição do Projeto</Label>
-              <Textarea
+              <Label htmlFor="uploadprojetos-descricao-do-projeto">Descrição do Projeto</Label>
+              <Textarea id="uploadprojetos-descricao-do-projeto"
                 value={descricaoProjeto}
                 onChange={(e) => setDescricaoProjeto(e.target.value)}
                 placeholder="Descreva brevemente seu projeto (opcional)…"

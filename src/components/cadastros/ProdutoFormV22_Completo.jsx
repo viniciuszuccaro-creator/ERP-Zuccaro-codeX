@@ -915,8 +915,8 @@ Caso contrário, sugira:
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Código/SKU</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-codigo-sku">Código/SKU</Label>
+                  <Input id="produtoformv22-codigo-sku"
                     value={formData.codigo}
                     onChange={(e) => setFormData(prev => ({...prev, codigo: e.target.value}))}
                     placeholder="Gerado ao salvar"
@@ -935,8 +935,8 @@ Caso contrário, sugira:
 
                 {produto?.id ? (
                   <div>
-                    <Label>ID técnico</Label>
-                    <Input
+                    <Label htmlFor="produtoformv22-id-tecnico">ID técnico</Label>
+                    <Input id="produtoformv22-id-tecnico"
                       value={String(produto.id)}
                       readOnly
                       disabled
@@ -948,8 +948,8 @@ Caso contrário, sugira:
                 ) : null}
 
                 <div>
-                  <Label>Código de Barras</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-codigo-de-barras">Código de Barras</Label>
+                  <Input id="produtoformv22-codigo-de-barras"
                     value={formData.codigo_barras}
                     onChange={(e) => setFormData(prev => ({...prev, codigo_barras: e.target.value}))}
                     placeholder="7891234567890"
@@ -1053,8 +1053,8 @@ Caso contrário, sugira:
                 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <Label>Diâmetro (mm) *</Label>
-                    <Input
+                    <Label htmlFor="produtoformv22-diametro-mm">Diâmetro (mm) *</Label>
+                    <Input id="produtoformv22-diametro-mm"
                       type="number"
                       step="0.1"
                       value={formData.bitola_diametro_mm}
@@ -1067,8 +1067,8 @@ Caso contrário, sugira:
                   </div>
 
                   <div>
-                    <Label>Peso Teórico (kg/m) *</Label>
-                    <Input
+                    <Label htmlFor="produtoformv22-peso-teorico-kg-m">Peso Teórico (kg/m) *</Label>
+                    <Input id="produtoformv22-peso-teorico-kg-m"
                       type="number"
                       step="0.001"
                       value={formData.peso_teorico_kg_m}
@@ -1095,8 +1095,8 @@ Caso contrário, sugira:
                   </div>
 
                   <div className="col-span-3">
-                    <Label>Comprimento Padrão da Barra (metros)</Label>
-                    <Input
+                    <Label htmlFor="produtoformv22-comprimento-padrao-da-barra-metros">Comprimento Padrão da Barra (metros)</Label>
+                    <Input id="produtoformv22-comprimento-padrao-da-barra-metros"
                       type="number"
                       step="0.1"
                       value={formData.comprimento_barra_padrao_m}
@@ -1317,8 +1317,8 @@ Caso contrário, sugira:
                 />
 
                 <div>
-                  <Label>URL Amigável (Slug)</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-url-amigavel-slug">URL Amigável (Slug)</Label>
+                  <Input id="produtoformv22-url-amigavel-slug"
                     value={formData.slug_site || ''}
                     onChange={(e) => setFormData(prev => ({
                       ...prev, 

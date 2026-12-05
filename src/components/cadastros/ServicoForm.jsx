@@ -114,8 +114,8 @@ export default function ServicoForm({
       />
 
       <div>
-        <Label>Descrição do Serviço *</Label>
-        <Input
+        <Label htmlFor="servico-descricao-do-servico">Descrição do Serviço *</Label>
+        <Input id="servico-descricao-do-servico"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           placeholder="Ex: Corte de Aço, Dobra, Soldagem"
@@ -127,8 +127,8 @@ export default function ServicoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Código</Label>
-          <Input
+          <Label htmlFor="servico-codigo">Código</Label>
+          <Input id="servico-codigo"
             value={formData.codigo_servico}
             onChange={(e) => setFormData({ ...formData, codigo_servico: e.target.value })}
             placeholder="SRV-001"
@@ -178,8 +178,8 @@ export default function ServicoForm({
         </div>
 
         <div>
-          <Label>Preço do Serviço *</Label>
-          <Input
+          <Label htmlFor="servico-preco-do-servico">Preço do Serviço *</Label>
+          <Input id="servico-preco-do-servico"
             type="number"
             step="0.01"
             value={formData.preco_servico}
@@ -191,8 +191,8 @@ export default function ServicoForm({
       </div>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea
+        <Label htmlFor="servico-observacoes">Observações</Label>
+        <Textarea id="servico-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           rows={3}

@@ -95,8 +95,8 @@ Posso ajudar em algo? 😊`,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Data/Hora do Follow-up *</Label>
-              <Input
+              <Label htmlFor="agendarfollowup-data-hora-do-follow-up">Data/Hora do Follow-up *</Label>
+              <Input id="agendarfollowup-data-hora-do-follow-up"
                 type="datetime-local"
                 value={followUp.data}
                 onChange={(e) => setFollowUp({ ...followUp, data: e.target.value })}
@@ -145,8 +145,8 @@ Posso ajudar em algo? 😊`,
           </div>
 
           <div>
-            <Label>Mensagem/Roteiro *</Label>
-            <Textarea
+            <Label htmlFor="agendarfollowup-mensagem-roteiro">Mensagem/Roteiro *</Label>
+            <Textarea id="agendarfollowup-mensagem-roteiro"
               value={followUp.mensagem}
               onChange={(e) => setFollowUp({ ...followUp, mensagem: e.target.value })}
               rows={10}

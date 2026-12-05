@@ -151,8 +151,8 @@ export default function SegmentoClienteForm({
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea
+        <Label htmlFor="segmentocliente-descricao">Descricao</Label>
+        <Textarea id="segmentocliente-descricao"
           value={formData.descricao || ''}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={3}

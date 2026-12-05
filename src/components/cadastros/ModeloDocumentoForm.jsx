@@ -53,8 +53,8 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
     <form onSubmit={handleSubmit} className="space-y-4 p-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Modelo *</Label>
-          <Input
+          <Label htmlFor="modelodocumento-nome-do-modelo">Nome do Modelo *</Label>
+          <Input id="modelodocumento-nome-do-modelo"
             value={formData.nome_modelo}
             onChange={(e) => setFormData({ ...formData, nome_modelo: e.target.value })}
             required
@@ -113,8 +113,8 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="modelodocumento-descricao">Descrição</Label>
+        <Textarea id="modelodocumento-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}

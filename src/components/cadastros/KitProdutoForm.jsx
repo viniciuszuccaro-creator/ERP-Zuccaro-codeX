@@ -127,8 +127,8 @@ export default function KitProdutoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Kit *</Label>
-          <Input
+          <Label htmlFor="kitproduto-nome-do-kit">Nome do Kit *</Label>
+          <Input id="kitproduto-nome-do-kit"
             value={formData.nome_kit}
             onChange={(e) => setFormData({ ...formData, nome_kit: e.target.value })}
             required
@@ -138,8 +138,8 @@ export default function KitProdutoForm({
           />
         </div>
         <div>
-          <Label>Código</Label>
-          <Input
+          <Label htmlFor="kitproduto-codigo">Código</Label>
+          <Input id="kitproduto-codigo"
             value={formData.codigo_kit}
             onChange={(e) => setFormData({ ...formData, codigo_kit: e.target.value })}
             disabled={!podeSalvar}
@@ -149,8 +149,8 @@ export default function KitProdutoForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="kitproduto-descricao">Descrição</Label>
+        <Textarea id="kitproduto-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}
@@ -227,8 +227,8 @@ export default function KitProdutoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Preço do Kit (R$)</Label>
-          <Input
+          <Label htmlFor="kitproduto-preco-do-kit-r">Preço do Kit (R$)</Label>
+          <Input id="kitproduto-preco-do-kit-r"
             type="number"
             step="0.01"
             value={formData.preco_kit}
@@ -252,8 +252,8 @@ export default function KitProdutoForm({
 
       {formData.aplicar_desconto_kit && (
         <div>
-          <Label>Desconto (%)</Label>
-          <Input
+          <Label htmlFor="kitproduto-desconto">Desconto (%)</Label>
+          <Input id="kitproduto-desconto"
             type="number"
             step="0.01"
             value={formData.percentual_desconto}

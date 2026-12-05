@@ -505,8 +505,8 @@ RETORNE:
                 />
 
                 <div>
-                  <Label>Nome da Tabela *</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-nome-da-tabela">Nome da Tabela *</Label>
+                  <Input id="tabelaprecoform-nome-da-tabela"
                     value={formData.nome}
                     onChange={(e) => setFormData({...formData, nome: e.target.value})}
                     placeholder="Ex: Atacado SP, Varejo Nacional, Tabela Obra"
@@ -518,8 +518,8 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Codigo da tabela no ERP antigo</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-codigo-da-tabela-no-erp-antigo">Codigo da tabela no ERP antigo</Label>
+                  <Input id="tabelaprecoform-codigo-da-tabela-no-erp-antigo"
                     value={formData.codigo_tabela_legado || ''}
                     onChange={(e) => setFormData({...formData, codigo_tabela_legado: e.target.value.replace(/[^A-Za-z0-9._/-]/g, '').slice(0, 64)})}
                     maxLength={64}
@@ -532,8 +532,8 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Descrição</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-descricao">Descrição</Label>
+                  <Input id="tabelaprecoform-descricao"
                     value={formData.descricao}
                     onChange={(e) => setFormData({...formData, descricao: e.target.value})}
                     placeholder="Detalhes sobre aplicação desta tabela"
@@ -563,8 +563,8 @@ RETORNE:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Data Início *</Label>
-                    <Input
+                    <Label htmlFor="tabelaprecoform-data-inicio">Data Início *</Label>
+                    <Input id="tabelaprecoform-data-inicio"
                       type="date"
                       value={formData.data_inicio}
                       onChange={(e) => setFormData({...formData, data_inicio: e.target.value})}
@@ -576,8 +576,8 @@ RETORNE:
                   </div>
 
                   <div>
-                    <Label>Data Fim (Opcional)</Label>
-                    <Input
+                    <Label htmlFor="tabelaprecoform-data-fim-opcional">Data Fim (Opcional)</Label>
+                    <Input id="tabelaprecoform-data-fim-opcional"
                       type="date"
                       value={formData.data_fim}
                       onChange={(e) => setFormData({...formData, data_fim: e.target.value})}
@@ -776,8 +776,8 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">NCM (Início)</Label>
-                      <Input
+                      <Label htmlFor="tabelaprecoform-ncm-inicio" className="text-xs">NCM (Início)</Label>
+                      <Input id="tabelaprecoform-ncm-inicio"
                         className="h-9"
                         value={filtroLote.ncm}
                         onChange={(e) => setFiltroLote({...filtroLote, ncm: e.target.value})}

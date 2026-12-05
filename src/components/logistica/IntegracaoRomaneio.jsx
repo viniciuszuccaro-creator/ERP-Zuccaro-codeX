@@ -515,8 +515,8 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
           </div>
 
           <div>
-            <Label>Placa *</Label>
-            <Input
+            <Label htmlFor="integracaoromaneio-placa">Placa *</Label>
+            <Input id="integracaoromaneio-placa"
               value={placa}
               onChange={(e) => setPlaca(sanitizePlaca(e.target.value))}
               placeholder="ABC-1234"

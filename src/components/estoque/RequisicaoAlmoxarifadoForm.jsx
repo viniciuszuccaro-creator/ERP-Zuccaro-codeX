@@ -82,8 +82,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nº Requisição</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-no-requisicao">Nº Requisição</Label>
+              <Input id="requisicaoalmoxari-no-requisicao"
                 value={formData.numero_requisicao}
                 readOnly
                 className="bg-slate-50"
@@ -94,8 +94,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-data">Data *</Label>
+              <Input id="requisicaoalmoxari-data"
                 type="date"
                 value={formData.data_requisicao}
                 onChange={(e) => setFormData({ ...formData, data_requisicao: e.target.value })}
@@ -177,8 +177,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Solicitante</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-solicitante">Solicitante</Label>
+              <Input id="requisicaoalmoxari-solicitante"
                 value={formData.solicitante}
                 onChange={(e) => setFormData({ ...formData, solicitante: e.target.value })}
                 placeholder="Nome"
@@ -189,8 +189,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Centro de Custo</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-centro-de-custo">Centro de Custo</Label>
+              <Input id="requisicaoalmoxari-centro-de-custo"
                 value={formData.centro_custo}
                 onChange={(e) => setFormData({ ...formData, centro_custo: e.target.value })}
                 data-permission="Estoque.Requisicoes.criar"
@@ -200,8 +200,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div className="col-span-2">
-              <Label>Finalidade *</Label>
-              <Textarea
+              <Label htmlFor="requisicaoalmoxari-finalidade">Finalidade *</Label>
+              <Textarea id="requisicaoalmoxari-finalidade"
                 value={formData.finalidade}
                 onChange={(e) => setFormData({ ...formData, finalidade: e.target.value })}
                 data-permission="Estoque.Requisicoes.criar"
@@ -214,8 +214,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="requisicaoalmoxari-observacoes">Observações</Label>
+              <Textarea id="requisicaoalmoxari-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={2}

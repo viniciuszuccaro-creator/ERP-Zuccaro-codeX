@@ -120,8 +120,8 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
     <FormWrapper schema={schema} defaultValues={formData} onSubmit={handleSubmit} externalData={formData} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Descricao *</Label>
-          <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex.: PIX, Boleto 30 dias…" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
+          <Label htmlFor="formapagamento-descricao">Descricao *</Label>
+          <Input id="formapagamento-descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex.: PIX, Boleto 30 dias…" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
         </div>
 
       <CadastroCodigoRegistroField
@@ -152,13 +152,13 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Prazo Compensacao (dias)</Label>
-          <Input type="number" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder="0" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-prazo-compensacao" data-sensitive />
+          <Label htmlFor="formapagamento-prazo-compensacao-dias">Prazo Compensacao (dias)</Label>
+          <Input id="formapagamento-prazo-compensacao-dias" type="number" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder="0" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-prazo-compensacao" data-sensitive />
         </div>
 
         <div>
-          <Label>Desconto Padrao (%)</Label>
-          <Input type="number" step="0.01" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder="0.00" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-desconto-padrao" data-sensitive />
+          <Label htmlFor="formapagamento-desconto-padrao">Desconto Padrao (%)</Label>
+          <Input id="formapagamento-desconto-padrao" type="number" step="0.01" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder="0.00" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-desconto-padrao" data-sensitive />
         </div>
       </div>
 
@@ -173,13 +173,13 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
       {formData.permite_parcelamento && (
         <div className="grid grid-cols-2 gap-4 p-4 bg-sky-50 rounded border">
           <div>
-            <Label>Maximo de Parcelas</Label>
-            <Input type="number" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder="12" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-maximo-parcelas" data-sensitive />
+            <Label htmlFor="formapagamento-maximo-de-parcelas">Maximo de Parcelas</Label>
+            <Input id="formapagamento-maximo-de-parcelas" type="number" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder="12" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-maximo-parcelas" data-sensitive />
           </div>
 
           <div>
-            <Label>Intervalo (dias)</Label>
-            <Input type="number" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder="30" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-intervalo-parcelas" data-sensitive />
+            <Label htmlFor="formapagamento-intervalo-dias">Intervalo (dias)</Label>
+            <Input id="formapagamento-intervalo-dias" type="number" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder="30" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-intervalo-parcelas" data-sensitive />
           </div>
         </div>
       )}

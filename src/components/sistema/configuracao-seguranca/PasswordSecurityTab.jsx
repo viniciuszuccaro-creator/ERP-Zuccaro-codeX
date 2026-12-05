@@ -29,8 +29,8 @@ export default function PasswordSecurityTab({ formData, setFormData, controlesDe
   <CardContent className="space-y-4">
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Tamanho Mínimo</Label>
-  <Input
+  <Label htmlFor="passwordsecurity-tamanho-minimo">Tamanho Mínimo</Label>
+  <Input id="passwordsecurity-tamanho-minimo"
   type="number"
   min="4"
   max="32"
@@ -44,8 +44,8 @@ politica_senha: {...formData.politica_senha, tamanho_minimo: Number.isNaN(parseI
   </div>
 
   <div>
-  <Label>Trocar Senha a Cada (dias)</Label>
-  <Input
+  <Label htmlFor="passwordsecurity-trocar-senha-a-cada-dias">Trocar Senha a Cada (dias)</Label>
+  <Input id="passwordsecurity-trocar-senha-a-cada-dias"
   type="number"
   min="0"
   max="365"
@@ -119,8 +119,8 @@ politica_senha: {...formData.politica_senha, exigir_especiais: checked}
   </div>
 
   <div className="border-t pt-4">
-  <Label>Histórico de Senhas</Label>
-  <Input
+  <Label htmlFor="passwordsecurity-historico-de-senhas">Histórico de Senhas</Label>
+  <Input id="passwordsecurity-historico-de-senhas"
   type="number"
   min="0"
   max="10"
@@ -149,8 +149,8 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   <CardContent className="space-y-4">
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Tentativas Máximas</Label>
-  <Input
+  <Label htmlFor="passwordsecurity-tentativas-maximas">Tentativas Máximas</Label>
+  <Input id="passwordsecurity-tentativas-maximas"
   type="number"
   min="3"
   max="10"
@@ -161,8 +161,8 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   </div>
 
   <div>
-  <Label>Tempo de Bloqueio (min)</Label>
-  <Input
+  <Label htmlFor="passwordsecurity-tempo-de-bloqueio-min">Tempo de Bloqueio (min)</Label>
+  <Input id="passwordsecurity-tempo-de-bloqueio-min"
   type="number"
   min="5"
   max="1440"

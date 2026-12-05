@@ -466,8 +466,8 @@ Retorne sugestões de:
               </div>
 
               <div>
-                <Label>Observações</Label>
-                <Textarea
+                <Label htmlFor="formularioordempro-observacoes">Observações</Label>
+                <Textarea id="formularioordempro-observacoes"
                   value={formData.observacoes}
                   onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                   rows={4}
@@ -632,8 +632,8 @@ Retorne sugestões de:
                               </div>
 
                               <div className="w-32">
-                                <Label className="text-xs">Quantidade</Label>
-                                <Input
+                                <Label htmlFor="formularioordempro-quantidade" className="text-xs">Quantidade</Label>
+                                <Input id="formularioordempro-quantidade"
                                   type="number"
                                   step="0.01"
                                   value={item.quantidade}

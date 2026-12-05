@@ -310,8 +310,8 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
             </div>
 
             <div>
-              <Label>Mensagem</Label>
-              <Textarea
+              <Label htmlFor="enviarcomunicacao-mensagem">Mensagem</Label>
+              <Textarea id="enviarcomunicacao-mensagem"
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
                 rows={10}
@@ -359,8 +359,8 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
             </div>
 
             <div>
-              <Label>Mensagem</Label>
-              <Textarea
+              <Label htmlFor="enviarcomunicacao-mensagem-2">Mensagem</Label>
+              <Textarea id="enviarcomunicacao-mensagem-2"
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
                 rows={10}

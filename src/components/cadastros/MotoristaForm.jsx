@@ -94,8 +94,8 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       />
 
       <div>
-        <Label>Nome Completo *</Label>
-        <Input
+        <Label htmlFor="motorista-nome-completo">Nome Completo *</Label>
+        <Input id="motorista-nome-completo"
           value={formData.nome_completo}
           onChange={(e) => setFormData({...formData, nome_completo: e.target.value})}
           placeholder="Nome do motorista"
@@ -104,16 +104,16 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CPF</Label>
-          <Input
+          <Label htmlFor="motorista-cpf">CPF</Label>
+          <Input id="motorista-cpf"
             value={formData.cpf}
             onChange={(e) => setFormData({...formData, cpf: e.target.value})}
             placeholder="000.000.000-00"
           />
         </div>
         <div>
-          <Label>Telefone/WhatsApp</Label>
-          <Input
+          <Label htmlFor="motorista-telefone-whatsapp">Telefone/WhatsApp</Label>
+          <Input id="motorista-telefone-whatsapp"
             value={formData.whatsapp}
             onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
             placeholder="(00) 00000-0000"
@@ -123,8 +123,8 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNH Número *</Label>
-          <Input
+          <Label htmlFor="motorista-cnh-numero">CNH Número *</Label>
+          <Input id="motorista-cnh-numero"
             value={formData.cnh_numero}
             onChange={(e) => setFormData({...formData, cnh_numero: e.target.value})}
             placeholder="00000000000"
@@ -148,8 +148,8 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       </div>
 
       <div>
-        <Label>Validade CNH *</Label>
-        <Input
+        <Label htmlFor="motorista-validade-cnh">Validade CNH *</Label>
+        <Input id="motorista-validade-cnh"
           type="date"
           value={formData.cnh_validade}
           onChange={(e) => setFormData({...formData, cnh_validade: e.target.value})}
@@ -165,8 +165,8 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       </div>
 
       <div>
-        <Label>E-mail (login do motorista)</Label>
-        <Input
+        <Label htmlFor="motorista-e-mail-login-do-motorista">E-mail (login do motorista)</Label>
+        <Input id="motorista-e-mail-login-do-motorista"
           type="email"
           value={formData.email || ''}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -176,8 +176,8 @@ export default function MotoristaForm({ motorista, item, data, initialData, defa
       </div>
 
       <div>
-        <Label>ID do usuario de login (opcional)</Label>
-        <Input
+        <Label htmlFor="motorista-id-do-usuario-de-login-opcional">ID do usuario de login (opcional)</Label>
+        <Input id="motorista-id-do-usuario-de-login-opcional"
           value={formData.usuario_id || ''}
           onChange={(e) => setFormData({ ...formData, usuario_id: e.target.value })}
           placeholder="ID do User vinculado ao app"

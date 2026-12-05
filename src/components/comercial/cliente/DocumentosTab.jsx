@@ -43,8 +43,8 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
                   <p className="text-sm truncate">{doc.nome_arquivo}</p>
                 </div>
                 <div>
-                  <Label className="text-xs">Validade</Label>
-                  <Input
+                  <Label htmlFor="documentos-validade" className="text-xs">Validade</Label>
+                  <Input id="documentos-validade"
                     type="date"
                     value={doc.data_validade || ""}
                     onChange={(e) => {

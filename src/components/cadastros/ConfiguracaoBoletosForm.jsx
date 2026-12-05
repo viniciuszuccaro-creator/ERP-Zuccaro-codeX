@@ -130,30 +130,30 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-url-da-api">URL da API</Label>
+            <Input id="configuracaoboleto-url-da-api" value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
           </div>
 
           <div>
-            <Label>API Key *</Label>
-            <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-api-key">API Key *</Label>
+            <Input id="configuracaoboleto-api-key" type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
           </div>
 
           <div>
-            <Label>Wallet ID</Label>
-            <Input value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicável)…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-wallet-id">Wallet ID</Label>
+            <Input id="configuracaoboleto-wallet-id" value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicável)…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div><Label>Dias Vencimento</Label><Input type="number" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-dias-vencimento" data-sensitive /></div>
-            <div><Label>Multa (%)</Label><Input type="number" step="0.01" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-multa-boletos" data-sensitive /></div>
-            <div><Label>Juros/Dia (%)</Label><Input type="number" step="0.001" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-juros-boletos" data-sensitive /></div>
-            <div><Label>Desc. Antec. (%)</Label><Input type="number" step="0.01" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-desconto-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-dias-vencimento">Dias Vencimento</Label><Input id="configuracaoboleto-dias-vencimento" type="number" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-dias-vencimento" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-multa">Multa (%)</Label><Input id="configuracaoboleto-multa" type="number" step="0.01" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-multa-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-juros-dia">Juros/Dia (%)</Label><Input id="configuracaoboleto-juros-dia" type="number" step="0.001" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-juros-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-desc-antec">Desc. Antec. (%)</Label><Input id="configuracaoboleto-desc-antec" type="number" step="0.01" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-desconto-boletos" data-sensitive /></div>
           </div>
 
           <div>
-            <Label>Webhook URL</Label>
-            <Input value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-webhook-url">Webhook URL</Label>
+            <Input id="configuracaoboleto-webhook-url" value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
           </div>
 
           <div className="space-y-3 border-t pt-4">
@@ -165,8 +165,8 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
           </div>
 
           <div>
-            <Label>Observacoes</Label>
-            <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-observacoes-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-observacoes">Observacoes</Label>
+            <Textarea id="configuracaoboleto-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-observacoes-boletos" data-sensitive />
           </div>
         </CardContent>
       </Card>

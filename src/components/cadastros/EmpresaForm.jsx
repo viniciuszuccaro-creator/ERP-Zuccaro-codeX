@@ -234,25 +234,25 @@ export default function EmpresaForm({
       <CadastroCodigoRegistroField value={dadosIniciais?.codigo} hasId={Boolean(dadosIniciais?.id)} entityId={dadosIniciais?.id} action="codigo-registro-empresa" />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Razao Social *</Label>
-          <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-razao-social-empresa" data-sensitive />
+          <Label htmlFor="empresa-razao-social">Razao Social *</Label>
+          <Input id="empresa-razao-social" value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-razao-social-empresa" data-sensitive />
         </div>
 
         <div>
-          <Label>Nome Fantasia</Label>
-          <Input value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-nome-fantasia-empresa" data-sensitive />
+          <Label htmlFor="empresa-nome-fantasia">Nome Fantasia</Label>
+          <Input id="empresa-nome-fantasia" value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-nome-fantasia-empresa" data-sensitive />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ *</Label>
-          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
+          <Label htmlFor="empresa-cnpj">CNPJ *</Label>
+          <Input id="empresa-cnpj" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
         </div>
 
         <div>
-          <Label>Inscricao Estadual</Label>
-          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action="editar-inscricao-estadual-empresa" data-sensitive />
+          <Label htmlFor="empresa-inscricao-estadual">Inscricao Estadual</Label>
+          <Input id="empresa-inscricao-estadual" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action="editar-inscricao-estadual-empresa" data-sensitive />
         </div>
       </div>
 
@@ -289,8 +289,8 @@ export default function EmpresaForm({
 
         <div className="grid grid-cols-2 gap-4 mb-3">
           <div>
-            <Label>Data de Validade</Label>
-            <Input type="date" value={formData.certificado_digital?.data_validade || ""} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action="editar-validade-certificado" data-sensitive />
+            <Label htmlFor="empresa-data-de-validade">Data de Validade</Label>
+            <Input id="empresa-data-de-validade" type="date" value={formData.certificado_digital?.data_validade || ""} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action="editar-validade-certificado" data-sensitive />
           </div>
 
           <div>

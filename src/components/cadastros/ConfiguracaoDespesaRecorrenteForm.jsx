@@ -249,8 +249,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
               </div>
 
               <div>
-                <Label>Descrição da Despesa *</Label>
-                <Input
+                <Label htmlFor="configuracaodespes-descricao-da-despesa">Descrição da Despesa *</Label>
+                <Input id="configuracaodespes-descricao-da-despesa"
                   value={formData.descricao}
                   onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
                   placeholder="Ex: Aluguel Loja Centro"
@@ -375,8 +375,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Valor Base *</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-valor-base">Valor Base *</Label>
+                  <Input id="configuracaodespes-valor-base"
                     type="number"
                     step="0.01"
                     value={formData.valor_base}
@@ -429,8 +429,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   </Select>
                 </div>
                 <div>
-                  <Label>Dia do Vencimento</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-dia-do-vencimento">Dia do Vencimento</Label>
+                  <Input id="configuracaodespes-dia-do-vencimento"
                     type="number"
                     min="1"
                     max="31"
@@ -442,8 +442,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Data Início *</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-data-inicio">Data Início *</Label>
+                  <Input id="configuracaodespes-data-inicio"
                     type="date"
                     value={formData.data_inicio}
                     onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })}
@@ -451,8 +451,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   />
                 </div>
                 <div>
-                  <Label>Data Fim (Opcional)</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-data-fim-opcional">Data Fim (Opcional)</Label>
+                  <Input id="configuracaodespes-data-fim-opcional"
                     type="date"
                     value={formData.data_fim}
                     onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })}
@@ -509,8 +509,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                     </Select>
                   </div>
                   <div>
-                    <Label>% Ajuste Anual Previsto</Label>
-                    <Input
+                    <Label htmlFor="configuracaodespes-ajuste-anual-previsto">% Ajuste Anual Previsto</Label>
+                    <Input id="configuracaodespes-ajuste-anual-previsto"
                       type="number"
                       step="0.01"
                       value={formData.percentual_ajuste_anual}
@@ -536,8 +536,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
               {formData.gerar_automaticamente && (
                 <>
                   <div>
-                    <Label>Antecedência (Dias)</Label>
-                    <Input
+                    <Label htmlFor="configuracaodespes-antecedencia-dias">Antecedência (Dias)</Label>
+                    <Input id="configuracaodespes-antecedencia-dias"
                       type="number"
                       value={formData.antecedencia_dias}
                       onChange={(e) => setFormData({ ...formData, antecedencia_dias: parseInt(e.target.value) })}

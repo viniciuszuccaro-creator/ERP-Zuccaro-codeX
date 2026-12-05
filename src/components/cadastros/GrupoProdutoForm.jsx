@@ -116,8 +116,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
         action="codigo-registro-grupo-produto"
       />
       <div>
-        <Label>Nome do Grupo *</Label>
-        <Input
+        <Label htmlFor="grupoproduto-nome-do-grupo">Nome do Grupo *</Label>
+        <Input id="grupoproduto-nome-do-grupo"
           value={formData.nome_grupo}
           disabled={camposBloqueados}
           onChange={(e) => setFormData({...formData, nome_grupo: e.target.value})}
@@ -143,8 +143,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>NCM Padrão</Label>
-          <Input
+          <Label htmlFor="grupoproduto-ncm-padrao">NCM Padrão</Label>
+          <Input id="grupoproduto-ncm-padrao"
             value={formData.ncm_padrao}
             disabled={camposBloqueados}
             onChange={(e) => setFormData({...formData, ncm_padrao: e.target.value})}
@@ -153,8 +153,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
           />
         </div>
         <div>
-          <Label>Margem Sugerida (%)</Label>
-          <Input
+          <Label htmlFor="grupoproduto-margem-sugerida">Margem Sugerida (%)</Label>
+          <Input id="grupoproduto-margem-sugerida"
             type="number"
             step="0.01"
             value={formData.margem_sugerida ?? ''}

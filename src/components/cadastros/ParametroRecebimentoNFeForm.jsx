@@ -117,8 +117,8 @@ export default function ParametroRecebimentoNFeForm({ parametro, onSubmit, windo
             </div>
 
             <div>
-              <Label>% Tolerância Preço</Label>
-              <Input
+              <Label htmlFor="parametrorecebimen-tolerancia-preco">% Tolerância Preço</Label>
+              <Input id="parametrorecebimen-tolerancia-preco"
                 type="number"
                 value={formData.percentual_tolerancia_preco}
                 onChange={(e) => setFormData({ ...formData, percentual_tolerancia_preco: parseFloat(e.target.value) })}

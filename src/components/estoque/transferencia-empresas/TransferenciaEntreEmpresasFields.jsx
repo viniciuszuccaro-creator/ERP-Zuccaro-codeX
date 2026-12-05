@@ -120,8 +120,8 @@ export default function TransferenciaEntreEmpresasFields({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <Label>Quantidade *</Label>
-          <Input
+          <Label htmlFor="transferenciaentre-quantidade">Quantidade *</Label>
+          <Input id="transferenciaentre-quantidade"
             type="number"
             min="0.001"
             step="0.001"
@@ -134,8 +134,8 @@ export default function TransferenciaEntreEmpresasFields({
           />
         </div>
         <div>
-          <Label>Unidade</Label>
-          <Input
+          <Label htmlFor="transferenciaentre-unidade">Unidade</Label>
+          <Input id="transferenciaentre-unidade"
             value={formData.unidade}
             disabled
             className="bg-slate-100"
@@ -185,8 +185,8 @@ export default function TransferenciaEntreEmpresasFields({
       </Card>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea
+        <Label htmlFor="transferenciaentre-observacoes">Observações</Label>
+        <Textarea id="transferenciaentre-observacoes"
           value={formData.observacoes}
           onChange={(event) => update({ observacoes: event.target.value })}
           rows={3}

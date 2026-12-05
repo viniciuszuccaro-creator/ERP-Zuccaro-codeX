@@ -66,8 +66,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Nome da Integração *</Label>
-              <Input
+              <Label htmlFor="apiexterna-nome-da-integracao">Nome da Integração *</Label>
+              <Input id="apiexterna-nome-da-integracao"
                 value={formData.nome_integracao}
                 onChange={(e) => setFormData({ ...formData, nome_integracao: e.target.value })}
                 placeholder="Ex: API WhatsApp Business"
@@ -94,8 +94,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
           </div>
 
           <div>
-            <Label>URL Base</Label>
-            <Input
+            <Label htmlFor="apiexterna-url-base">URL Base</Label>
+            <Input id="apiexterna-url-base"
               value={formData.url_base}
               onChange={(e) => setFormData({ ...formData, url_base: e.target.value })}
               placeholder="https://api.exemplo.com/v1"
@@ -108,8 +108,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>API Key</Label>
-              <Input
+              <Label htmlFor="apiexterna-api-key">API Key</Label>
+              <Input id="apiexterna-api-key"
                 type="password"
                 value={formData.api_key}
                 onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
@@ -120,8 +120,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               />
             </div>
             <div>
-              <Label>API Secret</Label>
-              <Input
+              <Label htmlFor="apiexterna-api-secret">API Secret</Label>
+              <Input id="apiexterna-api-secret"
                 type="password"
                 value={formData.api_secret}
                 onChange={(e) => setFormData({ ...formData, api_secret: e.target.value })}
@@ -134,8 +134,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="apiexterna-descricao">Descrição</Label>
+            <Textarea id="apiexterna-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={3}

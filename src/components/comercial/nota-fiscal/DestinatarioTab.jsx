@@ -7,8 +7,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
   return (
     <div className="space-y-4">
       <div>
-        <Label>Cliente/Fornecedor *</Label>
-        <Input
+        <Label htmlFor="destinatario-cliente-fornecedor">Cliente/Fornecedor *</Label>
+        <Input id="destinatario-cliente-fornecedor"
           value={formData.cliente_fornecedor}
           onChange={(e) => setFormData({ ...formData, cliente_fornecedor: e.target.value })}
           placeholder="Nome do cliente ou fornecedor"
@@ -17,8 +17,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
       </div>
 
       <div>
-        <Label>CPF/CNPJ *</Label>
-        <Input
+        <Label htmlFor="destinatario-cpf-cnpj">CPF/CNPJ *</Label>
+        <Input id="destinatario-cpf-cnpj"
           value={formData.cliente_cpf_cnpj}
           onChange={(e) => setFormData({ ...formData, cliente_cpf_cnpj: e.target.value })}
           placeholder="Digite apenas números"
@@ -33,8 +33,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
         <CardContent className="space-y-3">
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <Label className="text-xs">Logradouro</Label>
-              <Input
+              <Label htmlFor="destinatario-logradouro" className="text-xs">Logradouro</Label>
+              <Input id="destinatario-logradouro"
                 value={formData.cliente_endereco?.logradouro || ""}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -44,8 +44,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
               />
             </div>
             <div>
-              <Label className="text-xs">Número</Label>
-              <Input
+              <Label htmlFor="destinatario-numero" className="text-xs">Número</Label>
+              <Input id="destinatario-numero"
                 value={formData.cliente_endereco?.numero || ""}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -57,8 +57,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Bairro</Label>
-              <Input
+              <Label htmlFor="destinatario-bairro" className="text-xs">Bairro</Label>
+              <Input id="destinatario-bairro"
                 value={formData.cliente_endereco?.bairro || ""}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -67,8 +67,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
               />
             </div>
             <div>
-              <Label className="text-xs">Cidade</Label>
-              <Input
+              <Label htmlFor="destinatario-cidade" className="text-xs">Cidade</Label>
+              <Input id="destinatario-cidade"
                 value={formData.cliente_endereco?.cidade || ""}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -77,8 +77,8 @@ export default function DestinatarioTab({ formData, setFormData }) {
               />
             </div>
             <div>
-              <Label className="text-xs">Estado (UF)</Label>
-              <Input
+              <Label htmlFor="destinatario-estado-uf" className="text-xs">Estado (UF)</Label>
+              <Input id="destinatario-estado-uf"
                 value={formData.cliente_endereco?.estado || ""}
                 onChange={(e) => setFormData({
                   ...formData,

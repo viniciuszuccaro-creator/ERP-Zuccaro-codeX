@@ -32,8 +32,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Desconto Adicional (%)</Label>
-          <Input
+          <Label htmlFor="comercial-desconto-adicional">Desconto Adicional (%)</Label>
+          <Input id="comercial-desconto-adicional"
             type="number"
             step="0.01"
             value={formData.condicao_comercial?.percentual_desconto || 0}
@@ -50,8 +50,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Vigência do Desconto Até</Label>
-          <Input
+          <Label htmlFor="comercial-vigencia-do-desconto-ate">Vigência do Desconto Até</Label>
+          <Input id="comercial-vigencia-do-desconto-ate"
             type="date"
             value={formData.condicao_comercial?.vigencia_desconto_ate || ""}
             onChange={(e) =>
@@ -89,8 +89,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Dia Vencimento Preferencial (1-31)</Label>
-          <Input
+          <Label htmlFor="comercial-dia-vencimento-preferencial-1-31">Dia Vencimento Preferencial (1-31)</Label>
+          <Input id="comercial-dia-vencimento-preferencial-1-31"
             type="number"
             min="1"
             max="31"
@@ -108,8 +108,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Limite de Crédito (R$)</Label>
-          <Input
+          <Label htmlFor="comercial-limite-de-credito-r">Limite de Crédito (R$)</Label>
+          <Input id="comercial-limite-de-credito-r"
             type="number"
             step="0.01"
             value={formData.condicao_comercial?.limite_credito || 0}
@@ -130,8 +130,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Vendedor Responsável *</Label>
-          <Input
+          <Label htmlFor="comercial-vendedor-responsavel">Vendedor Responsável *</Label>
+          <Input id="comercial-vendedor-responsavel"
             value={formData.vendedor_responsavel}
             onChange={(e) => setFormData((prev) => ({ ...prev, vendedor_responsavel: e.target.value }))}
             required

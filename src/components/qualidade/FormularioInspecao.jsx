@@ -119,8 +119,8 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Peso Verificado (kg)</Label>
-              <Input
+              <Label htmlFor="formularioinspecao-peso-verificado-kg">Peso Verificado (kg)</Label>
+              <Input id="formularioinspecao-peso-verificado-kg"
                 type="number"
                 step="0.01"
                 value={formData.peso_verificado}
@@ -129,8 +129,8 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Aprovado Por</Label>
-              <Input
+              <Label htmlFor="formularioinspecao-aprovado-por">Aprovado Por</Label>
+              <Input id="formularioinspecao-aprovado-por"
                 value={formData.aprovado_por}
                 onChange={(e) => setFormData({ ...formData, aprovado_por: e.target.value })}
                 placeholder="Nome do inspetor"
@@ -182,8 +182,8 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div className="col-span-3">
-              <Label>Descrição do Defeito</Label>
-              <Input
+              <Label htmlFor="formularioinspecao-descricao-do-defeito">Descrição do Defeito</Label>
+              <Input id="formularioinspecao-descricao-do-defeito"
                 value={novoDefeito.descricao}
                 onChange={(e) => setNovoDefeito({ ...novoDefeito, descricao: e.target.value })}
                 placeholder="Descreva o defeito…"
@@ -220,8 +220,8 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
       </Card>
 
       <div>
-        <Label>Observações Gerais</Label>
-        <Textarea
+        <Label htmlFor="formularioinspecao-observacoes-gerais">Observações Gerais</Label>
+        <Textarea id="formularioinspecao-observacoes-gerais"
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           rows={4}

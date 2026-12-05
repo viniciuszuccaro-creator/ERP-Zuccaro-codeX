@@ -1495,8 +1495,8 @@ Forneça recomendações práticas de segurança.`,
                     {/* Dados Básicos */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                       <div>
-                        <Label>Nome do Perfil *</Label>
-                        <Input
+                        <Label htmlFor="gerenciamentoacess-nome-do-perfil">Nome do Perfil *</Label>
+                        <Input id="gerenciamentoacess-nome-do-perfil"
                           value={formPerfil.nome_perfil}
                           onChange={(e) => setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })}
                           placeholder="Ex: Vendedor, Gerente Financeiro"
@@ -1538,8 +1538,8 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div className="mb-4">
-                      <Label>Descrição</Label>
-                      <Textarea
+                      <Label htmlFor="gerenciamentoacess-descricao">Descrição</Label>
+                      <Textarea id="gerenciamentoacess-descricao"
                         value={formPerfil.descricao}
                         onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })}
                         placeholder="Descrição do perfil e suas responsabilidades"

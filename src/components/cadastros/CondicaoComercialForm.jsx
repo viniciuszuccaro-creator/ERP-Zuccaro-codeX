@@ -89,8 +89,8 @@ export default function CondicaoComercialForm({
         action="id-tecnico-condicao-comercial"
       />
       <div>
-        <Label>Nome da Condição *</Label>
-        <Input
+        <Label htmlFor="condicaocomercial-nome-da-condicao">Nome da Condição *</Label>
+        <Input id="condicaocomercial-nome-da-condicao"
           value={formData.nome_condicao}
           onChange={(e) => setFormData({ ...formData, nome_condicao: e.target.value })}
           required
@@ -135,8 +135,8 @@ export default function CondicaoComercialForm({
       {formData.forma_pagamento === 'Parcelado' && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Número de Parcelas</Label>
-            <Input
+            <Label htmlFor="condicaocomercial-numero-de-parcelas">Número de Parcelas</Label>
+            <Input id="condicaocomercial-numero-de-parcelas"
               type="number"
               value={formData.numero_parcelas}
               onChange={(e) => setFormData({ ...formData, numero_parcelas: parseInt(e.target.value) })}
@@ -144,8 +144,8 @@ export default function CondicaoComercialForm({
             />
           </div>
           <div>
-            <Label>Intervalo entre Parcelas (dias)</Label>
-            <Input
+            <Label htmlFor="condicaocomercial-intervalo-entre-parcelas-dias">Intervalo entre Parcelas (dias)</Label>
+            <Input id="condicaocomercial-intervalo-entre-parcelas-dias"
               type="number"
               value={formData.intervalo_parcelas_dias}
               onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value) })}
@@ -156,8 +156,8 @@ export default function CondicaoComercialForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Desconto (%)</Label>
-          <Input
+          <Label htmlFor="condicaocomercial-desconto">Desconto (%)</Label>
+          <Input id="condicaocomercial-desconto"
             type="number"
             step="0.01"
             value={formData.desconto_percentual}
@@ -180,8 +180,8 @@ export default function CondicaoComercialForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="condicaocomercial-descricao">Descrição</Label>
+        <Textarea id="condicaocomercial-descricao"
           value={formData.descricao || ''}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}

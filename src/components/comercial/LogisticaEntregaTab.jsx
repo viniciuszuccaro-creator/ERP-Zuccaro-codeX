@@ -306,8 +306,8 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
             </div>
 
             <div>
-              <Label>Valor do Frete</Label>
-              <Input type="number" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
+              <Label htmlFor="logisticaentrega-valor-do-frete">Valor do Frete</Label>
+              <Input id="logisticaentrega-valor-do-frete" type="number" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
             </div>
 
             <div>
@@ -317,8 +317,8 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><Label>Janela de Entrega - Inicio</Label><Input type="time" value={formData?.endereco_entrega_principal?.horario_inicio || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_inicio: e.target.value } }))} /></div>
-            <div><Label>Janela de Entrega - Fim</Label><Input type="time" value={formData?.endereco_entrega_principal?.horario_fim || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_fim: e.target.value } }))} /></div>
+            <div><Label htmlFor="logisticaentrega-janela-de-entrega-inicio">Janela de Entrega - Inicio</Label><Input id="logisticaentrega-janela-de-entrega-inicio" type="time" value={formData?.endereco_entrega_principal?.horario_inicio || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_inicio: e.target.value } }))} /></div>
+            <div><Label htmlFor="logisticaentrega-janela-de-entrega-fim">Janela de Entrega - Fim</Label><Input id="logisticaentrega-janela-de-entrega-fim" type="time" value={formData?.endereco_entrega_principal?.horario_fim || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_fim: e.target.value } }))} /></div>
           </div>
         </CardContent>
       </Card>

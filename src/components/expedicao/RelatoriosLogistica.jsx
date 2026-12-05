@@ -193,8 +193,8 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 items-end">
             <div>
-              <Label>Periodo Inicio</Label>
-              <Input
+              <Label htmlFor="relatorioslogistic-periodo-inicio">Periodo Inicio</Label>
+              <Input id="relatorioslogistic-periodo-inicio"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -202,8 +202,8 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               />
             </div>
             <div>
-              <Label>Periodo Fim</Label>
-              <Input
+              <Label htmlFor="relatorioslogistic-periodo-fim">Periodo Fim</Label>
+              <Input id="relatorioslogistic-periodo-fim"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}

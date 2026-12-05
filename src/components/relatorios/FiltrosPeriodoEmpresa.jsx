@@ -78,12 +78,12 @@ export default function FiltrosPeriodoEmpresa({ filtros, setFiltros }) {
 
           <div className="flex-1 flex flex-wrap items-end gap-3">
             <div>
-              <Label className="text-xs text-slate-600 mb-1 block">Data Início</Label>
-              <Input type="date" value={filtros.data_inicio} onChange={e => setFiltros(f => ({ ...f, data_inicio: e.target.value }))} className="h-8 text-sm w-36" />
+              <Label htmlFor="filtrosperiodoempr-data-inicio" className="text-xs text-slate-600 mb-1 block">Data Início</Label>
+              <Input id="filtrosperiodoempr-data-inicio" type="date" value={filtros.data_inicio} onChange={e => setFiltros(f => ({ ...f, data_inicio: e.target.value }))} className="h-8 text-sm w-36" />
             </div>
             <div>
-              <Label className="text-xs text-slate-600 mb-1 block">Data Fim</Label>
-              <Input type="date" value={filtros.data_fim} onChange={e => setFiltros(f => ({ ...f, data_fim: e.target.value }))} className="h-8 text-sm w-36" />
+              <Label htmlFor="filtrosperiodoempr-data-fim" className="text-xs text-slate-600 mb-1 block">Data Fim</Label>
+              <Input id="filtrosperiodoempr-data-fim" type="date" value={filtros.data_fim} onChange={e => setFiltros(f => ({ ...f, data_fim: e.target.value }))} className="h-8 text-sm w-36" />
             </div>
             <div className="flex gap-1 flex-wrap">
               {PERIODOS.map(p => (

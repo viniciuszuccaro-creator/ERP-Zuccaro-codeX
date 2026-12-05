@@ -103,8 +103,8 @@ export default function ConciliacaoBancariaTab() {
             </div>
 
             <div>
-              <Label>Período Início</Label>
-              <Input
+              <Label htmlFor="conciliacaobancari-periodo-inicio">Período Início</Label>
+              <Input id="conciliacaobancari-periodo-inicio"
                 type="date"
                 value={periodo.inicio}
                 onChange={(e) => setPeriodo({ ...periodo, inicio: e.target.value })}
@@ -113,8 +113,8 @@ export default function ConciliacaoBancariaTab() {
             </div>
 
             <div>
-              <Label>Período Fim</Label>
-              <Input
+              <Label htmlFor="conciliacaobancari-periodo-fim">Período Fim</Label>
+              <Input id="conciliacaobancari-periodo-fim"
                 type="date"
                 value={periodo.fim}
                 onChange={(e) => setPeriodo({ ...periodo, fim: e.target.value })}

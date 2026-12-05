@@ -116,25 +116,25 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
             </div>
 
             <div>
-              <Label>Numero WhatsApp *</Label>
-              <Input value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-numero-whatsapp">Numero WhatsApp *</Label>
+              <Input id="configuracaowhatsa-numero-whatsapp" value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
             </div>
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
+            <Label htmlFor="configuracaowhatsa-url-da-api">URL da API</Label>
+            <Input id="configuracaowhatsa-url-da-api" value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>API Key</Label>
-              <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-api-key">API Key</Label>
+              <Input id="configuracaowhatsa-api-key" type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
             </div>
 
             <div>
-              <Label>Instance ID</Label>
-              <Input value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instância…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-instance-id">Instance ID</Label>
+              <Input id="configuracaowhatsa-instance-id" value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instância…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
             </div>
           </div>
 
@@ -148,8 +148,8 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
           </div>
 
           <div>
-            <Label>Observacoes</Label>
-            <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-observacoes-whatsapp" data-sensitive />
+            <Label htmlFor="configuracaowhatsa-observacoes">Observacoes</Label>
+            <Textarea id="configuracaowhatsa-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-observacoes-whatsapp" data-sensitive />
           </div>
         </CardContent>
       </Card>

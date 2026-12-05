@@ -107,8 +107,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
         action="id-tecnico-centro-operacao"
       />
       <div>
-        <Label>Nome do Centro *</Label>
-        <Input value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder="Ex.: CD Guarulhos, Obra Cliente X…" disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-nome-centro-operacao" data-sensitive />
+        <Label htmlFor="centrooperacao-nome-do-centro">Nome do Centro *</Label>
+        <Input id="centrooperacao-nome-do-centro" value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder="Ex.: CD Guarulhos, Obra Cliente X…" disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-nome-centro-operacao" data-sensitive />
       </div>
 
       <div>
@@ -147,8 +147,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       </div>
 
       <div>
-        <Label>Observacoes</Label>
-        <Textarea value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-observacoes-centro-operacao" data-sensitive />
+        <Label htmlFor="centrooperacao-observacoes">Observacoes</Label>
+        <Textarea id="centrooperacao-observacoes" value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-observacoes-centro-operacao" data-sensitive />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

@@ -248,8 +248,8 @@ export default function RelatoriosProducao({ ops = [] }) {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="flex gap-4">
               <div>
-                <Label>Período Início</Label>
-                <Input
+                <Label htmlFor="relatoriosproducao-periodo-inicio">Período Início</Label>
+                <Input id="relatoriosproducao-periodo-inicio"
                   type="date"
                   value={periodoInicio}
                   onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -257,8 +257,8 @@ export default function RelatoriosProducao({ ops = [] }) {
                 />
               </div>
               <div>
-                <Label>Período Fim</Label>
-                <Input
+                <Label htmlFor="relatoriosproducao-periodo-fim">Período Fim</Label>
+                <Input id="relatoriosproducao-periodo-fim"
                   type="date"
                   value={periodoFim}
                   onChange={(e) => setPeriodoFim(e.target.value)}

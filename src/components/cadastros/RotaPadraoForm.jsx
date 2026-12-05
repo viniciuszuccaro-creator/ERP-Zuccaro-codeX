@@ -102,8 +102,8 @@ export default function RotaPadraoForm({
         action="codigo-registro-rota-padrao"
       />
       <div>
-        <Label>Nome da Rota *</Label>
-        <Input
+        <Label htmlFor="rotapadrao-nome-da-rota">Nome da Rota *</Label>
+        <Input id="rotapadrao-nome-da-rota"
           value={formData.nome_rota}
           onChange={(e) => setFormData({ ...formData, nome_rota: e.target.value })}
           required
@@ -115,8 +115,8 @@ export default function RotaPadraoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Origem</Label>
-          <Input
+          <Label htmlFor="rotapadrao-origem">Origem</Label>
+          <Input id="rotapadrao-origem"
             value={formData.origem}
             onChange={(e) => setFormData({ ...formData, origem: e.target.value })}
             disabled={!podeSalvar}
@@ -125,8 +125,8 @@ export default function RotaPadraoForm({
           />
         </div>
         <div>
-          <Label>Destino</Label>
-          <Input
+          <Label htmlFor="rotapadrao-destino">Destino</Label>
+          <Input id="rotapadrao-destino"
             value={formData.destino}
             onChange={(e) => setFormData({ ...formData, destino: e.target.value })}
             disabled={!podeSalvar}
@@ -138,8 +138,8 @@ export default function RotaPadraoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Distância (km)</Label>
-          <Input
+          <Label htmlFor="rotapadrao-distancia-km">Distância (km)</Label>
+          <Input id="rotapadrao-distancia-km"
             type="number"
             step="0.1"
             value={formData.distancia_km}
@@ -150,8 +150,8 @@ export default function RotaPadraoForm({
           />
         </div>
         <div>
-          <Label>Tempo Médio (horas)</Label>
-          <Input
+          <Label htmlFor="rotapadrao-tempo-medio-horas">Tempo Médio (horas)</Label>
+          <Input id="rotapadrao-tempo-medio-horas"
             type="number"
             step="0.1"
             value={formData.tempo_medio_horas}
@@ -164,8 +164,8 @@ export default function RotaPadraoForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="rotapadrao-descricao">Descrição</Label>
+        <Textarea id="rotapadrao-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}

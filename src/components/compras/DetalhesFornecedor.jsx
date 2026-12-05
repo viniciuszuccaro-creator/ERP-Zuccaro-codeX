@@ -479,8 +479,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             </Select>
                           </div>
                           <div>
-                            <Label>Nome do Arquivo</Label>
-                            <Input
+                            <Label htmlFor="detalhesfornecedor-nome-do-arquivo">Nome do Arquivo</Label>
+                            <Input id="detalhesfornecedor-nome-do-arquivo"
                               value={documentoForm.nome_arquivo}
                               onChange={(e) => setDocumentoForm({...documentoForm, nome_arquivo: e.target.value})}
                               data-permission="Compras.Fornecedores.documentos"
@@ -490,8 +490,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             />
                           </div>
                           <div>
-                            <Label>Data de Validade</Label>
-                            <Input
+                            <Label htmlFor="detalhesfornecedor-data-de-validade">Data de Validade</Label>
+                            <Input id="detalhesfornecedor-data-de-validade"
                               type="date"
                               value={documentoForm.data_validade}
                               onChange={(e) => setDocumentoForm({...documentoForm, data_validade: e.target.value})}
@@ -501,8 +501,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             />
                           </div>
                           <div>
-                            <Label>Observação</Label>
-                            <Textarea
+                            <Label htmlFor="detalhesfornecedor-observacao">Observação</Label>
+                            <Textarea id="detalhesfornecedor-observacao"
                               value={documentoForm.observacao}
                               onChange={(e) => setDocumentoForm({...documentoForm, observacao: e.target.value})}
                               data-permission="Compras.Fornecedores.documentos"

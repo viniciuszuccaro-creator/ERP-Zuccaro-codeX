@@ -515,8 +515,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Quantidade Contada *</Label>
-                        <Input
+                        <Label htmlFor="controleestoque-quantidade-contada">Quantidade Contada *</Label>
+                        <Input id="controleestoque-quantidade-contada"
                           type="number"
                           step="0.01"
                           name="quantidade"
@@ -528,8 +528,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                         />
                       </div>
                       <div>
-                        <Label>Lote (se aplicável)</Label>
-                        <Input
+                        <Label htmlFor="controleestoque-lote-se-aplicavel">Lote (se aplicável)</Label>
+                        <Input id="controleestoque-lote-se-aplicavel"
                           type="text"
                           name="lote"
                           className="mt-2"
@@ -541,8 +541,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                     </div>
 
                     <div>
-                      <Label>Observação</Label>
-                      <Input
+                      <Label htmlFor="controleestoque-observacao">Observação</Label>
+                      <Input id="controleestoque-observacao"
                         type="text"
                         name="observacao"
                         placeholder="Ex: Contagem física mensal"

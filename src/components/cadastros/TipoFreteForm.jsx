@@ -104,8 +104,8 @@ export default function TipoFreteForm({
       />
 
       <div>
-        <Label>Descrição *</Label>
-        <Input
+        <Label htmlFor="tipofrete-descricao">Descrição *</Label>
+        <Input id="tipofrete-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           placeholder="Ex: Frete Padrão SP, Entrega Expressa"
@@ -173,8 +173,8 @@ export default function TipoFreteForm({
 
           {formData.formula_calculo === "Por KM" && (
             <div>
-              <Label>Valor por KM (R$)</Label>
-              <Input
+              <Label htmlFor="tipofrete-valor-por-km-r">Valor por KM (R$)</Label>
+              <Input id="tipofrete-valor-por-km-r"
                 type="number"
                 step="0.01"
                 value={formData.valor_base_km}

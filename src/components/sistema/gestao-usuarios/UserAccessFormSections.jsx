@@ -53,8 +53,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-      <Label>Cargo</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-cargo">Cargo</Label>
+      <Input id="useraccessformsect-cargo"
       value={formData.cargo}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, cargo: sanitizeText(e.target.value, 120) })}
@@ -65,8 +65,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Departamento</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-departamento">Departamento</Label>
+      <Input id="useraccessformsect-departamento"
       value={formData.departamento}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, departamento: sanitizeText(e.target.value, 120) })}
@@ -77,8 +77,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Telefone</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-telefone">Telefone</Label>
+      <Input id="useraccessformsect-telefone"
       value={formData.telefone}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
@@ -279,8 +279,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </div>
 
       <div>
-      <Label>Limite de Aprovação (R$)</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-limite-de-aprovacao-r">Limite de Aprovação (R$)</Label>
+      <Input id="useraccessformsect-limite-de-aprovacao-r"
       type="number"
       value={formData.restricoes_adicionais?.limite_aprovacao_valor || 0}
       disabled={controlesDesabilitados}
@@ -301,8 +301,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-      <Label>Setores permitidos</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-setores-permitidos">Setores permitidos</Label>
+      <Input id="useraccessformsect-setores-permitidos"
       value={(formData.restricoes_adicionais?.departamentos_permitidos || []).join(", ")}
       disabled={controlesDesabilitados}
       onChange={(e) => setRestricaoLista("departamentos_permitidos", e.target.value)}
@@ -315,8 +315,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Centros de custo permitidos</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-centros-de-custo-permitidos">Centros de custo permitidos</Label>
+      <Input id="useraccessformsect-centros-de-custo-permitidos"
       value={(formData.restricoes_adicionais?.centros_custo_permitidos || []).join(", ")}
       disabled={controlesDesabilitados}
       onChange={(e) => setRestricaoLista("centros_custo_permitidos", e.target.value)}

@@ -293,8 +293,8 @@ export default function CotacoesTab({ windowMode = false }) {
               data-context-required="group-and-company"
             >
               <div>
-                <Label>Descrição da Cotação *</Label>
-                <Input
+                <Label htmlFor="cotacoes-descricao-da-cotacao">Descrição da Cotação *</Label>
+                <Input id="cotacoes-descricao-da-cotacao"
                   value={formCotacao.descricao}
                   onChange={(e) => setFormCotacao({ ...formCotacao, descricao: e.target.value })}
                   data-permission="Compras.Cotacao.criar"
@@ -306,8 +306,8 @@ export default function CotacoesTab({ windowMode = false }) {
               </div>
 
               <div>
-                <Label>Data Limite para Respostas *</Label>
-                <Input
+                <Label htmlFor="cotacoes-data-limite-para-respostas">Data Limite para Respostas *</Label>
+                <Input id="cotacoes-data-limite-para-respostas"
                   type="date"
                   value={formCotacao.data_limite_resposta}
                   onChange={(e) => setFormCotacao({ ...formCotacao, data_limite_resposta: e.target.value })}
@@ -476,8 +476,8 @@ export default function CotacoesTab({ windowMode = false }) {
               </div>
 
               <div>
-                <Label>Observações Gerais</Label>
-                <Textarea
+                <Label htmlFor="cotacoes-observacoes-gerais">Observações Gerais</Label>
+                <Textarea id="cotacoes-observacoes-gerais"
                   value={formCotacao.observacoes_gerais}
                   onChange={(e) => setFormCotacao({ ...formCotacao, observacoes_gerais: e.target.value })}
                   placeholder="Condições especiais, prazos, formas de pagamento…"

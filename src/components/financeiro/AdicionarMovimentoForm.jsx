@@ -230,8 +230,8 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
         </div>
 
         <div>
-          <Label>Descrição *</Label>
-          <Input
+          <Label htmlFor="adicionarmovimento-descricao">Descrição *</Label>
+          <Input id="adicionarmovimento-descricao"
             value={formMovimento.descricao}
             onChange={(e) => setFormMovimento({ ...formMovimento, descricao: e.target.value })}
             placeholder="Descreva o movimento…"
@@ -242,8 +242,8 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Documento/Referência</Label>
-            <Input
+            <Label htmlFor="adicionarmovimento-documento-referencia">Documento/Referência</Label>
+            <Input id="adicionarmovimento-documento-referencia"
               value={formMovimento.documento}
               onChange={(e) => setFormMovimento({ ...formMovimento, documento: e.target.value })}
               placeholder="Nº NF, Pedido, Cupom…"
@@ -251,8 +251,8 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           </div>
 
           <div>
-            <Label>Responsável</Label>
-            <Input
+            <Label htmlFor="adicionarmovimento-responsavel">Responsável</Label>
+            <Input id="adicionarmovimento-responsavel"
               value={formMovimento.responsavel}
               onChange={(e) => setFormMovimento({ ...formMovimento, responsavel: e.target.value })}
               placeholder="Cliente ou Fornecedor…"
@@ -261,8 +261,8 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
         </div>
 
         <div>
-          <Label>Observações</Label>
-          <Textarea
+          <Label htmlFor="adicionarmovimento-observacoes">Observações</Label>
+          <Textarea id="adicionarmovimento-observacoes"
             value={formMovimento.observacoes}
             onChange={(e) => setFormMovimento({ ...formMovimento, observacoes: e.target.value })}
             rows={2}

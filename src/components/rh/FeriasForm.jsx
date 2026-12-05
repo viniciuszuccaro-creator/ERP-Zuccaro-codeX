@@ -83,8 +83,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Data Início *</Label>
-              <Input
+              <Label htmlFor="ferias-data-inicio">Data Início *</Label>
+              <Input id="ferias-data-inicio"
                 type="date"
                 value={formData.data_inicio}
                 onChange={(e) => setFormData({...formData, data_inicio: e.target.value})}
@@ -93,8 +93,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
             </div>
 
             <div>
-              <Label>Data Fim *</Label>
-              <Input
+              <Label htmlFor="ferias-data-fim">Data Fim *</Label>
+              <Input id="ferias-data-fim"
                 type="date"
                 value={formData.data_fim}
                 onChange={(e) => setFormData({...formData, data_fim: e.target.value})}
@@ -136,8 +136,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="ferias-observacoes">Observações</Label>
+            <Textarea id="ferias-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
               placeholder="Informações adicionais…"

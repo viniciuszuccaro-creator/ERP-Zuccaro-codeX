@@ -318,8 +318,8 @@ export default function AnalisePedidoAprovacao({
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Desconto % (percentual)</Label>
-                <Input
+                <Label htmlFor="analisepedidoaprov-desconto-percentual">Desconto % (percentual)</Label>
+                <Input id="analisepedidoaprov-desconto-percentual"
                   type="number"
                   step="0.01"
                   value={descontoGeralPercentual}
@@ -334,8 +334,8 @@ export default function AnalisePedidoAprovacao({
                 />
               </div>
               <div>
-                <Label>Desconto R$ (valor)</Label>
-                <Input
+                <Label htmlFor="analisepedidoaprov-desconto-r-valor">Desconto R$ (valor)</Label>
+                <Input id="analisepedidoaprov-desconto-r-valor"
                   type="number"
                   step="0.01"
                   value={descontoGeralValor}
@@ -556,8 +556,8 @@ export default function AnalisePedidoAprovacao({
 
         {/* COMENTÁRIOS */}
         <div>
-          <Label>Comentários da Aprovação/Negação</Label>
-          <Textarea
+          <Label htmlFor="analisepedidoaprov-comentarios-da-aprovacao-negacao">Comentários da Aprovação/Negação</Label>
+          <Textarea id="analisepedidoaprov-comentarios-da-aprovacao-negacao"
             value={comentarios}
             onChange={(e) => setComentarios(e.target.value)}
             placeholder="Informe o motivo da decisão…"

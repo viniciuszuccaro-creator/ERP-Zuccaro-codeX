@@ -106,8 +106,8 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Distância Máxima (km)</Label>
-                <Input
+                <Label htmlFor="parametroroteiriza-distancia-maxima-km">Distância Máxima (km)</Label>
+                <Input id="parametroroteiriza-distancia-maxima-km"
                   type="number"
                   value={formData.distancia_maxima_km}
                   onChange={(e) => setFormData({ ...formData, distancia_maxima_km: parseFloat(e.target.value) })}
@@ -118,8 +118,8 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                 />
               </div>
               <div>
-                <Label>Tempo Médio Entrega (min)</Label>
-                <Input
+                <Label htmlFor="parametroroteiriza-tempo-medio-entrega-min">Tempo Médio Entrega (min)</Label>
+                <Input id="parametroroteiriza-tempo-medio-entrega-min"
                   type="number"
                   value={formData.tempo_medio_entrega_minutos}
                   onChange={(e) => setFormData({ ...formData, tempo_medio_entrega_minutos: parseInt(e.target.value) })}

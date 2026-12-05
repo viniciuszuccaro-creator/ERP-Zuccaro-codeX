@@ -194,8 +194,8 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
           </div>
 
           <div>
-            <Label>Comentários e Observações</Label>
-            <Textarea
+            <Label htmlFor="avaliacaofornecedo-comentarios-e-observacoes">Comentários e Observações</Label>
+            <Textarea id="avaliacaofornecedo-comentarios-e-observacoes"
               value={formData.comentario}
               onChange={(e) => setFormData({...formData, comentario: e.target.value})}
               rows={4}

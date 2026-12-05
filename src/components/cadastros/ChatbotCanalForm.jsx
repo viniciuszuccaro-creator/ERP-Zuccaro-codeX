@@ -66,8 +66,8 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Nome do Canal *</Label>
-              <Input
+              <Label htmlFor="chatbotcanal-nome-do-canal">Nome do Canal *</Label>
+              <Input id="chatbotcanal-nome-do-canal"
                 value={formData.nome_canal}
                 onChange={(e) => setFormData({ ...formData, nome_canal: e.target.value })}
                 placeholder="Ex: WhatsApp Principal"
@@ -93,16 +93,16 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
           {formData.tipo_canal === "WhatsApp" && (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Número WhatsApp</Label>
-                <Input
+                <Label htmlFor="chatbotcanal-numero-whatsapp">Número WhatsApp</Label>
+                <Input id="chatbotcanal-numero-whatsapp"
                   value={formData.whatsapp_numero}
                   onChange={(e) => setFormData({ ...formData, whatsapp_numero: e.target.value })}
                   placeholder="+55 11 99999-9999"
                 />
               </div>
               <div>
-                <Label>Token API</Label>
-                <Input
+                <Label htmlFor="chatbotcanal-token-api">Token API</Label>
+                <Input id="chatbotcanal-token-api"
                   type="password"
                   value={formData.whatsapp_token}
                   onChange={(e) => setFormData({ ...formData, whatsapp_token: e.target.value })}
@@ -112,8 +112,8 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
           )}
 
           <div>
-            <Label>Mensagem de Boas-Vindas</Label>
-            <Textarea
+            <Label htmlFor="chatbotcanal-mensagem-de-boas-vindas">Mensagem de Boas-Vindas</Label>
+            <Textarea id="chatbotcanal-mensagem-de-boas-vindas"
               value={formData.mensagem_boas_vindas}
               onChange={(e) => setFormData({ ...formData, mensagem_boas_vindas: e.target.value })}
               rows={3}
@@ -121,8 +121,8 @@ export default function ChatbotCanalForm({ chatbotCanal, onSubmit, isSubmitting,
           </div>
 
           <div>
-            <Label>Mensagem de Ausência</Label>
-            <Textarea
+            <Label htmlFor="chatbotcanal-mensagem-de-ausencia">Mensagem de Ausência</Label>
+            <Textarea id="chatbotcanal-mensagem-de-ausencia"
               value={formData.mensagem_ausencia}
               onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}
               rows={2}

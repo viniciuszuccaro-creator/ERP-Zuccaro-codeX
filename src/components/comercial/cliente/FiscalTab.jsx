@@ -115,8 +115,8 @@ export default function FiscalTab({ formData, setFormData }) {
       </Card>
 
       <div>
-        <Label>Observações Fiscais</Label>
-        <Textarea
+        <Label htmlFor="fiscal-observacoes-fiscais">Observações Fiscais</Label>
+        <Textarea id="fiscal-observacoes-fiscais"
           value={formData.configuracao_fiscal?.observacoes_fiscais || ""}
           onChange={(e) =>
             setFormData((prev) => ({

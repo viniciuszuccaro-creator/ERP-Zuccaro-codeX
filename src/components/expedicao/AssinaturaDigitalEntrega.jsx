@@ -196,8 +196,8 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
         </CardHeader>
         <CardContent className="p-6 space-y-4">
           <div>
-            <Label>Nome Completo *</Label>
-            <Input
+            <Label htmlFor="assinaturadigitale-nome-completo">Nome Completo *</Label>
+            <Input id="assinaturadigitale-nome-completo"
               value={dados.nome_recebedor}
               onChange={(e) => setDados({ ...dados, nome_recebedor: e.target.value })}
               required
@@ -206,16 +206,16 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CPF/RG (opcional)</Label>
-              <Input
+              <Label htmlFor="assinaturadigitale-cpf-rg-opcional">CPF/RG (opcional)</Label>
+              <Input id="assinaturadigitale-cpf-rg-opcional"
                 value={dados.documento_recebedor}
                 onChange={(e) => setDados({ ...dados, documento_recebedor: e.target.value })}
                 className="mt-2"
               />
             </div>
             <div>
-              <Label>Cargo (opcional)</Label>
-              <Input
+              <Label htmlFor="assinaturadigitale-cargo-opcional">Cargo (opcional)</Label>
+              <Input id="assinaturadigitale-cargo-opcional"
                 value={dados.cargo_recebedor}
                 onChange={(e) => setDados({ ...dados, cargo_recebedor: e.target.value })}
                 placeholder="Gerente, Porteiro…"
@@ -224,8 +224,8 @@ export default function AssinaturaDigitalEntrega({ onAssinaturaConcluida, isLoad
             </div>
           </div>
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="assinaturadigitale-observacoes">Observações</Label>
+            <Textarea id="assinaturadigitale-observacoes"
               value={dados.observacoes_recebimento}
               onChange={(e) => setDados({ ...dados, observacoes_recebimento: e.target.value })}
               rows={2}

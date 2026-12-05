@@ -104,8 +104,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="ponto-data">Data *</Label>
+              <Input id="ponto-data"
                 type="date"
                 value={formData.data}
                 onChange={(e) => setFormData({ ...formData, data: e.target.value })}
@@ -138,8 +138,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
 
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <Label>Entrada Manhã</Label>
-              <Input
+              <Label htmlFor="ponto-entrada-manha">Entrada Manhã</Label>
+              <Input id="ponto-entrada-manha"
                 type="time"
                 value={formData.entrada_manha}
                 onChange={(e) => setFormData({ ...formData, entrada_manha: e.target.value })}
@@ -147,8 +147,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Saída Almoço</Label>
-              <Input
+              <Label htmlFor="ponto-saida-almoco">Saída Almoço</Label>
+              <Input id="ponto-saida-almoco"
                 type="time"
                 value={formData.saida_almoco}
                 onChange={(e) => setFormData({ ...formData, saida_almoco: e.target.value })}
@@ -156,8 +156,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Retorno Almoço</Label>
-              <Input
+              <Label htmlFor="ponto-retorno-almoco">Retorno Almoço</Label>
+              <Input id="ponto-retorno-almoco"
                 type="time"
                 value={formData.retorno_almoco}
                 onChange={(e) => setFormData({ ...formData, retorno_almoco: e.target.value })}
@@ -165,8 +165,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Saída Tarde</Label>
-              <Input
+              <Label htmlFor="ponto-saida-tarde">Saída Tarde</Label>
+              <Input id="ponto-saida-tarde"
                 type="time"
                 value={formData.saida_tarde}
                 onChange={(e) => setFormData({ ...formData, saida_tarde: e.target.value })}
@@ -188,8 +188,8 @@ export default function PontoForm({ ponto, onSubmit, windowMode = false }) {
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="ponto-observacoes">Observações</Label>
+            <Textarea id="ponto-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={2}

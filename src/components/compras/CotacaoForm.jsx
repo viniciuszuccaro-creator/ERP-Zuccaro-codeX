@@ -150,8 +150,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nº Cotação</Label>
-              <Input
+              <Label htmlFor="cotacao-no-cotacao">Nº Cotação</Label>
+              <Input id="cotacao-no-cotacao"
                 {...register('numero_cotacao')}
                 readOnly
                 className="bg-slate-50"
@@ -162,8 +162,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Data Limite Resposta *</Label>
-              <Input
+              <Label htmlFor="cotacao-data-limite-resposta">Data Limite Resposta *</Label>
+              <Input id="cotacao-data-limite-resposta"
                 type="date"
                 {...register('data_limite_resposta')}
                 data-permission="Compras.Cotacao.criar"
@@ -174,8 +174,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Descrição da Cotação *</Label>
-              <Input
+              <Label htmlFor="cotacao-descricao-da-cotacao">Descrição da Cotação *</Label>
+              <Input id="cotacao-descricao-da-cotacao"
                 {...register('descricao')}
                 placeholder="Ex: Cotação de Bitolas - Lote Fevereiro"
                 data-permission="Compras.Cotacao.criar"
@@ -332,8 +332,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
           </div>
 
           <div>
-            <Label>Observações Gerais</Label>
-            <Textarea
+            <Label htmlFor="cotacao-observacoes-gerais">Observações Gerais</Label>
+            <Textarea id="cotacao-observacoes-gerais"
               {...register('observacoes_gerais')}
               rows={3}
               placeholder="Condições especiais, prazos…"

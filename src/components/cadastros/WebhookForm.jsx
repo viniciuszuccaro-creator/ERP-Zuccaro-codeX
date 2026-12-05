@@ -56,8 +56,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
         action="id-tecnico-webhook"
       />
       <div>
-        <Label>Nome do Webhook *</Label>
-        <Input
+        <Label htmlFor="webhook-nome-do-webhook">Nome do Webhook *</Label>
+        <Input id="webhook-nome-do-webhook"
           value={formData.nome_webhook}
           onChange={(e) => setFormData({ ...formData, nome_webhook: e.target.value })}
           required
@@ -102,8 +102,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       </div>
 
       <div>
-        <Label>URL de Destino *</Label>
-        <Input
+        <Label htmlFor="webhook-url-de-destino">URL de Destino *</Label>
+        <Input id="webhook-url-de-destino"
           value={formData.url_destino}
           onChange={(e) => setFormData({ ...formData, url_destino: e.target.value })}
           placeholder="https://api.example.com/webhook"
@@ -116,8 +116,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="webhook-descricao">Descrição</Label>
+        <Textarea id="webhook-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}

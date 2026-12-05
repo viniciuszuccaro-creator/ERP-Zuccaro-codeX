@@ -194,8 +194,8 @@ export default function EventosNFe({ nfe }) {
               )}
 
               <div>
-                <Label>Motivo do Cancelamento *</Label>
-                <Textarea
+                <Label htmlFor="eventosnfe-motivo-do-cancelamento">Motivo do Cancelamento *</Label>
+                <Textarea id="eventosnfe-motivo-do-cancelamento"
                   value={motivoCancelamento}
                   onChange={(e) => setMotivoCancelamento(e.target.value)}
                   rows={4}
@@ -253,8 +253,8 @@ export default function EventosNFe({ nfe }) {
               </Alert>
 
               <div>
-                <Label>Texto da Correção *</Label>
-                <Textarea
+                <Label htmlFor="eventosnfe-texto-da-correcao">Texto da Correção *</Label>
+                <Textarea id="eventosnfe-texto-da-correcao"
                   value={textoCorrecao}
                   onChange={(e) => setTextoCorrecao(e.target.value)}
                   rows={5}

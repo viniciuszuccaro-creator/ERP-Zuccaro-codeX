@@ -51,8 +51,8 @@ export default function PrecosSection({ formData, setFormData }) {
         <h3 className="font-bold text-green-900">ðŸ’° PrecificaÃ§Ã£o</h3>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <Label>Custo AquisiÃ§Ã£o</Label>
-            <Input
+            <Label htmlFor="precos-custo-aquisia-a-o">Custo AquisiÃ§Ã£o</Label>
+            <Input id="precos-custo-aquisia-a-o"
               type="number"
               step="0.01"
               value={formData.custo_aquisicao}
@@ -64,8 +64,8 @@ export default function PrecosSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>PreÃ§o Venda</Label>
-            <Input
+            <Label htmlFor="precos-prea-o-venda">PreÃ§o Venda</Label>
+            <Input id="precos-prea-o-venda"
               type="number"
               step="0.01"
               value={formData.preco_venda}
@@ -77,8 +77,8 @@ export default function PrecosSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Margem (%)</Label>
-            <Input
+            <Label htmlFor="precos-margem">Margem (%)</Label>
+            <Input id="precos-margem"
               type="number"
               value={formData.custo_aquisicao > 0 ? (((formData.preco_venda - formData.custo_aquisicao) / formData.custo_aquisicao) * 100).toFixed(2) : 0}
               disabled
@@ -88,8 +88,8 @@ export default function PrecosSection({ formData, setFormData }) {
             />
           </div>
           <div>
-            <Label>Margem MÃ­nima (%)</Label>
-            <Input
+            <Label htmlFor="precos-margem-ma-nima">Margem MÃ­nima (%)</Label>
+            <Input id="precos-margem-ma-nima"
               type="number"
               step="0.01"
               value={formData.margem_minima_percentual}
