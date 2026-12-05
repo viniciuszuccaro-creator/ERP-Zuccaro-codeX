@@ -501,7 +501,7 @@ export default function ChatbotWidget({
       {(!contextoValido || !canUseChatbot) && (
         <div className="bg-amber-50 border-b border-amber-200 p-2 text-sm text-amber-800 flex items-center gap-2">
           <AlertCircle className="w-4 h-4" />
-          <span>Selecione grupo/empresa e confirme permissao de atendimento para usar o chatbot.</span>
+          <span>Selecione grupo/empresa e confirme permissão de atendimento para usar o chatbot.</span>
         </div>
       )}
 

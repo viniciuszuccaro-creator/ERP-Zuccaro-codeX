@@ -924,16 +924,16 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
       drillDown: () => handleDrillDown(createPageUrl("Relatorios"), { tab: 'producao', kpi: 'aproveitamento_barra' })
     },
     {
-      key: "inadimplencia",
+      key: "inadimplência",
       title: "Inadimplência",
-      value: dashboardViewModel.formatDisplayByState(vmStates.inadimplencia, (v) => `${v}%`, vmEffective.taxaInadimplencia),
-      subtitle: dashboardViewModel.formatDisplayByState(vmStates.inadimplencia, (v) => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} vencido`, vmEffective.valorVencido ?? valorVencido),
+      value: dashboardViewModel.formatDisplayByState(vmStates.inadimplência, (v) => `${v}%`, vmEffective.taxaInadimplencia),
+      subtitle: dashboardViewModel.formatDisplayByState(vmStates.inadimplência, (v) => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} vencido`, vmEffective.valorVencido ?? valorVencido),
       icon: AlertCircle,
       color: Number(taxaInadimplencia) < 5 ? "text-green-600" : Number(taxaInadimplencia) < 10 ? "text-orange-600" : "text-red-600",
       bgColor: Number(taxaInadimplencia) < 5 ? "bg-green-50" : Number(taxaInadimplencia) < 10 ? "bg-orange-50" : "bg-red-50",
-      indicatorState: vmStates.inadimplencia,
-      drillDownUrl: dashboardViewModel.drillDownUrls.inadimplencia,
-      drillDown: () => handleDrillDown(createPageUrl("Relatorios"), { tab: 'financeiro', kpi: 'inadimplencia' })
+      indicatorState: vmStates.inadimplência,
+      drillDownUrl: dashboardViewModel.drillDownUrls.inadimplência,
+      drillDown: () => handleDrillDown(createPageUrl("Relatorios"), { tab: 'financeiro', kpi: 'inadimplência' })
     }
   ];
 

@@ -169,7 +169,7 @@ export default function ContasReceberTab({
   const enviarParaCaixaMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>[]} */ titulos) => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar titulos ao Caixa.');
-      if (!podeEnviarCaixaReceber) throw new Error('Sem permissao para enviar titulos ao Caixa.');
+      if (!podeEnviarCaixaReceber) throw new Error('Sem permissão para enviar titulos ao Caixa.');
       if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
       if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
@@ -230,7 +230,7 @@ export default function ContasReceberTab({
   const baixarTituloMutation = useMutation({
     mutationFn: async (/** @type {{id: string, dados: typeof dadosBaixa}} */ { id, dados }) => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar titulo.');
-      if (!podeBaixarReceber) throw new Error('Sem permissao para baixar titulo.');
+      if (!podeBaixarReceber) throw new Error('Sem permissão para baixar titulo.');
       const conta = contasList.find(c => c.id === id);
       if (!conta) throw new Error('Titulo nao encontrado para baixa.');
       const dadosSanitizados = {
@@ -301,7 +301,7 @@ export default function ContasReceberTab({
   const baixarMultiplaMutation = useMutation({
     mutationFn: async (/** @type {typeof dadosBaixa} */ dados) => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes da baixa multipla.');
-      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissao para baixa multipla.');
+      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissão para baixa multipla.');
       if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um titulo para baixa multipla.');
       await Promise.all(contasSelecionadas.map(async (contaId) => {
         const conta = contasList.find(c => c.id === contaId);

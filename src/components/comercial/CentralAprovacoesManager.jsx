@@ -145,7 +145,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", executarFechamento }
         });
-        throw new Error("Sem contexto ou permissao para aprovar pedido.");
+        throw new Error("Sem contexto ou permissão para aprovar pedido.");
       }
 
       const pedidosCompletos = await filterInContext("Pedido", { id: pedidoId }, undefined, 1);
@@ -281,7 +281,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para negar pedido.");
+        throw new Error("Sem contexto ou permissão para negar pedido.");
       }
       const pedidosCompletos = await filterInContext("Pedido", { id: pedidoId }, undefined, 1);
       const pedido = pedidosCompletos[0];

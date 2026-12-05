@@ -294,7 +294,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
         <Alert variant="destructive">
           <AlertTriangle className="w-4 h-4" />
           <AlertDescription>
-            O importador exige grupo, empresa e permissao para criar produtos.
+            O importador exige grupo, empresa e permissão para criar produtos.
           </AlertDescription>
         </Alert>
       )}

@@ -59,7 +59,7 @@ export default function HerancaOverridesPanel() {
         throw new Error('Selecione um grupo e uma empresa antes de criar override.');
       }
       if (!podeEditarOverrides) {
-        throw new Error('Sem permissao para criar override.');
+        throw new Error('Sem permissão para criar override.');
       }
       // Procura override existente por mesma chave
       const existente = (cfgEmpresa || []).find(c => c.chave === registroGrupo.chave);
@@ -109,7 +109,7 @@ export default function HerancaOverridesPanel() {
         throw new Error('Selecione um grupo e uma empresa antes de remover override.');
       }
       if (!podeEditarOverrides) {
-        throw new Error('Sem permissao para remover override.');
+        throw new Error('Sem permissão para remover override.');
       }
       const existente = (cfgEmpresa || []).find(c => c.chave === chave);
       if (!existente) {

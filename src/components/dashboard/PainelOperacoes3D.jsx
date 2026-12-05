@@ -89,7 +89,7 @@ export default function PainelOperacoes3D({ empresaId, grupoId }) {
       {(!contextoValido || !canViewPainel) && (
         <Card className="border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo ou empresa e confirme permissao para visualizar o painel de operacoes.
+            Selecione grupo ou empresa e confirme permissão para visualizar o painel de operacoes.
           </CardContent>
         </Card>
       )}

@@ -109,10 +109,10 @@ export default function IAGovernancaCompliance() {
       if (!podeExecutar) {
         await auditarIA({
           acao: 'Bloqueio por permissao',
-          descricao: 'Tentativa de executar IA de governanca sem permissao.',
+          descricao: 'Tentativa de executar IA de governanca sem permissão.',
           dadosNovos: scope
         });
-        throw new Error('Sem permissao para executar analise de governanca.');
+        throw new Error('Sem permissão para executar analise de governanca.');
       }
       setAnalisando(true);
 
@@ -152,7 +152,7 @@ export default function IAGovernancaCompliance() {
   const gravarConflitosMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!podeExecutar) throw new Error('Sem permissao para gravar conflitos SoD.');
+      if (!podeExecutar) throw new Error('Sem permissão para gravar conflitos SoD.');
       const lista = resultadoAnalise?.sugestoes_perfis || [];
       if (!lista.length) throw new Error('Nenhuma sugestao para gravar.');
       if (!requireIaHumanConfirm(`Gravar conflitos SoD em ${lista.length} perfil(is)? Isso altera PerfilAcesso.`)) {

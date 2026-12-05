@@ -73,7 +73,7 @@ export default function CentroResultadoForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(centroBoundId ? 'Sem permissao para editar centros de resultado.' : 'Sem permissao para criar centros de resultado.');
+      alert(centroBoundId ? 'Sem permissão para editar centros de resultado.' : 'Sem permissão para criar centros de resultado.');
       return;
     }
     if (!contextoValido) {

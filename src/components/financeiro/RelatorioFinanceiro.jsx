@@ -143,7 +143,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar relatorios financeiros.
+            Selecione grupo ou empresa e confirme permissão para visualizar relatórios financeiros.
           </AlertDescription>
         </Alert>
       )}

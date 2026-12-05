@@ -246,7 +246,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!podeSalvar || !isFormScopeCurrent()) {
-      toast.error(dadosIniciaisProps?.id || regiaoId ? "Sem permissao para editar regiao." : "Sem permissao para criar regiao.");
+      toast.error(dadosIniciaisProps?.id || regiaoId ? "Sem permissão para editar regiao." : "Sem permissão para criar regiao.");
       return;
     }
     if (!contextoValido) {

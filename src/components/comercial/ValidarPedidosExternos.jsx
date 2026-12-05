@@ -80,7 +80,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
     mutationFn: async (/** @type {{id: string} & Record<string, unknown>} */ ext) => {
       if (!contextoValido || !canValidatePedidoExterno) {
         await auditPedidoExterno({ acao: "Validacao bloqueada", ext, descricao: "Bloqueio ao validar pedido externo", sucesso: false, detalhes: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" } });
-        throw new Error(!contextoValido ? "Selecione grupo ou empresa antes de validar." : "Sem permissao para validar pedido externo.");
+        throw new Error(!contextoValido ? "Selecione grupo ou empresa antes de validar." : "Sem permissão para validar pedido externo.");
       }
       const updated = await updateInContext("PedidoExterno", ext.id, { status_importacao: "Em Revisão" });
       await auditPedidoExterno({ acao: "Validacao", ext: updated || ext, descricao: "Pedido externo marcado como validado", detalhes: { status_anterior: ext.status_importacao, status_novo: "Em Revisão" } });
@@ -101,7 +101,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
     mutationFn: async (/** @type {{id: string} & Record<string, unknown>} */ ext) => {
       if (!contextoValido || !canDeletePedidoExterno) {
         await auditPedidoExterno({ acao: "Exclusao bloqueada", ext, descricao: "Bloqueio ao excluir pedido externo", sucesso: false, detalhes: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" } });
-        throw new Error(!contextoValido ? "Selecione grupo ou empresa antes de excluir." : "Sem permissao para excluir pedido externo.");
+        throw new Error(!contextoValido ? "Selecione grupo ou empresa antes de excluir." : "Sem permissão para excluir pedido externo.");
       }
       const deleted = await deleteInContext("PedidoExterno", ext.id);
       await auditPedidoExterno({ acao: "Exclusao", ext, descricao: "Pedido externo excluido", detalhes: { status_anterior: ext.status_importacao } });
@@ -122,7 +122,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
      * } & Record<string, unknown>} */ ext) => {
       if (!contextoValido || !canImportPedidoExterno) {
         await auditPedidoExterno({ acao: "Importacao bloqueada", ext, descricao: "Bloqueio ao importar pedido externo", sucesso: false, detalhes: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" } });
-        throw new Error(!contextoValido ? "Selecione grupo e empresa antes de importar." : "Sem permissao para importar pedido externo.");
+        throw new Error(!contextoValido ? "Selecione grupo e empresa antes de importar." : "Sem permissão para importar pedido externo.");
       }
 
       const configs = await filterInContext("ConfiguracaoIntegracaoMarketplace", {}, "-updated_date", 100);
@@ -181,7 +181,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
   const atualizarPedidosExternosSeguro = async () => {
     if (!contextoValido || !canViewPedidosExternos) {
       await auditPedidoExterno({ acao: "Consulta bloqueada", descricao: "Bloqueio ao atualizar pedidos externos", sucesso: false, detalhes: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" } });
-      toast.error(!contextoValido ? "Selecione grupo ou empresa antes de atualizar." : "Sem permissao para visualizar pedidos externos.");
+      toast.error(!contextoValido ? "Selecione grupo ou empresa antes de atualizar." : "Sem permissão para visualizar pedidos externos.");
       return;
     }
     await auditPedidoExterno({ acao: "Consulta", descricao: "Atualizacao manual de pedidos externos" });
@@ -211,7 +211,7 @@ export default function ValidarPedidosExternos({ windowMode = true }) {
           {!contextoValido || !canViewPedidosExternos ? (
             <div className="p-8">
               <Alert>
-                <AlertDescription>{!contextoValido ? "Selecione grupo ou empresa para visualizar pedidos externos." : "Sem permissao para visualizar pedidos externos."}</AlertDescription>
+                <AlertDescription>{!contextoValido ? "Selecione grupo ou empresa para visualizar pedidos externos." : "Sem permissão para visualizar pedidos externos."}</AlertDescription>
               </Alert>
             </div>
           ) : externos.length === 0 ? (

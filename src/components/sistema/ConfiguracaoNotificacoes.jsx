@@ -204,7 +204,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
   if (!podeVerNotificacoes) {
     return (
       <div className="w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar configuracao de notificacoes.
+        Sem permissão para visualizar configuracao de notificacoes.
       </div>
     );
   }

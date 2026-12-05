@@ -109,7 +109,7 @@ export default function CentralIntegracoes() {
       toast({ title: "Acesso negado", description: "Seu perfil não permite alterar integrações.", variant: "destructive" });
       await auditarIntegracao({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de alternar integracao sem permissao.",
+        descricao: "Tentativa de alternar integracao sem permissão.",
         integracao: key,
         sucesso: false,
         dadosNovos: { ativo },
@@ -177,7 +177,7 @@ export default function CentralIntegracoes() {
       toast({ title: "Acesso negado", description: "Seu perfil não permite visualizar integrações.", variant: "destructive" });
       await auditarIntegracao({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de abrir configuracao de integracao sem permissao.",
+        descricao: "Tentativa de abrir configuracao de integracao sem permissão.",
         integracao: integracao.key || integracao.nome,
         sucesso: false,
       });

@@ -96,7 +96,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }
       if (!podeGerarLink) {
         await auditLink("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar link de pagamento.");
+        throw new Error("Sem permissão para gerar link de pagamento.");
       }
       if (!valor || valor <= 0) {
         await auditLink("bloqueado_valor_invalido", false, { valor });
@@ -224,7 +224,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
                 <AlertDescription className="text-amber-900">
                   {!contextoValido || !empresaId
                     ? "Selecione uma empresa do grupo antes de gerar o link."
-                    : "Seu perfil nao tem permissao para gerar link de pagamento."}
+                    : "Seu perfil não tem permissão para gerar link de pagamento."}
                 </AlertDescription>
               </Alert>
             )}

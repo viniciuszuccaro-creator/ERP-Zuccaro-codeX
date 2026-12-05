@@ -67,7 +67,7 @@ export default function MonitoramentoManutencaoIndex({ initialTab = "monitoramen
         false,
         !contextoValido
           ? `Aba de monitoramento bloqueada sem contexto grupo/empresa: ${next}`
-          : `Aba de monitoramento bloqueada sem permissao: ${next}`
+          : `Aba de monitoramento bloqueada sem permissão: ${next}`
       );
       return;
     }

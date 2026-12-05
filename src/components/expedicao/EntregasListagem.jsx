@@ -250,7 +250,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
         <Alert className="border-red-300 bg-red-50 text-red-800">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            {!contextoValido ? "Selecione grupo/empresa para visualizar entregas." : "Seu perfil nao tem permissao para visualizar entregas."}
+            {!contextoValido ? "Selecione grupo/empresa para visualizar entregas." : "Seu perfil não tem permissão para visualizar entregas."}
           </AlertDescription>
         </Alert>
       )}

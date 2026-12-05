@@ -255,7 +255,7 @@ export default function VisualizadorUniversalEntidade({
     return (
       <div className="w-full h-full flex items-center justify-center p-6">
         <div className="rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Seu perfil nao tem permissao para visualizar {TITULO}.
+          Seu perfil não tem permissão para visualizar {TITULO}.
         </div>
       </div>
     );

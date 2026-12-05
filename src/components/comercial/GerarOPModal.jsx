@@ -157,7 +157,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
   const gerarOPAutomaticaMutation = useMutation({
     mutationFn: async () => {
       if (!canGerarOP) {
-        throw new Error("Sem permissao para gerar ordem de producao.");
+        throw new Error("Sem permissão para gerar ordem de producao.");
       }
       if (!pedido?.empresa_id) {
         throw new Error("Empresa do pedido obrigatoria para gerar OP.");

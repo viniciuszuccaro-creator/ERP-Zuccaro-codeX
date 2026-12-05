@@ -236,7 +236,7 @@ export default function GeradorRelatorios({ empresaId }) {
           sucesso: false,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Usuario sem permissao para exportar relatorios.');
+        throw new Error('Usuario sem permissão para exportar relatórios.');
       }
       await relatorio.exportaExcel();
       await createInContext('AuditLog', {
@@ -280,7 +280,7 @@ export default function GeradorRelatorios({ empresaId }) {
       {(!contextoValido || !canViewRelatorios) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar a central de relatorios.
+            Selecione grupo ou empresa e confirme permissão para visualizar a central de relatórios.
           </AlertDescription>
         </Alert>
       )}

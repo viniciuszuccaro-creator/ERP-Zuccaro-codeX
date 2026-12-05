@@ -102,7 +102,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
     e.preventDefault();
     if (busy.current) return;
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar grupo empresarial." : "Sem permissao para criar grupo empresarial.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar grupo empresarial." : "Sem permissão para criar grupo empresarial.");
       return;
     }
     if (!contextoValido) {

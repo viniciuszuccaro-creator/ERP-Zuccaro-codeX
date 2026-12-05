@@ -916,7 +916,7 @@ const [suggesting, setSuggesting] = useState(false);
         return;
       }
       if (!canImportarProdutos) {
-        const motivo = 'Sem permissao para processar planilha de produtos.';
+        const motivo = 'Sem permissão para processar planilha de produtos.';
         await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.processamento_bloqueado', sucesso: false, motivo, dados: { arquivo: f.name } });
         setErro(motivo);
         toast.error(motivo);
@@ -1029,7 +1029,7 @@ const [suggesting, setSuggesting] = useState(false);
       return;
     }
     if (!canImportarProdutos) {
-      const motivo = 'Sem permissao para importar produtos.';
+      const motivo = 'Sem permissão para importar produtos.';
       await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });
       setErro(motivo);
       toast.error(motivo);
@@ -1540,7 +1540,7 @@ const [suggesting, setSuggesting] = useState(false);
             <AlertDescription className="text-sm">
               {!hasDestinoImportacao
                 ? 'Selecione grupo ou empresa antes de processar a planilha.'
-                : 'Seu perfil nao possui permissao para importar produtos.'}
+                : 'Seu perfil não possui permissão para importar produtos.'}
             </AlertDescription>
           </Alert>
         )}

@@ -166,7 +166,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
       return false;
     }
 
-    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatorio de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);
+    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatório de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);
     if (!confirmado) {
       await auditRelatorioEstoque({
         acao: 'RelatoriosEstoque.exportar_cancelado',
@@ -206,7 +206,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
       {(!contextoValido || !canViewRelatorios) && (
         <Card className="border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo ou empresa e confirme permissao para visualizar relatorios de estoque.
+            Selecione grupo ou empresa e confirme permissão para visualizar relatorios de estoque.
           </CardContent>
         </Card>
       )}

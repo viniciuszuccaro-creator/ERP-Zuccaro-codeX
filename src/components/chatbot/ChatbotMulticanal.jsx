@@ -91,7 +91,7 @@ export default function ChatbotMulticanal() {
         throw new Error('Contexto de grupo ou empresa obrigatorio para alterar canal.');
       }
       if (!canEditCanais) {
-        throw new Error('Usuario sem permissao para alterar canais.');
+        throw new Error('Usuario sem permissão para alterar canais.');
       }
 
       const configExistente = configsCanais.find(c => c.canal === canalId);

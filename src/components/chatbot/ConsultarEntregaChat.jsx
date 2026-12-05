@@ -134,7 +134,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
             <span>
-              Selecione grupo/empresa e confirme permissao de entregas ou atendimento para consultar rastreamento.
+              Selecione grupo/empresa e confirme permissão de entregas ou atendimento para consultar rastreamento.
             </span>
           </div>
         )}

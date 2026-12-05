@@ -53,7 +53,7 @@ export default function MotorFiscalInteligente({ windowMode = false }) {
   const validarFiscalIAMutation = useMutation({
     mutationFn: async (/** @type {{pedidoId: string | number}} */ { pedidoId }) => {
       const ctx = assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!canView) throw new Error("Sem permissao para validacao fiscal com IA.");
+      if (!canView) throw new Error("Sem permissão para validacao fiscal com IA.");
 
       const pedido = pedidos.find((p) => p.id === pedidoId);
       if (!pedido) throw new Error("Pedido nao encontrado no contexto.");

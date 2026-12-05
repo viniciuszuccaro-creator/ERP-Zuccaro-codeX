@@ -106,11 +106,11 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
       if (!canApontar) {
         await auditarApontamento({
           acao: "Apontamento.bloqueado",
-          descricao: "Tentativa de apontamento de producao sem permissao.",
+          descricao: "Tentativa de apontamento de producao sem permissão.",
           sucesso: false,
           dadosNovos: formApontamento
         });
-        throw new Error("Seu perfil nao possui permissao para registrar apontamento.");
+        throw new Error("Seu perfil não possui permissão para registrar apontamento.");
       }
       if (!ordemId) throw new Error("OP obrigatoria para registrar apontamento.");
       assertApontamento({ op, apontamento: formApontamento, empresaId });
@@ -327,7 +327,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
   const conferirLiberarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) throw new Error("Selecione a empresa de produção antes de conferir.");
-      if (!canConferir) throw new Error("Seu perfil nao possui permissao para conferir a OP.");
+      if (!canConferir) throw new Error("Seu perfil não possui permissão para conferir a OP.");
       if (!shouldLiberarExpedicao(op)) throw new Error("Apontamento precisa chegar a 100% e entrar em conferencia.");
       const resultado = await concluirOPCompleto(op, empresaId);
       if (resultado.erros?.length) {

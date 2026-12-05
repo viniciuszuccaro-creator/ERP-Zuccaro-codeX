@@ -156,7 +156,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
     const notaNoEscopo = notaMatchesFiscalScope(nota, scopeInput);
     if (!danfeUrl || !contextoValido || !canDownloadDanfe || !notaNoEscopo) {
       await auditFiscalComercial('nota_fiscal_danfe_bloqueada', { motivo: !danfeUrl ? 'url_invalida' : 'contexto_escopo_ou_permissao', nota_id: nota?.id }, false);
-      toast({ title: !danfeUrl ? 'DANFE indisponivel' : 'Sem contexto, escopo ou permissao para baixar DANFE', variant: 'destructive' });
+      toast({ title: !danfeUrl ? 'DANFE indisponivel' : 'Sem contexto, escopo ou permissão para baixar DANFE', variant: 'destructive' });
       return;
     }
     const notaEmpresaId = nota.empresa_id || nota.empresa_faturamento_id || '';
@@ -194,7 +194,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const criarNFeExternaSeguro = async () => {
     if (!contextoValido || !canCreateNota || !empresaId) {
       await auditFiscalComercial('nota_fiscal_criacao_externa_bloqueada', { motivo: !empresaId ? 'empresa_faturadora_obrigatoria' : 'contexto_ou_permissao' }, false);
-      toast({ title: !empresaId ? 'Selecione a empresa faturadora' : 'Sem permissao para criar NF-e', variant: 'destructive' });
+      toast({ title: !empresaId ? 'Selecione a empresa faturadora' : 'Sem permissão para criar NF-e', variant: 'destructive' });
       return;
     }
     await auditFiscalComercial('nota_fiscal_criacao_externa_aberta', { empresa_id: empresaId, origem_fluxo: 'onCreateNFe' });
@@ -210,7 +210,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const createMutation = useMutation({
     /** @param {NotaFiscalTabRecord} data */
     mutationFn: async (data) => {
-      if (!contextoValido || !canCreateNota || !empresaId) throw new Error('Selecione uma empresa faturadora e confirme permissao para criar NF-e.');
+      if (!contextoValido || !canCreateNota || !empresaId) throw new Error('Selecione uma empresa faturadora e confirme permissão para criar NF-e.');
       if (data.pedido_id) {
         const pedido = pedidos.find((item) => String(item.id) === String(data.pedido_id));
         if (!pedido) throw new Error('Pedido obrigatorio para faturar.');
@@ -231,7 +231,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const updateMutation = useMutation({
     /** @param {{id: string, data: NotaFiscalTabRecord}} input */
     mutationFn: async ({ id, data }) => {
-      if (!contextoValido || !canEditNota || !selectedNF) throw new Error('Sem contexto ou permissao para editar NF-e.');
+      if (!contextoValido || !canEditNota || !selectedNF) throw new Error('Sem contexto ou permissão para editar NF-e.');
       const actionEmpresaId = assertNotaNoEscopo(selectedNF);
       return updateInContext('NotaFiscal', id, withFiscalContext(actionEmpresaId, data));
     },
@@ -247,7 +247,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const enviarNFeMutation = useMutation({
     /** @param {NotaFiscalTabRecord} nfe */
     mutationFn: async (nfe) => {
-      if (!contextoValido || !canSendNota) throw new Error('Sem contexto ou permissao para enviar NF-e.');
+      if (!contextoValido || !canSendNota) throw new Error('Sem contexto ou permissão para enviar NF-e.');
       if (nfe.status !== 'Pendente') throw new Error('Somente NF-e pendente pode ser enviada.');
       const empresaEmitente = resolveEmpresaEmitente(nfe, scopeInput);
       const emitenteId = String(empresaEmitente.id);
@@ -301,7 +301,7 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
   const cancelarNFeMutation = useMutation({
     /** @param {{nfe: NotaFiscalTabRecord, motivo: string}} input */
     mutationFn: async ({ nfe, motivo }) => {
-      if (!contextoValido || !canCancelNota) throw new Error('Sem contexto ou permissao para cancelar NF-e.');
+      if (!contextoValido || !canCancelNota) throw new Error('Sem contexto ou permissão para cancelar NF-e.');
       const motivoSanitizado = sanitizeFiscalText(motivo);
       if (motivoSanitizado.length < 15) throw new Error('Justificativa de cancelamento deve ter ao menos 15 caracteres.');
       const empresaEmitente = resolveEmpresaEmitente(nfe, scopeInput);

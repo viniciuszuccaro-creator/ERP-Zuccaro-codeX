@@ -79,7 +79,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
     mutationFn: async () => {
       if (carrinho.length === 0) throw new Error('Carrinho vazio');
       if (!contextoValido || !empresaId) throw new Error('Selecione uma empresa do grupo antes de criar pedido.');
-      if (!podeCriarPedido) throw new Error('Sem permissao para criar pedido pelo chat.');
+      if (!podeCriarPedido) throw new Error('Sem permissão para criar pedido pelo chat.');
       const confirmado = window.confirm('Criar pedido pelo chat e vincular a conversa? Esta ação será auditada.');
       if (!confirmado) throw new Error('Criacao de pedido cancelada pelo usuario.');
 
@@ -211,7 +211,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
             <span>
-              Selecione uma empresa do grupo e confirme permissao comercial/atendimento para criar pedido pelo chat.
+              Selecione uma empresa do grupo e confirme permissão comercial/atendimento para criar pedido pelo chat.
             </span>
           </div>
         )}

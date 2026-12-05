@@ -127,7 +127,7 @@ export default function ConflitosRevisaoPanel() {
   };
 
   return (
-    <ProtectedSection module="Sistema" section={["Configuracoes", "ConflictPolicy"]} action="executar" fallback={<div className="text-sm text-slate-500">Sem permissao para revisar conflitos.</div>}>
+    <ProtectedSection module="Sistema" section={["Configuracoes", "ConflictPolicy"]} action="executar" fallback={<div className="text-sm text-slate-500">Sem permissão para revisar conflitos.</div>}>
       <Card className="w-full">
         <CardContent className="p-4 space-y-3">
           {!contextoValido && (

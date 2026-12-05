@@ -278,7 +278,7 @@ export default function EmpresaForm({
             ready={vault.certificateQuery.isSuccess && !vault.certificateQuery.isFetching}
             onUploaded={() => queryClient.invalidateQueries({ queryKey: vault.certificateQueryKey })} />
           {!vault.scopeMatches && <p role="status" className="text-xs text-amber-800">Contexto da empresa indisponivel para o certificado.</p>}
-          {vault.scopeMatches && !vault.allowed && <p role="status" className="text-xs text-amber-800">Sem permissao para certificados.</p>}
+          {vault.scopeMatches && !vault.allowed && <p role="status" className="text-xs text-amber-800">Sem permissão para certificados.</p>}
           {vault.scopeMatches && vault.allowed && vault.certificateQuery.isError && <p role="alert" className="text-xs text-red-700">Cofre A1 indisponivel. Nenhum envio confirmado.</p>}
         </> : <>
         {!podeEditarCertificado && (

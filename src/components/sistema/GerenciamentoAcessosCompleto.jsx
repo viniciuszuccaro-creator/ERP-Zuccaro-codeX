@@ -157,7 +157,7 @@ const ESTRUTURA_SISTEMA = {
       contas_pagar: { nome: "Contas a Pagar", abas: ["lista", "baixa", "aprovacao", "pagamento"] },
       caixa: { nome: "Caixa Diário", abas: ["movimentos", "fechamento", "transferencias"] },
       conciliacao: { nome: "Conciliação Bancária", abas: ["importar", "conciliar", "historico"] },
-      relatorios: { nome: "Relatórios Financeiros", abas: ["dre", "fluxo_caixa", "inadimplencia"] }
+      relatorios: { nome: "Relatórios Financeiros", abas: ["dre", "fluxo_caixa", "inadimplência"] }
     }
   },
   estoque: {

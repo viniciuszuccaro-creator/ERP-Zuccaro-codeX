@@ -304,7 +304,7 @@ export default function AdicionarItemRevendaModal({
             <Alert className="border-amber-200 bg-amber-50" data-context-required="true" data-permission="Estoque.Produto.visualizar">
               <AlertCircle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-amber-800">
-                Selecao de itens exige contexto de grupo/empresa e permissao para visualizar produtos.
+                Seleção de itens exige contexto de grupo/empresa e permissão para visualizar produtos.
               </AlertDescription>
             </Alert>
           )}

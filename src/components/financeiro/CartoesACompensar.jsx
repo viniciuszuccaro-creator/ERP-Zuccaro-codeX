@@ -68,7 +68,7 @@ export default function CartoesACompensar() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar cartao a compensar:", error);
+      console.warn("Falha ao auditar cartão a compensar:", error);
     }
   };
 
@@ -76,10 +76,10 @@ export default function CartoesACompensar() {
     /** @param {{cartao: {id?: string | number, valor_liquido?: string | number | null, group_id?: string | null, grupo_id?: string | null, empresa_id?: string | null}}} command */
     mutationFn: async ({ cartao }) => {
       if (!contextoValido || !canConciliarCartoes) {
-        throw new Error("Sem contexto ou permissao para conciliar cartao.");
+        throw new Error("Sem contexto ou permissão para conciliar cartão.");
       }
       if (!cartao?.id || Number(cartao.valor_liquido || 0) <= 0) {
-        throw new Error("Cartao sem valor liquido valido para compensacao.");
+        throw new Error("Cartão sem valor líquido válido para compensação.");
       }
       return updateInContext("MovimentoCartao", cartao.id, {
         group_id: cartao.group_id || groupId,
@@ -96,15 +96,15 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Conciliacao",
         cartao,
-        descricao: "Cartao compensado manualmente.",
+        descricao: "Cartão compensado manualmente.",
         dadosAnteriores: cartao,
         dadosNovos: updated
       });
       queryClient.invalidateQueries({ queryKey: ["movimento-cartao"] });
-      toast.success("Cartao compensado com sucesso!");
+      toast.success("Cartão compensado com sucesso!");
     },
     onError: (error) => {
-      toast.error(error.message || "Falha ao conciliar cartao.");
+      toast.error(error.message || "Falha ao conciliar cartão.");
     }
   });
 
@@ -113,7 +113,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Bloqueio",
         cartao,
-        descricao: "Conciliacao de cartao bloqueada por falta de contexto ou permissao.",
+        descricao: "Conciliação de cartão bloqueada por falta de contexto ou permissao.",
         dadosAnteriores: cartao,
         sucesso: false
       });
@@ -124,19 +124,19 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Bloqueio",
         cartao,
-        descricao: "Compensacao de cartao bloqueada por valor liquido invalido.",
+        descricao: "Compensação de cartão bloqueada por valor líquido inválido.",
         dadosAnteriores: cartao,
         dadosNovos: { valor_liquido: cartao?.valor_liquido, status_compensacao: cartao?.status_compensacao },
         sucesso: false
       });
-      toast.error("Cartao sem valor liquido valido para compensacao.");
+      toast.error("Cartão sem valor líquido válido para compensação.");
       return;
     }
-    if (!window.confirm(`Confirmar compensacao do cartao ${cartao.nsu || cartao.id} no valor de R$ ${Number(cartao.valor_liquido || 0).toFixed(2)}?`)) {
+    if (!window.confirm(`Confirmar compensação do cartão ${cartao.nsu || cartao.id} no valor de R$ ${Number(cartao.valor_liquido || 0).toFixed(2)}?`)) {
       await auditarCartao({
         acao: "Cancelamento",
         cartao,
-        descricao: "Usuario cancelou a compensacao do cartao.",
+        descricao: "Usuário cancelou a compensação do cartão.",
         dadosAnteriores: cartao,
         dadosNovos: { valor_liquido: cartao?.valor_liquido, status_compensacao: cartao?.status_compensacao },
         sucesso: false
@@ -165,7 +165,7 @@ export default function CartoesACompensar() {
       {(!contextoValido || !canViewCartoes) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar cartoes a compensar.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar cartões a compensar.</AlertDescription>
         </Alert>
       )}
 

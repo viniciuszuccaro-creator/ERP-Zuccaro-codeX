@@ -129,7 +129,7 @@ export default function RelatorioProducao() {
     }
     const confirmado = window.confirm(`Exportar ${linhas} registros de ${nomeArquivo} para CSV?`);
     if (!confirmado) {
-      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Exportacao CSV do relatorio de producao cancelada pelo usuario." });
+      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Exportacao CSV do relatório de producao cancelada pelo usuario." });
       return;
     }
     const dadosComContexto = (dados || []).map(item => ({

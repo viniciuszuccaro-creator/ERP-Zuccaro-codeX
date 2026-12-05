@@ -125,7 +125,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
       });
       toast({
         title: "Solicitação bloqueada",
-        description: !contextoValido ? "Selecione grupo e empresa antes de criar." : "Sem permissao para criar solicitacao de compra.",
+        description: !contextoValido ? "Selecione grupo e empresa antes de criar." : "Sem permissão para criar solicitacao de compra.",
         variant: "destructive"
       });
       return;

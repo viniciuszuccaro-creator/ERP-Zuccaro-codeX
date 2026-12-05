@@ -72,7 +72,7 @@ export default function RecebimentoOCForm({ ordemCompra, onSubmit, windowMode = 
       });
       toast({
         title: "Recebimento bloqueado",
-        description: !contextoValido ? "Selecione grupo e empresa antes de receber." : "Sem permissao para receber ordem de compra.",
+        description: !contextoValido ? "Selecione grupo e empresa antes de receber." : "Sem permissão para receber ordem de compra.",
         variant: "destructive"
       });
       return;

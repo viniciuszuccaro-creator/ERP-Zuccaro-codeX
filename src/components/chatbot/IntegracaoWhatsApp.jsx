@@ -38,7 +38,7 @@ export default function IntegracaoWhatsApp() {
     if (!contextoValido || !canEditIntegracao) {
       setStatusConexao({
         conectado: false,
-        mensagem: 'Selecione grupo/empresa e confirme permissao de integracoes.'
+        mensagem: 'Selecione grupo/empresa e confirme permissão de integracoes.'
       });
       return;
     }

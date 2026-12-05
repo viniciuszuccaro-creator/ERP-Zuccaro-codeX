@@ -367,7 +367,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
           <Card className="bg-red-50 border-red-300">
             <CardContent className="p-4 text-sm text-red-800">
               <p className="font-semibold">Acao bloqueada</p>
-              <p>{!contextoValido ? "Selecione um grupo/empresa valido antes de confirmar a entrega." : "Seu perfil nao tem permissao para confirmar comprovante e baixar estoque."}</p>
+              <p>{!contextoValido ? "Selecione um grupo/empresa valido antes de confirmar a entrega." : "Seu perfil não tem permissão para confirmar comprovante e baixar estoque."}</p>
             </CardContent>
           </Card>
         )}

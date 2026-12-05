@@ -84,7 +84,7 @@ export default function SegmentoClienteForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(segmentoBoundId ? 'Sem permissao para editar segmento de cliente.' : 'Sem permissao para criar segmento de cliente.');
+      alert(segmentoBoundId ? 'Sem permissão para editar segmento de cliente.' : 'Sem permissão para criar segmento de cliente.');
       return;
     }
     if (!contextoValido) {

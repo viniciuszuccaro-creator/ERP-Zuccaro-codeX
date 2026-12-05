@@ -105,7 +105,7 @@ export default function SincronizacaoMarketplacesAtiva() {
         throw new Error('Selecione grupo e empresa antes de importar pedidos.');
       }
       if (!podeImportar) {
-        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissao.', { pedido_externo_id: pedidoExterno?.id });
+        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissão.', { pedido_externo_id: pedidoExterno?.id });
         throw new Error('Seu perfil nao permite importar pedidos externos.');
       }
       assertPedidoExternoImportavel(pedidoExterno);
@@ -253,7 +253,7 @@ export default function SincronizacaoMarketplacesAtiva() {
         description: 'Seu perfil não permite sincronizar marketplaces.',
         variant: 'destructive'
       });
-      await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplaces sem permissao.');
+      await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplaces sem permissão.');
       return;
     }
     setSincronizando(true);
@@ -302,7 +302,7 @@ export default function SincronizacaoMarketplacesAtiva() {
       queryClient.invalidateQueries({ queryKey: ['pedidos-externos-pendentes'] });
       toast({
         title: 'Sincronização local concluída',
-        description: `${criados} pedido(s) simulados nos canais ativos (nao importaveis ate API real).`
+        description: `${criados} pedido(s) simulados nos canais ativos (não importáveis até API real).`
       });
     } catch (error) {
       console.error('Falha ao sincronizar marketplaces:', error);

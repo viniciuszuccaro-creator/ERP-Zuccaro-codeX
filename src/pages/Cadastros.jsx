@@ -285,7 +285,7 @@ export default function Cadastros() {
       <div className="h-full w-full p-6 lg:p-8 flex items-center justify-center">
         <Card className="w-full max-w-xl rounded-sm border border-amber-200 bg-amber-50">
           <CardContent className="p-6 text-sm text-amber-900">
-            Seu perfil ainda nao tem permissao para visualizar Cadastros Gerais.
+            Seu perfil ainda não tem permissão para visualizar Cadastros Gerais.
           </CardContent>
         </Card>
       </div>

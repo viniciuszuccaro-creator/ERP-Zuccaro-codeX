@@ -48,7 +48,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar configuracao do WhatsApp." : "Sem permissao para criar configuracao do WhatsApp.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar configuracao do WhatsApp." : "Sem permissão para criar configuracao do WhatsApp.");
       return;
     }
     if (!contextoValido) {

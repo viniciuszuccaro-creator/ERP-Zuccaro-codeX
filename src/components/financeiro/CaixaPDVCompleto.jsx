@@ -214,7 +214,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
     mutationFn: async () => {
       if (controlesDesabilitados) {
         await auditCaixaAction('pdv_venda_bloqueada', { motivo: 'contexto_ou_permissao', entidade: 'Pedido' }, false);
-        throw new Error("Sem contexto ou permissao para finalizar venda.");
+        throw new Error("Sem contexto ou permissão para finalizar venda.");
       }
       if (!window.confirm(`Confirmar finalizacao da venda no valor de R$ ${totalVenda.toFixed(2)}?`)) {
         await auditCaixaAction('pdv_venda_cancelada', { motivo: 'confirmacao_cancelada', entidade: 'Pedido', valor_total: totalVenda }, false);
@@ -226,11 +226,11 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       }
       if (nfeBloqueada) {
         await auditCaixaAction('pdv_nfe_bloqueada', { motivo: 'empresa_cliente_ou_permissao', entidade: 'NotaFiscal', cliente_id: clienteSelecionado?.id || null }, false);
-        throw new Error("NF-e pelo PDV exige empresa faturadora, cliente e permissao fiscal.");
+        throw new Error("NF-e pelo PDV exige empresa faturadora, cliente e permissão fiscal.");
       }
       if (financeiroBloqueado) {
         await auditCaixaAction('pdv_financeiro_bloqueado', { motivo: 'permissao_contas_receber', entidade: 'ContaReceber' }, false);
-        throw new Error("Sem permissao para gerar conta a receber pelo PDV.");
+        throw new Error("Sem permissão para gerar conta a receber pelo PDV.");
       }
       const pedido = await createInContext('Pedido', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
@@ -372,7 +372,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       const podeTipo = tipo === 'receber' ? podeLiquidarTitulosReceber : podeLiquidarTitulosPagar;
       if (!contextoValido || !podeTipo) {
         await auditCaixaAction('pdv_liquidacao_bloqueada', { motivo: 'contexto_ou_permissao', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id }, false);
-        throw new Error("Sem contexto ou permissao para liquidar titulo.");
+        throw new Error("Sem contexto ou permissão para liquidar titulo.");
       }
       if (!window.confirm(`Confirmar liquidacao de ${tipo === 'receber' ? 'recebimento' : 'pagamento'} no valor de R$ ${(titulo.valor || 0).toFixed(2)} via ${forma}?`)) {
         await auditCaixaAction('pdv_liquidacao_cancelada', { motivo: 'confirmacao_cancelada', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id, valor: titulo?.valor, forma }, false);

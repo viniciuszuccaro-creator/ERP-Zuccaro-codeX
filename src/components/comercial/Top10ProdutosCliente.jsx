@@ -282,7 +282,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       setSugestoesIA(sugestoesComProdutos);
 
       toast({
-        title: "IA analisou o historico",
+        title: "IA analisou o histórico",
         description: sugestoesComProdutos.length + " produtos sugeridos com base no comportamento do cliente"
       });
     } catch (error) {
@@ -335,7 +335,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       <Alert className="w-full h-full border-amber-200 bg-amber-50" data-context-required="true" data-permission="Comercial.Pedido.visualizar">
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Sugestoes de produtos exigem contexto de grupo/empresa e permissao para visualizar pedidos ou produtos.
+          Sugestões de produtos exigem contexto de grupo/empresa e permissão para visualizar pedidos ou produtos.
         </AlertDescription>
       </Alert>
     );
@@ -350,7 +350,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       >
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Top produtos HTTP exige empresa no contexto e sessao autenticada — nao inventar ranking vazio.
+          Top produtos HTTP exige empresa no contexto e sessão autenticada — não inventar ranking vazio.
         </AlertDescription>
       </Alert>
     );

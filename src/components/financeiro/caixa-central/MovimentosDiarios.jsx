@@ -96,7 +96,7 @@ export default function MovimentosDiarios() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar movimentos diarios:', error);
+      console.warn('Falha ao auditar movimentos diários:', error);
     }
   };
 
@@ -104,16 +104,16 @@ export default function MovimentosDiarios() {
     if (!contextoValido || !canPrintMovimentos) {
       await auditarMovimento({
         acao: 'Bloqueio',
-        descricao: 'Impressao de movimentos diarios bloqueada por falta de contexto ou permissao.',
+        descricao: 'Impressao de movimentos diários bloqueada por falta de contexto ou permissao.',
         dadosNovos: { dataFiltro, operador: abaOperador, quantidade: movimentosFiltrados.length },
         sucesso: false
       });
       return;
     }
-    if (!window.confirm(`Imprimir movimentos diarios de ${dataFiltro} (${movimentosFiltrados.length} registro(s))?`)) {
+    if (!window.confirm(`Imprimir movimentos diários de ${dataFiltro} (${movimentosFiltrados.length} registro(s))?`)) {
       await auditarMovimento({
         acao: 'Cancelamento',
-        descricao: 'Impressao de movimentos diarios cancelada pelo usuario.',
+        descricao: 'Impressao de movimentos diários cancelada pelo usuario.',
         dadosNovos: { dataFiltro, operador: abaOperador, quantidade: movimentosFiltrados.length },
         sucesso: false
       });
@@ -121,7 +121,7 @@ export default function MovimentosDiarios() {
     }
     await auditarMovimento({
       acao: 'Impressao',
-      descricao: 'Impressao de movimentos diarios do caixa.',
+      descricao: 'Impressao de movimentos diários do caixa.',
       dadosNovos: { dataFiltro, operador: abaOperador, quantidade: movimentosFiltrados.length, group_id: groupId, empresa_id: empresaId }
     });
     window.print();
@@ -142,7 +142,7 @@ export default function MovimentosDiarios() {
       {(!contextoValido || !canViewMovimentos) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar os movimentos diarios.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar os movimentos diários.</AlertDescription>
         </Alert>
       )}
       {/* Header com Filtro de Data */}

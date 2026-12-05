@@ -129,7 +129,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
       <CardContent className="flex-1 overflow-auto p-3 space-y-3">
         {(!contextoValido || !canCreateOccurrence) && (
           <div className="rounded border border-red-200 bg-red-50 p-2 text-xs text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa para registrar ocorrencias." : "Seu perfil nao tem permissao para registrar ocorrencias."}
+            {!contextoValido ? "Selecione grupo/empresa para registrar ocorrencias." : "Seu perfil não tem permissão para registrar ocorrencias."}
           </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">

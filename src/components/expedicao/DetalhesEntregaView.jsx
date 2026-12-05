@@ -336,7 +336,7 @@ export default function DetalhesEntregaView({
         <Card className="mb-3 bg-red-50 border-red-300">
           <CardContent className="p-3 text-sm text-red-800">
             <p className="font-semibold">Acoes sensiveis bloqueadas</p>
-            <p>{!contextoValido ? "Selecione grupo/empresa para alterar esta entrega." : "Seu perfil nao tem permissao para alterar entregas."}</p>
+            <p>{!contextoValido ? "Selecione grupo/empresa para alterar esta entrega." : "Seu perfil não tem permissão para alterar entregas."}</p>
           </CardContent>
         </Card>
       )}

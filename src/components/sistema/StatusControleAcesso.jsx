@@ -58,7 +58,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
   const salvarCenariosMutation = useMutation({
     mutationFn: async (nextMap) => {
       if (!contextoValido) throw new Error("Selecione o grupo para homologar cenarios.");
-      if (!canEdit) throw new Error("Sem permissao para registrar cenarios piloto.");
+      if (!canEdit) throw new Error("Sem permissão para registrar cenarios piloto.");
       const valor_json = CENARIOS_PILOTO.map((id) => ({
         id,
         ok: Boolean(nextMap[id]),
@@ -178,7 +178,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             </div>
           )}
           {!canEdit && contextoValido && (
-            <p className="text-xs text-slate-500">Sem permissao para marcar cenarios (somente leitura).</p>
+            <p className="text-xs text-slate-500">Sem permissão para marcar cenarios (somente leitura).</p>
           )}
         </div>
 

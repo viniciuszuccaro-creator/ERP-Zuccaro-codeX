@@ -109,7 +109,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         dados: { numero_cotacao: data.numero_cotacao, fornecedores: data.fornecedores_selecionados?.length || 0 }
       });
-      throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissao para criar cotacao.');
+      throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissão para criar cotacao.');
     }
 
     const payload = carimbarContexto({

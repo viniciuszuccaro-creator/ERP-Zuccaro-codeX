@@ -88,7 +88,7 @@ export default function FilialForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(filialBoundId ? 'Sem permissao para editar filial.' : 'Sem permissao para criar filial.');
+      alert(filialBoundId ? 'Sem permissão para editar filial.' : 'Sem permissão para criar filial.');
       return;
     }
     if (!contextoValido) {

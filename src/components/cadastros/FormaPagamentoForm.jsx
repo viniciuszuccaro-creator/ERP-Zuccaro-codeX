@@ -79,7 +79,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleSubmit = async () => {
     if (!podeSalvar) {
-      alert(formaBoundId ? "Sem permissao para editar formas de pagamento." : "Sem permissao para criar formas de pagamento.");
+      alert(formaBoundId ? "Sem permissão para editar formas de pagamento." : "Sem permissão para criar formas de pagamento.");
       return;
     }
     if (!contextoValido) {

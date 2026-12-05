@@ -155,7 +155,7 @@ export default function RelatorioDRE() {
       {(!contextoValido || !canViewDRE) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o DRE.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o DRE.</AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />

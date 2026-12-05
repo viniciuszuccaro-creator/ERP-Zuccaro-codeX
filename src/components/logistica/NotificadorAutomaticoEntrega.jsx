@@ -148,7 +148,7 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
     return (
       <Card className={`border-yellow-200 bg-yellow-50 ${containerClass}`} data-permission="Expedicao.Comunicacao.criar" data-context-required="true">
         <CardContent className="p-4 text-sm text-yellow-800">
-          Selecione contexto grupo/empresa e confirme permissao para notificar cliente.
+          Selecione contexto grupo/empresa e confirme permissão para notificar cliente.
         </CardContent>
       </Card>
     );

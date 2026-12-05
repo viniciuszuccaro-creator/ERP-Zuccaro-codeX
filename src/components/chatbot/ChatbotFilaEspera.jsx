@@ -56,7 +56,7 @@ export default function ChatbotFilaEspera() {
 
   const assumirMutation = useMutation({
     mutationFn: async (/** @type {import('../lib/atendimentoConversaPolicy').AtendimentoRecord} */ conversa) => {
-      if (!canAssume) throw new Error('Sem permissao para assumir conversa.');
+      if (!canAssume) throw new Error('Sem permissão para assumir conversa.');
       const decision = buildAssumirConversa({ conversa, user, empresaId });
       if (decision.reuse) return decision.patch;
       await updateInContext('ConversaOmnicanal', conversa.id, decision.patch);
@@ -109,7 +109,7 @@ export default function ChatbotFilaEspera() {
     <div className="space-y-4 w-full h-full" data-permission="CRM.Atendimento.visualizar" data-context-required="group-or-company">
       {(!contextoValido || !canViewFila) && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          Selecione um grupo/empresa e confirme permissao de atendimento para visualizar a fila.
+          Selecione um grupo/empresa e confirme permissão de atendimento para visualizar a fila.
         </div>
       )}
 

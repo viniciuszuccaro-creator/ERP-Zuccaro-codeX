@@ -75,12 +75,12 @@ export default function OrdensLiquidacaoPendentes() {
     /** @param {{ordemId: string | number, dados: {forma_pagamento: string, observacoes: string, usuario_id?: string | number}}} command */
     mutationFn: async ({ ordemId, dados }) => {
       const ordem = ordensLiquidacao.find(o => o.id === ordemId);
-      if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissao para liquidar.");
+      if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissão para liquidar.");
       
       if (ordem.titulos_vinculados && ordem.titulos_vinculados.length > 0) {
         for (const titulo of ordem.titulos_vinculados) {
           if (ordem.tipo_operacao === 'Recebimento') {
-            if (!podeReceber) throw new Error("Sem permissao para receber titulo.");
+            if (!podeReceber) throw new Error("Sem permissão para receber titulo.");
             await updateInContext('ContaReceber', titulo.titulo_id, {
               group_id: ordem.group_id || groupId,
               grupo_id: ordem.grupo_id || ordem.group_id || groupId,
@@ -91,7 +91,7 @@ export default function OrdensLiquidacaoPendentes() {
               forma_recebimento: dados.forma_pagamento
             });
           } else if (ordem.tipo_operacao === 'Pagamento') {
-            if (!podePagar) throw new Error("Sem permissao para pagar titulo.");
+            if (!podePagar) throw new Error("Sem permissão para pagar titulo.");
             await updateInContext('ContaPagar', titulo.titulo_id, {
               group_id: ordem.group_id || groupId,
               grupo_id: ordem.grupo_id || ordem.group_id || groupId,

@@ -62,7 +62,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { arquivo: file?.name }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de processar NF-e.' : 'Sem permissao para processar NF-e de recebimento.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de processar NF-e.' : 'Sem permissão para processar NF-e de recebimento.');
       }
 
       setProcessando(true);
@@ -143,7 +143,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { numero_nfe: dados?.nfe?.numero, chave_acesso: dados?.nfe?.chave }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar recebimento.' : 'Sem permissao para confirmar recebimento por NF-e.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar recebimento.' : 'Sem permissão para confirmar recebimento por NF-e.');
       }
       if (dados?.simulacao === true) {
         await auditImportacao({
@@ -295,7 +295,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
       });
       toast({
         title: "Recebimento bloqueado",
-        description: !contextoValido ? "Selecione grupo e empresa antes de confirmar." : "Sem permissao para confirmar recebimento.",
+        description: !contextoValido ? "Selecione grupo e empresa antes de confirmar." : "Sem permissão para confirmar recebimento.",
         variant: "destructive"
       });
       return;
@@ -336,7 +336,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           <AlertDescription className="text-sm text-amber-800">
             {!contextoValido
               ? "Selecione grupo e empresa antes de processar NF-e."
-              : "Seu perfil nao possui permissao para processar recebimento por NF-e."}
+              : "Seu perfil não possui permissão para processar recebimento por NF-e."}
           </AlertDescription>
         </Alert>
       )}

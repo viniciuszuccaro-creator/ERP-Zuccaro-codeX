@@ -71,7 +71,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? 'Sem permissao para editar centro de operacao.' : 'Sem permissao para criar centro de operacao.');
+      toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');
       return;
     }
     if (!contextoValido) {

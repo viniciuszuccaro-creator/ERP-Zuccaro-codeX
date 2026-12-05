@@ -35,7 +35,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar cadastro fiscal.' : 'Sem permissao para criar cadastro fiscal.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar cadastro fiscal.' : 'Sem permissão para criar cadastro fiscal.');
       return;
     }
     if (!contextoValido) {

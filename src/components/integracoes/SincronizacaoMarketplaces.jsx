@@ -111,7 +111,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
         throw new Error('Selecione grupo e empresa antes de sincronizar marketplaces.');
       }
       if (!podeExecutar) {
-        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });
+        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissão.', { marketplace });
         throw new Error('Seu perfil não permite sincronizar marketplaces.');
       }
       assertMarketplaceAtivo({ configs: configuracoesSalvas, origem: marketplace });
@@ -162,7 +162,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
       queryClient.invalidateQueries({ queryKey: ['pedidos-externos-pendentes'] });
       toast({
         title: `${resultado.marketplace} sincronizado (local)`,
-        description: `${resultado.novos_pedidos} pedidos simulados — nao importaveis ate API real.`
+        description: `${resultado.novos_pedidos} pedidos simulados — não importáveis até API real.`
       });
     },
     onError: async (error) => {

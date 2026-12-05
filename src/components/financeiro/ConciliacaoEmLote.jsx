@@ -86,7 +86,7 @@ export default function ConciliacaoEmLote() {
   const conciliarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa para conciliar.');
-      if (!podeConciliar) throw new Error('Sem permissao para conciliar titulos.');
+      if (!podeConciliar) throw new Error('Sem permissão para conciliar titulos.');
       const atualizados = [];
       for (const id of selecionados) {
         const atual = itens.find((item) => item.id === id);

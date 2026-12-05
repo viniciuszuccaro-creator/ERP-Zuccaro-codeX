@@ -53,7 +53,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   const executarReguaMutation = useMutation({
     mutationFn: async () => {
       assertAutomacaoContext({ groupId, empresaId, scopeType });
-      if (!canExecutar) throw new Error('Sem permissao para executar a regua de cobranca.');
+      if (!canExecutar) throw new Error('Sem permissão para executar a regua de cobranca.');
       if (!requireAutomacaoHumanConfirm(
         `Confirmar sugestoes da regua para ${titulosVencidos.length} titulo(s)? Nenhuma baixa sera feita; apenas interacoes CRM sugeridas.`,
       )) {

@@ -118,7 +118,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           empresa_id: empresaAtual?.id || null,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Sem permissao ou contexto para sincronizar pagamento.');
+        throw new Error('Sem permissão ou contexto para sincronizar pagamento.');
       }
       const pedido = pedidos.find(p => p.id === pedidoId);
       await createInContext('PagamentoOmnichannel', {

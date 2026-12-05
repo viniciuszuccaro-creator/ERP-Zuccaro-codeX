@@ -48,7 +48,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar configuracao de boletos." : "Sem permissao para criar configuracao de boletos.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar configuracao de boletos." : "Sem permissão para criar configuracao de boletos.");
       return;
     }
     if (!contextoValido) {

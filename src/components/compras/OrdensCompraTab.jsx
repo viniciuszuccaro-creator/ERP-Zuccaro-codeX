@@ -163,7 +163,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { ordem_compra_id: id, numero_oc: oc?.numero_oc }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de aprovar OC.' : 'Sem permissao para aprovar OC.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de aprovar OC.' : 'Sem permissão para aprovar OC.');
       }
       const hoje = new Date().toISOString().split('T')[0];
       await updateInContext('OrdemCompra', id, {
@@ -201,7 +201,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { ordem_compra_id: id, numero_oc: oc?.numero_oc }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de enviar OC.' : 'Sem permissao para enviar OC ao fornecedor.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de enviar OC.' : 'Sem permissão para enviar OC ao fornecedor.');
       }
       const hoje = new Date().toISOString().split('T')[0];
       await updateInContext('OrdemCompra', id, {
@@ -242,7 +242,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { ordem_compra_id: id, numero_oc: oc?.numero_oc }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de receber OC.' : 'Sem permissao para receber OC.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de receber OC.' : 'Sem permissão para receber OC.');
       }
       const dataEnvio = new Date(oc.data_envio_fornecedor);
       const dataRecebimento = new Date(dados.data_entrega_real);
@@ -523,7 +523,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         dados: { ordem_compra_id: oc.id, numero_oc: oc.numero_oc }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de receber' : 'Sem permissao para receber', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de receber' : 'Sem permissão para receber', variant: 'destructive' });
       return;
     }
     await auditOrdemCompra({
@@ -588,7 +588,7 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         onNovaOC={() => {
-          if (!contextoValido || !canCreateOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de criar' : 'Sem permissao para criar', variant: 'destructive' }); return; }
+          if (!contextoValido || !canCreateOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de criar' : 'Sem permissão para criar', variant: 'destructive' }); return; }
           openWindow(OrdemCompraForm, {
             windowMode: true,
             onSubmit: async (data) => {
@@ -813,10 +813,10 @@ export default function OrdensCompraTab({ ordensCompra, fornecedores, empresas =
             onImprimir={(oc)=>{ const empresa = empresas?.find(e => e.id === oc.empresa_id); const fornecedor = fornecedores?.find(f => f.id === oc.fornecedor_id); ImprimirOrdemCompra({ oc, empresa, fornecedor }); }}
             onVer={(oc)=> openWindow(OrdemCompraForm, { ordemCompra: oc, windowMode: true, onSubmit: async (data) => { try { await updateMutation.mutateAsync({ id: oc.id, data }); sonnerToast.success('✅ OC atualizada!'); } catch { sonnerToast.error('Erro ao atualizar OC'); } } }, { title: `👁️ Ver: ${oc.numero_oc}`, width: 1100, height: 700 })}
             onEditar={handleEdit}
-            onAprovar={(oc)=> { if (!contextoValido || !canApproveOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de aprovar' : 'Sem permissao para aprovar', variant: 'destructive' }); return; } if (!window.confirm(`Confirma aprovar a OC ${oc.numero_oc}?`)) { auditOrdemCompra({ acao: 'OrdemCompra.aprovacao_cancelada', sucesso: false, motivo: 'confirmacao_cancelada', dados: { ordem_compra_id: oc.id, numero_oc: oc.numero_oc } }); return; } aprovarMutation.mutate({ id: oc.id, oc }); }}
-            onEnviar={(oc)=> { if (!contextoValido || !canSendOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de enviar' : 'Sem permissao para enviar', variant: 'destructive' }); return; } if (!window.confirm(`Confirma enviar a OC ${oc.numero_oc} ao fornecedor?`)) { auditOrdemCompra({ acao: 'OrdemCompra.envio_cancelado', sucesso: false, motivo: 'confirmacao_cancelada', dados: { ordem_compra_id: oc.id, numero_oc: oc.numero_oc } }); return; } enviarFornecedorMutation.mutate({ id: oc.id, oc }); }}
+            onAprovar={(oc)=> { if (!contextoValido || !canApproveOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de aprovar' : 'Sem permissão para aprovar', variant: 'destructive' }); return; } if (!window.confirm(`Confirma aprovar a OC ${oc.numero_oc}?`)) { auditOrdemCompra({ acao: 'OrdemCompra.aprovacao_cancelada', sucesso: false, motivo: 'confirmacao_cancelada', dados: { ordem_compra_id: oc.id, numero_oc: oc.numero_oc } }); return; } aprovarMutation.mutate({ id: oc.id, oc }); }}
+            onEnviar={(oc)=> { if (!contextoValido || !canSendOC) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de enviar' : 'Sem permissão para enviar', variant: 'destructive' }); return; } if (!window.confirm(`Confirma enviar a OC ${oc.numero_oc} ao fornecedor?`)) { auditOrdemCompra({ acao: 'OrdemCompra.envio_cancelado', sucesso: false, motivo: 'confirmacao_cancelada', dados: { ordem_compra_id: oc.id, numero_oc: oc.numero_oc } }); return; } enviarFornecedorMutation.mutate({ id: oc.id, oc }); }}
             onReceber={handleReceberClick}
-            onAvaliar={(oc)=> { if (!contextoValido || !canEvaluateSupplier) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de avaliar' : 'Sem permissao para avaliar', variant: 'destructive' }); return; } openWindow(AvaliacaoFornecedorForm, { ordemCompra: oc, windowMode: true, onSubmit: async (avaliacao) => { try { await avaliarFornecedorMutation.mutateAsync({ oc, avaliacao }); sonnerToast.success('⭐ Avaliação registrada!'); } catch { sonnerToast.error('Erro ao avaliar fornecedor'); } } }, { title: `⭐ Avaliar: ${oc.fornecedor_nome}`, width: 800, height: 650 }); }}
+            onAvaliar={(oc)=> { if (!contextoValido || !canEvaluateSupplier) { toast({ title: !contextoValido ? 'Selecione grupo e empresa antes de avaliar' : 'Sem permissão para avaliar', variant: 'destructive' }); return; } openWindow(AvaliacaoFornecedorForm, { ordemCompra: oc, windowMode: true, onSubmit: async (avaliacao) => { try { await avaliarFornecedorMutation.mutateAsync({ oc, avaliacao }); sonnerToast.success('⭐ Avaliação registrada!'); } catch { sonnerToast.error('Erro ao avaliar fornecedor'); } } }, { title: `⭐ Avaliar: ${oc.fornecedor_nome}`, width: 800, height: 650 }); }}
           />
 
           <OCPaginacao

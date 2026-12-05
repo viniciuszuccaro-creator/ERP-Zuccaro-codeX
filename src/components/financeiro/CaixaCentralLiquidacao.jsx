@@ -150,7 +150,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="w-4 h-4 text-amber-600" />
           <AlertDescription className="flex items-center justify-between gap-3 text-amber-900">
-            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para operar o Caixa Central." : "Seu perfil nao tem permissao para visualizar o Caixa Central."}</span>
+            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para operar o Caixa Central." : "Seu perfil não tem permissão para visualizar o Caixa Central."}</span>
             <Button variant="outline" size="sm" disabled data-action="caixa-contexto-bloqueado" data-context-required="group_id,empresa_id">
               Bloqueado
             </Button>

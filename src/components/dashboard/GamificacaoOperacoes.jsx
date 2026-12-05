@@ -117,7 +117,7 @@ export default function GamificacaoOperacoes() {
       {(!contextoValido || !canViewGamificacao) && (
         <Card className="lg:col-span-3 border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo ou empresa e confirme permissao para visualizar gamificacao operacional.
+            Selecione grupo ou empresa e confirme permissão para visualizar gamificacao operacional.
           </CardContent>
         </Card>
       )}

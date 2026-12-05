@@ -80,7 +80,7 @@ export default function ExtratoBancarioResumo() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar extrato bancario:', error);
+      console.warn('Falha ao auditar extrato bancário:', error);
     }
   };
 
@@ -106,7 +106,7 @@ export default function ExtratoBancarioResumo() {
     if (!window.confirm(`Exportar ${extratos.length} lancamento(s) bancario(s) de ${dataInicio} ate ${dataFim}?`)) {
       await auditarExtrato({
         acao: 'Cancelamento',
-        descricao: 'Exportacao de extrato bancario cancelada pelo usuario.',
+        descricao: 'Exportacao de extrato bancário cancelada pelo usuario.',
         dadosNovos: { dataInicio, dataFim, quantidade: extratos.length },
         sucesso: false
       });
@@ -140,7 +140,7 @@ export default function ExtratoBancarioResumo() {
 
     await auditarExtrato({
       acao: 'Exportacao',
-      descricao: 'Exportacao CSV do resumo de extrato bancario.',
+      descricao: 'Exportacao CSV do resumo de extrato bancário.',
       dadosNovos: { dataInicio, dataFim, quantidade: extratos.length, group_id: groupId, empresa_id: empresaId }
     });
   };
@@ -160,7 +160,7 @@ export default function ExtratoBancarioResumo() {
       {(!contextoValido || !canViewExtrato) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o extrato bancario.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o extrato bancário.</AlertDescription>
         </Alert>
       )}
       {/* Filtros de Período */}

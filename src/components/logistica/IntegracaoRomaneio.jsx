@@ -480,7 +480,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
             <CardContent className="p-4 text-sm text-yellow-800">
               {!contextoValido
                 ? "Contexto incompleto: informe grupo e empresa operacional (pedido com empresa_id ou selecao de empresa) para criar romaneio."
-                : "Seu perfil nao tem permissao para criar romaneio."}
+                : "Seu perfil não tem permissão para criar romaneio."}
             </CardContent>
           </Card>
         )}

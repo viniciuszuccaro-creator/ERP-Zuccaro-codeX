@@ -80,7 +80,7 @@ export default function GestaoAcessosIndex() {
     if (podeVer) return;
     void auditarGestaoAcessos({
       acao: 'Bloqueio por permissao',
-      descricao: 'Tentativa de acessar Gestao de Acessos sem permissao de visualizacao.',
+      descricao: 'Tentativa de acessar Gestao de Acessos sem permissão de visualizacao.',
       dadosNovos: { motivo: 'permissao_negada' },
       sucesso: false,
     });

@@ -33,7 +33,7 @@ export default function WebhooksTester({ canalConfig }) {
   const testarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido || !canTestWebhook) {
-        throw new Error('Selecione grupo/empresa e confirme permissao de integracoes antes de testar webhook.');
+        throw new Error('Selecione grupo/empresa e confirme permissão de integracoes antes de testar webhook.');
       }
       if (!empresaAtual?.id) {
         throw new Error('Selecione a empresa do atendimento antes de ingestir o canal.');

@@ -98,7 +98,7 @@ export default function DashboardAtendente() {
     return (
       <Card className="w-full h-full" data-permission="CRM.Atendimento.visualizar" data-context-required="group-or-company">
         <CardContent className="p-4 text-sm text-amber-800">
-          Selecione grupo/empresa e confirme permissao de atendimento para visualizar o painel do atendente.
+          Selecione grupo/empresa e confirme permissão de atendimento para visualizar o painel do atendente.
         </CardContent>
       </Card>
     );

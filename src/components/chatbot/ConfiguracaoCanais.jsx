@@ -138,7 +138,7 @@ export default function ConfiguracaoCanais() {
         {(!contextoValido || !canViewConfig) && (
           <Alert className="border-amber-200 bg-amber-50">
             <AlertDescription className="text-amber-800">
-              Selecione grupo/empresa e confirme permissao para configurar canais de atendimento.
+              Selecione grupo/empresa e confirme permissão para configurar canais de atendimento.
             </AlertDescription>
           </Alert>
         )}

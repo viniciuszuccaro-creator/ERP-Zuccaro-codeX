@@ -257,7 +257,7 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
       <CardContent className="p-6 space-y-4">
         {(!contextoValido || !canProcess) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa e entrega para processar logistica reversa." : "Seu perfil nao tem permissao para processar logistica reversa."}
+            {!contextoValido ? "Selecione grupo/empresa e entrega para processar logistica reversa." : "Seu perfil não tem permissão para processar logistica reversa."}
           </div>
         )}
         <div>

@@ -89,7 +89,7 @@ export default function CotacoesTab({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { descricao: data.descricao }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissao para criar cotacao.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissão para criar cotacao.');
       }
 
       const novaCotacao = await createInContext('Cotacao', {
@@ -133,7 +133,7 @@ export default function CotacoesTab({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { fornecedor_id: proposta.fornecedor_id, valor_total: proposta.valor_total }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de gerar OC.' : 'Sem permissao para gerar ordem de compra.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de gerar OC.' : 'Sem permissão para gerar ordem de compra.');
       }
 
       const confirmado = window.confirm(`Confirma gerar uma ordem de compra para ${proposta.fornecedor_nome} no valor de R$ ${Number(proposta.valor_total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}?`);

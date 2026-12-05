@@ -492,7 +492,7 @@ const IntentEngine = {
         
         case 'criar_pedido': {
           if (!canRunAutomaticAction(contexto)) {
-            return { tipo: 'erro', mensagem: 'Para criar pedido automaticamente, selecione uma empresa/grupo valido e confirme permissao de atendimento.' };
+            return { tipo: 'erro', mensagem: 'Para criar pedido automaticamente, selecione uma empresa/grupo valido e confirme permissão de atendimento.' };
           }
           if (!clienteId) {
             return { tipo: 'erro', mensagem: 'Para criar o pedido, preciso identificar você (cliente). Informe seu CPF/CNPJ ou faça login.' };
@@ -555,7 +555,7 @@ const IntentEngine = {
         case 'emitir_boleto':
         case 'gerar_boleto': {
           if (!canRunAutomaticAction(contexto)) {
-            return { tipo: 'erro', mensagem: 'Para emitir boleto automaticamente, selecione uma empresa/grupo valido e confirme permissao financeira.' };
+            return { tipo: 'erro', mensagem: 'Para emitir boleto automaticamente, selecione uma empresa/grupo valido e confirme permissão financeira.' };
           }
           if (!clienteId) {
             return { tipo: 'erro', mensagem: 'Para emitir boleto, preciso identificar você (cliente).' };

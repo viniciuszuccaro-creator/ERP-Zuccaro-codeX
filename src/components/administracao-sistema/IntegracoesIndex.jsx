@@ -129,7 +129,7 @@ export default function IntegracoesIndex({ initialTab }) {
       toast.error("Seu perfil não permite criar estrutura base de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de criar estrutura base de integracoes sem permissao.",
+        descricao: "Tentativa de criar estrutura base de integracoes sem permissão.",
         dadosNovos: { scope },
       });
       return;
@@ -182,7 +182,7 @@ export default function IntegracoesIndex({ initialTab }) {
       toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de testar webhook Asaas sem permissao.",
+        descricao: "Tentativa de testar webhook Asaas sem permissão.",
         dadosNovos: { provider: "asaas" },
       });
       return;
@@ -228,7 +228,7 @@ export default function IntegracoesIndex({ initialTab }) {
       toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de testar webhook NF-e sem permissao.",
+        descricao: "Tentativa de testar webhook NF-e sem permissão.",
         dadosNovos: { provider: "enotas" },
       });
       return;

@@ -91,7 +91,7 @@ export default function RouteOptimizerPanel({ entregas = [], empresaId, groupId,
       <CardContent className="space-y-3">
         {(!contextoValido || !canOptimize) && (
           <Alert className="border-red-200 bg-red-50 text-red-800">
-            <AlertDescription>{!contextoValido ? 'Selecione grupo/empresa para otimizar rotas.' : 'Seu perfil nao tem permissao para otimizar rotas.'}</AlertDescription>
+            <AlertDescription>{!contextoValido ? 'Selecione grupo/empresa para otimizar rotas.' : 'Seu perfil não tem permissão para otimizar rotas.'}</AlertDescription>
           </Alert>
         )}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">

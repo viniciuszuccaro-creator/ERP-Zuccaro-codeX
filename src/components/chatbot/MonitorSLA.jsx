@@ -110,7 +110,7 @@ export default function MonitorSLA() {
       {(!contextoValido || !canViewSla) && (
         <Alert className="border-amber-200 bg-amber-50">
           <AlertDescription className="text-amber-800">
-            Selecione grupo/empresa e confirme permissao de atendimento para monitorar SLA.
+            Selecione grupo/empresa e confirme permissão de atendimento para monitorar SLA.
           </AlertDescription>
         </Alert>
       )}

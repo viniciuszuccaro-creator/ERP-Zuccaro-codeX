@@ -245,7 +245,7 @@ export default function RegistroOcorrenciaLogistica({ pedido, entrega, onClose, 
   if (!contextoValido || !canRegister) {
     return (
       <Card className={`border-yellow-200 bg-yellow-50 ${containerClass}`} data-permission="Expedicao.Ocorrencias.criar" data-context-required="true">
-        <CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissao para registrar ocorrencia.</CardContent>
+        <CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissão para registrar ocorrencia.</CardContent>
       </Card>
     );
   }

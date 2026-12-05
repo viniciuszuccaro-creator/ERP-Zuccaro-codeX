@@ -68,7 +68,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar boleto/PIX sem permissao.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
+      await auditarTeste("Bloqueio por permissao", "Tentativa de testar boleto/PIX sem permissão.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
       return;
     }
     if (!valorTeste || parseFloat(valorTeste) <= 0) {

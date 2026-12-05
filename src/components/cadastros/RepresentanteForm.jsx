@@ -49,7 +49,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvarBound) {
-      alert(representanteBoundId ? 'Sem permissao para editar representantes.' : 'Sem permissao para criar representantes.');
+      alert(representanteBoundId ? 'Sem permissão para editar representantes.' : 'Sem permissão para criar representantes.');
       return;
     }
     if (!contextoValido) {

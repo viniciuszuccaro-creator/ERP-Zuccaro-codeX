@@ -91,10 +91,10 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
       }
       const statusNorm = String(status || '').toLowerCase();
       if ((statusNorm.includes('pronta') || statusNorm.includes('exped') || statusNorm.includes('conclu')) && !canAprovarOP) {
-        throw new Error("Sem permissao para liberar OP para expedicao.");
+        throw new Error("Sem permissão para liberar OP para expedicao.");
       }
       if ((statusNorm.includes('corte') || statusNorm.includes('dobra') || statusNorm.includes('montag') || statusNorm.includes('inspec') || statusNorm.includes('confer')) && !(canApontarOP || canEditOP || canAprovarOP)) {
-        throw new Error("Sem permissao para apontar progresso da OP.");
+        throw new Error("Sem permissão para apontar progresso da OP.");
       }
       const dadosStatus = {
         status,

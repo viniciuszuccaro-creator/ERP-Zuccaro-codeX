@@ -173,7 +173,7 @@ export default function DashboardInadimplencia({ empresaId }) {
       {(!contextoValido || !canViewInadimplencia) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar inadimplencia.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar inadimplência.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -205,7 +205,7 @@ export default function DashboardInadimplencia({ empresaId }) {
               grupo_id: groupId,
               empresa_id: empresaSelecionadaId
             }))} 
-            fileName="dashboard_inadimplencia" 
+            fileName="dashboard_inadimplência" 
             title="Dashboard de Inadimplência"
             module="Financeiro"
             section="Inadimplencia"

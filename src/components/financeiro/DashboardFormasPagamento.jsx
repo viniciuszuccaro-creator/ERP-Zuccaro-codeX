@@ -87,7 +87,7 @@ export default function DashboardFormasPagamento({ windowMode = false }) {
       {(!contextoValido || !canViewDashboard) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar formas de pagamento.
+            Selecione grupo ou empresa e confirme permissão para visualizar formas de pagamento.
           </AlertDescription>
         </Alert>
       )}

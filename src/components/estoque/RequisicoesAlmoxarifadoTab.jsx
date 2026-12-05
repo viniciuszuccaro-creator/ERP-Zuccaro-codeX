@@ -46,7 +46,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
   const createMutation = useMutation({
     mutationFn: async (/** @type {Partial<typeof formData> & {produto_id?: string, produto_descricao?: string, quantidade?: string | number, setor_solicitante?: string}} */ data) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de registrar requisicao.");
-      if (!canCreateRequisicao) throw new Error("Sem permissao para registrar requisicao.");
+      if (!canCreateRequisicao) throw new Error("Sem permissão para registrar requisicao.");
       const itens = data.itens || [data];
       for (const item of itens) {
         const quantidade = Number(item.quantidade || 0);
@@ -120,7 +120,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
   const aprovarMutation = useMutation({
     mutationFn: async (/** @type {{id: string, itens: typeof formData.itens}} */ { id, itens }) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de aprovar requisicao.");
-      if (!canCreateRequisicao) throw new Error("Sem permissao para aprovar requisicao.");
+      if (!canCreateRequisicao) throw new Error("Sem permissão para aprovar requisicao.");
       // Processar baixa no estoque para cada item
       for (const item of itens) {
         const produto = produtos.find(p => p.id === item.produto_id);

@@ -94,7 +94,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           motivo: 'permissao_negada',
           registroId: backup?.id,
         });
-        throw new Error('Sem permissao para restaurar backup.');
+        throw new Error('Sem permissão para restaurar backup.');
       }
       if (!isStatusBackupConcluido(backup?.status)) {
         throw new Error('Somente backup concluido pode ser restaurado.');
@@ -175,7 +175,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           motivo: 'permissao_negada',
           registroId: backupId,
         });
-        throw new Error('Sem permissao para expirar backup.');
+        throw new Error('Sem permissão para expirar backup.');
       }
 
       await updateInContext('BackupAutomatico', backupId, {

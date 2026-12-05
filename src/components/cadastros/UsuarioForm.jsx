@@ -51,7 +51,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
 
   const handleSubmit = async () => {
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');
       return;
     }
     if (!contextoValido) {

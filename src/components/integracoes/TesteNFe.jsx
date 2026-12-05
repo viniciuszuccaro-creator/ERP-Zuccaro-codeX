@@ -68,7 +68,7 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar NF-e sem permissao.", { pedido_informado: Boolean(pedidoTeste) });
+      await auditarTeste("Bloqueio por permissao", "Tentativa de testar NF-e sem permissão.", { pedido_informado: Boolean(pedidoTeste) });
       return;
     }
 

@@ -284,11 +284,11 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (!canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
-          descricao: "Tentativa de finalizar separacao IA sem permissao.",
+          descricao: "Tentativa de finalizar separacao IA sem permissão.",
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" }
         });
-        throw new Error("Sem permissao para finalizar separacao/conferencia.");
+        throw new Error("Sem permissão para finalizar separacao/conferencia.");
       }
       if (!window.confirm("Confirma finalizar a separacao/conferencia IA deste pedido?")) {
         await auditarSeparacaoIA({
@@ -599,7 +599,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       <div className={containerClass} data-permission="Expedicao.Separacao.editar" data-context-required="true">
         <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4 text-sm text-yellow-800">
-            Selecione um contexto grupo/empresa e confirme permissao para usar separacao e conferencia com IA.
+            Selecione um contexto grupo/empresa e confirme permissão para usar separacao e conferencia com IA.
           </CardContent>
         </Card>
       </div>

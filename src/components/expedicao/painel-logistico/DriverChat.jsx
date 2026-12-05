@@ -120,7 +120,7 @@ export default function DriverChat({ entrega, onUpdated }) {
       <CardContent className="flex-1 overflow-auto space-y-2 p-3">
         {(!contextoValido || !canSend) && (
           <div className="rounded border border-red-200 bg-red-50 p-2 text-xs text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa para enviar mensagens." : "Seu perfil nao tem permissao para enviar mensagens."}
+            {!contextoValido ? "Selecione grupo/empresa para enviar mensagens." : "Seu perfil não tem permissão para enviar mensagens."}
           </div>
         )}
         {mensagens.length === 0 && (

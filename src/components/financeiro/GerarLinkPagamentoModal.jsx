@@ -71,7 +71,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
       }
       if (!podeGerarLink) {
         await auditLinkPagamento("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar link de pagamento.");
+        throw new Error("Sem permissão para gerar link de pagamento.");
       }
       const confirmado = window.confirm("Gerar link de pagamento para este título? Esta ação será auditada.");
       if (!confirmado) {
@@ -160,8 +160,8 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900">
                 {!contextoValido || !empresaId
-                  ? "Selecione uma empresa do grupo antes de gerar cobranca."
-                  : "Seu perfil nao tem permissao para gerar link de pagamento."}
+                  ? "Selecione uma empresa do grupo antes de gerar cobrança."
+                  : "Seu perfil não tem permissão para gerar link de pagamento."}
               </AlertDescription>
             </Alert>
           )}

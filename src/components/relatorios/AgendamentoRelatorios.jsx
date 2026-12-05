@@ -66,7 +66,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
           dados_novos: data,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Selecione grupo/empresa e confirme permissao para salvar agendamentos.');
+        throw new Error('Selecione grupo/empresa e confirme permissão para salvar agendamentos.');
       }
 
       const destinatariosSanitizados = sanitizeEmails(data.destinatarios);
@@ -154,7 +154,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
         {(!contextoValido || !canViewAgendamento) && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar agendamentos de relatorios.
+              Selecione grupo ou empresa e confirme permissão para visualizar agendamentos de relatórios.
             </AlertDescription>
           </Alert>
         )}
@@ -185,7 +185,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
                   <SelectTrigger id="agendamentorelatori-relatorio"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="dre">DRE Mensal</SelectItem>
-                    <SelectItem value="inadimplencia">Inadimplência</SelectItem>
+                    <SelectItem value="inadimplência">Inadimplência</SelectItem>
                     <SelectItem value="fluxo_caixa">Fluxo de Caixa</SelectItem>
                     <SelectItem value="vendas">Vendas do Período</SelectItem>
                     <SelectItem value="producao">Produção</SelectItem>

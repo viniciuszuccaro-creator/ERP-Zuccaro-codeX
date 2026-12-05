@@ -177,7 +177,7 @@ export default function FornecedoresTabOptimized({ onEdit, onCreate }) {
       {(!contextoValido || !canViewFornecedor) && (
         <Card className="border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo e empresa e confirme permissao para visualizar fornecedores.
+            Selecione grupo e empresa e confirme permissão para visualizar fornecedores.
           </CardContent>
         </Card>
       )}

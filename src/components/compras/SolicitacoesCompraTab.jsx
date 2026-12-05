@@ -128,7 +128,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { produto_id: data?.produto_id, produto_descricao: data?.produto_descricao }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitacao.' : 'Sem permissao para criar solicitacao.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitacao.' : 'Sem permissão para criar solicitacao.');
       }
       return createInContext('SolicitacaoCompra', {
       ...data,
@@ -237,7 +237,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { origem: 'sugestao_ia' }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de sugerir compras.' : 'Sem permissao para criar solicitacoes via IA.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de sugerir compras.' : 'Sem permissão para criar solicitacoes via IA.');
       }
       // Buscar produtos com estoque baixo
       const todosProdutos = await filterInContext('Produto', {}, '-updated_date', 9999);
@@ -363,7 +363,7 @@ Retorne JSON com:
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!contextoValido || !canCreateSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar' : 'Sem permissao para criar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar' : 'Sem permissão para criar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.criacao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { produto_id: formData.produto_id, produto_descricao: formData.produto_descricao } });
       return;
     }
@@ -372,7 +372,7 @@ Retorne JSON com:
 
   const handleAprovar = (solicitacao) => {
     if (!contextoValido || !canApproveSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissao para aprovar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissão para aprovar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.aprovacao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }
@@ -383,7 +383,7 @@ Retorne JSON com:
 
   const handleRejeitar = (solicitacao) => {
     if (!contextoValido || !canRejectSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de rejeitar' : 'Sem permissao para rejeitar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de rejeitar' : 'Sem permissão para rejeitar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.rejeicao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }
@@ -395,7 +395,7 @@ Retorne JSON com:
 
   const handleGerarOC = (solicitacao) => {
     if (!contextoValido || !canGerarOC) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de gerar OC' : 'Sem permissao para gerar OC', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de gerar OC' : 'Sem permissão para gerar OC', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.geracao_oc_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }

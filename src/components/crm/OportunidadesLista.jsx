@@ -75,7 +75,7 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
 
   const convertMutation = useMutation({
     mutationFn: async (/** @type {{oportunidade: Parameters<typeof buildDocumentoFromOportunidade>[0] & {id: string}, tipo: string}} */ { oportunidade, tipo }) => {
-      if (!canConvert) throw new Error("Sem permissao para converter oportunidade.");
+      if (!canConvert) throw new Error("Sem permissão para converter oportunidade.");
       const documento = await createInContext(
         "Pedido",
         buildDocumentoFromOportunidade(oportunidade, tipo, empresaAtual?.id || oportunidade.empresa_id),

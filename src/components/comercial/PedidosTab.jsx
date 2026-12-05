@@ -147,7 +147,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
           sucesso: false,
           detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de excluir.' : 'Sem permissao para excluir pedido.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de excluir.' : 'Sem permissão para excluir pedido.');
       }
       await auditPedido({
         acao: 'Exclusao solicitada',
@@ -181,7 +181,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de continuar' : 'Sem permissao para executar esta acao', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de continuar' : 'Sem permissão para executar esta acao', variant: 'destructive' });
       return;
     }
     toast({ title: toastTitle });
@@ -197,7 +197,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissao para visualizar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Visualizacao', pedido, descricao: 'Abrir visualizacao do pedido' });
@@ -213,7 +213,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissao para imprimir pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissão para imprimir pedido', variant: 'destructive' });
       return;
     }
     const empresa = empresas?.find(e => e.id === pedido.empresa_id);
@@ -229,7 +229,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', total: lista.length }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissao para exportar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissão para exportar pedidos', variant: 'destructive' });
       return;
     }
     exportarPedidosCSV(lista);
@@ -246,7 +246,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : bloqueadoPorAprovacao ? 'aprovacao_pendente' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de editar' : 'Sem permissao para editar este pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de editar' : 'Sem permissão para editar este pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Edicao', pedido, descricao: 'Abrir editor de pedido' });
@@ -262,7 +262,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de alterar o status' : 'Sem permissao para alterar o status', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de alterar o status' : 'Sem permissão para alterar o status', variant: 'destructive' });
       return;
     }
     try {
@@ -285,7 +285,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de analisar' : 'Sem permissao para analisar aprovacao', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de analisar' : 'Sem permissão para analisar aprovacao', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Analise de aprovacao', pedido, descricao: 'Abrir Central de Aprovacoes' });
@@ -301,7 +301,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status: pedido?.status }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de fechar o pedido' : 'Sem permissao para fechar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de fechar o pedido' : 'Sem permissão para fechar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Fechamento iniciado', pedido, descricao: 'Abrir automacao de fechamento do pedido', detalhes: { status: pedido?.status } });
@@ -333,7 +333,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar pedido' : 'Sem permissao para criar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar pedido' : 'Sem permissão para criar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Criacao iniciada', descricao: 'Abrir formulario de novo pedido' });
@@ -380,7 +380,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { canal: 'whatsapp', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissao para notificar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissão para notificar pedidos', variant: 'destructive' });
       return;
     }
     try {
@@ -402,7 +402,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { canal: 'email', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissao para notificar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissão para notificar pedidos', variant: 'destructive' });
       return;
     }
     try {

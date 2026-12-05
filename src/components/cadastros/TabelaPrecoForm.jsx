@@ -37,7 +37,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar tabela de preco.' : 'Sem permissao para criar tabela de preco.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar tabela de preco.' : 'Sem permissão para criar tabela de preco.');
       return;
     }
     if (!contextoValido) {

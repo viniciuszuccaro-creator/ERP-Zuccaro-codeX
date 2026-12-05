@@ -172,7 +172,7 @@ export default function EnvioMensagemAutomatica({ entrega, tipo = "saida_entrega
       <CardContent className="p-6 space-y-4">
         {(!contextoValido || !canSend) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa e entrega para enviar WhatsApp." : "Seu perfil nao tem permissao para enviar WhatsApp."}
+            {!contextoValido ? "Selecione grupo/empresa e entrega para enviar WhatsApp." : "Seu perfil não tem permissão para enviar WhatsApp."}
           </div>
         )}
         <Alert className="border-amber-300 bg-amber-50">

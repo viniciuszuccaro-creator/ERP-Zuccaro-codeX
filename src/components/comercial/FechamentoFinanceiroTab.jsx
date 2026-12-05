@@ -128,7 +128,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               <Alert className="border-red-300 bg-red-50 p-3">
                 <AlertTriangle className="w-4 h-4 text-red-600" />
                 <AlertDescription className="text-sm text-red-700 ml-6">
-                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissao fiscal no contexto atual.'}
+                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissão fiscal no contexto atual.'}
                 </AlertDescription>
               </Alert>
             )}

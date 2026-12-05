@@ -127,7 +127,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   const fazerInventarioMutation = useMutation({
     mutationFn: async ({ produtoId, quantidadeContada, lote, observacao }) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de fazer inventario.");
-      if (!canAjustarInventario) throw new Error("Sem permissao para ajustar inventario.");
+      if (!canAjustarInventario) throw new Error("Sem permissão para ajustar inventario.");
       if (!Number.isFinite(quantidadeContada) || quantidadeContada < 0) throw new Error("Quantidade contada invalida.");
       const produto = produtos.find(p => p.id === produtoId);
       if (!produto) throw new Error("Produto não encontrado");
@@ -188,7 +188,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   const bloquearLoteVencidoMutation = useMutation({
     mutationFn: async ({ produtoId, numeroLote }) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de bloquear lote.");
-      if (!canBloquearLote) throw new Error("Sem permissao para bloquear lote.");
+      if (!canBloquearLote) throw new Error("Sem permissão para bloquear lote.");
       const produto = produtos.find(p => p.id === produtoId);
       if (!produto) throw new Error("Produto não encontrado");
 

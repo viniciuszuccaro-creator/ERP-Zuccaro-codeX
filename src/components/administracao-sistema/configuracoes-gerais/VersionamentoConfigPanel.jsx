@@ -34,7 +34,7 @@ export default function VersionamentoConfigPanel() {
         throw new Error('Selecione um grupo ou empresa antes de restaurar configuracoes.');
       }
       if (!podeRestaurarConfig) {
-        throw new Error('Sem permissao para restaurar configuracoes.');
+        throw new Error('Sem permissão para restaurar configuracoes.');
       }
       if (!registroId) {
         throw new Error('Historico sem registro vinculado para restaurar.');

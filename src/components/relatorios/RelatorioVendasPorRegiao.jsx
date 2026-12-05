@@ -130,8 +130,8 @@ export default function RelatorioVendasPorRegiao() {
         modulo: 'Comercial',
         entidade: 'RelatorioVendasPorRegiao',
         descricao: sucesso
-          ? 'Exportacao CSV do relatorio de vendas por regiao'
-          : (motivo || 'Bloqueio de exportacao do relatorio de vendas por regiao por contexto ou RBAC'),
+          ? 'Exportacao CSV do relatório de vendas por região'
+          : (motivo || 'Bloqueio de exportacao do relatório de vendas por região por contexto ou RBAC'),
         usuario_id: user?.id || null,
         usuario: user?.email || user?.full_name || 'Usuario',
         empresa_id: empresaId,
@@ -149,19 +149,19 @@ export default function RelatorioVendasPorRegiao() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar exportacao de vendas por regiao:', error);
+      console.warn('Falha ao auditar exportacao de vendas por região:', error);
     }
   };
 
   const exportarCSV = async () => {
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar vendas por regiao sem contexto grupo/empresa ou permissao RBAC.');
+      await auditarExportacao(false, 'Tentativa de exportar vendas por região sem contexto grupo/empresa ou permissao RBAC.');
       return;
     }
 
     const confirmado = window.confirm(`Exportar ${dadosPorRegiao.length} regioes para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportacao CSV do relatorio de vendas por regiao cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportacao CSV do relatório de vendas por região cancelada pelo usuario.');
       return;
     }
 
@@ -198,7 +198,7 @@ export default function RelatorioVendasPorRegiao() {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar vendas por regiao.
+            Selecione grupo ou empresa e confirme permissão para visualizar vendas por região.
           </AlertDescription>
         </Alert>
       )}

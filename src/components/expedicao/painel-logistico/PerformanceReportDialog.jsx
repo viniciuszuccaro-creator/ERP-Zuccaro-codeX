@@ -44,7 +44,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
       await onAudit?.({ acao: 'PainelLogistico.relatorio.exportar.bloqueado', sucesso: false, motivo: 'sem_linhas', detalhes: { filename } });
       return;
     }
-    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatorio logistico?`);
+    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatório logistico?`);
     if (!confirmado) {
       await onAudit?.({ acao: 'PainelLogistico.relatorio.exportar.cancelado', sucesso: false, motivo: 'confirmacao_cancelada', detalhes: { filename, linhas: rows.length } });
       return;
@@ -72,7 +72,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
 
         {(!contextoValido || !canExport) && (
           <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? 'Selecione grupo/empresa para exportar relatorios.' : 'Seu perfil nao tem permissao para exportar relatorios.'}
+            {!contextoValido ? 'Selecione grupo/empresa para exportar relatórios.' : 'Seu perfil não tem permissão para exportar relatórios.'}
           </div>
         )}
 

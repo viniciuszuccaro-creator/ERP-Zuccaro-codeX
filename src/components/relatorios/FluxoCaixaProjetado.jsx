@@ -178,8 +178,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <AlertTriangle className="h-5 w-5 text-amber-600" />
           <AlertDescription>
             {!contextoValido
-              ? 'Selecione grupo e empresa para visualizar a previsao de caixa.'
-              : 'Sem permissao para visualizar o fluxo de caixa projetado.'}
+              ? 'Selecione grupo e empresa para visualizar a previsão de caixa.'
+              : 'Sem permissão para visualizar o fluxo de caixa projetado.'}
           </AlertDescription>
         </Alert>
       )}

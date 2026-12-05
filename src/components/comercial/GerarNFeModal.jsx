@@ -91,7 +91,7 @@ export default function GerarNFeModal({ open, onClose, pedidoData, onEmitir, win
         <Alert className="border-red-300 bg-red-50">
           <AlertTriangle className="w-4 h-4 text-red-600" />
           <AlertDescription className="text-sm text-red-700 ml-6">
-            Para emitir NF-e, selecione uma empresa faturadora e confirme permissao fiscal no contexto atual.
+            Para emitir NF-e, selecione uma empresa faturadora e confirme permissão fiscal no contexto atual.
           </AlertDescription>
         </Alert>
       )}

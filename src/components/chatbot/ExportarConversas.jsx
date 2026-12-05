@@ -48,7 +48,7 @@ export default function ExportarConversas() {
         entidade: 'ConversaOmnicanal',
         descricao: sucesso
           ? `Exportacao ${formato} de conversas (${quantidade} registros).`
-          : `Exportacao ${formato} de conversas bloqueada: ${motivo || 'sem permissao ou contexto'}.`,
+          : `Exportacao ${formato} de conversas bloqueada: ${motivo || 'sem permissão ou contexto'}.`,
         dados_anteriores: null,
         dados_novos: { formato, quantidade, periodo, sucesso, motivo },
         data_hora: new Date().toISOString()
@@ -211,7 +211,7 @@ export default function ExportarConversas() {
         {/* Botões de Exportação */}
         {(!contextoValido || !canExportConversas) && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-            Selecione um grupo/empresa e confirme permissao de exportacao para baixar conversas.
+            Selecione um grupo/empresa e confirme permissão de exportacao para baixar conversas.
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">

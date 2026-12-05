@@ -214,7 +214,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       toast.error('Sem permissão para editar configurações de segurança.');
       auditarSeguranca({
         acao: 'Bloqueio por permissao',
-        descricao: 'Tentativa de salvar configuracoes de seguranca sem permissao.',
+        descricao: 'Tentativa de salvar configuracoes de seguranca sem permissão.',
         dadosNovos: { scope }
       });
       return;

@@ -228,7 +228,7 @@ export default function HubAtendimento() {
     mutationFn: async (/** @type {{mensagem: string, arquivo?: File | null}} */ { mensagem, arquivo }) => {
       if (!conversaSelecionada) return;
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao de atendimento antes de enviar mensagem.');
+        throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');
       }
 
       let arquivoUrl = null;
@@ -237,7 +237,7 @@ export default function HubAtendimento() {
       let arquivoNome = null;
       if (arquivo) {
         if (!podeUsarAnexos) {
-          throw new Error('Seu perfil nao tem permissao para anexar arquivos no atendimento.');
+          throw new Error('Seu perfil não tem permissão para anexar arquivos no atendimento.');
         }
         if (arquivo.size > MAX_ATTACHMENT_SIZE_BYTES) {
           throw new Error('Arquivo muito grande. O limite para anexos no atendimento e 10MB.');
@@ -320,7 +320,7 @@ export default function HubAtendimento() {
   const assumirConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao antes de assumir conversa.');
+        throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');
       }
       const atual = conversaSelecionada?.id === conversaId
         ? conversaSelecionada
@@ -367,7 +367,7 @@ export default function HubAtendimento() {
   const resolverConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao antes de resolver conversa.');
+        throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');
       }
       const atual = conversaSelecionada?.id === conversaId
         ? conversaSelecionada

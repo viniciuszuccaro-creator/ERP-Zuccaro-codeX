@@ -66,7 +66,7 @@ export default function LiquidacaoEmLote({ onClose }) {
         ? (hasPermission('Financeiro', 'ContaReceber', 'receber') || hasPermission('Financeiro', 'ContaReceber', 'baixar') || hasPermission('Financeiro', 'ContaReceber', 'liquidar'))
         : (hasPermission('Financeiro', 'ContaPagar', 'pagar') || hasPermission('Financeiro', 'ContaPagar', 'baixar') || hasPermission('Financeiro', 'ContaPagar', 'liquidar'));
       if (!podeBaixar) {
-        throw new Error('Sem permissao para baixa manual.');
+        throw new Error('Sem permissão para baixa manual.');
       }
       if (!empresaAtual?.id) {
         throw new Error('Selecione a empresa do pagamento.');

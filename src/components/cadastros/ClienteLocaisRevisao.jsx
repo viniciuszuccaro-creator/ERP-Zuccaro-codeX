@@ -187,7 +187,7 @@ export default function ClienteLocaisRevisao({
       <button type="button" disabled={saving} onClick={saveReview}>Salvar revisao {reviewLabel} sem ativar</button>
       <button type="button" disabled={saving} onClick={() => { if (isBound(editor.binding)) { setEditor(null); setSaveError(''); setState(null); setRevision(n => n + 1); } }}>Cancelar revisao</button>
     </div>}
-    {!valid ? <p role="alert">Leitura indisponivel neste contexto ou sem permissao.</p>
+    {!valid ? <p role="alert">Leitura indisponivel neste contexto ou sem permissão.</p>
       : !visible ? <p role="status">Carregando revisao...</p>
       : state.error ? <p role="alert">Não foi possível consultar os locais. Nenhum total confirmado.</p>
       : <>

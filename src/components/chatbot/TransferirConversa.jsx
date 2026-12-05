@@ -68,7 +68,7 @@ export default function TransferirConversa({ conversa, onTransferido }) {
         throw new Error('Contexto de grupo ou empresa obrigatorio para transferir conversa.');
       }
       if (!canTransferir) {
-        throw new Error('Usuario sem permissao para transferir conversa.');
+        throw new Error('Usuario sem permissão para transferir conversa.');
       }
 
       const atendente = tipo === 'atendente' ? atendentes.find(a => a.id === destinoId) : null;
@@ -163,7 +163,7 @@ export default function TransferirConversa({ conversa, onTransferido }) {
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
             <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>
-              Selecione um grupo/empresa e confirme a permissao de atendimento para transferir conversas.
+              Selecione um grupo/empresa e confirme a permissão de atendimento para transferir conversas.
             </span>
           </div>
         )}

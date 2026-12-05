@@ -144,7 +144,7 @@ export default function DashboardLogistico({ empresaId, entregas: entregasProp =
         <Card className="mb-3 bg-red-50 border-red-300">
           <CardContent className="p-3 text-sm text-red-800">
             <p className="font-semibold">Painel logistico bloqueado</p>
-            <p>{!contextoValido ? "Selecione grupo/empresa para visualizar o painel." : "Seu perfil nao tem permissao para visualizar o painel logistico."}</p>
+            <p>{!contextoValido ? "Selecione grupo/empresa para visualizar o painel." : "Seu perfil não tem permissão para visualizar o painel logistico."}</p>
           </CardContent>
         </Card>
       </div>

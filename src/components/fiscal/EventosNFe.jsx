@@ -58,7 +58,7 @@ export default function EventosNFe({ nfe }) {
         throw new Error('Selecione a empresa emitente antes de cancelar NF-e.');
       }
       if (!podeCancelar) {
-        throw new Error('Sem permissao para cancelar NF-e.');
+        throw new Error('Sem permissão para cancelar NF-e.');
       }
       if (!podeSerCancelada) {
         throw new Error('Somente NF-e autorizada pode ser cancelada.');

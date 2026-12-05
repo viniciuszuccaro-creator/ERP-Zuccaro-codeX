@@ -203,7 +203,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
       {(!contextoValido || !canViewRentabilidade) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar rentabilidade por cliente.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar rentabilidade por cliente.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">

@@ -61,7 +61,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
       return;
     }
     if (!podeExecutarIA) {
-      await auditarPrevisao('Bloqueio por permissao', 'Tentativa de gerar previsao logistica sem permissao.');
+      await auditarPrevisao('Bloqueio por permissao', 'Tentativa de gerar previsao logistica sem permissão.');
       toast({ title: "Permissao negada", description: "Seu perfil não permite executar previsões logísticas com IA.", variant: "destructive" });
       return;
     }
@@ -116,7 +116,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
 
       toast({
         title: "Previsão simulada gerada",
-        description: `${resultado.proximo_mes.entregas_previstas} entregas previstas (fonte simulacao — nao altera operacao)`
+        description: `${resultado.proximo_mes.entregas_previstas} entregas previstas (fonte simulação — não altera operação)`
       });
     } catch (error) {
       console.warn('Falha tecnica ao gerar previsao logistica:', error);

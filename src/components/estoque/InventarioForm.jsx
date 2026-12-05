@@ -187,7 +187,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
         <div className="px-4 pt-4">
           <Alert variant="destructive">
             <AlertDescription>
-              O inventario exige contexto de grupo/empresa e permissao de estoque para salvar ou aplicar ajustes.
+              O inventário exige contexto de grupo/empresa e permissão de estoque para salvar ou aplicar ajustes.
             </AlertDescription>
           </Alert>
         </div>

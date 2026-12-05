@@ -112,8 +112,8 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
         modulo: 'Comercial',
         entidade: 'RelatorioPedidosPorOrigem',
         descricao: sucesso
-          ? 'Exportacao CSV do relatorio de pedidos por origem'
-          : (motivo || 'Bloqueio de exportacao do relatorio de pedidos por origem por contexto ou RBAC'),
+          ? 'Exportacao CSV do relatório de pedidos por origem'
+          : (motivo || 'Bloqueio de exportacao do relatório de pedidos por origem por contexto ou RBAC'),
         usuario_id: user?.id || null,
         usuario: user?.email || user?.full_name || 'Usuario',
         empresa_id: empresaSelecionadaId,
@@ -144,7 +144,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
 
     const confirmado = window.confirm(`Exportar ${origens.length} origens e ${pedidosFiltrados.length} pedidos para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportacao CSV do relatorio de pedidos por origem cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportacao CSV do relatório de pedidos por origem cancelada pelo usuario.');
       return;
     }
 
@@ -187,7 +187,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="mb-4 border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar pedidos por origem.
+            Selecione grupo ou empresa e confirme permissão para visualizar pedidos por origem.
           </AlertDescription>
         </Alert>
       )}

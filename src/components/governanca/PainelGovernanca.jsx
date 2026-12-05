@@ -60,7 +60,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
   });
 
   if (!podeVerGovernanca) {
-    return <div className="p-4 text-sm text-slate-500">Sem permissao para visualizar governanca.</div>;
+    return <div className="p-4 text-sm text-slate-500">Sem permissão para visualizar governanca.</div>;
   }
 
   // KPIs de Governança

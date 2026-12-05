@@ -118,7 +118,7 @@ export default function BaseConhecimento() {
         <CardContent className="p-4">
           {(!contextoValido || !canViewBase) && (
             <div className="text-sm text-amber-800 mb-3">
-              Selecione grupo/empresa e confirme permissao para visualizar a base de conhecimento.
+              Selecione grupo/empresa e confirme permissão para visualizar a base de conhecimento.
             </div>
           )}
           <Input

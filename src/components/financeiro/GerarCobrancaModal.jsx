@@ -82,7 +82,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     if (!contaReceber?.id) throw new Error("Titulo financeiro nao informado.");
     if (!contextoValido || !empresaId) {
       await auditCobranca(`bloqueado_${tipo}_sem_contexto`, false, { tipo });
-      throw new Error("Selecione uma empresa do grupo antes de gerar cobranca.");
+      throw new Error("Selecione uma empresa do grupo antes de gerar cobrança.");
     }
     if (!podeGerarCobranca) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
@@ -288,8 +288,8 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900">
                 {!contextoValido || !empresaId
-                  ? "Selecione uma empresa do grupo antes de gerar cobranca."
-                  : "Seu perfil nao tem permissao para gerar cobrancas."}
+                  ? "Selecione uma empresa do grupo antes de gerar cobrança."
+                  : "Seu perfil não tem permissão para gerar cobrancas."}
               </AlertDescription>
             </Alert>
           )}

@@ -246,7 +246,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       }
       if (String(novoStatus || '').toLowerCase().includes('entregue')) {
         if (!canEntregar && !canRegisterProof) {
-          throw new Error("Sem permissao para confirmar entrega.");
+          throw new Error("Sem permissão para confirmar entrega.");
         }
         const prova = entrega?.comprovante_entrega || {};
         if (!String(prova.nome_recebedor || '').trim()) {
@@ -305,7 +305,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       <div className={containerClass} data-permission="Expedicao.Entregas.visualizar" data-context-required="true">
         <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4 text-sm text-yellow-800">
-            Selecione um contexto grupo/empresa e confirme permissao para visualizar pedidos para entrega.
+            Selecione um contexto grupo/empresa e confirme permissão para visualizar pedidos para entrega.
           </CardContent>
         </Card>
       </div>

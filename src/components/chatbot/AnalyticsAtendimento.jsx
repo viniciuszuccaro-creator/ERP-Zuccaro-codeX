@@ -131,7 +131,7 @@ export default function AnalyticsAtendimento() {
         {(!contextoValido || !canViewAnalytics) && (
           <Alert className="border-amber-200 bg-amber-50">
             <AlertDescription className="text-amber-800">
-              Selecione grupo/empresa e confirme permissao de atendimento para visualizar analytics.
+              Selecione grupo/empresa e confirme permissão de atendimento para visualizar analytics.
             </AlertDescription>
           </Alert>
         )}

@@ -412,7 +412,7 @@ export default function LimparDadosTeste() {
               <Alert className="border-red-300 bg-red-50">
                 <Shield className="w-4 h-4 text-red-600" />
                 <AlertDescription className="text-sm text-red-900">
-                  Seu perfil nao possui permissao para executar limpeza de dados.
+                  Seu perfil não possui permissão para executar limpeza de dados.
                 </AlertDescription>
               </Alert>
             )}

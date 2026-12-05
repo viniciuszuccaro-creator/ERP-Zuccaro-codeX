@@ -70,7 +70,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
       const precoComDesconto = data.preco_base * (1 - data.percentual_desconto / 100);
       
       if (!acaoHabilitada) {
-        throw new Error("Contexto de grupo/empresa e permissao para editar tabela de preco sao obrigatorios.");
+        throw new Error("Contexto de grupo/empresa e permissão para editar tabela de preco sao obrigatorios.");
       }
 
       return createInContext("TabelaPrecoItem", {
@@ -98,7 +98,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
     mutationFn: ({ id, data }) => {
       const precoComDesconto = data.preco_base * (1 - data.percentual_desconto / 100);
       if (!acaoHabilitada) {
-        throw new Error("Contexto de grupo/empresa e permissao para editar tabela de preco sao obrigatorios.");
+        throw new Error("Contexto de grupo/empresa e permissão para editar tabela de preco sao obrigatorios.");
       }
 
       return updateInContext("TabelaPrecoItem", id, {

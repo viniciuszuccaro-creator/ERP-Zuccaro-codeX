@@ -41,7 +41,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar integracoes." : "Sem permissao para criar integracoes.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar integracoes." : "Sem permissão para criar integracoes.");
       return;
     }
     if (!contextoValido) {

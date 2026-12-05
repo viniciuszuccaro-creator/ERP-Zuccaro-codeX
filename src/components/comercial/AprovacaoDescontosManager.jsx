@@ -118,7 +118,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para aprovar pedido.");
+        throw new Error("Sem contexto ou permissão para aprovar pedido.");
       }
 
       const pedido = pedidos.find((p) => p.id === pedidoId) || null;
@@ -192,7 +192,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para negar pedido.");
+        throw new Error("Sem contexto ou permissão para negar pedido.");
       }
 
       const pedido = pedidos.find((p) => p.id === pedidoId) || null;

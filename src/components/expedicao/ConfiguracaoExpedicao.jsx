@@ -167,7 +167,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     <div className="w-full h-full space-y-6" data-permission="Expedicao.Configuracoes.visualizar" data-context-required="true">
       {(!contextoValido || !canViewConfig) && (
         <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil nao tem permissao para visualizar configuracoes de expedicao."}
+          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil não tem permissão para visualizar configuracoes de expedicao."}
         </div>
       )}
       <Tabs defaultValue="transportadora">

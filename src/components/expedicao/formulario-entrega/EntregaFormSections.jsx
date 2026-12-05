@@ -68,7 +68,7 @@ export default function EntregaFormSections({
         <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {!contextoValido
             ? 'Selecione Grupo e uma empresa autorizada para salvar entregas.'
-            : 'Seu perfil nao tem permissao para salvar entregas.'}
+            : 'Seu perfil não tem permissão para salvar entregas.'}
         </div>
       )}
 

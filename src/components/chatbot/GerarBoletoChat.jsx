@@ -102,7 +102,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
       }
       if (!podeGerarBoleto) {
         await auditBoletoChat("bloqueado_sem_permissao", false, { titulo_id: titulo.id, permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar boleto pelo chat.");
+        throw new Error("Sem permissão para gerar boleto pelo chat.");
       }
       const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta ação será auditada.");
       if (!confirmado) {
@@ -229,7 +229,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         {bloqueado && (
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
-            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para consultar boletos." : "Seu perfil nao tem permissao para gerar boleto pelo chat."}</span>
+            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para consultar boletos." : "Seu perfil não tem permissão para gerar boleto pelo chat."}</span>
           </div>
         )}
 

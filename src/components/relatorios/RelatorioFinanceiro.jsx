@@ -123,7 +123,7 @@ export default function RelatorioFinanceiro() {
         acao: sucesso ? "Exportacao" : "Bloqueio",
         modulo: "Financeiro",
         entidade: "RelatorioFinanceiro",
-        descricao: sucesso ? `Exportacao CSV do relatorio financeiro: ${nome}` : `Exportacao bloqueada no relatorio financeiro: ${nome}`,
+        descricao: sucesso ? `Exportacao CSV do relatório financeiro: ${nome}` : `Exportacao bloqueada no relatório financeiro: ${nome}`,
         usuario_id: user?.id || null,
         usuario: user?.full_name || user?.email || "Usuario local",
         empresa_id: empresaId,
@@ -135,7 +135,7 @@ export default function RelatorioFinanceiro() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar exportacao do relatorio financeiro:", error);
+      console.warn("Falha ao auditar exportacao do relatório financeiro:", error);
     }
   };
 
@@ -145,7 +145,7 @@ export default function RelatorioFinanceiro() {
       await auditarExportacao(nomeArquivo, linhas.length, false);
       return;
     }
-    if (!window.confirm(`Exportar ${linhas.length} registro(s) do relatorio financeiro (${nomeArquivo})?`)) {
+    if (!window.confirm(`Exportar ${linhas.length} registro(s) do relatório financeiro (${nomeArquivo})?`)) {
       await auditarExportacao(`${nomeArquivo}: cancelado pelo usuario`, linhas.length, false);
       return;
     }
@@ -164,14 +164,14 @@ export default function RelatorioFinanceiro() {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio financeiro.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o relatório financeiro.</AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={handleSetFiltros} />
-      {['inadimplencia', 'fluxo_caixa', 'contas_receber', 'contas_pagar'].includes(filtros.kpi) && (
+      {['inadimplência', 'fluxo_caixa', 'contas_receber', 'contas_pagar'].includes(filtros.kpi) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
           <span>
-            {filtros.kpi === 'inadimplencia'
+            {filtros.kpi === 'inadimplência'
               ? 'Exibindo inadimplência do Dashboard: apenas títulos a receber vencidos (status Pendente vencido ou Atrasado), sem recorte de data de vencimento.'
               : 'Exibindo carteira pendente do Dashboard: títulos a receber e a pagar com status Pendente, sem recorte de data de vencimento.'}
           </span>

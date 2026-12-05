@@ -130,7 +130,7 @@ export default function AprovacaoDescontos({ windowMode = false, empresaId = nul
           sucesso: false,
           detalhes: { pedido_id: pedidoId, decisao: acao, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para registrar decisao de desconto.");
+        throw new Error("Sem contexto ou permissão para registrar decisao de desconto.");
       }
       
       let novoStatus = "";

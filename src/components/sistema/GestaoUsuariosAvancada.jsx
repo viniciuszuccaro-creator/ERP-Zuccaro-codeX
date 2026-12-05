@@ -291,8 +291,8 @@ export default function GestaoUsuariosAvancada({
     if (!canEdit) {
       toast.error("Sem permissão para alterar acesso de usuário.");
       void auditarBloqueioUsuario({
-        acao: "Bloqueio salvar usuario sem permissao",
-        motivo: "Tentativa de salvar usuario RBAC sem permissao de edicao."
+        acao: "Bloqueio salvar usuario sem permissão",
+        motivo: "Tentativa de salvar usuario RBAC sem permissão de edicao."
       });
       return;
     }

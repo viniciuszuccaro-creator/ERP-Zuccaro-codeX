@@ -32,7 +32,7 @@ export default function IAChurnDetection({ clientes = [] }) {
   const analisarMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!canView) throw new Error('Sem permissao para analisar churn.');
+      if (!canView) throw new Error('Sem permissão para analisar churn.');
       const sugestao = buildCrmAbcChurnSuggestions({ clientes });
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'Sistema',
@@ -63,7 +63,7 @@ export default function IAChurnDetection({ clientes = [] }) {
   const gravarMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!canExecutar) throw new Error('Sem permissao para gravar oportunidades.');
+      if (!canExecutar) throw new Error('Sem permissão para gravar oportunidades.');
       const sugestoes = resultado?.sugestoes || [];
       if (!sugestoes.length) throw new Error('Nenhuma sugestao para gravar.');
       if (!requireIaHumanConfirm(`Gravar ${sugestoes.length} oportunidade(s) de churn sugeridas pela IA?`)) {

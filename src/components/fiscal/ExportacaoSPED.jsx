@@ -60,7 +60,7 @@ export default function ExportacaoSPED({ empresaId }) {
           dados_novos: { tipoSped, periodoInicial, periodoFinal },
           data_hora: new Date().toISOString()
         });
-        throw new Error('Selecione grupo/empresa e confirme permissao para gerar SPED.');
+        throw new Error('Selecione grupo/empresa e confirme permissão para gerar SPED.');
       }
 
       // SIMULAÇÃO - Substituir por geração real do arquivo SPED
@@ -199,7 +199,7 @@ export default function ExportacaoSPED({ empresaId }) {
       {(!contextoValido || !canViewSPED) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar a exportacao SPED.
+            Selecione grupo ou empresa e confirme permissão para visualizar a exportação SPED.
           </AlertDescription>
         </Alert>
       )}

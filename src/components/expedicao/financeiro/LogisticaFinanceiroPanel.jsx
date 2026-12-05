@@ -211,7 +211,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
   if (!contextoValido || !canView) {
     return (
       <div className="w-full h-full space-y-3" data-permission="Expedicao.FinanceiroLogistica.visualizar" data-context-required="true">
-        <Card className="border-yellow-200 bg-yellow-50"><CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissao para visualizar o financeiro logistico.</CardContent></Card>
+        <Card className="border-yellow-200 bg-yellow-50"><CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissão para visualizar o financeiro logistico.</CardContent></Card>
       </div>
     );
   }

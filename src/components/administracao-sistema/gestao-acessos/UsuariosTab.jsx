@@ -136,7 +136,7 @@ export default function UsuariosTab() {
       toast.error("Sem permissão para convidar usuário.");
       await auditarUsuario({
         acao: "Bloqueio por permissao",
-        descricao: "Tentativa de convidar usuario sem permissao.",
+        descricao: "Tentativa de convidar usuario sem permissão.",
         dadosNovos: dadosContextoConvite({ motivo: "permissao_negada" }),
         sucesso: false
       });

@@ -46,7 +46,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   const analisarProbabilidadeRecompra = async () => {
     try {
       assertForecastUiContext({ groupId, empresaId, scopeType });
-      if (!canView) throw new Error('Sem permissao para analisar recompra.');
+      if (!canView) throw new Error('Sem permissão para analisar recompra.');
       setAnalisando(true);
       const resultado = buildVendasRecompraSuggestions({ clientes, pedidos });
       setPrevisoes(resultado.previsoes || []);
@@ -93,7 +93,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   if (!canView) {
     return (
       <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar vendas preditivas.
+        Sem permissão para visualizar vendas preditivas.
       </div>
     );
   }

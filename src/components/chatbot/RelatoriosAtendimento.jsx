@@ -222,7 +222,7 @@ export default function RelatoriosAtendimento() {
         {(!contextoValido || !canViewRelatorio) && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar relatorios de atendimento.
+              Selecione grupo ou empresa e confirme permissão para visualizar relatórios de atendimento.
             </AlertDescription>
           </Alert>
         )}

@@ -105,7 +105,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
     /** @param {RecebimentoSubmission} data */
     mutationFn: async (data) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de registrar recebimento.");
-      if (!canCreateRecebimento) throw new Error("Sem permissao para registrar recebimento.");
+      if (!canCreateRecebimento) throw new Error("Sem permissão para registrar recebimento.");
       const itensRecebidos = data.itens || data.itens_recebidos || [];
       if (!itensRecebidos.some(item => Number(item.quantidade_recebida) > 0)) {
         throw new Error("Informe ao menos um item recebido com quantidade maior que zero.");

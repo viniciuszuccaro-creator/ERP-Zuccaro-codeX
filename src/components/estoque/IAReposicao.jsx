@@ -55,7 +55,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   const analisarMutation = useMutation({
     mutationFn: async () => {
       assertForecastUiContext({ groupId, empresaId, scopeType });
-      if (!podeAnalisar) throw new Error('Sem permissao para executar analise de reposicao.');
+      if (!podeAnalisar) throw new Error('Sem permissão para executar analise de reposicao.');
       setAnalisando(true);
       const resultado = buildReposicaoSuggestions({
         produtos,
@@ -94,7 +94,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   const gerarSolicitacaoMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown> & {produto_id: unknown, produto_descricao: unknown, quantidade_sugerida: number, motivo: string, consumo_medio_diario: number, consumo_projetado_30d: number, criticidade: string, empresa_id?: unknown}} */ sugestao) => {
       assertForecastUiContext({ groupId, empresaId, scopeType });
-      if (!podeSolicitar) throw new Error('Sem permissao para gerar solicitacao de compra.');
+      if (!podeSolicitar) throw new Error('Sem permissão para gerar solicitacao de compra.');
       if (!requireIaHumanConfirm(
         `Criar solicitacao de compra de ${sugestao.quantidade_sugerida} un. de ${sugestao.produto_descricao}?`,
       )) {
@@ -150,7 +150,7 @@ export default function IAReposicao({ empresaId: empresaIdProp }) {
   if (!podeAnalisar) {
     return (
       <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para analisar reposicao de estoque.
+        Sem permissão para analisar reposicao de estoque.
       </div>
     );
   }

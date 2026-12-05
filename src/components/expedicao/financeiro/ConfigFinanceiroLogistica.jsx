@@ -139,7 +139,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
       <CardContent className="grid gap-3">
         {(!contextoValido || !canEditConfig) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione Grupo e Empresa (ambos) para configurar financeiro logistico." : "Seu perfil nao tem permissao para alterar esta configuracao."}
+            {!contextoValido ? "Selecione Grupo e Empresa (ambos) para configurar financeiro logistico." : "Seu perfil não tem permissão para alterar esta configuracao."}
           </div>
         )}
         <div className="grid md:grid-cols-2 gap-3">

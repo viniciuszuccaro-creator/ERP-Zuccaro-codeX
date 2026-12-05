@@ -195,7 +195,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
       <div className="space-y-4">
         {(!contextoValido || !canViewTemplates) && (
           <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3">
-            Selecione grupo/empresa e confirme permissao para visualizar templates de atendimento.
+            Selecione grupo/empresa e confirme permissão para visualizar templates de atendimento.
           </div>
         )}
 

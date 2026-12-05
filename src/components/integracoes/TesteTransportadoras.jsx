@@ -68,7 +68,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar transportadoras sem permissao.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso) });
+      await auditarTeste("Bloqueio por permissao", "Tentativa de testar transportadoras sem permissão.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso) });
       return;
     }
     if (!cepOrigem || !cepDestino || !peso) {

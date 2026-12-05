@@ -69,8 +69,8 @@ export default function CondicaoComercialForm({
     e.preventDefault();
     if (!podeSalvar) {
       alert(condicaoBoundId
-        ? "Sem permissao para editar condicoes comerciais."
-        : "Sem permissao para criar condicoes comerciais.");
+        ? "Sem permissão para editar condicoes comerciais."
+        : "Sem permissão para criar condicoes comerciais.");
       return;
     }
     onSubmit({

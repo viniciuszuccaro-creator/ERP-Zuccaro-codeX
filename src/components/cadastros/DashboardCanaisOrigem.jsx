@@ -234,7 +234,7 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
         {(!contextoValido || !canViewDashboard) && (
           <Alert className="mb-4 border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar canais de origem.
+              Selecione grupo ou empresa e confirme permissão para visualizar canais de origem.
             </AlertDescription>
           </Alert>
         )}
