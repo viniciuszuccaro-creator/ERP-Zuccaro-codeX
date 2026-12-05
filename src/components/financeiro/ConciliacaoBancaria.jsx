@@ -133,7 +133,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
       </Card>
 
       <Tabs value={tabAtiva} onValueChange={setTabAtiva} className="flex-1 flex flex-col min-h-0">
-        <TabsList className="grid grid-cols-4 w-full bg-white border shadow-sm">
+        <TabsList className="grid grid-cols-4 w-full bg-white border shadow-sm" aria-label="Abas de conciliação bancária">
           <TabsTrigger value="pendentes" className="text-xs data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             Pendentes ({extratosPendentes.length})
           </TabsTrigger>

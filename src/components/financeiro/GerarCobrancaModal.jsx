@@ -371,7 +371,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
           {!cobrancaGerada ? (
             <Tabs value={tipoCobranca} onValueChange={setTipoCobranca}>
-              <TabsList className="grid grid-cols-3 w-full">
+              <TabsList className="grid grid-cols-3 w-full" aria-label="Abas de geração de cobrança">
                 <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && configsCobranca.length > 0) || bloqueado}>
                   <QrCode className="w-4 h-4 mr-2" />
                   PIX

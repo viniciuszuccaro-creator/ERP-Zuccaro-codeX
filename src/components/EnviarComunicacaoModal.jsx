@@ -273,7 +273,7 @@ export default function EnviarComunicacaoModal({ open, onClose, pedido, tipo = "
         </DialogHeader>
 
         <Tabs value={canal} onValueChange={setCanal} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-2" aria-label="Abas de envio de comunicação">
             <TabsTrigger value="whatsapp" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
               <MessageCircle className="w-4 h-4 mr-2" />
               WhatsApp

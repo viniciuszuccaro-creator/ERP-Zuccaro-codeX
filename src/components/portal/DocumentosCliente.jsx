@@ -185,7 +185,7 @@ export default function DocumentosCliente() {
       </div>
 
       <Tabs defaultValue="nfes" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2" aria-label="Abas de documentos do cliente">
           <TabsTrigger value="nfes">
             <FileText className="w-4 h-4 mr-2" />
             Notas Fiscais ({notasFiscais.length})

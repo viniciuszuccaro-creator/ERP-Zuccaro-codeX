@@ -211,7 +211,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
         </Card>
       )}
       <Tabs defaultValue="abc" className="w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas de relatórios de estoque">
           <TabsTrigger value="abc" data-action="RelatoriosEstoque.tab_abc" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
             <TrendingUp className="w-4 h-4 mr-2" />
             Curva ABC

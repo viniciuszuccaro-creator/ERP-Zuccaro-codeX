@@ -185,7 +185,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
       </Card>
 
       <Tabs defaultValue="formas-pagamento">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas do relatório financeiro">
           <TabsTrigger value="formas-pagamento">
             <CreditCard className="w-4 h-4 mr-2" />
             Formas de Pagamento

@@ -311,7 +311,7 @@ Retorne sugestões de:
       <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
         <div className="flex-1 overflow-auto p-6">
           <Tabs defaultValue="geral" className="h-full">
-            <TabsList>
+            <TabsList aria-label="Abas da ordem de produção">
               <TabsTrigger value="geral">Geral</TabsTrigger>
               <TabsTrigger value="materiaprima">
                 <Factory className="w-4 h-4 mr-2" />

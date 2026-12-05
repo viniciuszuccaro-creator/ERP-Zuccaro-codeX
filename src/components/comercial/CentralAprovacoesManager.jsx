@@ -321,7 +321,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       acessoPermitido={podeVisualizarCentral}
     >
       <Tabs value={tabVisivel} onValueChange={setActiveTab} className="w-full">
-        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs > 1 ? "sm:grid-cols-2" : ""} ${totalTabs >= 3 ? "lg:grid-cols-3" : ""} ${totalTabs >= 4 ? "xl:grid-cols-4" : ""} ${totalTabs >= 5 ? "2xl:grid-cols-5" : ""}`}>
+        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs aria-label="Abas da central de aprovações"> 1 ? "sm:grid-cols-2" : ""} ${totalTabs >= 3 ? "lg:grid-cols-3" : ""} ${totalTabs >= 4 ? "xl:grid-cols-4" : ""} ${totalTabs >= 5 ? "2xl:grid-cols-5" : ""}`}>
           {podeVisualizarAprovacoes && (
             <>
               <TabsTrigger value="descontos">Descontos</TabsTrigger>

@@ -102,7 +102,7 @@ export default function ContaPagarForm({ conta, onSubmit, isSubmitting, windowMo
       </Alert>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas da conta a pagar">
           <TabsTrigger value="dados-gerais">
             <FileText className="w-4 h-4 mr-1" />
             Dados Gerais

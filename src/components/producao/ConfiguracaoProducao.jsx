@@ -299,7 +299,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
 
   return (
     <Tabs defaultValue="perdas" className="space-y-6 w-full h-full" data-permission="Producao.ConfiguracaoProducao.editar" data-context-required="true">
-      <TabsList className="bg-white border shadow-sm">
+      <TabsList className="bg-white border shadow-sm" aria-label="Abas de configuração de produção">
         <TabsTrigger value="perdas">
           <TrendingDown className="w-4 h-4 mr-2" />
           Perdas e Custos

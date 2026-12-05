@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 86 PR #601: TabsList aria-label (lote 1)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX/a11y:** `aria-label` em 25 `TabsList` (produção, financeiro, estoque, comercial, portal, layout, governança).
+- **Provas:** `tests/tabslist-aria-r86.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; restante ~50 TabsList sem nome; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 85 PR #601: títulos pt-BR + empty status
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

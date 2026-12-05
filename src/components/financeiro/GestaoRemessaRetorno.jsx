@@ -329,7 +329,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
     <div className={containerClass}>
       <div className={contentClass}>
         <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="space-y-6">
-          <TabsList className="bg-white border shadow-sm">
+          <TabsList className="bg-white border shadow-sm" aria-label="Abas de remessa e retorno">
             <TabsTrigger value="remessa" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Send className="w-4 h-4 mr-2" />
               Gerar Remessa

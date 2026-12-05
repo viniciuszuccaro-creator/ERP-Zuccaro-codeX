@@ -545,7 +545,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       </div>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-5">
+        <TabsList className="grid grid-cols-5" aria-label="Abas do caixa PDV">
           <TabsTrigger value="venda">💰 Venda</TabsTrigger>
           <TabsTrigger value="pedidos">📦 Pedidos</TabsTrigger>
           <TabsTrigger value="receber">💚 Receber</TabsTrigger>

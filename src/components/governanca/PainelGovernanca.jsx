@@ -190,7 +190,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
       )}
 
       <Tabs defaultValue="logs" className="space-y-4">
-        <TabsList>
+        <TabsList aria-label="Abas de governança e auditoria">
           <TabsTrigger value="logs" data-action="Governanca.tab.logs" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Logs de Auditoria</TabsTrigger>
           <TabsTrigger value="acessos" data-action="Governanca.tab.acessos" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Acessos e Logins</TabsTrigger>
           <TabsTrigger value="riscos" data-action="Governanca.tab.riscos" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Ações de Risco</TabsTrigger>

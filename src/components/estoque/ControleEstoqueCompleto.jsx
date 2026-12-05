@@ -297,7 +297,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full" data-permission="Estoque.Controle.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border">
+        <TabsList className="bg-white border" aria-label="Abas de controle de estoque">
           <TabsTrigger value="reservas" data-action="Estoque.Controle.tab.reservas" data-permission="Estoque.Reservas.visualizar" data-context-required="group-or-company">
             <Lock className="w-4 h-4 mr-2" />
             Reservas ({reservas.length})

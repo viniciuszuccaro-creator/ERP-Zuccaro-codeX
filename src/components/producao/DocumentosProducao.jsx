@@ -135,7 +135,7 @@ export default function DocumentosProducao({ pedido, itensProducao }) {
       </div>
 
       <Tabs defaultValue="romaneio" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-3" aria-label="Abas de documentos de produção">
           <TabsTrigger value="romaneio">Romaneio</TabsTrigger>
           <TabsTrigger value="roteiro">Roteiro Dobra</TabsTrigger>
           <TabsTrigger value="materiais">Lista Materiais</TabsTrigger>

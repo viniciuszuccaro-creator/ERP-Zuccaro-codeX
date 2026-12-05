@@ -194,7 +194,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
       
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className={windowMode ? "w-full h-full flex flex-col" : ""}>
         <div className={windowMode ? "p-6 pb-4" : "mb-4"}>
-          <TabsList className="bg-slate-100">
+          <TabsList className="bg-slate-100" aria-label="Abas do relatório de pedidos por origem">
             <TabsTrigger value="relatorio">
               <FileText className="w-4 h-4 mr-2" />
               Relatório Detalhado

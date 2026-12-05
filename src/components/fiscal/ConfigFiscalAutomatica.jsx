@@ -262,7 +262,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       )}
 
       <Tabs defaultValue="provedor">
-        <TabsList className="bg-white border">
+        <TabsList className="bg-white border" aria-label="Abas de configuração fiscal">
           <TabsTrigger value="provedor">
             <FileText className="w-4 h-4 mr-2" />
             Provedor NF-e

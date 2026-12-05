@@ -234,7 +234,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
             data-permission="Compras.Fornecedores.visualizar"
             data-context-required="group-and-company"
           >
-            <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsList className="grid w-full grid-cols-3 mb-6" aria-label="Abas de detalhes do fornecedor">
               <TabsTrigger
                 value="historico"
                 data-permission="Compras.Fornecedores.visualizar"

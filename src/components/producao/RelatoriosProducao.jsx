@@ -333,7 +333,7 @@ export default function RelatoriosProducao({ ops = [] }) {
       </div>
 
       <Tabs defaultValue="geral" data-permission="Producao.Relatorios.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas de relatórios de produção">
           <TabsTrigger value="geral">Geral</TabsTrigger>
           <TabsTrigger value="tipo">Por Tipo</TabsTrigger>
           <TabsTrigger value="operadores">Por Operador</TabsTrigger>

@@ -461,7 +461,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
 
       {/* Agrupamento por Região */}
       <Tabs defaultValue={Object.keys(pedidosPorRegiao)[0] || "geral"} className="w-full">
-        <TabsList className="bg-white border shadow-sm flex-wrap">
+        <TabsList className="bg-white border shadow-sm flex-wrap" aria-label="Abas de pedidos de entrega">
           <TabsTrigger value="geral">
             📋 Visão Geral ({pedidosFiltrados.length})
           </TabsTrigger>
