@@ -36,7 +36,7 @@ export default function DocumentosCliente() {
     queryKey: ['portal-docs-contexto', sessionUser?.id],
     enabled: !!sessionUser?.id && !authLoading && !authError,
     queryFn: async () => {
-      if (!sessionUser?.id || authLoading || authError) throw new Error('Sessao do portal indisponivel.');
+      if (!sessionUser?.id || authLoading || authError) throw new Error('Sessão do portal indisponível.');
       const user = await base44.auth.me();
       if (user?.id !== sessionUser.id) throw new Error('Sessao do portal alterada.');
       const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });

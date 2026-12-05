@@ -132,19 +132,19 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar exportacao de pedidos por origem:', error);
+      console.warn('Falha ao auditar exportação de pedidos por origem:', error);
     }
   };
 
   const handleExportar = async () => {
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar pedidos por origem sem contexto grupo/empresa ou permissao RBAC.');
+      await auditarExportacao(false, 'Tentativa de exportar pedidos por origem sem contexto grupo/empresa ou permissão RBAC.');
       return;
     }
 
     const confirmado = window.confirm(`Exportar ${origens.length} origens e ${pedidosFiltrados.length} pedidos para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportacao CSV do relatório de pedidos por origem cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportação CSV do relatório de pedidos por origem cancelada pelo usuário.');
       return;
     }
 

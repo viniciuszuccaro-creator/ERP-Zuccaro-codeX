@@ -131,11 +131,11 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
-          descricao: 'Envio de contas a pagar ao Caixa cancelado pelo usuario',
+          descricao: 'Envio de contas a pagar ao Caixa cancelado pelo usuário',
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
-        throw new Error('Envio ao Caixa cancelado pelo usuario.');
+        throw new Error('Envio ao Caixa cancelado pelo usuário.');
       }
       const ordens = await Promise.all(titulos.map(async (titulo) => {
         return await createInContext('CaixaOrdemLiquidacao', {
@@ -431,7 +431,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : contasFiltradas;
           if (!window.confirm(`Exportar ${itens.length} título(s) a pagar com contexto grupo/empresa?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportacao de contas a pagar cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportação de contas a pagar cancelada pelo usuário', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
           const headers = ['fornecedor','descricao','empresa_id','group_id','grupo_id','data_vencimento','valor','status'];

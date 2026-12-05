@@ -74,7 +74,7 @@ export default function IAGovernancaCompliance() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error('Falha ao auditar IA de governanca:', error);
+      console.error('Falha ao auditar IA de governança:', error);
       throw error;
     }
   };
@@ -109,10 +109,10 @@ export default function IAGovernancaCompliance() {
       if (!podeExecutar) {
         await auditarIA({
           acao: 'Bloqueio por permissão',
-          descricao: 'Tentativa de executar IA de governanca sem permissão.',
+          descricao: 'Tentativa de executar IA de governança sem permissão.',
           dadosNovos: scope
         });
-        throw new Error('Sem permissão para executar analise de governanca.');
+        throw new Error('Sem permissão para executar análise de governança.');
       }
       setAnalisando(true);
 
@@ -122,7 +122,7 @@ export default function IAGovernancaCompliance() {
         tipo_ia: 'IA_Governanca',
         contexto_execucao: 'Sistema',
         entidade_relacionada: 'PerfilAcesso',
-        acao_sugerida: `Analise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravacao automatica)`,
+        acao_sugerida: `Análise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravação automática)`,
         confianca_ia: 95,
         ...scope,
         dados_entrada: { perfis: perfis.length, usuarios: usuarios.length },
@@ -130,8 +130,8 @@ export default function IAGovernancaCompliance() {
       }));
 
       await auditarIA({
-        acao: 'Analise IA Governanca',
-        descricao: 'Analise de governanca gerou sugestoes sem alterar PerfilAcesso.',
+        acao: 'Análise IA Governança',
+        descricao: 'Análise de governança gerou sugestões sem alterar PerfilAcesso.',
         dadosNovos: { ...sugestao, ...scope }
       });
 
@@ -145,7 +145,7 @@ export default function IAGovernancaCompliance() {
     },
     onError: (error) => {
       setAnalisando(false);
-      toast.error(error.message || 'Erro ao executar analise de governanca.');
+      toast.error(error.message || 'Erro ao executar análise de governança.');
     }
   });
 
@@ -156,7 +156,7 @@ export default function IAGovernancaCompliance() {
       const lista = resultadoAnalise?.sugestoes_perfis || [];
       if (!lista.length) throw new Error('Nenhuma sugestao para gravar.');
       if (!requireIaHumanConfirm(`Gravar conflitos SoD em ${lista.length} perfil(is)? Isso altera PerfilAcesso.`)) {
-        throw new Error('Gravacao cancelada.');
+        throw new Error('Gravação cancelada.');
       }
       for (const item of lista) {
         await updateInContext('PerfilAcesso', item.perfil_id, {

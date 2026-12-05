@@ -163,7 +163,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           empresa_id: cli?.empresa_id || undefined,
           group_id: cli?.group_id || undefined
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orcamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orçamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
       try {
         await base44.functions.invoke('sendEmailProvider', {
           to: orcamento.email_contato || orcamento.cliente_email || 'noreply@invalid.local',
@@ -227,7 +227,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           descricao: `Solicitação de revisão do orçamento ${orcamento.numero_orcamento}`,
           dados_novos: { comentario_revisao: motivo }, data_hora: new Date().toISOString()
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitacao de revisao', error, { orcamento_id: orcamento.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitação de revisão', error, { orcamento_id: orcamento.id }); }
       try {
         await base44.functions.invoke('sendEmailProvider', {
           to: orcamento.email_contato || orcamento.cliente_email || 'noreply@invalid.local',

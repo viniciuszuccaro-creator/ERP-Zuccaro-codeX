@@ -55,7 +55,7 @@ export default function TagsCategorizacao({ conversa }) {
   const salvarTagsMutation = useMutation({
     mutationFn: async (/** @type {string[]} */ tags) => {
       if (!contextoValido || !canEditTags) {
-        throw new Error('Contexto ou permissao insuficiente para atualizar tags');
+        throw new Error('Contexto ou permissão insuficiente para atualizar tags');
       }
       await updateInContext('ConversaOmnicanal', conversa.id, { tags });
     },

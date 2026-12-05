@@ -176,7 +176,7 @@ export default function ChatbotWidget({
       const conversaId = conversaAtiva?.id || conversaExistente?.id;
       
       if (!contextoValido || !canUseChatbot) {
-        throw new Error('Contexto ou permissao insuficiente para usar o chatbot.');
+        throw new Error('Contexto ou permissão insuficiente para usar o chatbot.');
       }
 
       if (!conversaId) {

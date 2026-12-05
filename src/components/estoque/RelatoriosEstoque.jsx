@@ -36,7 +36,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
         modulo: 'Estoque',
         entidade: 'RelatoriosEstoque',
         tipo_auditoria: sucesso ? 'relatorio' : 'seguranca',
-        descricao: motivo || 'Auditoria dos relatorios de estoque.',
+        descricao: motivo || 'Auditoria dos relatórios de estoque.',
         dados_novos: detalhes,
         group_id: groupId,
         grupo_id: groupId,
@@ -45,7 +45,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
         data_hora: new Date().toISOString(),
       });
     } catch (error) {
-      console.warn('Falha ao auditar relatorios de estoque:', error);
+      console.warn('Falha ao auditar relatórios de estoque:', error);
     }
   };
 
@@ -206,7 +206,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
       {(!contextoValido || !canViewRelatorios) && (
         <Card className="border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo ou empresa e confirme permissão para visualizar relatorios de estoque.
+            Selecione grupo ou empresa e confirme permissão para visualizar relatórios de estoque.
           </CardContent>
         </Card>
       )}

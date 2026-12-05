@@ -44,7 +44,7 @@ export default function SolicitarOrcamento() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[SolicitarOrcamento] Falha ao resolver contexto do cliente', error);
-        throw new Error('Contexto do cliente indisponivel para solicitar orcamento.');
+        throw new Error('Contexto do cliente indisponível para solicitar orçamento.');
       }
       return await base44.entities.Oportunidade.create({
         titulo: data.titulo,

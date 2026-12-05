@@ -124,12 +124,12 @@ export default function RelatorioProducao() {
   const handleExportarCSV = async (dados, nomeArquivo) => {
     const linhas = dados?.length || 0;
     if (!contextoValido || !podeExportarRelatorio) {
-      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Tentativa de exportar relatorio de producao sem contexto grupo/empresa ou permissao RBAC." });
+      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Tentativa de exportar relatório de produção sem contexto grupo/empresa ou permissão RBAC." });
       return;
     }
     const confirmado = window.confirm(`Exportar ${linhas} registros de ${nomeArquivo} para CSV?`);
     if (!confirmado) {
-      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Exportacao CSV do relatório de producao cancelada pelo usuario." });
+      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Exportação CSV do relatório de produção cancelada pelo usuário." });
       return;
     }
     const dadosComContexto = (dados || []).map(item => ({

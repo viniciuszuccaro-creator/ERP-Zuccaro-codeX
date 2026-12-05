@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 100 (portal/relatórios/chatbot pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Portal sessão/notificações/orçamento; exportações CSV; agendamento relatórios; chatbot permissão; IA governança/churn.
+- **Roteiro HML curto:** Portal documentos sem sessão; notificações; export relatório vendas cancelar; chatbot sem permissão; IA governança.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 99 (produção/régua/reposição pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

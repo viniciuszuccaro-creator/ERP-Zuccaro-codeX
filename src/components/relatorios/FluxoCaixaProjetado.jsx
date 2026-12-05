@@ -141,7 +141,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     if (!contextoValido || !canExportRelatorio) {
       await auditarRelatorio({
         acao: "Bloqueio",
-        descricao: "Exportacao do fluxo de caixa projetado bloqueada por falta de contexto ou permissao.",
+        descricao: "Exportação do fluxo de caixa projetado bloqueada por falta de contexto ou permissão.",
         dadosNovos: { formato, quantidade, mesesProjecao },
         sucesso: false
       });
@@ -151,7 +151,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     if (!confirmado) {
       await auditarRelatorio({
         acao: "Cancelamento",
-        descricao: "Exportacao do fluxo de caixa projetado cancelada pelo usuario.",
+        descricao: "Exportação do fluxo de caixa projetado cancelada pelo usuário.",
         dadosNovos: { formato, quantidade, mesesProjecao },
         sucesso: false
       });
@@ -163,7 +163,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
   const registrarExportacao = async ({ formato, quantidade }) => {
     await auditarRelatorio({
       acao: "Exportacao",
-      descricao: "Exportacao do fluxo de caixa projetado.",
+      descricao: "Exportação do fluxo de caixa projetado.",
       dadosNovos: { formato, quantidade, mesesProjecao, saldoAtual }
     });
   };

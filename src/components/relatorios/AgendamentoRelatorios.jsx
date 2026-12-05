@@ -55,9 +55,9 @@ export default function AgendamentoRelatorios({ empresaId }) {
           acao: 'Bloqueio',
           modulo: 'Sistema',
           entidade: 'AgendamentoRelatorios',
-          descricao: 'Bloqueio ao salvar agendamento de relatorios por contexto ou RBAC',
+          descricao: 'Bloqueio ao salvar agendamento de relatórios por contexto ou RBAC',
           usuario_id: user?.id || null,
-          usuario: user?.email || user?.full_name || 'Usuario',
+          usuario: user?.email || user?.full_name || 'Usuário',
           empresa_id: empresaSelecionadaId,
           group_id: groupId,
           grupo_id: groupId,
@@ -79,9 +79,9 @@ export default function AgendamentoRelatorios({ empresaId }) {
           acao: 'Cancelamento',
           modulo: 'Sistema',
           entidade: 'AgendamentoRelatorios',
-          descricao: 'Agendamento de relatorios cancelado pelo usuario antes de salvar',
+          descricao: 'Agendamento de relatórios cancelado pelo usuário antes de salvar',
           usuario_id: user?.id || null,
-          usuario: user?.email || user?.full_name || 'Usuario',
+          usuario: user?.email || user?.full_name || 'Usuário',
           empresa_id: empresaSelecionadaId,
           group_id: groupId,
           grupo_id: groupId,
@@ -90,7 +90,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
           dados_novos: data,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Salvamento do agendamento cancelado pelo usuario.');
+        throw new Error('Salvamento do agendamento cancelado pelo usuário.');
       }
 
       // Salvar configuracao
@@ -115,9 +115,9 @@ export default function AgendamentoRelatorios({ empresaId }) {
         acao: 'Salvar',
         modulo: 'Sistema',
         entidade: 'AgendamentoRelatorios',
-        descricao: 'Agendamento de relatorios salvo com contexto grupo/empresa',
+        descricao: 'Agendamento de relatórios salvo com contexto grupo/empresa',
         usuario_id: user?.id || null,
-        usuario: user?.email || user?.full_name || 'Usuario',
+        usuario: user?.email || user?.full_name || 'Usuário',
         empresa_id: empresaSelecionadaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -134,7 +134,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
       toast({ title: '✅ Agendamento salvo!' });
     },
     onError: (error) => {
-      toast({ title: 'Agendamento não salvo', description: error?.message || 'Verifique contexto e permissoes.', variant: 'destructive' });
+      toast({ title: 'Agendamento não salvo', description: error?.message || 'Verifique contexto e permissões.', variant: 'destructive' });
     }
   });
 

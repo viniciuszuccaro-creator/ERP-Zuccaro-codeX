@@ -33,7 +33,7 @@ export default function NotificacoesPortal() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[NotificacoesPortal] Falha ao resolver contexto do cliente', error);
-        throw new Error('Contexto do cliente indisponivel para notificacoes.');
+        throw new Error('Contexto do cliente indisponível para notificações.');
       }
       return await base44.entities.Notificacao.filter(
         { usuario_id: me.id, lida: false, empresa_id: empresaId || undefined, group_id: groupId || undefined },
@@ -69,12 +69,12 @@ export default function NotificacoesPortal() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[NotificacoesPortal] Falha ao resolver contexto para leitura', error);
-        throw new Error('Contexto do cliente indisponivel para atualizar notificacao.');
+        throw new Error('Contexto do cliente indisponível para atualizar notificação.');
       }
       await base44.entities.Notificacao.update(notifId, { lida: true, empresa_id: empresaId || undefined, group_id: groupId || undefined });
       await queryClient.invalidateQueries({ queryKey: ['notificacoes-portal', user?.id] });
     } catch (error) {
-      console.error('[NotificacoesPortal] Falha ao marcar notificacao como lida', error);
+      console.error('[NotificacoesPortal] Falha ao marcar notificação como lida', error);
     }
   };
 

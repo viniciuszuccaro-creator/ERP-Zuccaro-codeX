@@ -117,12 +117,12 @@ export default function RelatorioEstoque() {
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const quantidade = dados?.length || 0;
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de estoque sem contexto grupo/empresa ou permissao RBAC.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatório de estoque sem contexto grupo/empresa ou permissão RBAC.");
       return;
     }
     const confirmado = window.confirm(`Exportar ${quantidade} registros de ${nomeArquivo} para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Exportacao CSV do relatório de estoque cancelada pelo usuario.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Exportação CSV do relatório de estoque cancelada pelo usuário.");
       return;
     }
     const dadosComContexto = (dados || []).map(item => ({

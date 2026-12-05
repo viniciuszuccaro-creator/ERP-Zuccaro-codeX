@@ -50,7 +50,7 @@ export default function BaseConhecimento() {
   const salvarMutation = useMutation({
     mutationFn: async (/** @type {typeof form} */ dados) => {
       if (!contextoValido || !canEditBase) {
-        throw new Error('Contexto ou permissao insuficiente para salvar conhecimento');
+        throw new Error('Contexto ou permissão insuficiente para salvar conhecimento');
       }
 
       const configs = await filterInContext('ConfiguracaoCanal', { canal: 'Portal' }, 'canal', 10);

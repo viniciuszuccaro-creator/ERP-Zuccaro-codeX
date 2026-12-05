@@ -156,8 +156,8 @@ export default function RelatoriosAtendimento() {
         modulo: 'CRM',
         entidade: 'RelatoriosAtendimento',
         descricao: sucesso
-          ? 'Exportacao CSV de relatorio de atendimento'
-          : 'Bloqueio de exportacao de relatorio de atendimento por contexto ou RBAC',
+          ? 'Exportação CSV de relatório de atendimento'
+          : 'Bloqueio de exportação de relatório de atendimento por contexto ou RBAC',
         usuario_id: user?.id || null,
         usuario: user?.email || user?.full_name || 'Usuario',
         tipo_auditoria: sucesso ? 'operacional' : 'seguranca',
@@ -169,7 +169,7 @@ export default function RelatoriosAtendimento() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar relatorio de atendimento:', error);
+      console.warn('Falha ao auditar relatório de atendimento:', error);
     }
   };
 
