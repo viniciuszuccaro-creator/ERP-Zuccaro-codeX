@@ -288,7 +288,7 @@ export default function RecebimentoLegacyDialog({
                     </Select>
                   </div>
                   <div className="col-span-1 flex items-center">
-                    <ButtonButton
+                    <Button
                       type="button"
                       size="icon"
                       variant="ghost"
@@ -297,7 +297,8 @@ export default function RecebimentoLegacyDialog({
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.removerItem"
                       data-context-required="group-or-company"
-                     aria-label="Remover item do recebimento">
+                      aria-label="Remover item do recebimento"
+                    >
                       ×
                     </Button>
                   </div>

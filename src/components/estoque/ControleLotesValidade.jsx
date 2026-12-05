@@ -166,7 +166,7 @@ export default function ControleLotesValidade({ empresaId }) {
                 data-context-required="group-or-company"
               />
             </div>
-            <selectselect
+            <select
               value={filtroAlerta}
               onChange={(e) => setFiltroAlerta(e.target.value)}
               className="px-4 py-2 border rounded"

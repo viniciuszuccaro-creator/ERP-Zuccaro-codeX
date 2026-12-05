@@ -128,6 +128,7 @@ export default function TagsCategorizacao({ conversa }) {
                   data-permission="CRM.Atendimento.editar"
                   data-context-required="group-or-company"
                   data-sensitive="true"
+                  aria-label="Remover tag"
                 >
                   <X className="w-3 h-3" />
                 </button>

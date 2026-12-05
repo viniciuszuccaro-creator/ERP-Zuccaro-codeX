@@ -134,8 +134,9 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
                     data-permission="Cadastros.ChatbotIntent.editar"
                     data-action="remover-frase-treinamento"
                     data-sensitive
+                    aria-label="Remover frase"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3" aria-hidden />
                   </button>
                 </Badge>
               ))}

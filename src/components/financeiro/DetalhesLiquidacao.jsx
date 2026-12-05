@@ -113,7 +113,7 @@ export default function DetalhesLiquidacao({ item, onClose }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Bandeira do Cartão</Label>
-                <selectselect
+                <select
                   value={dados.bandeira_cartao}
                   onChange={(e) => setDados({ ...dados, bandeira_cartao: e.target.value })}
                   className="w-full px-3 py-2 border rounded"

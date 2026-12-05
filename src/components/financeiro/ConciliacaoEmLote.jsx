@@ -144,7 +144,7 @@ export default function ConciliacaoEmLote() {
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <Filter className="w-5 h-5 text-slate-600" />
-            <selectselect
+            <select
               value={criterio}
               onChange={(e) => { setCriterio(e.target.value); setFiltro(''); }}
               className="px-3 py-2 border rounded"

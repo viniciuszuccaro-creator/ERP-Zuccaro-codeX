@@ -70,7 +70,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-50 flex items-center justify-center p-6">
         <div className="text-center">
           <Truck className="w-16 h-16 animate-bounce mx-auto mb-4 text-blue-600" />
-          <p className="text-slate-600">Buscando informacoes...</p>
+          <p className="text-slate-600" role="status" aria-live="polite" aria-busy="true">Buscando informacoes...</p>
         </div>
       </div>
     );

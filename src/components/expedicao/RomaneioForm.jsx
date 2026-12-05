@@ -399,7 +399,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Motorista *</Label>
-                  <selectselect
+                  <select
                     value={formData.motorista_id}
                     onChange={(e) => {
                       const selected = motoristas.find((m) => String(m.id) === String(e.target.value));

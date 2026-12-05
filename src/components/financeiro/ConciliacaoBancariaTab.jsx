@@ -87,7 +87,7 @@ export default function ConciliacaoBancariaTab() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <Label>Conta Bancária</Label>
-              <selectselect
+              <select
                 className="w-full px-3 py-2 border rounded-lg"
                 value={contaSelecionadaId}
                 onChange={(e) => setContaSelecionadaId(e.target.value)}

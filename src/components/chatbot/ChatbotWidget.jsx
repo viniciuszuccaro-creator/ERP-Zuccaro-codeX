@@ -424,6 +424,7 @@ export default function ChatbotWidget({
         className="fixed bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all z-50 flex items-center gap-2"
         data-permission="CRM.Atendimento.visualizar"
         data-context-required="group_id|empresa_id"
+        aria-label="Abrir chat"
       >
         <MessageCircle className="w-6 h-6" />
         <div className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></div>
@@ -481,6 +482,7 @@ export default function ChatbotWidget({
             <button
               onClick={() => setAberto(false)}
               className="hover:bg-white/20 rounded p-1"
+              aria-label="Fechar"
             >
               <X className="w-5 h-5" />
             </button>
@@ -599,7 +601,7 @@ export default function ChatbotWidget({
             <div className="bg-white border rounded-lg p-3 shadow-sm">
               <div className="flex items-center gap-2">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                <span className="text-sm text-slate-600">Processando...</span>
+                <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Processando...</span>
               </div>
             </div>
           </div>
@@ -618,6 +620,7 @@ export default function ChatbotWidget({
             <button
               onClick={() => setArquivoAnexo(null)}
               className="text-red-600 hover:text-red-700"
+              aria-label="Remover anexo"
             >
               <X className="w-4 h-4" />
             </button>
@@ -643,7 +646,8 @@ export default function ChatbotWidget({
             data-action="anexar-arquivo-chatbot"
             data-permission="CRM.Atendimento.visualizar"
             data-context-required="group_id|empresa_id"
-           aria-label="Anexar">
+            aria-label="Anexar arquivo"
+          >
             <Paperclip className="w-4 h-4"  aria-hidden />
           </Button>
 

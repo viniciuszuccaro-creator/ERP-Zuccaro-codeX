@@ -482,7 +482,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                     {processandoRetorno && (
                       <div className="mt-4">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
-                        <p className="text-sm text-slate-600 mt-2">Processando arquivo...</p>
+                        <p className="text-sm text-slate-600 mt-2" role="status" aria-live="polite" aria-busy="true">Processando arquivo...</p>
                       </div>
                     )}
                   </div>

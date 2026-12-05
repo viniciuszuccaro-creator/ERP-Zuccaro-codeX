@@ -84,7 +84,7 @@ export default function IADetectorAnomalias() {
                 <Badge className="bg-orange-600 text-white mt-1">Sugestão — sem baixa automática</Badge>
               </div>
             </div>
-            <selectselect
+            <select
               value={periodo}
               onChange={(e) => setPeriodo(Number(e.target.value))}
               className="px-3 py-2 border rounded"

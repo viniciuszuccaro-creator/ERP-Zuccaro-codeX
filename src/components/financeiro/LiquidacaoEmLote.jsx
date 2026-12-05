@@ -153,7 +153,7 @@ export default function LiquidacaoEmLote({ onClose }) {
                 A Pagar
               </Button>
             </div>
-            <selectselect
+            <select
               value={filtros.forma}
               onChange={(e) => setFiltros({ ...filtros, forma: e.target.value })}
               className="px-3 py-1 border rounded"

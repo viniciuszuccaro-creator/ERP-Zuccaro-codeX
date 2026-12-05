@@ -183,7 +183,7 @@ export default function BaseConhecimento() {
               />
             </div>
             <div>
-              <selectselect
+              <select
                 value={form.categoria}
                 onChange={(e) => setForm({ ...form, categoria: e.target.value })}
                 className="w-full px-3 py-2 border rounded-md"

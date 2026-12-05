@@ -429,7 +429,7 @@ export default function ERPDataTable({
             Página {page} de {totalPages}{totalItems ? ` • ${totalItems} registros` : ''}
           </div>
           <div className="flex items-center gap-2">
-            <selectselect
+            <select
               className="h-8 border rounded-sm px-2"
               value={pageSize}
               onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}

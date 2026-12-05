@@ -135,7 +135,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="text-xs">Tipo</label>
-            <selectselect value={tipo} onChange={(e)=>setTipo(e.target.value)} className="w-full border rounded px-2 py-1 text-sm" disabled={!contextoValido || !canCreateOccurrence} aria-label="Tipo da ocorrência logística">
+            <select value={tipo} onChange={(e)=>setTipo(e.target.value)} className="w-full border rounded px-2 py-1 text-sm" disabled={!contextoValido || !canCreateOccurrence} aria-label="Tipo da ocorrência logística">
               {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 59 (selectselect/ButtonButton + a11y)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** 23 `<selectselect`→`<select`; 3 `ButtonButton`→`Button`; toast/chat/estrelas/WindowModal a11y; busy Processando/Buscando.
+- **Roteiro HML curto:** Painel logístico ocorrência (select Tipo); Recebimento remover item; Toast fechar; Avaliação fornecedor estrelas; Chatbot FAB.
+- **Próximo:** HML; Switch labels; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 58 (loading status/busy)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -237,7 +237,7 @@ export default function RelatoriosAtendimento() {
           </div>
 
           <div className="flex gap-2">
-            <selectselect
+            <select
               value={periodo}
               onChange={(e) => setPeriodo(e.target.value)}
               className="px-3 py-2 border rounded-md text-sm bg-white"

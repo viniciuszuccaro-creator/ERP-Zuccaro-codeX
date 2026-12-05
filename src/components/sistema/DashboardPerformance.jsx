@@ -185,7 +185,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-3">
-        <selectselect
+        <select
           value={periodo}
           onChange={(e) => setPeriodo(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm"
@@ -197,7 +197,7 @@ export default function DashboardPerformance({ empresaId, grupoId }) {
           <option value="30d">Últimos 30 dias</option>
         </select>
 
-        <selectselect
+        <select
           value={moduloFiltro}
           onChange={(e) => setModuloFiltro(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm"

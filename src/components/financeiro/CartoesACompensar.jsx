@@ -215,7 +215,7 @@ export default function CartoesACompensar() {
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <CardTitle>Cartoes a Compensar</CardTitle>
-            <selectselect
+            <select
               value={filtroStatus}
               onChange={(e) => setFiltroStatus(e.target.value)}
               className="px-3 py-2 border rounded-lg"

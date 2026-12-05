@@ -212,7 +212,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
           <p className="text-sm text-slate-600">Análise de lucratividade por cliente</p> {/* Modified subtitle */}
         </div>
         <div className="flex gap-3">
-          <selectselect
+          <select
             value={periodo}
             onChange={(e) => setPeriodo(parseInt(e.target.value))}
             className="border rounded-lg px-3 py-2"

@@ -290,7 +290,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <Label>Tipo de Logistica *</Label>
-              <selectselect
+              <select
                 value={formData?.tipo_frete || "CIF"}
                 onChange={(e) => {
                   setFormData(prev => ({ ...prev, tipo_frete: e.target.value, ...(e.target.value === "Retirada" ? { valor_frete: 0 } : {}) }));

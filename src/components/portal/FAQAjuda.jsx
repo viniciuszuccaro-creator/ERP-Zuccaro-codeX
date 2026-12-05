@@ -163,6 +163,7 @@ export default function FAQAjuda() {
                     <button
                       onClick={() => toggleExpand(catIdx, faqIdx)}
                       className="w-full p-4 flex items-center justify-between hover:bg-slate-50 transition-colors text-left"
+                      aria-expanded={isExpanded}
                     >
                       <span className="font-medium text-slate-900">{faq.pergunta}</span>
                       {isExpanded ? (

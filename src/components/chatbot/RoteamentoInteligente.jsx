@@ -169,7 +169,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
         <CardContent className="space-y-4">
           <div>
             <Label>Tipo de Roteamento</Label>
-            <selectselect
+            <select
               value={regras.tipo_roteamento}
               onChange={(e) => setRegras({ ...regras, tipo_roteamento: e.target.value })}
               className="w-full mt-2 px-3 py-2 border rounded-md"

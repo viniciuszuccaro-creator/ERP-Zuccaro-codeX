@@ -380,6 +380,7 @@ export default function VisualizadorUniversalEntidade({
                           data-permission={`Cadastros.${ENTITY}.editar`}
                           data-sensitive="true"
                           className="h-7 w-7 flex items-center justify-center rounded-sm text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                          aria-label="Editar"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
@@ -391,6 +392,7 @@ export default function VisualizadorUniversalEntidade({
                         data-permission={`Cadastros.${ENTITY}.excluir`}
                         data-sensitive="true"
                         className="h-7 w-7 flex items-center justify-center rounded-sm text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        aria-label="Excluir"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

@@ -553,6 +553,7 @@ export default function ChatbotWidgetAvancado({
                 }
               }}
               className="hover:bg-white/20 rounded-lg p-2 transition-colors"
+              aria-label="Fechar"
             >
               <X className="w-5 h-5" />
             </button>
@@ -748,7 +749,7 @@ export default function ChatbotWidgetAvancado({
                 <div className="bg-white border-2 border-slate-200 rounded-2xl p-3 shadow-lg">
                   <div className="flex items-center gap-2">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                    <span className="text-sm text-slate-600">Processando com IA...</span>
+                    <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Processando com IA...</span>
                   </div>
                 </div>
               </motion.div>
@@ -771,6 +772,7 @@ export default function ChatbotWidgetAvancado({
                 <button
                   onClick={() => setArquivoAnexo(null)}
                   className="text-red-600 hover:text-red-700 p-1 hover:bg-red-100 rounded transition-colors"
+                  aria-label="Remover anexo"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -797,7 +799,8 @@ export default function ChatbotWidgetAvancado({
                 data-action="anexar-arquivo-chatbot"
                 data-permission="CRM.Atendimento.visualizar"
                 data-context-required="group_id|empresa_id"
-               aria-label="Anexar arquivo">
+                aria-label="Anexar arquivo"
+              >
                 <Paperclip className="w-5 h-5"  aria-hidden />
               </Button>
 

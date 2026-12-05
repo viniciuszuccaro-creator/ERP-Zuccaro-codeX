@@ -147,7 +147,7 @@ export default function ConflitosRevisaoPanel() {
             </div>
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Direcao</label>
-              <selectselect className="w-full border rounded-md h-9 px-2 text-sm" value={source} onChange={(e) => setSource(e.target.value)} data-action="Conflitos.direcao" aria-label="Direção do conflito de revisão">
+              <select className="w-full border rounded-md h-9 px-2 text-sm" value={source} onChange={(e) => setSource(e.target.value)} data-action="Conflitos.direcao" aria-label="Direção do conflito de revisão">
                 <option value="up">Empresa -&gt; Grupo (up)</option>
                 <option value="down">Grupo -&gt; Empresa (down)</option>
               </select>

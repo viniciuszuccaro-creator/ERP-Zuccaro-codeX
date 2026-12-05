@@ -182,7 +182,7 @@ export default function DashboardInadimplencia({ empresaId }) {
           <p className="text-sm text-slate-600">Score de risco e análise de inadimplência</p> {/* Updated text */}
         </div>
         <div className="flex gap-3">
-          <selectselect
+          <select
             value={filtroRisco}
             onChange={(e) => setFiltroRisco(e.target.value)}
             className="border rounded-lg px-3 py-2"

@@ -183,7 +183,7 @@ export default function AppLayoutShell({
                 <AcoesRapidasGlobal />
                 <NotificationCenter />
                 <Link to={createPageUrl('ConfiguracoesUsuario')}>
-                  <button type="button" className="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Configurações do usuário">
+                  <button type="button" className="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Configurações do usuário" aria-label="Configurações do usuário">
                     <Settings className="w-5 h-5 text-slate-600" />
                   </button>
                 </Link>
