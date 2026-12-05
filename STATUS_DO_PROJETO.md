@@ -1,6 +1,6 @@
 ## Caixa Central — tiles sensíveis fail-closed (05/12/2026)
 
-- Nuvem: [PR em curso](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pulls) `cursor/caixa-tiles-fail-closed-3cfd`. Tiles sensíveis (Liquidar, Lote, Ordens, Cartões, Conciliação) só montam com `canOpenSensitive`; perfil em carga bloqueia visão. 14/14 focados. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #652](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/652) `cursor/caixa-tiles-fail-closed-3cfd`. Tiles sensíveis (Liquidar, Lote, Ordens, Cartões, Conciliação) só montam com `canOpenSensitive`; perfil em carga bloqueia visão. 14/14 focados. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 

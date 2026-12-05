@@ -1,6 +1,6 @@
 ## Caixa Central — tiles sensíveis fail-closed (05/12/2026)
 
-- Nuvem, branch `cursor/caixa-tiles-fail-closed-3cfd`: `CaixaCentralLiquidacao` esconde tiles sensíveis sem permissão de baixa; `permissionsLoading` fail-closed. Testes focados 14/14. Sem Shell/V24/server/Clientes. Roteiro HML: perfil só visualizar → sem Liquidar/Lote; perfil com receber/pagar → tiles sensíveis visíveis.
+- Nuvem, [PR #652](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/652): `CaixaCentralLiquidacao` esconde tiles sensíveis sem permissão de baixa; `permissionsLoading` fail-closed. Testes focados 14/14. Sem Shell/V24/server/Clientes. Roteiro HML: perfil só visualizar → sem Liquidar/Lote; perfil com receber/pagar → tiles sensíveis visíveis.
 
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
