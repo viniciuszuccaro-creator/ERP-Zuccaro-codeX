@@ -389,7 +389,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleRemoveItem(index)}
+                      onClick={() = aria-label="Excluir"> handleRemoveItem(index)}
                       className="text-red-600"
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.removerItem"

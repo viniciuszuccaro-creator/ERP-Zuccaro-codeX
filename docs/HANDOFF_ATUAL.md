@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 83 (aria-label Button size=icon)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Nomes acessíveis em botões só-ícone (Excluir/Editar/Adicionar/Anexar/Aprovar etc.).
+- **Roteiro HML curto:** Orçamentos ações de linha; Entregas ícones; Templates chatbot; Contas a pagar aprovar; Hub anexar.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 82 (toasts/attrs pt-BR restantes)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

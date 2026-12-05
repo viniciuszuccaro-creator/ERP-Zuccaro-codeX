@@ -410,7 +410,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={async () => { await auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
+                    onClick={async () = aria-label="Visualizar"> { await auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
                     className="h-7 w-7"
                     data-permission="Expedicao.Entrega.visualizar" data-context-required="true"
                     data-action="Entrega.visualizar"
@@ -422,7 +422,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={async () => { await auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
+                      onClick={async () = aria-label="Editar"> { await auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
                       className="h-7 w-7"
                       data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive="true"
                       data-action="Entrega.editar"
@@ -434,7 +434,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={async () => {
+                      onClick={async () = aria-label="Pacote"> {
                         await auditListagem({ acao: 'Entrega.separacao.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } });
                         const pedidoRelacionado = (pedidos || []).find((p) => p.id === e.pedido_id) || null;
                         openWindow(
@@ -458,7 +458,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => abrirLogisticaReversa(e)}
+                      onClick={() = aria-label="Reverter"> abrirLogisticaReversa(e)}
                       className="h-7 w-7 text-orange-700"
                       data-permission="Expedicao.LogisticaReversa.editar"
                       data-context-required="true"
@@ -547,7 +547,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => openWindow(DetalhesEntregaView, { entrega, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
+                          onClick={() = aria-label="Visualizar"> openWindow(DetalhesEntregaView, { entrega, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
                           className="h-7 w-7"
                           data-action="Entrega.visualizar"
                           data-permission="Expedicao.Entrega.visualizar"
@@ -560,7 +560,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => openWindow(FormularioEntrega, { formData: entrega, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
+                            onClick={() = aria-label="Editar"> openWindow(FormularioEntrega, { formData: entrega, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
                             className="h-7 w-7"
                             data-action="Entrega.editar"
                             data-permission="Expedicao.Entrega.editar"
@@ -573,7 +573,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => abrirLogisticaReversa(entrega)}
+                            onClick={() = aria-label="Reverter"> abrirLogisticaReversa(entrega)}
                             className="h-7 w-7 text-orange-700"
                             data-action="Entrega.logisticaReversa.abrir"
                             data-permission="Expedicao.LogisticaReversa.editar"

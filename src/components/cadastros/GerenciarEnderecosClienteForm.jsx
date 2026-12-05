@@ -394,7 +394,7 @@ export default function GerenciarEnderecosClienteForm({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleEditarEndereco(idx)}
+                    onClick={() = aria-label="Editar"> handleEditarEndereco(idx)}
                     disabled={bloqueado || !podeEditar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.editar"
                     data-action="Cadastros.Cliente.endereco.editar"
@@ -404,7 +404,7 @@ export default function GerenciarEnderecosClienteForm({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleExcluirEndereco(idx)}
+                    onClick={() = aria-label="Excluir"> handleExcluirEndereco(idx)}
                     disabled={bloqueado || !podeInativar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.inativar"
                     data-action="Cadastros.Cliente.endereco.excluir"

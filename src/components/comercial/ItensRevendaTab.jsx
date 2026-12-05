@@ -400,7 +400,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => removerItem(index)}
+                        onClick={() = aria-label="Excluir"> removerItem(index)}
                         className="text-red-600 hover:text-red-700"
                        aria-label="Excluir">
                         <Trash2 className="w-4 h-4"  aria-hidden />

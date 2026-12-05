@@ -249,9 +249,9 @@ export default function ProdutoRelationsDamSection({
       {variants.map((row) => <div key={row.id} className="flex items-center gap-2 border-b py-1 text-sm">
         <span className="flex-1 truncate">{row.sku} {row.nome ? `· ${row.nome}` : ''}</span>
         {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar variante" disabled={busy}
-          onClick={() => { setVariantEditing(row.id); setVariantDraft({ sku: row.sku, nome: row.nome || '' }); }} aria-label="Editar variante"><Save className="h-4 w-4"  aria-hidden /></Button>
+          onClick={() = aria-label="Editar variante"> { setVariantEditing(row.id); setVariantDraft({ sku: row.sku, nome: row.nome || '' }); }} aria-label="Editar variante"><Save className="h-4 w-4"  aria-hidden /></Button>
           <Button type="button" variant="ghost" size="icon" title="Inativar variante" disabled={busy}
-            onClick={() => run(() => api.variantes.deactivate(produtoId, row.id), 'Variante inativada')} aria-label="Inativar variante"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
+            onClick={() = aria-label="Inativar variante"> run(() => api.variantes.deactivate(produtoId, row.id), 'Variante inativada')} aria-label="Inativar variante"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
       </div>)}
       {canEdit && <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <Input aria-label="SKU da variante" value={variantDraft.sku} onChange={(e) => setVariantDraft((v) => ({ ...v, sku: e.target.value }))} />
@@ -265,9 +265,9 @@ export default function ProdutoRelationsDamSection({
       {equivalents.map((row) => <div key={row.id} className="flex items-center gap-2 border-b py-1 text-sm">
         <span className="flex-1 truncate">{row.produto_equivalente_id} · {row.tipo}</span>
         {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar relação" disabled={busy}
-          onClick={() => { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }} aria-label="Editar relação"><Save className="h-4 w-4"  aria-hidden /></Button>
+          onClick={() = aria-label="Editar relação"> { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }} aria-label="Editar relação"><Save className="h-4 w-4"  aria-hidden /></Button>
           <Button type="button" variant="ghost" size="icon" title="Inativar relação" disabled={busy}
-            onClick={() => run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')} aria-label="Inativar relação"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
+            onClick={() = aria-label="Inativar relação"> run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')} aria-label="Inativar relação"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
       </div>)}
       {canEdit && <div className="space-y-2">
         {!equivalentEditing && <><Input aria-label="Buscar produto equivalente" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -292,7 +292,7 @@ export default function ProdutoRelationsDamSection({
         <Input ref={fileInput} id="produto-dam-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4"
           onChange={upload} disabled={busy} data-permission="Cadastros.Produto.editar" />
         {progress != null && <div className="flex items-center gap-2 text-sm"><Upload className="h-4 w-4" />{progress}%
-          <Button type="button" variant="ghost" size="icon" title="Cancelar envio" onClick={() => cancelUpload.current?.()} aria-label="Cancelar envio"><X className="h-4 w-4" /></Button></div>}</>}
+          <Button type="button" variant="ghost" size="icon" title="Cancelar envio" onClick={() = aria-label="Cancelar envio"> cancelUpload.current?.()} aria-label="Cancelar envio"><X className="h-4 w-4" /></Button></div>}</>}
     </section>
   </div>;
 }

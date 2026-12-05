@@ -505,7 +505,7 @@ Retorne APENAS posições claramente identificadas.`,
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={(e) => {
+                            onClick={(e) = aria-label="Excluir"> {
                               e.stopPropagation();
                               removerPosicao(index);
                             }}

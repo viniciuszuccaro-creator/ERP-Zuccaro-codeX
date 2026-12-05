@@ -427,7 +427,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => handleEditItem(item)}
+                              onClick={() = aria-label="Editar"> handleEditItem(item)}
                               title="Editar"
                              aria-label="Editar">
                               <Edit className="w-4 h-4"  aria-hidden />
@@ -435,7 +435,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => handleDeleteItem(item)}
+                              onClick={() = aria-label="Excluir"> handleDeleteItem(item)}
                               title="Remover"
                              aria-label="Remover">
                               <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />

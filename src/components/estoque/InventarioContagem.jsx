@@ -145,7 +145,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
                     size="icon"
                     variant="ghost"
                     disabled={disabled}
-                    onClick={() => remover(idx)}
+                    onClick={() = aria-label="Excluir"> remover(idx)}
                     aria-label="Remover item da contagem"
                     data-action="Estoque.Inventario.Contagem.remover"
                     data-permission="Estoque.Inventario.editar"

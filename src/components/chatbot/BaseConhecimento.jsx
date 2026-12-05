@@ -144,7 +144,7 @@ export default function BaseConhecimento() {
                   <Badge className="mt-2 text-xs">{item.categoria}</Badge>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8" disabled={!contextoValido || !canEditBase} data-action="BaseConhecimento.editar" data-permission="CRM.Atendimento.editar" data-context-required="group-or-company" onClick={() => {
+                  <Button variant="ghost" size="icon" className="h-8 w-8" disabled={!contextoValido || !canEditBase} data-action="BaseConhecimento.editar" data-permission="CRM.Atendimento.editar" data-context-required="group-or-company" onClick={() = aria-label="Editar"> {
                     setEditando(item);
                     setForm(item);
                     setDialogAberto(true);

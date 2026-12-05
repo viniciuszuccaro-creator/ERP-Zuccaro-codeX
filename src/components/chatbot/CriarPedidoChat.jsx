@@ -297,7 +297,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                     size="icon"
                     variant="outline"
                     className="h-7 w-7"
-                    onClick={() => atualizarQuantidade(item.id, -1)}
+                    onClick={() = aria-label="Diminuir"> atualizarQuantidade(item.id, -1)}
                     disabled={bloqueado}
                     data-action="reduzir-quantidade-pedido-chat"
                     data-permission="Comercial.Pedidos.criar"
@@ -309,7 +309,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                     size="icon"
                     variant="outline"
                     className="h-7 w-7"
-                    onClick={() => atualizarQuantidade(item.id, 1)}
+                    onClick={() = aria-label="Adicionar"> atualizarQuantidade(item.id, 1)}
                     disabled={bloqueado}
                     data-action="aumentar-quantidade-pedido-chat"
                     data-permission="Comercial.Pedidos.criar"
@@ -326,7 +326,7 @@ export default function CriarPedidoChat({ conversa, clienteId, onPedidoCriado })
                   size="icon"
                   variant="ghost"
                   className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
-                  onClick={() => removerDoCarrinho(item.id)}
+                  onClick={() = aria-label="Excluir"> removerDoCarrinho(item.id)}
                   disabled={bloqueado}
                   data-action="remover-produto-pedido-chat"
                   data-permission="Comercial.Pedidos.criar"

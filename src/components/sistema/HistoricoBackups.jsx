@@ -352,7 +352,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => {
+                        onClick={() = aria-label="Visualizar"> {
                           setBackupSelecionado(backup);
                           setDetalhesOpen(true);
                         }}
@@ -366,7 +366,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => {
+                            onClick={() = aria-label="Atualizar"> {
                               if (confirm('Confirma restauração deste backup? Esta ação não pode ser desfeita.')) {
                                 restaurarMutation.mutate(backup);
                               }
@@ -381,7 +381,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => {
+                            onClick={() = aria-label="Excluir"> {
                               if (confirm('Confirma exclusão deste backup?')) {
                                 excluirMutation.mutate(backup.id);
                               }

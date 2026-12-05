@@ -371,7 +371,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          onClick={() => handleCopiar(template.conteudo)}
+                          onClick={() = aria-label="Copiar"> handleCopiar(template.conteudo)}
                           data-action="TemplatesMensagens.copiar"
                           data-permission="CRM.Atendimento.visualizar"
                           data-context-required="group-or-company"
@@ -382,7 +382,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          onClick={() => handleEditar(template)}
+                          onClick={() = aria-label="Editar"> handleEditar(template)}
                           disabled={!contextoValido || !canEditTemplates}
                           data-action="TemplatesMensagens.editar"
                           data-permission="CRM.Atendimento.editar"
@@ -399,7 +399,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           data-permission="CRM.Atendimento.editar"
                           data-context-required="group-or-company"
                           data-sensitive="true"
-                          onClick={() => {
+                          onClick={() = aria-label="Excluir"> {
                             if (confirm('Excluir template?')) {
                               excluirTemplateMutation.mutate(template);
                             }

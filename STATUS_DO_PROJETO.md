@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 83 PR #601: aria-label em Button size=icon
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX/a11y:** `aria-label` em ~92 botões `size="icon"` (comercial, expedição, chatbot, cadastros, financeiro, hub); reutiliza `title` quando já existia.
+- **Provas:** `tests/icon-button-aria-r83.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; ~5 icon buttons restantes sem mapeamento; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 82 PR #601: toasts/attrs pt-BR restantes
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

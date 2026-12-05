@@ -350,7 +350,7 @@ export default function PontoTab({ pontos, colaboradores }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => aprovarMutation.mutate({ id: ponto.id })}
+                          onClick={() = aria-label="Confirmar"> aprovarMutation.mutate({ id: ponto.id })}
                           className="text-green-600 hover:text-green-700 hover:bg-green-50"
                           aria-label="Aprovar ponto"
                         >

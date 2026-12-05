@@ -62,7 +62,7 @@ export default function IconeAcessoCliente({ cliente, variant = "default" }) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => openWindow(
+        onClick={() = aria-label="Visualizar"> openWindow(
           PainelDinamicoCliente,
           { cliente, windowMode: true },
           { title: `Cliente: ${cliente.nome || cliente.razao_social}`, width: 1200, height: 700 }

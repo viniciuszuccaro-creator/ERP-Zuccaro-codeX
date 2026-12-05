@@ -76,7 +76,7 @@ export default function WizardEtapa2Itens({ dados, onChange }) {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-red-600"
-                        onClick={() => removerItemRevenda(idx)}
+                        onClick={() = aria-label="Excluir"> removerItemRevenda(idx)}
                        aria-label="Excluir">
                         <Trash2 className="w-4 h-4"  aria-hidden />
                       </Button>
@@ -116,7 +116,7 @@ export default function WizardEtapa2Itens({ dados, onChange }) {
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-red-600"
-                        onClick={() => removerItemProducao(idx)}
+                        onClick={() = aria-label="Excluir"> removerItemProducao(idx)}
                        aria-label="Excluir">
                         <Trash2 className="w-4 h-4"  aria-hidden />
                       </Button>

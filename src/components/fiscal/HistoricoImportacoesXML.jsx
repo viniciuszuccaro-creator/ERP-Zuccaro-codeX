@@ -118,7 +118,7 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => {
+                        onClick={() = aria-label="Visualizar"> {
                           setImportacaoSelecionada(imp);
                           setDetalhesOpen(true);
                         }}
@@ -130,7 +130,7 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => window.open(imp.arquivo_xml_url, '_blank')}
+                          onClick={() = aria-label="Baixar"> window.open(imp.arquivo_xml_url, '_blank')}
                           title="Baixar XML"
                          aria-label="Baixar XML">
                           <Download className="w-4 h-4"  aria-hidden />

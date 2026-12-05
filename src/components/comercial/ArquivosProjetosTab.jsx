@@ -95,7 +95,7 @@ export default function ArquivosProjetosTab({ formData, setFormData }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => window.open(anexo.url, '_blank')}
+                      onClick={() = aria-label="Visualizar"> window.open(anexo.url, '_blank')}
                      aria-label="Visualizar">
                       <Eye className="w-4 h-4"  aria-hidden />
                     </Button>

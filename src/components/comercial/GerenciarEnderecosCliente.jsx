@@ -198,14 +198,14 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleEditarEndereco(idx)}
+                      onClick={() = aria-label="Editar"> handleEditarEndereco(idx)}
                      aria-label="Editar">
                       <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleExcluirEndereco(idx)}
+                      onClick={() = aria-label="Excluir"> handleExcluirEndereco(idx)}
                      aria-label="Excluir">
                       <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                     </Button>

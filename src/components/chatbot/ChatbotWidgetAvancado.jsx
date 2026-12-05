@@ -793,7 +793,7 @@ export default function ChatbotWidgetAvancado({
                 type="button"
                 variant="outline"
                 size="icon"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() = aria-label="Anexar"> fileInputRef.current?.click()}
                 disabled={processando || !contextoValido || !canUseChatbot}
                 className="flex-shrink-0 hover:bg-blue-50 hover:border-blue-300 transition-colors"
                 title="Anexar arquivo"

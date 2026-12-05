@@ -279,7 +279,7 @@ export default function GerenciarContatosClienteForm({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleEditarContato(idx)}
+                    onClick={() = aria-label="Editar"> handleEditarContato(idx)}
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.editar"
@@ -289,7 +289,7 @@ export default function GerenciarContatosClienteForm({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleExcluirContato(idx)}
+                    onClick={() = aria-label="Excluir"> handleExcluirContato(idx)}
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.excluir"

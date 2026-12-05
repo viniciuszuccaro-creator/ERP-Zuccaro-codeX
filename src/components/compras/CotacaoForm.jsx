@@ -284,7 +284,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => removerItem(idx)}
+                      onClick={() = aria-label="Excluir"> removerItem(idx)}
                       disabled={!contextoValido || !canCreateCotacao}
                       data-permission="Compras.Cotacao.criar"
                       data-action="Compras.CotacaoForm.removerItem"

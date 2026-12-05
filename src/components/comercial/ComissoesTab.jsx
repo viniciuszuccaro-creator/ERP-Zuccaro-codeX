@@ -478,7 +478,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => imprimirComissaoSeguro(comissao)}
+                        onClick={() = aria-label="Imprimir"> imprimirComissaoSeguro(comissao)}
                         disabled={!contextoValido || !canPrintComissao}
                         data-action="Comercial.Comissao.imprimir"
                         data-permission="Comercial.Comissao.imprimir"
@@ -491,7 +491,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => visualizarComissaoSeguro(comissao)}
+                        onClick={() = aria-label="Documento"> visualizarComissaoSeguro(comissao)}
                         disabled={!contextoValido || !canViewComissao}
                         data-action="Comercial.Comissao.visualizar"
                         data-permission="Comercial.Comissao.visualizar"
@@ -505,7 +505,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleAprovar(comissao)}
+                            onClick={() = aria-label="Confirmar"> handleAprovar(comissao)}
                             disabled={!contextoValido || !canApproveComissao || aprovarComissaoMutation.isPending}
                             title="Aprovar"
                             className="text-green-600 hover:text-green-700"
@@ -519,7 +519,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => handleRecusar(comissao)}
+                            onClick={() = aria-label="Fechar"> handleRecusar(comissao)}
                             disabled={!contextoValido || !canRejectComissao || recusarComissaoMutation.isPending}
                             title="Recusar"
                             className="text-red-600 hover:text-red-700"
@@ -536,7 +536,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handlePagar(comissao)}
+                          onClick={() = aria-label="Registrar valor"> handlePagar(comissao)}
                           disabled={!contextoValido || !canPayComissao || pagarComissaoMutation.isPending}
                           title="Gerar Pagamento"
                           className="text-blue-600 hover:text-blue-700"
