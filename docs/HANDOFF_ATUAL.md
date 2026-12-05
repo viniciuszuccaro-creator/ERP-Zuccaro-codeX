@@ -36,6 +36,8 @@
 
 ## Comercial 360 — jornada sintética até quitação (05/12/2026)
 
+- Nuvem, integração `a8a3f7e1`: 4/4 na suíte de composição, incluindo PostgreSQL 16 descartável com papel restrito. Confirmados entrega parcial, baixa parcial e final, saldo zero na releitura HTTP, repetição sem duplicata e rollback após falha de auditoria simulada. Ensaio sintético; os recibos autenticados de CPA e 3Z seguem com o HD Externo.
+
 - Nuvem, checkout `acb0e13b`: caso focado de [composição persistida](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/acb0e13b/server/tests/comercial-expedicao-composicao.test.ts) passou 1/1 em PostgreSQL 16 descartável, loopback e papel restrito. Cliente, orçamento, pedido, expedição com entrega parcial, faturamento de teste e baixa parcial/final. Faturamento reexecutado sem duplicidade, falha de auditoria reverteu a operação e o outro contexto de Empresa foi recusado. Reenvio da baixa retornou replay e a releitura HTTP mostrou saldo `0.00` por parcela. O contêiner foi encerrado.
 - HD Externo: os testes com login da conversão 3Z e da entrega parcial nos pacotes exatos seguem pendentes dos recibos no D:. A prova trata dados sintéticos e backend local. Nenhuma emissão, cobrança ou publicação em HML.
 
