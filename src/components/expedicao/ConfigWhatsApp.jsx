@@ -300,7 +300,7 @@ export default function ConfigWhatsApp() {
                 Preview da Mensagem
               </CardTitle>
               <Select value={tipoPreview} onValueChange={setTipoPreview}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-48" aria-label="Seleção — Config Whats App">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

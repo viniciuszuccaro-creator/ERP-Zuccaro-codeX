@@ -235,8 +235,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
               <SelectTrigger
                 data-action="Estoque.Inventario.status"
                 data-permission="Estoque.Inventario.editar"
-                data-context-required="group-or-company"
-              ><SelectValue /></SelectTrigger>
+                data-context-required="group-or-company" aria-label="Status do inventário"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Aberto">Aberto</SelectItem>
                 <SelectItem value="Em Contagem">Em Contagem</SelectItem>

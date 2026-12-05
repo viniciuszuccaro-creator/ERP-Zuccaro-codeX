@@ -272,11 +272,11 @@ export default function ProdutoRelationsDamSection({
       {canEdit && <div className="space-y-2">
         {!equivalentEditing && <><Input aria-label="Buscar produto equivalente" value={search} onChange={(e) => setSearch(e.target.value)} />
           <Select value={equivalentDraft.produto_equivalente_id} onValueChange={(id) => setEquivalentDraft((v) => ({ ...v, produto_equivalente_id: id }))}>
-            <SelectTrigger><SelectValue placeholder="Selecione um produto" /></SelectTrigger>
+            <SelectTrigger aria-label="Selecione um produto"><SelectValue placeholder="Selecione um produto" /></SelectTrigger>
             <SelectContent>{candidates.map((row) => <SelectItem key={row.id} value={row.id}>{row.codigo} · {row.descricao}</SelectItem>)}</SelectContent>
           </Select></>}
         <div className="flex gap-2"><Select value={equivalentDraft.tipo} onValueChange={(tipo) => setEquivalentDraft((v) => ({ ...v, tipo }))}>
-          <SelectTrigger className="max-w-52"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="max-w-52" aria-label="Relação de produto (2)"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="EQUIVALENTE">Equivalente</SelectItem><SelectItem value="SUBSTITUTO">Substituto</SelectItem></SelectContent>
         </Select><Button type="button" onClick={saveEquivalent} disabled={busy || (!equivalentEditing && !equivalentDraft.produto_equivalente_id)} title="Salvar relação"><Save className="h-4 w-4" /></Button></div>
       </div>}

@@ -191,8 +191,7 @@ export default function SolicitacaoCompraForm({ solicitacao, onSubmit, windowMod
                     <SelectTrigger
                       data-permission="Compras.SolicitacaoCompra.criar"
                       data-action="Compras.SolicitacaoCompra.produto"
-                      data-context-required="group-and-company"
-                    >
+                      data-context-required="group-and-company" aria-label="Campo da solicitação de compra: Selecione…">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>

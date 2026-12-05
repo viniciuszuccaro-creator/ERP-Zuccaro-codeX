@@ -148,7 +148,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
         </div>
         <div className="flex gap-3">
           <Select value={periodo} onValueChange={setPeriodo}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-32" aria-label="Filtro do DRE comparativo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -158,7 +158,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
             </SelectContent>
           </Select>
           <Select value={tipoGrafico} onValueChange={setTipoGrafico}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-32" aria-label="Filtro do DRE comparativo (2)">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

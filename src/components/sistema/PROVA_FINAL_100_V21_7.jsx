@@ -32,7 +32,7 @@
 **Código-Chave:**
 ```jsx
 <Select value={contextoAtual} onValueChange={handleChange} open={open} onOpenChange={setOpen}>
-  <SelectTrigger>...</SelectTrigger>
+  <SelectTrigger aria-label="Seleção — PROVA FINAL 100 V21 7">...</SelectTrigger>
   <SelectContent>...</SelectContent>
 </Select>
 ```

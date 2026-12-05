@@ -428,7 +428,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                   onChange={(e) => setNovaCidade({ ...novaCidade, cidade: e.target.value })}
                 />
                 <Select value={novaCidade.estado} onValueChange={(value) => setNovaCidade({ ...novaCidade, estado: value })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="UF">
                     <SelectValue placeholder="UF" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">

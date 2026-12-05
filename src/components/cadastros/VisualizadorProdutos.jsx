@@ -238,7 +238,7 @@ export default function VisualizadorProdutos(props) {
               value={targetSetorId}
               disabled={setoresLoading || isErrorSetores}
             >
-              <SelectTrigger data-setor-loading={setoresLoading ? 'true' : 'false'}>
+              <SelectTrigger data-setor-loading={setoresLoading ? 'true' : 'false'} aria-label="Seleção — Visualizador Produtos">
                 <SelectValue
                   placeholder={
                     setoresLoading

@@ -233,7 +233,7 @@ function DashboardOperacionalBI({ windowMode = false }) {
 
         <div className="flex items-center gap-3">
           <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Seleção — Dashboard Operacional BI">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

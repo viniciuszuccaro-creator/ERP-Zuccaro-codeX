@@ -1769,7 +1769,7 @@ const [suggesting, setSuggesting] = useState(false);
                           </TableCell>
                           <TableCell>
                             <Select value={escolha} onValueChange={(v) => setEscolhasDuplicidades(prev => ({ ...prev, [key]: v }))}>
-                              <SelectTrigger className="w-40">
+                              <SelectTrigger className="w-40" aria-label="Mapeamento da planilha: Escolha">
                                 <SelectValue placeholder="Escolha" />
                               </SelectTrigger>
                               <SelectContent>

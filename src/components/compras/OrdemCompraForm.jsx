@@ -190,8 +190,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                     <SelectTrigger
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.fornecedor"
-                      data-context-required="group-or-company"
-                    >
+                      data-context-required="group-or-company" aria-label="Seleção — Ordem Compra Form: Selecione…">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>

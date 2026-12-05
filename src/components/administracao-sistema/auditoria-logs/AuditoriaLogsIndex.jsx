@@ -33,7 +33,7 @@ export default function AuditoriaLogsIndex() {
             <CardContent className="p-4 space-y-3 h-full">
               <div className="flex items-center gap-2">
                 <Select value={entidade} onValueChange={setEntidade}>
-                  <SelectTrigger className="w-56" data-action="AuditoriaLogs.filtroEntidade" data-permission="Sistema.Auditoria.visualizar">
+                  <SelectTrigger className="w-56" data-action="AuditoriaLogs.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Entidade">
                     <SelectValue placeholder="Entidade" />
                   </SelectTrigger>
                   <SelectContent>

@@ -314,7 +314,7 @@ export default function SeletorEnderecoEntregaPedido({
           value={enderecoSelecionado?.id ? String(enderecoSelecionado.id) : ""}
           onValueChange={handleSelecionarEndereco}
         >
-          <SelectTrigger data-action="pedido-selecionar-cliente-local">
+          <SelectTrigger data-action="pedido-selecionar-cliente-local" aria-label="Selecione um local operacional…">
             <SelectValue placeholder="Selecione um local operacional…" />
           </SelectTrigger>
           <SelectContent className="z-[99999]">

@@ -224,7 +224,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     });
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Seleção — Armado Padrao Tab: Selecione">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">

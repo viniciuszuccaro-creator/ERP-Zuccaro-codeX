@@ -315,7 +315,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3" data-testid="entrega-list-filtros-estruturados" data-action="Expedicao.entrega.filtros">
               {estaNoGrupo && (
                 <Select value={selectedEmpresaId} onValueChange={setSelectedEmpresaId}>
-                  <SelectTrigger className="h-8" data-testid="entrega-list-empresa">
+                  <SelectTrigger className="h-8" data-testid="entrega-list-empresa" aria-label="Empresa">
                     <SelectValue placeholder="Empresa" />
                   </SelectTrigger>
                   <SelectContent>
@@ -329,7 +329,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 </Select>
               )}
               <Select value={selectedClienteId} onValueChange={setSelectedClienteId}>
-                <SelectTrigger className="h-8" data-testid="entrega-list-cliente">
+                <SelectTrigger className="h-8" data-testid="entrega-list-cliente" aria-label="Cliente">
                   <SelectValue placeholder="Cliente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -342,7 +342,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 </SelectContent>
               </Select>
               <Select value={selectedCidade} onValueChange={setSelectedCidade}>
-                <SelectTrigger className="h-8" data-testid="entrega-list-cidade">
+                <SelectTrigger className="h-8" data-testid="entrega-list-cidade" aria-label="Cidade">
                   <SelectValue placeholder="Cidade" />
                 </SelectTrigger>
                 <SelectContent>

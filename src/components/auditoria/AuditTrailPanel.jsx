@@ -99,7 +99,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Select value={escopo} onValueChange={setEscopo} disabled={!isAdmin()}>
-            <SelectTrigger className="w-40" data-action="AuditTrail.filtroEscopo" data-permission="Sistema.Auditoria.visualizar">
+            <SelectTrigger className="w-40" data-action="AuditTrail.filtroEscopo" data-permission="Sistema.Auditoria.visualizar" aria-label="Escopo">
               <SelectValue placeholder="Escopo" />
             </SelectTrigger>
             <SelectContent>
@@ -110,7 +110,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
 
           {isAdmin() && escopo === 'todos' && (
             <Select value={usuarioId} onValueChange={setUsuarioId}>
-              <SelectTrigger className="w-56" data-action="AuditTrail.filtroUsuario" data-permission="Sistema.Auditoria.visualizar">
+              <SelectTrigger className="w-56" data-action="AuditTrail.filtroUsuario" data-permission="Sistema.Auditoria.visualizar" aria-label="Usuário">
                 <SelectValue placeholder="Usuário" />
               </SelectTrigger>
               <SelectContent>

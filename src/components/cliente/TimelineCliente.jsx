@@ -131,7 +131,7 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
                 </SelectContent>
               </Select>
               <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Filtrar timeline do cliente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -471,7 +471,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
             <CardContent className="p-3 space-y-3" data-testid="romaneio-entregas-filtros" data-action="Expedicao.romaneio.filtro-entregas">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>
-                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cidade">
+                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cidade" aria-label="Cidade">
                     <SelectValue placeholder="Cidade" />
                   </SelectTrigger>
                   <SelectContent>
@@ -482,7 +482,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   </SelectContent>
                 </Select>
                 <Select value={clienteIdRomaneio} onValueChange={setClienteIdRomaneio}>
-                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cliente">
+                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cliente" aria-label="Cliente">
                     <SelectValue placeholder="Cliente" />
                   </SelectTrigger>
                   <SelectContent>

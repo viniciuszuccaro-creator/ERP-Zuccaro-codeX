@@ -349,8 +349,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           <SelectTrigger
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.itemProduto"
-                            data-context-required="group-and-company"
-                          >
+                            data-context-required="group-and-company" aria-label="Selecione o produto">
                             <SelectValue placeholder="Selecione o produto" />
                           </SelectTrigger>
                           <SelectContent>
@@ -390,8 +389,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           <SelectTrigger
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.itemUnidade"
-                            data-context-required="group-and-company"
-                          >
+                            data-context-required="group-and-company" aria-label="Campo da cotação (2)">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

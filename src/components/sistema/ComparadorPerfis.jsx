@@ -52,7 +52,7 @@ export default function ComparadorPerfis({ perfis = [], estruturaSistema }) {
           <div>
             <label className="text-sm font-medium mb-2 block">Perfil 1</label>
             <Select value={perfil1?.id || ""} onValueChange={(v) => setPerfil1(perfis.find(p => p.id === v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Seleção de perfil: Selecione…">
                 <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
@@ -68,7 +68,7 @@ export default function ComparadorPerfis({ perfis = [], estruturaSistema }) {
           <div>
             <label className="text-sm font-medium mb-2 block">Perfil 2</label>
             <Select value={perfil2?.id || ""} onValueChange={(v) => setPerfil2(perfis.find(p => p.id === v))}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Seleção de perfil: Selecione…">
                 <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>

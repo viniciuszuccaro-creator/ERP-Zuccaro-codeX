@@ -268,7 +268,7 @@ export default function VendasMulticanal({ windowMode = false }) {
                 </SelectContent>
               </Select>
               <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
+                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar" aria-label="Filtro de vendas multicanal">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

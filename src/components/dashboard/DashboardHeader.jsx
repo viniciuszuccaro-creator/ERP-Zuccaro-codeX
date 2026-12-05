@@ -107,7 +107,7 @@ export default function DashboardHeader({
           )}
         </div>
         <Select value={periodo} onValueChange={setPeriodo} disabled={!canSeeDashboard}>
-          <SelectTrigger className="w-36 h-8 text-xs" data-permission="Dashboard.visualizar" data-action="Dashboard.alterar_periodo">
+          <SelectTrigger className="w-36 h-8 text-xs" data-permission="Dashboard.visualizar" data-action="Dashboard.alterar_periodo" aria-label="Seleção — Dashboard Header">
             <Calendar className="w-3.5 h-3.5 mr-1.5" aria-hidden />
             <SelectValue />
           </SelectTrigger>

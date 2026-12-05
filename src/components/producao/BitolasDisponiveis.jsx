@@ -154,7 +154,7 @@ export default function BitolasDisponiveis({ value, onChange, label = "Bitola", 
       )}
       
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Selecionar bitola">
           <SelectValue placeholder={`Selecione ${tipo === 'aco' ? 'bitola do aço' : 'bitola do estribo'}`} />
         </SelectTrigger>
         <SelectContent>

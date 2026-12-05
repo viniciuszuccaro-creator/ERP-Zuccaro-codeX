@@ -163,7 +163,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
           </SelectContent>
         </Select>
         <Select value={filtroTipoAco} onValueChange={setFiltroTipoAco} disabled={!contextoValido || !canViewProdutos}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-32" aria-label="Selecionar produto de produção">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

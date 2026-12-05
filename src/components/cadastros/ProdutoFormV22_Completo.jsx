@@ -827,7 +827,7 @@ Caso contrário, sugira:
                       }));
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-setor-atividade-produto" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-setor-atividade-produto" data-sensitive aria-label="Campo do produto: Selecione…">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
@@ -861,7 +861,7 @@ Caso contrário, sugira:
                       }
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-grupo-produto-produto" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-grupo-produto-produto" data-sensitive aria-label="Campo do produto: Selecione…">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
@@ -890,7 +890,7 @@ Caso contrário, sugira:
                       }));
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-marca-produto" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-marca-produto" data-sensitive aria-label="Campo do produto: Selecione…">
                       <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>

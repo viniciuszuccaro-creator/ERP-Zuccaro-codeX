@@ -692,7 +692,7 @@ export default function ClienteHistoricoPedidosSection({
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-empresa">
+                  <SelectTrigger className="mt-1 h-8 text-xs bg-white" data-filter="historico-empresa" aria-label="Selecione uma empresa">
                     <SelectValue placeholder="Selecione uma empresa" />
                   </SelectTrigger>
                   <SelectContent>

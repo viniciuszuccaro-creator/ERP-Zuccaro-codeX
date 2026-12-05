@@ -219,8 +219,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                         <SelectTrigger
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.CotacaoForm.itemProduto"
-                          data-context-required="group-and-company"
-                        >
+                          data-context-required="group-and-company" aria-label="Campo da cotação: Produto">
                           <SelectValue placeholder="Produto" />
                         </SelectTrigger>
                         <SelectContent>
@@ -255,8 +254,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                         <SelectTrigger
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.CotacaoForm.itemUnidade"
-                          data-context-required="group-and-company"
-                        >
+                          data-context-required="group-and-company" aria-label="Campo da cotação (2)">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

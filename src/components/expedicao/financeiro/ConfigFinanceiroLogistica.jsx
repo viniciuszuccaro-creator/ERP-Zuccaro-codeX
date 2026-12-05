@@ -146,7 +146,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           <div>
             <label className="text-sm">Centro de Custo Padrao</label>
             <Select value={form.centro_custo_id} onValueChange={(v) => setForm({ ...form, centro_custo_id: v })} disabled={!contextoValido || !canEditConfig}>
-              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+              <SelectTrigger aria-label="Configuração financeira logística: Selecione…"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {centros.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo ? `${c.codigo} - ` : ''}{c.descricao}</SelectItem>)}
               </SelectContent>
@@ -155,7 +155,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           <div>
             <label className="text-sm">Plano de Contas Padrao</label>
             <Select value={form.plano_contas_id} onValueChange={(v) => setForm({ ...form, plano_contas_id: v })} disabled={!contextoValido || !canEditConfig}>
-              <SelectTrigger><SelectValue placeholder="Selecione…" /></SelectTrigger>
+              <SelectTrigger aria-label="Configuração financeira logística: Selecione…"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {planos.map(p => <SelectItem key={p.id} value={p.id}>{p.descricao || p.codigo || p.id}</SelectItem>)}
               </SelectContent>

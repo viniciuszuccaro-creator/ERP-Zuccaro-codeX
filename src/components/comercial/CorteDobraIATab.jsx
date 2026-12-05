@@ -374,7 +374,7 @@ Retorne APENAS posições claramente identificadas.`,
                       });
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Seleção — Corte Dobra IATab: Selecione">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">

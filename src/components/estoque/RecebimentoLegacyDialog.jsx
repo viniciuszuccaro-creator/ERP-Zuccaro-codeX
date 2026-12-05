@@ -234,8 +234,7 @@ export default function RecebimentoLegacyDialog({
                       <SelectTrigger
                         data-permission="Estoque.Recebimento.criar"
                         data-action="Estoque.Recebimento.itemProduto"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company" aria-label="Selecione produto">
                         <SelectValue placeholder="Selecione produto" />
                       </SelectTrigger>
                       <SelectContent>
@@ -276,8 +275,7 @@ export default function RecebimentoLegacyDialog({
                       <SelectTrigger
                         data-permission="Estoque.Recebimento.criar"
                         data-action="Estoque.Recebimento.statusItem"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company" aria-label="Campo do recebimento (2)">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

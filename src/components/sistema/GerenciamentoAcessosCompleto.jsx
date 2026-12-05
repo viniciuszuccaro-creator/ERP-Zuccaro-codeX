@@ -1931,7 +1931,7 @@ Forneça recomendações práticas de segurança.`,
                               });
                             }}
                           >
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[180px]" aria-label="Selecionar perfil">
                               <SelectValue placeholder="Selecionar perfil" />
                             </SelectTrigger>
                             <SelectContent>

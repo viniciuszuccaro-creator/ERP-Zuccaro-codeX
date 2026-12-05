@@ -443,7 +443,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
             </Select>
 
             <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Todos os status">
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
               <SelectContent>

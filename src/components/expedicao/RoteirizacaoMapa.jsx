@@ -339,7 +339,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
           <CardContent className="p-4 space-y-3 max-h-[600px] overflow-y-auto" data-testid="roteirizacao-entregas-filtros" data-action="Expedicao.rota.filtro-entregas">
             <div className="grid grid-cols-1 gap-2" data-testid="roteirizacao-filtros-estruturados">
               <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>
-                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cidade">
+                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cidade" aria-label="Cidade">
                   <SelectValue placeholder="Cidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -350,7 +350,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
                 </SelectContent>
               </Select>
               <Select value={clienteIdFiltro} onValueChange={setClienteIdFiltro}>
-                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cliente">
+                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cliente" aria-label="Cliente">
                   <SelectValue placeholder="Cliente" />
                 </SelectTrigger>
                 <SelectContent>

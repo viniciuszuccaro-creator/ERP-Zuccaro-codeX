@@ -100,7 +100,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
           {mostrarFiltros && (
             <div className="flex gap-2 flex-wrap">
               <Select value={filtroEntidade} onValueChange={setFiltroEntidade}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,7 +113,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
               </Select>
 
               <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global (2)">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

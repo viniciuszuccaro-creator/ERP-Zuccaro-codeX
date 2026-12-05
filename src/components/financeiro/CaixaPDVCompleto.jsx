@@ -667,7 +667,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <div className="flex gap-1">
                         <Input type="number" inputMode="decimal" step="0.01" value={desconto} onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoDesconto} onValueChange={setTipoDesconto}>
-                          <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-14" aria-label="Seleção do caixa PDV"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="valor">R$</SelectItem>
                             <SelectItem value="percentual">%</SelectItem>
@@ -680,7 +680,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <div className="flex gap-1">
                         <Input type="number" inputMode="decimal" step="0.01" value={acrescimo} onChange={(e) => setAcrescimo(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoAcrescimo} onValueChange={setTipoAcrescimo}>
-                          <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-14" aria-label="Seleção do caixa PDV (2)"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="valor">R$</SelectItem>
                             <SelectItem value="percentual">%</SelectItem>
@@ -768,7 +768,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                               setFormasPagamentoVenda(novas);
                             }}
                           >
-                            <SelectTrigger className="h-8 flex-1"><SelectValue placeholder="Forma" /></SelectTrigger>
+                            <SelectTrigger className="h-8 flex-1" aria-label="Seleção do caixa PDV: Forma"><SelectValue placeholder="Forma" /></SelectTrigger>
                             <SelectContent>
                               {formasPDV.map(forma => (
                                 <SelectItem key={forma.id} value={forma.id}>
