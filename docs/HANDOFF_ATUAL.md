@@ -1,3 +1,8 @@
+## Revenda — ocorrências repetidas separadas (05/12/2026)
+
+- HD Externo, base `7bf6cdca`: dos 316 saldos com Produto correspondente na HML, 224 têm código sem outra ocorrência no recorte; 92 linhas pertencem a 46 códigos repetidos. O export marca 84 dessas 92 linhas com saldo divergente e oito com coincidência exata. Das 1.157 linhas sem Produto, 360 pertencem a códigos repetidos. Nenhum saldo foi somado.
+- Próximo: começar pelas 224 linhas sem segunda ocorrência e obter o relatório nativo com Empresa, unidade, local e corte. As 92 repetidas exigem titularidade e origem antes da conciliação; valores iguais não provam duplicata. Zero aptos, sem escrita na HML.
+
 ## Revenda — identidade preliminar dos saldos de estoque (04/12/2026)
 
 - HD Externo, base `b9f17128`: recorte privado `SALDOS-REVENDA-001`, CSV `9f6b8e3f`, conferido. São 1.473 linhas em quarentena, 1.222 códigos distintos e 452 linhas em códigos que ocorrem mais de uma vez. Nenhuma linha tem Empresa atribuída ou autorização de importação.

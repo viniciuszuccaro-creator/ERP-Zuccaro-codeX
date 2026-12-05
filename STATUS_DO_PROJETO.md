@@ -1,3 +1,7 @@
+## Revenda — recorte prioritário de 224 saldos (05/12/2026)
+
+- Entre as 316 linhas com Produto correspondente, 224 não têm segunda ocorrência no export. As outras 92 ficam separadas, 84 marcadas com saldo divergente. Priorizar relatório nativo para as 224, sem assumir que estão aptas. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Estoque de Revenda — recorte de conciliação identificado (04/12/2026)
 
 - `SALDOS-REVENDA-001`: 316 de 1.473 linhas correspondem por código legado a 270 Produtos da HML. Zero aptos sem comprovar Empresa, unidade de origem, local e corte. Próximo: buscar o relatório nativo desse recorte e separar códigos repetidos. O delta exato da #626 não apareceu na busca adicional na VM. [Recibo](docs/HANDOFF_ATUAL.md).
