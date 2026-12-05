@@ -394,7 +394,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela da central de aprovações">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -561,7 +561,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               <CardTitle>Histórico de Aprovações de Desconto</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela da central de aprovações (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>

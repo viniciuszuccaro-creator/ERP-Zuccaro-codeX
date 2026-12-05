@@ -131,7 +131,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             {reservasPedidos.length > 0 && (
               <div>
                 <h3 className="font-semibold mb-2 text-sm">Pedidos ({reservasPedidos.length})</h3>
-                <Table>
+                <Table aria-label="Tabela de visualização inteligente de estoque">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Pedido</TableHead>
@@ -162,7 +162,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             {reservasOPs.length > 0 && (
               <div>
                 <h3 className="font-semibold mb-2 text-sm">Ordens de Produção ({reservasOPs.length})</h3>
-                <Table>
+                <Table aria-label="Tabela de visualização inteligente de estoque (2)">
                   <TableHeader>
                     <TableRow>
                       <TableHead>OP</TableHead>

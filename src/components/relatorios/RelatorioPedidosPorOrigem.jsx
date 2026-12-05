@@ -271,7 +271,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
+              <Table aria-label="Tabela de pedidos por origem">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Origem</TableHead>
@@ -324,7 +324,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
             </CardHeader>
             <CardContent>
               <div className="max-h-96 overflow-y-auto">
-                <Table>
+                <Table aria-label="Tabela de pedidos por origem (2)">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Número</TableHead>

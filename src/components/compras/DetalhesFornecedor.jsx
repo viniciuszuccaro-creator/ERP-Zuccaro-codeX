@@ -297,7 +297,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                     <Package className="w-5 h-5 text-cyan-600" />
                     Ordens de Compra Recentes
                   </h3>
-                  <Table>
+                  <Table aria-label="Tabela de detalhes do fornecedor">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Nº OC</TableHead>
@@ -641,7 +641,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                     <DollarSign className="w-5 h-5 text-green-600" />
                     Histórico de Pagamentos
                   </h3>
-                  <Table>
+                  <Table aria-label="Tabela de detalhes do fornecedor (2)">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Descrição</TableHead>

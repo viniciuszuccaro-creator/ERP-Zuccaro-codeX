@@ -433,7 +433,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
         </CardHeader>
 
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela de comissões">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Vendedor</TableHead>
@@ -588,7 +588,7 @@ export default function ComissoesTab({ comissoes, pedidos, empresas = [] }) {
         </CardHeader>
         <CardContent className="p-6">
           {canViewRelatorioComissao ? (
-          <Table data-action="Comercial.Comissao.relatorio" data-permission="Comercial.Comissao.relatorio" data-context-required="true">
+          <Table data-action="Comercial.Comissao.relatorio" data-permission="Comercial.Comissao.relatorio" data-context-required="true" aria-label="Tabela de comissões (2)">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Vendedor</TableHead>

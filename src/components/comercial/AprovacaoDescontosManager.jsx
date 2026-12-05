@@ -363,7 +363,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de aprovação de descontos">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -475,7 +475,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           <CardTitle>Histórico de Aprovações</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de aprovação de descontos (2)">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>

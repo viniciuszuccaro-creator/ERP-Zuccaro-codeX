@@ -311,7 +311,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Classe</TableHead>
@@ -369,7 +369,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -435,7 +435,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>

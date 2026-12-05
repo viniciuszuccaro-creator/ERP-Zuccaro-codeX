@@ -138,7 +138,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             </div>
 
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Número</TableHead>
@@ -204,7 +204,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             </div>
 
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Descrição</TableHead>
@@ -243,7 +243,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
           {/* ABA: ENTREGAS */}
           <TabsContent value="entregas" className="space-y-4">
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -294,7 +294,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
           {/* ABA: DOCUMENTOS */}
           <TabsContent value="documentos" className="space-y-4">
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Tipo</TableHead>

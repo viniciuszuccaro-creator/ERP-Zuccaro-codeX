@@ -378,7 +378,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 <CardTitle>Títulos Aptos para Remessa ({titulosAptosRemessa.length})</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de remessa e retorno">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead className="w-12">
@@ -499,7 +499,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 <CardTitle>Histórico de Arquivos CNAB</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de remessa e retorno (2)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Tipo</TableHead>

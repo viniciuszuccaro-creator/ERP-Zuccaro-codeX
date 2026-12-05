@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 88 PR #601: Table aria-label (lote 1)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX/a11y:** `aria-label` em 55 `<Table>` de 21 telas (financeiro, estoque, comercial, sistema, produção).
+- **Provas:** `tests/table-aria-r88.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; restante Tables sem nome; Progress sem aria; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 87 PR #601: TabsList aria-label (lote restante)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

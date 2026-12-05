@@ -396,7 +396,7 @@ export default function RelatoriosProducao({ ops = [] }) {
               <CardTitle className="text-base">Desempenho por Operador</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de produção">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Operador</TableHead>

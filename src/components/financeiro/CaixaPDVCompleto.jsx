@@ -862,7 +862,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="pedidos">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Pedido</TableHead>
@@ -894,7 +894,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="receber">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (2)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Cliente</TableHead>
@@ -927,7 +927,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="pagar">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (3)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Fornecedor</TableHead>
@@ -984,7 +984,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (4)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Hora</TableHead>

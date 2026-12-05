@@ -1618,7 +1618,7 @@ const [suggesting, setSuggesting] = useState(false);
                 </div>
               </div>
               <div className="max-h-64 overflow-auto border rounded">
-                <Table>
+                <Table aria-label="Tabela de importação de produtos">
                   <TableHeader>
                     <TableRow className="bg-white">
                       <TableHead>Código</TableHead>
@@ -1744,7 +1744,7 @@ const [suggesting, setSuggesting] = useState(false);
                 </Alert>
               </div>
               <div className="max-h-56 overflow-auto border rounded">
-                <Table>
+                <Table aria-label="Tabela de importação de produtos (2)">
                   <TableHeader>
                     <TableRow className="bg-white">
                       <TableHead>Empresa</TableHead>
@@ -1807,7 +1807,7 @@ const [suggesting, setSuggesting] = useState(false);
             {!checando && validationErrors.length > 0 && (
               <CardContent className="p-3">
                 <div className="max-h-56 overflow-auto border rounded">
-                  <Table>
+                  <Table aria-label="Tabela de importação de produtos (3)">
                     <TableHeader>
                       <TableRow className="bg-white">
                         <TableHead>Empresa</TableHead>

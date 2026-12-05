@@ -202,7 +202,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               <CardTitle className="text-base">Últimas Ações no Sistema</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -261,7 +261,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               <CardTitle className="text-base">Histórico de Acessos</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -312,7 +312,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>

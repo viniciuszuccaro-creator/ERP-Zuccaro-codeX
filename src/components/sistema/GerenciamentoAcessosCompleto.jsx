@@ -1729,7 +1729,7 @@ Forneça recomendações práticas de segurança.`,
               </Dialog>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Nome do Perfil</TableHead>
@@ -1897,7 +1897,7 @@ Forneça recomendações práticas de segurança.`,
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Usuário</TableHead>
@@ -2108,7 +2108,7 @@ Forneça recomendações práticas de segurança.`,
               </Dialog>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Usuário</TableHead>
@@ -2183,7 +2183,7 @@ Forneça recomendações práticas de segurança.`,
               </Button>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>

@@ -285,7 +285,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de vendas multicanal">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -363,7 +363,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           <CardTitle>💳 Pagamentos Omnichannel - Conferência</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de vendas multicanal (2)">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Canal</TableHead>

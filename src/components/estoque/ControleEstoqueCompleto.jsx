@@ -323,7 +323,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               <CardTitle>Estoque Reservado</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de controle de estoque">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -369,7 +369,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <Table>
+                  <Table aria-label="Tabela de controle de estoque (2)">
                     <TableHeader>
                       <TableRow className="bg-yellow-100">
                         <TableHead>Produto</TableHead>
@@ -407,7 +407,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                 <CardTitle>Todos os Lotes Ativos</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de controle de estoque (3)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Produto</TableHead>
@@ -617,7 +617,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               <CardTitle>Classificação ABC por Valor</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de controle de estoque (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Classe</TableHead>

@@ -475,7 +475,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         <TabsContent value="geral" className="mt-4">
           <Card className="border-0 shadow-md">
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de pedidos de entrega">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -586,7 +586,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 </p>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de pedidos de entrega (2)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Pedido</TableHead>

@@ -174,7 +174,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
           <CardTitle className="text-base">Movimentos Pendentes de Conciliação</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela do painel de conciliação">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -269,7 +269,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
             <CardTitle className="text-base">Movimentos Conciliados</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <Table>
+            <Table aria-label="Tabela do painel de conciliação (2)">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>
