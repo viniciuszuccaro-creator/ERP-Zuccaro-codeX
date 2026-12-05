@@ -10,6 +10,9 @@ na branch de integração `codex/casa-fechamento-hml-20261114`. Leia o topo de
 comprovado. Codex conduz integração e publicação; Cursor trabalha na interface
 em sua branch, para integração.
 
+Quando o usuário pedir `CONTINUE` no ERP, siga o procedimento de
+[retomada do projeto](.agents/skills/erp-continue/SKILL.md).
+
 A operação em quatro frentes está definida em
 [Operação coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).
 O agente primário coordena a fila existente e pode delegar tarefas independentes
