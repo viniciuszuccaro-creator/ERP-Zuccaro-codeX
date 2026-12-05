@@ -1,3 +1,10 @@
+## 05/12/2026 — Suite npm test após R53 (PR #601)
+
+- **Resultado:** `npm test` → 3042 pass / 196 fail (snapshots “runtime unchanged” e contratos de estágio pré-existentes ao tocar a11y).
+- **Focado a11y R44–R53:** PASS após correção SelectTrigger certificado em ConfigFiscalAutomatica.
+- **Não mascarar baseline:** falhas de snapshot por atributos a11y intencionais; sem alterar testes de estágio.
+- **Próximo:** HML Nuvem; consolidação DashboardCorporativo/Chatbot×Hub; suite verde só com alinhamento Codex/Nuvem se necessário.
+
 ## 05/12/2026 — Recorte 53 PR #601: Label htmlFor nos Selects shadcn
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: pós-R53 + suite
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601).
+- **Suite:** `npm test` 3042 pass / 196 fail (snapshots “unchanged” por a11y intencional; sem mascarar baseline).
+- **Fix:** SelectTrigger certificado em ConfigFiscalAutomatica (id correto).
+- **Próximo:** HML Nuvem; consolidação DashboardCorporativo/Chatbot×Hub.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 53 (Label ↔ Select shadcn)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
