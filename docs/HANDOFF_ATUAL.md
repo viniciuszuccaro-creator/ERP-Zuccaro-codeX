@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 56 (date Inputs)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** aria-label em Inputs type=date sem id (caixa/extrato, pedido, inventário, logística).
+- **Roteiro HML curto:** extrato período; pedido data solicitada; relatório logístico início/fim.
+- **Próximo:** empty states; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 55 (inputMode number)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

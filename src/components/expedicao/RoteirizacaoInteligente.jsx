@@ -232,7 +232,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
           <label className="text-sm text-slate-700 flex flex-col gap-1 min-w-[160px]">
             Data da rota
             <input
-              type="date"
+              type="date" aria-label="Selecionar data"
               value={dataRota}
               onChange={(e) => setDataRota(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"

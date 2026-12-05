@@ -64,9 +64,9 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-lg font-semibold">Relatório de Performance Logística</h3>
           <div className="flex items-center gap-2">
-            <input type="date" value={periodo.de} onChange={(e)=>setPeriodo({ ...periodo, de: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
+            <input type="date" aria-label="Selecionar data" value={periodo.de} onChange={(e)=>setPeriodo({ ...periodo, de: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
             <span className="text-sm">até</span>
-            <input type="date" value={periodo.ate} onChange={(e)=>setPeriodo({ ...periodo, ate: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
+            <input type="date" aria-label="Data fim" value={periodo.ate} onChange={(e)=>setPeriodo({ ...periodo, ate: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
           </div>
         </div>
 

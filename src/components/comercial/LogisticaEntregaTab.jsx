@@ -312,7 +312,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
             <div>
               <div className="flex items-center justify-between mb-2"><Label>Previsao Entrega</Label><Button size="sm" variant="ghost" onClick={sugerirDataEntrega} className="h-6 text-xs">Sugerir</Button></div>
-              <Input type="date" value={formData?.data_prevista_entrega || ""} onChange={(e) => setFormData(prev => ({ ...prev, data_prevista_entrega: e.target.value }))} />
+              <Input type="date" aria-label="Data prevista de entrega" value={formData?.data_prevista_entrega || ""} onChange={(e) => setFormData(prev => ({ ...prev, data_prevista_entrega: e.target.value }))} />
             </div>
           </div>
 

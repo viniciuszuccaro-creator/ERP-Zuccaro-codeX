@@ -210,7 +210,7 @@ export default function InventarioForm({ windowMode = true }) { // w-full/h-full
           <div>
             <label className="text-xs text-slate-600">Data de Referência</label>
             <Input
-              type="date"
+              type="date" aria-label="Data de referência"
               value={inv.data_referencia}
               disabled={controlesDesabilitados}
               onChange={(e)=>setInv({ ...inv, data_referencia: e.target.value })}

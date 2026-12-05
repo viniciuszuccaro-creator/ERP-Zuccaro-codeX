@@ -85,8 +85,8 @@ export default function RelatorioFinanceiroLogistica() {
       <Card>
         <CardHeader className="pb-2"><CardTitle>Relatorio Financeiro da Logistica</CardTitle></CardHeader>
         <CardContent className="grid md:grid-cols-5 gap-2 items-end">
-          <div><label className="text-xs">Inicio</label><Input type="date" value={filtros.start_date} onChange={(e) => setFiltros({ ...filtros, start_date: e.target.value })} /></div>
-          <div><label className="text-xs">Fim</label><Input type="date" value={filtros.end_date} onChange={(e) => setFiltros({ ...filtros, end_date: e.target.value })} /></div>
+          <div><label className="text-xs">Inicio</label><Input type="date" aria-label="Data início do relatório logístico" value={filtros.start_date} onChange={(e) => setFiltros({ ...filtros, start_date: e.target.value })} /></div>
+          <div><label className="text-xs">Fim</label><Input type="date" aria-label="Data fim do relatório logístico" value={filtros.end_date} onChange={(e) => setFiltros({ ...filtros, end_date: e.target.value })} /></div>
           <div className="flex gap-2 md:col-span-2"><Button onClick={aplicarFiltros} disabled={isFetching} data-action="RelatorioFinanceiroLogistica.aplicar" data-permission="Expedicao.FinanceiroLogistica.visualizar" data-context-required="true">Aplicar</Button></div>
           <div className="text-right"><Badge variant="outline" className="text-xs">Empresa: {empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Grupo"}</Badge></div>
         </CardContent>

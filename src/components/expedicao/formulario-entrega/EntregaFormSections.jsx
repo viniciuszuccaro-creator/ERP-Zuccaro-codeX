@@ -138,7 +138,7 @@ export default function EntregaFormSections({
               <Label>Data Previsao</Label>
               <div className="flex gap-2">
                 <Input
-                  type="date"
+                  type="date" aria-label="Data prevista"
                   value={formData.data_previsao || ''}
                   onChange={(event) => setFormData({ ...formData, data_previsao: event.target.value })}
                   className="flex-1"

@@ -227,7 +227,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
               <Label>Data Necessidade *</Label>
               <div className="relative">
                 <Input
-                  type="date"
+                  type="date" aria-label="Data de necessidade"
                   value={formData.data_necessidade}
                   onChange={(e) => setFormData({ ...formData, data_necessidade: e.target.value })}
                   disabled={controlesDesabilitados}

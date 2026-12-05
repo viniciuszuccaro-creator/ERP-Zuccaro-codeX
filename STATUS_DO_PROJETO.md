@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 56 PR #601: aria-label em Inputs type=date
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Forms:** aria-label (ou id) em todos os Inputs `type=date` restantes sem rótulo (Extrato, Inventário, Pedido, Expedição, etc.).
+- **Provas:** `tests/date-inputs-a11y-r56.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** empty states role=status; HML.
+
 ## 05/12/2026 — Recorte 55 PR #601: inputMode em type=number
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

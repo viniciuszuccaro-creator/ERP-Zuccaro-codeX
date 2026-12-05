@@ -157,7 +157,7 @@ export default function MovimentosDiarios() {
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
                 <Input
-                  type="date"
+                  type="date" aria-label="Filtrar por data"
                   value={dataFiltro}
                   onChange={(e) => setDataFiltro(e.target.value)}
                   className="w-48 h-8"

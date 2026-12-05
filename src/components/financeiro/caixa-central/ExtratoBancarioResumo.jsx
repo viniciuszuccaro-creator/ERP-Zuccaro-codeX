@@ -175,14 +175,14 @@ export default function ExtratoBancarioResumo() {
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
                 <Input
-                  type="date"
+                  type="date" aria-label="Data início"
                   value={dataInicio}
                   onChange={(e) => setDataInicio(e.target.value)}
                   className="w-40 h-8"
                 />
                 <span className="text-slate-500">até</span>
                 <Input
-                  type="date"
+                  type="date" aria-label="Data início"
                   value={dataFim}
                   onChange={(e) => setDataFim(e.target.value)}
                   className="w-40 h-8"

@@ -332,7 +332,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Input type="date" placeholder="Data do Crédito" />
+                    <Input type="date" aria-label="Data do crédito" placeholder="Data do Crédito…" />
                   </div>
                   <div>
                     <Input type="number" inputMode="decimal" step="0.01" placeholder="Valor no Extrato" />
