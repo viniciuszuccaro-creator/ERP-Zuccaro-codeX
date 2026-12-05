@@ -178,18 +178,26 @@ export default function ExportMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={blocked} data-action={`${section}.exportar`} data-context-required="group-or-company" data-sensitive="true">
-          <Download className="w-4 h-4 mr-2" />
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={blocked}
+          aria-label={`Exportar ${title}`}
+          data-action={`${section}.exportar`}
+          data-context-required="group-or-company"
+          data-sensitive="true"
+        >
+          <Download className="w-4 h-4 mr-2" aria-hidden />
           Exportar
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>
-          <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" />
+          <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" aria-hidden />
           Exportar Excel (CSV)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>
-          <FileText className="w-4 h-4 mr-2 text-red-600" />
+          <FileText className="w-4 h-4 mr-2 text-red-600" aria-hidden />
           Exportar PDF (Imprimir)
         </DropdownMenuItem>
       </DropdownMenuContent>

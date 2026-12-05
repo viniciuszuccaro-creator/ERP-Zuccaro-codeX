@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 73 (menu icons + Download pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ícones decorativos em menus; Baixar XML/documento; ExportMenu aria-label.
+- **Roteiro HML curto:** Histórico import XML baixar; Fornecedor documentos baixar/remover; Exportar CSV/PDF.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 72 (Calendar/FilterBar/Select)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

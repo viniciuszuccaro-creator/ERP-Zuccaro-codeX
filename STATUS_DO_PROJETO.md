@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 73 PR #601: ícones de menu + Download pt-BR
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `aria-hidden` em chevrons/checks de accordion, dropdown, menubar e context-menu; “Baixar XML/documento” pt-BR; ExportMenu e ações de documento de fornecedor nomeadas.
+- **Provas:** `tests/menu-icons-download-a11y-r73.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 72 PR #601: Calendar pt-BR + FilterBar/Select
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

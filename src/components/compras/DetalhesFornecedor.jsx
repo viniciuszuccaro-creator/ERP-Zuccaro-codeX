@@ -552,12 +552,13 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             <Button
                               size="sm"
                               variant="ghost"
-                              title="Download"
+                              title="Baixar documento"
+                              aria-label={`Baixar documento ${doc.nome_arquivo || ''}`.trim()}
                               data-permission="Compras.Fornecedores.documentos"
                               data-action="Compras.Fornecedores.downloadDocumento"
                               data-context-required="group-and-company"
                             >
-                              <Download className="w-4 h-4" />
+                              <Download className="w-4 h-4" aria-hidden />
                             </Button>
                             {canManageFornecedor && (
                               <Button
@@ -565,12 +566,14 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                                 variant="ghost"
                                 onClick={() => handleRemoverDocumento(index)}
                                 disabled={!contextoValido || !canManageFornecedor || updateFornecedorMutation.isPending}
+                                title="Remover documento"
+                                aria-label={`Remover documento ${doc.nome_arquivo || ''}`.trim()}
                                 data-permission="Compras.Fornecedores.documentos"
                                 data-action="Compras.Fornecedores.removerDocumento"
                                 data-context-required="group-and-company"
                                 data-sensitive="true"
                               >
-                                <Trash2 className="w-4 h-4 text-red-500" />
+                                <Trash2 className="w-4 h-4 text-red-500" aria-hidden />
                               </Button>
                             )}
                           </div>

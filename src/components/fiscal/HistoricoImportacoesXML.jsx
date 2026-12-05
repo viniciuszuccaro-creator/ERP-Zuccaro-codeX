@@ -131,8 +131,8 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                           variant="ghost"
                           size="icon"
                           onClick={() => window.open(imp.arquivo_xml_url, '_blank')}
-                          title="Download XML"
-                         aria-label="Download XML">
+                          title="Baixar XML"
+                         aria-label="Baixar XML">
                           <Download className="w-4 h-4"  aria-hidden />
                         </Button>
                       )}
