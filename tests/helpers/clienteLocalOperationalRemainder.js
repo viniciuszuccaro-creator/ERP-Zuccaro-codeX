@@ -1,5 +1,17 @@
 import assert from 'node:assert/strict';
 
+// Remove only the reviewed cadastral address presentation before checking earlier deltas.
+const cadastralAddressHunks = [
+  [
+    "                )}\n\n                {isHttpBackendMode && (\n                  <section className=\"col-span-2 space-y-2 border-t pt-4\" aria-labelledby=\"cliente-endereco-cadastral\">\n                    <h3 id=\"cliente-endereco-cadastral\" className=\"font-semibold\">Endereço cadastral</h3>\n                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')\n                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (\n                      <address key={local.id ?? index} className=\"text-sm not-italic\">\n                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]\n                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}\n                      </address>\n                    ))}\n                    <Button type=\"button\" variant=\"outline\" onClick={() => setActiveTab('enderecos')}>\n                      Abrir endereços do cliente\n                    </Button>\n                  </section>\n                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n",
+    "                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n"
+  ],
+  [
+    "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Edite o local pela finalidade cadastrada. As alterações são gravadas ao salvar o cliente.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                title={isHttpBackendMode ? \"Endereços do cliente\" : undefined}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n",
+    "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Endereços lidos de cliente_locais (canônico). Editar assume o rascunho;\n                  ao Salvar, grava via `/locais` (não no MASTER). Entrega ≠ cadastral.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n"
+  ]
+];
+
 // Exact document fix layer; historical pins and all non-document bytes stay unchanged.
 export const clienteDocumentoHunks = [
   ['  hydrateClienteHttpRowForUi,\n', ''],
@@ -17,6 +29,12 @@ export const clienteDocumentoHunks = [
 
 export function clienteDocumentoRemainder(text) {
   let source = text.replace(/\r\n/g, '\n');
+  if (source.includes('cliente-endereco-cadastral')) {
+    for (const [after, before] of cadastralAddressHunks) {
+      assert.equal(source.split(after).length, 2, 'exact cadastral address presentation');
+      source = source.replace(after, () => before);
+    }
+  }
   if (!clienteDocumentoHunks.some(([after]) => source.includes(after))) return text;
   for (const [after, before] of clienteDocumentoHunks) {
     assert.equal(source.split(after).length, 2, 'exact document hydration/save hunk');
