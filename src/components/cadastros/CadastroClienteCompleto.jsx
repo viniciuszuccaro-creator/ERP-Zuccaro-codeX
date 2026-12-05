@@ -1686,7 +1686,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     onValueChange={(value) => setFormData({ ...formData, tipo: value })}
                   >
                     <SelectTrigger id="tipo">
-                      <SelectValue placeholder="Selecione o tipo..." />
+                      <SelectValue placeholder="Selecione o tipo…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Pessoa Física">Pessoa Física</SelectItem>
@@ -1702,7 +1702,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     onValueChange={(value) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Selecione a situação..." />
+                      <SelectValue placeholder="Selecione a situação…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Prospect">Prospect</SelectItem>
@@ -1717,9 +1717,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="nome">{formData.tipo === "Pessoa Jurídica" ? "Nome de exibição" : "Nome completo *"}</Label>
                   <Input
                     id="nome"
+                    type="text"
+                    autoComplete="name"
+                    spellCheck={false}
                     value={formData.nome}
                     onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                     required={formData.tipo !== "Pessoa Jurídica"}
+                    placeholder={formData.tipo === "Pessoa Jurídica" ? "Nome de exibição…" : "Nome completo…"}
                   />
                 </div>
                 }
@@ -1730,9 +1734,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="razao_social">Razão Social</Label>
                       <Input
                         id="razao_social"
+                        type="text"
+                        autoComplete="organization"
+                        spellCheck={false}
                         value={formData.razao_social}
                         onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })}
                         required
+                        placeholder="Razão social…"
                       />
                     </div>
 
@@ -1740,8 +1748,12 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="nome_fantasia">Nome Fantasia</Label>
                       <Input
                         id="nome_fantasia"
+                        type="text"
+                        autoComplete="organization"
+                        spellCheck={false}
                         value={formData.nome_fantasia}
                         onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}
+                        placeholder="Nome fantasia…"
                       />
                     </div>
 
@@ -2009,7 +2021,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="regiao_atendimento_id">
-                      <SelectValue placeholder="Selecione a região" />
+                      <SelectValue placeholder="Selecione a região…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {regioes.filter(r => r.ativo).map((regiao) => (
@@ -2037,7 +2049,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="vendedor_responsavel_id" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {colaboradores.filter(c => c.departamento === 'Comercial').map(c => (
@@ -2068,7 +2080,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="indicador_id" className="w-full">
-                      <SelectValue placeholder="Quem indicou este cliente?" />
+                      <SelectValue placeholder="Quem indicou este cliente?…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                      <SelectItem value={null}>
@@ -2304,7 +2316,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="tabela_preco_id">
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {tabelasPreco.filter(t => t.ativo).map(t => (
@@ -2333,7 +2345,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="forma_pagamento_padrao_id">
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {formasPagamento.filter(f => f.ativa).map(f => (

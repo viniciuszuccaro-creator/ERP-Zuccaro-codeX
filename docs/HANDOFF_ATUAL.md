@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 31 (nomes Cliente + KPIs/Header Financeiro)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** nome/razão/fantasia tipados + selects `…` no Cliente Completo; Header/KPIs Financeiro com region/aria-label/ícones ocultos.
+- **Roteiro HML curto:** `/Cadastros` Cliente → nomes e selects; `/Financeiro` header consolidado + cards KPI anunciados.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 30 (cards bloco Cadastros + docs Cliente)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

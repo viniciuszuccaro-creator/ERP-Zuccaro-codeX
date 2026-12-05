@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 31 PR #601: nomes Cliente + KPIs/Header Financeiro a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Cliente Completo:** nome/razão/fantasia com `autoComplete`/`type`/`spellCheck` e placeholders `…`; selects com reticências tipográficas.
+- **Financeiro:** Header ícones `aria-hidden` + badge consolidada; KPIs launchpad com `role=region`, `aria-label` por card e ícones decorativos ocultos.
+- **Provas:** `tests/cliente-nomes-financeiro-kpis-a11y.test.js` + doc Cliente PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 30 PR #601: cards de bloco Cadastros + docs Cliente tipados
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
