@@ -258,7 +258,8 @@ jobs:
     permissions:
       contents: read
     concurrency:
-      group: hml-runtime-package-${{ github.ref }}
+      # Each immutable artifact has its own queue. Later SHAs must not replace it.
+      group: hml-runtime-package-${{ github.sha }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
