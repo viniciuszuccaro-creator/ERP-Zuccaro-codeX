@@ -1,3 +1,7 @@
+## Dashboard — atalhos fail-closed sem contexto (05/12/2026)
+
+- Nuvem, `cursor/dashboard-atalhos-fail-closed-3cfd` (`f62d66354`): `DashboardAcoesRapidas` sem contexto → faixa `sem-contexto`, zero `data-action=Dashboard.atalho.*`. Com contexto → `pronto` + atalhos permitidos. Roteiro HML: Dashboard sem empresa → mensagem; selecionar CPA → Comercial/Cadastros aparecem. Browser-testável. Sem V24/server/Clientes. #646–#649 em paralelo.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: API compilada do tar `61174c77`, com login sintético HTTP 200 no `fiscal_review_clone` por socket Unix, somente leitura e papel sem superusuário/BYPASSRLS. Em Grupo CPA e nas duas Empresas ativas do Grupo: listagem HTTP 200, página seguinte distinta e busca exata por código confirmadas 3/3. Sem mudanças de ACL ou dados; servidor HTTP encerrado. Prova da API, não da abertura do cartão. Próximo: servir o bundle do mesmo tar em loopback, abrir Chrome com sandbox e testar o fluxo com login; edição só em cópia descartável sob perfil autorizado, preservando fiscal e entrega.
