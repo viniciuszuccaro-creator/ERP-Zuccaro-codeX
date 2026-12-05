@@ -26,6 +26,7 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  contaPagarMatchesSearch,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 export default function ContasPagarTab({ contas, windowMode = false }) {
@@ -83,6 +84,8 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
     setContaAtual(reset.contaAtual);
     setDialogBaixaOpen(reset.dialogBaixaOpen);
     setDadosBaixa(reset.dadosBaixa);
+    setSearchTerm('');
+    setStatusFilter('todos');
   }, [scopeKey, queryClient]);
 
   const { data: empresas = [] } = useQuery({
@@ -314,20 +317,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const contasFiltradas = contasList
     .filter(c => statusFilter === "todos" || c.status === statusFilter)
-    .filter(c => {
-      const searchLower = searchTerm.toLowerCase();
-      return c.fornecedor?.toLowerCase().includes(searchLower) ||
-        c.descricao?.toLowerCase().includes(searchLower) ||
-        c.numero_documento?.toLowerCase().includes(searchLower) ||
-        c.favorecido_cpf_cnpj?.includes(searchLower) ||
-        c.categoria?.toLowerCase().includes(searchLower) ||
-        c.status?.toLowerCase().includes(searchLower) ||
-        c.origem_tipo?.toLowerCase().includes(searchLower) ||
-        c.canal_origem?.toLowerCase().includes(searchLower) ||
-        c.centro_custo?.toLowerCase().includes(searchLower) ||
-        c.projeto_obra?.toLowerCase().includes(searchLower) ||
-        c.observacoes?.toLowerCase().includes(searchLower);
-    });
+    .filter(c => contaPagarMatchesSearch(c, searchTerm));
 
   const totalSelecionado = contasList
     .filter(c => contasSelecionadas.includes(c.id))

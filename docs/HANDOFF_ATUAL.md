@@ -1,3 +1,12 @@
+## 05/12/2026 — Handoff PR #601: Recorte 25 (a11y Contas a Pagar + busca Central 360)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. Contas a Pagar: busca tipada + matcher id/pedido/fornecedor; limpa na troca de empresa.
+  2. Central 360: pesquisa/responsável com `type=search`.
+- **Roteiro HML curto:** `/Financeiro` Contas a Pagar → buscar por id; trocar CPA↔3Z limpa busca; `/Comercial` pesquisa universal tipada.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 24 (deep-link Financeiro vazio fail-closed)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

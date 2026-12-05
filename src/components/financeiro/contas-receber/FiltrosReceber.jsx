@@ -45,7 +45,7 @@ export default function FiltrosReceber({
           />
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32 h-8">
+            <SelectTrigger className="w-32 h-8" aria-label="Filtrar status dos títulos a receber">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

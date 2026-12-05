@@ -577,15 +577,22 @@ export default function CentralVendas360Shell({
           <div className="relative flex-1 min-w-[180px]">
             <Search className="w-4 h-4 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
             <Input
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
               value={universalSearch}
               onChange={(e) => setUniversalSearch(e.target.value.slice(0, 80))}
               placeholder="Buscar por código, nome do cliente, CNPJ ou nº orçamento/pedido…"
               className="pl-8 bg-white border-sky-100"
               aria-label="Pesquisa universal da Central por código e nome"
+              data-action="central360-pesquisa-universal"
               maxLength={80}
             />
           </div>
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
             value={responsavelFilter}
             onChange={(e) => setResponsavelFilter(e.target.value.slice(0, 60))}
             placeholder="Responsável…"

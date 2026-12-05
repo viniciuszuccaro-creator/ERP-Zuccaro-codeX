@@ -356,3 +356,36 @@ export function contaReceberMatchesDeepLinkSearch(conta, searchTerm) {
   ];
   return haystacks.some((value) => String(value ?? '').toLowerCase().includes(needle));
 }
+
+/**
+ * Filtro textual de Contas a Pagar (id/documento/fornecedor/pedido) — espelho do Receber.
+ */
+export function contaPagarMatchesSearch(conta, searchTerm) {
+  const needle = String(searchTerm || '').trim().toLowerCase();
+  if (!needle) return true;
+  if (!conta || typeof conta !== 'object') return false;
+  const haystacks = [
+    conta.id,
+    conta.conta_pagar_id,
+    conta.titulo_id,
+    conta.pedido_id,
+    conta.ordem_compra_id,
+    conta.origem_documento_id,
+    conta.numero_documento,
+    conta.numero,
+    conta.parcela,
+    conta.numero_parcela,
+    conta.fornecedor,
+    conta.favorecido,
+    conta.favorecido_cpf_cnpj,
+    conta.descricao,
+    conta.categoria,
+    conta.status,
+    conta.origem_tipo,
+    conta.canal_origem,
+    conta.centro_custo,
+    conta.projeto_obra,
+    conta.observacoes,
+  ];
+  return haystacks.some((value) => String(value ?? '').toLowerCase().includes(needle));
+}
