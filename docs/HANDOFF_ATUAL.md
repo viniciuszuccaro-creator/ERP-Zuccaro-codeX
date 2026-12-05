@@ -1,3 +1,7 @@
+## Caixa Central — tiles sensíveis fail-closed (05/12/2026)
+
+- Nuvem, branch `cursor/caixa-tiles-fail-closed-3cfd`: `CaixaCentralLiquidacao` esconde tiles sensíveis sem permissão de baixa; `permissionsLoading` fail-closed. Testes focados 14/14. Sem Shell/V24/server/Clientes. Roteiro HML: perfil só visualizar → sem Liquidar/Lote; perfil com receber/pagar → tiles sensíveis visíveis.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: Chrome com sandbox e runtime `acb0e13b` reconfirmaram login 200, zero consultas antes de clicar e abertura de Clientes 200 no Grupo CPA. Com a grade fechada e o seletor acionado para a primeira Empresa, o roteiro terminou em `OPEN_COMPANY_CLIENTES`, antes de confirmar nova consulta no contexto. Não prova erro da API nem a conclusão da troca. Próximo: capturar indicador do seletor e as abas do Cadastros após a escolha; reexpandir Pessoas se o contexto remontar a rota. Segunda Empresa, busca, página 2 e edição ainda sem prova no navegador. API e processos do ensaio encerrados; sem alteração em HML.
