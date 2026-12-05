@@ -1080,3 +1080,14 @@ test("Vendas usa o resumo oficial no período sem filtro de status e preserva ze
   assert.equal(run({ isError: true, error: { status: 403 } }).estadoResumo, "Acesso restrito");
   assert.equal(run({ isError: true, error: { status: 503 } }).valorKpi, undefined);
 });
+
+test("Dashboard, Corporativo e Vendas exibem ticket oficial em centavos", async () => {
+  const { formatBRL } = await import("../src/components/dashboard/dashboardViewModel.js");
+  assert.equal(formatBRL(150.125), "R$ 150,13");
+  assert.equal(formatBRL(0), "R$ 0,00");
+  for (const path of ["src/pages/DashboardCorporativo.jsx", "src/components/relatorios/RelatorioVendas.jsx"]) {
+    const source = readFileSync(path, "utf8");
+    assert.match(source, /import \{ formatBRL \} from "@\/components\/dashboard\/dashboardViewModel"/);
+    assert.match(source, /formatBRL\(ticketKpi\)/);
+  }
+});

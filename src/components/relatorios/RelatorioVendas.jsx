@@ -1,3 +1,4 @@
+import { formatBRL } from "@/components/dashboard/dashboardViewModel";
 import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
@@ -186,9 +187,9 @@ export default function RelatorioVendas() {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Valor dos pedidos', value: valorKpi == null ? estadoResumo : fmt(valorKpi), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: 'Valor dos pedidos', value: valorKpi == null ? estadoResumo : formatBRL(valorKpi), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Pedidos', value: quantidadeKpi ?? estadoResumo, icon: ShoppingCart, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Ticket Médio', value: ticketKpi == null ? estadoResumo : fmt(ticketKpi), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+          { label: 'Ticket Médio', value: ticketKpi == null ? estadoResumo : formatBRL(ticketKpi), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'Clientes Ativos', value: clientesUnicos, icon: Users, color: 'text-orange-600', bg: 'bg-orange-50' },
         ].map(k => (
           <Card key={k.label} className="border-0 shadow-md">
