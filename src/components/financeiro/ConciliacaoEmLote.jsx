@@ -230,13 +230,14 @@ export default function ConciliacaoEmLote() {
                     <div className="flex items-center gap-3">
                       <Checkbox
                         checked={todosSelec}
-                        onCheckedChange={() = aria-label="Selecionar todos do grupo"> {
+                        onCheckedChange={() => {
                           if (todosSelec) {
                             setSelecionados(prev => prev.filter(id => !itensGrupo.map(i => i.id).includes(id)));
                           } else {
                             setSelecionados(prev => [...new Set([...prev, ...itensGrupo.map(i => i.id)])]);
                           }
                         }}
+                        aria-label="Selecionar todos do grupo"
                       />
                       <div>
                         <CardTitle className="text-lg">{chave}</CardTitle>

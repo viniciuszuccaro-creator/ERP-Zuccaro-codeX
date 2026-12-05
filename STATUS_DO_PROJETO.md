@@ -1,3 +1,10 @@
+## 05/12/2026 — Recorte 93b PR #601: corrigir Checkbox conciliação
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601).
+- **Correção:** Restaura `onCheckedChange={() => ...}` corrompido ao injetar aria-label; mantém `aria-label` no Checkbox; Label Observações Logísticas.
+- **Provas:** guard de corrupção + `tests/ptbr-input-aria-r93.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 93 PR #601: pt-BR restante + Input/Checkbox aria
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

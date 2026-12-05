@@ -96,6 +96,18 @@ describe('Recorte 93 — pt-BR restante + Input/Checkbox aria', () => {
     assert.deepEqual(bad, []);
   });
 
+  test('nenhum src com injeção aria-label em seta de handler', () => {
+    const files = [...walk('src/components'), ...walk('src/pages')];
+    const bad = [];
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
+      if (/\(\)\s*=\s*aria-label/.test(src) || /async\s*\(\)\s*=\s*aria-label/.test(src)) {
+        bad.push(f);
+      }
+    }
+    assert.deepEqual(bad, []);
+  });
+
   test('lote não toca caminhos reservados', () => {
     const files = execSync('git diff --name-only HEAD', { encoding: 'utf8' })
       .split('\n')

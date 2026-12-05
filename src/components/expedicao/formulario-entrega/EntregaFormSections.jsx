@@ -280,7 +280,7 @@ export default function EntregaFormSections({
           <div><Label htmlFor="entregaformsection-codigo-de-rastreamento">Codigo de Rastreamento</Label><Input id="entregaformsection-codigo-de-rastreamento" value={formData.codigo_rastreamento || ''} onChange={(event) => setFormData({ ...formData, codigo_rastreamento: event.target.value })} placeholder="Será preenchido pela integração com transportadora" /></div>
         </section>
 
-        <div><Label htmlFor="entregaformsection-observacoes-logisticas">Observacoes Logisticas</Label><Textarea id="entregaformsection-observacoes-logisticas" value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informações adicionais sobre a entrega…" /></div>
+        <div><Label htmlFor="entregaformsection-observacoes-logisticas">Observações Logísticas</Label><Textarea id="entregaformsection-observacoes-logisticas" value={formData.observacoes || ''} onChange={(event) => setFormData({ ...formData, observacoes: event.target.value })} rows={3} placeholder="Informações adicionais sobre a entrega…" /></div>
 
         {Number(formData.peso_total_kg || 0) > 1000 && (
           <Card className="bg-orange-50 border-orange-300"><div className="p-3 text-sm text-orange-800"><p className="font-semibold flex items-center gap-2"><AlertCircle className="w-4 h-4" /> Atencao: carga pesada</p><p className="text-xs mt-1">Verifique se o veiculo suporta {formData.peso_total_kg}kg. Considere reforco estrutural.</p></div></Card>
