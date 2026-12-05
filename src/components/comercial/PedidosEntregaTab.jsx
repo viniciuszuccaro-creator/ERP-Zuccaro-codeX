@@ -649,6 +649,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Notificação */}
       <Dialog open={notificadorOpen} onOpenChange={setNotificadorOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Notificação automática de entrega</DialogTitle>
           {entregaSelecionada && (
             <NotificadorAutomaticoEntrega
               pedido={entregaSelecionada.pedido}
@@ -662,6 +663,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Comprovante */}
       <Dialog open={comprovanteOpen} onOpenChange={setComprovanteOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Comprovante digital de entrega</DialogTitle>
           {entregaSelecionada && (
             <ComprovanteEntregaDigital
               pedido={entregaSelecionada.pedido}
@@ -678,6 +680,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Ocorrência */}
       <Dialog open={ocorrenciaOpen} onOpenChange={setOcorrenciaOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Registro de ocorrência logística</DialogTitle>
           {entregaSelecionada && (
             <RegistroOcorrenciaLogistica
               pedido={entregaSelecionada.pedido}
@@ -691,6 +694,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Romaneio */}
       <Dialog open={romaneioOpen} onOpenChange={setRomaneioOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Integração de romaneio</DialogTitle>
           <IntegracaoRomaneio
             pedidosSelecionados={pedidosFiltrados}
             onClose={() => setRomaneioOpen(false)}

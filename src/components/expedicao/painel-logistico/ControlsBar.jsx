@@ -2,7 +2,7 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { base44 } from "@/api/base44Client";
 
 const ALL_STATUSES = [
@@ -113,6 +113,7 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
 
       <Dialog open={open===true} onOpenChange={(v)=>setOpen(v?true:false)}>
         <DialogContent className="max-w-md">
+          <DialogTitle>Configurar regras do painel logístico</DialogTitle>
           <div className="space-y-3">
             <div>
               <label className="text-sm">Atraso mínimo (horas)</label>
@@ -148,6 +149,7 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
       {/* Dialogo de simulação */}
       <Dialog open={open==='sim'} onOpenChange={(v)=>setOpen(v?'sim':false)}>
         <DialogContent className="max-w-lg">
+          <DialogTitle className="sr-only">Simular cenário logístico</DialogTitle>
           <SimuladorWhatIf onClose={()=>setOpen(false)} />
         </DialogContent>
       </Dialog>

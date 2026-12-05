@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 70 (ResizableHandle + DialogTitle)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** ResizableHandle nomeado; DialogTitle em diálogos sem título; Fechar pt-BR no Dialog.
+- **Roteiro HML curto:** Ctrl+K pesquisa; painel logístico regras/simular/relatório; Pedidos entrega diálogos; redimensionar painéis Comercial/Dashboard.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 69 (Textarea aria-label)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -833,6 +833,7 @@ export default function RepresentanteFormCompleto({ representante: representante
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] flex flex-col p-0 overflow-hidden">
+        <DialogTitle className="sr-only">Cadastro completo de representante</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

@@ -854,6 +854,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] h-[620px] p-0 overflow-hidden flex flex-col">
+        <DialogTitle className="sr-only">Painel dinâmico do cliente</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

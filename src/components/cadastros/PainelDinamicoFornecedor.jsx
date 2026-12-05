@@ -323,6 +323,7 @@ export default function PainelDinamicoFornecedor({ fornecedor, isOpen, onClose, 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] max-h-[620px] overflow-y-auto">
+        <DialogTitle className="sr-only">Painel dinâmico do fornecedor</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

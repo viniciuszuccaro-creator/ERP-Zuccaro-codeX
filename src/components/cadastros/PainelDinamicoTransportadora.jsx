@@ -328,6 +328,7 @@ export default function PainelDinamicoTransportadora({ transportadora, isOpen, o
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] max-h-[620px] overflow-y-auto">
+        <DialogTitle className="sr-only">Painel dinâmico da transportadora</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

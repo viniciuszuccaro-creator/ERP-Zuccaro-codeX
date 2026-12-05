@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export default function PerformanceReportDialog({ open, onOpenChange, entregas = [], contextoValido = true, canExport = true, onAudit }) {
@@ -62,7 +62,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-full" data-permission="Expedicao.Relatorios.visualizar" data-context-required="true">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-lg font-semibold">Relatório de Performance Logística</h3>
+          <DialogTitle className="text-lg font-semibold">Relatório de Performance Logística</DialogTitle>
           <div className="flex items-center gap-2">
             <input type="date" aria-label="Selecionar data" value={periodo.de} onChange={(e)=>setPeriodo({ ...periodo, de: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
             <span className="text-sm">até</span>

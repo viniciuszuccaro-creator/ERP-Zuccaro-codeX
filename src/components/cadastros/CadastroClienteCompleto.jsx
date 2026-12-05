@@ -2707,6 +2707,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden">
+        <DialogTitle className="sr-only">Cadastro completo de cliente</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

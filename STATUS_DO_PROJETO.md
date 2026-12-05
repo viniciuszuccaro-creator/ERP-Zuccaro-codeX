@@ -1,3 +1,12 @@
+## 05/12/2026 — Recorte 70 PR #601: ResizableHandle + DialogTitle
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** `ResizableHandle` com `aria-label` padrão (“Redimensionar painéis”) e remoção de `aria-orientation` hardcoded; `DialogTitle` em diálogos sem título (PesquisaUniversal, Command, ControlsBar, Performance, PedidosEntrega, painéis/cadastros dinâmicos); botão fechar do Dialog em pt-BR (“Fechar”).
+- **Provas:** `tests/resizable-dialog-title-a11y-r70.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+
 ## 05/12/2026 — Recorte 69 PR #601: cobertura Textarea aria-label
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
