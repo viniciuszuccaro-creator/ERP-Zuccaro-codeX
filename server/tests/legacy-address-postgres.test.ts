@@ -133,6 +133,29 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         assert.equal(results.filter(r => r && typeof r === 'object' && 'created' in r && r.created === true).length, 1);
         assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
       });
+      await t.test('partial fiscal address preserves its sole purpose and reverses without activating it', async () => {
+        const base = source();
+        const fiscal = { ...base, payload: { ...base.payload, nome: '', numero: '', pais: '',
+          endereco_incompleto: true, ativo: false, imported_at: new Date().toISOString(),
+          finalidades: [{ finalidade: 'FISCAL', principal: false }] } };
+        const options = { transaction: factory(), reviewOnly: true };
+        const before = await counts();
+        const created = await persistirEnderecoClienteGrupoLegado(fiscal, options);
+        assert.equal(created.created, true);
+        const local = await f.admin.query(`SELECT ativo, numero, pais, endereco_incompleto
+          FROM cliente_locais WHERE id=$1`, [created.id]);
+        assert.deepEqual(local.rows, [{ ativo: false, numero: '', pais: '', endereco_incompleto: true }]);
+        const purposes = await f.admin.query(`SELECT finalidade, principal
+          FROM cliente_local_finalidades WHERE cliente_local_id=$1`, [created.id]);
+        assert.deepEqual(purposes.rows, [{ finalidade: 'FISCAL', principal: false }]);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, options)).created, false);
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
+        const revert = { ...options, action: 'revert' as const };
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, true);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, false);
+        const after = await f.admin.query('SELECT ativo FROM cliente_locais WHERE id=$1', [created.id]);
+        assert.deepEqual(after.rows, [{ ativo: false }]);
+      });
       await t.test('partial native address review: no defaults, no operational eligibility, exact replay and scoped reversal', async () => {
         const s={...source(),payload:{...source().payload,nome:'',numero:'',pais:'',
           endereco_incompleto:true,ativo:false,imported_at:new Date().toISOString()}};
