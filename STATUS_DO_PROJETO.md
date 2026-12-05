@@ -1,3 +1,7 @@
+## Comercial — aprovações fail-closed na UI (05/12/2026)
+
+- Nuvem: `cursor/comercial-aprovacoes-fail-closed-3cfd`. Analisar / Aprovar+Fechar só renderizam com contexto + `podeEditarAprovacoes` (não ficam disabled visíveis). Hashes de contrato browser/approval atualizados. 37/37 provas focadas. Paralelo #646/#647/#648. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). Próximo: verificar o SHA em serviço no clone e testar com login a abertura, a busca, a paginação e a edição com releitura em nova sessão. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).

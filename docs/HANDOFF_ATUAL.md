@@ -1,3 +1,7 @@
+## Comercial — Central Aprovações fail-closed UI (05/12/2026)
+
+- Nuvem, `cursor/comercial-aprovacoes-fail-closed-3cfd`: em `CentralAprovacoesManager`, botões `analisar-aprovacao-desconto` e `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Sem permissão/contexto o bloco `central-aprovacoes-acoes-sensiveis` fica vazio (lista continua visível). Mutações seguem bloqueadas no handler. Browser: abrir Aprovações sem `Comercial.Pedido.aprovar` → sem Analisar/Aprovar+Fechar. Com permissão + empresa → botões presentes. Sem server/V24/Clientes.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: smoke da API compilada do rebuild `61174c77` em loopback: `/health` e `/api/v1/meta` HTTP 200, SHA servido `acb0e13b`, marcador web em disco no mesmo SHA. Sem banco e sem login; processo encerrado. Testes focados no checkout do mesmo SHA: 10/10 em sessão HTTP e conferência de Clientes, incluindo bloqueios de perfil/escopo. Ainda não é aceite no navegador. Próximo: instanciar banco descartável, auth sintético e perfil de teste com vínculo nos três contextos; usar somente o clone para o ensaio de edição CADASTRAL.
