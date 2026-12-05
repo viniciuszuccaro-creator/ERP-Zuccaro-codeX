@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 104 (mojibake/cobrança/sync/locais pt-BR)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** Mojibake PriceBrain/seletor/caixa; Gerar Cobrança; marketplaces sync; ClienteLocaisRevisao; chamados; apontamento OP.
+- **Roteiro HML curto:** PriceBrain análise preço; seletor produtos produção; Gerar Cobrança cancelar; sync marketplaces; revisão locais cliente.
+- **Próximo:** HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 103 (RBAC/compras/financeiro pt-BR)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

@@ -189,7 +189,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
   const abrirCaixa = useMutation({
     mutationFn: async (/** @type {typeof saldoInicial} */ saldo) => {
-      if (controlesDesabilitados) throw new Error("Sem contexto ou permissÃ£o para abrir caixa.");
+      if (controlesDesabilitados) throw new Error("Sem contexto ou permissão para abrir caixa.");
       await createInContext('CaixaMovimento', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
         ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),
@@ -372,11 +372,11 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       const podeTipo = tipo === 'receber' ? podeLiquidarTitulosReceber : podeLiquidarTitulosPagar;
       if (!contextoValido || !podeTipo) {
         await auditCaixaAction('pdv_liquidacao_bloqueada', { motivo: 'contexto_ou_permissao', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id }, false);
-        throw new Error("Sem contexto ou permissão para liquidar titulo.");
+        throw new Error("Sem contexto ou permissão para liquidar título.");
       }
       if (!window.confirm(`Confirmar liquidacao de ${tipo === 'receber' ? 'recebimento' : 'pagamento'} no valor de R$ ${(titulo.valor || 0).toFixed(2)} via ${forma}?`)) {
         await auditCaixaAction('pdv_liquidacao_cancelada', { motivo: 'confirmacao_cancelada', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id, valor: titulo?.valor, forma }, false);
-        throw new Error("Liquidacao cancelada pelo usuario.");
+        throw new Error("Liquidação cancelada pelo usuário.");
       }
       if (tipo === 'receber') {
         await updateInContext('ContaReceber', titulo.id, {
@@ -430,7 +430,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
   const fecharCaixa = useMutation({
     mutationFn: async () => {
-      if (controlesDesabilitados) throw new Error("Sem contexto ou permissÃ£o para fechar caixa.");
+      if (controlesDesabilitados) throw new Error("Sem contexto ou permissão para fechar caixa.");
       await createInContext('CaixaMovimento', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
         ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),

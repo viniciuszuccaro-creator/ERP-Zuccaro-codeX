@@ -112,7 +112,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
         });
         throw new Error("Seu perfil não possui permissão para registrar apontamento.");
       }
-      if (!ordemId) throw new Error("OP obrigatoria para registrar apontamento.");
+      if (!ordemId) throw new Error("OP obrigatória para registrar apontamento.");
       assertApontamento({ op, apontamento: formApontamento, empresaId });
 
       const novoApontamento = {

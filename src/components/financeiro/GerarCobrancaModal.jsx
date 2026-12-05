@@ -95,7 +95,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     const confirmado = window.confirm(`Gerar ${tipo === "pix" ? "PIX" : "boleto"} para este titulo? Esta acao sera auditada.`);
     if (!confirmado) {
       await auditCobranca(`cancelado_${tipo}_pelo_usuario`, false, { tipo, valor: valorTitulo });
-      throw new Error("Geracao cancelada pelo usuario.");
+      throw new Error("Geração cancelada pelo usuário.");
     }
   };
 
@@ -252,7 +252,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-sky-600" />
-              Gerar Cobranca
+              Gerar Cobrança
             </CardTitle>
             <Button variant="ghost" size="icon" onClick={onClose} title="Fechar" aria-label="Fechar geração de cobrança">
               <X className="w-4 h-4" aria-hidden />
@@ -324,7 +324,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                     <p className="font-semibold text-amber-800">Gateway de pagamento não configurado</p>
                     <p className="text-xs text-amber-700">
                       Para preparar {tipoGatewayLabel} em producao, cadastre um gateway ativo (Cadastros → Gateways de Pagamento)
-                      ou complete a Configuracao de Cobranca da empresa. Mesmo apos o cadastro, este modal gera apenas simulacao
+                      ou complete a Configuração de Cobrança da empresa. Mesmo apos o cadastro, este modal gera apenas simulacao
                       ate a integracao validada.
                     </p>
                     <div className="grid grid-cols-2 gap-2">

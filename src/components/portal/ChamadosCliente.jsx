@@ -59,7 +59,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
     enabled: Boolean(clienteId && clienteData?.empresa_id && clienteData?.group_id),
     queryFn: async () => {
       if (!clienteId || !clienteData?.empresa_id || !clienteData?.group_id) {
-        throw new Error('Contexto de Grupo e Empresa obrigatorio para consultar chamados.');
+        throw new Error('Contexto de Grupo e Empresa obrigatório para consultar chamados.');
       }
       const filtros = {
         cliente_id: clienteId,
@@ -74,7 +74,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
     mutationFn: async (/** @type {typeof formChamado} */ data) => {
       const cli = clienteData || (await base44.entities.Cliente.filter({ id: clienteId }).then(r=>r?.[0]));
       if (!cli?.group_id || !cli?.empresa_id) {
-        throw new Error('Contexto de Grupo e Empresa obrigatorio para abrir chamado.');
+        throw new Error('Contexto de Grupo e Empresa obrigatório para abrir chamado.');
       }
       const payload = sanitizeOnWrite({
         ...data,

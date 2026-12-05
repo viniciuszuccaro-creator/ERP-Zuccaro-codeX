@@ -97,7 +97,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error('[AprovacaoDescontosManager] Falha ao auditar acao', error);
+      console.error('[AprovacaoDescontosManager] Falha ao auditar ação', error);
     }
   };
 
@@ -113,7 +113,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
     mutationFn: async ({ pedidoId, dados }) => {
       if (!contextoValido || !podeEditarAprovacoes) {
         await auditAprovacaoLegacy({
-          acao: "Aprovacao bloqueada",
+          acao: "Aprovação bloqueada",
           descricao: "Bloqueio ao aprovar desconto no componente legacy",
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }

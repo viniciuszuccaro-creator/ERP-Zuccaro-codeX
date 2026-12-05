@@ -141,7 +141,7 @@ export default function ClienteLocaisRevisao({
     } catch (error) {
       if (isBound(pending.binding)) setSaveError(error?.status === 409
         ? 'Conflito de versao. Rascunho preservado; cancele e recarregue antes de revisar novamente.'
-        : 'Revisao nao salva. Rascunho preservado; confira os campos e a permissao.');
+        : 'Revisão não salva. Rascunho preservado; confira os campos e a permissão.');
     } finally { busy.current = false; setSaving(false); }
   };
   const openDraft = (row) => {
@@ -174,12 +174,12 @@ export default function ClienteLocaisRevisao({
   if (!clienteId) return null;
   return <section className="mt-6 border-t pt-4" aria-label={finalidade === 'FISCAL' ? 'Fiscal em revisao' : 'Entrega em revisao'}>
     <h3 className="text-sm font-semibold">{finalidade === 'FISCAL' ? 'Endereco fiscal recuperado - em revisao' : 'Enderecos de entrega recuperados - em revisao'}</h3>
-    <p className="text-xs text-gray-600">{finalidade === 'FISCAL' ? 'Finalidade fiscal registrada no local. A ordem da lista nao define o principal.' : 'Somente locais com finalidade de entrega registrada. Endereco unico ou igual ao fiscal nao e classificacao automatica.'} {canEdit ? 'Revisao preserva o local inativo; nao define principal nem libera operacao.' : (typeof onOpenDraft === 'function' ? 'Inativos na lista; abrir rascunho de entrega nao grava nem ativa.' : 'Inativos e somente leitura; nao alteram os campos operacionais.')}</p>
+    <p className="text-xs text-gray-600">{finalidade === 'FISCAL' ? 'Finalidade fiscal registrada no local. A ordem da lista não define o principal.' : 'Somente locais com finalidade de entrega registrada. Endereço único ou igual ao fiscal não é classificação automática.'} {canEdit ? 'Revisão preserva o local inativo; não define principal nem libera operação.' : (typeof onOpenDraft === 'function' ? 'Inativos na lista; abrir rascunho de entrega não grava nem ativa.' : 'Inativos e somente leitura; não alteram os campos operacionais.')}</p>
     {visibleEditor && <div className="border p-3" role="group" aria-label={`Revisar ${reviewLabel} inativo`}>
       {['nome', ...fields.map(([key]) => key)].map(key => <label key={key} className="block text-sm">
         {key === 'nome' ? 'Nome do local' : fields.find(([field]) => field === key)?.[1]}
         <input className="block w-full rounded border px-2 py-1 mb-2" aria-label={`Revisao ${key}`} value={editor.draft[key] ?? ''} disabled={saving}
-          placeholder={Object.prototype.hasOwnProperty.call(editor.draft, key) ? '' : 'Nao carregado / desconhecido'}
+          placeholder={Object.prototype.hasOwnProperty.call(editor.draft, key) ? '' : 'Não carregado / desconhecido'}
           onChange={event => { const value = event.target.value; setEditor(previous => previous && isBound(previous.binding)
             ? { ...previous, draft: { ...previous.draft, [key]: value } } : previous); }} />
       </label>)}
@@ -187,7 +187,7 @@ export default function ClienteLocaisRevisao({
       <button type="button" disabled={saving} onClick={saveReview}>Salvar revisao {reviewLabel} sem ativar</button>
       <button type="button" disabled={saving} onClick={() => { if (isBound(editor.binding)) { setEditor(null); setSaveError(''); setState(null); setRevision(n => n + 1); } }}>Cancelar revisao</button>
     </div>}
-    {!valid ? <p role="alert">Leitura indisponivel neste contexto ou sem permissão.</p>
+    {!valid ? <p role="alert">Leitura indisponível neste contexto ou sem permissão.</p>
       : !visible ? <p role="status">Carregando revisao...</p>
       : state.error ? <p role="alert">Não foi possível consultar os locais. Nenhum total confirmado.</p>
       : <>
@@ -196,9 +196,9 @@ export default function ClienteLocaisRevisao({
         <ul className="divide-y">
           {state.page.data.map(row => <li key={row.id} className="py-3 text-sm break-words">
             <h4 className="font-medium">{row.nome || 'Local sem nome informado'}</h4>
-            <p>{Array.isArray(row.finalidades) ? row.finalidades.map(f => f.finalidade).join(' / ') || 'Finalidade nao informada' : 'Finalidade indisponivel'} · Inativo · {row.endereco_incompleto === true ? 'Incompleto' : row.endereco_incompleto === false ? 'Sem indicacao de incompletude' : 'Completude nao informada'}</p>
+            <p>{Array.isArray(row.finalidades) ? row.finalidades.map(f => f.finalidade).join(' / ') || 'Finalidade não informada' : 'Finalidade indisponível'} · Inativo · {row.endereco_incompleto === true ? 'Incompleto' : row.endereco_incompleto === false ? 'Sem indicacao de incompletude' : 'Completude não informada'}</p>
             <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-              {fields.map(([key, label]) => <div key={key}><dt className="inline font-medium">{label}: </dt><dd className="inline">{row[key] === null || row[key] === undefined || row[key] === '' ? 'Nao informado / pendente' : String(row[key])}</dd></div>)}
+              {fields.map(([key, label]) => <div key={key}><dt className="inline font-medium">{label}: </dt><dd className="inline">{row[key] === null || row[key] === undefined || row[key] === '' ? 'Não informado / pendente' : String(row[key])}</dd></div>)}
             </dl>
             <p className="text-xs">Origem: {row.origem || 'Nao informada'}; sistema: {row.source_system || 'Nao informado'}; ID legado: {row.legacy_id || 'Nao informado'}; lote: {row.migration_batch || 'Nao informado'}. Valores invalidos permanecem na evidencia privada.</p>
             {canEdit && !visibleEditor && row.origem === 'MIGRACAO' && <button type="button" onClick={() => openEditor(row)}>Revisar {reviewLabel}</button>}
