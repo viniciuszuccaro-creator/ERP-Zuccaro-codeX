@@ -296,6 +296,11 @@ export default function ERPDataTable({
                   {enableColumnFilters && (
                     <div className="mt-1">
                       <input
+                        type="search"
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label={`Filtrar coluna ${col.label}`}
+                        data-action={`datatable-filtro-coluna-${col.key}`}
                         value={localFilters[col.key] || ""}
                         onChange={(e) => setLocalFilters({ ...localFilters, [col.key]: e.target.value })}
                         onKeyDown={(e) => {
@@ -305,7 +310,7 @@ export default function ERPDataTable({
                           }
                         }}
                         className="w-full h-7 px-2 text-xs border rounded-sm focus:ring-1 focus:ring-blue-500"
-                        placeholder={`Filtrar ${col.label}`}
+                        placeholder={`Filtrar ${col.label}…`}
                       />
                     </div>
                   )}

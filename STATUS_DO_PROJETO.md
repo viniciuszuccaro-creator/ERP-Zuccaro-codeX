@@ -1,3 +1,13 @@
+## 05/12/2026 — Recorte 27 PR #601: a11y filtros DataTable + buscas Orçamentos
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **DataTable:** filtros de coluna com `type=search`, aria-label e placeholder `…`.
+- **Orçamentos:** busca lista/cliente/produto tipadas + `data-action=orcamento-filtro-search`.
+- **Provas:** `tests/datatable-orcamento-a11y-busca.test.js` + orçamento/pedido PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 26 PR #601: a11y busca Pedidos + destaque deep-link no DataTable
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

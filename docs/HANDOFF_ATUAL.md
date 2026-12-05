@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 27 (filtros DataTable + busca Orçamentos)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** filtros de coluna tipados no DataTable; Orçamentos com buscas `type=search` e placeholders `…`.
+- **Roteiro HML curto:** Contas a Receber filtrar coluna; Orçamentos pesquisar número/cliente/produto tipado.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 26 (busca Pedidos + destaque deep-link)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
