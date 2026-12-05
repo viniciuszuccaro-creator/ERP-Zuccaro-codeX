@@ -100,12 +100,17 @@ export default function PedidosCliente() {
     <div className="space-y-6 w-full h-full">
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar por número do pedido..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar pedidos do portal por número"
+            placeholder="Buscar por número do pedido…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="portal-pedidos-busca"
           />
         </div>
       </div>

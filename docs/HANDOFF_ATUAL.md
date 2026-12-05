@@ -1,3 +1,10 @@
+## 05/12/2026 — Handoff PR #601: Recorte 41 (Estoque tabs, Portal, Produção)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:** buscas Estoque (solicitações/recebimento/requisições/lotes); Portal pedidos/FAQ/docs; SeletorProdução UTF-8.
+- **Roteiro HML curto:** Estoque abas → busca; Portal → pedidos/FAQ; Produção → seletor produto.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 40 (switcher, pesquisa, estoque, compras, auditoria)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

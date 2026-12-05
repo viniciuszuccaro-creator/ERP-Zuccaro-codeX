@@ -33,12 +33,17 @@ export default function DownloadsDocumentos({ clienteId, notasFiscais = [] }) {
         {/* Filtros */}
         <div className="flex gap-3 mb-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
             <Input
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar downloads por número ou chave"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar por número ou chave..."
+              placeholder="Buscar por número ou chave…"
               className="pl-10"
+              data-action="portal-downloads-busca"
             />
           </div>
           
@@ -46,6 +51,7 @@ export default function DownloadsDocumentos({ clienteId, notasFiscais = [] }) {
             value={filtroTipo}
             onChange={(e) => setFiltroTipo(e.target.value)}
             className="border rounded-lg px-3 py-2"
+            aria-label="Filtrar tipo de documento para download"
           >
             <option value="todos">Todos os Tipos</option>
             <option value="NF-e (Saída)">NF-e Saída</option>

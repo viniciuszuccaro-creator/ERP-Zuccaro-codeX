@@ -154,7 +154,7 @@ export default function ChatCliente({ clienteId, clienteNome }) {
           <Input
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value)}
-            placeholder="Digite sua mensagem..."
+            placeholder="Digite sua mensagem…"
             disabled={enviarMensagemMutation.isPending}
             className="flex-1"
           />

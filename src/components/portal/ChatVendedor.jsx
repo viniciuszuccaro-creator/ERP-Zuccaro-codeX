@@ -253,7 +253,7 @@ export default function ChatVendedor({ clienteId }) {
           <Input
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value)}
-            placeholder="Digite sua mensagem..."
+            placeholder="Digite sua mensagem…"
             className="flex-1"
             disabled={enviarMensagemMutation.isPending}
           />

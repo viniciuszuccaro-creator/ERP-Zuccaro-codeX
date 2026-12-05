@@ -220,9 +220,13 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
     >
       <div className="flex flex-col sm:flex-row gap-4 justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar por nº recebimento, fornecedor, NF, responsável, produto, status..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar recebimentos por número, fornecedor, NF, responsável, produto ou status"
+            placeholder="Buscar por nº recebimento, fornecedor, NF, responsável, produto, status…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"

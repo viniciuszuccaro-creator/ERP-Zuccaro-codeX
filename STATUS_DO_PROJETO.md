@@ -1,3 +1,14 @@
+## 05/12/2026 — Recorte 41 PR #601: Estoque tabs, Portal e Produção buscas a11y
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Estoque:** Solicitações, Recebimento, Requisições, Lotes com `type=search`/`…`.
+- **Portal:** Pedidos, FAQ, Documentos, Downloads; chats/chamados placeholders `…`.
+- **Produção:** SeletorProdutos busca tipada + UTF-8 “código”.
+- **Provas:** `tests/estoque-portal-producao-buscas-a11y.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 40 PR #601: switcher, pesquisa universal, estoque, compras, auditoria
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

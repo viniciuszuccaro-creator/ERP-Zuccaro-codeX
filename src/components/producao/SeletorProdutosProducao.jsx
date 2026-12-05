@@ -136,19 +136,24 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
       {/* Filtros */}
       <div className="flex gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar produto de produção por nome, código ou bitola"
             value={busca}
             disabled={!contextoValido || !canViewProdutos}
             data-permission="Estoque.Produtos.visualizar"
             data-context-required="true"
+            data-action="producao-produtos-busca"
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar produto, cÃ³digo ou bitola..."
+            placeholder="Buscar produto, código ou bitola…"
             className="pl-10"
           />
         </div>
         <Select value={filtroBitola} onValueChange={setFiltroBitola} disabled={!contextoValido || !canViewProdutos}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40" aria-label="Filtrar tipo de produto de produção">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

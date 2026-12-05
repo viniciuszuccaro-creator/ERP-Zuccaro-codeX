@@ -47,7 +47,7 @@ export default function ChamadosWidget({ cliente }) {
             Converse conosco: abra chamados ou pergunte sobre seus pedidos.
           </div>
           <div className="flex gap-2">
-            <Textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Descreva seu problema ou dúvida..." className="min-h-[80px]" />
+            <Textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Descreva seu problema ou dúvida…" className="min-h-[80px]" />
           </div>
           <div className="flex justify-end">
             <Button onClick={() => novaMut.mutate()} disabled={!mensagem.trim() || novaMut.isPending} className="gap-2">

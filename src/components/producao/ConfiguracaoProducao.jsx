@@ -657,7 +657,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 disabled={isDisabled}
               >
                 <SelectTrigger className="mt-2">
-                  <SelectValue placeholder="Selecione o modo de integração..." />
+                  <SelectValue placeholder="Selecione o modo de integração…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="reserva">
@@ -692,7 +692,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 disabled={isDisabled}
               >
                 <SelectTrigger className="mt-2">
-                  <SelectValue placeholder="Selecione o produto..." />
+                  <SelectValue placeholder="Selecione o produto…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos
@@ -717,7 +717,7 @@ export default function ConfiguracaoProducao({ empresaId }) {
                 disabled={isDisabled}
               >
                 <SelectTrigger className="mt-2">
-                  <SelectValue placeholder="Selecione o produto..." />
+                  <SelectValue placeholder="Selecione o produto…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos

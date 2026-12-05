@@ -265,7 +265,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
                 <Textarea
                   value={formChamado.descricao}
                   onChange={(e) => setFormChamado({ ...formChamado, descricao: e.target.value })}
-                  placeholder="Descreva o problema com o máximo de detalhes possível..."
+                  placeholder="Descreva o problema com o máximo de detalhes possível…"
                   rows={5}
                   required
                 />

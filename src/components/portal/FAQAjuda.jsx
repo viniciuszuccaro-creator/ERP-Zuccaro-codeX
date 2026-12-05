@@ -132,12 +132,17 @@ export default function FAQAjuda() {
 
       {/* Busca */}
       <div className="relative w-full">
-        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+        <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
         <Input
-          placeholder="Buscar dúvidas..."
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Buscar dúvidas no FAQ do portal"
+          placeholder="Buscar dúvidas…"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           className="pl-12 h-14 text-lg"
+          data-action="portal-faq-busca"
         />
       </div>
 

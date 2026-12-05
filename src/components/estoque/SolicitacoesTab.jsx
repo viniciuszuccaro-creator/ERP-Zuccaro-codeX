@@ -113,12 +113,17 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
           <Input
-            placeholder="Buscar por produto, nº solicitação, solicitante, setor, status, aprovador..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar solicitações de estoque por produto, número, solicitante, setor ou status"
+            placeholder="Buscar por produto, nº solicitação, solicitante, setor, status, aprovador…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
+            data-action="estoque-solicitacoes-busca"
           />
         </div>
         <Button 

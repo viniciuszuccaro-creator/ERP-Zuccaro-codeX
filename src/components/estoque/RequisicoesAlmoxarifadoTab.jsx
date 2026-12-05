@@ -218,9 +218,13 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
     >
       <div className="flex justify-between items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden />
           <Input
-            placeholder="Buscar por nº requisição, solicitante, setor, produto, status..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar requisições de almoxarifado por número, solicitante, setor, produto ou status"
+            placeholder="Buscar por nº requisição, solicitante, setor, produto, status…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
