@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
@@ -21,9 +21,14 @@ import {
   canViewFinanceLaunchpadModule,
   buildFinanceiroQueryScopeKey,
   cancelFinanceiroQueriesOnScopeSwitch,
+  parseFinanceiroComercialDeepLink,
+  resolveFinanceiroDeepLinkModuleTitle,
+  buildFinanceiroDeepLinkSearchTerm,
+  evaluateFinanceiroDeepLinkGate,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import useFinanceiroDerivedData from "@/components/financeiro/hooks/useFinanceiroDerivedData";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const CaixaCentralLiquidacao = React.lazy(() => import("../components/financeiro/CaixaCentralLiquidacao"));
 const ContasReceberTab = React.lazy(() => import("../components/financeiro/ContasReceberTab"));
@@ -66,11 +71,15 @@ export default function Financeiro() {
   });
   const contextoValido = contextKey !== 'sem-contexto';
   const previousScopeRef = useRef(contextKey);
+  const deepLinkConsumedRef = useRef(null);
+  const [deepLinkNotice, setDeepLinkNotice] = useState(null);
   useEffect(() => {
     if (previousScopeRef.current === contextKey) return;
     const previousScopeKey = previousScopeRef.current;
     previousScopeRef.current = contextKey;
     cancelFinanceiroQueriesOnScopeSwitch(queryClient, previousScopeKey);
+    deepLinkConsumedRef.current = null;
+    setDeepLinkNotice(null);
   }, [contextKey, queryClient]);
 
   const { data: contasReceber = [] } = useQuery({
@@ -243,13 +252,94 @@ export default function Financeiro() {
     pedidosPendentesAprovacao,
   });
 
-  if (loadingPermissions) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (loadingPermissions || !canSeeFinanceiro) return;
+    if (typeof window === 'undefined') return;
+    const link = parseFinanceiroComercialDeepLink(window.location.search);
+    if (!link) return;
+    const consumeKey = [
+      contextKey,
+      link.pedidoId || '',
+      link.contaReceberId || '',
+      link.aba || '',
+      link.empresaId || '',
+      link.groupId || '',
+    ].join('|');
+    if (deepLinkConsumedRef.current === consumeKey) return;
+
+    const moduleTitle = resolveFinanceiroDeepLinkModuleTitle(link.aba);
+    const probeModule = {
+      title: moduleTitle,
+      sectionKey: moduleTitle === 'Contas a Pagar' ? 'contas_pagar' : 'contas_receber',
+    };
+    const canOpenModule = canViewFinanceLaunchpadModule(hasPermission, probeModule);
+    const gate = evaluateFinanceiroDeepLinkGate({
+      link,
+      contextoValido,
+      activeGroupId: groupId,
+      activeEmpresaId: empresaAtual?.id || null,
+      activeScopeType: estaNoGrupo ? 'grupo' : 'empresa',
+      canOpenModule,
+    });
+    deepLinkConsumedRef.current = consumeKey;
+    if (!gate.ok) {
+      setDeepLinkNotice(gate.message ? { kind: gate.kind, message: gate.message } : null);
+      return;
+    }
+
+    setDeepLinkNotice({ kind: 'foco', message: gate.message });
+    const initialSearchTerm = buildFinanceiroDeepLinkSearchTerm(link);
+    const contasComContexto = adicionarColunasContexto(contasReceberFiltradas);
+    React.startTransition(() => {
+      base44.entities.AuditLog.create({
+        usuario: user?.full_name || user?.email || 'Usuário',
+        acao: 'Visualização',
+        modulo: 'Financeiro',
+        tipo_auditoria: 'acesso',
+        entidade: 'DeepLink',
+        descricao: `Abrir ${moduleTitle} via Comercial 360`,
+        group_id: groupId,
+        grupo_id: groupId,
+        empresa_id: empresaAtual?.id || null,
+        dados_novos: {
+          pedido_id: link.pedidoId,
+          conta_receber_id: link.contaReceberId,
+          parcela: link.parcela,
+          numero: link.numero,
+        },
+        data_hora: new Date().toISOString(),
+      }).catch(() => {});
+      openWindow(
+        ContasReceberTab,
+        {
+          contas: contasComContexto,
+          empresaAtual,
+          windowMode: true,
+          initialSearchTerm,
+          deepLinkFocus: link,
+        },
+        {
+          title: '📈 Contas a Receber',
+          width: 1500,
+          height: 850,
+          uniqueKey: `financeiro-contas-a-receber-${contextKey}-deeplink`,
+        },
+      );
+    });
+  }, [
+    loadingPermissions,
+    canSeeFinanceiro,
+    contextoValido,
+    contextKey,
+    groupId,
+    empresaAtual,
+    estaNoGrupo,
+    hasPermission,
+    contasReceberFiltradas,
+    adicionarColunasContexto,
+    openWindow,
+    user,
+  ]);
 
   const modules = [
     {
@@ -439,7 +529,7 @@ export default function Financeiro() {
 
   const allowedAllModules = allModules.filter(canViewFinanceModule);
 
-   const handleModuleClick = (module) => {
+   const handleModuleClick = (module, extraProps = {}) => {
     if (!contextoValido || !canViewFinanceModule(module)) {
       base44.entities.AuditLog.create({
         usuario: user?.full_name || user?.email || 'Usuário',
@@ -473,6 +563,7 @@ export default function Financeiro() {
         module.component,
         { 
           ...(module.props || {}),
+          ...extraProps,
           empresaAtual,
           windowMode: true 
         },
@@ -485,6 +576,15 @@ export default function Financeiro() {
       );
     });
   };
+
+  if (loadingPermissions) {
+    return (
+      <div className="flex items-center justify-center min-h-screen" role="status" aria-live="polite" aria-busy="true">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" aria-hidden="true" />
+        <span className="sr-only">Carregando permissões do Financeiro…</span>
+      </div>
+    );
+  }
 
   return (
     <ProtectedSection module="Financeiro" action="visualizar">
@@ -501,6 +601,21 @@ export default function Financeiro() {
           />
         </ModuleKPIs>
         <ModuleContent>
+          {deepLinkNotice?.message ? (
+            <Alert
+              className={
+                deepLinkNotice.kind === 'foco'
+                  ? 'mb-3 border-sky-200 bg-sky-50 text-sky-950'
+                  : 'mb-3 border-amber-200 bg-amber-50 text-amber-950'
+              }
+              role={deepLinkNotice.kind === 'foco' ? 'status' : 'alert'}
+              aria-live="polite"
+              data-testid="financeiro-launchpad-deeplink-notice"
+              data-deeplink-kind={deepLinkNotice.kind}
+            >
+              <AlertDescription className="text-sm">{deepLinkNotice.message}</AlertDescription>
+            </Alert>
+          ) : null}
           <MetricasSecundariasLaunchpad
             titulosComBoleto={titulosComBoleto}
             titulosComPix={titulosComPix}

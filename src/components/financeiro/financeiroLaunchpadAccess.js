@@ -184,3 +184,160 @@ export function cancelFinanceiroQueriesOnScopeSwitch(queryClient, previousScopeK
   }
   return { cancelledRoots, removedPrevious };
 }
+
+const trimParam = (value) => {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  return text ? text : null;
+};
+
+/**
+ * Lê parâmetros oficiais emitidos pelo Comercial 360 (`buildOfficialStageHref('/Financeiro', …)`).
+ * Sem pedido/conta/aba comercial → null (não é deep-link).
+ * @param {string | URLSearchParams} search
+ */
+export function parseFinanceiroComercialDeepLink(search) {
+  const params = typeof search === 'string'
+    ? new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+    : search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams();
+  const pedidoId = trimParam(params.get('pedido_id'));
+  const numero = trimParam(params.get('numero'));
+  const contaReceberId = trimParam(params.get('conta_receber_id'));
+  const parcela = trimParam(params.get('parcela'));
+  const abaRaw = trimParam(params.get('aba'));
+  const aba = abaRaw ? abaRaw.toLowerCase() : null;
+  const groupId = trimParam(params.get('group_id'));
+  const empresaId = trimParam(params.get('empresa_id'));
+  const scopeTypeRaw = trimParam(params.get('scope_type'));
+  const scopeType = scopeTypeRaw === 'grupo' || scopeTypeRaw === 'empresa' ? scopeTypeRaw : null;
+  const hasCommercialFocus = Boolean(pedidoId || numero || contaReceberId || parcela || aba === 'contas_receber');
+  if (!hasCommercialFocus) return null;
+  return {
+    pedidoId,
+    numero,
+    contaReceberId,
+    parcela,
+    aba: aba || 'contas_receber',
+    groupId,
+    empresaId,
+    scopeType,
+  };
+}
+
+/** Título do card launchpad alvo do deep-link Comercial → Financeiro. */
+export function resolveFinanceiroDeepLinkModuleTitle(aba) {
+  const key = String(aba || '').toLowerCase();
+  if (key === 'contas_pagar') return 'Contas a Pagar';
+  return 'Contas a Receber';
+}
+
+/**
+ * Termo de busca inicial para Contas a Receber a partir do deep-link.
+ * Prefere id do título, depois número do pedido, pedido_id e parcela.
+ */
+export function buildFinanceiroDeepLinkSearchTerm(link) {
+  if (!link) return '';
+  return trimParam(link.contaReceberId)
+    || trimParam(link.numero)
+    || trimParam(link.pedidoId)
+    || (link.parcela ? `parcela ${link.parcela}` : '')
+    || '';
+}
+
+/**
+ * Fail-closed: deep-link só abre se o contexto visual bater com group/empresa da URL
+ * (quando a URL informa esses campos). Sem permissão/contexto → bloqueio.
+ */
+export function evaluateFinanceiroDeepLinkGate({
+  link,
+  contextoValido = false,
+  activeGroupId = null,
+  activeEmpresaId = null,
+  activeScopeType = null,
+  canOpenModule = false,
+} = {}) {
+  if (!link) {
+    return { ok: false, kind: 'ausente', message: null };
+  }
+  if (!contextoValido) {
+    return {
+      ok: false,
+      kind: 'sem_contexto',
+      message: 'Selecione grupo ou empresa antes de abrir o título vindo do Comercial 360.',
+    };
+  }
+  if (!canOpenModule) {
+    return {
+      ok: false,
+      kind: 'sem_acesso',
+      message: 'Sem permissão para abrir Contas a Receber com o foco do Comercial 360.',
+    };
+  }
+  if (link.groupId && activeGroupId && String(link.groupId) !== String(activeGroupId)) {
+    return {
+      ok: false,
+      kind: 'contexto_incompativel',
+      message: 'O deep-link do Comercial aponta para outro grupo. Ajuste o seletor multiempresa.',
+    };
+  }
+  if (link.scopeType === 'empresa' || link.empresaId) {
+    if (activeScopeType === 'grupo' && link.empresaId) {
+      return {
+        ok: false,
+        kind: 'contexto_incompativel',
+        message: 'Deep-link exige a Empresa responsável. Selecione a empresa antes de abrir o título.',
+      };
+    }
+    if (link.empresaId && activeEmpresaId && String(link.empresaId) !== String(activeEmpresaId)) {
+      return {
+        ok: false,
+        kind: 'contexto_incompativel',
+        message: 'O deep-link do Comercial aponta para outra empresa. Troque o contexto e reabra pelo 360.',
+      };
+    }
+  }
+  return {
+    ok: true,
+    kind: 'foco',
+    message: link.contaReceberId
+      ? `Foco Comercial 360: título ${link.contaReceberId}${link.numero ? ` · pedido ${link.numero}` : ''}`
+      : link.numero || link.pedidoId
+        ? `Foco Comercial 360: pedido ${link.numero || link.pedidoId}`
+        : 'Abrindo Contas a Receber a partir do Comercial 360.',
+  };
+}
+
+/**
+ * Amplia o filtro textual de Contas a Receber para IDs oficiais do deep-link
+ * (id do título, pedido_id, número e parcela) sem inventar quitação.
+ */
+export function contaReceberMatchesDeepLinkSearch(conta, searchTerm) {
+  const needle = String(searchTerm || '').trim().toLowerCase();
+  if (!needle) return true;
+  if (!conta || typeof conta !== 'object') return false;
+  const haystacks = [
+    conta.id,
+    conta.conta_receber_id,
+    conta.titulo_id,
+    conta.pedido_id,
+    conta.origem_documento_id,
+    conta.numero_pedido,
+    conta.numero_documento,
+    conta.numero,
+    conta.parcela,
+    conta.numero_parcela,
+    conta.cliente,
+    conta.descricao,
+    conta.forma_cobranca,
+    conta.status,
+    conta.origem_tipo,
+    conta.canal_origem,
+    conta.marketplace_origem,
+    conta.centro_custo,
+    conta.projeto_obra,
+    conta.observacoes,
+  ];
+  return haystacks.some((value) => String(value ?? '').toLowerCase().includes(needle));
+}

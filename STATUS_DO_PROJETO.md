@@ -1,3 +1,16 @@
+## 05/12/2026 — Recorte 22 PR #601: deep-link Comercial 360 → Financeiro (pedido/título)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Financeiro (tela existente):**
+  - Consome `pedido_id` / `numero` / `conta_receber_id` / `parcela` / `aba=contas_receber` emitidos pelo 360.
+  - Gate fail-closed: sem contexto, sem permissão ou empresa/grupo incompatível → banner (não abre título).
+  - Abre Contas a Receber com busca pré-preenchida + banner de foco; limpa foco na troca CPA↔3Z.
+  - Filtro de títulos passa a casar id/pedido/parcela; busca com `type=search` + aria-label.
+- **Provas:** `tests/financeiro-comercial-deeplink.test.js` + regressão launchpad/empresa-switch PASS.
+- **Dependência Nuvem:** HML autenticada do deep-link CPA/3Z; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** suite completa quando fila esvaziar; HML deep-link; consolidação visual pós-Nuvem.
+
 ## 05/12/2026 — Recorte 21 PR #601: a11y estados/ações 360 (parcial + conversão) + importados
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).

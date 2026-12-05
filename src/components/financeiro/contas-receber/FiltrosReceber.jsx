@@ -32,10 +32,16 @@ export default function FiltrosReceber({
           </ProtectedAction>
 
           <Input
-            placeholder="Buscar por cliente, descrição, documento, origem, status, projeto..."
+            id="financeiro-receber-busca"
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar títulos a receber por cliente, documento, pedido ou id"
+            placeholder="Buscar por cliente, documento, pedido, id…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-md h-8"
+            data-action="financeiro-receber-busca"
           />
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>

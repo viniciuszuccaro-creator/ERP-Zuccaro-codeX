@@ -1,3 +1,13 @@
+## 05/12/2026 — Handoff PR #601: Recorte 22 (deep-link 360 → Financeiro)
+
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.
+- **Delta:**
+  1. `financeiroLaunchpadAccess`: parse/gate/search do deep-link oficial do Comercial 360.
+  2. `/Financeiro` abre Contas a Receber com foco `pedido_id`/`conta_receber_id` (fail-closed por contexto/RBAC).
+  3. Contas a Receber: banner de foco + filtro por id/pedido/parcela; limpa na troca de empresa.
+- **Roteiro HML curto:** `/Comercial` → timeline Financeiro → URL com `pedido_id`/`conta_receber_id` → Contas a Receber filtrado; trocar CPA↔3Z deve limpar foco residual; URL de outra empresa não abre título.
+- **Próximo:** suite completa; HML; consolidação DashboardCorporativo sob Nuvem.
+
 ## 05/12/2026 — Handoff PR #601: Recorte 21 (a11y 360 parcial/conversão + importados)
 
 - **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`.

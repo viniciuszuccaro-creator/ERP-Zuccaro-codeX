@@ -30,9 +30,16 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  contaReceberMatchesDeepLinkSearch,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
-export default function ContasReceberTab({ contas, empresas = [], windowMode = false }) {
+export default function ContasReceberTab({
+  contas,
+  empresas = [],
+  windowMode = false,
+  initialSearchTerm = '',
+  deepLinkFocus = null,
+}) {
   const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { user: authUser } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
@@ -61,7 +68,16 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     .replace(/javascript:\s*/gi, "")
     .trim();
   const isSafeUrl = isSafeHttpUrl;
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => String(initialSearchTerm || '').trim());
+  const [deepLinkBanner, setDeepLinkBanner] = useState(() => (
+    deepLinkFocus
+      ? (deepLinkFocus.contaReceberId
+        ? `Foco do Comercial 360: título ${deepLinkFocus.contaReceberId}`
+        : deepLinkFocus.numero || deepLinkFocus.pedidoId
+          ? `Foco do Comercial 360: pedido ${deepLinkFocus.numero || deepLinkFocus.pedidoId}`
+          : 'Foco do Comercial 360 em Contas a Receber')
+      : null
+  ));
   const [statusFilter, setStatusFilter] = useState("todas");
   const [gerarCobrancaDialogOpen, setGerarCobrancaDialogOpen] = useState(false);
   const [simularPagamentoDialogOpen, setSimularPagamentoDialogOpen] = useState(false);
@@ -99,7 +115,15 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     setContaParaSimulacao(reset.contaParaSimulacao);
     setContaParaLink(reset.contaParaLink);
     setDadosBaixa(reset.dadosBaixa);
+    setSearchTerm('');
+    setStatusFilter('todas');
+    setDeepLinkBanner(null);
   }, [scopeKey, queryClient]);
+
+  useEffect(() => {
+    const next = String(initialSearchTerm || '').trim();
+    if (next) setSearchTerm(next);
+  }, [initialSearchTerm]);
 
   const { data: empresasQuery = [] } = useQuery({
     queryKey: ['empresas', scopeKey],
@@ -315,20 +339,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
 
   const filteredContas = contasList
     .filter(c => statusFilter === "todas" || c.status === statusFilter)
-    .filter(c => {
-      const searchLower = searchTerm.toLowerCase();
-      return c.cliente?.toLowerCase().includes(searchLower) ||
-        c.descricao?.toLowerCase().includes(searchLower) ||
-        c.numero_documento?.toLowerCase().includes(searchLower) ||
-        c.forma_cobranca?.toLowerCase().includes(searchLower) ||
-        c.status?.toLowerCase().includes(searchLower) ||
-        c.origem_tipo?.toLowerCase().includes(searchLower) ||
-        c.canal_origem?.toLowerCase().includes(searchLower) ||
-        c.marketplace_origem?.toLowerCase().includes(searchLower) ||
-        c.centro_custo?.toLowerCase().includes(searchLower) ||
-        c.projeto_obra?.toLowerCase().includes(searchLower) ||
-        c.observacoes?.toLowerCase().includes(searchLower);
-    });
+    .filter(c => contaReceberMatchesDeepLinkSearch(c, searchTerm));
 
   const totalSelecionado = contasList
     .filter(c => contasSelecionadas.includes(c.id))
@@ -436,6 +447,33 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     <div className="space-y-1.5">
       <HeaderReceberCompacto />
       <KPIsReceber totais={totais} />
+      {deepLinkBanner ? (
+        <Alert
+          className="border-sky-200 bg-sky-50 text-sky-950"
+          role="status"
+          aria-live="polite"
+          data-testid="financeiro-deeplink-banner"
+          data-deeplink-pedido={deepLinkFocus?.pedidoId || undefined}
+          data-deeplink-titulo={deepLinkFocus?.contaReceberId || undefined}
+        >
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>{deepLinkBanner}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-sky-900"
+              aria-label="Limpar foco do Comercial 360"
+              onClick={() => {
+                setDeepLinkBanner(null);
+                setSearchTerm('');
+              }}
+            >
+              Limpar foco
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <FiltrosReceber
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
