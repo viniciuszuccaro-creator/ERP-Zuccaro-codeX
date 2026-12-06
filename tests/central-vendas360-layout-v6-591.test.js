@@ -19,6 +19,7 @@ import {
   isCentralVendas360Module,
   partitionCentralItens,
   readCentralColumnHiddenKeys,
+  resolveCentralSituacaoKeyboardTarget,
   sumCentralPesoKg,
   writeCentralColumnHiddenKeys,
 } from '../src/components/comercial/centralVendas360Layout.js';
@@ -46,6 +47,57 @@ test('Shell invalida callback antigo apos negar e restaurar permissao no mesmo c
   assert.ok(renderedEpoch > 7);
   dispatch({ id: 'fresh', cliente_id: 'fresh-client' }, { selectionEpoch: renderedEpoch });
   assert.equal(selected.id, 'fresh'); assert.equal(cliente, 'fresh-client');
+});
+
+test('Shell zera filtros de shell ao trocar grupo/empresa/ator/sessao (CPA↔3Z)', () => {
+  const source = read('src/components/comercial/CentralVendas360Shell.jsx');
+  const effect = source.match(
+    /useEffect\(\(\) => \{\n(    const nextEpoch = selectionEpochRef\.current \+ 1;[\s\S]*?setSituacaoId\(CENTRAL_VENDAS360_DEFAULT_SITUACAO\);[\s\S]*?)\n  \}, \[liveGroupId, liveEmpresaId, actorId, sessionIdentity, proposalMode\]\);/,
+  );
+  assert.ok(effect, 'efeito de troca de contexto deve resetar filtros do shell');
+  assert.match(source, /const liveGroupId = contextoVisual\.grupoAtual\?\.id \|\| groupId \|\| null;/);
+  assert.match(source, /const liveEmpresaId = contextoVisual\.empresaAtual\?\.id \|\| empresaId \|\| null;/);
+  assert.match(source, /data-action="central360-filtro-busca"/);
+  assert.match(source, /data-situacao-ativa=\{situacao\.id\}/);
+  assert.match(source, /value=\{liveEmpresaId \|\| ''\}/);
+
+  let selected = { id: 'cpa-pedido' };
+  let cliente = 'cpa-cliente';
+  let search = 'PED-CPA-99';
+  let periodo = '30d';
+  let responsavel = 'vendedor-cpa';
+  let situacao = 'PRODUCAO';
+  let epoch = 3;
+  const scope = {
+    selectionEpochRef: { current: 3 },
+    proposalMode: false,
+    CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+    setSelectionEpoch: (v) => { epoch = v; },
+    setSelected: (v) => { selected = v; },
+    setSelectedClienteId: (v) => { cliente = v; },
+    setUniversalSearch: (v) => { search = v; },
+    setPeriodoFilter: (v) => { periodo = v; },
+    setResponsavelFilter: (v) => { responsavel = v; },
+    setSituacaoId: (v) => { situacao = v; },
+  };
+  const run = runInNewContext(`() => {${effect[1]}}`, scope);
+  run();
+  assert.equal(selected, null);
+  assert.equal(cliente, null);
+  assert.equal(search, '');
+  assert.equal(periodo, 'todos');
+  assert.equal(responsavel, '');
+  assert.equal(situacao, CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+  assert.equal(epoch, 4);
+  assert.equal(scope.selectionEpochRef.current, 4);
+
+  // Em proposalMode a aba Orçamentos permanece; demais filtros ainda zeram.
+  situacao = 'ENTREGA';
+  search = 'ainda-cpa';
+  scope.proposalMode = true;
+  run();
+  assert.equal(search, '');
+  assert.equal(situacao, 'ENTREGA', 'proposalMode não reescreve situação forçada pelo modo');
 });
 
 test('Shell real oculta selecao carregada sem permissao da entidade ativa', async () => {
@@ -106,6 +158,37 @@ test('Shell real oculta selecao carregada sem permissao da entidade ativa', asyn
     assert.equal(html.includes('PRIVATE-CONDITION'), visible, `${situacao}/${allowedSection}/condition`);
     assert.equal(html.includes('PRIVATE-TABLE'), visible, `${situacao}/${allowedSection}/table`);
   }
+});
+
+test('resolveCentralSituacaoKeyboardTarget: setas/Home/End respeitam abas bloqueadas', () => {
+  const ids = CENTRAL_VENDAS360_SITUACOES.map((s) => s.id);
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'ArrowRight', situacaoIds: ids, currentId: ids[0] }),
+    ids[1],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'ArrowLeft', situacaoIds: ids, currentId: ids[0] }),
+    ids[0],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'End', situacaoIds: ids, currentId: ids[0] }),
+    ids[ids.length - 1],
+  );
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({ key: 'Home', situacaoIds: ids, currentId: ids[3] }),
+    ids[0],
+  );
+  const blocked = ids.filter((id) => id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+  assert.equal(
+    resolveCentralSituacaoKeyboardTarget({
+      key: 'ArrowRight',
+      situacaoIds: ids,
+      currentId: CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+      blockedIds: blocked,
+    }),
+    CENTRAL_VENDAS360_DEFAULT_SITUACAO,
+  );
+  assert.equal(resolveCentralSituacaoKeyboardTarget({ key: 'Enter', situacaoIds: ids, currentId: ids[0] }), null);
 });
 
 test('contrato visual v6: 12 colunas na ordem aprovada', () => {
@@ -173,6 +256,9 @@ test('CentralVendas360Shell: faixa, situações, grades dual, Cliente360', () =>
   assert.match(src, /data-layout="versao6"/);
   assert.match(src, /central360-faixa-compacta/);
   assert.match(src, /central360-situacoes/);
+  assert.match(src, /onKeyDown=\{onSituacaoTabListKeyDown\}/);
+  assert.match(src, /resolveCentralSituacaoKeyboardTarget/);
+  assert.match(src, /tabIndex=\{active \? 0 : -1\}/);
   assert.match(src, /central360-grades-simultaneas/);
   assert.match(src, /central360-grade-corte/);
   assert.match(src, /central360-grade-revenda/);

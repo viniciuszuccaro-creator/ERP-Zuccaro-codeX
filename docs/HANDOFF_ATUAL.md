@@ -1,3 +1,8 @@
+## Comercial 360 — reset de filtros do shell no CPA↔3Z (05/12/2026)
+
+- Nuvem, branch `cursor/comercial-360-filtro-contexto-3cfd` (base Casa `a8a3f7e19`): o efeito de segurança da `CentralVendas360Shell` que já limpava seleção/Cliente360 ao mudar `groupId`/`empresaId`/`actorId`/`sessionIdentity` passa a zerar também `universalSearch`, `responsavelFilter`, `periodoFilter` e `situacaoId` (default `ORCAMENTOS_ABERTOS`, salvo `proposalMode`). Evita herdar busca/aba PRODUCAO de CPA ao abrir 3Z. Hooks de HML: `central360-filtro-busca`, `central360-filtro-empresa`, `data-situacao-ativa`. 14/14 testes do layout v6. Sem tocar V24, `server/*`, Clientes #640/#643 nem a #599 stale.
+- Roteiro HML curto (login Vinícius): (1) Comercial → Central 360 em CPA; (2) filtrar PRODUCAO + busca de nº CPA + responsável; (3) trocar para 3Z via header ou `central360-filtro-empresa`; (4) confirmar busca vazia, período `todos`, situação default e `data-situacao-ativa=ORCAMENTOS_ABERTOS`; (5) seleção anterior sumida. Browser-testável. Baixa CR / jornada API continuam Codex/HD. Cadastros lazy permanece na #646.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: no Chrome com sandbox, rebuild `61174c77` de `acb0e13b`, selecionada 3Z diretamente após login 200. Empresa confirmada na sessão; zero listagens antes de abrir Clientes. Primeira página, segunda página (offset positivo) e busca por código retornaram 200 com Empresa correta na requisição. Após fechar a grade, seletor atualizou a sessão para CPA, mas execução encerrou antes de comprovar a grade CPA. Próximo: testar CPA isoladamente, busca por nome e execução de edição CADASTRAL com releitura em nova sessão. Nenhuma escrita ou publicação em HML.
