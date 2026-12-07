@@ -1,5 +1,7 @@
 ## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
 
+- Prévia ao vivo HML: 1.469/1.469 correspondem à pré-imagem, zero conflitos, principal restrito e janela fechada. Backup fresco bloqueado por déficit de 1.018.377.286 bytes no volume do agendador. Próximo: fechar a proteção e o pacote exato antes da decisão de escrita. [Recibo](docs/HANDOFF_ATUAL.md).
+
 - HD Externo: coorte fiscal inativa `771eace1`, 1.469 conciliações no clone, repetição e reversão integrais, zero ativos e ACL fechada. R3 separado. Próximo: decisão de escopo, prévia e proteção atuais da HML, manifesto e janela de escrita exatos. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — fonte cadastral em investigação (07/12/2026)
