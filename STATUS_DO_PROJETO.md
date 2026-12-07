@@ -1,5 +1,7 @@
 ## Clientes — fonte cadastral em investigação (07/12/2026)
 
+- HD Externo: rótulo `Endereço Cadastral` localizado no binário nativo `CADCLI.EXE` do acervo, sem execução. Próxima prova: abrir a cópia isolada, identificar qual campo a tela usa e verificar se a finalidade é distinta de cobrança, fiscal e entrega. [Hash e limites da evidência](docs/HANDOFF_ATUAL.md).
+
 - HD Externo: `ClientesOportunidades` é uma fonte candidata identificada no catálogo EXETPS, não um endereço cadastral comprovado. O ERP já possui os campos estruturados e as finalidades distintas. Próximo: comprovar o significado do campo no SCI ou no export nativo, rodar contagens no leitor isolado e só então preparar prévia. Nenhuma carga nova. [Evidência e contrato](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
