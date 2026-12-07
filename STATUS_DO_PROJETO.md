@@ -1,5 +1,7 @@
 ## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
 
+- R2 `6241d9ce`: ensaio integrado de supervisor no clone confirmou 1.469 locais fiscais, 1.469 auditorias, fechamento após interrupção e repetição sem janela. Próximo: decisão específica de escrita, conferência final de proteção/folga e execução apenas na HML se os controles passarem. [Recibo](docs/HANDOFF_ATUAL.md).
+
 - Janela de escrita candidata ensaiada com pin de clone: alvo divergente recusado, um commit seguido de interrupção, fechamento em outro processo, retomada sem duplicata e reversão auditada. Próximo: fixar worker/supervisor operacionais e a decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
 
 - Chaves definitivas `9e310bb0`: ensaio integral, repetição sem duplicatas e reversão auditada no clone. Backup agendado `3e7ce19f` com restauração registrada, 38/38 iguais à HML e SHA conferido no HD. Próximo: ensaiar a janela candidata e fechar decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
