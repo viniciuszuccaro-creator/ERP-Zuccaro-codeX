@@ -1,3 +1,8 @@
+## Migração — prévia fiscal revalidada (07/12/2026)
+
+- R2: 1.469/1.469 pré-imagens coincidentes na HML em leitura, zero colisões e ACL fechada; sem gravação. Histórico de Fornecedores: 10.104 ensaiados em clone com retomada e sem duplicatas. Proteção externa restaurada precisa ser admitida pelo procedimento ou substituída pela rotina oficial; autorizações ainda pendentes.
+- Clientes CADASTRAL e carteira EMP03: falta fonte nativa com finalidade e leitor isolado compatível ou export autorizado. Contrato de campos e andamento do teste autenticado no [HANDOFF](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
 
 - R2 `6241d9ce`: ensaio integrado de supervisor no clone confirmou 1.469 locais fiscais, 1.469 auditorias, fechamento após interrupção e repetição sem janela. Próximo: decisão específica de escrita, conferência final de proteção/folga e execução apenas na HML se os controles passarem. [Recibo](docs/HANDOFF_ATUAL.md).
