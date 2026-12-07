@@ -17,6 +17,8 @@
 
 ## HD Externo: retomada e condições de execução (07/12/2026)
 
+- HD Externo, base `64c4aeb7`: mesma suíte do supervisor executada no Linux privado com os três arquivos conferidos por SHA-256 na VPS (teste `1b632020`), 6/6. SIGKILL real no primeiro processo e segundo processo fechou a janela a partir do recibo persistente, sem reabrir ou carregar. Adaptador simulado, sem conexão ao banco. Próximo: integrar o despachante e psql do clone no teste com recibo persistente; HML não liberada.
+
 - HD Externo, base `83f7de78`: teste privado do supervisor em dois processos Node com journal real no D: e adaptador simulado. Primeiro processo encerrado abruptamente após persistir MAY_BE_OPEN; segundo releu o recibo, chamou somente fechamento da tabela, restauração do perfil e verificação, e persistiu CLOSED. Suíte focada 6/6 no Windows. Complementa a prova SQL anterior, mas não substitui a integração despachante/psql/journal em um único ensaio. Nenhuma conexão ao banco nesta rodada. Próximo: executar o mesmo cenário no Linux privado com o transporte fixado ao clone.
 
 - HD Externo, base `55efd66d`: no clone restaurado de `3e7ce19f`, SIGKILL no subprocesso do roteiro SQL apos commits de abertura (saida 137); o supervisor confirmou ACL ainda aberta. Segundo subprocesso executou somente fechamento e limpeza. RLS forçada, zero eventos, ACL revogada, perfil com hash original e objetos temporários ausentes. Container e volume descartáveis removidos. Prova de recuperação do roteiro SQL, não do despachante integrado ou do journal. Próximo: reproduzir com o despachante e recibo persistente do supervisor. Sem conexão à HML.
