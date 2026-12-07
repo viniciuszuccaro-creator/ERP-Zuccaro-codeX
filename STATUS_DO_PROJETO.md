@@ -1,3 +1,7 @@
+## Migração — proteção para as próximas cargas (07/12/2026)
+
+- Backup gerenciado: faltam 1.425.896.518 bytes de folga no filesystem do agendador, em medição com tamanho do banco reconferido em READ ONLY. Próximo HD Externo: liberar folga verificada ou obter admissão formal da proteção externa restaurada. Pacote das 10.104 baixas `31da310c` verificado no HD e na VPS, somente para revisão. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Migração — prévia fiscal revalidada (07/12/2026)
 
 - R2: 1.469/1.469 pré-imagens coincidentes na HML em leitura, zero colisões e ACL fechada; sem gravação. Histórico de Fornecedores: 10.104 ensaiados em clone com retomada e sem duplicatas. Proteção externa restaurada precisa ser admitida pelo procedimento ou substituída pela rotina oficial; autorizações ainda pendentes.
