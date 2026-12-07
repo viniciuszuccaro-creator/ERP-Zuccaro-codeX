@@ -38,7 +38,7 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 | Domínio / Empresa | Origem / extraído | Apto / ensaiado | Gravado em HML / conciliado | Saldo pendente e próxima ação |
 | --- | --- | --- | --- | --- |
 | Reativação de Clientes, Grupo CPA | Coorte de 1.500 | 1.500 no manifesto e no ensaio | 1.500 gravados e conferidos, recibo `e1f1ce39` | Zero a reaplicar. Falta aceite autenticado do formulário. |
-| Locais fiscais inativos, R2 | 1.469 na coorte | 1.469 ensaiados e conciliados em clone | Zero neste lote | 1.469 aguardam proteção vigente e decisão de escrita específica. |
+| Locais fiscais inativos, R2 | 1.469 na coorte | 1.469 ensaiados e conciliados em clone | Zero neste lote | 1.469 aguardam proteção aceita pelo procedimento e decisão específica de escrita R2, separada de Fornecedores. Prévia HML em leitura no checkpoint `9ea84aa4`: 1.469/1.469 pré-imagens e zero colisões. HD Externo confirma admissão da restauração `a6138c4f` ou capacidade para a rotina oficial. |
 | Baixas históricas, CPA | 9.963 no manifesto `e9af1359` | 9.963 ensaiadas e conciliadas em clone | Zero | 9.963 aguardam pacote fixado, proteção vigente e decisões de acesso e escrita. |
 | Baixas históricas, 3Z | 141 no mesmo manifesto | 141 ensaiadas e conciliadas em clone | Zero | 141 aguardam as mesmas condições. |
 
