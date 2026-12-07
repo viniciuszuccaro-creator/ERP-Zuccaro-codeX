@@ -1,3 +1,7 @@
+## Dashboard — atalhos fail-closed sem contexto (05/12/2026)
+
+- Nuvem, `cursor/dashboard-atalhos-fail-closed-3cfd` (`f62d66354`): `DashboardAcoesRapidas` sem contexto → faixa `sem-contexto`, zero `data-action=Dashboard.atalho.*`. Com contexto → `pronto` + atalhos permitidos. Roteiro HML: Dashboard sem empresa → mensagem; selecionar CPA → Comercial/Cadastros aparecem. Browser-testável. Sem V24/server/Clientes. #646–#649 em paralelo.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: no Chrome com sandbox, rebuild `61174c77` de `acb0e13b`, selecionada 3Z diretamente após login 200. Empresa confirmada na sessão; zero listagens antes de abrir Clientes. Primeira página, segunda página (offset positivo) e busca por código retornaram 200 com Empresa correta na requisição. Após fechar a grade, seletor atualizou a sessão para CPA, mas execução encerrou antes de comprovar a grade CPA. Próximo: testar CPA isoladamente, busca por nome e execução de edição CADASTRAL com releitura em nova sessão. Nenhuma escrita ou publicação em HML.
