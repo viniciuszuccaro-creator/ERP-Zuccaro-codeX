@@ -1,5 +1,7 @@
 ## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
 
+- Janela de escrita candidata ensaiada com pin de clone: alvo divergente recusado, um commit seguido de interrupção, fechamento em outro processo, retomada sem duplicata e reversão auditada. Próximo: fixar worker/supervisor operacionais e a decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+
 - Chaves definitivas `9e310bb0`: ensaio integral, repetição sem duplicatas e reversão auditada no clone. Backup agendado `3e7ce19f` com restauração registrada, 38/38 iguais à HML e SHA conferido no HD. Próximo: ensaiar a janela candidata e fechar decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
 
 - Prévia ao vivo HML: 1.469/1.469 correspondem à pré-imagem, zero conflitos, principal restrito e janela fechada. Backup fresco bloqueado por déficit de 1.018.377.286 bytes no volume do agendador. Próximo: fechar a proteção e o pacote exato antes da decisão de escrita. [Recibo](docs/HANDOFF_ATUAL.md).
