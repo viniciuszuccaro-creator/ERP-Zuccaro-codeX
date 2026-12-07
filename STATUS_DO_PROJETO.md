@@ -1,3 +1,7 @@
+## Fiscal R2 — pronto para decisão (07/12/2026)
+
+- 1.469 locais fiscais incompletos/inativos, manifesto `9e310bb0`. Prévia 1.469/1.469 e zero colisões. Backup gerenciado fixado `3e7ce19f`: cópia no HD relida pelo SHA e 38/38 tabelas iguais à HML por conferência READ ONLY. Próximo HD Externo: receber decisão específica, revalidar proteção/folga no ato e manter R3 fora. Nenhuma escrita. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Migração — proteção para as próximas cargas (07/12/2026)
 
 - Backup gerenciado: faltam 1.425.896.518 bytes de folga no filesystem do agendador, em medição com tamanho do banco reconferido em READ ONLY. Próximo HD Externo: liberar folga verificada ou obter admissão formal da proteção externa restaurada. Pacote das 10.104 baixas `31da310c` verificado no HD e na VPS, somente para revisão. [Recibo](docs/HANDOFF_ATUAL.md).
