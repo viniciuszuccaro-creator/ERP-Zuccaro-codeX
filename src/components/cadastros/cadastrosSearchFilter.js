@@ -3,6 +3,82 @@
  * Sem side-effects e sem chamadas de API — preserva abertura vazia e leitura sob demanda.
  */
 
+/**
+ * Estado do tile Abrir durante troca CPA↔3Z / hidratação de contexto.
+ * `carregando` tem prioridade sobre `sem_contexto` para não parecer negativa de RBAC.
+ * @param {{contextoCarregando?: boolean, contextoValido?: boolean, permitido?: boolean}} [options]
+ * @returns {'carregando'|'sem_contexto'|'sem_permissao'|'liberado'}
+ */
+export function resolveCadastroTileState({
+  contextoCarregando = false,
+  contextoValido = false,
+  permitido = false,
+} = {}) {
+  if (contextoCarregando) return 'carregando';
+  if (!contextoValido) return 'sem_contexto';
+  if (!permitido) return 'sem_permissao';
+  return 'liberado';
+}
+
+/** Texto do botão Abrir conforme o estado do tile. */
+export function cadastroTileButtonText(tileState) {
+  return tileState === 'carregando' ? 'Carregando…' : 'Abrir';
+}
+
+/** Dica no corpo do card. */
+export function cadastroTileBodyHint(tileState, {
+  liberadoHint = 'Clique ou pressione Enter para listar, criar e editar em janela flutuante.',
+} = {}) {
+  switch (tileState) {
+    case 'carregando':
+      return 'Aguardando sincronização do grupo/empresa…';
+    case 'sem_contexto':
+      return 'Selecione grupo ou empresa para abrir.';
+    case 'sem_permissao':
+      return 'Sem permissão para visualizar este cadastro.';
+    default:
+      return liberadoHint;
+  }
+}
+
+/** aria-label do card / botão. */
+export function cadastroTileAriaLabel(title, tileState) {
+  const name = String(title || 'cadastro');
+  switch (tileState) {
+    case 'carregando':
+      return `${name}: aguardando contexto`;
+    case 'sem_contexto':
+      return `${name}: selecione grupo ou empresa`;
+    case 'sem_permissao':
+      return `${name}: sem permissão`;
+    default:
+      return `${name}: abrir cadastro`;
+  }
+}
+
+/**
+ * Estado da listagem após o clique (distinto de tile).
+ * Vazio confirmado ≠ sem permissão ≠ falha de contexto ≠ erro de rede.
+ * @returns {'idle'|'sem_contexto'|'sem_permissao'|'carregando'|'erro'|'vazio'|'ok'}
+ */
+export function resolveCadastroListGateState({
+  activated = false,
+  contextoValido = false,
+  permitido = false,
+  isLoading = false,
+  isError = false,
+  itemCount = 0,
+} = {}) {
+  if (!activated) return 'idle';
+  // Carregando (contexto/RBAC/fetch) antes de sem_permissao — evita falso negativo.
+  if (isLoading) return 'carregando';
+  if (!contextoValido) return 'sem_contexto';
+  if (!permitido) return 'sem_permissao';
+  if (isError) return 'erro';
+  if (!itemCount) return 'vazio';
+  return 'ok';
+}
+
 export const normalizeCadastroSearch = (value) =>
   String(value || "")
     .normalize("NFD")
