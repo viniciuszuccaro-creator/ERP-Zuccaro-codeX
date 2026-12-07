@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {backupCapabilityRemainder} from './backupCapabilityRemainder.js';
+import {centralAprovacoesFailClosedRemainder} from './centralAprovacoesFailClosedRemainder.js';
 import {financialFileCommandRemainder} from './financialFileCommandRemainder.js';
 
 export const commandAuditHunks={
@@ -37,6 +38,7 @@ export const commandAuditHunks={
 };
 export function commandAuditRemainder(file,text){
  text=backupCapabilityRemainder(file,text);
+ text=centralAprovacoesFailClosedRemainder(file,text);
  if(!commandAuditHunks[file])return text;
  let source=financialFileCommandRemainder(file,text).replace(/\r\n/g,'\n');
  for(const [after,before] of commandAuditHunks[file]){

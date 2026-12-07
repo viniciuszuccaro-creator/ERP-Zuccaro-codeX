@@ -1,3 +1,7 @@
+## Comercial — Central Aprovações fail-closed UI (05/12/2026)
+
+- Nuvem, [PR #649](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/649): botões `analisar-aprovacao-desconto` / `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Proof SHA `3cd1cf8a…` mantido por remainder (CI `runtime-proof-source`). Browser: sem permissão → bloco `central-aprovacoes-acoes-sensiveis` vazio. Sem server/V24/Clientes.
+
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
 - HD Externo: no Chrome com sandbox, rebuild `61174c77` de `acb0e13b`, selecionada 3Z diretamente após login 200. Empresa confirmada na sessão; zero listagens antes de abrir Clientes. Primeira página, segunda página (offset positivo) e busca por código retornaram 200 com Empresa correta na requisição. Após fechar a grade, seletor atualizou a sessão para CPA, mas execução encerrou antes de comprovar a grade CPA. Próximo: testar CPA isoladamente, busca por nome e execução de edição CADASTRAL com releitura em nova sessão. Nenhuma escrita ou publicação em HML.
