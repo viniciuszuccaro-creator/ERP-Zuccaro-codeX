@@ -33,6 +33,17 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 | Auditoria legada, pacote do acervo | Identidade de evento, data e Empresa a confirmar no leitor isolado. Preservar o identificador literal quando comprovado. | Inventário privado para preservação e consulta histórica. Destino de aplicação pendente. | Contagem de eventos e cobertura temporal pendentes. Após conferir tamanho e hash, separar eventos da origem de registros duplicados, variantes e artefatos de ferramenta. |
 | Demais históricos e variantes | Chave nativa e variante do arquivo. Recebimento físico por caminho, bytes e SHA. | Inventário privado e proveniência até comprovar contrato, identidade e finalidade. | Os 1.857 caminhos inventariados cobrem as variantes arquivadas. Contagem por entidade e destino ainda em aberto nos recortes sem mapeamento. |
 
+### Lotes prioritários — 07/12/2026
+
+| Domínio / Empresa | Origem / extraído | Apto / ensaiado | Gravado em HML / conciliado | Saldo pendente e próxima ação |
+| --- | --- | --- | --- | --- |
+| Reativação de Clientes, Grupo CPA | Coorte de 1.500 | 1.500 no manifesto e no ensaio | 1.500 gravados e conferidos, recibo `e1f1ce39` | Zero a reaplicar. Falta aceite autenticado do formulário. |
+| Locais fiscais inativos, R2 | 1.469 na coorte | 1.469 ensaiados e conciliados em clone | Zero neste lote | 1.469 aguardam proteção vigente e decisão de escrita específica. |
+| Baixas históricas, CPA | 9.963 no manifesto `e9af1359` | 9.963 ensaiadas e conciliadas em clone | Zero | 9.963 aguardam pacote fixado, proteção vigente e decisões de acesso e escrita. |
+| Baixas históricas, 3Z | 141 no mesmo manifesto | 141 ensaiadas e conciliadas em clone | Zero | 141 aguardam as mesmas condições. |
+
+As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A origem anterior à seleção continua no inventário acima. O recibo `977e8071` cobre retomada após 1.000, 9.104 novas na retomada, 11 lotes de auditoria e repetição sem novos registros. A conferência financeira se limita às tabelas presentes no snapshot.
+
 ### Recibos de origem e de ensaio
 
 - O recibo inicial `197c87f9` conciliou 20 caminhos MDF/LDF acima de 256 MiB e apontou seis variantes distintas. O recibo posterior no HANDOFF fecha o saldo desses seis objetos por pacotes e diferencial verificados: 1.073.689.781 bytes transferidos HD → VPS, zero objetos sem cobertura nesse recorte. Não é inventário integral nem prova de abertura SQL. EMP03 permanece representada por diferencial na VPS; a cópia de trabalho no HD foi relida por SHA-256.

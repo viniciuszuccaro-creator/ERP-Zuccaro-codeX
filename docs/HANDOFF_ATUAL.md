@@ -1,3 +1,18 @@
+## Fila de integração e migração — 07/12/2026
+
+| Operação | Responsável | Próxima ação e evidência esperada |
+| --- | --- | --- |
+| Formulário de Clientes | Antigravity | Usar #640/#643 e o contrato abaixo. No clone sintético: login, zero listagens antes do clique, troca 3Z → CPA, editar e reler em nova sessão, perfil restrito e finalidades preservadas. Registrar SHA de API e web. |
+| Integração e pacote oficial de Clientes | Codex | Revisar o recibo autenticado antes de integrar. Preparar API e web no mesmo SHA, CI exato, manifesto e SHA-256. Encaminhar ao HD Externo uma única candidata apta. |
+| Instalação em HML | HD Externo | Instalar somente a candidata recebida pelo fluxo vigente e devolver o SHA servido de API e web e o resultado do smoke. API atual reconferida em `1936c057` por `/api/v1/meta`. |
+| Endereço cadastral real | HD Externo | Identificar no CADCLI.EXE ou no export nativo o campo com finalidade CADASTRAL e provar o vínculo com o Cliente. Manter fiscal, cobrança e entrega em suas próprias finalidades. |
+| Baixas históricas de Fornecedores | HD Externo | Fixar o hash do pacote operacional, revalidar o corte e confirmar a proteção no fluxo vigente. A restauração externa `a6138c4f` comprovou 38/38 tabelas, mas sua admissão no procedimento de HML segue pendente. Acesso temporário e escrita exigem decisões próprias. |
+| Comercial 360 sintético | Codex | Reaproveitar os testes existentes e obter recibo autenticado em CPA e 3Z de conversão, entrega parcial, baixa parcial, quitação e saldo zero em nova sessão, com reenvio sem duplicata. |
+
+**Contrato de Clientes para o Antigravity.** A composição local `0698b69e` é referência de ensaio, com API e web compiladas. Ler `GET /api/v1/clientes/:clienteId/locais` e atualizar o mesmo local por `PATCH /api/v1/clientes/:clienteId/locais/:localId`, no contexto autorizado da sessão. Em Dados Gerais, apresentar o local com finalidade `CADASTRAL` e encaminhar a edição ao formulário oficial de Endereços. Usar o ID persistido e os campos estruturados do contrato. A edição de componentes do endereço deve preservar as finalidades presentes e os demais locais. Conferir a releitura no servidor e a recusa de escrita pelo perfil restrito. A amostra deve ser sintética até a confirmação da origem cadastral real.
+
+**Integração.** O CI de `8b4708c5` concluiu com sucesso no run `47855698634`. O recorte de Clientes ainda depende do recibo autenticado. A fila por domínio e Empresa usa o [mapa canônico existente](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
+
 ## HD Externo: retomada e condições de execução (07/12/2026)
 
 - HD Externo, base `3da86e28`: proteção externa alternativa `a6138c4f` capturada em 07/12/2026 às 12:31:54 BRT usando a classe Snapshot canônica em READ ONLY (mesmo snapshot para dump e provas, globals/config verificados), temporários em RAM e sem criar base na HML. Tar 48.793.600 bytes relido por SHA-256 no D:, restauração isolada PostgreSQL 16 na mesma imagem com 38/38 tabelas iguais e recibo ao lado da cópia. Clone e único tar temporário em RAM removidos, sem excluir backups/legado. É proteção externa restaurável, não é backup agendado nem ACK canônico; não abre a janela. Próximo: decidir admissão desta proteção pelo procedimento vigente ou liberar volume para a rotina oficial, revalidar o corte e fechar as duas decisões de #642. Nenhuma mudança na HML; R2 fiscal separado.
