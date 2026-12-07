@@ -11,6 +11,8 @@
 
 **Contrato de Clientes para o Antigravity.** A composição local `0698b69e` é referência de ensaio, com API e web compiladas. Ler `GET /api/v1/clientes/:clienteId/locais` e atualizar o mesmo local por `PATCH /api/v1/clientes/:clienteId/locais/:localId`, no contexto autorizado da sessão. Em Dados Gerais, apresentar o local com finalidade `CADASTRAL` e encaminhar a edição ao formulário oficial de Endereços. Usar o ID persistido e os campos estruturados do contrato. A edição de componentes do endereço deve preservar as finalidades presentes e os demais locais. Conferir a releitura no servidor e a recusa de escrita pelo perfil restrito. A amostra deve ser sintética até a confirmação da origem cadastral real.
 
+**Comercial 360.** Contraprova local no SHA `0f674683`: 10/10 testes de composição Comercial/Expedição, entrega parcial e contrato de Pedido, com dados sintéticos. A composição persistida cobriu Cliente → Orçamento → Pedido → Expedição, entrega parcial, devolução, cancelamento e repetição sem duplicação. Falta o recibo com login em CPA e 3Z, incluindo baixa parcial, quitação, releitura em nova sessão e repetição da baixa.
+
 **Integração.** O CI de `8b4708c5` concluiu com sucesso no run `47855698634`. O recorte de Clientes ainda depende do recibo autenticado. A fila por domínio e Empresa usa o [mapa canônico existente](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
 
 ## HD Externo: retomada e condições de execução (07/12/2026)
