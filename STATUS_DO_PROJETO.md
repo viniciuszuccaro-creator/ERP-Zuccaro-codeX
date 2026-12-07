@@ -1,3 +1,7 @@
+## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
+
+- HD Externo: coorte fiscal inativa `771eace1`, 1.469 conciliações no clone, repetição e reversão integrais, zero ativos e ACL fechada. R3 separado. Próximo: decisão de escopo, prévia e proteção atuais da HML, manifesto e janela de escrita exatos. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — fonte cadastral em investigação (07/12/2026)
 
 - Ensaio EXETPS original concluído em leitor isolado: `ClientesOportunidades` e `VendaExternaCliente` têm zero linhas nesse corte. Próximo: verificar a origem do endereço na tela ou export do `CADCLI.EXE`, sem classificar fiscal, cobrança ou entrega como cadastral. [Recibo](docs/HANDOFF_ATUAL.md).
