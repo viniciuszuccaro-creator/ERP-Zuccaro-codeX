@@ -1,3 +1,7 @@
+## Clientes — fonte cadastral em investigação (07/12/2026)
+
+- HD Externo: `ClientesOportunidades` é uma fonte candidata identificada no catálogo EXETPS, não um endereço cadastral comprovado. O ERP já possui os campos estruturados e as finalidades distintas. Próximo: comprovar o significado do campo no SCI ou no export nativo, rodar contagens no leitor isolado e só então preparar prévia. Nenhuma carga nova. [Evidência e contrato](docs/HANDOFF_ATUAL.md).
+
 ## Clientes — aceite em HML pendente (05/12/2026)
 
 - Baixas históricas de Fornecedores: 10.104 eventos no manifesto `e9af1359`, recuperação e retomada canônicas comprovadas com dados sintéticos. Dossiê de revisão `c207dddd` consolida hashes e proteção, mas não autoriza execução. Próximo: ensaiar artefatos operacionais finais e vincular decisões específicas de acesso e escrita. [Recibo](docs/HANDOFF_ATUAL.md).
