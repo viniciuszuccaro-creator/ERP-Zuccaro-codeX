@@ -44,6 +44,20 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 
 As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A origem anterior à seleção continua no inventário acima. O recibo `977e8071` cobre retomada após 1.000, 9.104 novas na retomada, 11 lotes de auditoria e repetição sem novos registros. A conferência financeira se limita às tabelas presentes no snapshot.
 
+### Situação dos lotes para publicação — 08/12/2026
+
+| Lote | Origem e HML | Visibilidade e saldo | Responsável e próxima ação |
+| --- | --- | --- | --- |
+| Clientes EXETPS | 22.895 chaves reconciliadas: 17.472 mestres ativos e 5.423 na revisão/histórico. Das reativações, 1.500 gravadas e auditadas. | 1.500 IDs confirmados em leitura nos três contextos; aceite de tela em `117b6ac0` pendente. Zero vínculos operacionais elegíveis no recorte atual. | HD Externo instala após conferir folga, proteção e retorno. Para vínculos e CADASTRAL reais, comprovar a origem no SCI. |
+| Locais fiscais R2 | 1.469 aptos, zero gravados. | 1.469 pendentes por folga, com escrita já autorizada no escopo. | HD Externo comprova capacidade e revalida backup e pré-imagens. |
+| Fornecedores históricos | 10.104 no manifesto, zero gravados em HML. | CPA 9.963 e 3Z 141 ensaiados. As baixas pertencem ao histórico de Fornecedores. | HD Externo fecha proteção e pacote operacional antes das decisões de acesso e escrita. |
+| Revenda | 1.208 candidatos no export, 273 produtos ativos conciliados em HML no cadastro existente. | Zero novos aptos no recorte. | HD Externo comprova classe, unidade e vínculo Produto–Empresa. |
+| Obras e ajustes | 35.309 chaves de Obras e 3.096 ajustes na origem. | Gravação e visibilidade do lote ainda sem contagem comprovada. | HD Externo comprova Empresa e sequência antes de casar ajustes. |
+| Preços | SCI: seis cabeçalhos e 5.162 itens. Histórico #630: oito eventos sintéticos no ensaio. | Cargas e visibilidade reais sem recibo neste recorte; escopo da tabela `001` pendente. | HD Externo confirma origem e ensaia o clone com perfil efetivo. |
+| Contas a Receber | Contagens da fonte no inventário acima. | Totais financeiros e saldos pendentes de conciliação por Empresa, modalidade e data de corte. | HD Externo obtém relatório nativo; Codex cruza títulos, parcelas, baixas e estornos antes de classificar saldos. |
+
+Os demais recortes, incluindo contatos, entrega, Estoque, Transferências, Compras e auditoria, seguem na fila operacional deste documento. [Evidências e condições de implantação](HANDOFF_ATUAL.md).
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
