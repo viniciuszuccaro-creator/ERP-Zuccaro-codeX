@@ -1,6 +1,6 @@
 ## Produtos de Revenda — composição #620/#658 (08/12/2026)
 
-Codex aplicou os recortes `4068f692` e `6f095a4e` sobre `3f407936`. Passaram 59/59 testes locais de grade no Chromium, edição HTTP e contratos de Produto. A escrita usa os campos existentes do mestre. Estoque inicial segue dependente do inventário nativo com Empresa, local, unidade e corte.
+Codex aplicou os recortes `4068f692` e `6f095a4e` sobre `3f407936`. Passaram 59/59 testes locais de grade no Chromium, edição HTTP e contratos de Produto. O CI inicial falhou na prova de igualdade de VisualizadorProdutos. A correção do teste reconhece apenas o delta revisado da grade da #620 e mantém o hash histórico para o restante. Passaram 30/30 testes focados após a correção. A escrita usa os campos existentes do mestre. Estoque inicial segue dependente do inventário nativo com Empresa, local, unidade e corte.
 
 Próximo Codex: CI do SHA exato e aceite autenticado da grade e formulário em clone. Antigravity revisa a interface. HD Externo confirma o relatório SCI de estoque e o vínculo de origem Produto–Empresa.
 
