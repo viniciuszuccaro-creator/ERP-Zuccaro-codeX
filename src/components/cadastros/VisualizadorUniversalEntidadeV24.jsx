@@ -9,7 +9,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
 import { fornecedorReadApi } from '@/api/httpApiClient';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   base44,
@@ -1637,26 +1637,13 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       </div>
 
-      {showSupplierDetail && (
-        <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Fornecedor</DialogTitle></DialogHeader>
-            {supplierDetailQuery.isPending && <span>Carregando...</span>}
-            {supplierDetailQuery.isError && <p role="alert">Não foi possível consultar o fornecedor.</p>}
-            {supplierDetailQuery.data && (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                {[["codigo", "Código"], ["nome", "Nome"], ["razao_social", "Razão social"],
-                  ["nome_fantasia", "Nome fantasia"], ["status", "Status"]].map(([field, label]) => (
-                  <React.Fragment key={field}>
-                    <dt className="text-slate-500">{label}</dt>
-                    <dd className="min-w-0 break-words">{supplierDetailQuery.data[field] || "—"}</dd>
-                  </React.Fragment>
-                ))}
-              </dl>
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
+      <FornecedorHttpDetalheDialog
+        open={showSupplierDetail}
+        onClose={() => setSupplierDetail(null)}
+        isPending={supplierDetailQuery.isPending}
+        isError={supplierDetailQuery.isError}
+        data={supplierDetailQuery.data}
+      />
       {/* Modal formulário */}
       {FormComponent && showForm && (
         <React.Fragment>

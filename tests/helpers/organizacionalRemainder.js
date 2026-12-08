@@ -805,6 +805,24 @@ export function organizacionalRemainder(file, source) {
   assert.equal(result.split(supplierReadOnly[0]).length,2,'Exact supplier read-only wiring');
   result=result.replace(...supplierReadOnly);
  }
+ if(file==='src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx') {
+  const supplierDetailHunks = [
+   [
+    "import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';",
+    "import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';",
+   ],
+   [
+    "      <FornecedorHttpDetalheDialog\n        open={showSupplierDetail}\n        onClose={() => setSupplierDetail(null)}\n        isPending={supplierDetailQuery.isPending}\n        isError={supplierDetailQuery.isError}\n        data={supplierDetailQuery.data}\n      />",
+    "      {showSupplierDetail && (\n        <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>\n          <DialogContent>\n            <DialogHeader><DialogTitle>Fornecedor</DialogTitle></DialogHeader>\n            {supplierDetailQuery.isPending && <span>Carregando...</span>}\n            {supplierDetailQuery.isError && <p role=\"alert\">Não foi possível consultar o fornecedor.</p>}\n            {supplierDetailQuery.data && (\n              <dl className=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm\">\n                {[[\"codigo\", \"Código\"], [\"nome\", \"Nome\"], [\"razao_social\", \"Razão social\"],\n                  [\"nome_fantasia\", \"Nome fantasia\"], [\"status\", \"Status\"]].map(([field, label]) => (\n                  <React.Fragment key={field}>\n                    <dt className=\"text-slate-500\">{label}</dt>\n                    <dd className=\"min-w-0 break-words\">{supplierDetailQuery.data[field] || \"—\"}</dd>\n                  </React.Fragment>\n                ))}\n              </dl>\n            )}\n          </DialogContent>\n        </Dialog>\n      )}",
+   ],
+  ];
+  for (const [reviewed, historical] of supplierDetailHunks) {
+   if (result.includes(reviewed)) {
+    assert.equal(result.split(reviewed).length, 2, 'Exact FornecedorHttpDetalheDialog hunk');
+    result = result.replace(reviewed, () => historical);
+   }
+  }
+ }
  if(file==='tests/legado-importador-consolidacao.test.js') {
   const approved="  // Include the reviewed 046 migration, while still rejecting any other catalogue change.\n  assert.equal(execFileSync('git',['diff','7d69e43ab','--','server/migrations'],{encoding:'utf8'}),'');\n";
   const prior=entry.hunks.at(-1).after.match(/^  \/\/ Baseline[^\n]+\n[^\n]+\n/m)[0];

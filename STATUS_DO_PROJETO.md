@@ -10,7 +10,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## HML e migração — capacidade e próxima ação (08/12/2026)
 
-- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Reserva com déficit de 173.277.184 bytes; backup gerenciado com déficit de 1.461.376.070 bytes. Próximo: confirmar preço e ampliar capacidade pelo hPanel, depois HD Externo revalida proteção, retorno e folga de cada operação. [Recibo](docs/HANDOFF_ATUAL.md).
+- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Na última medição de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para a reserva simples e 1.456.632.902 bytes para o backup gerenciado. O upgrade pago foi descartado. O HD Externo verifica cópias externas, restauração e dependências das duplicatas antes de medir novamente a folga, a proteção e o retorno por operação. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Fiscal R2 — autorizado, bloqueado por folga (07/12/2026)
 

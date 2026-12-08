@@ -2,7 +2,18 @@
 
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
 
-Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrência 200/409, perfil restrito e releitura em nova sessão. A #657 de detalhe em leitura foi integrada em `f0de3854`. Próximo Codex: conferir CI da composição #659 sobre essa base. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7526123800). Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+
+## HML — cópia externa e espaço para Clientes (08/12/2026)
+
+| Etapa | Dependência e espaço |
+| --- | --- |
+| Proteção gerenciada | `scripts/vps/hml-backup.py --backup` cria dump/configuração em `scheduled-backups/.building-*`, restaura uma base descartável no cluster isolado e grava o tar local. O primeiro limite estrito é 20 GiB + 256 MiB (mínimo 21.743.271.937 bytes). Antes do dump, exige mais de 20 GiB + max(256 MiB, três vezes o tamanho do banco). Para 429.366.295 bytes de banco, o mínimo é 22.762.935.366 bytes, com 1.288.098.885 bytes de margem de trabalho acima da reserva. |
+| Cópia externa e retenção | O sincronizador oficial confere o tar, o SHA-256 e o recibo de restauração em diretório privado externo e emite o ACK no servidor. Seu destino direto recusa D:. A cópia no HD e a réplica criptografada no Google Drive podem compor a proteção externa, mas o fluxo atual não emite ACK a partir delas nem admite automaticamente o recibo alternativo `a6138c4f`. O ACK exige o tar e recibo local íntegros no momento da emissão. A rotina de retenção só considera as gerações gerenciadas além das mais recentes configuradas e com ACK correspondente. |
+| Publicar Clientes | Artefato `16154799797`, SHA `117b6ac0`, já conferido no D:. O executor precisa do tar de runtime na área privada durante a instalação. São 4.152.972 bytes compactados, além da extração, blocos do filesystem e runtime novo coexistindo com o anterior. Para orçamento exato, usar o manifesto do tar no D: e medir os bytes alocados no staging e no Docker antes da troca. O download remoto para reconferir o manifesto retornou 403. |
+| Retorno de API/web | Reativar o par `1936c057` preservado com sua configuração e verificar o SHA, saúde, login e assets. Esse retorno de runtime não restaura o banco e não exige rebaixar o tar de backup. Preservar os objetos de retorno enquanto a candidata estiver em validação. |
+
+Na medição sanitizada de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para chegar à reserva simples e 1.456.632.902 bytes para o mínimo da captura e restauração gerenciada. Medir novamente após qualquer recuperação de espaço e antes de cada operação. R2 tem proteção fixada, pré-imagens e decisão próprias. O HD Externo verifica cópias, restauração, dependências e capacidade e executa a instalação. O Codex acompanha o CI de Cadastros, já concluído em `f0394af0`, e o ensaio autenticado ainda pendente. O roteiro de Clientes abaixo vale após confirmar `117b6ac0` na API e na web.
 
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
