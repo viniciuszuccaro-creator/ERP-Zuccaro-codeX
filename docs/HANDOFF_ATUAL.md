@@ -1,3 +1,9 @@
+## Endereços de Clientes — contraprova em PostgreSQL 16 (08/12/2026)
+
+No runtime de `3f407936`, Codex rodou `legacy-address-postgres.test.ts` e `runtime06a.test.ts` em banco descartável com papel restrito. Passaram 12/12, sem skips. O CADASTRAL sintético foi editado e relido e a reexecução preservou a edição. A suíte confirmou atomicidade entre endereço, auditoria e controle da carga, concorrência sem duplicatas e preservação das finalidades.
+
+Próximo do HD Externo: comprovar finalidade CADASTRAL e identidade do Cliente na fonte nativa. Codex prepara a prévia do recorte após o recibo. O teste não é carga nem aceite da versão servida.
+
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
