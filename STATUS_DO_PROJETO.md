@@ -1,6 +1,6 @@
 ## Fornecedores — edição do mestre existente (08/12/2026)
 
-Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
+Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
 
 Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
 

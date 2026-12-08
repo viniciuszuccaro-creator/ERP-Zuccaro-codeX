@@ -10,6 +10,10 @@ import { PostgresFornecedorRepository } from '../repositories/postgresFornecedor
 import { fornecedorImportSchema, fornecedorPatchSchema, fornecedorRowSchema, type Fornecedor } from '../repositories/fornecedorTypes.js';
 
 const uuid = z.string().uuid();
+const supplierEditFieldPermissions = {
+  contato: ['email', 'telefone', 'whatsapp', 'contato_responsavel', 'bairro'],
+  endereco_cobranca: ['endereco_cobranca'],
+};
 export const fingerprintFornecedor = (r: Fornecedor) => createHash('sha256').update(JSON.stringify(r)).digest('hex');
 const snapshot = (r: Fornecedor) => ({ id: r.id, codigo: r.codigo, ativo: r.ativo, status: r.status,
   documento: maskDocumento(r.cpf_cnpj), source_system: r.source_system, codigo_legado: r.codigo_legado,
@@ -91,8 +95,17 @@ export class FornecedorService {
       throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier patch');
     }
     const { expectedRevision, changes } = parsed.data;
-    return this.repo.db.withTransaction(async q => {
+    const protectedSections = Object.entries(supplierEditFieldPermissions)
+      .filter(([, fields]) => fields.some(field => Object.hasOwn(changes, field)))
+      .map(([section]) => ['Pessoas', 'Fornecedor', section]);
+    const authorizePatch = async (q: DbQueryExecutor) => {
       await this.authorize(ctx, 'editar', q);
+      for (const section of protectedSections) {
+        await this.rbac.assertAllowed(ctx, 'Cadastros', section, 'editar', { allowGlobalWildcard: false, executor: q });
+      }
+    };
+    return this.repo.db.withTransaction(async q => {
+      await authorizePatch(q);
       const before = await this.repo.byId(ctx.groupId, id, q);
       if (!before) throw new AppError(404, 'NOT_FOUND', 'Supplier not found');
       if (before.revision !== expectedRevision) {
@@ -113,7 +126,7 @@ export class FornecedorService {
       await this.audit.append({ groupId: ctx.groupId, empresaId: null, actorId: ctx.actorId,
         entity: 'Fornecedor', entityId: id, action: 'update', beforeData: { revision: before.revision },
         afterData: { revision: after.revision, fields }, requestId: ctx.requestId }, q);
-      await this.authorize(ctx, 'editar', q);
+      await authorizePatch(q);
       return after;
     });
   }

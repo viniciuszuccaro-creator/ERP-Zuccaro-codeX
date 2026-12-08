@@ -191,6 +191,18 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request(path, 'PATCH', patch)).status, 403);
       await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
         [JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'importar', 'criar', 'editar'] } }), ID.runtimeActorA]);
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: {
+          fornecedor: ['visualizar', 'importar', 'criar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'] } },
+        } }), ID.runtimeActorA]);
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: {
+          fornecedor: ['visualizar', 'importar', 'criar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'], endereco_cobranca: ['editar'] } },
+        } }), ID.runtimeActorA]);
       const readOnly = await start(true, false, true);
       assert.equal((await request(path, 'PATCH', patch, {}, readOnly)).status, 403);
       assert.equal((await request(path, 'PATCH', patch, { 'x-empresa-id': ID.empresaA })).status, 403);
