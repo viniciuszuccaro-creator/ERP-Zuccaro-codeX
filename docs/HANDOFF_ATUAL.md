@@ -17,6 +17,8 @@
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
+- Base `63672f30`: raiz ext4 em disco virtual de 107.374.182.400 bytes, apenas 16.896 bytes após o fim da partição raiz. Não há espaço útil para crescer a partição sem ampliar o disco no provedor. Folga 21.310.365.696 bytes; logs/cache não são candidatos comprovados e, juntos, somam menos de 403.030.016 bytes. Conector Hostinger indisponível nesta sessão; próximo: expansão do disco pelo responsável com acesso ao hPanel, sem adquirir plano automaticamente, depois verificar o filesystem e retomar R2 autorizado. Acervo 04_REPORTS: busca nominal encontrou apenas resumo de duplicatas de Fornecedores, não carteira de Clientes. Próximo legado segue export SCI por Empresa/corte ou leitor isolado. Sem remoção, carga ou conexão à HML.
+
 - Base `2c03e560`: filesystem único para Docker/área privada com 21.310.431.232 bytes livres, 164.405.248 abaixo da reserva de 20 GiB, antes de WAL/temporários. Docker reportou zero recuperável em imagens, volumes e cache. Maior candidato, par de trabalho EMP03 da VPS (8.301.314.048 bytes), ainda ligado por bind ao leitor de Obras parado; recibo de arquivo no HD não comprova abertura da cópia arquivada. Preservado, sem exclusão. Próximo: ampliar o filesystem efetivo (alvo prático +2 GiB), ou separar e comprovar arquivos dispensáveis com proteção externa, dependências e escopo exato; depois revalidar backup `3e7ce19f`, pin e pré-imagens e aplicar o R2 já autorizado. Zero gravados; R3 e VPS final fora.
 
 ## HD Externo: retomada e condições de execução (07/12/2026)
