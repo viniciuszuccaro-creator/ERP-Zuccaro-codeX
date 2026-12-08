@@ -2,8 +2,8 @@
 
 | Operação | Responsável | Próxima ação e evidência esperada |
 | --- | --- | --- |
-| Formulário de Clientes | Antigravity | Usar #640/#643 e o contrato abaixo. No clone sintético: login, zero listagens antes do clique, troca 3Z → CPA, editar e reler em nova sessão, perfil restrito e finalidades preservadas. Registrar SHA de API e web. |
-| Integração e pacote oficial de Clientes | Codex | Revisar o recibo autenticado antes de integrar. Preparar API e web no mesmo SHA, CI exato, manifesto e SHA-256. Encaminhar ao HD Externo uma única candidata apta. |
+| Aceite de Clientes | HD Externo | Repetir o roteiro abaixo após instalar `117b6ac0`. Antigravity já comprovou 6/6 no clone autenticado. |
+| Integração e pacote oficial de Clientes | Codex | Concluído em `117b6ac0`: CI e pacote conferidos, recebimento no D: confirmado. Verificar API e web servidas após o recibo da instalação. |
 | Instalação em HML | HD Externo | Instalar somente a candidata recebida pelo fluxo vigente e devolver o SHA servido de API e web e o resultado do smoke. API atual reconferida em `1936c057` por `/api/v1/meta`. |
 | Endereço cadastral real | HD Externo | Identificar no CADCLI.EXE ou no export nativo o campo com finalidade CADASTRAL e provar o vínculo com o Cliente. Manter fiscal, cobrança e entrega em suas próprias finalidades. |
 | Baixas históricas de Fornecedores | HD Externo | Fixar o hash do pacote operacional, revalidar o corte e confirmar a proteção no fluxo vigente. A restauração externa `a6138c4f` comprovou 38/38 tabelas, mas sua admissão no procedimento de HML segue pendente. Acesso temporário e escrita exigem decisões próprias. |
@@ -13,7 +13,9 @@
 
 **Comercial 360.** Contraprova local no SHA `0f674683`: 10/10 testes de composição Comercial/Expedição, entrega parcial e contrato de Pedido, com dados sintéticos. A composição persistida cobriu Cliente → Orçamento → Pedido → Expedição, entrega parcial, devolução, cancelamento e repetição sem duplicação. Falta o recibo com login em CPA e 3Z, incluindo baixa parcial, quitação, releitura em nova sessão e repetição da baixa.
 
-**Integração.** O CI de `8b4708c5` concluiu com sucesso no run `47855698634`. O recorte de Clientes ainda depende do recibo autenticado. A fila por domínio e Empresa usa o [mapa canônico existente](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
+**Clientes em HML — roteiro de aceite para `117b6ac0`.** [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48034577646), artefato `16154799797` e recebimento conferido pelo HD Externo. A instalação aguarda folga no volume do Docker e confirmação da proteção e do retorno. Após instalar, conferir SHA da API e do marcador web, fazer login em [Cadastros](https://hml-erp.cpaferroeaco.com.br/cadastros), validar entrada direta e via Comercial, zero listagens antes do clique, busca por nome e código, página 2 e troca 3Z → CPA. Com amostra sintética, editar o CADASTRAL, reler em nova sessão, conferir fiscal/cobrança/entrega e verificar recusa de escrita pelo perfil restrito. Registrar separadamente instalação e aceite. A API consultada ainda serve `1936c057`.
+
+A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, destino, conciliação e dependências por domínio.
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
