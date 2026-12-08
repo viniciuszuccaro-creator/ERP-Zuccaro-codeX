@@ -29,6 +29,7 @@ const envSchema = z.object({
   ENABLE_PRODUTO_EMPRESA: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP_READ_ONLY: z.string().optional(),
+  ENABLE_PRECOS_HISTORICOS_HML: z.string().optional(),
   ENABLE_PEDIDO_FINANCEIRO_HML: z.string().optional(),
 });
 
@@ -57,6 +58,7 @@ export type AppConfig = {
   produtoEmpresaEnabled?:boolean;
   fornecedorHttpEnabled?: boolean;
   fornecedorHttpReadOnly?: boolean;
+  precosHistoricosEnabled?: boolean;
   pedidoFinanceiroEnabled?: boolean;
 };
 
@@ -118,6 +120,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     produtoEmpresaEnabled:boolFromEnv(data.ENABLE_PRODUTO_EMPRESA,false),
     fornecedorHttpEnabled: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP, false),
     fornecedorHttpReadOnly: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP_READ_ONLY, false),
+    precosHistoricosEnabled: boolFromEnv(data.ENABLE_PRECOS_HISTORICOS_HML, false),
     pedidoFinanceiroEnabled,
   };
 }

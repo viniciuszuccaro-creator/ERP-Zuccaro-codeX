@@ -1,3 +1,4 @@
+import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';
 import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
@@ -294,6 +295,10 @@ export function createApp(options: CreateAppOptions) {
         db.withTenantContext!({ groupId: req.groupId || '', empresaId: req.empresaId }, next, () => alive);
       } catch (error) { next(error); }
     });
+  }
+  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user'
+    && options.tenantContextEnabled === true && config.precosHistoricosEnabled === true) {
+    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
   }
   app.use(createApiRouter({
     a1VaultService: options.a1VaultService,

@@ -1,3 +1,9 @@
+## Preços históricos e próximo pacote — 08/12/2026
+
+- Codex: composição de `2c03e560` com #630 `25d77136`. A API monta a leitura histórica no bootstrap após autenticação e contexto, com `ENABLE_PRECOS_HISTORICOS_HML=true`, PostgreSQL e contexto autenticado em ambiente HML. Ativar no clone somente após conferir schema e ACL. Build da API e teste HTTP do bootstrap passaram com PostgreSQL emulado e identidades sintéticas. HD Externo: repetir no clone restaurado com perfil efetivo, paginação, recusa fora do escopo e conferência de preço vigente e snapshot antes/depois. Pacote oficial e aceite pendentes.
+- Clientes #640/#643: Antigravity deve devolver o recibo com troca 3Z → CPA, edição e releitura em nova sessão, perfil restrito e finalidades preservadas. Codex integra e empacota após o recibo. HD Externo confirma o hash no destino e opera a HML.
+- Fiscal R2: autorização registrada para 1.469 locais inativos. HD Externo precisa comprovar folga no filesystem e revalidar os controles antes da operação. Comercial 360: prova sintética disponível na PR #601; falta o percurso completo com login em CPA e 3Z.
+
 ## Fila de integração e migração — 07/12/2026
 
 | Operação | Responsável | Próxima ação e evidência esperada |
