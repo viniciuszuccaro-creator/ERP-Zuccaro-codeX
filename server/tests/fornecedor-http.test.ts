@@ -179,7 +179,7 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('/importar', 'POST', payload)).status, 409);
       assert.equal(await count(), 1);
     });
-    await t.test('operational PATCH preserves omitted fields and import identity', async () => {
+    await t.test('operational PATCH preserves omitted fields, import identity and audit atomicity', async patchTest => {
       const input = { ...payload, cpf_cnpj: SEED_DOCS.clientePjB, codigo: '000079',
         codigo_legado: '000079', legacy_id: '79', telefone: '555', endereco_cobranca: { cidade: 'Cidade', cep: '12345' } };
       const inserted = await request('/importar', 'POST', input);
@@ -207,6 +207,22 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request(path, 'PATCH', patch, {}, readOnly)).status, 403);
       assert.equal((await request(path, 'PATCH', patch, { 'x-empresa-id': ID.empresaA })).status, 403);
       assert.equal((await request(path, 'PATCH', { ...patch, changes: { codigo_legado: '79' } })).status, 422);
+      const logged: unknown[][] = [];
+      patchTest.mock.method(console, 'error', (...args: unknown[]) => { logged.push(args); });
+      await f.exec(`CREATE FUNCTION supplier_patch_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+        IF NEW.entity='Fornecedor' AND NEW.action='update' THEN RAISE EXCEPTION 'SYNTHETIC PATCH AUDIT FAILURE'; END IF;
+        RETURN NEW; END $$;
+        CREATE TRIGGER supplier_patch_audit_fail BEFORE INSERT ON audit_logs
+          FOR EACH ROW EXECUTE FUNCTION supplier_patch_fail_audit()`);
+      try {
+        assert.equal((await request(path, 'PATCH', patch)).status, 500);
+        assert.deepEqual((await (await request(path)).json()).data, original);
+        const failure = logged.flat().find(value => value instanceof Error);
+        assert.ok(failure instanceof Error);
+        assert.match(failure.message, /SYNTHETIC PATCH AUDIT FAILURE/);
+      } finally {
+        await f.exec('DROP TRIGGER supplier_patch_audit_fail ON audit_logs; DROP FUNCTION supplier_patch_fail_audit()');
+      }
       const result = await request(path, 'PATCH', patch);
       assert.equal(result.status, 200);
       const edited = (await result.json()).data;
