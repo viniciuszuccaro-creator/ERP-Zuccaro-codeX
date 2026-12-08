@@ -54,7 +54,7 @@ As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A orige
 | Revenda | 1.208 candidatos no export, 273 produtos ativos conciliados em HML no cadastro existente. | Zero novos aptos no recorte. | HD Externo comprova classe, unidade e vínculo Produto–Empresa. |
 | Obras e ajustes | 35.309 chaves de Obras e 3.096 ajustes na origem. | Gravação e visibilidade do lote ainda sem contagem comprovada. | HD Externo comprova Empresa e sequência antes de casar ajustes. |
 | Preços | SCI: seis cabeçalhos e 5.162 itens. Histórico #630: oito eventos sintéticos no ensaio. | Cargas e visibilidade reais sem recibo neste recorte; escopo da tabela `001` pendente. | HD Externo confirma origem e ensaia o clone com perfil efetivo. |
-| Contas a Receber | Contagens da fonte no inventário acima. | Totais financeiros e saldos pendentes de conciliação por Empresa, modalidade e data de corte. | HD Externo obtém relatório nativo; Codex cruza títulos, parcelas, baixas e estornos antes de classificar saldos. |
+| Contas a Receber | Contagens da fonte no inventário acima. | Totais financeiros e saldos pendentes de conciliação por Empresa, modalidade e data de corte. | HD Externo reproduz o relatório SCI por Empresa e corte e exporta separadamente duplicatas, retorno bancário e parcelas de cartão. Nuvem cruza a chave do título/parcela, remessa/retorno e comprovante para separar baixas, estornos e saldo sem dupla contagem. A inspeção estática do CTARECEB identificou os pontos de consulta, com execução e totais ainda pendentes. |
 
 Os demais recortes, incluindo contatos, entrega, Estoque, Transferências, Compras e auditoria, seguem na fila operacional deste documento. [Evidências e condições de implantação](HANDOFF_ATUAL.md).
 
