@@ -73,6 +73,16 @@
 | Endereços da Obra (`obra_locais`) | BFF exige `locais[]` com `cliente_local_id` (UUID já persistido em `cliente_locais`), `uso_na_obra` (`OBRA_USOS`) e exatamente 1 `principal=true` | `vincular-local`, `principal` | Nunca duplicar endereço fora de `cliente_locais`; rejeitar `(cliente_local_id, uso_na_obra)` duplicado | **Alinhado no BFF**; falta seletor na UI |
 | Vínculo `Obra × Empresa` (`obra_empresas`) | BFF: `POST/DELETE/restore /api/v1/clientes/:clienteId/obras/:obraId/empresas/:empresaId` | `vincular-empresa` | Isolamento por Empresa (`3Z` ≠ `CPA`) | **Alinhado no BFF**; pendente confirmação de Empresa/finalidade na fonte legada (EMP03) |
 
+### Obras — contrato para o Antigravity (08/12/2026)
+
+A entrada proposta de gestão fica na Central do Cliente 360, no contexto do Cliente e após a revisão da #651. O seletor do Pedido mantém seu uso operacional. A interface deve chamar o cliente HTTP existente em padrão de sessão e escopo, com um adaptador de Obras em `httpApiClient.js`.
+
+- Listar com `GET /api/v1/clientes/:clienteId/obras`, usando `search`, `limit` e `offset`. No Pedido, usar `operacional=true` com Empresa selecionada. Invalidar a consulta na troca de Cliente, Empresa ou sessão.
+- Criar e editar por `POST` da coleção e `PATCH /:obraId`. Usar IDs persistidos de `cliente_locais` e os vínculos de finalidade do serviço. Atualização de endereço do Cliente usa o fluxo próprio de locais.
+- Vínculos operacionais usam `/empresas/:empresaId` e exigem permissão de vínculo e elegibilidade do Cliente naquela Empresa. A atribuição de EMP03 exige prova nativa. Manter os 84 registros sem Cliente único na conciliação.
+- Após salvar, reler pelo ID e conferir código, endereço principal, Empresa autorizada e recusa com perfil restrito. O Codex verificou 7/7 testes dos contratos existentes, incluindo rollback de auditoria e concorrência de código/endereço principal. Antigravity prepara a ligação da tela. HD Externo confirma origem e vínculos do lote.
+
+
 ---
 
 ## 5. Preços (Tabelas de Preço e Ajustes Históricos)
