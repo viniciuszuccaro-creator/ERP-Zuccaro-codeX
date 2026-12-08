@@ -3,12 +3,27 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import VisualizadorUniversalEntidadeV24 from './VisualizadorUniversalEntidadeV24';
 import ProdutoFormV22_Completo from './ProdutoFormV22_Completo';
 import { Package } from 'lucide-react';
+import { isHttpProdutoEnabled } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/components/ui/use-toast';
 import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
+
+const catalogColumns = [
+  { field: 'codigo', label: 'Código', sortable: false },
+  { field: 'descricao', label: 'Descrição', sortable: false },
+  { field: 'unidade_medida', label: 'Unidade', sortable: false },
+  { field: 'tipo_item', label: 'Tipo', sortable: false },
+  { field: 'grupo_legado', label: 'Classificação', sortable: false },
+  { field: 'grupo_produto_nome', label: 'Grupo', sortable: false },
+  { field: 'setor_atividade_nome', label: 'Setor', sortable: false },
+  { field: 'marca_nome', label: 'Marca', sortable: false },
+  { field: 'status', label: 'Status', sortable: false },
+  { field: 'estoque_atual', label: 'Estoque', sortable: false },
+  { field: 'preco_venda', label: 'Preço Venda', sortable: false },
+];
 
 export default function VisualizadorProdutos(props) {
   const queryClient = useQueryClient();
@@ -103,14 +118,18 @@ export default function VisualizadorProdutos(props) {
     tituloDisplay: 'Produtos',
     icone: Package,
     camposPrincipais: ['descricao', 'codigo', 'tipo_item', 'setor_atividade_nome', 'grupo_produto_nome', 'marca_nome', 'status', 'estoque_atual', 'preco_venda'],
+    ...(isHttpProdutoEnabled ? { columns: catalogColumns } : {}),
     componenteEdicao: ProdutoFormV22_Completo,
     windowMode: false,
   };
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-50" data-context-required="true" data-permission="Cadastros.Produto.visualizar">
-      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">
-      </div>
+      {isHttpProdutoEnabled && (
+        <p className="px-4 py-2 border-b bg-white text-sm text-slate-600" data-produto-indisponibilidade="operacional">
+          Campos sem informação no catálogo aparecem como “—”.
+        </p>
+      )}
       <div className="flex-1 min-h-0 p-4 flex flex-col overflow-hidden">
         <VisualizadorUniversalEntidadeV24 {...visualizadorProps} />
       </div>

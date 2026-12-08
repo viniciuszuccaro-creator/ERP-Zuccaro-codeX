@@ -1,3 +1,9 @@
+## Produtos de Revenda — composição #620/#658 (08/12/2026)
+
+Codex aplicou os recortes `4068f692` e `6f095a4e` sobre `3f407936`. Passaram 59/59 testes locais de grade no Chromium, edição HTTP e contratos de Produto. A escrita usa os campos existentes do mestre. Estoque inicial segue dependente do inventário nativo com Empresa, local, unidade e corte.
+
+Próximo Codex: CI do SHA exato e aceite autenticado da grade e formulário em clone. Antigravity revisa a interface. HD Externo confirma o relatório SCI de estoque e o vínculo de origem Produto–Empresa.
+
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.

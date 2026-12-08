@@ -2,7 +2,7 @@
 // continuam com seus modulos proprietarios e nunca entram no body do BFF.
 import { isCadastroEditLoadComplete } from '../cadastroEditLoadPolicy.js';
 const MASTER_FIELDS = [
-  'descricao', 'material', 'liga', 'norma_tecnica', 'descricao_tecnica', 'descricao_comercial', 'titulo_seo',
+  'codigo_barras', 'descricao', 'material', 'liga', 'norma_tecnica', 'descricao_tecnica', 'descricao_comercial', 'titulo_seo',
   'descricao_seo', 'embalagem_tipo', 'multiplo_venda', 'quantidade_minima_venda',
   'permite_fracionamento', 'nome', 'tipo_item', 'tipo_aco', 'eh_bitola',
   'peso_teorico_kg_m', 'bitola_diametro_mm', 'comprimento_barra_padrao_m',
@@ -45,8 +45,11 @@ export function toProdutoHttpPayload(form, { update = false } = {}) {
   for (const key of MASTER_FIELDS) {
     let value = form[key];
     if (value === undefined) continue;
+    if (key === 'codigo_barras' && typeof value === 'string') {
+      value = value.trim();
+    }
     if (value === '') {
-      if (update && CLEARABLE_PIM_FIELDS.has(key)) result[key] = null;
+      if (update && (CLEARABLE_PIM_FIELDS.has(key) || key === 'codigo_barras')) result[key] = null;
       continue;
     }
     if (REFERENCE_FIELDS.has(key) && value == null) continue;
@@ -136,4 +139,13 @@ export function prepareProdutoMediaFile(file, { groupId, empresaId, produtoId, v
 /** Edição HTTP só libera save após GET completo do mesmo id (fail-closed anti-wipe). */
 export function isProdutoHttpEditReady(produtoHttp, produtoId, loadedId) {
   return !produtoHttp || !produtoId || loadedId === produtoId;
+}
+
+/**
+ * Produtos migrados no BFF podem ter setor, grupo, marca ou unidades secundárias
+ * nulos/vazios (schema oficial). Em edição HTTP de registro existente, o formulário
+ * não deve bloquear salvamento exigindo classificação legada ausente.
+ */
+export function requiresLegacyProductClassification(produtoHttp, produtoId) {
+  return !(produtoHttp && Boolean(produtoId));
 }
