@@ -7,7 +7,7 @@ import type { RbacGuard, RbacAction } from '../db/rbacGuard.js';
 import type { DbQueryExecutor } from '../db/client.js';
 import { maskDocumento } from '../db/documentoValidators.js';
 import { PostgresFornecedorRepository } from '../repositories/postgresFornecedorRepository.js';
-import { fornecedorImportSchema, fornecedorPatchSchema, fornecedorRowSchema, type Fornecedor } from '../repositories/fornecedorTypes.js';
+import { fornecedorImportSchema, fornecedorPatchSchema, fornecedorRowSchema, type Fornecedor, type FornecedorPatch } from '../repositories/fornecedorTypes.js';
 
 const uuid = z.string().uuid();
 const supplierEditFieldPermissions = {
@@ -118,10 +118,10 @@ export class FornecedorService {
           : billing === null ? null : { ...before.endereco_cobranca, ...billing },
       });
       if (!merged.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier master');
-      const fields = Object.keys(changes).filter(field =>
-        !isDeepStrictEqual(Reflect.get(before, field), Reflect.get(merged.data, field)));
+      const fields = (Object.keys(changes) as (keyof FornecedorPatch)[]).filter(field =>
+        !isDeepStrictEqual(before[field], merged.data[field]));
       if (fields.length === 0) return before;
-      const after = await this.repo.update(ctx.groupId, uuid.parse(ctx.actorId), id, expectedRevision, merged.data, q);
+      const after = await this.repo.update(ctx.groupId, uuid.parse(ctx.actorId), id, expectedRevision, merged.data, fields, q);
       if (!after) throw new AppError(409, 'FORNECEDOR_REVISION_CONFLICT', 'Supplier revision changed');
       await this.audit.append({ groupId: ctx.groupId, empresaId: null, actorId: ctx.actorId,
         entity: 'Fornecedor', entityId: id, action: 'update', beforeData: { revision: before.revision },

@@ -1,6 +1,6 @@
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import { reserveEntityCodigo } from './reserveEntityCodigo.js';
-import { fornecedorRowSchema, type FornecedorImport, type Fornecedor, type FornecedorPatch } from './fornecedorTypes.js';
+import { fornecedorPatchFields, fornecedorRowSchema, type FornecedorImport, type Fornecedor, type FornecedorPatch } from './fornecedorTypes.js';
 
 /** Existing master fields, not a second entity store or opaque payload table. */
 export class PostgresFornecedorRepository {
@@ -47,17 +47,15 @@ export class PostgresFornecedorRepository {
     return this.decode(r.rows[0]);
   }
   async update(groupId: string, actor: string, id: string, revision: number,
-    data: Pick<Fornecedor, keyof FornecedorPatch>, q: DbQueryExecutor) {
-    const result = await q.query(`UPDATE fornecedores SET
-      nome=$5, razao_social=$6, nome_fantasia=$7, email=$8, telefone=$9, whatsapp=$10,
-      contato_responsavel=$11, endereco=$12, bairro=$13, cidade=$14, estado=$15, cep=$16,
-      tipo_fornecedor=$17, categoria=$18, endereco_cobranca=$19,
+    data: Pick<Fornecedor, keyof FornecedorPatch>, fields: (keyof FornecedorPatch)[], q: DbQueryExecutor) {
+    if (!fields.length || fields.some(field => !Object.hasOwn(fornecedorPatchFields.shape, field))) {
+      throw new Error('FORNECEDOR_INVALID_UPDATE_FIELDS');
+    }
+    const assignments = fields.map((field, index) => `"${field}"=$${index + 5}`);
+    const result = await q.query(`UPDATE fornecedores SET ${assignments.join(', ')},
       updated_by=$1, updated_at=now(), revision=revision+1
       WHERE group_id=$2 AND id=$3 AND revision=$4 RETURNING *`,
-    [actor, groupId, id, revision, data.nome, data.razao_social, data.nome_fantasia,
-      data.email, data.telefone, data.whatsapp, data.contato_responsavel, data.endereco,
-      data.bairro, data.cidade, data.estado, data.cep, data.tipo_fornecedor, data.categoria,
-      data.endereco_cobranca]);
+    [actor, groupId, id, revision, ...fields.map(field => data[field])]);
     return result.rows[0] ? this.decode(result.rows[0]) : null;
   }
   async deactivate(groupId: string, actor: string, id: string, revision: number, q: DbQueryExecutor) {
