@@ -44,6 +44,11 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 
 As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A origem anterior à seleção continua no inventário acima. O recibo `977e8071` cobre retomada após 1.000, 9.104 novas na retomada, 11 lotes de auditoria e repetição sem novos registros. A conferência financeira se limita às tabelas presentes no snapshot.
 
+### Conciliação de Clientes — 08/12/2026
+
+- **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
+- **E-mail:** no recorte de 3.795, 3.790 já conciliados e cinco rejeitados no valor pelo validador da versão servida `1936c057`. Zero aptos. O HD Externo deve comprovar a correção na origem e repetir a validação antes de propor um delta. Preservar a fila anterior de 197 rejeições, com chaves distintas. [Recibo](HANDOFF_ATUAL.md).
+
 ### Recibos de origem e de ensaio
 
 - O recibo inicial `197c87f9` conciliou 20 caminhos MDF/LDF acima de 256 MiB e apontou seis variantes distintas. O recibo posterior no HANDOFF fecha o saldo desses seis objetos por pacotes e diferencial verificados: 1.073.689.781 bytes transferidos HD → VPS, zero objetos sem cobertura nesse recorte. Não é inventário integral nem prova de abertura SQL. EMP03 permanece representada por diferencial na VPS; a cópia de trabalho no HD foi relida por SHA-256.
