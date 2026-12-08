@@ -17,6 +17,8 @@
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
+- Frente independente de Contatos: o recibo de `c2593855` separa 3.795 campos brutos por identidade exata em 1.500 mestres então inativos. A reativação `93a8f8dc` já está conciliada, mas a equivalência da coorte precisa ser confirmada por ID/código de origem antes de atualizar a prévia dos contatos. Priorizar esse recorte, excluindo por chave os 41.737 canais anteriores e os quatro de `ea22ab09`; manter 197 rejeições e 13.595 campos sem mestre exato em filas distintas. Não houve novo cruzamento em banco nesta rodada; nenhum contato promovido. R2 permanece sem folga.
+
 - Base `7931f4b0`: HML conferida por HTTP: API e marcador web no mesmo `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`, health e Cadastros 200. Sem login nesta checagem. Branch de clone de Clientes segue `acb0e13b`, #640 `98985bc2`, #643 `a109e10f`; tar original não localizado na busca dirigida da VPS privada. Rebuild anterior permanece só para ensaio, não candidata oficial. Próximo: receber candidata oficial pela Nuvem ou retomar o aceite do rebuild no clone. R2 segue autorizado e sem folga (21.310.287.872 bytes livres), zero gravado. Sem alteração na HML.
 
 - Base `fb648df4`: releitura no armazenamento por hash da VPS dos três pacotes de migração do recorte não SQL acima de 256 MiB (Auditoria, EMP01 e EMP03): 3/3 por tamanho e SHA-256, 1.975.294.213 bytes, zero faltantes neste recorte e zero reenvio. ISO SQL e pg.zip são ferramentas, fora desse saldo. Não é nova auditoria integral do HD. R2 segue sem folga, zero gravado. Próximo: obter capacidade para R2 e leitor isolado/exports nativos para converter os arquivos já recebidos em lotes conciliáveis. Sem alteração na HML.
