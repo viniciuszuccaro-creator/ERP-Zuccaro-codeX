@@ -32,6 +32,19 @@ function validate(v: z.infer<typeof base>, ctx: z.RefinementCtx) {
     ctx.addIssue({ code: 'custom', path: ['nome'], message: 'NAME_REQUIRED' });
   }
 }
+export const fornecedorPatchFields = base.pick({
+  nome: true, razao_social: true, nome_fantasia: true,
+  email: true, telefone: true, whatsapp: true, contato_responsavel: true,
+  endereco: true, bairro: true, cidade: true, estado: true, cep: true,
+  tipo_fornecedor: true, categoria: true,
+}).partial().extend({ endereco_cobranca: address.partial().nullable().optional() });
+export const fornecedorPatchSchema = z.object({
+  expectedRevision: z.number().int().positive().safe(),
+  changes: fornecedorPatchFields.refine(value => Object.keys(value).length > 0 &&
+    (value.endereco_cobranca == null || Object.keys(value.endereco_cobranca).length > 0)),
+}).strict();
+export type FornecedorPatch = z.infer<typeof fornecedorPatchFields>;
+
 export const fornecedorImportSchema = base.superRefine(validate);
 export type FornecedorImport = z.infer<typeof fornecedorImportSchema>;
 export type Fornecedor = FornecedorImport & {

@@ -179,6 +179,38 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('/importar', 'POST', payload)).status, 409);
       assert.equal(await count(), 1);
     });
+    await t.test('operational PATCH preserves omitted fields and import identity', async () => {
+      const input = { ...payload, cpf_cnpj: SEED_DOCS.clientePjB, codigo: '000079',
+        codigo_legado: '000079', legacy_id: '79', telefone: '555', endereco_cobranca: { cidade: 'Cidade', cep: '12345' } };
+      const inserted = await request('/importar', 'POST', input);
+      assert.equal(inserted.status, 201);
+      const original = (await inserted.json()).data.registro;
+      const path = '/' + original.id;
+      const patch = { expectedRevision: original.revision, changes: { email: 'edit@example.invalid',
+        endereco_cobranca: { cep: '23456' } } };
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'importar', 'criar', 'editar'] } }), ID.runtimeActorA]);
+      const readOnly = await start(true, false, true);
+      assert.equal((await request(path, 'PATCH', patch, {}, readOnly)).status, 403);
+      assert.equal((await request(path, 'PATCH', patch, { 'x-empresa-id': ID.empresaA })).status, 403);
+      assert.equal((await request(path, 'PATCH', { ...patch, changes: { codigo_legado: '79' } })).status, 422);
+      const result = await request(path, 'PATCH', patch);
+      assert.equal(result.status, 200);
+      const edited = (await result.json()).data;
+      assert.equal(edited.revision, original.revision + 1);
+      assert.equal(edited.codigo_legado, '000079');
+      assert.equal(edited.telefone, '555');
+      assert.equal(edited.endereco_cobranca.cidade, 'Cidade');
+      assert.equal(edited.endereco_cobranca.cep, '23456');
+      assert.equal((await request(path, 'PATCH', patch)).status, 409);
+      assert.equal((await request('/importar', 'POST', input)).status, 409);
+      assert.deepEqual((await (await request(path)).json()).data, edited);
+      const audit = await f.admin.query('SELECT before_data, after_data FROM audit_logs WHERE entity_id=$1 AND action=$2',
+        [original.id, 'update']);
+      assert.deepEqual(audit.rows, [{ before_data: { revision: original.revision },
+        after_data: { revision: edited.revision, fields: ['email', 'endereco_cobranca'] } }]);
+    });
     await t.test('permission and profile revocation deny subsequent reads', async () => {
       const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;
       await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2', ['{}', ID.runtimeActorA]);
