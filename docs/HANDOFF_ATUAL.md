@@ -17,6 +17,8 @@
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
+- Contatos, base `7ae607a2`: 80 e-mails não vazios do export `ae900bee` na coorte `93a8f8dc` cruzados em snapshot HML READ ONLY por ID e código legado, comparando escalar e array estruturado com trim e caixa sem alterar origem. 80/80 já presentes, zero divergências, zero lacunas; zero candidatos a escrita neste recorte. Próximo: conciliar telefones pela chave nativa e valor, preservando canais existentes. Sem gravação na HML.
+
 - Contatos, base `a146e5bd`: manifesto reativado `93a8f8dc` e export EXETPS `ae900bee` conferidos por SHA-256. Cruzamento literal: 1.500 códigos únicos na fonte, 80 e-mails de origem preenchidos; snapshot HML READ ONLY confirmou 1.500/1.500 IDs ativos com código legado igual, zero divergências. Não confirma lacunas, elegibilidade ou equivalência com todo o recorte antigo de 3.795 campos. Próximo: cruzar e-mails/telefones com os canais e recibos atuais por chave, validar schema e conservar edições posteriores. Sem transferência ou gravação; R2 segue sem folga.
 
 - Frente independente de Contatos: o recibo de `c2593855` separa 3.795 campos brutos por identidade exata em 1.500 mestres então inativos. A reativação `93a8f8dc` já está conciliada, mas a equivalência da coorte precisa ser confirmada por ID/código de origem antes de atualizar a prévia dos contatos. Priorizar esse recorte, excluindo por chave os 41.737 canais anteriores e os quatro de `ea22ab09`; manter 197 rejeições e 13.595 campos sem mestre exato em filas distintas. Não houve novo cruzamento em banco nesta rodada; nenhum contato promovido. R2 permanece sem folga.
