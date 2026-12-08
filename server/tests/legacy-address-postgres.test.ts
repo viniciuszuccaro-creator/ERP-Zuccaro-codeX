@@ -204,6 +204,33 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         await f.admin.query("UPDATE cliente_locais SET referencia='SYNTHETIC_MANUAL_EDIT' WHERE id=$1",[two[0].id]);
         await assert.rejects(persistirEnderecoClienteGrupoLegado(sameStreet,{transaction:factory(),reviewOnly:true,action:'revert'}),/DESTINATION_CHANGED_OUTSIDE_BATCH/);
       });
+      await t.test('cadastral address can be edited and reread while replay preserves the edit', async () => {
+        const cadastral = source('000042');
+        cadastral.payload.finalidades = [{ finalidade: 'CADASTRAL', principal: false }];
+        const delivery = await apply(source());
+        const imported = await apply(cadastral);
+        const service = new ClienteLocalService(new PostgresClienteLocalRepository(db),
+          new PostgresClienteRepository(db), new PostgresAuditRepository(db), new PostgresTenantGuard(db), realRbac);
+        const inScope = <T>(fn: (context: RequestContext) => Promise<T>) => {
+          const context = { ...ctx, requestId: randomUUID() };
+          return db.withTenantContext(context, () => fn(context));
+        };
+        const read = () => inScope(context => service.get(context, cadastral.clienteId, imported.id));
+        const before = await read();
+        assert.equal(before.legacy_id, '000042');
+        assert.deepEqual(before.finalidades.map(row => row.finalidade), ['CADASTRAL']);
+        await inScope(context => service.update(context, cadastral.clienteId, imported.id,
+          { complemento: 'SYNTHETIC USER EDIT' }));
+        await assert.rejects(apply(cadastral), /DESTINATION_CHANGED_OUTSIDE_BATCH/);
+        const after = await read();
+        assert.equal(after.complemento, 'SYNTHETIC USER EDIT');
+        assert.equal(after.legacy_id, before.legacy_id);
+        assert.equal(after.source_system, before.source_system);
+        assert.deepEqual(after.finalidades, before.finalidades);
+        const untouched = await inScope(context => service.get(context, cadastral.clienteId, delivery.id));
+        assert.deepEqual(untouched.finalidades.map(row => row.finalidade), ['ENTREGA']);
+        assert.notEqual(untouched.complemento, after.complemento);
+      });
       await t.test('logical reversal and ledger are atomic; outside edits remain protected', async () => {
         const s = source(), first = await apply(s), transaction = factory();
         const before = await counts();

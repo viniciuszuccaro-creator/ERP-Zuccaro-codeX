@@ -64,11 +64,20 @@ async function run(){
  }
  await render({...base,id:'missing',tipo:'Pessoa Física'});
  check('missing_not_invented',document.getElementById('cpf')?.value==='');
+ const summary=document.querySelector('[aria-labelledby="cliente-endereco-cadastral"]');
+ check('canonical_cadastral_is_visible',summary?.textContent.includes('Rua Cadastral Sintetica'));
+ check('delivery_does_not_appear_as_cadastral',!summary?.textContent.includes('Rua Entrega Sintetica'));
+ await act(async()=>[...summary.querySelectorAll('button')].find(b=>b.textContent==='Abrir endereços do cliente').click());
+ check('opens_canonical_address_tab',document.querySelector('[data-cadastro-commit="draft"]')
+   ?.textContent.includes('Endereços do cliente'));
+
  await act(async()=>root.unmount());client.clear();return{checks};
 }
 run().then(r=>fetch('/result',{method:'POST',body:JSON.stringify(r)})).catch(e=>fetch('/result',{method:'POST',body:JSON.stringify({error:String(e),checks})}));`;
   const plugin = { name: 'cliente-documento-boundaries', setup(b) {
     b.onResolve({ filter: /^@\/api\/base44Client$/ }, () => ({ path: 'api', namespace: 'boundary' }));
+    b.onResolve({ filter: /^@\/api\/httpApiClient$/ }, () => ({ path: 'http', namespace: 'boundary' }));
+    b.onResolve({ filter: /GerenciarEnderecosClienteForm$/ }, () => ({ path: 'addresses', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'session', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'context', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/usePermissions$/ }, () => ({ path: 'permissions', namespace: 'boundary' }));
@@ -77,13 +86,18 @@ run().then(r=>fetch('/result',{method:'POST',body:JSON.stringify(r)})).catch(e=>
     b.onLoad({ filter: /.*/, namespace: 'boundary' }, args => ({ loader: 'jsx', resolveDir: process.cwd(), contents:
       args.path === 'api' ? `export const isHttpBackendMode=true;export const base44={auth:{me:async()=>({id:'actor'})}};`
         : args.path === 'session' ? `export const readErpHttpSession=()=>({actorId:'actor',groupId:'g',empresaId:null,token:'synthetic'});`
+        : args.path === 'http' ? `export const createHttpApiClient=()=>({clientes:{listLocais:async()=>[
+          {id:'cad',logradouro:'Rua Cadastral Sintetica',finalidades:[{finalidade:'CADASTRAL'}]},
+          {id:'delivery',logradouro:'Rua Entrega Sintetica',finalidades:[{finalidade:'ENTREGA'}]},
+        ]}});`
+        : args.path === 'addresses' ? `export default function AddressManager({title}) {return title;}`
         : args.path === 'context' ? `import {toClienteMasterHttpPayload} from '@/api/clienteHttpPayload';const empty=async()=>[];export default()=>({grupoAtual:{id:'g'},empresaAtual:null,filterInContext:empty,updateInContext:async(_entity,id,payload)=>{const wire=toClienteMasterHttpPayload(payload,{mode:'update'});window.__writes.push({id,wire});if(window.__reject)throw Error('synthetic rejection');return{id,...wire};}});`
         : args.path === 'permissions' ? `export default()=>({canCreate:()=>true,canEdit:()=>true,canDelete:()=>false,hasPermission:()=>true});`
         : args.path === 'child' ? `export default()=>null;export const ResumoHistorico=()=>null;export const BotaoBuscaAutomatica=()=>null;`
         : args.path === 'use-toast' ? `export const useToast=()=>({toast:()=>{}});`
         : `import React from 'react';const Part=React.forwardRef(({children,...props},ref)=>React.createElement('${args.path === 'input' ? 'input' : args.path === 'textarea' ? 'textarea' : args.path === 'button' ? 'button' : 'div'}',{...props,ref},children));
-const Empty=()=>null;const TabsContent=({value,children})=>value==='dados-gerais'?children:null;
-export {Part as Input,Part as Textarea,Part as Label,Part as Button,Part as Dialog,Part as DialogContent,Part as DialogHeader,Part as DialogTitle,Part as ScrollArea,Part as Tabs,Part as TabsList,Part as TabsTrigger,TabsContent,Part as Badge,Part as Card,Part as CardContent,Part as Alert,Part as AlertDescription,Part as Select,Part as SelectContent,Part as SelectItem,Empty as SelectTrigger,Empty as SelectValue};` }));
+const Empty=()=>null;const ActiveTab=React.createContext('dados-gerais');const Tabs=({value,children})=>React.createElement(ActiveTab.Provider,{value},children);const TabsContent=({value,children,...props})=>value===React.useContext(ActiveTab)?React.createElement('div',props,children):null;
+export {Part as Input,Part as Textarea,Part as Label,Part as Button,Part as Dialog,Part as DialogContent,Part as DialogHeader,Part as DialogTitle,Part as ScrollArea,Tabs,Part as TabsList,Part as TabsTrigger,TabsContent,Part as Badge,Part as Card,Part as CardContent,Part as Alert,Part as AlertDescription,Part as Select,Part as SelectContent,Part as SelectItem,Empty as SelectTrigger,Empty as SelectValue};` }));
   } };
   const bundle = await build({ stdin: { contents: entry, loader: 'jsx', resolveDir: process.cwd() }, bundle: true, write: false,
     format: 'iife', platform: 'browser', plugins: [plugin], logLevel: 'silent', define: { 'import.meta.env': '{}' } });
@@ -99,7 +113,7 @@ export {Part as Input,Part as Textarea,Part as Label,Part as Button,Part as Dial
     'http://127.0.0.1:' + server.address().port], { stdio: 'ignore', windowsHide: true });
   child.on('error', e => finish({ error: e.code }));
   const timer = setTimeout(() => finish({ error: 'CLIENTE_DOCUMENTO_TIMEOUT' }), 45000);
-  try { const report = await result; assert.equal(report.error, undefined, JSON.stringify(report)); assert.equal(report.checks.length, 17); }
+  try { const report = await result; assert.equal(report.error, undefined, JSON.stringify(report)); assert.equal(report.checks.length, 20); }
   finally {
     clearTimeout(timer); child.kill();
     if (child.exitCode === null && child.signalCode === null) await new Promise(r => child.once('exit', r));
