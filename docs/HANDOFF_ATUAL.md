@@ -17,6 +17,8 @@
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
+- Contatos, base `a146e5bd`: manifesto reativado `93a8f8dc` e export EXETPS `ae900bee` conferidos por SHA-256. Cruzamento literal: 1.500 códigos únicos na fonte, 80 e-mails de origem preenchidos; snapshot HML READ ONLY confirmou 1.500/1.500 IDs ativos com código legado igual, zero divergências. Não confirma lacunas, elegibilidade ou equivalência com todo o recorte antigo de 3.795 campos. Próximo: cruzar e-mails/telefones com os canais e recibos atuais por chave, validar schema e conservar edições posteriores. Sem transferência ou gravação; R2 segue sem folga.
+
 - Frente independente de Contatos: o recibo de `c2593855` separa 3.795 campos brutos por identidade exata em 1.500 mestres então inativos. A reativação `93a8f8dc` já está conciliada, mas a equivalência da coorte precisa ser confirmada por ID/código de origem antes de atualizar a prévia dos contatos. Priorizar esse recorte, excluindo por chave os 41.737 canais anteriores e os quatro de `ea22ab09`; manter 197 rejeições e 13.595 campos sem mestre exato em filas distintas. Não houve novo cruzamento em banco nesta rodada; nenhum contato promovido. R2 permanece sem folga.
 
 - Base `7931f4b0`: HML conferida por HTTP: API e marcador web no mesmo `1936c0573e39b53cc758c2dc44d3f67fe29df9f7`, health e Cadastros 200. Sem login nesta checagem. Branch de clone de Clientes segue `acb0e13b`, #640 `98985bc2`, #643 `a109e10f`; tar original não localizado na busca dirigida da VPS privada. Rebuild anterior permanece só para ensaio, não candidata oficial. Próximo: receber candidata oficial pela Nuvem ou retomar o aceite do rebuild no clone. R2 segue autorizado e sem folga (21.310.287.872 bytes livres), zero gravado. Sem alteração na HML.
