@@ -15,6 +15,10 @@
 
 **Integração.** O CI de `8b4708c5` concluiu com sucesso no run `47855698634`. O recorte de Clientes ainda depende do recibo autenticado. A fila por domínio e Empresa usa o [mapa canônico existente](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md).
 
+## HD Externo: folga para o R2 autorizado (08/12/2026)
+
+- Base `2c03e560`: filesystem único para Docker/área privada com 21.310.431.232 bytes livres, 164.405.248 abaixo da reserva de 20 GiB, antes de WAL/temporários. Docker reportou zero recuperável em imagens, volumes e cache. Maior candidato, par de trabalho EMP03 da VPS (8.301.314.048 bytes), ainda ligado por bind ao leitor de Obras parado; recibo de arquivo no HD não comprova abertura da cópia arquivada. Preservado, sem exclusão. Próximo: ampliar o filesystem efetivo (alvo prático +2 GiB), ou separar e comprovar arquivos dispensáveis com proteção externa, dependências e escopo exato; depois revalidar backup `3e7ce19f`, pin e pré-imagens e aplicar o R2 já autorizado. Zero gravados; R3 e VPS final fora.
+
 ## HD Externo: retomada e condições de execução (07/12/2026)
 
 - HD Externo, base `a1a7988f`: Vinícius autorizou exclusivamente aplicar 1.469 locais fiscais inativos do R2 na HML (`9e310bb0`/`6241d9ce`; R3, deploy e operacional fora). Hashes do pacote/SQLs e cópia USB do backup `3e7ce19f` passaram. Ponte READ ONLY: 38/38 tabelas iguais, 17.472 mestres, zero checkpoints/auditorias/políticas, ACL fechada. BLOCKED por capacidade: 21.323.927.552 bytes livres no filesystem do Docker contra reserva de 21.474.836.480, déficit de 150.908.928 bytes antes de WAL/temporários/crescimento. Nenhuma janela aberta, escrita, remoção ou carga. Próximo: provisionar folga técnica, ideal +2 GiB; revalidar os mesmos gates no ato e aproveitar a autorização do mesmo pacote/escopo, sem reaplicar R3.
