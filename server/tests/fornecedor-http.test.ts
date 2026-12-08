@@ -220,8 +220,12 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.deepEqual((await (await request(path)).json()).data, edited);
       const audit = await f.admin.query('SELECT before_data, after_data FROM audit_logs WHERE entity_id=$1 AND action=$2',
         [original.id, 'update']);
-      assert.deepEqual(audit.rows, [{ before_data: { revision: original.revision },
-        after_data: { revision: edited.revision, fields: ['email', 'endereco_cobranca'] } }]);
+      assert.deepEqual(audit.rows, [{
+        before_data: { revision: original.revision, origem: original.origem,
+          email: original.email, endereco_cobranca: original.endereco_cobranca },
+        after_data: { revision: edited.revision, origem: edited.origem,
+          email: edited.email, endereco_cobranca: edited.endereco_cobranca },
+      }]);
     });
     await t.test('permission and profile revocation deny subsequent reads', async () => {
       const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;

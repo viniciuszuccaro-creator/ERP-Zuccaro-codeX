@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { AppError } from '../api/errors.js';
 import type { AuditRepository, RequestContext } from '../audit/types.js';
+import { sanitizeAuditSnapshot } from '../audit/sanitizeAuditSnapshot.js';
 import type { RbacGuard, RbacAction } from '../db/rbacGuard.js';
 import type { DbQueryExecutor } from '../db/client.js';
 import { maskDocumento } from '../db/documentoValidators.js';
@@ -123,9 +124,14 @@ export class FornecedorService {
       if (fields.length === 0) return before;
       const after = await this.repo.update(ctx.groupId, uuid.parse(ctx.actorId), id, expectedRevision, merged.data, fields, q);
       if (!after) throw new AppError(409, 'FORNECEDOR_REVISION_CONFLICT', 'Supplier revision changed');
+      const changedSnapshot = (row: Fornecedor) => sanitizeAuditSnapshot({
+        revision: row.revision,
+        origem: row.origem,
+        ...Object.fromEntries(fields.map(field => [field, row[field]])),
+      });
       await this.audit.append({ groupId: ctx.groupId, empresaId: null, actorId: ctx.actorId,
-        entity: 'Fornecedor', entityId: id, action: 'update', beforeData: { revision: before.revision },
-        afterData: { revision: after.revision, fields }, requestId: ctx.requestId }, q);
+        entity: 'Fornecedor', entityId: id, action: 'update', beforeData: changedSnapshot(before),
+        afterData: changedSnapshot(after), requestId: ctx.requestId }, q);
       await authorizePatch(q);
       return after;
     });
