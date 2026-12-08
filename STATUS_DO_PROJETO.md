@@ -4,6 +4,12 @@
 
 - HD Externo liberou 332.914.688 bytes e conferiu o staging privado de `117b6ac0`. A API segue em `1936c057`, sem troca de versão. A medição de 21.607.890.944 bytes livres cobre a reserva simples, mas falta proteção oficial: backup `3e7ce19f` restaurado e conferido no HD, sem ACK externo oficial, com rotina agendada em falha. Próximo: validar a proteção externa com a Nuvem e revalidar retorno. R2 separado, 0 gravados. [Recibo](docs/HANDOFF_ATUAL.md).
 
+## Fornecedores — edição do mestre existente (08/12/2026)
+
+Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
+
+Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.

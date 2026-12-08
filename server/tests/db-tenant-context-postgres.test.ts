@@ -507,6 +507,28 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
       const reversed = await supplier.softDelete(ctx, row.id, row.revision, row.source_system, row.migration_batch, fingerprintFornecedor(row));
       assert.equal(reversed.ativo, false); assert.equal(reversed.id, row.id); assert.equal(reversed.codigo, row.codigo);
       await assert.rejects(supplier.importar(ctx, payload), { code: 'LEGACY_RECONCILIATION_REQUIRED' });
+      const { rows: [previousProfile] } = await admin.query(
+        'SELECT permissoes FROM profiles WHERE id=$1', [ID.runtimeActorA]);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2', [
+        JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'editar'] } }), ID.runtimeActorA,
+      ]);
+      const patch = { expectedRevision: reversed.revision, changes: { email: 'updated@synthetic.invalid' } };
+      await request('PATCH', supplierPath + '/' + row.id, 403, patch, groupHeaders);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2', [
+        JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'] } } } }), ID.runtimeActorA,
+      ]);
+      // Only the edited column is writable beyond the fixture's existing metadata grants.
+      await admin.query(`GRANT UPDATE(email) ON fornecedores TO "${dataRole}"`);
+      const edited = await request<{ email: string; revision: number; codigo: string; ativo: boolean }>(
+        'PATCH', supplierPath + '/' + row.id, 200, patch, groupHeaders);
+      assert.equal(edited.email, patch.changes.email);
+      assert.equal(edited.revision, reversed.revision + 1);
+      assert.equal(edited.codigo, row.codigo);
+      assert.equal(edited.ativo, false);
+      await request('PATCH', supplierPath + '/' + row.id, 409, patch, groupHeaders);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify(previousProfile.permissoes), ID.runtimeActorA]);
       assert.equal((await clients!.db.query('SELECT count(*)::int AS n FROM fornecedores')).rows[0].n, 1);
     });
     const before = (await admin.query<{ n: number }>('SELECT count(*)::int AS n FROM orcamentos')).rows[0].n;
@@ -531,7 +553,7 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     await assert.rejects(clients.authDb.withAuthIdentity!(authUser, q => q.query("UPDATE profiles SET role='admin'")), /read-only|permission denied/i);
     const audits = (await admin.query<{ entity: string; n: number }>('SELECT entity,count(*)::int AS n FROM audit_logs GROUP BY entity')).rows;
     for (const entity of ['Cliente', 'Orcamento', 'Pedido', 'Fornecedor']) assert.ok(audits.some(row => row.entity === entity && row.n > 0), entity);
-    assert.equal(audits.find(row => row.entity === 'Fornecedor')?.n, 5); // create + concurrent replay + sequential replay + HTTP replay + reversal.
+    assert.equal(audits.find(row => row.entity === 'Fornecedor')?.n, 6); // create + concurrent replay + sequential replay + HTTP replay + reversal + edit.
   } finally {
     if (api) await new Promise<void>(resolve => api!.close(() => resolve()));
     await new Promise<void>(resolve => provider.close(() => resolve()));

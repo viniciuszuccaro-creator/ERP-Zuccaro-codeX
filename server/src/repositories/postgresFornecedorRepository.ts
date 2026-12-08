@@ -1,6 +1,6 @@
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import { reserveEntityCodigo } from './reserveEntityCodigo.js';
-import { fornecedorRowSchema, type FornecedorImport, type Fornecedor } from './fornecedorTypes.js';
+import { fornecedorPatchFields, fornecedorRowSchema, type FornecedorImport, type Fornecedor, type FornecedorPatch } from './fornecedorTypes.js';
 
 /** Existing master fields, not a second entity store or opaque payload table. */
 export class PostgresFornecedorRepository {
@@ -45,6 +45,18 @@ export class PostgresFornecedorRepository {
     const r = await q.query(sql, [...values, groupId, actor, data.status === 'Ativo']);
     if (r.rowCount !== 1) throw new Error('FORNECEDOR_INSERT_FAILED');
     return this.decode(r.rows[0]);
+  }
+  async update(groupId: string, actor: string, id: string, revision: number,
+    data: Pick<Fornecedor, keyof FornecedorPatch>, fields: (keyof FornecedorPatch)[], q: DbQueryExecutor) {
+    if (!fields.length || fields.some(field => !Object.hasOwn(fornecedorPatchFields.shape, field))) {
+      throw new Error('FORNECEDOR_INVALID_UPDATE_FIELDS');
+    }
+    const assignments = fields.map((field, index) => `"${field}"=$${index + 5}`);
+    const result = await q.query(`UPDATE fornecedores SET ${assignments.join(', ')},
+      updated_by=$1, updated_at=now(), revision=revision+1
+      WHERE group_id=$2 AND id=$3 AND revision=$4 RETURNING *`,
+    [actor, groupId, id, revision, ...fields.map(field => data[field])]);
+    return result.rows[0] ? this.decode(result.rows[0]) : null;
   }
   async deactivate(groupId: string, actor: string, id: string, revision: number, q: DbQueryExecutor) {
     const r = await q.query(`UPDATE fornecedores SET ativo=false,status='Inativo',updated_by=$1,
