@@ -58,6 +58,10 @@ As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A orige
 
 Os demais recortes, incluindo contatos, entrega, Estoque, Transferências, Compras e auditoria, seguem na fila operacional deste documento. [Evidências e condições de implantação](HANDOFF_ATUAL.md).
 
+### Datas da carteira SCI — 08/12/2026
+
+Movimento, vencimento e baixa usam a data civil obtida somando os dias da origem a `1800-12-28`, conforme o SQL nativo registrado em `e9b974a9`. Para baixa, zero representa ausência de data. Preservar o valor original para auditoria, sem inferir Empresa pelo nome da base. HD Externo deve conferir amostras e totais com o relatório nativo no mesmo corte por Empresa e modalidade antes de liberar qualquer carga.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
