@@ -1,3 +1,7 @@
+## Comercial 360 — quitação após novo login em clone (08/12/2026)
+
+Codex reforçou o ensaio de composição na base `042284b2`. O PostgreSQL 16 isolado passou 4/4 testes. O percurso inclui conversão, entregas, baixa parcial e quitação. O provedor sintético em loopback emite novo token pelo endpoint oficial de sessão. O token anterior é recusado, a nova sessão relê saldo zero e o reenvio confirma a baixa existente sem novo movimento. Falta o percurso de navegador com perfil efetivo em CPA e 3Z. Codex mantém a validação da composição; o HD Externo atende a HML.
+
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 
 **Limpeza autorizada de dependências (08/12, HD Externo).** Dois diretórios descartáveis de dependências de ensaio foram retirados após SHA-256 do tar conferido no HD e na origem, e verificação de uso. Folga antes/depois: 21.607.800.832 / 22.086.840.320 bytes; ganho 479.039.488 bytes. Clientes em staging, 612.003.840 bytes acima da reserva simples, ainda sem proteção oficial e retorno revalidado. R2 separado: a restauração gerenciada ainda necessita 676.095.046 bytes pela última medição do banco. Estrutura privada do Drive concluída, sem upload do backup: falta chave pública com custódia definida. Preserve backups, EMP03, volumes, retorno `1936c057` e operacional.
