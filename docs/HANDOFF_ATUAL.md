@@ -1,8 +1,16 @@
+## Fornecedores — edição do mestre existente (08/12/2026)
+
+Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
+
+O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrência 200/409, perfil restrito e releitura em nova sessão. A #657 de detalhe em leitura foi integrada em `f0de3854`. Próximo Codex: conferir CI da composição #659 sobre essa base. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7526123800). Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+
 ## Comercial 360 — quitação após novo login em clone (08/12/2026)
 
 Codex reforçou o ensaio de composição na base `042284b2`. O PostgreSQL 16 isolado passou 4/4 testes. O percurso inclui conversão, entregas, baixa parcial e quitação. O provedor sintético em loopback emite novo token pelo endpoint oficial de sessão. O token anterior é recusado, a nova sessão relê saldo zero e o reenvio confirma a baixa existente sem novo movimento. Falta o percurso de navegador com perfil efetivo em CPA e 3Z. Codex mantém a validação da composição; o HD Externo atende a HML.
 
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
+
+**Réplica no Drive (08/12, HD Externo).** Teste sintético com a chave SSH Ed25519 existente passou. Backup HML `3e7ce19f` criptografado localmente e guardado em pasta privada. Após download, 48.805.716 bytes e SHA-256 da cifra `454ce1dc4385f86212b484a68edff9b1c39e887201eeb75d251b5bb0e66ff3dd` iguais. Descriptografia em fluxo reproduziu o SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2` do tar original de 48.793.600 bytes, preservado no HD. Sem cópia em claro adicional e sem envio da chave privada. Nuvem: validar esta prova de recuperação de bytes no procedimento oficial; ela não é nova restauração de banco nem ACK. Folga 22.086.500.352 bytes, rotina agendada em falha, Clientes em staging e R2 sem execução.
 
 **Limpeza autorizada de dependências (08/12, HD Externo).** Dois diretórios descartáveis de dependências de ensaio foram retirados após SHA-256 do tar conferido no HD e na origem, e verificação de uso. Folga antes/depois: 21.607.800.832 / 22.086.840.320 bytes; ganho 479.039.488 bytes. Clientes em staging, 612.003.840 bytes acima da reserva simples, ainda sem proteção oficial e retorno revalidado. R2 separado: a restauração gerenciada ainda necessita 676.095.046 bytes pela última medição do banco. Estrutura privada do Drive concluída, sem upload do backup: falta chave pública com custódia definida. Preserve backups, EMP03, volumes, retorno `1936c057` e operacional.
 
