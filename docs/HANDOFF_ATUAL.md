@@ -1,3 +1,9 @@
+## Cadastros #646 — revisão sobre a integração (08/12/2026)
+
+Cadastros e testes reproduzem o recorte de `532a0bf8`. A árvore de runtime coincide com `fa7814bd6`, que passou no CI, e com a reconstrução do mesmo patch sobre `e3d3ad4d`, base do ensaio autenticado do Antigravity. As diferenças entre as bases estão na documentação. O Antigravity registrou 7/7 em três rodadas sobre a composição anterior.
+
+CI de `f0394af0` aprovado. O recibo autenticado posterior, na composição local `9add2b4c`, comprovou Grupo CPA, CPA e 3Z, zero listagens antes do clique, página 2, busca e descarte de respostas atrasadas. Codex valida o SHA corrente da PR antes de encaminhar pacote. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525996340).
+
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 
 | Etapa | Dependência e espaço |
