@@ -17,6 +17,8 @@
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
 
+- Contatos, base `1095700e`: fonte ClientesTelefones `a26d39f5` e coorte `93a8f8dc` revalidadas. Em HML READ ONLY, 3.795 campos no recorte antigo: 3.243/3.243 telefones e 547/552 e-mails já presentes por chave tipada Cliente+Sequência, origem, tipo e valor literal; zero conflitos na chave ou valor alternativo. Cinco e-mails sem correspondência, todos em mestres com array de contatos não nulo; não aptos sem schema, recibos e pré-imagem. Os 80 e-mails do export mestre são conferência separada. Próximo: isolar os cinco e executar validação canônica sem mesclar por valor. Zero gravações.
+
 - Contatos, base `7ae607a2`: 80 e-mails não vazios do export `ae900bee` na coorte `93a8f8dc` cruzados em snapshot HML READ ONLY por ID e código legado, comparando escalar e array estruturado com trim e caixa sem alterar origem. 80/80 já presentes, zero divergências, zero lacunas; zero candidatos a escrita neste recorte. Próximo: conciliar telefones pela chave nativa e valor, preservando canais existentes. Sem gravação na HML.
 
 - Contatos, base `a146e5bd`: manifesto reativado `93a8f8dc` e export EXETPS `ae900bee` conferidos por SHA-256. Cruzamento literal: 1.500 códigos únicos na fonte, 80 e-mails de origem preenchidos; snapshot HML READ ONLY confirmou 1.500/1.500 IDs ativos com código legado igual, zero divergências. Não confirma lacunas, elegibilidade ou equivalência com todo o recorte antigo de 3.795 campos. Próximo: cruzar e-mails/telefones com os canais e recibos atuais por chave, validar schema e conservar edições posteriores. Sem transferência ou gravação; R2 segue sem folga.
