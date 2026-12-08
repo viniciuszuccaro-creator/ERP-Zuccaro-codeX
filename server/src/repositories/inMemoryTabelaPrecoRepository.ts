@@ -25,6 +25,7 @@ export type TabelaPrecoListFilter = TabelaPrecoScope & {
 
 export type TabelaPrecoItemListFilter = {
   groupId: string;
+  empresaId: string;
   tabelaPrecoId: string;
   ativo?: boolean;
   search?: string;
@@ -289,7 +290,8 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     }
     if (filter.search) {
       const q = filter.search.toLowerCase();
-      rows = rows.filter((row) => row.nome.toLowerCase().includes(q) || row.codigo.includes(q));
+      rows = rows.filter((row) => row.nome.toLowerCase().includes(q) || row.codigo.includes(q)
+        || row.codigo_tabela_legado?.toLowerCase().includes(q));
     }
     const orderCol = filter.orderBy ?? 'created_at';
     const dir = filter.orderDir === 'desc' ? -1 : 1;
