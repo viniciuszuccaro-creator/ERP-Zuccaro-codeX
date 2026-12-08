@@ -1,3 +1,9 @@
+## Cadastros #646 — revisão sobre a integração (08/12/2026)
+
+Cadastros e testes reproduzem o recorte de `532a0bf8`. A árvore de runtime coincide com `fa7814bd6`, que passou no CI, e com a reconstrução do mesmo patch sobre `e3d3ad4d`, base do ensaio autenticado do Antigravity. As diferenças entre as bases estão na documentação. O Antigravity registrou 7/7 em três rodadas sobre a composição anterior.
+
+Codex acompanha o CI deste SHA e valida o navegador com login em Grupo CPA, CPA e 3Z antes de encaminhar pacote ao HD Externo. [Recibo de referência](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646#issuecomment-7525024162).
+
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
