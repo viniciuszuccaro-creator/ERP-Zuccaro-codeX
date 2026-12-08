@@ -1,3 +1,7 @@
+## HML e migração — capacidade e próxima ação (08/12/2026)
+
+- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Reserva com déficit de 173.277.184 bytes; backup gerenciado com déficit de 1.461.376.070 bytes. Próximo: confirmar preço e ampliar capacidade pelo hPanel, depois HD Externo revalida proteção, retorno e folga de cada operação. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Fiscal R2 — autorizado, bloqueado por folga (07/12/2026)
 
 - Vinícius autorizou os 1.469 locais fiscais inativos de `9e310bb0`/`6241d9ce`, só HML. Proteção gerenciada e destino passaram em READ ONLY; faltam 150.908.928 bytes só para atingir 20 GiB, antes de temporários. Zero gravados. Próximo: providenciar folga técnica, revalidar e aplicar com a mesma autorização. R3 separado. [Recibo](docs/HANDOFF_ATUAL.md).
