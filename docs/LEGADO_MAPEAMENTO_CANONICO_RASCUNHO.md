@@ -62,6 +62,17 @@ Os demais recortes, incluindo contatos, entrega, Estoque, Transferências, Compr
 
 Movimento, vencimento e baixa usam a data civil obtida somando os dias da origem a `1800-12-28`, conforme o SQL nativo registrado em `e9b974a9`. Para baixa, zero representa ausência de data. Preservar o valor original para auditoria, sem inferir Empresa pelo nome da base. HD Externo deve conferir amostras e totais com o relatório nativo no mesmo corte por Empresa e modalidade antes de liberar qualquer carga.
 
+### Contrato mínimo do recibo da carteira SCI — 08/12/2026
+
+| Registro | Campos e regra de conciliação |
+| --- | --- |
+| Cabeçalho do relatório | Empresa comprovada na origem, data de corte inclusiva, modalidade, filtros aplicados e identificação do relatório/export. Reproduzir o mesmo recorte no destino. |
+| Título e parcela | Identificador literal de origem, parcela, documento, chave do Cliente, datas de movimento e vencimento, valor original e saldo no corte. Resolver Cliente pelo ID canônico no escopo autorizado. Vincular Pedido quando comprovado. Manter chaves ambíguas na conciliação privada. |
+| Baixa e estorno | Identificador do evento, referência à parcela e à baixa original em caso de estorno, tipo, data efetiva e valor. Manter remessa, retorno bancário e comprovante da operadora como referências de conciliação da modalidade. Repetições do mesmo evento entram uma vez. |
+| Totais por Empresa, modalidade e corte | Conferir quantidade de títulos e parcelas, valor original, baixas, estornos e saldo. Registrar ajustes separadamente quando comprovados pelo relatório. Explicar divergências e informar quantidades conciliadas, ambíguas e pendentes. Manter valores e registros individuais no canal privado. |
+
+O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a partir do relatório e dos eventos conciliados. Uma parcela exibida em mais de uma exportação deve ser vinculada à mesma obrigação quando houver prova de identidade. A carga fica pendente até a conciliação das diferenças e a decisão de escrita aplicável.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
