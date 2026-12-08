@@ -791,6 +791,14 @@ export function organizacionalRemainder(file, source) {
   result=result.replace(reviewed,()=>historical);
  }
 
+ // Exclude only the reviewed historical-price mount from historical comparisons.
+ if(file==='server/src/app.ts' && result.includes('createPrecosHistoricosCandidate')){
+  for(const hunk of ["import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';\n", "  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user'\n    && options.tenantContextEnabled === true && config.precosHistoricosEnabled === true) {\n    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));\n  }\n"]){
+   assert.equal(result.split(hunk).length,2,'Exact historical price bootstrap wiring');
+   result=result.replace(hunk,'');
+  }
+ }
+
  const supplierReadOnly = {
   'server/src/app.ts': [
    'const fornecedorService = (config.fornecedorHttpEnabled === true || config.fornecedorHttpReadOnly === true) && !useMemory',
