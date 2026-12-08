@@ -112,6 +112,18 @@ A entrada proposta de gestão fica na Central do Cliente 360, no contexto do Cli
 | Baixa / Recebimento parcial e quitação (`valor_recebido`, forma de pagamento, data, estorno) | Ações em `ContasReceberTab.jsx` / `CaixaCentralLiquidacao` | `Financeiro.ContaReceber.receber`/`baixar`/`liquidar`, `baixar_multiplos`, `enviar_caixa`, `exportar`; segregação de funções (criador ≠ aprovador/baixa quando política exigir) | Reenvio idempotente sem duplicata; estorno preserva histórico sem delete físico; saldo zero confirmado em nova sessão | **Combinar contrato HTTP + RBAC com a Nuvem** |
 | Chaves legadas de Boleto (remessa/retorno bancário) e Cartão (operadora + parcela; `7.130` títulos + `367` parcelas EMP03) | Campos de conciliação/identidade externa — **ausentes** no schema da UI | Permissão específica de conciliação/migração | Conciliação de eventos, estornos e saldo antes de qualquer carga | **Bloqueado por fonte nativa + contrato BFF** |
 
+### Carteira SCI e Comercial 360 — fronteira do contrato (08/12/2026)
+
+| Operação | Contrato e prova |
+| --- | --- |
+| Título vinculado a Pedido | O fluxo Comercial 360 já usa `GET /api/v1/pedidos/:id/titulos` e `POST /api/v1/pedidos/:id/titulos/baixa`. A baixa recebe `parcela`, identificador `evento` e `valor` decimal. Exige empresa e permissão efetivas. Reenvio com o mesmo evento e valor relê os títulos. Valor divergente para o mesmo evento ou acima do saldo gera conflito. |
+| Carteira histórica | Preparar a prévia somente após o relatório nativo do SCI por empresa, modalidade e corte conforme o [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Resolver o Cliente pelo ID mestre e vincular Pedido apenas com prova. Parcelas sem vínculo e chaves ambíguas ficam em revisão, com valor e motivo preservados no canal privado. |
+| Estorno e conciliação | O endpoint de baixa de Pedido não cobre estorno. O contrato para a carteira precisa registrar o estorno com referência à baixa original, preservar a auditoria e reconciliar os totais no corte. Confirmar como boleto e cartão identificam eventos antes de decidir a representação persistida. |
+| Aceite | No Comercial 360, conferir baixa parcial, quitação, saldo zero após nova sessão e reenvio sem duplicidade em CPA e 3Z. Na carteira SCI, comparar totais por empresa e modalidade e validar acesso restrito antes de ligar a UI. |
+
+No backend atual, passaram 13/13 testes sintéticos de leitura de títulos e composição Comercial–Expedição. O aceite autenticado da jornada completa continua pendente. HD Externo obtém o relatório SCI. Codex prepara a prévia e o contrato da carteira após conciliar a fonte. Antigravity reutiliza o formulário oficial após esse contrato.
+
+
 ---
 
 ## 7. Resumo de contratos a combinar com a Nuvem (Codex) antes de alterar telas
