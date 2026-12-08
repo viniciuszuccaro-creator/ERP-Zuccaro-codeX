@@ -1,3 +1,7 @@
+## HML — execução e próxima ação (08/12/2026)
+
+- HD Externo liberou 332.914.688 bytes e conferiu o staging privado de `117b6ac0`. A API segue em `1936c057`, sem troca de versão. A medição de 21.607.890.944 bytes livres cobre a reserva simples, mas falta proteção oficial: backup `3e7ce19f` restaurado e conferido no HD, sem ACK externo oficial, com rotina agendada em falha. Próximo: validar a proteção externa com a Nuvem e revalidar retorno. R2 separado, 0 gravados. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.

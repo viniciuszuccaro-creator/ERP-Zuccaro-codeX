@@ -1,5 +1,7 @@
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 
+**Execução HD Externo (08/12, base `f0de3854`).** A retirada de dois binários de ensaio autorizados, com SHA-256 conferido no HD, liberou 332.914.688 bytes. O pacote oficial `117b6ac0` foi recuperado pelo GitHub, conferido no HD e na VPS e extraído em staging privado: 29.827.072 bytes alocados. API confirmada em `1936c057`; API e web anteriores preservadas, sem troca. Folga medida de 21.607.890.944 bytes. O backup `3e7ce19f` está conferido no HD e tem recibo de restauração, mas não possui ACK externo oficial; a rotina agendada permanece em falha. Próximo: Nuvem validar no clone um fluxo oficial para o HD externo; HD Externo revalidar proteção e retorno. Os dois diretórios de dependências já arquivados somam 479.039.488 bytes e aguardam decisão de retirada. R2 separado, sem execução. Backups, EMP03 e operacional preservados.
+
 | Etapa | Dependência e espaço |
 | --- | --- |
 | Proteção gerenciada | `scripts/vps/hml-backup.py --backup` cria dump/configuração em `scheduled-backups/.building-*`, restaura uma base descartável no cluster isolado e grava o tar local. O primeiro limite estrito é 20 GiB + 256 MiB (mínimo 21.743.271.937 bytes). Antes do dump, exige mais de 20 GiB + max(256 MiB, três vezes o tamanho do banco). Para 429.366.295 bytes de banco, o mínimo é 22.762.935.366 bytes, com 1.288.098.885 bytes de margem de trabalho acima da reserva. |
