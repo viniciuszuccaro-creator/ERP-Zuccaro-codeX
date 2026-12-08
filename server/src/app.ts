@@ -55,6 +55,7 @@ import { TenantCrudService } from './services/tenantCrudService.js';
 import { OrganizacionalService } from './services/organizacionalService.js';
 import type { A1VaultService } from './services/a1VaultService.js';
 import { createApiRouter } from './api/router.js';
+import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';
 import { InMemoryTabelaPrecoRepository } from './repositories/inMemoryTabelaPrecoRepository.js';
 import { PostgresTabelaPrecoRepository } from './repositories/postgresTabelaPrecoRepository.js';
 import { InMemoryCondicaoPagamentoRepository } from './repositories/inMemoryCondicaoPagamentoRepository.js';
@@ -100,6 +101,7 @@ export type CreateAppOptions = {
   tenantContextEnabled?: boolean;
   pedidoFinanceiroEnabled?: boolean;
   supplierSettlementHistoryEnabled?: boolean;
+  precosHistoricosEnabled?: boolean;
   storagePort?: StoragePort;
   malwareScanPort?: MalwareScanPort;
   /** Porta de custo para alçada de margem (Onda 2). Null/omitido = skip (não inventa custo). */
@@ -294,6 +296,12 @@ export function createApp(options: CreateAppOptions) {
         db.withTenantContext!({ groupId: req.groupId || '', empresaId: req.empresaId }, next, () => alive);
       } catch (error) { next(error); }
     });
+  }
+  if (options.precosHistoricosEnabled === true) {
+    if (useMemory || config.authMode !== 'supabase_user' || options.tenantContextEnabled !== true) {
+      throw new Error('PRECOS_HISTORICOS_AUTH_CONTEXT_REQUIRED');
+    }
+    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
   }
   app.use(createApiRouter({
     a1VaultService: options.a1VaultService,

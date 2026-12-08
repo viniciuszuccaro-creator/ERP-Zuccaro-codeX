@@ -1,3 +1,9 @@
+## Preços históricos #630 — montagem candidata (08/12/2026)
+
+Codex recompôs `25d77136` sobre `3f407936`. A montagem em `createApp` exige ativação explícita, autenticação Supabase e contexto de banco. O teste HTTP passou 1/1 com oito históricos sintéticos, perfil autorizado e restrito, paginação, isolamento e preço/snapshot preservados. Typecheck passou.
+
+Próximo do Codex: revisar o delta da inicialização e o canal de publicação. Próximo do HD Externo: testar a candidata com perfil efetivo e SELECT restrito no clone. HML mantém a rota desabilitada.
+
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
