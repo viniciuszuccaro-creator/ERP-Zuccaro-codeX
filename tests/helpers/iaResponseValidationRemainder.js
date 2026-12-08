@@ -56,6 +56,34 @@ export function iaResponseValidationRemainder(file, source) {
     assert.equal(source.split(literal).length, 2);
     source = source.replace(literal, '.map((id) => entregasSelecionadas.find((e) => String(e.id) === String(id)))');
   }
+  if (file.endsWith('ProdutoFormV22_Completo.jsx')) {
+    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const norm = (text) => text.replace(/\n/g, eol);
+    const hunks = [
+      [
+        ", requiresLegacyProductClassification, toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';",
+        ", toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';",
+      ],
+      [
+        "import { requiresLegacyProductClassification, toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';",
+        "import { toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';",
+      ],
+      [
+        norm("    if (requiresLegacyProductClassification(produtoHttp, produto?.id)) {\n      if (!formData.setor_atividade_id) {\n        toast.error('Selecione o Setor de Atividade');\n        setAbaAtiva('dados-gerais');\n        return;\n      }\n\n      if (!formData.grupo_produto_id) {\n        toast.error('Selecione o Grupo de Produto');\n        setAbaAtiva('dados-gerais');\n        return;\n      }\n\n      if (!formData.marca_id) {\n        toast.error('Selecione a Marca');\n        setAbaAtiva('dados-gerais');\n        return;\n      }\n\n      if (!formData.unidades_secundarias || formData.unidades_secundarias.length === 0) {\n        toast.error('Selecione pelo menos 1 unidade de venda/compra');\n        setAbaAtiva('conversoes');\n        return;\n      }\n    }"),
+        norm("    if (!formData.setor_atividade_id) {\n      toast.error('Selecione o Setor de Atividade');\n      setAbaAtiva('dados-gerais');\n      return;\n    }\n\n    if (!formData.grupo_produto_id) {\n      toast.error('Selecione o Grupo de Produto');\n      setAbaAtiva('dados-gerais');\n      return;\n    }\n\n    if (!formData.marca_id) {\n      toast.error('Selecione a Marca');\n      setAbaAtiva('dados-gerais');\n      return;\n    }\n\n    if (!formData.unidades_secundarias || formData.unidades_secundarias.length === 0) {\n      toast.error('Selecione pelo menos 1 unidade de venda/compra');\n      setAbaAtiva('conversoes');\n      return;\n    }"),
+      ],
+      [
+        "value={formData.codigo_barras || ''}",
+        "value={formData.codigo_barras}",
+      ],
+    ];
+    for (const [reviewed, historical] of hunks) {
+      if (source.includes(reviewed)) {
+        assert.equal(source.split(reviewed).length, 2, 'Exact ProdutoFormV22_Completo migration edit hunk');
+        source = source.replace(reviewed, () => historical);
+      }
+    }
+  }
   // #353 classe A: CodigoField em TabelaPreco — pin IA permanece após strip autorizado.
   return cadastroCodigoRegistroRemainder(file, source);
 }
