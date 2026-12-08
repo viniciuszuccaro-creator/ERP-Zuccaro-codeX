@@ -1,3 +1,9 @@
+## Cadastros #646 — composição para revisão (08/12/2026)
+
+Codex aplicou o recorte de código e testes de `532a0bf8` sobre a integração `5c195843f`. Os três arquivos de teste do recorte passaram 33/33. Antigravity comprovou 7/7 em três rodadas autenticadas na composição anterior `5ff333e7`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525024924).
+
+Próximo do Codex: conferir CI e repetir o roteiro autenticado na composição atual antes de encaminhar pacote para o HD Externo.
+
 ## HML e migração — capacidade e próxima ação (08/12/2026)
 
 - API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Reserva com déficit de 173.277.184 bytes; backup gerenciado com déficit de 1.461.376.070 bytes. Próximo: confirmar preço e ampliar capacidade pelo hPanel, depois HD Externo revalida proteção, retorno e folga de cada operação. [Recibo](docs/HANDOFF_ATUAL.md).

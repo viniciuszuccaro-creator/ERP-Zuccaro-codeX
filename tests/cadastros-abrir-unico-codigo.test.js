@@ -24,6 +24,7 @@ test('openCadastroEntityWindow passa uniqueKey Cadastros.<entidade>.visualizador
   assert.equal(calls.length, 1);
   assert.equal(calls[0].options.uniqueKey, 'Cadastros.GrupoProduto.visualizador');
   assert.equal(calls[0].options.title, 'Grupos/Linhas de Produto');
+  assert.equal(calls[0].options.refreshPropsOnReuse, true);
 });
 
 test('openCadastroEntityWindow: segundo clique imediato ainda reusa uniqueKey', () => {

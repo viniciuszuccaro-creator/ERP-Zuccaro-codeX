@@ -1,3 +1,9 @@
+## Cadastros #646 — composição para revisão (08/12/2026)
+
+Codex aplicou o recorte de código e testes de `532a0bf8` sobre a integração `5c195843f`. Os três arquivos de teste do recorte passaram 33/33. Antigravity comprovou 7/7 em três rodadas autenticadas na composição anterior `5ff333e7`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525024924).
+
+Próximo do Codex: conferir CI e repetir o roteiro autenticado na composição atual antes de encaminhar pacote para o HD Externo.
+
 ## Fila de integração e migração — 07/12/2026
 
 | Operação | Responsável | Próxima ação e evidência esperada |

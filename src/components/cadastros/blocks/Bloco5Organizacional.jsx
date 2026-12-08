@@ -17,7 +17,14 @@ import DepartamentoForm from "@/components/cadastros/DepartamentoForm";
 import CargoForm from "@/components/cadastros/CargoForm";
 import TurnoForm from "@/components/cadastros/TurnoForm";
 import PerfilAcessoForm from "@/components/cadastros/PerfilAcessoForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
@@ -26,13 +33,14 @@ function filterTiles(tiles, searchTerm) {
 
 export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
-  const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
+  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId || empresaId);
+  const contextoCarregando = Boolean(contextoLoading || permissionsLoading);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
@@ -81,6 +89,14 @@ export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm 
   };
 
   const openList = (entidade, titulo, Icon, campos, FormComp) => () => {
+    if (contextoCarregando) {
+      toast({
+        title: "Aguardando contexto",
+        description: "Sincronizando grupo/empresa e permissões antes de abrir o cadastro.",
+      });
+      return;
+    }
+
     if (!contextoValido && entidade !== "GrupoEmpresarial") {
       toast({
         title: "Selecione grupo ou empresa",
@@ -182,15 +198,22 @@ export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm 
 
       {filteredTiles.map(({ k, t, i: Icon, c, f: FormComp }) => {
         const permitido = canViewEntity(k);
-        const faltaContexto = !contextoValido && k !== "GrupoEmpresarial";
-        const bloqueado = faltaContexto || !permitido;
+        const tileState = resolveCadastroTileState({
+          contextoCarregando,
+          contextoValido: contextoValido || k === "GrupoEmpresarial",
+          permitido,
+        });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, t, Icon, c, FormComp);
         return (
         <Card key={k}
           role="button"
           tabIndex={0}
           aria-disabled={bloqueado}
+          aria-label={cadastroTileAriaLabel(t, tileState)}
+          aria-busy={tileState === "carregando"}
           data-cadastros-tile="true"
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
           onClick={handleOpen}
           onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
@@ -212,16 +235,12 @@ export default function Bloco5Organizacional({ allCounts, isLoading, searchTerm 
                 data-permission={dataPermissionFor(k)}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required={k === "GrupoEmpresarial" ? "group" : "group-or-company"}>
-                Abrir
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {faltaContexto
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar."}
+            {cadastroTileBodyHint(tileState)}
           </CardContent>
         </Card>
         );

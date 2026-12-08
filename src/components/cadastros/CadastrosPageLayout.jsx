@@ -54,6 +54,7 @@ export default function CadastrosPageLayout() {
             entityName={selectedEntity}
             columns={CADASTROS_ENTITIES[selectedEntity]?.columns || []}
             pageSize={20}
+            activated
           />
         </div>
       ) : (
