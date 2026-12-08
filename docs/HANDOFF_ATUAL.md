@@ -6,6 +6,15 @@
 
 Com 21.607.890.944 bytes livres após staging de Clientes, faltam 135.380.993 bytes para o limite inicial do agendador e 1.155.044.422 bytes para o mínimo de captura/restauração gerenciada. Atualizar a medição antes de operar.
 
+**Recuperação pelo Drive — prova sintética da Nuvem.** Uma cópia criptografada de 1.936 bytes foi enviada à pasta privada, recuperada e comparada pelo SHA-256. A descriptografia produziu 1.917 bytes idênticos ao dump de origem. PostgreSQL 16 sem rede restaurou 2/2 registros, inclusive os zeros à esquerda. Cifrado e dump recuperado ocuparam 4.096 bytes alocados cada. A base após restauração mediu 7.814.167 bytes, com relação de teste de 32.768 bytes. Esses são números do ensaio sintético; WAL, volumes e artefatos da HML têm dimensionamento próprio. Chave e recibo detalhado do Drive permanecem privados.
+
+| Operação | Evidência e proteção aplicável |
+| --- | --- |
+| Instalar `117b6ac0` | Staging já medido pelo HD Externo em 29.827.072 bytes alocados. Verificar folga do runtime novo e proteção restaurável pelo procedimento vigente. A contraprova do Drive não gera ACK para a HML. |
+| Retornar API/web | Usar o par e a configuração preservados de `1936c057`, sem restauração de banco. Confirmar com HD Externo espaço incremental para logs/temporários e disponibilidade das imagens ou contêineres preservados. |
+| Restaurar banco | O HD Externo verifica integridade e restauração da cópia específica com ambiente isolado. Para o fluxo gerenciado na VPS, permanece o mínimo de 22.762.935.366 bytes livres no recorte medido. A cópia do Drive é redundância recuperável, sujeita à confirmação do arquivo real e à admissão no procedimento aplicável. |
+| R2 | Revalidar proteção gerenciada fixada, pré-imagens, folga e autorização por lote. A prova sintética de recuperação não libera escrita. |
+
 | Etapa | Dependência e espaço |
 | --- | --- |
 | Proteção gerenciada | `scripts/vps/hml-backup.py --backup` cria dump/configuração em `scheduled-backups/.building-*`, restaura uma base descartável no cluster isolado e grava o tar local. O primeiro limite estrito é 20 GiB + 256 MiB (mínimo 21.743.271.937 bytes). Antes do dump, exige mais de 20 GiB + max(256 MiB, três vezes o tamanho do banco). Para 429.366.295 bytes de banco, o mínimo é 22.762.935.366 bytes, com 1.288.098.885 bytes de margem de trabalho acima da reserva. |
