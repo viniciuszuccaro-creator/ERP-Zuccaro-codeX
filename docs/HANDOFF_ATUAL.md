@@ -15,6 +15,8 @@
 
 **Clientes em HML — roteiro de aceite para `117b6ac0`.** [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48034577646), artefato `16154799797` e recebimento conferido pelo HD Externo. A instalação aguarda folga no volume do Docker e confirmação da proteção e do retorno. Após instalar, conferir SHA da API e do marcador web, fazer login em [Cadastros](https://hml-erp.cpaferroeaco.com.br/cadastros), validar entrada direta e via Comercial, zero listagens antes do clique, busca por nome e código, página 2 e troca 3Z → CPA. Com amostra sintética, editar o CADASTRAL, reler em nova sessão, conferir fiscal/cobrança/entrega e verificar recusa de escrita pelo perfil restrito. Registrar separadamente instalação e aceite. A API consultada ainda serve `1936c057`.
 
+**Verificação de integração.** Em `117b6ac0`, `server/tests/runtime04.test.ts` passou 19/19: reserva de código concorrente, sequência por Grupo, paginação, RBAC, isolamento e persistência de legado após edição e reexecução. API e marcador web da HML respondem com `1936c057`. HD Externo confirma folga e proteção antes da instalação.
+
 A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, destino, conciliação e dependências por domínio.
 
 ## HD Externo: folga para o R2 autorizado (08/12/2026)
