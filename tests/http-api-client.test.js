@@ -942,8 +942,8 @@ test('Pedido summary HTTP adapter discards delayed context/session A-B-A and abo
 test('Pedido summary client source peels only exact authorized hunks while retaining every historical byte', async()=>{
   const {readFileSync}=await import('node:fs');
   const {execFileSync}=await import('node:child_process');
-  const {pedidoSummaryClientHunks,organizacionalRemainder}=await import('./helpers/organizacionalRemainder.js');
-  const file='src/api/httpApiClient.js';const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const {pedidoSummaryClientHunks,organizacionalRemainder,priceTableClientRemainder}=await import('./helpers/organizacionalRemainder.js');
+  const file='src/api/httpApiClient.js';const raw=priceTableClientRemainder(readFileSync(file,'utf8').replace(/\r\n/g,'\n'));
   const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
   const verify=source=>{
     let previous=source;
@@ -961,4 +961,55 @@ test('Pedido summary client source peels only exact authorized hunks while retai
     }
   }
   assert.throws(()=>verify(raw+'\n// outside mutation\n'));
+});
+
+test('Tabela de Preço exige Empresa e envia edição conjunta ao contrato oficial', async () => {
+  const calls = [];
+  const scope = { token: 'synthetic', actorId: 'actor', groupId: 'grupo', empresaId: null };
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.synthetic.test',
+    getScope: () => scope,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, ...options });
+      return Response.json({ data: { id: 'table' } });
+    },
+  });
+  const body = { nome: 'Teste', itens: { inativar: ['item'] } };
+  await assert.rejects(client.tabelasPreco.update('table', body), { code: 'EMPRESA_ID_REQUIRED' });
+  assert.equal(calls.length, 0);
+  scope.empresaId = 'empresa';
+  assert.deepEqual(await client.tabelasPreco.update('table', body), { id: 'table' });
+  assert.equal(calls[0].url, 'https://erp.synthetic.test/api/v1/tabelas-preco/table');
+  assert.equal(calls[0].method, 'PATCH');
+  assert.equal(calls[0].headers['X-Empresa-Id'], 'empresa');
+  assert.deepEqual(JSON.parse(calls[0].body), body);
+});
+
+test('Tabela de Preço descarta leitura iniciada antes de sair e voltar à Empresa', async (t) => {
+  const { HTTP_CONTEXT_CHANGED } = await import('../src/api/erpHttpSession.js');
+  const target = new EventTarget();
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: target });
+  t.after(() => previousWindow
+    ? Object.defineProperty(globalThis, 'window', previousWindow)
+    : Reflect.deleteProperty(globalThis, 'window'));
+  let resolve;
+  let requestedSignal;
+  const scope = { token: 'synthetic', actorId: 'actor', groupId: 'grupo', empresaId: 'CPA' };
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.synthetic.test',
+    getScope: () => scope,
+    fetchImpl: (_url, options) => {
+      requestedSignal = options.signal;
+      return new Promise((done) => { resolve = done; });
+    },
+  });
+  const reading = client.tabelasPreco.listItens('table', { limit: 50, offset: 0 });
+  for (const empresaId of ['3Z', 'CPA']) {
+    scope.empresaId = empresaId;
+    target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+  }
+  assert.equal(requestedSignal.aborted, true);
+  resolve(Response.json({ data: [{ id: 'late' }], meta: { total: 1 } }));
+  await assert.rejects(reading, { code: 'CONTEXT_CHANGED' });
 });

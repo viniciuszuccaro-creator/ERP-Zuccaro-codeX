@@ -766,7 +766,16 @@ export const pedidoSummaryClientHunks = [
   }
 ];
 
+const priceTableClientHunk = "    tabelasPreco: (() => {\n      /** @param {string} path @param {Parameters<typeof request>[1]} options */\n      async function requestPrice(path, options) {\n        if (!getScope()?.empresaId) {\n          throw createHttpError(400, { error: { code: 'EMPRESA_ID_REQUIRED' } }, undefined);\n        }\n        const controller = new AbortController();\n        const invalidate = () => controller.abort();\n        const target = typeof window === 'undefined' ? null : window;\n        const signal = options?.signal;\n        target?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);\n        signal?.addEventListener('abort', invalidate, { once: true });\n        if (signal?.aborted) invalidate();\n        try {\n          return await readFornecedor(path, { ...options, signal: controller.signal });\n        } finally {\n          target?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);\n          signal?.removeEventListener('abort', invalidate);\n        }\n      }\n      return {\n        /** @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */\n        list(query, { signal } = {}) {\n          return requestPrice('/api/v1/tabelas-preco', { query, signal, unwrap: false });\n        },\n        /** @param {string} id @param {{signal?: AbortSignal}} [options] */\n        get(id, { signal } = {}) {\n          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { signal });\n        },\n        /** @param {string} id @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */\n        listItens(id, query, { signal } = {}) {\n          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}/itens`, { query, signal, unwrap: false });\n        },\n        /** @param {unknown} body @param {{signal?: AbortSignal}} [options] */\n        create(body, { signal } = {}) {\n          return requestPrice('/api/v1/tabelas-preco', { method: 'POST', body, signal });\n        },\n        /** @param {string} id @param {unknown} body @param {{signal?: AbortSignal}} [options] */\n        update(id, body, { signal } = {}) {\n          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { method: 'PATCH', body, signal });\n        },\n      };\n    })(),\n";
+
+export function priceTableClientRemainder(source) {
+ if (!source.includes('    tabelasPreco:')) return source;
+ assert.equal(source.split(priceTableClientHunk).length, 2, 'Exact price table client hunk');
+ return source.replace(priceTableClientHunk, '');
+}
+
 export function organizacionalRemainder(file, source) {
+ if (file === 'src/api/httpApiClient.js') source = priceTableClientRemainder(source);
  if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
   const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
   for(const {after,before} of pedidoSummaryClientHunks) {

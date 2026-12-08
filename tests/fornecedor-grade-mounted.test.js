@@ -8,9 +8,10 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const entity of ['Fornecedor', 'Produto', 'Cliente']) {
+for (const entity of ['Fornecedor', 'Produto', 'Cliente', 'TabelaPreco']) {
 test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout: 30000 }, async () => {
   const produto = entity === 'Produto';
+  const preco = entity === 'TabelaPreco';
   const cliente = entity === 'Cliente';
   const binary = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
@@ -46,7 +47,24 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     useClienteCadastroNavigation: `export default()=>({});`,
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
-    httpApiClient: `export const fornecedorReadApi={
+    httpApiClient: `export const createHttpApiClient=()=>({
+      preparedEntities:{Produto:{listCatalogPage:async ({search})=>({data:search==='SKU-03'?
+        [{id:'novo',codigo:'SKU-03',descricao:'Produto mestre',ativo:true,unidade_medida_id:'mestre-KG'}]:[]})}},
+      tabelasPreco:{
+      get:async id=>({id,codigo:'000842',codigo_tabela_legado:'001',nome:window.savedPrice?.nome || 'Cabeçalho oficial'}),
+      update:async (id,body)=>{window.savedPrice={id,...body};},
+      listItens:async (id,{offset})=>{
+        const first={id,produto_id:'id-'+offset,produto_descricao:'produto-'+offset,unidade_medida_id:'unidade',unidade_sigla:'KG',preco:window.savedPrice?.itens?.atualizar?.[0]?.preco || '19.00'};
+        const extra={...first,id:'extra',produto_descricao:'produto-inativar'};
+        return {data:offset===0&&!window.savedPrice?.itens?.inativar?.includes('extra')?[first,extra]:[first],meta:{hasMore:offset===0}};
+      },
+      list:async ({offset,search},{signal})=>{
+        if(!window.company||!(signal instanceof AbortSignal))throw Error('INVALID_PRICE_CONTEXT');
+        return {data:[{id:'price',codigo:'000842',codigo_tabela_legado:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
+          meta:{total:search?1:21,hasMore:offset===0&&!search}};
+      }
+    }});
+    export const fornecedorReadApi={
       list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
     empty: `export default()=>null;`,
@@ -104,6 +122,37 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         if (!root.textContent.includes('21 total')) throw Error('TOTAL_NOT_FROM_API');
         window.company=null;window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('Grupo-page-0'));
+      } else if (${preco}) {
+        const cells=[...root.querySelectorAll('td')].map(cell=>cell.textContent.trim());
+        if(!cells.includes('000842')||!cells.includes('001'))throw Error('LEGACY_CODE_NOT_VISIBLE');
+
+        root.querySelector('[aria-label="Visualizar tabela de preço"]').click();
+        await wait(()=>document.body.textContent.includes('Cabeçalho oficial')&&document.body.textContent.includes('produto-0')&&document.body.textContent.includes('KG'));
+        if(!document.body.textContent.includes('Código legado: 001'))throw Error('LEGACY_CODE_NOT_VISIBLE_IN_DETAIL');
+        const detailNext=[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent==='Próxima');
+        const dialog=document.querySelector('[role="dialog"]');
+        dialog.querySelector('[name="nome"]').value='Tabela atualizada';
+        dialog.querySelector('[aria-label="Preço de produto-0"]').value='21,500001';
+        dialog.querySelector('[aria-label="Inativar produto-inativar"]').click();
+        const lookup=dialog.querySelector('fieldset input');
+        lookup.value='SKU-03';
+        lookup.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+        await wait(()=>dialog.textContent.includes('Produto mestre'));
+        dialog.querySelector('[name="novo-produto"]').value='novo';
+        dialog.querySelector('[name="novo-preco"]').value='35,90';
+        dialog.querySelector('[type="submit"]').click();
+        await wait(()=>dialog.textContent.includes('Alterações salvas.')&&dialog.textContent.includes('Tabela atualizada'));
+        if(window.savedPrice?.itens?.atualizar?.[0]?.preco!=='21.500001')throw Error('PRICE_DELTA_NOT_SENT');
+        if(window.savedPrice?.itens?.inativar?.[0]!=='extra'||dialog.textContent.includes('produto-inativar'))throw Error('PRICE_INACTIVATION_NOT_CONFIRMED');
+        const added=window.savedPrice?.itens?.criar?.[0];
+        if(added?.produto_id!=='novo'||added?.unidade_medida_id!=='mestre-KG'||added?.preco!=='35.90')throw Error('PRICE_ITEM_MASTER_IDS_NOT_SENT');
+        detailNext.click();
+        await wait(()=>document.body.textContent.includes('produto-20'));
+
+        if (!root.textContent.includes('21 total')) throw Error('TOTAL_NOT_FROM_API');
+        window.company=null;window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('Selecione uma Empresa para consultar preços oficiais.'));
+        if(root.textContent.includes('CPA-page-')||document.querySelector('[role="dialog"]'))throw Error('STALE_COMPANY');
       } else {
         root.querySelector('[aria-label="Visualizar fornecedor"]').click();
         await wait(()=>document.body.textContent.includes('Detalhe oficial'));
@@ -140,7 +189,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_READ":"true","VITE_ERP_HTTP_TABELA_PRECO_WRITE":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
     b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));
