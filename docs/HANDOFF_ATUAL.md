@@ -1,3 +1,7 @@
+## Carteira de Clientes — contrato de conciliação (08/12/2026)
+
+O [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
+
 ## Fila de integração e migração — 07/12/2026
 
 | Operação | Responsável | Próxima ação e evidência esperada |
