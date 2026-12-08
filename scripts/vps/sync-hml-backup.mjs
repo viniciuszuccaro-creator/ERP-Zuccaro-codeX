@@ -28,9 +28,12 @@ function command(bin, args, env = process.env) {
   return p.stdout;
 }
 
-export function secureRoot(root) {
+export function secureRoot(root, { allowBackupDrive = false } = {}) {
   assert.equal(path.resolve(root), root);
-  assert.ok(!/^d:/i.test(root), 'EXTERNAL_BACKUP_HD_NOT_A_RUNTIME');
+  if (/^d:/i.test(root)) {
+    assert.ok(allowBackupDrive && process.platform === 'win32' && root !== path.parse(root).root,
+      'EXTERNAL_BACKUP_HD_NOT_A_RUNTIME');
+  }
   const stat = fs.lstatSync(root);
   assert.ok(stat.isDirectory() && !stat.isSymbolicLink());
   assert.equal(fs.realpathSync(root), root);
@@ -80,7 +83,7 @@ export function sync(configFile) {
   const c = JSON.parse(fs.readFileSync(configFile, 'utf8'));
   assert.deepEqual(Object.keys(c).sort(), ['localRoot', 'sshAlias']);
   assert.equal(c.sshAlias, 'erp-zuccaro-vps');
-  secureRoot(c.localRoot);
+  secureRoot(c.localRoot, { allowBackupDrive: true });
   const lock = path.join(c.localRoot, '.copy.lock');
   const fd = fs.openSync(lock, 'wx', 0o600);
   try {
