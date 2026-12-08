@@ -1,8 +1,14 @@
+## HML — execução e próxima ação (08/12/2026)
+
+- A segunda limpeza autorizada liberou 479.039.488 bytes. Folga medida de 22.086.840.320 bytes; faltam 676.095.046 para a restauração gerenciada. Clientes ainda aguarda proteção oficial e retorno; R2 não executado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- HD Externo liberou 332.914.688 bytes e conferiu o staging privado de `117b6ac0`. A API segue em `1936c057`, sem troca de versão. A medição de 21.607.890.944 bytes livres cobre a reserva simples, mas falta proteção oficial: backup `3e7ce19f` restaurado e conferido no HD, sem ACK externo oficial, com rotina agendada em falha. Próximo: validar a proteção externa com a Nuvem e revalidar retorno. R2 separado, 0 gravados. [Recibo](docs/HANDOFF_ATUAL.md).
+
 ## Produtos de Revenda — composição #620/#658 (08/12/2026)
 
 Codex aplicou os recortes `4068f692` e `6f095a4e` sobre `3f407936`. Passaram 59/59 testes locais de grade no Chromium, edição HTTP e contratos de Produto. O CI inicial falhou na prova de igualdade de VisualizadorProdutos. A correção do teste reconhece apenas o delta revisado da grade da #620 e mantém o hash histórico para o restante. Passaram 30/30 testes focados após a correção. A escrita usa os campos existentes do mestre. Estoque inicial segue dependente do inventário nativo com Empresa, local, unidade e corte.
 
-Próximo Codex: CI do SHA exato e aceite autenticado da grade e formulário em clone. Antigravity revisa a interface. HD Externo confirma o relatório SCI de estoque e o vínculo de origem Produto–Empresa.
+O Antigravity confirmou grade e edição de código de barras na composição autenticada `5ce8b0cf`. Próximo Codex: CI do SHA recomposto e conferência do aceite no pacote correspondente. Antigravity revisa a interface. HD Externo confirma o relatório SCI de estoque e o vínculo de origem Produto–Empresa.
 
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
@@ -10,7 +16,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## HML e migração — capacidade e próxima ação (08/12/2026)
 
-- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Reserva com déficit de 173.277.184 bytes; backup gerenciado com déficit de 1.461.376.070 bytes. Próximo: confirmar preço e ampliar capacidade pelo hPanel, depois HD Externo revalida proteção, retorno e folga de cada operação. [Recibo](docs/HANDOFF_ATUAL.md).
+- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Na última medição de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para a reserva simples e 1.456.632.902 bytes para o backup gerenciado. O upgrade pago foi descartado. O HD Externo verifica cópias externas, restauração e dependências das duplicatas antes de medir novamente a folga, a proteção e o retorno por operação. [Recibo](docs/HANDOFF_ATUAL.md).
 
 ## Fiscal R2 — autorizado, bloqueado por folga (07/12/2026)
 
