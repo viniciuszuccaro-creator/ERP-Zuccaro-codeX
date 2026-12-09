@@ -784,6 +784,18 @@ export function organizacionalRemainder(file, source) {
  source=produtoCatalogoRemainder(file,source);
  const entry=entries[file]; if(!entry) return source;
  let result=source.replace(/\r\n/g,'\n');
+ if (file === 'server/src/app.ts' && result.includes('precosHistoricosEnabled')) {
+  const historicoWiring = [
+   "import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';\n",
+   '  precosHistoricosEnabled?: boolean;\n',
+   "  if (!useMemory && config.authMode === 'supabase_user' && options.precosHistoricosEnabled === true) {\n"
+    + "    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));\n  }\n",
+  ];
+  for (const hunk of historicoWiring) {
+   assert.equal(result.split(hunk).length, 2, 'Exact opt-in price history wiring');
+   result = result.replace(hunk, '');
+  }
+ }
  if(file==='server/src/repositories/postgresClienteRepository.ts' && result.includes('  private async setActive(')){
   const reviewed="  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {\n    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));\n    const current = await this.getById(scope, id, executor, { forUpdate: true });\n    if (!current) return null;\n    const result = await executor.query(\n      `UPDATE clientes SET ativo=$1, status=$2\n       WHERE group_id=$3 AND id=$4\n       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS cliente_updated_at_canonical`,\n      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapCliente(row) : null;\n  }\n\n  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, false, executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, true, executor);\n  }\n\n";
   const historical="  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);\n  }\n\n";
