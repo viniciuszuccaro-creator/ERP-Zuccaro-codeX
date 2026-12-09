@@ -1,3 +1,11 @@
+## HML — decisão de proteção para Clientes (09/12/2026)
+
+API e web servem `1936c057`, conforme o [marcador público da HML](https://hml-erp.cpaferroeaco.com.br/.well-known/erp-version.json). O pacote `117b6ac0` continua em staging privado. A Nuvem verificou o procedimento oficial de restauração e ACK em clone sintético. O HD Externo já conferiu os bytes do tar real recuperado do Drive.
+
+Para a publicação de API/web, a geração candidata `3e7ce19f` é a do corte de 07/12. O HD Externo confirma na listagem gerenciada o tar de 48.793.600 bytes, SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2` e recibo com `restoreVerified=true`. Revalida identidade, fingerprints e configuração do corte em leitura. Em seguida, o sincronizador deve registrar o ACK oficial dessa geração. Antes da troca, o HD confirma folga residual e retorno de API/web para `1936c057`. O ACK de 02/12 pertence ao seu próprio corte. R2 mantém proteção, pré-imagens e procedimento próprios. [Decisão na PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
+
+Após confirmar API e web em `117b6ac0`, o perfil autorizado valida Cadastros Gerais → Clientes em Grupo CPA, CPA e 3Z. A grade abre só no clique. Busca e página 2 respeitam o contexto ativo. No cenário cadastral autorizado, a edição persiste após novo login e preserva fiscal, cobrança e entrega. Até a troca, esse roteiro permanece pendente de homologação da candidata.
+
 ## Fornecedores — edição do mestre existente (08/12/2026)
 
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
