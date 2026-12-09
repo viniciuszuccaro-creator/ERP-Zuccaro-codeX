@@ -45,7 +45,22 @@ export type ResolvedPrice = {
   moeda: 'BRL';
 } | null;
 
+export type AjusteHistoricoPreco = {
+  origem: string;
+  chave_legada: string;
+  produto_id: string;
+  unidade_medida_id: string;
+};
+
+export type AjusteHistoricoPrecoPage = {
+  groupId: string;
+  empresaId: string;
+  limit: number;
+  offset: number;
+};
+
 export interface TabelaPrecoRepository {
+  listHistoricoPage(filter: AjusteHistoricoPrecoPage): Promise<{ rows: AjusteHistoricoPreco[]; total: number }>;
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
   listPage(filter: TabelaPrecoListFilter, executor?: DbQueryExecutor): Promise<{ rows: TabelaPreco[]; total: number }>;
   get(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor): Promise<TabelaPreco | null>;
@@ -268,6 +283,10 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       if (!authorized) return null;
     }
     return this.clone(row);
+  }
+
+  async listHistoricoPage(_filter: AjusteHistoricoPrecoPage) {
+    return { rows: [], total: 0 };
   }
 
   async listPage(filter: TabelaPrecoListFilter) {
