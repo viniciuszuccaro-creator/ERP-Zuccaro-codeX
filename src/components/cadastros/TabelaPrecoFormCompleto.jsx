@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { createTabelaPrecoAtomicHttp, updateTabelaPrecoAtomicHttp } from "@/api/tabelaPrecoHttp";
+import { buildTabelaPrecoCreateAtomicPayload, buildTabelaPrecoUpdateAtomicPayload } from "./tabelaPreco/tabelaPrecoHttpPolicy";
 import { validarPrecificacaoTabelaIA } from '@/components/lib/iaResponsePolicy';
 import useCadastroRecordState from './useCadastroRecordState';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -384,6 +386,30 @@ RETORNE:
     setSalvando(true);
 
     try {
+      const tabelaPrecoHttp = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';
+      if (tabelaPrecoHttp) {
+        const saved = tabela?.id
+          ? await updateTabelaPrecoAtomicHttp(
+              tabela.id,
+              buildTabelaPrecoUpdateAtomicPayload(tabela, formData, itensExistentes, itensTabela, {
+                canEditCodigoLegado: podeEditarCodigoLegado,
+              }),
+            )
+          : await createTabelaPrecoAtomicHttp(
+              buildTabelaPrecoCreateAtomicPayload(formData, itensTabela, {
+                canEditCodigoLegado: podeEditarCodigoLegado,
+              }),
+            );
+        queryClient.invalidateQueries({ queryKey: ['tabelas-preco'] });
+        queryClient.invalidateQueries({ queryKey: ['tabelas-preco-itens'] });
+        queryClient.invalidateQueries({ queryKey: ['tabela-preco-itens'] });
+        toast.success(`✅ Tabela "${formData.nome}" salva atomicamente com ${itensTabela.length} produtos!`);
+        if (onSubmit) {
+          onSubmit({ _salvamentoCompleto: true, _http: true, tabela: saved });
+        }
+        return;
+      }
+
       const dadosTabela = {
         ...formData,
         empresa_id: empresaAtual?.id || formData.empresa_id || user?.empresa_selecionada_id || user?.empresa_id,
