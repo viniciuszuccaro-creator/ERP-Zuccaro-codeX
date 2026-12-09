@@ -49,7 +49,7 @@ export const readBoundaryHunks = {
         + "                empresaId={empresaId || ''}\n"
         + "                userId={actorId || ''}\n"
         + '                locaisCliente={blocks.locais?.items || []}\n'
-        + '                empresasDisponiveis={blocks.empresas?.items || []}\n'
+        + '                empresasDisponiveis={(blocks.empresas?.items || []).filter((link) => link.empresa_id).map((link) => ({ ...link, id: link.empresa_id }))}\n'
         + "                canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}\n"
         + "                canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}\n"
         + "                canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}\n"

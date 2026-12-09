@@ -617,7 +617,7 @@ export default function CentralCliente360Panel({
                 empresaId={empresaId || ''}
                 userId={actorId || ''}
                 locaisCliente={blocks.locais?.items || []}
-                empresasDisponiveis={blocks.empresas?.items || []}
+                empresasDisponiveis={(blocks.empresas?.items || []).filter((link) => link.empresa_id).map((link) => ({ ...link, id: link.empresa_id }))}
                 canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}
                 canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}
                 canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}
