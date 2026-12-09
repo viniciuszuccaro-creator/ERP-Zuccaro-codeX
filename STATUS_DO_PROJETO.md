@@ -2569,3 +2569,7 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - Consulta dirigida pelo Grupo e Empresa dos Centros CC011/CC001: 2 e 4 titulos visiveis, respectivamente; zero vinculo preenchido com Pedido, Centro de Custo ou Plano de Contas. Campos existem em ContaReceber, mas esse recorte nao comprova uso comercial nem substitui o rateio nativo. Recibo privado `8b03688fd1e7720266942db101b0e1ded3ef9ded4b7cb5b02a5e89be36e65347`. Sem carga ou alteracao.
 
+## HML e legado — retomada de 09/12/2026
+
+- API/web `1936c057`; pacote `117b6ac0` íntegro em staging. Sem proteção oficial validada, deploy ou R2. Legado: 14 cópias do Drive conciliadas por hash e tamanho com o manifesto do HD. [Recibo e próximas ações](docs/HANDOFF_ATUAL.md).
+

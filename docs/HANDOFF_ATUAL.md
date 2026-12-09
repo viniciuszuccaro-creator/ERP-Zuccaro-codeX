@@ -1,3 +1,8 @@
+## HML e inventário externo — retomada de 09/12/2026
+
+- HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e sem resposta à [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
+- Legado: índice privado do HD registra 14/14 arquivos e 18.895.077.376 bytes iguais por tamanho e SHA-256 entre os metadados do Drive e o manifesto do HD. Prova de equivalência, não de restauração, empresa jurídica ou corte contábil. Sem reenvio. Próximo HD Externo: obter relatório nativo do SCI em leitor isolado e preservar EMP03.
+
 ## Fornecedores — edição do mestre existente (08/12/2026)
 
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
