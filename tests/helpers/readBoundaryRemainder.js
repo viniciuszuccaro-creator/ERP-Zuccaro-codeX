@@ -48,8 +48,8 @@ export const readBoundaryHunks = {
         + "                groupId={groupId || ''}\n"
         + "                empresaId={empresaId || ''}\n"
         + "                userId={actorId || ''}\n"
-        + '                locaisCliente={blocks.locais?.items || []}\n'
-        + '                empresasDisponiveis={blocks.empresas?.items || []}\n'
+        + '                locaisCliente={Array.isArray(blocks.locais?.data) ? blocks.locais.data : []}\n'
+        + "                empresasDisponiveis={(Array.isArray(blocks.empresas?.data) ? blocks.empresas.data : []).map((e) => ({ id: e.empresa_id, nome_fantasia: e.nome_fantasia || e.razao_social || e.empresa_id?.slice(0, 8) }))}\n"
         + "                canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}\n"
         + "                canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}\n"
         + "                canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}\n"

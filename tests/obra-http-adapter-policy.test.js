@@ -136,5 +136,6 @@ test('CentralCliente360Panel conecta ObraClienteHttpPanel sob RBAC fail-closed e
   assert.match(src, /canEdit=\{!permissionsLoading && hasPermission\('Cadastros', 'obra', 'editar'\)\}/);
   assert.match(src, /canLinkEmpresa=\{!permissionsLoading && hasPermission\('Cadastros', 'obra', 'vincular-empresa'\)\}/);
   assert.match(src, /setShowObrasManager\(false\)/);
-  assert.match(src, /locaisCliente=\{blocks\.locais\?\.items \|\| \[\]\}/);
+  assert.match(src, /locaisCliente=\{Array\.isArray\(blocks\.locais\?\.data\) \? blocks\.locais\.data : \[\]\}/);
+  assert.match(src, /id: e\.empresa_id/);
 });

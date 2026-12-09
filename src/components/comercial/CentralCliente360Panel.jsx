@@ -616,8 +616,8 @@ export default function CentralCliente360Panel({
                 groupId={groupId || ''}
                 empresaId={empresaId || ''}
                 userId={actorId || ''}
-                locaisCliente={blocks.locais?.items || []}
-                empresasDisponiveis={blocks.empresas?.items || []}
+                locaisCliente={Array.isArray(blocks.locais?.data) ? blocks.locais.data : []}
+                empresasDisponiveis={(Array.isArray(blocks.empresas?.data) ? blocks.empresas.data : []).map((e) => ({ id: e.empresa_id, nome_fantasia: e.nome_fantasia || e.razao_social || e.empresa_id?.slice(0, 8) }))}
                 canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}
                 canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}
                 canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}
