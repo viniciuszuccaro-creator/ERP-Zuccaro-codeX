@@ -10,6 +10,7 @@ import {
   updateClienteObraHttp,
   linkObraEmpresaHttp,
   unlinkObraEmpresaHttp,
+  restoreObraEmpresaHttp,
 } from '@/api/obraHttp';
 import {
   OBRA_STATUS,
@@ -161,12 +162,22 @@ export default function ObraClienteHttpPanel({
     setSaving(true);
     setError('');
     try {
+      const hasInactiveLink = (obra.empresas || []).some(
+        (e) => e.empresa_id === targetEmpresaId && e.ativo === false,
+      );
       if (linked) {
         await unlinkObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
+      } else if (hasInactiveLink) {
+        await restoreObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
       } else {
         await linkObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
       }
-      const reread = await getClienteObraHttp(clienteId, obra.id);
+      let reread = null;
+      try {
+        reread = await getClienteObraHttp(clienteId, obra.id);
+      } catch (rereadErr) {
+        if (!(linked && rereadErr?.status === 404)) throw rereadErr;
+      }
       onChanged?.(reread);
       await loadList();
     } catch (err) {
