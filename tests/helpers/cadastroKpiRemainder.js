@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 
 const hunks = {
+  'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': [{
+    before: '<p className="text-xs text-slate-500">ativos</p>',
+    after: '<p className="text-xs text-slate-500">no catálogo</p>',
+  }],
   "src/api/httpApiClient.js": [
     {
       "before": "      throw createHttpError(response.status, payload, requestId);\n    }\n    return unwrap && payload?.data !== undefined ? payload.data : payload;\n  }\n",

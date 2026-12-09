@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 
 export const componentContractHunks = {
@@ -42,6 +43,7 @@ export const componentContractHunks = {
   ],
 };
 export function componentContractRemainder(file, text) {
+  text = cadastroKpiRemainder(file, text);
   const hunks = componentContractHunks[file];
   if (!hunks) return text;
   let source = text.replace(/\r\n/g, '\n');
