@@ -58,12 +58,20 @@ As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A orige
 | Preços SCI e Base44 / Empresa a provar | SCI: 6 cabeçalhos e 5.162 itens; Base44: 500 itens no recorte | Carga e contagem real em HML sem recibo | Nuvem exige tabela, ID Produto/unidade, Empresa e vigência. Origem de `001` segue pendente; Base44 tem zero aptos no recorte. |
 | Obras / Empresa a provar | 35.309 chaves e 3.096 ajustes na origem | Sem contagem real de carga ou aceite em HML | 35.225 obras com Cliente único, 84 ambíguas e zero ajustes coincidentes pela chave completa. HD Externo confirma Empresa e sequência. |
 | Estoque e transferências / corte e Empresa a provar | 1.473 linhas de saldo e quatro eventos EMP03 identificados no recorte | Sem carga conciliada nesse recorte | HD Externo demonstra Produto, unidade, local e pontas. Nuvem concilia saldo e eventos separadamente. |
-| Compras, Pedidos e Fiscal / EMP01–05 | Pedidos amostrados 28/0/250 em EMP01/02/03; EMP04/05 sem linhas no recorte. Compras e Fiscal aguardam total por documento/item | Sem recibo que concilie carga com esses recortes | HD Externo confirma período, documento, Empresa e itens antes da prévia. |
+| Pedidos / EMP01–05 | Amostra nativa: 28/0/250 em EMP01/02/03; EMP04/05 sem linhas nas tabelas do recorte | Existentes, gravados e conciliados no ERP a comprovar por documento e corte | HD Externo comprova cobertura, Empresa, chave de pedido e itens. Nuvem compara por chave e preserva snapshots. |
+| Compras / EMP01–05 | Total e export por documento/item pendentes | Existentes, gravados e conciliados a comprovar | HD Externo comprova origem, corte, Empresa e chave do documento. Nuvem valida vínculos oficiais de Fornecedor, Produto e unidade. |
+| Fiscal / EMP01–05 | Total e export por documento/item pendentes | Existentes, gravados e conciliados a comprovar | HD Externo confirma documento fiscal, Empresa, situação e corte. Nuvem mapeia evento/documento e vínculo auditado antes da prévia. |
 | Contas a Receber / EMP01–05 | 141.963 / 7.901 / 238.790 duplicatas em EMP01/02/03 e 78.634 parcelas de cartão EMP03; EMP04/05 sem linhas no recorte | Sem saldo conciliado ou lote de carteira confirmado | HD Externo entrega relatório SCI por Empresa, modalidade e corte. Nuvem concilia título, parcela, baixa e estorno. |
 | Contas a Pagar / Empresa a provar | Export nativo e contagens pendentes | Sem recibo de gravação e conciliação da carteira | HD Externo localiza relatório de pagar. Nuvem mantém baixas históricas de Fornecedores no destino histórico próprio. |
 | Demais históricos e variantes | Inventário de 1.857 caminhos, com 14 objetos conferidos no recorte HD/Drive | Carga por entidade sem recibo | HD Externo preserva fontes. Nuvem vincula contrato e escopo à medida que cada origem for comprovada. |
 
 Valores sem recibo são pendências de evidência. A carga e o aceite autenticado têm recibos próprios. Os passos detalhados e as exceções seguem na fila operacional abaixo e no [HANDOFF](HANDOFF_ATUAL.md).
+
+### Próxima carga real com chaves comprovadas
+
+**R2 fiscal, Grupo CPA.** Manifesto `9e310bb0`, executor `6241d9ce` e decisão própria `2c03e560`. A prévia conciliou 1.469/1.469 mestres, zero colisões e zero gravados. O clone provou retomada após um commit, reexecução sem escrita e reversão com auditoria. Priorizar a atualização dessa prévia, com os mesmos IDs, pré-imagens, operador e destino. O HD Externo mede folga e revalida a proteção vinculada ao R2 antes de abrir a janela. A medição de staging de Preços não libera essa operação. As 20 exceções continuam fora do manifesto. Usar somente a finalidade FISCAL inativa, com comprovante de carga e eventual reversão vinculados ao manifesto.
+
+**Próximo recorte independente.** O histórico de Fornecedores tem 9.963 eventos CPA e 141 3Z com vínculos oficiais conciliados para o manifesto `e9af1359`, sem gravação em HML. A Nuvem prepara revisão do delta e o HD Externo confirma delta renderizado, ator e proteção; histórico sem efeito em saldo, títulos ou pagamento.
 
 ### Cobertura do export de Clientes
 
