@@ -47,12 +47,12 @@ esac
 for arg do target="$arg"; done
 printf '%s' "$TEST_ARCHIVE" > "$target"
 `, { mode: 0o700 });
-    const run = (localRoot, body) => {
+    const run = (localRoot, body, listed = [manifest], selection = []) => {
       fs.mkdirSync(localRoot, { mode: 0o700 });
       fs.writeFileSync(config, JSON.stringify({ localRoot, sshAlias: 'erp-zuccaro-vps' }));
-      return spawnSync(process.execPath, ['scripts/vps/sync-hml-backup.mjs', config], {
+      return spawnSync(process.execPath, ['scripts/vps/sync-hml-backup.mjs', config, ...selection], {
         encoding: 'utf8', env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH,
-          TEST_MANIFEST: JSON.stringify([manifest]), TEST_COMMANDS: commands, TEST_ARCHIVE: body },
+          TEST_MANIFEST: JSON.stringify(listed), TEST_COMMANDS: commands, TEST_ARCHIVE: body },
       });
     };
     const invalid = run(path.join(root, 'invalid'), 'def');
@@ -63,6 +63,14 @@ printf '%s' "$TEST_ARCHIVE" > "$target"
     assert.equal(valid.status, 0, valid.stderr);
     assert.equal(fs.readFileSync(path.join(validRoot, name + '.tar'), 'utf8'), 'abc');
     assert.match(fs.readFileSync(commands, 'utf8'), new RegExp(`--ack .* ${name} ${manifest.sha256}`));
+    const other = { ...manifest, name: 'hml-20261115T120000Z-00000001' };
+    fs.writeFileSync(commands, '');
+    const selected = run(path.join(root, 'selected'), 'abc', [manifest, other], [name, manifest.sha256]);
+    assert.equal(selected.status, 0, selected.stderr);
+    assert.equal(fs.existsSync(path.join(root, 'selected', other.name + '.tar')), false);
+    assert.equal(fs.readFileSync(commands, 'utf8').trim().split('\n').length, 1);
+    assert.equal(run(path.join(root, 'wrong-hash'), 'abc', [manifest], [name, 'a'.repeat(64)]).status, 1);
+    assert.equal(fs.readFileSync(commands, 'utf8').trim().split('\n').length, 1);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

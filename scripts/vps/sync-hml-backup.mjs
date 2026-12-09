@@ -79,7 +79,10 @@ export function retainExternal(root, keep = 30) {
   }
 }
 
-export function sync(configFile) {
+export function sync(configFile, generation, sha256) {
+  if (generation !== undefined || sha256 !== undefined) {
+    assert.ok(pattern.test(generation ?? '') && /^[a-f0-9]{64}$/.test(sha256 ?? ''), 'EXTERNAL_GENERATION_ARGUMENTS');
+  }
   const c = JSON.parse(fs.readFileSync(configFile, 'utf8'));
   assert.deepEqual(Object.keys(c).sort(), ['localRoot', 'sshAlias']);
   assert.equal(c.sshAlias, 'erp-zuccaro-vps');
@@ -90,7 +93,11 @@ export function sync(configFile) {
   const ssh = (...args) => command('ssh', [...strict, c.sshAlias, ...args]);
   const remote = `${rootRemote}/backup-runtime/hml-backup.py`;
   const config = `${rootRemote}/backup.private.json`;
-  const manifest = validateManifest(JSON.parse(ssh(`python3 ${remote} --list ${config}`)));
+  const listed = validateManifest(JSON.parse(ssh(`python3 ${remote} --list ${config}`)));
+  const manifest = generation === undefined ? listed : listed.filter(
+    item => item.name === generation && item.sha256 === sha256,
+  );
+  if (generation !== undefined) assert.equal(manifest.length, 1, 'EXTERNAL_GENERATION_NOT_FOUND');
   assert.ok(manifest.length > 0, 'NO_VERIFIED_BACKUPS');
   const disk = fs.statfsSync(c.localRoot);
   assert.ok(disk.bavail * disk.bsize > 1024 ** 3 + manifest.reduce((n, m) => n + m.bytes, 0), 'EXTERNAL_DISK_RESERVE');
@@ -112,7 +119,7 @@ export function sync(configFile) {
     }
     assert.match(ssh(`python3 ${remote} --ack ${config} ${item.name} ${item.sha256}`), /EXTERNAL_ACK_VERIFIED/);
   }
-  retainExternal(c.localRoot);
+  if (generation === undefined) retainExternal(c.localRoot);
   console.log(JSON.stringify({ status: 'PRIVATE_EXTERNAL_COPIES_VERIFIED', backups: manifest.length }));
   } finally {
     fs.closeSync(fd); fs.unlinkSync(lock);
@@ -120,6 +127,6 @@ export function sync(configFile) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { assert.equal(process.argv.length, 3); sync(process.argv[2]); }
+  try { assert.ok([3, 5].includes(process.argv.length)); sync(...process.argv.slice(2)); }
   catch (error) { console.error('HML_EXTERNAL_COPY_BLOCKED:' + error.code); process.exitCode = 1; }
 }
