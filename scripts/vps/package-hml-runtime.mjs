@@ -70,6 +70,9 @@ export async function packageRuntime(destination, { validation = false, forneced
   const enableFornecedorRead = validation ? fornecedorRead : command('git', [
     'show', '-s', '--format=%(trailers:key=HML-Fornecedor-Read,valueonly,unfold)', sha,
   ]) === 'required';
+  const enableTabelaPrecoHttp = !validation && command('git', [
+    'show', '-s', '--format=%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)', sha,
+  ]) === 'required';
   const before = command('git', ['status', '--porcelain']);
   const branch = command('git', ['branch', '--show-current']);
   assert.ok(integration ? !validation && !branch : branch.startsWith('codex/'), 'EXISTING_CODEX_BRANCH_REQUIRED');
@@ -91,6 +94,7 @@ export async function packageRuntime(destination, { validation = false, forneced
     Object.assign(process.env, { VITE_ERP_BACKEND: 'http', VITE_ERP_HTTP_CLIENTE_360: 'true',
       VITE_ERP_HTTP_PRODUTO: 'true', VITE_ERP_API_SAME_ORIGIN: 'true', VITE_ERP_API_BASE_URL: '' });
     if (enableFornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
+    if (enableTabelaPrecoHttp) process.env.VITE_ERP_HTTP_TABELA_PRECO = 'true';
     const { build } = await import('vite');
     // Keep the canonical plugins/config, but never load a local .env into public assets.
     await build({ root: repository, envDir: false, mode: 'production' });
@@ -111,13 +115,15 @@ export async function packageRuntime(destination, { validation = false, forneced
   const marker = path.join(destination, 'web/.well-known'); fs.mkdirSync(marker);
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
-    dataInBuild: false, apiSha: sha, webSha: sha, ...(enableFornecedorRead ? { fornecedorRead: true } : {}) }));
+    dataInBuild: false, apiSha: sha, webSha: sha, ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
+    ...(enableTabelaPrecoHttp ? { tabelaPrecoHttp: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
     node: process.version, dependencies: dependencies.map(({ key, version }) => ({ key, version })),
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
     ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
+    ...(enableTabelaPrecoHttp ? { tabelaPrecoHttp: true } : {}),
     databaseOrSecretsIncluded: false, migrationsExecuted: false };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
