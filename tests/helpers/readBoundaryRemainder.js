@@ -24,6 +24,47 @@ export const readBoundaryHunks = {
     ['  isHttpApiError,\n  readHttpErrorBodyCode,\n', '', 1],
     ['const status = isHttpApiError(query.error) ? query.error.status : undefined;', 'const status = query.error?.status;', 1],
     ['const code = isHttpApiError(query.error) ? query.error.code || readHttpErrorBodyCode(query.error.body) : undefined;', 'const code = query.error?.code || query.error?.body?.error?.code;', 1],
+    ["import ObraClienteHttpPanel from '@/components/comercial/obras/ObraClienteHttpPanel';\n", '', 1],
+    ['  const [showObrasManager, setShowObrasManager] = useState(false);\n', '', 1],
+    ['    setShowObrasManager(false);\n', '', 1],
+    [
+      "        {!permissionsLoading && hasPermission('Cadastros', 'obra', 'visualizar') ? (\n"
+        + '          <div className="space-y-2">\n'
+        + '            <div className="flex justify-end">\n'
+        + '              <Button\n'
+        + '                type="button"\n'
+        + '                size="sm"\n'
+        + '                variant="outline"\n'
+        + '                data-action="central360-gerenciar-obras"\n'
+        + '                onClick={() => setShowObrasManager((prev) => !prev)}\n'
+        + '              >\n'
+        + '                <HardHat className="mr-1.5 h-3.5 w-3.5" />\n'
+        + "                {showObrasManager ? 'Ocultar Gestão de Obras' : 'Gerenciar Obras'}\n"
+        + '              </Button>\n'
+        + '            </div>\n'
+        + '            {showObrasManager ? (\n'
+        + '              <ObraClienteHttpPanel\n'
+        + '                clienteId={clienteId}\n'
+        + "                groupId={groupId || ''}\n"
+        + "                empresaId={empresaId || ''}\n"
+        + "                userId={actorId || ''}\n"
+        + '                locaisCliente={blocks.locais?.items || []}\n'
+        + '                empresasDisponiveis={blocks.empresas?.items || []}\n'
+        + "                canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}\n"
+        + "                canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}\n"
+        + "                canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}\n"
+        + '                onChanged={() => {\n'
+        + '                  queryClient.invalidateQueries({\n'
+        + "                    queryKey: ['cliente-central-360', groupId, empresaId, actorId, clienteId, sessionKey],\n"
+        + '                  });\n'
+        + '                }}\n'
+        + '              />\n'
+        + '            ) : null}\n'
+        + '          </div>\n'
+        + '        ) : null}\n',
+      '',
+      1,
+    ],
   ],
   'src/components/comercial/centralCliente360Pagination.js': [
     [' * @template {Record<string, number>} T\n * @param {T} limits', ' * @param {Record<string, number>} limits', 1],

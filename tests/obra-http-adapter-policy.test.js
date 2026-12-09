@@ -126,3 +126,15 @@ test('ObraClienteHttpPanel preserva fail-closed e releitura pelo ID apos salvar'
   assert.match(src, /getClienteObraHttp\(clienteId, savedId\)/);
   assert.match(src, /cliente_local_id: selectedLocalId/);
 });
+
+test('CentralCliente360Panel conecta ObraClienteHttpPanel sob RBAC fail-closed e zera estado ao trocar contexto', () => {
+  const src = readFileSync('src/components/comercial/CentralCliente360Panel.jsx', 'utf8');
+  assert.match(src, /import ObraClienteHttpPanel from '@\/components\/comercial\/obras\/ObraClienteHttpPanel'/);
+  assert.match(src, /data-action="central360-gerenciar-obras"/);
+  assert.match(src, /hasPermission\('Cadastros', 'obra', 'visualizar'\)/);
+  assert.match(src, /canCreate=\{!permissionsLoading && hasPermission\('Cadastros', 'obra', 'criar'\)\}/);
+  assert.match(src, /canEdit=\{!permissionsLoading && hasPermission\('Cadastros', 'obra', 'editar'\)\}/);
+  assert.match(src, /canLinkEmpresa=\{!permissionsLoading && hasPermission\('Cadastros', 'obra', 'vincular-empresa'\)\}/);
+  assert.match(src, /setShowObrasManager\(false\)/);
+  assert.match(src, /locaisCliente=\{blocks\.locais\?\.items \|\| \[\]\}/);
+});

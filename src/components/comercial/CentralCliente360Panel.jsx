@@ -39,6 +39,7 @@ import { hasCadastroEntityPermission } from '@/components/cadastros/cadastroEdit
 import useContextoVisual from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { useWindow } from '@/components/lib/useWindow';
+import ObraClienteHttpPanel from '@/components/comercial/obras/ObraClienteHttpPanel';
 
 function CrmLegadoAdapterBlock({ clienteId, groupId, empresaId, actorId, sessionKey, httpBlock }) {
   const { filterInContext } = useContextoVisual();
@@ -253,11 +254,13 @@ export default function CentralCliente360Panel({
   const viewRef=useRef(null);viewRef.current=viewKey;
   React.useEffect(()=>{viewRef.current=viewKey;openGate.current.reset();setOpeningRecord({});setConversionError('');setPedidoOpenError('');setOrcamentoOpenError('');setCadastroOpenError('');setCreateOpenError('');return()=>{viewRef.current=null;openGate.current.reset();};},[viewKey]);
   const [blockLimits, setBlockLimits] = useState(INITIAL_CENTRAL360_BLOCK_LIMITS);
+  const [showObrasManager, setShowObrasManager] = useState(false);
 
   // Troca de cliente/grupo/empresa/ator/sessão: zera paginação e impede
   // "Carregar mais" de outro contexto pintar o painel atual.
   React.useEffect(() => {
     setBlockLimits(INITIAL_CENTRAL360_BLOCK_LIMITS);
+    setShowObrasManager(false);
   }, [clienteId, groupId, empresaId, actorId, sessionKey]);
 
   const httpApi = useMemo(
@@ -593,6 +596,40 @@ export default function CentralCliente360Panel({
             </>
           )}
         />
+        {!permissionsLoading && hasPermission('Cadastros', 'obra', 'visualizar') ? (
+          <div className="space-y-2">
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-action="central360-gerenciar-obras"
+                onClick={() => setShowObrasManager((prev) => !prev)}
+              >
+                <HardHat className="mr-1.5 h-3.5 w-3.5" />
+                {showObrasManager ? 'Ocultar Gestão de Obras' : 'Gerenciar Obras'}
+              </Button>
+            </div>
+            {showObrasManager ? (
+              <ObraClienteHttpPanel
+                clienteId={clienteId}
+                groupId={groupId || ''}
+                empresaId={empresaId || ''}
+                userId={actorId || ''}
+                locaisCliente={blocks.locais?.items || []}
+                empresasDisponiveis={blocks.empresas?.items || []}
+                canCreate={!permissionsLoading && hasPermission('Cadastros', 'obra', 'criar')}
+                canEdit={!permissionsLoading && hasPermission('Cadastros', 'obra', 'editar')}
+                canLinkEmpresa={!permissionsLoading && hasPermission('Cadastros', 'obra', 'vincular-empresa')}
+                onChanged={() => {
+                  queryClient.invalidateQueries({
+                    queryKey: ['cliente-central-360', groupId, empresaId, actorId, clienteId, sessionKey],
+                  });
+                }}
+              />
+            ) : null}
+          </div>
+        ) : null}
         <BlockCard
           title="Orçamentos"
           icon={FileText}

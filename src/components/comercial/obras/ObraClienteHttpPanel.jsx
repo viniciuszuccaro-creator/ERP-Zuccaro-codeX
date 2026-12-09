@@ -249,7 +249,7 @@ export default function ObraClienteHttpPanel({
                   <option value="">Selecione um endereço persistido...</option>
                   {locaisCliente.map((local) => (
                     <option key={local.id} value={local.id}>
-                      {local.nome_local || local.logradouro || local.id} — {local.cidade}/{local.uf}
+                      {local.nome_local || local.nome || local.logradouro || local.id} — {local.cidade}/{local.uf}
                     </option>
                   ))}
                 </select>
@@ -327,7 +327,7 @@ export default function ObraClienteHttpPanel({
                       onClick={() => handleToggleEmpresa(obra, emp.id, linked)}
                     >
                       <Building2 className="mr-1 h-3 w-3" />
-                      {emp.nome_fantasia || emp.sigla || emp.id.slice(0, 6)}
+                      {emp.nome_fantasia || emp.razao_social || emp.nome || emp.sigla || emp.id.slice(0, 6)}
                     </Button>
                   );
                 })}
