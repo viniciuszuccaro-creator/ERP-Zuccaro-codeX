@@ -25,6 +25,11 @@ O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrê
 | Retorno de API/web | Reativar o par `1936c057` preservado com sua configuração e verificar o SHA, saúde, login e assets. Esse retorno de runtime não restaura o banco e não exige rebaixar o tar de backup. Preservar os objetos de retorno enquanto a candidata estiver em validação. |
 
 Na medição sanitizada de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para chegar à reserva simples e 1.456.632.902 bytes para o mínimo da captura e restauração gerenciada. Medir novamente após qualquer recuperação de espaço e antes de cada operação. R2 tem proteção fixada, pré-imagens e decisão próprias. O HD Externo verifica cópias, restauração, dependências e capacidade e executa a instalação. O Codex acompanha o CI de Cadastros, já concluído em `f0394af0`, e o ensaio autenticado ainda pendente. O roteiro de Clientes abaixo vale após confirmar `117b6ac0` na API e na web.
+## Preços vigentes #609 — gravação atômica (08/12/2026)
+
+Codex recompôs o recorte de backend de `9e0a59f8` sobre `3f407936`. Passaram 16/16 testes, incluindo rollback de cabeçalho e itens, RBAC, concorrência e releitura HTTP após reinício com código sintético `001`.
+
+Contrato para Antigravity: POST da coleção aceita `itens[]`; PATCH da tabela aceita `itens.criar`, `itens.atualizar` por ID e `itens.inativar` por ID, na transação do cabeçalho. Usar IDs mestre de produto e unidade. A integração do formulário depende da revisão do contrato e do aceite autenticado no clone. A origem e o vínculo da tabela 001 real seguem com HD Externo. Preços históricos #630 mantém a revisão própria.
 
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
