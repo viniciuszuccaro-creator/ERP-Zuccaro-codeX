@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { produtoCatalogoRemainder } from './produtoCatalogoRemainder.js';
@@ -767,6 +768,7 @@ export const pedidoSummaryClientHunks = [
 ];
 
 export function organizacionalRemainder(file, source) {
+ source=cadastroKpiRemainder(file,source);
  if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
   const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
   for(const {after,before} of pedidoSummaryClientHunks) {

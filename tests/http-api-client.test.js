@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './helpers/cadastroKpiRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 test('CANAL selected reference preserves previous hashes and rejects mutations inside outside omitted duplicated hunks', async () => {
   const { readFileSync } = await import('node:fs');
@@ -946,7 +947,7 @@ test('Pedido summary client source peels only exact authorized hunks while retai
   const file='src/api/httpApiClient.js';const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
   const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
   const verify=source=>{
-    let previous=source;
+    let previous=cadastroKpiRemainder(file,source);
     for(const {before,after}of pedidoSummaryClientHunks){
       assert.equal(previous.split(after).length,2);
       previous=previous.replace(after,()=>before);
