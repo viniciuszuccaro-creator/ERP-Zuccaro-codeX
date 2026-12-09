@@ -44,19 +44,25 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 
 As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A origem anterior à seleção continua no inventário acima. O recibo `977e8071` cobre retomada após 1.000, 9.104 novas na retomada, 11 lotes de auditoria e repetição sem novos registros. A conferência financeira se limita às tabelas presentes no snapshot.
 
-### Situação dos lotes para publicação — 08/12/2026
+### Situação dos lotes para publicação — 09/12/2026
 
 | Lote | Origem e HML | Visibilidade e saldo | Responsável e próxima ação |
 | --- | --- | --- | --- |
 | Clientes EXETPS | 22.895 chaves reconciliadas: 17.472 mestres ativos e 5.423 na revisão/histórico. Das reativações, 1.500 gravadas e auditadas. | 1.500 IDs confirmados em leitura nos três contextos; aceite de tela em `117b6ac0` pendente. Zero vínculos operacionais elegíveis no recorte atual. | O HD Externo publicou `117b6ac0` na API e na web da HML. Falta o aceite autenticado em Grupo CPA, CPA e 3Z. Vínculos e CADASTRAL reais exigem prova de origem no SCI. |
 | Locais fiscais R2 | 1.469 aptos, zero gravados. | 1.469 pendentes por folga, com escrita já autorizada no escopo. | HD Externo revalida backup fixado e pré-imagens. Faltavam 676.095.046 bytes para o mínimo da restauração gerenciada na última medição. |
 | Fornecedores históricos | 10.104 no manifesto, zero gravados em HML. | CPA 9.963 e 3Z 141 ensaiados. As baixas pertencem ao histórico de Fornecedores. | HD Externo fecha proteção e pacote operacional antes das decisões de acesso e escrita. |
-| Revenda | 1.208 candidatos no export, 273 produtos ativos conciliados em HML no cadastro existente. | Zero novos aptos no recorte. O aceite sintético de grade e edição #620/#658 comprova o fluxo de cadastro. | Codex acompanha o CI de #661. HD Externo comprova classe, unidade e vínculo Produto–Empresa e entrega inventário de Estoque por Empresa, local, unidade e corte. |
-| Obras e ajustes | 35.309 chaves de Obras e 3.096 ajustes na origem. | Gravação e visibilidade do lote ainda sem contagem comprovada. | HD Externo comprova Empresa e sequência antes de casar ajustes. |
+| Revenda | 1.208 candidatos no export, 273 produtos ativos conciliados em HML no cadastro existente. | Zero novos aptos no recorte. O aceite sintético de grade e edição #620/#658 comprova o fluxo de cadastro. | A composição `dd3d0a47` passou no CI e no teste PostgreSQL de vínculo. Nuvem fecha edição e releitura autenticadas. HD Externo comprova classe, unidade e vínculo Produto–Empresa e entrega inventário de Estoque por Empresa, local, unidade e corte. |
+| Obras e ajustes | 35.309 chaves de Obras e 3.096 ajustes na origem. | Fluxo sintético aceito em Chrome e PG16 na #669. Gravação e visibilidade do lote real ainda sem contagem comprovada. | HD Externo comprova Empresa e sequência antes de casar ajustes. |
 | Preços | SCI: seis cabeçalhos e 5.162 itens. Histórico #630: oito eventos sintéticos no ensaio. | Cargas e visibilidade reais sem recibo neste recorte; escopo da tabela `001` pendente. | HD Externo confirma origem e ensaia o clone com perfil efetivo. |
 | Contas a Receber | Contagens da fonte no inventário acima. | Totais financeiros e saldos pendentes de conciliação por Empresa, modalidade e data de corte. | HD Externo reproduz o relatório SCI por Empresa e corte e exporta separadamente duplicatas, retorno bancário e parcelas de cartão. Nuvem cruza a chave do título/parcela, remessa/retorno e comprovante para separar baixas, estornos e saldo sem dupla contagem. A inspeção estática do CTARECEB identificou os pontos de consulta, com execução e totais ainda pendentes. |
 
 Os demais recortes, incluindo contatos, entrega, Estoque, Transferências, Compras e auditoria, seguem na fila operacional deste documento. [Evidências e condições de implantação](HANDOFF_ATUAL.md).
+
+### Próximo lote de Clientes
+
+A coorte de 1.500 já foi gravada e fica fora de reexecuções operacionais. O aceite autenticado de `117b6ac0` é a próxima tarefa da coorte. A Nuvem demonstrou em PostgreSQL 16 descartável aplicação, retomada, repetição com zero novas inserções e reversão de 5.001 mestres sintéticos em 11 lotes. Para preparar o próximo delta real, o HD Externo entrega um manifesto privado com chave literal, Empresa comprovada, finalidade e corte. A Nuvem compara com a origem já registrada no destino, separa os ambíguos e testa o lote elegível antes da decisão de escrita.
+
+Endereço CADASTRAL usa o detalhe e o formulário oficiais de Cliente. O lote preserva as finalidades fiscal, cobrança e entrega. O ensaio em `117b6ac0` confirmou que a edição cadastral pode ser relida e que o reenvio preserva a edição posterior. A origem do complemento real ainda precisa de prova no SCI. R2 preserva manifesto, proteção e recibo próprios.
 
 ### Datas da carteira SCI — 08/12/2026
 

@@ -7,6 +7,12 @@
 - HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e sem resposta à [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
 - Legado: índice privado do HD registra 14/14 arquivos e 18.895.077.376 bytes iguais por tamanho e SHA-256 entre os metadados do Drive e o manifesto do HD. Prova de equivalência, não de restauração, empresa jurídica ou corte contábil. Sem reenvio. Próximo HD Externo: obter relatório nativo do SCI em leitor isolado e preservar EMP03.
 
+## Roteiro de HML — Obras e Comercial 360
+
+Para Obras, abrir a Central do Cliente 360, confirmar zero consultas de Obras antes do clique e testar criação, edição, vínculo, desvínculo e restauração com IDs oficiais. Trocar CPA → 3Z, verificar fechamento do painel, reler em nova sessão e confirmar recusa com perfil restrito. Repetir também o roteiro de Clientes e a leitura de Fornecedores.
+
+A prova da [#665 em CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7550621182) orienta o aceite Comercial no pacote que incluir o recorte. Em cada Empresa, usar pedido sintético, converter orçamento, registrar entrega parcial, faturamento de teste e baixa parcial, quitar, reler saldo zero após novo login e repetir a baixa com a mesma chave. Conferir auditoria, isolamento entre empresas e recusa ao perfil restrito. Emissão e cobrança reais ficam desabilitadas no ensaio.
+
 ## Composições de revisão — 09/12/2026
 
 A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o pacote. O HD Externo confirma o hash no destino e instala. SHA servido e aceite são registrados após a instalação. [Recibo da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
@@ -16,7 +22,7 @@ A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o paco
 | Fornecedores | `479b6071`, CI aprovado, 27 testes de interface e 23 de backend focados | Nuvem e frontend validam gravação e releitura autenticadas no clone, incluindo conflito e perfil restrito. |
 | Revenda | `dd3d0a47`, CI aprovado, vínculo Produto–Empresa comprovado no PostgreSQL 16 | Nuvem e frontend validam edição e releitura autenticadas. |
 | Preços | `76e83c81`, CI aprovado. Históricos `1724675d0`, CI aprovado e leitura em PostgreSQL 16 com schema sintético | Nuvem fecha o ensaio de cada recorte. HD Externo confirma a procedência e o escopo Empresa da tabela real `001`. |
-| Obras | #669 `3f489d20`: ensaio autenticado em Chrome/PG16 comprovou vínculo, desvínculo, restauração, troca de Empresa, perfil restrito e releitura. Candidata `cb682dda`: 20 testes focados e tar exclusivo de clone conferido. | Nuvem confirma [CI de `cb682dda`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48297860277) antes de preparar o pacote oficial para o HD Externo. |
+| Obras | #669 `3f489d20`: ensaio autenticado em Chrome/PG16 comprovou vínculo, desvínculo, restauração, troca de Empresa, perfil restrito e releitura. Candidata `cb682dda`: 20 testes focados e tar exclusivo de clone conferido. | Integrado em `5492ceff`. Nuvem acompanha [CI e pacote da integração](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48301486057). HD Externo confere manifesto, proteção e retorno para `117b6ac0` antes de instalar. |
 | Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | SSH real no clone e ACK direcionado da #670 verificados. O ACK de `3e7ce19f` foi emitido pelo helper instalado. O agendador voltou a encerrar inativo com sucesso. |
 
 ## Fornecedores — edição do mestre existente (08/12/2026)
