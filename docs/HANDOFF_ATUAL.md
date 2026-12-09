@@ -16,7 +16,7 @@ A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o paco
 | Fornecedores | `479b6071`, CI aprovado, 27 testes de interface e 23 de backend focados | Nuvem e frontend validam gravação e releitura autenticadas no clone, incluindo conflito e perfil restrito. |
 | Revenda | `dd3d0a47`, CI aprovado, vínculo Produto–Empresa comprovado no PostgreSQL 16 | Nuvem e frontend validam edição e releitura autenticadas. |
 | Preços | `76e83c81`, CI aprovado. Históricos `1724675d0`, CI aprovado e leitura em PostgreSQL 16 com schema sintético | Nuvem fecha o ensaio de cada recorte. HD Externo confirma a procedência e o escopo Empresa da tabela real `001`. |
-| Obras | #669 `890d63d4`, CI aprovado e painel ligado à Central do Cliente 360. Ensaio autenticado comprovou abertura sob demanda, troca de Empresa e releitura. | Frontend comprova vínculo e desvínculo de Empresa pela tela no clone. |
+| Obras | #669 `3f489d20`: ensaio autenticado em Chrome/PG16 comprovou vínculo, desvínculo, restauração, troca de Empresa, perfil restrito e releitura. Candidata `cb682dda`: 20 testes focados e tar exclusivo de clone conferido. | Nuvem confirma [CI de `cb682dda`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48297860277) antes de preparar o pacote oficial para o HD Externo. |
 | Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | SSH real no clone e ACK direcionado da #670 verificados. O ACK de `3e7ce19f` foi emitido pelo helper instalado. O agendador voltou a encerrar inativo com sucesso. |
 
 ## Fornecedores — edição do mestre existente (08/12/2026)
