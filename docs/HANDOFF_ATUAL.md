@@ -2,7 +2,9 @@
 
 API e web servem `1936c057`, conforme o [marcador público da HML](https://hml-erp.cpaferroeaco.com.br/.well-known/erp-version.json). O pacote `117b6ac0` continua em staging privado. A Nuvem verificou o procedimento oficial de restauração e ACK em clone sintético. O HD Externo já conferiu os bytes do tar real recuperado do Drive.
 
-Para a publicação de API/web, a geração candidata `3e7ce19f` é a do corte de 07/12. O HD Externo confirma na listagem gerenciada o tar de 48.793.600 bytes, SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2` e recibo com `restoreVerified=true`. Revalida identidade, fingerprints e configuração do corte em leitura. Em seguida, o sincronizador deve registrar o ACK oficial dessa geração. Antes da troca, o HD confirma folga residual e retorno de API/web para `1936c057`. O ACK de 02/12 pertence ao seu próprio corte. R2 mantém proteção, pré-imagens e procedimento próprios. [Decisão na PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
+**ACK concluído.** O HD Externo revalidou 38/38 fingerprints e a configuração do corte de 07/12 em leitura. O helper instalado emitiu o ACK de `3e7ce19f`, e a releitura confirmou geração, destino privado, 48.793.600 bytes e SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2`. [Recibo do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7548941996).
+
+**Instalação aguarda recuperação do agendador.** O serviço continua em `failed` por `RECOVERY_SPACE_RESERVE`. A folga medida de 21.953.466.368 bytes fica 809.468.998 bytes abaixo do mínimo gerenciado aferido anteriormente. HD Externo preserva o journal, mede novamente banco e espaço, recupera o serviço conforme o runbook e confirma estado inativo após execução bem-sucedida. Antes de instalar, confirma folga para coexistência dos runtimes, proteção e retorno para `1936c057`. R2 mantém procedimento próprio. [Decisão na PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
 
 Após confirmar API e web em `117b6ac0`, o perfil autorizado valida Cadastros Gerais → Clientes em Grupo CPA, CPA e 3Z. A grade abre só no clique. Busca e página 2 respeitam o contexto ativo. No cenário cadastral autorizado, a edição persiste após novo login e preserva fiscal, cobrança e entrega. Até a troca, esse roteiro permanece pendente de homologação da candidata.
 
@@ -16,7 +18,7 @@ A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o paco
 | Revenda | `dd3d0a47`, CI aprovado, vínculo Produto–Empresa comprovado no PostgreSQL 16 | Nuvem e frontend validam edição e releitura autenticadas. |
 | Preços | `76e83c81`, CI aprovado. Históricos `1724675d0`, CI aprovado e leitura em PostgreSQL 16 com schema sintético | Nuvem fecha o ensaio de cada recorte. HD Externo confirma a procedência e o escopo Empresa da tabela real `001`. |
 | Obras | `73bd29b3`, lint focado e 19 testes passaram. CI sucessor `48280252193` | Frontend conecta o painel ao bloco Obras da Central Cliente 360 e valida o fluxo com login. |
-| Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | HD Externo confirma alias e fingerprint por canal privado para ensaio SSH no clone. O ACK de `3e7ce19f` em HML segue a decisão acima. |
+| Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | SSH real no clone e ACK direcionado da #670 verificados. O ACK de `3e7ce19f` foi emitido pelo helper instalado. A recuperação do agendador segue a decisão acima. |
 
 ## HML e inventário externo — retomada de 09/12/2026
 
