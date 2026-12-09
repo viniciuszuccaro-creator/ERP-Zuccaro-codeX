@@ -408,6 +408,9 @@ A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, desti
 - API HML reconfirmada em `1936c057`; folga medida de 23.119.781.888 bytes na VPS e 135.670.210.560 bytes no D:. Busca dirigida na área privada não encontrou o tar original de `acb0e13b` nem o delta histórico `20f7f96f` pelo nome. Nenhuma carga, transferência ou publicação nesta retomada.
 - VM do clone sem processo QEMU e SSH local recusado. Host Windows com 3.257.292 KiB livres, abaixo dos 4 GiB configurados para a VM. Não iniciada. Próximo HD Externo: retomar o volume existente após recuperar folga de RAM, conferir socket PostgreSQL e testar CPA direta, 3Z → CPA, busca por nome e edição CADASTRAL em cópia descartável. Não repetir o ensaio já confirmado na 3Z sem motivo.
 - Mapa de legado atualizado pelos recibos: seis objetos cobertos, 1.500 Clientes já reativados. EMP03 depende de leitor compatível no HD ou export nativo. Fiscal R3 depende de decisão específica. Baixas #626 dependem do delta renderizado exato e liberação de escrita. Sem novo lote de escrita comprovado nesta verificação.
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem, `cursor/cliente360-cadastro-fail-closed-3cfd`: sem `cadastroAllowed` o botão Cadastro não monta (`data-action=central360-abrir-cadastro-cliente` ausente). Com editar+visualizar → monta. Stage51 via remainder. Browser: Cliente360 view-only → sem Cadastro; com editar → Cadastro. Sem abrir formulário Clientes #640/#643.
 
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 
