@@ -12,6 +12,12 @@ Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e a
 
 Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
 
+## Produtos de Revenda — composição #620/#658 (08/12/2026)
+
+Codex aplicou os recortes `4068f692` e `6f095a4e` sobre `3f407936`. Passaram 59/59 testes locais de grade no Chromium, edição HTTP e contratos de Produto. O CI inicial falhou na prova de igualdade de VisualizadorProdutos. A correção do teste reconhece apenas o delta revisado da grade da #620 e mantém o hash histórico para o restante. Passaram 30/30 testes focados após a correção. A escrita usa os campos existentes do mestre. Estoque inicial segue dependente do inventário nativo com Empresa, local, unidade e corte.
+
+O Antigravity confirmou grade e edição de código de barras na composição autenticada `5ce8b0cf`. Próximo Codex: CI do SHA recomposto e conferência do aceite no pacote correspondente. Antigravity revisa a interface. HD Externo confirma o relatório SCI de estoque e o vínculo de origem Produto–Empresa.
+
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
 O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
