@@ -5,6 +5,19 @@ API e web servem `1936c057`, conforme o [marcador público da HML](https://hml-e
 Para a publicação de API/web, a geração candidata `3e7ce19f` é a do corte de 07/12. O HD Externo confirma na listagem gerenciada o tar de 48.793.600 bytes, SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2` e recibo com `restoreVerified=true`. Revalida identidade, fingerprints e configuração do corte em leitura. Em seguida, o sincronizador deve registrar o ACK oficial dessa geração. Antes da troca, o HD confirma folga residual e retorno de API/web para `1936c057`. O ACK de 02/12 pertence ao seu próprio corte. R2 mantém proteção, pré-imagens e procedimento próprios. [Decisão na PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
 
 Após confirmar API e web em `117b6ac0`, o perfil autorizado valida Cadastros Gerais → Clientes em Grupo CPA, CPA e 3Z. A grade abre só no clique. Busca e página 2 respeitam o contexto ativo. No cenário cadastral autorizado, a edição persiste após novo login e preserva fiscal, cobrança e entrega. Até a troca, esse roteiro permanece pendente de homologação da candidata.
+
+## Composições de revisão — 09/12/2026
+
+A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o pacote. O HD Externo confirma o hash no destino e instala. SHA servido e aceite são registrados após a instalação. [Recibo da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
+
+| Entrega | SHA e evidência | Próximo passo |
+| --- | --- | --- |
+| Fornecedores | `479b6071`, CI aprovado, 27 testes de interface e 23 de backend focados | Nuvem e frontend validam gravação e releitura autenticadas no clone, incluindo conflito e perfil restrito. |
+| Revenda | `dd3d0a47`, CI aprovado, vínculo Produto–Empresa comprovado no PostgreSQL 16 | Nuvem e frontend validam edição e releitura autenticadas. |
+| Preços | `76e83c81`, CI aprovado. Históricos `1724675d0`, CI aprovado e leitura em PostgreSQL 16 com schema sintético | Nuvem fecha o ensaio de cada recorte. HD Externo confirma a procedência e o escopo Empresa da tabela real `001`. |
+| Obras | `73bd29b3`, lint focado e 19 testes passaram. CI sucessor `48280252193` | Frontend conecta o painel ao bloco Obras da Central Cliente 360 e valida o fluxo com login. |
+| Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | HD Externo confirma alias e fingerprint por canal privado para ensaio SSH no clone. O ACK de `3e7ce19f` em HML segue a decisão acima. |
+
 ## HML e inventário externo — retomada de 09/12/2026
 
 - HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e ACK oficial pendente após a [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
