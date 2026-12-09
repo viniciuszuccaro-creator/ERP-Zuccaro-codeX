@@ -16,6 +16,11 @@ export const readBoundaryHunks = {
   ],
   'src/components/lib/UserContext.jsx': [[userAfter, userBefore, 2]],
   'src/components/comercial/CentralCliente360Panel.jsx': [
+    [
+      "          {/* Fail-closed UI: Cadastro só monta com permissão editar (≠ só disabled). */}\n          {cadastroAllowed ? (\n            <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={openCadastro}\n              disabled={Boolean(openingRecord.cliente)}\n              title=\"Editar cadastro do cliente\" data-permission=\"Cadastros.Cliente.editar\" data-action=\"central360-abrir-cadastro-cliente\">\n              <Building2 className=\"mr-2 h-4 w-4\" />{openingRecord.cliente ? ' Abrindo…' : ' Cadastro'}\n            </Button>\n          ) : null}",
+      "          <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={openCadastro}\n            disabled={!cadastroAllowed || Boolean(openingRecord.cliente)}\n            title=\"Editar cadastro do cliente\" data-permission=\"Cadastros.Cliente.editar\" data-action=\"central360-abrir-cadastro-cliente\">\n            <Building2 className=\"mr-2 h-4 w-4\" /> Cadastro\n          </Button>",
+      1,
+    ],
     ['  isHttpApiError,\n  readHttpErrorBodyCode,\n', '', 1],
     ['const status = isHttpApiError(query.error) ? query.error.status : undefined;', 'const status = query.error?.status;', 1],
     ['const code = isHttpApiError(query.error) ? query.error.code || readHttpErrorBodyCode(query.error.body) : undefined;', 'const code = query.error?.code || query.error?.body?.error?.code;', 1],

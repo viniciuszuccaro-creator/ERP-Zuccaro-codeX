@@ -56,6 +56,9 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 - HD Externo: rótulo `Endereço Cadastral` localizado no binário nativo `CADCLI.EXE` do acervo, sem execução. Próxima prova: abrir a cópia isolada, identificar qual campo a tela usa e verificar se a finalidade é distinta de cobrança, fiscal e entrega. [Hash e limites da evidência](docs/HANDOFF_ATUAL.md).
 
 - HD Externo: `ClientesOportunidades` é uma fonte candidata identificada no catálogo EXETPS, não um endereço cadastral comprovado. O ERP já possui os campos estruturados e as finalidades distintas. Próximo: comprovar o significado do campo no SCI ou no export nativo, rodar contagens no leitor isolado e só então preparar prévia. Nenhuma carga nova. [Evidência e contrato](docs/HANDOFF_ATUAL.md).
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem: branch `cursor/cliente360-cadastro-fail-closed-3cfd` (base Casa). Botão `central360-abrir-cadastro-cliente` só monta com `cadastroAllowed` (como Novo orçamento/pedido). Remainder em `readBoundaryRemainder` preserva stage51. 38/38 focadas. Sem server/V24/#640/#643. Paralelo #646–#650. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
