@@ -102,6 +102,10 @@ Movimento, vencimento e baixa usam a data civil obtida somando os dias da origem
 
 O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a partir do relatório e dos eventos conciliados. Uma parcela exibida em mais de uma exportação deve ser vinculada à mesma obrigação quando houver prova de identidade. A carga fica pendente até a conciliação das diferenças e a decisão de escrita aplicável.
 
+### Fechamento do corte SCI antes da prévia
+
+O HD Externo entrega os relatórios de Receber e Pagar em recortes separados, com Empresa, modalidade, corte inclusivo e filtros declarados. A Nuvem confere as parcelas e os eventos uma vez por chave nativa, preservando a referência da baixa original no estorno. Valores em dinheiro são conciliados em centavos. Quando a modalidade usa a regra saldo = principal − baixas + estornos, comparar a soma calculada com o saldo do relatório. Registrar descontos, juros e outros ajustes em linhas próprias, conforme o efeito comprovado na origem. Um ajuste sem classificação fica pendente. Informar a diferença por Empresa e modalidade, inclusive quando o relatório e o destino usam filtros distintos. A publicação no GitHub recebe apenas contagens e situação da conciliação.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
