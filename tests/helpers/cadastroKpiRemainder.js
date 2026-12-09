@@ -4,6 +4,15 @@ const hunks = {
   'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': [{
     before: '<p className="text-xs text-slate-500">ativos</p>',
     after: '<p className="text-xs text-slate-500">no catálogo</p>',
+  }, {
+    before: '  produtosRevenda = 0,\n  produtosProducao = 0',
+    after: '  produtosRevenda,\n  produtosProducao',
+  }, {
+    before: '{produtosRevenda}',
+    after: '{produtosRevenda ?? 0}',
+  }, {
+    before: '{produtosProducao}',
+    after: '{produtosProducao ?? 0}',
   }],
   "src/api/httpApiClient.js": [
     {

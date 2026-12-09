@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { central360SessionKey } from '@/api/httpApiClient';
+import { central360SessionKey, isHttpApiError } from '@/api/httpApiClient';
 import { useQuery } from '@tanstack/react-query';
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 
@@ -43,7 +43,7 @@ export function useCadastroHttpKpi(entity, { enabled, groupId, empresaId }, read
   return {
     data: active && !result.error ? result.data : undefined,
     status: !active ? '—' : result.error
-      ? ([401, 403].includes(result.error.status) ? 'Acesso restrito' : 'Indisponível')
+      ? (isHttpApiError(result.error) && [401, 403].includes(result.error.status) ? 'Acesso restrito' : 'Indisponível')
       : '…',
   };
 }
