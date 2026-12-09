@@ -52,7 +52,14 @@ const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) =
   return raw.includes('.') ? raw.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.$/, '') : raw;
 });
 
+export const tabelaPrecoItemCreateSchema = z.object({
+  produto_id: uuid,
+  unidade_medida_id: uuid,
+  preco: precoSchema,
+}).strict();
+
 export const tabelaPrecoCreateSchema = z.object({
+  itens: z.array(tabelaPrecoItemCreateSchema).max(1000).optional(),
   nome: text(160),
   descricao: nullableText(500),
   vigencia_inicio: dateOnly,
@@ -77,7 +84,16 @@ export const tabelaPrecoCreateSchema = z.object({
   }
 });
 
+export const tabelaPrecoItemUpdateSchema = z.object({
+  preco: precoSchema,
+}).strict();
+
 export const tabelaPrecoUpdateSchema = z.object({
+  itens: z.object({
+    criar: z.array(tabelaPrecoItemCreateSchema).max(1000).default([]),
+    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: uuid })).max(1000).default([]),
+    inativar: z.array(uuid).max(1000).default([]),
+  }).strict().optional(),
   nome: text(160).optional(),
   descricao: nullableText(500),
   vigencia_inicio: dateOnly.optional(),
@@ -98,18 +114,8 @@ export const tabelaPrecoUpdateSchema = z.object({
   }
 });
 
-export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
-  unidade_medida_id: uuid,
-  preco: precoSchema,
-}).strict();
-
-export const tabelaPrecoItemUpdateSchema = z.object({
-  preco: precoSchema,
-}).strict();
-
-export type TabelaPrecoCreate = z.infer<typeof tabelaPrecoCreateSchema>;
-export type TabelaPrecoUpdate = z.infer<typeof tabelaPrecoUpdateSchema>;
+export type TabelaPrecoCreate = Omit<z.infer<typeof tabelaPrecoCreateSchema>, 'itens'>;
+export type TabelaPrecoUpdate = Omit<z.infer<typeof tabelaPrecoUpdateSchema>, 'itens'>;
 export type TabelaPrecoItemCreate = z.infer<typeof tabelaPrecoItemCreateSchema>;
 export type TabelaPrecoItemUpdate = z.infer<typeof tabelaPrecoItemUpdateSchema>;
 
@@ -127,6 +133,8 @@ export type TabelaPrecoEmpresa = {
 };
 
 export type TabelaPrecoItem = {
+  produto_descricao?: string | null;
+  unidade_sigla?: string | null;
   id: string;
   group_id: string;
   tabela_preco_id: string;
@@ -212,6 +220,8 @@ export function publicTabelaPreco(tabela: TabelaPreco, options: { empresaId?: st
 export function publicTabelaPrecoItem(item: TabelaPrecoItem) {
   return {
     id: item.id,
+    produto_descricao: item.produto_descricao,
+    unidade_sigla: item.unidade_sigla,
     tabela_preco_id: item.tabela_preco_id,
     produto_id: item.produto_id,
     unidade_medida_id: item.unidade_medida_id,
