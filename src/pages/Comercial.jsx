@@ -75,10 +75,10 @@ function ComercialContent() {
     enabled: isHttpBackendMode && canSeeComercial && contextoValido && !propostaIntegrada,
     groupId, empresaId: estaNoGrupo ? null : empresaId,
   }, async signal => {
-    const [total, ativos] = await Promise.all([
-      countHttpClientes({}, signal), countHttpClientes({ ativo: true }, signal),
+    const [ativos, inativos] = await Promise.all([
+      countHttpClientes({ ativo: true }, signal), countHttpClientes({ ativo: false }, signal),
     ]);
-    return { total, ativos };
+    return { total: ativos + inativos, ativos };
   });
   const bloqueadoSemEmpresa = !contextoValido;
 
