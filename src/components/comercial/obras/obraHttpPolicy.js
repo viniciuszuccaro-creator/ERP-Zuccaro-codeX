@@ -5,6 +5,7 @@ export const OBRA_USOS = Object.freeze(['FISICO', 'ENTREGA', 'ADMINISTRATIVO', '
 
 function cleanText(value, max) {
   return String(value ?? '')
+    // eslint-disable-next-line no-control-regex -- Normaliza controles ASCII antes de validar o texto.
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
