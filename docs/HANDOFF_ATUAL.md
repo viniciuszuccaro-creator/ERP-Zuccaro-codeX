@@ -1,12 +1,11 @@
-## HML — decisão de proteção para Clientes (09/12/2026)
+## HML e inventário externo — retomada de 09/12/2026
 
-API e web servem `1936c057`, conforme o [marcador público da HML](https://hml-erp.cpaferroeaco.com.br/.well-known/erp-version.json). O pacote `117b6ac0` continua em staging privado. A Nuvem verificou o procedimento oficial de restauração e ACK em clone sintético. O HD Externo já conferiu os bytes do tar real recuperado do Drive.
+**Aceite autenticado de Clientes — pendente (09/12, HD Externo).** Marcador público reconfirmou API/web em `117b6ac0`. O controlador do navegador falhou na inicialização e na repetição após reset do próprio controlador; nenhuma sessão foi aberta nem alterada. Não houve captura autenticada de consultas antes do clique, busca por nome/código, página 2 ou troca 3Z → CPA. Próximo: retomar com navegador funcional e login autorizado, repetir o roteiro em Grupo CPA, CPA e 3Z e registrar por contexto. Sem R2 nem operacional.
 
-**ACK concluído.** O HD Externo revalidou 38/38 fingerprints e a configuração do corte de 07/12 em leitura. O helper instalado emitiu o ACK de `3e7ce19f`, e a releitura confirmou geração, destino privado, 48.793.600 bytes e SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2`. [Recibo do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7548941996).
+**Clientes publicado só na HML (09/12, HD Externo).** API/web servem `117b6ac071daa9d829c66d0fadf849830bcfe20f`, `/ready` 200 e leitura sem sessão recusada 401. Prévia validou manifesto e 2.241 arquivos. Contêineres de retorno `1936c057` preservados. ACK de `3e7ce19f` revalidado; após retirada exclusivamente do par duplicado EXETPS autorizado e conferido no HD, ganho de 1.022.496.768 bytes. Agendador encerrou inativo com sucesso e restaurou `0940a570` (38 tabelas); tar e recibo copiados ao HD e conferidos por SHA-256. Cópias históricas elegíveis à retenção foram preservadas à parte. Folga pós-troca 22.926.348.288 bytes. Próximo: aceite com login em [Cadastros](https://hml-erp.cpaferroeaco.com.br/cadastros), por Grupo CPA, CPA e 3Z, conferindo busca, paginação, Cadastro só após clique e releitura da edição sintética. Navegador automatizado indisponível nesta rodada. Sem R2, migrações, VPS final ou operacional.
 
-**Instalação aguarda recuperação do agendador.** O serviço continua em `failed` por `RECOVERY_SPACE_RESERVE`. A folga medida de 21.953.466.368 bytes fica 809.468.998 bytes abaixo do mínimo gerenciado aferido anteriormente. HD Externo preserva o journal, mede novamente banco e espaço, recupera o serviço conforme o runbook e confirma estado inativo após execução bem-sucedida. Antes de instalar, confirma folga para coexistência dos runtimes, proteção e retorno para `1936c057`. R2 mantém procedimento próprio. [Decisão na PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525311211).
-
-Após confirmar API e web em `117b6ac0`, o perfil autorizado valida Cadastros Gerais → Clientes em Grupo CPA, CPA e 3Z. A grade abre só no clique. Busca e página 2 respeitam o contexto ativo. No cenário cadastral autorizado, a edição persiste após novo login e preserva fiscal, cobrança e entrega. Até a troca, esse roteiro permanece pendente de homologação da candidata.
+- HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e sem resposta à [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
+- Legado: índice privado do HD registra 14/14 arquivos e 18.895.077.376 bytes iguais por tamanho e SHA-256 entre os metadados do Drive e o manifesto do HD. Prova de equivalência, não de restauração, empresa jurídica ou corte contábil. Sem reenvio. Próximo HD Externo: obter relatório nativo do SCI em leitor isolado e preservar EMP03.
 
 ## Composições de revisão — 09/12/2026
 
@@ -17,13 +16,8 @@ A Nuvem verifica CI do SHA, ensaio em clone e manifesto antes de entregar o paco
 | Fornecedores | `479b6071`, CI aprovado, 27 testes de interface e 23 de backend focados | Nuvem e frontend validam gravação e releitura autenticadas no clone, incluindo conflito e perfil restrito. |
 | Revenda | `dd3d0a47`, CI aprovado, vínculo Produto–Empresa comprovado no PostgreSQL 16 | Nuvem e frontend validam edição e releitura autenticadas. |
 | Preços | `76e83c81`, CI aprovado. Históricos `1724675d0`, CI aprovado e leitura em PostgreSQL 16 com schema sintético | Nuvem fecha o ensaio de cada recorte. HD Externo confirma a procedência e o escopo Empresa da tabela real `001`. |
-| Obras | `73bd29b3`, lint focado e 19 testes passaram. CI sucessor `48280252193` | Frontend conecta o painel ao bloco Obras da Central Cliente 360 e valida o fluxo com login. |
-| Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | SSH real no clone e ACK direcionado da #670 verificados. O ACK de `3e7ce19f` foi emitido pelo helper instalado. A recuperação do agendador segue a decisão acima. |
-
-## HML e inventário externo — retomada de 09/12/2026
-
-- HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e ACK oficial pendente após a [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
-- Legado: índice privado do HD registra 14/14 arquivos e 18.895.077.376 bytes iguais por tamanho e SHA-256 entre os metadados do Drive e o manifesto do HD. Prova de equivalência, não de restauração, empresa jurídica ou corte contábil. Sem reenvio. Próximo HD Externo: obter relatório nativo do SCI em leitor isolado e preservar EMP03.
+| Obras | #669 `890d63d4`, CI aprovado e painel ligado à Central do Cliente 360. Ensaio autenticado comprovou abertura sob demanda, troca de Empresa e releitura. | Frontend comprova vínculo e desvínculo de Empresa pela tela no clone. |
+| Backup Windows | #664 `36459252`, ACL NTFS e simulação passaram | SSH real no clone e ACK direcionado da #670 verificados. O ACK de `3e7ce19f` foi emitido pelo helper instalado. O agendador voltou a encerrar inativo com sucesso. |
 
 ## Fornecedores — edição do mestre existente (08/12/2026)
 
