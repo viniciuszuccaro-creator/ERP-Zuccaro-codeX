@@ -54,6 +54,7 @@ import { ProdutoService } from './services/produtoService.js';
 import { TenantCrudService } from './services/tenantCrudService.js';
 import { OrganizacionalService } from './services/organizacionalService.js';
 import type { A1VaultService } from './services/a1VaultService.js';
+import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';
 import { createApiRouter } from './api/router.js';
 import { InMemoryTabelaPrecoRepository } from './repositories/inMemoryTabelaPrecoRepository.js';
 import { PostgresTabelaPrecoRepository } from './repositories/postgresTabelaPrecoRepository.js';
@@ -99,6 +100,7 @@ export type CreateAppOptions = {
   /** Explicit opt-in after verified Auth; never enables tenant context from dev headers. */
   tenantContextEnabled?: boolean;
   pedidoFinanceiroEnabled?: boolean;
+  precosHistoricosEnabled?: boolean;
   supplierSettlementHistoryEnabled?: boolean;
   storagePort?: StoragePort;
   malwareScanPort?: MalwareScanPort;
@@ -294,6 +296,9 @@ export function createApp(options: CreateAppOptions) {
         db.withTenantContext!({ groupId: req.groupId || '', empresaId: req.empresaId }, next, () => alive);
       } catch (error) { next(error); }
     });
+  }
+  if (!useMemory && config.authMode === 'supabase_user' && options.precosHistoricosEnabled === true) {
+    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
   }
   app.use(createApiRouter({
     a1VaultService: options.a1VaultService,
