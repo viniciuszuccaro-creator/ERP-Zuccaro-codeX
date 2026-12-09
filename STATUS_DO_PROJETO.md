@@ -1,5 +1,7 @@
 ## HML — execução e próxima ação (08/12/2026)
 
+- Réplica criptografada do backup `3e7ce19f` baixada do Drive e conferida por SHA-256 antes e depois da descriptografia. HD preservado. Próximo: Nuvem validar proteção oficial; HD Externo revalidar retorno antes de publicar Clientes. [Recibo](docs/HANDOFF_ATUAL.md).
+
 - A segunda limpeza autorizada liberou 479.039.488 bytes. Folga medida de 22.086.840.320 bytes; faltam 676.095.046 para a restauração gerenciada. Clientes ainda aguarda proteção oficial e retorno; R2 não executado. [Recibo](docs/HANDOFF_ATUAL.md).
 
 - HD Externo liberou 332.914.688 bytes e conferiu o staging privado de `117b6ac0`. A API segue em `1936c057`, sem troca de versão. A medição de 21.607.890.944 bytes livres cobre a reserva simples, mas falta proteção oficial: backup `3e7ce19f` restaurado e conferido no HD, sem ACK externo oficial, com rotina agendada em falha. Próximo: validar a proteção externa com a Nuvem e revalidar retorno. R2 separado, 0 gravados. [Recibo](docs/HANDOFF_ATUAL.md).
@@ -2566,4 +2568,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - A consulta ao catalogo SQL da copia isolada EMP05, em modo somente leitura, encontrou zero linhas em `CentroCustosPedidos` e `NotaFiscalSaidasRateioCentroCusto`. Leitor desligado e estado `exited` conferido. Resultado restrito a esse snapshot; nao comprova o uso de CC011. Sem escrita na HML ou no operacional.
 
 - Consulta dirigida pelo Grupo e Empresa dos Centros CC011/CC001: 2 e 4 titulos visiveis, respectivamente; zero vinculo preenchido com Pedido, Centro de Custo ou Plano de Contas. Campos existem em ContaReceber, mas esse recorte nao comprova uso comercial nem substitui o rateio nativo. Recibo privado `8b03688fd1e7720266942db101b0e1ded3ef9ded4b7cb5b02a5e89be36e65347`. Sem carga ou alteracao.
+
+## HML e legado — retomada de 09/12/2026
+
+- API/web `1936c057`; pacote `117b6ac0` íntegro em staging. Sem proteção oficial validada, deploy ou R2. Legado: 14 cópias do Drive conciliadas por hash e tamanho com o manifesto do HD. [Recibo e próximas ações](docs/HANDOFF_ATUAL.md).
 
