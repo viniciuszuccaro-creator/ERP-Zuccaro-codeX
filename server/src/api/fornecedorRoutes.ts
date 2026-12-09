@@ -40,6 +40,9 @@ export function mountFornecedorRoutes(router: Router, service: FornecedorService
     if (!filters.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier filters');
     res.json({ data: await s.list(context(req), filters.data) });
   }));
+  router.get('/api/v1/fornecedores/resumo', requireTenantScope, run(async (s, req, res) => {
+    res.json({ data: await s.count(context(req)) });
+  }));
   router.get('/api/v1/fornecedores/:id', requireTenantScope, run(async (s, req, res) => {
     const id = idSchema.safeParse(req.params.id);
     if (!id.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier identity');

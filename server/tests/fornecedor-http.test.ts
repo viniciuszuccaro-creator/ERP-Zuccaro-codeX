@@ -64,6 +64,12 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('/importar', 'POST', payload, {}, dev)).status, 401);
       assert.equal(await count(), 0);
     });
+    await t.test('summary confirms zero without disclosing an unauthorized group', async () => {
+      const empty = await request('/resumo');
+      assert.equal(empty.status, 200);
+      assert.deepEqual((await empty.json()).data, { total: 0, ativos: 0 });
+      assert.equal((await request('/resumo', 'GET', undefined, { 'x-group-id': ID.groupB })).status, 403);
+    });
     await t.test('create and replay perform one insert with canonical audit, exact read and no-store', async () => {
       const concurrent = await Promise.all([request('/importar', 'POST', payload), request('/importar', 'POST', payload)]);
       assert.deepEqual(concurrent.map(r => r.status).sort(), [200, 201]);
@@ -76,6 +82,9 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       const reopened = await request('/' + data.registro.id);
       assert.equal(reopened.status, 200); assert.equal((await reopened.json()).data.razao_social, payload.razao_social);
       assert.equal(await count(), 1);
+      const summary = await request('/resumo');
+      assert.equal(summary.status, 200);
+      assert.deepEqual((await summary.json()).data, { total: 1, ativos: 1 });
       assert.equal((await f.admin.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_logs WHERE entity='Fornecedor'")).rows[0].n, 3);
     });
     await t.test('read-only mode serves list and detail and denies writes even with import permissions', async () => {

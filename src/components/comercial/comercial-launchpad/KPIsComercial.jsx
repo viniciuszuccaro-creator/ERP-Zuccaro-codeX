@@ -12,7 +12,7 @@ export default function KPIsComercial({ totalClientes, clientesAtivos, totalPedi
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-2xl font-bold text-blue-600">{totalClientes ?? "—"}</div>
-          <p className="text-xs text-slate-500">{clientesAtivos == null ? "Total indisponível" : `${clientesAtivos} ativos`}</p>
+          <p className="text-xs text-slate-500">{typeof clientesAtivos !== "number" ? "Clientes ativos" : `${clientesAtivos} ativos`}</p>
         </CardContent>
       </Card>
 
