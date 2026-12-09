@@ -14,10 +14,37 @@ const hashes={
   'src/components/cadastros/VisualizadorProdutos.jsx':'f66a24a75f1c50d47b0b8331350dc82f91cd4e2235de676cc5d7aedd9d3cbf57',
   'src/components/producao/SeletorProdutosProducao.jsx':'2f5a5f946d7673a535f7ac347ffcf327de07c5e533442c26add3fbe66862ce59',
 };
+const reviewedProductCatalogColumns = [
+  ['codigo', 'Código'], ['descricao', 'Descrição'], ['unidade_medida', 'Unidade'],
+  ['tipo_item', 'Tipo'], ['grupo_legado', 'Classificação'], ['grupo_produto_nome', 'Grupo'],
+  ['setor_atividade_nome', 'Setor'], ['marca_nome', 'Marca'], ['status', 'Status'],
+  ['estoque_atual', 'Estoque'], ['preco_venda', 'Preço Venda'],
+].map(([field, label]) => `  { field: '${field}', label: '${label}', sortable: false },`).join('\n');
+
+function withoutReviewedProductCatalog(source) {
+  const changes = [
+    ["import { isHttpProdutoEnabled } from '@/api/base44Client';\n", ''],
+    [`const catalogColumns = [\n${reviewedProductCatalogColumns}\n];\n\n`, ''],
+    ['    ...(isHttpProdutoEnabled ? { columns: catalogColumns } : {}),\n', ''],
+    [`      {isHttpProdutoEnabled && (
+        <p className="px-4 py-2 border-b bg-white text-sm text-slate-600" data-produto-indisponibilidade="operacional">
+          Campos sem informação no catálogo aparecem como “—”.
+        </p>
+      )}`, `      <div className="p-4 border-b bg-white flex items-center gap-4 shrink-0">
+      </div>`],
+  ];
+  for (const [reviewed, previous] of changes) {
+    assert.equal(source.split(reviewed).length, 2, 'only the reviewed #620 catalog hunk may differ');
+    source = source.replace(reviewed, () => previous);
+  }
+  return source;
+}
+
 for(const [file,hash] of Object.entries(hashes))test(`${file}: full emitted runtime unchanged by command annotations`,()=>{
   let source=iaResponseValidationRemainder(file,fs.readFileSync(file,'utf8'));
   // Git uses LF; the untagged prompt template has CRLF in this Windows checkout.
   if(file.endsWith('/FormularioOrdemProducao.jsx'))source=source.replaceAll('\r\n','\n');
+  if (file.endsWith('/VisualizadorProdutos.jsx')) source = withoutReviewedProductCatalog(source.replaceAll('\r\n', '\n'));
   const emitted=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,
     module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
