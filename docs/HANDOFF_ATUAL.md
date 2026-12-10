@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Prontidão e interface — 10/12.** Conferência remota: integração em `f59946e3`, #676 em rascunho e sem conflito. O plano exige testar a rota completa autenticada de Cadastros em Grupo CPA, CPA e 3Z. O recibo da #601 continua sem captura do contexto dos cartões. No paralelo V22.1, confirmei que o shell da HML atual preserva o fundo azul-claro e o realce azul do menu de `1936c057`; a próxima comparação visual é por tela interna, no mesmo perfil e largura.
+
 **CI do SHA com marcadores aprovado — 10/12.** Run 48554068261 concluiu em `85cc927a7` com frontend, backend, runtime e Expedição aprovados. O job de pacote HML foi pulado porque o SHA está em branch de revisão. O tar local já foi conferido e fica para revisão. Próximo: retorno autenticado do HD sobre contexto de 3Z e schema de Fornecedores, então publicação na integração com os três trailers preservados e conferência do artefato oficial.
 
 **Histórico de Fornecedores — 10/12.** Teste HTTP de `85cc927a7` passou com fixture sintético autenticado: leitura exige permissão explícita e exclui registros arquivados antes de paginar. A prova cobre leitura do contrato, enquanto a aplicação das 10.104 baixas continua na fila da #626 com manifesto, proteção e recibo próprios.
