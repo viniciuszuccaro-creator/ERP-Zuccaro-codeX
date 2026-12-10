@@ -1,4 +1,8 @@
-## HML e inventário externo — retomada de 09/12/2026
+## HML e inventário externo — retomada de 10/12/2026
+
+**Troca concluída para 3Z na HML — 10/12 (HD Externo).** Em `f59946e3`, o GET de sessão correlacionado retornou 200, com perfil de Grupo CPA sem Empresa fixa e CPA/3Z na lista. Seletor e página confirmaram 3Z. Nos três cartões, a mensagem de seleção indica ausência dos dois IDs efetivos naquele render. A captura confirma a divergência depois de uma resposta bem-sucedida. A permissão Cadastros/ver e o ponto onde o contexto se perde ainda não foram medidos. A troca recusada permanece um cenário separado. [Recibo #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7588398525)
+
+**Próxima ação de Cadastros.** HD Externo confirma, em leitura, Cadastros/ver e os estados de presença de Grupo/Empresa no consumidor dos cartões após estabilizar a troca para 3Z. Nuvem confronta a prova com a #676: a candidata usa a validação canônica do contexto nos cartões e descarta Empresa anterior quando recusada, mas o ensaio sintético ainda não comprova a transição do perfil real. `85cc927a7` permanece revisão com CI verde. HML segue em `f59946e3`, sem troca de pacote nesta rodada.
 
 **Fornecedores no runtime HML — 10/12 (HD Externo).** Em `f59946e3`, marcador de leitura com SHA correto, tabela fornecedores no schema configurado e SELECT efetivo foram confirmados em transação somente leitura. A prova afasta tabela ausente para a configuração testada. Visibilidade por sessão/RLS e contexto dos cartões ainda dependem da captura correlacionada de GET de sessão. [Recibo da #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7588330033)
 
