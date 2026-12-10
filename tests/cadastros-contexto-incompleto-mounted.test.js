@@ -46,6 +46,7 @@ test(`Cadastros no Chrome: contexto Empresa incompleto bloqueia Cliente` , { tim
       const entities=['Cliente','Fornecedor','Produto','Banco','Veiculo','Empresa','ApiExterna'];
       const button = name => root.querySelector('button[data-action="Cadastros.'+name+'.abrir"]');
       await wait(()=>entities.every(name=>button(name)) && button('GrupoEmpresarial'),'all category tiles');
+      assert(root.textContent.includes('Selecione um grupo ou empresa para aplicar o filtro multiempresa nos cadastros.'), 'aviso de contexto incompleto ausente');
       for (const name of entities) assert(button(name).disabled,name+' deve estar bloqueado');
       assert(!button('GrupoEmpresarial').disabled,'excecao Grupo Empresarial');
       assert(!window.probe.counts&&!window.probe.lists,'nao consultar listas antes do clique');
