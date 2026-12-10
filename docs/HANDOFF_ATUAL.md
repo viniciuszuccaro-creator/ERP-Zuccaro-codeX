@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Prévia de baixas históricas de Fornecedores — 10/12.** No SHA `85cc927a7`, 7 testes do ensaio passaram: preflight sem escrita, vínculo do Fornecedor, retomada pela identidade de origem, proibição de saldo a pagar e recusa de manifesto ou destino divergente. #626 continua em `7b7e850c`, #642 em `3f76444f`. Para as 10.104 baixas, falta recuperar o delta privado `20f7f96f` com SHA-256 integral ou preparar sucessor com ensaio próprio. Proteção e decisão de escrita seguem no recibo do lote.
+
 **Releitura integral do tar de revisão — 10/12.** A cópia local de `85cc927a` manteve o SHA-256 registrado. Foram conferidos do tar os 2.241 caminhos, tamanhos e hashes, sem extras além do manifesto. Artefato reservado para revisão, enquanto a #601 aguarda a captura autenticada de 3Z.
 
 **Comparação dos manifestos — 10/12.** Tar oficial de retorno `f59946e3` e revisão `85cc927a7` têm 2.241 arquivos cada. O conteúdo da revisão soma 18.184.709 bytes, 4.331 a mais. Foram substituídos 209 caminhos de assets web. Oito caminhos comuns mudaram de hash (seis API, dois web). Sem alteração em migrations, schema candidato ou lockfiles na comparação de fontes. Na troca, publicar diretórios íntegros conforme o manifesto. A diferença de tamanho não mede a folga operacional.
