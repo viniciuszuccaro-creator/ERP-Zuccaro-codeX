@@ -563,6 +563,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
 
       const payload = buildPayload(data);
       if (isHttpBackendMode) {
+        if (clienteBoundId && data.status !== cliente?.status) {
+          if (data.status === 'Inativo') payload.ativo = false;
+          if (data.status === 'Ativo' && cliente?.ativo === false) payload.ativo = true;
+        }
         const documentField = data.tipo === 'Pessoa Física' ? 'cpf' : data.tipo === 'Pessoa Jurídica' ? 'cnpj' : null;
         // The visible edited field owns the document; the hydrated alias may be stale.
         if (documentField && typeof data[documentField] === 'string') {
