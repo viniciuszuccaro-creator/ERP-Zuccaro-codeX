@@ -36,6 +36,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         const company=window.company||'Grupo';
         const search=payload.search;
         if(search==='falha')throw Error('HTTP_FAILED');
+        if(search==='PAGINACAO') return {data:[{id:'many',codigo:'001',nome:company+'-page-'+payload.skip+search}],meta:{total:25,hasMore:payload.skip===0}};
         return {data: search==='zero' ? [] : [{id:'c',codigo:'001',nome:company+'-page-'+payload.skip+(search||'')}],
           meta:{total:search==='zero'?0:search?1:21,hasMore:payload.skip===0&&!search}};
       }`,
@@ -74,6 +75,14 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await wait(()=>root.textContent.includes('CPA-page-0'));
       if (${cliente}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
+        const pendingSearch=root.querySelector('input[placeholder*="Buscar"]');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(pendingSearch,'PAGINACAO');
+        pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
+        clickNextDuringSearch();
+        await wait(()=>root.textContent.includes('CPA-page-20PAGINACAO'));
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(pendingSearch,'');
+        pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
+        await wait(()=>root.textContent.includes('CPA-page-0')&&!next().disabled);
         next().click();
         await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
         await new Promise(resolve=>setTimeout(resolve,450));
