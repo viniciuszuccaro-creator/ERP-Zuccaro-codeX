@@ -14,7 +14,7 @@
   - `src/components/cadastros/GerenciarEnderecosClienteForm.jsx` (CRUD de locais em rascunho + commit via API)
   - `src/components/cadastros/ClienteLocaisRevisao.jsx` (revisão de locais recuperados/incompletos)
 - **Adapter / Contrato HTTP:** `src/api/clienteHttpPayload.js` ↔ `server/src/repositories/clienteTypes.ts`, `server/src/repositories/clienteLocalTypes.ts`, `server/src/services/clienteService.ts`, `server/src/services/clienteLocalService.ts`, `server/src/services/clienteLocalBatch.ts`
-- **Status HTTP:** **ATIVO** (`GET/POST/PATCH /api/v1/clientes`, `GET/POST/PATCH /api/v1/clientes/:id/locais`, `POST /api/v1/clientes/:id/locais/sync`, `PUT /api/v1/clientes/:id/contatos`). Candidata `117b6ac0` comprovada 6/6 no clone sintético (`61a6017e`), aguardando publicação em HML pelo HD Externo.
+- **Status HTTP:** **ATIVO** (`GET/POST/PATCH /api/v1/clientes`, `GET/POST/PATCH /api/v1/clientes/:id/locais`, `POST /api/v1/clientes/:id/locais/sync`, `PUT /api/v1/clientes/:id/contatos`). Candidata `117b6ac0` comprovada 6/6 no clone sintético (`61a6017e`) e publicada anteriormente. HML agora serve `f59946e3`; aceite autenticado da grade e do formulário em Grupo CPA, CPA e 3Z ainda pendente.
 
 | Campo de origem (legado) | Campo editável no ERP (tela / BFF) | Perfil autorizado (RBAC) | Validação após salvar | Status / Contrato |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@
 
 - **Telas / Componentes oficiais:** `src/components/cadastros/CadastroFornecedorCompleto.jsx` + seções (`FornecedorDadosGeraisSection`, `FornecedorContatoEnderecoSection`, `FornecedorBancarioSection`, `PainelDinamicoFornecedor.jsx`).
 - **Adapter / Contrato HTTP:** `src/api/httpApiClient.js` (`fornecedores.list` e `fornecedores.get`, linhas 1138–1145) ↔ `server/src/api/fornecedorRoutes.ts`, `server/src/repositories/fornecedorTypes.ts`, `server/src/services/fornecedorService.ts`.
-- **Status HTTP:** **SOMENTE LEITURA + IMPORTAÇÃO/REVERSÃO** (`FORNECEDOR_HTTP_READ_ONLY=true` na candidata `117b6ac0`; `fornecedorRoutes.ts:20` proíbe explicitamente usar o contrato reduzido de importação como salvamento geral da UI).
+- **Status HTTP:** **SOMENTE LEITURA + IMPORTAÇÃO/REVERSÃO** (marcador de leitura conferido no runtime HML `f59946e3`; `fornecedorRoutes.ts:20` proíbe explicitamente usar o contrato reduzido de importação como salvamento geral da UI).
 
 | Campo de origem (legado) | Campo editável no ERP (tela / BFF) | Perfil autorizado (RBAC) | Validação após salvar | Status / Contrato |
 | --- | --- | --- | --- | --- |

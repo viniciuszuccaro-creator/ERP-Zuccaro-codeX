@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Fornecedores no runtime HML — 10/12 (HD Externo).** Em `f59946e3`, marcador de leitura com SHA correto, tabela fornecedores no schema configurado e SELECT efetivo foram confirmados em transação somente leitura. A prova afasta tabela ausente para a configuração testada. Visibilidade por sessão/RLS e contexto dos cartões ainda dependem da captura correlacionada de GET de sessão. [Recibo da #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7588330033)
+
 **Perfil limitado a uma Empresa — 10/12.** No clone autenticado do pacote `85cc927a7`, o perfil sintético restrito à DEV A viu apenas essa opção no seletor, sem Grupo ou DEV A2. A configuração sintética foi revertida ao final. A prova cobre a lista visível pelo seletor. O aceite dos perfis reais em HML permanece pendente.
 
 **Rota completa de Cadastros no pacote — 10/12.** No clone autenticado de `85cc927a7`, não houve GET de Clientes, Produtos ou Fornecedores na entrada ou expansão anterior ao clique. O clique em Cliente iniciou cinco GETs 200 (contagens e grade). Ao digitar busca e clicar página 2 antes do debounce, houve um único GET filtrado offset 20 e a grade exibiu quatro dos 24 resultados na página 2. O fixture mantém a inativação sintética do ensaio anterior. Falta o percurso em HML real.
