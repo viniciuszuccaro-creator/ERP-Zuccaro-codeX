@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Validação do bootstrap e pacote — 10/12.** Em `85cc927a7`, passaram 22 testes locais de manifesto, fonte publicada, dependências e bootstrap. Incluem recusa de marcador de Fornecedores incompatível com o SHA e validação do manifesto. O CI remoto do SHA e o aceite autenticado de 3Z seguem pendentes.
+
 **CI da #676 e tar de revisão — 10/12.** Run 48553393170 aprovado no SHA `0ddfa377e`. O job de pacote HML foi pulado. Tar local de revisão em `85cc927a7` conferido após criação, 2.241 entradas no manifesto, Fornecedores leitura e Preços HTTP ativos. SHA-256 do tar `8344c47291ed405b6e81088b357affd7d4b6bfae9948621ba0a06442de549c9f`. O CI de `85cc927a7` segue pendente no run 48554068261. Aguardam-se o recibo autenticado em 3Z e o pacote do workflow da integração.
 
 **Ensaio de pacote em branch de revisão — 10/12.** O empacotador gerou API/web de `85cc927a7`, com manifesto conferido de 2.241 arquivos e checksum do índice `8e065a46d57a5fbe2f40838933a6f710536949c527fc365dfa94b4652a1f9fa6`. Manifesto confirmou Fornecedores leitura e Preços HTTP, com marcador API/web no SHA. É ensaio local. A entrega oficial depende do workflow na integração. CI de `85cc927a7` na fila (48554068261), CI da #676 ainda em execução e HML permanece comprovada em `f59946e3`.
