@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Retorno reconferido na Nuvem — 10/12.** Localizei a cópia de `f59946e3` já baixada antes do 403. SHA-256 coincide com o recibo de 09/12; os 2.241 arquivos conferem por nome, tamanho e hash. Marcadores API/web e manifesto confirmam o SHA, Fornecedores em leitura e Preços HTTP. Falta o HD Externo reconferir a cópia e o par local no destino.
+
 **Canal de retorno da HML — 10/12.** O GitHub lista o artefato 16286287366, mas os downloads pela CLI e API retornaram Forbidden no executor Nuvem. Reaproveitar o tar já encaminhado ao HD em 09/12 para `f59946e3`, SHA-256 `cb3ec9ea32b369561bb5f23f8336a026d3432a89e410526ac3d37e4d5675bead`, com conferência de 2.241 arquivos no recibo anterior. HD Externo revalida o hash e o par local antes de qualquer troca. O conteúdo não foi baixado nesta rodada.
 
 **Referência de retorno de API/web — 10/12.** O artefato oficial do SHA servido `f59946e3` está disponível no run 48307016284, artefato 16286287366, digest GitHub `sha256:a3b18e0fe973f6ebc274c535e9b4c76e98ad5692f0a3542588330ada32fa374e`. Esse digest é do artefato GitHub. Para uma troca, HD Externo reconfirma tar, manifesto e o par local de retorno f59946e3, incluindo configuração, saúde e login. O recibo de 1936c057 é histórico. Nenhuma retomada de banco nesta verificação.
