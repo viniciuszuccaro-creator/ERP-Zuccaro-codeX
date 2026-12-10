@@ -30,6 +30,11 @@ export function useContextoGrupoEmpresa() {
   const resolveSessionUser = async () => {
     if (isHttpBackendMode) {
       const session = await refreshErpHttpSessionFromServer({});
+      console.info('[cadastros-trace] sessao', {
+        resolvida: Boolean(session),
+        grupo: Boolean(session?.groupId),
+        empresa: Boolean(session?.empresaId),
+      });
       if (!session?.token) return null;
       try {
         await ensureHttpTenantLocalMirror({
@@ -91,6 +96,11 @@ export function useContextoGrupoEmpresa() {
     try {
       const currentUser = await resolveSessionUser();
       if (!isCurrent()) return;
+      if (isHttpBackendMode) console.info('[cadastros-trace] usuario', {
+        resolvido: Boolean(currentUser),
+        grupo: Boolean(currentUser?.grupo_atual_id),
+        empresa: Boolean(currentUser?.empresa_atual_id),
+      });
       if (!currentUser) {
         setUser(null);
         setGrupoAtual(null);
@@ -129,6 +139,11 @@ export function useContextoGrupoEmpresa() {
             : await base44.entities.Empresa.filter({ id: empresaId });
           if (!isCurrent()) return;
           const empresa = empresas[0];
+          if (isHttpBackendMode) console.info('[cadastros-trace] selecao', {
+            encontrada: Boolean(empresa),
+            pertenceAoGrupo: Boolean(empresa && empresaPertenceAoGrupo(empresa, groupId)),
+            autorizada: Boolean(empresa && userTemAcessoEmpresa(currentUser, empresa)),
+          });
           if (empresa && empresaPertenceAoGrupo(empresa, groupId) && userTemAcessoEmpresa(currentUser, empresa)) {
             setEmpresaAtual(empresa);
             try { localStorage.setItem('empresa_atual_id', empresa.id); } catch { /* Estado em memoria permanece valido. */ }

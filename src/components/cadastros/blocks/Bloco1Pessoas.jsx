@@ -35,13 +35,18 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId || empresaId);
-
   // ContatoB2B/Segmento/Região → Cadastros.pessoas (aliases no hook); Cliente/etc. idem.
   const canViewEntity = (entidade) => (
     hasPermission('Cadastros', entidade, 'visualizar')
     || hasPermission('Cadastros', 'pessoas', 'visualizar')
     || hasPermission('Cadastros', null, 'visualizar')
   );
+
+  console.info('[cadastros-trace] cartao cliente', {
+    grupo: Boolean(groupId),
+    empresa: Boolean(empresaId),
+    permissao: Boolean(canViewEntity('Cliente')),
+  });
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
