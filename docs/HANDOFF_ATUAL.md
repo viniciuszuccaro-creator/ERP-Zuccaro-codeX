@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Revenda e vínculo Produto–Empresa — 10/12.** Em `85cc927a7`, cinco testes passaram sem skips, incluindo PostgreSQL 16 descartável e o fluxo Produto do Grupo → vínculo Empresa → Orçamento → Pedido. O piloto de importação também confirmou repetição, edição, releitura, reversão e autorização. Para o lote real, ainda faltam os vínculos comprovados, IDs oficiais, unidade e classe na origem.
+
 **Matriz V22.1 atualizada para a HML servida — 10/12.** A revisão publicada continua `5f8083af`. A coluna de HML da comparação permanece aplicável ao inventário estático de `f59946e3`: diff sem mudanças em `src/pages.config.js`, Layout, CSS base ou arquivos de sidebar. Entre as páginas, mudaram Comercial, Dashboard, Dashboard Corporativo e Expedição. Documentação segue ausente do registro de páginas. A comparação não atesta visibilidade autenticada nem contagens e permissões atuais. Próximo: HD Externo verifica os atalhos e as permissões no roteiro existente.
 
 **Preços no SHA de revisão — 10/12.** Em `85cc927a7`, passou o cenário R07B em PostgreSQL 16 descartável com migrações e dados sintéticos. O vínculo de Produto permanece estável até a conclusão da mutação de item. A primeira tentativa em banco vazio precisou da preparação padrão do CI. Essa evidência não identifica a tabela 001 real.
