@@ -55,7 +55,11 @@ async function callJson(path, { method = 'GET', body = undefined, signal = undef
   return json;
 }
 
-/** Página oficial de tabelas de preço ativas no contexto da sessão. */
+/**
+ * Página oficial de tabelas de preço ativas no contexto da sessão.
+ * @param {{ limit?: number, offset?: number, search?: string, orderBy?: string, orderDir?: string, signal?: AbortSignal }} [page]
+ * @param {{ getScope?: () => any, baseUrl?: string, fetchImpl?: typeof fetch }} [options]
+ */
 export async function listTabelaPrecoHttp({ limit = 50, offset = 0, search, orderBy, orderDir, signal } = {}, options = {}) {
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (search) query.set('search', search);
