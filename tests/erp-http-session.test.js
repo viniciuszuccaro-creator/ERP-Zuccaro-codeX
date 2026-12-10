@@ -1237,3 +1237,27 @@ test('refresh: fallback para outro grupo não transporta empresa antiga', async 
     else Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: origLocal });
   }
 });
+
+test('hook descarta empresa anterior quando a empresa selecionada nao passa na validacao', async () => {
+  let active = { token: 'synthetic', groupId: GROUP, actorId: ACTOR, empresaId: EMPRESA_A,
+    scopeType: 'empresa', empresas: [{ id: EMPRESA_A, group_id: GROUP, status: 'Ativa' }] };
+  let listener; const effects = []; const states = []; let cursor = 0;
+  const hooks = await loadRealHook('../src/components/lib/useContextoGrupoEmpresa.jsx', {
+    react: { useState: initial => { const i = cursor++; states[i] = typeof initial === 'function' ? initial() : initial;
+      return [states[i], value => { states[i] = typeof value === 'function' ? value(states[i]) : value; }]; },
+      useRef: value => ({ current: value }), useEffect: effect => effects.push(effect) },
+    '@/api/base44Client': { isHttpBackendMode: true, isLocalOnlyMode: false, isApiKeyMode: false },
+    '@tanstack/react-query': { useQuery: () => ({ data: [] }), useQueryClient: () => ({ invalidateQueries() {} }), useMutation: options => options },
+    './contextoMultiempresaPolicy': { userTemAcessoGrupo: () => true, userTemAcessoEmpresa: (_, e) => e.id === EMPRESA_A,
+      empresaPertenceAoGrupo: e => e.group_id === GROUP },
+    '@/api/erpHttpSession': { HTTP_CONTEXT_CHANGED: 'change', refreshErpHttpSessionFromServer: async () => active,
+      ensureHttpTenantLocalMirror: async () => {}, readErpHttpSession: () => active,
+      buildHttpSessionUser: session => ({ id: ACTOR, contexto_atual: 'empresa', grupo_atual_id: GROUP, empresa_atual_id: session.empresaId }) },
+  }, { window: { addEventListener: (_, fn) => { listener = fn; }, removeEventListener() {} } });
+  hooks.useContextoGrupoEmpresa(); effects[0]();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(states[4]?.id, EMPRESA_A);
+  active = { ...active, empresaId: EMPRESA_B, empresas: [{ id: EMPRESA_B, group_id: GROUP, status: 'Ativa' }] };
+  listener(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(states[4], null, 'empresa anterior nao deve sobreviver a validacao recusada');
+});

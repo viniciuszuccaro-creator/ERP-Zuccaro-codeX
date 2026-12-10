@@ -136,8 +136,12 @@ export function useContextoGrupoEmpresa() {
               setUser((prev) => prev ? { ...prev, empresa_atual_id: empresa.id, contexto_atual: 'empresa' } : prev);
             }
           } else {
+            // Uma Empresa antes autorizada não pode sobreviver à recusa do novo contexto.
+            setEmpresaAtual(null);
             try { localStorage.removeItem('empresa_atual_id'); } catch { /* Estado em memoria permanece valido. */ }
           }
+        } else {
+          setEmpresaAtual(null);
         }
       }
     } catch (error) {
