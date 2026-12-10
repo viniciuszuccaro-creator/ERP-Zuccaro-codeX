@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Obras e locais de Cliente — 10/12.** Em `85cc927a7`, passaram seis testes do adaptador HTTP e dos contratos da tela. A criação exige local persistido, principal único e vínculo válido. A edição envia só campos alterados e a tela relê pelo ID. A carga real continua à espera da semântica da Sequência, vínculo de Empresa e finalidade na origem, conforme o mapa canônico.
+
 **Prontidão e interface — 10/12.** Conferência remota: integração em `f59946e3`, #676 em rascunho e sem conflito. O plano exige testar a rota completa autenticada de Cadastros em Grupo CPA, CPA e 3Z. O recibo da #601 continua sem captura do contexto dos cartões. No paralelo V22.1, confirmei que o shell da HML atual preserva o fundo azul-claro e o realce azul do menu de `1936c057`; a próxima comparação visual é por tela interna, no mesmo perfil e largura.
 
 **CI do SHA com marcadores aprovado — 10/12.** Run 48554068261 concluiu em `85cc927a7` com frontend, backend, runtime e Expedição aprovados. O job de pacote HML foi pulado porque o SHA está em branch de revisão. O tar local já foi conferido e fica para revisão. Próximo: retorno autenticado do HD sobre contexto de 3Z e schema de Fornecedores, então publicação na integração com os três trailers preservados e conferência do artefato oficial.
