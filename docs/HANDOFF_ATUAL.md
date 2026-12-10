@@ -206,6 +206,11 @@ O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrê
 | Retorno de API/web | Reativar o par `1936c057` preservado com sua configuração e verificar o SHA, saúde, login e assets. Esse retorno de runtime não restaura o banco e não exige rebaixar o tar de backup. Preservar os objetos de retorno enquanto a candidata estiver em validação. |
 
 Na medição sanitizada de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para chegar à reserva simples e 1.456.632.902 bytes para o mínimo da captura e restauração gerenciada. Medir novamente após qualquer recuperação de espaço e antes de cada operação. R2 tem proteção fixada, pré-imagens e decisão próprias. O HD Externo verifica cópias, restauração, dependências e capacidade e executa a instalação. O Codex acompanha o CI de Cadastros, já concluído em `f0394af0`, e o ensaio autenticado ainda pendente. O roteiro de Clientes abaixo vale após confirmar `117b6ac0` na API e na web.
+## Preços vigentes #609 — gravação atômica (08/12/2026)
+
+Codex recompôs o recorte de backend de `9e0a59f8` sobre `3f407936`. Passaram 16/16 testes, incluindo rollback de cabeçalho e itens, RBAC, concorrência e releitura HTTP após reinício com código sintético `001`.
+
+Contrato para Antigravity: POST da coleção aceita `itens[]`; PATCH da tabela aceita `itens.criar`, `itens.atualizar` por ID e `itens.inativar` por ID, na transação do cabeçalho. Usar IDs mestre de produto e unidade. A integração do formulário depende da revisão do contrato e do aceite autenticado no clone. A origem e o vínculo da tabela 001 real seguem com HD Externo. Preços históricos #630 mantém a revisão própria.
 
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
@@ -585,6 +590,9 @@ A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, desti
 - API HML reconfirmada em `1936c057`; folga medida de 23.119.781.888 bytes na VPS e 135.670.210.560 bytes no D:. Busca dirigida na área privada não encontrou o tar original de `acb0e13b` nem o delta histórico `20f7f96f` pelo nome. Nenhuma carga, transferência ou publicação nesta retomada.
 - VM do clone sem processo QEMU e SSH local recusado. Host Windows com 3.257.292 KiB livres, abaixo dos 4 GiB configurados para a VM. Não iniciada. Próximo HD Externo: retomar o volume existente após recuperar folga de RAM, conferir socket PostgreSQL e testar CPA direta, 3Z → CPA, busca por nome e edição CADASTRAL em cópia descartável. Não repetir o ensaio já confirmado na 3Z sem motivo.
 - Mapa de legado atualizado pelos recibos: seis objetos cobertos, 1.500 Clientes já reativados. EMP03 depende de leitor compatível no HD ou export nativo. Fiscal R3 depende de decisão específica. Baixas #626 dependem do delta renderizado exato e liberação de escrita. Sem novo lote de escrita comprovado nesta verificação.
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem, `cursor/cliente360-cadastro-fail-closed-3cfd`: sem `cadastroAllowed` o botão Cadastro não monta (`data-action=central360-abrir-cadastro-cliente` ausente). Com editar+visualizar → monta. Stage51 via remainder. Browser: Cliente360 view-only → sem Cadastro; com editar → Cadastro. Sem abrir formulário Clientes #640/#643.
 
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 

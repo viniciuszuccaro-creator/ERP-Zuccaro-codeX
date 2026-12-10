@@ -11,6 +11,11 @@
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
 
 Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+## Preços vigentes #609 — gravação atômica (08/12/2026)
+
+Codex recompôs o recorte de backend de `9e0a59f8` sobre `3f407936`. Passaram 16/16 testes, incluindo rollback de cabeçalho e itens, RBAC, concorrência e releitura HTTP após reinício com código sintético `001`.
+
+Contrato para Antigravity: POST da coleção aceita `itens[]`; PATCH da tabela aceita `itens.criar`, `itens.atualizar` por ID e `itens.inativar` por ID, na transação do cabeçalho. Usar IDs mestre de produto e unidade. A integração do formulário depende da revisão do contrato e do aceite autenticado no clone. A origem e o vínculo da tabela 001 real seguem com HD Externo. Preços históricos #630 mantém a revisão própria.
 
 ## Carteira SCI — contrato de conciliação (08/12/2026)
 
@@ -56,6 +61,9 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 - HD Externo: rótulo `Endereço Cadastral` localizado no binário nativo `CADCLI.EXE` do acervo, sem execução. Próxima prova: abrir a cópia isolada, identificar qual campo a tela usa e verificar se a finalidade é distinta de cobrança, fiscal e entrega. [Hash e limites da evidência](docs/HANDOFF_ATUAL.md).
 
 - HD Externo: `ClientesOportunidades` é uma fonte candidata identificada no catálogo EXETPS, não um endereço cadastral comprovado. O ERP já possui os campos estruturados e as finalidades distintas. Próximo: comprovar o significado do campo no SCI ou no export nativo, rodar contagens no leitor isolado e só então preparar prévia. Nenhuma carga nova. [Evidência e contrato](docs/HANDOFF_ATUAL.md).
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem: branch `cursor/cliente360-cadastro-fail-closed-3cfd` (base Casa). Botão `central360-abrir-cadastro-cliente` só monta com `cadastroAllowed` (como Novo orçamento/pedido). Remainder em `readBoundaryRemainder` preserva stage51. 38/38 focadas. Sem server/V24/#640/#643. Paralelo #646–#650. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes — aceite em HML pendente (05/12/2026)
 
