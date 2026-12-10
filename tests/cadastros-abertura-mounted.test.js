@@ -9,8 +9,10 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const baseline = process.env.CADASTROS_COMPARE_BASE;
-for (const before of baseline ? [true, false] : [false]) {
-test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
+for (const mode of baseline ? ['baseline', 'local', 'supplier-http'] : ['local', 'supplier-http']) {
+const before = mode === 'baseline';
+const supplierHttp = mode === 'supplier-http';
+test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHttp ? 'Fornecedores usa resumo oficial sem abrir lista' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const installed = existsSync(cache) ? readdirSync(cache).filter(name => /^chromium-\d+$/.test(name))
     .flatMap(name => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map(file => join(cache, name, file))) : [];
@@ -27,7 +29,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
     import { WindowProvider, useWindowManager } from './src/components/lib/WindowManager.jsx';
     import WindowRenderer from './src/components/lib/WindowRenderer.jsx';
     import Cadastros from './src/pages/Cadastros.jsx';
-    window.probe = { counts: 0, lists: 0, quickLists: 0 };
+    window.probe = { counts: 0, lists: 0, quickLists: 0, summaries: 0 };
     window.addEventListener('error', event=>fetch('/result',{method:'POST',body:JSON.stringify({error:event.message})}));
     const root=document.querySelector('#root');
     const started=performance.now();
@@ -46,11 +48,17 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
       else {
         assert(!root.querySelector('[aria-expanded="true"]'),'initial block open');
         assert(!window.probe.counts&&!window.probe.lists,'initial reads');
+        assert(!window.probe.summaries,'initial supplier summary');
         category().click();
       }
       const clientButton=()=>root.querySelector('button[data-action="Cadastros.Cliente.abrir"]');
       await wait(()=>clientButton()&&!clientButton().disabled,'entity shortcut');
       if (!${before}) assert(!window.probe.counts&&!window.probe.lists,'category reads');
+      if (${supplierHttp}) {
+        const supplier=()=>root.querySelector('div[data-action="Cadastros.Fornecedor.abrir"]');
+        await wait(()=>supplier()?.textContent.includes('27'),'official supplier total replacing legacy zero');
+        assert(window.probe.summaries===1,'supplier summary request');
+      }
       assert(!window.probe.lists,'early visualizer');
       const countsBeforeClick=window.probe.counts;
       const clicked=performance.now();
@@ -67,7 +75,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
     }
     run().then(result=>fetch('/result',{method:'POST',body:JSON.stringify(result)}))
       .catch(error=>fetch('/result',{method:'POST',body:JSON.stringify({error:String(error),...window.probe})}));
-  ` }, bundle: true, write: false, format: 'iife', platform: 'browser', define: { 'import.meta.env': '{}' },
+  ` }, bundle: true, write: false, format: 'iife', platform: 'browser', define: { 'import.meta.env': JSON.stringify({ VITE_ERP_HTTP_FORNECEDOR_READ: supplierHttp ? 'true' : 'false' }) },
   plugins: [{ name: 'cadastros-synthetic-transport', setup(b) {
     if (before) b.onLoad({ filter: /[\\/](Cadastros|useCadastrosAllCounts)\.jsx$/ }, ({ path }) => {
       const target = path.endsWith('useCadastrosAllCounts.jsx')
@@ -75,12 +83,12 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : 'menu e cat
       return { contents: execFileSync('git',['show',baseline+':'+target],{encoding:'utf8'}), loader:'jsx' };
     });
     const modules = {
-      api: `export const isHttpBackendMode=false;export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
+      api: `export const isHttpBackendMode=${supplierHttp};export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
       context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},contextoValido:true,empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,
-      session: `export const readErpHttpSession=()=>({actorId:'synthetic'});`,
-      http: `export const central360SessionKey=()=>null;`,
+      session: `export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({actorId:'synthetic',token:'synthetic',groupId:'g',empresaId:'e'});`,
+      http: `export const central360SessionKey=()=>null;export const isHttpApiError=()=>false;export const fornecedorReadApi={summary:async()=>{window.probe.summaries++;return {total:27,ativos:24};}};`,
       toast: `export const useToast=()=>({toast:()=>{}});`,
       empty: `export default()=>null;`,
       visualizer: `import React,{useEffect} from 'react';export default function Visualizer(){useEffect(()=>{window.probe.lists++;},[]);return <div>Lista de teste</div>;}`,
