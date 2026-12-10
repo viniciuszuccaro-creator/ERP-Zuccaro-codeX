@@ -1,3 +1,4 @@
+import { cadastroBuscaPendenteRemainder } from "./cadastroBuscaPendenteRemainder.js";
 import assert from 'node:assert/strict';
 
 // Project only the reviewed catalog hunks before older byte-preservation checks.
@@ -170,6 +171,9 @@ const clientePageHunks = {
 };
 
 export function produtoCatalogoRemainder(file, source) {
+  if (file === "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx" && source.includes("pageChosenDuringSearchRef")) {
+    source = cadastroBuscaPendenteRemainder(source);
+  }
   const pageMarker = { 'src/api/base44Client.js': 'export async function listHttpClientePage',
     'src/api/httpApiClient.js': 'CLIENTE_PAGE_INVALID',
     'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx': 'const clienteHttpPage' };
