@@ -357,6 +357,9 @@ export class ClienteService {
         await this.rbacGuard.assertAllowed(ctx,'Cadastros','cliente','importar',{allowGlobalWildcard:false,executor});
       }
       if(parsed.data.ativo===false)await this.assertPermission(ctx,'inativar',executor);
+      if (parsed.data.ativo === true && before.ativo === false) {
+        await this.assertPermission(ctx, 'restaurar', executor);
+      }
       this.validateUpdatedIdentity(before, parsed.data);
       const empresaId = parsed.data.empresa_id === undefined ? before.empresa_id : parsed.data.empresa_id;
       if ((parsed.data.source_system ?? before.source_system)
