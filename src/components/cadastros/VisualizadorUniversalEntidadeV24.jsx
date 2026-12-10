@@ -665,7 +665,7 @@ export default function VisualizadorUniversalEntidadeV24({
       return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);
     },
     // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).
-    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),
+    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && search === debouncedSearch,
   });
   const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
   const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
