@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Canal de retorno da HML — 10/12.** O GitHub lista o artefato 16286287366, mas os downloads pela CLI e API retornaram Forbidden no executor Nuvem. Reaproveitar o tar já encaminhado ao HD em 09/12 para `f59946e3`, SHA-256 `cb3ec9ea32b369561bb5f23f8336a026d3432a89e410526ac3d37e4d5675bead`, com conferência de 2.241 arquivos no recibo anterior. HD Externo revalida o hash e o par local antes de qualquer troca. O conteúdo não foi baixado nesta rodada.
+
 **Referência de retorno de API/web — 10/12.** O artefato oficial do SHA servido `f59946e3` está disponível no run 48307016284, artefato 16286287366, digest GitHub `sha256:a3b18e0fe973f6ebc274c535e9b4c76e98ad5692f0a3542588330ada32fa374e`. Esse digest é do artefato GitHub. Para uma troca, HD Externo reconfirma tar, manifesto e o par local de retorno f59946e3, incluindo configuração, saúde e login. O recibo de 1936c057 é histórico. Nenhuma retomada de banco nesta verificação.
 
 **Dashboard e Vendas — 10/12.** Em `85cc927a7`, 14 testes de Dashboard e resumo de Pedidos passaram. O resumo consolidado calcula totais ponderados sem carregar páginas de pedidos e descarta resultados quando a autorização muda durante a leitura. A interface diferencia fonte ausente de zero. Próximo: conferir valores com os mesmos filtros e período em HML autenticada.
