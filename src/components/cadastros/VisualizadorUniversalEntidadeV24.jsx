@@ -479,10 +479,25 @@ export default function VisualizadorUniversalEntidadeV24({
 
   // Debounce busca
   const debRef = useRef(null);
+  const searchPendingRef = useRef(false);
+  const pageChosenDuringSearchRef = useRef(false);
+  const changeSearch = function(value) {
+    searchPendingRef.current = value !== debouncedSearch;
+    pageChosenDuringSearchRef.current = false;
+    setSearch(value);
+  };
+  const markPendingPageChoice = function() {
+    if (searchPendingRef.current) pageChosenDuringSearchRef.current = true;
+  };
   useEffect(function() {
     clearTimeout(debRef.current);
-    if (search === debouncedSearch) return;
-    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);
+    if (search === debouncedSearch) { searchPendingRef.current = false; return; }
+    debRef.current = setTimeout(function() {
+      setDebouncedSearch(search);
+      if (!pageChosenDuringSearchRef.current) setPage(1);
+      searchPendingRef.current = false;
+      pageChosenDuringSearchRef.current = false;
+    }, 350);
     return function() { clearTimeout(debRef.current); };
   }, [search, debouncedSearch]);
 
@@ -686,8 +701,18 @@ export default function VisualizadorUniversalEntidadeV24({
   useEffect(function() {
     lastGoodData.current = [];
     everLoadedRef.current = false;
-    setPage(1);
   }, [ENTITY, empresaId, groupId, debouncedSearch]);
+
+  useEffect(function() {
+    setPage(1);
+  }, [ENTITY, empresaId, groupId]);
+
+  // A busca pode tornar a página selecionada inexistente; só ajustar com total oficial.
+  useEffect(function() {
+    if (!scopedPageRead || isFetching || isError || !Number.isSafeInteger(rawItems?.total) || rawItems.total < 0) return;
+    const lastPage = Math.max(1, Math.ceil(rawItems.total / pageSize));
+    if (page > lastPage) setPage(lastPage);
+  }, [scopedPageRead, isFetching, isError, rawItems, page, pageSize]);
 
   // Subscribe para invalidar quando houver mudanças na entidade
   useEffect(function() {
@@ -1424,14 +1449,14 @@ export default function VisualizadorUniversalEntidadeV24({
           <Input
             placeholder="Buscar..."
             value={search}
-            onChange={function(e) { setSearch(e.target.value); }}
+            onChange={function(e) { changeSearch(e.target.value); }}
             className="pl-8 h-9 rounded-sm text-sm bg-white border-slate-200"
             data-permission={cadastroPerm("visualizar")}
             data-action={`Cadastros.${ENTITY}.buscar`}
           />
           {search && (
             <button
-              onClick={function() { setSearch(""); }}
+              onClick={function() { changeSearch(""); }}
               className="absolute right-2 top-2.5 text-slate-400 hover:text-slate-600"
               data-permission={cadastroPerm("visualizar")}
               data-action={`Cadastros.${ENTITY}.limpar-busca`}
@@ -1614,14 +1639,14 @@ export default function VisualizadorUniversalEntidadeV24({
         <div className="flex gap-1">
           <button
             type="button"
-            onClick={function() { setPage(1); }}
+            onClick={function() { markPendingPageChoice(); setPage(1); }}
             disabled={page === 1 || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.primeira-pagina`}
           >«</button>
           <button
             type="button"
-            onClick={function() { setPage(function(p) { return Math.max(1, p - 1); }); }}
+            onClick={function() { markPendingPageChoice(); setPage(function(p) { return Math.max(1, p - 1); }); }}
             disabled={page === 1 || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.pagina-anterior`}
@@ -1629,7 +1654,7 @@ export default function VisualizadorUniversalEntidadeV24({
           <span className="flex items-center justify-center h-7 px-2 border border-slate-200 rounded-sm bg-white font-semibold text-slate-700">{page}</span>
           <button
             type="button"
-            onClick={function() { setPage(function(p) { return p + 1; }); }}
+            onClick={function() { markPendingPageChoice(); setPage(function(p) { return p + 1; }); }}
             disabled={(scopedPageRead ? !rawItems?.hasMore : items.length < pageSize) || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.proxima-pagina`}
