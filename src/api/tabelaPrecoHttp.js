@@ -55,6 +55,22 @@ async function callJson(path, { method = 'GET', body = undefined, signal = undef
   return json;
 }
 
+/** Página oficial de tabelas de preço ativas no contexto da sessão. */
+export async function listTabelaPrecoHttp({ limit = 50, offset = 0, search, orderBy, orderDir, signal } = {}, options = {}) {
+  const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+  if (search) query.set('search', search);
+  if (['nome', 'codigo', 'created_at'].includes(orderBy)) {
+    query.set('order_by', orderBy);
+    if (orderDir === 'asc' || orderDir === 'desc') query.set('order_dir', orderDir);
+  }
+  const { data, meta } = await callJson(`/api/v1/tabelas-preco?${query}`, { signal }, options);
+  if (!Array.isArray(data) || !Number.isSafeInteger(meta?.total) ||
+      meta.total < data.length || typeof meta.hasMore !== 'boolean') {
+    throw makeError('Resposta sem página de tabelas de preço válida.', 502, 'TABELA_PRECO_INVALID_RESPONSE');
+  }
+  return { items: data, total: meta.total, hasMore: meta.hasMore };
+}
+
 export async function getTabelaPrecoHttp(id, options = {}) {
   const tabelaId = String(id ?? '').trim();
   if (!UUID_RE.test(tabelaId)) throw makeError('Identificador da tabela de preço inválido.', 422, 'VALIDATION_ERROR');

@@ -8,10 +8,11 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const entity of ['Fornecedor', 'Produto', 'Cliente']) {
+for (const entity of ['Fornecedor', 'Produto', 'Cliente', 'TabelaPreco']) {
 test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout: 30000 }, async () => {
   const produto = entity === 'Produto';
   const cliente = entity === 'Cliente';
+  const tabelaPreco = entity === 'TabelaPreco';
   const binary = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   assert.ok(existsSync(binary), 'Chrome existente necessário');
@@ -56,6 +57,13 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     httpApiClient: `export const fornecedorReadApi={
       list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
+    tabelaPrecoHttp: `export const listTabelaPrecoHttp=async ({offset,search,signal})=>{
+      if (!(signal instanceof AbortSignal)) throw Error('MISSING_NATIVE_ABORT_SIGNAL');
+      if (search==='falha') throw Object.assign(Error('HTTP_FAILED'),{status:503});
+      if (search==='zero') return {items:[],total:0,hasMore:false};
+      return {items:[{id:'p',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
+        total:search?1:21,hasMore:offset===0&&!search};
+    };`,
     empty: `export default()=>null;`,
   };
   const bundle = await build({ stdin: { loader: 'jsx', resolveDir: process.cwd(), contents: `
@@ -79,6 +87,25 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
+      if (${tabelaPreco}) {
+        if (!root.textContent.includes('21 total') || next().disabled) throw Error('PRICE_PAGE_META_NOT_USED');
+        next().click();
+        await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('3Z-page-0'));
+        if(root.textContent.includes('CPA-page-'))throw Error('STALE_PRICE_COMPANY');
+        const search=root.querySelector('input[placeholder*="Buscar"]');
+        const fill=value=>{
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        fill('zero');
+        await wait(()=>root.querySelector('[data-fonte-estado="busca-vazia"]')&&root.textContent.includes('0 total'));
+        fill('falha');
+        await wait(()=>root.querySelector('[data-fonte-estado="erro-api"]')&&root.textContent.includes('total indisponível'));
+        await report({ok:true});
+        return;
+      }
       if (${cliente}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
         const pendingSearch=root.querySelector('input[placeholder*="Buscar"]');
@@ -169,9 +196,9 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
-    b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
+    b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient|tabelaPrecoHttp)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));
     b.onResolve({ filter: /(?:CadastroClienteCompleto|CadastroFornecedorCompleto|DetalhesCliente|TransportadoraForm|ColaboradorForm|RepresentanteFormCompleto|ContatoB2BForm|SegmentoClienteForm|RegiaoAtendimentoForm)$/ }, () =>
       ({ namespace: 'fixture', path: 'empty' }));
