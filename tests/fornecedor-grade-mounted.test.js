@@ -34,6 +34,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       export async function listHttpClientePage(payload,signal){
         if(!${cliente}||!(signal instanceof AbortSignal))throw Error('MISSING_NATIVE_ABORT_SIGNAL');
         const company=window.company||'Grupo';
+        if(company==='CPA'&&window.holdClienteCpa) {
+          await new Promise(resolve=>{window.releaseClienteCpa=resolve;});
+          window.clienteCpaReturned=true;
+          return {data:[{id:'late',codigo:'002',nome:'CLIENTE-CPA-ATRASADO'}],meta:{total:1,hasMore:false}};
+        }
         const search=payload.search;
         (window.fixtureClienteRequests ||= []).push({skip:payload.skip,search:search||''});
         if(search==='falha')throw Error('HTTP_FAILED');
@@ -92,6 +97,19 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('3Z-page-0'));
         if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
+        window.holdClienteCpa=true;
+        window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>window.releaseClienteCpa);
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('3Z-page-0'));
+        let leaked=false;
+        const observer=new MutationObserver(()=>{leaked||=root.textContent.includes('CLIENTE-CPA-ATRASADO');});
+        observer.observe(root,{childList:true,subtree:true,characterData:true});
+        window.releaseClienteCpa();
+        await wait(()=>window.clienteCpaReturned);
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        observer.disconnect();
+        if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_CUSTOMER_COMPANY_RESPONSE');
         const search=root.querySelector('input[placeholder*="Buscar"]');
         const fill=value=>{
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
