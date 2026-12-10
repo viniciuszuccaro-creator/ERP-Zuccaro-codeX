@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Preços no SHA de revisão — 10/12.** Em `85cc927a7`, passou o cenário R07B em PostgreSQL 16 descartável com migrações e dados sintéticos. O vínculo de Produto permanece estável até a conclusão da mutação de item. A primeira tentativa em banco vazio precisou da preparação padrão do CI. Essa evidência não identifica a tabela 001 real.
+
 **Endereço cadastral e reenvio — 10/12.** Na árvore `6240fdd01`, 10 testes em PostgreSQL 16 descartável passaram sem skips: edição e releitura cadastral, reenvio que preserva a edição, finalidade fiscal separada, concorrência sem duplicação, auditoria atômica e reversão protegida contra edição posterior. Banco descartado ao final. Próximo lote real aguarda manifesto privado de origem, Empresa e finalidade.
 
 **Próximo delta de Clientes — 10/12.** Em `6240fdd01`, 16 testes locais passaram para identidade, cadastro e persistência dos lotes. Cobertos retomada após o primeiro lote gravado, reenvio de recibo e reversão limitada ao último lote. Ensaio com dados sintéticos em PGlite. Próximo lote real depende do manifesto privado com chave literal, Empresa e finalidade comprovadas. Preservar a coorte já gravada. CI de `85cc927a7` com backend em curso e Expedição aprovada na última consulta.
