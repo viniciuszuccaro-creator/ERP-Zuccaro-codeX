@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Rota completa de Cadastros no pacote — 10/12.** No clone autenticado de `85cc927a7`, não houve GET de Clientes, Produtos ou Fornecedores na entrada ou expansão anterior ao clique. O clique em Cliente iniciou cinco GETs 200 (contagens e grade). Ao digitar busca e clicar página 2 antes do debounce, houve um único GET filtrado offset 20 e a grade exibiu quatro dos 24 resultados na página 2. O fixture mantém a inativação sintética do ensaio anterior. Falta o percurso em HML real.
+
 **Ensaio com os arquivos do pacote de revisão — 10/12.** Executada API/web de `85cc927a7` a partir dos diretórios empacotados, com PostgreSQL e provedor de identidade sintéticos em loopback e limite padrão. Clientes 27/26 ativos, Produtos 0 e Fornecedores 1 ativo conferiram com HTTP 200 em DEV A e DEV A2. Perfil preservado com 92 GETs de sessão e zero 429. A política temporária do fixture foi removida. O arranque do ensaio usa proxy e bootstrap sintéticos. Falta aceite com a configuração real de HML pelo HD Externo.
 
 **Baixas históricas, composição #642 — 10/12.** Confirmado que `3f76444f` descende de `7b7e850c` (#626), com CI aprovado e 9 testes locais no SHA exato. A revisão diferencia prévia sem escrita de aplicação e exige concordância de modo, destino, manifesto, backup e delta. Aguardam-se o delta privado `20f7f96f` ou sucessor ensaiado e os recibos próprios do lote.
