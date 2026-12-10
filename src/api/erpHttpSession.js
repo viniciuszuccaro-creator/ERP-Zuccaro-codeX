@@ -532,6 +532,30 @@ export async function loginErpHttpSession(input) {
   };
 }
 
+const pendingSessionReads = new WeakMap();
+
+function readServerSession(fetchImpl, baseUrl, local) {
+  let pending = pendingSessionReads.get(fetchImpl);
+  if (!pending) {
+    pending = new Map();
+    pendingSessionReads.set(fetchImpl, pending);
+  }
+  const key = JSON.stringify([baseUrl, local.token, local.actorId, local.groupId, local.empresaId, local.scopeType]);
+  if (!pending.has(key)) {
+    const read = (async () => {
+      const response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
+        method: 'GET',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${local.token}` },
+      });
+      let body = null;
+      try { body = await response.json(); } catch { /* resposta sem JSON */ }
+      return { response, body };
+    })().finally(() => pending.delete(key));
+    pending.set(key, read);
+  }
+  return pending.get(key);
+}
+
 /**
  * Revalida token no BFF (GET /api/v1/auth/session) e reconstrói usuário com role/permissões do servidor.
  * Fail-closed: 401/403/erro → limpa storage e retorna null.
@@ -562,24 +586,12 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   const initialTokenStillCurrent = () => readErpHttpSession(storage)?.token === local.token;
   const baseUrl = (input.baseUrl ?? resolveErpApiBaseUrl(import.meta.env) ?? '').replace(/\/$/, '');
   const fetchImpl = input.fetchImpl ?? fetch;
-  let response;
+  let response, body;
   try {
-    response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${local.token}`,
-      },
-    });
+    ({ response, body } = await readServerSession(fetchImpl, baseUrl, local));
   } catch {
     if (initialContextStillCurrent()) clearErpHttpSession(storage);
     return null;
-  }
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
   }
   if (!response.ok) {
     // 401/403 invalidam o Bearer, inclusive após trocar de Empresa. Não apagam

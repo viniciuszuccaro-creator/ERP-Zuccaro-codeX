@@ -1261,3 +1261,24 @@ test('hook descarta empresa anterior quando a empresa selecionada nao passa na v
   listener(); await new Promise(resolve => setImmediate(resolve));
   assert.equal(states[4], null, 'empresa anterior nao deve sobreviver a validacao recusada');
 });
+
+test('revalidações simultâneas compartilham leitura sem guardar permissões para a próxima', async () => {
+  const storage = memoryStorage();
+  persistErpHttpSession({ accessToken: 'synthetic-token', actorId: ACTOR, groupId: GROUP,
+    role: 'admin', scopeType: 'grupo', storage });
+  let requests = 0;
+  const options = { storage, baseUrl: '', fetchImpl: async () => {
+    requests++;
+    return { ok: true, json: async () => ({ data: { profiles: [{
+      id: ACTOR, group_id: GROUP, empresa_id: null, role: 'user', permissoes: {},
+    }] } }) };
+  } };
+  const [first, second] = await Promise.all([
+    refreshErpHttpSessionFromServer(options), refreshErpHttpSessionFromServer(options),
+  ]);
+  assert.equal(first.role, 'user');
+  assert.equal(second.role, 'user');
+  assert.equal(requests, 1);
+  await refreshErpHttpSessionFromServer(options);
+  assert.equal(requests, 2);
+});
