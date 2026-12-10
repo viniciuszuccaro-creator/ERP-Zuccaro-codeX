@@ -42,12 +42,14 @@ test(`Cadastros no Chrome: contexto Empresa incompleto bloqueia Cliente` , { tim
       const category=()=>root.querySelector('button[aria-expanded]:not([data-action="acoes-rapidas-novo"])');
       await wait(()=>category(),'menu');
       const menuMs=performance.now()-started;
-      category().click();
-      const clientButton=()=>root.querySelector('button[data-action="Cadastros.Cliente.abrir"]');
-      await wait(()=>clientButton(),'entity shortcut');
-      assert(clientButton().disabled,'Empresa incompleta deve bloquear Cliente');
+      root.querySelector('[data-action="alternar-todos-blocos-cadastros"]').click();
+      const entities=['Cliente','Fornecedor','Produto','Banco','Veiculo','Empresa','ApiExterna'];
+      const button = name => root.querySelector('button[data-action="Cadastros.'+name+'.abrir"]');
+      await wait(()=>entities.every(name=>button(name)) && button('GrupoEmpresarial'),'all category tiles');
+      for (const name of entities) assert(button(name).disabled,name+' deve estar bloqueado');
+      assert(!button('GrupoEmpresarial').disabled,'excecao Grupo Empresarial');
       assert(!window.probe.counts&&!window.probe.lists,'nao consultar listas antes do clique');
-      return {blocked:clientButton().disabled,...window.probe};
+      return {blocked:true,checked:entities.length,exceptionEnabled:true,...window.probe};
     }
     run().then(result=>fetch('/result',{method:'POST',body:JSON.stringify(result)}))
       .catch(error=>fetch('/result',{method:'POST',body:JSON.stringify({error:String(error),...window.probe})}));
@@ -110,6 +112,8 @@ test(`Cadastros no Chrome: contexto Empresa incompleto bloqueia Cliente` , { tim
     assert.equal(result.error,undefined,JSON.stringify(result));
     assert.equal(result.blocked,true);
     assert.equal(result.lists,0);
+    assert.equal(result.checked,7);
+    assert.equal(result.exceptionEnabled,true);
     t.diagnostic(JSON.stringify(result));
   }finally{
     clearTimeout(timer);
