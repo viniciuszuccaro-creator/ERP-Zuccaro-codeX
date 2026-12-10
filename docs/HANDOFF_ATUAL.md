@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Próximo delta de Clientes — 10/12.** Em `6240fdd01`, 16 testes locais passaram para identidade, cadastro e persistência dos lotes. Cobertos retomada após o primeiro lote gravado, reenvio de recibo e reversão limitada ao último lote. Ensaio com dados sintéticos em PGlite. Próximo lote real depende do manifesto privado com chave literal, Empresa e finalidade comprovadas. Preservar a coorte já gravada. CI de `85cc927a7` com backend em curso e Expedição aprovada na última consulta.
+
 **Validação do bootstrap e pacote — 10/12.** Em `85cc927a7`, passaram 22 testes locais de manifesto, fonte publicada, dependências e bootstrap. Incluem recusa de marcador de Fornecedores incompatível com o SHA e validação do manifesto. O CI remoto do SHA e o aceite autenticado de 3Z seguem pendentes.
 
 **CI da #676 e tar de revisão — 10/12.** Run 48553393170 aprovado no SHA `0ddfa377e`. O job de pacote HML foi pulado. Tar local de revisão em `85cc927a7` conferido após criação, 2.241 entradas no manifesto, Fornecedores leitura e Preços HTTP ativos. SHA-256 do tar `8344c47291ed405b6e81088b357affd7d4b6bfae9948621ba0a06442de549c9f`. O CI de `85cc927a7` segue pendente no run 48554068261. Aguardam-se o recibo autenticado em 3Z e o pacote do workflow da integração.
