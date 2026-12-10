@@ -170,6 +170,12 @@ const clientePageHunks = {
 };
 
 export function produtoCatalogoRemainder(file, source) {
+  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('canonicalRead ? 250 : 350')) {
+    const reviewed = '    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, canonicalRead ? 250 : 350);\n    return function() { clearTimeout(debRef.current); };\n  }, [search, debouncedSearch, canonicalRead]);';
+    assert.equal(source.split(reviewed).length, 2, 'Exact canonical search timing change');
+    source = source.replace(reviewed, reviewed.replace('canonicalRead ? 250 : 350', '350').replace('debouncedSearch, canonicalRead]', 'debouncedSearch]'));
+  }
+
   const pageMarker = { 'src/api/base44Client.js': 'export async function listHttpClientePage',
     'src/api/httpApiClient.js': 'CLIENTE_PAGE_INVALID',
     'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx': 'const clienteHttpPage' };
