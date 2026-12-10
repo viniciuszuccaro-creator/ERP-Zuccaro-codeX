@@ -45,11 +45,11 @@ As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O 
 
 As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A origem anterior à seleção continua no inventário acima. O recibo `977e8071` cobre retomada após 1.000, 9.104 novas na retomada, 11 lotes de auditoria e repetição sem novos registros. A conferência financeira se limita às tabelas presentes no snapshot.
 
-### Situação dos lotes para publicação — 09/12/2026
+### Situação dos lotes para publicação — 10/12/2026
 
 | Domínio / Empresa | Origem e export | ERP e carga comprovada | Apto ou pendente |
 | --- | --- | --- | --- |
-| Clientes EXETPS / Grupo CPA | 22.895 códigos no export nativo; CSV inicial 18.458 | 17.472 mestres e 5.423 em revisão/histórico; 1.500 reativações aplicadas e conferidas | Zero reativações a reaplicar. HD Externo confirma vínculos por Empresa e aceite autenticado de `117b6ac0`. |
+| Clientes EXETPS / Grupo CPA | 22.895 códigos no export nativo; CSV inicial 18.458 | 17.472 mestres e 5.423 em revisão/histórico; 1.500 reativações aplicadas e conferidas | Zero reativações a reaplicar. HD Externo comprova os vínculos Cliente–Empresa na origem e entrega o manifesto privado do próximo delta. Última HML comprovada: `f59946e3`; aceite autenticado de grade e endereço CADASTRAL segue na fila de Cadastros. |
 | Endereços e contatos / Grupo CPA | 22.895 códigos com ENDERECO, 395 logradouros de cobrança; 48.568 chaves de contato | 41.737 canais conciliados no recorte anterior; quatro canais aplicados no delta de um mestre | 434 contatos sem Cliente único e 197 valores rejeitados no recorte validado. HD Externo comprova fonte CADASTRAL e preserva entrega, fiscal e cobrança. |
 | Endereços fiscais R2 / Grupo CPA | 1.489 candidatos no recorte, 1.469 no manifesto | 1.469 pré-imagens verificadas, zero gravados | 1.469 ensaiados. HD Externo revalida pacote, proteção e destino atual; 20 exceções ficam separadas. |
 | Fornecedores EXETPS / Grupo CPA | 1.061 na origem; 790 no CSV histórico | 789 mestres conciliados | Reconciliar diferenças por código/documento e escopo; HD Externo confirma delta elegível. |
