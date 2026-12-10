@@ -35,6 +35,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         if(!${cliente}||!(signal instanceof AbortSignal))throw Error('MISSING_NATIVE_ABORT_SIGNAL');
         const company=window.company||'Grupo';
         const search=payload.search;
+        (window.fixtureClienteRequests ||= []).push({skip:payload.skip,search:search||''});
         if(search==='falha')throw Error('HTTP_FAILED');
         if(search==='PAGINACAO') return {data:[{id:'many',codigo:'001',nome:company+'-page-'+payload.skip+search}],meta:{total:25,hasMore:payload.skip===0}};
         return {data: search==='zero' ? [] : [{id:'c',codigo:'001',nome:company+'-page-'+payload.skip+(search||'')}],
@@ -80,6 +81,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
         clickNextDuringSearch();
         await wait(()=>root.textContent.includes('CPA-page-20PAGINACAO'));
+        if (window.fixtureClienteRequests.some(r=>r.skip===20&&!r.search)) throw Error('UNFILTERED_PAGE_DURING_PENDING_SEARCH');
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(pendingSearch,'');
         pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
         await wait(()=>root.textContent.includes('CPA-page-0')&&!next().disabled);
