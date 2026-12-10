@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**CI da #676 e tar de revisão — 10/12.** Run 48553393170 aprovado no SHA `0ddfa377e`. O job de pacote HML foi pulado. Tar local de revisão em `85cc927a7` conferido após criação, 2.241 entradas no manifesto, Fornecedores leitura e Preços HTTP ativos. SHA-256 do tar `8344c47291ed405b6e81088b357affd7d4b6bfae9948621ba0a06442de549c9f`. O CI de `85cc927a7` segue pendente no run 48554068261. Aguardam-se o recibo autenticado em 3Z e o pacote do workflow da integração.
+
 **Ensaio de pacote em branch de revisão — 10/12.** O empacotador gerou API/web de `85cc927a7`, com manifesto conferido de 2.241 arquivos e checksum do índice `8e065a46d57a5fbe2f40838933a6f710536949c527fc365dfa94b4652a1f9fa6`. Manifesto confirmou Fornecedores leitura e Preços HTTP, com marcador API/web no SHA. É ensaio local. A entrega oficial depende do workflow na integração. CI de `85cc927a7` na fila (48554068261), CI da #676 ainda em execução e HML permanece comprovada em `f59946e3`.
 
 **SHA com marcadores preparado — 10/12.** A branch de revisão codex/erp-pacote-cadastros-revisao-20261210 contém `85cc927a7`, com a mesma árvore de `0ddfa377e` e os trailers HML-Package, HML-Fornecedor-Read e HML-Tabela-Preco-Http iguais aos de `f59946e3`. Conferidos via git show e diff vazio. É preparação para revisão. O workflow oficial exige push na integração e o CI do SHA empacotado. PR #676 e diagnóstico autenticado do HD seguem pendentes.
