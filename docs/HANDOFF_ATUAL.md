@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**SHA com marcadores preparado — 10/12.** A branch de revisão codex/erp-pacote-cadastros-revisao-20261210 contém `85cc927a7`, com a mesma árvore de `0ddfa377e` e os trailers HML-Package, HML-Fornecedor-Read e HML-Tabela-Preco-Http iguais aos de `f59946e3`. Conferidos via git show e diff vazio. É preparação para revisão. O workflow oficial exige push na integração e o CI do SHA empacotado. PR #676 e diagnóstico autenticado do HD seguem pendentes.
+
 **Composição de publicação — 10/12.** O empacotador lê trailers apenas do SHA alvo. `f59946e3` traz HML-Fornecedor-Read e HML-Tabela-Preco-Http como required. O HEAD de ensaio `0ddfa377e` não os traz. Preservar ambos no commit integrado para que o pacote mantenha Fornecedores em leitura e Preços HTTP. Conferir marcadores, manifesto e CI no SHA efetivamente empacotado.
 
 **Composição para revisão — 10/12.** A #676 reúne contexto, busca/paginação, indicadores e revalidação de sessão em `0ddfa377e`, descendente direto por histórico de `f59946e3`. CI de push aprovado no SHA, CI da PR em execução no run 48553393170. Último recibo HML segue em `f59946e3`, com cartões bloqueados em 3Z. Próximo: confirmar CI da PR e obter a captura autenticada vinculada ao bloqueio. Pacote oficial depende do SHA na integração. [PR #676](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/676)
