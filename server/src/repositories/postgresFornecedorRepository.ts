@@ -14,6 +14,13 @@ export class PostgresFornecedorRepository {
     return { items: result.rows.slice(0, limit), hasMore: result.rows.length > limit };
   }
 
+  async count(groupId: string, q: DbQueryExecutor) {
+    const { rows } = await q.query<{ total: string; ativos: string }>(
+      'SELECT count(*) AS total, count(*) FILTER (WHERE ativo) AS ativos FROM fornecedores WHERE group_id=$1',
+      [groupId]);
+    return { total: Number(rows[0].total), ativos: Number(rows[0].ativos) };
+  }
+
   async byIdentity(groupId: string, source: string, legacy: string, q: DbQueryExecutor) {
     const r = await q.query('SELECT * FROM fornecedores WHERE group_id=$1 AND source_system=$2 AND codigo_legado=$3 FOR UPDATE',
       [groupId, source, legacy]);

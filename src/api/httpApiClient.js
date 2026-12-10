@@ -206,6 +206,10 @@ export function createHttpApiClient(options = {}) {
     if (!response.ok) {
       throw createHttpError(response.status, payload, requestId);
     }
+    if (typeof window !== 'undefined' && /^(POST|PATCH|DELETE|PUT)$/.test(method) &&
+        /^\/api\/v1\/(clientes|produtos|fornecedores)(?:\/|$)/.test(path)) {
+      window.dispatchEvent(new Event('erp-cadastro-http-changed'));
+    }
     return unwrap && payload?.data !== undefined ? payload.data : payload;
   }
 
@@ -291,8 +295,8 @@ export function createHttpApiClient(options = {}) {
         if (Array.isArray(result?.rows)) return result.rows;
         return [];
       },
-      async count(query = {}) {
-        const page = await readFilterPage(query, undefined, 1, 0, false);
+      async count(query = {}, signal) {
+        const page = await readFilterPage(query, undefined, 1, 0, false, signal);
         const total = page?.meta?.total;
         if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
           throw new Error('HTTP_COUNT_UNAVAILABLE: total autoritativo ausente ou invalido.');
@@ -1136,6 +1140,9 @@ SeparacaoConferencia: {
   return {
     entities,
     fornecedores: {
+      summary(signal) {
+        return readFornecedor('/api/v1/fornecedores/resumo', { signal });
+      },
       /** @param {{search?: string, limit?: number, offset?: number, signal?: AbortSignal}} [options] */
       list({ search, limit, offset, signal } = {}) {
         return readFornecedor('/api/v1/fornecedores', { query: { search, limit, offset }, signal });

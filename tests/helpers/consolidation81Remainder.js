@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { clienteLocaisReviewRemainder } from './clienteLocaisReviewRemainder.js';
@@ -69,6 +70,7 @@ export const consolidation81Hunks={
   }
 };
 export function consolidation81Remainder(file,text,verify=true){
+  text = cadastroKpiRemainder(file, text);
  if(file==='src/api/base44Client.js')text=produtoCatalogoRemainder(file,text);
  return exactSourceRemainder(file,clienteContatosRemainder(file,text),consolidation81Hunks[file],verify);
 }

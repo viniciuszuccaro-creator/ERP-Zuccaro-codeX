@@ -1,5 +1,6 @@
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { Suspense, useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, getHttpProdutoApi, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Box, TrendingUp, PackageCheck, PackageMinus, PackageOpen, Clock, BarChart3, Sparkles, ArrowLeftRight, Download } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -72,8 +73,18 @@ export default function Estoque() {
 
   // Query removida - VisualizadorUniversalEntidade busca os dados
 
+  const produtosKpi = useCadastroHttpKpi('Produto', {
+    enabled: isHttpBackendMode && canSeeEstoque && contextoValido,
+    groupId, empresaId: estaNoGrupo ? null : empresaAtual?.id,
+  }, async signal => {
+    const page = await getHttpProdutoApi().listCatalogPage({ limit: 1, offset: 0, signal });
+    const total = page?.meta?.total;
+    if (!Number.isSafeInteger(total) || total < 0) throw new Error('PRODUTO_TOTAL_INVALID');
+    return total;
+  });
+
   // ✅ Contagens via backend otimizado - CARREGA TUDO para cálculo correto
-  const { data: contagensTotais = { total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 }, isLoading: loadingContagens, refetch: refetchContagens } = useQuery({
+  const { data: contagensTotais = { total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 }, refetch: refetchContagens } = useQuery({
     queryKey: ['produtos-contagens-dashboard', contextKey],
     queryFn: async () => {
       const filtroBase = getFiltroContexto('empresa_id', true);
@@ -112,13 +123,13 @@ export default function Estoque() {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchInterval: false,
-    enabled: canSeeEstoque && contextoValido
+    enabled: !isHttpBackendMode && canSeeEstoque && contextoValido
   });
 
   // ✅ Real-time update via subscription
   React.useEffect(() => {
     const unsubscribe = base44.entities.Produto.subscribe(() => {
-      if (contextoValido) refetchContagens();
+      if (!isHttpBackendMode && contextoValido) refetchContagens();
     });
     return unsubscribe;
   }, [refetchContagens, contextoValido]);
@@ -411,12 +422,12 @@ export default function Estoque() {
       >
         <ModuleKPIs>
           <KPIsEstoque
-            produtosAtivos={contagensTotais.total}
-            produtosBaixoEstoque={contagensTotais.estoqueBaixo}
+            produtosAtivos={isHttpBackendMode ? produtosKpi.data ?? produtosKpi.status : contagensTotais.total}
+            produtosBaixoEstoque={isHttpBackendMode ? "—" : contagensTotais.estoqueBaixo}
             totalReservado={totalReservado}
             estoqueDisponivel={estoqueDisponivel}
-            produtosRevenda={contagensTotais.revenda}
-            produtosProducao={contagensTotais.producao}
+            produtosRevenda={isHttpBackendMode ? "—" : contagensTotais.revenda}
+            produtosProducao={isHttpBackendMode ? "—" : contagensTotais.producao}
           />
         </ModuleKPIs>
         <ModuleContent>

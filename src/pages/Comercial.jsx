@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, countHttpClientes, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users, ShoppingCart, FileText, TrendingUp, ShieldCheck, Truck, Package, AlertCircle, LayoutDashboard } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -22,6 +22,8 @@ import KPIsComercial from "@/components/comercial/comercial-launchpad/KPIsComerc
 import ModulosGridComercial from "@/components/comercial/comercial-launchpad/ModulosGridComercial";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import useComercialDerivedData from "@/components/comercial/hooks/useComercialDerivedData";
+
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 
 const ClientesTab = React.lazy(() => import("../components/comercial/ClientesTab"));
 // PedidosTab permanece para deep-link (CentralCliente360 → PedidoCanonicoPanel); launchpad usa o shell v6.
@@ -69,6 +71,15 @@ function ComercialContent() {
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
   const contextoValido = Boolean(groupId && (scopeType === 'grupo' || empresaId));
   const contextQueryKey = [scopeType, groupId, empresaId];
+  const clientesKpi = useCadastroHttpKpi('Cliente', {
+    enabled: isHttpBackendMode && canSeeComercial && contextoValido && !propostaIntegrada,
+    groupId, empresaId: estaNoGrupo ? null : empresaId,
+  }, async signal => {
+    const [ativos, inativos] = await Promise.all([
+      countHttpClientes({ ativo: true }, signal), countHttpClientes({ ativo: false }, signal),
+    ]);
+    return { total: ativos + inativos, ativos };
+  });
   const bloqueadoSemEmpresa = !contextoValido;
 
   const auditComercial = async (acao, detalhes = {}, sucesso = true) => {
@@ -559,8 +570,8 @@ function ComercialContent() {
                 ) : (
                   <>
                     <KPIsComercial
-                      totalClientes={null}
-                      clientesAtivos={null}
+                      totalClientes={clientesKpi.data?.total ?? clientesKpi.status}
+                      clientesAtivos={clientesKpi.data?.ativos ?? clientesKpi.status}
                       totalPedidos={pedidosFiltrados.length}
                       totalVendas={totalVendas}
                       ticketMedio={ticketMedio}

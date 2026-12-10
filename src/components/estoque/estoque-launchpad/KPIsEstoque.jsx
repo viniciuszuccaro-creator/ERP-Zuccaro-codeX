@@ -8,8 +8,8 @@ export default function KPIsEstoque({
   produtosBaixoEstoque, 
   totalReservado, 
   estoqueDisponivel,
-  produtosRevenda = 0,
-  produtosProducao = 0
+  produtosRevenda,
+  produtosProducao
 }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 min-h-[90px] max-h-[90px]">
@@ -20,7 +20,7 @@ export default function KPIsEstoque({
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-2xl font-bold text-sky-600">{produtosAtivos}</div>
-          <p className="text-xs text-slate-500">ativos</p>
+          <p className="text-xs text-slate-500">no catálogo</p>
         </CardContent>
       </Card>
 
@@ -30,7 +30,7 @@ export default function KPIsEstoque({
           <ShoppingCart className="w-4 h-4 text-sky-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
-          <div className="text-2xl font-bold text-sky-900">{produtosRevenda}</div>
+          <div className="text-2xl font-bold text-sky-900">{produtosRevenda ?? 0}</div>
           <p className="text-xs text-slate-500">produtos</p>
         </CardContent>
       </Card>
@@ -41,7 +41,7 @@ export default function KPIsEstoque({
           <Factory className="w-4 h-4 text-orange-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
-          <div className="text-2xl font-bold text-orange-900">{produtosProducao}</div>
+          <div className="text-2xl font-bold text-orange-900">{produtosProducao ?? 0}</div>
           <p className="text-xs text-slate-500">itens</p>
         </CardContent>
       </Card>
