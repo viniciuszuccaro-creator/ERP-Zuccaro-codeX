@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Endereço cadastral e reenvio — 10/12.** Na árvore `6240fdd01`, 10 testes em PostgreSQL 16 descartável passaram sem skips: edição e releitura cadastral, reenvio que preserva a edição, finalidade fiscal separada, concorrência sem duplicação, auditoria atômica e reversão protegida contra edição posterior. Banco descartado ao final. Próximo lote real aguarda manifesto privado de origem, Empresa e finalidade.
+
 **Próximo delta de Clientes — 10/12.** Em `6240fdd01`, 16 testes locais passaram para identidade, cadastro e persistência dos lotes. Cobertos retomada após o primeiro lote gravado, reenvio de recibo e reversão limitada ao último lote. Ensaio com dados sintéticos em PGlite. Próximo lote real depende do manifesto privado com chave literal, Empresa e finalidade comprovadas. Preservar a coorte já gravada. CI de `85cc927a7` com backend em curso e Expedição aprovada na última consulta.
 
 **Validação do bootstrap e pacote — 10/12.** Em `85cc927a7`, passaram 22 testes locais de manifesto, fonte publicada, dependências e bootstrap. Incluem recusa de marcador de Fornecedores incompatível com o SHA e validação do manifesto. O CI remoto do SHA e o aceite autenticado de 3Z seguem pendentes.
