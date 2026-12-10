@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**CI do SHA com marcadores aprovado — 10/12.** Run 48554068261 concluiu em `85cc927a7` com frontend, backend, runtime e Expedição aprovados. O job de pacote HML foi pulado porque o SHA está em branch de revisão. O tar local já foi conferido e fica para revisão. Próximo: retorno autenticado do HD sobre contexto de 3Z e schema de Fornecedores, então publicação na integração com os três trailers preservados e conferência do artefato oficial.
+
 **Histórico de Fornecedores — 10/12.** Teste HTTP de `85cc927a7` passou com fixture sintético autenticado: leitura exige permissão explícita e exclui registros arquivados antes de paginar. A prova cobre leitura do contrato, enquanto a aplicação das 10.104 baixas continua na fila da #626 com manifesto, proteção e recibo próprios.
 
 **Revenda e vínculo Produto–Empresa — 10/12.** Em `85cc927a7`, cinco testes passaram sem skips, incluindo PostgreSQL 16 descartável e o fluxo Produto do Grupo → vínculo Empresa → Orçamento → Pedido. O piloto de importação também confirmou repetição, edição, releitura, reversão e autorização. Para o lote real, ainda faltam os vínculos comprovados, IDs oficiais, unidade e classe na origem.
