@@ -482,9 +482,9 @@ export default function VisualizadorUniversalEntidadeV24({
   useEffect(function() {
     clearTimeout(debRef.current);
     if (search === debouncedSearch) return;
-    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, canonicalRead ? 250 : 350);
+    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, scopedPageRead ? 250 : 350);
     return function() { clearTimeout(debRef.current); };
-  }, [search, debouncedSearch, canonicalRead]);
+  }, [search, debouncedSearch, scopedPageRead]);
 
   // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).
   const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !canonicalRead ? [ENTITY] : []);

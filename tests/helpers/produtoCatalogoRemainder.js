@@ -170,10 +170,10 @@ const clientePageHunks = {
 };
 
 export function produtoCatalogoRemainder(file, source) {
-  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('canonicalRead ? 250 : 350')) {
-    const reviewed = '    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, canonicalRead ? 250 : 350);\n    return function() { clearTimeout(debRef.current); };\n  }, [search, debouncedSearch, canonicalRead]);';
+  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('scopedPageRead ? 250 : 350')) {
+    const reviewed = '    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, scopedPageRead ? 250 : 350);\n    return function() { clearTimeout(debRef.current); };\n  }, [search, debouncedSearch, scopedPageRead]);';
     assert.equal(source.split(reviewed).length, 2, 'Exact canonical search timing change');
-    source = source.replace(reviewed, reviewed.replace('canonicalRead ? 250 : 350', '350').replace('debouncedSearch, canonicalRead]', 'debouncedSearch]'));
+    source = source.replace(reviewed, reviewed.replace('scopedPageRead ? 250 : 350', '350').replace('debouncedSearch, scopedPageRead]', 'debouncedSearch]'));
   }
 
   const pageMarker = { 'src/api/base44Client.js': 'export async function listHttpClientePage',
