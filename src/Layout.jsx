@@ -1036,10 +1036,11 @@ function LayoutContent({ children, currentPageName }) {
           params = sanitizeOnWrite(params);
 
           // De-duplicação + retry com backoff para 429/500
-          // upsertConfig e outras escritas NUNCA são deduplicadas (cada chamada é uma mutação distinta)
-          const SKIP_DEDUP = new Set(['upsertConfig', 'applyInventoryAdjustments', 'applyOrderStockMovements', 'nfeActions', 'emitirBoleto', 'adminInviteUser']);
+          // Contagens não compartilham resposta entre sessões/perfis; escritas são operações distintas.
+          const SKIP_DEDUP = new Set(['countEntities', 'upsertConfig', 'applyInventoryAdjustments', 'applyOrderStockMovements', 'nfeActions', 'emitirBoleto', 'adminInviteUser']);
           functionsModule.__inflight = functionsModule.__inflight || new Map();
-          const serialize = (o)=>{try{return JSON.stringify(o, Object.keys(o||{}).sort())}catch{ return JSON.stringify(o||{})}};
+          // O objeto deve ser serializado inteiro: um replacer por chaves do topo omite filtros aninhados.
+          const serialize = (o) => JSON.stringify(o || {});
           const key = `${functionName}:${serialize(params || {})}`;
           if (!SKIP_DEDUP.has(functionName) && functionsModule.__inflight.has(key)) {
             return await functionsModule.__inflight.get(key);
