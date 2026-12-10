@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Troca de empresa no clone — 10/12.** Via seletor, Grupo → Empresa DEV A confirmou Clientes 27 totais e 26 ativos, com API 200 em 26 ativos e 1 inativo. Estoque mostrou Indisponível no mesmo contexto, coerente com HTTP 409 do catálogo. Causa do 409 ainda não comprovada. Durante a navegação seguinte o clone voltou à tela de login e o percurso DEV A2 ficou inconclusivo. Próxima ação Nuvem: capturar o código do 409 e repetir Compras e DEV A2 após login. Aceite CPA/3Z segue pendente.
+
 **Indicadores autorizados no Grupo sintético — 10/12.** Estoque exibiu zero e a API devolveu 200 com total 0. Compras exibiu Indisponível diante de HTTP 500. PostgreSQL confirmou ausência da tabela fornecedores no clone. Após aplicar o schema candidato somente no banco descartável e inserir um fornecedor sintético ativo, Compras exibiu 1 e a API devolveu 200 com total 1 e ativos 1. Falta comprovar o contrato de schema na HML e repetir os ensaios em CPA e 3Z.
 
 **Indicadores, clone autenticado — 10/12.** Runtime compilado em `c6c7b51b` e idêntico em código de execução a `6240fdd01`. No Grupo sintético, Comercial mostrou 27 Clientes e 27 ativos, com HTTP 200 e contagens 27/0. Após inativação direta de um registro do banco descartável e retorno à tela, exibiu 27 e 26 ativos, com API em 26/1. Estoque e Compras exibiram Acesso restrito, coerente com HTTP 403 para o perfil sintético. Falta validar valores autorizados desses módulos e repetir a comparação nos contextos de empresa. Sem publicação HML.
