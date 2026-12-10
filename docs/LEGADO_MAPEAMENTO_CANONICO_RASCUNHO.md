@@ -106,6 +106,20 @@ O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a 
 
 O HD Externo entrega os relatórios de Receber e Pagar em recortes separados, com Empresa, modalidade, corte inclusivo e filtros declarados. A Nuvem confere as parcelas e os eventos uma vez por chave nativa, preservando a referência da baixa original no estorno. Valores em dinheiro são conciliados em centavos. Quando a modalidade usa a regra saldo = principal − baixas + estornos, comparar a soma calculada com o saldo do relatório. Registrar descontos, juros e outros ajustes em linhas próprias, conforme o efeito comprovado na origem. Um ajuste sem classificação fica pendente. Informar a diferença por Empresa e modalidade, inclusive quando o relatório e o destino usam filtros distintos. A publicação no GitHub recebe apenas contagens e situação da conciliação.
 
+### Contraprova sintética da prévia SCI — 10/12/2026
+
+Corte inclusivo em 30/11/2026. Todas as chaves, empresas e quantias abaixo são sintéticas. As quantias estão em centavos.
+
+| Empresa fictícia | Modalidade | Parcela | Principal | Baixas até o corte | Estornos até o corte | Saldo calculado | Saldo relatório | Diferença |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | Boleto | 0007/01 | 10000 | 4000 | 1000 | 7000 | 7000 | 0 |
+| A | Cartão | 0008/01 | 8000 | 2500 | 0 | 5500 | 5400 | 100 |
+| B | Boleto | 0007/01 | 6000 | 6000 | 0 | 0 | 0 | 0 |
+
+A mesma chave literal em outra empresa representa outra obrigação. Uma segunda linha de export com o mesmo evento de baixa de 4000 em A/Boleto conta uma vez somente depois de confirmar a identidade. O estorno de 1000 referencia essa baixa. Uma baixa de 700 lançada em 01/12 fica fora do corte. A diferença de 100 em A/Cartão fica pendente até existir ajuste comprovado na fonte. As duas linhas conciliadas são elegíveis apenas no ensaio de cálculo.
+
+O extrator do HD Externo entrega o relatório real por empresa, modalidade e corte pelo canal privado. A prévia real compara a origem com títulos, parcelas e eventos já gravados pelas chaves canônicas e informa contagens de conciliados, já existentes, divergentes e pendentes. O GitHub recebe essas contagens e a situação, sem valores privados.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
