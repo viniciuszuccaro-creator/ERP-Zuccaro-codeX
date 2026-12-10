@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Referência de retorno de API/web — 10/12.** O artefato oficial do SHA servido `f59946e3` está disponível no run 48307016284, artefato 16286287366, digest GitHub `sha256:a3b18e0fe973f6ebc274c535e9b4c76e98ad5692f0a3542588330ada32fa374e`. Esse digest é do artefato GitHub. Para uma troca, HD Externo reconfirma tar, manifesto e o par local de retorno f59946e3, incluindo configuração, saúde e login. O recibo de 1936c057 é histórico. Nenhuma retomada de banco nesta verificação.
+
 **Dashboard e Vendas — 10/12.** Em `85cc927a7`, 14 testes de Dashboard e resumo de Pedidos passaram. O resumo consolidado calcula totais ponderados sem carregar páginas de pedidos e descarta resultados quando a autorização muda durante a leitura. A interface diferencia fonte ausente de zero. Próximo: conferir valores com os mesmos filtros e período em HML autenticada.
 
 **Obras e locais de Cliente — 10/12.** Em `85cc927a7`, passaram seis testes do adaptador HTTP e dos contratos da tela. A criação exige local persistido, principal único e vínculo válido. A edição envia só campos alterados e a tela relê pelo ID. A carga real continua à espera da semântica da Sequência, vínculo de Empresa e finalidade na origem, conforme o mapa canônico.
