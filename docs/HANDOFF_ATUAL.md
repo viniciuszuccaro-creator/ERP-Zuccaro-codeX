@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Matriz V22.1 atualizada para a HML servida — 10/12.** A revisão publicada continua `5f8083af`. A coluna de HML da comparação permanece aplicável ao inventário estático de `f59946e3`: diff sem mudanças em `src/pages.config.js`, Layout, CSS base ou arquivos de sidebar. Entre as páginas, mudaram Comercial, Dashboard, Dashboard Corporativo e Expedição. Documentação segue ausente do registro de páginas. A comparação não atesta visibilidade autenticada nem contagens e permissões atuais. Próximo: HD Externo verifica os atalhos e as permissões no roteiro existente.
+
 **Preços no SHA de revisão — 10/12.** Em `85cc927a7`, passou o cenário R07B em PostgreSQL 16 descartável com migrações e dados sintéticos. O vínculo de Produto permanece estável até a conclusão da mutação de item. A primeira tentativa em banco vazio precisou da preparação padrão do CI. Essa evidência não identifica a tabela 001 real.
 
 **Endereço cadastral e reenvio — 10/12.** Na árvore `6240fdd01`, 10 testes em PostgreSQL 16 descartável passaram sem skips: edição e releitura cadastral, reenvio que preserva a edição, finalidade fiscal separada, concorrência sem duplicação, auditoria atômica e reversão protegida contra edição posterior. Banco descartado ao final. Próximo lote real aguarda manifesto privado de origem, Empresa e finalidade.
