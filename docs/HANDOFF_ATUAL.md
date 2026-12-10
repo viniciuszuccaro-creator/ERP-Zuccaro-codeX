@@ -1,5 +1,7 @@
 ## HML e inventário externo — retomada de 09/12/2026
 
+**Dashboard e Vendas — 10/12.** Em `85cc927a7`, 14 testes de Dashboard e resumo de Pedidos passaram. O resumo consolidado calcula totais ponderados sem carregar páginas de pedidos e descarta resultados quando a autorização muda durante a leitura. A interface diferencia fonte ausente de zero. Próximo: conferir valores com os mesmos filtros e período em HML autenticada.
+
 **Obras e locais de Cliente — 10/12.** Em `85cc927a7`, passaram seis testes do adaptador HTTP e dos contratos da tela. A criação exige local persistido, principal único e vínculo válido. A edição envia só campos alterados e a tela relê pelo ID. A carga real continua à espera da semântica da Sequência, vínculo de Empresa e finalidade na origem, conforme o mapa canônico.
 
 **Prontidão e interface — 10/12.** Conferência remota: integração em `f59946e3`, #676 em rascunho e sem conflito. O plano exige testar a rota completa autenticada de Cadastros em Grupo CPA, CPA e 3Z. O recibo da #601 continua sem captura do contexto dos cartões. No paralelo V22.1, confirmei que o shell da HML atual preserva o fundo azul-claro e o realce azul do menu de `1936c057`; a próxima comparação visual é por tela interna, no mesmo perfil e largura.
