@@ -1,3 +1,7 @@
+## HML — procedimento-base de troca recuperado (11/12/2026)
+
+A prévia histórica `7594555980` documenta o executor reaproveitável: imagens locais fixadas, montagem do runtime em leitura, reserva de 20 GiB, hashes e proteção restaurada com ACK. A Nuvem encaminhou ao HD a referência para parametrizar e provar a prévia do par `a8126304` → `6b3f0c10`. O HD confirma hash do executor adaptado, identidade do destino e vigência de `e2f65735`. A HML ainda serve `6b3f0c10`. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624088495)
+
 ## Preços históricos — originais recuperados e campos mapeados (11/12/2026)
 
 O HD encontrou manifesto `0e1f390e` e mapa `aeaefa7b`, com hashes conferidos: uma Empresa histórica, oito chaves nativas coincidentes e zero divergências nos arquivos. A Nuvem mapeou os dez campos comprovados. Próximo do HD: confirmar a identidade da restauração isolada candidata e devolver a prévia em leitura por Empresa. `e2f65735` é a geração de referência, com restauração já comprovada. HML segue em `6b3f0c10`, com a janela de `a8126304` independente. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033) · [Próxima etapa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624050170)
