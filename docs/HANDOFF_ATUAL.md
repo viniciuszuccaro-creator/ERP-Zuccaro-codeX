@@ -1,3 +1,11 @@
+## HML — opção de espaço arquivada, decisão pendente (11/12/2026)
+
+O HD arquivou três árvores de ensaios encerrados. O SHA-256 da cópia externa coincide, sem arquivos abertos ou montagens na inspeção. Ganho potencial: 200.007.680 bytes, 57.314.234 acima do déficit estrito anterior. Próximo: decisão específica do proprietário sobre as três árvores, revalidação e medição no ato pelo HD. A troca de `1d7c580e` depende da proteção pós-ACL restaurada e com ACK. [Inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625335422)
+
+## Preços históricos — conferência da tripla entre export e mapa (11/12/2026)
+
+A revisão `a1ce13c6f` confirma a correspondência por chave, independente da ordem, e recusa chaves ausentes, extras ou duplicadas. Typecheck e 2/2 testes passaram. HD aplica a comparação em leitura sobre os arquivos privados. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625357742)
+
 ## Preços históricos — representação do export numérico (11/12/2026)
 
 O HD confirmou 8/8 vínculos e os três campos textuais no clone real. Os 24 componentes das chaves nativas chegam como inteiros no NDJSON. A candidata `a65a35080` os projeta para decimal sem acrescentar zeros e recusa chaves que perderiam precisão. Typecheck e 2/2 testes passaram. HD compara a projeção no manifesto privado ao mapa em leitura. Nuvem fecha ensaio do executor após o recibo. [Contraprova](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625269866) · [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625304279)
