@@ -1,3 +1,7 @@
+## HML — versão servida e próxima publicação (11/12/2026)
+
+A HML serve `a8126304`. Preços vigentes aceito em CPA e 3Z, com HTTP 200 e total oficial zero. O pacote `1d7c580e` de Fornecedores está no staging com hashes conferidos. A próxima ação do HD é comprovar restauração da proteção posterior à ACL e cópia externa antes da troca. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
 ## HML — Preços e total de Produtos (11/12/2026)
 
 API e web servem `2be12a65`. O HD Externo conferiu os 2.241 arquivos de `6b3f0c10` e responde pelo aceite da versão atual, prévia e publicação de Preços. A Nuvem validou localmente a correção do total de Produtos em Cadastros e Estoque. CI e confirmação autenticada seguem na fila. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
