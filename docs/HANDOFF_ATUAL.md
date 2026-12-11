@@ -1,3 +1,7 @@
+## Comercial 360 — atendimento encaminhado ao fluxo oficial (11/12/2026)
+
+A #691 em `2998cc8cf` troca o formulário direto do Hub por link para Comercial e orienta o início pelo Comercial 360 na intenção de pedido do chatbot. Passaram 28 testes locais de atendimento e contratos. Próximo da Nuvem: verificar CI e compor com a #690 após checks. HD Externo valida o fluxo em CPA e 3Z depois do pacote. [PR #691](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/691)
+
 ## Comercial 360 — inventário inicial de criação de pedidos (11/12/2026)
 
 Na candidata #690, o topo de Comercial encaminha à Central e Ações Rápidas deixa de iniciar Pedido. O inventário encontrou criação manual em Hub de Atendimento (`CriarPedidoChat`) e na intenção de pedido do chatbot. Encontrou também consumidores de origens distintas: validação de pedidos externos, Caixa PDV, marketplace, aprovações e upload do Portal e Orçamento Site. O catálogo de teclado ainda descreve Ctrl+N como Novo Pedido, sem consumidor encontrado para `novo_pedido`. Próximo da Nuvem: confirmar as entradas manuais que precisam encaminhar à Central e verificar contratos, permissões e contexto dos consumidores de integração antes de alterar seus fluxos.
