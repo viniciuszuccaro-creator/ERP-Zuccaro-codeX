@@ -1,6 +1,6 @@
 ## HML — contagens sob demanda em `de1b3a358` (11/12/2026)
 
-API e web servem `de1b3a358`. O HD concluiu publicação e prepara o aceite autenticado da #687 em CPA e 3Z. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334) · [HANDOFF](docs/HANDOFF_ATUAL.md)
+API e web servem `de1b3a358`. O HD confirmou o aceite de rede da #687 em CPA e 3Z após estabilizar a navegação. A #688 foi integrada em `2f60ce119` e aguarda CI e conferência do pacote. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334) · [HANDOFF](docs/HANDOFF_ATUAL.md)
 
 ## HML — Produtos ativos em serviço (11/12/2026)
 
