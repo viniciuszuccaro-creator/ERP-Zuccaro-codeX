@@ -48,6 +48,7 @@ import { ClienteService } from './services/clienteService.js';
 import { ClienteCentral360Service } from './services/clienteCentral360Service.js';
 import { ClienteLocalService } from './services/clienteLocalService.js';
 import { ObraService } from './services/obraService.js';
+import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';
 import { TabelaPrecoService } from './services/tabelaPrecoService.js';
 import { MarcaService } from './services/marcaService.js';
 import { ProdutoService } from './services/produtoService.js';
@@ -294,6 +295,10 @@ export function createApp(options: CreateAppOptions) {
         db.withTenantContext!({ groupId: req.groupId || '', empresaId: req.empresaId }, next, () => alive);
       } catch (error) { next(error); }
     });
+  }
+  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' &&
+      options.tenantContextEnabled === true && config.precosHistoricosEnabled === true) {
+    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
   }
   app.use(createApiRouter({
     a1VaultService: options.a1VaultService,

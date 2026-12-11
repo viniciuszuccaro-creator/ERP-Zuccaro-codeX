@@ -3,14 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { once } from 'node:events';
-import express from 'express';
-import { createPrecosHistoricosCandidate } from '../src/api/precosHistoricosCandidate.js';
-import { createErrorHandler } from '../src/middleware/errorHandler.js';
-import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource, reconcileHistoricalPriceNumericSource, rehearseHistoricalPriceImport } from '../src/services/precosHistoricosImportCandidate.js';
-import type { DbClient } from '../src/db/client.js';
+import type { AuthDbClient, DbClient } from '../src/db/client.js';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.js';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.js';
 
@@ -148,40 +144,47 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { historico_ajustes_preco: ['visualizar'], tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
     rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'] } } });
     rbac.link({ actorId: wildcardId, groupId: scope.group_id, permissions: { '*': ['*'] } });
-    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
+    const env = {
+      NODE_ENV: 'test', ERP_ENV: 'hml', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite',
+      SUPABASE_URL: 'https://identity.example.invalid', SUPABASE_ANON_KEY: 'synthetic',
+      AUTH_DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_auth',
+      ENABLE_TENANT_CONTEXT: 'true',
+    };
+    assert.equal(loadConfig(env).precosHistoricosEnabled, false);
+    assert.throws(() => loadConfig({ ...env, ERP_ENV: 'prod', ENABLE_PRECOS_HISTORICOS_HML: 'true' }),
+      /authenticated tenant context/);
+    assert.throws(() => loadConfig({ ...env, ENABLE_TENANT_CONTEXT: 'false', ENABLE_PRECOS_HISTORICOS_HML: 'true' }),
+      /authenticated tenant context/);
+    const config = loadConfig({ ...env, ENABLE_PRECOS_HISTORICOS_HML: 'true' });
     const client: DbClient = {
-      pool: null as never,
+      pool: null,
       query: (sql, params) => db.query(sql, params) as never,
       withTransaction: (fn) => db.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
       checkConnection: async () => true,
       end: () => db.close(),
+      withTenantContext: (_scope, run) => run(),
     };
-    const runtime = createApp({ config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
-    const app = express();
-    const auth = createSupabaseAuthMiddleware({
-      supabaseUrl: 'https://identity.example.invalid',
-      anonKey: 'synthetic',
-      fetchImpl: async (_url, init) => {
+    const authDb: AuthDbClient = {
+      query: async (_sql, params) => {
+        const [id, groupId, empresaId] = params ?? [];
+        const authorizedScope = groupId === scope.group_id &&
+          [scope.empresa_id, otherEmpresa, null].includes(empresaId as string | null);
+        return { rows: authorizedScope ? [{ id }] : [] } as never;
+      },
+      withAuthIdentity: (_identity, run) => run(authDb),
+    };
+    const runtime = createApp({
+      config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac, tenantContextEnabled: true,
+      authFetchImpl: async (_url, init) => {
         const token = new Headers(init?.headers).get('authorization');
         if (token === 'Bearer synthetic-reader') return Response.json({ id: actorId });
         if (token === 'Bearer synthetic-denied') return Response.json({ id: deniedId });
         if (token === 'Bearer synthetic-wildcard') return Response.json({ id: wildcardId });
         return new Response(null, { status: 401 });
       },
-      db: {
-        query: async (_sql, params) => {
-          const [id, groupId, empresaId] = params ?? [];
-          const authorizedScope = groupId === scope.group_id &&
-            [scope.empresa_id, otherEmpresa, null].includes(empresaId as string | null);
-          return { rows: authorizedScope ? [{ id }] : [] } as never;
-        },
-      },
+      authDb,
     });
-    app.get('/api/v1/tabelas-preco/historico', requestIdMiddleware, auth, scopeMiddleware);
-    app.use(createPrecosHistoricosCandidate(runtime.tabelaPrecoService));
-    app.use(runtime.app);
-    app.use(createErrorHandler(config));
-    const server = app.listen(0, '127.0.0.1');
+    const server = runtime.app.listen(0, '127.0.0.1');
     try {
       await once(server, 'listening');
       const address = server.address();
@@ -202,7 +205,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
             businessDate: '2026-12-02',
           });
           const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/tabelas-preco/preco-cliente?${params}`, {
-            headers: { 'x-group-id': scope.group_id, 'x-empresa-id': scope.empresa_id, 'x-actor-id': actorId },
+            headers: { 'x-group-id': scope.group_id, 'x-empresa-id': scope.empresa_id, authorization: 'Bearer synthetic-reader' },
           });
           const body = await response.json();
           assert.equal(response.status, 200, JSON.stringify(body));
