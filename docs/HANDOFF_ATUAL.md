@@ -1,3 +1,9 @@
+## Cadastros e Comercial 360 — candidatas (11/12/2026)
+
+A #689 passou no CI do HEAD e foi integrada em `4014927dc` com solicitação do pacote e dos marcadores de Fornecedores e Preços vigentes. Próximo da Nuvem: conferir CI e pacote desse SHA antes do repasse ao HD.
+
+A #690 em `3349a42d4` também retira o formulário externo de Ações Rápidas e elimina a consulta de Clientes ao abrir esse menu. Passaram 23 testes locais, incluindo Chrome sintético. Próximo da Nuvem: acompanhar o CI do novo HEAD e inventariar outras entradas de criação. [PR #690](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/690)
+
 ## Comercial — novos pedidos pelo Comercial 360 (11/12/2026)
 
 A decisão do Vinícius na PR #601 substitui a investigação para reabrir o formulário externo. A #690 em `892b2110d` encaminha a ação do topo de Comercial à Central existente com as permissões de visualização do módulo. Dez testes focados passaram. Próximo da Nuvem: revisar o atalho global Novo Pedido, inventariar demais pontos de criação e testar a seleção de Clientes e a conversão pelo fluxo oficial. Próximo do HD após pacote: validar CPA e 3Z com dados sintéticos e conferir acesso restrito. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633158861) · [PR #690](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/690)
