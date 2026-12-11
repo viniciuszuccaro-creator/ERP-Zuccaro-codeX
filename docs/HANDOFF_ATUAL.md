@@ -1,3 +1,7 @@
+## HML — aceite complementar de Produtos e Fornecedores (11/12/2026)
+
+No SHA servido `a8126304`, o HD confirmou 273 em cartão de Cadastros, indicador Total Produtos de Estoque, grade sem busca e API, em Grupo CPA, CPA e 3Z. Fornecedores retornou HTTP 200, páginas 1 e 2 com 20 linhas e busca sem resultado que voltou à página 1 nos três contextos. O total agregado de Fornecedores segue pendente da revisão `3cf16f29`. O HD também reproduziu em clone a leitura mínima de Preços e seu retorno, sem alteração na HML. [Produtos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624502965) · [Fornecedores](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624536991) · [Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624578649)
+
 ## HML — a8126304 publicado, aceite parcial e dois diagnósticos (11/12/2026)
 
 API/web confirmadas em `a8126304`, banco saudável, proteção `e2f65735` com ACK, retorno `6b3f0c10` preservado. Sem migração ou carga na janela. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630) · [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624405150)
