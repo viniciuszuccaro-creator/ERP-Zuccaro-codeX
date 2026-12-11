@@ -767,7 +767,32 @@ export const pedidoSummaryClientHunks = [
   }
 ];
 
+const supplierPageTotalHunks = [
+  [
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'\n          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {\n          throw new Error('FORNECEDOR_PAGE_INVALID');\n        }\n        return result;\n      }\n",
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');\n        return result;\n      }\n"
+  ],
+  [
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp || fornecedorHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const displayedCountUnavailable = pageTotal === undefined && countsUnavailable\n    && (!fornecedorHttp || isError || (!isFetching && status !== 'pending' && supplierMatches && canViewCadastro));\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n",
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n"
+  ],
+  [
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (displayedCountUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={displayedCountUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={displayedCountUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : displayedCountUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n",
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (countsUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={countsUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={countsUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n"
+  ],
+  [
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : displayedCountUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n",
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : countsUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n"
+  ]
+];
+
 export function organizacionalRemainder(file, source) {
+ if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
+  for (const [reviewed, historical] of supplierPageTotalHunks) {
+   assert.equal(source.split(reviewed).length, 2, 'Exact supplier page total hunk');
+   source = source.replace(reviewed, () => historical);
+  }
+ }
  source=cadastroKpiRemainder(file,source);
  if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
   const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
