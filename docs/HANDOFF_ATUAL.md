@@ -1,3 +1,7 @@
+## Preços na candidata conjunta — ensaio sintético (11/12/2026)
+
+A Nuvem executou o roteiro de Preços com o pacote oficial `b25fdd9c` em Chromium autenticado e PostgreSQL descartável. Zero GETs da lista antes do clique. API oficial 200 na abertura, na busca e após troca de empresa. A grade exibiu uma tabela na primeira empresa, duas na segunda, preservou o código `000002` e mostrou zero na busca sem resultado. HML permanece em `2be12a65`. A confirmação SSH e o ensaio de retorno seguem com o HD Externo. [Janela e aceite](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
+
 ## Proteção HML — réplica Drive relida (11/12/2026)
 
 Nuvem concluiu download independente da cifra da geração `e2f65735`. Os 48.805.716 bytes produziram SHA-256 `4f491afe09d20cbb88108187f72d5d8364c51cbada6f2aa064e892e8c24523ce`, igual ao recibo do HD. A restauração em 38 tabelas e o ACK foram comprovados anteriormente pelo HD. [Recibo da releitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617854768)
