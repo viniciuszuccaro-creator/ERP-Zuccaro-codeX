@@ -1,3 +1,9 @@
+## HML — aceite parcial autenticado (11/12/2026)
+
+- Em `a8126304`, com login em Grupo CPA, CPA e 3Z: Clientes 17.472 e Produtos 273 na grade, com indicadores correspondentes. Fornecedores: 789 no resumo; busca e pagina 2 na grade passaram, mas o total filtrado nao e informado nesta versao. [Aceite](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624405150) e [indicadores](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624624918).
+- Precos: cartao abre em CPA e 3Z; GET retorna HTTP 500 por falta de SELECT e de politicas RLS de leitura. Delta `5df3a215` e retorno passaram em clone. No destino ha zero cabecalhos ativos com vinculo ativo em cada empresa; aceite esperado apos delta: HTTP 200, total zero. Aguardando autorizacao especifica do proprietario para cabecalhos e vinculos na HML, sem itens nem escrita. [Ensaio](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624578649).
+- Fornecedores `3cf16f29`: [CI do SHA exato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48808654778) em andamento na ultima consulta; nenhum pacote oficial recebido. HML e operacional sem alteracao nesta rodada.
+
 ## HML — `a8126304` em serviço (11/12/2026)
 
 - API e web servem `a81263040956d4be53cf0178f51e24de44192ce1`; saúde e banco OK, `/cadastros` HTTP 200. Prévia e troca passaram com o executor parametrizado, backup restaurado `e2f65735` e ACK. Par anterior `6b3f0c10` preservado na VPS. Folga pos-troca: 22.654.763.008 bytes. [Recibo da publicacao](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630).
