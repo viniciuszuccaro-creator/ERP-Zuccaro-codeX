@@ -4,7 +4,7 @@ O HD recebeu autorização para o esquema e SELECT da #684 e conferiu destino, h
 
 ## Indicadores e legado — próximos passos (11/12/2026)
 
-- #686, `fa51d131c`: Estoque e Dashboard identificam a métrica HTTP como “Produtos ativos”. Passaram 52 testes focados. CI remoto em execução. Após CI, Nuvem verifica a composição e o pacote. O HD valida o rótulo e o total da grade em HML após publicação. [PR #686](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/686) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48838076994)
+- #686, `b03fc3ae7`: Estoque e Dashboard identificam a métrica HTTP como “Produtos ativos”. Passaram 52 testes focados no recorte inicial e 44 testes das três suítes após ajustar as verificações dos trechos exatos dos novos rótulos. CI do SHA corrigido em execução. Após CI, Nuvem verifica a composição e o pacote. O HD valida o rótulo e o total da grade em HML após publicação. [PR #686](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/686) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48839832529)
 - EMP03: HD conferiu o par de trabalho. A VM local ainda não chegou ao SCI e a busca privada não confirmou o export. Os ambientes disponíveis à Nuvem não incluem um leitor Windows com SCI/SQL comprovado. Falta indicar o leitor por canal privado ou disponibilizar export nativo por Empresa, modalidade e corte. A sessão SCI também pode comprovar o campo CADASTRAL e a chave de Cliente. [Pedido do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629090368)
 
 ## Indicadores — revisão do total de Produtos na #682 (11/12/2026)
