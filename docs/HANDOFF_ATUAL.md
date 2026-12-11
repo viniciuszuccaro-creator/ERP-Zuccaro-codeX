@@ -1,3 +1,8 @@
+## CIs de Fornecedores e Preços históricos (11/12/2026)
+
+- Busca de Fornecedores: #685 integrada em `b4b4a083`. CI do SHA integrado em curso para o pacote oficial. A HML continua em `1d7c580e`, com retorno preservado. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48822422713)
+- Preços históricos: CI da PR #684 em `46a5706f4` passou nos quatro jobs. Prévia do papel efetivo da API segue com o HD. A PR continua em rascunho, com ativação e carga em decisões próprias. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102)
+
 ## Preços históricos — conferência de preservação corrigida (11/12/2026)
 
 O CI da #684 em `dbabc3546` falhou em seis verificações de preservação de `app.ts`. `46a5706f4` projeta somente o import e a montagem opcional revisados para as comparações históricas, preservando os hashes de referência. Passaram 31 testes locais dos seis arquivos afetados. Próximo da Nuvem: conferir o CI de `46a5706f4` e a prévia em leitura do HD. [CI da correção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102)
