@@ -323,7 +323,8 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
-          HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
+          HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" \
+          HML_TABELA_PRECO_WRITE="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Write,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import path from 'node:path';
@@ -342,6 +343,9 @@ jobs:
           const tabelaPrecoHttp = process.env.HML_TABELA_PRECO_HTTP === 'required';
           assert.equal(manifest.tabelaPrecoHttp, tabelaPrecoHttp ? true : undefined);
           assert.equal(version.tabelaPrecoHttp, manifest.tabelaPrecoHttp);
+          const tabelaPrecoWrite = tabelaPrecoHttp && process.env.HML_TABELA_PRECO_WRITE === 'required';
+          assert.equal(manifest.tabelaPrecoWrite, tabelaPrecoWrite ? true : undefined);
+          assert.equal(version.tabelaPrecoWrite, manifest.tabelaPrecoWrite);
           assert.deepEqual(fileManifest(root).filter(file => file.path !== 'manifest.json'), manifest.files);
           console.log('HML_RUNTIME_PACKAGE_VERIFIED=' + manifest.sha);
           NODE
