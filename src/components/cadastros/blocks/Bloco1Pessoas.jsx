@@ -207,8 +207,13 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
           aria-disabled={bloqueado}
           data-cadastros-tile="true"
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
-          onClick={handleOpen}
-          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
+          onClick={(e) => {
+            if (e.target instanceof Element && e.target.closest('button')) return;
+            handleOpen();
+          }}
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget) handleCadastroTileKeyDown(e, handleOpen);
+          }}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company">
@@ -224,8 +229,11 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                   : <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />}
               </CardTitle>
               <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+                onClick={handleOpen}
                 disabled={bloqueado}
+                data-group-id={groupId}
+                data-empresa-id={contexto === "grupo" ? null : empresaId}
+                data-scope-type={contexto === "grupo" ? "group" : "company"}
                 data-permission={`Cadastros.${k}.visualizar`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company">

@@ -78,7 +78,17 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       }
       assert(!window.probe.lists,'early visualizer');
       const clicked=performance.now();
-      clientButton().closest('div[data-action="Cadastros.Cliente.abrir"]').click();
+      if (${before}) {
+        clientButton().closest('div[data-action="Cadastros.Cliente.abrir"]').click();
+      } else {
+        clientButton().click();
+        await wait(()=>window.__entityGuardCache?.size === 1,'denied decision settled');
+        assert(window.probe.lists===0,'denied guard opened grade');
+        assert(window.probe.guard[0].empresa_id==='e'&&window.probe.guard[0].group_id==='g','guard context mismatch');
+        window.__entityGuardCache.clear();
+        window.probe.guardAllowed=true;
+        clientButton().click();
+      }
       await wait(()=>window.probe.lists===1&&window.probe.counts>0,'read after click');
       assert(!window.probe.quickLists,'global quick actions read while closed');
       const pageProbeMs=performance.now()-clicked;
@@ -99,7 +109,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       return { contents: execFileSync('git',['show',baseline+':'+target],{encoding:'utf8'}), loader:'jsx' };
     });
     const modules = {
-      api: `export const isHttpBackendMode=${supplierHttp};export const isHttpProdutoEnabled=${supplierHttp};export const getHttpProdutoApi=()=>({listCatalogPage:async({limit})=>{window.probe.productCounts++;if(limit!==0||window.probe.productResult===null)throw Error("synthetic");return {meta:{limit,total:window.probe.productResult}};}});export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;window.probe.countedEntities.push(...p.entities.map(x=>x.entityName));return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
+      api: `export const isHttpBackendMode=${supplierHttp};export const isHttpProdutoEnabled=${supplierHttp};export const getHttpProdutoApi=()=>({listCatalogPage:async({limit})=>{window.probe.productCounts++;if(limit!==0||window.probe.productResult===null)throw Error("synthetic");return {meta:{limit,total:window.probe.productResult}};}});export const base44={functions:{invoke:async(_n,p)=>{if(_n==="entityGuard"){(window.probe.guard??=[]).push(p);return {data:{allowed:window.probe.guardAllowed===true}};}window.probe.counts++;window.probe.countedEntities.push(...p.entities.map(x=>x.entityName));return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
       context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},contextoValido:true,empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,
