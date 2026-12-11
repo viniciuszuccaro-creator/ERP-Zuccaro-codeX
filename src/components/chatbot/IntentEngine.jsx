@@ -490,67 +490,11 @@ const IntentEngine = {
           };
         }
         
-        case 'criar_pedido': {
-          if (!canRunAutomaticAction(contexto)) {
-            return { tipo: 'erro', mensagem: 'Para criar pedido automaticamente, selecione uma empresa/grupo valido e confirme permissao de atendimento.' };
-          }
-          if (!clienteId) {
-            return { tipo: 'erro', mensagem: 'Para criar o pedido, preciso identificar você (cliente). Informe seu CPF/CNPJ ou faça login.' };
-          }
-          const hoje = new Date();
-          const dataIso = hoje.toISOString().slice(0,10);
-          let clienteNome = 'Cliente';
-          try {
-            const c = await base44.entities.Cliente.filter(withContextFilter({ id: clienteId }, contexto));
-            if (c?.[0]?.nome) clienteNome = c[0].nome;
-          } catch (error) {
-            reportIntentFailure('Falha ao carregar cliente para criacao de pedido', error, {
-              clienteId,
-              ...getContextIds(contexto),
-            });
-          }
-
-          const numero = `WEB-${Date.now()}`;
-          const valor = Number(entidades?.valor || 0);
-          const pedido = await base44.entities.Pedido.create(withContextPayload({
-            numero_pedido: numero,
-            tipo: 'Pedido',
-            origem_pedido: 'Chatbot',
-            data_pedido: dataIso,
-            cliente_id: clienteId,
-            cliente_nome: clienteNome,
-            valor_total: isNaN(valor) ? 0 : valor,
-            pode_ver_no_portal: true,
-            prioridade: 'Normal',
-            status: 'Rascunho'
-          }, contexto));
-
-          try {
-            await base44.entities.AuditLog.create({
-              usuario: 'Chatbot',
-              acao: 'Criação',
-              modulo: 'Comercial',
-              entidade: 'Pedido',
-              registro_id: pedido.id,
-              descricao: `Pedido criado via chatbot (${numero})`,
-              ...withContextPayload({}, contexto),
-              dados_anteriores: null,
-              dados_novos: pedido,
-              data_hora: new Date().toISOString(),
-            });
-          } catch (error) {
-            reportIntentFailure('Falha ao auditar pedido criado pelo chatbot', error, {
-              pedidoId: pedido.id,
-              ...getContextIds(contexto),
-            });
-          }
-
+        case 'criar_pedido':
           return {
-            tipo: 'pedido_criado',
-            mensagem: `🧾 Pedido ${numero} criado em rascunho para ${clienteNome}. ${valor>0?`Valor informado: R$ ${valor.toLocaleString('pt-BR')}. `:''}Deseja adicionar itens ou finalizar?`,
-            dados: pedido
+            tipo: 'orientacao',
+            mensagem: 'Para iniciar um pedido, abra Comercial → Comercial 360 e selecione Novo Orçamento.',
           };
-        }
 
         case 'emitir_boleto':
         case 'gerar_boleto': {
