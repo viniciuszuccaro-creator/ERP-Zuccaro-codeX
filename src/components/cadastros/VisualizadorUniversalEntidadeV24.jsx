@@ -932,7 +932,7 @@ export default function VisualizadorUniversalEntidadeV24({
     setEditError(null);
     setEditLoadBlocked(false);
 
-    if (tabelaPrecoEdicao) {
+    if (ENTITY === "TabelaPreco" && tabelaPrecoEdicao) {
       setIsLoadingEdit(true);
       setShowForm(false);
       try {
