@@ -1,3 +1,7 @@
+## HML — proteção e aceite (11/12/2026)
+
+API/web em `2be12a65`; falta sessão autenticada para aceite. `6b3f0c10` conferido no HD. A reserva do backup está 59.507.782 bytes abaixo do mínimo antes do staging; HD Externo comprova folga, proteção e retorno antes da troca. A PR #680 de Produtos tem prova sintética local. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7616941065)
+
 ## HML — execução e próxima ação (08/12/2026)
 
 **Composição #676 + #678 publicada na HML — 10/12.** API e web servem `2be12a65e688c5e784bcb659a3a686764f41a199`, com marcadores Fornecedores em leitura e Preços HTTP, e `/Cadastros` respondeu HTTP 200. HD Externo comprovou retorno no clone para `ca2cefde` com saúde e login sintético, em bancos descartáveis distintos. Na VPS, e7e91a9b e ACK revalidados, prévia aprovada, par `ca2cefde` preservado. Aceite funcional em HML pendente: o Chrome abriu login na nova aba e não reaproveitou a sessão anterior. HD Externo usa sessão autenticada autorizada e executa roteiro de Grupo CPA, CPA e 3Z, incluindo total de Fornecedores, paginação e inativação sintética. A #679 segue em revisão separada. Sem migração, carga ou R2. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7596267823) · [Roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7595934230)
