@@ -2570,6 +2570,9 @@ A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, desti
 
 ### Entradas declaradas e roteiro de conferência
 
+**Revalidação estática em 11/12/2026.** Na HML servida `a8126304` e na candidata `1d7c580e`, o registro de páginas continua incluindo Hub e Chatbot, e a rota de Documentação da V22.1 continua ausente. Entre a comparação anterior de `f59946e3` e `a8126304`, o registro de páginas e o CSS base não mudaram. A alteração em Layout trata da deduplicação das chamadas, sem mudança de menu. As páginas alteradas foram Cadastros, Comercial, Compras e Estoque. Entre `a8126304` e `1d7c580e`, registro, Layout, CSS base e páginas permanecem iguais. A conferência autenticada da V22.1 depende de reautenticação no Base44. [Registro no SHA servido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/a8126304/src/pages.config.js)
+
+
 A tabela compara os menus declarados na V22.1 publicada em 09/11 (`5f8083af`), na referência de 30/11 (`2d8afca3`) e no SHA histórico de HML `1936c057`. Os dois SHAs Base44 registram as mesmas páginas e diferem no menu apenas pela entrada Documentação e sua associação a Sistema. As rotas da HML incluem a normalização feita por `createPageUrl`. O HD Externo registra, com login, o SHA servido, perfil, Grupo/Empresa, flags, fonte efetiva, filtro e contagem para cada linha.
 
 | Seção | Entrada | V22.1 publicada (09/11) | Referência (30/11) | HML histórica | Conferência no clone |
