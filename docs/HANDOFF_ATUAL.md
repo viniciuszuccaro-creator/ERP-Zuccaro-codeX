@@ -1,3 +1,9 @@
+## HML — aceite da prioridade do código em CPA e 3Z (11/12/2026)
+
+Em `b4b4a083`, o HD confirmou 789 na grade sem filtro e o código exato na primeira linha da busca em CPA e 3Z. A busca genérica manteve total 279 com 20 exibidos. O recibo cobre a ordenação nesses dois contextos. Grupo CPA e a regressão de Preços no novo SHA ainda precisam de aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628332449)
+
+Preços históricos: PostgreSQL 16 sintético confirmou que o SELECT candidato `66967343c` respeita o isolamento por Empresa e retorna zero sem Empresa selecionada. Revogar a concessão bloqueou a consulta. O HD ainda precisa ensaiar o acesso com a topologia privada. DDL, acesso e carga continuam sem aplicação na HML. [SQL candidato e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628360586)
+
 ## HML — busca de Fornecedores em serviço em `b4b4a083` (11/12/2026)
 
 - O HD publicou API/web juntas. O marcador público confirmou `b4b4a083` nos dois componentes, marcadores de leitura ativos e Cadastros HTTP 200. Prévia com proteção pós-ACL `b4790631` restaurada e ACK, 2.241 arquivos conferidos e retorno `1d7c580e` preservado. Folga após troca de 22.737.092.608 bytes. Próximo do HD: aceite com login em Grupo CPA, CPA e 3Z, comparando o código exato na primeira linha, o total e a paginação, e revalidando Preços vigentes. [Publicação e executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628280078)
