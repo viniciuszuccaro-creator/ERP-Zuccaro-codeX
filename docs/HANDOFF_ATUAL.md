@@ -1,3 +1,7 @@
+## Preços históricos — prévia validada no psql (11/12/2026)
+
+Nuvem executou a consulta `704f724b` no PostgreSQL 16 descartável, com psql e papel limitado a SELECT. Oito eventos sintéticos, oito chaves distintas e oito vínculos, com zero ausências, ambiguidades, conflitos ou chaves inválidas. A saída trouxe somente contagens e ordinal de Empresa. O HD seleciona a restauração candidata e executa a mesma prévia para o lote real. [Consulta e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624141985)
+
 ## HML — procedimento-base de troca recuperado (11/12/2026)
 
 A prévia histórica `7594555980` documenta o executor reaproveitável: imagens locais fixadas, montagem do runtime em leitura, reserva de 20 GiB, hashes e proteção restaurada com ACK. A Nuvem encaminhou ao HD a referência para parametrizar e provar a prévia do par `a8126304` → `6b3f0c10`. O HD confirma hash do executor adaptado, identidade do destino e vigência de `e2f65735`. A HML ainda serve `6b3f0c10`. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624088495)
