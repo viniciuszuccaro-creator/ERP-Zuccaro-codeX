@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 
 const hunks = {
   'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': [{
+    before: '  produtosAtivos, \n',
+    after: '  produtosAtivos,\n  produtosTitulo = "Total Produtos",\n',
+  }, {
+    before: '>Total Produtos</CardTitle>',
+    after: '>{produtosTitulo}</CardTitle>',
+  }, {
     before: '<p className="text-xs text-slate-500">ativos</p>',
     after: '<p className="text-xs text-slate-500">no catálogo</p>',
   }, {
@@ -101,7 +107,7 @@ const hunks = {
     },
     {
       "before": "        <ModuleKPIs>\n          <KPIsEstoque\n            produtosAtivos={contagensTotais.total}\n            produtosBaixoEstoque={contagensTotais.estoqueBaixo}\n            totalReservado={totalReservado}\n            estoqueDisponivel={estoqueDisponivel}\n            produtosRevenda={contagensTotais.revenda}\n            produtosProducao={contagensTotais.producao}\n          />\n        </ModuleKPIs>\n",
-      "after": "        <ModuleKPIs>\n          <KPIsEstoque\n            produtosAtivos={isHttpBackendMode ? produtosKpi.data ?? produtosKpi.status : contagensTotais.total}\n            produtosBaixoEstoque={isHttpBackendMode ? \"—\" : contagensTotais.estoqueBaixo}\n            totalReservado={totalReservado}\n            estoqueDisponivel={estoqueDisponivel}\n            produtosRevenda={isHttpBackendMode ? \"—\" : contagensTotais.revenda}\n            produtosProducao={isHttpBackendMode ? \"—\" : contagensTotais.producao}\n          />\n        </ModuleKPIs>\n"
+      "after": "        <ModuleKPIs>\n          <KPIsEstoque\n            produtosTitulo={isHttpBackendMode ? \"Produtos ativos\" : \"Total Produtos\"}\n            produtosAtivos={isHttpBackendMode ? produtosKpi.data ?? produtosKpi.status : contagensTotais.total}\n            produtosBaixoEstoque={isHttpBackendMode ? \"—\" : contagensTotais.estoqueBaixo}\n            totalReservado={totalReservado}\n            estoqueDisponivel={estoqueDisponivel}\n            produtosRevenda={isHttpBackendMode ? \"—\" : contagensTotais.revenda}\n            produtosProducao={isHttpBackendMode ? \"—\" : contagensTotais.producao}\n          />\n        </ModuleKPIs>\n"
     }
   ]
 };
