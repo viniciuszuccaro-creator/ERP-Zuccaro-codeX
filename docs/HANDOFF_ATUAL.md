@@ -1,3 +1,8 @@
+## HML — pacote da #687 conferido no HD (11/12/2026)
+
+- `de1b3a358` passou no CI integrado. Nuvem e HD conferiram ZIP, tar, 2.241 arquivos e marcadores de Fornecedores e Preços vigentes. O repasse oficial com hashes já está na PR #601. HML ainda serve `83185a125`. Próximo do HD: conferir proteção pós-DDL, folga e retorno para `83185a125`, publicar e comprovar zero listas antes do clique e zero GET de Clientes ao abrir Produtos com Pessoas expandido em CPA e 3Z. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631849936) · [Conferência do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631853238)
+- #688 em `bbb2cc02c`: CI aprovado nas duas execuções do SHA exato. Próxima composição após o ensaio da #687, para comprovar separadamente a contagem de Clientes sem linhas e o seletor operacional. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48856413149)
+
 ## Cadastros — abertura de Produtos aciona contagem de Clientes (11/12/2026)
 
 O HD comprovou em `83185a125` que, com Pessoas expandido, abrir Produtos ativa as contagens dos blocos expandidos. O cliente HTTP pede uma linha para ler `meta.total`. A API de Clientes força página mínima de 1. Próximo da Nuvem: restringir contagens da janela à entidade selecionada e provar o cenário com Pessoas aberto. Tratar o modo sem linhas na listagem cadastral em recorte próprio, mantendo o seletor operacional. [Gatilho confirmado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630672379) · [Contrato HTTP](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630653180)
