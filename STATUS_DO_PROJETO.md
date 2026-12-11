@@ -1,3 +1,7 @@
+## HML — pacote oficial a8126304 verificado (11/12/2026)
+
+CI da integração aprovado. Artefato oficial 16525636669 com API e web em `a81263040956d4be53cf0178f51e24de44192ce1`, manifesto e 2.241 entradas conferidos. ZIP SHA-256 `bcf313f284960e76ca997e5a1a49586c3c151fc0d2fee1185081bda4cc2a3d79`, tar SHA-256 `854da0dd79dc6d2650f879cda4be629c38825ef973e7aaaee5714f38c6204639`. Repasse pelo Drive privado. HD Externo confirma recebimento, contraprova com login, prévia, proteção e retorno para `6b3f0c10` antes da instalação. Último SHA servido comprovado `6b3f0c10`. Publicação e aceite de `a8126304` aguardam recibo. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48790358729) · [Recibo e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621863572)
+
 ## HML — correção de contexto integrada (11/12/2026)
 
 A Nuvem confirmou o CI da #681 e integrou `a8126304` por avanço direto. O workflow da integração gera o pacote oficial no mesmo SHA. O tar de revisão no Drive privado segue para contraprova em clone pelo HD. A HML ainda serve `6b3f0c10`. Próximo: Nuvem confere manifesto e hashes do pacote oficial; HD confirma recebimento, prévia, proteção, retorno para `6b3f0c10` e aceite em Grupo CPA, CPA e 3Z. [CI e pacote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48790358729) · [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621504473)

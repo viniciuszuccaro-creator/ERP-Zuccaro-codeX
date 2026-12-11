@@ -1,3 +1,7 @@
+## HML — pacote oficial a8126304 verificado (11/12/2026)
+
+CI da integração aprovado. Artefato oficial 16525636669 com API e web em `a81263040956d4be53cf0178f51e24de44192ce1`, manifesto e 2.241 entradas conferidos. ZIP SHA-256 `bcf313f284960e76ca997e5a1a49586c3c151fc0d2fee1185081bda4cc2a3d79`, tar SHA-256 `854da0dd79dc6d2650f879cda4be629c38825ef973e7aaaee5714f38c6204639`. Repasse pelo Drive privado. HD Externo confirma recebimento, contraprova com login, prévia, proteção e retorno para `6b3f0c10` antes da instalação. Último SHA servido comprovado `6b3f0c10`. Publicação e aceite de `a8126304` aguardam recibo. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48790358729) · [Recibo e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621863572)
+
 ## HML — acesso ao tar de revisão (11/12/2026)
 
 O HD não encontrou o tar `a8126304` pela busca no Drive. A Nuvem localizou o item na pasta privada HML, conferiu o SHA e deixou os mesmos bytes, a extração verificada de 2.241 arquivos e o kit no executor SSH validado. HD confirma o hash e executa em clone sintético. HML saudável em `6b3f0c10`; pacote oficial aguarda workflow. SCI aguarda executor Windows isolado compatível ou exportação nativa autorizada. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621749696)
