@@ -1,6 +1,6 @@
-## HML — versão servida e próxima publicação (11/12/2026)
+## HML — Fornecedores e Preços com aceite parcial em 1d7c580e (11/12/2026)
 
-A HML serve `a8126304`. Preços vigentes aceito em CPA e 3Z, com HTTP 200 e total oficial zero. O pacote `1d7c580e` de Fornecedores está no staging com hashes conferidos. A próxima ação do HD é comprovar restauração da proteção posterior à ACL e cópia externa antes da troca. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+API e web servem `1d7c580e`. O HD confirmou total 789, duas páginas e busca vazia com total zero em Grupo CPA, CPA e 3Z. Preços mostrou zero oficial em CPA e 3Z. Falta confirmar a primeira abertura em CPA e 3Z e busca positiva de Fornecedores. O ensaio de Preços históricos passou no clone com o manifesto privado. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
 
 ## HML — Preços e total de Produtos (11/12/2026)
 
