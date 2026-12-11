@@ -1,3 +1,9 @@
+## HML — próxima entrega de Fornecedores conferida (11/12/2026)
+
+API e web ainda servem `1d7c580e`. O pacote oficial `b4b4a083` foi entregue ao HD no canal privado. A comparação dos manifestos oficiais encontrou três arquivos alterados: repositório compilado de Fornecedores e marcadores de versão da API e da web. O runtime do navegador é igual fora do marcador. Próxima ação do HD: confirmar hash no destino, proteção restaurável vigente, retorno `1d7c580e` e espaço para a janela. Após publicação, conferir o código exato na primeira linha e o total paginado nas três seleções. [Artefato e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626980920)
+
+Preços históricos: CI da PR #684 aprovado; prévia da identidade efetiva da API aguarda o HD. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102) · [Prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626443991)
+
 ## HML — Fornecedores `1d7c580e` em serviço (11/12/2026)
 
 - HD Externo publicou API e web `1d7c580e61c9094fce26c8454ad65509ddbbca1e` na HML com proteção pós-ACL `b4790631` restaurada e ACK do HD, folga e retorno `a8126304` preservado. Saúde e banco OK; Cadastros HTTP 200. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626189018).
