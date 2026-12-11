@@ -9,6 +9,7 @@ import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
+import { importHistoricalPriceCandidate } from '../src/services/precosHistoricosImportCandidate.js';
 import type { DbClient } from '../src/db/client.js';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.js';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.js';
@@ -28,19 +29,38 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     );
     const scope = fixture.rows[0];
     assert.ok(scope);
-    const insertHistoryFixture = () => db.query(`
-      INSERT INTO ajustes_historicos_preco
-        (group_id, empresa_id, origem, chave_legada, produto_id, unidade_medida_id,
-         tipo_alteracao, conteudo_anterior, conteudo_atual)
-      SELECT p.group_id, p.empresa_id, 'sintetico', lpad(n::text, 3, '0'), p.id, p.unidade_medida_id,
-        'AJUSTE', ' 001,00 ', '002,50'
-      FROM produtos p CROSS JOIN generate_series(1, 8) n
-      WHERE p.group_id = $1 AND p.empresa_id = $2
-      AND p.id = (SELECT min(id::text)::uuid FROM produtos WHERE group_id = $1 AND empresa_id = $2)
-      ON CONFLICT (group_id, empresa_id, origem, chave_legada) DO NOTHING
-    `, [scope.group_id, scope.empresa_id]);
-    assert.equal((await insertHistoryFixture()).affectedRows, 8);
-    assert.equal((await insertHistoryFixture()).affectedRows, 0);
+    const product = (await db.query<{ id: string; codigo: string; unidade_id: string; sigla: string }>(`
+      SELECT p.id, p.codigo, u.id AS unidade_id, u.sigla
+      FROM produtos p JOIN unidades_medida u ON u.id = p.unidade_medida_id
+      WHERE p.group_id = $1 AND p.empresa_id = $2 AND p.ativo AND u.ativo
+      ORDER BY p.id LIMIT 1
+    `, [scope.group_id, scope.empresa_id])).rows[0];
+    assert.ok(product);
+    const batch = Array.from({ length: 8 }, (_, i) => ({
+      codigo_tabela: '001',
+      codigo_material: product.codigo,
+      sequencia: String(i + 1).padStart(3, '0'),
+      unidade_sigla: product.sigla,
+      produto_id: product.id,
+      unidade_id: product.unidade_id,
+      tipo_alteracao: 'AJUSTE',
+      conteudo_anterior: ' 001,00 ',
+      conteudo_atual: '002,50',
+    }));
+    const importer: Pick<DbClient, 'withTransaction'> = {
+      withTransaction: (fn) => db.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
+    };
+    const importScope = { groupId: scope.group_id, empresaId: scope.empresa_id, origem: 'sintetico' };
+    await assert.rejects(importHistoricalPriceCandidate(importer, importScope, [
+      batch[0], { ...batch[1], unidade_sigla: 'DIVERGENTE' },
+    ]), /HISTORICO_PRECO_VINCULO_INVALIDO/);
+    assert.deepEqual(await importHistoricalPriceCandidate(importer, importScope, batch),
+      { esperados: 8, criados: 8, existentes: 0 });
+    assert.deepEqual(await importHistoricalPriceCandidate(importer, importScope, batch),
+      { esperados: 8, criados: 0, existentes: 8 });
+    await assert.rejects(importHistoricalPriceCandidate(importer, importScope, [
+      { ...batch[0], conteudo_atual: 'DIVERGENTE' },
+    ]), /HISTORICO_PRECO_REPLAY_DIVERGENTE/);
 
     const order = await db.query<{ id: string; cliente_empresa_id: string }>(`
       INSERT INTO pedidos (group_id, empresa_id, numero, cliente_empresa_id, tabela_preco_id,
@@ -87,7 +107,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     assert.deepEqual((await readPage(0)).rows, []);
     await db.query("SELECT set_config('app.empresa_id', $1, false)", [scope.empresa_id]);
     const keys = [...(await readPage(0)).rows, ...(await readPage(4)).rows].map((row) => row.chave_legada);
-    assert.deepEqual(keys, ['001', '002', '003', '004', '005', '006', '007', '008']);
+    assert.deepEqual(keys, batch.map((row) => JSON.stringify([row.codigo_tabela, row.codigo_material, row.sequencia])));
     const actorId = '00000000-0000-4000-8000-000000000002';
     const deniedId = '00000000-0000-4000-8000-000000000003';
     const wildcardId = '00000000-0000-4000-8000-000000000004';
