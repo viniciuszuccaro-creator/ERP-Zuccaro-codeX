@@ -1,3 +1,7 @@
+## Legado — prévia de capacidade do R2 solicitada (11/12/2026)
+
+A troca da #688 mediu 22.808.694.784 bytes livres. A Nuvem solicitou ao HD Externo a prévia específica em leitura do R2 `9e310bb0`/`6241d9ce`, após a operação vigente. O HD deve registrar reserva e folga efetivas, SHA da API, pré-imagens e compatibilidade da proteção com o corte atual. Permanecem zero gravações comprovadas para o lote fiscal. [Solicitação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633523595)
+
 ## Comercial 360 — atendimento encaminhado ao fluxo oficial (11/12/2026)
 
 A #691 em `2998cc8cf` troca o formulário direto do Hub por link para Comercial e orienta o início pelo Comercial 360 na intenção de pedido do chatbot. Passaram 28 testes locais de atendimento e contratos. Próximo da Nuvem: verificar CI e compor com a #690 após checks. HD Externo valida o fluxo em CPA e 3Z depois do pacote. [PR #691](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/691)
