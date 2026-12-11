@@ -1,3 +1,7 @@
+## HML — `b4b4a083` conferido no destino, prévia do par exato pendente (11/12/2026)
+
+O HD conferiu ZIP, tar, retorno `1d7c580e` e proteção restaurada pós-ACL `b4790631`. Folga pós-transferência: 22.767.136.768 bytes. A Nuvem indicou a cópia privada homologada `feeff289` como base para parametrizar o novo par, preservando as verificações de identidade, integridade, proteção, espaço e retorno. O HD registra o hash da nova cópia e a prévia antes da troca. A HML ainda serve `1d7c580e`. [Recebimento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628138494) · [Referência do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628196128)
+
 ## HML — próxima entrega de Fornecedores conferida (11/12/2026)
 
 API e web ainda servem `1d7c580e`. O pacote oficial `b4b4a083` foi entregue ao HD no canal privado. A comparação dos manifestos oficiais encontrou três arquivos alterados: repositório compilado de Fornecedores e marcadores de versão da API e da web. O runtime do navegador é igual fora do marcador. Próxima ação do HD: confirmar hash no destino, proteção restaurável vigente, retorno `1d7c580e` e espaço para a janela. Após publicação, conferir o código exato na primeira linha e o total paginado nas três seleções. [Artefato e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626980920)
