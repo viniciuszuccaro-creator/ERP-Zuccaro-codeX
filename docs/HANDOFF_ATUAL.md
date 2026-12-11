@@ -1,3 +1,7 @@
+## HML — #688 com aceite parcial em CPA e 3Z (11/12/2026)
+
+Em `2f60ce119`, o HD confirmou em CPA e 3Z a contagem HTTP 200 com `limit=0`, zero linhas, total oficial 17.472 e `hasMore: false`. A listagem e a página 2 mostraram 20 de 17.472. Em Grupo CPA, a grade exibiu 17.472 e a reabertura não produziu uma nova resposta de contagem na captura. Próximo do HD: capturar a contagem ao entrar com sessão nova, no Grupo CPA, e validar a busca no seletor de Clientes do Comercial. [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632443809)
+
 ## HML — #688 em serviço e ajuste do botão Abrir em revisão (11/12/2026)
 
 O HD publicou API/web `2f60ce119` com proteção pós-DDL `ee344c3f` restaurada (39 tabelas), ACK e retorno `de1b3a358`. A Nuvem conferiu o marcador servido de API/web e os marcadores de Fornecedores e Preços vigentes. Folga pós-troca de 22.808.694.784 bytes. Próximo do HD: contagem de Clientes sem linhas, página 2 e seletor Comercial em Grupo CPA, CPA e 3Z. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632408209)
