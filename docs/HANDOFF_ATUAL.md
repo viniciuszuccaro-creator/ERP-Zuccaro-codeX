@@ -1,3 +1,7 @@
+## Preços históricos — compatibilidade da #630 (11/12/2026)
+
+Nuvem compôs em checkout descartável `25d77136` sobre `b25fdd9c`, sem conflitos. O teste de ajustes históricos passou em PGlite com escopo Grupo/Empresa e preservação da chave literal. A rota candidata existe em `precosHistoricosCandidate.ts` e ainda não é ligada ao servidor padrão. Antes de integrar o recorte, falta exercitar a inicialização normal com a rota e o schema candidato em clone isolado, perfil autenticado e SQL somente leitura. A frente de Preços vigentes em HML continua no SHA `6b3f0c10`, aguardando aceite com login. [PR #630](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/630)
+
 ## HML — recibo de Preços e retorno da próxima candidata (11/12/2026)
 
 **Par de retorno de Produtos preparado.** Com API/web ainda em `6b3f0c10`, a Nuvem preparou os tars oficiais `b25fdd9c` → `6b3f0c10` no diretório isolado `/tmp/erp-hd-retorno-b25-6b3`. Hashes e 2.241 entradas por manifesto reconferidos. A preparação do clone está concluída. A próxima janela na VPS depende do aceite de Preços e da prévia do HD Externo com folga, proteção e par de retorno locais.
