@@ -1,3 +1,7 @@
+## Preços históricos — conferência offline entregue (11/12/2026)
+
+A ferramenta `0a01de4b4` lê o NDJSON original e o mapa projetado da mesma Empresa. O ensaio resultou em 8/8/8 e recusou mapa incompleto e NDJSON inválido, com saída sanitizada. Próximo do HD: rodar nos arquivos privados e vincular o recibo à conferência anterior de Produto e Unidade em restauração isolada. [Roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625403866)
+
 ## HML — opção de espaço arquivada, decisão pendente (11/12/2026)
 
 O HD arquivou três árvores de ensaios encerrados. O SHA-256 da cópia externa coincide, sem arquivos abertos ou montagens na inspeção. Ganho potencial: 200.007.680 bytes, 57.314.234 acima do déficit estrito anterior. Próximo: decisão específica do proprietário sobre as três árvores, revalidação e medição no ato pelo HD. A troca de `1d7c580e` depende da proteção pós-ACL restaurada e com ACK. [Inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625335422)
