@@ -1,6 +1,6 @@
 import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { Suspense, useState, useMemo } from "react";
-import { base44, getHttpProdutoApi, isHttpBackendMode } from "@/api/base44Client";
+import { base44, countHttpCatalogProdutos, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Box, TrendingUp, PackageCheck, PackageMinus, PackageOpen, Clock, BarChart3, Sparkles, ArrowLeftRight, Download } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -76,12 +76,7 @@ export default function Estoque() {
   const produtosKpi = useCadastroHttpKpi('Produto', {
     enabled: isHttpBackendMode && canSeeEstoque && contextoValido,
     groupId, empresaId: estaNoGrupo ? null : empresaAtual?.id,
-  }, async signal => {
-    const page = await getHttpProdutoApi().listCatalogPage({ limit: 1, offset: 0, signal });
-    const total = page?.meta?.total;
-    if (!Number.isSafeInteger(total) || total < 0) throw new Error('PRODUTO_TOTAL_INVALID');
-    return total;
-  });
+  }, countHttpCatalogProdutos);
 
   // ✅ Contagens via backend otimizado - CARREGA TUDO para cálculo correto
   const { data: contagensTotais = { total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 }, refetch: refetchContagens } = useQuery({

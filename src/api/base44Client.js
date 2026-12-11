@@ -305,6 +305,15 @@ export async function invokeErpIa(purpose, input) {
   }
 }
 
+export async function countHttpCatalogProdutos(signal) {
+  const page = await getHttpProdutoApi().listCatalogPage({ limit: 0, offset: 0, signal });
+  const total = page?.meta?.total;
+  if (page?.meta?.limit !== 0 || !Number.isSafeInteger(total) || total < 0) {
+    throw new Error("PRODUTO_TOTAL_INVALID");
+  }
+  return total;
+}
+
 export function getHttpProdutoApi() {
   if (!isHttpProdutoEnabled || !httpHybridClient) {
     throw new Error('Produto HTTP indisponivel');

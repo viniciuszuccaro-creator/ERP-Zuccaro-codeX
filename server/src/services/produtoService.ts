@@ -151,7 +151,7 @@ export class ProdutoService {
     return this.listPage(ctx,options);
   }
   private async listPage(ctx:RequestContext,options:ProdutoListOptions,executor?:DbQueryExecutor) {
-    const limit = Math.min(Math.max(options.limit ?? 50, 1), 200);
+    const limit = options.forCatalog && options.limit === 0 ? 0 : Math.min(Math.max(options.limit ?? 50, 1), 200);
     const offset = Math.max(options.offset ?? 0, 0);
     // Fail-safe operacional: sem ?ativo= explícito, listar SOMENTE ativo=true.
     // Search/count/paginação usam o mesmo filtro (meta.total alinhado aos rows).
@@ -174,7 +174,7 @@ export class ProdutoService {
         limit,
         offset,
         total: page.total,
-        hasMore: offset + page.rows.length < page.total,
+        hasMore: limit > 0 && offset + page.rows.length < page.total,
       },
     };
   }

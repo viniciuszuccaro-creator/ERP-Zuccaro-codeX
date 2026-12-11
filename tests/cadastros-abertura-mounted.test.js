@@ -29,7 +29,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
     import { WindowProvider, useWindowManager } from './src/components/lib/WindowManager.jsx';
     import WindowRenderer from './src/components/lib/WindowRenderer.jsx';
     import Cadastros from './src/pages/Cadastros.jsx';
-    window.probe = { counts: 0, lists: 0, quickLists: 0, summaries: 0 };
+    window.probe = { counts: 0, lists: 0, quickLists: 0, summaries: 0, productCounts: 0, productResult: 273 };
     window.addEventListener('error', event=>fetch('/result',{method:'POST',body:JSON.stringify({error:event.message})}));
     const root=document.querySelector('#root');
     const started=performance.now();
@@ -58,6 +58,19 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
         const supplier=()=>root.querySelector('div[data-action="Cadastros.Fornecedor.abrir"]');
         await wait(()=>supplier()?.textContent.includes('27'),'official supplier total replacing legacy zero');
         assert(window.probe.summaries===1,'supplier summary request');
+        const block=Array.from(root.querySelectorAll('button[aria-expanded]')).find(button=>button.textContent.includes('Produtos'));
+        assert(block,'products category');
+        block.click();
+        const product=()=>root.querySelector('div[data-action="Cadastros.Produto.abrir"]');
+        await wait(()=>product()?.textContent.includes('273'),'official catalog total');
+        assert(!window.probe.lists,'catalog count fetched no lists');
+        window.probe.productResult=0;
+        window.dispatchEvent(new Event('erp-cadastro-http-changed'));
+        await wait(()=>Array.from(product()?.querySelectorAll('.tabular-nums') || []).some(badge=>badge.textContent === '0'),'confirmed zero');
+        window.probe.productResult=null;
+        window.dispatchEvent(new Event('erp-cadastro-http-changed'));
+        await wait(()=>product()?.textContent.includes('Indisponível'),'catalog error state');
+
       }
       assert(!window.probe.lists,'early visualizer');
       const countsBeforeClick=window.probe.counts;
@@ -83,7 +96,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       return { contents: execFileSync('git',['show',baseline+':'+target],{encoding:'utf8'}), loader:'jsx' };
     });
     const modules = {
-      api: `export const isHttpBackendMode=${supplierHttp};export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
+      api: `export const isHttpBackendMode=${supplierHttp};export const isHttpProdutoEnabled=${supplierHttp};export async function countHttpCatalogProdutos(){window.probe.productCounts++;if(window.probe.productResult===null)throw Error("synthetic");return window.probe.productResult;}export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
       context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},contextoValido:true,empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,

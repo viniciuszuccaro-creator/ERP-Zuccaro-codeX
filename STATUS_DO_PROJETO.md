@@ -1,3 +1,7 @@
+## HML — Preços e total de Produtos (11/12/2026)
+
+API e web servem `2be12a65`. O HD Externo conferiu os 2.241 arquivos de `6b3f0c10` e responde pelo aceite da versão atual, prévia e publicação de Preços. A Nuvem validou localmente a correção do total de Produtos em Cadastros e Estoque. CI e confirmação autenticada seguem na fila. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
 ## HML — execução e próxima ação (08/12/2026)
 
 - Réplica criptografada do backup `3e7ce19f` baixada do Drive e conferida por SHA-256 antes e depois da descriptografia. HD preservado. Próximo: Nuvem validar proteção oficial; HD Externo revalidar retorno antes de publicar Clientes. [Recibo](docs/HANDOFF_ATUAL.md).
