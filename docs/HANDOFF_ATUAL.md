@@ -1,3 +1,7 @@
+## Preços vigentes — cliente atômico da #609 em revisão (11/12/2026)
+
+Composição `c17c25bb` sobre `a8126304`: o backend da #609 já coincide com a integração nos arquivos do serviço e dos repositórios. A revisão trouxe o cliente HTTP e a prova do contrato atômico. Passaram 45 testes do cliente e 16 da API de Preços, incluindo leitura após reiniciar, preservação de `001` sintético e troca de Empresa com resposta antiga descartada. A composição da interface tem conflito com a grade canônica vigente; próxima ação da Nuvem é portar apenas a edição para a grade atual, preservando contexto e testes. O código `001` real continua aguardando procedência. A publicação de `a8126304` continua em janela própria.
+
 ## Legado de Clientes — PostgreSQL nativo no pacote oficial (11/12/2026)
 
 Em `a8126304`, 14/14 testes passaram em PostgreSQL 16 descartável, sem skips. Endereço CADASTRAL foi editado e relido, com edição preservada no reenvio, finalidade fiscal protegida e auditoria atômica. Os ensaios de 500 e 1.000 cobriram concorrência, perda de resposta após commit e reversão. O plano de 5.001 mestres sintéticos passou em 11 lotes, repetiu sem novas inserções e foi revertido. A próxima ação do HD é comprovar chave e finalidade no CADCLI/SCI para o delta real. Nenhuma carga realizou escrita na HML.
