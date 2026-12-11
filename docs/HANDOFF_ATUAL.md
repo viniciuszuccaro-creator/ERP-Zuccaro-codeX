@@ -1,3 +1,7 @@
+## HML — pacote oficial #688 verificado e repassado (11/12/2026)
+
+CI aprovado em `2f60ce119`. Nuvem conferiu SHA idêntico de API e web, manifesto, 2.241 arquivos, hashes do ZIP e tar e marcadores de Fornecedores e Preços vigentes. Próximo do HD Externo: conferir destino, proteção, folga e retorno `de1b3a358`, publicar e registrar o SHA servido e o aceite nos três contextos. [Repasse com hashes e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632357032)
+
 ## Cadastros — #687 aceita nos três contextos e #688 integrada (11/12/2026)
 
 O HD confirmou em `de1b3a358`, após estabilizar a navegação, zero listagens antes do clique e zero GET de Clientes ao abrir Produtos em CPA e 3Z. A grade exibiu 20 de 273 em ambas. Na 3Z, a primeira tentativa após navegação não manteve a janela visível. A repetição estabilizada passou. [Aceite do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632172236) Em Grupo CPA, o HD confirmou o mesmo comportamento de rede, 20 de 273 na grade e 273 Produtos ativos no Dashboard e no Estoque. [Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632192979)
