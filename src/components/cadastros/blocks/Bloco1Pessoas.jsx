@@ -208,7 +208,8 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
           data-cadastros-tile="true"
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
           onClick={(e) => {
-            if (!e.target.closest('button')) handleOpen();
+            if (e.target instanceof Element && e.target.closest('button')) return;
+            handleOpen();
           }}
           onKeyDown={(e) => {
             if (e.target === e.currentTarget) handleCadastroTileKeyDown(e, handleOpen);
