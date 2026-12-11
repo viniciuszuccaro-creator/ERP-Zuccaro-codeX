@@ -1,3 +1,7 @@
+## HML — #687 publicada em `de1b3a358` (11/12/2026)
+
+API e web conferidas pela Nuvem no SHA publicado. O HD registrou backup pós-DDL `ee344c3f` restaurado com 39 tabelas e ACK, retorno `83185a125` verificado e folga pós-troca de 22.843.637.760 bytes. Fornecedores e Preços vigentes ativos. Próximo do HD: em CPA e 3Z, expandir Pessoas e Produtos, confirmar zero listas antes do clique e zero GET de Clientes ao abrir Produtos, além de conferir 273 na grade e indicadores. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334)
+
 ## HML — pacote da #687 conferido no HD (11/12/2026)
 
 - `de1b3a358` passou no CI integrado. Nuvem e HD conferiram ZIP, tar, 2.241 arquivos e marcadores de Fornecedores e Preços vigentes. O repasse oficial com hashes já está na PR #601. HML ainda serve `83185a125`. Próximo do HD: conferir proteção pós-DDL, folga e retorno para `83185a125`, publicar e comprovar zero listas antes do clique e zero GET de Clientes ao abrir Produtos com Pessoas expandido em CPA e 3Z. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631849936) · [Conferência do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631853238)

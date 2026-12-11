@@ -1,3 +1,7 @@
+## HML — contagens sob demanda em `de1b3a358` (11/12/2026)
+
+API e web servem `de1b3a358`. O HD concluiu publicação e prepara o aceite autenticado da #687 em CPA e 3Z. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334) · [HANDOFF](docs/HANDOFF_ATUAL.md)
+
 ## HML — Produtos ativos em serviço (11/12/2026)
 
 API e web servem `83185a125`, com leitura de Fornecedores e Preços vigentes ativas. O HD verificou 273 Produtos ativos em Dashboard, Estoque e grade em CPA e 3Z. Grupo CPA confirmou o mesmo total nas três telas após estabilizar o contexto. [Complemento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630502613) [Aceite CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630444232) [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190) · [HANDOFF](docs/HANDOFF_ATUAL.md)
