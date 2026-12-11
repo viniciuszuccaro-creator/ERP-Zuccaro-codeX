@@ -1,6 +1,7 @@
 ## Preços históricos — DDL e retorno candidatos em revisão (11/12/2026)
 
 - Revisão `a0b5fd407` da #684 limita a espera por lock a 5 s. Ensaio PostgreSQL 16 isolado confirmou ida e retorno com tabela vazia, recusa do retorno com dados e reversão integral da transação quando já há objeto com nome de índice candidato. A carga sintética criou 8, a repetição criou 0 e o ensaio deixou 0 persistidos. [Revisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/a0b5fd407) · [CI em execução](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48834376979)
+- Contraprova de concorrência em PostgreSQL 16 isolado: outra sessão reteve o lock de Produtos. A aplicação encerrou após 5 s com SQLSTATE `55P03`; a tabela histórica e os dois índices ficaram ausentes.
 - SHA-256 da aplicação `7ef44951391cce705d9f8648e07b11c64e5b6e06376b5a4a1fbe86200f829fce` e do retorno `adfd7bf3cc9a538d005b2b9556f196a691687729073f4af524322c01393face0`. O acesso SELECT segue com SQL e retorno próprios.
 - O HD confirmou em leitura no schema efetivo de `b4b4a083` que os três nomes candidatos estão livres. Próxima ação do HD: ensaiar a revisão exata no clone e registrar tempo de criação dos índices, retorno, espaço e proteção restaurável. Escrita de esquema e SELECT na HML aguardam decisão explícita. Flag e carga real seguem decisões próprias. [Catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628485983)
 
