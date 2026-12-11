@@ -48,6 +48,9 @@ export type ResolvedPrice = {
 export type AjusteHistoricoPreco = {
   origem: string;
   chave_legada: string;
+  tipo_alteracao: string | null;
+  conteudo_anterior: string | null;
+  conteudo_atual: string | null;
   produto_id: string;
   unidade_medida_id: string;
 };

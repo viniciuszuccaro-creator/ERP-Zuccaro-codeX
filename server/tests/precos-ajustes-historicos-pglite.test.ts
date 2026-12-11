@@ -28,14 +28,19 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     );
     const scope = fixture.rows[0];
     assert.ok(scope);
-    await db.query(`
+    const insertHistoryFixture = () => db.query(`
       INSERT INTO ajustes_historicos_preco
-        (group_id, empresa_id, origem, chave_legada, produto_id, unidade_medida_id)
-      SELECT p.group_id, p.empresa_id, 'sintetico', lpad(n::text, 3, '0'), p.id, p.unidade_medida_id
+        (group_id, empresa_id, origem, chave_legada, produto_id, unidade_medida_id,
+         tipo_alteracao, conteudo_anterior, conteudo_atual)
+      SELECT p.group_id, p.empresa_id, 'sintetico', lpad(n::text, 3, '0'), p.id, p.unidade_medida_id,
+        'AJUSTE', ' 001,00 ', '002,50'
       FROM produtos p CROSS JOIN generate_series(1, 8) n
       WHERE p.group_id = $1 AND p.empresa_id = $2
       AND p.id = (SELECT min(id::text)::uuid FROM produtos WHERE group_id = $1 AND empresa_id = $2)
+      ON CONFLICT (group_id, empresa_id, origem, chave_legada) DO NOTHING
     `, [scope.group_id, scope.empresa_id]);
+    assert.equal((await insertHistoryFixture()).affectedRows, 8);
+    assert.equal((await insertHistoryFixture()).affectedRows, 0);
 
     const order = await db.query<{ id: string; cliente_empresa_id: string }>(`
       INSERT INTO pedidos (group_id, empresa_id, numero, cliente_empresa_id, tabela_preco_id,
@@ -178,7 +183,13 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       assert.equal(second.status, 200);
       const secondPage = await second.json();
       assert.deepEqual(secondPage.meta, { limit: 4, offset: 4, total: 8, hasMore: false });
-      assert.deepEqual([...firstPage.data, ...secondPage.data].map((row) => row.chave_legada), keys);
+      const history = [...firstPage.data, ...secondPage.data];
+      assert.deepEqual(history.map((row) => row.chave_legada), keys);
+      for (const row of history) {
+        assert.equal(row.tipo_alteracao, 'AJUSTE');
+        assert.equal(row.conteudo_anterior, ' 001,00 ');
+        assert.equal(row.conteudo_atual, '002,50');
+      }
       for (const [response, status, code] of [
         [await get(scope.empresa_id, ''), 401, 'AUTH_REQUIRED'],
         [await get(scope.empresa_id, 'synthetic-invalid'), 401, 'AUTH_INVALID'],

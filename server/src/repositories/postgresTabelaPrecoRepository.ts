@@ -122,7 +122,8 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
   async listHistoricoPage({ groupId, empresaId, limit, offset }: AjusteHistoricoPrecoPage) {
     const result = await this.db.query<{ total: string; rows: AjusteHistoricoPreco[] }>(`
       WITH scoped AS (
-        SELECT origem, chave_legada, produto_id, unidade_medida_id
+        SELECT origem, chave_legada, produto_id, unidade_medida_id,
+          tipo_alteracao, conteudo_anterior, conteudo_atual
         FROM ajustes_historicos_preco
         WHERE group_id = $1 AND empresa_id = $2
       ), page AS (
