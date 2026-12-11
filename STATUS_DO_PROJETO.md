@@ -8,7 +8,7 @@ API e web servem `83185a125`, com leitura de Fornecedores e Preços vigentes ati
 
 ## HML — busca por código de Fornecedores publicada (11/12/2026)
 
-API e web servem `b4b4a083`, com retorno `1d7c580e` preservado. HD Externo confirmou o aceite da busca de Fornecedores em Grupo CPA, CPA e 3Z e zero oficial em Preços vigentes na CPA e na 3Z. Preços históricos ainda sem tabela na HML; etapa de acesso e carga seguem em revisão. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+API e web servem `b4b4a083`, com retorno `1d7c580e` preservado. HD Externo confirmou o aceite da busca de Fornecedores em Grupo CPA, CPA e 3Z e zero oficial em Preços vigentes na CPA e na 3Z. Naquele checkpoint, Preços históricos ainda estava sem tabela. O HANDOFF registra a aplicação posterior do esquema e do SELECT, com a rota desligada e a tabela vazia. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
 
 ## HML — Fornecedores e Preços com aceite parcial em 1d7c580e (11/12/2026)
 
