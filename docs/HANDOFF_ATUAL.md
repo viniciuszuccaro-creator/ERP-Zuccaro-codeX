@@ -1,3 +1,7 @@
+## HML — pacote oficial de Fornecedores entregue (11/12/2026)
+
+CI aprovado em `1d7c580e`. A Nuvem conferiu ZIP, tar, manifesto, 2.241 arquivos e SHA igual em API/web. Artefato `16537547751` copiado para a pasta privada HML. O marcador público ainda informa `a8126304`. Próximo do HD Externo: confirmar os hashes no destino, proteção e retorno, instalar e devolver o aceite de total filtrado, página 2 e busca vazia em Grupo CPA, CPA e 3Z. [Recibo e hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625153728)
+
 ## Preços históricos — importador transacional ensaiado (11/12/2026)
 
 A candidata [`8a2722b75`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/8a2722b75) usa a chave nativa tripla literal e valida Produto e Unidade no escopo autorizado. Typecheck e PGlite passaram: oito registros após reversão de tentativa parcial, zero novas linhas no replay, rejeição de conteúdo divergente e releitura HTTP paginada. O HD deve conferir a projeção do manifesto real em leitura e devolver o recibo sanitizado. Próximo da Nuvem: preparar o executor e a proteção do lote antes de decisão de escrita.
