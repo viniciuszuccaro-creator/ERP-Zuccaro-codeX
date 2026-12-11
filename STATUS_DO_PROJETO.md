@@ -1,3 +1,7 @@
+## HML — próxima janela de Preços (11/12/2026)
+
+`6b3f0c10` segue para aceite próprio de Preços. Executor isolado reservado e par de retorno `2be12a65` conferido. Backup novo `e2f65735` restaurado, protegido no HD e com ACK. HD Externo executa ensaio do retorno e prévia na VPS. API/web seguem em `2be12a65`. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617727651)
+
 ## HML — aceite parcial (11/12/2026)
 
 Em `2be12a65`, Fornecedores passou em CPA e 3Z. A grade oficial de Produtos retornou 273 em ambas. O cartão mostrou zero em CPA e ficou sem número em 3Z. A #680 integrou em `b25fdd9c` e o CI aprovou esse SHA. A Nuvem conferiu o artefato 16513580727 e repassou ao HD Externo para prévia e aceite. Preços aguarda prévia com folga medida e retorno confirmado pelo HD Externo. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617235730)
