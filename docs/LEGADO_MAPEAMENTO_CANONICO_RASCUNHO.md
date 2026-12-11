@@ -67,7 +67,7 @@ As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A orige
 
 Valores sem recibo são pendências de evidência. A carga e o aceite autenticado têm recibos próprios. Os passos detalhados e as exceções seguem na fila operacional abaixo e no [HANDOFF](HANDOFF_ATUAL.md).
 
-**SCI — Executor do HD (11/12).** O par EMP03 de 8.301.314.048 bytes tem recibo SHA-256. A VM descartável foi ajustada para 2 vCPUs e chegou a EFI/DXE, com console sem vídeo. A leitura SQL ainda está pendente. Próximo do HD: concluir o boot do leitor isolado e emitir relatório nativo por Empresa, modalidade e corte. O recebimento do acervo continua registrado separadamente de extração, conciliação e carga. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621542711)
+**SCI — Executor do HD (11/12).** O par EMP03 de 8.301.314.048 bytes tem recibo SHA-256. A VM descartável com 2 vCPUs parou em `DXE_AP` com vídeo 0×0 inclusive após o teste com x2APIC e VBoxSVGA. As alternativas locais ainda não comprovaram leitura do catálogo SQL. Próximo do HD: disponibilizar leitor Windows isolado funcional sobre cópia verificada ou obter exportação nativa autorizada por Empresa, modalidade e corte. O recebimento do acervo continua registrado separadamente de extração, conciliação e carga. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621542711)
 
 ### Próxima carga real com chaves comprovadas
 
