@@ -1,3 +1,7 @@
+## Preços vigentes — pacote com edição comprovado em clone (11/12/2026)
+
+O SHA `0fc1cbf8`, sobre `37892823`, foi publicado em branch só de ensaio com os marcadores de leitura e edição. API e web no mesmo SHA, marcador e 2.241 arquivos verificados. O pacote passou no clone autenticado: gravação de nome e inativação de item, releitura em novo login com código literal `000001` e recusa 403 para gravação pelo leitor. Próximo: CI de `37892823` e decisão de habilitação por ambiente após revisar perfil e auditoria do destino. O ensaio não altera a janela do pacote oficial `a8126304`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623536484)
+
 ## Preços vigentes — CI aprovado e empacotamento com opção explícita (11/12/2026)
 
 O CI `48800870387` passou integralmente em `b6401a43`. A revisão `37892823` acrescenta a opção de build de escrita somente com os trailers de leitura e escrita em commit publicado, além de conferir o marcador no manifesto e na web. Os quatro testes do empacotador passaram. O pacote de validação local omitiu o marcador de escrita mesmo com variável local ligada. Nenhum trailer de escrita foi aplicado e nenhum grant foi concedido. Próximo: CI da nova revisão e confirmação do papel e da auditoria no destino candidato antes de propor habilitação. HML segue em `6b3f0c10` e o pacote oficial `a8126304` aguarda janela independente. [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48800870387)
