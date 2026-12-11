@@ -1,3 +1,7 @@
+## Preços históricos — ativação opcional em revisão (11/12/2026)
+
+A [PR #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684) recebeu `264cc5cf0`: a API monta a rota somente em HML com flag explícita, autenticação e contexto de Empresa. A leitura exige a permissão específica de histórico e respeita RLS. Flag desligada por padrão. Typecheck e 15 testes passaram em PGlite com a rota montada pela inicialização normal. Próximo: conferir CI e preparar prévia do papel efetivo, proteção e retorno para o HD. A carga e a concessão têm decisões próprias. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48819669225)
+
 ## Preços históricos — revisão sobre a integração corrente (11/12/2026)
 
 A Nuvem abriu a [PR #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684) em rascunho, `6f1905af8` sobre `0213bbd22`, com a prévia, o esquema e o executor do ensaio aprovado no clone real. A rota permanece isolada no ensaio. Próximo da Nuvem: revisar a ativação e a permissão de leitura e fechar os requisitos da decisão de carga. Próximo do HD: concluir o aceite autenticado de Fornecedores na HML. [Recibo do clone](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626256967) · [Coordenação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626326351)
