@@ -69,8 +69,8 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
     codigo_tabela_legado: tabela?.codigo_tabela_legado || '',
     descricao: tabela?.descricao || '',
     tipo: tabela?.tipo || 'Padrão',
-    data_inicio: tabela?.data_inicio || new Date().toISOString().split('T')[0],
-    data_fim: tabela?.data_fim || '',
+    data_inicio: tabela?.vigencia_inicio || tabela?.data_inicio || new Date().toISOString().split('T')[0],
+    data_fim: tabela?.vigencia_fim || tabela?.data_fim || '',
     ativo: tabela?.ativo !== undefined ? tabela.ativo : true,
     empresa_id: tabela?.empresa_id || empresaAtual?.id || user?.empresa_selecionada_id || '',
     group_id: tabela?.group_id || groupId || '',
@@ -419,6 +419,7 @@ RETORNE:
               { getScope: getPriceScope },
             );
         queryClient.invalidateQueries({ queryKey: ['tabelas-preco'] });
+        queryClient.invalidateQueries({ queryKey: ['viz-v33', 'TabelaPreco'] });
         queryClient.invalidateQueries({ queryKey: ['tabelas-preco-itens'] });
         queryClient.invalidateQueries({ queryKey: ['tabela-preco-itens'] });
         toast.success(`✅ Tabela "${formData.nome}" salva atomicamente com ${itensTabela.length} produtos!`);
@@ -921,7 +922,7 @@ RETORNE:
                           </div>
                           <div className="flex gap-4 mt-2 text-xs text-slate-600">
                             <span>Custo: <strong>R$ {(item.custo_base || 0).toFixed(2)}</strong></span>
-                            <span>Preço: <strong className="text-green-700">R$ {(item.preco || 0).toFixed(2)}</strong></span>
+                            <span>Preço: <strong className="text-green-700">R$ {Number(item.preco || 0).toFixed(2)}</strong></span>
                             <span>Margem: <strong>{(item.margem_percentual || 0).toFixed(1)}%</strong></span>
                             {item.markup_aplicado_ia && (
                               <Badge className="bg-sky-100 text-sky-700 text-xs">
@@ -1107,7 +1108,7 @@ RETORNE:
                         </div>
                         <div className="flex gap-4 mt-1 text-xs">
                           <span>Custo: R$ {(item.custo_base || 0).toFixed(2)}</span>
-                          <span className="text-green-700 font-semibold">Preço: R$ {(item.preco || 0).toFixed(2)}</span>
+                          <span className="text-green-700 font-semibold">Preço: R$ {Number(item.preco || 0).toFixed(2)}</span>
                           <span>Margem: {(item.margem_percentual || 0).toFixed(1)}%</span>
                         </div>
                       </div>
@@ -1132,7 +1133,7 @@ RETORNE:
           )}
         </div>
         <div className="flex gap-2">
-          {tabela && (
+          {tabela && !tabelaPrecoHttp && (
             <>
               <Button
                 type="button"

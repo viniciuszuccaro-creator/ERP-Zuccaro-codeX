@@ -54,7 +54,9 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     useClienteCadastroNavigation: `export default()=>({});`,
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
-    httpApiClient: `export const fornecedorReadApi={
+    httpApiClient: `export const createHttpApiClient=()=>({tabelasPreco:{
+      get:async id=>({id,group_id:'group',nome:'Detalhe '+window.company})
+    }}); export const fornecedorReadApi={
       list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
     tabelaPrecoHttp: `export const listTabelaPrecoHttp=async ({offset,search,signal})=>{
@@ -76,7 +78,8 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     const wait=async condition=>{for(let n=0;n<200;n++){if(condition())return;await new Promise(r=>setTimeout(r,20));}throw Error('EXPECTED_UI_STATE');};
     const report=result=>fetch('/result',{method:'POST',body:JSON.stringify(result)});
     window.addEventListener('error',e=>report({error:e.message}));
-    createRoot(root).render(<QueryClientProvider client={new QueryClient()}><Grid nomeEntidade="${entity}"/></QueryClientProvider>);
+    const PriceForm=({tabela})=><div data-fixture-price-form>{tabela?.nome}</div>;
+    createRoot(root).render(<QueryClientProvider client={new QueryClient()}><Grid nomeEntidade="${entity}" componenteEdicao={${tabelaPreco}?PriceForm:undefined}/></QueryClientProvider>);
     const clickNextDuringSearch=()=>{
       const button=next();
       if(!button || button.disabled) throw Error('PAGE_TWO_NOT_AVAILABLE_DURING_SEARCH');
@@ -89,6 +92,12 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await wait(()=>root.textContent.includes('CPA-page-0'));
       if (${tabelaPreco}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PRICE_PAGE_META_NOT_USED');
+        root.querySelector('[data-action="Cadastros.TabelaPreco.editar"]').click();
+        await wait(()=>root.querySelector('[data-fixture-price-form]')?.textContent==='Detalhe CPA');
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>!root.querySelector('[data-fixture-price-form]')&&root.textContent.includes('3Z-page-0'));
+        window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('CPA-page-0'));
         next().click();
         await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
@@ -196,7 +205,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO":"true","VITE_ERP_HTTP_TABELA_PRECO_WRITE":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
     b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient|tabelaPrecoHttp)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));

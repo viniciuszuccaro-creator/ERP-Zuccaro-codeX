@@ -8,7 +8,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
-import { fornecedorReadApi } from '@/api/httpApiClient';
+import { createHttpApiClient, fornecedorReadApi } from '@/api/httpApiClient';
 import { listTabelaPrecoHttp } from '@/api/tabelaPrecoHttp';
 import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -290,7 +290,8 @@ export default function VisualizadorUniversalEntidadeV24({
   const produtoHttp = ENTITY === "Produto" && isHttpProdutoEnabled;
   const tabelaPrecoHttp = ENTITY === "TabelaPreco" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';
   const canonicalRead = fornecedorHttp || produtoHttp || tabelaPrecoHttp;
-  const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
+  const tabelaPrecoEdicao = tabelaPrecoHttp && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO_WRITE === 'true';
+  const FormComponent = canonicalRead && !tabelaPrecoEdicao ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
   const _camposPrincipais = camposPrincipais || [];
   const _extraColors      = extraColors || {};
   const _pageSizeProp     = pageSizeProp || 20;
@@ -334,7 +335,6 @@ export default function VisualizadorUniversalEntidadeV24({
   };
   const canViewCadastro = hasCadastroEntityPermission(ENTITY, "visualizar", permCheckers);
   const canCreateCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
-  const canEditCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
   const canDeleteCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
   const [supplierEpoch, setSupplierEpoch] = useState(0);
   const [supplierDetail, setSupplierDetail] = useState(null);
@@ -342,6 +342,9 @@ export default function VisualizadorUniversalEntidadeV24({
   const supplierSession = scopedPageRead ? readErpHttpSession() : null;
   const supplierMatches = Boolean(supplierSession?.actorId && supplierSession.groupId === groupId &&
     (supplierSession.empresaId || null) === empresaId);
+  const canEditCadastro = !produtoHttp
+    && (!tabelaPrecoHttp || (tabelaPrecoEdicao && Boolean(empresaId) && supplierMatches && canViewCadastro))
+    && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
   const supplierScope = JSON.stringify([supplierSession?.actorId, groupId, empresaId, supplierEpoch]);
   const assertSupplierScope = () => {
     const current = readErpHttpSession();
@@ -441,7 +444,7 @@ export default function VisualizadorUniversalEntidadeV24({
   const organizacionalEditor = useRef(null);
   useEffect(() => {
     const invalidate = () => {
-      if (!organizacionalEditor.current) return;
+      if (!organizacionalEditor.current && !tabelaPrecoEdicao) return;
       organizacionalEditor.current = null;
       editRequestRef.current += 1;
       setShowForm(false);
@@ -450,7 +453,7 @@ export default function VisualizadorUniversalEntidadeV24({
     };
     window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
     return () => { window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate); invalidate(); };
-  }, []);
+  }, [tabelaPrecoEdicao]);
   const activeScopeRef = useRef(scopeKey);
   const previousScopeRef = useRef(scopeKey);
   activeScopeRef.current = scopeKey;
@@ -929,6 +932,28 @@ export default function VisualizadorUniversalEntidadeV24({
     setEditError(null);
     setEditLoadBlocked(false);
 
+    if (tabelaPrecoEdicao) {
+      setIsLoadingEdit(true);
+      setShowForm(false);
+      try {
+        assertSupplierScope();
+        const api = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).tabelasPreco;
+        const full = await api.get(item.id);
+        if (!stillCurrent()) return false;
+        assertSupplierScope();
+        if (full?.id !== item.id || full.group_id !== groupId) throw new Error('TABELA_PRECO_DETAIL_INVALID');
+        setEditItem(full);
+        setFormKey(value => value + 1);
+        setShowForm(true);
+        return true;
+      } catch {
+        if (stillCurrent()) alert('Não foi possível carregar a tabela de preço no contexto atual.');
+        return false;
+      } finally {
+        if (stillCurrent()) setIsLoadingEdit(false);
+      }
+    }
+
     // Empresa: nunca abrir com projeção da grade — lê completo antes do form (#227).
     if (ENTITY === "Empresa") {
       setIsLoadingEdit(true);
@@ -1032,7 +1057,7 @@ export default function VisualizadorUniversalEntidadeV24({
     } finally {
       if (stillCurrent()) setIsLoadingEdit(false);
     }
-  }, [ENTITY, auditCadastroEvent, canEditCadastro, contextoValido, groupId, empresaId, getInContext, contextoCanonico, scopeKey]);
+  }, [ENTITY, auditCadastroEvent, canEditCadastro, contextoValido, groupId, empresaId, getInContext, contextoCanonico, scopeKey, tabelaPrecoEdicao, assertSupplierScope]);
 
   const initialNavigation = useClienteCadastroNavigation({
     entityName: ENTITY, id: initialRecordId, requestId: reopenRequestId, receipt: navigationReceipt,
@@ -1042,13 +1067,14 @@ export default function VisualizadorUniversalEntidadeV24({
 
   const formProps = useMemo(
     function() {
+      if (tabelaPrecoEdicao) return { tabela: editItem, windowMode: true, onSubmit: handleCloseForm };
       return buildFormProps(editItem, handleCloseForm, isSelfManaged ? handleCloseForm : handlePersistSubmit, {
         isSubmitting: isSaving,
         isLoadingRecord: isLoadingEdit,
         loadIncomplete: editLoadBlocked,
       });
     },
-    [editItem, handleCloseForm, isSelfManaged, handlePersistSubmit, isSaving, isLoadingEdit, editLoadBlocked]
+    [editItem, handleCloseForm, isSelfManaged, handlePersistSubmit, isSaving, isLoadingEdit, editLoadBlocked, tabelaPrecoEdicao]
   );
 
   // ── exclusão unitária ────────────────────────────────────────────────────────
