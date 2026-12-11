@@ -1,3 +1,8 @@
+## Legado — originais de Preços históricos recuperados (11/12/2026)
+
+- HD Externo localizou no acervo privado da VPS o manifesto `0e1f390e` e o mapa `aeaefa7b`, ambos com SHA-256 confirmado. Comparação offline por Empresa e chave nativa tripla: uma Empresa, 8/8 chaves únicas coincidentes, zero divergências. Referências de Produto e Unidade presentes no mapa anterior. Falta identificar e consultar a restauração candidata. [Recibo sanitizado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033).
+- HML `a8126304`: autorização registrada, staging intacto, 22.655.004.672 bytes livres na reconferência e tar de retorno `6b3f0c10` íntegro. Aguardar a referência do executor vigente e confirmação da proteção para a janela; sem troca nesta rodada.
+
 ## HML — prévia de `a8126304` (11/12/2026)
 
 - HD Externo confirmou por HTTP API/web `6b3f0c10`, `/ready` saudável e banco OK. Candidata oficial `a8126304` aprovada no clone sintético e em staging privado na VPS de teste: ZIP e tar íntegros, 2.241/2.241 entradas e marcador API/web conferidos. Folga pós-staging: 22.655.123.456 bytes.
