@@ -1,3 +1,7 @@
+## Preços vigentes — lacuna de abertura e hidratação do form (11/12/2026)
+
+A revisão `c17c25bb` passou 52/52 testes do cliente e do contrato atômico. A grade vigente consulta a lista oficial, porém desabilita criação, edição e exclusão no modo HTTP. O formulário já chama POST/PATCH atômicos no modo HTTP quando aberto por outro acesso, mas ainda hidrata itens pelo filtro genérico e não é seguro habilitar edição na grade antes de trocar essa leitura. Próximo da Nuvem: compor detalhe paginado e autorizado da #609 na grade, usar itens oficiais e comprovar edição apenas após hidratação no mesmo contexto. Não habilitar escrita por Grupo nem recuperar itens de outra Empresa. CI `48797985667` em execução. HML `6b3f0c10` aguarda janela de `a8126304`.
+
 ## Preços vigentes — cliente atômico da #609 em revisão (11/12/2026)
 
 Composição `c17c25bb` sobre `a8126304`: o backend da #609 já coincide com a integração nos arquivos do serviço e dos repositórios. A revisão trouxe o cliente HTTP e a prova do contrato atômico. Passaram 45 testes do cliente e 16 da API de Preços, incluindo leitura após reiniciar, preservação de `001` sintético e troca de Empresa com resposta antiga descartada. A composição da interface tem conflito com a grade canônica vigente; próxima ação da Nuvem é portar apenas a edição para a grade atual, preservando contexto e testes. O código `001` real continua aguardando procedência. A publicação de `a8126304` continua em janela própria.
