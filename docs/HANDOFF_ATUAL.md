@@ -1,3 +1,7 @@
+## Fornecedores — prioridade do código exato em revisão (11/12/2026)
+
+A [PR #685](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/685) em `0bb697c65` mantém o filtro genérico e ordena primeiro o código exato. A contraprova sintética passou com código exato, trecho em nome e trecho em outro código, com total três em todas as páginas. 13/13 testes HTTP locais. Próximo da Nuvem: CI e integração. O HD revalida a ordem na HML após publicação. [Diagnóstico do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626585952)
+
 ## Preços históricos — prévia do papel efetivo entregue (11/12/2026)
 
 A [PR #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684) em `dbabc3546` tem consulta somente leitura para conferir resolução de tabela, RLS, SELECT, privilégios de escrita e políticas no papel da API. PostgreSQL 16 isolado distinguiu SELECT ausente, leitura exclusiva e UPDATE por coluna concedido. Próximo do HD: devolver essas flags com a conexão de dados da HML. Revisão da autorização de acesso e da carga permanece separada. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626443991)
