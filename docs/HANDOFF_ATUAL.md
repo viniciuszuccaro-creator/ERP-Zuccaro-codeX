@@ -1,3 +1,7 @@
+## HML — pacote oficial a8126304 aprovado no clone do HD (11/12/2026)
+
+O HD confirmou os hashes do ZIP e do tar oficiais e passou no teste Chromium autenticado em clone sintético. Preços teve zero GET antes do clique, resultados nos dois contextos, zero na busca e preservação do código literal e da empresa após recarga. SHA em serviço ainda `6b3f0c10`. Próxima ação do HD: prévia, folga, proteção e retorno para `6b3f0c10`, seguidos da instalação e do recibo de API/web. Aceite autenticado em Grupo CPA, CPA e 3Z continua pendente, incluindo paginação e perfil restrito. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622428494) · [Próxima etapa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622447926)
+
 ## Preços históricos — permissão própria e montagem isolada (11/12/2026)
 
 A revisão `8e9e2bd2` passou na prova da permissão `Cadastros.historico_ajustes_preco.visualizar`. O CI anterior revelou seis falhas de preservação ligadas ao bootstrap experimental. A sucessora `a2cafce2` deixou a montagem no ensaio e manteve `server/src/app.ts` igual à integração. Passaram 31 verificações de preservação, typecheck e HTTP autenticado em PGlite. CI completo da sucessora pendente. HD revalida os oito vínculos e confirma campos do manifesto; Nuvem prepara a proposta de ativação com o perfil efetivo. HML segue em `6b3f0c10`. [Recibo de permissão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622381238)
