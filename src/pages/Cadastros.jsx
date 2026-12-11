@@ -38,9 +38,9 @@ export default function Cadastros() {
   const acordeonAntesDaBuscaRef = useRef(null);
   const queryClient = useQueryClient();
   const { windows, activeWindowId } = useWindowManager();
-  const cadastroSelecionado = windows.some(window =>
-    window.id === activeWindowId && !window.isMinimized &&
-    /^Cadastros\..+\.visualizador$/.test(window.uniqueKey || ""));
+  const janelaAtiva = windows.find(window => window.id === activeWindowId && !window.isMinimized);
+  const entidadeSelecionada = /^Cadastros\.(.+)\.visualizador$/.exec(janelaAtiva?.uniqueKey || "")?.[1];
+  const cadastroSelecionado = Boolean(entidadeSelecionada);
   const { isAdmin, hasPermission } = usePermissions();
   const podeVerCadastros = isAdmin?.() || hasPermission("Cadastros", null, "visualizar") || hasPermission("Cadastros", null, "ver") || hasPermission("Cadastros", "Cadastros Gerais", "visualizar") || hasPermission("Cadastros", "Cadastros Gerais", "ver");
   const {
@@ -50,7 +50,7 @@ export default function Cadastros() {
     countsUnavailable,
     countsPartial,
     missing: countsMissing,
-  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : []);
+  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
   const { empresaAtual, grupoAtual, contexto, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
