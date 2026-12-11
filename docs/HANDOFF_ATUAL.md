@@ -1,3 +1,7 @@
+## Preços históricos — CI da revisão aprovado (11/12/2026)
+
+CI `48795182928` aprovado no SHA `a2cafce23269aa212d3504a0db8c50bfd859ae50` em frontend, backend, composição Comercial/Expedição e A1. Empacotamento HML pulado na revisão. A contraprova em PostgreSQL 16 também passou no SHA final com contexto por requisição e permissão própria. Próxima ação do HD: recuperar manifesto e mapa e identificar restauração candidata para a prévia do lote. A publicação de `a8126304` permanece separada. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622573006)
+
 ## Preços históricos — regressão do preço de venda (11/12/2026)
 
 Na revisão `a2cafce2`, passaram 10/10 testes locais de histórico e snapshots de orçamento/pedido, incluindo preço obrigatório, origem da tabela e preservação do snapshot após mudança de unidade. CI integral ainda em execução. O HD confirmou que falta localizar os dois originais privados e identificar a restauração candidata. O resultado de oito vínculos permanece vinculado ao clone anterior. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48795182928) · [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622503672)
