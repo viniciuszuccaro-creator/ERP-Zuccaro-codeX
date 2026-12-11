@@ -15,7 +15,8 @@ async function main() {
   }
   const scope = JSON.parse(await readFile(scopePath, 'utf8'));
   if (!scope || !uuid.test(scope.groupId) || !uuid.test(scope.empresaId) ||
-      typeof scope.origem !== 'string' || scope.origem.trim() === '') {
+      typeof scope.origem !== 'string' || scope.origem.trim() === '' ||
+      typeof scope.schema !== 'string' || !/^[a-z_][a-z0-9_]{0,62}$/.test(scope.schema)) {
     throw new Error('HISTORICO_PRECO_ESCOPO_INVALIDO');
   }
 
@@ -29,6 +30,12 @@ async function main() {
     if (identity.rows[0].database !== database || identity.rows[0].local !== true) {
       throw new Error('HISTORICO_PRECO_CLONE_LOCAL_OBRIGATORIO');
     }
+    const target = await client.query(`
+      SELECT set_config('search_path', format('%I, pg_catalog', $1::text), false) AS path
+      WHERE EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = $1)
+    `, [scope.schema]);
+    if (target.rowCount !== 1) throw new Error('HISTORICO_PRECO_SCHEMA_INCONSISTENTE');
+
     const countBatch = async () => {
       const result = await client.query(`
         SELECT count(*)::int AS total FROM ajustes_historicos_preco
