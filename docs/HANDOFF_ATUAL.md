@@ -1,3 +1,7 @@
+## HML — retorno de Preços aprovado no clone (11/12/2026)
+
+HD Externo confirmou o retorno funcional `6b3f0c10` → `2be12a65`, com saúde, marcadores e login sintético nos dois ciclos em bancos descartáveis distintos. A Nuvem confirmou o marcador público `2be12a65` e selecionou `6b3f0c10` para a prévia oficial de Preços nesta janela, aproveitando o par ensaiado. HD Externo confirma folga efetiva, proteção `e2f65735` com ACK e retorno no destino. `b25fdd9c` fica para o aceite próprio de Produtos. [Retorno do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618355747) · [Repasse da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618375454)
+
 ## HML — janela exclusiva de ensaio de Preços (11/12/2026)
 
 **Prova independente da candidata conjunta.** No pacote oficial `b25fdd9c`, a Nuvem repetiu o ensaio de Produtos em Chromium autenticado e PostgreSQL descartável. Cartão e grade coincidiram em 1 e 0 nas duas empresas sintéticas e em 1 no Grupo após a troca. Em todos os três contextos, o cartão consultou só o total e a lista foi carregada após o clique. O ensaio de retorno de `6b3f0c10` segue com o HD Externo.
