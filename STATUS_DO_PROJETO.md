@@ -1,3 +1,7 @@
+## HML — Preços publicado, aceite em aberto (11/12/2026)
+
+A Nuvem confirmou `6b3f0c10a32ff013c5dca521c7eebbd191c1add6` em API e web. `/ready` saudável com banco OK, `/Cadastros` HTTP 200, marcadores Preços HTTP e Fornecedores em leitura ativos. HD Externo registra o recibo operacional e o aceite autenticado. Em Grupo CPA, verificar orientação para selecionar Empresa e zero listagens de Preços. Em CPA/3Z, verificar escopo, busca, paginação, código literal e continuidade de Fornecedores. A correção de Produtos segue em `b25fdd9c`, com aceite próprio. [Publicação observada e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619437427)
+
 ## HML — retorno de Preços aprovado no clone (11/12/2026)
 
 HD Externo confirmou o retorno funcional `6b3f0c10` → `2be12a65`, com saúde, marcadores e login sintético nos dois ciclos em bancos descartáveis distintos. A Nuvem confirmou o marcador público `2be12a65` e selecionou `6b3f0c10` para a prévia oficial de Preços nesta janela, aproveitando o par ensaiado. HD Externo confirma folga efetiva, proteção `e2f65735` com ACK e retorno no destino. `b25fdd9c` fica para o aceite próprio de Produtos. [Retorno do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618355747) · [Repasse da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618375454)

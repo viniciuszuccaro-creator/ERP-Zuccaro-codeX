@@ -1,3 +1,7 @@
+## HML — Preços publicado, aceite em aberto (11/12/2026)
+
+A Nuvem confirmou `6b3f0c10a32ff013c5dca521c7eebbd191c1add6` em API e web. `/ready` saudável com banco OK, `/Cadastros` HTTP 200, marcadores Preços HTTP e Fornecedores em leitura ativos. HD Externo registra o recibo operacional e o aceite autenticado. Em Grupo CPA, verificar orientação para selecionar Empresa e zero listagens de Preços. Em CPA/3Z, verificar escopo, busca, paginação, código literal e continuidade de Fornecedores. A correção de Produtos segue em `b25fdd9c`, com aceite próprio. [Publicação observada e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619437427)
+
 ## HML — retorno de Preços aprovado no clone (11/12/2026)
 
 **Continuidade da sessão em clone.** A Nuvem ensaiou `6b3f0c10` → `2be12a65` mantendo o mesmo PostgreSQL descartável, provedor sintético e perfil Chromium. A API respondeu saudável e os marcadores voltaram a `2be12a65`. Após recarregar Cadastros, o navegador manteve a Empresa A2 e abriu a tela com a sessão existente. A evidência complementa o ensaio do HD em bancos distintos. A prévia e o retorno operacional no destino seguem sob responsabilidade do HD Externo.
