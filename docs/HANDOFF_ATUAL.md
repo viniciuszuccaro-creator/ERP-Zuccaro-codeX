@@ -1,3 +1,7 @@
+## Preços históricos — executor fixa o schema restaurado (11/12/2026)
+
+`35722a1f9` exige `schema` no arquivo privado de escopo e fixa esse namespace na conexão do executor. PostgreSQL 16 isolado com caminho inicial apontando para `public`: 8 criados, zero no replay e zero persistidos após rollback, com FK no schema restaurado. Próximo do HD: usar a revisão e devolver o recibo com o manifesto privado. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625946583)
+
 ## Preços históricos — FK de Produto corrigida no schema do clone (11/12/2026)
 
 O HD restaurou `e2f65735`, mas o DDL anterior falhou com `42830` porque o índice composto de Produto existia apenas em `public`. A Nuvem reproduziu a topologia em PostgreSQL 16 e validou `c5cb7a0ed`: FK vinculada ao schema escolhido, 8 criados no ensaio, zero no replay e zero persistidos após rollback. Regressão automatizada em `12a04ba86`: PGlite 3/3, incluindo recusa de Produto em `public` quando a relação está ausente no schema selecionado. Próximo do HD: reaplicar a revisão em nova restauração isolada e repetir com o manifesto privado. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625664886)
