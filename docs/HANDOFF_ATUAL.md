@@ -1,3 +1,9 @@
+## HML — `a8126304` em serviço (11/12/2026)
+
+- API e web servem `a81263040956d4be53cf0178f51e24de44192ce1`; saúde e banco OK, `/cadastros` HTTP 200. Prévia e troca passaram com o executor parametrizado, backup restaurado `e2f65735` e ACK. Par anterior `6b3f0c10` preservado na VPS. Folga pos-troca: 22.654.763.008 bytes. [Recibo da publicacao](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630).
+- Aceite real pendente: ao carregar a interface nova, a aba Chrome exibiu o login. Vinicius entra na [HML](https://hml-erp.cpaferroeaco.com.br/cadastros); HD compara Precos e Produtos em Grupo CPA, CPA e 3Z e revalida Clientes e Fornecedores com as permissoes vigentes. Sem carga, R2, alteracao no operacional ou VPS final.
+- Precos historicos: clone descartavel da geracao `e2f65735` confirmou 8/8 vinculos unicos em uma Empresa, sem conflitos, em transacao somente leitura. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624157692). Ativacao e carga seguem separadas.
+
 ## Legado — originais de Preços históricos recuperados (11/12/2026)
 
 - HD Externo localizou no acervo privado da VPS o manifesto `0e1f390e` e o mapa `aeaefa7b`, ambos com SHA-256 confirmado. Comparação offline por Empresa e chave nativa tripla: uma Empresa, 8/8 chaves únicas coincidentes, zero divergências. Referências de Produto e Unidade presentes no mapa anterior. Falta identificar e consultar a restauração candidata. [Recibo sanitizado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033).
