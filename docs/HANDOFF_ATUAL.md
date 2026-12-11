@@ -1,3 +1,9 @@
+## Preços históricos — ensaio de acesso concluído e escopo do DDL confirmado (11/12/2026)
+
+- O HD ensaiou `66967343c` em clone descartável com a mesma imagem PostgreSQL da HML. Criação da estrutura e concessão exclusiva de SELECT passaram. O retorno revogou SELECT e preservou a RLS forçada. O CI do SHA exato segue em acompanhamento. [Ensaio](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628441887) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48833339699)
+- O catálogo real de `b4b4a083` confirmou a chave única composta em Empresas. Produtos e Unidades de Medida exigem os índices candidatos `uq_produtos_id_group_scope` e `uq_unidades_medida_id_group_scope`. A Nuvem deve conferir nomes, definições e dependências, definir limite de espera por lock e ensaiar retorno do DDL sem CASCADE. A revogação de SELECT tem retorno próprio. [Catálogo em leitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628464000)
+- Antes de escrita, o HD revalida espaço e proteção restaurável do destino. A decisão de esquema e SELECT deve incluir os dois índices em tabelas existentes. A ativação da flag e a carga dos oito ajustes seguem etapas próprias.
+
 ## HML — aceite autenticado da busca de Fornecedores (11/12/2026)
 
 Em `b4b4a083`, o HD confirmou abertura com login, busca por nome, código literal na primeira linha, página 2 com 20 de 789 e busca sem correspondência com total zero em Grupo CPA, CPA e 3Z. Preços vigentes retornou HTTP 200 e zero oficial em CPA e 3Z. Vinícius pode conferir em Cadastros Gerais → Fornecedores e Tabelas de Preço. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628401772)
