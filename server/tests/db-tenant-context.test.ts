@@ -1,3 +1,5 @@
+import type { Request, Response } from 'express';
+import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Pool } from 'pg';
@@ -141,4 +143,104 @@ test('Tenant HTTP boundary: verified Auth only, bootstrap outside, public paths 
   await new Promise<void>(resolve=>other.once('listening',resolve)); const addr=other.address(); assert(addr&&typeof addr!=='string');
   try {await fetch(`http://127.0.0.1:${addr.port}/api/v1/marcas`,{headers:{'x-group-id':A.groupId,'x-empresa-id':A.empresaId,'x-actor-id':A.groupId}});assert.equal(installed.length,1);}
   finally{await new Promise<void>(resolve=>other.close(()=>resolve()));}
+});
+
+test('Tenant HTTP: client abort expires the old request while the new scope remains available', { timeout: 10000 }, async t => {
+  const config = loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false',
+    ERP_AUTH_MODE: 'supabase_user', SUPABASE_URL: 'https://auth.example.test', SUPABASE_ANON_KEY: 'synthetic',
+  });
+  const { db, events } = fixture();
+  const authDb = createDbClient(config);
+  authDb.query = async () => ({ rows: [{ id: A.groupId }], rowCount: 1, command: 'SELECT', oid: 0, fields: [] } as any);
+  const oldStarted = Promise.withResolvers<void>();
+  const releaseOld = Promise.withResolvers<void>();
+  const oldResult = Promise.withResolvers<unknown>();
+  const cancellationLogged = Promise.withResolvers<unknown[]>();
+  const info = t.mock.method(console, 'info', (...args: unknown[]) => cancellationLogged.resolve(args));
+  const errors = t.mock.method(console, 'error', () => {});
+  const { app } = createApp({
+    config, db, authDb, useMemory: true, tenantContextEnabled: true,
+    authFetchImpl: async () => Response.json({ id: A.groupId }),
+    tenantGuard: { assertEmpresaInGroup: async () => {} } as never,
+    rbacGuard: {
+      async assertAllowed(ctx) {
+        if (ctx.empresaId === A.empresaId) {
+          oldStarted.resolve();
+          await releaseOld.promise;
+          try { await db.query('OLD_SQL'); oldResult.resolve(null); }
+          catch (error) { oldResult.resolve(error); throw error; }
+        } else {
+          await db.query('NEW_SQL');
+        }
+      },
+    },
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>(resolve => server.once('listening', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+
+  // Attach to the underlying response before the application handles the request.
+  const oldClosed = Promise.withResolvers<void>();
+  server.prependListener('request', (req, res) => {
+    if (req.headers['x-empresa-id'] === A.empresaId) res.once('close', oldClosed.resolve);
+  });
+  const get = (scope: typeof A, signal?: AbortSignal) => fetch(
+    `http://127.0.0.1:${address.port}/api/v1/marcas`,
+    { signal, headers: { authorization: 'Bearer synthetic', 'x-group-id': scope.groupId, 'x-empresa-id': scope.empresaId, 'x-request-id': scope === A ? 'cancelled-fixture' : 'active-fixture' } },
+  );
+  const abort = new AbortController();
+  try {
+    const old = get(A, abort.signal).catch(error => error);
+    await oldStarted.promise;
+    abort.abort();
+    assert.equal((await old).name, 'AbortError');
+    await oldClosed.promise;
+
+    const current = await get(B);
+    assert.equal(current.status, 200);
+    await current.arrayBuffer();
+    releaseOld.resolve();
+    assert.match(String(await oldResult.promise), /TENANT_CONTEXT_EXPIRED/);
+    assert.deepEqual(await cancellationLogged.promise, ['[erp-api]', 'cancelled-fixture', 'CLIENT_REQUEST_CANCELLED']);
+    assert.equal(info.mock.callCount(), 1);
+    assert.equal(errors.mock.callCount(), 0);
+    assert.equal(events.some(event => event.sql === 'OLD_SQL'), false);
+    const currentSql = events.find(event => event.sql === 'NEW_SQL');
+    assert.ok(currentSql);
+    assert.deepEqual(events.find(event => event.id === currentSql.id && event.sql.includes('set_config'))?.params, [B.groupId, B.empresaId]);
+  } finally {
+    abort.abort();
+    releaseOld.resolve();
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});
+
+test('Tenant HTTP: log cancellation only when the response closed before finishing', t => {
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false' });
+  const handler = createErrorHandler(config);
+  const cancelled = new Error('TENANT_CONTEXT_EXPIRED');
+  const info = t.mock.method(console, 'info', () => {});
+  const errors = t.mock.method(console, 'error', () => {});
+  const req = { requestId: 'fixture-request' } as Request;
+  const statuses: number[] = [];
+  const response = (destroyed: boolean, writableFinished: boolean) => ({
+    destroyed, writableFinished,
+    status(code: number) { statuses.push(code); return this; },
+    json() {},
+  }) as unknown as Response;
+  const next = () => { assert.fail('The error handler owns the response'); };
+
+  handler(cancelled, req, response(true, false), next);
+  assert.deepEqual(statuses, []);
+  assert.equal(errors.mock.callCount(), 0);
+  assert.deepEqual(info.mock.calls[0]?.arguments, ['[erp-api]', 'fixture-request', 'CLIENT_REQUEST_CANCELLED']);
+
+  handler(cancelled, req, response(false, false), next);
+  handler(cancelled, req, response(true, true), next);
+  handler(new Error('unexpected'), req, response(true, false), next);
+  assert.deepEqual(statuses, [500, 500, 500]);
+  assert.equal(info.mock.callCount(), 1);
+  assert.equal(errors.mock.callCount(), 3);
 });
