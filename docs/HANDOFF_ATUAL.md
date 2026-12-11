@@ -1,3 +1,9 @@
+## Comercial 360 — inventário inicial de criação de pedidos (11/12/2026)
+
+Na candidata #690, o topo de Comercial encaminha à Central e Ações Rápidas deixa de iniciar Pedido. O inventário encontrou criação manual em Hub de Atendimento (`CriarPedidoChat`) e na intenção de pedido do chatbot. Encontrou também consumidores de origens distintas: validação de pedidos externos, Caixa PDV, marketplace, aprovações e upload do Portal e Orçamento Site. O catálogo de teclado ainda descreve Ctrl+N como Novo Pedido, sem consumidor encontrado para `novo_pedido`. Próximo da Nuvem: confirmar as entradas manuais que precisam encaminhar à Central e verificar contratos, permissões e contexto dos consumidores de integração antes de alterar seus fluxos.
+
+Passaram 12 testes locais de HTTP de Orçamentos e consumidor de conversão CRM e 13 testes HTTP de backend de Orçamentos e Clientes da Central, incluindo escopo e RBAC. O aceite do navegador em CPA e 3Z pelo HD continua pendente. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633158861)
+
 ## Cadastros e Comercial 360 — candidatas (11/12/2026)
 
 A #689 passou no CI do HEAD e foi integrada em `4014927dc` com solicitação do pacote e dos marcadores de Fornecedores e Preços vigentes. Próximo da Nuvem: conferir CI e pacote desse SHA antes do repasse ao HD.
