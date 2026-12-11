@@ -1,3 +1,7 @@
+## Preços vigentes — CI aprovado e empacotamento com opção explícita (11/12/2026)
+
+O CI `48800870387` passou integralmente em `b6401a43`. A revisão `37892823` acrescenta a opção de build de escrita somente com os trailers de leitura e escrita em commit publicado, além de conferir o marcador no manifesto e na web. Os quatro testes do empacotador passaram. O pacote de validação local omitiu o marcador de escrita mesmo com variável local ligada. Nenhum trailer de escrita foi aplicado e nenhum grant foi concedido. Próximo: CI da nova revisão e confirmação do papel e da auditoria no destino candidato antes de propor habilitação. HML segue em `6b3f0c10` e o pacote oficial `a8126304` aguarda janela independente. [CI aprovado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48800870387)
+
 ## Preços vigentes — dois perfis autenticados em clone (11/12/2026)
 
 Em `b6401a43`, Chromium e PostgreSQL 16 descartável confirmaram o PATCH de nome e inativação de item, releitura em nova sessão com código literal `000001` e perfis distintos: editor salva, leitor acessa a lista e não abre a edição. Contraprova direta na API com a identidade de leitura retornou 403 na edição e 200 na releitura, com o nome persistido intacto. CI do SHA pendente na última consulta. HML continua em `6b3f0c10`, com a janela de `a8126304` independente. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623374264)
