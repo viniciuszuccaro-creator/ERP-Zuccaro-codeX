@@ -109,7 +109,8 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
         const scope = { 'x-empresa-id': empresaId };
         const list = await request('?search=000078&limit=1', 'GET', undefined, scope);
         assert.equal(list.status, 200);
-        const { items, hasMore } = (await list.json()).data;
+        const { items, hasMore, total } = (await list.json()).data;
+        assert.equal(total, 1);
         assert.deepEqual(items.map((r: { id: string }) => r.id), [id]);
         assert.equal(hasMore, false);
         assert.equal((await request('/' + id, 'GET', undefined, scope)).status, 200);
@@ -119,8 +120,10 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal(byName.status, 200);
       assert.deepEqual((await byName.json()).data.items.map((r: { id: string }) => r.id), [id]);
       const next = await request('?search=000078&offset=1');
-      assert.deepEqual((await next.json()).data, { items: [], hasMore: false });
+      assert.deepEqual((await next.json()).data, { items: [], total: 1, hasMore: false });
       assert.equal((await request('', 'GET', undefined, { 'x-group-id': ID.groupB })).status, 403);
+      const noMatch = await request('?search=sem-correspondencia');
+      assert.deepEqual((await noMatch.json()).data, { items: [], total: 0, hasMore: false });
       assert.equal((await request('?limit=101')).status, 422);
       assert.equal(await count(), 1);
     });

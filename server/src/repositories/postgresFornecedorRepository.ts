@@ -7,11 +7,19 @@ export class PostgresFornecedorRepository {
   constructor(readonly db: DbClient) {}
 
   async list(groupId: string, search: string, limit: number, offset: number, q: DbQueryExecutor) {
-    const result = await q.query<Pick<Fornecedor, 'id' | 'codigo' | 'nome' | 'razao_social' | 'nome_fantasia' | 'status' | 'ativo'>>(
-      `SELECT id,codigo,nome,razao_social,nome_fantasia,status,ativo FROM fornecedores
-       WHERE group_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',codigo,nome,razao_social,nome_fantasia)),lower($2))>0)
-       ORDER BY codigo,id LIMIT $3 OFFSET $4`, [groupId, search, limit + 1, offset]);
-    return { items: result.rows.slice(0, limit), hasMore: result.rows.length > limit };
+    type ListItem = Pick<Fornecedor, 'id' | 'codigo' | 'nome' | 'razao_social' | 'nome_fantasia' | 'status' | 'ativo'>;
+    const { rows: [page] } = await q.query<{ items: ListItem[]; total: string }>(
+      `WITH matching AS (
+         SELECT id,codigo,nome,razao_social,nome_fantasia,status,ativo FROM fornecedores
+         WHERE group_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',codigo,nome,razao_social,nome_fantasia)),lower($2))>0)
+       ), page AS (
+         SELECT * FROM matching ORDER BY codigo,id LIMIT $3 OFFSET $4
+       )
+       SELECT coalesce(json_agg(page ORDER BY codigo,id), '[]'::json) AS items,
+         (SELECT count(*) FROM matching) AS total
+       FROM page`, [groupId, search, limit, offset]);
+    const total = Number(page.total);
+    return { items: page.items, total, hasMore: offset + page.items.length < total };
   }
 
   async count(groupId: string, q: DbQueryExecutor) {
