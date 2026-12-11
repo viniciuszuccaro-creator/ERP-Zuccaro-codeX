@@ -47,6 +47,27 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       conteudo_anterior: ' 001,00 ',
       conteudo_atual: '002,50',
     }));
+    const previewScript = readFileSync(
+      new URL('../../scripts/legado/precos-historicos-previa-readonly.sql', import.meta.url), 'utf8',
+    );
+    const previewQuery = previewScript.slice(previewScript.indexOf('WITH origem'), previewScript.indexOf('ROLLBACK;'))
+      .replace(":'manifest_rows'", '$1');
+    const preview = async (rows: readonly unknown[]) => (await db.query(previewQuery, [JSON.stringify(
+      rows.map((row) => ({ ...scope, ...(row as object) })),
+    )])).rows[0];
+    const valid = await preview(batch);
+    assert.equal(Number(valid.aptos_para_ensaio), 8);
+    assert.equal(Number(valid.conteudos_atuais_invalidos), 0);
+    const invalid = await preview([
+      { ...batch[0], tipo_alteracao: ' ', conteudo_anterior: 1, conteudo_atual: null },
+      ...batch.slice(1),
+    ]);
+    assert.equal(Number(invalid.vinculados), 8);
+    assert.equal(Number(invalid.aptos_para_ensaio), 7);
+    assert.equal(Number(invalid.modalidades_invalidas), 1);
+    assert.equal(Number(invalid.conteudos_anteriores_invalidos), 1);
+    assert.equal(Number(invalid.conteudos_atuais_invalidos), 1);
+
     const importer: Pick<DbClient, 'withTransaction'> = {
       withTransaction: (fn) => db.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
     };

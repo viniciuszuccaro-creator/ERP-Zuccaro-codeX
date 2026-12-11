@@ -2,6 +2,9 @@
 -- Map the original fields to codigo_tabela, codigo_material, sequencia and
 -- unidade_sigla. Include the mapped group_id, empresa_id, produto_id and
 -- unidade_id. Keep the four source components as JSON strings.
+-- Project TIPOALTERACAO, CONTEUDOANTERIOR and CONTEUDOATUAL as
+-- tipo_alteracao, conteudo_anterior and conteudo_atual without coercion.
+-- Only aggregate counts are returned, including when projected text is invalid.
 \set ON_ERROR_STOP on
 BEGIN READ ONLY;
 
@@ -24,6 +27,10 @@ WITH origem AS (
   FROM origem
 ), conciliacao AS (
   SELECT c.group_id, c.empresa_id, c.codigo_tabela, c.codigo_material, c.sequencia,
+    COALESCE(jsonb_typeof(c.raw->'tipo_alteracao') = 'string'
+      AND btrim(c.raw->>'tipo_alteracao') <> '', false) AS modalidade_valida,
+    COALESCE(jsonb_typeof(c.raw->'conteudo_anterior') = 'string', false) AS anterior_valido,
+    COALESCE(jsonb_typeof(c.raw->'conteudo_atual') = 'string', false) AS atual_valido,
     CASE
       WHEN c.chave_valida IS NOT TRUE THEN 'chave_invalida'
       WHEN c.ocorrencias <> 1 THEN 'chave_repetida'
@@ -55,7 +62,12 @@ SELECT dense_rank() OVER (ORDER BY group_id, empresa_id) AS empresa_ordem,
   count(*) FILTER (WHERE estado = 'ambiguo') AS ambiguos,
   count(*) FILTER (WHERE estado = 'conflito') AS conflitos,
   count(*) FILTER (WHERE estado = 'chave_invalida') AS chaves_invalidas,
-  count(*) FILTER (WHERE estado = 'chave_repetida') AS linhas_com_chave_repetida
+  count(*) FILTER (WHERE estado = 'chave_repetida') AS linhas_com_chave_repetida,
+  count(*) FILTER (WHERE NOT modalidade_valida) AS modalidades_invalidas,
+  count(*) FILTER (WHERE NOT anterior_valido) AS conteudos_anteriores_invalidos,
+  count(*) FILTER (WHERE NOT atual_valido) AS conteudos_atuais_invalidos,
+  count(*) FILTER (WHERE estado = 'vinculo_unico' AND modalidade_valida
+    AND anterior_valido AND atual_valido) AS aptos_para_ensaio
 FROM conciliacao
 GROUP BY group_id, empresa_id
 ORDER BY empresa_ordem;
