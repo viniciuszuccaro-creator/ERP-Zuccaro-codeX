@@ -1176,7 +1176,12 @@ RETORNE:
               onClick={handleSalvar}
               disabled={salvando || !podeSalvarItens || !podeAvancar || !contextoValido || (tabela?.id ? !podeEditar : !podeCriar)}
               className="bg-green-600 hover:bg-green-700 min-w-[180px]"
-              data-permission="Cadastros.TabelaPreco.salvar"
+              data-permission={tabelaPrecoHttp
+                ? (tabela?.id ? 'Cadastros.tabela_preco.editar' : 'Cadastros.tabela_preco.criar')
+                : 'Cadastros.TabelaPreco.salvar'}
+              data-group-id={tabelaPrecoHttp ? groupId : undefined}
+              data-empresa-id={tabelaPrecoHttp ? empresaAtual?.id : undefined}
+              data-scope-type={tabelaPrecoHttp ? 'company' : undefined}
               data-action="salvar-tabela-preco"
               data-sensitive
             >
