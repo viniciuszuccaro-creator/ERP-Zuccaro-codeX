@@ -1,3 +1,9 @@
+## HML — Grupo CPA conferido e abertura de Novo Pedido em diagnóstico (11/12/2026)
+
+Em `2f60ce119`, o HD confirmou no Grupo CPA 20 linhas paginadas, total oficial 17.472 e resposta HTTP 200 de contagem com zero linhas e `hasMore: false`. Houve também respostas com total zero na captura, ainda sem associação aos filtros. O Comercial exibiu 17.472 ativos. Na CPA, Novo Pedido permaneceu na mesma tela por clique e Enter. Busca e paginação do seletor seguem sem aceite. [Contagem em Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632480663) · [Novo Pedido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632500602)
+
+A Nuvem confirmou na revisão servida que o botão valida `Comercial.Pedidos.criar` antes de chamar o handler. O handler aguarda `loadClientes`, que pode interromper a abertura por contexto inválido, resposta de contexto anterior ou erro na consulta. A janela é registrada após essa etapa. Próximo do HD em ensaio de leitura: capturar, no mesmo clique, decisão do guard, ocorrência e status da consulta de Clientes e presença da janela. Na contagem, associar totais aos filtros de ativos e inativos. Seguir até a busca no seletor, sem enviar pedido. Próximo da Nuvem: reproduzir a etapa que falhar e testar a correção na origem.
+
 ## HML — #688 com aceite parcial em CPA e 3Z (11/12/2026)
 
 Em `2f60ce119`, o HD confirmou em CPA e 3Z a contagem HTTP 200 com `limit=0`, zero linhas, total oficial 17.472 e `hasMore: false`. A listagem e a página 2 mostraram 20 de 17.472. Em Grupo CPA, a grade exibiu 17.472 e a reabertura não produziu uma nova resposta de contagem na captura. Próximo do HD: capturar a contagem ao entrar com sessão nova, no Grupo CPA, e validar a busca no seletor de Clientes do Comercial. [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632443809)

@@ -1,6 +1,6 @@
 ## HML — #688 publicada em `2f60ce119` (11/12/2026)
 
-API e web conferidas no SHA da #688. HD confirmou contagem sem linhas e paginação em CPA e 3Z. Pendente a prova HTTP de Grupo CPA e a busca no seletor do Comercial. Correção do botão Abrir em Pessoas na #689 com oito testes locais aprovados. [HANDOFF](docs/HANDOFF_ATUAL.md)
+API e web conferidas no SHA da #688. HD confirmou contagem sem linhas e paginação em CPA e 3Z. Grupo CPA confirmou paginação e contagem sem linhas, com associação de filtros pendente. Novo Pedido em CPA não abriu no ensaio, bloqueando a busca no seletor do Comercial. Correção do botão Abrir em Pessoas na #689 com oito testes locais aprovados. [HANDOFF](docs/HANDOFF_ATUAL.md)
 
 ## HML — contagens sob demanda em `de1b3a358` (11/12/2026)
 
