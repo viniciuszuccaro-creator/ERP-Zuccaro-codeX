@@ -95,8 +95,8 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       const quick=root.querySelector('[data-action="acoes-rapidas-novo"]');
       quick.focus();
       quick.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
-      await wait(()=>quick.getAttribute('aria-expanded')==='true'&&window.probe.quickLists===1,'quick menu read on demand');
-      assert(document.querySelector('[data-action="novoPedido"]'),'quick order unavailable');
+      await wait(()=>quick.getAttribute('aria-expanded')==='true','quick menu opens');
+      assert(!document.querySelector('[data-action="novoPedido"]'),'external order shortcut still visible');
       return {menuMs,pageProbeMs,countsBeforeClick,...window.probe};
     }
     run().then(result=>fetch('/result',{method:'POST',body:JSON.stringify(result)}))
@@ -160,7 +160,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
     assert.equal(result.error,undefined,JSON.stringify(result));
     assert.equal(result.lists,1);
     assert.ok(result.counts>0);
-    assert.equal(result.quickLists,1);
+    assert.equal(result.quickLists,0);
     assert.equal(result.countsBeforeClick>0,before);
     t.diagnostic(JSON.stringify(result));
   }finally{

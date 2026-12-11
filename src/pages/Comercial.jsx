@@ -261,37 +261,6 @@ function ComercialContent() {
     pedidosRetirada,
   } = useComercialDerivedData({ pedidos: pedidosFiltrados, pedidosExternos });
 
-  const handleCreateNewPedido = async () => {
-    const clientes = await loadClientes();
-    if (!clientes) return;
-    let pedidoCriado = false;
-    openWindow(
-      PedidoFormCompleto,
-      {
-        clientes,
-        windowMode: true,
-        pedido: { status: 'Rascunho' },
-        onSubmit: async (formData) => {
-          if (pedidoCriado) return;
-          pedidoCriado = true;
-          try {
-            const created = await createInContext('Pedido', {
-              ...formData,
-              vendedor: formData.vendedor || user?.full_name,
-              vendedor_id: formData.vendedor_id || user?.id
-            });
-            toast.success("Pedido criado!");
-            await pedidosQuery.refetch();
-          } catch (error) {
-            pedidoCriado = false;
-            toast.error("Erro: " + error.message);
-          }
-        }
-      },
-      { title: ' Novo Pedido', width: 1400, height: 800 }
-    );
-  };
-
   const handleEditPedido = async (pedido) => {
     const clientes = await loadClientes();
     if (!clientes) return;
@@ -483,6 +452,8 @@ function ComercialContent() {
         : canViewComercial(m.sectionKey || m.title);
     });
 
+  const centralVendasModule = allowedModules.find((module) => module.component === CentralVendas360Shell);
+
    const handleModuleClick = (module) => {
     // Proposta visual: só Central de Vendas360° (hospeda orçamentos sintéticos). Demais = operacional.
     if (propostaIntegrada) {
@@ -528,18 +499,13 @@ function ComercialContent() {
               title="Comercial e Vendas"
               subtitle={propostaIntegrada ? "Proposta visual Comercial360: Central de Vendas360° · Orçamentos A lista → B edição → C acompanhamento (sintético, sem gravação)." : "Vendas, clientes e canais"}
               actions={<div className="flex items-center gap-2" data-block={propostaIntegrada ? 'proposta-acoes-topo' : undefined}>
-                <ProtectedSection module="Comercial" section="Pedidos" action="criar">
+                {centralVendasModule && (
                   <Button
-                    data-permission="Comercial.Pedidos.criar"
-                    data-sensitive
-                    data-action={propostaIntegrada ? 'proposta-pedido-bloqueado' : undefined}
-                    disabled={propostaIntegrada}
-                    aria-disabled={propostaIntegrada || undefined}
-                    title={propostaIntegrada ? 'Proposta visual — sem criar pedido operacional' : undefined}
-                    onClick={handleCreateNewPedido}
+                    data-action="comercial-abrir-central-vendas"
+                    onClick={() => handleModuleClick(centralVendasModule)}
                     className="bg-indigo-600 hover:bg-indigo-700"
-                  >Novo Pedido</Button>
-                </ProtectedSection>
+                  >Abrir Comercial 360</Button>
+                )}
                 <ProtectedSection module="Comercial" section="Pedidos" action="visualizar">
                   <Button
                     data-permission="Comercial.Pedidos.visualizar"
