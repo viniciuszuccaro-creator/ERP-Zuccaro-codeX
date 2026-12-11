@@ -31,7 +31,7 @@ function functionComponent(file, name, bindings = {}) {
 }
 const hashes = {
   'src/components/lib/usePermissions.jsx': '46098fb87ed8761f153abb301fbf0993abe716f3b86f479edefb6c3f7f04875d',
-  'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': '3ab9ddc98e699abbb81458f1ffeba81268b7a05bc49b1aae10f5c68c2ac56f60',
+  'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': '084f7cabd179ef5e202afd955f58fdd7aae9e5825907cc9f74fb005f84987757',
   'src/components/estoque/RelatoriosEstoque.jsx': '304aa6c0cb77fd8c1f4bd107bb463c5ed0aab811669a7be1d3b76559f755de9c',
   'src/components/layout/ModuleHeader.jsx': 'a9a0f2fdbe74006c01814c1883ac3e49c1acb5fcea7a1b87284bad2fbe26f18b',
   'src/components/lib/GuardRails.jsx': '0f7ad1ddd27367e7cbd89b3a41e4e26c638548b99d9d2629123e4e1fcf35a8f0',
