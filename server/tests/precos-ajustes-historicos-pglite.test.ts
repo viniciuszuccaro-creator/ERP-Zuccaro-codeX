@@ -9,7 +9,7 @@ import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
-import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource, reconcileHistoricalPriceNumericSource } from '../src/services/precosHistoricosImportCandidate.js';
+import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource, reconcileHistoricalPriceNumericSource, rehearseHistoricalPriceImport } from '../src/services/precosHistoricosImportCandidate.js';
 import type { DbClient } from '../src/db/client.js';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.js';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.js';
@@ -72,6 +72,14 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       withTransaction: (fn) => db.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
     };
     const importScope = { groupId: scope.group_id, empresaId: scope.empresa_id, origem: 'sintetico' };
+    assert.deepEqual(await rehearseHistoricalPriceImport(importer, importScope, batch), {
+      primeira: { esperados: 8, criados: 8, existentes: 0 },
+      repeticao: { esperados: 8, criados: 0, existentes: 8 },
+    });
+    const afterRehearsal = await db.query<{ total: number }>(
+      'SELECT count(*)::int AS total FROM ajustes_historicos_preco',
+    );
+    assert.equal(afterRehearsal.rows[0].total, 0);
     await assert.rejects(importHistoricalPriceCandidate(importer, importScope, [
       batch[0], { ...batch[1], unidade_sigla: 'DIVERGENTE' },
     ]), /HISTORICO_PRECO_VINCULO_INVALIDO/);

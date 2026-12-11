@@ -138,3 +138,32 @@ export async function importHistoricalPriceCandidate(
     return { esperados: prepared.length, criados, existentes: prepared.length - criados };
   });
 }
+
+// Run only on a disposable clone. Both passes share one transaction and the
+// rehearsal always rolls it back, including when a replay check fails.
+export async function rehearseHistoricalPriceImport(
+  db: Pick<DbClient, 'withTransaction'>,
+  scope: Parameters<typeof importHistoricalPriceCandidate>[1],
+  rows: readonly HistoricalPriceRow[],
+) {
+  const rollback = new Error('HISTORICO_PRECO_ENSAIO_ROLLBACK');
+  let receipt;
+  try {
+    await db.withTransaction(async (tx) => {
+      const rehearsalDb: Pick<DbClient, 'withTransaction'> = {
+        withTransaction: (run) => run(tx),
+      };
+      const primeira = await importHistoricalPriceCandidate(rehearsalDb, scope, rows);
+      const repeticao = await importHistoricalPriceCandidate(rehearsalDb, scope, rows);
+      if (repeticao.criados !== 0 || repeticao.existentes !== rows.length) {
+        throw new Error('HISTORICO_PRECO_ENSAIO_REPETICAO_INVALIDA');
+      }
+      receipt = { primeira, repeticao };
+      throw rollback;
+    });
+  } catch (error) {
+    if (error === rollback && receipt) return receipt;
+    throw error;
+  }
+  throw new Error('HISTORICO_PRECO_ENSAIO_SEM_ROLLBACK');
+}
