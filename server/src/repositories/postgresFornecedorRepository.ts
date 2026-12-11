@@ -13,9 +13,9 @@ export class PostgresFornecedorRepository {
          SELECT id,codigo,nome,razao_social,nome_fantasia,status,ativo FROM fornecedores
          WHERE group_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',codigo,nome,razao_social,nome_fantasia)),lower($2))>0)
        ), page AS (
-         SELECT * FROM matching ORDER BY codigo,id LIMIT $3 OFFSET $4
+         SELECT * FROM matching ORDER BY ($2 <> '' AND lower(codigo) = lower($2)) DESC, codigo, id LIMIT $3 OFFSET $4
        )
-       SELECT coalesce(json_agg(page ORDER BY codigo,id), '[]'::json) AS items,
+       SELECT coalesce(json_agg(page ORDER BY ($2 <> '' AND lower(codigo) = lower($2)) DESC, codigo, id), '[]'::json) AS items,
          (SELECT count(*) FROM matching) AS total
        FROM page`, [groupId, search, limit, offset]);
     const total = Number(page.total);

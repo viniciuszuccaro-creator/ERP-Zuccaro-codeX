@@ -127,6 +127,26 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('?limit=101')).status, 422);
       assert.equal(await count(), 1);
     });
+    await t.test('search ranks the literal supplier code before broader matches across pages', async () => {
+      const partialId = randomUUID();
+      await f.admin.query(`INSERT INTO fornecedores(id,group_id,tipo_pessoa,cpf_cnpj,codigo,razao_social,
+        status,status_fornecedor,source_system,codigo_legado,legacy_id,migration_batch,origem,ativo,created_by,updated_by)
+        VALUES($1,$2,'Pessoa Juridica',$3,'000001','SYNTHETIC 000078 REFERENCE','Ativo','Ativo',
+          'SYNTHETIC','1','1',$4,'MIGRACAO',true,$5,$5)`,
+        [partialId, ID.groupA, SEED_DOCS.clientePjB, randomUUID(), ID.runtimeActorA]);
+      try {
+        for (const [offset, codigo] of [[0, '000078'], [1, '000001']] as const) {
+          const result = await request(`?search=000078&limit=1&offset=${offset}`);
+          assert.equal(result.status, 200);
+          const { items, total, hasMore } = (await result.json()).data;
+          assert.deepEqual(items.map((item: { codigo: string }) => item.codigo), [codigo]);
+          assert.equal(total, 2);
+          assert.equal(hasMore, offset === 0);
+        }
+      } finally {
+        await f.admin.query('DELETE FROM fornecedores WHERE id=$1', [partialId]);
+      }
+    });
     await t.test('HTTP replay denies create permission revoked during audit and rolls back', async () => {
       const before = {
         supplier: (await f.admin.query('SELECT * FROM fornecedores ORDER BY id')).rows,
