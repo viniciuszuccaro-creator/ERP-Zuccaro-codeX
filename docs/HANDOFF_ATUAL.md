@@ -1,5 +1,7 @@
 ## HML — recibo de Preços e retorno da próxima candidata (11/12/2026)
 
+**Fornecedores no SHA em serviço.** Nuvem executou 24/24 testes sintéticos em `6b3f0c10` para HTTP e importação. Modo somente leitura manteve listagem e detalhe e recusou escrita, empresas autorizadas leram o mesmo mestre do Grupo, e reexecução, revogação e reversão preservaram escopo e auditoria. Aceite autenticado de Preços e revalidação de Fornecedores em HML continuam com o HD.
+
 HD confirmou publicação de `6b3f0c10`, proteção restaurada `e2f65735` com ACK, staging de 29.892.608 bytes e par anterior `2be12a65` preservado na VPS. API/web e saúde confirmadas pela Nuvem. A aba do HD pediu login e ainda falta aceite autenticado de Preços em CPA e 3Z. [Recibo operacional](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619436093)
 
 No clone, Nuvem ensaiou `b25fdd9c` → `6b3f0c10` com o mesmo banco descartável e perfil Chromium. A volta preservou saúde, SHA, sessão e Empresa A2 sem novo login. A prévia de Produtos segue após o aceite de Preços. [Coordenação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619437427)
