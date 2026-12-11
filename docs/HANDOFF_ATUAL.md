@@ -1,3 +1,7 @@
+## Preços históricos — regressão do preço de venda (11/12/2026)
+
+Na revisão `a2cafce2`, passaram 10/10 testes locais de histórico e snapshots de orçamento/pedido, incluindo preço obrigatório, origem da tabela e preservação do snapshot após mudança de unidade. CI integral ainda em execução. O HD confirmou que falta localizar os dois originais privados e identificar a restauração candidata. O resultado de oito vínculos permanece vinculado ao clone anterior. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48795182928) · [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622503672)
+
 ## HML — recebido no HD, janela aguarda liberação (11/12/2026)
 
 O HD conferiu no destino o ZIP e o tar oficiais de `a8126304`. API/web ainda em `6b3f0c10` e banco saudável. O proprietário libera especificamente a janela HML. Depois o HD executa prévia de folga, proteção e retorno para `6b3f0c10`, publica e devolve SHA servido e aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622472443) · [Dependências e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622495584)
