@@ -1,3 +1,9 @@
+## HML — Fornecedores `1d7c580e` em serviço (11/12/2026)
+
+- HD Externo publicou API e web `1d7c580e61c9094fce26c8454ad65509ddbbca1e` na HML com proteção pós-ACL `b4790631` restaurada e ACK do HD, folga e retorno `a8126304` preservado. Saúde e banco OK; Cadastros HTTP 200. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626189018).
+- Aceite pendente: controlador Chrome excedeu o tempo ao carregar a interface nova. Próximo HD: sessão autorizada em Grupo CPA, CPA e 3Z, total filtrado, página 2, busca vazia e manutenção do HTTP 200/total zero de Preços em CPA e 3Z. A ACL vigente foi conferida antes da troca, sem alteração nesta entrega.
+- Preços históricos: DDL `c5cb7a0ed` e executor `35722a1f9` confirmados no clone sem rede; 8 criados, 8 reaproveitados na repetição, zero persistidos após rollback. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626256967). Carga HML permanece decisão própria. Sem R2, migração da HML ou alterações no operacional.
+
 ## HML — Preços aceitos e Fornecedores em staging (11/12/2026)
 
 - API e web servem `a8126304`. Preços vigentes: após a alteração autorizada `5df3a215`, o HD confirmou HTTP 200 e total oficial zero em CPA e 3Z, sem GET de lista antes do clique. [Aceite de Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625119479)
