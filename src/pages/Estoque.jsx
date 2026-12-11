@@ -417,6 +417,7 @@ export default function Estoque() {
       >
         <ModuleKPIs>
           <KPIsEstoque
+            produtosTitulo={isHttpBackendMode ? "Produtos ativos" : "Total Produtos"}
             produtosAtivos={isHttpBackendMode ? produtosKpi.data ?? produtosKpi.status : contagensTotais.total}
             produtosBaixoEstoque={isHttpBackendMode ? "—" : contagensTotais.estoqueBaixo}
             totalReservado={totalReservado}

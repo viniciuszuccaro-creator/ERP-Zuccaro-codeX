@@ -4,7 +4,8 @@ import { Box, AlertTriangle, PackageOpen, TrendingUp, ShoppingCart, Factory } fr
 import ProtectedField from '@/components/security/ProtectedField';
 
 export default function KPIsEstoque({ 
-  produtosAtivos, 
+  produtosAtivos,
+  produtosTitulo = "Total Produtos",
   produtosBaixoEstoque, 
   totalReservado, 
   estoqueDisponivel,
@@ -15,7 +16,7 @@ export default function KPIsEstoque({
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 min-h-[90px] max-h-[90px]">
       <Card className="border-0 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
-          <CardTitle className="text-xs font-medium">Total Produtos</CardTitle>
+          <CardTitle className="text-xs font-medium">{produtosTitulo}</CardTitle>
           <Box className="w-4 h-4 text-sky-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
