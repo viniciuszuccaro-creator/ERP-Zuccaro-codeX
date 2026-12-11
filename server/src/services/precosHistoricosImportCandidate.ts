@@ -147,7 +147,8 @@ export async function rehearseHistoricalPriceImport(
   rows: readonly HistoricalPriceRow[],
 ) {
   const rollback = new Error('HISTORICO_PRECO_ENSAIO_ROLLBACK');
-  let receipt;
+  type Result = Awaited<ReturnType<typeof importHistoricalPriceCandidate>>;
+  const outcome: { receipt?: { primeira: Result; repeticao: Result } } = {};
   try {
     await db.withTransaction(async (tx) => {
       const rehearsalDb: Pick<DbClient, 'withTransaction'> = {
@@ -158,11 +159,11 @@ export async function rehearseHistoricalPriceImport(
       if (repeticao.criados !== 0 || repeticao.existentes !== rows.length) {
         throw new Error('HISTORICO_PRECO_ENSAIO_REPETICAO_INVALIDA');
       }
-      receipt = { primeira, repeticao };
+      outcome.receipt = { primeira, repeticao };
       throw rollback;
     });
   } catch (error) {
-    if (error === rollback && receipt) return receipt;
+    if (error === rollback && outcome.receipt) return outcome.receipt;
     throw error;
   }
   throw new Error('HISTORICO_PRECO_ENSAIO_SEM_ROLLBACK');
