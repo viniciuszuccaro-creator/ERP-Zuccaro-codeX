@@ -14,7 +14,7 @@ import {
 
 export function useContextoVisual() {
   const { user, isLoading: loadingUser } = useUser();
-  const [contexto, setContexto] = useState(() => {
+  const [contextoLocal, setContexto] = useState(() => {
     try {
       return localStorage.getItem('contexto_atual') || 'empresa';
     } catch {
@@ -24,6 +24,7 @@ export function useContextoVisual() {
 
   const {
     grupoAtual,
+    contexto: contextoSessao,
     empresaAtual: empresaContexto,
     empresasDoGrupo: empresasDoGrupoContexto,
     estaNoGrupo: estaNoGrupoContexto,
@@ -33,8 +34,10 @@ export function useContextoVisual() {
 
   // Sincroniza o contexto local com o contexto real (grupo/empresa)
   useEffect(() => {
-    setContexto(estaNoGrupoContexto ? 'grupo' : 'empresa');
+    if (!isHttpBackendMode) setContexto(estaNoGrupoContexto ? 'grupo' : 'empresa');
   }, [estaNoGrupoContexto]);
+
+  const contexto = isHttpBackendMode ? contextoSessao : contextoLocal;
 
   const groupIdForEmpresas = grupoAtual?.id || empresaContexto?.group_id || empresaContexto?.grupo_id;
   const { data: empresas = [], isLoading: loadingEmpresas } = useQuery({

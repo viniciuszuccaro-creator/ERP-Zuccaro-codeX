@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { base44, isApiKeyMode, isHttpBackendMode, isLocalOnlyMode, localApiUser } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { empresaPertenceAoGrupo, userTemAcessoEmpresa, userTemAcessoGrupo } from "./contextoMultiempresaPolicy";
+import { useUser } from "./UserContext";
+import { empresaPertenceAoGrupo, resolveVerifiedHttpVisualContext, userTemAcessoEmpresa, userTemAcessoGrupo } from "./contextoMultiempresaPolicy";
 import {
   buildHttpSessionUser,
   HTTP_CONTEXT_CHANGED,
-  ensureHttpTenantLocalMirror,
   readErpHttpSession,
   refreshErpHttpSessionFromServer,
   switchErpHttpSessionEmpresa,
@@ -13,8 +13,9 @@ import {
 
 export function useContextoGrupoEmpresa() {
   const isRemoteApiKeyMode = isApiKeyMode && !isLocalOnlyMode && !isHttpBackendMode;
-  const [user, setUser] = useState(null);
-  const [contexto, setContexto] = useState(() => {
+  const { user: verifiedUser, isLoading: loadingVerifiedUser, error: verifiedUserError } = useUser();
+  const [localUser, setUser] = useState(null);
+  const [localContexto, setContexto] = useState(() => {
     try {
       return localStorage.getItem('contexto_atual') || 'empresa';
     } catch {
@@ -22,36 +23,23 @@ export function useContextoGrupoEmpresa() {
     }
   });
   const [isLoadingContexto, setIsLoadingContexto] = useState(true);
-  const [grupoAtual, setGrupoAtual] = useState(null);
-  const [empresaAtual, setEmpresaAtual] = useState(null);
+  const [localGrupo, setGrupoAtual] = useState(null);
+  const [localEmpresa, setEmpresaAtual] = useState(null);
   const contextLoadVersion = useRef(0);
   const queryClient = useQueryClient();
 
-  const resolveSessionUser = async () => {
-    if (isHttpBackendMode) {
-      const session = await refreshErpHttpSessionFromServer({});
-      if (!session?.token) return null;
-      try {
-        await ensureHttpTenantLocalMirror({
-          token: session.token,
-          actorId: session.actorId,
-          groupId: session.groupId,
-          empresaId: session.empresaId,
-          groupName: session.groupName,
-          empresas: session.empresas,
-          permissoes: session.permissoes || {},
-          perfilAcessoId: `http_perfil_${session.actorId}`,
-          perfilNome: session.fullName || session.email,
-        });
-      } catch {
-        // O espelho atende ao modo local. O contexto HTTP vem da sessão validada.
-        console.warn("Não foi possível atualizar o espelho local do contexto HTTP.");
-      }
-      return buildHttpSessionUser(session);
-    }
-    if (isRemoteApiKeyMode) return localApiUser;
-    return await base44.auth.me();
-  };
+  const httpContext = isHttpBackendMode
+    ? resolveVerifiedHttpVisualContext(
+      loadingVerifiedUser || verifiedUserError ? null : verifiedUser,
+      readErpHttpSession(),
+    )
+    : null;
+  const user = httpContext ? httpContext.user : localUser;
+  const contexto = httpContext ? httpContext.contexto : localContexto;
+  const grupoAtual = httpContext ? httpContext.grupoAtual : localGrupo;
+  const empresaAtual = httpContext ? httpContext.empresaAtual : localEmpresa;
+
+  const resolveSessionUser = async () => isRemoteApiKeyMode ? localApiUser : base44.auth.me();
 
   const carregarGrupoPorIdOuPadrao = async (currentUser, isCurrent = () => true) => {
     const grupoId = currentUser?.grupo_atual_id || currentUser?.grupo_padrao_id || localStorage.getItem('group_atual_id');
@@ -59,9 +47,7 @@ export function useContextoGrupoEmpresa() {
       return null;
     }
 
-    const grupos = isHttpBackendMode
-      ? [{ id: grupoId, nome_do_grupo: currentUser.group_name, status: 'Ativo' }]
-      : await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
+    const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
     if (!isCurrent()) return null;
     if (grupos[0]) {
       setGrupoAtual(grupos[0]);
@@ -73,14 +59,8 @@ export function useContextoGrupoEmpresa() {
   };
 
   useEffect(() => {
+    if (isHttpBackendMode) return;
     carregarContextoInicial();
-    if (isHttpBackendMode) {
-      window.addEventListener(HTTP_CONTEXT_CHANGED, carregarContextoInicial);
-      return () => {
-        contextLoadVersion.current += 1;
-        window.removeEventListener(HTTP_CONTEXT_CHANGED, carregarContextoInicial);
-      };
-    }
     return () => { contextLoadVersion.current += 1; };
   }, []);
 
@@ -124,17 +104,12 @@ export function useContextoGrupoEmpresa() {
           empresaId = typeof first === 'string' ? first : first?.empresa_id;
         }
         if (empresaId && groupId) {
-          const empresas = isHttpBackendMode
-            ? (readErpHttpSession()?.empresas || []).filter(e => e.id === empresaId)
-            : await base44.entities.Empresa.filter({ id: empresaId });
+          const empresas = await base44.entities.Empresa.filter({ id: empresaId });
           if (!isCurrent()) return;
           const empresa = empresas[0];
           if (empresa && empresaPertenceAoGrupo(empresa, groupId) && userTemAcessoEmpresa(currentUser, empresa)) {
             setEmpresaAtual(empresa);
             try { localStorage.setItem('empresa_atual_id', empresa.id); } catch { /* Estado em memoria permanece valido. */ }
-            if (isHttpBackendMode) {
-              setUser((prev) => prev ? { ...prev, empresa_atual_id: empresa.id, contexto_atual: 'empresa' } : prev);
-            }
           } else {
             // Uma Empresa antes autorizada não pode sobreviver à recusa do novo contexto.
             setEmpresaAtual(null);
@@ -174,19 +149,7 @@ export function useContextoGrupoEmpresa() {
         throw new Error("Você não tem acesso a este grupo. Configure os vínculos em Cadastros > Acesso.");
       }
 
-      if (isRemoteApiKeyMode || isHttpBackendMode) {
-        if (isHttpBackendMode) {
-          switchErpHttpSessionEmpresa({ empresaId: null });
-          const session = readErpHttpSession();
-          await ensureHttpTenantLocalMirror({
-            token: session?.token,
-            actorId: session?.actorId,
-            groupId: grupo.id,
-            empresaId: null,
-            groupName: session?.groupName || grupo.nome_do_grupo,
-            empresas: session?.empresas || [],
-          });
-        }
+      if (isRemoteApiKeyMode) {
         return grupo;
       }
 
@@ -258,19 +221,7 @@ export function useContextoGrupoEmpresa() {
         throw new Error("Você não tem acesso a esta empresa. Configure os vínculos em Cadastros > Acesso.");
       }
 
-      if (isRemoteApiKeyMode || isHttpBackendMode) {
-        if (isHttpBackendMode) {
-          switchErpHttpSessionEmpresa({ empresaId });
-          const session = readErpHttpSession();
-          await ensureHttpTenantLocalMirror({
-            token: session?.token,
-            actorId: session?.actorId,
-            groupId: empresa.group_id || empresa.grupo_id || user?.grupo_atual_id,
-            empresaId,
-            groupName: session?.groupName,
-            empresas: session?.empresas || [],
-          });
-        }
+      if (isRemoteApiKeyMode) {
         return empresa;
       }
 
@@ -313,11 +264,10 @@ export function useContextoGrupoEmpresa() {
     }
   });
 
-  const { data: empresasDoGrupo = [] } = useQuery({
+  const { data: empresasLocais = [] } = useQuery({
     queryKey: ['empresas-grupo', grupoAtual?.id],
     queryFn: async () => {
       if (!grupoAtual?.id) return [];
-      if (isHttpBackendMode) return (readErpHttpSession()?.empresas || []).filter(e => e.group_id === grupoAtual.id && e.status === 'Ativa');
       return await base44.entities.Empresa.filter({
         $or: [
           { group_id: grupoAtual.id },
@@ -326,8 +276,10 @@ export function useContextoGrupoEmpresa() {
         status: 'Ativa'
       });
     },
-    enabled: !!grupoAtual?.id,
+    enabled: !isHttpBackendMode && !!grupoAtual?.id,
   });
+
+  const empresasDoGrupo = httpContext ? httpContext.empresasDoGrupo : empresasLocais;
 
   const obterPoliticaPadrao = async (tipoDocumento) => {
     if (!grupoAtual) return null;
@@ -489,7 +441,7 @@ export function useContextoGrupoEmpresa() {
     ratearDocumento,
     sincronizarBaixaParaEmpresas,
     sincronizarBaixaParaGrupo,
-    isLoading: isLoadingContexto || !user
+    isLoading: isHttpBackendMode ? loadingVerifiedUser : isLoadingContexto || !user
   };
 }
 
