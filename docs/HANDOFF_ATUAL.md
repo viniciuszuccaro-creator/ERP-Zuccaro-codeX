@@ -1,5 +1,7 @@
 ## HML — retorno de Preços aprovado no clone (11/12/2026)
 
+**Continuidade da sessão em clone.** A Nuvem ensaiou `6b3f0c10` → `2be12a65` mantendo o mesmo PostgreSQL descartável, provedor sintético e perfil Chromium. A API respondeu saudável e os marcadores voltaram a `2be12a65`. Após recarregar Cadastros, o navegador manteve a Empresa A2 e abriu a tela com a sessão existente. A evidência complementa o ensaio do HD em bancos distintos. A prévia e o retorno operacional no destino seguem sob responsabilidade do HD Externo.
+
 **Contraprova do backend.** No SHA `6b3f0c10`, passaram 25/25 testes de Preços e snapshots comerciais, com isolamento entre grupos, recusa sem ator, rollback de escrita e preservação do preço na conversão de orçamento. A HML respondeu `/ready` com banco OK em `2be12a65`; a prévia de Preços aguarda recibo do HD Externo.
 
 **Perfil restrito na interface.** No pacote oficial `6b3f0c10`, o usuário sintético teve acesso negado em Cadastros, o cartão de Preços não foi exibido e o Chromium não registrou GET de Preços nem exibição do código da fixture. A evidência cobre o bloqueio da interface nesse perfil.
