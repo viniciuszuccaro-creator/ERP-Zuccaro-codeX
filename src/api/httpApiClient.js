@@ -296,7 +296,7 @@ export function createHttpApiClient(options = {}) {
         return [];
       },
       async count(query = {}, signal) {
-        const page = await readFilterPage(query, undefined, 1, 0, false, signal);
+        const page = await readFilterPage(query, undefined, basePath === '/api/v1/clientes' ? 0 : 1, 0, false, signal);
         const total = page?.meta?.total;
         if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
           throw new Error('HTTP_COUNT_UNAVAILABLE: total autoritativo ausente ou invalido.');

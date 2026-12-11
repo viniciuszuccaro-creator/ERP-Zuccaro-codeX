@@ -136,11 +136,15 @@ test('CRUD count uses authoritative meta total, preserves filters and leaves lis
     fetchImpl: async (url, init) => {
       urls.push(new URL(String(url)));
       assert.equal(init.headers.Authorization, 'Bearer synthetic-token');
-      return new Response(JSON.stringify({ data: [{ id: 'synthetic-row' }], meta: { total: 1505 } }), { status: 200 });
+      const countOnly = urls.at(-1).searchParams.get('limit') === '0';
+      return new Response(JSON.stringify({
+        data: countOnly ? [] : [{ id: 'synthetic-row' }],
+        meta: { total: 1505 },
+      }), { status: 200 });
     },
   });
   assert.equal(await client.entities.Cliente.count({ search: 'synthetic', ativo: 'Inativo' }), 1505);
-  assert.equal(urls[0].searchParams.get('limit'), '1');
+  assert.equal(urls[0].searchParams.get('limit'), '0');
   assert.equal(urls[0].searchParams.get('search'), 'synthetic');
   assert.equal(urls[0].searchParams.get('ativo'), 'false');
   assert.deepEqual(await client.entities.Cliente.filter({}, 'codigo', 50), [{ id: 'synthetic-row' }]);
