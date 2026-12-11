@@ -127,6 +127,36 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('?limit=101')).status, 422);
       assert.equal(await count(), 1);
     });
+    await t.test('search ranks the literal supplier code before broader matches across pages', async () => {
+      const nameMatchId = randomUUID();
+      const codeMatchId = randomUUID();
+      await f.admin.query(`INSERT INTO fornecedores(id,group_id,tipo_pessoa,cpf_cnpj,codigo,razao_social,
+        status,status_fornecedor,source_system,codigo_legado,legacy_id,migration_batch,origem,ativo,created_by,updated_by)
+        VALUES($1,$3,'Pessoa Juridica',$4,'000001','SYNTHETIC 000078 REFERENCE','Ativo','Ativo',
+          'SYNTHETIC','1','1',$6,'MIGRACAO',true,$7,$7),
+          ($2,$3,'Pessoa Fisica',$5,'0000078','SYNTHETIC PARTIAL CODE','Ativo','Ativo',
+          'SYNTHETIC','0000078','0000078',$6,'MIGRACAO',true,$7,$7)`,
+        [nameMatchId, codeMatchId, ID.groupA, SEED_DOCS.clientePjB, SEED_DOCS.clientePfA, randomUUID(), ID.runtimeActorA]);
+      try {
+        const expected = ['000078', '000001', '0000078'];
+        const full = await request('?search=000078');
+        assert.equal(full.status, 200);
+        const { items, total, hasMore } = (await full.json()).data;
+        assert.deepEqual(items.map((item: { codigo: string }) => item.codigo), expected);
+        assert.equal(total, 3);
+        assert.equal(hasMore, false);
+        for (const [offset, codigo] of expected.entries()) {
+          const result = await request(`?search=000078&limit=1&offset=${offset}`);
+          assert.equal(result.status, 200);
+          const page = (await result.json()).data;
+          assert.deepEqual(page.items.map((item: { codigo: string }) => item.codigo), [codigo]);
+          assert.equal(page.total, 3);
+          assert.equal(page.hasMore, offset < 2);
+        }
+      } finally {
+        await f.admin.query('DELETE FROM fornecedores WHERE id = ANY($1::uuid[])', [[nameMatchId, codeMatchId]]);
+      }
+    });
     await t.test('HTTP replay denies create permission revoked during audit and rolls back', async () => {
       const before = {
         supplier: (await f.admin.query('SELECT * FROM fornecedores ORDER BY id')).rows,
