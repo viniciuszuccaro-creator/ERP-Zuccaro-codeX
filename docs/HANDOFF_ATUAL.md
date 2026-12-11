@@ -1,3 +1,9 @@
+## HML — ponto de retomada (11/12/2026)
+
+- **Em serviço:** API e web em `2be12a65`. No teste autenticado do HD em CPA e 3Z, Fornecedores passou com 789 no cartão e no resumo oficial. Produtos retornou 273 na grade sem busca nas duas empresas; o cartão mostrou zero em CPA e ficou sem número em 3Z. Grupo CPA ainda aguarda aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617235730)
+- **Próxima janela:** `b25fdd9c` substituiu `6b3f0c10` na fila. A candidata conjunta reúne a correção do contador de Produtos, a grade oficial de Preços e Fornecedores em leitura. CI aprovado, pacote conferido pela Nuvem e pelo HD, Produtos e Preços comprovados em clone sintético. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653) · [Artefato](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/artifacts/16513580727)
+- **Próxima ação do HD Externo:** confirmar o recebimento da referência SSH disponível no Drive privado, validar a identidade do executor com SSH estrito e registrar o ensaio `b25fdd9c` → `2be12a65`. Até esta conferência, a PR #601 ainda não tem recibo de recebimento nem de ensaio. Depois, HD confirma folga, proteção e retorno na prévia e opera a HML. [Coordenação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617954840)
+
 ## HML — referência SSH entregue no Drive privado (11/12/2026)
 
 Nuvem disponibilizou a referência pública ED25519 do executor na pasta privada HML, com permissões preservadas e SHA-256 do arquivo confirmado no Drive. HD Externo confirma o recebimento na PR #601 e valida a impressão digital com SSH estrito antes do ensaio `b25fdd9c` → `2be12a65`. API/web confirmadas em `2be12a65`. [Coordenação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617816285)
@@ -22,7 +28,7 @@ O HD recebeu uma chave ED25519 divergente na janela anterior. O SSH estrito recu
 
 HD Externo conferiu o ZIP, o tar e os 2.241 arquivos de `b25fdd9c`. Antes do staging, a Nuvem selecionou essa candidata conjunta para a próxima janela e reservou o clone para `b25fdd9c` → `2be12a65`. Os dois conjuntos foram reconferidos. O HD executa o ensaio de retorno, confirma a folga e a proteção `e2f65735` e só então opera a VPS. API/web em `2be12a65`. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
 
-## Próxima janela HML — Preços (11/12/2026)
+## Janela anterior — avaliação do pacote exclusivo de Preços (11/12/2026)
 
 - **Contraprova da Nuvem:** 11/11 testes em `6b3f0c10`, incluindo grades paginadas de Preços e Fornecedores, escopo, busca, zero confirmado e falha. Entre os manifestos de `2be12a65` e `6b3f0c10`, a única diferença de hash sob `api/` é o SHA no marcador de leitura de Fornecedores. Os arquivos executáveis da API são idênticos. O marcador público ainda confirma `2be12a65` e a PR #601 ainda aguarda recibo do ensaio de retorno pelo HD.
 - **Recorte escolhido:** `6b3f0c10` pode seguir com aceite funcional próprio de Preços e revalidação de Fornecedores. Produtos continua com divergência conhecida e candidata separada `b25fdd9c`. Marcador público confirma API/web `2be12a65`. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617727651)
