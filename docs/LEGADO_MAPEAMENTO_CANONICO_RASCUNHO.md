@@ -94,6 +94,8 @@ A coorte de 1.500 já foi gravada e fica fora de reexecuções operacionais. O a
 
 **Revalidação de Clientes (11/12):** 46 testes locais do formulário, endereços, RBAC e navegação passaram com o frontend equivalente ao SHA servido `1d7c580e`. Os testes cobrem separação de finalidades, preservação de zeros no CEP e recusa de resposta após troca de contexto. Em PostgreSQL 16 isolado, passaram também 9 testes sintéticos: edição e releitura de CADASTRAL, replay que preserva edição, concorrência sem duplicatas e reversão auditada. O HD ainda precisa comprovar a origem CADASTRAL no corte real antes do próximo delta.
 
+**Fonte CADASTRAL (11/12):** o HD localizou `CADCLI.EXE` e `CADCLI_.EXE` no original EXETPS e confirmou hashes distintos. Os binários permanecem sem execução. Próximo do HD: identificar qual versão o SCI utilizava e demonstrar a origem com chave de Cliente no leitor isolado ou em exportação nativa. Esse recibo avança o inventário da fonte. O delta aguarda prova da finalidade e da chave. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629039148)
+
 Endereço CADASTRAL usa o detalhe e o formulário oficiais de Cliente. O lote preserva as finalidades fiscal, cobrança e entrega. O ensaio em `117b6ac0` confirmou que a edição cadastral pode ser relida e que o reenvio preserva a edição posterior. A origem do complemento real ainda precisa de prova no SCI. R2 preserva manifesto, proteção e recibo próprios.
 
 ### Datas da carteira SCI — 08/12/2026
