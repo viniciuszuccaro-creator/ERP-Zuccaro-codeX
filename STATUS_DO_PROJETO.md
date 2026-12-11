@@ -1,3 +1,7 @@
+## HML — autorização registrada e prévia conferida (11/12/2026)
+
+A coordenação registrou autorização para instalar `a8126304` em HML, com o HD Externo como operador. Staging conferido, 2.241 entradas, folga de 22.655.123.456 bytes e par de retorno `6b3f0c10` intacto. A proteção restaurada e com ACK `e2f65735` é aplicável à troca de runtime após confirmar no destino a identidade e a vigência exigidas. A última troca comprovada está no recibo `7619436093`. O bootstrap é igual entre os SHAs e o executor privado de troca ainda precisa ser identificado no log operacional e verificado em prévia para o par atual. HML segue `6b3f0c10`. [Prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623786073) · [Autorização](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623826553) · [Resposta e próximo passo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623985710)
+
 ## HML — recebido no HD, janela aguarda liberação (11/12/2026)
 
 O HD conferiu no destino o ZIP e o tar oficiais de `a8126304`. API/web ainda em `6b3f0c10` e banco saudável. O proprietário libera especificamente a janela HML. Depois o HD executa prévia de folga, proteção e retorno para `6b3f0c10`, publica e devolve SHA servido e aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622472443) · [Dependências e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622495584)

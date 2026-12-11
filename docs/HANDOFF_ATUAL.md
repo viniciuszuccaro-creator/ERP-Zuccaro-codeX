@@ -1,3 +1,7 @@
+## HML — autorização registrada e prévia conferida (11/12/2026)
+
+A coordenação registrou autorização para instalar `a8126304` em HML, com o HD Externo como operador. Staging conferido, 2.241 entradas, folga de 22.655.123.456 bytes e par de retorno `6b3f0c10` intacto. A proteção restaurada e com ACK `e2f65735` é aplicável à troca de runtime após confirmar no destino a identidade e a vigência exigidas. A última troca comprovada está no recibo `7619436093`. O bootstrap é igual entre os SHAs e o executor privado de troca ainda precisa ser identificado no log operacional e verificado em prévia para o par atual. HML segue `6b3f0c10`. [Prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623786073) · [Autorização](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623826553) · [Resposta e próximo passo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623985710)
+
 ## Preços vigentes — CI do empacotador concluído (11/12/2026)
 
 CI `48801860580` aprovado no SHA `37892823`: backend, frontend, A1 e composição Comercial/Expedição. O job de pacote oficial foi pulado por estar em branch de revisão. A prova com pacote `0fc1cbf8` permanece exclusiva de clone. A HML respondeu saudável em `6b3f0c10`. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48801860580) · [Prova em clone](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623536484)
