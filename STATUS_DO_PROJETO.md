@@ -1,6 +1,6 @@
 ## HML — Produtos ativos em serviço (11/12/2026)
 
-API e web servem `83185a125`, com leitura de Fornecedores e Preços vigentes ativas. O HD verificou 273 Produtos ativos em Dashboard, Estoque e grade em CPA e 3Z. Grupo CPA segue pendente. [Aceite CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630444232) [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190) · [HANDOFF](docs/HANDOFF_ATUAL.md)
+API e web servem `83185a125`, com leitura de Fornecedores e Preços vigentes ativas. O HD verificou 273 Produtos ativos em Dashboard, Estoque e grade em CPA e 3Z. Grupo CPA confirmou o mesmo total nas três telas após estabilizar o contexto. [Complemento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630502613) [Aceite CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630444232) [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190) · [HANDOFF](docs/HANDOFF_ATUAL.md)
 
 ## HML — busca por código de Fornecedores publicada (11/12/2026)
 
