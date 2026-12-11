@@ -297,3 +297,35 @@ test('projeção do export numérico preserva os textos e rejeita uma chave sem 
       /HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA/);
   }
 });
+
+test('schema histórico cria a chave de Produto no destino e recusa fallback para public', async () => {
+  const db = new PGlite();
+  try {
+    const schema = readFileSync(new URL('../schema-candidates/precos_ajustes_historicos.sql', import.meta.url), 'utf8');
+    await db.exec(`
+      CREATE TABLE public.produtos(id uuid, group_id uuid, UNIQUE (id, group_id));
+      CREATE SCHEMA ensaio;
+      SET search_path TO ensaio, public;
+      CREATE TABLE empresas(id uuid, group_id uuid, UNIQUE (id, group_id));
+      CREATE TABLE unidades_medida(id uuid PRIMARY KEY, group_id uuid);
+    `);
+    await assert.rejects(db.exec(schema), /HISTORICO_PRECO_SCHEMA_INCONSISTENTE/);
+    assert.deepEqual((await db.query(
+      "SELECT to_regclass('ensaio.ajustes_historicos_preco') IS NULL AS ausente",
+    )).rows, [{ ausente: true }]);
+
+    await db.exec('CREATE TABLE ensaio.produtos(id uuid PRIMARY KEY, group_id uuid)');
+    await db.exec(schema);
+    const references = await db.query(`
+      SELECT target_namespace.nspname AS schema
+      FROM pg_constraint c
+      JOIN pg_class target ON target.oid = c.confrelid
+      JOIN pg_namespace target_namespace ON target_namespace.oid = target.relnamespace
+      WHERE c.conrelid = 'ensaio.ajustes_historicos_preco'::regclass
+        AND c.contype = 'f' AND target.relname = 'produtos'
+    `);
+    assert.deepEqual(references.rows, [{ schema: 'ensaio' }]);
+  } finally {
+    await db.close();
+  }
+});
