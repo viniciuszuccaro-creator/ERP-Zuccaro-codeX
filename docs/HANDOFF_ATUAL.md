@@ -1,3 +1,7 @@
+## Legado de Clientes — PostgreSQL nativo no pacote oficial (11/12/2026)
+
+Em `a8126304`, 14/14 testes passaram em PostgreSQL 16 descartável, sem skips. Endereço CADASTRAL foi editado e relido, com edição preservada no reenvio, finalidade fiscal protegida e auditoria atômica. Os ensaios de 500 e 1.000 cobriram concorrência, perda de resposta após commit e reversão. O plano de 5.001 mestres sintéticos passou em 11 lotes, repetiu sem novas inserções e foi revertido. A próxima ação do HD é comprovar chave e finalidade no CADCLI/SCI para o delta real. Nenhuma carga realizou escrita na HML.
+
 ## Legado de Clientes — regressão de lote no pacote oficial (11/12/2026)
 
 Em `a8126304`, 16/16 testes locais de `cliente-local-batch` e `legado-batch-persistence` passaram. Cobrem retomada após primeiro lote confirmado, reversão do último lote, proteção de edição posterior e rollback quando ocorre falha de permissão ou auditoria. Os 4.437 códigos ausentes do CSV inicial constam no export nativo posterior; o complemento real CADASTRAL ainda exige prova de origem e finalidade no CADCLI/SCI. HD Externo confirma fonte e chave do próximo delta. R2 segue com proteção e decisão próprias.
