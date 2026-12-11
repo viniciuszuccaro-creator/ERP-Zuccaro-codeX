@@ -1,5 +1,5 @@
 import React, { Suspense, useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, getHttpProdutoApi, isHttpProdutoEnabled } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Box, TrendingUp, PackageCheck, PackageMinus, PackageOpen, Clock, BarChart3, Sparkles, ArrowLeftRight, Download } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -20,6 +20,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/componen
 import useEstoqueDerivedData from "@/components/estoque/hooks/useEstoqueDerivedData";
 import TransferenciaEntreEmpresasForm from "../components/estoque/TransferenciaEntreEmpresasForm";
 import { isProdutoMateriaPrima, isProdutoRevenda } from "@/components/cadastros/produto/produtoTipoPolicy";
+import { extractHttpMetaTotal, isKpiPermissionDeniedError, resolveKpiCardState } from "@/components/lib/kpiCardState";
 
 const ProdutosTab = React.lazy(() => import("../components/estoque/ProdutosTab"));
 const MovimentacoesTab = React.lazy(() => import("../components/estoque/MovimentacoesTab"));
@@ -32,7 +33,13 @@ const IAReposicao = React.lazy(() => import("../components/estoque/IAReposicao")
 
 export default function Estoque() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const canSeeEstoque = hasPermission('Estoque', null, 'ver') || hasPermission('Estoque', null, 'visualizar');
+  const canSeeEstoque = !loadingPermissions && (hasPermission('Estoque', null, 'ver') || hasPermission('Estoque', null, 'visualizar'));
+  const canSeeProdutosKpi = !loadingPermissions && (
+    canSeeEstoque
+    || hasPermission('Cadastros', 'Produto', 'visualizar')
+    || hasPermission('Cadastros', 'Produto', 'ver')
+    || hasPermission('Cadastros', 'Produtos', 'visualizar')
+  );
   const canExportEstoque = hasPermission('Estoque', null, 'exportar') || hasPermission('Estoque', 'Relatórios', 'exportar') || hasPermission('Estoque', 'Relatorios', 'exportar');
   const canTransferirEstoque = hasPermission('Estoque', 'movimentacoes', 'criar')
     || hasPermission('Estoque', 'Transferências', 'criar')
@@ -43,8 +50,11 @@ export default function Estoque() {
   const { user } = useUser();
   const { estaNoGrupo, empresaAtual, grupoAtual, empresasDoGrupo, filtrarPorContexto, getFiltroContexto } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextKey = empresaAtual?.id || groupId || 'sem-contexto';
+  const empresaId = empresaAtual?.id || null;
+  const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
+  const contextKey = empresaId || groupId || 'sem-contexto';
   const contextoValido = contextKey !== 'sem-contexto';
+  const userKey = user?.id || 'anon';
 
   const auditEstoqueAction = async (acao, detalhes = {}, tipoAuditoria = 'acesso', sucesso = true) => {
     try {
@@ -57,7 +67,7 @@ export default function Estoque() {
         entidade: 'Estoque',
         descricao: `Estoque: ${acao}`,
         detalhes,
-        empresa_id: empresaAtual?.id || null,
+        empresa_id: empresaId,
         group_id: groupId || null,
         grupo_id: groupId || null,
         sucesso,
@@ -67,23 +77,32 @@ export default function Estoque() {
       console.error('[Estoque] Falha ao auditar acao', error);
     }
   };
-  
-  // Estados removidos - VisualizadorUniversalEntidade gerencia tudo internamente
 
-  // Query removida - VisualizadorUniversalEntidade busca os dados
+  // Em modo HTTP oficial, usa contagem server-side leve (limit=1 -> meta.total) sem varrer milhares de produtos.
+  const contagensQuery = useQuery({
+    queryKey: ['produtos-contagens-dashboard', userKey, scopeType, groupId, empresaId, isHttpProdutoEnabled],
+    queryFn: async ({ signal }) => {
+      if (isHttpProdutoEnabled) {
+        const page = await getHttpProdutoApi().filterPage({ ativo: true }, undefined, 1, 0, signal);
+        const total = extractHttpMetaTotal(page);
+        if (total === null) {
+          throw new Error('HTTP_PRODUTO_COUNT_UNAVAILABLE');
+        }
+        return {
+          total,
+          revenda: null,
+          producao: null,
+          estoqueBaixo: null,
+          serverAggregatesSupported: false,
+        };
+      }
 
-  // ✅ Contagens via backend otimizado - CARREGA TUDO para cálculo correto
-  const { data: contagensTotais = { total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 }, isLoading: loadingContagens, refetch: refetchContagens } = useQuery({
-    queryKey: ['produtos-contagens-dashboard', contextKey],
-    queryFn: async () => {
       const filtroBase = getFiltroContexto('empresa_id', true);
-
-      // Buscar TODOS os produtos para contagem correta
       let todosProdutos = [];
       let skip = 0;
       const batchSize = 500;
       let hasMore = true;
-      
+
       while (hasMore) {
         const batch = await base44.entities.Produto.filter(filtroBase, undefined, batchSize, skip);
         if (!batch || batch.length === 0) {
@@ -98,33 +117,55 @@ export default function Estoque() {
         }
       }
 
-      const total = todosProdutos.length;
-      const revenda = todosProdutos.filter(p => isProdutoRevenda(p.tipo_item)).length;
-      const producao = todosProdutos.filter(p => isProdutoMateriaPrima(p.tipo_item)).length;
-      const estoqueBaixo = todosProdutos.filter(p => 
-        p.status === 'Ativo' && (p.estoque_disponivel || 0) <= (p.estoque_minimo || 0)
+      const ativos = todosProdutos.filter((p) => p?.ativo === true || p?.status === 'Ativo');
+      const total = ativos.length;
+      const revenda = todosProdutos.filter((p) => isProdutoRevenda(p.tipo_item)).length;
+      const producao = todosProdutos.filter((p) => isProdutoMateriaPrima(p.tipo_item)).length;
+      const estoqueBaixo = ativos.filter((p) =>
+        (p.estoque_disponivel || 0) <= (p.estoque_minimo || 0)
       ).length;
 
-      console.log(`✅ CONTAGENS CORRETAS: Total=${total}, Revenda=${revenda}, Produção=${producao}, EstoqueBaixo=${estoqueBaixo}`);
-
-      return { total, revenda, producao, estoqueBaixo };
+      return { total, revenda, producao, estoqueBaixo, serverAggregatesSupported: true };
     },
-    staleTime: Infinity,
+    staleTime: 30000,
+    placeholderData: undefined,
     refetchOnWindowFocus: false,
     refetchInterval: false,
-    enabled: canSeeEstoque && contextoValido
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
+    enabled: canSeeProdutosKpi && contextoValido
   });
 
-  // ✅ Real-time update via subscription
+  const contagensTotais = contagensQuery.data;
+  const refetchContagens = contagensQuery.refetch;
+
+  // Real-time update via subscription (HTTP ou legado)
   React.useEffect(() => {
-    const unsubscribe = base44.entities.Produto.subscribe(() => {
-      if (contextoValido) refetchContagens();
-    });
-    return unsubscribe;
-  }, [refetchContagens, contextoValido]);
+    if (!contextoValido || !canSeeProdutosKpi) return;
+    const unsubs = [];
+    if (isHttpProdutoEnabled) {
+      try {
+        const httpApi = getHttpProdutoApi();
+        if (typeof httpApi?.subscribe === 'function') {
+          unsubs.push(httpApi.subscribe(() => { refetchContagens(); }));
+        }
+      } catch (err) {
+        console.error('[Estoque] Falha ao assinar atualizacoes HTTP de Produto', err);
+      }
+    }
+    if (typeof base44.entities?.Produto?.subscribe === 'function') {
+      unsubs.push(base44.entities.Produto.subscribe(() => {
+        if (contextoValido) refetchContagens();
+      }));
+    }
+    return () => {
+      for (const unsub of unsubs) {
+        if (typeof unsub === 'function') unsub();
+      }
+    };
+  }, [refetchContagens, contextoValido, canSeeProdutosKpi]);
 
   const { data: movimentacoes = [] } = useQuery({
-    queryKey: ['movimentacoes', contextKey],
+    queryKey: ['movimentacoes', userKey, scopeType, groupId, empresaId],
     queryFn: async () => {
       try {
         return await filtrarPorContexto('MovimentacaoEstoque', {}, '-data_movimentacao', 50);
@@ -141,7 +182,7 @@ export default function Estoque() {
   });
 
   const { data: solicitacoes = [] } = useQuery({
-    queryKey: ['solicitacoes', contextKey],
+    queryKey: ['solicitacoes', userKey, scopeType, groupId, empresaId],
     queryFn: async () => {
       try {
         return await filtrarPorContexto('SolicitacaoCompra', {}, '-data_solicitacao', 50);
@@ -158,7 +199,7 @@ export default function Estoque() {
   });
 
   const { data: ordensCompra = [] } = useQuery({
-    queryKey: ['ordensCompra', contextKey],
+    queryKey: ['ordensCompra', userKey, scopeType, groupId, empresaId],
     queryFn: async () => {
       try {
         return await filtrarPorContexto('OrdemCompra', {}, '-data_solicitacao', 50);
@@ -174,23 +215,20 @@ export default function Estoque() {
     enabled: canSeeEstoque && contextoValido
   });
 
-  // Buscar produtos simples para KPIs de valor de estoque
-  const { data: produtosParaKPIs = [] } = useQuery({
-    queryKey: ['produtos-kpis', contextKey],
+  // Em modo HTTP oficial, evita varredura pesada de 5.000 produtos no navegador apenas para KPIs de valor.
+  const produtosKpisQuery = useQuery({
+    queryKey: ['produtos-kpis', userKey, scopeType, groupId, empresaId],
     queryFn: async () => {
-      try {
-        return await filtrarPorContexto('Produto', {}, undefined, 5000);
-      } catch (err) {
-        console.error('Erro ao buscar produtos para KPIs:', err);
-        return [];
-      }
+      return await filtrarPorContexto('Produto', {}, undefined, 5000);
     },
     staleTime: 60000,
     gcTime: 120000,
+    placeholderData: undefined,
     refetchOnWindowFocus: false,
-    retry: 1,
-    enabled: canSeeEstoque && contextoValido
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
+    enabled: canSeeEstoque && contextoValido && !isHttpProdutoEnabled
   });
+  const produtosParaKPIs = produtosKpisQuery.data || [];
 
   const movimentacoesFiltradas = movimentacoes;
 
@@ -411,12 +449,74 @@ export default function Estoque() {
       >
         <ModuleKPIs>
           <KPIsEstoque
-            produtosAtivos={contagensTotais.total}
-            produtosBaixoEstoque={contagensTotais.estoqueBaixo}
-            totalReservado={totalReservado}
-            estoqueDisponivel={estoqueDisponivel}
-            produtosRevenda={contagensTotais.revenda}
-            produtosProducao={contagensTotais.producao}
+            produtosAtivos={contagensTotais?.total ?? null}
+            produtosBaixoEstoque={contagensTotais?.estoqueBaixo ?? null}
+            totalReservado={isHttpProdutoEnabled ? null : totalReservado}
+            estoqueDisponivel={isHttpProdutoEnabled ? null : estoqueDisponivel}
+            produtosRevenda={contagensTotais?.revenda ?? null}
+            produtosProducao={contagensTotais?.producao ?? null}
+            produtosAtivosState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeProdutosKpi,
+              isLoading: contagensQuery.isLoading || (contagensQuery.isFetching && !contagensTotais && !contagensQuery.error),
+              error: contagensQuery.error,
+              value: contagensTotais?.total ?? null,
+              readySubtitle: 'ativos',
+              zeroSubtitle: '0 ativos (confirmado)',
+              unavailableSubtitle: 'Total indisponível',
+            })}
+            revendaState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeProdutosKpi,
+              isLoading: !isHttpProdutoEnabled && (contagensQuery.isLoading || (contagensQuery.isFetching && !contagensTotais && !contagensQuery.error)),
+              error: contagensQuery.error,
+              value: contagensTotais?.revenda ?? null,
+              readySubtitle: 'produtos',
+              zeroSubtitle: '0 produtos (confirmado)',
+              unavailableSubtitle: isHttpProdutoEnabled ? 'Agregação pendente na API' : 'Total indisponível',
+            })}
+            producaoState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeProdutosKpi,
+              isLoading: !isHttpProdutoEnabled && (contagensQuery.isLoading || (contagensQuery.isFetching && !contagensTotais && !contagensQuery.error)),
+              error: contagensQuery.error,
+              value: contagensTotais?.producao ?? null,
+              readySubtitle: 'itens',
+              zeroSubtitle: '0 itens (confirmado)',
+              unavailableSubtitle: isHttpProdutoEnabled ? 'Agregação pendente na API' : 'Total indisponível',
+            })}
+            estoqueBaixoState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeProdutosKpi,
+              isLoading: !isHttpProdutoEnabled && (contagensQuery.isLoading || (contagensQuery.isFetching && !contagensTotais && !contagensQuery.error)),
+              error: contagensQuery.error,
+              value: contagensTotais?.estoqueBaixo ?? null,
+              readySubtitle: 'críticos',
+              zeroSubtitle: '0 críticos (confirmado)',
+              unavailableSubtitle: isHttpProdutoEnabled ? 'Agregação pendente na API' : 'Total indisponível',
+            })}
+            reservadoState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeEstoque,
+              isLoading: !isHttpProdutoEnabled && (produtosKpisQuery.isLoading || (produtosKpisQuery.isFetching && !produtosKpisQuery.data && !produtosKpisQuery.error)),
+              error: produtosKpisQuery.error,
+              value: isHttpProdutoEnabled ? null : (produtosKpisQuery.data ? totalReservado : null),
+              format: 'currency',
+              readySubtitle: '',
+              zeroSubtitle: 'Sem reserva',
+              unavailableSubtitle: isHttpProdutoEnabled ? 'Agregação pendente na API' : 'Valor indisponível',
+            })}
+            disponivelState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: canSeeEstoque,
+              isLoading: !isHttpProdutoEnabled && (produtosKpisQuery.isLoading || (produtosKpisQuery.isFetching && !produtosKpisQuery.data && !produtosKpisQuery.error)),
+              error: produtosKpisQuery.error,
+              value: isHttpProdutoEnabled ? null : (produtosKpisQuery.data ? estoqueDisponivel : null),
+              format: 'currency',
+              readySubtitle: '',
+              zeroSubtitle: 'Sem saldo',
+              unavailableSubtitle: isHttpProdutoEnabled ? 'Agregação pendente na API' : 'Valor indisponível',
+            })}
           />
         </ModuleKPIs>
         <ModuleContent>

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpClienteListMode, listHttpClientePage } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users, ShoppingCart, FileText, TrendingUp, ShieldCheck, Truck, Package, AlertCircle, LayoutDashboard } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -22,6 +22,7 @@ import KPIsComercial from "@/components/comercial/comercial-launchpad/KPIsComerc
 import ModulosGridComercial from "@/components/comercial/comercial-launchpad/ModulosGridComercial";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import useComercialDerivedData from "@/components/comercial/hooks/useComercialDerivedData";
+import { extractHttpMetaTotal, isKpiPermissionDeniedError, resolveKpiCardState } from "@/components/lib/kpiCardState";
 
 const ClientesTab = React.lazy(() => import("../components/comercial/ClientesTab"));
 // PedidosTab permanece para deep-link (CentralCliente360 → PedidoCanonicoPanel); launchpad usa o shell v6.
@@ -127,17 +128,79 @@ function ComercialContent() {
   };
 
   const pedidosQuery = useQuery({
-    queryKey: ['pedidos', ...contextQueryKey],
+    queryKey: ['pedidos', user?.id || 'anon', ...contextQueryKey],
     queryFn: async () => {
       if (!contextoValido) return [];
       return await filterInContext('Pedido', {}, '-created_date', 100);
     },
     staleTime: 30000,
-    retry: 2,
+    placeholderData: undefined,
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
     enabled: !bloqueadoSemEmpresa && canSeeComercial
   });
 
   const { data: pedidos = [] } = pedidosQuery;
+
+  const canSeeClientesKpi = !loadingPermissions && (
+    canViewComercial('Clientes')
+    || hasPermission('Cadastros', 'Cliente', 'visualizar')
+    || hasPermission('Cadastros', 'Cliente', 'ver')
+    || hasPermission('Cadastros', 'Pessoas', 'visualizar')
+    || hasPermission('Cadastros', 'Pessoas', 'ver')
+  );
+
+  const clientesKpiQuery = useQuery({
+    queryKey: ['comercial-clientes-kpi', user?.id || 'anon', ...contextQueryKey, isHttpClienteListMode],
+    queryFn: async ({ signal }) => {
+      if (isHttpClienteListMode) {
+        const [allPage, activePage] = await Promise.all([
+          listHttpClientePage({ filter: {}, limit: 1, skip: 0 }, signal),
+          listHttpClientePage({ filter: { ativo: true }, limit: 1, skip: 0 }, signal),
+        ]);
+        const total = extractHttpMetaTotal(allPage);
+        const ativos = extractHttpMetaTotal(activePage);
+        if (total === null) {
+          throw new Error('HTTP_CLIENTE_COUNT_UNAVAILABLE');
+        }
+        return { total, ativos };
+      }
+      const limite = 200;
+      const rows = await filterInContext('Cliente', {}, '-created_date', limite);
+      const list = Array.isArray(rows) ? rows : [];
+      if (list.length >= limite) {
+        // Pagina truncada: nunca exibir o limite como total real.
+        return { total: null, ativos: null };
+      }
+      return {
+        total: list.length,
+        ativos: list.filter((c) => c?.ativo === true || c?.status === 'Ativo').length,
+      };
+    },
+    staleTime: 30000,
+    placeholderData: undefined,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
+    enabled: !propostaIntegrada && contextoValido && canSeeClientesKpi,
+  });
+
+  useEffect(() => {
+    if (!contextoValido || !canSeeClientesKpi) return;
+    if (!base44.entities?.Cliente?.subscribe) return;
+    const un = base44.entities.Cliente.subscribe(() => {
+      try {
+        queryClient.invalidateQueries({ queryKey: ['comercial-clientes-kpi'] });
+      } catch (error) {
+        reportComercialRealtimeFailure('Falha ao atualizar KPI de clientes', error, { scopeType, groupId, empresaId });
+      }
+    });
+    return () => {
+      try {
+        if (un) un();
+      } catch (error) {
+        reportComercialRealtimeFailure('Falha ao encerrar assinatura de clientes', error, { scopeType, groupId, empresaId });
+      }
+    };
+  }, [contextoValido, canSeeClientesKpi, scopeType, groupId, empresaId, queryClient]);
 
   // Realtime: atualiza pedidos em tempo real via subscribe (multiempresa + RBAC já aplicados no wrapper do Layout)
   useEffect(() => {
@@ -146,7 +209,7 @@ function ComercialContent() {
     const un = base44.entities.Pedido.subscribe(() => {
       // Invalida apenas a lista de pedidos do contexto atual
       try {
-        queryClient.invalidateQueries({ queryKey: ['pedidos', ...contextQueryKey] });
+        queryClient.invalidateQueries({ queryKey: ['pedidos', user?.id || 'anon', ...contextQueryKey] });
       } catch (error) {
         reportComercialRealtimeFailure('Falha ao atualizar cache de pedidos', error, { scopeType, groupId, empresaId });
       }
@@ -158,7 +221,7 @@ function ComercialContent() {
         reportComercialRealtimeFailure('Falha ao encerrar assinatura de pedidos', error, { scopeType, groupId, empresaId });
       }
     };
-  }, [contextoValido, scopeType, groupId, empresaId, canSeeComercial, queryClient]);
+  }, [contextoValido, scopeType, groupId, empresaId, canSeeComercial, user?.id, queryClient]);
 
   // Realtime adicional: Comissões e NF-e
   useEffect(() => {
@@ -559,11 +622,55 @@ function ComercialContent() {
                 ) : (
                   <>
                     <KPIsComercial
-                      totalClientes={null}
-                      clientesAtivos={null}
+                      totalClientes={clientesKpiQuery.data?.total ?? null}
+                      clientesAtivos={clientesKpiQuery.data?.ativos ?? null}
                       totalPedidos={pedidosFiltrados.length}
                       totalVendas={totalVendas}
                       ticketMedio={ticketMedio}
+                      clientesState={resolveKpiCardState({
+                        hasContext: contextoValido,
+                        hasPermission: canSeeClientesKpi,
+                        isLoading: clientesKpiQuery.isLoading || (clientesKpiQuery.isFetching && !clientesKpiQuery.data && !clientesKpiQuery.error),
+                        error: clientesKpiQuery.error,
+                        value: clientesKpiQuery.data?.total ?? null,
+                        readySubtitle: typeof clientesKpiQuery.data?.ativos === 'number'
+                          ? `${clientesKpiQuery.data.ativos.toLocaleString('pt-BR')} ativos`
+                          : 'Total confirmado',
+                        zeroSubtitle: '0 clientes (confirmado)',
+                        unavailableSubtitle: 'Total indisponível',
+                      })}
+                      pedidosState={resolveKpiCardState({
+                        hasContext: contextoValido,
+                        hasPermission: canSeeComercial,
+                        isLoading: pedidosQuery.isLoading || (pedidosQuery.isFetching && !pedidosQuery.data && !pedidosQuery.error),
+                        error: pedidosQuery.error,
+                        value: pedidosQuery.data ? pedidosFiltrados.length : null,
+                        readySubtitle: 'no contexto',
+                        zeroSubtitle: '0 pedidos (confirmado)',
+                        unavailableSubtitle: 'Total indisponível',
+                      })}
+                      vendasState={resolveKpiCardState({
+                        hasContext: contextoValido,
+                        hasPermission: canSeeComercial,
+                        isLoading: pedidosQuery.isLoading || (pedidosQuery.isFetching && !pedidosQuery.data && !pedidosQuery.error),
+                        error: pedidosQuery.error,
+                        value: pedidosQuery.data ? totalVendas : null,
+                        format: 'currency',
+                        readySubtitle: '',
+                        zeroSubtitle: 'Sem vendas no contexto',
+                        unavailableSubtitle: 'Valor indisponível',
+                      })}
+                      ticketState={resolveKpiCardState({
+                        hasContext: contextoValido,
+                        hasPermission: canSeeComercial,
+                        isLoading: pedidosQuery.isLoading || (pedidosQuery.isFetching && !pedidosQuery.data && !pedidosQuery.error),
+                        error: pedidosQuery.error,
+                        value: pedidosQuery.data ? ticketMedio : null,
+                        format: 'currency',
+                        readySubtitle: '',
+                        zeroSubtitle: 'Sem vendas no contexto',
+                        unavailableSubtitle: 'Valor indisponível',
+                      })}
                     />
                     {pedidosExternosPendentes > 0 && (
                       <Badge className="bg-orange-100 text-orange-700 px-3 py-2 text-sm font-medium">

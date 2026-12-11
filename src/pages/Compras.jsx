@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { fornecedorReadApi } from "@/api/httpApiClient";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, Users, ShoppingCart, FileText, Upload, Package } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -17,6 +18,11 @@ import ModuleKPIs from "@/components/layout/ModuleKPIs";
 import ModuleContent from "@/components/layout/ModuleContent";
 import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
+import {
+  isKpiPermissionDeniedError,
+  resolveFornecedorHttpSummary,
+  resolveKpiCardState,
+} from "@/components/lib/kpiCardState";
 
 const FornecedoresTab = React.lazy(() => import("../components/compras/FornecedoresTab"));
 const OrdensCompraTab = React.lazy(() => import("../components/compras/OrdensCompraTab"));
@@ -31,62 +37,75 @@ export default function Compras() {
   const { user } = useUser();
   const { openWindow } = useWindow();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextKey = empresaAtual?.id || groupId || "sem-contexto";
+  const empresaId = empresaAtual?.id || null;
+  const contextKey = empresaId || groupId || "sem-contexto";
   const contextoValido = contextKey !== "sem-contexto";
+  const userKey = user?.id || "anon";
   const podeCriarOC = hasPermission("Compras", "ordens_compra", "criar")
     || hasPermission("Compras", "Ordens de Compra", "criar")
     || hasPermission("Compras", "Ordens Compra", "criar");
+  const podeVerCompras = !loadingPermissions && (
+    hasPermission("Compras", null, "visualizar")
+    || hasPermission("Compras", null, "ver")
+  );
+  const podeVerFornecedores = !loadingPermissions && (
+    hasPermission("Compras", "fornecedores", "visualizar")
+    || hasPermission("Compras", "fornecedores", "ver")
+    || hasPermission("Cadastros", "Fornecedor", "visualizar")
+    || hasPermission("Cadastros", "Fornecedor", "ver")
+    || hasPermission("Cadastros", "Pessoas", "visualizar")
+    || hasPermission("Cadastros", "Pessoas", "ver")
+    || podeVerCompras
+  );
 
-  const { data: fornecedores = [] } = useQuery({
-    queryKey: ['fornecedores', contextKey],
-    queryFn: async () => {
-      try {
-        return await filtrarPorContexto('Fornecedor', {}, '-created_date', 100, 'empresa_dona_id');
-      } catch (err) {
-        console.error('Erro ao buscar fornecedores:', err);
-        return [];
+  const fornecedoresKpiQuery = useQuery({
+    queryKey: ['fornecedores-kpi-compras', userKey, groupId, empresaId, isHttpBackendMode],
+    queryFn: async ({ signal }) => {
+      if (isHttpBackendMode) {
+        const response = await fornecedorReadApi.list({ limit: 100, offset: 0, signal });
+        return resolveFornecedorHttpSummary(response);
       }
-    },
-    staleTime: 30000,
-    retry: 2,
-    enabled: contextoValido
-  });
-
-  const { data: totalFornecedores = 0 } = useQuery({
-    queryKey: ['fornecedores-count-compras', contextKey],
-    queryFn: async () => {
-      try {
+      const list = await filtrarPorContexto('Fornecedor', {}, '-created_date', 100, 'empresa_dona_id');
+      const items = Array.isArray(list) ? list : [];
+      let total = items.length;
+      if (base44.functions?.invoke) {
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Fornecedor',
-          filter: getFiltroContexto('empresa_dona_id', true)
+          filter: getFiltroContexto('empresa_dona_id', true),
         });
-        return response.data?.count || fornecedores.length;
-      } catch {
-        return fornecedores.length;
+        if (typeof response?.data?.count === 'number' && Number.isFinite(response.data.count)) {
+          total = response.data.count;
+        }
       }
-    },
-    staleTime: 60000,
-    retry: 1,
-    enabled: contextoValido
-  });
-
-  const { data: ordensCompra = [] } = useQuery({
-    queryKey: ['ordensCompra', contextKey],
-    queryFn: async () => {
-      try {
-        return await filtrarPorContexto('OrdemCompra', {}, '-created_date', 100);
-      } catch (err) {
-        console.error('Erro ao buscar ordens de compra:', err);
-        return [];
-      }
+      const ativos = items.filter((f) => f?.ativo === true || f?.status === 'Ativo').length;
+      return { total, ativos, items, exact: true, unavailableReason: null };
     },
     staleTime: 30000,
-    retry: 2,
-    enabled: contextoValido
+    placeholderData: undefined,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
+    enabled: contextoValido && podeVerFornecedores,
   });
 
+  const fornecedores = fornecedoresKpiQuery.data?.items || [];
+  const totalFornecedores = fornecedoresKpiQuery.data?.total ?? null;
+  const fornecedoresAtivos = fornecedoresKpiQuery.data?.ativos ?? null;
+
+  const ordensQuery = useQuery({
+    queryKey: ['ordensCompra', userKey, groupId, empresaId],
+    queryFn: async () => {
+      return await filtrarPorContexto('OrdemCompra', {}, '-created_date', 100);
+    },
+    staleTime: 30000,
+    placeholderData: undefined,
+    retry: (failureCount, err) => !isKpiPermissionDeniedError(err) && failureCount < 1,
+    enabled: contextoValido && podeVerCompras
+  });
+
+  const ordensCompra = ordensQuery.data || [];
+
   const { data: solicitacoes = [] } = useQuery({
-    queryKey: ['solicitacoes-compra', contextKey],
+    queryKey: ['solicitacoes-compra', userKey, groupId, empresaId],
     queryFn: async () => {
       try {
         return await filtrarPorContexto('SolicitacaoCompra', {}, '-data_solicitacao', 100);
@@ -97,11 +116,11 @@ export default function Compras() {
     },
     staleTime: 30000,
     retry: 1,
-    enabled: contextoValido
+    enabled: contextoValido && podeVerCompras
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas', contextKey],
+    queryKey: ['empresas', userKey, groupId, empresaId],
     queryFn: async () => {
       try {
         return await filtrarPorContexto('Empresa', {}, '-created_date', 9999);
@@ -112,7 +131,7 @@ export default function Compras() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: contextoValido
+    enabled: contextoValido && podeVerCompras
   });
 
   // Dados já vêm filtrados do servidor
@@ -124,7 +143,6 @@ export default function Compras() {
     .filter(o => o.status !== 'Cancelada')
     .reduce((sum, o) => sum + (o.valor_total || 0), 0);
 
-  const fornecedoresAtivos = fornecedoresFiltrados.filter(f => f.status === 'Ativo').length;
   const solicitacoesPendentes = solicitacoesFiltradas.filter(s => s.status === 'Pendente').length;
 
   if (loadingPermissions) {
@@ -240,6 +258,39 @@ export default function Compras() {
             fornecedoresAtivos={fornecedoresAtivos}
             totalOrdens={ordensCompraFiltradas.length}
             totalCompras={totalCompras}
+            fornecedoresState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: podeVerFornecedores,
+              isLoading: fornecedoresKpiQuery.isLoading || (fornecedoresKpiQuery.isFetching && !fornecedoresKpiQuery.data && !fornecedoresKpiQuery.error),
+              error: fornecedoresKpiQuery.error,
+              value: fornecedoresKpiQuery.data?.exact ? fornecedoresKpiQuery.data.total : null,
+              readySubtitle: typeof fornecedoresAtivos === 'number'
+                ? `${fornecedoresAtivos.toLocaleString('pt-BR')} ativos`
+                : 'Total confirmado',
+              zeroSubtitle: '0 fornecedores (confirmado)',
+              unavailableSubtitle: fornecedoresKpiQuery.data?.unavailableReason || 'Total indisponível',
+            })}
+            ordensState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: podeVerCompras,
+              isLoading: ordensQuery.isLoading || (ordensQuery.isFetching && !ordensQuery.data && !ordensQuery.error),
+              error: ordensQuery.error,
+              value: ordensQuery.data ? ordensCompraFiltradas.length : null,
+              readySubtitle: 'no sistema',
+              zeroSubtitle: '0 ordens (confirmado)',
+              unavailableSubtitle: 'Total indisponível',
+            })}
+            comprasState={resolveKpiCardState({
+              hasContext: contextoValido,
+              hasPermission: podeVerCompras,
+              isLoading: ordensQuery.isLoading || (ordensQuery.isFetching && !ordensQuery.data && !ordensQuery.error),
+              error: ordensQuery.error,
+              value: ordensQuery.data ? totalCompras : null,
+              format: 'currency',
+              readySubtitle: '',
+              zeroSubtitle: 'Sem compras no contexto',
+              unavailableSubtitle: 'Valor indisponível',
+            })}
           />
         </ModuleKPIs>
         <ModuleContent>
