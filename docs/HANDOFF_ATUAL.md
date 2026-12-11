@@ -1,3 +1,7 @@
+## Cadastros — #689 corrigida após falha de tipos (11/12/2026)
+
+O frontend de `de6fb47ce` falhou na checagem de tipos porque `EventTarget` não garante `closest`. O SHA `8090ac9ba` verifica se o alvo é um elemento antes de consultar o botão. A checagem de tipos e os oito testes focados passaram localmente. Próximo da Nuvem: acompanhar o CI do novo HEAD antes de integrar. [PR #689](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/689)
+
 ## Comercial — Novo Pedido também observado na 3Z (11/12/2026)
 
 O HD confirmou em `2f60ce119` que Novo Pedido permaneceu sem abrir após estabilizar a troca CPA → 3Z. A causa em HML segue pendente da captura conjunta de decisão de acesso, consulta de Clientes e registro da janela. [Contraprova 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632519541)
