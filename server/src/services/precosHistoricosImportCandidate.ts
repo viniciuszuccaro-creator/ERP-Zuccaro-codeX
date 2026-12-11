@@ -12,6 +12,37 @@ type HistoricalPriceRow = Readonly<{
   conteudo_atual: string;
 }>;
 
+// The recovered NDJSON stores the native triplet as integers. Literal manifests
+// already using HistoricalPriceRow do not pass through this adapter.
+export function projectHistoricalPriceNumericSource(
+  source: Readonly<Record<
+    'CODIGOTABELA' | 'CODIGOMATERIAL' | 'SEQUENCIA' | 'TIPOALTERACAO' |
+    'CONTEUDOANTERIOR' | 'CONTEUDOATUAL', unknown
+  >>,
+  link: Pick<HistoricalPriceRow, 'produto_id' | 'unidade_id' | 'unidade_sigla'>,
+): HistoricalPriceRow {
+  const decimal = (value: unknown) => {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+      throw new Error('HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA');
+    }
+    return String(value);
+  };
+  const { TIPOALTERACAO, CONTEUDOANTERIOR, CONTEUDOATUAL } = source;
+  if (typeof TIPOALTERACAO !== 'string' || TIPOALTERACAO.trim() === '' ||
+      typeof CONTEUDOANTERIOR !== 'string' || typeof CONTEUDOATUAL !== 'string') {
+    throw new Error('HISTORICO_PRECO_INVALIDO');
+  }
+  return {
+    ...link,
+    codigo_tabela: decimal(source.CODIGOTABELA),
+    codigo_material: decimal(source.CODIGOMATERIAL),
+    sequencia: decimal(source.SEQUENCIA),
+    tipo_alteracao: TIPOALTERACAO,
+    conteudo_anterior: CONTEUDOANTERIOR,
+    conteudo_atual: CONTEUDOATUAL,
+  };
+}
+
 // Internal candidate for an already reconciled manifest. The executor supplies the official scope.
 export async function importHistoricalPriceCandidate(
   db: Pick<DbClient, 'withTransaction'>,

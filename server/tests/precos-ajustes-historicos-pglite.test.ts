@@ -9,7 +9,7 @@ import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
-import { importHistoricalPriceCandidate } from '../src/services/precosHistoricosImportCandidate.js';
+import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource } from '../src/services/precosHistoricosImportCandidate.js';
 import type { DbClient } from '../src/db/client.js';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.js';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.js';
@@ -260,5 +260,21 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     assert.deepEqual((await readPage(0)).rows, []);
   } finally {
     await db.close();
+  }
+});
+
+test('projeção do export numérico preserva os textos e rejeita uma chave sem precisão', () => {
+  const source = {
+    CODIGOTABELA: 1, CODIGOMATERIAL: 42, SEQUENCIA: 3,
+    TIPOALTERACAO: 'AJUSTE', CONTEUDOANTERIOR: ' 001,00 ', CONTEUDOATUAL: '002,50',
+  };
+  const link = { produto_id: 'produto', unidade_id: 'unidade', unidade_sigla: 'UN' };
+  assert.deepEqual(projectHistoricalPriceNumericSource(source, link), {
+    ...link, codigo_tabela: '1', codigo_material: '42', sequencia: '3',
+    tipo_alteracao: 'AJUSTE', conteudo_anterior: ' 001,00 ', conteudo_atual: '002,50',
+  });
+  for (const SEQUENCIA of [Number.MAX_SAFE_INTEGER + 1, 1.5, '003']) {
+    assert.throws(() => projectHistoricalPriceNumericSource({ ...source, SEQUENCIA }, link),
+      /HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA/);
   }
 });
