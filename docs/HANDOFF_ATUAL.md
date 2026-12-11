@@ -1,3 +1,7 @@
+## Preços históricos — esquema e SELECT aplicados em HML (11/12/2026)
+
+O HD retirou os dois diretórios de ensaio autorizados e mediu ganho de 51.429.376 bytes. Nova prévia confirmou proteção restaurada, hashes e folga acima da reserva. Em HML `b4b4a083`, o HD aplicou o DDL e o SELECT restrito de `ac5ffaeac` em uma transação. Pós-checagem pela identidade da API confirmou três FKs, RLS ativa e forçada, papel sem bypass, uma política de leitura, zero políticas de escrita e tabela vazia. Folga pós-operação de 22.787.620.864 bytes. A rota permanece desligada. Próxima decisão: ativação da rota e carga dos oito ajustes são operações próprias. Retorno de SELECT e retorno estrutural permanecem documentados. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629539950)
+
 ## Preços históricos — prévia autorizada bloqueada por espaço (11/12/2026)
 
 O HD recebeu autorização para o esquema e SELECT da #684 e conferiu destino, hashes, retorno e proteção restaurada. A prévia parou antes do SQL. Faltam 26.571.845 bytes para a reserva de recuperação no filesystem do Docker e backup. Próximo do HD: confirmar duplicata autorizada que libere a folga ou proteção alternativa prevista no procedimento e repetir a prévia. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629322954)
