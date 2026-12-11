@@ -1,3 +1,7 @@
+## Preços históricos — lote apto em leitura, repetição ensaiada (11/12/2026)
+
+O HD confirmou 8/8 chaves, vínculos e aptos com o manifesto real em clone. A Nuvem ensaiou `5976a20c0` em PGlite com lote sintético: oito criados, zero criados na repetição e zero persistidos ao fim, após rollback. Typecheck e 2/2 testes passaram. Próxima ação: HD e Nuvem reproduzem em clone descartável com manifesto privado. Carga real segue decisão própria. [Evidência e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625450434)
+
 ## Preços históricos — conferência offline entregue (11/12/2026)
 
 A ferramenta `0a01de4b4` lê o NDJSON original e o mapa projetado da mesma Empresa. O ensaio resultou em 8/8/8 e recusou mapa incompleto e NDJSON inválido, com saída sanitizada. Próximo do HD: rodar nos arquivos privados e vincular o recibo à conferência anterior de Produto e Unidade em restauração isolada. [Roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625403866)
