@@ -1,3 +1,7 @@
+## Preços históricos — composição testada com a integração atual (11/12/2026)
+
+A Nuvem aplicou localmente a revisão `35722a1f9` sobre `1d7c580e` em checkout isolado. Typecheck do backend, 12 testes HTTP de Fornecedores e 3 testes de Preços históricos passaram. A composição é de ensaio local. O CI de `35722a1f9` segue em andamento. O HD ainda precisa repetir o ensaio com o manifesto privado e a DDL corrigida. [CI da revisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48817074258) · [Repasse do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625946583)
+
 ## Preços históricos — executor fixa o schema restaurado (11/12/2026)
 
 `35722a1f9` exige `schema` no arquivo privado de escopo e fixa esse namespace na conexão do executor. PostgreSQL 16 isolado com caminho inicial apontando para `public`: 8 criados, zero no replay e zero persistidos após rollback, com FK no schema restaurado. Próximo do HD: usar a revisão e devolver o recibo com o manifesto privado. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625946583)
