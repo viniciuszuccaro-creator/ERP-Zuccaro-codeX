@@ -1,3 +1,9 @@
+## HML — prévia de `a8126304` (11/12/2026)
+
+- HD Externo confirmou por HTTP API/web `6b3f0c10`, `/ready` saudável e banco OK. Candidata oficial `a8126304` aprovada no clone sintético e em staging privado na VPS de teste: ZIP e tar íntegros, 2.241/2.241 entradas e marcador API/web conferidos. Folga pós-staging: 22.655.123.456 bytes.
+- Backup `e2f65735` relido por SHA-256 e conciliado com os recibos de restauração (38 tabelas) e ACK externo; sem nova restauração. Artefato de retorno `6b3f0c10` verificado na VPS. Próximo HD: confirmar executor e procedimento vigente de troca/retorno para o par exato e a validade da proteção para a janela. Não houve publicação nem aceite autenticado. [Recibo da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623786073)
+- Legado: Preços históricos ainda depende da localização privada do manifesto e mapa e da restauração candidata. EMP03 ainda precisa de leitor Windows isolado funcional ou export nativo. Nenhuma carga, R2 ou alteração no operacional.
+
 ## HML — aceite e indicador de Produtos (11/12/2026)
 
 - Marcador público da HML confirma API/web em `2be12a65`. HD Externo conferiu o pacote de Preços `6b3f0c10`, inclusive os 2.241 arquivos. Próximo do HD: fechar o aceite autenticado de `2be12a65`, validar a prévia com proteção e retorno para esse par e, após publicação, conferir a grade HTTP de Preços. [Recibo HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7596655920)
