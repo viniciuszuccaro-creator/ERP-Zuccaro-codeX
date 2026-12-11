@@ -1,3 +1,18 @@
+## HML — a8126304 publicado, aceite parcial e dois diagnósticos (11/12/2026)
+
+API/web confirmadas em `a8126304`, banco saudável, proteção `e2f65735` com ACK, retorno `6b3f0c10` preservado. Sem migração ou carga na janela. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630) · [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624405150)
+
+| Domínio | Evidência na HML | Próxima ação |
+| --- | --- | --- |
+| Clientes / endereços | 17.472 no total e 20 na primeira página nos três contextos; página 2 na CPA passou. Endereço real ainda sem origem confirmada; edição/reimportação verificadas em clone. | HD confirma CADCLI/SCI e completa busca e perfil restrito. |
+| Produtos / Revenda / estoque | 273 na grade e API nos três contextos, página 2 e zero de busca em 3Z. | HD compara KPI de Estoque e grade com o mesmo filtro; vínculos e origem de novos lotes seguem no mapa. |
+| Fornecedores | API 200 e 20 na página nos três contextos; total da grade indisponível. | Nuvem acompanha CI `48808654778` de `3cf16f29`; total filtrado passou em HTTP sintético e Chromium. |
+| Preços vigentes | Cartão abre em CPA/3Z; lista retorna 500 por falta de SELECT e política no papel efetivo. Grupo orienta selecionar Empresa. | Nuvem entregou ACL mínima `5df3a215` e reversão ensaiadas em PostgreSQL 16. HD confere prévia; alteração real depende de decisão própria. |
+| Preços históricos | Oito chaves conciliadas entre arquivos; prévia em papel somente leitura comprovada em dados sintéticos. | HD confirma restauração e executa prévia com lote real. |
+| Obras / Financeiro SCI / Comercial 360 | Contratos e provas de clone registrados no mapa e na fila #666. | HD comprova fonte/vínculos de Obras e export SCI da EMP03; Nuvem prepara prévias. Aceite autenticado comercial CPA/3Z segue pendente. |
+
+[Diagnóstico do papel SQL](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624467611) · [Correções e ensaios](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624534079)
+
 ## Preços históricos — prévia validada no psql (11/12/2026)
 
 Nuvem executou a consulta `704f724b` no PostgreSQL 16 descartável, com psql e papel limitado a SELECT. Oito eventos sintéticos, oito chaves distintas e oito vínculos, com zero ausências, ambiguidades, conflitos ou chaves inválidas. A saída trouxe somente contagens e ordinal de Empresa. O HD seleciona a restauração candidata e executa a mesma prévia para o lote real. [Consulta e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624141985)
