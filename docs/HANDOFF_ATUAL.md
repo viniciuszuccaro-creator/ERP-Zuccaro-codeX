@@ -1,3 +1,9 @@
+## Comercial — Novo Pedido também observado na 3Z (11/12/2026)
+
+O HD confirmou em `2f60ce119` que Novo Pedido permaneceu sem abrir após estabilizar a troca CPA → 3Z. A causa em HML segue pendente da captura conjunta de decisão de acesso, consulta de Clientes e registro da janela. [Contraprova 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632519541)
+
+A revisão servida carrega até 100 Clientes antes de abrir a janela. Na primeira etapa de `PedidoFormCompleto`, `WizardEtapa1Cliente` exibe esse array em um Select. Esse caminho não oferece busca ou paginação pela API. A Nuvem verificou localmente os dois testes existentes de abertura sob demanda, descarte de resposta atrasada e preservação do atalho de Preços. Próxima ação independente da abertura em HML: avaliar o seletor paginado existente para reutilização no wizard, com detalhe do Cliente selecionado por ID e preservação dos dados consumidos pelo formulário. Manter o ensaio de abertura e o aceite da #688 separados desse recorte.
+
 ## HML — Grupo CPA conferido e abertura de Novo Pedido em diagnóstico (11/12/2026)
 
 Em `2f60ce119`, o HD confirmou no Grupo CPA 20 linhas paginadas, total oficial 17.472 e resposta HTTP 200 de contagem com zero linhas e `hasMore: false`. Houve também respostas com total zero na captura, ainda sem associação aos filtros. O Comercial exibiu 17.472 ativos. Na CPA, Novo Pedido permaneceu na mesma tela por clique e Enter. Busca e paginação do seletor seguem sem aceite. [Contagem em Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632480663) · [Novo Pedido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632500602)
