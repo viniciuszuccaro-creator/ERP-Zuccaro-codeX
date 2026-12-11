@@ -1,3 +1,7 @@
+## HML — janela exclusiva de ensaio de Preços (11/12/2026)
+
+O HD confirmou recebimento da referência privada e autenticação via SSH estrito. A Nuvem reservou o clone exclusivamente para o par solicitado `6b3f0c10` → `2be12a65` e reconferiu os dois pacotes. Próximo: HD Externo ensaia o retorno e registra o resultado. `b25fdd9c` permanece disponível para decisão posterior sobre publicação. API e web em serviço seguem em `2be12a65`. [Janela e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618331638)
+
 ## HML — ponto de retomada (11/12/2026)
 
 - **Em serviço:** API e web em `2be12a65`. No teste autenticado do HD em CPA e 3Z, Fornecedores passou com 789 no cartão e no resumo oficial. Produtos retornou 273 na grade sem busca nas duas empresas; o cartão mostrou zero em CPA e ficou sem número em 3Z. Grupo CPA ainda aguarda aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617235730)

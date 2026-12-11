@@ -1,3 +1,7 @@
+## HML — janela exclusiva de ensaio de Preços (11/12/2026)
+
+O HD confirmou recebimento da referência privada e autenticação via SSH estrito. A Nuvem reservou o clone exclusivamente para o par solicitado `6b3f0c10` → `2be12a65` e reconferiu os dois pacotes. Próximo: HD Externo ensaia o retorno e registra o resultado. `b25fdd9c` permanece disponível para decisão posterior sobre publicação. API e web em serviço seguem em `2be12a65`. [Janela e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618331638)
+
 ## HML — candidata conjunta (11/12/2026)
 
 Próxima janela usa `b25fdd9c`, íntegro no HD, com Produtos corrigido, Preços HTTP e Fornecedores em leitura. Clone reservado para retorno a `2be12a65`, SHA ainda servido. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
