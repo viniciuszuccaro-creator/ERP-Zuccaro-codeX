@@ -259,6 +259,7 @@ export class PostgresClienteRepository implements ClienteRepository {
       params,
     );
     const total = Number(countResult.rows[0]?.total ?? 0);
+    if (!filter.operacao && !exportOptions && filter.limit === 0) return { rows: [], total };
     params.push(limit, offset);
     const result = await query.query(
       `SELECT * FROM clientes WHERE ${whereSql} ORDER BY ${orderBy}, created_at DESC${exportOptions ? ', id ASC' : ''} LIMIT $${params.length - 1} OFFSET $${params.length}`,

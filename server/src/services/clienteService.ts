@@ -80,7 +80,7 @@ export class ClienteService {
       }
       await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, ctx.empresaId);
     }
-    const limit = Math.min(Math.max(options.limit ?? 50, 1), 200);
+    const limit = !options.operacao && options.limit === 0 ? 0 : Math.min(Math.max(options.limit ?? 50, 1), 200);
     const offset = Math.max(options.offset ?? 0, 0);
     // Fail-safe: sem ?ativo= explícito, listar SOMENTE ativo=true.
     const ativo = typeof options.ativo === 'boolean' ? options.ativo : true;
@@ -105,7 +105,7 @@ export class ClienteService {
         limit,
         offset,
         total: page.total,
-        hasMore: offset + page.rows.length < page.total,
+        hasMore: limit > 0 && offset + page.rows.length < page.total,
       },
     };
   }
