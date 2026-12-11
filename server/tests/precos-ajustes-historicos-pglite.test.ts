@@ -81,13 +81,15 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
     assert.deepEqual(keys, ['001', '002', '003', '004', '005', '006', '007', '008']);
     const actorId = '00000000-0000-4000-8000-000000000002';
     const deniedId = '00000000-0000-4000-8000-000000000003';
+    const wildcardId = '00000000-0000-4000-8000-000000000004';
     const otherEmpresa = '00000000-0000-4000-8000-000000000001';
     const tenant = new InMemoryTenantGuard();
     tenant.link(scope.empresa_id, scope.group_id);
     tenant.link(otherEmpresa, scope.group_id);
     const rbac = new InMemoryRbacGuard();
-    rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
-    rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: {} });
+    rbac.link({ actorId, groupId: scope.group_id, permissions: { Cadastros: { historico_ajustes_preco: ['visualizar'], tabela_preco: ['visualizar'], cliente_empresa: ['visualizar'] } } });
+    rbac.link({ actorId: deniedId, groupId: scope.group_id, permissions: { Cadastros: { tabela_preco: ['visualizar'] } } });
+    rbac.link({ actorId: wildcardId, groupId: scope.group_id, permissions: { '*': ['*'] } });
     const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false', DATABASE_URL: 'postgres://synthetic@localhost:5432/erp_history_pglite' });
     const client: DbClient = {
       pool: null as never,
@@ -108,6 +110,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
         const token = new Headers(init?.headers).get('authorization');
         if (token === 'Bearer synthetic-reader') return Response.json({ id: actorId });
         if (token === 'Bearer synthetic-denied') return Response.json({ id: deniedId });
+        if (token === 'Bearer synthetic-wildcard') return Response.json({ id: wildcardId });
         return new Response(null, { status: 401 });
       },
       authDb: {
@@ -185,6 +188,9 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       const denied = await get(scope.empresa_id, 'synthetic-denied');
       assert.equal(denied.status, 403);
       await denied.text();
+      const wildcard = await get(scope.empresa_id, 'synthetic-wildcard');
+      assert.equal(wildcard.status, 403);
+      await wildcard.text();
       const missing = await get('');
       assert.equal(missing.status, 400);
       await missing.text();
