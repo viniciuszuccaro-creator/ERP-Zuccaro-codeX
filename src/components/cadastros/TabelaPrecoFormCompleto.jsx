@@ -942,7 +942,11 @@ RETORNE:
                           size="sm"
                           variant="ghost"
                           onClick={() => handleRemoverItem(idx)}
-                          data-permission="Cadastros.TabelaPreco.editar"
+                          data-permission={tabelaPrecoHttp ? 'Cadastros.tabela_preco.gerenciar-itens' : 'Cadastros.TabelaPreco.editar'}
+                          data-group-id={tabelaPrecoHttp ? groupId : undefined}
+                          data-empresa-id={tabelaPrecoHttp ? empresaAtual?.id : undefined}
+                          data-scope-type={tabelaPrecoHttp ? 'company' : undefined}
+                          disabled={!podeSalvarItens || salvando}
                           data-action="remover-item-tabela-preco"
                           data-sensitive
                         >
