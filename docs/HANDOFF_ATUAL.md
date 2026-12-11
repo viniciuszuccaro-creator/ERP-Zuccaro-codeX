@@ -1,3 +1,15 @@
+## Cadastros — primeira abertura e reabertura em clone (11/12/2026)
+
+Dois pacotes oficiais no mesmo roteiro Chromium/PostgreSQL sintético, Empresa A2. Tempos em ms, primeira abertura/reabertura, medidos do clique até a lista ou estado vazio ser observado. Amostragem da tela a cada 100 ms, uma rodada por versão.
+
+| Grade | 1d7c580e tela / API | b4b4a083 tela / API | Estado |
+| --- | --- | --- | --- |
+| Clientes | 234/158 · 29/12 | 229/273 · 34/38 | Vazia |
+| Produtos | 159/164 · 15/20 | 147/176 · 24/19 | Vazia |
+| Fornecedores | 152/158 · 16/9 | 160/175 · 16/16 | Uma linha |
+
+A amostra serve para separar espera da tela e duração da chamada. Próximo: HD repete com as grades reais e o mesmo roteiro nos três contextos. HML ainda em `1d7c580e`. [Prévia de publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628196128)
+
 ## HML — retorno do par de Fornecedores comprovado em clone (11/12/2026)
 
 Nuvem testou os pacotes oficiais `b4b4a083` → `1d7c580e` no mesmo PostgreSQL 16 sintético e na mesma sessão Chromium. API e web voltaram ao SHA esperado, banco saudável e Cadastros reabriu na Empresa sintética selecionada sem novo login. O HD ainda confirma proteção, folga e retorno no destino real. A HML serve `1d7c580e`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7627202263)
