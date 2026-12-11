@@ -1,3 +1,7 @@
+## Comercial — novos pedidos pelo Comercial 360 (11/12/2026)
+
+A decisão do Vinícius na PR #601 substitui a investigação para reabrir o formulário externo. A #690 em `892b2110d` encaminha a ação do topo de Comercial à Central existente com as permissões de visualização do módulo. Dez testes focados passaram. Próximo da Nuvem: revisar o atalho global Novo Pedido, inventariar demais pontos de criação e testar a seleção de Clientes e a conversão pelo fluxo oficial. Próximo do HD após pacote: validar CPA e 3Z com dados sintéticos e conferir acesso restrito. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633158861) · [PR #690](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/690)
+
 ## Cadastros — #689 corrigida após falha de tipos (11/12/2026)
 
 O frontend de `de6fb47ce` falhou na checagem de tipos porque `EventTarget` não garante `closest`. O SHA `8090ac9ba` verifica se o alvo é um elemento antes de consultar o botão. A checagem de tipos e os oito testes focados passaram localmente. Próximo da Nuvem: acompanhar o CI do novo HEAD antes de integrar. [PR #689](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/689)
