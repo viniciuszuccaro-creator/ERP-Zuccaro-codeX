@@ -1,5 +1,7 @@
 -- Set search_path to the intended application schema before applying this candidate.
 -- Verify every referenced table resolves in that schema before creating anything.
+-- Apply with psql --single-transaction and ON_ERROR_STOP=1. Record the index names in the receipt.
+SET LOCAL lock_timeout = '5s';
 DO $$
 DECLARE
   target_schema name := current_schema();
@@ -15,9 +17,9 @@ END
 $$;
 
 -- Historical event identity is independent from the operational price tables.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_produtos_id_group_scope
+CREATE UNIQUE INDEX uq_produtos_id_group_scope
   ON produtos(id, group_id);
-CREATE UNIQUE INDEX IF NOT EXISTS uq_unidades_medida_id_group_scope
+CREATE UNIQUE INDEX uq_unidades_medida_id_group_scope
   ON unidades_medida(id, group_id);
 
 CREATE TABLE ajustes_historicos_preco (
