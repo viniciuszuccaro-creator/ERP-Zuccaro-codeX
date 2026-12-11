@@ -1,3 +1,7 @@
+## HML — busca por código de Fornecedores publicada (11/12/2026)
+
+API e web servem `b4b4a083`, com retorno `1d7c580e` preservado. HD Externo conclui o aceite autenticado e a regressão de Preços vigentes. Preços históricos ainda sem tabela na HML; etapa de acesso e carga seguem em revisão. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
 ## HML — Fornecedores e Preços com aceite parcial em 1d7c580e (11/12/2026)
 
 API e web servem `1d7c580e`. O HD confirmou total 789, duas páginas e busca vazia com total zero em Grupo CPA, CPA e 3Z. Preços mostrou zero oficial em CPA e 3Z. Falta confirmar a primeira abertura em CPA e 3Z e busca positiva de Fornecedores. O ensaio de Preços históricos passou no clone com o manifesto privado. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
