@@ -1,3 +1,7 @@
+## HML — cartão de Preços bloqueado e revisão para clone (11/12/2026)
+
+O HD confirmou em `6b3f0c10` que o seletor mostrava CPA ou 3Z, mas o cartão permanecia sem contexto e sem GET de Preços observado. A Nuvem removeu a hidratação HTTP independente dos consumidores do contexto e passou a usar o perfil revalidado pelo `UserProvider`, com validação de ator, Grupo, Empresa e vínculo ativo. A PR #681 (`a8126304`) parte de `b25fdd9c` e preserva a correção do contador de Produtos. Passaram 82 testes focados. O pacote de revisão passou com login sintético, duas empresas, troca com grade aberta e recarga. Tar apenas para clone conferido e entregue no Drive privado. O [CI do SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48788960945) precede integração e pacote oficial. HD Externo confirma a contraprova e responde pela VPS. [Bloqueio em HML](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7620405721) · [PR #681](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/681)
+
 ## HML — recibo de Preços e retorno da próxima candidata (11/12/2026)
 
 HD confirmou publicação de `6b3f0c10`, proteção restaurada `e2f65735` com ACK, staging de 29.892.608 bytes e par anterior `2be12a65` preservado na VPS. API/web e saúde confirmadas pela Nuvem. A aba do HD pediu login e ainda falta aceite autenticado de Preços em CPA e 3Z. [Recibo operacional](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619436093)
