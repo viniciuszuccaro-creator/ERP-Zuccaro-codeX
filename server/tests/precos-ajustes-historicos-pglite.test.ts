@@ -18,6 +18,11 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       await db.exec(readFileSync(new URL(name, migrations), 'utf8')
         .replace(/CREATE EXTENSION IF NOT EXISTS pgcrypto;/i, ''));
     }
+    // Match the HML catalog: the candidate names are free after core migrations.
+    await db.exec(`
+      ALTER INDEX IF EXISTS uq_produtos_id_group_scope RENAME TO fixture_produtos_id_group_scope;
+      ALTER INDEX IF EXISTS uq_unidades_medida_id_group_scope RENAME TO fixture_unidades_id_group_scope;
+    `);
     await db.exec(readFileSync(new URL('../schema-candidates/precos_ajustes_historicos.sql', import.meta.url), 'utf8'));
     await db.exec(readFileSync(new URL('../scripts/seed-dev-synthetic.sql', import.meta.url), 'utf8'));
     const fixture = await db.query<{ group_id: string; empresa_id: string }>(
