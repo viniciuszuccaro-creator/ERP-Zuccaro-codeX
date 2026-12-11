@@ -1,3 +1,7 @@
+## HML — identidade SSH do executor (11/12/2026)
+
+O HD recebeu uma chave ED25519 divergente na janela anterior. O SSH estrito recusou a conexão antes da autenticação. A Nuvem verificou a chave pública do executor selecionado pelo console e preparou a referência pelo canal privado. O HD deve comparar a impressão digital antes de retomar o ensaio de `b25fdd9c` → `2be12a65`. A HML ainda serve `2be12a65`. [Recibo e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617816285)
+
 ## Próxima janela HML — Produtos e Preços (11/12/2026)
 
 HD Externo conferiu o ZIP, o tar e os 2.241 arquivos de `b25fdd9c`. Antes do staging, a Nuvem selecionou essa candidata conjunta para a próxima janela e reservou o clone para `b25fdd9c` → `2be12a65`. Os dois conjuntos foram reconferidos. O HD executa o ensaio de retorno, confirma a folga e a proteção `e2f65735` e só então opera a VPS. API/web em `2be12a65`. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
