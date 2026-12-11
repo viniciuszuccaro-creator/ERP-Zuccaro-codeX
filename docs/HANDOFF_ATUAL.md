@@ -1,3 +1,7 @@
+## HML — staging de Fornecedores aguarda proteção (11/12/2026)
+
+O HD conferiu 2.241/2.241 entradas de `1d7c580e` no staging. A HML segue em `a8126304`. Folga medida de 22.620.241.920 bytes, mínimo estrito de 22.762.935.366 bytes e déficit de 142.693.446 bytes antes de margem. O retorno de API/web está preservado, mas `e2f65735` antecede a ACL `5df3a215`. Próximo do HD: inventariar em leitura área temporária elegível, revalidar folga e obter geração posterior à ACL com restauração e ACK. O ensaio de proteção composta pode seguir isoladamente para revisão. [Prévia do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625213992) · [Decisão de prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625257257)
+
 ## HML — HD confirmou pacote e Preços vigentes aceitos (11/12/2026)
 
 - Em `a8126304`, o HD aplicou o delta autorizado `5df3a215` e comprovou HTTP 200, total oficial zero em CPA e 3Z e zero GET de lista antes do clique. RLS/FORCE mantidos e acesso a itens e DML segue negado. [Aceite de Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625119479)
