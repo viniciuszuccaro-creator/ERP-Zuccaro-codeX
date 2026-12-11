@@ -174,29 +174,6 @@ export const userTemAcessoEmpresa = (user, empresa) => {
   });
 };
 
-/** Contexto HTTP visível, ancorado no perfil revalidado pelo UserProvider. */
-export function resolveVerifiedHttpVisualContext(user, session) {
-  const contexto = session?.scopeType === 'grupo' ? 'grupo' : 'empresa';
-  const empty = { user: null, contexto, grupoAtual: null, empresaAtual: null, empresasDoGrupo: [] };
-  if (!session?.token || !user || user.id !== session.actorId ||
-      user.grupo_atual_id !== session.groupId || user.contexto_atual !== contexto ||
-      (user.empresa_atual_id || null) !== (session.empresaId || null) ||
-      !userTemAcessoGrupo(user, session.groupId)) return empty;
-
-  const empresasDoGrupo = (session.empresas || []).filter(empresa =>
-    empresa.status === 'Ativa' && empresaPertenceAoGrupo(empresa, session.groupId) &&
-    user.empresas_vinculadas?.some(vinculo => vinculo.empresa_id === empresa.id && vinculo.ativo !== false));
-  const empresaAtual = contexto === 'empresa'
-    ? empresasDoGrupo.find(empresa => empresa.id === session.empresaId) ?? null
-    : null;
-  if (contexto === 'empresa' ? !empresaAtual : !user.pode_operar_em_grupo || session.empresaId) return empty;
-
-  return {
-    user, contexto, empresaAtual, empresasDoGrupo,
-    grupoAtual: { id: session.groupId, nome_do_grupo: user.group_name, status: 'Ativo' },
-  };
-}
-
 export const OPERACAO_EXIGE_EMPRESA_ENTITIES = new Set([
   'Pedido',
   'PedidoExterno',

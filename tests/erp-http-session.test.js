@@ -248,6 +248,13 @@ test('consumidores de Cadastros seguem o mesmo perfil revalidado, sem GET de ses
   isLoading = false;
   assert.equal(render().empresaAtual?.id, EMPRESA_A);
   assert.equal(render().empresaAtual?.id, EMPRESA_A);
+  for (const company of [
+    {id: EMPRESA_A, group_id: GROUP_B, status: 'Ativa'},
+    {id: EMPRESA_A, group_id: GROUP, status: 'Inativa'},
+  ]) {
+    activeSession = {...companySession, empresas: [company]};
+    assert.equal(render().empresaAtual, null);
+  }
   activeSession = { ...companySession, empresas: [] };
   assert.equal(render().empresaAtual, null);
   activeSession = null;

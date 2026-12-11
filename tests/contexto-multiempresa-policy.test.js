@@ -12,7 +12,6 @@ import {
   recordMatchesEmpresaScope,
   recordMatchesGroupScope,
   resolveEmpresaIdOnWrite,
-  resolveVerifiedHttpVisualContext,
   toEntityScope,
   toGuardScope,
   userTemAcessoEmpresa,
@@ -204,36 +203,4 @@ test('existing multiempresa call sites fail closed against cross-company leak', 
   assert.doesNotMatch(switcher, /Empresa\.list\(\)/);
   assert.doesNotMatch(switcher, /role === 'admin'/);
   assert.doesNotMatch(switcher, /isApiKeyMode/);
-});
-
-test('HTTP visual context uses only the currently verified actor and scope', () => {
-  const companies = [
-    {id: 'cpa', group_id: 'grupo-cpa', status: 'Ativa'},
-    {id: '3z', group_id: 'grupo-cpa', status: 'Ativa'},
-    {id: 'fora', group_id: 'outro-grupo', status: 'Ativa'},
-    {id: 'inativa', group_id: 'grupo-cpa', status: 'Inativa'},
-  ];
-  const profile = {
-    id: 'actor', grupo_atual_id: 'grupo-cpa', contexto_atual: 'empresa',
-    empresa_atual_id: 'cpa', pode_operar_em_grupo: true,
-    empresas_vinculadas: companies.map(empresa => ({empresa_id: empresa.id})),
-  };
-  const session = {
-    token: 'synthetic', actorId: 'actor', groupId: 'grupo-cpa', scopeType: 'empresa',
-    empresaId: 'cpa', empresas: companies,
-  };
-  const cpa = resolveVerifiedHttpVisualContext(profile, session);
-  assert.equal(cpa.empresaAtual?.id, 'cpa');
-  assert.deepEqual(cpa.empresasDoGrupo.map(empresa => empresa.id), ['cpa', '3z']);
-  const next = {...session, empresaId: '3z'};
-  assert.equal(resolveVerifiedHttpVisualContext(profile, next).grupoAtual, null);
-  assert.equal(resolveVerifiedHttpVisualContext({...profile, empresa_atual_id: '3z'}, next).empresaAtual?.id, '3z');
-  assert.equal(resolveVerifiedHttpVisualContext({...profile, id: 'outro'}, session).empresaAtual, null);
-  for (const empresaId of ['fora', 'inativa', 'sem-vinculo']) {
-    assert.equal(resolveVerifiedHttpVisualContext({...profile, empresa_atual_id: empresaId}, {...session, empresaId}).empresaAtual, null);
-  }
-  const groupProfile = {...profile, contexto_atual: 'grupo', empresa_atual_id: null};
-  const groupSession = {...session, scopeType: 'grupo', empresaId: null};
-  assert.equal(resolveVerifiedHttpVisualContext(groupProfile, groupSession).grupoAtual?.id, 'grupo-cpa');
-  assert.equal(resolveVerifiedHttpVisualContext({...groupProfile, pode_operar_em_grupo: false}, groupSession).grupoAtual, null);
 });
