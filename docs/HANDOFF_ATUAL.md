@@ -1,3 +1,7 @@
+## Preços vigentes — perfil de leitura preservado (11/12/2026)
+
+Revisão `b6401a43`: a grade exige permissão específica de editar Tabela de Preços e Empresa efetiva. Passaram 43 verificações locais, incluindo Chromium com perfil de leitura: perda de autorização fecha o formulário, desabilita editar e mantém a lista disponível. Também passaram navegação de Clientes e preservação da grade. Próximo: aguardar CI do SHA e repetir o roteiro completo com perfis distintos em clone. HML saudável em `6b3f0c10`, janela de `a8126304` pendente.
+
 ## Preços vigentes — alteração de item e nova sessão (11/12/2026)
 
 Na revisão `88d83c23`, Chromium com login sintético, API e PostgreSQL 16 descartável salvou nome e inativação de item no mesmo PATCH (200). Após limpar a sessão e autenticar novamente, releu nome, um item ativo e código literal `000001`. As verificações de preservação foram ajustadas para isolar somente os trechos revisados e os 105 testes locais passaram. Próximo: CI completo no SHA e revisão do recorte antes de qualquer proposta de HML. A janela de `a8126304` segue separada. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623288375) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48800584492)
