@@ -342,9 +342,10 @@ export default function VisualizadorUniversalEntidadeV24({
   const supplierSession = scopedPageRead ? readErpHttpSession() : null;
   const supplierMatches = Boolean(supplierSession?.actorId && supplierSession.groupId === groupId &&
     (supplierSession.empresaId || null) === empresaId);
-  const canEditCadastro = !produtoHttp
-    && (!tabelaPrecoHttp || (tabelaPrecoEdicao && Boolean(empresaId) && supplierMatches && canViewCadastro))
-    && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const canEditCadastro = tabelaPrecoHttp
+    ? Boolean(tabelaPrecoEdicao && empresaId && supplierMatches && canViewCadastro && !permissionsLoading
+      && hasPermission("Cadastros", "tabela_preco", "editar"))
+    : !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
   const supplierScope = JSON.stringify([supplierSession?.actorId, groupId, empresaId, supplierEpoch]);
   const assertSupplierScope = () => {
     const current = readErpHttpSession();

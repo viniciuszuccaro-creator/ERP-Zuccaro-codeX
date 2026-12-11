@@ -48,7 +48,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
           meta:{total:search==='zero'?0:search?1:21,hasMore:payload.skip===0&&!search}};
       }`,
     useContextoVisual: `export const useContextoVisual=()=>({empresaAtual:{id:window.company},grupoAtual:{id:'group'},empresasDoGrupo:[]});`,
-    usePermissions: `export default()=>({hasPermission:()=>true,hasPermissionKey:()=>true,canView:()=>true,canCreate:()=>true,canEdit:()=>true,canDelete:()=>true});`,
+    usePermissions: `export default()=>({hasPermission:(module,section,action)=>!(window.priceReadOnly && action==='editar'),hasPermissionKey:()=>true,canView:()=>true,canCreate:()=>true,canEdit:()=>true,canDelete:()=>true});`,
     useEntityCounts: `export default names=>{if(names.length&&!${cliente})throw Error('LEGACY_COUNTS');return{counts:${cliente}?{Cliente:15972}:{}};};`,
     useWindow: `export const useWindow=()=>({openWindow:()=>{throw Error('LEGACY_FORM');}});`,
     useClienteCadastroNavigation: `export default()=>({});`,
@@ -94,6 +94,11 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PRICE_PAGE_META_NOT_USED');
         root.querySelector('[data-action="Cadastros.TabelaPreco.editar"]').click();
         await wait(()=>root.querySelector('[data-fixture-price-form]')?.textContent==='Detalhe CPA');
+        window.priceReadOnly=true;window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>!root.querySelector('[data-fixture-price-form]')&&
+          root.querySelector('[data-action="Cadastros.TabelaPreco.editar"]')?.disabled===true);
+        if(!root.textContent.includes('CPA-page-0')) throw Error('READ_ONLY_LOST_PRICE_LIST');
+        window.priceReadOnly=false;window.dispatchEvent(new Event('fixture-context'));
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>!root.querySelector('[data-fixture-price-form]')&&root.textContent.includes('3Z-page-0'));
         window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
