@@ -1,3 +1,7 @@
+## Produtos na candidata conjunta — ensaio sintético (11/12/2026)
+
+Nuvem ensaiou o pacote oficial `b25fdd9c` em Chromium com login sintético e PostgreSQL descartável. Em duas empresas sintéticas, cartão e total HTTP da grade coincidiram em 1 e 0. O cartão fez GET 200 com `limit=0` e zero linhas. Com a grade fechada não houve GET de lista antes do clique. Depois do clique, GET 200 com `limit=20` devolveu os mesmos totais. A troca com a grade ainda aberta foi observada separadamente e a consulta da grade retornou o total da nova empresa. HML em `2be12a65`. HD Externo ainda confirma a identidade SSH e ensaia o retorno. [Janela e aceite](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
+
 ## Preços na candidata conjunta — ensaio sintético (11/12/2026)
 
 A Nuvem executou o roteiro de Preços com o pacote oficial `b25fdd9c` em Chromium autenticado e PostgreSQL descartável. Zero GETs da lista antes do clique. API oficial 200 na abertura, na busca e após troca de empresa. A grade exibiu uma tabela na primeira empresa, duas na segunda, preservou o código `000002` e mostrou zero na busca sem resultado. HML permanece em `2be12a65`. A confirmação SSH e o ensaio de retorno seguem com o HD Externo. [Janela e aceite](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
