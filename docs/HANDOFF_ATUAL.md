@@ -1,3 +1,7 @@
+## Preços vigentes — gravação autenticada em clone (11/12/2026)
+
+Em `c85428bf`, o botão Salvar usa a permissão de escrita oficial e o escopo da Empresa. Chromium com login sintético, API do pacote `a8126304` e PostgreSQL 16 descartável abriu o detalhe e dois itens, enviou a edição de nome com HTTP 200, atualizou a grade e reabriu o detalhe com nome persistido e código literal `000001`. O ensaio usou grants sintéticos restritos às tabelas e à auditoria do cenário. Itens foram lidos; gravação de itens pelo navegador e releitura em sessão nova ainda pendentes. CI da sucessora em execução. Na revisão anterior o job frontend já registrou falha; aguardar logs e confirmar quais testes de preservação precisam de ajuste. [CI sucessor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48799913959)
+
 ## Preços vigentes — edição na grade em revisão (11/12/2026)
 
 Revisão `52b77fa4`: a grade abre a edição oficial só com opção de escrita ativa, Empresa efetiva e permissão. O formulário usa cabeçalho e itens oficiais e espera a carga completa para salvar. Chromium com respostas sintéticas confirmou abertura com o detalhe e fechamento ao trocar de Empresa, além das quatro grades HTTP existentes. Passaram também 53 testes de contrato. Próxima ação: CI do SHA exato e ensaio de gravação e releitura em navegador com API e PostgreSQL no clone. HML em `6b3f0c10`, janela de `a8126304` pendente.
