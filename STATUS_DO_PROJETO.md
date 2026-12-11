@@ -1,6 +1,6 @@
-## HML — Preços vigentes aceitos e pacote de Fornecedores recebido (11/12/2026)
+## HML e legado — ponto de retomada (11/12/2026)
 
-A HML serve `a8126304`. Preços vigentes retornou HTTP 200 e total oficial zero em CPA e 3Z após a aplicação autorizada de `5df3a215`. O HD conferiu o pacote `1d7c580e`. A prévia de publicação deve comprovar retorno para `a8126304` e proteção restaurável da ACL atual. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+API e web servem `1d7c580e`. O pacote de busca `b4b4a083` foi conferido, entregue ao HD e ensaiado com retorno para `1d7c580e` em clone. A publicação ainda depende do recibo de recebimento e da prévia no destino. Preços históricos teve ensaio com os oito ajustes reais e nenhum persistido após rollback. A prévia do acesso da API e a decisão de carga seguem pendentes. [Fila por domínio](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#situação-dos-lotes-para-publicação--11122026) · [HANDOFF](docs/HANDOFF_ATUAL.md)
 
 ## HML — a8126304 publicado, aceite parcial e dois diagnósticos (11/12/2026)
 
