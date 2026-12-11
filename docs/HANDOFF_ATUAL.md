@@ -1,3 +1,8 @@
+## HML — HD confirmou pacote e Preços vigentes aceitos (11/12/2026)
+
+- Em `a8126304`, o HD aplicou o delta autorizado `5df3a215` e comprovou HTTP 200, total oficial zero em CPA e 3Z e zero GET de lista antes do clique. RLS/FORCE mantidos e acesso a itens e DML segue negado. [Aceite de Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625119479)
+- O HD confirmou ZIP e tar do artefato `16537547751` no destino. A Nuvem encaminhou a prévia de `1d7c580e`, com proteção restaurável que cubra a ACL vigente, espaço e retorno para `a8126304`. Após a troca, repetir o aceite de Preços junto com Fornecedores. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625168687) · [Repasse da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625179185)
+
 ## HML — pacote oficial de Fornecedores entregue (11/12/2026)
 
 CI aprovado em `1d7c580e`. A Nuvem conferiu ZIP, tar, manifesto, 2.241 arquivos e SHA igual em API/web. Artefato `16537547751` copiado para a pasta privada HML. O marcador público ainda informa `a8126304`. Próximo do HD Externo: confirmar os hashes no destino, proteção e retorno, instalar e devolver o aceite de total filtrado, página 2 e busca vazia em Grupo CPA, CPA e 3Z. [Recibo e hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625153728)

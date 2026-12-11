@@ -1,3 +1,7 @@
+## HML — Preços vigentes aceitos e pacote de Fornecedores recebido (11/12/2026)
+
+A HML serve `a8126304`. Preços vigentes retornou HTTP 200 e total oficial zero em CPA e 3Z após a aplicação autorizada de `5df3a215`. O HD conferiu o pacote `1d7c580e`. A prévia de publicação deve comprovar retorno para `a8126304` e proteção restaurável da ACL atual. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
 ## HML — a8126304 publicado, aceite parcial e dois diagnósticos (11/12/2026)
 
 API/web confirmadas em `a8126304`, banco saudável, proteção `e2f65735` com ACK, retorno `6b3f0c10` preservado. Sem migração ou carga na janela. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630) · [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624405150)
