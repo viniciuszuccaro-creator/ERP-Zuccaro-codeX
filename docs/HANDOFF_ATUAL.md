@@ -1,3 +1,7 @@
+## Preços vigentes — CI do empacotador concluído (11/12/2026)
+
+CI `48801860580` aprovado no SHA `37892823`: backend, frontend, A1 e composição Comercial/Expedição. O job de pacote oficial foi pulado por estar em branch de revisão. A prova com pacote `0fc1cbf8` permanece exclusiva de clone. A HML respondeu saudável em `6b3f0c10`. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48801860580) · [Prova em clone](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623536484)
+
 ## Preços vigentes — pacote com edição comprovado em clone (11/12/2026)
 
 O SHA `0fc1cbf8`, sobre `37892823`, foi publicado em branch só de ensaio com os marcadores de leitura e edição. API e web no mesmo SHA, marcador e 2.241 arquivos verificados. O pacote passou no clone autenticado: gravação de nome e inativação de item, releitura em novo login com código literal `000001` e recusa 403 para gravação pelo leitor. Próximo: CI de `37892823` e decisão de habilitação por ambiente após revisar perfil e auditoria do destino. O ensaio não altera a janela do pacote oficial `a8126304`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623536484)
