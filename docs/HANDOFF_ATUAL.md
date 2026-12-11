@@ -1,3 +1,7 @@
+## Preços vigentes — alteração de item e nova sessão (11/12/2026)
+
+Na revisão `88d83c23`, Chromium com login sintético, API e PostgreSQL 16 descartável salvou nome e inativação de item no mesmo PATCH (200). Após limpar a sessão e autenticar novamente, releu nome, um item ativo e código literal `000001`. As verificações de preservação foram ajustadas para isolar somente os trechos revisados e os 105 testes locais passaram. Próximo: CI completo no SHA e revisão do recorte antes de qualquer proposta de HML. A janela de `a8126304` segue separada. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623288375) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48800584492)
+
 ## Preços vigentes — gravação autenticada em clone (11/12/2026)
 
 Em `c85428bf`, o botão Salvar usa a permissão de escrita oficial e o escopo da Empresa. Chromium com login sintético, API do pacote `a8126304` e PostgreSQL 16 descartável abriu o detalhe e dois itens, enviou a edição de nome com HTTP 200, atualizou a grade e reabriu o detalhe com nome persistido e código literal `000001`. O ensaio usou grants sintéticos restritos às tabelas e à auditoria do cenário. Itens foram lidos; gravação de itens pelo navegador e releitura em sessão nova ainda pendentes. CI da sucessora em execução. Na revisão anterior o job frontend já registrou falha; aguardar logs e confirmar quais testes de preservação precisam de ajuste. [CI sucessor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48799913959)
