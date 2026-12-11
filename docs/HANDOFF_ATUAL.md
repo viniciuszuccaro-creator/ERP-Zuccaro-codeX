@@ -1,3 +1,9 @@
+## Comercial 360 — evidência reaproveitada para a próxima janela (11/12/2026)
+
+No SHA integrado `1d7c580e`, os logs do job Comercial/Expedição confirmam composição aprovada em PGlite e PostgreSQL isolado, um teste por etapa e zero skips. O backend sintético cobre entrega parcial, repetição de faturamento e baixa, isolamento e releitura de saldo zero. O marcador da HML ainda informa `a8126304`. [CI do SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48810969009/job/150073921128)
+
+O aceite autenticado segue com o HD Externo. Use um roteiro separado por CPA/3Z e revenda/produção: Cliente oficial → orçamento → conversão → entrega parcial → faturamento de teste → baixa parcial → quitação. Guarde resposta e saldo após a baixa parcial e repita o mesmo payload de quitação para comprovar que a auditoria não duplicou. Faça novo login, releia saldo zero e use perfil da outra Empresa para conferir isolamento. Preserve emissão/cobrança reais desligadas e confirme as condições vigentes antes de ensaiar operações em HML.
+
 ## Preços históricos — executor local entregue ao HD (11/12/2026)
 
 O HD executou a conciliação exata sobre o manifesto privado e confirmou 8/8, com recusa das quatro divergências simuladas. A Nuvem entregou `6382ed793`, executor via socket Unix em clone descartável. PostgreSQL 16 sintético confirmou 8 criados, zero na repetição, 8 existentes e zero persistidos após rollback. A ligação TCP foi recusada. Próximo do HD: reproduzir com manifesto privado e devolver somente agregados. Carga HML em decisão separada. [Conciliação real](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625451620) · [Roteiro do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625564583)
