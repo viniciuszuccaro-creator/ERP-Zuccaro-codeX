@@ -1,3 +1,9 @@
+## HML — #688 em serviço e ajuste do botão Abrir em revisão (11/12/2026)
+
+O HD publicou API/web `2f60ce119` com proteção pós-DDL `ee344c3f` restaurada (39 tabelas), ACK e retorno `de1b3a358`. A Nuvem conferiu o marcador servido de API/web e os marcadores de Fornecedores e Preços vigentes. Folga pós-troca de 22.808.694.784 bytes. Próximo do HD: contagem de Clientes sem linhas, página 2 e seletor Comercial em Grupo CPA, CPA e 3Z. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632408209)
+
+A #689 em `de6fb47ce` passa o contexto selecionado ao guard do botão Abrir no bloco Pessoas e separa o clique do botão do clique no cartão. O Chrome sintético confirmou recusa sem consulta e autorização com uma consulta. Oito testes locais passaram. Próximo da Nuvem: CI do SHA exato. Próximo do HD: confirmar em HML o comportamento do botão. [PR #689](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/689)
+
 ## Cadastros — diagnóstico do botão Abrir (11/12/2026)
 
 A Nuvem reproduziu em Chrome sintético no checkout de `c05424fe3`: substituir o clique no cartão pelo clique no botão interno de Clientes deixou zero chamadas da grade nos dois cenários do teste montado. O cartão chama `openList` diretamente. O botão chama o mesmo handler após a checagem adicional de `entityGuard`; nesse ponto, sem escopo explícito, o botão recorre ao contexto no armazenamento local. A reprodução confirma a diferença de caminhos e não determina qual estado ou resposta ocorreu na HML. Próximo do HD no aceite da #688: comparar o contexto do cartão com o escopo efetivo do guard, anotar se houve chamada e registrar status e decisão sanitizados antes de atribuir a causa. Próximo da Nuvem: preparar controle positivo com contexto e decisão autorizada e cobrir a recusa, preservando o guard e as permissões. [Sintoma em HML](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632284567)

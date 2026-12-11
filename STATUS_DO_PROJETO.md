@@ -1,3 +1,7 @@
+## HML — #688 publicada em `2f60ce119` (11/12/2026)
+
+API e web conferidas no SHA da #688. Aceite autenticado com o HD. Correção do botão Abrir em Pessoas na #689 com oito testes locais aprovados. [HANDOFF](docs/HANDOFF_ATUAL.md)
+
 ## HML — contagens sob demanda em `de1b3a358` (11/12/2026)
 
 API e web servem `de1b3a358`. O HD confirmou o aceite de rede da #687 em Grupo CPA, CPA e 3Z. A #688 foi integrada em `2f60ce119` com CI aprovado, pacote repassado e hashes confirmados pelo HD Externo no destino. Publicação e aceite da #688 pendentes. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334) · [HANDOFF](docs/HANDOFF_ATUAL.md)
