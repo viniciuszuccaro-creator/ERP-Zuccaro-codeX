@@ -1,3 +1,7 @@
+## HML — correção de contexto integrada (11/12/2026)
+
+A Nuvem confirmou o CI da #681 e integrou `a8126304` por avanço direto. O workflow da integração gera o pacote oficial no mesmo SHA. O tar de revisão no Drive privado segue para contraprova em clone pelo HD. A HML ainda serve `6b3f0c10`. Próximo: Nuvem confere manifesto e hashes do pacote oficial; HD confirma recebimento, prévia, proteção, retorno para `6b3f0c10` e aceite em Grupo CPA, CPA e 3Z. [CI e pacote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48790358729) · [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621504473)
+
 ## HML — cartão de Preços bloqueado e revisão para clone (11/12/2026)
 
 **Contraprovas independentes da Nuvem.** No tar `a8126304`, cartão e grade de Produtos coincidiram nas duas empresas sintéticas e no Grupo (1, 0 e 1), com consulta de registros só após o clique. Backend Comercial/Expedição: 19/19. Navegador sintético na revisão anterior com a mesma implementação da jornada: baixa parcial, reenvio e releitura da quitação passaram. HML em CPA/3Z ainda pendente. Legado: R2 exige prévia do HD sobre as 1.469 pré-imagens e proteção específica; novo delta de CADASTRAL exige origem por chave e finalidade; SCI exige o relatório nativo por Empresa e corte. Base44: conector ainda retorna reautenticação obrigatória para abrir a V22.1.
