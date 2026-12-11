@@ -640,7 +640,10 @@ export default function VisualizadorUniversalEntidadeV24({
       if (fornecedorHttp) {
         assertSupplierScope();
         const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });
-        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');
+        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'
+          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {
+          throw new Error('FORNECEDOR_PAGE_INVALID');
+        }
         return result;
       }
       if (clienteHttpPage) assertSupplierScope();
@@ -680,7 +683,9 @@ export default function VisualizadorUniversalEntidadeV24({
     // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).
     enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,
   });
-  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const pageTotal = (produtoHttp || tabelaPrecoHttp || fornecedorHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const displayedCountUnavailable = pageTotal === undefined && countsUnavailable
+    && (!fornecedorHttp || isError || (!isFetching && status !== 'pending' && supplierMatches && canViewCadastro));
   const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
 
   // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão
@@ -1448,11 +1453,11 @@ export default function VisualizadorUniversalEntidadeV24({
           <span className="text-sm font-semibold text-slate-700 truncate max-w-[160px]">{TITULO}:</span>
           <Badge
             variant="outline"
-            className={"rounded-sm font-bold tabular-nums min-w-[32px] text-center " + (countsUnavailable ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}
-            title={countsUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
-            data-counts-unavailable={countsUnavailable ? "true" : "false"}
+            className={"rounded-sm font-bold tabular-nums min-w-[32px] text-center " + (displayedCountUnavailable ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}
+            title={displayedCountUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
+            data-counts-unavailable={displayedCountUnavailable ? "true" : "false"}
           >
-            {pageTotal !== undefined ? pageTotal.toLocaleString("pt-BR") : countsUnavailable
+            {pageTotal !== undefined ? pageTotal.toLocaleString("pt-BR") : displayedCountUnavailable
               ? <span aria-label="Contagem indisponível">—</span>
               : !countKnown
                 ? <span className="animate-pulse text-[10px]" data-counts-unknown-during-load="true" aria-label="Contagem carregando">···</span>
@@ -1646,7 +1651,7 @@ export default function VisualizadorUniversalEntidadeV24({
           Pág. {page} · {items.length} exibidos ·{" "}
           {scopedPageRead && !supplierMatches ? "aguardando contexto" : clienteHttpPage
             ? clientePageTotal !== undefined ? clientePageTotal + " total" : isError ? "total indisponível" : "total …"
-            : pageTotal !== undefined ? pageTotal + " total" : countsUnavailable
+            : pageTotal !== undefined ? pageTotal + " total" : displayedCountUnavailable
             ? "total indisponível"
             : !countKnown
               ? "total …"

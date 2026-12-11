@@ -55,7 +55,12 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
     httpApiClient: `export const fornecedorReadApi={
-      list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
+      list:async ({offset,search})=>{
+        if(search==='falha') throw Object.assign(Error('HTTP_FAILED'),{status:503});
+        if(search==='zero') return {items:[],total:0,hasMore:false};
+        return {items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],
+          total:search?1:21,hasMore:offset===0&&!search};
+      },
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
     tabelaPrecoHttp: `export const listTabelaPrecoHttp=async ({offset,search,signal})=>{
       if (!(signal instanceof AbortSignal)) throw Error('MISSING_NATIVE_ABORT_SIGNAL');
@@ -163,6 +168,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       } else {
         root.querySelector('[aria-label="Visualizar fornecedor"]').click();
         await wait(()=>document.body.textContent.includes('Detalhe oficial'));
+        if (!root.textContent.includes('21 total')) throw Error('SUPPLIER_TOTAL_NOT_FROM_API');
       }
       window.pendingCompanyContext=${produto};
       window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
@@ -192,6 +198,17 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
         observer.disconnect();
         if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_COMPANY_RESPONSE');
+      }
+      if (!${produto}) {
+        const search=root.querySelector('input[placeholder*="Buscar"]');
+        const fill=value=>{
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        fill('zero');
+        await wait(()=>root.textContent.includes('0 total'));
+        fill('falha');
+        await wait(()=>root.textContent.includes('total indisponível'));
       }
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
