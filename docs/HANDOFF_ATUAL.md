@@ -1,3 +1,7 @@
+## Comercial 360 — regressão local da composição (11/12/2026)
+
+A Nuvem conferiu que o código e os testes locais coincidem com `510f2b9e7`. Passaram 15 testes HTTP e de contrato de Pedido/Expedição e três testes da composição persistida, sem skips, incluindo entrega parcial, repetição, devolução e isolamento de ator e Empresa. O aceite de navegador e quitação com novo login em CPA e 3Z permanece com o HD após publicação. [CI do pacote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48871061419)
+
 ## Legado — cópia de trabalho da EMP03 conferida (11/12/2026)
 
 O HD concluiu a cópia separada do par arquivado `b61d2b0a` e confirmou igualdade de SHA-256 dos dois arquivos, que somam 8.301.314.048 bytes. Originais e variante divergente foram preservados. Próximo do HD: abrir somente a cópia em leitor SCI/SQL isolado e gerar relatório nativo por Empresa, modalidade e data de corte. A conciliação de títulos, parcelas, baixas, estornos e saldo aguarda o relatório. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7634119136) · [Fila #666](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/666)
