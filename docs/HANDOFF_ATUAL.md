@@ -1,5 +1,7 @@
 ## HML — retorno de Preços aprovado no clone (11/12/2026)
 
+**Contraprova de escopo no pacote oficial `6b3f0c10`.** Chromium com login sintético e PostgreSQL descartável: em Grupo, a grade pede selecionar uma Empresa e faz zero GETs de Preços. Após seleção, a API respondeu 200 e a grade exibiu uma tabela na primeira empresa e duas na segunda, preservou `000002` e mostrou zero na busca sem resultado. Prévia no destino segue com o HD Externo.
+
 HD Externo confirmou o retorno funcional `6b3f0c10` → `2be12a65`, com saúde, marcadores e login sintético nos dois ciclos em bancos descartáveis distintos. A Nuvem confirmou o marcador público `2be12a65` e selecionou `6b3f0c10` para a prévia oficial de Preços nesta janela, aproveitando o par ensaiado. HD Externo confirma folga efetiva, proteção `e2f65735` com ACK e retorno no destino. `b25fdd9c` fica para o aceite próprio de Produtos. [Retorno do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618355747) · [Repasse da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618375454)
 
 ## HML — janela exclusiva de ensaio de Preços (11/12/2026)
