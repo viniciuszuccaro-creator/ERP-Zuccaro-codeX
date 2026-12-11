@@ -9,7 +9,7 @@ import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
-import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource } from '../src/services/precosHistoricosImportCandidate.js';
+import { importHistoricalPriceCandidate, projectHistoricalPriceNumericSource, reconcileHistoricalPriceNumericSource } from '../src/services/precosHistoricosImportCandidate.js';
 import type { DbClient } from '../src/db/client.js';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.js';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.js';
@@ -273,6 +273,17 @@ test('projeção do export numérico preserva os textos e rejeita uma chave sem 
     ...link, codigo_tabela: '1', codigo_material: '42', sequencia: '3',
     tipo_alteracao: 'AJUSTE', conteudo_anterior: ' 001,00 ', conteudo_atual: '002,50',
   });
+  const map = { ...source, ...link };
+  const second = { ...source, SEQUENCIA: 4 };
+  const secondMap = { ...map, SEQUENCIA: 4, produto_id: 'outro' };
+  assert.deepEqual(
+    reconcileHistoricalPriceNumericSource([source, second], [secondMap, map]).map((row) => row.produto_id),
+    ['produto', 'outro'],
+  );
+  assert.throws(() => reconcileHistoricalPriceNumericSource([source], []), /MAPA_INCOMPLETO/);
+  assert.throws(() => reconcileHistoricalPriceNumericSource([source], [map, secondMap]), /MAPA_EXCEDENTE/);
+  assert.throws(() => reconcileHistoricalPriceNumericSource([source], [map, map]), /MAPA_DUPLICADO/);
+  assert.throws(() => reconcileHistoricalPriceNumericSource([source, source], [map]), /CHAVE_REPETIDA/);
   for (const SEQUENCIA of [Number.MAX_SAFE_INTEGER + 1, 1.5, '003']) {
     assert.throws(() => projectHistoricalPriceNumericSource({ ...source, SEQUENCIA }, link),
       /HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA/);

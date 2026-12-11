@@ -12,21 +12,31 @@ type HistoricalPriceRow = Readonly<{
   conteudo_atual: string;
 }>;
 
+type NumericSourceKey = Readonly<Record<'CODIGOTABELA' | 'CODIGOMATERIAL' | 'SEQUENCIA', unknown>>;
+type NumericSourceRow = NumericSourceKey & Readonly<Record<
+  'TIPOALTERACAO' | 'CONTEUDOANTERIOR' | 'CONTEUDOATUAL', unknown
+>>;
+type HistoricalPriceLink = Pick<HistoricalPriceRow, 'produto_id' | 'unidade_id' | 'unidade_sigla'>;
+
+function decimalSourceKey(value: unknown) {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+    throw new Error('HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA');
+  }
+  return String(value);
+}
+
+function numericSourceTriplet(source: NumericSourceKey) {
+  return [decimalSourceKey(source.CODIGOTABELA), decimalSourceKey(source.CODIGOMATERIAL),
+    decimalSourceKey(source.SEQUENCIA)] as const;
+}
+
 // The recovered NDJSON stores the native triplet as integers. Literal manifests
 // already using HistoricalPriceRow do not pass through this adapter.
 export function projectHistoricalPriceNumericSource(
-  source: Readonly<Record<
-    'CODIGOTABELA' | 'CODIGOMATERIAL' | 'SEQUENCIA' | 'TIPOALTERACAO' |
-    'CONTEUDOANTERIOR' | 'CONTEUDOATUAL', unknown
-  >>,
-  link: Pick<HistoricalPriceRow, 'produto_id' | 'unidade_id' | 'unidade_sigla'>,
+  source: NumericSourceRow,
+  link: HistoricalPriceLink,
 ): HistoricalPriceRow {
-  const decimal = (value: unknown) => {
-    if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
-      throw new Error('HISTORICO_PRECO_CHAVE_NUMERICA_INVALIDA');
-    }
-    return String(value);
-  };
+  const [codigo_tabela, codigo_material, sequencia] = numericSourceTriplet(source);
   const { TIPOALTERACAO, CONTEUDOANTERIOR, CONTEUDOATUAL } = source;
   if (typeof TIPOALTERACAO !== 'string' || TIPOALTERACAO.trim() === '' ||
       typeof CONTEUDOANTERIOR !== 'string' || typeof CONTEUDOATUAL !== 'string') {
@@ -34,13 +44,37 @@ export function projectHistoricalPriceNumericSource(
   }
   return {
     ...link,
-    codigo_tabela: decimal(source.CODIGOTABELA),
-    codigo_material: decimal(source.CODIGOMATERIAL),
-    sequencia: decimal(source.SEQUENCIA),
+    codigo_tabela, codigo_material, sequencia,
     tipo_alteracao: TIPOALTERACAO,
     conteudo_anterior: CONTEUDOANTERIOR,
     conteudo_atual: CONTEUDOATUAL,
   };
+}
+
+// Reconcile one Empresa at a time. A partial or ambiguous join must not reach the importer.
+export function reconcileHistoricalPriceNumericSource(
+  source: readonly NumericSourceRow[],
+  mapped: readonly (NumericSourceKey & HistoricalPriceLink)[],
+): HistoricalPriceRow[] {
+  const links = new Map<string, HistoricalPriceLink>();
+  for (const row of mapped) {
+    const key = JSON.stringify(numericSourceTriplet(row));
+    if (links.has(key)) throw new Error('HISTORICO_PRECO_MAPA_DUPLICADO');
+    const { produto_id, unidade_id, unidade_sigla } = row;
+    links.set(key, { produto_id, unidade_id, unidade_sigla });
+  }
+
+  const seen = new Set<string>();
+  const rows = source.map((row) => {
+    const key = JSON.stringify(numericSourceTriplet(row));
+    if (seen.has(key)) throw new Error('HISTORICO_PRECO_CHAVE_REPETIDA');
+    seen.add(key);
+    const link = links.get(key);
+    if (!link) throw new Error('HISTORICO_PRECO_MAPA_INCOMPLETO');
+    return projectHistoricalPriceNumericSource(row, link);
+  });
+  if (seen.size !== links.size) throw new Error('HISTORICO_PRECO_MAPA_EXCEDENTE');
+  return rows;
 }
 
 // Internal candidate for an already reconciled manifest. The executor supplies the official scope.
