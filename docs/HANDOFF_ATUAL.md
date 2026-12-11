@@ -1,3 +1,7 @@
+## HML — retorno do par de Fornecedores comprovado em clone (11/12/2026)
+
+Nuvem testou os pacotes oficiais `b4b4a083` → `1d7c580e` no mesmo PostgreSQL 16 sintético e na mesma sessão Chromium. API e web voltaram ao SHA esperado, banco saudável e Cadastros reabriu na Empresa sintética selecionada sem novo login. O HD ainda confirma proteção, folga e retorno no destino real. A HML serve `1d7c580e`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7627202263)
+
 ## CIs de Fornecedores e Preços históricos (11/12/2026)
 
 - Busca de Fornecedores: #685 integrada em `b4b4a083`. CI e pacote oficial aprovados. Artefato `16543818052` com 2.241 arquivos verificados e ZIP repassado pela pasta privada HML. HD confirma recebimento, proteção e retorno. [Recibo e hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626980920) A HML continua em `1d7c580e`, com retorno preservado. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48822422713)
