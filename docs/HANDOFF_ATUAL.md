@@ -1,5 +1,7 @@
 ## HML — retorno de Preços aprovado no clone (11/12/2026)
 
+**Contraprova do backend.** No SHA `6b3f0c10`, passaram 25/25 testes de Preços e snapshots comerciais, com isolamento entre grupos, recusa sem ator, rollback de escrita e preservação do preço na conversão de orçamento. A HML respondeu `/ready` com banco OK em `2be12a65`; a prévia de Preços aguarda recibo do HD Externo.
+
 **Perfil restrito na interface.** No pacote oficial `6b3f0c10`, o usuário sintético teve acesso negado em Cadastros, o cartão de Preços não foi exibido e o Chromium não registrou GET de Preços nem exibição do código da fixture. A evidência cobre o bloqueio da interface nesse perfil.
 
 **Contraprova de escopo no pacote oficial `6b3f0c10`.** Chromium com login sintético e PostgreSQL descartável: em Grupo, a grade pede selecionar uma Empresa e faz zero GETs de Preços. Após seleção, a API respondeu 200 e a grade exibiu uma tabela na primeira empresa e duas na segunda, preservou `000002` e mostrou zero na busca sem resultado. Prévia no destino segue com o HD Externo.
