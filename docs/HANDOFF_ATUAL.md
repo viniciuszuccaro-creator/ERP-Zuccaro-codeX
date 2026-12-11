@@ -1,5 +1,7 @@
 ## HML — recibo de Preços e retorno da próxima candidata (11/12/2026)
 
+**Página 2 de Preços no pacote em serviço.** Em clone descartável do pacote oficial `6b3f0c10`, o Chromium autenticado exibiu 21 tabelas sintéticas com vínculos canônicos na primeira empresa. O clique na página 2 fez GET HTTP 200 com `offset=20`. A busca vazia de resultados voltou a `offset=0` e mostrou zero. Na segunda empresa, a grade exibiu duas tabelas e preservou o código literal `000002`. A prova do clone não depende de dados da HML. O aceite em CPA e 3Z aguarda o HD Externo.
+
 **Fornecedores no SHA em serviço.** Nuvem executou 24/24 testes sintéticos em `6b3f0c10` para HTTP e importação. Modo somente leitura manteve listagem e detalhe e recusou escrita, empresas autorizadas leram o mesmo mestre do Grupo, e reexecução, revogação e reversão preservaram escopo e auditoria. Aceite autenticado de Preços e revalidação de Fornecedores em HML continuam com o HD.
 
 HD confirmou publicação de `6b3f0c10`, proteção restaurada `e2f65735` com ACK, staging de 29.892.608 bytes e par anterior `2be12a65` preservado na VPS. API/web e saúde confirmadas pela Nuvem. A aba do HD pediu login e ainda falta aceite autenticado de Preços em CPA e 3Z. [Recibo operacional](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7619436093)
