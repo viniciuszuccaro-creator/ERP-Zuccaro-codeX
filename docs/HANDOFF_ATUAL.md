@@ -1,3 +1,7 @@
+## Preços históricos — prévia do papel efetivo entregue (11/12/2026)
+
+A [PR #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684) em `dbabc3546` tem consulta somente leitura para conferir resolução de tabela, RLS, SELECT, privilégios de escrita e políticas no papel da API. PostgreSQL 16 isolado distinguiu SELECT ausente, leitura exclusiva e UPDATE por coluna concedido. Próximo do HD: devolver essas flags com a conexão de dados da HML. Revisão da autorização de acesso e da carga permanece separada. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626443991)
+
 ## Preços históricos — ativação opcional em revisão (11/12/2026)
 
 A [PR #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684) recebeu `264cc5cf0`: a API monta a rota somente em HML com flag explícita, autenticação e contexto de Empresa. A leitura exige a permissão específica de histórico e respeita RLS. Flag desligada por padrão. Typecheck e 15 testes passaram em PGlite com a rota montada pela inicialização normal. Próximo: conferir CI e preparar prévia do papel efetivo, proteção e retorno para o HD. A carga e a concessão têm decisões próprias. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48819669225)
