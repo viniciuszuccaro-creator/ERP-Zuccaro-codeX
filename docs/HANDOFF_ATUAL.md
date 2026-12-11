@@ -1,5 +1,7 @@
 ## HML — janela exclusiva de ensaio de Preços (11/12/2026)
 
+**Prova independente da candidata conjunta.** No pacote oficial `b25fdd9c`, a Nuvem repetiu o ensaio de Produtos em Chromium autenticado e PostgreSQL descartável. Cartão e grade coincidiram em 1 e 0 nas duas empresas sintéticas e em 1 no Grupo após a troca. Em todos os três contextos, o cartão consultou só o total e a lista foi carregada após o clique. O ensaio de retorno de `6b3f0c10` segue com o HD Externo.
+
 O HD confirmou recebimento da referência privada e autenticação via SSH estrito. A Nuvem reservou o clone exclusivamente para o par solicitado `6b3f0c10` → `2be12a65` e reconferiu os dois pacotes. Próximo: HD Externo ensaia o retorno e registra o resultado. `b25fdd9c` permanece disponível para decisão posterior sobre publicação. API e web em serviço seguem em `2be12a65`. [Janela e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7618331638)
 
 ## HML — ponto de retomada (11/12/2026)
