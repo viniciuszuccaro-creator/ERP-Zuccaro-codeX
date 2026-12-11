@@ -1,5 +1,7 @@
 ## HML — recibo de Preços e retorno da próxima candidata (11/12/2026)
 
+**Par de retorno de Produtos preparado.** Com API/web ainda em `6b3f0c10`, a Nuvem preparou os tars oficiais `b25fdd9c` → `6b3f0c10` no diretório isolado `/tmp/erp-hd-retorno-b25-6b3`. Hashes e 2.241 entradas por manifesto reconferidos. A preparação do clone está concluída. A próxima janela na VPS depende do aceite de Preços e da prévia do HD Externo com folga, proteção e par de retorno locais.
+
 **Página 2 de Preços no pacote em serviço.** Em clone descartável do pacote oficial `6b3f0c10`, o Chromium autenticado exibiu 21 tabelas sintéticas com vínculos canônicos na primeira empresa. O clique na página 2 fez GET HTTP 200 com `offset=20`. A busca vazia de resultados voltou a `offset=0` e mostrou zero. Na segunda empresa, a grade exibiu duas tabelas e preservou o código literal `000002`. A prova do clone não depende de dados da HML. O aceite em CPA e 3Z aguarda o HD Externo.
 
 **Fornecedores no SHA em serviço.** Nuvem executou 24/24 testes sintéticos em `6b3f0c10` para HTTP e importação. Modo somente leitura manteve listagem e detalhe e recusou escrita, empresas autorizadas leram o mesmo mestre do Grupo, e reexecução, revogação e reversão preservaram escopo e auditoria. Aceite autenticado de Preços e revalidação de Fornecedores em HML continuam com o HD.
