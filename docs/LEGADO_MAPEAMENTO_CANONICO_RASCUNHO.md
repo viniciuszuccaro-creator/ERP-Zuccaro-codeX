@@ -274,7 +274,7 @@ Duplicata no lote → reuso; reconciliação via `buildReconciliacaoMigracao`.
 
 ## Ajustes históricos de Preços — contrato para revisão
 
-O [recibo da contraprova](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/907e11c2) confirma oito de oito vínculos únicos de Empresa histórica, Produto e Unidade no clone restaurado. A próxima prova é a leitura pelo serviço HTTP, com recusa fora do escopo e preço vigente do pedido idêntico antes e depois.
+O [recibo da contraprova](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/907e11c2) confirma oito de oito vínculos únicos de Empresa histórica, Produto e Unidade no clone restaurado. A [contraprova HTTP da Nuvem](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621997563) passou em `98b06c85` com dados sintéticos, incluindo troca de Empresa no mesmo pool, recusa de perfil sem acesso e preservação do preço vigente e do snapshot do pedido.
 
 Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A consulta futura fica no módulo de Preços e usa uma projeção histórica própria. O destino vigente da migration 013 segue responsável por tabelas e itens aplicáveis a vendas.
 
@@ -282,6 +282,8 @@ Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A cons
 - Vínculos: Produto e Unidade por ID oficial, validados no mesmo Grupo. Exigir o vínculo de origem e a Empresa do evento, inclusive quando o Produto for mestre compartilhado. Preservar o código literal.
 - Acesso inicial: leitura por Empresa explícita e autorizada. A consolidação depende de contrato próprio. O hash `adaccaf5` identifica o recibo privado do protótipo. A prova de ACL está no recibo `25f1bd7f`. O teste HTTP deve conferir página, isolamento, ausência de escrita e ausência de efeito no preço aplicado ao pedido.
 - Para preparar carga, o HD Externo confere os vínculos individuais no manifesto privado. A Nuvem valida o contrato, a autorização e a deduplicação com dados sintéticos antes de propor escrita.
+
+**Lote `0e1f390e`:** oito eventos no manifesto e oito vínculos únicos comprovados no clone restaurado. Quantidades gravadas e aceitas em HML seguem sem recibo. O HD revalida o mesmo manifesto no destino candidato com contagens de vínculos resolvidos e conflitos por Empresa. Para decidir a ativação, a Nuvem deve confirmar quais atributos históricos além da identidade e dos vínculos precisam aparecer na consulta e alinhar a permissão específica descrita na matriz por tela: o candidato atual aplica `Cadastros.tabela_preco.visualizar`. A identidade da Tabela vigente 001 continua na fila de procedência própria.
 
 ### Roteiro do ensaio HTTP em clone
 

@@ -1,3 +1,7 @@
+## Preços históricos — conciliação do recibo do lote (11/12/2026)
+
+O recibo `907e11c2` já comprova oito de oito vínculos de Empresa histórica, Produto e Unidade do lote `0e1f390e` no clone restaurado. A Nuvem registrou no mapa a prova HTTP posterior em `98b06c85` e a divergência entre a permissão prevista na matriz e a usada pelo candidato. HD: revalidar o manifesto no destino candidato e devolver totais sanitizados de vínculos e conflitos, com inventário de campos do histórico. Nuvem: fechar campos e permissão antes da proposta de ativação. [Mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ajustes-históricos-de-preços--contrato-para-revisão)
+
 ## Preços históricos — isolamento do pool confirmado (11/12/2026)
 
 Na composição de revisão `98b06c85`, a Nuvem confirmou em PostgreSQL 16 descartável, papel somente leitura e pool de uma conexão que A → B → A usa o contexto de cada requisição. A mesma conexão sem contexto viu zero linhas. O teste autenticado também preservou os códigos legados e os preços vigentes. Rota opt-in e schema candidato. Próxima ação: Nuvem e HD conferem chave, campos históricos e vínculo Produto–Empresa do lote real antes de decidir schema e ativação. HML permanece `6b3f0c10`, aguardando o HD para `a8126304`. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621997563)
