@@ -1,3 +1,7 @@
+## Preços históricos — conferência de preservação corrigida (11/12/2026)
+
+O CI da #684 em `dbabc3546` falhou em seis verificações de preservação de `app.ts`. `46a5706f4` projeta somente o import e a montagem opcional revisados para as comparações históricas, preservando os hashes de referência. Passaram 31 testes locais dos seis arquivos afetados. Próximo da Nuvem: conferir o CI de `46a5706f4` e a prévia em leitura do HD. [CI da correção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102)
+
 ## Fornecedores — prioridade do código exato em revisão (11/12/2026)
 
 A [PR #685](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/685) em `0bb697c65` mantém o filtro genérico e ordena primeiro o código exato. A contraprova sintética passou com código exato, trecho em nome e trecho em outro código, com total três em todas as páginas. 13/13 testes HTTP locais. Próximo da Nuvem: CI e integração. O HD revalida a ordem na HML após publicação. [Diagnóstico do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626585952)
