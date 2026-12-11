@@ -7,6 +7,7 @@ import {
   validarPosicoesCorteDobraIA, validarOrcamentoProjetoIA, validarPrecificacaoTabelaIA,
   validarSelecaoProducaoIA, validarSugestoesAtendimentoIA,
 } from '../src/components/lib/iaResponsePolicy.js';
+import {priceEditorRemainder} from './helpers/priceEditorRemainder.js';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 
 const entries = {
@@ -35,7 +36,7 @@ function actual(key) {
 }
 function bind(key, deps) {const {tree,fn}=actual(key);return new Function(...Object.keys(deps), `return (${fn.getText(tree)});`)(...Object.values(deps));}
 for (const [key, [,hash]] of Object.entries(entries)) test(`${key}: only exact validator boundary and grounded price sample; rest of executable code preserved`, () => {
-  const source = iaResponseValidationRemainder(file(key), read(key));
+  const source = iaResponseValidationRemainder(file(key), priceEditorRemainder(file(key), read(key)));
   const output = ts.transpileModule(source, {compilerOptions: {target: ts.ScriptTarget.ES2022,module: ts.ModuleKind.ESNext,jsx: ts.JsxEmit.React,removeComments: true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(output).digest('hex'), hash);
 });

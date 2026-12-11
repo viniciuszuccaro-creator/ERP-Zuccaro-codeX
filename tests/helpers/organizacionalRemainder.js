@@ -1,3 +1,4 @@
+import { priceEditorRemainder } from './priceEditorRemainder.js';
 import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -852,6 +853,7 @@ export function organizacionalRemainder(file, source) {
 export function organizacionalSourceForPath(file, source) {
  if(typeof source!=='string') return source;
  const name=decodeURIComponent(String(file)).replaceAll('\\','/');
+ source=priceEditorRemainder(name,source);
  const key=Object.keys(entries).find(k=>name===k||name.endsWith('/'+k));
  return key?organizacionalRemainder(key,source):source;
 }
