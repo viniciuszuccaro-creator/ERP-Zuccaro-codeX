@@ -1,3 +1,7 @@
+## Legado de Clientes — regressão de lote no pacote oficial (11/12/2026)
+
+Em `a8126304`, 16/16 testes locais de `cliente-local-batch` e `legado-batch-persistence` passaram. Cobrem retomada após primeiro lote confirmado, reversão do último lote, proteção de edição posterior e rollback quando ocorre falha de permissão ou auditoria. Os 4.437 códigos ausentes do CSV inicial constam no export nativo posterior; o complemento real CADASTRAL ainda exige prova de origem e finalidade no CADCLI/SCI. HD Externo confirma fonte e chave do próximo delta. R2 segue com proteção e decisão próprias.
+
 ## Comercial/Expedição — regressão local no pacote oficial (11/12/2026)
 
 Em `a8126304`, 12/12 testes locais passaram em `pedido-financeiro-http`, `runtime11-expedicao-pedido-pglite` e `runtime11-expedicao-partial-stock-pglite`. Incluem recusa da consulta financeira fora da Empresa, isolamento do Pedido na Expedição e rollback de estoque em entrega parcial com repetição sem duplicação. A jornada autenticada em CPA/3Z na HML ainda depende da janela e do aceite pelo HD Externo.
