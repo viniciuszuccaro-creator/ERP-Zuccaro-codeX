@@ -1,3 +1,7 @@
+## Preços históricos — permissão própria e montagem isolada (11/12/2026)
+
+A revisão `8e9e2bd2` passou na prova da permissão `Cadastros.historico_ajustes_preco.visualizar`. O CI anterior revelou seis falhas de preservação ligadas ao bootstrap experimental. A sucessora `a2cafce2` deixou a montagem no ensaio e manteve `server/src/app.ts` igual à integração. Passaram 31 verificações de preservação, typecheck e HTTP autenticado em PGlite. CI completo da sucessora pendente. HD revalida os oito vínculos e confirma campos do manifesto; Nuvem prepara a proposta de ativação com o perfil efetivo. HML segue em `6b3f0c10`. [Recibo de permissão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622381238)
+
 ## Preços históricos — conciliação do recibo do lote (11/12/2026)
 
 O recibo `907e11c2` já comprova oito de oito vínculos de Empresa histórica, Produto e Unidade do lote `0e1f390e` no clone restaurado. A Nuvem registrou no mapa a prova HTTP posterior em `98b06c85` e a divergência entre a permissão prevista na matriz e a usada pelo candidato. HD: revalidar o manifesto no destino candidato e devolver totais sanitizados de vínculos e conflitos, com inventário de campos do histórico. Nuvem: fechar campos e permissão antes da proposta de ativação. [Mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#ajustes-históricos-de-preços--contrato-para-revisão)
