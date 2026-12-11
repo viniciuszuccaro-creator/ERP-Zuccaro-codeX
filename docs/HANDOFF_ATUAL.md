@@ -1,3 +1,7 @@
+## Preços vigentes — edição na grade em revisão (11/12/2026)
+
+Revisão `52b77fa4`: a grade abre a edição oficial só com opção de escrita ativa, Empresa efetiva e permissão. O formulário usa cabeçalho e itens oficiais e espera a carga completa para salvar. Chromium com respostas sintéticas confirmou abertura com o detalhe e fechamento ao trocar de Empresa, além das quatro grades HTTP existentes. Passaram também 53 testes de contrato. Próxima ação: CI do SHA exato e ensaio de gravação e releitura em navegador com API e PostgreSQL no clone. HML em `6b3f0c10`, janela de `a8126304` pendente.
+
 ## Preços vigentes — lacuna de abertura e hidratação do form (11/12/2026)
 
 A revisão `c17c25bb` passou 52/52 testes do cliente e do contrato atômico. A grade vigente consulta a lista oficial, porém desabilita criação, edição e exclusão no modo HTTP. O formulário já chama POST/PATCH atômicos no modo HTTP quando aberto por outro acesso, mas ainda hidrata itens pelo filtro genérico e não é seguro habilitar edição na grade antes de trocar essa leitura. Próximo da Nuvem: compor detalhe paginado e autorizado da #609 na grade, usar itens oficiais e comprovar edição apenas após hidratação no mesmo contexto. Não habilitar escrita por Grupo nem recuperar itens de outra Empresa. CI `48797985667` em execução. HML `6b3f0c10` aguarda janela de `a8126304`.
