@@ -16,7 +16,7 @@ import {
   resolveIndicatorState,
 } from "../lib/dashboardKpiPolicy.js";
 
-const formatBRL = (value) => {
+export const formatBRL = (value) => {
   if (value === null || value === undefined || value === "") return "Indisponível";
   const num = Number(value);
   if (!Number.isFinite(num)) return "Indisponível";
