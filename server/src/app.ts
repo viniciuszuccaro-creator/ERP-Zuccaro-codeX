@@ -1,4 +1,3 @@
-import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';
 import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
@@ -89,7 +88,6 @@ export type CreateAppOptions = {
   config: AppConfig;
   db: DbClient;
   authDb?: AuthDbClient;
-  precosHistoricosCandidateEnabled?: boolean;
   useMemory?: boolean;
   /** Optional preconfigured tenant guard (tests). */
   tenantGuard?: InMemoryTenantGuard | PostgresTenantGuard;
@@ -296,9 +294,6 @@ export function createApp(options: CreateAppOptions) {
         db.withTenantContext!({ groupId: req.groupId || '', empresaId: req.empresaId }, next, () => alive);
       } catch (error) { next(error); }
     });
-  }
-  if (!useMemory && config.authMode === 'supabase_user' && options.precosHistoricosCandidateEnabled === true) {
-    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
   }
   app.use(createApiRouter({
     a1VaultService: options.a1VaultService,

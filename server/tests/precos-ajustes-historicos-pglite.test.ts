@@ -3,6 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { once } from 'node:events';
+import express from 'express';
+import { createPrecosHistoricosCandidate } from '../src/api/precosHistoricosCandidate.js';
+import { createErrorHandler } from '../src/middleware/errorHandler.js';
+import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from '../src/middleware/requestContext.js';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import type { DbClient } from '../src/db/client.js';
@@ -99,21 +103,18 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       end: () => db.close(),
     };
     const runtime = createApp({ config, db: client, useMemory: false, tenantGuard: tenant, rbacGuard: rbac });
-    const { app } = createApp({
-      config: { ...config, authMode: 'supabase_user', supabaseUrl: 'https://identity.example.invalid', supabaseAnonKey: 'synthetic' },
-      db: client,
-      useMemory: false,
-      tenantGuard: tenant,
-      rbacGuard: rbac,
-      precosHistoricosCandidateEnabled: true,
-      authFetchImpl: async (_url, init) => {
+    const app = express();
+    const auth = createSupabaseAuthMiddleware({
+      supabaseUrl: 'https://identity.example.invalid',
+      anonKey: 'synthetic',
+      fetchImpl: async (_url, init) => {
         const token = new Headers(init?.headers).get('authorization');
         if (token === 'Bearer synthetic-reader') return Response.json({ id: actorId });
         if (token === 'Bearer synthetic-denied') return Response.json({ id: deniedId });
         if (token === 'Bearer synthetic-wildcard') return Response.json({ id: wildcardId });
         return new Response(null, { status: 401 });
       },
-      authDb: {
+      db: {
         query: async (_sql, params) => {
           const [id, groupId, empresaId] = params ?? [];
           const authorizedScope = groupId === scope.group_id &&
@@ -122,12 +123,13 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
         },
       },
     });
+    app.get('/api/v1/tabelas-preco/historico', requestIdMiddleware, auth, scopeMiddleware);
+    app.use(createPrecosHistoricosCandidate(runtime.tabelaPrecoService));
+    app.use(runtime.app);
+    app.use(createErrorHandler(config));
     const server = app.listen(0, '127.0.0.1');
-    const operational = runtime.app.listen(0, '127.0.0.1');
     try {
-      await Promise.all([once(server, 'listening'), once(operational, 'listening')]);
-      const operationalAddress = operational.address();
-      assert.ok(operationalAddress && typeof operationalAddress !== 'string');
+      await once(server, 'listening');
       const address = server.address();
       assert.ok(address && typeof address !== 'string');
       const get = (empresa: string, token = 'synthetic-reader', offset = 0, actor?: string) => fetch(
@@ -145,7 +147,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
             unidadeMedidaId: item.rows[0].unidade_id,
             businessDate: '2026-12-02',
           });
-          const response = await fetch(`http://127.0.0.1:${operationalAddress.port}/api/v1/tabelas-preco/preco-cliente?${params}`, {
+          const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/tabelas-preco/preco-cliente?${params}`, {
             headers: { 'x-group-id': scope.group_id, 'x-empresa-id': scope.empresa_id, 'x-actor-id': actorId },
           });
           const body = await response.json();
@@ -199,9 +201,7 @@ test('Ajustes históricos preservam chave literal e exigem Grupo e Empresa para 
       assert.deepEqual((await other.json()).data, []);
       assert.deepEqual(await capturePrice(), before);
     } finally {
-      await Promise.all([server, operational].map((listener) =>
-        new Promise<void>((resolve, reject) => listener.close((error) => error ? reject(error) : resolve())),
-      ));
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
     await assert.rejects(db.exec('DELETE FROM ajustes_historicos_preco'), { code: '42501' });
     await db.query("SELECT set_config('app.empresa_id', $1, false)", ['00000000-0000-4000-8000-000000000001']);
