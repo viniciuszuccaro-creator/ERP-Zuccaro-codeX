@@ -1,3 +1,7 @@
+## HML — Produtos ativos publicado em `83185a125` (11/12/2026)
+
+O HD publicou o par oficial API/web e conferiu 2.241 arquivos, os marcadores de Fornecedores e Preços vigentes, proteção pós-DDL `ee344c3f` restaurada com 39 tabelas e ACK, e retorno `b4b4a083`. A Nuvem confirmou o SHA servido de ambos os componentes. Folga pós-troca de 22.880.051.200 bytes. Aceite autenticado pendente: comparar Produtos ativos de Dashboard e Estoque com a grade de Produtos em Grupo CPA, CPA e 3Z, e revalidar Fornecedores e Preços vigentes. Preços históricos continua com esquema e SELECT já aplicados, rota desligada e zero cargas. [Publicação do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190)
+
 ## HML — pacote de Produtos ativos verificado e repassado (11/12/2026)
 
 - `83185a125`, CI aprovado, artefato 16554564079. Nuvem verificou SHA de API/web, ZIP, tar, manifesto e seus 2.241 arquivos. Marcadores de leitura de Fornecedores e Preços vigentes presentes. [Repasse com hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630259780)
