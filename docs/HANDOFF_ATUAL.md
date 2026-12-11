@@ -1,3 +1,7 @@
+## Preços históricos — originais recuperados e campos mapeados (11/12/2026)
+
+O HD encontrou manifesto `0e1f390e` e mapa `aeaefa7b`, com hashes conferidos: uma Empresa histórica, oito chaves nativas coincidentes e zero divergências nos arquivos. A Nuvem mapeou os dez campos comprovados. Próximo do HD: confirmar a identidade da restauração isolada candidata e devolver a prévia em leitura por Empresa. `e2f65735` é a geração de referência, com restauração já comprovada. HML segue em `6b3f0c10`, com a janela de `a8126304` independente. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033) · [Próxima etapa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624050170)
+
 ## HML — retorno funcional do par exato passou em clone (11/12/2026)
 
 A Nuvem ensaiou `a8126304` → `6b3f0c10` com os pacotes oficiais, o mesmo PostgreSQL 16 descartável e a mesma sessão Chromium. API/web e banco saudáveis após o retorno. A recarga manteve a Empresa A2 e abriu Cadastros sem novo login. O HD ainda precisa confirmar o executor de troca operacional e a vigência da proteção no destino. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025219)

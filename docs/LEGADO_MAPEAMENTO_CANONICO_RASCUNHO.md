@@ -283,7 +283,17 @@ Os oito eventos do recorte `0e1f390e` pertencem ao histórico de Preços. A cons
 - Acesso inicial: leitura por Empresa explícita e autorizada. A consolidação depende de contrato próprio. O hash `adaccaf5` identifica o recibo privado do protótipo. A prova de ACL está no recibo `25f1bd7f`. O teste HTTP deve conferir página, isolamento, ausência de escrita e ausência de efeito no preço aplicado ao pedido.
 - Para preparar carga, o HD Externo confere os vínculos individuais no manifesto privado. A Nuvem valida o contrato, a autorização e a deduplicação com dados sintéticos antes de propor escrita.
 
-**Lote `0e1f390e`:** oito eventos no manifesto e oito vínculos únicos comprovados no clone restaurado. Quantidades gravadas e aceitas em HML seguem sem recibo. O HD revalida o mesmo manifesto no destino candidato com contagens de vínculos resolvidos e conflitos por Empresa. Para decidir a ativação, a Nuvem deve confirmar quais atributos históricos além da identidade e dos vínculos precisam aparecer na consulta e alinhar a permissão específica descrita na matriz por tela: o candidato atual aplica `Cadastros.tabela_preco.visualizar`. A identidade da Tabela vigente 001 continua na fila de procedência própria.
+**Lote `0e1f390e`:** manifesto e mapa `aeaefa7b` recuperados no acervo privado, com SHA-256 conferidos. Uma Empresa histórica, oito chaves únicas coincidentes e zero divergências entre os arquivos. Os oito vínculos foram comprovados no clone anterior. A nova prévia em leitura fica vinculada a uma restauração isolada da HML. A revisão HTTP `a2cafce2` exige `Cadastros.historico_ajustes_preco.visualizar` e Empresa explícita. A procedência da Tabela vigente 001 segue em fila própria. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033)
+
+| Campos comprovados na origem | Projeção candidata e conferência |
+|---|---|
+| `CODIGOTABELA`, `CODIGOMATERIAL`, `SEQUENCIA` | Preservar os três componentes literais e sua ordem. Compor a identidade estável do evento com origem, Grupo e Empresa histórica. Resolver Produto/Unidade pelos IDs canônicos, com as exceções conciliadas à parte. |
+| `TIPOALTERACAO` | Identificar os valores do catálogo nativo antes de definir a conversão. Preservar o literal da origem e separar modalidade desconhecida. |
+| `CONTEUDOANTERIOR`, `CONTEUDOATUAL` | Preservar o par no histórico. Antes de expor no contrato normal, confirmar formato e significado por modalidade. O valor vigente continua no contrato operacional de Preços. |
+| `DATALANCAMENTO`, `HORALANCAMENTO` | Preservar data e hora de origem e comprovar a interpretação do fuso antes de projetar um instante. |
+| `MOTIVO`, `USUARIOLANCAMENTO` | Preservar na evidência privada. Confirmar finalidade e autorização de exposição antes de incluir na resposta HTTP. |
+
+O schema candidato atual cobre identidade e vínculos. A projeção dos outros campos depende da prévia com os totais de vínculo, conflitos e tipos de origem comprovados. [Roteiro da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624050170)
 
 ### Roteiro do ensaio HTTP em clone
 
