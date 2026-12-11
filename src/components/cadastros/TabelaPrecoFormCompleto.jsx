@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { readErpHttpSession } from '@/api/erpHttpSession';
 import { base44, isHttpBackendMode } from "@/api/base44Client";
-import { createTabelaPrecoAtomicHttp, updateTabelaPrecoAtomicHttp } from "@/api/tabelaPrecoHttp";
+import { createTabelaPrecoAtomicHttp, listTabelaPrecoItensForEdit, updateTabelaPrecoAtomicHttp } from "@/api/tabelaPrecoHttp";
 import { buildTabelaPrecoCreateAtomicPayload, buildTabelaPrecoUpdateAtomicPayload } from "./tabelaPreco/tabelaPrecoHttpPolicy";
 import { validarPrecificacaoTabelaIA } from '@/components/lib/iaResponsePolicy';
 import useCadastroRecordState from './useCadastroRecordState';
@@ -19,6 +20,8 @@ import { toast } from "sonner";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
+
+const EMPTY_ITEMS = [];
 
 /**
  * V21.0 - TABELA DE PREÇO RECONSTRUÍDA
@@ -43,6 +46,11 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextKey = empresaAtual?.id || groupId || "sem-contexto";
   const contextoValido = contextKey !== "sem-contexto";
+  const tabelaPrecoHttp = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';
+  const getPriceScope = () => {
+    const session = readErpHttpSession();
+    return session?.groupId === groupId && session?.empresaId === empresaAtual?.id ? session : {};
+  };
   const podeCriar = canCreate("Cadastros", "Tabela de Preco") || canCreate("Cadastros", "TabelaPreco") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "Tabela de Preco") || canEdit("Cadastros", "TabelaPreco") || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", "Tabela de Preco") || canDelete("Cadastros", "TabelaPreco") || canDelete("Cadastros", null);
@@ -73,7 +81,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
   const [modoInclusao, setModoInclusao] = useState('lote');
   const [calculando, setCalculando] = useState(false);
   const [searchProduto, setSearchProduto] = useState('');
-  const [itensTabela, setItensTabela] = useCadastroRecordState([], JSON.stringify([tabela?.id ?? null, groupId, empresaAtual?.id ?? null]));
+  const [itensTabela, setItensTabela] = useCadastroRecordState(EMPTY_ITEMS, JSON.stringify([tabela?.id ?? null, groupId, empresaAtual?.id ?? null]));
 
   const { data: produtos = [] } = useQuery({
     queryKey: ['produtos', contextKey],
@@ -99,19 +107,24 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
     enabled: contextoValido,
   });
 
-  const { data: itensExistentes = [] } = useQuery({
-    queryKey: ['tabela-preco-itens', tabela?.id, contextKey],
-    queryFn: () => tabela?.id 
-      ? filterInContext('TabelaPrecoItem', { tabela_preco_id: tabela.id }, 'produto_descricao', 1000)
-      : Promise.resolve([]),
-    enabled: !!tabela?.id && contextoValido
+  const itensQuery = useQuery({
+    queryKey: ['tabela-preco-itens', tabela?.id, groupId, contextKey, tabelaPrecoHttp],
+    queryFn: ({ signal }) => tabelaPrecoHttp
+      ? listTabelaPrecoItensForEdit(tabela.id, { signal, getScope: getPriceScope })
+      : filterInContext('TabelaPrecoItem', { tabela_preco_id: tabela.id }, 'produto_descricao', 1000),
+    enabled: !!tabela?.id && contextoValido && (!tabelaPrecoHttp || Boolean(empresaAtual?.id)),
   });
+  const [baseline, setBaseline] = useState(null);
+  const itensExistentes = itensQuery.data ?? EMPTY_ITEMS;
+  const podeSalvarItens = !tabelaPrecoHttp || (Boolean(empresaAtual?.id) && (
+    !tabela?.id || (itensQuery.isSuccess && !itensQuery.isFetching && baseline === itensQuery.data)
+  ));
 
   useEffect(() => {
-    if (itensExistentes.length > 0) {
-      setItensTabela(itensExistentes);
-    }
-  }, [itensExistentes]);
+    if (!itensQuery.data || (!tabelaPrecoHttp && !itensQuery.data.length)) return;
+    setItensTabela(itensQuery.data);
+    setBaseline(itensQuery.data);
+  }, [itensQuery.data, setItensTabela, tabelaPrecoHttp]);
 
   const [filtroLote, setFiltroLote] = useState({
     setor_id: '',
@@ -383,10 +396,13 @@ RETORNE:
       return;
     }
 
+    if (!podeSalvarItens) {
+      toast.error('Selecione a empresa e aguarde a leitura dos itens oficiais antes de salvar.');
+      return;
+    }
     setSalvando(true);
 
     try {
-      const tabelaPrecoHttp = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';
       if (tabelaPrecoHttp) {
         const saved = tabela?.id
           ? await updateTabelaPrecoAtomicHttp(
@@ -394,11 +410,13 @@ RETORNE:
               buildTabelaPrecoUpdateAtomicPayload(tabela, formData, itensExistentes, itensTabela, {
                 canEditCodigoLegado: podeEditarCodigoLegado,
               }),
+              { getScope: getPriceScope },
             )
           : await createTabelaPrecoAtomicHttp(
               buildTabelaPrecoCreateAtomicPayload(formData, itensTabela, {
                 canEditCodigoLegado: podeEditarCodigoLegado,
               }),
+              { getScope: getPriceScope },
             );
         queryClient.invalidateQueries({ queryKey: ['tabelas-preco'] });
         queryClient.invalidateQueries({ queryKey: ['tabelas-preco-itens'] });
@@ -1155,7 +1173,7 @@ RETORNE:
             <Button 
               type="button" 
               onClick={handleSalvar}
-              disabled={salvando || !podeAvancar || !contextoValido || (tabela?.id ? !podeEditar : !podeCriar)} 
+              disabled={salvando || !podeSalvarItens || !podeAvancar || !contextoValido || (tabela?.id ? !podeEditar : !podeCriar)}
               className="bg-green-600 hover:bg-green-700 min-w-[180px]"
               data-permission="Cadastros.TabelaPreco.salvar"
               data-action="salvar-tabela-preco"

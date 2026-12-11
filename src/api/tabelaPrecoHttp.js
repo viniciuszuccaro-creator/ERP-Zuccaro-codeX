@@ -1,3 +1,4 @@
+import { createHttpApiClient } from './httpApiClient.js';
 import { readErpHttpSession } from './erpHttpSession.js';
 import { resolveErpApiBaseUrl } from './runtimeBackend.js';
 
@@ -107,4 +108,34 @@ export async function updateTabelaPrecoAtomicHttp(id, payload, options = {}) {
   }, options);
   if (!json?.data?.id) throw makeError('Resposta sem identificador da tabela atualizada.', 502, 'TABELA_PRECO_INVALID_RESPONSE');
   return json.data;
+}
+
+
+// The atomic editor needs the complete baseline before it can infer removals.
+export async function listTabelaPrecoItensForEdit(id, options = {}) {
+  const tabelaId = String(id ?? '').trim();
+  if (!UUID_RE.test(tabelaId)) throw makeError('Identificador da tabela de preço inválido.', 422, 'VALIDATION_ERROR');
+  const api = createHttpApiClient({ ...options, getScope: options.getScope ?? (() => readErpHttpSession() || {}) }).tabelasPreco;
+  const items = [];
+  const ids = new Set();
+  const limit = 200;
+  let total;
+  while (total === undefined || items.length < total) {
+    const offset = items.length;
+    const { data, meta } = await api.listItens(tabelaId, { ativo: true, limit, offset }, { signal: options.signal });
+    total ??= meta?.total;
+    if (!Array.isArray(data) || !Number.isSafeInteger(total) || meta?.total !== total ||
+        meta.offset !== offset || meta.limit !== limit || data.length !== Math.min(limit, total - offset) ||
+        meta.hasMore !== (offset + data.length < total)) {
+      throw makeError('Resposta sem página de itens válida.', 502, 'TABELA_PRECO_INVALID_RESPONSE');
+    }
+    for (const item of data) {
+      if (!UUID_RE.test(item?.id ?? '') || ids.has(item.id)) {
+        throw makeError('Resposta com item ausente ou repetido.', 502, 'TABELA_PRECO_INVALID_RESPONSE');
+      }
+      ids.add(item.id);
+      items.push(item);
+    }
+  }
+  return items;
 }

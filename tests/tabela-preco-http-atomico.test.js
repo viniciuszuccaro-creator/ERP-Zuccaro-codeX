@@ -9,6 +9,7 @@ import {
   createTabelaPrecoAtomicHttp,
   getTabelaPrecoHttp,
   listTabelaPrecoHttp,
+  listTabelaPrecoItensForEdit,
   updateTabelaPrecoAtomicHttp,
 } from '../src/api/tabelaPrecoHttp.js';
 
@@ -201,5 +202,36 @@ test('lista oficial de Preços distingue falha e resposta incompleta de zero', a
   }), { status: 503, code: 'UNAVAILABLE' });
   await assert.rejects(listTabelaPrecoHttp({}, {
     ...options, fetchImpl: async () => Response.json({ data: [] }),
+  }), { status: 502, code: 'TABELA_PRECO_INVALID_RESPONSE' });
+});
+
+
+test('editor carrega todas as páginas oficiais e recusa baseline inconsistente', async () => {
+  const items = Array.from({ length: 201 }, (_, index) => ({
+    id: `55555555-5555-4555-8555-${String(index).padStart(12, '0')}`,
+  }));
+  const offsets = [];
+  const options = {
+    baseUrl: 'https://erp.example.test',
+    getScope: () => ({ token: 'synthetic', actorId: ITEM_1, groupId: GROUP_ID, empresaId: PROD_1 }),
+    fetchImpl: async (url) => {
+      const request = new URL(url);
+      const offset = Number(request.searchParams.get('offset'));
+      assert.equal(request.pathname, `/api/v1/tabelas-preco/${TABELA_ID}/itens`);
+      assert.equal(request.searchParams.get('ativo'), 'true');
+      offsets.push(offset);
+      return Response.json({
+        data: items.slice(offset, offset + 200),
+        meta: { limit: 200, offset, total: 201, hasMore: offset === 0 },
+      });
+    },
+  };
+  assert.deepEqual(await listTabelaPrecoItensForEdit(TABELA_ID, options), items);
+  assert.deepEqual(offsets, [0, 200]);
+  await assert.rejects(listTabelaPrecoItensForEdit(TABELA_ID, {
+    ...options,
+    fetchImpl: async () => Response.json({
+      data: [], meta: { limit: 200, offset: 0, total: 1, hasMore: true },
+    }),
   }), { status: 502, code: 'TABELA_PRECO_INVALID_RESPONSE' });
 });
