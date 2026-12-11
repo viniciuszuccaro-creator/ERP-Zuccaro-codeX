@@ -1,6 +1,6 @@
 ## CIs de Fornecedores e Preços históricos (11/12/2026)
 
-- Busca de Fornecedores: #685 integrada em `b4b4a083`. CI do SHA integrado em curso para o pacote oficial. A HML continua em `1d7c580e`, com retorno preservado. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48822422713)
+- Busca de Fornecedores: #685 integrada em `b4b4a083`. CI e pacote oficial aprovados. Artefato `16543818052` com 2.241 arquivos verificados e ZIP repassado pela pasta privada HML. HD confirma recebimento, proteção e retorno. [Recibo e hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626980920) A HML continua em `1d7c580e`, com retorno preservado. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48822422713)
 - Preços históricos: CI da PR #684 em `46a5706f4` passou nos quatro jobs. Prévia do papel efetivo da API segue com o HD. A PR continua em rascunho, com ativação e carga em decisões próprias. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102)
 
 ## Preços históricos — conferência de preservação corrigida (11/12/2026)
