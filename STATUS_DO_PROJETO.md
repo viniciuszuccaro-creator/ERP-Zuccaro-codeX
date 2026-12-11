@@ -5,10 +5,10 @@ API/web confirmadas em `a8126304`, banco saudável, proteção `e2f65735` com AC
 | Domínio | Evidência na HML | Próxima ação |
 | --- | --- | --- |
 | Clientes / endereços | 17.472 no total e 20 na primeira página nos três contextos; página 2 na CPA passou. Endereço real ainda sem origem confirmada; edição/reimportação verificadas em clone. | HD confirma CADCLI/SCI e completa busca e perfil restrito. |
-| Produtos / Revenda / estoque | 273 na grade e API nos três contextos, página 2 e zero de busca em 3Z. | HD compara KPI de Estoque e grade com o mesmo filtro; vínculos e origem de novos lotes seguem no mapa. |
-| Fornecedores | API 200 e 20 na página nos três contextos; total da grade indisponível. | Nuvem acompanha CI `48808654778` de `3cf16f29`; total filtrado passou em HTTP sintético e Chromium. |
+| Produtos / Revenda / estoque | 273 no cartão, no indicador de Estoque, na grade sem busca e na API em Grupo CPA, CPA e 3Z. | HD comprova vínculos e origem dos próximos lotes. |
+| Fornecedores | API 200 e 20 na página nos três contextos; total da grade indisponível. | Nuvem acompanha o CI da [PR #683](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/683) em `72fe89fe`. Total filtrado passou em HTTP sintético e Chromium. |
 | Preços vigentes | Cartão abre em CPA/3Z; lista retorna 500 por falta de SELECT e política no papel efetivo. Grupo orienta selecionar Empresa. | Nuvem entregou ACL mínima `5df3a215` e reversão ensaiadas em PostgreSQL 16. HD confere prévia; alteração real depende de decisão própria. |
-| Preços históricos | Oito chaves conciliadas entre arquivos; prévia em papel somente leitura comprovada em dados sintéticos. | HD confirma restauração e executa prévia com lote real. |
+| Preços históricos | HD confirmou 8/8 vínculos únicos do lote real na restauração isolada `e2f65735`, com zero ausências, ambiguidades ou conflitos. | Nuvem fecha projeção e roteiro de ativação da #630. Escrita é operação própria. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624157692) |
 | Obras / Financeiro SCI / Comercial 360 | Contratos e provas de clone registrados no mapa e na fila #666. | HD comprova fonte/vínculos de Obras e export SCI da EMP03; Nuvem prepara prévias. Aceite autenticado comercial CPA/3Z segue pendente. |
 
 [Diagnóstico do papel SQL](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624467611) · [Correções e ensaios](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624534079)
