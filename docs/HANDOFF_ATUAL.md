@@ -1,3 +1,7 @@
+## Preços históricos — localização dos insumos privados (11/12/2026)
+
+O HD pediu os insumos da nova prévia. A busca no workspace e no Drive acessível à Nuvem não localizou o manifesto `price-history-8-candidate.private.ndjson` (`0e1f390e`) nem o mapa por evento (SHA-256 `aeaefa7b16697bed6614777697ec5f346959f5a592baa9b78b2fc8d60fefb113`). O recibo `907e11c2` confirma que o HD usou ambos na restauração anterior. Próxima ação: recuperar os originais no acervo privado e identificar o clone/restauração candidata antes de repetir a conferência em leitura. [Pedido do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622455592)
+
 ## HML — pacote oficial a8126304 aprovado no clone do HD (11/12/2026)
 
 O HD confirmou os hashes do ZIP e do tar oficiais e passou no teste Chromium autenticado em clone sintético. Preços teve zero GET antes do clique, resultados nos dois contextos, zero na busca e preservação do código literal e da empresa após recarga. SHA em serviço ainda `6b3f0c10`. Próxima ação do HD: prévia, folga, proteção e retorno para `6b3f0c10`, seguidos da instalação e do recibo de API/web. Aceite autenticado em Grupo CPA, CPA e 3Z continua pendente, incluindo paginação e perfil restrito. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622428494) · [Próxima etapa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622447926)
