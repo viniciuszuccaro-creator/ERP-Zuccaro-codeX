@@ -12,8 +12,8 @@ import useEntityCounts from "@/components/lib/useEntityCounts";
  * isLoading (prop do pai) controla o estado de carregamento visual.
  */
 /** @param {{entities?: string | string[], className?: string, precomputedTotal?: number|null,
- * allCounts?: Record<string, unknown>, missing?: string[], isLoading?: boolean, unavailableLabel?: string}} props */
-export default function CountBadgeSimplificado({ entities = [], className = "", precomputedTotal, allCounts, missing, isLoading: isLoadingProp, unavailableLabel = "—" }) {
+ * allCounts?: Record<string, unknown>, missing?: string[], isLoading?: boolean}} props */
+export default function CountBadgeSimplificado({ entities = [], className = "", precomputedTotal, allCounts, missing, isLoading: isLoadingProp }) {
   const list = Array.isArray(entities) ? entities.filter(Boolean) : [entities].filter(Boolean);
   const missingSet = new Set(Array.isArray(missing) ? missing : []);
 
@@ -56,7 +56,7 @@ export default function CountBadgeSimplificado({ entities = [], className = "", 
       {isLoading && (total === 0 || total == null) ? (
         <span className="animate-pulse opacity-60">···</span>
       ) : unavailable ? (
-        unavailableLabel
+        '—'
       ) : (
         Number(total).toLocaleString("pt-BR")
       )}

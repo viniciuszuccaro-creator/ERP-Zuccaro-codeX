@@ -1,3 +1,4 @@
+import { getHttpProdutoApi } from '@/api/base44Client';
 import { useEffect, useState } from 'react';
 import { central360SessionKey, isHttpApiError } from '@/api/httpApiClient';
 import { useQuery } from '@tanstack/react-query';
@@ -46,4 +47,13 @@ export function useCadastroHttpKpi(entity, { enabled, groupId, empresaId }, read
       ? (isHttpApiError(result.error) && [401, 403].includes(result.error.status) ? 'Acesso restrito' : 'Indisponível')
       : '…',
   };
+}
+
+export async function countHttpCatalogProdutos(signal) {
+  const page = await getHttpProdutoApi().listCatalogPage({ limit: 0, offset: 0, signal });
+  const total = page?.meta?.total;
+  if (page?.meta?.limit !== 0 || !Number.isSafeInteger(total) || total < 0) {
+    throw new Error("PRODUTO_TOTAL_INVALID");
+  }
+  return total;
 }

@@ -1,6 +1,6 @@
-import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
+import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { Suspense, useState, useMemo } from "react";
-import { base44, countHttpCatalogProdutos, isHttpBackendMode } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Box, TrendingUp, PackageCheck, PackageMinus, PackageOpen, Clock, BarChart3, Sparkles, ArrowLeftRight, Download } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";

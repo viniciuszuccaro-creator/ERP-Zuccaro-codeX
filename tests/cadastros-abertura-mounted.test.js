@@ -96,7 +96,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       return { contents: execFileSync('git',['show',baseline+':'+target],{encoding:'utf8'}), loader:'jsx' };
     });
     const modules = {
-      api: `export const isHttpBackendMode=${supplierHttp};export const isHttpProdutoEnabled=${supplierHttp};export async function countHttpCatalogProdutos(){window.probe.productCounts++;if(window.probe.productResult===null)throw Error("synthetic");return window.probe.productResult;}export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
+      api: `export const isHttpBackendMode=${supplierHttp};export const isHttpProdutoEnabled=${supplierHttp};export const getHttpProdutoApi=()=>({listCatalogPage:async({limit})=>{window.probe.productCounts++;if(limit!==0||window.probe.productResult===null)throw Error("synthetic");return {meta:{limit,total:window.probe.productResult}};}});export const base44={functions:{invoke:async(_n,p)=>{window.probe.counts++;return{data:Object.fromEntries(p.entities.map(x=>[x.entityName,0]))};}},entities:{}};`,
       context: `export const useContextoVisual=()=>({empresaAtual:{id:'e',group_id:'g'},grupoAtual:{id:'g'},contextoValido:true,empresasDoGrupo:[],createInContext:async()=>{},filterInContext:async()=>{window.probe.quickLists++;return[];}});`,
       permissions: `export default()=>({user:{id:'synthetic'},isAdmin:()=>true,hasPermission:()=>true,hasPermissionKey:()=>true});`,
       user: `export const useUser=()=>({user:{id:'synthetic'}});`,

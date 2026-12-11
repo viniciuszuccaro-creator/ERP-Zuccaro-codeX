@@ -1,7 +1,8 @@
-import { countHttpCatalogProdutos, isHttpProdutoEnabled } from "@/api/base44Client";
-import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
+import { isHttpProdutoEnabled } from "@/api/base44Client";
+import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
@@ -231,10 +232,13 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 <Package className="w-4 h-4 text-sky-600" />
               </div>
               Produtos
-              {isHttpProdutoEnabled
-                ? <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts || {}} precomputedTotal={produtoKpi.data ?? null}
-                    isLoading={produtoKpi.data === undefined && produtoKpi.status === "…"} unavailableLabel={podeVerProduto ? produtoKpi.status : "Acesso restrito"} />
-                : <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />}
+              {isHttpProdutoEnabled && produtoKpi.data === undefined
+                ? <Badge variant="outline" className="ml-1">
+                    {podeVerProduto ? produtoKpi.status : "Acesso restrito"}
+                  </Badge>
+                : <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts}
+                    missing={missingCounts} isLoading={!isHttpProdutoEnabled && isLoading}
+                    precomputedTotal={isHttpProdutoEnabled ? produtoKpi.data : undefined} />}
             </CardTitle>
             <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
               onClick={(e) => { e.stopPropagation(); openProdutos(); }}
