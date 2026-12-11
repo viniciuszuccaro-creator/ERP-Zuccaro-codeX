@@ -1,3 +1,7 @@
+## Preços históricos — executor local entregue ao HD (11/12/2026)
+
+O HD executou a conciliação exata sobre o manifesto privado e confirmou 8/8, com recusa das quatro divergências simuladas. A Nuvem entregou `6382ed793`, executor via socket Unix em clone descartável. PostgreSQL 16 sintético confirmou 8 criados, zero na repetição, 8 existentes e zero persistidos após rollback. A ligação TCP foi recusada. Próximo do HD: reproduzir com manifesto privado e devolver somente agregados. Carga HML em decisão separada. [Conciliação real](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625451620) · [Roteiro do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625564583)
+
 ## Preços históricos — lote apto em leitura, repetição ensaiada (11/12/2026)
 
 O HD confirmou 8/8 chaves, vínculos e aptos com o manifesto real em clone. A Nuvem ensaiou `5976a20c0` em PGlite com lote sintético: oito criados, zero criados na repetição e zero persistidos ao fim, após rollback. Typecheck e 2/2 testes passaram. Próxima ação: HD e Nuvem reproduzem em clone descartável com manifesto privado. Carga real segue decisão própria. [Evidência e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625450434)
