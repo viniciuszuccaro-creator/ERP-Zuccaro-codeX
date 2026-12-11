@@ -1,6 +1,6 @@
 ## Preços vigentes — dois perfis autenticados em clone (11/12/2026)
 
-Em `b6401a43`, Chromium e PostgreSQL 16 descartável confirmaram o PATCH de nome e inativação de item, releitura em nova sessão com código literal `000001` e perfis distintos: editor salva, leitor acessa a lista e não abre a edição. CI do SHA pendente na última consulta. HML continua em `6b3f0c10`, com a janela de `a8126304` independente. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623374264)
+Em `b6401a43`, Chromium e PostgreSQL 16 descartável confirmaram o PATCH de nome e inativação de item, releitura em nova sessão com código literal `000001` e perfis distintos: editor salva, leitor acessa a lista e não abre a edição. Contraprova direta na API com a identidade de leitura retornou 403 na edição e 200 na releitura, com o nome persistido intacto. CI do SHA pendente na última consulta. HML continua em `6b3f0c10`, com a janela de `a8126304` independente. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623374264)
 
 ## Preços vigentes — perfil de leitura preservado (11/12/2026)
 
