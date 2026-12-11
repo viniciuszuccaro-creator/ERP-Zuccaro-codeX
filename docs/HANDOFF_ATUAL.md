@@ -1,3 +1,7 @@
+## Indicadores — revisão do total de Produtos na #682 (11/12/2026)
+
+Em `78c3f361`, o cartão de Estoque mantém o rótulo “Total Produtos”, mas o HTTP consulta `ativo: true` e o modo legado passou de contar toda a lista para contar apenas ativos. O contrato deve preservar o total geral ou explicitar “Produtos ativos” e usar o mesmo filtro na comparação com a grade. Próxima ação da Nuvem: conferir a composição vigente, alinhar rótulo e consulta e validar com ativo e inativo no mesmo contexto. [PR #682](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/682)
+
 ## Preços históricos — DDL e retorno candidatos em revisão (11/12/2026)
 - CI de `ac5ffaeac` concluído com sucesso nos quatro jobs obrigatórios. O job de pacote HML foi pulado. A etapa de esquema e SELECT está pronta para decisão específica, com revalidação de catálogo, espaço e proteção restaurável pelo HD. [CI concluído](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48835317363)
 
