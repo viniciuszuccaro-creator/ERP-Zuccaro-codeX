@@ -1,3 +1,7 @@
+## Comercial/Expedição — regressão local no pacote oficial (11/12/2026)
+
+Em `a8126304`, 12/12 testes locais passaram em `pedido-financeiro-http`, `runtime11-expedicao-pedido-pglite` e `runtime11-expedicao-partial-stock-pglite`. Incluem recusa da consulta financeira fora da Empresa, isolamento do Pedido na Expedição e rollback de estoque em entrega parcial com repetição sem duplicação. A jornada autenticada em CPA/3Z na HML ainda depende da janela e do aceite pelo HD Externo.
+
 ## Preços históricos — CI da revisão aprovado (11/12/2026)
 
 CI `48795182928` aprovado no SHA `a2cafce23269aa212d3504a0db8c50bfd859ae50` em frontend, backend, composição Comercial/Expedição e A1. Empacotamento HML pulado na revisão. A contraprova em PostgreSQL 16 também passou no SHA final com contexto por requisição e permissão própria. Próxima ação do HD: recuperar manifesto e mapa e identificar restauração candidata para a prévia do lote. A publicação de `a8126304` permanece separada. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622573006)
