@@ -1,3 +1,7 @@
+## Preços históricos — importador transacional ensaiado (11/12/2026)
+
+A candidata [`8a2722b75`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/8a2722b75) usa a chave nativa tripla literal e valida Produto e Unidade no escopo autorizado. Typecheck e PGlite passaram: oito registros após reversão de tentativa parcial, zero novas linhas no replay, rejeição de conteúdo divergente e releitura HTTP paginada. O HD deve conferir a projeção do manifesto real em leitura e devolver o recibo sanitizado. Próximo da Nuvem: preparar o executor e a proteção do lote antes de decisão de escrita.
+
 ## Preços históricos — projeção textual comprovada em clone (11/12/2026)
 
 A revisão [`8f809a4f`](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/8f809a4f4aca917d6c4e0f0fe6694aca22992747) projeta modalidade, conteúdo anterior e conteúdo atual como texto na rota candidata da #630. Typecheck e ensaio HTTP autenticado em PGlite passaram. Oito ajustes sintéticos preservaram zeros e espaços, com escopo de Empresa, e a repetição da fixture inseriu zero. Próximo da Nuvem: validar a projeção contra a prévia privada e preparar o importador e a decisão de ativação. A rota segue isolada no ensaio.
