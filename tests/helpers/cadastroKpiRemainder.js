@@ -27,7 +27,7 @@ const hunks = {
     },
     {
       "before": "        return [];\n      },\n      async count(query = {}) {\n        const page = await readFilterPage(query, undefined, 1, 0, false);\n        const total = page?.meta?.total;\n        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {\n",
-      "after": "        return [];\n      },\n      async count(query = {}, signal) {\n        const page = await readFilterPage(query, undefined, 1, 0, false, signal);\n        const total = page?.meta?.total;\n        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {\n"
+      "after": "        return [];\n      },\n      async count(query = {}, signal) {\n        const page = await readFilterPage(query, undefined, basePath === '/api/v1/clientes' ? 0 : 1, 0, false, signal);\n        const total = page?.meta?.total;\n        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {\n"
     },
     {
       "before": "    entities,\n    fornecedores: {\n      /** @param {{search?: string, limit?: number, offset?: number, signal?: AbortSignal}} [options] */\n      list({ search, limit, offset, signal } = {}) {\n",
