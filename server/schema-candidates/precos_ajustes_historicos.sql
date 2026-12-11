@@ -1,4 +1,22 @@
+-- Set search_path to the intended application schema before applying this candidate.
+-- Verify every referenced table resolves in that schema before creating anything.
+DO $$
+DECLARE
+  target_schema name := current_schema();
+  relation_name text;
+BEGIN
+  FOREACH relation_name IN ARRAY ARRAY['empresas', 'produtos', 'unidades_medida'] LOOP
+    IF to_regclass(format('%I.%I', target_schema, relation_name)) IS NULL
+      OR to_regclass(relation_name) IS DISTINCT FROM to_regclass(format('%I.%I', target_schema, relation_name)) THEN
+      RAISE EXCEPTION 'HISTORICO_PRECO_SCHEMA_INCONSISTENTE';
+    END IF;
+  END LOOP;
+END
+$$;
+
 -- Historical event identity is independent from the operational price tables.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_produtos_id_group_scope
+  ON produtos(id, group_id);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_unidades_medida_id_group_scope
   ON unidades_medida(id, group_id);
 
