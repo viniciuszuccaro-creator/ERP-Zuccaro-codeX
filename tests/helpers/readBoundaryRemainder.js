@@ -73,6 +73,7 @@ export const readBoundaryHunks = {
   'src/components/lib/useOrigemPedido.jsx': [['gcTime: 10 * 60 * 1000, // 10 minutos', 'cacheTime: 10 * 60 * 1000, // 10 minutos', 1]],
   // Recuperação #401: remontar WidgetFechamentoPedidos no Dashboard (RBAC Comercial).
   'src/pages/Dashboard.jsx': [
+    ['      <DashboardHeader\n        groupId={groupId}\n        empresaId={empresaId}\n', '      <DashboardHeader\n', 1],
     [
       'const WidgetFechamentoPedidos = React.lazy(() => import("@/components/comercial/WidgetFechamentoPedidos"));\n',
       '',
