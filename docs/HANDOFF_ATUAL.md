@@ -4,7 +4,9 @@
 - Aceite pendente: controlador Chrome excedeu o tempo ao carregar a interface nova. Próximo HD: sessão autorizada em Grupo CPA, CPA e 3Z, total filtrado, página 2, busca vazia e manutenção do HTTP 200/total zero de Preços em CPA e 3Z. A ACL vigente foi conferida antes da troca, sem alteração nesta entrega.
 - Preços históricos: DDL `c5cb7a0ed` e executor `35722a1f9` confirmados no clone sem rede; 8 criados, 8 reaproveitados na repetição, zero persistidos após rollback. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626256967). Carga HML permanece decisão própria. Sem R2, migração da HML ou alterações no operacional.
 
-## HML — Preços aceitos e Fornecedores em staging (11/12/2026)
+A Nuvem confirmou no acesso público que o marcador anuncia API/web `1d7c580e`, Cadastros responde HTTP 200 e o bundle principal é servido com HTTP 200. Para isolar o timeout, registre separadamente navegação até a tela de login, autenticação e abertura da grade. A confirmação HTTP pública antecede o aceite com sessão autorizada.
+
+## HML — checkpoint anterior à publicação de Fornecedores (11/12/2026)
 
 - API e web servem `a8126304`. Preços vigentes: após a alteração autorizada `5df3a215`, o HD confirmou HTTP 200 e total oficial zero em CPA e 3Z, sem GET de lista antes do clique. [Aceite de Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625119479)
 - Fornecedores `1d7c580e`: CI aprovado, pacote recebido e 2.241 entradas conferidas no staging. Próximo do HD Externo: comprovar proteção restaurável posterior à alteração de acesso, cópia externa e ACK, espaço e retorno para `a8126304`. A opção de espaço depende da autorização para os três diretórios arquivados. [Staging](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625213992) · [Inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625335422)
