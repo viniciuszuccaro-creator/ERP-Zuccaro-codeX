@@ -1,3 +1,7 @@
+## HML — candidata conjunta (11/12/2026)
+
+Próxima janela usa `b25fdd9c`, íntegro no HD, com Produtos corrigido, Preços HTTP e Fornecedores em leitura. Clone reservado para retorno a `2be12a65`, SHA ainda servido. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
+
 ## HML — próxima janela de Preços (11/12/2026)
 
 `6b3f0c10` segue para aceite próprio de Preços. Executor isolado reservado e par de retorno `2be12a65` conferido. Backup novo `e2f65735` restaurado, protegido no HD e com ACK. HD Externo executa ensaio do retorno e prévia na VPS. API/web seguem em `2be12a65`. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617727651)

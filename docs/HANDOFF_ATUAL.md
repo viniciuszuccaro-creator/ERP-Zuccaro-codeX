@@ -1,3 +1,7 @@
+## Próxima janela HML — Produtos e Preços (11/12/2026)
+
+HD Externo conferiu o ZIP, o tar e os 2.241 arquivos de `b25fdd9c`. Antes do staging, a Nuvem selecionou essa candidata conjunta para a próxima janela e reservou o clone para `b25fdd9c` → `2be12a65`. Os dois conjuntos foram reconferidos. O HD executa o ensaio de retorno, confirma a folga e a proteção `e2f65735` e só então opera a VPS. API/web em `2be12a65`. [Decisão e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617784653)
+
 ## Próxima janela HML — Preços (11/12/2026)
 
 - **Contraprova da Nuvem:** 11/11 testes em `6b3f0c10`, incluindo grades paginadas de Preços e Fornecedores, escopo, busca, zero confirmado e falha. Entre os manifestos de `2be12a65` e `6b3f0c10`, a única diferença de hash sob `api/` é o SHA no marcador de leitura de Fornecedores. Os arquivos executáveis da API são idênticos. O marcador público ainda confirma `2be12a65` e a PR #601 ainda aguarda recibo do ensaio de retorno pelo HD.
