@@ -1,3 +1,11 @@
+## HML — #689 verificada e Comercial 360 integrado (11/12/2026)
+
+A Nuvem conferiu o CI, API e web em `4014927dc`, o manifesto de 2.241 arquivos e os hashes do artefato 16565409755. O pacote da #689 foi repassado ao HD Externo com roteiro para teste do botão Abrir e do perfil restrito. HML ainda serve `2f60ce119`. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7634090504)
+
+As #690 e #691 passaram no CI de seus HEADs e foram integradas em `8e6466ea4` e `510f2b9e7`. A composição solicita pacote HML com os marcadores obrigatórios. Próximo da Nuvem: conferir CI e artefato de `510f2b9e7` e coordenar a entrega após a publicação da #689. Próximo do HD: validar as entradas do Comercial, das Ações Rápidas e do Atendimento, além de Novo Orçamento e conversão em CPA e 3Z com dados sintéticos.
+
+EMP03: o HD confirmou que o par do leitor diverge por SHA-256 do par arquivado `b61d2b0a`. Ambos foram preservados. A VM ainda está no EFI sem exportação comprovada. Próximo do HD: confirmar procedência e ensaiar cópia exata em leitor isolado ou obter relatório nativo autorizado. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633827486)
+
 ## Legado — prévia de capacidade do R2 solicitada (11/12/2026)
 
 A troca da #688 mediu 22.808.694.784 bytes livres. A Nuvem solicitou ao HD Externo a prévia específica em leitura do R2 `9e310bb0`/`6241d9ce`, após a operação vigente. O HD deve registrar reserva e folga efetivas, SHA da API, pré-imagens e compatibilidade da proteção com o corte atual. Permanecem zero gravações comprovadas para o lote fiscal. [Solicitação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633523595)
