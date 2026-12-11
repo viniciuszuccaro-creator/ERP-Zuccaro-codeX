@@ -1,6 +1,6 @@
-## Cadastros — #687 aceita em CPA e 3Z e #688 integrada (11/12/2026)
+## Cadastros — #687 aceita nos três contextos e #688 integrada (11/12/2026)
 
-O HD confirmou em `de1b3a358`, após estabilizar a navegação, zero listagens antes do clique e zero GET de Clientes ao abrir Produtos em CPA e 3Z. A grade exibiu 20 de 273 em ambas. Na 3Z, a primeira tentativa após navegação não manteve a janela visível. A repetição estabilizada passou. [Aceite do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632172236)
+O HD confirmou em `de1b3a358`, após estabilizar a navegação, zero listagens antes do clique e zero GET de Clientes ao abrir Produtos em CPA e 3Z. A grade exibiu 20 de 273 em ambas. Na 3Z, a primeira tentativa após navegação não manteve a janela visível. A repetição estabilizada passou. [Aceite do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632172236) Em Grupo CPA, o HD confirmou o mesmo comportamento de rede, 20 de 273 na grade e 273 Produtos ativos no Dashboard e no Estoque. [Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632192979)
 
 A Nuvem integrou a #688 em `2f60ce119` após o CI do HEAD exato e o aceite da #687. O commit solicita pacote HML e exige os marcadores de Fornecedores e Preços vigentes. A Nuvem acompanha o CI integrado e confere o pacote para repasse ao HD. [CI integrado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48858906887)
 
