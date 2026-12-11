@@ -67,6 +67,8 @@ As contagens de Fornecedores nesta tabela são do manifesto por Empresa. A orige
 
 Valores sem recibo são pendências de evidência. A carga e o aceite autenticado têm recibos próprios. Os passos detalhados e as exceções seguem na fila operacional abaixo e no [HANDOFF](HANDOFF_ATUAL.md).
 
+**SCI — Executor do HD (11/12).** O par EMP03 de 8.301.314.048 bytes tem recibo SHA-256. A VM descartável foi ajustada para 2 vCPUs e chegou a EFI/DXE, com console sem vídeo. A leitura SQL ainda está pendente. Próximo do HD: concluir o boot do leitor isolado e emitir relatório nativo por Empresa, modalidade e corte. O recebimento do acervo continua registrado separadamente de extração, conciliação e carga. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7621542711)
+
 ### Próxima carga real com chaves comprovadas
 
 **R2 fiscal, Grupo CPA.** Manifesto `9e310bb0`, executor `6241d9ce` e decisão própria `2c03e560`. A prévia conciliou 1.469/1.469 mestres, zero colisões e zero gravados. O clone provou retomada após um commit, reexecução sem escrita e reversão com auditoria. Priorizar a atualização dessa prévia, com os mesmos IDs, pré-imagens, operador e destino. O HD Externo mede folga e revalida a proteção vinculada ao R2 antes de abrir a janela. A medição de staging de Preços não libera essa operação. As 20 exceções continuam fora do manifesto. Usar somente a finalidade FISCAL inativa, com comprovante de carga e eventual reversão vinculados ao manifesto.
