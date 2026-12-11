@@ -1,3 +1,8 @@
+## HML — resultado autenticado de CPA e 3Z (11/12/2026)
+
+- API/web confirmados em `2be12a65`. Fornecedores aprovado em CPA e 3Z: cartão e resumo HTTP 200 exibiram 789 totais e 789 ativos. Produtos reprovado nas duas empresas: grade sem busca HTTP 200 com `meta.total=273`; cartão mostrou zero em CPA e ficou sem número em 3Z. Grupo CPA segue pendente. Sem escrita. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617235730)
+- Dois diretórios de ensaio arquivados e conferidos representam 74.964.992 bytes alocados. Ante o déficit mais recente de cerca de 59,8 MB, a folga projetada é de cerca de 15 MB antes do staging. HD Externo mede a folga após qualquer retirada, revalida o backup protegido `e7e91a9b` e confirma espaço para o staging e retorno. Preços `6b3f0c10` segue íntegro no HD e aguarda prévia. R2 continua separado. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617235730)
+
 ## HML e legado — retomada de 11/12/2026
 
 - **Aceite e publicação de Preços, HD Externo.** `/ready` saudável e marcador API/web `2be12a65`. Chrome abriu a tela de login. Falta sessão autorizada em Grupo CPA, CPA e 3Z. Pacote `6b3f0c10` com 2.241 arquivos conferidos no HD. Depois da sessão e do aceite, repetir a prévia com retorno para `2be12a65` e validar a grade de Preços no SHA servido. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7616941065)
