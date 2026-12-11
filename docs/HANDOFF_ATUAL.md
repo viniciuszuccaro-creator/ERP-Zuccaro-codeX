@@ -1,3 +1,7 @@
+## HML — recebido no HD, janela aguarda liberação (11/12/2026)
+
+O HD conferiu no destino o ZIP e o tar oficiais de `a8126304`. API/web ainda em `6b3f0c10` e banco saudável. O proprietário libera especificamente a janela HML. Depois o HD executa prévia de folga, proteção e retorno para `6b3f0c10`, publica e devolve SHA servido e aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622472443) · [Dependências e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622495584)
+
 ## Preços históricos — localização dos insumos privados (11/12/2026)
 
 O HD pediu os insumos da nova prévia. A busca no workspace e no Drive acessível à Nuvem não localizou o manifesto `price-history-8-candidate.private.ndjson` (`0e1f390e`) nem o mapa por evento (SHA-256 `aeaefa7b16697bed6614777697ec5f346959f5a592baa9b78b2fc8d60fefb113`). O recibo `907e11c2` confirma que o HD usou ambos na restauração anterior. Próxima ação: recuperar os originais no acervo privado e identificar o clone/restauração candidata antes de repetir a conferência em leitura. [Pedido do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622455592)

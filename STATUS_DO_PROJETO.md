@@ -1,3 +1,7 @@
+## HML — recebido no HD, janela aguarda liberação (11/12/2026)
+
+O HD conferiu no destino o ZIP e o tar oficiais de `a8126304`. API/web ainda em `6b3f0c10` e banco saudável. O proprietário libera especificamente a janela HML. Depois o HD executa prévia de folga, proteção e retorno para `6b3f0c10`, publica e devolve SHA servido e aceite. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622472443) · [Dependências e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622495584)
+
 ## HML — pacote oficial a8126304 aprovado no clone do HD (11/12/2026)
 
 O HD confirmou os hashes do ZIP e do tar oficiais e passou no teste Chromium autenticado em clone sintético. Preços teve zero GET antes do clique, resultados nos dois contextos, zero na busca e preservação do código literal e da empresa após recarga. SHA em serviço ainda `6b3f0c10`. Próxima ação do HD: prévia, folga, proteção e retorno para `6b3f0c10`, seguidos da instalação e do recibo de API/web. Aceite autenticado em Grupo CPA, CPA e 3Z continua pendente, incluindo paginação e perfil restrito. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622428494) · [Próxima etapa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7622447926)
