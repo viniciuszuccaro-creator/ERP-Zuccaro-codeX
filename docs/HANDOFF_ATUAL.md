@@ -1,3 +1,7 @@
+## Preços históricos — FK de Produto corrigida no schema do clone (11/12/2026)
+
+O HD restaurou `e2f65735`, mas o DDL anterior falhou com `42830` porque o índice composto de Produto existia apenas em `public`. A Nuvem reproduziu a topologia em PostgreSQL 16 e validou `c5cb7a0ed`: FK vinculada ao schema escolhido, 8 criados no ensaio, zero no replay e zero persistidos após rollback. PGlite 2/2. Próximo do HD: reaplicar a revisão em nova restauração isolada e repetir com o manifesto privado. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625664886)
+
 ## Comercial 360 — evidência reaproveitada para a próxima janela (11/12/2026)
 
 No SHA integrado `1d7c580e`, os logs do job Comercial/Expedição confirmam composição aprovada em PGlite e PostgreSQL isolado, um teste por etapa e zero skips. O backend sintético cobre entrega parcial, repetição de faturamento e baixa, isolamento e releitura de saldo zero. O marcador da HML ainda informa `a8126304`. [CI do SHA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48810969009/job/150073921128)
