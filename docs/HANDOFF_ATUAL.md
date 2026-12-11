@@ -1,3 +1,7 @@
+## Preços históricos — prévia autorizada bloqueada por espaço (11/12/2026)
+
+O HD recebeu autorização para o esquema e SELECT da #684 e conferiu destino, hashes, retorno e proteção restaurada. A prévia parou antes do SQL. Faltam 26.571.845 bytes para a reserva de recuperação no filesystem do Docker e backup. Próximo do HD: confirmar duplicata autorizada que libere a folga ou proteção alternativa prevista no procedimento e repetir a prévia. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629322954)
+
 ## Indicadores e legado — próximos passos (11/12/2026)
 
 - #686, `fa51d131c`: Estoque e Dashboard identificam a métrica HTTP como “Produtos ativos”. Passaram 52 testes focados. CI remoto em execução. Após CI, Nuvem verifica a composição e o pacote. O HD valida o rótulo e o total da grade em HML após publicação. [PR #686](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/686) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48838076994)
