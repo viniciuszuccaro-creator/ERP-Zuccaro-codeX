@@ -1,3 +1,7 @@
+## Proteção HML — réplica Drive relida (11/12/2026)
+
+Nuvem concluiu download independente da cifra da geração `e2f65735`. Os 48.805.716 bytes produziram SHA-256 `4f491afe09d20cbb88108187f72d5d8364c51cbada6f2aa064e892e8c24523ce`, igual ao recibo do HD. A restauração em 38 tabelas e o ACK foram comprovados anteriormente pelo HD. [Recibo da releitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617854768)
+
 ## HML — identidade SSH do executor (11/12/2026)
 
 O HD recebeu uma chave ED25519 divergente na janela anterior. O SSH estrito recusou a conexão antes da autenticação. A Nuvem verificou a chave pública do executor selecionado pelo console e preparou a referência pelo canal privado. O HD deve comparar a impressão digital antes de retomar o ensaio de `b25fdd9c` → `2be12a65`. A HML ainda serve `2be12a65`. [Recibo e encaminhamento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7617816285)
