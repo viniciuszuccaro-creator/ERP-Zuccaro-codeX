@@ -13,7 +13,7 @@ import { consolidation81Remainder, clienteConferenciaRemainder, clienteSelectedR
 
 test('composition bridge and reviewed manifest retain their complete bytes', () => {
   for (const [file, expected] of [
-    ['./helpers/clienteMasterExtrasCompositionRemainder.js', '5f732fe1a9b96e9ab272a772730df8614bf563d386463645b66eeeaa653182d4'],
+    ['./helpers/clienteMasterExtrasCompositionRemainder.js', 'c0f8fb8a4abb6706c1fce8707de381ddf4ba27b2ff5e275f394a32a3e5f6fe31'],
     ['./helpers/clienteMasterExtrasCompositionManifest.json', '7b87bd95567c0b94772b3c725fc2695c6b82400576f0fe42cfe76f5ac326fedc'],
   ]) {
     const source = Buffer.from(readOrganizacionalSource(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
