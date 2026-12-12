@@ -11,5 +11,7 @@ Faça a menor alteração que resolva a tarefa e execute testes focados durante 
 
 Código não autoriza carga, DDL, alteração de acesso ou operação real. Aplicações em ambiente seguem os gates e a responsabilidade do integrador; não faça deploy paralelo. Não toque arquivos de interface reservados ao Cursor.
 
+No Comercial 360, rastreie criação pela Central, conversão, estoque, entrega parcial, faturamento, recebimento, baixa e estorno. Confira autorização no servidor e consumidores legítimos antes de restringir contratos. Teste reenvio sem duplicar, auditoria e saldo após novo login, sem emissão ou cobrança real.
+
 Entregue causa, arquivos e contratos afetados, versão, cenários e comandos efetivamente executados, esperado/observado, evidência sanitizada, pendências e condição de desbloqueio. Diferencie fonte, função isolada, componente montado, API, banco e navegador completo. Não apresente implementado, CI aprovado, integrado, publicado e homologado como o mesmo estado. Retorne ao coordenador ao terminar; ele atribui o próximo item autorizado e independente. Não invente dados, credenciais, contrato ou autorização para vencer bloqueio.
 """

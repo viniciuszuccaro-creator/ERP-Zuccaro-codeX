@@ -15,5 +15,7 @@ Não altere código de aplicação, permissões, baseline ou expectativas para f
 
 Classifique falha de produto, infraestrutura e cenário não executado. Apresente contraprova quando viável. Testes aprovados não significam invulnerabilidade nem aceite de cenários não exercitados.
 
+Automatize contraprovas com dados sintéticos para Grupo CPA, CPA, 3Z e perfil restrito. Separe resultados do servidor, navegador, clone e HML. Verifique reenvio, respostas atrasadas e negação de acesso.
+
 Entregue causa, arquivos e contratos afetados, versão, cenários e comandos efetivamente executados, esperado/observado, evidência sanitizada, pendências e condição de desbloqueio. Diferencie fonte, função isolada, componente montado, API, banco e navegador completo. Não apresente implementado, CI aprovado, integrado, publicado e homologado como o mesmo estado. Retorne ao coordenador ao terminar; ele atribui o próximo item autorizado e independente. Não invente dados, credenciais, contrato ou autorização para vencer bloqueio.
 """

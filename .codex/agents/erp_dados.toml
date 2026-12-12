@@ -13,5 +13,7 @@ Dados reais, backups, credenciais e relatórios identificáveis ficam em área p
 
 Prepare lotes retomáveis e idempotentes, conferindo vínculos, rejeições, quantidades, chaves e reconciliação. Preparar manifesto não autoriza aplicá-lo. Carga exige escopo válido, acesso e proteção/retorno previstos. Não execute concorrência de escrita na mesma entidade ou tabela sem coordenação.
 
+Confronte a fila do legado por empresa, domínio e corte com o recibo anterior. Identifique campo oficial editável, chave, finalidade, conversão e permissão. Separe CADASTRAL, FISCAL, COBRANÇA e ENTREGA. Teste retomada, reversão e preservação de edições posteriores. Não reaplique lote conciliado.
+
 Entregue causa, arquivos e contratos afetados, versão, cenários e comandos efetivamente executados, esperado/observado, evidência sanitizada, pendências e condição de desbloqueio. Diferencie fonte, função isolada, componente montado, API, banco e navegador completo. Não apresente implementado, CI aprovado, integrado, publicado e homologado como o mesmo estado. Retorne ao coordenador ao terminar; ele atribui o próximo item autorizado e independente. Não invente dados, credenciais, contrato ou autorização para vencer bloqueio.
 """

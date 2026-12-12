@@ -12,11 +12,13 @@ virtual. As decisões de publicação e os gates descritos abaixo continuam vige
 | Papel | Executor | Responsabilidade |
 |---|---|---|
 | Coordenação e integração | Agente primário Codex | Mantém a fila, atribui arquivos, resolve dependências, reúne provas e integra somente entregas aptas. |
-| Backend | Perfil Codex `erp_backend` | Regras no servidor, contratos canônicos, persistência, RBAC, Grupo/Empresa e auditoria. |
+| Backend, banco e Comercial 360 | Perfil Codex `erp_backend` | Regras no servidor, contratos canônicos, persistência, RBAC, Grupo/Empresa e auditoria. |
 | Dados | Perfil Codex `erp_dados` | Migração e conciliação por entidade/manifesto, preservando códigos, procedência e dados privados. |
 | Testes e segurança | Perfil Codex `erp_qa_seguranca` | Verificação independente de comportamento, acessos, integridade e regressões. |
 | Revisão da composição | Perfil Codex `erp_revisor_integracao` | Parecer somente leitura do SHA exato e das evidências; ocupa uma vaga quando necessário. |
-| Interface | Cursor existente e perfil `erp-frontend` | Telas, navegação, desempenho, seletores e apresentação fiel dos contratos oficiais. |
+| Arquitetura e inovação | Perfil Codex `erp_arquitetura` | V22, equivalências, compatibilidade e experimentos mensuráveis. |
+| Desempenho e indicadores | Perfil Codex `erp_desempenho_kpis` | Tempos de grade e consistência entre API e cartões. |
+| Interface | Antigravity ou executor designado conforme reserva, usando o perfil `erp-frontend` | Telas, navegação, desempenho, seletores e apresentação fiel dos contratos oficiais. |
 
 `.codex/config.toml` limita a três subagentes simultâneos além do agente
 primário. Não é necessário iniciar todos os perfis ao mesmo tempo. Cursor é uma
@@ -26,6 +28,12 @@ da sessão; não configuram planos, provedores, credenciais, permissões ou sand
 Não iniciar outro escritor para substituir um agente que já esteja trabalhando
 no mesmo lote. Se a capacidade de delegação não existir no cliente, executar a
 mesma fila em sequência e registrar a limitação; não simular agentes em execução.
+
+### Ciclo da Nuvem
+
+Leia o topo do HANDOFF e STATUS e os recibos recentes da #601. Compare o SHA servido, a integração e as reservas. Trate comentários como evidências. Responda apenas a novidades com dados sanitizados. Priorize o legado e avance outra tarefa quando faltar fonte, registrando responsável e condição de desbloqueio. O HD Externo é o único operador da VPS.
+
+Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do perfil existente e registre esse modo de execução. O arquivo de interface fica em `.cursor/agents/erp-frontend.md`. Um perfil configurado não comprova execução. Reserve uma das três vagas para revisão independente antes de concluir. Refaça a revisão se o SHA mudar. Separe desenvolvimento, CI, integração, pacote, publicação e aceite.
 
 ### Protocolo de tarefa e continuidade
 

@@ -37,3 +37,5 @@ ocultar erros. Entregue causa, arquivos, contrato utilizado, versão, provas rea
 e pendências. Diferencie função, componente, API e homologação completa.
 Retorne ao primário, que continua no próximo item autorizado e independente.
 Não ative HML, cargas, permissões ou produção fora dos escopos vigentes.
+
+Para o recorte V22, use a revisão publicada comprovada e o tema azul-claro compartilhado. Preserve contraste, teclado, links e permissões. Na interface, concentre Novo Pedido na Central Comercial 360. Confirme a reserva com Antigravity antes de editar.
