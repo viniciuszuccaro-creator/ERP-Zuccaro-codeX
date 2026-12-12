@@ -1,8 +1,9 @@
 ## HD Externo — SSH + retomada 15 min + #711 (12/12/2026)
 
 - 18h53 BRT [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (chave pública do perfil ≠ referência); sem retry/acessos.
-- 19h09 BRT [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. Pacote #711 `283178ab0` sob exclusão mútua: marcadores API/web e manifesto no SHA da integração; `fornecedorRead` e `tabelaPrecoHttp` true na web e no manifesto; `dataInBuild=false`; contrato `package-hml-runtime` conferido. Prova de empacotamento (não API em execução). SSH sem nova tentativa até perfil verificável. Sem HML / sem disparo do monitor neste recibo.
-- Próximo HD: contratos de leitura no artefato + proteção externa/retorno.
+- 19h09 BRT [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. Pacote #711 `283178ab0`: marcadores API/web + manifesto; `fornecedorRead`/`tabelaPrecoHttp` true; `dataInBuild=false`; package-hml-runtime. Empacotamento ok (não API em execução).
+- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** em memória (handlers do TAR). Fornecedores: 6×401 sem sessão, 3 escritas 403 em leitura. Preço-cliente: extra → 422 sem serviço; consulta prevista preserva zero simulado. Middleware conferido — sem auth/RBAC/SQL/HTTP reais. SSH sem retry. Sem HML.
+- Próximo HD: ligação da config de leitura à inicialização da API no artefato + proteção externa/retorno.
 
 ## #601 Nuvem — limite syncLocais 50 (12/12/2026)
 
