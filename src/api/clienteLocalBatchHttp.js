@@ -26,7 +26,7 @@ export function createClienteLocalBatchHttpApi({ request, getScope, createHttpEr
       assertCurrent(scope);
       if (partial(page) || !hash(page?.version) || !Array.isArray(page?.data) || page.data.length > 200
         || page.data.some(row => !validRow(row, scope, id) || row.ativo !== true)
-        || new Set(page.data.map(row => row.id)).size !== page.data.length
+        || new Set(page.data.map(row => row.id.trim().toLowerCase())).size !== page.data.length
         || (includeReview && !hash(page?.reviewVersion))) throw new Error('CLIENTE_LOCAIS_SNAPSHOT_INVALID');
       return page;
     },
