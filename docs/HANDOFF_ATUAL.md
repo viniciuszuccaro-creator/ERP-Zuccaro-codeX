@@ -1,6 +1,6 @@
 ## Composição de revisão — #696 e #697 (12/12/2026)
 
-Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD.
+Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD. A composição com de9c56098 preservou o inicializador Windows e passou 10 testes do monitor e 6 do ticket no Linux. O HD deve evitar execução simultânea de versões diferentes.
 
 Comercial `e8f2ea837` passou 6/6 casos no cálculo local. Nuvem deve comparar o cartão com o resumo oficial por período, empresa e perfil. O vetor da tela é limitado e o teste aritmético não prova o total do período. Sem publicação ou aceite nesta etapa. Preservar os dois registros de STATUS e conferir CI da composição. Coordenação na #601, comentário 7650433096.
 
