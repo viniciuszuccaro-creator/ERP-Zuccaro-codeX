@@ -58,6 +58,29 @@ export default function CRMPage() {
     enabled: !bloqueadoSemEmpresa
   });
 
+  const {
+    data: totalOportunidadesCount,
+    isError: oportunidadesCountError,
+    isSuccess: oportunidadesCountSuccess,
+    isFetching: oportunidadesCountFetching,
+  } = useQuery({
+    queryKey: ['oportunidades-count-crm', ...scopeKey],
+    queryFn: async () => {
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'Oportunidade',
+        filter: getFiltroContexto('empresa_id'),
+      });
+      const n = response?.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      return n;
+    },
+    staleTime: 60000,
+    retry: 1,
+    enabled: !bloqueadoSemEmpresa,
+  });
+
   const { data: interacoes = [] } = useQuery({
     queryKey: ['interacoes', ...scopeKey],
     queryFn: async () => filtrarPorContexto('Interacao', {}, '-created_date', 100),
@@ -101,7 +124,27 @@ export default function CRMPage() {
   const interacoesFiltradas = interacoes;
   const campanhasFiltradas = campanhas;
 
-  const { totalOportunidades, oportunidadesAbertas, valorPipeline, valorPonderado, taxaConversao } = useCRMDerivedData({ oportunidades: oportunidadesFiltradas });
+  const oportunidadesCountStatus = oportunidadesCountSuccess
+    ? 'ok'
+    : oportunidadesCountError
+      ? 'error'
+      : oportunidadesCountFetching
+        ? 'loading'
+        : 'unknown';
+
+  const {
+    totalOportunidades,
+    oportunidadesAbertas,
+    valorPipeline,
+    valorPonderado,
+    taxaConversao,
+    amostraLimitada,
+    kpisParciais,
+  } = useCRMDerivedData({
+    oportunidades: oportunidadesFiltradas,
+    totalCount: oportunidadesCountSuccess ? totalOportunidadesCount : null,
+    countStatus: oportunidadesCountStatus,
+  });
 
   if (loadingPermissions) {
     return (
@@ -287,6 +330,8 @@ export default function CRMPage() {
             valorPipeline={valorPipeline}
             valorPonderado={valorPonderado}
             taxaConversao={taxaConversao}
+            amostraLimitada={amostraLimitada}
+            kpisParciais={kpisParciais}
           />
         </ModuleKPIs>
         <ModuleContent>

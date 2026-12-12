@@ -1,3 +1,7 @@
+## Nuvem — CRM KPIs amostra≠total (12/12/2026, America/Sao_Paulo)
+
+Fila [#601 7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150) na base `283178ab0`, branch `cursor/crm-kpis-amostra-total-3cfd`. `countEntities` de Oportunidade; `deriveCrmLaunchpadKpis` não trata page.length como universo; amostra 100/101 com Ganho fora → total canônico 101 e conversão indisponível (não 0%); count erro no teto → total/conversão indisponíveis. Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

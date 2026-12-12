@@ -1,15 +1,15 @@
-export default function useCRMDerivedData({ oportunidades = [] }) {
-  const totalOportunidades = oportunidades.length;
-  const oportunidadesAbertas = oportunidades.filter(o => o.status === 'Aberto' || o.status === 'Em Andamento').length;
-  const valorPipeline = oportunidades
-    .filter(o => o.status === 'Aberto' || o.status === 'Em Andamento')
-    .reduce((sum, o) => sum + (o.valor_estimado || 0), 0);
-  const valorPonderado = oportunidades
-    .filter(o => o.status === 'Aberto' || o.status === 'Em Andamento')
-    .reduce((sum, o) => sum + ((o.valor_estimado || 0) * (o.probabilidade || 0) / 100), 0);
-  const taxaConversao = totalOportunidades > 0
-    ? ((oportunidades.filter(o => o.status === 'Ganho').length / totalOportunidades) * 100).toFixed(1)
-    : 0;
+import {
+  CRM_OPORTUNIDADES_LIST_LIMIT,
+  deriveCrmLaunchpadKpis,
+} from '@/components/crm/crmLaunchpadKpis';
 
-  return { totalOportunidades, oportunidadesAbertas, valorPipeline, valorPonderado, taxaConversao };
+export { CRM_OPORTUNIDADES_LIST_LIMIT, deriveCrmLaunchpadKpis };
+
+export default function useCRMDerivedData({
+  oportunidades = [],
+  totalCount = null,
+  countStatus = 'unknown',
+  listLimit = CRM_OPORTUNIDADES_LIST_LIMIT,
+} = {}) {
+  return deriveCrmLaunchpadKpis({ oportunidades, totalCount, countStatus, listLimit });
 }

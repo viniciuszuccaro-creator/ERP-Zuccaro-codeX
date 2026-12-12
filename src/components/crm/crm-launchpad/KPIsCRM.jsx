@@ -2,13 +2,33 @@ import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, DollarSign, Target, BarChart3 } from "lucide-react";
 
-export default function KPIsCRM({ 
-  oportunidadesAbertas, 
+function formatMoneyShort(value) {
+  if (value == null || Number.isNaN(Number(value))) return '—';
+  const n = Number(value);
+  return n > 1000 ? `${(n / 1000).toFixed(0)}k` : n.toFixed(0);
+}
+
+function formatTotal(totalOportunidades) {
+  if (totalOportunidades == null) return '—';
+  return String(totalOportunidades);
+}
+
+function formatConversao(taxaConversao) {
+  if (taxaConversao == null) return '—';
+  return `${taxaConversao}%`;
+}
+
+export default function KPIsCRM({
+  oportunidadesAbertas,
   totalOportunidades,
-  valorPipeline, 
+  valorPipeline,
   valorPonderado,
-  taxaConversao
+  taxaConversao,
+  amostraLimitada = false,
+  kpisParciais = false,
 }) {
+  const partialHint = amostraLimitada || kpisParciais;
+
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-1.5">
       <Card className="border-0 shadow-sm">
@@ -18,7 +38,10 @@ export default function KPIsCRM({
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-2xl font-bold text-blue-600">{oportunidadesAbertas}</div>
-          <p className="text-xs text-slate-500">de {totalOportunidades}</p>
+          <p className="text-xs text-slate-500">
+            de {formatTotal(totalOportunidades)}
+            {partialHint ? ' · amostra' : ''}
+          </p>
         </CardContent>
       </Card>
 
@@ -29,8 +52,9 @@ export default function KPIsCRM({
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-xl font-bold text-green-600">
-            {valorPipeline > 1000 ? `${(valorPipeline/1000).toFixed(0)}k` : valorPipeline.toFixed(0)}
+            {formatMoneyShort(valorPipeline)}
           </div>
+          {partialHint ? <p className="text-xs text-slate-500">parcial</p> : null}
         </CardContent>
       </Card>
 
@@ -41,8 +65,9 @@ export default function KPIsCRM({
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-xl font-bold text-purple-600">
-            {valorPonderado > 1000 ? `${(valorPonderado/1000).toFixed(0)}k` : valorPonderado.toFixed(0)}
+            {formatMoneyShort(valorPonderado)}
           </div>
+          {partialHint ? <p className="text-xs text-slate-500">parcial</p> : null}
         </CardContent>
       </Card>
 
@@ -52,7 +77,10 @@ export default function KPIsCRM({
           <BarChart3 className="w-4 h-4 text-orange-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
-          <div className="text-2xl font-bold text-orange-600">{taxaConversao}%</div>
+          <div className="text-2xl font-bold text-orange-600">{formatConversao(taxaConversao)}</div>
+          {taxaConversao == null ? (
+            <p className="text-xs text-slate-500">indisponível</p>
+          ) : null}
         </CardContent>
       </Card>
     </div>
