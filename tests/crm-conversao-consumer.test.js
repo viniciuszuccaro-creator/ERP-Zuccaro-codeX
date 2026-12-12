@@ -76,6 +76,54 @@ test('modal real aguarda um comando canônico e bloqueia repetição em contexto
   assert.doesNotMatch(renderToString(React.createElement(Modal,props)),/Synthetic opportunity/);
 });
 
+test('modal Dialog: Escape, fora e X durante pending mantêm uma chamada e liberam após erro',async()=>{
+  let calls=0,rejectPending,closeCount=0;const buttons=[];let dialogProps=null;let contentProps=null;
+  const ui=new Proxy({}, {get:(_target,key)=>props=>{
+    if(key==='Dialog'){dialogProps=props;return React.createElement('div',null,props.children);}
+    if(key==='DialogContent'){contentProps=props;return React.createElement('div',null,props.children);}
+    if(key==='Button')buttons.push(props);
+    return React.createElement('div',null,props.children);
+  }});
+  const Modal=await compiled('crm/ConverterOportunidade.jsx',path=>{
+    if(path==='./crmFormSubmission')return submission;
+    if(path.includes('useContextoVisual'))return {__esModule:true,default:contexts};
+    if(path.includes('useCadastroFormScopeGuard'))return {__esModule:true,default:()=>({isCurrent:()=>true,assertCurrent:()=>{}})};
+    return ui;
+  });
+  const base={oportunidade:row,open:true,canonical:true,windowMode:false,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},
+    onClose:()=>{closeCount++;},
+    onConverter:async()=>{calls++;return new Promise((_resolve,reject)=>{rejectPending=reject;});}};
+  renderToString(React.createElement(Modal,base));
+  const convert=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(convert);assert.ok(dialogProps);assert.ok(contentProps);
+  const pending=convert.onClick();await Promise.resolve();assert.equal(calls,1);
+  const escapeEvent={preventDefault(){this.prevented=true;},prevented:false};
+  const outsideEvent={preventDefault(){this.prevented=true;},prevented:false};
+  contentProps.onEscapeKeyDown(escapeEvent);contentProps.onPointerDownOutside(outsideEvent);contentProps.onInteractOutside(outsideEvent);
+  assert.equal(escapeEvent.prevented,true);assert.equal(outsideEvent.prevented,true);
+  dialogProps.onOpenChange(false);assert.equal(closeCount,0);
+  buttons.length=0;dialogProps=null;contentProps=null;
+  renderToString(React.createElement(Modal,{...base,open:false}));
+  renderToString(React.createElement(Modal,base));
+  const convertAgain=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(convertAgain);const remounted=convertAgain.onClick();await Promise.resolve();assert.equal(calls,1);
+  const escapeAfterRemount={preventDefault(){this.prevented=true;},prevented:false};
+  contentProps.onEscapeKeyDown(escapeAfterRemount);assert.equal(escapeAfterRemount.prevented,true);
+  dialogProps.onOpenChange(false);assert.equal(closeCount,0);
+  rejectPending(new Error('synthetic failure'));
+  // handleConverter captura a falha e libera o dismiss; não relança ao caller.
+  await pending;await remounted;assert.equal(calls,1);
+  dialogProps.onOpenChange(false);assert.equal(closeCount,1);
+  buttons.length=0;dialogProps=null;
+  renderToString(React.createElement(Modal,base));
+  const afterError=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(afterError);
+  const retry=afterError.onClick();await Promise.resolve();assert.equal(calls,2);
+  rejectPending(new Error('synthetic failure'));
+  await retry;assert.equal(calls,2);
+});
+
 async function panelFixture({client=null,deny=false,late=false,mismatch=false,groupView=false}={}) {
   const buttons=[],windows=[],invalidated=[];let calls=0,release;
   const active={groupId,empresaId,actorId,token:'synthetic-token'};if(mismatch)active.empresaId='different';

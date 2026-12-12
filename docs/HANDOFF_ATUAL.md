@@ -1,3 +1,22 @@
+## PRIORIDADE MÁXIMA — SSH + retomada 15 min → HD Externo (12/12/2026, America/Sao_Paulo)
+
+Pedido do proprietário encaminhado na [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660604719). Escopo: diagnosticar SSH **já autorizado**; conferir identidade e sessão privada; conferir retomada automática a cada 15 minutos; **não** instalar monitores duplicados; registrar prova sanitizada no GitHub; **não** publicar credenciais, alterar permissões/`authorized_keys` nem deploy.
+
+Estado consolidado (recibos HD):
+- Monitor único ACTIVE/15 min; **retomada nativa pós-ajuste comprovada** às 19h09 BRT ([7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801)).
+- SSH **bloqueado**: chave pública do perfil ≠ referência documentada; sem retry; sem mudar acessos ([7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608)).
+- Nuvem: secrets `ERP_DEV_VPS_SSH_*` **ausentes** neste Environment — prova remota permanece com o HD no canal previamente autorizado. Sem segunda instância de monitor.
+
+Próximo HD: prova remota só com perfil previamente autorizado verificável; contratos de preços sintéticos no artefato #711. Sem HML neste tip.
+
+## Nuvem — ConverterOportunidade: dismiss durante pending (12/12/2026)
+
+Correção da fila [#601 7661425316](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661425316) na base `283178ab0`, branch `cursor/converter-oportunidade-pending-dismiss-3cfd`. Gate por oportunidade + `pendingRef`; Escape/fora/X e `onOpenChange` bloqueados durante pending; remount não inicia segunda escrita; libera após erro. `windowMode` preservado. Teste montado em `tests/crm-conversao-consumer.test.js`. Sem HML/deploy.
+
+## Cursor — revisão CRM KPIs amostra vs total (12/12/2026)
+
+Pedido [#601 7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150), só leitura em `283178ab0`. `CRM.jsx` L53–59: `filtrarPorContexto('Oportunidade', …, 100)`. `useCRMDerivedData.jsx` deriva `totalOportunidades`, abertas, pipeline, ponderado e conversão **somente do array recebido** (`.length` / filtros). `KPIsCRM.jsx` exibe esses números como se fossem totais. Com 101 oportunidades e a única `Ganho` na posição 101, a amostra de 100 reporta conversão 0% e total 100 — não distingue amostra de universo, nem erro de zero. Não há `countEntities` paralelo para Oportunidade (existe só para Cliente L85–97). Sem alteração de código nesta revisão.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

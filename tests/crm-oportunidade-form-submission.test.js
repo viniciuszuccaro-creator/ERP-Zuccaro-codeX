@@ -48,8 +48,8 @@ test('submissão concorrente grava uma vez, espera persistência e preserva todo
   const args={payload,submit,assertCurrent:()=>{},onPending:v=>states.push(v)};
   const first=gate.run(args),second=gate.run(args);assert.equal(first,second);
   payload.titulo='Depois';payload.extension.items.push(3);
-  await Promise.resolve();assert.equal(calls,1);assert.deepEqual(states,[true]);
-  finish({id:'original'});assert.deepEqual(await first,{id:'original'});assert.deepEqual(states,[true,false]);
+  await Promise.resolve();assert.equal(calls,1);assert.deepEqual(states,[true,true]);
+  finish({id:'original'});assert.deepEqual(await first,{id:'original'});assert.deepEqual(states,[true,true,false,false]);
 });
 
 test('falha permite tentativa explícita, sem repetição automática ou perda dos campos',async()=>{

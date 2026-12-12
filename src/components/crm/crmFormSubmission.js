@@ -75,7 +75,12 @@ export function createCrmFormSubmissionGate() {
   return {
     /** @param {{payload: unknown, submit: (payload: unknown) => unknown, assertCurrent: () => void, onPending?: (pending: boolean) => void}} input */
     run({ payload, submit, assertCurrent, onPending = () => {} }) {
-      if (pending) return pending;
+      if (pending) {
+        // Remount/dismiss must re-sync UI pending without starting a second write.
+        onPending(true);
+        pending.then(() => onPending(false), () => onPending(false));
+        return pending;
+      }
       if (typeof submit !== 'function') return Promise.reject(new Error('Gravação indisponível.'));
       // Freeze all fields, including legacy extensions, before an asynchronous write.
       const snapshot = structuredClone(payload);

@@ -11,7 +11,20 @@ import { ShoppingCart, FileText, ArrowRight, CheckCircle } from "lucide-react";
 
 /**
  * V21.1.2 - WINDOW MODE READY
+ * Gate por oportunidade: dismiss/remount durante pending não cria segunda escrita.
  */
+const conversionGatesByOpportunity = new Map();
+
+function conversionGateFor(opportunityId) {
+  const key = String(opportunityId || 'nova');
+  let gate = conversionGatesByOpportunity.get(key);
+  if (!gate) {
+    gate = createCrmFormSubmissionGate();
+    conversionGatesByOpportunity.set(key, gate);
+  }
+  return gate;
+}
+
 export default function ConverterOportunidade(props) {
   if(!props.windowMode && !props.open)return null;
   return <ConverterOportunidadeContent key={props.oportunidade?.id||'nova'} {...props} />;
@@ -22,19 +35,24 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   const [tipoConversao, setTipoConversao] = useState("orcamento");
   const [operation,setOperation]=useState({tipo_operacao:'RETIRADA',data_entrega_solicitada:'',cliente_local_id:'',obra_id:'',...initialConversion});
   const [pending,setPending]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);
+  const pendingRef=useRef(false);
+  const markPending=(value)=>{pendingRef.current=Boolean(value);setPending(pendingRef.current);};
   const {grupoAtual,empresaAtual}=useContextoVisual();
   const guard=useCadastroFormScopeGuard(grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaAtual?.id||null);
-  const gate=useRef(null);if(!gate.current)gate.current=createCrmFormSubmissionGate();
+  const gate=useRef(null);if(!gate.current)gate.current=conversionGateFor(oportunidade?.id);
+  const requestClose = () => { if (pendingRef.current) return; onClose?.(); };
+  const handleOpenChange = (nextOpen) => { if (nextOpen === false) requestClose(); };
+  const blockDismissEvent = (event) => { if (pendingRef.current) event.preventDefault(); };
   if(!guard.isCurrent())return <div className="p-4 bg-blue-50 border border-blue-200 rounded">
     <p role="alert">Contexto alterado. Feche e reabra a conversão no contexto atual.</p>
-    <Button type="button" variant="outline" onClick={onClose}>Fechar</Button>
+    <Button type="button" variant="outline" onClick={requestClose}>Fechar</Button>
   </div>;
 
   const handleConverter = async () => {
     setError('');
     try{
       const payload=canonical?buildCrmQuoteOrderCommand(oportunidade,operation):{oportunidade,tipoConversao};
-      const saved=await gate.current.run({payload,assertCurrent:guard.assertCurrent,onPending:setPending,
+      const saved=await gate.current.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,
         submit:data=>canonical?onConverter(data):onConverter(data.oportunidade,data.tipoConversao)});
       if(canonical)validateCrmQuoteOrderResult(oportunidade,saved,{groupId:grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaId:empresaAtual?.id||null});
       setResult(saved||{completed:true});
@@ -149,7 +167,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+            <Button type="button" variant="outline" onClick={requestClose} disabled={pending}>
               Cancelar
             </Button>
             <Button 
@@ -175,8 +193,13 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="max-w-md"
+        onEscapeKeyDown={blockDismissEvent}
+        onPointerDownOutside={blockDismissEvent}
+        onInteractOutside={blockDismissEvent}
+      >
         <DialogHeader>
           <DialogTitle>Converter Oportunidade em Venda</DialogTitle>
         </DialogHeader>

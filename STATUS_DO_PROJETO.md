@@ -1,3 +1,17 @@
+## PRIORIDADE MÁXIMA — SSH + 15 min → HD Externo (12/12/2026)
+
+Encaminhado na #601 ([7660604719](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660604719)): diagnosticar SSH autorizado; identidade/sessão privada; retomada 15 min; sem monitores duplicados; prova no GitHub; sem credenciais/permissões/deploy.
+
+Recibos: monitor único + retomada comprovada 19h09 BRT ([7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801)); SSH bloqueado por divergência de chave ([7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608)); Nuvem sem `ERP_DEV_VPS_SSH_*`. Próximo HD: perfil autorizável verificável. Sem HML.
+
+## Nuvem — ConverterOportunidade pending-dismiss (12/12/2026)
+
+Fila [7661425316](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661425316) em `283178ab0`. Gate por oportunidade; bloqueio Escape/fora/X/`onOpenChange` com `pendingRef`; remount sem segundo envio; libera após erro; `windowMode` ok. 19/19 testes CRM focados. Branch `cursor/converter-oportunidade-pending-dismiss-3cfd`. Sem HML.
+
+## Cursor — CRM KPIs amostra≠total (12/12/2026)
+
+Revisão [7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150): `CRM.jsx` limita 100; `useCRMDerivedData`/`KPIsCRM` tratam a página como total; 101 com ganha fora da página → conversão 0% falsa; erro de query ≠ zero. Só leitura. Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
