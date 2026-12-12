@@ -11,7 +11,37 @@ import { ShoppingCart, FileText, ArrowRight, CheckCircle } from "lucide-react";
 
 /**
  * V21.1.2 - WINDOW MODE READY
+ * Gate por oportunidade: só no mapa enquanto houver waiter; remount reutiliza a pendente.
  */
+/** @type {Map<string, { gate: ReturnType<typeof createCrmFormSubmissionGate>, refs: number }>} */
+const conversionGatesByOpportunity = new Map();
+
+/** Adquire a trava comum no clique — dois modais do mesmo ID compartilham o mesmo gate. */
+function acquireConversionGate(opportunityId) {
+  const key = String(opportunityId || 'nova');
+  const existing = conversionGatesByOpportunity.get(key);
+  if (existing) {
+    existing.refs += 1;
+    return existing.gate;
+  }
+  const gate = createCrmFormSubmissionGate();
+  conversionGatesByOpportunity.set(key, { gate, refs: 1 });
+  return gate;
+}
+
+function releaseConversionGate(opportunityId, gate) {
+  const key = String(opportunityId || 'nova');
+  const existing = conversionGatesByOpportunity.get(key);
+  if (!existing || existing.gate !== gate) return;
+  existing.refs -= 1;
+  if (existing.refs <= 0) conversionGatesByOpportunity.delete(key);
+}
+
+/** Contagem só de travas com waiter ativo — usada nos testes de limpeza. */
+export function countPendingConversionGates() {
+  return conversionGatesByOpportunity.size;
+}
+
 export default function ConverterOportunidade(props) {
   if(!props.windowMode && !props.open)return null;
   return <ConverterOportunidadeContent key={props.oportunidade?.id||'nova'} {...props} />;
@@ -22,23 +52,35 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   const [tipoConversao, setTipoConversao] = useState("orcamento");
   const [operation,setOperation]=useState({tipo_operacao:'RETIRADA',data_entrega_solicitada:'',cliente_local_id:'',obra_id:'',...initialConversion});
   const [pending,setPending]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null);
+  const pendingRef=useRef(false);
+  const markPending=(value)=>{pendingRef.current=Boolean(value);setPending(pendingRef.current);};
   const {grupoAtual,empresaAtual}=useContextoVisual();
   const guard=useCadastroFormScopeGuard(grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaAtual?.id||null);
-  const gate=useRef(null);if(!gate.current)gate.current=createCrmFormSubmissionGate();
+  const requestClose = () => { if (pendingRef.current) return; onClose?.(); };
+  const handleOpenChange = (nextOpen) => { if (nextOpen === false) requestClose(); };
+  const blockDismissEvent = (event) => { if (pendingRef.current) event.preventDefault(); };
   if(!guard.isCurrent())return <div className="p-4 bg-blue-50 border border-blue-200 rounded">
     <p role="alert">Contexto alterado. Feche e reabra a conversão no contexto atual.</p>
-    <Button type="button" variant="outline" onClick={onClose}>Fechar</Button>
+    <Button type="button" variant="outline" onClick={requestClose}>Fechar</Button>
   </div>;
 
   const handleConverter = async () => {
     setError('');
+    const activeGate = acquireConversionGate(oportunidade?.id);
     try{
       const payload=canonical?buildCrmQuoteOrderCommand(oportunidade,operation):{oportunidade,tipoConversao};
-      const saved=await gate.current.run({payload,assertCurrent:guard.assertCurrent,onPending:setPending,
-        submit:data=>canonical?onConverter(data):onConverter(data.oportunidade,data.tipoConversao)});
+      const saved=await activeGate.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,
+        submit:(data)=>{
+          if(canonical)return onConverter(data);
+          if(!data||typeof data!=='object'||!("oportunidade" in data)||!("tipoConversao" in data))
+            return Promise.reject(new Error('Gravação indisponível.'));
+          const body=/** @type {{oportunidade: unknown, tipoConversao: unknown}} */(data);
+          return onConverter(body.oportunidade,body.tipoConversao);
+        }});
       if(canonical)validateCrmQuoteOrderResult(oportunidade,saved,{groupId:grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaId:empresaAtual?.id||null});
       setResult(saved||{completed:true});
     }catch(failure){setError(failure?.name==='TypeError'?'Resposta não confirmada. O Pedido pode ter sido criado; consulte o registro antes de repetir.':failure?.message||'Falha na conversão. Consulte o registro antes de repetir.');}
+    finally{releaseConversionGate(oportunidade?.id, activeGate);}
   };
 
   const formContent = (
@@ -68,7 +110,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
 
           {!canonical && <div>
             <Label>Converter em *</Label>
-            <Select value={tipoConversao} onValueChange={setTipoConversao}>
+            <Select disabled={pending||Boolean(result)} value={tipoConversao} onValueChange={setTipoConversao}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -149,7 +191,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
+            <Button type="button" variant="outline" onClick={requestClose} disabled={pending}>
               Cancelar
             </Button>
             <Button 
@@ -175,8 +217,13 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="max-w-md"
+        onEscapeKeyDown={blockDismissEvent}
+        onPointerDownOutside={blockDismissEvent}
+        onInteractOutside={blockDismissEvent}
+      >
         <DialogHeader>
           <DialogTitle>Converter Oportunidade em Venda</DialogTitle>
         </DialogHeader>
