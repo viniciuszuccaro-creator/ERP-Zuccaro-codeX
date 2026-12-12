@@ -1,6 +1,6 @@
-// Node >= 22. Sem shell, sem acesso ao banco ou a segredos da VPS.
+// Node >= 22.13. Sem shell, sem acesso ao banco ou a segredos da VPS.
 import { execFile } from 'node:child_process';
-import { mkdir, rmdir } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -15,13 +15,13 @@ const origin = 'https://hml-erp.cpaferroeaco.com.br';
 const owner = 251593534;
 const day = 86400000;
 const signed = c => c.user?.id === owner && c.user.type === 'User' &&
-  c.issue_url === issue && c.created_at === c.updated_at && Number.isSafeInteger(c.id);
+  c.issue_url === issue && typeof c.body === 'string' && Number.isSafeInteger(c.id);
 
 export function pending(comments, now) {
   const trusted = comments.filter(signed);
   const requests = trusted.filter(c => {
     const age = now - Date.parse(c.created_at);
-    return age >= 0 && age < day && c.body.split(/\r?\n/)[0] === '[ERP-601 HD SAUDE]';
+    return c.created_at === c.updated_at && age >= 0 && age < day && c.body.split(/\r?\n/)[0] === '[ERP-601 HD SAUDE]';
   }).sort((a,b) => b.id - a.id);
   const req = requests[0];
   if (!req || trusted.some(c => c.id > req.id && c.body.startsWith('[HD-601 ' + req.id + '] '))) return null;
@@ -47,8 +47,13 @@ async function gh(...args) {
 }
 async function latest() {
   const since = new Date(Date.now() - day - 60000).toISOString();
-  const pages = await gh('--paginate','--slurp',route + '?per_page=100&since=' + encodeURIComponent(since));
-  return pending(pages.flat(),Date.now());
+  const comments = [];
+  for (let page = 1; ; page++) {
+    const rows = await gh(route + '?per_page=100&since=' + encodeURIComponent(since) + '&page=' + page);
+    if (!Array.isArray(rows)) throw Error('PR');
+    comments.push(...rows);
+    if (rows.length < 100) return pending(comments,Date.now());
+  }
 }
 export async function tick(check = latest, probe = health, post = body => gh(route,'-f','body=' + body)) {
   const id = await check();
@@ -61,28 +66,35 @@ export async function tick(check = latest, probe = health, post = body => gh(rou
   return 'recibo ' + receipt.id;
 }
 export async function exclusive(work) {
-  const lock = join(tmpdir(), 'erp-zuccaro-601-hd.lock');
+  // Só trava local do sistema operacional. Nenhum conteúdo da PR é gravado.
+  const lock = new DatabaseSync(join(tmpdir(), 'erp-zuccaro-601-hd.sqlite'));
   try {
-    await mkdir(lock, {mode:0o700});
-  } catch (err) {
-    if (err.code === 'EEXIST') return 'outra instância ativa';
-    throw err;
+    try { lock.exec('BEGIN IMMEDIATE'); }
+    catch (err) {
+      if (err.errcode === 5) return 'outra instância ativa'; // SQLITE_BUSY
+      throw err;
+    }
+    return await work();
+  } finally {
+    lock.close();
   }
-  try { return await work(); }
-  finally { await rmdir(lock); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const mode = process.argv[2];
   if (!['--check','--once','--watch'].includes(mode)) throw Error('Escolha --check, --once ou --watch');
-  do {
-    try {
-      if ((await gh('user')).id !== owner) throw Error('conta');
-      if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
-      else console.log(await exclusive(() => tick()));
-    } catch {
-      console.error('Verifique localmente gh, conta, acesso à PR e conexão HML.');
-      if (mode !== '--watch') process.exitCode = 1;
-    }
-    if (mode === '--watch') await delay(180000);
-  } while (mode === '--watch');
+  const run = async () => {
+    do {
+      try {
+        if ((await gh('user')).id !== owner) throw Error('conta');
+        if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
+        else console.log(await tick());
+      } catch {
+        console.error('Verifique localmente gh, conta, acesso à PR e conexão HML.');
+        if (mode !== '--watch') process.exitCode = 1;
+      }
+      if (mode === '--watch') await delay(180000);
+    } while (mode === '--watch');
+  };
+  const result = mode === '--check' ? await run() : await exclusive(run);
+  if (result) { console.error(result); process.exitCode = 1; }
 }

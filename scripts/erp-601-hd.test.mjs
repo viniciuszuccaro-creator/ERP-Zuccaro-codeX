@@ -56,3 +56,49 @@ test('só envia resumo sem conteúdo de exceção',async()=>{
   assert.ok(posts[0].includes(sha));
   assert.ok(posts.every(x=>x.startsWith('[HD-601 5] ') && !x.includes('segredo')));
 });
+
+test('edição do texto do recibo não reabre solicitação atendida', () => {
+  const receipt = {...command,id:9,updated_at:'2026-12-12T10:02:00Z',body:'[HD-601 5] revisado'};
+  assert.equal(pending([command,receipt],now),null);
+  assert.equal(pending([command,{...receipt,user:{id:1,type:'User'}}],now),5);
+  assert.equal(pending([command,{...receipt,issue_url:'outra'}],now),5);
+});
+
+test('queda abrupta libera a trava entre processos sem remoção manual', {timeout:15000}, async t => {
+  const { spawn } = await import('node:child_process');
+  const { once } = await import('node:events');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(),'erp-hd-test-'));
+  t.after(() => rm(dir,{recursive:true,force:true}));
+  const moduleUrl = new URL('./erp-601-hd.mjs',import.meta.url).href;
+  async function start(hold) {
+    const code = `import {exclusive} from ${JSON.stringify(moduleUrl)};
+      const result = await exclusive(async () => {
+        if (${hold}) { process.send('reservado'); setInterval(()=>{},1000); }
+        else return 'livre';
+        await new Promise(()=>{});
+      });
+      process.send(result);`;
+    const child = spawn(process.execPath,['--input-type=module','-e',code],{
+      env:{TMP:dir,TEMP:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']
+    });
+    const exit = once(child,'exit');
+    const message = await Promise.race([once(child,'message').then(([m])=>m),exit.then(()=>null)]);
+    return {child,exit,message};
+  }
+  const first = await start(true);
+  try {
+    assert.equal(first.message,'reservado');
+    const second = await start(false);
+    assert.equal(second.message,'outra instância ativa');
+    await second.exit;
+  } finally {
+    first.child.kill('SIGKILL');
+    await first.exit;
+  }
+  const third = await start(false);
+  assert.equal(third.message,'livre');
+  await third.exit;
+});
