@@ -47,6 +47,48 @@ test('local sync matches each update ID in order for two locations of the same c
   await assert.rejects(sync([row, row]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
 });
 
+test('syncLocais rejeita duas criações com o mesmo UUID (e variante de maiúsculas); preserva criações distintas e update+purposes', async () => {
+  const createdA = { ...row, id: '44444444-4444-4444-8444-444444444444' };
+  const createdB = { ...row, id: '55555555-5555-4555-8555-555555555555' };
+  const createOps = [
+    { op: 'create', data: { nome: 'Novo A' } },
+    { op: 'create', data: { nome: 'Novo B' } },
+  ];
+  const syncCreates = (data) => {
+    const api = createHttpApiClient({
+      baseUrl: 'https://synthetic.invalid',
+      getScope: () => scope,
+      fetchImpl: async () => response({ version, batchAtomic: true, data }),
+    });
+    return api.clientes.syncLocais(clienteId, { version, operations: createOps });
+  };
+
+  // Duas criações distintas — ok.
+  assert.deepEqual((await syncCreates([createdA, createdB])).data, [createdA, createdB]);
+
+  // Mesmo UUID nas duas linhas da resposta — inválido.
+  await assert.rejects(syncCreates([createdA, createdA]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+
+  // Mesmo UUID só diferindo em maiúsculas — inválido.
+  const upper = { ...createdA, id: createdA.id.toUpperCase() };
+  await assert.rejects(syncCreates([createdA, upper]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+
+  // update + purposes no mesmo ID — ok (duas ops, duas linhas com o mesmo id).
+  const purposeOps = [
+    { op: 'update', id: localId, data: { nome: 'Local A' } },
+    { op: 'purposes', id: localId, finalidades: ['ENTREGA'] },
+  ];
+  const api = createHttpApiClient({
+    baseUrl: 'https://synthetic.invalid',
+    getScope: () => scope,
+    fetchImpl: async () => response({ version, batchAtomic: true, data: [row, row] }),
+  });
+  assert.deepEqual(
+    (await api.clientes.syncLocais(clienteId, { version, operations: purposeOps })).data,
+    [row, row],
+  );
+});
+
 test('local snapshot/sync reject partial, cross-tenant, skipped and missing review version without fake success', async () => {
   for (const body of [{}, { version, data: [] }, { version, reviewVersion, data: [{ ...row, group_id: 'other' }] },
     { version, reviewVersion, data: [], partial: true }, { version, reviewVersion, data: [row, row] },

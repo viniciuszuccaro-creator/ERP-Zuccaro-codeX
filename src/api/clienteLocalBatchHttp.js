@@ -42,9 +42,20 @@ export function createClienteLocalBatchHttpApi({ request, getScope, createHttpEr
         method: 'POST', body, signal, unwrap: false,
       }, scope);
       assertCurrent(scope);
-      if (partial(page) || page?.batchAtomic !== true || !hash(page?.version) || !Array.isArray(page?.data)
-        || page.data.length !== operations.length
-        || page.data.some((row, i) => !validRow(row, scope, id) || (operations[i].id && row.id !== operations[i].id))
+      const idKey = (value) => String(value ?? '').trim().toLowerCase();
+      const rows = Array.isArray(page?.data) ? page.data : null;
+      const createResponseKeys = rows
+        ? operations
+          .map((op, i) => (op?.op === 'create' ? idKey(rows[i]?.id) : null))
+          .filter((key) => key)
+        : [];
+      if (partial(page) || page?.batchAtomic !== true || !hash(page?.version) || !rows
+        || rows.length !== operations.length
+        || rows.some((row, i) => !validRow(row, scope, id)
+          || (operations[i].id && idKey(row.id) !== idKey(operations[i].id)))
+        // Duas criações com o mesmo UUID (inclusive só diferindo em maiúsculas) ≠ lote atômico válido.
+        // update+purposes no mesmo ID permanece permitido (não é create).
+        || new Set(createResponseKeys).size !== createResponseKeys.length
         || (review && !hash(page?.reviewVersion))) throw new Error('CLIENTE_LOCAIS_SYNC_INVALID');
       return page;
     },
