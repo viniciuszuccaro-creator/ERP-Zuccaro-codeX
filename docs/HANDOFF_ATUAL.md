@@ -1,3 +1,12 @@
+## HD Externo — SSH/15 min + listagem preços #711 (19h54 BRT, 12/12/2026)
+
+Recibo [7661522082](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661522082) ao pedido [7661493817](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661493817):
+- Retomada nativa ACTIVE/15 min com execuções consecutivas; **um** monitor de saúde separado — sem duplicar.
+- Perfil SSH inalterado: sem correspondência pública com a referência; identidade de runtime indisponível neste executor; sem retry/login recusado; sem alterar acessos. Sessão já autorizada precisa estar no executor correto para prova de leitura.
+- #711 `283178ab0`: 5/5 cenários isolados de listagem de preços (handler/métodos compilados; Grupo/Empresa da query não substituem contexto; limites 1–200, padrão 50; offset ≥0; hasMore; sem consulta após negativa). Sem RBAC real. Próximo HD: preparação de escopo no serviço com autorização simulada. Sem HML.
+
+Nuvem não tenta SSH (secrets `ERP_DEV_VPS_SSH_*` ausentes neste Environment).
+
 ## Nuvem — #714 gate: intenção distinta não herda sucesso (12/12/2026)
 
 Contraprova #601 [7661511230](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661511230): join da trava devolvia o resultado do Orçamento pendente ao Pedido no remount. `createCrmFormSubmissionGate` agora só compartilha a promessa se o payload for idêntico; intenção distinta rejeita sem segunda escrita nem `setResult` falso. Teste novo no form-submission. Sem HML.

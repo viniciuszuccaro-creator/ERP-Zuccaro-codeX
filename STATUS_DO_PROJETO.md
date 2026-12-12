@@ -1,3 +1,7 @@
+## HD Externo — SSH/15 min + preços #711 (19h54 BRT)
+
+[7661522082](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661522082): monitor único ACTIVE/15 min com execuções consecutivas; SSH sem perfil autorizável neste executor (sem retry); 5/5 listagem preços sintéticos #711. Próximo HD: escopo no serviço com auth simulada. Nuvem sem secrets SSH. Sem HML.
+
 ## Nuvem — #714 intenção distinta no gate (12/12/2026)
 
 Fix da contraprova [7661511230](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661511230): pending com payload diferente rejeita sem herdar sucesso. 20/20 testes CRM focados. Sem HML.
