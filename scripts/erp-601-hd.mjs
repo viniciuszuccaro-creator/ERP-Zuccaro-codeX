@@ -1,5 +1,6 @@
 // Node >= 22.13. Sem shell, sem acesso ao banco ou a segredos da VPS.
 import { execFile } from 'node:child_process';
+import { writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,11 +95,21 @@ if (process.argv[1] === '-' && import.meta.url.includes('[eval') && process.argv
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const mode = process.argv[2];
+  let startup = process.argv[3];
+  if (startup !== undefined && (mode !== '--watch' || !/^[a-f0-9]{32}$/.test(startup))) {
+    throw Error('Identificador de inicialização inválido');
+  }
   const result = await runMode(mode, async () => {
     try {
       if ((await gh('user')).id !== owner) throw Error('conta');
       if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
-      else console.log(await tick());
+      else {
+        console.log(await tick());
+        if (startup) {
+          await writeFile(join(tmpdir(), 'erp-601-' + startup + '.ready'), String(process.pid), { flag:'wx', mode:0o600 });
+          startup = undefined;
+        }
+      }
     } catch {
       console.error('Verifique localmente gh, conta, acesso à PR e conexão HML.');
       if (mode !== '--watch') process.exitCode = 1;

@@ -1,3 +1,7 @@
+## Ciclo de indicadores e legado — 12/12/2026
+
+Composição de revisão sobre #698 e #665. O Comercial usa o resumo oficial do período para quantidade, valor e ticket de pedidos. A lista operacional segue paginada. O HD confirmou o monitor Windows de #698 e a HML em `2f60ce119`. A revisão do instalador e os cartões novos aguardam validação no destino. Ver HANDOFF.
+
 ## Perfis e executor de consulta da #601 — 12/12/2026
 
 Doze perfis com três vagas. Seis testes sintéticos do HD e validação TOML passaram. Ver [protocolo](docs/EQUIPE_601.md). A execução local no Windows requer ativação e recibo. Sem operação em HML.

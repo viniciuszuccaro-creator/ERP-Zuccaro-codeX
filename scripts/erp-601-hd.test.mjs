@@ -104,7 +104,7 @@ test('queda abrupta libera a trava entre processos sem remoção manual', {timeo
       });
       process.send(result);`;
     const child = spawn(process.execPath,['--input-type=module','-e',code],{
-      env:{TMP:dir,TEMP:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit','ipc']
+      env:{TMP:dir,TEMP:dir,TMPDIR:dir,...(process.env.SystemRoot ? {SystemRoot:process.env.SystemRoot} : {})},stdio:['ignore','ignore','inherit','ipc']
     });
     const exit = once(child,'exit');
     const message = await Promise.race([once(child,'message').then(([m])=>m),exit.then(()=>null)]);
@@ -123,4 +123,14 @@ test('queda abrupta libera a trava entre processos sem remoção manual', {timeo
   const third = await start(false);
   assert.equal(third.message,'livre');
   await third.exit;
+});
+
+test('instalador só publica o atalho depois da primeira consulta no processo iniciado', () => {
+  const ps = readFileSync(new URL('./ativar-erp-601-hd.ps1',import.meta.url),'utf8');
+  const start = ps.indexOf('$proc = Start-Process');
+  const proof = ps.indexOf('Get-Content -LiteralPath $ready -Raw) -ne [string]$proc.Id');
+  const save = ps.indexOf('$shortcut.Save()');
+  assert.ok(start > 0 && start < proof && proof < save);
+  assert.equal(save,ps.lastIndexOf('$shortcut.Save()'));
+  assert.ok(ps.includes("if (!$proc.HasExited) { $proc.Kill(); $proc.WaitForExit() }"));
 });

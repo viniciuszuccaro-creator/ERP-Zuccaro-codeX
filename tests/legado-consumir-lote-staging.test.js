@@ -107,6 +107,32 @@ test('endereco canonico reutiliza mapa e preserva bruto/transformacao', async ()
   assert.deepEqual(before.maps[f.source.key].transformation, f.source.transformation);
 });
 
+for (const patch of [
+  { complemento: 'Bloco sintético 02' },
+  ...['FISCAL', 'COBRANCA', 'ENTREGA'].map(finalidade => ({
+    finalidades: [{ finalidade: 'CADASTRAL', principal: false }, { finalidade, principal: true }],
+  })),
+]) {
+  const campo = patch.finalidades?.[1].finalidade ?? 'complemento';
+  test(`CADASTRAL preserva edição posterior de ${campo} no reenvio, atualização e reversão`, async () => {
+    const f = addressFixture();
+    const { id } = await persistirEnderecoClienteGrupoLegado(f.source, f);
+    await f.transaction(f.source, ({ ctx, service }) =>
+      service.update(ctx, f.source.clienteId, id, patch));
+    const edited = f.state();
+    const known = edited.maps[f.source.key];
+    const revision = { ...f.source, fingerprint: 'b'.repeat(64),
+      payload: { ...f.source.payload, referencia: 'Referência sintética' } };
+    const update = { ...f, allowUpdate: true, expectedFingerprint: known.fingerprint,
+      expectedSnapshot: fingerprintEnderecoLegado(known.snapshot), patch: { referencia: revision.payload.referencia } };
+    for (const [source, options] of [[f.source, f], [revision, update], [f.source, { ...f, action: 'revert' }]]) {
+      await assert.rejects(persistirEnderecoClienteGrupoLegado(source, options),
+        { code: 'DESTINATION_CHANGED_OUTSIDE_BATCH' });
+      assert.deepEqual(f.state(), edited);
+    }
+  });
+}
+
 test('falha entre servico e mapa exige rollback pelo contrato transacional', async () => {
   const f = addressFixture(), before = f.state(); f.flags.failMap = true;
   await assert.rejects(persistirEnderecoClienteGrupoLegado(f.source, f), /SYNTHETIC_MAP_FAILURE/);

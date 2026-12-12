@@ -1,3 +1,10 @@
+## Quatro prioridades — 12/12/2026
+
+- HD Externo confirmou [uma instância do monitor anterior](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650877225) e [recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650868605). API/web `2f60ce119`. Nuvem testou o novo sinal por PID após consulta com GitHub e HML simulados no Linux. 11 testes do monitor. HD deve validar Windows em ambiente isolado, incluindo falha antes do atalho e novo login. Não iniciar segunda instância no operador.
+- Nuvem, base #698 `5bf8e1d06` com #665 `d8ede45aa`. Chromium sintético confirmou 321 pedidos, valor 642 e ticket 2, perfil restrito e troca de contexto. HD após publicação deve comparar Comercial com Dashboard e API em Grupo, CPA e 3Z no mesmo período, sem cancelados, inclusive mais de 100 pedidos e zero confirmado.
+- PostgreSQL 16 descartável passou 13 testes de composição e endereço. Chromium sintético passou baixa parcial e reabertura. HD deve provar login real em CPA e 3Z, conversão, entrega parcial, faturamento sintético, baixa parcial, quitação, nova sessão e reenvio sem duplicidade. Sem emissão ou cobrança real.
+- Legado #666 `795bc09ce`. Quatro regressões de complemento e finalidades preservam alterações posteriores ao reenviar, atualizar ou reverter. HD confirma origem CADASTRAL, chave e finalidade no SCI antes de prévia. Nenhuma carga ou autorização nova.
+
 ## Composição de revisão — #696 e #697 (12/12/2026)
 
 Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD. A composição com de9c56098 preservou o inicializador Windows e passou 10 testes do monitor e 6 do ticket no Linux. O HD deve evitar execução simultânea de versões diferentes.
