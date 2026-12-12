@@ -1,3 +1,7 @@
+## Perfis e executor de consulta da #601 — 12/12/2026
+
+Doze perfis com três vagas. Seis testes sintéticos do HD e validação TOML passaram. Ver [protocolo](docs/EQUIPE_601.md). A execução local no Windows requer ativação e recibo. Sem operação em HML.
+
 ## Equipe e entrada de pedidos — 12/12/2026
 
 #693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.

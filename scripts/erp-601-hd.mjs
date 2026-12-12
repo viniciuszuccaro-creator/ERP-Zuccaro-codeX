@@ -1,0 +1,88 @@
+// Node >= 22. Sem shell, sem acesso ao banco ou a segredos da VPS.
+import { execFile } from 'node:child_process';
+import { mkdir, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { pathToFileURL } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const exec = promisify(execFile);
+const repo = 'viniciuszuccaro-creator/ERP-Zuccaro-codeX';
+const route = 'repos/' + repo + '/issues/601/comments';
+const issue = 'https://api.github.com/repos/' + repo + '/issues/601';
+const origin = 'https://hml-erp.cpaferroeaco.com.br';
+const owner = 251593534;
+const day = 86400000;
+const signed = c => c.user?.id === owner && c.user.type === 'User' &&
+  c.issue_url === issue && c.created_at === c.updated_at && Number.isSafeInteger(c.id);
+
+export function pending(comments, now) {
+  const trusted = comments.filter(signed);
+  const requests = trusted.filter(c => {
+    const age = now - Date.parse(c.created_at);
+    return age >= 0 && age < day && c.body.split(/\r?\n/)[0] === '[ERP-601 HD SAUDE]';
+  }).sort((a,b) => b.id - a.id);
+  const req = requests[0];
+  if (!req || trusted.some(c => c.id > req.id && c.body.startsWith('[HD-601 ' + req.id + '] '))) return null;
+  return req.id;
+}
+
+export async function health(get = fetch) {
+  async function read(path) {
+    const r = await get(origin + path, { redirect: 'error', signal: AbortSignal.timeout(10000), cache: 'no-store' });
+    if (r.status !== 200 || !/^application\/json\b/i.test(r.headers.get('content-type') || '')) throw Error('HTTP');
+    return r.json();
+  }
+  const [h,r] = await Promise.all([read('/health'),read('/ready')]);
+  if (h.environment !== 'hml' || h.status !== 'ok' || r.database !== 'ok' || r.status !== 'ready' ||
+      typeof h.version !== 'string' || !/^[0-9a-f]{40}$/.test(h.version) || r.version !== h.version) throw Error('HML');
+  return h.version;
+}
+
+async function gh(...args) {
+  const r = await exec('gh', ['api','--hostname','github.com', ...args],
+    { timeout: 30000, maxBuffer: 8388608, windowsHide: true, env: {...process.env, GH_PROMPT_DISABLED:'1'} });
+  return JSON.parse(r.stdout);
+}
+async function latest() {
+  const since = new Date(Date.now() - day - 60000).toISOString();
+  const pages = await gh('--paginate','--slurp',route + '?per_page=100&since=' + encodeURIComponent(since));
+  return pending(pages.flat(),Date.now());
+}
+export async function tick(check = latest, probe = health, post = body => gh(route,'-f','body=' + body)) {
+  const id = await check();
+  if (!id) return 'sem tarefa';
+  let status;
+  try { status = 'API e banco prontos na HML em ' + await probe() + '. Sem teste de tela ou aceite.'; }
+  catch { status = 'Não foi possível confirmar saúde e versão da HML. HD deve verificar localmente.'; }
+  if (id !== await check()) return 'superado';
+  const receipt = await post('[HD-601 ' + id + '] ' + status);
+  return 'recibo ' + receipt.id;
+}
+export async function exclusive(work) {
+  const lock = join(tmpdir(), 'erp-zuccaro-601-hd.lock');
+  try {
+    await mkdir(lock, {mode:0o700});
+  } catch (err) {
+    if (err.code === 'EEXIST') return 'outra instância ativa';
+    throw err;
+  }
+  try { return await work(); }
+  finally { await rmdir(lock); }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const mode = process.argv[2];
+  if (!['--check','--once','--watch'].includes(mode)) throw Error('Escolha --check, --once ou --watch');
+  do {
+    try {
+      if ((await gh('user')).id !== owner) throw Error('conta');
+      if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
+      else console.log(await exclusive(() => tick()));
+    } catch {
+      console.error('Verifique localmente gh, conta, acesso à PR e conexão HML.');
+      if (mode !== '--watch') process.exitCode = 1;
+    }
+    if (mode === '--watch') await delay(180000);
+  } while (mode === '--watch');
+}

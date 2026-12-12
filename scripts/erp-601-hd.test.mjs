@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pending, health, tick, exclusive } from './erp-601-hd.mjs';
+test('exclusão local entre duas chamadas concorrentes e liberação após falha',async()=>{
+  await assert.rejects(exclusive(async()=>{
+    assert.equal(await exclusive(()=> 'duplicado'),'outra instância ativa');
+    throw Error('simulado');
+  }), /simulado/);
+  assert.equal(await exclusive(()=> 'ok'),'ok');
+});
+const when = '2026-12-12T10:00:00Z';
+const now = Date.parse(when);
+const command = {user:{id:251593534,type:'User'},id:5,created_at:when,updated_at:when,
+  issue_url:'https://api.github.com/repos/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/601',
+  body:'[ERP-601 HD SAUDE]\nTexto ignorado.'};
+const pick = change => pending([{...command,...change}],now);
+test('seleção restrita',()=>{
+  assert.equal(pick({}),5);
+  for (const change of [{user:{id:1,type:'User'}},{user:{id:251593534,type:'Bot'}},{issue_url:'outra'},
+    {updated_at:'depois'},{body:'[ERP-601 HD SAUDE] && outra coisa'},{body:'[ERP-601 HD DEPLOY]'},
+    {body:'texto\n[ERP-601 HD SAUDE]'}]) assert.equal(pick(change),null);
+  assert.equal(pending([command],now+86400000),null);
+  assert.equal(pending([command],now-1),null);
+});
+test('última solicitação prevalece e recibo encerra fila',()=>{
+  const set = [command,{...command,id:7}];
+  assert.equal(pending(set,now),7);
+  assert.equal(pending([...set,{...command,id:9,body:'[HD-601 7] OK'}],now),null);
+});
+const sha = 'a'.repeat(40);
+function simulate(h={},r={}) {
+  return async (url,opts) => {
+    assert.equal(opts.redirect,'error');
+    assert.ok(['https://hml-erp.cpaferroeaco.com.br/health','https://hml-erp.cpaferroeaco.com.br/ready'].includes(url));
+    return Response.json(url.endsWith('/health')?{environment:'hml',version:sha,status:'ok',...h}:
+      {version:sha,status:'ready',database:'ok',...r});
+  };
+}
+test('exige HML e par de versões compatível',async()=>{
+  assert.equal(await health(simulate()),sha);
+  for (const probe of [simulate({environment:'prod'}),simulate({},{version:'b'.repeat(40)}),
+    simulate({},{database:'erro'}),async()=>new Response('erro',{status:403})]) await assert.rejects(health(probe));
+});
+test('não envia nada sem pedido ou com recibo concorrente',async()=>{
+  const fail = ()=>assert.fail();
+  assert.equal(await tick(()=>null,fail,fail),'sem tarefa');
+  let id=5;
+  assert.equal(await tick(()=>id--,()=>sha,fail),'superado');
+});
+test('só envia resumo sem conteúdo de exceção',async()=>{
+  const posts=[];
+  for (const fn of [()=>sha,()=>{throw Error('segredo')}]) {
+    await tick(()=>5,fn,body=>{posts.push(body);return {id:10}});
+  }
+  assert.equal(posts.length,2);
+  assert.ok(posts[0].includes(sha));
+  assert.ok(posts.every(x=>x.startsWith('[HD-601 5] ') && !x.includes('segredo')));
+});
