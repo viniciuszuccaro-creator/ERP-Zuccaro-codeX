@@ -1,3 +1,7 @@
+## HD Externo — preço por cliente #711 7/7 (12/12/2026)
+
+[7661949922](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661949922): 7/7 `resolveClientPrice` simulado. Próximo: consumidor comercial + auth. Sem HML.
+
 ## Nuvem — #714 aguarda integração (12/12/2026)
 
 [7661933558](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661933558): CI verde em `9d029b65a`; 3.174/3.174 frontend. Sem HML.

@@ -1,3 +1,7 @@
+## HD Externo — preço por cliente #711 7/7 (12/12/2026, America/Sao_Paulo)
+
+Recibo [7661949922](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661949922) em `283178ab0`: 7/7 isolados em `resolveClientPrice` (formato, guards, repositórios simulados). Negar `tabela_preco`/`cliente_empresa` impede vínculo; ausente/inativo/bloqueado/desabilitado impede preço; caso apto preserva escopo/tabela/produto/unidade/data/retorno zero. `getEmpresaLinkById` com filtros ID/Grupo/Empresa/ativo (estático). Sem SQL/RBAC real. Próximo HD: consumidor comercial interno + pré-condições de autorização, separado da rota Cadastros. Sem HML. SSH/15min permanece no HD (sem monitor duplicado).
+
 ## Nuvem — #714 pronta para integração (12/12/2026, America/Sao_Paulo)
 
 Revisão [7661933558](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661933558): `9d029b65a` sobre `283178ab0` — TS2339 ok; 21/21 sintéticos; CI/push verdes; typecheck; frontend 3.174/3.174. Aguarda integração. Sem HML.
