@@ -1,5 +1,6 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import * as pedidoCache from '../src/components/comercial/pedidoCache.js';
+import { comercialPedidoKpi } from '../src/components/comercial/comercial-launchpad/comercialPedidoKpi.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -127,12 +128,24 @@ test('Central em Grupo envia empresa de destino comprovada, sem trocar para outr
   assert.equal(f.invalidated[0].queryKey[2],empresaId);
 });
 
+function resumoKey(session) {
+  const { groupId, empresaId } = session;
+  const range = { data_inicio: '2027-01-01', data_fim: '2027-01-31' };
+  const { options, status } = comercialPedidoKpi({
+    groupId, empresaId, scopeType: empresaId === null ? 'grupo' : 'empresa',
+    session, range, generation: 1, http: true,
+    hasPermission: (...args) => args.join('.') === 'Comercial.pedido.visualizar',
+  });
+  assert.equal(options.enabled, true, status);
+  assert.deepEqual(options.queryKey.slice(-2), [range.data_inicio, range.data_fim]);
+  return options.queryKey;
+}
+
 for (const groupView of [false,true]) {
   test('Conversão CRM atualiza resumo sem recarregar em ' + (groupView ? 'Grupo' : 'Empresa'), async () => {
     const client = new QueryClient();
     const f = await panelFixture({groupView,client});
-    const key = ['pedidos-http', groupId, groupView ? null : empresaId, actorId,
-      'resumo-comercial', groupView ? 'grupo' : 'empresa', 'synthetic'];
+    const key = resumoKey(f.active);
     const before = { quantidade:1, valor_total:100, ticket_medio:100 };
     const after = { quantidade:2, valor_total:300, ticket_medio:150 };
     client.setQueryData(key,before);
@@ -174,20 +187,18 @@ for (const groupView of [false,true]) {
     const stops=[];
     t.after(()=>{for(const stop of stops)stop();cache.clear();});
     const listKey=['pedidos-http',groupId,empresaId,actorId,'synthetic-session',1,20,{}];
-    function observe(group,company,actor,kind) {
-      const queryKey=kind==='lista'?listKey:['pedidos-http',group,company,actor,kind,company===null?'grupo':'empresa','synthetic'];
+    function observe(queryKey) {
       cache.setQueryData(queryKey,0);
       const observer=new QueryObserver(cache,{queryKey,queryFn:async()=>f.calls()});
       stops.push(observer.subscribe(()=>{}));
       return ()=>cache.getQueryData(queryKey);
     }
-    const current=groupView?null:empresaId;
     const values=[
-      observe(groupId,empresaId,actorId,'lista'),
-      observe(groupId,current,actorId,'resumo-comercial'),
-      observe(groupId,'outra-filial',actorId,'resumo-comercial'),
-      observe(groupId,current,'outro-ator','resumo-comercial'),
-      observe('outro-grupo',current,actorId,'resumo-comercial'),
+      observe(listKey),
+      observe(resumoKey(f.active)),
+      observe(resumoKey({...f.active,empresaId:'outra-filial',scopeType:'empresa'})),
+      observe(resumoKey({...f.active,actorId:'outro-ator'})),
+      observe(resumoKey({...f.active,groupId:'outro-grupo'})),
     ];
     const untouched=cache.getQueryCache().getAll().filter(({queryKey:key})=>
       key[1]!==groupId || key[2]==='outra-filial' || key[3]!==actorId);
