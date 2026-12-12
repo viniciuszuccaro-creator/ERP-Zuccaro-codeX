@@ -62,6 +62,49 @@ test('local snapshot/sync reject partial, cross-tenant, skipped and missing revi
   }
 });
 
+test('syncLocais accepts 50 operations and rejects 51 or zero before any request', async () => {
+  const calls = [];
+  const api = createHttpApiClient({
+    baseUrl: 'https://synthetic.invalid',
+    getScope: () => scope,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      const count = JSON.parse(options.body).operations.length;
+      return response({
+        version,
+        batchAtomic: true,
+        data: Array.from({ length: count }, (_, i) => ({
+          ...row,
+          id: `${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`,
+        })),
+      });
+    },
+  });
+  const op = (i) => ({
+    op: 'update',
+    id: `${String(i).padStart(8, '0')}-1111-4111-8111-111111111111`,
+    data: { nome: `Local ${i}` },
+  });
+  const ok = await api.clientes.syncLocais(clienteId, {
+    version,
+    operations: Array.from({ length: 50 }, (_, i) => op(i)),
+  });
+  assert.equal(ok.data.length, 50);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].url, /\/locais\/sync$/);
+
+  const beforeReject = calls.length;
+  await assert.rejects(
+    api.clientes.syncLocais(clienteId, { version, operations: Array.from({ length: 51 }, (_, i) => op(i)) }),
+    { message: 'CLIENTE_LOCAIS_INPUT_INVALID' },
+  );
+  await assert.rejects(
+    api.clientes.syncLocais(clienteId, { version, operations: [] }),
+    { message: 'CLIENTE_LOCAIS_INPUT_INVALID' },
+  );
+  assert.equal(calls.length, beforeReject, '51 e zero não disparam request');
+});
+
 test('old local snapshot and save response cannot be accepted after actor/session/group/company changes', async () => {
   for (const method of ['snapshotLocais', 'syncLocais']) for (const key of ['actorId', 'token', 'groupId', 'empresaId']) {
     let current = { ...scope }, reply;
