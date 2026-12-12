@@ -11,7 +11,7 @@
 
 ## Caixa PDV — controles sensíveis fail-closed (12/12/2026)
 
-- Nuvem: branch `cursor/caixa-pdv-fail-closed-3cfd` sobre Casa. NF-e/boleto/baixa só montam com grant; `permissionsLoading` + seções canônicas `contas_receber`/`contas_pagar`. Remainder stage50 preservado. Sem server/V24/deploy. [Handoff](docs/HANDOFF_ATUAL.md).
+- Nuvem: [PR #712](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/712) `cursor/caixa-pdv-fail-closed-3cfd`. NF-e/boleto/baixa só montam com grant; `permissionsLoading` + `contas_receber`/`contas_pagar`. Remainder stage50 OK. 72/72. Pedido SSH 15 min encaminhado na [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601). Sem server/V24/deploy. [Handoff](docs/HANDOFF_ATUAL.md).
 
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
