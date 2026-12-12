@@ -71,18 +71,33 @@ export async function exclusive(work) {
   try { return await work(); }
   finally { await rmdir(lock); }
 }
+export async function runMode(mode, runOne, wait = delay) {
+  if (!['--check','--once','--watch'].includes(mode)) throw Error('Escolha --check, --once ou --watch');
+  if (mode === '--check') return runOne();
+  return exclusive(async () => {
+    do {
+      await runOne();
+      if (mode === '--watch') await wait(180000);
+    } while (mode === '--watch');
+  });
+}
+if (process.argv[1] === '-' && import.meta.url.includes('[eval') && process.argv.slice(2).some(x=>x.startsWith('--'))) {
+  throw Error('Use o arquivo erp-601-hd.mjs salvo e conferido. Entrada padrão não suportada.');
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const mode = process.argv[2];
-  if (!['--check','--once','--watch'].includes(mode)) throw Error('Escolha --check, --once ou --watch');
-  do {
+  const result = await runMode(mode, async () => {
     try {
       if ((await gh('user')).id !== owner) throw Error('conta');
       if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
-      else console.log(await exclusive(() => tick()));
+      else console.log(await tick());
     } catch {
       console.error('Verifique localmente gh, conta, acesso à PR e conexão HML.');
       if (mode !== '--watch') process.exitCode = 1;
     }
-    if (mode === '--watch') await delay(180000);
-  } while (mode === '--watch');
+  });
+  if (result === 'outra instância ativa') {
+    console.error('Confira o monitor ativo ou a trava residual conforme docs/EQUIPE_601.md.');
+    process.exitCode = 2;
+  }
 }

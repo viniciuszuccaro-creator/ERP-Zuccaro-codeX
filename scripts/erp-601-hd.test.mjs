@@ -1,6 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pending, health, tick, exclusive } from './erp-601-hd.mjs';
+import { pending, health, tick, exclusive, runMode } from './erp-601-hd.mjs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+test('watch bloqueia um segundo processo durante a espera e libera ao sair',async()=>{
+  let count=0;
+  await assert.rejects(runMode('--watch',()=>{count++},async ms=>{
+    assert.equal(ms,180000);
+    const mod = JSON.stringify(new URL('./erp-601-hd.mjs',import.meta.url).href);
+    const child=spawnSync(process.execPath,['--input-type=module','-e',
+      "import {runMode} from "+mod+"; const r=await runMode('--watch',()=>process.exit(3)); process.exit(r==='outra instância ativa'?2:4)"],{timeout:4000});
+    assert.equal(child.status,2);
+    assert.equal(await runMode('--once',()=>assert.fail()),'outra instância ativa');
+    throw Error('fim do ensaio');
+  }),/fim do ensaio/);
+  assert.equal(count,1);
+  assert.equal(await exclusive(()=> 'livre'),'livre');
+});
+test('recusa check via stdin em vez de sinalizar sucesso',()=>{
+  const child=spawnSync(process.execPath,['--input-type=module','-','--check'],{
+    input:readFileSync(new URL('./erp-601-hd.mjs',import.meta.url)),timeout:4000});
+  assert.equal(child.status,1);
+  assert.match(String(child.stderr),/Entrada padrão/);
+});
 test('exclusão local entre duas chamadas concorrentes e liberação após falha',async()=>{
   await assert.rejects(exclusive(async()=>{
     assert.equal(await exclusive(()=> 'duplicado'),'outra instância ativa');
