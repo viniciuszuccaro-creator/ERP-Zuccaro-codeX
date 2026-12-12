@@ -1,3 +1,7 @@
+## HD Externo — diagnóstico SSH / 15 min (12/12/2026, 18h53 America/Sao_Paulo)
+
+Recibo [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min (ainda sem prova do 1º disparo pós-ajuste). SSH bloqueado por divergência da chave pública do perfil vs referência documentada — sem retry após recusa, sem alterar acessos. HD retoma prova remota quando houver perfil autorizado verificável. Pacote #711 conferido localmente. Sem HML/credenciais no GitHub.
+
 ## #601 — syncLocais 50 + revisão ConverterOportunidade (12/12/2026)
 
 Nuvem: teste sintético do limite de `syncLocais` (50 ok / 51 e zero rejeitam sem request) no tip Casa `283178ab0`, branch `cursor/sync-locais-limite-teste-3cfd`. Cursor: revisão só leitura de `ConverterOportunidade.jsx` — Escape/fora/X fecham durante pending; reabrir permite segundo envio. Detalhe no comentário da #601. Sem HML.

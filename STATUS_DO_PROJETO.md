@@ -1,3 +1,9 @@
+## HD Externo — SSH + retomada 15 min (12/12/2026, 18h53 BRT)
+
+- Recibo [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608) (refs 7660591324 / 7660583856): retomada nativa **ACTIVE/15 min** reativada e relida; **sem** prova do primeiro disparo pós-ajuste. **Um** monitor de saúde, mesmo usuário Windows do app — sem duplicar.
+- SSH **bloqueado**: chave pública do perfil selecionado diverge da referência documentada; sem correspondência nas públicas locais nem no agente. Sem nova tentativa após recusa; sem mudar acessos.
+- Próximo HD: prova remota só com perfil previamente autorizado **verificável**. Pacote #711 `283178ab0` (run 49029884740 SUCCESS) conferido (ZIP/TAR/manifesto 2240/2240). Marcadores/contratos e proteção externa/espaço/retorno pendentes. Sem HML.
+
 ## #601 Nuvem — limite syncLocais 50 (12/12/2026)
 
 - Pedido [NUVEM FILA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660631903) no SHA `283178ab0`: [PR #713](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/713) — 50 ops → 1 request; 51 ou zero → `CLIENTE_LOCAIS_INPUT_INVALID` sem request. 5/5. Sem HML/deploy.
