@@ -16,6 +16,20 @@ export const readBoundaryHunks = {
   ],
   'src/components/lib/UserContext.jsx': [[userAfter, userBefore, 2]],
   'src/components/comercial/CentralCliente360Panel.jsx': [
+    // #700: exigir o callback CRM completo e manter o hash histórico do restante.
+    [
+      `        invalidate:()=>Promise.all([
+          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]}),
+          queryClient.invalidateQueries({queryKey:['pedidos-http',groupId,empresaId,actorId]}),
+          // Em Grupo, a conversão tem empresa de destino, mas o resumo usa empresa nula.
+          ...(renderedScope.current?.empresaId===null
+            ? [queryClient.invalidateQueries({queryKey:['pedidos-http',groupId,null,actorId,'resumo-comercial']})]
+            : []),
+        ]),
+      });`,
+      "        invalidate:()=>queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]})});",
+      1,
+    ],
     // Entrada de pedido limitada à Central. Mantém o hash anterior do restante.
     ['  viaCentralVendas = false,\n', '', 1],
     ["    if(kind==='pedido'&&!canCreatePedido)return;\n", '', 1],
