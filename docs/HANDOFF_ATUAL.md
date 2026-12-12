@@ -1,3 +1,7 @@
+## Nuvem — #715 coerência lista/count (12/12/2026, America/Sao_Paulo)
+
+Pedido [#601 7662034700](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662034700) + Bugbot: conversão indisponível até lista e contagem estáveis/coerentes (bloqueia 200%); filtro count = `getFiltroContexto(..., true)` + `buildMultiempresaReadFilter`; invalida `oportunidades-count-crm` junto da lista; lista em erro ≠ amostra 0; count&lt;amostra incoerente; página curta com count erro mantém universo local. Testes 10/10. Sem HML.
+
 ## Nuvem — CRM KPIs amostra≠total (12/12/2026, America/Sao_Paulo)
 
 Fila [#601 7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150) na base `283178ab0`, branch `cursor/crm-kpis-amostra-total-3cfd`. `countEntities` de Oportunidade; `deriveCrmLaunchpadKpis` não trata page.length como universo; amostra 100/101 com Ganho fora → total canônico 101 e conversão indisponível (não 0%); count erro no teto → total/conversão indisponíveis. Sem HML.

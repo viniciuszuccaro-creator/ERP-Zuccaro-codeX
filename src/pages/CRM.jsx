@@ -19,6 +19,7 @@ import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
 import useCRMDerivedData from "@/components/crm/hooks/useCRMDerivedData";
 import { useUser } from "@/components/lib/UserContext";
+import { buildMultiempresaReadFilter } from "@/components/lib/contextoMultiempresaPolicy";
 
 const FunilVisual = React.lazy(() => import("../components/crm/FunilVisual"));
 const FunilComercialInteligente = React.lazy(() => import("@/components/crm/FunilComercialInteligente"));
@@ -31,16 +32,30 @@ const CampanhasLista = React.lazy(() => import("@/components/crm/CampanhasLista"
 
 export default function CRMPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext } = useContextoVisual();
+  const {
+    filtrarPorContexto,
+    getFiltroContexto,
+    empresaAtual,
+    estaNoGrupo,
+    updateInContext,
+    empresasDoGrupo,
+  } = useContextoVisual();
   const bloqueadoSemEmpresa = !estaNoGrupo && !empresaAtual;
   const { openWindow } = useWindow();
   const { user } = useUser();
   const queryClient = useQueryClient();
 
+  const invalidateOportunidadesCrm = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['oportunidades'] }),
+      queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm'] }),
+    ]);
+  };
+
   const moverEtapaOportunidade = async (oportunidadeId, novaEtapa) => {
     try {
       await updateInContext('Oportunidade', oportunidadeId, { etapa: novaEtapa, etapa_funil: novaEtapa });
-      await queryClient.invalidateQueries({ queryKey: ['oportunidades'] });
+      await invalidateOportunidadesCrm();
     } catch (error) {
       toast.error(error?.message || 'Falha ao mover oportunidade no funil.');
       throw error;
@@ -50,7 +65,12 @@ export default function CRMPage() {
   const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
 
-  const { data: oportunidades = [] } = useQuery({
+  const {
+    data: oportunidades,
+    isError: oportunidadesListError,
+    isSuccess: oportunidadesListSuccess,
+    isFetching: oportunidadesListFetching,
+  } = useQuery({
     queryKey: ['oportunidades', ...scopeKey],
     queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 100),
     staleTime: 30000,
@@ -66,9 +86,26 @@ export default function CRMPage() {
   } = useQuery({
     queryKey: ['oportunidades-count-crm', ...scopeKey],
     queryFn: async () => {
+      // Mesmo escopo multiempresa da listagem (filterInContext → getFiltroContexto(..., true) + buildMultiempresaReadFilter).
+      const scope = getFiltroContexto('empresa_id', true) || {};
+      const countGroupId = scope.group_id;
+      const countEmpresaId = scope.empresa_id;
+      if (!countGroupId && !countEmpresaId) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      const filter = buildMultiempresaReadFilter({
+        groupId: countGroupId,
+        empresaId: countEmpresaId,
+        ctxField: 'empresa_id',
+        shared: false,
+        rest: {},
+        empresaIdsDoGrupo: (!countEmpresaId && Array.isArray(empresasDoGrupo))
+          ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean)
+          : [],
+      });
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Oportunidade',
-        filter: getFiltroContexto('empresa_id'),
+        filter,
       });
       const n = response?.data?.count;
       if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
@@ -120,16 +157,25 @@ export default function CRMPage() {
   });
 
   // Dados já vêm filtrados do servidor
-  const oportunidadesFiltradas = oportunidades;
+  const oportunidadesFiltradas = Array.isArray(oportunidades) ? oportunidades : [];
   const interacoesFiltradas = interacoes;
   const campanhasFiltradas = campanhas;
 
-  const oportunidadesCountStatus = oportunidadesCountSuccess
-    ? 'ok'
-    : oportunidadesCountError
+  // Fetch em andamento tem prioridade: evita conversão com count/lista stale (ex.: 200%).
+  const oportunidadesListStatus = oportunidadesListFetching
+    ? 'loading'
+    : oportunidadesListError
       ? 'error'
-      : oportunidadesCountFetching
-        ? 'loading'
+      : oportunidadesListSuccess
+        ? 'ok'
+        : 'unknown';
+
+  const oportunidadesCountStatus = oportunidadesCountFetching
+    ? 'loading'
+    : oportunidadesCountSuccess
+      ? 'ok'
+      : oportunidadesCountError
+        ? 'error'
         : 'unknown';
 
   const {
@@ -142,8 +188,11 @@ export default function CRMPage() {
     kpisParciais,
   } = useCRMDerivedData({
     oportunidades: oportunidadesFiltradas,
-    totalCount: oportunidadesCountSuccess ? totalOportunidadesCount : null,
+    totalCount: oportunidadesCountSuccess && !oportunidadesCountFetching
+      ? totalOportunidadesCount
+      : null,
     countStatus: oportunidadesCountStatus,
+    listStatus: oportunidadesListStatus,
   });
 
   if (loadingPermissions) {

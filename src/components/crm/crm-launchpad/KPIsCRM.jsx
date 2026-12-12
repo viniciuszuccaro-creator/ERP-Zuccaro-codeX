@@ -37,7 +37,9 @@ export default function KPIsCRM({
           <TrendingUp className="w-4 h-4 text-blue-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
-          <div className="text-2xl font-bold text-blue-600">{oportunidadesAbertas}</div>
+          <div className="text-2xl font-bold text-blue-600">
+            {oportunidadesAbertas == null ? '—' : oportunidadesAbertas}
+          </div>
           <p className="text-xs text-slate-500">
             de {formatTotal(totalOportunidades)}
             {partialHint ? ' · amostra' : ''}

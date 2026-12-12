@@ -1,3 +1,7 @@
+## Nuvem — #715 coerência KPIs (12/12/2026)
+
+[7662034700](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662034700): sem conversão fora de ordem; filtro multiempresa alinhado; 10/10 testes. Sem HML.
+
 ## Nuvem — CRM KPIs amostra≠total (12/12/2026)
 
 [7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150): count canônico + fail-closed em amostra truncada. Sem HML.

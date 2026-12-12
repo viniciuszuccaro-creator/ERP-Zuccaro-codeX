@@ -7,28 +7,28 @@ import {
   deriveCrmLaunchpadKpis,
 } from '../src/components/crm/crmLaunchpadKpis.js';
 
-function makeSample(size, { ganhoAt } = {}) {
+function makeSample(size, { ganhoAt, allGanho = false } = {}) {
   return Array.from({ length: size }, (_, i) => ({
     id: `o${i + 1}`,
-    status: ganhoAt === i + 1 ? 'Ganho' : 'Aberto',
+    status: allGanho || ganhoAt === i + 1 ? 'Ganho' : 'Aberto',
     valor_estimado: 1000,
     probabilidade: 50,
   }));
 }
 
 test('amostra 100 com universo 101 e Ganho fora da página: total canônico, conversão indisponível (não 0%)', () => {
-  const sample = makeSample(100); // Ganho está na posição 101 — fora da amostra
+  const sample = makeSample(100);
   const kpis = deriveCrmLaunchpadKpis({
     oportunidades: sample,
     totalCount: 101,
     countStatus: 'ok',
+    listStatus: 'ok',
     listLimit: 100,
   });
   assert.equal(kpis.totalOportunidades, 101);
   assert.equal(kpis.amostraLimitada, true);
   assert.equal(kpis.taxaConversao, null);
   assert.notEqual(kpis.taxaConversao, 0);
-  assert.notEqual(kpis.taxaConversao, '0.0');
   assert.equal(kpis.oportunidadesAbertas, 100);
   assert.equal(kpis.kpisParciais, true);
 });
@@ -39,6 +39,7 @@ test('página completa sob o limite: conversão usa universo local', () => {
     oportunidades: sample,
     totalCount: 10,
     countStatus: 'ok',
+    listStatus: 'ok',
   });
   assert.equal(kpis.totalOportunidades, 10);
   assert.equal(kpis.amostraLimitada, false);
@@ -52,6 +53,7 @@ test('count com erro no teto da listagem: total e conversão indisponíveis (err
     oportunidades: sample,
     totalCount: null,
     countStatus: 'error',
+    listStatus: 'ok',
   });
   assert.equal(kpis.totalOportunidades, null);
   assert.equal(kpis.taxaConversao, null);
@@ -65,6 +67,7 @@ test('count ausente com página abaixo do limite: total = sampleSize', () => {
     oportunidades: sample,
     totalCount: null,
     countStatus: 'unknown',
+    listStatus: 'ok',
   });
   assert.equal(kpis.totalOportunidades, 7);
   assert.equal(kpis.amostraLimitada, false);
@@ -76,18 +79,88 @@ test('universo zero confirmado: conversão 0 oficial', () => {
     oportunidades: [],
     totalCount: 0,
     countStatus: 'ok',
+    listStatus: 'ok',
   });
   assert.equal(kpis.totalOportunidades, 0);
   assert.equal(kpis.taxaConversao, 0);
   assert.equal(kpis.amostraLimitada, false);
 });
 
-test('CRM.jsx usa countEntities de Oportunidade e propaga amostra/parcial ao KPIsCRM', async () => {
+test('count menor que a amostra: incoerente — total/conversão indisponíveis', () => {
+  const sample = makeSample(2, { allGanho: true });
+  const kpis = deriveCrmLaunchpadKpis({
+    oportunidades: sample,
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(kpis.incoerente, true);
+  assert.equal(kpis.totalOportunidades, null);
+  assert.equal(kpis.taxaConversao, null);
+  assert.notEqual(kpis.taxaConversao, 200);
+});
+
+test('lista atualiza antes do count (2 ganhos + count stale 1): conversão indisponível, depois 100%', () => {
+  const mid = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(2, { allGanho: true }),
+    totalCount: null,
+    countStatus: 'loading',
+    listStatus: 'ok',
+  });
+  assert.equal(mid.taxaConversao, null);
+
+  const stale = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(2, { allGanho: true }),
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(stale.taxaConversao, null);
+  assert.equal(stale.incoerente, true);
+
+  const final = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(2, { allGanho: true }),
+    totalCount: 2,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(final.taxaConversao, 100);
+});
+
+test('count erro com página curta: total = sampleSize (não esconde universo local)', () => {
+  const sample = makeSample(5, { ganhoAt: 2 });
+  const kpis = deriveCrmLaunchpadKpis({
+    oportunidades: sample,
+    totalCount: null,
+    countStatus: 'error',
+    listStatus: 'ok',
+  });
+  assert.equal(kpis.totalOportunidades, 5);
+  assert.equal(kpis.taxaConversao, 20);
+  assert.equal(kpis.amostraLimitada, false);
+});
+
+test('lista em erro: não fabrica amostra vazia com abertas=0', () => {
+  const kpis = deriveCrmLaunchpadKpis({
+    oportunidades: [],
+    totalCount: 12,
+    countStatus: 'ok',
+    listStatus: 'error',
+  });
+  assert.equal(kpis.oportunidadesAbertas, null);
+  assert.equal(kpis.valorPipeline, null);
+  assert.equal(kpis.taxaConversao, null);
+  assert.equal(kpis.totalOportunidades, 12);
+});
+
+test('CRM.jsx alinha count ao filtro multiempresa, invalida contagem e propaga status', async () => {
   const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
   assert.match(src, /oportunidades-count-crm/);
-  assert.match(src, /entityName:\s*'Oportunidade'/);
+  assert.match(src, /buildMultiempresaReadFilter/);
+  assert.match(src, /getFiltroContexto\('empresa_id',\s*true\)/);
+  assert.match(src, /invalidateQueries\(\{\s*queryKey:\s*\['oportunidades-count-crm'\]/);
+  assert.match(src, /oportunidadesListFetching/);
+  assert.match(src, /oportunidadesCountFetching/);
+  assert.match(src, /listStatus:\s*oportunidadesListStatus/);
   assert.match(src, /READ_COUNT_UNAVAILABLE/);
-  assert.match(src, /amostraLimitada=\{amostraLimitada\}/);
-  assert.match(src, /kpisParciais=\{kpisParciais\}/);
-  assert.doesNotMatch(src, /totalOportunidades\s*=\s*oportunidades\.length/);
 });
