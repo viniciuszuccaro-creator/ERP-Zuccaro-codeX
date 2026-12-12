@@ -1,3 +1,9 @@
+## Comercial 360 — pacote conferido em 12/12/2026
+
+CI aprovado no SHA `510f2b9e7`. A Nuvem verificou API/web, manifesto com 2.240 arquivos, hashes e marcadores de Fornecedores e Preços vigentes do artefato 16568310369. HML ainda em `2f60ce119`. Próximo do HD após a operação da #689: conferir o pacote no destino, proteção, folga e retorno, publicar e validar o fluxo oficial em CPA e 3Z. [Repasse e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
+
+R2 — `6241d9ce` identifica o pacote de revisão. O HD recebeu as referências dos recibos para localizar os dez arquivos na área privada. Prévia em leitura pendente da confirmação do comando privado e da compatibilidade da proteção pós-DDL com o corte atual.
+
 ## HML — #688 publicada em `2f60ce119` (11/12/2026)
 
 API e web conferidas no SHA da #688. HD confirmou contagem sem linhas e paginação em CPA e 3Z. Grupo CPA confirmou paginação e contagem sem linhas, com associação de filtros pendente. Novo Pedido em CPA não abriu no ensaio, bloqueando a busca no seletor do Comercial. Correção do botão Abrir em Pessoas na #689 com oito testes locais aprovados. [HANDOFF](docs/HANDOFF_ATUAL.md)

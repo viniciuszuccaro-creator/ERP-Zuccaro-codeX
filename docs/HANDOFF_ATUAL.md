@@ -1,3 +1,9 @@
+## Comercial 360 — pacote conferido em 12/12/2026
+
+CI aprovado no SHA `510f2b9e7`. A Nuvem verificou API/web, manifesto com 2.240 arquivos, hashes e marcadores de Fornecedores e Preços vigentes do artefato 16568310369. HML ainda em `2f60ce119`. Próximo do HD após a operação da #689: conferir o pacote no destino, proteção, folga e retorno, publicar e validar o fluxo oficial em CPA e 3Z. [Repasse e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
+
+R2 — `6241d9ce` identifica o pacote de revisão. O HD recebeu as referências dos recibos para localizar os dez arquivos na área privada. Prévia em leitura pendente da confirmação do comando privado e da compatibilidade da proteção pós-DDL com o corte atual.
+
 ## Comercial 360 — regressão local da composição (11/12/2026)
 
 A Nuvem conferiu que o código e os testes locais coincidem com `510f2b9e7`. Passaram 15 testes HTTP e de contrato de Pedido/Expedição e três testes da composição persistida, sem skips, incluindo entrega parcial, repetição, devolução e isolamento de ator e Empresa. O aceite de navegador e quitação com novo login em CPA e 3Z permanece com o HD após publicação. [CI do pacote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48871061419)
