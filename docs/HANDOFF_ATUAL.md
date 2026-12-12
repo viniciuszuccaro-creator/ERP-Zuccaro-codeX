@@ -1,3 +1,30 @@
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+Nuvem — base bc0343f79. Incorporada a cobertura de isolamento da #700 com a regra de atualização da #699. Em Grupo, atualizar o resumo de imediato e consultar a lista da filial ao voltar. Não sobrepor #700. Conferir CI e marcadores de Fornecedores e Preços no SHA de integração. HD Externo — confirmar proteção externa antes da troca, depois validar o resumo e a reentrada em CPA e 3Z. Sem carga ou aceite novo.
+
+## Cache do Comercial e prévia de Preços — 12/12/2026
+
+Contraprova de resposta CRM após troca de empresa. A revisão de 3095389ff reproduziu zero invalidações. A correção valida a resposta contra o destino original, invalida o cache de origem e só então verifica se a tela pode confirmar o resultado. Teste CPA → 3Z passou sem consulta ou mensagem de sucesso na nova Empresa. Suíte local com 3.161 testes aprovados.
+
+A conversão CRM confirmada atualiza a Central do Cliente e o resumo de pedidos sem recarregar. As provas com QueryObserver de Grupo e Empresa falharam antes do ajuste e passaram depois. HD deve manter o Comercial aberto ao converter e conferir quantidade, valor e ticket no mesmo período.
+
+Nuvem, revisão da #699 sobre `e2794aa8b`. Reproduzido com QueryClient que invalidar só a Empresa deixava o resumo do Grupo intacto. Criação, edição, transição, cancelamento e conversão agora invalidam os pedidos da Empresa de origem e o consolidado do mesmo ator e Grupo. Após CPA → 3Z, uma conversão tardia da CPA marca apenas as chaves de origem e do Grupo, sem recarregar a 3Z ou exibir confirmação tardia. Regressão do componente falhou antes e passou depois. HD Externo, após publicação autorizada, conferir alteração em CPA, retorno ao Grupo, comparação com o resumo oficial e isolamento da 3Z. A HML observada segue em `2f60ce119`.
+
+Ensaio separado em checkout descartável de `e2794aa8b` com #684 `ac5ffaeac` sem commit. Passaram 12 testes de Preços históricos e snapshots. A #684 permanece fora do pacote. HD mantém o manifesto privado e os oito vínculos. A habilitação de leitura e a carga são decisões separadas.
+
+## Quatro prioridades — 12/12/2026
+
+- HD Externo confirmou [uma instância do monitor anterior](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650877225) e [recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650868605). API/web `2f60ce119`. Nuvem testou o novo sinal por PID após consulta com GitHub e HML simulados no Linux. 11 testes do monitor. HD deve validar Windows em ambiente isolado, incluindo falha antes do atalho e novo login. Não iniciar segunda instância no operador.
+- Nuvem, base #698 `5bf8e1d06` com #665 `d8ede45aa`. Chromium sintético confirmou 321 pedidos, valor 642 e ticket 2, perfil restrito e troca de contexto. HD após publicação deve comparar Comercial com Dashboard e API em Grupo, CPA e 3Z no mesmo período, sem cancelados, inclusive mais de 100 pedidos e zero confirmado.
+- PostgreSQL 16 descartável passou 13 testes de composição e endereço. Chromium sintético passou baixa parcial e reabertura. HD deve provar login real em CPA e 3Z, conversão, entrega parcial, faturamento sintético, baixa parcial, quitação, nova sessão e reenvio sem duplicidade. Sem emissão ou cobrança real.
+- Legado #666 `795bc09ce`. Quatro regressões de complemento e finalidades preservam alterações posteriores ao reenviar, atualizar ou reverter. HD confirma origem CADASTRAL, chave e finalidade no SCI antes de prévia. Nenhuma carga ou autorização nova.
+
+## Composição de revisão — #696 e #697 (12/12/2026)
+
+Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD. A composição com de9c56098 preservou o inicializador Windows e passou 10 testes do monitor e 6 do ticket no Linux. O HD deve evitar execução simultânea de versões diferentes.
+
+Comercial `e8f2ea837` passou 6/6 casos no cálculo local. Nuvem deve comparar o cartão com o resumo oficial por período, empresa e perfil. O vetor da tela é limitado e o teste aritmético não prova o total do período. Sem publicação ou aceite nesta etapa. Preservar os dois registros de STATUS e conferir CI da composição. Coordenação na #601, comentário 7650433096.
+
 ## Nuvem — equipe, legado e Comercial 360 (12/12/2026)
 
 Base `dde6fc8cf`. Na sessão hospedada os subagentes leram o perfil atribuído. Sem prova de descoberta automática no CLI ou execução do Cursor. Dados (64 testes) e Backend (53) auditaram a base. Arquitetura e Desempenho usaram os perfis de `68d10cc08`. O revisor conferiu #693 e a primeira revisão da #694 `683e2a3b3` e repetiu 96 testes. A suíte completa apontou uma divergência de contrato de fonte. A revisão `68b61ba07` conserva o hash original e verifica os três trechos exatos. Passaram 120 testes focados. A regressão de entrada é estrutural. O coordenador verificou 57 testes comerciais e 22 financeiros. A reversão de vínculo bancário não prova estorno de pagamento.
@@ -252,6 +279,10 @@ A Nuvem confirmou no acesso público que o marcador anuncia API/web `1d7c580e`, 
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
 
 O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrência 200/409, perfil restrito e releitura em nova sessão. A #657 de detalhe em leitura foi integrada em `f0de3854`. Próximo Codex: conferir CI da composição #659 sobre essa base. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7526123800). Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+
+## Comercial 360 — quitação após novo login em clone (08/12/2026)
+
+Codex reforçou o ensaio de composição na base `042284b2`. O PostgreSQL 16 isolado passou 4/4 testes. O percurso inclui conversão, entregas, baixa parcial e quitação. O provedor sintético em loopback emite novo token pelo endpoint oficial de sessão. O token anterior é recusado, a nova sessão relê saldo zero e o reenvio confirma a baixa existente sem novo movimento. Falta o percurso de navegador com perfil efetivo em CPA e 3Z. Codex mantém a validação da composição; o HD Externo atende a HML.
 
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 

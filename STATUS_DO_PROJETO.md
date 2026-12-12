@@ -1,3 +1,23 @@
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
+
+## Invalidação do resumo comercial — 12/12/2026
+
+Candidata #699 em revisão. Cobertura local de troca CPA → 3Z durante conversão e atualização do consolidado por ator. Aguardam aceite com login e conferência no destino do pacote cumulativo `7eacc4227`. A #684 foi ensaiada à parte, sem ativação nem carga.
+
+## Ciclo de indicadores e legado — 12/12/2026
+
+Composição de revisão sobre #698 e #665. O Comercial usa o resumo oficial do período para quantidade, valor e ticket de pedidos. A lista operacional segue paginada. O HD confirmou o monitor Windows de #698 e a HML em `2f60ce119`. A revisão do instalador e os cartões novos aguardam validação no destino. Ver HANDOFF.
+
+## Perfis e executor de consulta da #601 — 12/12/2026
+
+Doze perfis com três vagas. Seis testes sintéticos do HD e validação TOML passaram. Ver [protocolo](docs/EQUIPE_601.md). A execução local no Windows requer ativação e recibo. Sem operação em HML.
+
+## Ticket médio comercial — 12/12/2026
+
+O divisor exclui cancelados tal como a soma. Três falhas reproduzidas na base e seis testes focados passaram após a correção. Pendente validar indicador do período completo e aceite com os mesmos filtros em HML.
+
 ## Equipe e entrada de pedidos — 12/12/2026
 
 #693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.

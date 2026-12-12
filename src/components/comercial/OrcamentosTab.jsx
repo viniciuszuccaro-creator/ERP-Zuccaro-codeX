@@ -1,3 +1,4 @@
+import { invalidatePedidoAfterWrite } from './pedidoCache.js';
 import OrcamentoProposalAside, { PROPOSTA_CAPACIDADES } from './OrcamentoProposalAside';
 import { createComercialProposalFixture } from './comercialProposalFixture';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -644,9 +645,9 @@ const convertToPedido = async () => {
           : {}),
       };
       await pedidosApi.convertOrcamento(pendingConversion.id, convertPayload);
+      await invalidatePedidoAfterWrite(queryClient, { groupId, empresaId, actorId }, activeScope());
       if (!actionCurrent(ticket)) return;
       toast.success('Orçamento convertido em pedido.'); setPendingConversion(null); setDetailOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['pedidos-http', groupId, empresaId] });
     } catch (error) { if (actionCurrent(ticket)) toast.error(errorMessage(error)); }
     finally { endAction(ticket); }
   };
