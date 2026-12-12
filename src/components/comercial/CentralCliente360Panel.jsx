@@ -291,7 +291,7 @@ export default function CentralCliente360Panel({
       await openCrmQuoteOrderWindow(row,{api:httpApi,assertCurrent,scope:{groupId,empresaId},viewKey:openedKey,
         blocks:(query.data?.data||query.data)?.blocks||{},openWindow,closeWindow,component:ConverterOportunidade,
         invalidate:()=>Promise.all([
-          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]}),
+          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey],refetchType:isCrmConversionScopeCurrent(openedScope,renderedScope.current,readErpHttpSession())?'active':'none'}),
           invalidatePedidoAfterWrite(queryClient,openedScope,readErpHttpSession()),
         ])});
     }catch(error){if(viewRef.current===openedKey)setConversionError(error?.message||'Falha ao abrir conversão.');}

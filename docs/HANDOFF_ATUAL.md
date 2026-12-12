@@ -1,5 +1,7 @@
 ## Cache do Comercial e prévia de Preços — 12/12/2026
 
+Contraprova de resposta CRM após troca de empresa. A revisão de 3095389ff reproduziu zero invalidações. A correção valida a resposta contra o destino original, invalida o cache de origem e só então verifica se a tela pode confirmar o resultado. Teste CPA → 3Z passou sem consulta ou mensagem de sucesso na nova Empresa. Suíte local com 3.161 testes aprovados.
+
 A conversão CRM confirmada atualiza a Central do Cliente e o resumo de pedidos sem recarregar. As provas com QueryObserver de Grupo e Empresa falharam antes do ajuste e passaram depois. HD deve manter o Comercial aberto ao converter e conferir quantidade, valor e ticket no mesmo período.
 
 Nuvem, revisão da #699 sobre `e2794aa8b`. Reproduzido com QueryClient que invalidar só a Empresa deixava o resumo do Grupo intacto. Criação, edição, transição, cancelamento e conversão agora invalidam os pedidos da Empresa de origem e o consolidado do mesmo ator e Grupo. Após CPA → 3Z, uma conversão tardia da CPA marca apenas as chaves de origem e do Grupo, sem recarregar a 3Z ou exibir confirmação tardia. Regressão do componente falhou antes e passou depois. HD Externo, após publicação autorizada, conferir alteração em CPA, retorno ao Grupo, comparação com o resumo oficial e isolamento da 3Z. A HML observada segue em `2f60ce119`.

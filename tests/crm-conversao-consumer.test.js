@@ -150,3 +150,20 @@ for (const groupView of [false,true]) {
     } finally { stop(); client.clear(); }
   });
 }
+
+test('CRM: conversão confirmada após CPA → 3Z invalida a origem sem confirmar na nova tela', async () => {
+  const f=await panelFixture();
+  await f.button.onClick();
+  const command=submission.buildCrmQuoteOrderCommand(row,{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'});
+  const pending=f.windows[0].onConverter(command);
+  assert.equal(f.calls(),1);
+  f.active.empresaId='3z';
+  await assert.rejects(pending,/Contexto alterado/);
+  assert.equal(f.invalidated.length,3);
+  assert.deepEqual(f.invalidated.map(item => Array.from(item.queryKey).slice(0,4)),[
+    ['cliente-central-360',groupId,empresaId,actorId],
+    ['pedidos-http',groupId,empresaId,actorId],
+    ['pedidos-http',groupId,null,actorId],
+  ]);
+  assert.ok(f.invalidated.every(item=>item.refetchType==='none'));
+});
