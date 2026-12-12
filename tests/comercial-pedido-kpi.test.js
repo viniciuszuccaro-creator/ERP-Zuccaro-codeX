@@ -74,3 +74,41 @@ test('Comercial não alimenta cartões com a página e protege as duas mudanças
     assert.throws(() => cadastroKpiRemainder(file, source.replace(fragment, fragment + ' ')));
   }
 });
+
+test('gravação invalida a Empresa e seu consolidado, sem atingir outro ator, Grupo ou Empresa', async t => {
+  const { QueryClient, QueryObserver } = await import('@tanstack/react-query');
+  const { invalidatePedidoAfterWrite } = await import('../src/components/comercial/pedidoCache.js');
+  const client = new QueryClient();
+  t.after(() => client.clear());
+  const key = patch => comercialPedidoKpi({ ...params, ...patch }).options.queryKey;
+  const company = key({});
+  const group = key({ empresaId: null, scopeType: 'grupo' });
+  const page = ['pedidos-http', groupId, empresaId, actorId, 'page'];
+  const untouched = [
+    key({ empresaId: 'outra' }), key({ groupId: 'outro' }),
+    key({ session: { ...params.session, actorId: 'outro' } }),
+    ['pedidos-http',groupId,null,actorId,'outra-consulta'],
+  ];
+  for (const k of [company,group,page,...untouched]) client.setQueryData(k,1);
+  const origin = { ...scope, actorId };
+  await invalidatePedidoAfterWrite(client, origin, { ...origin, empresaId: 'outra' });
+  for (const k of [company,group,page]) assert.equal(client.getQueryState(k).isInvalidated,true);
+  for (const k of untouched) assert.equal(client.getQueryState(k).isInvalidated,false);
+
+  for (const k of [company,group]) client.setQueryData(k,1);
+  const observe = queryKey => new QueryObserver(client,{
+    queryKey, staleTime: Infinity, queryFn: async () => 2,
+  }).subscribe(() => {});
+  const stopCompany = observe(company);
+  const stopGroup = observe(group);
+  try {
+    await invalidatePedidoAfterWrite(client,origin,{ ...origin, empresaId:null,scopeType:'grupo' });
+    assert.equal(client.getQueryData(group),2);
+    assert.equal(client.getQueryData(company),1);
+    await invalidatePedidoAfterWrite(client,origin,origin);
+    assert.equal(client.getQueryData(company),2);
+  } finally {
+    stopCompany();
+    stopGroup();
+  }
+});

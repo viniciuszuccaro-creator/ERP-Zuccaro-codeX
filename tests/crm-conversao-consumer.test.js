@@ -1,3 +1,5 @@
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import * as pedidoCache from '../src/components/comercial/pedidoCache.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -73,7 +75,7 @@ test('modal real aguarda um comando canônico e bloqueia repetição em contexto
   assert.doesNotMatch(renderToString(React.createElement(Modal,props)),/Synthetic opportunity/);
 });
 
-async function panelFixture({deny=false,late=false,mismatch=false,groupView=false}={}) {
+async function panelFixture({client=null,deny=false,late=false,mismatch=false,groupView=false}={}) {
   const buttons=[],windows=[],invalidated=[];let calls=0,release;
   const active={groupId,empresaId,actorId,token:'synthetic-token'};if(mismatch)active.empresaId='different';
   if(groupView){active.empresaId=null;active.scopeType='grupo';active.profileEmpresaId=null;}
@@ -83,11 +85,12 @@ async function panelFixture({deny=false,late=false,mismatch=false,groupView=fals
   const ui=new Proxy({}, {get:(_target,key)=>props=>{if(key==='Button')buttons.push(props);return React.createElement('div',null,props.children);}});
   const api={clientes:{},entityGuard:async()=>{if(late)await deferred;return {data:{allowed:!deny}};},oportunidades:{convertOrcamentoToPedido:async(id,command)=>{calls++;assert.equal(id,row.id);assert.equal(command.orcamento_id,row.orcamento_id);return result();}}};
   const Panel=await compiled('comercial/CentralCliente360Panel.jsx',path=>{
-    if(path==='@tanstack/react-query')return {useQuery:()=>({data:{data},isLoading:false,isFetching:false}),useQueryClient:()=>({invalidateQueries:async value=>{invalidated.push(value);}})};
+    if(path==='@tanstack/react-query')return {useQuery:()=>({data:{data},isLoading:false,isFetching:false}),useQueryClient:()=>({invalidateQueries:async value=>{invalidated.push(value);await client?.invalidateQueries(value);}})};
     if(path.includes('httpApiClient'))return {...http,createHttpApiClient:()=>api};
     if(path.includes('erpHttpSession'))return {readErpHttpSession:()=>active};
     if(path.includes('base44Client'))return {isHttpCliente360Enabled:true};
     if(path.includes('crmFormSubmission'))return submission;
+    if(path.includes('pedidoCache'))return pedidoCache;
     if(path.includes('centralCliente360Pagination'))return pagination;
     if(path.includes('centralCliente360CrmLegado'))return legacy;
     if(path.includes('centralCliente360Money'))return centralMoney;
@@ -106,7 +109,7 @@ test('Central real abre modal canônico e envia uma escrita, sem dados de bloco 
   const f=await panelFixture();assert.ok(f.button);await f.button.onClick();assert.equal(f.windows.length,1);
   assert.equal(f.windows[0].canonical,true);assert.equal(Array.isArray(f.windows[0].locais),true);assert.equal(f.windows[0].locais.length,0);
   const command=submission.buildCrmQuoteOrderCommand(row,{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'});
-  await f.windows[0].onConverter(command);assert.equal(f.calls(),1);assert.equal(f.invalidated.length,1);
+  await f.windows[0].onConverter(command);assert.equal(f.calls(),1);assert.equal(f.invalidated.length,3);
   f.active.actorId='different';await assert.rejects(f.windows[0].onConverter(command),/Contexto alterado/);assert.equal(f.calls(),1);
 });
 
@@ -123,3 +126,27 @@ test('Central em Grupo envia empresa de destino comprovada, sem trocar para outr
   await f.windows[0].onConverter(command);assert.equal(f.calls(),1);
   assert.equal(f.invalidated[0].queryKey[2],empresaId);
 });
+
+for (const groupView of [false,true]) {
+  test('Conversão CRM atualiza resumo sem recarregar em ' + (groupView ? 'Grupo' : 'Empresa'), async () => {
+    const client = new QueryClient();
+    const f = await panelFixture({groupView,client});
+    const key = ['pedidos-http', groupId, groupView ? null : empresaId, actorId,
+      'resumo-comercial', groupView ? 'grupo' : 'empresa', 'synthetic'];
+    const before = { quantidade:1, valor_total:100, ticket_medio:100 };
+    const after = { quantidade:2, valor_total:300, ticket_medio:150 };
+    client.setQueryData(key,before);
+    const observer = new QueryObserver(client,{
+      queryKey:key, staleTime:Infinity, queryFn:async()=>after,
+    });
+    const stop = observer.subscribe(()=>{});
+    try {
+      await f.button.onClick();
+      assert.deepEqual(observer.getCurrentResult().data,before);
+      const command=submission.buildCrmQuoteOrderCommand(row,{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'});
+      await f.windows[0].onConverter(command);
+      assert.deepEqual(observer.getCurrentResult().data,after);
+      assert.equal(f.calls(),1);
+    } finally { stop(); client.clear(); }
+  });
+}

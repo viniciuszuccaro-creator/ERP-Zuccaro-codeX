@@ -1,3 +1,7 @@
+## Invalidação do resumo comercial — 12/12/2026
+
+Candidata #699 em revisão. Cobertura local de troca CPA → 3Z durante conversão e atualização do consolidado por ator. Aguardam aceite com login e conferência no destino do pacote cumulativo `7eacc4227`. A #684 foi ensaiada à parte, sem ativação nem carga.
+
 ## Ciclo de indicadores e legado — 12/12/2026
 
 Composição de revisão sobre #698 e #665. O Comercial usa o resumo oficial do período para quantidade, valor e ticket de pedidos. A lista operacional segue paginada. O HD confirmou o monitor Windows de #698 e a HML em `2f60ce119`. A revisão do instalador e os cartões novos aguardam validação no destino. Ver HANDOFF.

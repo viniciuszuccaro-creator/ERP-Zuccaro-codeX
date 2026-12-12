@@ -101,7 +101,7 @@ async function mount() {
     './ValidadorEstoquePedido':{__esModule:true,default:'ValidadorEstoquePedido'},
     './SeletorEnderecoEntregaPedido':{__esModule:true,default:'SeletorEnderecoEntregaPedido'},
     './centralVendas360Layout': await import('../src/components/comercial/centralVendas360Layout.js'),
-    './orcamentoUiPolicy': policy, './pedidoUiPolicy': pedidoPolicy, './comercialMasterPicker': picker,
+    './orcamentoUiPolicy': policy, './pedidoUiPolicy': pedidoPolicy, './pedidoCache.js': await import('../src/components/comercial/pedidoCache.js'), './comercialMasterPicker': picker,
     './centralCliente360Navigation': navigation,
     sonner: { toast: Object.fromEntries(['error', 'success', 'message', 'info'].map((kind) => [kind, (text) => messages.push({ kind, text })])) },
     '@/components/lib/exportacaoPDF': { gerarPDFOrcamento: () => true },
@@ -240,7 +240,12 @@ test('Orcamento real: cancelar/converter bloqueiam clique duplo e callback tardi
       h.render(); click = h.button('Confirmar fechamento').props.onClick; }
     const result = click(); click(); assert.equal(h.calls.filter((c) => c.method === method).length, 1);
     h.setSession(tresZ); h.pending[method].resolve(row()); await result; await flush();
-    assert.equal(h.invalidations.length, 0); assert.equal(h.messages.filter((m) => m.kind === 'success').length, 0);
+    // A resposta tardia não pode operar na 3Z nem reabrir a tela da CPA.
+    assert.deepEqual(h.invalidations, method === 'convert' ? [
+      {queryKey:['pedidos-http','g','cpa','u'],refetchType:'none'},
+      {queryKey:['pedidos-http','g',null,'u','resumo-comercial','grupo'],refetchType:'none'},
+    ] : []);
+    assert.equal(h.messages.filter((m) => m.kind === 'success').length, 0);
   }
 });
 
