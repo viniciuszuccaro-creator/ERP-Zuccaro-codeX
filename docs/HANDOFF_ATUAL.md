@@ -2,7 +2,8 @@
 
 - 18h53 [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (perfil ≠ referência); sem retry.
 - 19h09 [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. #711 `283178ab0`: marcadores + manifesto; `fornecedorRead`/`tabelaPrecoHttp` true; `dataInBuild=false`; package-hml-runtime.
-- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** in-memory (TAR). Fornecedores 401/403; preço-cliente 422/zero simulado. Sem auth/SQL/HTTP reais. SSH sem retry. Próximo HD: config de leitura → boot da API no artefato. Sem HML.
+- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** in-memory. Fornecedores 401/403; preço-cliente 422/zero.
+- Inicialização [7661305607](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661305607): **10/10** — marcador/SHA; serviço só com leitura on e memória off; bootstrap estático. Sem API/banco. Próximo HD: contexto/paginação preços sintéticos no artefato. SSH sem retry. Sem HML.
 
 ## #601 — syncLocais 50 + revisão ConverterOportunidade (12/12/2026)
 

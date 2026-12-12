@@ -2,8 +2,9 @@
 
 - 18h53 BRT [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (chave pública do perfil ≠ referência); sem retry/acessos.
 - 19h09 BRT [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. Pacote #711 `283178ab0`: marcadores API/web + manifesto; `fornecedorRead`/`tabelaPrecoHttp` true; `dataInBuild=false`; package-hml-runtime. Empacotamento ok (não API em execução).
-- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** em memória (handlers do TAR). Fornecedores: 6×401 sem sessão, 3 escritas 403 em leitura. Preço-cliente: extra → 422 sem serviço; consulta prevista preserva zero simulado. Middleware conferido — sem auth/RBAC/SQL/HTTP reais. SSH sem retry. Sem HML.
-- Próximo HD: ligação da config de leitura à inicialização da API no artefato + proteção externa/retorno.
+- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** in-memory (TAR). Fornecedores 401/403; preço-cliente 422/zero simulado. Sem auth/SQL/HTTP reais.
+- Inicialização [7661305607](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661305607): **10/10** isolados. Marcador ausente→false; SHA ok→true; SHA divergente/extra/JSON inválido/null rejeitados. Sem flag de escrita: serviço só com leitura ativa e memória off. Bootstrap→env/roteador estático. Sem API/banco. SSH sem retry. Sem HML.
+- Próximo HD: contrato de contexto/paginação da listagem de preços (sintético) no artefato; proteção externa/acesso separados.
 
 ## #601 Nuvem — limite syncLocais 50 (12/12/2026)
 
