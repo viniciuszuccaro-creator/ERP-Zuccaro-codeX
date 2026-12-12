@@ -13,7 +13,7 @@ import {stampMovimentacaoRecebimentoOc, stampContaPagarRecebimentoOc, findContaP
 const entries = {
   stock: {file: 'estoque/IAReposicao', hash: '70108036cf8376d2557cedc01ac52b54772e4a10c49de4db19ea097b01fdec12', names: ['gerarSolicitacaoMutation']},
   request: {file: 'estoque/SolicitacoesTab', hash: '8bdd86f9de2411d15a6b73aee884c5d9b539ac719099e9dd1e80a11bd566be03', names: ['aprovarSolicitacaoMutation','rejeitarSolicitacaoMutation']},
-  crm: {file: 'crm/OportunidadesLista', hash: '3dde6824a32763be296d3a20918a107967f04e5aa6fe533feb911cfbb700ba7b', names: ['convertMutation']},
+  crm: {file: 'crm/OportunidadesLista', hash: '58d4606291bc115aac2fcfa6d9765858521171f38e279ec87dd07537d0cca9b0', names: ['convertMutation']},
   funnel: {file: 'crm/FunilComercialInteligente', hash: '46605320887ab58b62dff04ea67ddb271e1147efef488a2bef902786fe89bf19', names: ['updateEtapaMutation']},
   purchase: {file: 'compras/OrdensCompraTab', hash: '4fd71e268eb4ac9a454d986314501dd362d06fcf76aea9e09cc78b753dddd78c', names: ['receberMutation']},
   config: {file: 'expedicao/financeiro/ConfigFinanceiroLogistica', hash: 'f1dc46fb48eb29876ad48dbe758babbc55c1a4b56c1557270328ccb7dd7ad9de', names: ['saveMutation'], state: 'form'},

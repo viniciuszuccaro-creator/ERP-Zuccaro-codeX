@@ -1,3 +1,7 @@
+## Nuvem — #715 hashes CI (12/12/2026)
+
+[7662189840](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662189840): hashes CRM atualizados; contratos+KPI verdes. Sem HML.
+
 ## HD Externo — auth comercial #711 16/16 (12/12/2026)
 
 [7662154972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662154972): Pedido/Orçamento → resolveSalePrice; 16/16 prepare. Próximo: applyServerPriceSnapshots. Sem HML.
