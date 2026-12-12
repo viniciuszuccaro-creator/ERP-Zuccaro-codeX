@@ -1,3 +1,7 @@
+## HD Externo — escopo Preços #711 7/7 (12/12/2026, America/Sao_Paulo)
+
+Recibo [7661732147](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661732147) em `283178ab0`: 7/7 in-memory (list/prepare/assertPermission; guards+repositório simulados). Grupo/Empresa ausentes ou divergentes bloqueiam antes/no vínculo; permissão negada impede dados; positivo: vínculo → `Cadastros.tabela_preco.visualizar` → leitura no escopo. Sem sessão/RBAC reais. Próximo HD: resolução comercial de preço por cliente (vínculo Empresa + permissão) em simulação. Sem HML.
+
 ## Nuvem — #714 seletor bloqueado em pending/sucesso (12/12/2026)
 
 Pedido #601 [7661703198](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661703198): `Select` “Converter em” com `disabled={pending||Boolean(result)}` (libera no erro). Sem HML.

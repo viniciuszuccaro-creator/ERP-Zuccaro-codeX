@@ -1,3 +1,7 @@
+## HD Externo — escopo Preços #711 7/7 (12/12/2026)
+
+[7661732147](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661732147): 7/7 in-memory escopo/guards. Próximo: preço por cliente em simulação. Sem HML.
+
 ## Nuvem — #714 seletor pending (12/12/2026)
 
 [7661703198](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661703198): seletor bloqueado em pending/sucesso. 23/23 testes CRM. Sem HML.
