@@ -1,3 +1,7 @@
+## Nuvem — #714 pronta para integração (12/12/2026, America/Sao_Paulo)
+
+Revisão [7661933558](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661933558): `9d029b65a` sobre `283178ab0` — TS2339 ok; 21/21 sintéticos; CI/push verdes; typecheck; frontend 3.174/3.174. Aguarda integração. Sem HML.
+
 ## Nuvem — #714 typecheck submit unknown (12/12/2026)
 
 Pedido #601 [7661824557](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661824557): submit diferencia canônico vs `{oportunidade,tipoConversao}` antes do acesso (TS2339). Sem HML.

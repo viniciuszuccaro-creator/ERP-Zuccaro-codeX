@@ -1,3 +1,7 @@
+## Nuvem — #714 aguarda integração (12/12/2026)
+
+[7661933558](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661933558): CI verde em `9d029b65a`; 3.174/3.174 frontend. Sem HML.
+
 ## Nuvem — #714 typecheck (12/12/2026)
 
 [7661824557](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661824557): narrowing no submit; typecheck + 23/23 CRM. Sem HML.
