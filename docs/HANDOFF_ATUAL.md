@@ -1,3 +1,11 @@
+## Nuvem — equipe, legado e Comercial 360 (12/12/2026)
+
+Base `dde6fc8cf`. Na sessão hospedada os subagentes leram o perfil atribuído. Sem prova de descoberta automática no CLI ou execução do Cursor. Dados (64 testes) e Backend (53) auditaram a base. Arquitetura e Desempenho usaram os perfis de `68d10cc08`. O revisor conferiu #693 e a primeira revisão da #694 `683e2a3b3` e repetiu 96 testes. A suíte completa apontou uma divergência de contrato de fonte. A revisão `68b61ba07` conserva o hash original e verifica os três trechos exatos. Passaram 120 testes focados. A regressão de entrada é estrutural. O coordenador verificou 57 testes comerciais e 22 financeiros. A reversão de vínculo bancário não prova estorno de pagamento.
+
+- HD Externo — API/web observadas em `2f60ce119`. Conferir a ordem da #601 e o SHA do pacote antes da operação. Na Central de Vendas 360, validar Novo pedido autorizado, inclusive pelo Cliente vinculado. Em CPA e 3Z confirmar que detalhes avulsos mantêm consulta e orçamento sem criação direta. Perfil restrito deve continuar bloqueado. Sem mudança de contrato da API ou aprovação de produção.
+- Legado #666 `795bc09ce` — preservar as 1.500 reativações. HD identifica origem e finalidade CADASTRAL no SCI. R2 fiscal com 1.469 ensaiados e zero gravados aguarda interface privada da ponte pelo HD e validação pela Nuvem contra 39 tabelas antes da prévia. Sem decisão de escrita.
+- Desempenho — 103 testes locais. Medianas em três execuções Chromium sintéticas até inserção no DOM de uma linha de Cliente: 78,2 ms na abertura, 5,8 na reabertura, 360,2 na busca, 8,2 na página 2 e 9,8 na troca CPA para 3Z. Nuvem deve repetir com API e pintura reais antes de alterar debounce. V22.1 `5f8083af` identificada no dossiê, sem nova sessão Base44 nesta prova.
+
 ## Comercial 360 — validação adicional da candidata (12/12/2026)
 
 A Nuvem confirmou a equivalência de src, server e tests com `510f2b9e7`. Passaram 59 testes de seleção, catálogo e Central de Cliente e 41 testes de backend de Pedido, segurança de Orçamento e integração financeira. A conversão repetida preservou o pedido e seus dados originais. O servidor também mantém criação direta para consumidores autorizados. As mudanças de entrada nas #690 e #691 abrangem as interfaces revisadas.
