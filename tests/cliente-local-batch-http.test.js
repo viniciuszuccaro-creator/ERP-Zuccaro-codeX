@@ -28,6 +28,25 @@ test('local snapshot and review sync use canonical routes, fixed scope and disti
   assert.equal(calls[1].options.headers['X-Group-Id'], scope.groupId);
 });
 
+test('local sync matches each update ID in order for two locations of the same client', async () => {
+  const second = { ...row, id: '33333333-3333-4333-8333-333333333333' };
+  const operations = [
+    { op: 'update', id: localId, data: { nome: 'Local A' } },
+    { op: 'update', id: second.id, data: { nome: 'Local B' } },
+  ];
+  const sync = data => {
+    const api = createHttpApiClient({ baseUrl: 'https://synthetic.invalid', getScope: () => scope,
+      fetchImpl: async (_url, options) => {
+        assert.deepEqual(JSON.parse(options.body).operations.map(op => op.id), [localId, second.id]);
+        return response({ version, batchAtomic: true, data });
+      } });
+    return api.clientes.syncLocais(clienteId, { version, operations });
+  };
+  assert.deepEqual((await sync([row, second])).data, [row, second]);
+  await assert.rejects(sync([second, row]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+  await assert.rejects(sync([row, row]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+});
+
 test('local snapshot/sync reject partial, cross-tenant, skipped and missing review version without fake success', async () => {
   for (const body of [{}, { version, data: [] }, { version, reviewVersion, data: [{ ...row, group_id: 'other' }] },
     { version, reviewVersion, data: [], partial: true }, { version, reviewVersion, data: [row, row] },
