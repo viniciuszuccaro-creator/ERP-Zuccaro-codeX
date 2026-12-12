@@ -1,3 +1,7 @@
+## Nuvem — #714 typecheck (12/12/2026)
+
+[7661824557](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661824557): narrowing no submit; typecheck + 23/23 CRM. Sem HML.
+
 ## HD Externo — escopo Preços #711 7/7 (12/12/2026)
 
 [7661732147](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661732147): 7/7 in-memory escopo/guards. Próximo: preço por cliente em simulação. Sem HML.

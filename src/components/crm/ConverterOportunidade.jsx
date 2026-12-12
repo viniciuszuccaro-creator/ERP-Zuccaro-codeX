@@ -70,7 +70,13 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
     try{
       const payload=canonical?buildCrmQuoteOrderCommand(oportunidade,operation):{oportunidade,tipoConversao};
       const saved=await activeGate.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,
-        submit:data=>canonical?onConverter(data):onConverter(data.oportunidade,data.tipoConversao)});
+        submit:(data)=>{
+          if(canonical)return onConverter(data);
+          if(!data||typeof data!=='object'||!("oportunidade" in data)||!("tipoConversao" in data))
+            return Promise.reject(new Error('Gravação indisponível.'));
+          const body=/** @type {{oportunidade: unknown, tipoConversao: unknown}} */(data);
+          return onConverter(body.oportunidade,body.tipoConversao);
+        }});
       if(canonical)validateCrmQuoteOrderResult(oportunidade,saved,{groupId:grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaId:empresaAtual?.id||null});
       setResult(saved||{completed:true});
     }catch(failure){setError(failure?.name==='TypeError'?'Resposta não confirmada. O Pedido pode ter sido criado; consulte o registro antes de repetir.':failure?.message||'Falha na conversão. Consulte o registro antes de repetir.');}
