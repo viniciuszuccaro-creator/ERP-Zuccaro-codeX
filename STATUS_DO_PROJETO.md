@@ -1,3 +1,7 @@
+## HD Externo — auth comercial #711 16/16 (12/12/2026)
+
+[7662154972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662154972): Pedido/Orçamento → resolveSalePrice; 16/16 prepare. Próximo: applyServerPriceSnapshots. Sem HML.
+
 ## Nuvem — #715 create invalida count (12/12/2026)
 
 [7662086080](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662086080): lista+count na criação; 101ª → total 101 / conversão —. 11/11. Sem HML.

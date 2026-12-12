@@ -1,3 +1,7 @@
+## HD Externo — autorização comercial #711 16/16 (12/12/2026, America/Sao_Paulo)
+
+Recibo [7662154972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662154972) em `283178ab0`: Pedido e Orçamento são os consumidores TAR de `resolveSalePrice`. 16/16 isolados em `prepare` compilado (guards simulados: criar/editar por seção Comercial, falta de ator, Empresa divergente, negativa e sucesso; `allowGlobalWildcard=false`; repasse do executor). Sem gravação/RBAC real/HML. Próximo HD: `applyServerPriceSnapshots` — unidade, preço zero e preço ausente, sem alterar rascunhos. SSH/15min permanece no HD (sem monitor duplicado).
+
 ## Nuvem — #715 invalida contagem na criação (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662086080](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662086080): `OportunidadesLista` (e churn CRM) invalidam `oportunidades-count-crm` junto da lista. Contraprova 101ª aberta → total 101 e conversão indisponível (não 0% sem aviso). Testes 11/11. Sem HML.
