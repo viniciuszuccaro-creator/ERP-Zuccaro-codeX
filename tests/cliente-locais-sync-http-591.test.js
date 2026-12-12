@@ -586,9 +586,8 @@ test('atomic ops: create + update + purposes + inactivate; omit skipped', () => 
   assert.equal(built.operations.find((op) => op.op === 'inactivate')?.id, uuidDrop);
 });
 
-test('atomic ops: overflow >50 retorna flag sem lançar (legado pré-MASTER)', () => {
-  // 26 updates + 26 purposes (fins mudam) = 52 > 50 — sem chamar snapshot.
-  const many = Array.from({ length: 26 }, (_, i) => ({
+function locaisComFinalidadeAlterada(length) {
+  return Array.from({ length }, (_, i) => ({
     ...baseEndereco,
     id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
     apelido: `L${i}`,
@@ -597,6 +596,63 @@ test('atomic ops: overflow >50 retorna flag sem lançar (legado pré-MASTER)', (
     principal: false,
     _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: true }],
   }));
+}
+
+test('atomic sync: 25 edições e 25 mudanças de finalidade seguem em um único lote versionado', async () => {
+  const draft = locaisComFinalidadeAlterada(25);
+  const before = structuredClone(draft);
+  const baselineIds = draft.map(row => row.id);
+  const version = 'c'.repeat(64);
+  const calls = [];
+  const summary = await syncClienteLocaisAtomicViaHttp({
+    clienteId: 'cli-1', draft, baselineIds,
+    api: {
+      snapshotLocais: async id => {
+        calls.push(['snapshot', id]);
+        return { version };
+      },
+      syncLocais: async (id, body) => {
+        calls.push(['sync', id]);
+        assert.equal(body.version, version);
+        assert.equal(body.operations.length, 50);
+        const updates = body.operations.filter(op => op.op === 'update');
+        const purposes = body.operations.filter(op => op.op === 'purposes');
+        assert.deepEqual(updates.map(op => [op.id, op.data.nome]), before.map(row => [row.id, row.apelido]));
+        assert.deepEqual(purposes.map(op => [op.id, op.finalidades]),
+          before.map(row => [row.id, [{ finalidade: 'ENTREGA', principal: false }]]));
+        return { batchAtomic: true };
+      },
+    },
+  });
+  assert.deepEqual(calls, [['snapshot', 'cli-1'], ['sync', 'cli-1']]);
+  assert.equal(summary.batchAtomic, true);
+  assert.equal(summary.updated, 25);
+  assert.deepEqual(draft, before);
+  assert.deepEqual(baselineIds, before.map(row => row.id));
+});
+
+test('atomic sync: uma inativação eleva o lote a 51 e bloqueia até o snapshot sem alterar o rascunho', async () => {
+  const draft = locaisComFinalidadeAlterada(25);
+  const baselineIds = [...draft.map(row => row.id), uuidDrop];
+  const before = structuredClone({ draft, baselineIds });
+  const built = buildClienteLocaisSyncOperations(draft, baselineIds);
+  assert.equal(built.operations.length, 51);
+  assert.deepEqual(built.operations.filter(op => op.op === 'inactivate'), [{ op: 'inactivate', id: uuidDrop }]);
+  let calls = 0;
+  await assert.rejects(syncClienteLocaisAtomicViaHttp({
+    clienteId: 'cli-1', draft, baselineIds,
+    api: {
+      snapshotLocais: async () => { calls++; return { version: 'c'.repeat(64) }; },
+      syncLocais: async () => { calls++; return { batchAtomic: true }; },
+    },
+  }), { code: 'CLIENTE_LOCAIS_ATOMIC_OVERFLOW', status: 422 });
+  assert.equal(calls, 0);
+  assert.deepEqual({ draft, baselineIds }, before);
+});
+
+test('atomic ops: overflow >50 retorna flag sem lançar (legado pré-MASTER)', () => {
+  // 26 updates + 26 purposes (fins mudam) = 52 > 50 — sem chamar snapshot.
+  const many = locaisComFinalidadeAlterada(26);
   const built = buildClienteLocaisSyncOperations(many, many.map((r) => r.id));
   assert.equal(built.skipped, false);
   assert.equal(built.overflow, true);
@@ -604,15 +660,7 @@ test('atomic ops: overflow >50 retorna flag sem lançar (legado pré-MASTER)', (
 });
 
 test('atomic sync: overflow lança CLIENTE_LOCAIS_ATOMIC_OVERFLOW (não VALIDATION genérico)', async () => {
-  const many = Array.from({ length: 26 }, (_, i) => ({
-    ...baseEndereco,
-    id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-    apelido: `L${i}`,
-    tipo_endereco: 'Entrega',
-    _tipo_endereco_original: 'Entrega',
-    principal: false,
-    _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: true }],
-  }));
+  const many = locaisComFinalidadeAlterada(26);
   await assert.rejects(
     () => syncClienteLocaisAtomicViaHttp({
       clienteId: 'cli-1',
