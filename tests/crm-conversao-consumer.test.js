@@ -167,3 +167,44 @@ test('CRM: conversão confirmada após CPA → 3Z invalida a origem sem confirma
   ]);
   assert.ok(f.invalidated.every(item=>item.refetchType==='none'));
 });
+for (const groupView of [false,true]) {
+  test(`CRM atualiza pedidos e resumo aberto em ${groupView?'Grupo':'Empresa'} sem atingir outra filial ou ator`,async t=>{
+    const cache=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:Infinity,gcTime:0}}});
+    const f=await panelFixture({groupView,client:cache});
+    const stops=[];
+    t.after(()=>{for(const stop of stops)stop();cache.clear();});
+    const listKey=['pedidos-http',groupId,empresaId,actorId,'synthetic-session',1,20,{}];
+    function observe(group,company,actor,kind) {
+      const queryKey=kind==='lista'?listKey:['pedidos-http',group,company,actor,kind,company===null?'grupo':'empresa','synthetic'];
+      cache.setQueryData(queryKey,0);
+      const observer=new QueryObserver(cache,{queryKey,queryFn:async()=>f.calls()});
+      stops.push(observer.subscribe(()=>{}));
+      return ()=>cache.getQueryData(queryKey);
+    }
+    const current=groupView?null:empresaId;
+    const values=[
+      observe(groupId,empresaId,actorId,'lista'),
+      observe(groupId,current,actorId,'resumo-comercial'),
+      observe(groupId,'outra-filial',actorId,'resumo-comercial'),
+      observe(groupId,current,'outro-ator','resumo-comercial'),
+      observe('outro-grupo',current,actorId,'resumo-comercial'),
+    ];
+    const untouched=cache.getQueryCache().getAll().filter(({queryKey:key})=>
+      key[1]!==groupId || key[2]==='outra-filial' || key[3]!==actorId);
+    assert.equal(untouched.length,3);
+    await f.button.onClick();
+    assert.deepEqual(values.map(read=>read()),[0,0,0,0,0]);
+    const command=submission.buildCrmQuoteOrderCommand(row,{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'});
+    await f.windows[0].onConverter(command);
+    assert.deepEqual(values.map(read=>read()),[groupView?0:1,1,0,0,0]);
+    assert.ok(untouched.every(query=>!query.state.isInvalidated));
+    if(groupView){
+      const queryKey=listKey;
+      assert.equal(cache.getQueryState(queryKey).isInvalidated,true);
+      const back=new QueryObserver(cache,{queryKey,queryFn:async()=>f.calls()});
+      stops.push(back.subscribe(()=>{}));
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.deepEqual(values.map(read=>read()),[1,1,0,0,0]);
+    }
+  });
+}

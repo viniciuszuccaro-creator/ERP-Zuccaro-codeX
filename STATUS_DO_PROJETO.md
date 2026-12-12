@@ -1,3 +1,7 @@
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
+
 ## Invalidação do resumo comercial — 12/12/2026
 
 Candidata #699 em revisão. Cobertura local de troca CPA → 3Z durante conversão e atualização do consolidado por ator. Aguardam aceite com login e conferência no destino do pacote cumulativo `7eacc4227`. A #684 foi ensaiada à parte, sem ativação nem carga.

@@ -1,3 +1,7 @@
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+Nuvem — base bc0343f79. Incorporada a cobertura de isolamento da #700 com a regra de atualização da #699. Em Grupo, atualizar o resumo de imediato e consultar a lista da filial ao voltar. Não sobrepor #700. Conferir CI e marcadores de Fornecedores e Preços no SHA de integração. HD Externo — confirmar proteção externa antes da troca, depois validar o resumo e a reentrada em CPA e 3Z. Sem carga ou aceite novo.
+
 ## Cache do Comercial e prévia de Preços — 12/12/2026
 
 Contraprova de resposta CRM após troca de empresa. A revisão de 3095389ff reproduziu zero invalidações. A correção valida a resposta contra o destino original, invalida o cache de origem e só então verifica se a tela pode confirmar o resultado. Teste CPA → 3Z passou sem consulta ou mensagem de sucesso na nova Empresa. Suíte local com 3.161 testes aprovados.
