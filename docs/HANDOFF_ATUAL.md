@@ -1,3 +1,20 @@
+## PRIORIDADE MÁXIMA — diagnóstico SSH + retomada 15 min (12/12/2026)
+
+**Para Codex / HD Externo** (coordenação na [PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601)):
+
+1. Diagnosticar a conexão SSH **anteriormente autorizada** (não reprovisionar; não gerar chave nova; não colar segredo no chat/GitHub).
+2. Verificar a identidade configurada e a sessão privada vigentes (Runtime Secrets / alias canônico em `docs/OPERACAO_DEV_VPS.md`).
+3. Verificar a retomada automática a cada **15 minutos**.
+4. **Não** instalar monitores duplicados — uma instância; ver `docs/EQUIPE_601.md`.
+5. Registrar no GitHub (#601 e tip deste HANDOFF) a **prova sanitizada** de funcionamento (ok/falha, identidade pública/fingerprint se já documentado, horário America/Sao_Paulo).
+6. Proibido: publicar credenciais, alterar permissões/authorized_keys/sshd, deploy, carga HML.
+
+**Estado Nuvem (Cursor):** neste Environment Cloud Agent os secrets `ERP_DEV_VPS_SSH_*` estão ausentes — a prova SSH operacional fica com o HD Externo no canal já autorizado. Desenvolvimento frontend independente continua em paralelo.
+
+## Caixa PDV — fail-closed (Nuvem, paralelo) (12/12/2026)
+
+[PR #712](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/712): esconde NF-e, boleto e botões de baixa sem permissão; grants canônicos `contas_receber`/`contas_pagar`. 72/72. Pedido SSH na #601. Sem VPS/SSH neste lote de código.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
