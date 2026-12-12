@@ -2,6 +2,12 @@
 
 #693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.
 
+## #601 · Conversão CRM e pedidos (12/12/2026, revisão 7651095214)
+
+Base `7eacc4227`. Após confirmação do pedido, `CentralCliente360Panel.jsx` atualizava apenas o Cliente 360. A proposta também invalida a lista e o resumo de pedidos da empresa de destino para o mesmo grupo e ator. Em visão Grupo, inclui o resumo agregado da #699, sem alterar permissões, API ou auditoria.
+
+Em ensaio isolado do callback com cache simulado, as duas conversões falharam na base quanto à atualização e os oito cenários passaram com a correção. `tests/crm-conversao-consumer.test.js` inclui observadores reais do React Query para o CI. Pendente validar a composição com a #699 e, após publicação pelo HD em HML, conferir os três indicadores no mesmo período sem recarregar a tela.
+
 ## Comercial 360 — pacote conferido em 12/12/2026
 
 CI aprovado no SHA `510f2b9e7`. A Nuvem verificou API/web, manifesto com 2.240 arquivos, hashes e marcadores de Fornecedores e Preços vigentes do artefato 16568310369. HML ainda em `2f60ce119`. Próximo do HD após a operação da #689: conferir o pacote no destino, proteção, folga e retorno, publicar e validar o fluxo oficial em CPA e 3Z. [Repasse e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
