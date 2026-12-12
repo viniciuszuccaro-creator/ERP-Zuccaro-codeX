@@ -2,6 +2,10 @@
 
 A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
 
+## Leitura de endereços de clientes — 12/12/2026
+
+Lote #601 (7659575200) sobre `391f6fb94`. Na leitura, `snapshotLocais` aceitava duas linhas do mesmo endereço quando o UUID variava em maiúsculas e minúsculas ou espaços externos. A comparação agora segue o validador e mantém a grafia e a ordem dos IDs distintos. As duas falhas foram reproduzidas com transporte simulado. Após o ajuste passaram 3/3 testes e 5/5 com os limites da #705. Integração e aceite na HML pendentes.
+
 ## Invalidação do resumo comercial — 12/12/2026
 
 Candidata #699 em revisão. Cobertura local de troca CPA → 3Z durante conversão e atualização do consolidado por ator. Aguardam aceite com login e conferência no destino do pacote cumulativo `7eacc4227`. A #684 foi ensaiada à parte, sem ativação nem carga.
