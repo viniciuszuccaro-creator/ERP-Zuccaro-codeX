@@ -1,3 +1,9 @@
+## Composição de revisão — #696 e #697 (12/12/2026)
+
+Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD.
+
+Comercial `e8f2ea837` passou 6/6 casos no cálculo local. Nuvem deve comparar o cartão com o resumo oficial por período, empresa e perfil. O vetor da tela é limitado e o teste aritmético não prova o total do período. Sem publicação ou aceite nesta etapa. Preservar os dois registros de STATUS e conferir CI da composição. Coordenação na #601, comentário 7650433096.
+
 ## Nuvem — equipe, legado e Comercial 360 (12/12/2026)
 
 Base `dde6fc8cf`. Na sessão hospedada os subagentes leram o perfil atribuído. Sem prova de descoberta automática no CLI ou execução do Cursor. Dados (64 testes) e Backend (53) auditaram a base. Arquitetura e Desempenho usaram os perfis de `68d10cc08`. O revisor conferiu #693 e a primeira revisão da #694 `683e2a3b3` e repetiu 96 testes. A suíte completa apontou uma divergência de contrato de fonte. A revisão `68b61ba07` conserva o hash original e verifica os três trechos exatos. Passaram 120 testes focados. A regressão de entrada é estrutural. O coordenador verificou 57 testes comerciais e 22 financeiros. A reversão de vínculo bancário não prova estorno de pagamento.
