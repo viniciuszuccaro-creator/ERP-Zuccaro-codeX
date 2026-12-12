@@ -179,6 +179,28 @@ test('mapa de travas só guarda pending e limpa em sucesso e erro',async()=>{
   assert.equal(live.countPendingConversionGates(),0);
 });
 
+test('dois modais do mesmo ID no clique compartilham uma trava e um envio',async()=>{
+  let calls=0,finish;const buttons=[];
+  const ui=new Proxy({}, {get:(_target,key)=>props=>{if(key==='Button')buttons.push(props);return React.createElement('div',null,props.children);}});
+  const live=await compiledModule('crm/ConverterOportunidade.jsx',path=>{
+    if(path==='./crmFormSubmission')return submission;
+    if(path.includes('useContextoVisual'))return {__esModule:true,default:contexts};
+    if(path.includes('useCadastroFormScopeGuard'))return {__esModule:true,default:()=>({isCurrent:()=>true,assertCurrent:()=>{}})};
+    return ui;
+  });
+  const props={oportunidade:row,canonical:true,windowMode:true,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},
+    onConverter:async()=>{calls++;return new Promise(resolve=>{finish=resolve;});}};
+  renderToString(React.createElement(live.default,props));
+  renderToString(React.createElement(live.default,props));
+  const converts=buttons.filter(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.equal(converts.length,2);
+  const first=converts[0].onClick(),second=converts[1].onClick();await Promise.resolve();
+  assert.equal(calls,1);assert.equal(live.countPendingConversionGates(),1);
+  finish(result());await Promise.all([first,second]);
+  assert.equal(calls,1);assert.equal(live.countPendingConversionGates(),0);
+});
+
 async function panelFixture({client=null,deny=false,late=false,mismatch=false,groupView=false}={}) {
   const buttons=[],windows=[],invalidated=[];let calls=0,release;
   const active={groupId,empresaId,actorId,token:'synthetic-token'};if(mismatch)active.empresaId='different';

@@ -1,3 +1,7 @@
+## Nuvem — #714 trava comum no clique + hash stage45 (12/12/2026)
+
+Pedido #601 [7661658935](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661658935): `acquireConversionGate` no clique (dois modais do mesmo ID → um envio); hash `crmFormSubmission.js` atualizado no contrato session-native. Sem HML.
+
 ## Nuvem — #714 limpeza do mapa de travas (12/12/2026)
 
 Pedido #601 [7661547792](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661547792): mapa por ID só com waiters ativos (retain/release); 1.000 montagens sem envio → 0 entradas; limpa em sucesso e erro; remount com pending continua envio único. Sem HML.

@@ -16,19 +16,17 @@ import { ShoppingCart, FileText, ArrowRight, CheckCircle } from "lucide-react";
 /** @type {Map<string, { gate: ReturnType<typeof createCrmFormSubmissionGate>, refs: number }>} */
 const conversionGatesByOpportunity = new Map();
 
-function getOrCreateConversionGate(opportunityId) {
-  const key = String(opportunityId || 'nova');
-  return conversionGatesByOpportunity.get(key)?.gate ?? createCrmFormSubmissionGate();
-}
-
-function retainConversionGate(opportunityId, gate) {
+/** Adquire a trava comum no clique — dois modais do mesmo ID compartilham o mesmo gate. */
+function acquireConversionGate(opportunityId) {
   const key = String(opportunityId || 'nova');
   const existing = conversionGatesByOpportunity.get(key);
-  if (existing && existing.gate === gate) {
+  if (existing) {
     existing.refs += 1;
-    return;
+    return existing.gate;
   }
+  const gate = createCrmFormSubmissionGate();
   conversionGatesByOpportunity.set(key, { gate, refs: 1 });
+  return gate;
 }
 
 function releaseConversionGate(opportunityId, gate) {
@@ -58,7 +56,6 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   const markPending=(value)=>{pendingRef.current=Boolean(value);setPending(pendingRef.current);};
   const {grupoAtual,empresaAtual}=useContextoVisual();
   const guard=useCadastroFormScopeGuard(grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaAtual?.id||null);
-  const gate=useRef(null);if(!gate.current)gate.current=getOrCreateConversionGate(oportunidade?.id);
   const requestClose = () => { if (pendingRef.current) return; onClose?.(); };
   const handleOpenChange = (nextOpen) => { if (nextOpen === false) requestClose(); };
   const blockDismissEvent = (event) => { if (pendingRef.current) event.preventDefault(); };
@@ -69,8 +66,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
 
   const handleConverter = async () => {
     setError('');
-    const activeGate = gate.current;
-    retainConversionGate(oportunidade?.id, activeGate);
+    const activeGate = acquireConversionGate(oportunidade?.id);
     try{
       const payload=canonical?buildCrmQuoteOrderCommand(oportunidade,operation):{oportunidade,tipoConversao};
       const saved=await activeGate.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,

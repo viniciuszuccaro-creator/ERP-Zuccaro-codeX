@@ -1,3 +1,7 @@
+## Nuvem — #714 acquire no clique (12/12/2026)
+
+[7661658935](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661658935): trava comum no clique; hash stage45; 37/37 testes focados (CRM+session-native). Sem HML.
+
 ## Nuvem — #714 limpeza mapa de travas (12/12/2026)
 
 [7661547792](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661547792): retain/release no mapa; 21/21 testes CRM. Sem HML.
