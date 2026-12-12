@@ -61,7 +61,7 @@ export function parseLocalBatch(payload: unknown) {
   const targets = new Set<string>();
   for (const op of parsed.data.operations) {
     if (op.op === 'create') continue;
-    const key = `${op.op}:${op.id}`;
+    const key = `${op.op}:${op.id.toLowerCase()}`;
     if (targets.has(key)) throw new AppError(400, 'VALIDATION_ERROR', 'Duplicate batch operation');
     targets.add(key);
   }
