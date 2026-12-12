@@ -1,6 +1,6 @@
 ## #601 Nuvem — limite syncLocais 50 (12/12/2026)
 
-- Pedido [NUVEM FILA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660631903) no SHA `283178ab0`: `tests/cliente-local-batch-http.test.js` — 50 ops → 1 request; 51 ou zero → `CLIENTE_LOCAIS_INPUT_INVALID` sem request. 5/5. Branch `cursor/sync-locais-limite-teste-3cfd`. Sem HML/deploy.
+- Pedido [NUVEM FILA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660631903) no SHA `283178ab0`: [PR #713](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/713) — 50 ops → 1 request; 51 ou zero → `CLIENTE_LOCAIS_INPUT_INVALID` sem request. 5/5. Sem HML/deploy.
 
 ## #601 Cursor — revisão ConverterOportunidade (12/12/2026)
 
