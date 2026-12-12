@@ -1,3 +1,7 @@
+## Nuvem — #715 create invalida count (12/12/2026)
+
+[7662086080](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662086080): lista+count na criação; 101ª → total 101 / conversão —. 11/11. Sem HML.
+
 ## Nuvem — #715 coerência KPIs (12/12/2026)
 
 [7662034700](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662034700): sem conversão fora de ordem; filtro multiempresa alinhado; 10/10 testes. Sem HML.

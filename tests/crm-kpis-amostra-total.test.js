@@ -164,3 +164,22 @@ test('CRM.jsx alinha count ao filtro multiempresa, invalida contagem e propaga s
   assert.match(src, /listStatus:\s*oportunidadesListStatus/);
   assert.match(src, /READ_COUNT_UNAVAILABLE/);
 });
+
+test('criação na lista invalida contagem; 101ª aberta tira Ganho da página → total 101 e conversão indisponível', async () => {
+  const lista = await readFile(new URL('../src/components/crm/OportunidadesLista.jsx', import.meta.url), 'utf8');
+  assert.match(lista, /oportunidades-count-crm/);
+  assert.match(lista, /invalidateQueries\(\{\s*queryKey:\s*\["oportunidades-count-crm"\]\s*\}\)/);
+
+  // Após create + count atualizado: página 100 só Abertas, Ganho na 101ª fora da amostra.
+  const kpis = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(100),
+    totalCount: 101,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(kpis.totalOportunidades, 101);
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.taxaConversao, null);
+  assert.notEqual(kpis.taxaConversao, 0);
+  assert.notEqual(kpis.taxaConversao, '0.0');
+});

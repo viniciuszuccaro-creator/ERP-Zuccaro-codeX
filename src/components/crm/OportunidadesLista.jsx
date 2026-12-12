@@ -52,6 +52,7 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["oportunidades"] });
+    queryClient.invalidateQueries({ queryKey: ["oportunidades-count-crm"] });
   };
 
   const createMutation = useMutation({

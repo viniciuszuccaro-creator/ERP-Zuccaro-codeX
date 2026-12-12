@@ -1,3 +1,7 @@
+## Nuvem — #715 invalida contagem na criação (12/12/2026, America/Sao_Paulo)
+
+Pedido [#601 7662086080](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662086080): `OportunidadesLista` (e churn CRM) invalidam `oportunidades-count-crm` junto da lista. Contraprova 101ª aberta → total 101 e conversão indisponível (não 0% sem aviso). Testes 11/11. Sem HML.
+
 ## Nuvem — #715 coerência lista/count (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662034700](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662034700) + Bugbot: conversão indisponível até lista e contagem estáveis/coerentes (bloqueia 200%); filtro count = `getFiltroContexto(..., true)` + `buildMultiempresaReadFilter`; invalida `oportunidades-count-crm` junto da lista; lista em erro ≠ amostra 0; count&lt;amostra incoerente; página curta com count erro mantém universo local. Testes 10/10. Sem HML.
