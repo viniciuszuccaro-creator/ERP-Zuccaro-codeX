@@ -1,3 +1,7 @@
+## Nuvem — #714 limpeza do mapa de travas (12/12/2026)
+
+Pedido #601 [7661547792](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661547792): mapa por ID só com waiters ativos (retain/release); 1.000 montagens sem envio → 0 entradas; limpa em sucesso e erro; remount com pending continua envio único. Sem HML.
+
 ## HD Externo — SSH/15 min + listagem preços #711 (19h54 BRT, 12/12/2026)
 
 Recibo [7661522082](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661522082) ao pedido [7661493817](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661493817):

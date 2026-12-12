@@ -51,13 +51,22 @@ test('Grupo mantém empresa de destino explícita; filial e sessão trocada não
   assert.equal(submission.isCrmConversionScopeCurrent({...target,empresaId:null},{groupId,empresaId:null},groupSession),false);
 });
 
-async function compiled(file,resolve) {
+async function compiledModule(file,resolve) {
   const source=await readFile(new URL(`../src/components/${file}`,import.meta.url),'utf8');
   const module={exports:{}};runInNewContext(transformSync(source,{loader:'jsx',format:'cjs'}).code,
     {module,exports:module.exports,require:path=>path==='react'?require(path):resolve(path)});
-  return module.exports.default;
+  return module.exports;
+}
+async function compiled(file,resolve) {
+  return (await compiledModule(file,resolve)).default;
 }
 const contexts=()=>({grupoAtual:{id:groupId},empresaAtual:{id:empresaId}});
+const converterResolve=path=>{
+  if(path==='./crmFormSubmission')return submission;
+  if(path.includes('useContextoVisual'))return {__esModule:true,default:contexts};
+  if(path.includes('useCadastroFormScopeGuard'))return {__esModule:true,default:()=>({isCurrent:()=>true,assertCurrent:()=>{}})};
+  return new Proxy({}, {get:()=>props=>React.createElement('div',null,props.children)});
+};
 
 test('modal real aguarda um comando canônico e bloqueia repetição em contexto alterado',async()=>{
   let current=true,calls=0,finish;const buttons=[];
@@ -122,6 +131,52 @@ test('modal Dialog: Escape, fora e X durante pending mantêm uma chamada e liber
   const retry=afterError.onClick();await Promise.resolve();assert.equal(calls,2);
   rejectPending(new Error('synthetic failure'));
   await retry;assert.equal(calls,2);
+});
+
+test('mapa de travas só guarda pending e limpa em sucesso e erro',async()=>{
+  const mod=await compiledModule('crm/ConverterOportunidade.jsx',converterResolve);
+  const Modal=mod.default;assert.equal(typeof mod.countPendingConversionGates,'function');
+  assert.equal(mod.countPendingConversionGates(),0);
+  for(let i=0;i<1000;i++){
+    renderToString(React.createElement(Modal,{oportunidade:{id:`00000000-0000-4000-8000-${String(i).padStart(12,'0')}`,titulo:'x',valor_estimado:1},
+      open:true,canonical:false,windowMode:true,onConverter:async()=>({completed:true})}));
+  }
+  assert.equal(mod.countPendingConversionGates(),0);
+  let finish;const buttons=[];
+  const ui=new Proxy({}, {get:(_target,key)=>props=>{if(key==='Button')buttons.push(props);return React.createElement('div',null,props.children);}});
+  const live=await compiledModule('crm/ConverterOportunidade.jsx',path=>{
+    if(path==='./crmFormSubmission')return submission;
+    if(path.includes('useContextoVisual'))return {__esModule:true,default:contexts};
+    if(path.includes('useCadastroFormScopeGuard'))return {__esModule:true,default:()=>({isCurrent:()=>true,assertCurrent:()=>{}})};
+    return ui;
+  });
+  assert.equal(live.countPendingConversionGates(),0);
+  renderToString(React.createElement(live.default,{oportunidade:row,canonical:true,windowMode:true,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},
+    onConverter:async()=>new Promise(resolve=>{finish=resolve;})}));
+  const convert=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(convert);const pending=convert.onClick();await Promise.resolve();
+  assert.equal(live.countPendingConversionGates(),1);
+  buttons.length=0;
+  renderToString(React.createElement(live.default,{oportunidade:row,open:false,canonical:true,windowMode:false,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},onConverter:async()=>({})}));
+  renderToString(React.createElement(live.default,{oportunidade:row,canonical:true,windowMode:true,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},
+    onConverter:async()=>new Promise(resolve=>{finish=resolve;})}));
+  const again=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(again);const joined=again.onClick();await Promise.resolve();
+  assert.equal(live.countPendingConversionGates(),1);
+  finish(result());await Promise.all([pending,joined]);
+  assert.equal(live.countPendingConversionGates(),0);
+  buttons.length=0;let rejectPending;
+  renderToString(React.createElement(live.default,{oportunidade:row,canonical:true,windowMode:true,
+    initialConversion:{tipo_operacao:'RETIRADA',data_entrega_solicitada:'2027-01-31T10:00'},
+    onConverter:async()=>new Promise((_resolve,reject)=>{rejectPending=reject;})}));
+  const failing=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(failing);const failed=failing.onClick();await Promise.resolve();
+  assert.equal(live.countPendingConversionGates(),1);
+  rejectPending(new Error('synthetic failure'));await failed;
+  assert.equal(live.countPendingConversionGates(),0);
 });
 
 async function panelFixture({client=null,deny=false,late=false,mismatch=false,groupView=false}={}) {

@@ -11,18 +11,37 @@ import { ShoppingCart, FileText, ArrowRight, CheckCircle } from "lucide-react";
 
 /**
  * V21.1.2 - WINDOW MODE READY
- * Gate por oportunidade: dismiss/remount durante pending não cria segunda escrita.
+ * Gate por oportunidade: só no mapa enquanto houver waiter; remount reutiliza a pendente.
  */
+/** @type {Map<string, { gate: ReturnType<typeof createCrmFormSubmissionGate>, refs: number }>} */
 const conversionGatesByOpportunity = new Map();
 
-function conversionGateFor(opportunityId) {
+function getOrCreateConversionGate(opportunityId) {
   const key = String(opportunityId || 'nova');
-  let gate = conversionGatesByOpportunity.get(key);
-  if (!gate) {
-    gate = createCrmFormSubmissionGate();
-    conversionGatesByOpportunity.set(key, gate);
+  return conversionGatesByOpportunity.get(key)?.gate ?? createCrmFormSubmissionGate();
+}
+
+function retainConversionGate(opportunityId, gate) {
+  const key = String(opportunityId || 'nova');
+  const existing = conversionGatesByOpportunity.get(key);
+  if (existing && existing.gate === gate) {
+    existing.refs += 1;
+    return;
   }
-  return gate;
+  conversionGatesByOpportunity.set(key, { gate, refs: 1 });
+}
+
+function releaseConversionGate(opportunityId, gate) {
+  const key = String(opportunityId || 'nova');
+  const existing = conversionGatesByOpportunity.get(key);
+  if (!existing || existing.gate !== gate) return;
+  existing.refs -= 1;
+  if (existing.refs <= 0) conversionGatesByOpportunity.delete(key);
+}
+
+/** Contagem só de travas com waiter ativo — usada nos testes de limpeza. */
+export function countPendingConversionGates() {
+  return conversionGatesByOpportunity.size;
 }
 
 export default function ConverterOportunidade(props) {
@@ -39,7 +58,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
   const markPending=(value)=>{pendingRef.current=Boolean(value);setPending(pendingRef.current);};
   const {grupoAtual,empresaAtual}=useContextoVisual();
   const guard=useCadastroFormScopeGuard(grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaAtual?.id||null);
-  const gate=useRef(null);if(!gate.current)gate.current=conversionGateFor(oportunidade?.id);
+  const gate=useRef(null);if(!gate.current)gate.current=getOrCreateConversionGate(oportunidade?.id);
   const requestClose = () => { if (pendingRef.current) return; onClose?.(); };
   const handleOpenChange = (nextOpen) => { if (nextOpen === false) requestClose(); };
   const blockDismissEvent = (event) => { if (pendingRef.current) event.preventDefault(); };
@@ -50,13 +69,16 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
 
   const handleConverter = async () => {
     setError('');
+    const activeGate = gate.current;
+    retainConversionGate(oportunidade?.id, activeGate);
     try{
       const payload=canonical?buildCrmQuoteOrderCommand(oportunidade,operation):{oportunidade,tipoConversao};
-      const saved=await gate.current.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,
+      const saved=await activeGate.run({payload,assertCurrent:guard.assertCurrent,onPending:markPending,
         submit:data=>canonical?onConverter(data):onConverter(data.oportunidade,data.tipoConversao)});
       if(canonical)validateCrmQuoteOrderResult(oportunidade,saved,{groupId:grupoAtual?.id||empresaAtual?.group_id||empresaAtual?.grupo_id,empresaId:empresaAtual?.id||null});
       setResult(saved||{completed:true});
     }catch(failure){setError(failure?.name==='TypeError'?'Resposta não confirmada. O Pedido pode ter sido criado; consulte o registro antes de repetir.':failure?.message||'Falha na conversão. Consulte o registro antes de repetir.');}
+    finally{releaseConversionGate(oportunidade?.id, activeGate);}
   };
 
   const formContent = (
