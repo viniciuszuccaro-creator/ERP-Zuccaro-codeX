@@ -1,3 +1,7 @@
+## Nuvem — #716 CI verde (12/12/2026)
+
+[716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791` 13/13. Sem HML.
+
 ## Nuvem — syncLocais UUID + Expedição KPIs (12/12/2026)
 
 [7662292860](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662292860) sync UUID duplicado em PR; [7662286377](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662286377) Expedição: amostra≠total (Entregue 0 falso). Sem HML.

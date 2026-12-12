@@ -1,3 +1,7 @@
+## Nuvem — #716 CI verde (12/12/2026, America/Sao_Paulo)
+
+[#716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791`: CI/push 13/13 verdes. syncLocais rejeita UUID duplicado em creates. Aguarda revalidação/integração. Sem HML.
+
 ## Nuvem — syncLocais UUID duplicado + revisão Expedição (12/12/2026, America/Sao_Paulo)
 
 ### syncLocais (#601 7662292860)
