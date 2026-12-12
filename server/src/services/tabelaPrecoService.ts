@@ -72,6 +72,23 @@ export class TabelaPrecoService {
     };
   }
 
+  async listHistorico(ctx: RequestContext, options: { limit?: number; offset?: number } = {}) {
+    const empresaId = ctx.empresaId;
+    if (!ctx.groupId) throw new AppError(400, 'GROUP_ID_REQUIRED', 'groupId is required');
+    if (!empresaId) throw new AppError(400, 'EMPRESA_ID_REQUIRED', 'empresaId is required');
+    await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, empresaId);
+    await this.rbacGuard.assertAllowed(ctx, 'Cadastros', 'historico_ajustes_preco', 'visualizar', {
+      allowGlobalWildcard: false,
+    });
+
+    const limit = this.pageNumber(options.limit, 50, 1, 200);
+    const offset = this.pageNumber(options.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+    const { rows, total } = await this.repo.listHistoricoPage({
+      groupId: ctx.groupId, empresaId, limit, offset,
+    });
+    return { data: rows, meta: { limit, offset, total, hasMore: offset + rows.length < total } };
+  }
+
   async get(ctx: RequestContext, tabelaId: string) {
     await this.prepare(ctx, 'visualizar', { requireEmpresa: true, tabelaId });
     const tabela = await this.repo.get(this.scope(ctx), tabelaId);

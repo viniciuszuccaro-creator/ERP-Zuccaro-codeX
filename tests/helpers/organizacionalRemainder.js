@@ -832,6 +832,22 @@ export function organizacionalRemainder(file, source) {
   assert.equal(result.split(supplierReadOnly[0]).length,2,'Exact supplier read-only wiring');
   result=result.replace(...supplierReadOnly);
  }
+ if (file === 'server/src/app.ts') {
+  const historicalPriceWiring = [
+   "import { createPrecosHistoricosCandidate } from './api/precosHistoricosCandidate.js';\n",
+   `  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' &&
+      options.tenantContextEnabled === true && config.precosHistoricosEnabled === true) {
+    app.use(createPrecosHistoricosCandidate(tabelaPrecoService));
+  }
+`,
+  ];
+  for (const hunk of historicalPriceWiring) {
+   if (result.includes(hunk)) {
+    assert.equal(result.split(hunk).length, 2, 'Exact historical price read-only wiring');
+    result = result.replace(hunk, '');
+   }
+  }
+ }
  if(file==='src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx') {
   const supplierDetailHunks = [
    [
