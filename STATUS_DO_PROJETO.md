@@ -1,8 +1,8 @@
-## HD Externo — SSH + retomada 15 min (12/12/2026, 18h53 BRT)
+## HD Externo — SSH + retomada 15 min + #711 (12/12/2026)
 
-- Recibo [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608) (refs 7660591324 / 7660583856): retomada nativa **ACTIVE/15 min** reativada e relida; **sem** prova do primeiro disparo pós-ajuste. **Um** monitor de saúde, mesmo usuário Windows do app — sem duplicar.
-- SSH **bloqueado**: chave pública do perfil selecionado diverge da referência documentada; sem correspondência nas públicas locais nem no agente. Sem nova tentativa após recusa; sem mudar acessos.
-- Próximo HD: prova remota só com perfil previamente autorizado **verificável**. Pacote #711 `283178ab0` (run 49029884740 SUCCESS) conferido (ZIP/TAR/manifesto 2240/2240). Marcadores/contratos e proteção externa/espaço/retorno pendentes. Sem HML.
+- 18h53 BRT [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (chave pública do perfil ≠ referência); sem retry/acessos.
+- 19h09 BRT [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. Pacote #711 `283178ab0` sob exclusão mútua: marcadores API/web e manifesto no SHA da integração; `fornecedorRead` e `tabelaPrecoHttp` true na web e no manifesto; `dataInBuild=false`; contrato `package-hml-runtime` conferido. Prova de empacotamento (não API em execução). SSH sem nova tentativa até perfil verificável. Sem HML / sem disparo do monitor neste recibo.
+- Próximo HD: contratos de leitura no artefato + proteção externa/retorno.
 
 ## #601 Nuvem — limite syncLocais 50 (12/12/2026)
 
