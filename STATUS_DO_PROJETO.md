@@ -1,3 +1,7 @@
+## Proposta de MCP remoto de leitura na HML (12/12/2026)
+
+Branch isolada sobre `7eacc4227`. [Roteiro de validação](scripts/erp-mcp-hml.md). Passaram 18 testes locais sintéticos e inicialização, listagem e ping com cliente MCP HTTP. Sem publicação, alterações de acesso ou aceite. O HD deve confirmar identidade SSH e sessão de consulta por empresa, validar o proxy e comprovar renovação e recusa de escopo indevido antes de uso contínuo. A consulta operacional conta vínculos elegíveis, distinta do total do Grupo. A fila vigente de entrega do ERP permanece abaixo.
+
 ## Equipe e entrada de pedidos — 12/12/2026
 
 #693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.
