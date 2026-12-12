@@ -1,3 +1,10 @@
+## Nuvem — #715 CI verde; fila syncLocais + revisão Expedição (12/12/2026, America/Sao_Paulo)
+
+- [#715](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/715) `248fb1f74`: CI/push 13/13 verdes; mergeable. Aguarda revalidação/integração.
+- [#714](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/714) `a64720447`: CI verde; aguarda revalidação/integração.
+- Coordenação [#601 7662292860](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662292860): #712–#715 verdes sobre `283178ab0`; rejeitar UUID duplicado em `syncLocais`; conciliar topos; composição antes de integrar.
+- Revisão só leitura Expedição [#601 7662286377](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662286377) em andamento. Sem HML.
+
 ## Nuvem — #715 hashes OportunidadesLista (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662189840](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662189840): atualizados hashes de `command-audit-boundaries` e `scoped-command-contracts` após invalidação de `oportunidades-count-crm` em `OportunidadesLista.jsx`. Contratos 45/45 com KPI 11/11. Sem HML.

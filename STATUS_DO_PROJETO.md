@@ -1,3 +1,7 @@
+## Nuvem — #715 CI verde + fila (12/12/2026)
+
+[7662292860](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662292860): #712–715 CI verdes; syncLocais UUID duplicado e Expedição KPIs em fila. Sem HML.
+
 ## Nuvem — #715 hashes CI (12/12/2026)
 
 [7662189840](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662189840): hashes CRM atualizados; contratos+KPI verdes. Sem HML.
