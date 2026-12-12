@@ -43,30 +43,29 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
     createInContext,
     updateInContext
   } = useContextoVisual();
-  const { canCreate, canEdit, hasPermission } = usePermissions();
+  const { canCreate, canEdit, hasPermission, isLoading: permissionsLoading } = usePermissions();
   const empresaAtual = empresaProp || empresaContexto;
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextKey = empresaAtual?.id || groupId || "sem-contexto";
   const contextoValido = contextKey !== "sem-contexto";
-  const podeOperarCaixa = canCreate('Financeiro', 'Caixa') ||
+  // Fail-closed: perfil em carga não libera operação nem baixa/NF-e/boleto.
+  const podeOperarCaixa = !permissionsLoading && (
+    canCreate('Financeiro', 'Caixa') ||
     canEdit('Financeiro', 'Caixa') ||
     hasPermission('Financeiro', 'PDV', 'criar') ||
-    hasPermission('Financeiro', 'Caixa Central', 'editar');
-  const podeLiquidarTitulosReceber = hasPermission('Financeiro', 'ContaReceber', 'receber')
-    || hasPermission('Financeiro', 'Contas a Receber', 'receber')
-    || hasPermission('Financeiro', 'ContaReceber', 'baixar')
-    || hasPermission('Financeiro', 'Contas a Receber', 'baixar')
-    || hasPermission('Financeiro', 'ContaReceber', 'liquidar');
-  const podeLiquidarTitulosPagar = hasPermission('Financeiro', 'ContaPagar', 'pagar')
-    || hasPermission('Financeiro', 'Contas a Pagar', 'pagar')
-    || hasPermission('Financeiro', 'ContaPagar', 'baixar')
-    || hasPermission('Financeiro', 'Contas a Pagar', 'baixar')
-    || hasPermission('Financeiro', 'ContaPagar', 'liquidar');
+    hasPermission('Financeiro', 'Caixa Central', 'editar')
+  );
+  const tituloReceberSections = ['contas_receber', 'Contas a Receber', 'ContaReceber'];
+  const tituloPagarSections = ['contas_pagar', 'Contas a Pagar', 'ContaPagar'];
+  const hasTituloGrant = (sections, actions) =>
+    sections.some((section) => actions.some((action) => hasPermission('Financeiro', section, action)));
+  const podeLiquidarTitulosReceber = !permissionsLoading && hasTituloGrant(tituloReceberSections, ['receber', 'baixar', 'liquidar']);
+  const podeLiquidarTitulosPagar = !permissionsLoading && hasTituloGrant(tituloPagarSections, ['pagar', 'baixar', 'liquidar']);
   const podeLiquidarTitulos = podeLiquidarTitulosReceber || podeLiquidarTitulosPagar;  const controlesDesabilitados = !contextoValido || !podeOperarCaixa;
   const empresaId = empresaAtual?.id || null;
-  const podeCriarEntregaPDV = hasPermission('Expedicao', 'Entrega', 'criar') || hasPermission('Expedicao', 'Entregas', 'criar') || hasPermission('Expedição', 'Entregas', 'criar');
-  const podeEmitirNFePDV = hasPermission('Fiscal', 'NotaFiscal', 'emitir') || hasPermission('Fiscal', 'Notas Fiscais', 'emitir') || hasPermission('Fiscal', 'NotaFiscal', 'enviar');
-  const podeCriarReceberPDV = canCreate('Financeiro', 'Contas a Receber') || hasPermission('Financeiro', 'Contas a Receber', 'criar') || hasPermission('Financeiro', null, 'criar');
+  const podeCriarEntregaPDV = !permissionsLoading && (hasPermission('Expedicao', 'Entrega', 'criar') || hasPermission('Expedicao', 'Entregas', 'criar') || hasPermission('Expedição', 'Entregas', 'criar'));
+  const podeEmitirNFePDV = !permissionsLoading && (hasPermission('Fiscal', 'NotaFiscal', 'emitir') || hasPermission('Fiscal', 'Notas Fiscais', 'emitir') || hasPermission('Fiscal', 'NotaFiscal', 'enviar'));
+  const podeCriarReceberPDV = !permissionsLoading && (canCreate('Financeiro', 'Contas a Receber') || hasPermission('Financeiro', 'Contas a Receber', 'criar') || hasPermission('Financeiro', 'contas_receber', 'criar') || hasPermission('Financeiro', null, 'criar'));
   const nfeBloqueada = emitirNFe && (!empresaId || !podeEmitirNFePDV || !clienteSelecionado);
   const entregaBloqueada = tipoEntrega === 'Entrega' && (!empresaId || !clienteSelecionado || !podeCriarEntregaPDV);
   const financeiroBloqueado = (emitirBoleto || formasPagamentoVenda.some(f => f.forma_descricao !== 'Dinheiro')) && !podeCriarReceberPDV;
@@ -730,14 +729,18 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <Checkbox checked={emitirRecibo} onCheckedChange={(checked) => setEmitirRecibo(checked === true)} id="recibo" />
                       <Label htmlFor="recibo" className="text-sm">Emitir Recibo</Label>
                     </div>
+                    {podeEmitirNFePDV ? (
                     <div className="flex items-center gap-2">
-                      <Checkbox checked={emitirNFe} onCheckedChange={(checked) => setEmitirNFe(checked === true)} id="nfe" disabled={!empresaId || !podeEmitirNFePDV || !clienteSelecionado} data-action="PDV.nfe.marcar" data-permission="Fiscal.Notas Fiscais.emitir" data-context-required="true" data-sensitive="true" />
+                      <Checkbox checked={emitirNFe} onCheckedChange={(checked) => setEmitirNFe(checked === true)} id="nfe" disabled={!empresaId || !clienteSelecionado} data-action="PDV.nfe.marcar" data-permission="Fiscal.Notas Fiscais.emitir" data-context-required="true" data-sensitive="true" />
                       <Label htmlFor="nfe" className="text-sm">Emitir NF-e</Label>
                     </div>
+                    ) : null}
+                    {podeCriarReceberPDV ? (
                     <div className="flex items-center gap-2">
-                      <Checkbox checked={emitirBoleto} onCheckedChange={(checked) => setEmitirBoleto(checked === true)} id="boleto" disabled={!podeCriarReceberPDV} data-action="PDV.boleto.marcar" data-permission="Financeiro.Contas a Receber.criar" data-context-required="true" data-sensitive="true" />
+                      <Checkbox checked={emitirBoleto} onCheckedChange={(checked) => setEmitirBoleto(checked === true)} id="boleto" data-action="PDV.boleto.marcar" data-permission="Financeiro.Contas a Receber.criar" data-context-required="true" data-sensitive="true" />
                       <Label htmlFor="boleto" className="text-sm">Gerar Boleto</Label>
                     </div>
+                    ) : null}
                   </div>
 
                   <div className="space-y-2">
@@ -868,9 +871,11 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <TableCell>{p.cliente_nome}</TableCell>
                       <TableCell className="font-bold">R$ {(p.valor_total || 0).toFixed(2)}</TableCell>
                       <TableCell>
-                        <Button size="sm" disabled={!contextoValido || !podeLiquidarTitulos || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: { id: p.id, cliente: p.cliente_nome, valor: p.valor_total }, tipo: 'receber', forma: 'Dinheiro' })} data-action="PDV.pedido.receber" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">
+                        {podeLiquidarTitulosReceber ? (
+                        <Button size="sm" disabled={!contextoValido || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: { id: p.id, cliente: p.cliente_nome, valor: p.valor_total }, tipo: 'receber', forma: 'Dinheiro' })} data-action="PDV.pedido.receber" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">
                           Receber
                         </Button>
+                        ) : null}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -900,10 +905,12 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <TableCell>{c.descricao}</TableCell>
                       <TableCell className="font-bold text-green-600">R$ {(c.valor || 0).toFixed(2)}</TableCell>
                       <TableCell>
+                        {podeLiquidarTitulosReceber ? (
                         <div className="flex gap-1">
-                          <Button size="sm" className="bg-green-600" disabled={!contextoValido || !podeLiquidarTitulos || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'receber', forma: 'Dinheiro' })} data-action="PDV.receber.dinheiro" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">💵</Button>
-                          <Button size="sm" className="bg-green-600" disabled={!contextoValido || !podeLiquidarTitulos || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'receber', forma: 'PIX' })} data-action="PDV.receber.pix" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">PIX</Button>
+                          <Button size="sm" className="bg-green-600" disabled={!contextoValido || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'receber', forma: 'Dinheiro' })} data-action="PDV.receber.dinheiro" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">💵</Button>
+                          <Button size="sm" className="bg-green-600" disabled={!contextoValido || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'receber', forma: 'PIX' })} data-action="PDV.receber.pix" data-permission="Financeiro.Contas a Receber.baixar" data-context-required="true" data-sensitive="true">PIX</Button>
                         </div>
+                        ) : null}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -933,10 +940,12 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                       <TableCell>{c.descricao}</TableCell>
                       <TableCell className="font-bold text-red-600">R$ {(c.valor || 0).toFixed(2)}</TableCell>
                       <TableCell>
+                        {podeLiquidarTitulosPagar ? (
                         <div className="flex gap-1">
-                          <Button size="sm" className="bg-red-600" disabled={!contextoValido || !podeLiquidarTitulos || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'pagar', forma: 'Dinheiro' })} data-action="PDV.pagar.dinheiro" data-permission="Financeiro.Contas a Pagar.baixar" data-context-required="true" data-sensitive="true">💵</Button>
-                          <Button size="sm" className="bg-red-600" disabled={!contextoValido || !podeLiquidarTitulos || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'pagar', forma: 'PIX' })} data-action="PDV.pagar.pix" data-permission="Financeiro.Contas a Pagar.baixar" data-context-required="true" data-sensitive="true">PIX</Button>
+                          <Button size="sm" className="bg-red-600" disabled={!contextoValido || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'pagar', forma: 'Dinheiro' })} data-action="PDV.pagar.dinheiro" data-permission="Financeiro.Contas a Pagar.baixar" data-context-required="true" data-sensitive="true">💵</Button>
+                          <Button size="sm" className="bg-red-600" disabled={!contextoValido || liquidarTitulo.isPending} onClick={() => liquidarTitulo.mutate({ titulo: c, tipo: 'pagar', forma: 'PIX' })} data-action="PDV.pagar.pix" data-permission="Financeiro.Contas a Pagar.baixar" data-context-required="true" data-sensitive="true">PIX</Button>
                         </div>
+                        ) : null}
                       </TableCell>
                     </TableRow>
                   ))}

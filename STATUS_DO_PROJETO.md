@@ -1,3 +1,18 @@
+## PRIORIDADE MÁXIMA — SSH autorizado + retomada 15 min (12/12/2026)
+
+- Destinatário: **Codex / HD Externo** via [PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601).
+- Nuvem (Cursor Cloud): Runtime Secrets `ERP_DEV_VPS_SSH_PRIVATE_KEY` / `ERP_DEV_VPS_SSH_USER` **ausentes** neste Environment — sem prova SSH daqui. Contrato canônico: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+- Pedido ao HD/Codex (somente canal já autorizado):
+  1. Diagnosticar a conexão SSH anteriormente autorizada (identidade configurada + sessão privada).
+  2. Verificar a retomada automática a cada 15 minutos.
+  3. **Não** instalar monitores duplicados (`docs/EQUIPE_601.md`).
+  4. Registrar prova sanitizada de funcionamento no GitHub (#601 / HANDOFF) — **sem** credenciais, alteração de permissões ou deploy.
+- Desenvolvimento independente Nuvem segue em paralelo (Caixa PDV fail-closed). [Handoff](docs/HANDOFF_ATUAL.md).
+
+## Caixa PDV — controles sensíveis fail-closed (12/12/2026)
+
+- Nuvem: branch `cursor/caixa-pdv-fail-closed-3cfd` sobre Casa. NF-e/boleto/baixa só montam com grant; `permissionsLoading` + seções canônicas `contas_receber`/`contas_pagar`. Remainder stage50 preservado. Sem server/V24/deploy. [Handoff](docs/HANDOFF_ATUAL.md).
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
