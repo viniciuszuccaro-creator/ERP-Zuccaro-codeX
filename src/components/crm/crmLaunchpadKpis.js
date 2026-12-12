@@ -14,6 +14,8 @@ export function deriveCrmLaunchpadKpis({
   countStatus = 'unknown',
   listStatus = 'ok',
   listLimit = CRM_OPORTUNIDADES_LIST_LIMIT,
+  listUpdatedAt = null,
+  countUpdatedAt = null,
 } = {}) {
   const limit = Number.isFinite(listLimit) && listLimit > 0 ? listLimit : CRM_OPORTUNIDADES_LIST_LIMIT;
   const listReady = listStatus === 'ok';
@@ -21,6 +23,13 @@ export function deriveCrmLaunchpadKpis({
   const listBusy = listStatus === 'loading';
   // Durante refetch mantém a amostra anterior para abertas/pipeline; conversão exige lista estável.
   const listUsable = listReady || listBusy;
+  // Count mais novo que a lista (ex.: status Aberto→Ganho noutra sessão) → amostra de status atrasada.
+  const listLaggingBehindCount =
+    typeof listUpdatedAt === 'number'
+    && typeof countUpdatedAt === 'number'
+    && countUpdatedAt > listUpdatedAt
+    && listReady
+    && !listBusy;
 
   const sample = listUsable && Array.isArray(oportunidades) ? oportunidades : [];
   const sampleSize = sample.length;
@@ -38,8 +47,8 @@ export function deriveCrmLaunchpadKpis({
   // Fail-closed: teto cheio nunca publica conversão oficial.
   const pageFullAmbiguous = hitListLimit && countOk && !countIncoherent && sampleSize === totalCount;
   const amostraLimitada = countOk && !countIncoherent
-    ? sampleSize < totalCount || pageFullAmbiguous
-    : (listUsable && hitListLimit);
+    ? sampleSize < totalCount || pageFullAmbiguous || listLaggingBehindCount
+    : (listUsable && hitListLimit) || listLaggingBehindCount;
 
   let totalOportunidades = null;
   if (countIncoherent) {
@@ -67,11 +76,13 @@ export function deriveCrmLaunchpadKpis({
   }
 
   const abertas = sample.filter((o) => o.status === 'Aberto' || o.status === 'Em Andamento');
-  const oportunidadesAbertas = listUsable ? abertas.length : null;
-  const valorPipeline = listUsable
+  // Lista atrasada vs count: não publicar abertas/pipeline/conversão da amostra velha.
+  const sampleTrusted = listUsable && !listLaggingBehindCount;
+  const oportunidadesAbertas = sampleTrusted ? abertas.length : null;
+  const valorPipeline = sampleTrusted
     ? abertas.reduce((sum, o) => sum + (o.valor_estimado || 0), 0)
     : null;
-  const valorPonderado = listUsable
+  const valorPonderado = sampleTrusted
     ? abertas.reduce(
       (sum, o) => sum + ((o.valor_estimado || 0) * (o.probabilidade || 0) / 100),
       0,
@@ -85,6 +96,7 @@ export function deriveCrmLaunchpadKpis({
   const coherentForConversion =
     listReady
     && !listBusy
+    && !listLaggingBehindCount
     && countOk
     && !countIncoherent
     && !amostraLimitada
@@ -98,6 +110,7 @@ export function deriveCrmLaunchpadKpis({
     taxaConversao = 0;
   } else if (
     listReady
+    && !listLaggingBehindCount
     && !amostraLimitada
     && !countOk
     && countStatus !== 'loading'
@@ -109,6 +122,7 @@ export function deriveCrmLaunchpadKpis({
     taxaConversao = Number(((ganhosNaAmostra / totalOportunidades) * 100).toFixed(1));
   } else if (
     listReady
+    && !listLaggingBehindCount
     && !amostraLimitada
     && !countOk
     && countStatus !== 'loading'
@@ -125,7 +139,8 @@ export function deriveCrmLaunchpadKpis({
     taxaConversao,
     amostraLimitada,
     sampleSize,
-    kpisParciais: amostraLimitada || totalOportunidades === null || listBusy || countStatus === 'loading' || countIncoherent,
+    kpisParciais: amostraLimitada || totalOportunidades === null || listBusy || countStatus === 'loading' || countIncoherent || listLaggingBehindCount,
     incoerente: countIncoherent,
+    listLaggingBehindCount,
   };
 }

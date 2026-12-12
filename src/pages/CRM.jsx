@@ -75,12 +75,14 @@ export default function CRMPage() {
     queryKey: ['oportunidades', ...scopeKey],
     queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 100),
     staleTime: 30000,
+    refetchOnMount: 'always',
     retry: 2,
     enabled: !bloqueadoSemEmpresa
   });
 
   const {
     data: totalOportunidadesCount,
+    dataUpdatedAt: oportunidadesCountUpdatedAt,
     isError: oportunidadesCountError,
     isSuccess: oportunidadesCountSuccess,
     isFetching: oportunidadesCountFetching,
@@ -116,11 +118,21 @@ export default function CRMPage() {
     },
     // Mesmo staleTime da lista — evita lista a 30s com count stale a 60s (0% falso no teto).
     staleTime: 30000,
+    refetchOnMount: 'always',
     retry: 1,
     enabled: !bloqueadoSemEmpresa,
   });
 
-  // Toda atualização estável da lista revalida a contagem (reabertura / refetch aos 30s).
+  // Reabertura / troca de escopo: lista e contagem juntas (não só o count).
+  useEffect(() => {
+    if (bloqueadoSemEmpresa) return;
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['oportunidades', ...scopeKey] }),
+      queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm', ...scopeKey] }),
+    ]);
+  }, [bloqueadoSemEmpresa, groupId, empresaAtual?.id, estaNoGrupo, queryClient]);
+
+  // Toda atualização estável da lista revalida a contagem (refetch aos 30s / focus).
   useEffect(() => {
     if (!oportunidadesListSuccess || oportunidadesListFetching || !oportunidadesListUpdatedAt) return;
     void queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm', ...scopeKey] });
@@ -209,6 +221,8 @@ export default function CRMPage() {
       : null,
     countStatus: oportunidadesCountStatus,
     listStatus: oportunidadesListStatus,
+    listUpdatedAt: oportunidadesListUpdatedAt || null,
+    countUpdatedAt: oportunidadesCountUpdatedAt || null,
   });
 
   if (loadingPermissions) {

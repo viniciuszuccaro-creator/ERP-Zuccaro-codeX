@@ -1,3 +1,7 @@
+## Nuvem — #715 revalida lista na reabertura (12/12/2026, America/Sao_Paulo)
+
+Pedido [#601 7662399401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662399401): `refetchOnMount:'always'` + invalidate lista+count no escopo; se count `dataUpdatedAt` > lista, abertas/conversão indisponíveis (não 1 aberta/0%); alinhadas → 0 abertas e 100%. Testes 13/13. Sem HML.
+
 ## Nuvem — #715 revalida contagem com a lista (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662361431](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662361431): `staleTime` da contagem = 30s; `invalidate` de `oportunidades-count-crm` a cada `dataUpdatedAt` estável da lista; teto 100 com count===sample → conversão indisponível (não 0%). Reabertura: total 101 + conversão —. Testes 12/12. Sem HML.

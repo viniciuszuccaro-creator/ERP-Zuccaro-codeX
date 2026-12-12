@@ -188,6 +188,8 @@ test('reabertura: lista no teto com count stale=100 → sem 0%; após count 101 
   const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
   assert.match(src, /oportunidades-count-crm[\s\S]*?staleTime:\s*30000/);
   assert.match(src, /oportunidadesListUpdatedAt/);
+  assert.match(src, /refetchOnMount:\s*'always'/);
+  assert.match(src, /invalidateQueries\(\{\s*queryKey:\s*\['oportunidades'/);
   assert.match(src, /invalidateQueries\(\{\s*queryKey:\s*\['oportunidades-count-crm'/);
 
   // Gap clássico aos 45s: lista 100 sem Ganho + count stale 100 → não publicar 0%.
@@ -219,4 +221,33 @@ test('reabertura: lista no teto com count stale=100 → sem 0%; após count 101 
   });
   assert.equal(aligned.totalOportunidades, 101);
   assert.equal(aligned.taxaConversao, null);
+});
+
+test('lista atrasada vs count (Aberto→Ganho noutra sessão): sem 1 aberta/0%; depois 0 abertas e 100%', () => {
+  const aberto = makeSample(1);
+  const mid = deriveCrmLaunchpadKpis({
+    oportunidades: aberto,
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'ok',
+    listUpdatedAt: 1_000,
+    countUpdatedAt: 15_000,
+  });
+  assert.equal(mid.listLaggingBehindCount, true);
+  assert.equal(mid.oportunidadesAbertas, null);
+  assert.equal(mid.taxaConversao, null);
+  assert.notEqual(mid.taxaConversao, 0);
+
+  const ganho = makeSample(1, { ganhoAt: 1 });
+  const done = deriveCrmLaunchpadKpis({
+    oportunidades: ganho,
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'ok',
+    listUpdatedAt: 45_000,
+    countUpdatedAt: 45_000,
+  });
+  assert.equal(done.listLaggingBehindCount, false);
+  assert.equal(done.oportunidadesAbertas, 0);
+  assert.equal(done.taxaConversao, 100);
 });
