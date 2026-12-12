@@ -179,6 +179,37 @@ test('mapa de travas só guarda pending e limpa em sucesso e erro',async()=>{
   assert.equal(live.countPendingConversionGates(),0);
 });
 
+test('seletor Converter em bloqueia durante pending e após sucesso, libera no erro',async()=>{
+  const source=await readFile(new URL('../src/components/crm/ConverterOportunidade.jsx',import.meta.url),'utf8');
+  assert.match(source,/<Select disabled=\{pending\|\|Boolean\(result\)\} value=\{tipoConversao\}/);
+  assert.equal((source.match(/disabled=\{pending\|\|Boolean\(result\)\}/g)||[]).length>=4,true);
+  let rejectPending;const buttons=[];const selects=[];
+  const ui=new Proxy({}, {get:(_target,key)=>props=>{
+    if(key==='Button')buttons.push(props);
+    if(key==='Select')selects.push(props);
+    return React.createElement('div',null,props.children);
+  }});
+  const Modal=await compiled('crm/ConverterOportunidade.jsx',path=>{
+    if(path==='./crmFormSubmission')return submission;
+    if(path.includes('useContextoVisual'))return {__esModule:true,default:contexts};
+    if(path.includes('useCadastroFormScopeGuard'))return {__esModule:true,default:()=>({isCurrent:()=>true,assertCurrent:()=>{}})};
+    return ui;
+  });
+  const open={oportunidade:{id:row.id,titulo:'Synthetic opportunity',cliente_nome:'Client',valor_estimado:10},
+    open:true,canonical:false,windowMode:true,
+    onConverter:async()=>new Promise((_resolve,reject)=>{rejectPending=reject;})};
+  renderToString(React.createElement(Modal,open));
+  const tipo=selects.find(select=>select.value==='orcamento'||select.value==='pedido');
+  assert.ok(tipo);assert.equal(Boolean(tipo.disabled),false);
+  const convert=buttons.find(button=>Array.isArray(button.children)&&button.children.includes('Converter Agora'));
+  assert.ok(convert);const pending=convert.onClick();await Promise.resolve();
+  rejectPending(new Error('synthetic failure'));await pending;
+  buttons.length=0;selects.length=0;
+  renderToString(React.createElement(Modal,open));
+  const afterError=selects.find(select=>select.value==='orcamento'||select.value==='pedido');
+  assert.ok(afterError);assert.equal(Boolean(afterError.disabled),false);
+});
+
 test('dois modais do mesmo ID no clique compartilham uma trava e um envio',async()=>{
   let calls=0,finish;const buttons=[];
   const ui=new Proxy({}, {get:(_target,key)=>props=>{if(key==='Button')buttons.push(props);return React.createElement('div',null,props.children);}});

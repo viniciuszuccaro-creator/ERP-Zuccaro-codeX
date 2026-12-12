@@ -104,7 +104,7 @@ function ConverterOportunidadeContent({ oportunidade, open, onClose, onConverter
 
           {!canonical && <div>
             <Label>Converter em *</Label>
-            <Select value={tipoConversao} onValueChange={setTipoConversao}>
+            <Select disabled={pending||Boolean(result)} value={tipoConversao} onValueChange={setTipoConversao}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

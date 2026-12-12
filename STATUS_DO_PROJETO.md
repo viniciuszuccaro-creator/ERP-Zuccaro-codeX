@@ -1,3 +1,7 @@
+## Nuvem — #714 seletor pending (12/12/2026)
+
+[7661703198](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661703198): seletor bloqueado em pending/sucesso. 23/23 testes CRM. Sem HML.
+
 ## Nuvem — #714 acquire no clique (12/12/2026)
 
 [7661658935](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661658935): trava comum no clique; hash stage45; 37/37 testes focados (CRM+session-native). Sem HML.

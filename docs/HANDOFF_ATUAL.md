@@ -1,3 +1,7 @@
+## Nuvem — #714 seletor bloqueado em pending/sucesso (12/12/2026)
+
+Pedido #601 [7661703198](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661703198): `Select` “Converter em” com `disabled={pending||Boolean(result)}` (libera no erro). Sem HML.
+
 ## Nuvem — #714 trava comum no clique + hash stage45 (12/12/2026)
 
 Pedido #601 [7661658935](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661658935): `acquireConversionGate` no clique (dois modais do mesmo ID → um envio); hash `crmFormSubmission.js` atualizado no contrato session-native. Sem HML.
