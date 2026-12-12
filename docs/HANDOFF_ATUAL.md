@@ -1,3 +1,7 @@
+## Nuvem — #714 gate: intenção distinta não herda sucesso (12/12/2026)
+
+Contraprova #601 [7661511230](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661511230): join da trava devolvia o resultado do Orçamento pendente ao Pedido no remount. `createCrmFormSubmissionGate` agora só compartilha a promessa se o payload for idêntico; intenção distinta rejeita sem segunda escrita nem `setResult` falso. Teste novo no form-submission. Sem HML.
+
 ## PRIORIDADE MÁXIMA — SSH + retomada 15 min → HD Externo (12/12/2026, America/Sao_Paulo)
 
 Pedido do proprietário encaminhado na [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660604719). Escopo: diagnosticar SSH **já autorizado**; conferir identidade e sessão privada; conferir retomada automática a cada 15 minutos; **não** instalar monitores duplicados; registrar prova sanitizada no GitHub; **não** publicar credenciais, alterar permissões/`authorized_keys` nem deploy.

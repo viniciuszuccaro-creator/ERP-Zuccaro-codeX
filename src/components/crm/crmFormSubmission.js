@@ -70,13 +70,24 @@ export async function openCrmQuoteOrderWindow(row,{api,assertCurrent,scope,viewK
   return windowId;
 }
 
+function sameCrmSubmissionPayload(left, right) {
+  try { return JSON.stringify(left) === JSON.stringify(right); }
+  catch { return false; }
+}
+
 export function createCrmFormSubmissionGate() {
   let pending = null;
+  let pendingSnapshot = null;
   return {
     /** @param {{payload: unknown, submit: (payload: unknown) => unknown, assertCurrent: () => void, onPending?: (pending: boolean) => void}} input */
     run({ payload, submit, assertCurrent, onPending = () => {} }) {
       if (pending) {
-        // Remount/dismiss must re-sync UI pending without starting a second write.
+        const joined = structuredClone(payload);
+        // Same intent (double-click): share the in-flight promise.
+        // Different intent (remount + outro tipo): block without inheriting the first result.
+        if (!sameCrmSubmissionPayload(pendingSnapshot, joined)) {
+          return Promise.reject(new Error('Já existe uma gravação em andamento para este registro. Consulte o resultado antes de repetir.'));
+        }
         onPending(true);
         pending.then(() => onPending(false), () => onPending(false));
         return pending;
@@ -84,6 +95,7 @@ export function createCrmFormSubmissionGate() {
       if (typeof submit !== 'function') return Promise.reject(new Error('Gravação indisponível.'));
       // Freeze all fields, including legacy extensions, before an asynchronous write.
       const snapshot = structuredClone(payload);
+      pendingSnapshot = snapshot;
       onPending(true);
       pending = Promise.resolve().then(async () => {
         assertCurrent();
@@ -91,7 +103,7 @@ export function createCrmFormSubmissionGate() {
         try { assertCurrent(); }
         catch { throw new Error('Contexto alterado durante a gravação. Ela pode ter sido concluída; consulte o registro antes de tentar novamente.'); }
         return result;
-      }).finally(() => { pending = null; onPending(false); });
+      }).finally(() => { pending = null; pendingSnapshot = null; onPending(false); });
       return pending;
     },
   };

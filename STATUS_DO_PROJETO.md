@@ -1,3 +1,7 @@
+## Nuvem — #714 intenção distinta no gate (12/12/2026)
+
+Fix da contraprova [7661511230](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661511230): pending com payload diferente rejeita sem herdar sucesso. 20/20 testes CRM focados. Sem HML.
+
 ## PRIORIDADE MÁXIMA — SSH + 15 min → HD Externo (12/12/2026)
 
 Encaminhado na #601 ([7660604719](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660604719)): diagnosticar SSH autorizado; identidade/sessão privada; retomada 15 min; sem monitores duplicados; prova no GitHub; sem credenciais/permissões/deploy.

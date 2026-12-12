@@ -52,6 +52,18 @@ test('submissão concorrente grava uma vez, espera persistência e preserva todo
   finish({id:'original'});assert.deepEqual(await first,{id:'original'});assert.deepEqual(states,[true,true,false,false]);
 });
 
+test('segunda intenção distinta durante pending não herda o sucesso da primeira',async()=>{
+  const gate=createCrmFormSubmissionGate();let finish;let calls=0;
+  const first=gate.run({payload:{tipo:'orcamento'},assertCurrent:()=>{},submit:async()=>{calls++;return new Promise(resolve=>{finish=resolve;});}});
+  await Promise.resolve();assert.equal(calls,1);
+  await assert.rejects(gate.run({payload:{tipo:'pedido'},assertCurrent:()=>{},submit:async()=>{calls++;return 'pedido';}}),/em andamento/);
+  assert.equal(calls,1);
+  finish({converted:'orcamento'});
+  assert.deepEqual(await first,{converted:'orcamento'});
+  assert.equal(await gate.run({payload:{tipo:'pedido'},assertCurrent:()=>{},submit:async data=>{calls++;return data.tipo;}}),'pedido');
+  assert.equal(calls,2);
+});
+
 test('falha permite tentativa explícita, sem repetição automática ou perda dos campos',async()=>{
   const gate=createCrmFormSubmissionGate();let calls=0;const payload={titulo:'Preservado',observacoes:'Manter'};
   const args={payload,assertCurrent:()=>{},submit:async()=>{calls++;throw new Error('synthetic failure');}};
