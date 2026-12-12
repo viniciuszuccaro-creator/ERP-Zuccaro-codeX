@@ -1,3 +1,7 @@
+## Revisões locais do Codex no Windows — 12/12/2026
+
+A #702 permite localizar os chats por título e validar o HD sozinho ou os dois chats locais. O menu CMD reúne os dois modos no mesmo instalador. Dez testes e duas simulações isoladas com GitHub e sessões fictícias passaram. Falta confirmar os turnos e a consulta após novo logon no Windows do HD. O executor GitHub permanece separado. Sem mudança na HML ou em produção.
+
 ## Comercial 360 — reentrada da filial em 12/12/2026
 
 A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
