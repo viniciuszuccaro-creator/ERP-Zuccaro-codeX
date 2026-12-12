@@ -1,3 +1,7 @@
+## #601 — syncLocais 50 + revisão ConverterOportunidade (12/12/2026)
+
+Nuvem: teste sintético do limite de `syncLocais` (50 ok / 51 e zero rejeitam sem request) no tip Casa `283178ab0`, branch `cursor/sync-locais-limite-teste-3cfd`. Cursor: revisão só leitura de `ConverterOportunidade.jsx` — Escape/fora/X fecham durante pending; reabrir permite segundo envio. Detalhe no comentário da #601. Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

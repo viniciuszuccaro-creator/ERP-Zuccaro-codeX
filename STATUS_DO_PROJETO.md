@@ -1,3 +1,11 @@
+## #601 Nuvem — limite syncLocais 50 (12/12/2026)
+
+- Pedido [NUVEM FILA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660631903) no SHA `283178ab0`: `tests/cliente-local-batch-http.test.js` — 50 ops → 1 request; 51 ou zero → `CLIENTE_LOCAIS_INPUT_INVALID` sem request. 5/5. Branch `cursor/sync-locais-limite-teste-3cfd`. Sem HML/deploy.
+
+## #601 Cursor — revisão ConverterOportunidade (12/12/2026)
+
+- Pedido [CURSOR REVISAO](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660632141) no SHA `283178ab0`, só leitura. Escape/clique fora/X fecham o Dialog durante `pending` (`onOpenChange={onClose}` L178); Cancelar está disabled (L152) mas dismiss Radix não. Reabrir remonta Content (`!open` → `null` L16) e cria gate novo → segundo envio possível; conclusão tardia em instância desmontada. Sem edição neste pedido.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
