@@ -2,6 +2,8 @@
 
 A Nuvem confirmou a equivalência de src, server e tests com `510f2b9e7`. Passaram 59 testes de seleção, catálogo e Central de Cliente e 41 testes de backend de Pedido, segurança de Orçamento e integração financeira. A conversão repetida preservou o pedido e seus dados originais. O servidor também mantém criação direta para consumidores autorizados. As mudanças de entrada nas #690 e #691 abrangem as interfaces revisadas.
 
+Contraprova local em 12/12. Em uma variante temporária do teste de seleção, a página inicial tinha 50 clientes e o vínculo adicional foi resolvido por ID. A busca local pelo código literal `000101` e pelo nome sintético encontrou somente o vínculo esperado, preservando os zeros e a seleção após mudar o filtro. Os 13 casos da suíte passaram. A prova cobre o seletor após a resolução do vínculo. A busca HTTP pelo navegador continua no roteiro do HD.
+
 Após a publicação, o HD deve escolher em CPA e 3Z um Cliente sintético com vínculo ativo fora da primeira página, buscar por nome e código literal, confirmar a seleção após mudar a busca e validar uma única conversão por orçamento. Registrar decisão de acesso, quantidade de pedidos e releitura por Empresa. [Pacote e sequência](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
 
 ## Comercial 360 — pacote conferido em 12/12/2026
