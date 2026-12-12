@@ -13,7 +13,7 @@
 
 ## Caixa PDV — fail-closed (Nuvem, paralelo) (12/12/2026)
 
-Branch `cursor/caixa-pdv-fail-closed-3cfd`: esconde NF-e, boleto e botões de baixa sem permissão; grants canônicos `contas_receber`/`contas_pagar`. Sem VPS/SSH neste lote.
+[PR #712](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/712): esconde NF-e, boleto e botões de baixa sem permissão; grants canônicos `contas_receber`/`contas_pagar`. 72/72. Pedido SSH na #601. Sem VPS/SSH neste lote de código.
 
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
