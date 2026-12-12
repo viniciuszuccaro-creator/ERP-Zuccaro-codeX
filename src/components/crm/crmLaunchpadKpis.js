@@ -34,9 +34,12 @@ export function deriveCrmLaunchpadKpis({
   // Count menor que a página carregada = escopos divergentes / stale — não é universo.
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
+  // Página no teto com count === sample pode ser universo exato OU count atrasado (ex.: 45s).
+  // Fail-closed: teto cheio nunca publica conversão oficial.
+  const pageFullAmbiguous = hitListLimit && countOk && !countIncoherent && sampleSize === totalCount;
   const amostraLimitada = countOk && !countIncoherent
-    ? sampleSize < totalCount
-    : (listReady && hitListLimit);
+    ? sampleSize < totalCount || pageFullAmbiguous
+    : (listUsable && hitListLimit);
 
   let totalOportunidades = null;
   if (countIncoherent) {

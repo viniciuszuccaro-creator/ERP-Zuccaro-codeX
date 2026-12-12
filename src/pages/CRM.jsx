@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -67,6 +67,7 @@ export default function CRMPage() {
 
   const {
     data: oportunidades,
+    dataUpdatedAt: oportunidadesListUpdatedAt,
     isError: oportunidadesListError,
     isSuccess: oportunidadesListSuccess,
     isFetching: oportunidadesListFetching,
@@ -113,10 +114,25 @@ export default function CRMPage() {
       }
       return n;
     },
-    staleTime: 60000,
+    // Mesmo staleTime da lista — evita lista a 30s com count stale a 60s (0% falso no teto).
+    staleTime: 30000,
     retry: 1,
     enabled: !bloqueadoSemEmpresa,
   });
+
+  // Toda atualização estável da lista revalida a contagem (reabertura / refetch aos 30s).
+  useEffect(() => {
+    if (!oportunidadesListSuccess || oportunidadesListFetching || !oportunidadesListUpdatedAt) return;
+    void queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm', ...scopeKey] });
+  }, [
+    oportunidadesListUpdatedAt,
+    oportunidadesListSuccess,
+    oportunidadesListFetching,
+    groupId,
+    empresaAtual?.id,
+    estaNoGrupo,
+    queryClient,
+  ]);
 
   const { data: interacoes = [] } = useQuery({
     queryKey: ['interacoes', ...scopeKey],

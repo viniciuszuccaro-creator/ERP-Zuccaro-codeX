@@ -1,3 +1,7 @@
+## Nuvem — #715 revalida contagem com a lista (12/12/2026, America/Sao_Paulo)
+
+Pedido [#601 7662361431](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662361431): `staleTime` da contagem = 30s; `invalidate` de `oportunidades-count-crm` a cada `dataUpdatedAt` estável da lista; teto 100 com count===sample → conversão indisponível (não 0%). Reabertura: total 101 + conversão —. Testes 12/12. Sem HML.
+
 ## Nuvem — #715 CI verde; fila syncLocais + revisão Expedição (12/12/2026, America/Sao_Paulo)
 
 - [#715](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/715) `248fb1f74`: CI/push 13/13 verdes; mergeable. Aguarda revalidação/integração.

@@ -183,3 +183,40 @@ test('criação na lista invalida contagem; 101ª aberta tira Ganho da página �
   assert.notEqual(kpis.taxaConversao, 0);
   assert.notEqual(kpis.taxaConversao, '0.0');
 });
+
+test('reabertura: lista no teto com count stale=100 → sem 0%; após count 101 → total 101 e conversão indisponível', async () => {
+  const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
+  assert.match(src, /oportunidades-count-crm[\s\S]*?staleTime:\s*30000/);
+  assert.match(src, /oportunidadesListUpdatedAt/);
+  assert.match(src, /invalidateQueries\(\{\s*queryKey:\s*\['oportunidades-count-crm'/);
+
+  // Gap clássico aos 45s: lista 100 sem Ganho + count stale 100 → não publicar 0%.
+  const stale = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(100),
+    totalCount: 100,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(stale.amostraLimitada, true);
+  assert.equal(stale.taxaConversao, null);
+  assert.notEqual(stale.taxaConversao, 0);
+
+  // Durante revalidação da contagem.
+  const loading = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(100),
+    totalCount: null,
+    countStatus: 'loading',
+    listStatus: 'ok',
+  });
+  assert.equal(loading.taxaConversao, null);
+
+  // Contagem alinhada: total 101, conversão indisponível.
+  const aligned = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(100),
+    totalCount: 101,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(aligned.totalOportunidades, 101);
+  assert.equal(aligned.taxaConversao, null);
+});
