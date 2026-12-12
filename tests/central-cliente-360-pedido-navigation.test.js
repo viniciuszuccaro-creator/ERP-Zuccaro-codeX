@@ -256,3 +256,17 @@ test('Painel Central e abas reutilizam create path sem ComercialV2', async () =>
   assert.match(pedido, /initialCreateClienteEmpresaId/);
   assert.match(pedido, /cliente_empresa_id:initialCreateClienteEmpresaId/);
 });
+
+test('Novo pedido fica restrito à Central de Vendas, inclusive no detalhe avulso', async () => {
+  const component = name => readFile(new URL('../src/components/comercial/' + name + '.jsx', import.meta.url), 'utf8');
+  const [shell, detalhe, cliente, pedido] = await Promise.all(
+    ['CentralVendas360Shell', 'DetalhesCliente', 'CentralCliente360Panel', 'PedidoCanonicoPanel'].map(component)
+  );
+  assert.ok(/<CentralCliente360Panel\s+viaCentralVendas\s/.test(shell));
+  assert.doesNotMatch(detalhe, /viaCentralVendas/);
+  assert.ok(cliente.includes('viaCentralVendas = false'));
+  assert.ok(cliente.includes("const canCreatePedido=viaCentralVendas&&!permissionsLoading&&hasPermission('Comercial','pedido','criar')&&hasPermission('Comercial','pedido','visualizar')"));
+  assert.ok(cliente.includes("if(kind==='pedido'&&!canCreatePedido)return;"));
+  assert.equal(pedido.match(/onClick=\{openCreate\}/g)?.length, 1);
+  assert.ok(pedido.split('\n').some(line => line.includes('{centralLayout&&') && line.includes('{canCreate&&<Button onClick={openCreate}')));
+});
