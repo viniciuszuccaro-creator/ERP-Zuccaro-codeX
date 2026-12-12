@@ -1,3 +1,7 @@
+## Ticket médio comercial — 12/12/2026
+
+O divisor exclui cancelados tal como a soma. Três falhas reproduzidas na base e seis testes focados passaram após a correção. Pendente validar indicador do período completo e aceite com os mesmos filtros em HML.
+
 ## Equipe e entrada de pedidos — 12/12/2026
 
 #693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.
