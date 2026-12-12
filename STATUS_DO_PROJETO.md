@@ -1,3 +1,7 @@
+## Edição de endereços em lote — 12/12/2026
+
+Na base `391f6fb94`, duas edições do mesmo endereço passavam juntas quando a grafia do UUID variava entre maiúsculas e minúsculas. No lote da #601 (7658646305), `parseLocalBatch` uniformiza o UUID apenas na chave de duplicidade por operação. Preserva a grafia original, a ordem e operações distintas. A regressão sintética falhou antes do ajuste e os três casos passaram depois. Com os testes das #707 e #708, passaram 12/12 em isolamento. Aguardam integração e aceite na HML.
+
 ## Comercial 360 — reentrada da filial em 12/12/2026
 
 A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
