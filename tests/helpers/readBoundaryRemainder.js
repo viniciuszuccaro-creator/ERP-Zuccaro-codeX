@@ -16,6 +16,10 @@ export const readBoundaryHunks = {
   ],
   'src/components/lib/UserContext.jsx': [[userAfter, userBefore, 2]],
   'src/components/comercial/CentralCliente360Panel.jsx': [
+    // Entrada de pedido limitada à Central. Mantém o hash anterior do restante.
+    ['  viaCentralVendas = false,\n', '', 1],
+    ["    if(kind==='pedido'&&!canCreatePedido)return;\n", '', 1],
+    ['const canCreatePedido=viaCentralVendas&&', 'const canCreatePedido=', 1],
     [
       "          {/* Fail-closed UI: Cadastro só monta com permissão editar (≠ só disabled). */}\n          {cadastroAllowed ? (\n            <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={openCadastro}\n              disabled={Boolean(openingRecord.cliente)}\n              title=\"Editar cadastro do cliente\" data-permission=\"Cadastros.Cliente.editar\" data-action=\"central360-abrir-cadastro-cliente\">\n              <Building2 className=\"mr-2 h-4 w-4\" />{openingRecord.cliente ? ' Abrindo…' : ' Cadastro'}\n            </Button>\n          ) : null}",
       "          <Button type=\"button\" size=\"sm\" variant=\"outline\" onClick={openCadastro}\n            disabled={!cadastroAllowed || Boolean(openingRecord.cliente)}\n            title=\"Editar cadastro do cliente\" data-permission=\"Cadastros.Cliente.editar\" data-action=\"central360-abrir-cadastro-cliente\">\n            <Building2 className=\"mr-2 h-4 w-4\" /> Cadastro\n          </Button>",
