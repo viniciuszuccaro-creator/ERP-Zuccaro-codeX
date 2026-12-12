@@ -1,3 +1,7 @@
+## Clientes e Comercial 360 — composição de 12/12/2026
+
+A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
+
 ## Edição de endereços em lote — 12/12/2026
 
 Na base `391f6fb94`, duas edições do mesmo endereço passavam juntas quando a grafia do UUID variava entre maiúsculas e minúsculas. No lote da #601 (7658646305), `parseLocalBatch` uniformiza o UUID apenas na chave de duplicidade por operação. Preserva a grafia original, a ordem e operações distintas. A regressão sintética falhou antes do ajuste e os três casos passaram depois. Com os testes das #707 e #708, passaram 12/12 em isolamento. Aguardam integração e aceite na HML.
