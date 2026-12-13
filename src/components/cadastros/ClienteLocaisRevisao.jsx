@@ -23,7 +23,8 @@ export default function ClienteLocaisRevisao({
     && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
   const reviewLabel = finalidade === 'FISCAL' ? 'fiscal' : 'entrega';
   // Rascunho preserva UUID do inativo → save exige editar (não só criar).
-  const canDraft = !permissionsLoading && !canEdit && finalidade === 'ENTREGA'
+  // Independente de canEdit (revisão in-place MIGRACAO): ambos podem coexistir.
+  const canDraft = !permissionsLoading && finalidade === 'ENTREGA'
     && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
   const session = readErpHttpSession();
   const purposeValid = finalidade === 'FISCAL' || finalidade === 'ENTREGA';
