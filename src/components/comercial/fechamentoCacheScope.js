@@ -25,6 +25,21 @@ function isPedidoRow(row) {
 }
 
 /**
+ * Classifica created_date da linha frente à janela.
+ * @param {unknown} row
+ * @param {Date} lim
+ * @returns {'recent'|'older'|'undated'}
+ */
+export function classifyPedidoCreatedRelativeToWindow(row, lim) {
+  if (!isPedidoRow(row)) return 'undated';
+  const raw = row.created_date;
+  if (typeof raw !== 'string' && typeof raw !== 'number' && !(raw instanceof Date)) return 'undated';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return 'undated';
+  return d >= lim ? 'recent' : 'older';
+}
+
+/**
  * Pedidos da amostra com created_date nos últimos `days` dias.
  * @param {unknown[]} pedidos
  * @param {{ now?: Date|number|string, days?: number }} [opts]
@@ -40,11 +55,7 @@ export function filterPedidosRecentesJanela(pedidos, opts = {}) {
   const out = [];
   for (const row of rows) {
     if (!isPedidoRow(row)) continue;
-    const raw = row.created_date;
-    if (typeof raw !== 'string' && typeof raw !== 'number' && !(raw instanceof Date)) continue;
-    const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) continue;
-    if (d >= lim) out.push(row);
+    if (classifyPedidoCreatedRelativeToWindow(row, lim) === 'recent') out.push(row);
   }
   return out;
 }
@@ -96,7 +107,6 @@ export function deriveFechamentoPedidos7dKpis({
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
   const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
-  const countSettled = countHasNumber && countStatus === 'ok';
 
   if (listStatus === 'error') {
     return empty;
@@ -113,16 +123,39 @@ export function deriveFechamentoPedidos7dKpis({
     return empty;
   }
 
-  const recentesRows = filterPedidosRecentesJanela(sample, { now, days });
-  const fechadosRows = recentesRows.filter((p) => isPedidoFechadoStatus(p.status));
-  const recentesNaAmostra = recentesRows.length;
-  const fechadosNaAmostra = fechadosRows.length;
+  const daysN = Number.isFinite(days) && days > 0 ? days : 7;
+  const nowDate = now != null ? new Date(now) : new Date();
+  const lim = new Date(nowDate);
+  lim.setDate(lim.getDate() - daysN);
+
+  let recentesNaAmostra = 0;
+  let fechadosNaAmostra = 0;
+  let olderDated = 0;
+  let undated = 0;
+  for (const row of sample) {
+    if (!isPedidoRow(row)) {
+      undated += 1;
+      continue;
+    }
+    const bucket = classifyPedidoCreatedRelativeToWindow(row, lim);
+    if (bucket === 'undated') {
+      undated += 1;
+      continue;
+    }
+    if (bucket === 'older') {
+      olderDated += 1;
+      continue;
+    }
+    recentesNaAmostra += 1;
+    if (isPedidoFechadoStatus(row.status)) fechadosNaAmostra += 1;
+  }
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // Página newest-first: se há linha fora da janela 7d, a semana está selada (resto all-time ≠ truncamento 7d).
-  const windowSealedByAge = sampleSize > 0 && recentesNaAmostra < sampleSize;
-  const universeMatched = countSettled && !countIncoherent && sampleSize === totalCount;
+  // Só sela com data válida mais antiga que a janela — undated/invalid ≠ sentinela.
+  const windowSealedByAge = olderDated > 0 && undated === 0;
+  // count refreshing preserva cobertura já confirmada (número ainda presente).
+  const universeMatched = countOk && !countIncoherent && sampleSize === totalCount;
 
   // Cobertura 7d: universo listado OU janela selada por idade (não usar count all-time sozinho).
   const coverageConfirmed = (listReady || listRefreshing)
@@ -133,7 +166,8 @@ export function deriveFechamentoPedidos7dKpis({
   const amostraLimitada = !coverageConfirmed && (
     countIncoherent
     || (hitListLimit && !windowSealedByAge)
-    || (!countSettled && sampleSize > 0 && !windowSealedByAge)
+    || (!countOk && sampleSize > 0 && !windowSealedByAge)
+    || (undated > 0 && !windowSealedByAge && sampleSize > 0)
   );
 
   const publish = (n) => {

@@ -1,3 +1,7 @@
+## Nuvem — #718 undated≠selagem + count refreshing (12/12/2026, America/Sao_Paulo)
+
+- Bugbot: data inválida não sela semana; `countOk`/refreshing preserva cobertura. Sem HML. SSH → HD.
+
 ## Nuvem — #718 Bugbot escopo count + janela 7d (12/12/2026, America/Sao_Paulo)
 
 - Count alinhado a `scopeCriteria` (empresa prop); cobertura 7d por sentinela de idade (all-time ≠ truncamento). Sem HML. SSH → HD.

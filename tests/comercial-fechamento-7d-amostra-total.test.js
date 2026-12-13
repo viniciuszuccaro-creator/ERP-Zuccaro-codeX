@@ -146,6 +146,40 @@ test('página cheia com sentinela >7d: semana selada (count all-time não bloque
   assert.ok(Math.abs(kpis.percentual - 2.5) < 0.01);
 });
 
+test('created_date inválido não sela a semana', () => {
+  const sample = [
+    ...Array.from({ length: 99 }, (_, i) => pedido(i, 'Rascunho', 1)),
+    { id: 'bad', status: 'Rascunho', created_date: 'not-a-date' },
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 200,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.percentual, null);
+});
+
+test('count refreshing preserva cobertura de universo já casado', () => {
+  const sample = [
+    pedido(1, 'Faturado', 1),
+    pedido(2, 'Rascunho', 1),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 2,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.fechados, 1);
+  assert.equal(kpis.percentual != null, true);
+});
+
 
 test('count não autoritativo (Pedido fora do piloto HTTP): indisponível no vazio', () => {
   const kpis = deriveFechamentoPedidos7dKpis({
