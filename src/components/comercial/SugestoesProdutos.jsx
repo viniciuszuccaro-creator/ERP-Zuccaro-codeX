@@ -94,11 +94,16 @@ export default function SugestoesProdutos({ clienteId, itensAtuais = [], onAdici
           expectedSessionKey: sessionCacheKey,
         });
       }
-      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_SUGESTOES_LIMIT);
-      const data = Array.isArray(rows) ? rows : [];
+      // O pedido extra indica se há mais histórico, sem entrar no cálculo da frequência.
+      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_SUGESTOES_LIMIT + 1);
+      if (!Array.isArray(rows)) {
+        throw new Error("Resposta inválida ao consultar o histórico de pedidos.");
+      }
+      const hasMore = rows.length > PEDIDOS_SUGESTOES_LIMIT;
+      const data = rows.slice(0, PEDIDOS_SUGESTOES_LIMIT);
       return {
         data,
-        meta: { limit: PEDIDOS_SUGESTOES_LIMIT, offset: 0, total: data.length, hasMore: false },
+        meta: { limit: PEDIDOS_SUGESTOES_LIMIT, offset: 0, total: hasMore ? null : data.length, hasMore },
       };
     },
     enabled: consultaHabilitada,
