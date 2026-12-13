@@ -72,8 +72,9 @@ export function deriveExpedicaoStatusCounts({
     typeof totalCount === 'number'
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
-  // ok ou refreshing: total já confirmado permanece utilizável no refetch.
+  // refreshing: total exibido pode permanecer; cobertura no teto exige count settled.
   const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
+  const countSettled = countHasNumber && countStatus === 'ok';
 
   if (listStatus === 'error') {
     return {
@@ -95,17 +96,17 @@ export function deriveExpedicaoStatusCounts({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // count canônico === tamanho da página (ex.: 100) confirma o universo — não ambíguo.
+  // No teto, count refreshing (stale) não confirma universo — evita Entregue 0 falso.
   const amostraLimitada = countIncoherent
     ? true
-    : countOk
+    : countSettled
       ? sampleSize < totalCount
       : hitListLimit;
 
   const coverageConfirmed = (listReady || listRefreshing)
     && !countIncoherent
     && !amostraLimitada
-    && (countOk || (!hitListLimit && (listReady || listRefreshing)));
+    && (countSettled || (!hitListLimit && (listReady || listRefreshing)));
 
   const raw = {
     aguardando: 0,

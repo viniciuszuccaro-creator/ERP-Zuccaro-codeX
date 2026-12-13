@@ -97,7 +97,7 @@ test('cobertura sob o teto: Entregue 1 confirmado', () => {
   assert.equal(kpis.amostraLimitada, false);
 });
 
-test('página cheia com count=100: zeros oficiais (universo confirmado)', () => {
+test('página cheia com count=100 settled: zeros oficiais (universo confirmado)', () => {
   const kpis = deriveExpedicaoStatusCounts({
     entregas: makeEntregas(100),
     totalCount: 100,
@@ -108,6 +108,19 @@ test('página cheia com count=100: zeros oficiais (universo confirmado)', () => 
   assert.equal(kpis.coverageConfirmed, true);
   assert.equal(kpis.entregue, 0);
   assert.equal(kpis.total, 100);
+});
+
+test('página cheia + count refreshing stale=100: não confirma Entregue 0', () => {
+  const kpis = deriveExpedicaoStatusCounts({
+    entregas: makeEntregas(100),
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.entregue, null);
+  assert.notEqual(kpis.entregue, 0);
 });
 
 test('refetch: count refreshing + lista refreshing sob o teto preserva zeros', () => {

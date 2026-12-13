@@ -1,3 +1,7 @@
+## Nuvem — #717 count refreshing no teto (12/12/2026, America/Sao_Paulo)
+
+- Bugbot: count `refreshing` no limit=100 não confirma universo (evita Entregue 0 stale). Sem HML.
+
 ## Nuvem — #717 CI: Entrega.count hunk + status_code (12/12/2026, America/Sao_Paulo)
 
 - [#601 7663223293](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663223293): hunk autorizado `Entrega.count`; `kpisUnavailable` restaurado; cartões priorizam `status_code` HTTP. Sem HML.
