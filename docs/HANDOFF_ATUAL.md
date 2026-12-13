@@ -1,3 +1,7 @@
+## Nuvem — #715 refetch vazio + erro de lista (12/12/2026, America/Sao_Paulo)
+
+Bugbot: `listStatus=ok` no refetch (preserva zeros confirmados); erro de lista não usa cache residual para incoerência — total canônico do count permanece. Testes 15/15. Sem HML.
+
 ## Nuvem — #715 primeira abertura sem zeros falsos (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662501479](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662501479): lista `loading` com `[]` → abertas/pipeline/conversão indisponíveis (não 0); vazio confirmado (`listStatus=ok`, total 0) → 0 oficial. Testes 14/14. Sem HML.

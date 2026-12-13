@@ -271,3 +271,29 @@ test('primeira abertura: lista loading com [] ≠ zeros; vazio confirmado é 0 o
   assert.equal(emptyConfirmed.taxaConversao, 0);
   assert.equal(emptyConfirmed.kpisParciais, false);
 });
+
+test('refetch com [] confirmado preserva zeros; erro de lista não descarta count canônico', async () => {
+  // Consumidor mantém listStatus=ok no refetch (isSuccess), então [] continua 0.
+  const refetchEmpty = deriveCrmLaunchpadKpis({
+    oportunidades: [],
+    totalCount: 0,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(refetchEmpty.oportunidadesAbertas, 0);
+  assert.equal(refetchEmpty.valorPipeline, 0);
+
+  // Cache residual na erro não pode tornar count incoerente.
+  const listError = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(5),
+    totalCount: 3,
+    countStatus: 'ok',
+    listStatus: 'error',
+  });
+  assert.equal(listError.totalOportunidades, 3);
+  assert.equal(listError.oportunidadesAbertas, null);
+  assert.equal(listError.incoerente, false);
+
+  const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
+  assert.match(src, /oportunidadesListSuccess\s*\n\s*\?\s*'ok'/);
+});

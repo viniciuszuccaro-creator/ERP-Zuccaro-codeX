@@ -1,3 +1,7 @@
+## Nuvem — #715 refetch/erro lista (12/12/2026)
+
+Bugbot: zeros no refetch; count no erro de lista. 15/15. Sem HML.
+
 ## Nuvem — #715 first paint (12/12/2026)
 
 [7662501479](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662501479): loading≠vazio; vazio confirmado=0. 14/14. Sem HML.

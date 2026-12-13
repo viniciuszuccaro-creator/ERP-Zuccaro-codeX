@@ -6,9 +6,8 @@ export const CRM_OPORTUNIDADES_LIST_LIMIT = 100;
  * - total canônico via count coerente com a amostra (nunca count < page.length).
  * - conversão só com lista+count ok, estáveis e coerentes (ganhos/sample ≤ total).
  * - página curta (< limite) prova universo local mesmo se o count falhar.
- * - lista em erro ≠ amostra vazia zerada.
- * - não comparar dataUpdatedAt: o count é revalidado após a lista e termina depois
- *   mesmo com a lista já atualizada.
+ * - lista em erro ≠ amostra vazia zerada; erro não usa cache residual para incoerência.
+ * - loading inicial com [] ≠ vazio confirmado; refetch mantém listStatus=ok no consumidor.
  */
 export function deriveCrmLaunchpadKpis({
   oportunidades = [],
@@ -21,18 +20,34 @@ export function deriveCrmLaunchpadKpis({
   const listReady = listStatus === 'ok';
   const listFailed = listStatus === 'error';
   const listBusy = listStatus === 'loading';
-  const sample = Array.isArray(oportunidades) ? oportunidades : [];
-  const sampleSize = sample.length;
-  // Primeira abertura: lista loading com [] ≠ vazio confirmado.
-  // Refetch: mantém amostra anterior (length > 0) enquanto loading.
-  const sampleTrusted = listReady || (listBusy && sampleSize > 0);
-  const listUsable = sampleTrusted;
 
   const countOk =
     countStatus === 'ok'
     && typeof totalCount === 'number'
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
+
+  // Erro de lista: não misturar cache residual com count (incoerência falsa).
+  if (listFailed) {
+    return {
+      totalOportunidades: countOk ? totalCount : null,
+      oportunidadesAbertas: null,
+      valorPipeline: null,
+      valorPonderado: null,
+      taxaConversao: null,
+      amostraLimitada: true,
+      sampleSize: 0,
+      kpisParciais: true,
+      incoerente: false,
+    };
+  }
+
+  const sample = Array.isArray(oportunidades) ? oportunidades : [];
+  const sampleSize = sample.length;
+  // listStatus=ok (inclui refetch com [] confirmado) → amostra confiável.
+  // loading só na 1ª carga: [] ≠ zeros.
+  const sampleTrusted = listReady || (listBusy && sampleSize > 0);
+  const listUsable = sampleTrusted;
 
   // Count menor que a página carregada = escopos divergentes / stale — não é universo.
   const countIncoherent = countOk && totalCount < sampleSize;
@@ -46,27 +61,11 @@ export function deriveCrmLaunchpadKpis({
 
   let totalOportunidades = null;
   if (countIncoherent) {
-    // Count < amostra: escopos/stale divergentes — não publicar total.
     totalOportunidades = null;
   } else if (countOk) {
     totalOportunidades = totalCount;
   } else if (listUsable && !hitListLimit && !listBusy) {
-    // Página estável abaixo do limite prova o universo local (inclusive com count em erro).
     totalOportunidades = sampleSize;
-  }
-
-  if (listFailed) {
-    return {
-      totalOportunidades: countOk && !countIncoherent ? totalCount : null,
-      oportunidadesAbertas: null,
-      valorPipeline: null,
-      valorPonderado: null,
-      taxaConversao: null,
-      amostraLimitada: true,
-      sampleSize: 0,
-      kpisParciais: true,
-      incoerente: countIncoherent,
-    };
   }
 
   const abertas = sample.filter((o) => o.status === 'Aberto' || o.status === 'Em Andamento');
@@ -83,8 +82,6 @@ export function deriveCrmLaunchpadKpis({
 
   const ganhosNaAmostra = sample.filter((o) => o.status === 'Ganho').length;
 
-  // Conversão oficial: lista e count estáveis (status ok, sem fetch), coerentes e amostra completa.
-  // Independente de qual dataUpdatedAt é maior — o count costuma terminar depois da lista.
   const coherentForConversion =
     listReady
     && !listBusy
@@ -109,7 +106,6 @@ export function deriveCrmLaunchpadKpis({
     && totalOportunidades > 0
     && ganhosNaAmostra <= totalOportunidades
   ) {
-    // Página curta sem count estável: universo local = sampleSize.
     taxaConversao = Number(((ganhosNaAmostra / totalOportunidades) * 100).toFixed(1));
   } else if (
     listReady

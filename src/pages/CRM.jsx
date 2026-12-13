@@ -189,18 +189,19 @@ export default function CRMPage() {
   const campanhasFiltradas = campanhas;
 
   // Fetch em andamento tem prioridade: evita conversão com count/lista stale (ex.: 200%).
-  const oportunidadesListStatus = oportunidadesListFetching
-    ? 'loading'
-    : oportunidadesListError
-      ? 'error'
-      : oportunidadesListSuccess
-        ? 'ok'
+  // Sucesso anterior prevalece no refetch (inclui [] confirmado); loading só na 1ª carga.
+  const oportunidadesListStatus = oportunidadesListSuccess
+    ? 'ok'
+    : oportunidadesListFetching
+      ? 'loading'
+      : oportunidadesListError
+        ? 'error'
         : 'unknown';
 
-  const oportunidadesCountStatus = oportunidadesCountFetching
-    ? 'loading'
-    : oportunidadesCountSuccess
-      ? 'ok'
+  const oportunidadesCountStatus = oportunidadesCountSuccess && !oportunidadesCountFetching
+    ? 'ok'
+    : oportunidadesCountFetching
+      ? 'loading'
       : oportunidadesCountError
         ? 'error'
         : 'unknown';
