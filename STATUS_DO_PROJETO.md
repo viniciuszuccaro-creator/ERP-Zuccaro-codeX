@@ -1,3 +1,63 @@
+## Nuvem — #715 CI verde (12/12/2026)
+
+[#715](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/715) `48a34cfa5` 13/13. Sem HML. SSH → HD.
+
+## Nuvem — #715 escopo grupo+usuário (12/12/2026)
+
+[7662776415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662776415) chaves CRM isoladas por usuário/grupo. Sem HML.
+
+## Nuvem — #715 TS2367 (12/12/2026)
+
+[7662640635](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662640635) comparação loading redundante retirada do ramo `countOk`. Sem HML.
+
+## Nuvem — #715 refreshing + HD preços (12/12/2026)
+
+[7662569453](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662569453) taxa suspensa no refetch; [7662567052](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662567052) HD 8/8 snapshots. Sem HML.
+
+## Nuvem — #715 refetch/erro lista (12/12/2026)
+
+Bugbot: zeros no refetch; count no erro de lista. 15/15. Sem HML.
+
+## Nuvem — #715 first paint (12/12/2026)
+
+[7662501479](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662501479): loading≠vazio; vazio confirmado=0. 14/14. Sem HML.
+
+## Nuvem — #715 ciclo lista/count (12/12/2026)
+
+[7662464566](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662464566): sem exigir horários iguais; 0 abertas/100% após ciclo. Sem HML.
+
+## Nuvem — #715 lista na reabertura (12/12/2026)
+
+[7662399401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662399401): lista+count juntos; lag de lista sem 0% falso. 13/13. Sem HML.
+
+## Nuvem — #715 revalidate count (12/12/2026)
+
+[7662361431](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662361431): count com a lista; sem 0% no teto stale. 12/12. Sem HML.
+
+## Nuvem — #715 CI verde + fila (12/12/2026)
+
+[7662292860](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662292860): #712–715 CI verdes; syncLocais UUID duplicado e Expedição KPIs em fila. Sem HML.
+
+## Nuvem — #715 hashes CI (12/12/2026)
+
+[7662189840](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662189840): hashes CRM atualizados; contratos+KPI verdes. Sem HML.
+
+## HD Externo — auth comercial #711 16/16 (12/12/2026)
+
+[7662154972](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662154972): Pedido/Orçamento → resolveSalePrice; 16/16 prepare. Próximo: applyServerPriceSnapshots. Sem HML.
+
+## Nuvem — #715 create invalida count (12/12/2026)
+
+[7662086080](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662086080): lista+count na criação; 101ª → total 101 / conversão —. 11/11. Sem HML.
+
+## Nuvem — #715 coerência KPIs (12/12/2026)
+
+[7662034700](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662034700): sem conversão fora de ordem; filtro multiempresa alinhado; 10/10 testes. Sem HML.
+
+## Nuvem — CRM KPIs amostra≠total (12/12/2026)
+
+[7661427150](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661427150): count canônico + fail-closed em amostra truncada. Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
