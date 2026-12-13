@@ -20,6 +20,7 @@ test('classifyOrdemProducaoStatusBucket: Liberada, chão e Finalizada', () => {
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Armação' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Montagem' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Inspeção' }), 'emProducao');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Conferência' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Pronto para Expedição' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Finalizada' }), 'finalizadas');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Concluída' }), 'finalizadas');

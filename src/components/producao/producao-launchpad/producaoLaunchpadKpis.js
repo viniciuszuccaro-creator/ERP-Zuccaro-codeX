@@ -8,6 +8,7 @@ const EM_PRODUCAO_STATUSES = new Set([
   'Em Armação',
   'Em Montagem',
   'Inspeção',
+  'Em Conferência',
   'Pronto para Expedição',
 ]);
 
