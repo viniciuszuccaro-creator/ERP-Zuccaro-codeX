@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { bindSupplierSettlementHmlWrite, bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -23,7 +23,7 @@ function fixture(options = {}) {
     if (text.includes('current_database()')) {
       assert.match(text, /current_schemas\(false\)::text\[\] AS schemas/);
       return { rows: [{
-      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true,
+      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true, can_login: options.canLogin ?? true,
       ...targetPin, login: targetPin.role, schemas: ['history_test', 'pg_catalog'],
       ...(++probes === 2 && options.drift ? options.drift : {}),
       }] };
@@ -189,4 +189,66 @@ test('preflight reconciles exact history and verifies supplier links without wri
   await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)(runOptions), /HISTORY_CONFLICT_OR_ARCHIVED/);
   assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
   await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
+});
+
+test('HML preflight checks physical destination before reading links and records no write', async () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows[0].supplierLink = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId };
+  const database = 'hml_isolated_trial';
+  const { input, calls } = fixture({ manifest, database, supplierId: actorId });
+  const transact = input.db.withTransaction;
+  input.db.withTransaction = (fn, options) => {
+    assert.deepEqual(options, { readOnlySnapshot: true });
+    return transact(q => fn({ query: (sql, args) => {
+      if (sql.includes('to_regclass')) {
+        assert.deepEqual(args, ['history_test']);
+        calls.push('check-schema');
+        return { rows: [{ present: false }] };
+      }
+      return q.query(sql, args);
+    } }));
+  };
+  input.authorize = async (_, mode) => { calls.push(mode); };
+  const targetPin = { ...input.targetPin, db: database, schema: 'history_test' };
+  const run = bindSupplierSettlementHmlPreflight({ ...input, targetPin });
+  await assert.rejects(run({ mode: 'apply' }), /HISTORY_HML_READ_ONLY/);
+  assert.deepEqual(await run(), { processed: 1, existing: 0, pending: 1 });
+  assert.deepEqual(calls, ['apply', 'verify-links', 'check-schema']);
+  calls.length = 0;
+  await assert.rejects(bindSupplierSettlementHmlPreflight({
+    ...input, targetPin: { ...targetPin, database_oid: '999' },
+  })(), /HISTORY_HML_DESTINATION_REQUIRED/);
+  assert.deepEqual(calls, []);
+});
+
+test('HML write requires exact approval for mode, target, manifest, backup and access delta', async () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows[0].supplierLink = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId };
+  const db = 'hml_isolated_trial';
+  const { input, calls } = fixture({ manifest, database: db, supplierId: actorId });
+  const targetPin = { ...input.targetPin, db, schema: 'history_test' };
+  const accessDeltaSha = 'c'.repeat(64);
+  const backupSha = 'd'.repeat(64);
+  const approvalBytes = Buffer.from(JSON.stringify({
+    approved: true, target: targetPin, manifestSha256: input.expectedSha,
+    accessDeltaSha256: accessDeltaSha, backupSha256: backupSha,
+    actorId, groupId, empresaIds: [empresaId], mode: 'apply',
+  }));
+  const expectedApprovalSha = createHash('sha256').update(approvalBytes).digest('hex');
+  const options = { ...input, targetPin, accessDeltaSha, backupSha, approvalBytes, expectedApprovalSha };
+  assert.throws(() => bindSupplierSettlementHmlWrite({ ...options, expectedApprovalSha: 'e'.repeat(64) }),
+    /HISTORY_HML_APPROVAL_REQUIRED/);
+  for (const changes of [{ backupSha: 'e'.repeat(64) }, { accessDeltaSha: 'e'.repeat(64) },
+    { targetPin: { ...targetPin, role: 'other' } }, { ctx: { ...input.ctx, empresaId: actorId } }]) {
+    assert.throws(() => bindSupplierSettlementHmlWrite({ ...options, ...changes }), /HISTORY_HML_APPROVAL_SCOPE/);
+  }
+  const run = bindSupplierSettlementHmlWrite(options);
+  await assert.rejects(run({ mode: 'reverse' }), /HISTORY_HML_APPROVAL_SCOPE/);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await run({ mode: 'apply' }), { processed: 1, changed: 1 });
+  assert.deepEqual(calls, ['apply', 'verify-links', 'insert', 'create']);
+  const locked = fixture({ manifest, database: db, supplierId: actorId, canLogin: false });
+  await assert.rejects(bindSupplierSettlementHmlWrite({ ...options, ...locked.input, targetPin })({ mode: 'apply' }),
+    /HISTORY_HML_DESTINATION_REQUIRED/);
+  assert.deepEqual(locked.calls, []);
 });
