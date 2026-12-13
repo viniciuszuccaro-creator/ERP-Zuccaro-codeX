@@ -5,10 +5,54 @@ export const httpGroupScopeHunks = [
   ["    extraGroupOr: entityName === 'GrupoEmpresarial' && groupId && groupId === ctxGroupId ? [{ id: groupId }] : [],\n", ''],
 ];
 
+/** #724: peel sort estável (data_aprovacao ausente) → comparador ancestral. */
+export const localSortStabilityHunks = [
+  [
+    'import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction, sortLocalEntityRecords } from "@/api/localEntityReadApi";\n',
+    'import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";\n',
+  ],
+  [
+    `const sortRecords = (records, order, direction) => (
+  sortLocalEntityRecords(records, order, direction, getValue)
+);
+`,
+    `const sortRecords = (records, order, direction) => {
+  if (!order) return records;
+  let field = order;
+  let dir = direction || 'asc';
+  if (typeof order === 'string' && order.startsWith('-')) {
+    field = order.slice(1);
+    dir = 'desc';
+  }
+
+  return [...records].sort((a, b) => {
+    const av = getValue(a, field);
+    const bv = getValue(b, field);
+    const at = Date.parse(av);
+    const bt = Date.parse(bv);
+    const left = Number.isNaN(at) ? av : at;
+    const right = Number.isNaN(bt) ? bv : bt;
+    if (left === right) return 0;
+    const result = left > right ? 1 : -1;
+    return dir === 'desc' ? -result : result;
+  });
+};
+`,
+  ],
+];
+
 // Only the proven self-group filter delta is peeled; all other runtime stays frozen.
 export function httpGroupScopeRemainder(source) {
   for (const [current, previous] of httpGroupScopeHunks) {
     assert.equal(source.split(current).length, 2, 'Exactly one approved self-group scope hunk');
+    source = source.replace(current, previous);
+  }
+  return source;
+}
+
+export function localSortStabilityRemainder(source) {
+  for (const [current, previous] of localSortStabilityHunks) {
+    assert.equal(source.split(current).length, 2, 'Exactly one local sort stability hunk');
     source = source.replace(current, previous);
   }
   return source;

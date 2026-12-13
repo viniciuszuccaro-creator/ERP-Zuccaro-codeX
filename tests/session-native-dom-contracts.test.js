@@ -7,7 +7,7 @@ import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {nativeDomEdits,nativeDomAttributeRemainder} from './helpers/nativeDomAttributeRemainder.js';
-import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks} from './helpers/httpMirrorAnnotationRemainder.js';
+import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks,localSortStabilityRemainder} from './helpers/httpMirrorAnnotationRemainder.js';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
 
@@ -27,7 +27,9 @@ const hashes = [
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
-  const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
+  const current = file === 'src/api/localBase44Client.js'
+    ? localSortStabilityRemainder(httpGroupScopeRemainder(read(file)))
+    : read(file);
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,current) : current;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
   if (file === 'src/components/crm/crmFormSubmission.js') {

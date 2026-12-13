@@ -215,32 +215,71 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);
 });
 
-test('histórico: decisão recente vence created_date antigo (sort estável 500/501)', () => {
-  const decisionMs = (row) => Date.parse(row?.data_aprovacao || row?.updated_date || row?.created_date || 0) || 0;
-  const rank = (rows) => [...rows].sort((a, b) => decisionMs(b) - decisionMs(a));
+test('histórico: leitura local real 500/501 — decisão recente e data_aprovacao ausente', async () => {
+  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
+  const { sortLocalEntityRecords } = await import('../src/api/localEntityReadApi.js');
 
-  const oldestCreatedNewestDecision = {
-    id: 'old-recent-decision',
+  const newest = {
+    id: 'newest-decision',
+    status_aprovacao: 'aprovado',
     created_date: '2020-01-01T00:00:00.000Z',
     data_aprovacao: '2026-12-13T12:00:00.000Z',
   };
-  const newerCreatedOlderDecision = Array.from({ length: 500 }, (_, i) => ({
-    id: `n${i}`,
+  const withDates = Array.from({ length: 499 }, (_, i) => ({
+    id: `d${i}`,
+    status_aprovacao: 'aprovado',
     created_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
     data_aprovacao: `2026-06-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
   }));
+  // 500º sem data_aprovacao — comparador antigo empurrava newest para fora do teto 500.
+  const missingDate = {
+    id: 'missing-date',
+    status_aprovacao: 'aprovado',
+    created_date: '2026-11-01T00:00:00.000Z',
+  };
+  const universe = [...withDates, missingDate, newest];
+  assert.equal(universe.length, 501);
 
-  // Servidor já devolveu ordenado por data_aprovacao (limite 500): decisão recente fica.
-  const page500 = rank([oldestCreatedNewestDecision, ...newerCreatedOlderDecision.slice(0, 499)]);
-  assert.equal(page500[0].id, 'old-recent-decision');
+  const api = createLocalEntityReadApi('Pedido', {
+    loadDb: () => ({ Pedido: universe }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords: sortLocalEntityRecords,
+    listeners: new Map(),
+  });
 
-  // 501 por created_date perderia o antigo; por data_aprovacao ele permanece no topo.
-  const byCreated = [...newerCreatedOlderDecision, oldestCreatedNewestDecision]
-    .sort((a, b) => Date.parse(b.created_date) - Date.parse(a.created_date))
-    .slice(0, 500);
-  assert.equal(byCreated.some((r) => r.id === 'old-recent-decision'), false);
+  const page = await api.filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
+  assert.equal(page.length, 500);
+  assert.equal(page[0].id, 'newest-decision');
+  assert.equal(page.some((r) => r.id === 'newest-decision'), true);
+  assert.equal(page.some((r) => r.id === 'missing-date'), false);
 
-  const byDecision = rank([...newerCreatedOlderDecision, oldestCreatedNewestDecision]).slice(0, 500);
-  assert.equal(byDecision[0].id, 'old-recent-decision');
-  assert.equal(byDecision.length, 500);
+  // Antissimetria: missing vs dated deve inverter sinal.
+  const only = sortLocalEntityRecords(
+    [missingDate, newest],
+    '-data_aprovacao',
+  );
+  assert.equal(only[0].id, 'newest-decision');
+  assert.equal(only[1].id, 'missing-date');
+
+  // Com todas as datas: newest permanece 1º.
+  const apiAll = createLocalEntityReadApi('Pedido', {
+    loadDb: () => ({
+      Pedido: [
+        ...withDates,
+        { ...missingDate, data_aprovacao: '2026-06-15T00:00:00.000Z' },
+        newest,
+      ],
+    }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords: sortLocalEntityRecords,
+    listeners: new Map(),
+  });
+  const pageAll = await apiAll.filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
+  assert.equal(pageAll[0].id, 'newest-decision');
 });
