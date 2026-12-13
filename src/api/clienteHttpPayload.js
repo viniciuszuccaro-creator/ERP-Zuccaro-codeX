@@ -1316,7 +1316,7 @@ export function assertClienteLocaisOperationalDraft(draft, _baselineIds) {
 
 /**
  * @typedef {{ created: number, updated: number, deleted: number, skipped: boolean,
- *   ops: Array<{ op: string, localId?: string, nome?: string }>,
+ *   ops: Array<{ op: string, localId?: string, nome?: string, purposesPending?: boolean }>,
  *   reconcileRequired: boolean,
  *   batchAtomic: boolean }} ClienteLocaisSyncSummary
  */
