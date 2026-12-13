@@ -288,6 +288,9 @@ export function invalidateCaixaOrdensLiquidacaoQueries(queryClient) {
   queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao-pendentes'] });
 }
 
+/** Limite da listagem do detalhe de liquidações pendentes (≠ universo). */
+export const ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT = 100;
+
 /**
  * Detalhe de liquidações: erro/contexto ≠ vazio confirmado.
  * @returns {'loading'|'unavailable'|'empty'|'ready'}
@@ -303,4 +306,30 @@ export function resolveOrdensLiquidacaoDetailState({
   if (!contextoValido || isError || !isSuccess) return 'unavailable';
   const list = Array.isArray(rows) ? rows : [];
   return list.length === 0 ? 'empty' : 'ready';
+}
+
+/**
+ * Cobertura da página de liquidações pendentes (99/100/101).
+ * No teto: amostra — não afirmar total.
+ */
+export function resolveOrdensLiquidacaoCoverage({
+  rowCount = 0,
+  listLimit = ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+} = {}) {
+  const limit = Number.isFinite(listLimit) && listLimit > 0
+    ? listLimit
+    : ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT;
+  const count = Number.isFinite(Number(rowCount)) ? Number(rowCount) : 0;
+  if (count >= limit) {
+    return {
+      amostraLimitada: true,
+      titleCount: '—',
+      badge: `amostra ≤${limit}`,
+    };
+  }
+  return {
+    amostraLimitada: false,
+    titleCount: String(count),
+    badge: null,
+  };
 }

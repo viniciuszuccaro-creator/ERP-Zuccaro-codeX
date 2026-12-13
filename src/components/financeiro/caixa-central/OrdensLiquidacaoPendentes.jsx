@@ -15,12 +15,22 @@ import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@/components/lib/UserContext';
 import { Clock, TrendingUp, TrendingDown, CheckCircle2, XCircle, Wallet } from 'lucide-react';
 import {
+  buildFinanceiroQueryScopeKey,
   invalidateCaixaOrdensLiquidacaoQueries,
+  ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+  resolveOrdensLiquidacaoCoverage,
   resolveOrdensLiquidacaoDetailState,
 } from '@/components/financeiro/financeiroLaunchpadAccess';
 
 export default function OrdensLiquidacaoPendentes() {
-  const { filterInContext, empresaAtual, grupoAtual, updateInContext } = useContextoVisual();
+  const {
+    filterInContext,
+    empresaAtual,
+    grupoAtual,
+    updateInContext,
+    contexto,
+    estaNoGrupo,
+  } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { toast } = useToast();
   const { user } = useUser();
@@ -31,8 +41,12 @@ export default function OrdensLiquidacaoPendentes() {
   const [observacoesLiquidacao, setObservacoesLiquidacao] = useState("");
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaAtual?.id || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  // Prefixo de escopo: Empresa sem seleção não reutiliza a chave de Grupo (`g:`).
+  const scopeKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
+  const contextKey = `${contexto || 'n/a'}:${scopeKey}`;
+  const contextoValido = (contexto === 'grupo' || estaNoGrupo)
+    ? Boolean(groupId)
+    : Boolean(groupId && empresaId);
   const podeReceber = hasPermission('Financeiro', 'ContaReceber', 'receber')
     || hasPermission('Financeiro', 'ContaReceber', 'baixar')
     || hasPermission('Financeiro', 'ContaReceber', 'liquidar');
@@ -77,8 +91,15 @@ export default function OrdensLiquidacaoPendentes() {
     isError: ordensErro,
     isSuccess: ordensOk,
   } = useQuery({
-    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente'],
-    queryFn: () => filterInContext('CaixaOrdemLiquidacao', { status: 'Pendente' }, '-created_date'),
+    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente', ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT],
+    queryFn: () => filterInContext(
+      'CaixaOrdemLiquidacao',
+      { status: 'Pendente' },
+      '-created_date',
+      ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+      'empresa_id',
+      { persistSort: false },
+    ),
     enabled: contextoValido,
   });
 
@@ -190,6 +211,10 @@ export default function OrdensLiquidacaoPendentes() {
     isSuccess: ordensOk,
     rows: listaOrdens,
   });
+  const cobertura = resolveOrdensLiquidacaoCoverage({
+    rowCount: ordensPendentes.length,
+    listLimit: ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+  });
 
   if (detalheEstado === 'loading') {
     return (
@@ -257,8 +282,18 @@ export default function OrdensLiquidacaoPendentes() {
         <CardHeader className="bg-orange-50 border-b">
           <CardTitle className="text-orange-900 flex items-center gap-2">
             <Clock className="w-5 h-5" />
-            Ordens Pendentes de Liquidação ({ordensPendentes.length})
+            Ordens Pendentes de Liquidação ({cobertura.titleCount})
+            {cobertura.badge ? (
+              <Badge variant="outline" className="ml-2 text-xs border-amber-300 text-amber-800" data-action="ordens-liquidacao-amostra">
+                {cobertura.badge}
+              </Badge>
+            ) : null}
           </CardTitle>
+          {cobertura.amostraLimitada ? (
+            <p className="text-xs text-amber-800 mt-2" data-action="ordens-liquidacao-cobertura">
+              Página no teto de {ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT}: ranking/contagem são amostra — pode haver mais pendentes.
+            </p>
+          ) : null}
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-[500px] overflow-auto">

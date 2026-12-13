@@ -6,10 +6,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   FINANCEIRO_PENDENTES_LIST_LIMIT,
+  ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
   isFinanceiroPendentesSourceAuthoritative,
   deriveFinanceiroPendentesCount,
   formatFinanceiroPendentesBadge,
   invalidateCaixaOrdensLiquidacaoQueries,
+  resolveOrdensLiquidacaoCoverage,
   resolveOrdensLiquidacaoDetailState,
 } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
 
@@ -42,6 +44,22 @@ test('detalhe liquidações: falha ≠ vazio confirmado ≠ 1 pendência', () =>
     isSuccess: false,
     rows: [],
   }), 'unavailable');
+});
+
+test('cobertura liquidações: 99 confirmado; 100/101 no teto = amostra', () => {
+  const c99 = resolveOrdensLiquidacaoCoverage({ rowCount: 99 });
+  assert.equal(c99.amostraLimitada, false);
+  assert.equal(c99.titleCount, '99');
+  const c100 = resolveOrdensLiquidacaoCoverage({ rowCount: 100 });
+  assert.equal(c100.amostraLimitada, true);
+  assert.equal(c100.titleCount, '—');
+  assert.match(c100.badge, /amostra/);
+  // 101 no universo → página devolve 100 (teto)
+  const page101 = resolveOrdensLiquidacaoCoverage({
+    rowCount: Math.min(101, ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT),
+  });
+  assert.equal(page101.amostraLimitada, true);
+  assert.equal(ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT, 100);
 });
 
 test('HTTP fora do piloto: fonte não autoritativa (não confiar no store local)', () => {
@@ -167,14 +185,22 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(metricas, /data-kpi="aprovacoes-pendentes"/);
 
   const ordens = readFileSync('src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx', 'utf8');
-  assert.match(ordens, /filterInContext\('CaixaOrdemLiquidacao',\s*\{\s*status:\s*'Pendente'\s*\}/);
+  assert.match(ordens, /filterInContext\(\s*'CaixaOrdemLiquidacao',\s*\{\s*status:\s*'Pendente'\s*\}/);
+  assert.match(ordens, /ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT/);
+  assert.match(ordens, /buildFinanceiroQueryScopeKey/);
+  assert.match(ordens, /Boolean\(groupId && empresaId\)/);
   assert.match(ordens, /isError:\s*ordensErro/);
   assert.match(ordens, /ordens-liquidacao-indisponivel/);
+  assert.match(ordens, /ordens-liquidacao-cobertura/);
   assert.match(ordens, /detalheEstado === 'empty'/);
   assert.match(ordens, /ordens-liquidacao-vazio/);
   assert.doesNotMatch(
     ordens,
     /data:\s*ordensLiquidacao\s*=\s*\[\]/,
+  );
+  assert.doesNotMatch(
+    ordens,
+    /contextKey = empresaAtual\?\.id \|\| groupId/,
   );
 
   const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
