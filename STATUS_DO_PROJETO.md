@@ -1,3 +1,7 @@
+## Nuvem — #717 Bugbot + #716 verde (12/12/2026)
+
+Expedição: universo 100 confirmado; Entrega HTTP com count. #716 CI OK. Sem HML.
+
 ## Nuvem — Expedição KPIs + Fechamento revisão (12/12/2026)
 
 Fechamento 7d amostra≠total documentado. Expedição: zero só com cobertura confirmada. Sem HML.

@@ -68,14 +68,42 @@ test('cobertura sob o teto: Entregue 1 confirmado', () => {
   assert.equal(kpis.amostraLimitada, false);
 });
 
-test('Expedicao.jsx consome count e deriveExpedicaoStatusCounts', async () => {
+test('página cheia com count=100: zeros oficiais (universo confirmado)', () => {
+  const kpis = deriveExpedicaoStatusCounts({
+    entregas: makeEntregas(100),
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.amostraLimitada, false);
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.entregue, 0);
+  assert.equal(kpis.total, 100);
+});
+
+test('refetch: count refreshing + lista refreshing sob o teto preserva zeros', () => {
+  const kpis = deriveExpedicaoStatusCounts({
+    entregas: makeEntregas(3),
+    totalCount: 3,
+    listStatus: 'refreshing',
+    countStatus: 'refreshing',
+  });
+  assert.equal(kpis.entregue, 0);
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.unavailable, false);
+});
+
+test('Expedicao.jsx consome count e deriveExpedicaoStatusCounts; Entrega HTTP tem count', async () => {
   const src = await readFile(new URL('../src/pages/Expedicao.jsx', import.meta.url), 'utf8');
   assert.match(src, /deriveExpedicaoStatusCounts/);
   assert.match(src, /entregas-count/);
   assert.match(src, /entregasCount/);
+  assert.match(src, /entregasCountFetching \? 'refreshing'/);
   const kpisUi = await readFile(
     new URL('../src/components/expedicao/expedicao-launchpad/KPIsExpedicao.jsx', import.meta.url),
     'utf8',
   );
   assert.match(kpisUi, /amostraLimitada/);
+  const http = await readFile(new URL('../src/api/httpApiClient.js', import.meta.url), 'utf8');
+  assert.match(http, /Entrega:\s*\{[\s\S]*?async count\(/);
 });

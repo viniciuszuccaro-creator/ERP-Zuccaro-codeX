@@ -184,8 +184,9 @@ export default function Expedicao() {
       : isErrorEntregas
         ? 'error'
         : 'unknown';
-  const entregasCountStatus = entregasCountSuccess && !entregasCountFetching
-    ? 'ok'
+  // Sucesso anterior prevalece no refetch (não apagar KPIs confirmados).
+  const entregasCountStatus = entregasCountSuccess
+    ? (entregasCountFetching ? 'refreshing' : 'ok')
     : entregasCountFetching
       ? 'loading'
       : isErrorEntregasCount

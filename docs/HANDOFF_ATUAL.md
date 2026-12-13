@@ -1,3 +1,8 @@
+## Nuvem — #717 Bugbot + #716 CI (12/12/2026, America/Sao_Paulo)
+
+- #717: count=100 confirma universo; count refreshing preserva KPIs; `Entrega.count` via `meta.total` no piloto HTTP.
+- #716 `7c162380a` CI 13/13. Sem HML. SSH → HD.
+
 ## Nuvem — Expedição KPIs amostra + Fechamento 7d (12/12/2026, America/Sao_Paulo)
 
 - Revisão Fechamento [7663118221](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663118221): Pedidos Fechados (7d) em `283178ab0` → 0/100/0% sem sinalizar amostra.

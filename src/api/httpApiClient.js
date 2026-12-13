@@ -375,6 +375,27 @@ Entrega: {
         if (query.id) rows = rows.filter((row) => String(row.id) === String(query.id));
         return rows;
       },
+      /** Total autoritativo via meta.total — exige contrato de contagem no piloto HTTP. */
+      async count(query = {}, signal) {
+        const page = await request('/api/v1/entregas', {
+          query: {
+            limit: 1,
+            offset: 0,
+            search: query.search || query.busca || query.q || query.numero_pedido || query.cliente_nome,
+            status: query.status,
+            pedidoId: query.pedido_id || query.pedidoId,
+            cidade: query.cidade,
+            clienteId: query.cliente_id || query.clienteId,
+          },
+          signal,
+          unwrap: false,
+        });
+        const total = page?.meta?.total;
+        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {
+          throw new Error('HTTP_COUNT_UNAVAILABLE: total autoritativo ausente ou invalido.');
+        }
+        return total;
+      },
       async get(id) { return request(`/api/v1/entregas/${encodeURIComponent(id)}`); },
       async create(data) { return request('/api/v1/entregas', { method: 'POST', body: data }); },
       async update(id, data) { return request(`/api/v1/entregas/${encodeURIComponent(id)}`, { method: 'PATCH', body: data }); },

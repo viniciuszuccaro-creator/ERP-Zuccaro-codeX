@@ -29,15 +29,17 @@ export function deriveExpedicaoStatusCounts({
     coverageConfirmed: false,
   };
 
+  const countHasNumber =
+    typeof totalCount === 'number'
+    && Number.isSafeInteger(totalCount)
+    && totalCount >= 0;
+  // ok ou refreshing: total já confirmado permanece utilizável no refetch.
+  const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
+
   if (listStatus === 'error') {
     return {
       ...empty,
-      total: (
-        countStatus === 'ok'
-        && typeof totalCount === 'number'
-        && Number.isSafeInteger(totalCount)
-        && totalCount >= 0
-      ) ? totalCount : null,
+      total: countOk ? totalCount : null,
     };
   }
 
@@ -52,24 +54,19 @@ export function deriveExpedicaoStatusCounts({
     return empty;
   }
 
-  const countOk =
-    countStatus === 'ok'
-    && typeof totalCount === 'number'
-    && Number.isSafeInteger(totalCount)
-    && totalCount >= 0;
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  const pageFullAmbiguous = hitListLimit && countOk && !countIncoherent && sampleSize === totalCount;
+  // count canônico === tamanho da página (ex.: 100) confirma o universo — não ambíguo.
   const amostraLimitada = countIncoherent
     ? true
     : countOk
-      ? sampleSize < totalCount || pageFullAmbiguous
+      ? sampleSize < totalCount
       : hitListLimit;
 
   const coverageConfirmed = (listReady || listRefreshing)
     && !countIncoherent
     && !amostraLimitada
-    && (countOk || (!hitListLimit && listReady));
+    && (countOk || (!hitListLimit && (listReady || listRefreshing)));
 
   const raw = {
     aguardando: sample.filter((e) => e.status === 'Aguardando Separação').length,
