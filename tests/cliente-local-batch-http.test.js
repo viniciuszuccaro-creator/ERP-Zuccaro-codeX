@@ -47,44 +47,57 @@ test('local sync matches each update ID in order for two locations of the same c
   await assert.rejects(sync([row, row]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
 });
 
-test('syncLocais rejeita duas criações com o mesmo UUID (e variante de maiúsculas); preserva criações distintas e update+purposes', async () => {
-  const createdA = { ...row, id: '44444444-4444-4444-8444-444444444444' };
-  const createdB = { ...row, id: '55555555-5555-4555-8555-555555555555' };
+test('syncLocais rejeita create que reutiliza UUID (create×create e update×create); preserva [A,B] e update+purposes', async () => {
+  // UUIDs com letras — cobre comparação case-insensitive de verdade.
+  const createdA = { ...row, id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' };
+  const createdB = { ...row, id: 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff' };
   const createOps = [
     { op: 'create', data: { nome: 'Novo A' } },
     { op: 'create', data: { nome: 'Novo B' } },
   ];
-  const syncCreates = (data) => {
+  const syncWith = (operations, data) => {
     const api = createHttpApiClient({
       baseUrl: 'https://synthetic.invalid',
       getScope: () => scope,
       fetchImpl: async () => response({ version, batchAtomic: true, data }),
     });
-    return api.clientes.syncLocais(clienteId, { version, operations: createOps });
+    return api.clientes.syncLocais(clienteId, { version, operations });
   };
 
-  // Duas criações distintas — ok.
-  assert.deepEqual((await syncCreates([createdA, createdB])).data, [createdA, createdB]);
+  // Duas criações distintas [A, B] — ok.
+  assert.deepEqual((await syncWith(createOps, [createdA, createdB])).data, [createdA, createdB]);
 
-  // Mesmo UUID nas duas linhas da resposta — inválido.
-  await assert.rejects(syncCreates([createdA, createdA]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+  // create×create mesmo UUID — inválido.
+  await assert.rejects(syncWith(createOps, [createdA, createdA]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
 
-  // Mesmo UUID só diferindo em maiúsculas — inválido.
-  const upper = { ...createdA, id: createdA.id.toUpperCase() };
-  await assert.rejects(syncCreates([createdA, upper]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+  // create×create só diferindo em maiúsculas — inválido.
+  const upperA = { ...createdA, id: createdA.id.toUpperCase() };
+  await assert.rejects(syncWith(createOps, [createdA, upperA]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
 
-  // update + purposes no mesmo ID — ok (duas ops, duas linhas com o mesmo id).
+  // update(A) + create reutilizando A — inválido.
+  const updateThenCreate = [
+    { op: 'update', id: localId, data: { nome: 'Local A' } },
+    { op: 'create', data: { nome: 'Clone' } },
+  ];
+  await assert.rejects(syncWith(updateThenCreate, [row, { ...row }]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
+  await assert.rejects(
+    syncWith(updateThenCreate, [row, { ...row, id: localId.toUpperCase() }]),
+    { message: 'CLIENTE_LOCAIS_SYNC_INVALID' },
+  );
+
+  // update(A) + create(B) distintos — ok.
+  assert.deepEqual(
+    (await syncWith(updateThenCreate, [row, createdB])).data,
+    [row, createdB],
+  );
+
+  // update + purposes no mesmo ID — ok (sem create).
   const purposeOps = [
     { op: 'update', id: localId, data: { nome: 'Local A' } },
     { op: 'purposes', id: localId, finalidades: ['ENTREGA'] },
   ];
-  const api = createHttpApiClient({
-    baseUrl: 'https://synthetic.invalid',
-    getScope: () => scope,
-    fetchImpl: async () => response({ version, batchAtomic: true, data: [row, row] }),
-  });
   assert.deepEqual(
-    (await api.clientes.syncLocais(clienteId, { version, operations: purposeOps })).data,
+    (await syncWith(purposeOps, [row, row])).data,
     [row, row],
   );
 });

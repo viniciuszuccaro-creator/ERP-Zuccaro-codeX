@@ -1,3 +1,7 @@
+## Nuvem — #716 create×update UUID (12/12/2026)
+
+[7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854) create não reutiliza ID de update. Sem HML.
+
 ## Nuvem — #716 CI verde (12/12/2026)
 
 [716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791` 13/13. Sem HML.

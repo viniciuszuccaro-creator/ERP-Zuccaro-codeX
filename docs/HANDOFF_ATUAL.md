@@ -1,3 +1,7 @@
+## Nuvem — #716 create≠update UUID (12/12/2026, America/Sao_Paulo)
+
+- [#601 7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854): syncLocais rejeita create que reutiliza ID de update/alvo (case-insensitive); preserva [A,B] e update+purposes. Teste com UUID alfabético. Sem HML.
+
 ## Nuvem — #716 CI verde (12/12/2026, America/Sao_Paulo)
 
 [#716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791`: CI/push 13/13 verdes. syncLocais rejeita UUID duplicado em creates. Aguarda revalidação/integração. Sem HML.
