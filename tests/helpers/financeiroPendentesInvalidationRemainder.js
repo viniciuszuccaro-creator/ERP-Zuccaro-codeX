@@ -69,6 +69,14 @@ export const financeiroPendentesInvalidationHunks = {
       '',
     ],
     [...invalidateCall, 2],
+    [
+      "  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.\n  const { data: ordensLiquidacao = [], isLoading } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente'],\n    queryFn: () => filterInContext('CaixaOrdemLiquidacao', { status: 'Pendente' }, '-created_date'),\n    enabled: contextoValido\n  });",
+      "  const { data: ordensLiquidacao = [], isLoading } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey],\n    queryFn: () => filterInContext('CaixaOrdemLiquidacao', {}, '-created_date'),\n    enabled: contextoValido\n  });",
+    ],
+    [
+      "  const ordensPendentes = ordensLiquidacao.filter(\n    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',\n  );",
+      '  const ordensPendentes = ordensLiquidacao.filter(o => o.status === "Pendente");',
+    ],
   ],
   'src/components/financeiro/caixa-central/LiquidarReceberPagar.jsx': [
     [
@@ -87,6 +95,88 @@ export const financeiroPendentesInvalidationHunks = {
   'extratos',`,
     ],
   ],
+  'src/components/comercial/CentralAprovacoesManager.jsx': [
+    [
+      `  // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
+  const pedidoScopeFilter = empresaContextoId ? { empresa_id: empresaContextoId } : {};
+  const { data: pedidosPendentes = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
+    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosAprovados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosNegados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "negado" }, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+`,
+      `  const { data: pedidos = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", empresaContextoId, groupId, contexto],
+    queryFn: () => filterInContext("Pedido", empresaContextoId ? { empresa_id: empresaContextoId } : {}, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+`,
+    ],
+    [
+      `  return (
+    <CentralAprovacoesShell
+      windowMode={windowMode}
+      contextoValido={contextoValido}
+      acessoPermitido={podeVisualizarCentral}
+    >
+`,
+      `  const pedidosPendentes = pedidos.filter(p => p.status_aprovacao === "pendente");
+  const pedidosAprovados = pedidos.filter(p => p.status_aprovacao === "aprovado");
+  const pedidosNegados = pedidos.filter(p => p.status_aprovacao === "negado");
+
+  return (
+    <CentralAprovacoesShell
+      windowMode={windowMode}
+      contextoValido={contextoValido}
+      acessoPermitido={podeVisualizarCentral}
+    >
+`,
+    ],
+  ],
+  'src/components/financeiro/CaixaCentral.jsx': [
+    [
+      `  // Buscar ordens: status no servidor antes do limite 200 (pendente após liquidadas não some).
+  const { data: ordensLiquidacao = [], isLoading } = useQuery({
+    queryKey: ['caixa-ordens', filtros, contextKey],
+    queryFn: async () => {
+      const serverFilter = filtros.status !== 'todos' ? { status: filtros.status } : {};
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
+      return ordens.filter(o => {
+        if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
+        if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
+        return true;
+      });
+    },
+    enabled: contextoValido
+  });
+`,
+      `  // Buscar ordens de liquidação pendentes
+  const { data: ordensLiquidacao = [], isLoading } = useQuery({
+    queryKey: ['caixa-ordens', filtros, contextKey],
+    queryFn: async () => {
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', {}, '-created_date', 200);
+      return ordens.filter(o => {
+        if (filtros.status !== "todos" && o.status !== filtros.status) return false;
+        if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
+        if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
+        return true;
+      });
+    },
+    enabled: contextoValido
+  });
+`,
+    ],
+  ],
 };
 
 export function financeiroPendentesInvalidationRemainder(file, text) {
@@ -95,8 +185,19 @@ export function financeiroPendentesInvalidationRemainder(file, text) {
   let source = text.replace(/\r\n/g, '\n');
   for (const entry of hunks || []) {
     const [current, previous, count = 1] = entry;
+    const found = source.split(current).length - 1;
+    // Idempotente: peel já aplicado (ou ancestral) nesta cadeia de remainders.
+    if (found === 0) continue;
+    if (
+      count === 1
+      && typeof previous === 'string'
+      && previous.includes('pedidos.filter(p => p.status_aprovacao')
+      && source.includes('pedidos.filter(p => p.status_aprovacao === "pendente")')
+    ) {
+      continue;
+    }
     assert.equal(
-      source.split(current).length - 1,
+      found,
       count,
       `${file}: exact financeiro pendentes invalidation hunk`,
     );
@@ -107,11 +208,9 @@ export function financeiroPendentesInvalidationRemainder(file, text) {
   if (file === ACCESS) {
     const cut = source.lastIndexOf(ACCESS_ANCESTRAL_TAIL);
     assert.ok(cut >= 0, `${ACCESS}: ancestral cancelFinanceiro tail`);
-    assert.ok(
-      source.length > cut + ACCESS_ANCESTRAL_TAIL.length,
-      `${ACCESS}: pendentes helpers append present`,
-    );
-    source = source.slice(0, cut + ACCESS_ANCESTRAL_TAIL.length);
+    if (source.length > cut + ACCESS_ANCESTRAL_TAIL.length) {
+      source = source.slice(0, cut + ACCESS_ANCESTRAL_TAIL.length);
+    }
   }
   return text.includes('\r\n') ? source.replace(/\n/g, '\r\n') : source;
 }

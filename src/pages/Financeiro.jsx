@@ -64,12 +64,16 @@ export default function Financeiro() {
     adicionarColunasContexto,
     getFiltroContexto
   } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || empresasDoGrupo?.[0]?.group_id || null;
+  // Empresa sem empresa selecionada: não inferir grupo fantasma via empresasDoGrupo[0].
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
   const contextKey = buildFinanceiroQueryScopeKey({
     groupId,
-    empresaId: empresaAtual?.id || null,
+    empresaId,
   });
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = (contexto === 'grupo' || estaNoGrupo)
+    ? Boolean(groupId)
+    : Boolean(groupId && empresaId);
   const previousScopeRef = useRef(contextKey);
   useEffect(() => {
     if (previousScopeRef.current === contextKey) return;
@@ -266,7 +270,8 @@ export default function Financeiro() {
     pedidosPendentesAprovacao,
   });
 
-  const liquidacaoListStatus = !liquidacaoSourceOk
+  // Sem contexto válido: nunca exibir 0 (consulta desabilitada ≠ zero confirmado).
+  const liquidacaoListStatus = !contextoValido || !liquidacaoSourceOk
     ? 'unknown'
     : ordensLiquidacaoSuccess
       ? (ordensLiquidacaoFetching ? 'refreshing' : 'ok')
@@ -275,7 +280,7 @@ export default function Financeiro() {
         : ordensLiquidacaoError
           ? 'error'
           : 'unknown';
-  const aprovacaoListStatus = !aprovacaoSourceOk
+  const aprovacaoListStatus = !contextoValido || !aprovacaoSourceOk
     ? 'unknown'
     : pedidosPendentesSuccess
       ? (pedidosPendentesFetching ? 'refreshing' : 'ok')

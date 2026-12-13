@@ -105,11 +105,14 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(fin, /formatFinanceiroPendentesBadge/);
   assert.match(fin, /isFinanceiroPendentesSourceAuthoritative/);
   assert.match(fin, /isHttpBackendMode/);
+  assert.match(fin, /!contextoValido \|\| !liquidacaoSourceOk/);
+  assert.match(fin, /contexto === 'grupo' \|\| estaNoGrupo/);
   assert.doesNotMatch(
     fin,
     /filtrarPorContexto\(\s*'CaixaOrdemLiquidacao',\s*\{\s*\},\s*'-created_date'/,
   );
   assert.doesNotMatch(fin, /status_ordem:\s*'Pendente'/);
+  assert.doesNotMatch(fin, /empresasDoGrupo\?\.\[0\]\?\.group_id/);
 
   const access = readFileSync('src/components/financeiro/financeiroLaunchpadAccess.js', 'utf8');
   assert.match(access, /invalidateCaixaOrdensLiquidacaoQueries/);
@@ -120,4 +123,12 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(metricas, /totalPendentesAprovacaoLabel/);
   assert.match(metricas, /data-kpi="liquidacoes-pendentes"/);
   assert.match(metricas, /data-kpi="aprovacoes-pendentes"/);
+
+  const ordens = readFileSync('src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx', 'utf8');
+  assert.match(ordens, /filterInContext\('CaixaOrdemLiquidacao',\s*\{\s*status:\s*'Pendente'\s*\}/);
+
+  const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
+  assert.match(central, /status_aprovacao:\s*"pendente"/);
+  assert.match(central, /status_aprovacao:\s*"aprovado"/);
+  assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);
 });

@@ -66,9 +66,10 @@ export default function OrdensLiquidacaoPendentes() {
     }
   };
 
+  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.
   const { data: ordensLiquidacao = [], isLoading } = useQuery({
-    queryKey: ['caixa-ordens-liquidacao', contextKey],
-    queryFn: () => filterInContext('CaixaOrdemLiquidacao', {}, '-created_date'),
+    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente'],
+    queryFn: () => filterInContext('CaixaOrdemLiquidacao', { status: 'Pendente' }, '-created_date'),
     enabled: contextoValido
   });
 
@@ -169,7 +170,9 @@ export default function OrdensLiquidacaoPendentes() {
     }
   });
 
-  const ordensPendentes = ordensLiquidacao.filter(o => o.status === "Pendente");
+  const ordensPendentes = ordensLiquidacao.filter(
+    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',
+  );
 
   if (isLoading) {
     return (
