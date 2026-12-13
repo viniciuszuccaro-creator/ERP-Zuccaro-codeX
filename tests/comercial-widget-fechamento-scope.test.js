@@ -1,8 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {
+  WIDGET_FECHAMENTO_LIST_LIMIT,
+  deriveFechamentoPedidos7dKpis,
+} from '../src/components/comercial/fechamentoCacheScope.js';
 
 const src = readFileSync('src/components/comercial/WidgetFechamentoPedidos.jsx', 'utf8');
+const NOW = new Date('2026-12-12T15:00:00.000Z');
+
+function pedido(i, status, daysAgo = 0, auto = false) {
+  const created = new Date(NOW);
+  created.setDate(created.getDate() - daysAgo);
+  created.setMinutes(created.getMinutes() - i);
+  return {
+    id: `p-${i}`,
+    status,
+    created_date: created.toISOString(),
+    observacoes_internas: auto ? '[AUTOMAÇÃO] fechado' : undefined,
+  };
+}
 
 test('WidgetFechamentoPedidos lista Pedido via filterInContext', () => {
   assert.match(src, /filterInContext\(\s*'Pedido'/);
@@ -12,11 +29,58 @@ test('WidgetFechamentoPedidos lista Pedido via filterInContext', () => {
 });
 
 test('#545: widget não exibe 0 em KPI pendente e cancela stats stale', () => {
-  assert.match(src, /kpiLabel\(contagemIndisponivel \? null : pedidosComAutomacao\.length\)/);
-  assert.match(src, /kpiLabel\(contagemIndisponivel \? null : pedidosProntosFechar\.length\)/);
+  assert.match(src, /kpiLabel\(fechadosExibidos/);
+  assert.match(src, /kpiLabel\(prontosExibidos/);
   assert.match(src, /kpiState === 'ready' && Array\.isArray\(pedidos\)/);
   assert.match(src, /cancelled = true/);
   assert.match(src, /scopeLiveRef/);
   assert.match(src, /buildFechamentoQueryKey\('pedidos'/);
   assert.doesNotMatch(src, /pedidos-widget-fechamento/);
+});
+
+test('widget: Fechados = status canônico; amostra ≠ universo (limit 50)', () => {
+  assert.match(src, /WIDGET_FECHAMENTO_LIST_LIMIT/);
+  assert.match(src, /deriveFechamentoPedidos7dKpis/);
+  assert.match(src, /countEntities/);
+  assert.match(src, /isPedidoFechadoStatus/);
+  assert.match(src, /coverageConfirmed/);
+  assert.match(src, /amostraLimitada/);
+  assert.doesNotMatch(src, /kpiLabel\(contagemIndisponivel \? null : pedidosComAutomacao\.length\)/);
+  assert.equal(WIDGET_FECHAMENTO_LIST_LIMIT, 50);
+});
+
+test('simulação 51 faturados / AUTO só no 51º: widget não afirma 0/0%', () => {
+  // Página = 50 mais novos; o 51º (mais antigo) tem AUTO e fica fora.
+  const sample = Array.from({ length: 50 }, (_, i) => pedido(i, 'Faturado', 0, false));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 51,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: NOW,
+    days: 7,
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  // Amostra parcial com fechados >0 pode exibir a contagem da página; 0% nunca.
+  assert.equal(kpis.fechados, 50);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechadosNaAmostra, 50);
+
+  // Caso do bug: amostra só Rascunho (AUTO fora) — não afirma Fechados=0 nem 0%.
+  const sampleSemFechados = Array.from({ length: 50 }, (_, i) => pedido(i, 'Rascunho', 0, false));
+  const kpisZero = deriveFechamentoPedidos7dKpis({
+    pedidos: sampleSemFechados,
+    totalCount: 51,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: NOW,
+    days: 7,
+  });
+  assert.equal(kpisZero.amostraLimitada, true);
+  assert.equal(kpisZero.coverageConfirmed, false);
+  assert.equal(kpisZero.fechados, null);
+  assert.equal(kpisZero.percentual, null);
 });

@@ -1,3 +1,9 @@
+## Nuvem — Widget Fechamento amostra≠total (#720 candidata) (12/12/2026, America/Sao_Paulo)
+
+- `WIDGET_FECHAMENTO_LIST_LIMIT=50` + `countEntities` + `deriveFechamentoPedidos7dKpis`.
+- Fechados = status canônico (não só `[AUTOMAÇÃO]`); taxa/0% só com cobertura.
+- Empilhada sobre #718. Sem HML. **PRIORIDADE MÁXIMA SSH/15 min → HD** ([#601 7664787936](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664787936)).
+
 ## Nuvem — #718 CI verde lista settled (12/12/2026, America/Sao_Paulo)
 
 - [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `29f13ddce`: CI **13/13** verde. Sem HML. SSH → HD.

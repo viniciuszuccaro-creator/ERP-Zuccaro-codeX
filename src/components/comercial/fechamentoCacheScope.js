@@ -1,6 +1,9 @@
 /** Limite da listagem do dashboard de fechamento — amostra ≠ universo. */
 export const FECHAMENTO_PEDIDOS_LIST_LIMIT = 100;
 
+/** Limite do widget resumido no Dashboard — amostra ≠ universo (≠ dashboard 100). */
+export const WIDGET_FECHAMENTO_LIST_LIMIT = 50;
+
 /** Status que contam como “fechado” no cartão Pedidos Fechados (7d). */
 export const FECHAMENTO_PEDIDOS_FECHADOS_STATUSES = Object.freeze([
   'Pronto para Faturar',
