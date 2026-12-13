@@ -129,6 +129,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
   };
 
   // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
+  // Aprovados/negados: ordenar por data_aprovacao no servidor — pedido antigo com decisão recente não some no teto 500.
   const pedidoScopeFilter = empresaContextoId ? { empresa_id: empresaContextoId } : {};
   const { data: pedidosPendentes = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
@@ -137,12 +138,12 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
   });
   const { data: pedidosAprovados = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-created_date", 500),
+    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
   const { data: pedidosNegados = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "negado" }, "-created_date", 500),
+    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
 

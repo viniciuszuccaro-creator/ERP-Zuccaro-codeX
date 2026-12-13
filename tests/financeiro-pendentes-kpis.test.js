@@ -130,5 +130,37 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
   assert.match(central, /status_aprovacao:\s*"pendente"/);
   assert.match(central, /status_aprovacao:\s*"aprovado"/);
+  assert.match(central, /status_aprovacao:\s*"aprovado".*"-data_aprovacao"/s);
+  assert.match(central, /status_aprovacao:\s*"negado".*"-data_aprovacao"/s);
   assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);
+});
+
+test('histórico: decisão recente vence created_date antigo (sort estável 500/501)', () => {
+  const decisionMs = (row) => Date.parse(row?.data_aprovacao || row?.updated_date || row?.created_date || 0) || 0;
+  const rank = (rows) => [...rows].sort((a, b) => decisionMs(b) - decisionMs(a));
+
+  const oldestCreatedNewestDecision = {
+    id: 'old-recent-decision',
+    created_date: '2020-01-01T00:00:00.000Z',
+    data_aprovacao: '2026-12-13T12:00:00.000Z',
+  };
+  const newerCreatedOlderDecision = Array.from({ length: 500 }, (_, i) => ({
+    id: `n${i}`,
+    created_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+    data_aprovacao: `2026-06-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+  }));
+
+  // Servidor já devolveu ordenado por data_aprovacao (limite 500): decisão recente fica.
+  const page500 = rank([oldestCreatedNewestDecision, ...newerCreatedOlderDecision.slice(0, 499)]);
+  assert.equal(page500[0].id, 'old-recent-decision');
+
+  // 501 por created_date perderia o antigo; por data_aprovacao ele permanece no topo.
+  const byCreated = [...newerCreatedOlderDecision, oldestCreatedNewestDecision]
+    .sort((a, b) => Date.parse(b.created_date) - Date.parse(a.created_date))
+    .slice(0, 500);
+  assert.equal(byCreated.some((r) => r.id === 'old-recent-decision'), false);
+
+  const byDecision = rank([...newerCreatedOlderDecision, oldestCreatedNewestDecision]).slice(0, 500);
+  assert.equal(byDecision[0].id, 'old-recent-decision');
+  assert.equal(byDecision.length, 500);
 });
