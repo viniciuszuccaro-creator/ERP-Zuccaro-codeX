@@ -170,10 +170,10 @@ test('Expedicao.jsx consome count e deriveExpedicaoStatusCounts; Entrega HTTP te
   assert.match(http, /Entrega:\s*\{[\s\S]*?async count\(/);
 });
 
-test('FormularioEntrega invalida lista e count dos cartões (empresa e grupo)', async () => {
+test('FormularioEntrega invalida lista e count dos cartões via escopo congelado', async () => {
   const form = await readFile(new URL('../src/components/expedicao/FormularioEntrega.jsx', import.meta.url), 'utf8');
-  assert.match(form, /invalidateQueries\(\{\s*queryKey:\s*\['entregas',\s*`empresa:\$\{empresaId\}`\]/);
-  assert.match(form, /invalidateQueries\(\{\s*queryKey:\s*\['entregas',\s*`grupo:\$\{groupId\}`\]/);
-  assert.match(form, /invalidateQueries\(\{\s*queryKey:\s*\['entregas-count',\s*`empresa:\$\{empresaId\}`\]/);
-  assert.match(form, /invalidateQueries\(\{\s*queryKey:\s*\['entregas-count',\s*`grupo:\$\{groupId\}`\]/);
+  assert.match(form, /entregaLaunchpadInvalidateKeys/);
+  assert.match(form, /freezeEntregaSubmitScope/);
+  assert.match(form, /cancelQueries/);
+  assert.match(form, /mutate\(\{\s*data:\s*payload,\s*scope\s*\}\)/);
 });

@@ -88,6 +88,7 @@ export default function EntregaFormSections({
             <Select
               value={formData.empresa_id || ''}
               onValueChange={(value) => setFormData({ ...formData, empresa_id: value })}
+              disabled={isSubmitting}
               required
             >
               <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>

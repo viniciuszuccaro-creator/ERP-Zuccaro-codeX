@@ -1,3 +1,7 @@
+## Nuvem — #717 escopo congelado A→B (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663453304](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663453304): submit congela empresa; invalidate/audit/cancelQueries no escopo A; seletor desabilitado em pending. Sem HML.
+
 ## Nuvem — #717 CI verde 288a8a41a (12/12/2026, America/Sao_Paulo)
 
 - [#717](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/717) 13/13 CI OK (KPIs amostra≠total + invalidate pós-criar). Aguarda review/merge. SSH → HD. Sem HML.
