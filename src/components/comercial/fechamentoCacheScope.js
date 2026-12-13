@@ -1,6 +1,9 @@
 /** Limite da listagem do dashboard de fechamento — amostra ≠ universo. */
 export const FECHAMENTO_PEDIDOS_LIST_LIMIT = 100;
 
+/** Limite do widget resumido no Dashboard — amostra ≠ universo (≠ dashboard 100). */
+export const WIDGET_FECHAMENTO_LIST_LIMIT = 50;
+
 /** Status que contam como “fechado” no cartão Pedidos Fechados (7d). */
 export const FECHAMENTO_PEDIDOS_FECHADOS_STATUSES = Object.freeze([
   'Pronto para Faturar',
@@ -71,6 +74,8 @@ export function filterPedidosRecentesJanela(pedidos, opts = {}) {
  *   percentual: number|null,
  *   amostraLimitada: boolean,
  *   coverageConfirmed: boolean,
+ *   universeMatched: boolean,
+ *   windowSealedByAge: boolean,
  *   unavailable: boolean,
  *   sampleSize: number,
  *   recentesNaAmostra: number,
@@ -95,6 +100,8 @@ export function deriveFechamentoPedidos7dKpis({
     percentual: null,
     amostraLimitada: false,
     coverageConfirmed: false,
+    universeMatched: false,
+    windowSealedByAge: false,
     unavailable: true,
     sampleSize: 0,
     recentesNaAmostra: 0,
@@ -212,6 +219,10 @@ export function deriveFechamentoPedidos7dKpis({
     percentual,
     amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
     coverageConfirmed,
+    /** Página = universo total (≠ selagem só por idade da janela 7d). */
+    universeMatched: Boolean(universeMatched),
+    /** Teto com pedidos mais antigos na página — cobre 7d, não o universo de Prontos. */
+    windowSealedByAge: Boolean(windowSealedByAge),
     unavailable: !coverageConfirmed && !amostraLimitada,
     sampleSize,
     recentesNaAmostra,
@@ -242,6 +253,37 @@ export function isFechamentoScopeCurrent(expected, live) {
     && (expected?.sessionKey || null) === (live?.sessionKey || null)
     && (expected?.groupId || null) === (live?.groupId || null)
     && (expected?.empresaId || null) === (live?.empresaId || null);
+}
+
+/**
+ * Rótulo dos KPIs do widget: `…` em loading (lista ou count pendente);
+ * settled null → `—` / `Erro` / número. Distingue HTTP sem count, erro e vazio (0).
+ *
+ * @param {object} [input]
+ * @returns {string|number}
+ */
+export function resolveWidgetFechamentoKpiLabel({
+  kpiState = 'unavailable',
+  value = null,
+  dependPedidos7d = false,
+  dependProntos = false,
+  pedidos7dUnavailable = false,
+  pedidos7dAmostra = false,
+  prontosAmostra = false,
+  /** Lista ok mas countEntities ainda carregando (autoritativo). */
+  countPending = false,
+} = {}) {
+  if (kpiState === 'unavailable') return '—';
+  if (kpiState === 'error') return 'Erro';
+  if (kpiState === 'loading') return '…';
+  // Count pendente (idle/paused incluso): … antes de qualquer número da amostra.
+  if (countPending && (dependPedidos7d || dependProntos)) return '…';
+  if (value != null && value !== '') return value;
+  // Settled + null: nunca reticências.
+  if (dependProntos && prontosAmostra) return '—';
+  if (dependPedidos7d && (pedidos7dAmostra || pedidos7dUnavailable)) return '—';
+  if (dependPedidos7d || dependProntos) return '—';
+  return '—';
 }
 
 /**

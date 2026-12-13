@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Zap, TrendingUp, CheckCircle2, ArrowRight, Sparkles, Activity } from 'lucide-react';
+import { Zap, TrendingUp, ArrowRight, Sparkles, Activity } from 'lucide-react';
 import { useWindow } from '@/components/lib/useWindow';
 import DashboardFechamentoPedidos from './DashboardFechamentoPedidos';
 import { obterEstatisticasAutomacao } from '@/components/lib/useFluxoPedido';
@@ -11,11 +11,17 @@ import useContextoVisual from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { readErpHttpSession } from '@/api/erpHttpSession';
 import { central360SessionKey } from '@/api/httpApiClient';
-import { isHttpBackendMode } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
+import { resolveHttpPilotEntities } from '@/api/runtimeBackend';
+import { buildMultiempresaReadFilter } from '@/components/lib/contextoMultiempresaPolicy';
 import {
+  WIDGET_FECHAMENTO_LIST_LIMIT,
   buildFechamentoQueryKey,
+  deriveFechamentoPedidos7dKpis,
   isFechamentoScopeCurrent,
+  isPedidoFechadoStatus,
   resolveFechamentoKpiState,
+  resolveWidgetFechamentoKpiLabel,
 } from '@/components/comercial/fechamentoCacheScope';
 
 /** HTTP: sessão ERP. Legado/remoto: sem limpar token Base44 órfão. */
@@ -33,6 +39,7 @@ function readFechamentoActorAndSession(userId = null) {
 
 /**
  * V21.6 FINAL - WIDGET RESUMIDO COM IA ANALYTICS
+ * Amostra (limit 50) ≠ universo — taxa/zeros só com cobertura confirmada.
  */
 export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const { openWindow } = useWindow();
@@ -45,7 +52,17 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const empresaCtx = empresaId || empresaAtual?.id || null;
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
+  const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
+  // Mesmo predicado da listagem (group_id + grupo_id + aliases) — não só group_id literal.
+  const pedidosCountFilter = buildMultiempresaReadFilter({
+    groupId,
+    empresaId: empresaCtx,
+    ctxField: 'empresa_id',
+  });
   const scopeExpected = { actorId, sessionKey };
+  const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
+  const pedidoCountAuthoritative = !isHttpBackendMode
+    || resolveHttpPilotEntities().includes('Pedido');
 
   // Estatísticas IA — limpa na troca; cancela/descarta resposta tardia (#545).
   const scopeLiveRef = useRef({ actorId, sessionKey, groupId, empresaId: empresaCtx });
@@ -80,16 +97,18 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
     isLoading,
     isError: isErrorPedidosWidget,
     isFetching,
+    isSuccess: isSuccessPedidos,
+    dataUpdatedAt: pedidosListUpdatedAt,
   } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', {
-      groupId, empresaId: empresaCtx, actorId, sessionKey, extra: 'widget-fechamento',
+      ...scopeKeyArgs, extra: 'widget-fechamento',
     }),
     queryFn: async ({ signal }) => {
       const rows = await filterInContext(
         'Pedido',
-        empresaCtx ? { empresa_id: empresaCtx } : {},
+        scopeCriteria,
         '-created_date',
-        50
+        WIDGET_FECHAMENTO_LIST_LIMIT
       );
       if (signal?.aborted) {
         const err = new Error('WIDGET_FECHAMENTO_ABORTED');
@@ -109,6 +128,46 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
     enabled: contextoValido,
   });
 
+  const {
+    data: pedidosCount,
+    isError: isErrorPedidosCount,
+    isSuccess: isSuccessPedidosCount,
+    isFetching: isFetchingPedidosCount,
+  } = useQuery({
+    queryKey: buildFechamentoQueryKey('pedidos', {
+      ...scopeKeyArgs,
+      extra: `widget-fechamento-count:${pedidosListUpdatedAt || 0}`,
+    }),
+    queryFn: async ({ signal }) => {
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'Pedido',
+        filter: pedidosCountFilter,
+      });
+      if (signal?.aborted) {
+        const err = new Error('WIDGET_FECHAMENTO_COUNT_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      const live = {
+        ...readFechamentoActorAndSession(),
+        groupId,
+        empresaId: empresaCtx,
+      };
+      if (!isFechamentoScopeCurrent({ ...scopeExpected, groupId, empresaId: empresaCtx }, live)) {
+        throw new Error('WIDGET_FECHAMENTO_COUNT_STALE_SCOPE');
+      }
+      const n = response.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      return n;
+    },
+    enabled: contextoValido && pedidoCountAuthoritative && isSuccessPedidos,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 1,
+  });
+
   const kpiState = resolveFechamentoKpiState({
     contextoValido,
     isLoading,
@@ -119,40 +178,115 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const contagemIndisponivel = kpiState !== 'ready';
   const listaPedidos = kpiState === 'ready' && Array.isArray(pedidos) ? pedidos : [];
 
+  const pedidosListStatus = isSuccessPedidos
+    ? (isFetching ? 'refreshing' : 'ok')
+    : isFetching
+      ? 'loading'
+      : isErrorPedidosWidget
+        ? 'error'
+        : contagemIndisponivel
+          ? (kpiState === 'error' ? 'error' : 'loading')
+          : 'unknown';
+  const pedidosCountStatus = isSuccessPedidosCount
+    ? (isFetchingPedidosCount ? 'refreshing' : 'ok')
+    : isFetchingPedidosCount
+      ? 'loading'
+      : isErrorPedidosCount
+        ? 'error'
+        : 'unknown';
+
+  const pedidos7d = deriveFechamentoPedidos7dKpis({
+    pedidos: contagemIndisponivel ? [] : listaPedidos,
+    totalCount: typeof pedidosCount === 'number' ? pedidosCount : null,
+    listStatus: contagemIndisponivel && kpiState === 'error'
+      ? 'error'
+      : contagemIndisponivel
+        ? 'loading'
+        : pedidosListStatus,
+    countStatus: pedidoCountAuthoritative ? pedidosCountStatus : 'unknown',
+    countAuthoritative: pedidoCountAuthoritative,
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: new Date(),
+    days: 7,
+  });
+
   const dataLimite = new Date();
   dataLimite.setDate(dataLimite.getDate() - 7);
 
-  const pedidosRecentes = contagemIndisponivel ? [] : listaPedidos.filter(p => {
-    const dataPedido = new Date(p.created_date);
-    return dataPedido >= dataLimite;
-  });
+  const pedidosRecentes = contagemIndisponivel || pedidos7d.unavailable
+    ? []
+    : listaPedidos.filter((p) => {
+      const dataPedido = new Date(p.created_date);
+      return dataPedido >= dataLimite;
+    });
 
-  const pedidosFechados = pedidosRecentes.filter(p => 
-    p.status === 'Pronto para Faturar' || 
-    p.status === 'Faturado' || 
-    p.status === 'Em Expedição'
-  );
+  // Fechados = status canônico (não só [AUTOMAÇÃO]).
+  const pedidosFechados = pedidosRecentes.filter((p) => isPedidoFechadoStatus(p.status));
 
-  const pedidosComAutomacao = pedidosFechados.filter(p => 
+  const pedidosComAutomacao = pedidosFechados.filter((p) =>
     p.observacoes_internas?.includes('[AUTOMAÇÃO')
   );
 
-  const taxaAutomacao = contagemIndisponivel
+  const taxaAutomacao = contagemIndisponivel || !pedidos7d.coverageConfirmed
     ? null
     : (pedidosFechados.length > 0
       ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
       : 0);
 
-  const pedidosProntosFechar = contagemIndisponivel ? [] : listaPedidos.filter(p => 
-    p.status === 'Rascunho' && 
-    (p.itens_revenda?.length > 0 || p.itens_armado_padrao?.length > 0)
+  const pedidosProntosFechar = contagemIndisponivel ? [] : listaPedidos.filter((p) =>
+    p.status === 'Rascunho'
+    && (p.itens_revenda?.length > 0 || p.itens_armado_padrao?.length > 0)
   );
-  const kpiLabel = (value) => {
-    if (kpiState === 'unavailable') return '—';
-    if (kpiState === 'error') return 'Erro';
-    if (kpiState === 'loading') return '…';
-    return value;
+
+  // Prontos percorre a página inteira (não só 7d). Selagem por idade ≠ universo completo.
+  const universeFullyCovered = Boolean(pedidos7d.universeMatched);
+  // Cobertura própria de Prontos (≠ cobertura 7d): parcial quando página ≠ universo.
+  const prontosCoveragePartial = !contagemIndisponivel
+    && !universeFullyCovered
+    && (
+      pedidos7d.amostraLimitada
+      || pedidos7d.windowSealedByAge
+      || pedidos7d.coverageConfirmed
+      || (pedidos7d.sampleSize > 0 && !pedidos7d.unavailable)
+    );
+  const publishProntos = (n) => {
+    if (contagemIndisponivel) return null;
+    if (universeFullyCovered) return n;
+    // Parcial: positivo na página ok; zero não confirma (exibe — + amostra).
+    if (prontosCoveragePartial) return n > 0 ? n : null;
+    return null;
   };
+
+  const fechadosExibidos = contagemIndisponivel
+    ? null
+    : (pedidos7d.coverageConfirmed || pedidos7d.amostraLimitada
+      ? pedidos7d.fechados
+      : null);
+  const prontosExibidos = publishProntos(pedidosProntosFechar.length);
+  // Aviso de amostra mesmo com valor null (zero não confirmado na selagem 7d).
+  const prontosAmostra = Boolean(prontosCoveragePartial);
+
+  // Pendente enquanto o count autoritativo não settled (ok|erro), inclusive idle/paused.
+  const countPending = Boolean(
+    pedidoCountAuthoritative
+    && isSuccessPedidos
+    && !isSuccessPedidosCount
+    && !isErrorPedidosCount,
+  );
+  const coberturaSettled = !countPending;
+
+  const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => (
+    resolveWidgetFechamentoKpiLabel({
+      kpiState,
+      value,
+      dependPedidos7d,
+      dependProntos,
+      pedidos7dUnavailable: Boolean(pedidos7d.unavailable),
+      pedidos7dAmostra: Boolean(pedidos7d.amostraLimitada),
+      prontosAmostra,
+      countPending,
+    })
+  );
 
   if (!contextoValido) {
     return (
@@ -178,35 +312,69 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
               </Badge>
             )}
           </CardTitle>
-          <Badge className="bg-blue-600 text-white">7 dias</Badge>
+          <div className="flex items-center gap-1">
+            {coberturaSettled && pedidos7d.amostraLimitada ? (
+              <Badge className="bg-amber-100 text-amber-800 border border-amber-300 text-xs">
+                amostra
+              </Badge>
+            ) : null}
+            <Badge className="bg-blue-600 text-white">7 dias</Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {isErrorPedidosWidget && (
           <p className="text-xs text-slate-500">Indicadores indisponíveis (erro de carga ≠ zero).</p>
         )}
-        
+        {!isErrorPedidosWidget && coberturaSettled && pedidos7d.amostraLimitada && (
+          <p className="text-xs text-amber-700">
+            Cobertura parcial (limit {WIDGET_FECHAMENTO_LIST_LIMIT}) · 0% não confirmado
+          </p>
+        )}
+
         {/* Taxa de Automação */}
         <div className="bg-white/80 p-4 rounded-lg border border-blue-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-slate-600">Taxa de Automação</p>
             <TrendingUp className="w-4 h-4 text-green-600" />
           </div>
-          <p className="text-3xl font-bold text-blue-600">{kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`)}</p>
+          <p className="text-3xl font-bold text-blue-600">
+            {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`, { dependPedidos7d: true })}
+          </p>
           <p className="text-xs text-slate-500 mt-1">
-            {contagemIndisponivel ? 'contagens indisponíveis ≠ zero' : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
+            {countPending
+              ? 'carregando contagem…'
+              : contagemIndisponivel || pedidos7d.unavailable
+                ? 'contagens indisponíveis ≠ zero'
+                : pedidos7d.amostraLimitada
+                  ? 'amostra · taxa não confirmada'
+                  : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
           </p>
         </div>
 
-        {/* Estatísticas */}
+        {/* Estatísticas — Fechados = status canônico (≠ só automação) */}
         <div className="grid grid-cols-3 gap-2">
           <div className="bg-white/80 p-3 rounded-lg border text-center">
-            <p className="text-xl font-bold text-green-600">{kpiLabel(contagemIndisponivel ? null : pedidosComAutomacao.length)}</p>
-            <p className="text-xs text-slate-600">Fechados</p>
+            <p className="text-xl font-bold text-green-600">
+              {kpiLabel(fechadosExibidos, { dependPedidos7d: true })}
+            </p>
+            <p className="text-xs text-slate-600">
+              Fechados
+              {coberturaSettled && pedidos7d.amostraLimitada ? (
+                <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+              ) : null}
+            </p>
           </div>
           <div className="bg-white/80 p-3 rounded-lg border text-center">
-            <p className="text-xl font-bold text-orange-600">{kpiLabel(contagemIndisponivel ? null : pedidosProntosFechar.length)}</p>
-            <p className="text-xs text-slate-600">Prontos</p>
+            <p className="text-xl font-bold text-orange-600">
+              {kpiLabel(prontosExibidos, { dependProntos: true })}
+            </p>
+            <p className="text-xs text-slate-600">
+              Prontos
+              {coberturaSettled && prontosAmostra ? (
+                <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+              ) : null}
+            </p>
           </div>
           <div className="bg-white/80 p-3 rounded-lg border text-center">
             <p className="text-xl font-bold text-sky-600">~10s</p>

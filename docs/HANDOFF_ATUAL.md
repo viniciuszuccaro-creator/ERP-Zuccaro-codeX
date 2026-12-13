@@ -1,3 +1,42 @@
+## Nuvem — #720 JSDoc universeMatched/windowSealedByAge (13/12/2026, America/Sao_Paulo)
+
+- TS2339/TS2353: `@returns` declara booleanos; typecheck+build ok. Ack [#601 7665177989](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665177989). Sem HML.
+
+## Nuvem — #720 countPending antes do número (13/12/2026, America/Sao_Paulo)
+
+- Valor positivo na amostra não fura `…` enquanto count pendente; depois settled → número + amostra.
+- Ack [#601 7665105682](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665105682). Sem HML. SSH → HD.
+
+## Nuvem — #720 countPending settled + textos (13/12/2026, America/Sao_Paulo)
+
+- Count pendente até ok|erro (idle/paused); textos amostra/indisponível só com cobertura settled.
+- Sem HML. SSH → HD.
+
+## Nuvem — #720 countPending → … + #719 CI verde (13/12/2026, America/Sao_Paulo)
+
+- Count ainda carregando: KPIs mostram `…` (não `—`). #719 CI 13/13 em `a2de27c34`. Sem HML. SSH → HD.
+
+## Nuvem — #720 rótulos loading≠indisponível≠vazio (12/12/2026, America/Sao_Paulo)
+
+- `resolveWidgetFechamentoKpiLabel`: `…` só em loading; settled null → `—`/`Erro`; vazio confirmado → `0`.
+- Ack [#601 7664943592](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664943592). Sem HML. SSH → HD.
+
+## Nuvem — #720 Prontos —/amostra na selagem 7d (12/12/2026, America/Sao_Paulo)
+
+- Cobertura própria de Prontos: null parcial → `—` + badge amostra (não `…`).
+- Ack [#601 7664877215](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664877215). Sem HML. SSH → HD.
+
+## Nuvem — #720 Bugbot count grupo_id + Prontos (12/12/2026, America/Sao_Paulo)
+
+- Count via `buildMultiempresaReadFilter` (group_id/grupo_id).
+- Prontos zero só com `universeMatched` (selagem 7d ≠ universo). Sem HML. SSH → HD.
+
+## Nuvem — Widget Fechamento amostra≠total (#720 candidata) (12/12/2026, America/Sao_Paulo)
+
+- `WIDGET_FECHAMENTO_LIST_LIMIT=50` + `countEntities` + `deriveFechamentoPedidos7dKpis`.
+- Fechados = status canônico (não só `[AUTOMAÇÃO]`); taxa/0% só com cobertura.
+- Empilhada sobre #718. Sem HML. **PRIORIDADE MÁXIMA SSH/15 min → HD** ([#601 7664787936](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664787936)).
+
 ## Nuvem — #718 CI verde lista settled (12/12/2026, America/Sao_Paulo)
 
 - [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `29f13ddce`: CI **13/13** verde. Sem HML. SSH → HD.
