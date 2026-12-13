@@ -621,6 +621,16 @@ export function isClienteLocalCanonicalId(value) {
 }
 
 /**
+ * UUID canônico para comparação/retenção (sem distinguir maiúsculas).
+ * @param {unknown} value
+ * @returns {string} UUID em minúsculas ou '' se inválido.
+ */
+export function normalizeClienteLocalCanonicalId(value) {
+  if (!isClienteLocalCanonicalId(value)) return '';
+  return String(value).trim().toLowerCase();
+}
+
+/**
  * Mapeia tipo_endereco da UI → finalidade canônica (entrega ≠ cadastral).
  * @param {unknown} tipoEndereco
  * @returns {'CADASTRAL'|'FISCAL'|'COBRANCA'|'ENTREGA'|'CORRESPONDENCIA'|'OUTRO'}
@@ -961,9 +971,12 @@ export function buildClienteLocaisSyncOperations(draft, baselineIds) {
       operations.push({ op: 'create', data: step.body });
       continue;
     }
-    operations.push({ op: 'update', id: step.localId, data: step.body });
-    keptIds.add(step.localId);
-    const original = draftRows.find((row) => String(row?.id || '') === step.localId);
+    const stepId = normalizeClienteLocalCanonicalId(step.localId) || step.localId;
+    operations.push({ op: 'update', id: stepId, data: step.body });
+    keptIds.add(stepId);
+    const original = draftRows.find(
+      (row) => normalizeClienteLocalCanonicalId(row?.id) === stepId,
+    );
     const previous = original && typeof original === 'object'
       ? /** @type {{ _finalidades_detalhadas?: unknown }} */ (original)._finalidades_detalhadas
       : undefined;
@@ -973,13 +986,13 @@ export function buildClienteLocaisSyncOperations(draft, baselineIds) {
       || next.some((row) => !previous.some((before) => before.finalidade === row.finalidade && before.principal === row.principal))
       || previous.some((before) => !next.some((row) => row.finalidade === before.finalidade && row.principal === before.principal));
     if (finsChanged) {
-      operations.push({ op: 'purposes', id: step.localId, finalidades: next });
+      operations.push({ op: 'purposes', id: stepId, finalidades: next });
     }
   }
   if (Array.isArray(baselineIds)) {
     for (const baselineId of baselineIds) {
-      const bid = String(baselineId ?? '').trim();
-      if (!isClienteLocalCanonicalId(bid) || keptIds.has(bid)) continue;
+      const bid = normalizeClienteLocalCanonicalId(baselineId);
+      if (!bid || keptIds.has(bid)) continue;
       operations.push({ op: 'inactivate', id: bid });
     }
   }
@@ -1110,7 +1123,7 @@ export function prepareClienteLocaisHttpDraft(draft) {
   const seen = new Set();
   return draft.map(item => {
     const row = item && typeof item === 'object' ? item : {};
-    const localId = isClienteLocalCanonicalId(row.id) ? String(row.id).trim() : '';
+    const localId = normalizeClienteLocalCanonicalId(row.id);
     if (row.id != null && row.id !== '' && !localId)
       clienteLocalValidation(['id'], 'Identidade do local invalida. Nao criar substituto automaticamente.');
     if (localId && seen.has(localId)) clienteLocalValidation(['id'], 'Identidade de local repetida no lote.');
@@ -1253,17 +1266,17 @@ export async function syncClienteLocaisViaHttp({
     try {
       guard();
       if (step.kind === 'update') {
-        await api.updateLocal(frozenClienteId, step.localId, step.body);
+        const stepId = normalizeClienteLocalCanonicalId(step.localId) || step.localId;
+        await api.updateLocal(frozenClienteId, stepId, step.body);
         guard();
-        await api.setFinalidades(frozenClienteId, step.localId, step.fins);
-        keptIds.add(step.localId);
+        await api.setFinalidades(frozenClienteId, stepId, step.fins);
+        keptIds.add(stepId);
         summary.updated += 1;
-        summary.ops.push({ op: 'update', localId: step.localId, nome: step.nome });
+        summary.ops.push({ op: 'update', localId: stepId, nome: step.nome });
       } else {
         const created = await api.createLocal(frozenClienteId, step.body);
         const createdId = created && typeof created === 'object'
-          && isClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (created).id)
-          ? String(/** @type {{ id: string }} */ (created).id).trim()
+          ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (created).id)
           : '';
         if (createdId) keptIds.add(createdId);
         summary.created += 1;
@@ -1280,8 +1293,8 @@ export async function syncClienteLocaisViaHttp({
 
   if (Array.isArray(baselineIds)) {
     for (const baselineId of baselineIds) {
-      const bid = String(baselineId ?? '').trim();
-      if (!isClienteLocalCanonicalId(bid) || keptIds.has(bid)) continue;
+      const bid = normalizeClienteLocalCanonicalId(baselineId);
+      if (!bid || keptIds.has(bid)) continue;
       try {
         guard();
         await api.softDeleteLocal(frozenClienteId, bid);

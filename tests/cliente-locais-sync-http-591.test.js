@@ -11,11 +11,13 @@ import {
   syncClienteLocaisViaHttp,
   syncClienteLocaisAtomicViaHttp,
   buildClienteLocaisSyncOperations,
+  prepareClienteLocaisHttpDraft,
   reconcileClienteLocaisDraftAfterPartial,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   assertClienteLocalUiExtrasWritable,
   isClienteLocalCanonicalId,
+  normalizeClienteLocalCanonicalId,
   CLIENTE_HTTP_UNSUPPORTED_FIELDS,
   CLIENTE_LOCAIS_SYNC_PARTIAL,
   CLIENTE_LOCAIS_BATCH_ATOMIC,
@@ -584,6 +586,62 @@ test('atomic ops: create + update + purposes + inactivate; omit skipped', () => 
   assert.equal(built.operations.filter((op) => op.op === 'purposes').length, 1);
   assert.equal(built.operations.filter((op) => op.op === 'inactivate').length, 1);
   assert.equal(built.operations.find((op) => op.op === 'inactivate')?.id, uuidDrop);
+});
+
+test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remoção intencional', async () => {
+  assert.equal(
+    normalizeClienteLocalCanonicalId(uuidA.toUpperCase()),
+    uuidA,
+  );
+
+  // Duas grafias do mesmo UUID no rascunho → validação 422, zero writes.
+  let writes = 0;
+  const api = Object.fromEntries(
+    ['createLocal', 'updateLocal', 'setFinalidades', 'softDeleteLocal'].map((k) => [
+      k,
+      async () => { writes += 1; },
+    ]),
+  );
+  const dupDraft = [
+    { ...baseEndereco, id: uuidA, apelido: 'A-min' },
+    { ...baseEndereco, id: uuidA.toUpperCase(), apelido: 'A-MAX' },
+  ];
+  assert.throws(
+    () => prepareClienteLocaisHttpDraft(dupDraft),
+    (e) => e.status === 422 && e.fields?.includes('id'),
+  );
+  await assert.rejects(
+    syncClienteLocaisViaHttp({
+      clienteId: 'synthetic-case',
+      draft: dupDraft,
+      baselineIds: [uuidA],
+      api,
+    }),
+    (e) => e.status === 422,
+  );
+  assert.equal(writes, 0);
+
+  // Baseline minúsculo + rascunho maiúsculo → update único, sem inactivate do mesmo UUID.
+  const keepDraft = [{
+    ...baseEndereco,
+    id: uuidA.toUpperCase(),
+    apelido: 'Keep-Case',
+    _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: true }],
+    tipo_endereco: 'Entrega',
+    _tipo_endereco_original: 'Entrega',
+  }];
+  const keptPlan = buildClienteLocaisSyncOperations(keepDraft, [uuidA]);
+  assert.equal(keptPlan.operations.filter((op) => op.op === 'update').length, 1);
+  assert.equal(keptPlan.operations.filter((op) => op.op === 'inactivate').length, 0);
+  assert.equal(keptPlan.operations.find((op) => op.op === 'update')?.id, uuidA);
+
+  // Remoção intencional (baseline com casing diferente) continua válida.
+  const dropPlan = buildClienteLocaisSyncOperations(
+    [{ ...baseEndereco, id: uuidA, apelido: 'Keep' }],
+    [uuidA, uuidDrop.toUpperCase()],
+  );
+  assert.equal(dropPlan.operations.filter((op) => op.op === 'inactivate').length, 1);
+  assert.equal(dropPlan.operations.find((op) => op.op === 'inactivate')?.id, uuidDrop);
 });
 
 function locaisComFinalidadeAlterada(length) {
