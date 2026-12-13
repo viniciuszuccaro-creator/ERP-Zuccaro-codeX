@@ -1,3 +1,7 @@
+## Legado — diário de revisão assistida de 13/12/2026 (601, pedido 7679178535)
+
+Na base `283178ab0`, o coletor comparava o texto literal do UUID e aceitava IDs em lista com hash recalculado. Em `scripts/legado/pilot-functional-review-record.mjs`, validamos o UUID e usamos minúsculas só na chave de comparação. A proposta, o hash e a correlação de auditoria permanecem intactos. Sem mudança de RBAC, escopo ou escrita mestre. Em `tests/legado-review-workflow.test.js`, três casos focados falharam na base e os nove passaram após a correção em isolamento com dados sintéticos. Faltam CI do conjunto, integração e aceite na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
