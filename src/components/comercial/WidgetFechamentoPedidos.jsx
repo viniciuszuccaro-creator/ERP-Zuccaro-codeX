@@ -239,13 +239,20 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
 
   // Prontos percorre a página inteira (não só 7d). Selagem por idade ≠ universo completo.
   const universeFullyCovered = Boolean(pedidos7d.universeMatched);
+  // Cobertura própria de Prontos (≠ cobertura 7d): parcial quando página ≠ universo.
+  const prontosCoveragePartial = !contagemIndisponivel
+    && !universeFullyCovered
+    && (
+      pedidos7d.amostraLimitada
+      || pedidos7d.windowSealedByAge
+      || pedidos7d.coverageConfirmed
+      || (pedidos7d.sampleSize > 0 && !pedidos7d.unavailable)
+    );
   const publishProntos = (n) => {
     if (contagemIndisponivel) return null;
     if (universeFullyCovered) return n;
-    // Amostra / só janela 7d selada: positivo na página ok; zero não confirma.
-    if (pedidos7d.amostraLimitada || pedidos7d.windowSealedByAge || pedidos7d.coverageConfirmed) {
-      return n > 0 ? n : null;
-    }
+    // Parcial: positivo na página ok; zero não confirma (exibe — + amostra).
+    if (prontosCoveragePartial) return n > 0 ? n : null;
     return null;
   };
 
@@ -255,14 +262,17 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
       ? pedidos7d.fechados
       : null);
   const prontosExibidos = publishProntos(pedidosProntosFechar.length);
-  const prontosAmostra = !contagemIndisponivel && prontosExibidos != null && !universeFullyCovered;
+  // Aviso de amostra mesmo com valor null (zero não confirmado na selagem 7d).
+  const prontosAmostra = Boolean(prontosCoveragePartial);
 
-  const kpiLabel = (value, { dependPedidos7d = false } = {}) => {
+  const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => {
     if (kpiState === 'unavailable') return '—';
     if (kpiState === 'error') return 'Erro';
     if (kpiState === 'loading') return '…';
     if (dependPedidos7d && pedidos7d.unavailable && !pedidos7d.amostraLimitada) return '…';
     if (value == null) {
+      // Prontos: cobertura própria — null parcial → — (não … de loading).
+      if (dependProntos && prontosAmostra) return '—';
       if (dependPedidos7d && pedidos7d.amostraLimitada) return '—';
       return '…';
     }
@@ -346,7 +356,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
           </div>
           <div className="bg-white/80 p-3 rounded-lg border text-center">
             <p className="text-xl font-bold text-orange-600">
-              {kpiLabel(prontosExibidos, { dependPedidos7d: true })}
+              {kpiLabel(prontosExibidos, { dependProntos: true })}
             </p>
             <p className="text-xs text-slate-600">
               Prontos

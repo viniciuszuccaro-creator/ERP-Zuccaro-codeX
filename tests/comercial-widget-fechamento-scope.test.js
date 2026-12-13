@@ -55,11 +55,11 @@ test('widget: Fechados = status canônico; amostra ≠ universo (limit 50)', () 
 });
 
 test('Prontos: selagem 7d no teto não confirma zero do universo', () => {
-  // Página no teto com pedidos antigos → coverage 7d ok, mas Prontos ≠ universo.
-  const sample = Array.from({ length: 50 }, (_, i) => pedido(i, 'Rascunho', i < 40 ? 0 : 10, false));
+  // 51 faturados, 49 recentes + 2 antigos na página de 50 → janela 7d selada.
+  const sample = Array.from({ length: 50 }, (_, i) => pedido(i, 'Faturado', i < 48 ? 0 : 10, false));
   const kpis = deriveFechamentoPedidos7dKpis({
     pedidos: sample,
-    totalCount: 80,
+    totalCount: 51,
     listStatus: 'ok',
     countStatus: 'ok',
     listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
@@ -69,6 +69,14 @@ test('Prontos: selagem 7d no teto não confirma zero do universo', () => {
   assert.equal(kpis.windowSealedByAge, true);
   assert.equal(kpis.coverageConfirmed, true);
   assert.equal(kpis.universeMatched, false);
+  assert.equal(kpis.amostraLimitada, false);
+});
+
+test('widget: Prontos usa cobertura própria (— + amostra, não …)', () => {
+  assert.match(src, /prontosCoveragePartial/);
+  assert.match(src, /dependProntos:\s*true/);
+  assert.match(src, /dependProntos && prontosAmostra/);
+  assert.match(src, /prontosAmostra = Boolean\(prontosCoveragePartial\)/);
 });
 
 test('simulação 51 faturados / AUTO só no 51º: widget não afirma 0/0%', () => {

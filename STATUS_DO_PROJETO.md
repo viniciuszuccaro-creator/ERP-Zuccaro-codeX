@@ -1,3 +1,8 @@
+## Nuvem — #720 Prontos —/amostra na selagem 7d (12/12/2026, America/Sao_Paulo)
+
+- Cobertura própria de Prontos: null parcial → `—` + badge amostra (não `…`).
+- Ack [#601 7664877215](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664877215). Sem HML. SSH → HD.
+
 ## Nuvem — #720 Bugbot count grupo_id + Prontos (12/12/2026, America/Sao_Paulo)
 
 - Count via `buildMultiempresaReadFilter` (group_id/grupo_id).
