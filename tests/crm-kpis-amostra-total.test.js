@@ -273,17 +273,16 @@ test('primeira abertura: lista loading com [] ≠ zeros; vazio confirmado é 0 o
 });
 
 test('refetch com [] confirmado preserva zeros; erro de lista não descarta count canônico', async () => {
-  // Consumidor mantém listStatus=ok no refetch (isSuccess), então [] continua 0.
   const refetchEmpty = deriveCrmLaunchpadKpis({
     oportunidades: [],
     totalCount: 0,
     countStatus: 'ok',
-    listStatus: 'ok',
+    listStatus: 'refreshing',
   });
   assert.equal(refetchEmpty.oportunidadesAbertas, 0);
   assert.equal(refetchEmpty.valorPipeline, 0);
+  assert.equal(refetchEmpty.taxaConversao, null);
 
-  // Cache residual na erro não pode tornar count incoerente.
   const listError = deriveCrmLaunchpadKpis({
     oportunidades: makeSample(5),
     totalCount: 3,
@@ -295,5 +294,27 @@ test('refetch com [] confirmado preserva zeros; erro de lista não descarta coun
   assert.equal(listError.incoerente, false);
 
   const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
-  assert.match(src, /oportunidadesListSuccess\s*\n\s*\?\s*'ok'/);
+  assert.match(src, /refreshing/);
+});
+
+test('lista refreshing atrasada + count já 2: suspende taxa (não 50%); depois 100%', () => {
+  // Uma ganha antiga na cache; count já reflete 2; lista ainda refreshing.
+  const mid = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(2, { ganhoAt: 1 }),
+    totalCount: 2,
+    countStatus: 'ok',
+    listStatus: 'refreshing',
+  });
+  assert.equal(mid.taxaConversao, null);
+  assert.notEqual(mid.taxaConversao, 50);
+  assert.equal(mid.kpisParciais, true);
+
+  const done = deriveCrmLaunchpadKpis({
+    oportunidades: makeSample(2, { allGanho: true }),
+    totalCount: 2,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(done.taxaConversao, 100);
+  assert.equal(done.oportunidadesAbertas, 0);
 });

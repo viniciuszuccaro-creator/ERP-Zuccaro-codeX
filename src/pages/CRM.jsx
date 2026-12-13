@@ -188,10 +188,9 @@ export default function CRMPage() {
   const interacoesFiltradas = interacoes;
   const campanhasFiltradas = campanhas;
 
-  // Fetch em andamento tem prioridade: evita conversão com count/lista stale (ex.: 200%).
-  // Sucesso anterior prevalece no refetch (inclui [] confirmado); loading só na 1ª carga.
+  // loading = 1ª carga; refreshing = refetch com cache (preserva zeros, suspende conversão).
   const oportunidadesListStatus = oportunidadesListSuccess
-    ? 'ok'
+    ? (oportunidadesListFetching ? 'refreshing' : 'ok')
     : oportunidadesListFetching
       ? 'loading'
       : oportunidadesListError

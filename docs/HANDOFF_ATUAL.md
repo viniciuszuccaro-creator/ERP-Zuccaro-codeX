@@ -1,3 +1,8 @@
+## Nuvem — #715 refreshing suspende taxa + HD preços 8/8 (12/12/2026, America/Sao_Paulo)
+
+- [#601 7662569453](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662569453): `listStatus=refreshing` no refetch — preserva zeros/amostra; suspende conversão até lista ok (não 50% stale). Testes KPI atualizados.
+- HD [7662567052](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662567052): 8/8 `applyServerPriceSnapshots` Pedido/Orçamento. Sem HML.
+
 ## Nuvem — #715 refetch vazio + erro de lista (12/12/2026, America/Sao_Paulo)
 
 Bugbot: `listStatus=ok` no refetch (preserva zeros confirmados); erro de lista não usa cache residual para incoerência — total canônico do count permanece. Testes 15/15. Sem HML.

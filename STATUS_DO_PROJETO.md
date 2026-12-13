@@ -1,3 +1,7 @@
+## Nuvem — #715 refreshing + HD preços (12/12/2026)
+
+[7662569453](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662569453) taxa suspensa no refetch; [7662567052](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662567052) HD 8/8 snapshots. Sem HML.
+
 ## Nuvem — #715 refetch/erro lista (12/12/2026)
 
 Bugbot: zeros no refetch; count no erro de lista. 15/15. Sem HML.
