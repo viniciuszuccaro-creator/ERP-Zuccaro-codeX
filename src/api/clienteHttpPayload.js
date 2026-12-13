@@ -849,6 +849,7 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
     } = prev;
     const opId = normalizeClienteLocalCanonicalId(op.localId) || String(op.localId || '');
     const persist = byId.get(opId);
+    const draftHasProvenCoordSource = Boolean(prevSansReview.coordinate_source);
     if (persist && typeof persist === 'object') {
       next[idx] = {
         ...persist,
@@ -866,8 +867,22 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
           ?? prevSansReview._tipo_endereco_original
           ?? persist.tipo_endereco,
       };
+      // Rascunho com lat/lng e coordinate_source null não pode apagar a origem do create
+      // (retry viraria 422 em mapUi — bloqueia o lote inteiro).
+      if (!draftHasProvenCoordSource && persist.coordinate_source) {
+        next[idx].coordinate_source = persist.coordinate_source;
+        if (Object.hasOwn(persist, 'latitude')) next[idx].latitude = persist.latitude;
+        if (Object.hasOwn(persist, 'longitude')) next[idx].longitude = persist.longitude;
+      }
     } else {
-      next[idx] = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
+      const stamped = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
+      // Sem listLocais: alinhar ao default do create (`?? 'MANUAL'`) para não 422 no retry.
+      if (!draftHasProvenCoordSource
+        && (stamped.latitude != null || stamped.longitude != null)
+        && stamped.latitude !== '' && stamped.longitude !== '') {
+        stamped.coordinate_source = 'MANUAL';
+      }
+      next[idx] = stamped;
     }
   }
   return next;

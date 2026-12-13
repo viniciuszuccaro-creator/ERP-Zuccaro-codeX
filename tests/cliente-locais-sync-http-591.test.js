@@ -540,11 +540,15 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(retryNoBaseline.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
 
   // Cópia Abrir rascunho (sem UUID) + 2º create falha: carimbo limpa revisão; retry update+create.
+  // lat/lng com coordinate_source null no rascunho não pode apagar GPS do create (422 no retry).
   const reviewCopyDraft = [
     {
       ...baseEndereco,
       apelido: 'Copia-Revisao',
       principal: false,
+      latitude: -23.56,
+      longitude: -46.65,
+      coordinate_source: null,
       _rascunho_revisao: true,
       _fonte: 'cliente_locais_revisao',
       _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: false }],
@@ -555,6 +559,7 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
     mapClienteLocalToUiEndereco({
       id: uuidA, nome: 'Copia-Revisao', codigo: '00011', cep: '01310100', logradouro: 'Av Paulista',
       numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP', pais: 'BRASIL',
+      latitude: -23.561, longitude: -46.655, coordinate_source: 'GPS',
       ativo: true, finalidades: [{ finalidade: 'ENTREGA', principal: false }],
     }),
   ];
@@ -566,11 +571,33 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(reviewReconciled[0].id, uuidA);
   assert.equal(reviewReconciled[0]._rascunho_revisao, undefined);
   assert.equal(reviewReconciled[0]._fonte, 'cliente_locais');
+  assert.equal(reviewReconciled[0].coordinate_source, 'GPS');
+  assert.equal(reviewReconciled[0].latitude, -23.561);
+  assert.equal(reviewReconciled[0].longitude, -46.655);
+  assert.doesNotThrow(() => mapUiEnderecoToClienteLocalCreate(reviewReconciled[0]));
   assert.ok(!isClienteLocalCanonicalId(reviewReconciled[1].id));
   const reviewRetry = buildClienteLocaisSyncOperations(reviewReconciled, [uuidA]);
   assert.equal(reviewRetry.operations.filter((op) => op.op === 'inactivate').length, 0);
   assert.equal(reviewRetry.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
   assert.equal(reviewRetry.operations.filter((op) => op.op === 'create').length, 1);
+
+  // Sem listLocais: coords sem origem → MANUAL (mesmo default do create) para o retry não 422.
+  const stampedCoordsNoRead = reconcileClienteLocaisDraftAfterPartial(
+    [{
+      ...baseEndereco,
+      apelido: 'Create-Coords',
+      latitude: -23.5,
+      longitude: -46.6,
+      coordinate_source: null,
+      _rascunho_revisao: true,
+      _fonte: 'cliente_locais_revisao',
+    }],
+    null,
+    { ops: [{ op: 'create', localId: uuidA }], created: 1 },
+  );
+  assert.equal(stampedCoordsNoRead[0].id, uuidA);
+  assert.equal(stampedCoordsNoRead[0].coordinate_source, 'MANUAL');
+  assert.doesNotThrow(() => mapUiEnderecoToClienteLocalCreate(stampedCoordsNoRead[0]));
 });
 
 test('sync: assertScope CONTEXT_CHANGED no meio do lote', async () => {
