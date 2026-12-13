@@ -1,3 +1,7 @@
+## Nuvem — #715 escopo CRM grupo+usuário (12/12/2026, America/Sao_Paulo)
+
+- [#601 7662776415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662776415): `scopeKey` com `userId` + `grupoAtual.id` canônico; queries fail-closed sem groupId. Teste A→B lista tardia. Sem HML / SSH Nuvem.
+
 ## Nuvem — #715 TS2367 countOk (12/12/2026, America/Sao_Paulo)
 
 - [#601 7662640635](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662640635): removeu `countStatus !== 'loading'` redundante no ramo `countOk` de `crmLaunchpadKpis.js` (TS2367). Ramos `!countOk` preservados. Sem HML.

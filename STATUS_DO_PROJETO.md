@@ -1,3 +1,7 @@
+## Nuvem — #715 escopo grupo+usuário (12/12/2026)
+
+[7662776415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662776415) chaves CRM isoladas por usuário/grupo. Sem HML.
+
 ## Nuvem — #715 TS2367 (12/12/2026)
 
 [7662640635](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662640635) comparação loading redundante retirada do ramo `countOk`. Sem HML.

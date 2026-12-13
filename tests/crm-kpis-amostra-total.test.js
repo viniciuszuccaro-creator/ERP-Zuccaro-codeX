@@ -318,3 +318,35 @@ test('lista refreshing atrasada + count já 2: suspende taxa (não 50%); depois 
   assert.equal(done.taxaConversao, 100);
   assert.equal(done.oportunidadesAbertas, 0);
 });
+
+test('escopo CRM isola por usuário + grupo canônico; A→B com lista tardia não herda amostra de A', async () => {
+  const src = await readFile(new URL('../src/pages/CRM.jsx', import.meta.url), 'utf8');
+  assert.match(src, /grupoAtual/);
+  assert.match(src, /grupoAtual\?\.id\s*\|\|\s*empresaAtual\?\.group_id/);
+  assert.match(src, /userId\s*=\s*user\?\.id/);
+  assert.match(src, /scopeKey\s*=\s*\[\s*userId\s*,\s*groupId/);
+  assert.match(src, /escopoCrmPronto/);
+  assert.doesNotMatch(src, /const groupId = empresaAtual\?\.group_id \|\| empresaAtual\?\.grupo_id/);
+
+  // Troca A→B: chave nova → loading (não refreshing com cache de A).
+  const grupoBLoading = deriveCrmLaunchpadKpis({
+    oportunidades: [],
+    totalCount: null,
+    countStatus: 'loading',
+    listStatus: 'loading',
+  });
+  assert.equal(grupoBLoading.oportunidadesAbertas, null);
+  assert.equal(grupoBLoading.valorPipeline, null);
+  assert.notEqual(grupoBLoading.oportunidadesAbertas, 1);
+  assert.notEqual(grupoBLoading.valorPipeline, 500);
+
+  // Se A vazar via refreshing (chave compartilhada), o KPI ainda suspende taxa —
+  // mas zeros/amostra de A não devem ser o caminho: isolamento evita esse estado.
+  const leakedRefreshing = deriveCrmLaunchpadKpis({
+    oportunidades: [{ id: 'a1', status: 'Aberto', valor_estimado: 500, probabilidade: 50 }],
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'refreshing',
+  });
+  assert.equal(leakedRefreshing.taxaConversao, null);
+});

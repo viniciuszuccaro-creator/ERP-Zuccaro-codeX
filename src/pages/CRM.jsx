@@ -36,6 +36,7 @@ export default function CRMPage() {
     filtrarPorContexto,
     getFiltroContexto,
     empresaAtual,
+    grupoAtual,
     estaNoGrupo,
     updateInContext,
     empresasDoGrupo,
@@ -62,8 +63,11 @@ export default function CRMPage() {
     }
   };
 
-  const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
+  // Em Grupo, empresaAtual é nula — group_id vem de grupoAtual (não omitir).
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const userId = user?.id || null;
+  const scopeKey = [userId, groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
+  const escopoCrmPronto = Boolean(groupId) && !bloqueadoSemEmpresa;
 
   const {
     data: oportunidades,
@@ -77,7 +81,7 @@ export default function CRMPage() {
     staleTime: 30000,
     refetchOnMount: 'always',
     retry: 2,
-    enabled: !bloqueadoSemEmpresa
+    enabled: escopoCrmPronto,
   });
 
   const {
@@ -119,17 +123,17 @@ export default function CRMPage() {
     staleTime: 30000,
     refetchOnMount: 'always',
     retry: 1,
-    enabled: !bloqueadoSemEmpresa,
+    enabled: escopoCrmPronto,
   });
 
   // Reabertura / troca de escopo: lista e contagem juntas (não só o count).
   useEffect(() => {
-    if (bloqueadoSemEmpresa) return;
+    if (!escopoCrmPronto) return;
     void Promise.all([
       queryClient.invalidateQueries({ queryKey: ['oportunidades', ...scopeKey] }),
       queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm', ...scopeKey] }),
     ]);
-  }, [bloqueadoSemEmpresa, groupId, empresaAtual?.id, estaNoGrupo, queryClient]);
+  }, [escopoCrmPronto, userId, groupId, empresaAtual?.id, estaNoGrupo, queryClient]);
 
   // Toda atualização estável da lista revalida a contagem (refetch aos 30s / focus).
   useEffect(() => {
@@ -139,6 +143,7 @@ export default function CRMPage() {
     oportunidadesListUpdatedAt,
     oportunidadesListSuccess,
     oportunidadesListFetching,
+    userId,
     groupId,
     empresaAtual?.id,
     estaNoGrupo,
@@ -150,7 +155,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Interacao', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: escopoCrmPronto,
   });
 
   const { data: campanhas = [] } = useQuery({
@@ -158,7 +163,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Campanha', {}, '-created_date', 50, 'empresa_dona_id'),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: escopoCrmPronto,
   });
 
   const { data: clientes = [] } = useQuery({
@@ -166,7 +171,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: escopoCrmPronto,
   });
 
   const { data: totalClientes = 0 } = useQuery({
@@ -180,7 +185,7 @@ export default function CRMPage() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: escopoCrmPronto,
   });
 
   // Dados já vêm filtrados do servidor
