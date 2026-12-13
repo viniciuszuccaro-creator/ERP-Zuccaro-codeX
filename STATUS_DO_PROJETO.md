@@ -1,3 +1,7 @@
+## Legado — colisão de códigos na seleção de Clientes e Fornecedores — 13/12/2026
+
+#601 (7675332916), base `283178ab0`. A seleção comparava valores brutos e os cadastros removiam espaços externos. Em `pilot-functional-policy.mjs`, a comparação de `codigo_legado` e `codigo` agora segue os dois contratos. Linhas conflitantes e códigos em branco ficam em quarentena. Zeros iniciais, origem e hash da linha são preservados. Em isolamento, a suíte do piloto passou de 6 falhas para 18/18 e a prova local com os schemas reais passou de 8 falhas para 10/10. Sem carga ou mudança de permissões. Integração e aceite pendentes.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
