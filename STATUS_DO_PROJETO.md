@@ -1,3 +1,7 @@
+## Comercial 360 — Top 10 no legado em 13/12/2026
+
+Na base `283178ab0`, o Top 10 do cliente tratava 200 pedidos como histórico completo mesmo com mais compras. Para a #601 (7671658503), a consulta usa o 201º apenas para detectar o corte. O ranking e as sugestões continuam limitados aos primeiros 200. Retorno inválido gera erro. Duas falhas reproduzidas antes do ajuste. Depois passaram 7 testes da consulta, 4 de ligação dos componentes e 10 cenários de renderização simulada. Sem publicação ou aceite.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
