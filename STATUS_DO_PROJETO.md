@@ -1,3 +1,9 @@
+## Comercial 360 — frequência nas sugestões de produtos em 13/12/2026
+
+Na base `283178ab0`, o legado apresentava os 100 pedidos mais recentes como histórico completo. Na prova sintética, A e B empatavam em 50 compras, mas B tinha 51 no histórico completo. Em `SugestoesProdutos.jsx`, a consulta agora usa uma linha extra para detectar a amostra. Acima de 100, a tela indica frequência parcial e o pedido extra fica fora do cálculo. O fluxo HTTP, os filtros e as permissões permanecem iguais.
+
+Na #601 (7670031847), dois testes falharam antes do ajuste. Depois passaram 5 testes focados, 4 de ligação das telas e 10 cenários de renderização simulada. Aguardam CI, integração e aceite na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
