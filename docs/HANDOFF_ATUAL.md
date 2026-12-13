@@ -1,3 +1,37 @@
+## Nuvem — #716 localId com letras (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663058211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663058211): `localId` do teste passou a ter letras — `toUpperCase()` deixa de ser no-op e detecta regressão update×create. Sem HML.
+
+## Nuvem — #716 create≠update UUID (12/12/2026, America/Sao_Paulo)
+
+- [#601 7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854): syncLocais rejeita create que reutiliza ID de update/alvo (case-insensitive); preserva [A,B] e update+purposes. Teste com UUID alfabético. Sem HML.
+
+## Nuvem — #716 CI verde (12/12/2026, America/Sao_Paulo)
+
+[#716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791`: CI/push 13/13 verdes. syncLocais rejeita UUID duplicado em creates. Aguarda revalidação/integração. Sem HML.
+
+## Nuvem — syncLocais UUID duplicado + revisão Expedição (12/12/2026, America/Sao_Paulo)
+
+### syncLocais (#601 7662292860)
+Branch `cursor/sync-locais-uuid-duplicado-3cfd` sobre `283178ab0`: `CLIENTE_LOCAIS_SYNC_INVALID` se duas `create` devolvem o mesmo UUID (case-insensitive). Preserva duas criações distintas e `update`+`purposes` no mesmo ID. Teste em `cliente-local-batch-http.test.js` (separado da #713). Sem HML.
+
+### Revisão só leitura Expedição (#601 7662286377) — SHA `283178ab0`
+- `Expedicao.jsx` L101–108: lista `Entrega` limite **100**.
+- L110–128: `countEntities` em `entregas-count` **não é lido** (sem `data`); cartões L192–199 usam só `entregasFiltradas.length` / `.filter`.
+- `KPIsExpedicao.jsx`: cartão **Entregue** = `statusCounts.entregue`; só mostra `—` se `unavailable`; **não** distingue amostra de total.
+
+Simulação (valores exibidos):
+| Caso | total (interno) | Entregue UI | unavailable |
+| --- | --- | --- | --- |
+| 101 entregas, única Entregue na pos. 101 | 100 | **0** | false |
+| Grupo/lista vazia | 0 | **0** | false |
+| Falha de leitura lista | null | **—** | true |
+
+ID revisão: `7662286377`. Sem edição/HML.
+
+### Coordenação #712–#715
+CI verdes sobre `283178ab0`: #712 `dc0783a13`, #713 `edeafc44f`, #714 `a64720447`, #715 `248fb1f74` (+ tip `ee0d07db4`). Revalidar #714/#715 e composição antes de integrar.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

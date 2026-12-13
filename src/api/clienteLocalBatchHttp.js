@@ -42,9 +42,24 @@ export function createClienteLocalBatchHttpApi({ request, getScope, createHttpEr
         method: 'POST', body, signal, unwrap: false,
       }, scope);
       assertCurrent(scope);
-      if (partial(page) || page?.batchAtomic !== true || !hash(page?.version) || !Array.isArray(page?.data)
-        || page.data.length !== operations.length
-        || page.data.some((row, i) => !validRow(row, scope, id) || (operations[i].id && row.id !== operations[i].id))
+      const idKey = (value) => String(value ?? '').trim().toLowerCase();
+      const rows = Array.isArray(page?.data) ? page.data : null;
+      const responseKeys = rows ? rows.map((row) => idKey(row?.id)) : [];
+      // Create não pode reutilizar UUID de outra linha do lote (outra create ou update/alvo).
+      // update+purposes no mesmo ID segue válido (nenhuma op create).
+      const createReusesExistingId = rows
+        ? operations.some((op, i) => {
+          if (op?.op !== 'create') return false;
+          const key = responseKeys[i];
+          if (!key) return false;
+          return responseKeys.filter((candidate) => candidate === key).length !== 1;
+        })
+        : false;
+      if (partial(page) || page?.batchAtomic !== true || !hash(page?.version) || !rows
+        || rows.length !== operations.length
+        || rows.some((row, i) => !validRow(row, scope, id)
+          || (operations[i].id && idKey(row.id) !== idKey(operations[i].id)))
+        || createReusesExistingId
         || (review && !hash(page?.reviewVersion))) throw new Error('CLIENTE_LOCAIS_SYNC_INVALID');
       return page;
     },

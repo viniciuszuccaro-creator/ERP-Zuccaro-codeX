@@ -1,3 +1,19 @@
+## Nuvem — #716 localId alfabético (12/12/2026)
+
+[7663058211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663058211) fixture com letras no UUID do update. Sem HML.
+
+## Nuvem — #716 create×update UUID (12/12/2026)
+
+[7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854) create não reutiliza ID de update. Sem HML.
+
+## Nuvem — #716 CI verde (12/12/2026)
+
+[716](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/716) `5d4475791` 13/13. Sem HML.
+
+## Nuvem — syncLocais UUID + Expedição KPIs (12/12/2026)
+
+[7662292860](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662292860) sync UUID duplicado em PR; [7662286377](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662286377) Expedição: amostra≠total (Entregue 0 falso). Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
