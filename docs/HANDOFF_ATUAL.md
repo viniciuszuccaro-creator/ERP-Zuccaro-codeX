@@ -1,3 +1,9 @@
+## Clientes do legado — hashes por lote em 13/12/2026
+
+Nuvem — #601 (7674411375), base `283178ab0`. Conferir no CI o teste de retomada 2+1 em PGlite. Para itens INSERTED, `payloadSha256` identifica o conteúdo aprovado e `appliedPayloadSha256` identifica o conteúdo com o ID do lote. O formato anterior só é convertido em memória após conferir o hash de lote. Conciliar as entradas de STATUS e HANDOFF na integração.
+
+HD Externo — sem carga ou publicação neste lote. HML e aceite pendentes.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

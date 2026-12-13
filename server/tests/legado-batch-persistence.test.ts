@@ -113,7 +113,49 @@ test('Client plan resumes after the first committed batch and can reverse only t
     const resumed = await persistirPlanoClientesLegado(input, deps, approval);
     assert.equal(resumed.replayedBatches, 1);
     assert.equal(resumed.newlyInserted, 1);
-    assert.equal((await persistirPlanoClientesLegado(input, deps, approval)).newlyInserted, 0);
+    const replay = await persistirPlanoClientesLegado(input, deps, approval);
+    assert.equal(replay.newlyInserted, 0);
+    assert.equal(replay.replayedBatches, 2);
+    assert.deepEqual(resumed.receipts.map(r => r.replayed), [true, false]);
+    const expected = plan.manifest.selection.map(s => ['INSERTED', s.index, s.nativeKey, s.payloadSha256]);
+    for (const result of [resumed, replay]) {
+      const items = result.receipts.flatMap(r => r.items);
+      assert.equal(new Set(items.map(i => i.id)).size, 3);
+      assert.deepEqual(items.map(i => [i.outcome, i.sourceIndex, i.nativeKey, i.payloadSha256]), expected);
+      assert.deepEqual(items.map(i => i.appliedPayloadSha256), plan.batches.flatMap(b =>
+        b.items.map(({payload}) => sha(JSON.stringify(payload, Object.keys(payload).sort())))));
+    }
+    assert.equal(await countActive(first.id), 2);
+    assert.equal(await countActive(last.id), 1);
+
+    // Simulate a pre-fix receipt on read only. Never rewrite the audit row.
+    const audit = deps.audit;
+    let corrupt = false;
+    const oldAudit = {
+      append: audit.append.bind(audit),
+      async listByEntity(...args: Parameters<typeof audit.listByEntity>) {
+        const entries = await audit.listByEntity(...args);
+        if (args[0] === 'LegacyClientImportBatch' && args[1] === first.id) {
+          const stored = entries.filter(e => e.action === 'create');
+          assert.equal(stored.length, 1);
+          const receipt = structuredClone(stored[0].afterData) as typeof resumed.receipts[number];
+          assert.deepEqual(receipt.items, resumed.receipts[0].items);
+          for (const item of receipt.items) {
+            item.payloadSha256 = corrupt ? '0'.repeat(64) : item.appliedPayloadSha256;
+            delete item.appliedPayloadSha256;
+          }
+          return [{...stored[0], afterData: receipt}];
+        }
+        return entries;
+      },
+    };
+    const oldDeps = {...deps, audit: oldAudit};
+    const legacy = await persistirPlanoClientesLegado(input, oldDeps, approval);
+    assert.deepEqual(legacy.receipts, replay.receipts);
+    corrupt = true;
+    await assert.rejects(persistirPlanoClientesLegado(input, oldDeps, approval), /LEGACY_BATCH_RECEIPT_MISMATCH/);
+    await assert.rejects(reverterLoteClientesLegado({...input, batchIndex: first.index}, oldDeps),
+      /LEGACY_BATCH_RECEIPT_MISMATCH/);
     const reversal = { ...input, batchIndex: last.index };
     assert.equal((await reverterLoteClientesLegado(reversal, deps)).items.length, 1);
     assert.equal((await reverterLoteClientesLegado(reversal, deps)).replayed, true);
