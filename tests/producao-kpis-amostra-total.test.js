@@ -154,6 +154,10 @@ test('Producao.jsx e KPIsProducao consomem derive + count canônico', () => {
   assert.match(page, /countEntities/);
   assert.match(page, /buildMultiempresaReadFilter/);
   assert.match(page, /opsCountFilter/);
+  assert.match(page, /empresaAtual\?\.grupo_id/);
+  assert.match(page, /empresasScopeKey/);
+  assert.match(page, /groupEmpresasReady/);
+  assert.match(page, /\['ordens-producao', contextKey, empresasScopeKey\]/);
   assert.match(page, /refetchOnMount:\s*'always'/);
   assert.match(page, /displayState=\{kpiDisplayState\}/);
   assert.doesNotMatch(page, /getFiltroContexto\(/);
