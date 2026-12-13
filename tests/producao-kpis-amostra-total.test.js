@@ -67,6 +67,28 @@ test('vazio confirmado: zeros oficiais', () => {
   assert.equal(kpis.emProducao, 0);
 });
 
+test('HTTP fora do piloto: count não autoritativo → vazio local é — ≠ 0', () => {
+  const kpis = deriveProducaoStatusCounts({
+    ordens: [],
+    totalCount: 0,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: false,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.unavailable, true);
+  assert.equal(kpis.finalizadas, null);
+  assert.equal(kpis.total, null);
+  assert.equal(resolveProducaoKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: false,
+    unavailable: true,
+    coverageConfirmed: false,
+  }), 'unavailable');
+  assert.equal(resolveProducaoKpiLabel({ displayState: 'unavailable', value: 0 }), '—');
+});
+
 test('falha de lista: indisponível ≠ zero', () => {
   const kpis = deriveProducaoStatusCounts({
     ordens: [],
@@ -163,6 +185,9 @@ test('Producao.jsx e KPIsProducao consomem derive + count canônico', () => {
   assert.match(page, /countEntities/);
   assert.match(page, /buildMultiempresaReadFilter/);
   assert.match(page, /opsCountFilter/);
+  assert.match(page, /opCountAuthoritative/);
+  assert.match(page, /countAuthoritative: opCountAuthoritative/);
+  assert.match(page, /resolveHttpPilotEntities\(\)\.includes\('OrdemProducao'\)/);
   assert.match(page, /empresaAtual\?\.grupo_id/);
   assert.match(page, /empresasScopeKey/);
   assert.match(page, /groupEmpresasReady/);

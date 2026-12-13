@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { resolveHttpPilotEntities } from "@/api/runtimeBackend";
 import { useQuery } from "@tanstack/react-query";
 import { Factory, LayoutGrid, Clock, CheckCircle, AlertTriangle, Settings, BarChart3, Activity, Zap, FileText, Sparkles } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -67,6 +68,9 @@ export default function Producao() {
 
   const queriesAllowed = canSeeProducao && contextoValido;
   const producaoQueriesEnabled = queriesAllowed && groupEmpresasReady;
+  // HTTP: OrdemProducao fora do piloto → store local ≠ fonte oficial (não afirmar zeros).
+  const opCountAuthoritative = !isHttpBackendMode
+    || resolveHttpPilotEntities().includes('OrdemProducao');
   const opsCountFilter = buildMultiempresaReadFilter({
     groupId,
     empresaId,
@@ -137,6 +141,7 @@ export default function Producao() {
     totalCount: typeof ordensCount === 'number' ? ordensCount : null,
     listStatus: ordensListStatus,
     countStatus: ordensCountStatus,
+    countAuthoritative: opCountAuthoritative,
     listLimit: PRODUCAO_OPS_LIST_LIMIT,
   });
 
@@ -144,6 +149,7 @@ export default function Producao() {
   const kpiDisplayState = resolveProducaoKpiDisplayState({
     listStatus: (queriesAllowed && !groupEmpresasReady) ? 'loading' : ordensListStatus,
     countStatus: (queriesAllowed && !groupEmpresasReady) ? 'loading' : ordensCountStatus,
+    countAuthoritative: opCountAuthoritative,
     amostraLimitada: Boolean(statusCounts.amostraLimitada),
     unavailable: Boolean(statusCounts.unavailable),
     coverageConfirmed: Boolean(statusCounts.coverageConfirmed),
