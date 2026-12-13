@@ -1,3 +1,7 @@
+## Nuvem — #715 CI verde (12/12/2026)
+
+[#715](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/715) `48a34cfa5` 13/13. Sem HML. SSH → HD.
+
 ## Nuvem — #715 escopo grupo+usuário (12/12/2026)
 
 [7662776415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662776415) chaves CRM isoladas por usuário/grupo. Sem HML.

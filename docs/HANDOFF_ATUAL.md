@@ -1,3 +1,7 @@
+## Nuvem — #715 CI verde 48a34cfa5 (12/12/2026, America/Sao_Paulo)
+
+- [#715](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/715) 13/13 CI OK: KPI amostra≠total + refreshing + TS2367 + escopo user/grupo. Aguarda merge/review. SSH/15min → HD. Sem HML.
+
 ## Nuvem — #715 escopo CRM grupo+usuário (12/12/2026, America/Sao_Paulo)
 
 - [#601 7662776415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662776415): `scopeKey` com `userId` + `grupoAtual.id` canônico; queries fail-closed sem groupId. Teste A→B lista tardia. Sem HML / SSH Nuvem.
