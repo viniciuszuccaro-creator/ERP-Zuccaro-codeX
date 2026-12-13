@@ -1,3 +1,16 @@
+## PRIORIDADE MÁXIMA — SSH / 15 min → HD Externo (12/12/2026, America/Sao_Paulo)
+
+Encaminhado ao Codex HD Externo pela [#601 7664787936](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664787936).
+
+1. Diagnosticar a conexão SSH anteriormente autorizada.
+2. Verificar identidade configurada e sessão privada.
+3. Verificar retomada automática a cada 15 minutos.
+4. Não instalar monitores duplicados.
+5. Registrar prova de funcionamento no GitHub (sem credenciais).
+6. Não alterar permissões e não fazer deploy.
+
+Nuvem mantém desenvolvimento independente (frontend Gate/fail-closed). Sem HML nesta ponta.
+
 ## Nuvem — #719 Bugbot count scope + refresh (12/12/2026, America/Sao_Paulo)
 
 - Count via `buildMultiempresaReadFilter` (mesmo escopo da lista); refreshing sob o teto preserva zeros. Sem HML. SSH → HD.
