@@ -1,3 +1,7 @@
+## Nuvem — #719 Bugbot count scope + refresh (12/12/2026, America/Sao_Paulo)
+
+- Count via `buildMultiempresaReadFilter` (mesmo escopo da lista); refreshing sob o teto preserva zeros. Sem HML. SSH → HD.
+
 ## Nuvem — #719 Fiscal KPIs amostra≠total + revisão Widget (12/12/2026, America/Sao_Paulo)
 
 - Fila [#601 7664670097](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664670097): `deriveFiscalStatusCounts` + count; 101/1 rejeitada não afirma 0.

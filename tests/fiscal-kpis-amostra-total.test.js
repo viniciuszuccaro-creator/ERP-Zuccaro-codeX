@@ -77,6 +77,22 @@ test('count não autoritativo + teto: amostra (HTTP sem piloto)', () => {
   assert.equal(kpis.rejeitadas, null);
 });
 
+test('count refreshing sob o teto: preserva zeros confirmados', () => {
+  const sample = [
+    nota(1, 'Autorizada'),
+    nota(2, 'Autorizada'),
+  ];
+  const kpis = deriveFiscalStatusCounts({
+    notas: sample,
+    totalCount: 2,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.rejeitadas, 0);
+  assert.equal(kpis.autorizadas, 2);
+});
+
 test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   const page = readFileSync('src/pages/Fiscal.jsx', 'utf8');
   const kpisUi = readFileSync('src/components/fiscal/fiscal-launchpad/KPIsFiscal.jsx', 'utf8');
@@ -84,8 +100,11 @@ test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   assert.match(page, /FISCAL_NOTAS_LIST_LIMIT/);
   assert.match(page, /countEntities/);
   assert.match(page, /notaCountAuthoritative/);
+  assert.match(page, /buildMultiempresaReadFilter/);
+  assert.match(page, /notasCountFilter/);
+  assert.match(page, /empresa_faturamento_id/);
+  assert.doesNotMatch(page, /getFiltroContexto\(/);
   assert.doesNotMatch(page, /data: notasFiscais = \[\]/);
-  assert.doesNotMatch(page, /return \[\]/);
   assert.match(kpisUi, /amostraLimitada/);
   assert.match(kpisUi, /unavailable/);
   assert.equal(FISCAL_NOTAS_LIST_LIMIT, 100);

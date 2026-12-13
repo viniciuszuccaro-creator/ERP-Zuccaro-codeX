@@ -56,18 +56,23 @@ export function deriveFiscalStatusCounts({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
+  // count refreshing sob o teto: preserva cobertura já casada (não apagar zeros).
+  // No teto: só countSettled confirma (stale refreshing ≠ universo).
+  const universeMatched = !countIncoherent
+    && sampleSize === totalCount
+    && (
+      hitListLimit
+        ? countSettled
+        : countOk
+    );
   const amostraLimitada = countIncoherent
     || (countOk && sampleSize < totalCount)
-    || hitListLimit
-    || (!countSettled && sampleSize > 0)
-    || (listRefreshing && sampleSize > 0 && hitListLimit);
+    || (hitListLimit && !universeMatched)
+    || (!countOk && sampleSize > 0)
+    || (listRefreshing && sampleSize > 0 && hitListLimit && !universeMatched);
 
-  // Cobertura: lista settled + count settled coerente (ou página sob o teto com count casado).
   const coverageConfirmed = listReady
-    && countSettled
-    && !countIncoherent
-    && !hitListLimit
-    && sampleSize === totalCount;
+    && universeMatched;
 
   const raw = {
     autorizadas: 0,

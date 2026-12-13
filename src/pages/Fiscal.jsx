@@ -4,6 +4,7 @@ import { resolveHttpPilotEntities } from "@/api/runtimeBackend";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Settings, Book, BarChart3, Upload, Sparkles } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { buildMultiempresaReadFilter } from "@/components/lib/contextoMultiempresaPolicy";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useWindow } from "@/components/lib/useWindow";
@@ -33,15 +34,33 @@ const NotasFiscaisTab = React.lazy(() => import("../components/comercial/NotasFi
 
 export default function FiscalPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const {
+    filtrarPorContexto,
+    empresaAtual,
+    grupoAtual,
+    estaNoGrupo,
+    empresasDoGrupo,
+  } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || estaNoGrupo);
+  const empresaId = empresaAtual?.id || null;
+  const contextoValido = Boolean(empresaId || groupId || estaNoGrupo);
   const podeVerFiscal = hasPermission('Fiscal', null, 'ver') || hasPermission('Fiscal', null, 'visualizar');
   // HTTP: NotaFiscal fora do piloto → count local ≠ fonte oficial.
   const notaCountAuthoritative = !isHttpBackendMode
     || resolveHttpPilotEntities().includes('NotaFiscal');
+  // Mesmo predicado da listagem (grupo_id/grupo_empresarial_id/empresa_faturamento_id).
+  const notasCountFilter = buildMultiempresaReadFilter({
+    groupId,
+    empresaId,
+    ctxField: 'empresa_faturamento_id',
+    shared: false,
+    rest: {},
+    empresaIdsDoGrupo: (!empresaId && Array.isArray(empresasDoGrupo))
+      ? empresasDoGrupo.map((empresa) => empresa.id)
+      : [],
+  });
   // Árvore canônica owner: Fiscal.nfe.*; aliases UI (NotaFiscal / Notas Fiscais) via usePermissions.
   const podeEmitirNFe =
     hasPermission('Fiscal', 'nfe', 'emitir') ||
@@ -82,7 +101,7 @@ export default function FiscalPage() {
     isFetching: isFetchingNotas,
     dataUpdatedAt: notasListUpdatedAt,
   } = useQuery({
-    queryKey: ['notasFiscais', empresaAtual?.id, groupId, estaNoGrupo],
+    queryKey: ['notasFiscais', empresaId, groupId, estaNoGrupo],
     queryFn: async () => filtrarPorContexto(
       'NotaFiscal',
       {},
@@ -101,11 +120,11 @@ export default function FiscalPage() {
     isSuccess: isSuccessNotasCount,
     isFetching: isFetchingNotasCount,
   } = useQuery({
-    queryKey: ['notasFiscais-count', empresaAtual?.id, groupId, estaNoGrupo, notasListUpdatedAt || 0],
+    queryKey: ['notasFiscais-count', empresaId, groupId, estaNoGrupo, notasListUpdatedAt || 0],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'NotaFiscal',
-        filter: getFiltroContexto('empresa_faturamento_id', true),
+        filter: notasCountFilter,
       });
       const n = response.data?.count;
       if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
