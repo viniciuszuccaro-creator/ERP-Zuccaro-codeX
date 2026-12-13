@@ -226,6 +226,25 @@ test('HTTP sem fonte oficial + linha antiga local: não confirma 0%', () => {
   assert.equal(kpis.fechados, null);
 });
 
+test('lista refreshing com sentinela antiga + count 101: não confirma 0/99', () => {
+  // Página stale: 99 recentes rascunho + 1 antigo; count novo 101 chega antes da lista.
+  const sample = [
+    ...Array.from({ length: 99 }, (_, i) => pedido(i, 'Rascunho', 1)),
+    pedido(200, 'Rascunho', 10),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 101,
+    listStatus: 'refreshing',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechados, null);
+  assert.equal(kpis.amostraLimitada || kpis.unavailable, true);
+});
+
 
 test('count não autoritativo (Pedido fora do piloto HTTP): indisponível no vazio', () => {
   const kpis = deriveFechamentoPedidos7dKpis({

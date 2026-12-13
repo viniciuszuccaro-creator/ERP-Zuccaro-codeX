@@ -1,3 +1,7 @@
+## Nuvem — #718 sentinela só com lista settled (12/12/2026, America/Sao_Paulo)
+
+- Ack [7664407531](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664407531): list refreshing + count 101 ≠ 0% via linha antiga. Sem HML. SSH → HD.
+
 ## Nuvem — #718 CI verde count↔lista (12/12/2026, America/Sao_Paulo)
 
 - [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `f1b525b2b`: CI **13/13** verde. Sem HML. SSH → HD.
