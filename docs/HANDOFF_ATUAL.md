@@ -1,3 +1,7 @@
+## Nuvem — #715 TS2367 countOk (12/12/2026, America/Sao_Paulo)
+
+- [#601 7662640635](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662640635): removeu `countStatus !== 'loading'` redundante no ramo `countOk` de `crmLaunchpadKpis.js` (TS2367). Ramos `!countOk` preservados. Sem HML.
+
 ## Nuvem — #715 refreshing suspende taxa + HD preços 8/8 (12/12/2026, America/Sao_Paulo)
 
 - [#601 7662569453](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662569453): `listStatus=refreshing` no refetch — preserva zeros/amostra; suspende conversão até lista ok (não 50% stale). Testes KPI atualizados.

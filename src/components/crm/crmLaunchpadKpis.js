@@ -80,12 +80,12 @@ export function deriveCrmLaunchpadKpis({
   const ganhosNaAmostra = sample.filter((o) => o.status === 'Ganho').length;
 
   // Taxa só com lista estável (não refreshing) e count ok.
+  // countOk já implica countStatus === 'ok' (sem comparar loading neste ramo).
   const coherentForConversion =
     listReady
     && !listBusy
     && !listRefreshing
     && countOk
-    && countStatus !== 'loading'
     && !countIncoherent
     && !amostraLimitada
     && sampleSize <= totalCount
