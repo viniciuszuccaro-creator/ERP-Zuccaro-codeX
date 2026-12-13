@@ -1,3 +1,9 @@
+## Comercial 360 — Histórico de Compras do cliente em 13/12/2026
+
+Na base `283178ab0`, a consulta legada mostrava os 200 primeiros pedidos como histórico completo. No cenário sintético, o líder em valor aparecia só no 201º pedido. O componente agora consulta uma linha extra para detectar a amostra, mantém até 200 pedidos no ranking parcial e omite o total desconhecido. A consulta HTTP foi preservada.
+
+Na #601 (7669240019), duas regressões falharam na base. Após o ajuste passaram 6 testes focados, 4 de ligação das telas e 10 cenários de renderização com hooks simulados. Faltam CI, integração e aceite na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

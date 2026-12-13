@@ -1,3 +1,9 @@
+## Comercial 360 — Histórico de Compras do cliente em 13/12/2026
+
+Nuvem — #601 (7669240019), base `283178ab0`. Conferir o CI e combinar `HistoricoComprasCliente.jsx` com a fila. A #725 trata outra tela, `HistoricoClienteTab.jsx`. No legado, o 201º pedido apenas indica que o ranking de 200 é parcial. A prova isolada cobre o retorno do filtro ao componente. O hook compartilhado ainda normaliza respostas internas fora do formato como lista vazia.
+
+HD Externo — sem operação nesta entrega. Após integração e disponibilização autorizada na HML, validar com cliente sintético a contagem para 200 e o aviso de amostra para 201, preservando o fluxo HTTP. Aceite pendente.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
