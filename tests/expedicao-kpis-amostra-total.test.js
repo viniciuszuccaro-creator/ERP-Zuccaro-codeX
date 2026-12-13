@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import {
   EXPEDICAO_ENTREGAS_LIST_LIMIT,
+  classifyEntregaStatusBucket,
   deriveExpedicaoStatusCounts,
 } from '../src/components/expedicao/expedicao-launchpad/expedicaoLaunchpadKpis.js';
 
@@ -13,6 +14,34 @@ function makeEntregas(size, { entregueAt } = {}) {
     status: entregueAt === i + 1 ? 'Entregue' : 'Aguardando Separação',
   }));
 }
+
+test('status_code HTTP tem prioridade; label local permanece', () => {
+  assert.equal(classifyEntregaStatusBucket({ status_code: 'ENTREGUE', status: 'Aguardando Separação' }), 'entregue');
+  assert.equal(classifyEntregaStatusBucket({ status_code: 'AGUARDANDO_SEPARACAO' }), 'aguardando');
+  assert.equal(classifyEntregaStatusBucket({ status: 'Aguardando Separacao' }), 'aguardando');
+  assert.equal(classifyEntregaStatusBucket({ status: 'Aguardando Separação' }), 'aguardando');
+});
+
+test('uma entrega por status_code HTTP: cartões 1/1 (não 0)', () => {
+  const rows = [
+    { id: '1', status_code: 'AGUARDANDO_SEPARACAO', status: 'Aguardando Separacao' },
+    { id: '2', status_code: 'EM_SEPARACAO', status: 'Em Separacao' },
+    { id: '3', status_code: 'PRONTO_EXPEDIR', status: 'Pronto para Expedir' },
+    { id: '4', status_code: 'SAIU_ENTREGA', status: 'Saiu para Entrega' },
+    { id: '5', status_code: 'ENTREGUE', status: 'Entregue' },
+  ];
+  const kpis = deriveExpedicaoStatusCounts({
+    entregas: rows,
+    totalCount: 5,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.aguardando, 1);
+  assert.equal(kpis.separacao, 1);
+  assert.equal(kpis.pronto, 1);
+  assert.equal(kpis.transito, 1);
+  assert.equal(kpis.entregue, 1);
+});
 
 test('101 entregas, única Entregue fora da página: Entregue indisponível (não 0)', () => {
   const page = makeEntregas(100);
@@ -99,6 +128,7 @@ test('Expedicao.jsx consome count e deriveExpedicaoStatusCounts; Entrega HTTP te
   assert.match(src, /entregas-count/);
   assert.match(src, /entregasCount/);
   assert.match(src, /entregasCountFetching \? 'refreshing'/);
+  assert.match(src, /const kpisUnavailable = Boolean\(statusCounts\?\.unavailable\)/);
   const kpisUi = await readFile(
     new URL('../src/components/expedicao/expedicao-launchpad/KPIsExpedicao.jsx', import.meta.url),
     'utf8',

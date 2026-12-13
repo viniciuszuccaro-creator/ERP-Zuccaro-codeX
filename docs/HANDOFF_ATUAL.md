@@ -1,3 +1,7 @@
+## Nuvem — #717 CI: Entrega.count hunk + status_code (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663223293](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663223293): hunk autorizado `Entrega.count`; `kpisUnavailable` restaurado; cartões priorizam `status_code` HTTP. Sem HML.
+
 ## Nuvem — #717 Bugbot + #716 CI (12/12/2026, America/Sao_Paulo)
 
 - #717: count=100 confirma universo; count refreshing preserva KPIs; `Entrega.count` via `meta.total` no piloto HTTP.

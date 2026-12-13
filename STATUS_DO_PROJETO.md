@@ -1,3 +1,7 @@
+## Nuvem — #717 CI fix (12/12/2026)
+
+[7663223293](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663223293) preservação HTTP + status_code. Sem HML.
+
 ## Nuvem — #717 Bugbot + #716 verde (12/12/2026)
 
 Expedição: universo 100 confirmado; Entrega HTTP com count. #716 CI OK. Sem HML.
