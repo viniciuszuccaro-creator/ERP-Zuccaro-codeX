@@ -69,6 +69,8 @@ test('Completo: ENTREGA onOpenDraft + FISCAL allowReviewEdit (sem MASTER)', () =
   assert.match(completo, /withoutPriorReviewCopies/);
   assert.match(completo, /isUnsavedReviewCopy/);
   assert.match(completo, /!normalizeClienteLocalCanonicalId\(row\?\.id\)/);
+  assert.match(completo, /draftOwnedBeforeOpen/);
+  assert.match(completo, /draftList\.length > 0 \|\| draftOwnedBeforeOpen/);
   assert.match(completo, /principal: false/);
   assert.match(completo, /Cópia sem identidade\/principal do inativo/);
   assert.match(completo, /«Revisar entrega» \(activate:false\)/);

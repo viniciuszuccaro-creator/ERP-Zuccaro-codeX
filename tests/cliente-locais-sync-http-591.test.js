@@ -145,6 +145,30 @@ test('contrato: lote multi-local NÃO é atômico no BFF atual', () => {
   assert.equal(CLIENTE_LOCAIS_BATCH_ATOMIC, false);
 });
 
+test('plano: excluir A + rascunho B → inativar A e criar B; sem exclusão → update A e criar B', () => {
+  const reviewCopyB = {
+    ...baseEndereco,
+    apelido: 'Copia-B',
+    principal: false,
+    _rascunho_revisao: true,
+    _fonte: 'cliente_locais_revisao',
+  };
+  // Após excluir o único A (draft owned []): só B no rascunho.
+  const afterDelete = buildClienteLocaisSyncOperations([reviewCopyB], [uuidA]);
+  assert.equal(afterDelete.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(afterDelete.operations.filter((op) => op.op === 'create').length, 1);
+  assert.equal(afterDelete.operations.filter((op) => op.op === 'update').length, 0);
+
+  // Sem exclusão: A permanece + cópia B.
+  const keepA = buildClienteLocaisSyncOperations(
+    [{ ...baseEndereco, id: uuidA, apelido: 'Keep-A' }, reviewCopyB],
+    [uuidA],
+  );
+  assert.equal(keepA.operations.filter((op) => op.op === 'inactivate').length, 0);
+  assert.equal(keepA.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
+  assert.equal(keepA.operations.filter((op) => op.op === 'create').length, 1);
+});
+
 test('sync: create + update + soft-delete só com baseline carregado', async () => {
   /** @type {string[]} */
   const ops = [];

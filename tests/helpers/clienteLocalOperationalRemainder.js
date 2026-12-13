@@ -98,6 +98,39 @@ export const clienteDocumentoHunks = [
     + '          const atomicPlan = buildClienteLocaisSyncOperations(locaisDraft, baselineIdsPlan);\n'
     + '          if (atomicPlan.overflow) locaisPreferLegacyRef.current = true;\n',
   ],
+  // [] owned não recarrega catálogo ao Abrir rascunho → pin 98ecfb6e (só length > 0).
+  [
+    '    // Captura owned antes de marcar — [] owned (ex.: excluiu o único) não pode recarregar o catálogo.\n'
+    + '    const draftOwnedBeforeOpen = locaisDraftOwnedRef.current;\n'
+    + '    locaisDraftOwnedRef.current = true;\n'
+    + '    setFormData((prev) => {\n'
+    + '      // Revalida id vivo + superfície (create vazio / ABA) — sem prevId não aplica.\n'
+    + '      const prevId = String(prev?.id || \'\').trim();\n'
+    + '      if (!prevId || String(reviewClienteId) !== prevId\n'
+    + '        || reviewDraftSurfaceAtRender !== formSurfaceKeyRef.current || !isFormScopeCurrent()) return prev;\n'
+    + '      // Base = draft com itens ou [] owned; senão catálogo HTTP confirmado (view ou baseline).\n'
+    + '      const httpList = Array.isArray(locaisHttpView)\n'
+    + '        ? locaisHttpView\n'
+    + '        : (Array.isArray(locaisHttpBaselineRef.current) ? locaisHttpBaselineRef.current : null);\n'
+    + '      const draftList = Array.isArray(prev.locais_entrega) ? prev.locais_entrega : null;\n'
+    + '      const list = (draftList && (draftList.length > 0 || draftOwnedBeforeOpen))\n'
+    + '        ? [...draftList]\n'
+    + '        : (httpList ? [...httpList] : []);\n',
+    '    locaisDraftOwnedRef.current = true;\n'
+    + '    setFormData((prev) => {\n'
+    + '      // Revalida id vivo + superfície (create vazio / ABA) — sem prevId não aplica.\n'
+    + '      const prevId = String(prev?.id || \'\').trim();\n'
+    + '      if (!prevId || String(reviewClienteId) !== prevId\n'
+    + '        || reviewDraftSurfaceAtRender !== formSurfaceKeyRef.current || !isFormScopeCurrent()) return prev;\n'
+    + '      // Base = draft com itens, senão catálogo HTTP confirmado (view ou baseline).\n'
+    + '      const httpList = Array.isArray(locaisHttpView)\n'
+    + '        ? locaisHttpView\n'
+    + '        : (Array.isArray(locaisHttpBaselineRef.current) ? locaisHttpBaselineRef.current : null);\n'
+    + '      const draftList = Array.isArray(prev.locais_entrega) ? prev.locais_entrega : null;\n'
+    + '      const list = (draftList && draftList.length > 0)\n'
+    + '        ? [...draftList]\n'
+    + '        : (httpList ? [...httpList] : []);\n',
+  ],
   // Cópia Abrir rascunho (UUID strip / principal false) → cópia simples do pin 98ecfb6e.
   [
     '      // Sem UUID/código; sem principal/envelope do inativo (não demove principal ativo).\n'

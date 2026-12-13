@@ -1302,18 +1302,20 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       }
     }
     setActiveTab('enderecos');
+    // Captura owned antes de marcar — [] owned (ex.: excluiu o único) não pode recarregar o catálogo.
+    const draftOwnedBeforeOpen = locaisDraftOwnedRef.current;
     locaisDraftOwnedRef.current = true;
     setFormData((prev) => {
       // Revalida id vivo + superfície (create vazio / ABA) — sem prevId não aplica.
       const prevId = String(prev?.id || '').trim();
       if (!prevId || String(reviewClienteId) !== prevId
         || reviewDraftSurfaceAtRender !== formSurfaceKeyRef.current || !isFormScopeCurrent()) return prev;
-      // Base = draft com itens, senão catálogo HTTP confirmado (view ou baseline).
+      // Base = draft com itens ou [] owned; senão catálogo HTTP confirmado (view ou baseline).
       const httpList = Array.isArray(locaisHttpView)
         ? locaisHttpView
         : (Array.isArray(locaisHttpBaselineRef.current) ? locaisHttpBaselineRef.current : null);
       const draftList = Array.isArray(prev.locais_entrega) ? prev.locais_entrega : null;
-      const list = (draftList && draftList.length > 0)
+      const list = (draftList && (draftList.length > 0 || draftOwnedBeforeOpen))
         ? [...draftList]
         : (httpList ? [...httpList] : []);
       // Sem UUID/código; sem principal/envelope do inativo (não demove principal ativo).
