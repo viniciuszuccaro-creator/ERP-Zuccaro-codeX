@@ -1,3 +1,8 @@
+## Nuvem — #719 Fiscal KPIs amostra≠total + revisão Widget (12/12/2026, America/Sao_Paulo)
+
+- Fila [#601 7664670097](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664670097): `deriveFiscalStatusCounts` + count; 101/1 rejeitada não afirma 0.
+- Revisão Widget [#601 7664678476](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664678476): limit 50, Fechados=automação. Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

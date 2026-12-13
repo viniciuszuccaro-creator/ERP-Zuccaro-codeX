@@ -1,0 +1,108 @@
+/** Limite da listagem do launchpad Fiscal — amostra ≠ universo. */
+export const FISCAL_NOTAS_LIST_LIMIT = 100;
+
+/**
+ * KPIs de status do launchpad Fiscal.
+ * - Zero definitivo só com cobertura confirmada (lista sob o teto ou count coerente).
+ * - Página no teto / count maior: cobertura parcial — zeros viram null.
+ * - Erro/loading: indisponível.
+ * - Sem fonte oficial de count (HTTP NotaFiscal fora do piloto): não confirmar zeros.
+ *
+ * @param {object} [input]
+ */
+export function deriveFiscalStatusCounts({
+  notas = [],
+  totalCount = null,
+  listStatus = 'ok',
+  countStatus = 'unknown',
+  countAuthoritative = true,
+  listLimit = FISCAL_NOTAS_LIST_LIMIT,
+} = {}) {
+  const limit = Number.isFinite(listLimit) && listLimit > 0 ? listLimit : FISCAL_NOTAS_LIST_LIMIT;
+  const empty = {
+    total: null,
+    autorizadas: null,
+    rascunho: null,
+    rejeitadas: null,
+    canceladas: null,
+    unavailable: true,
+    amostraLimitada: false,
+    sampleSize: 0,
+    coverageConfirmed: false,
+  };
+
+  const countHasNumber =
+    Boolean(countAuthoritative)
+    && typeof totalCount === 'number'
+    && Number.isSafeInteger(totalCount)
+    && totalCount >= 0;
+  const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
+  const countSettled = countHasNumber && countStatus === 'ok';
+
+  if (listStatus === 'error') {
+    return empty;
+  }
+
+  const listReady = listStatus === 'ok';
+  const listRefreshing = listStatus === 'refreshing';
+  const listBusy = listStatus === 'loading';
+  const sample = Array.isArray(notas) ? notas : [];
+  const sampleSize = sample.length;
+  const sampleTrusted = listReady || listRefreshing || (listBusy && sampleSize > 0);
+
+  if (!sampleTrusted) {
+    return empty;
+  }
+
+  const countIncoherent = countOk && totalCount < sampleSize;
+  const hitListLimit = sampleSize >= limit;
+  const amostraLimitada = countIncoherent
+    || (countOk && sampleSize < totalCount)
+    || hitListLimit
+    || (!countSettled && sampleSize > 0)
+    || (listRefreshing && sampleSize > 0 && hitListLimit);
+
+  // Cobertura: lista settled + count settled coerente (ou página sob o teto com count casado).
+  const coverageConfirmed = listReady
+    && countSettled
+    && !countIncoherent
+    && !hitListLimit
+    && sampleSize === totalCount;
+
+  const raw = {
+    autorizadas: 0,
+    rascunho: 0,
+    rejeitadas: 0,
+    canceladas: 0,
+  };
+  for (const row of sample) {
+    const status = String(row?.status || '');
+    if (status === 'Autorizada') raw.autorizadas += 1;
+    else if (status === 'Rascunho') raw.rascunho += 1;
+    else if (status === 'Rejeitada') raw.rejeitadas += 1;
+    else if (status === 'Cancelada') raw.canceladas += 1;
+  }
+
+  const publish = (n) => {
+    if (coverageConfirmed) return n;
+    if (amostraLimitada) return n > 0 ? n : null;
+    return null;
+  };
+
+  let total = null;
+  if (countOk && !countIncoherent) total = totalCount;
+  else if (coverageConfirmed) total = sampleSize;
+  else if (amostraLimitada && sampleSize > 0) total = sampleSize;
+
+  return {
+    total,
+    autorizadas: publish(raw.autorizadas),
+    rascunho: publish(raw.rascunho),
+    rejeitadas: publish(raw.rejeitadas),
+    canceladas: publish(raw.canceladas),
+    unavailable: !coverageConfirmed && !amostraLimitada,
+    amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
+    sampleSize,
+    coverageConfirmed,
+  };
+}

@@ -1,3 +1,8 @@
+## Nuvem — #719 Fiscal KPIs amostra≠total + revisão Widget (12/12/2026, America/Sao_Paulo)
+
+- Fila [#601 7664670097](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664670097): `deriveFiscalStatusCounts` + count; 101/1 rejeitada não afirma 0.
+- Revisão Widget [#601 7664678476](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664678476): limit 50, Fechados=automação. Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

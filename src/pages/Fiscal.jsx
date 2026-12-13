@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { resolveHttpPilotEntities } from "@/api/runtimeBackend";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Settings, Book, BarChart3, Upload, Sparkles } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -11,6 +12,10 @@ import usePermissions from "@/components/lib/usePermissions";
 import HeaderFiscalCompacto from "@/components/fiscal/fiscal-launchpad/HeaderFiscalCompacto";
 import KPIsFiscal from "@/components/fiscal/fiscal-launchpad/KPIsFiscal";
 import ModulosGridFiscal from "@/components/fiscal/fiscal-launchpad/ModulosGridFiscal";
+import {
+  FISCAL_NOTAS_LIST_LIMIT,
+  deriveFiscalStatusCounts,
+} from "@/components/fiscal/fiscal-launchpad/fiscalLaunchpadKpis";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import ModuleLayout from "@/components/layout/ModuleLayout";
 import ModuleKPIs from "@/components/layout/ModuleKPIs";
@@ -28,12 +33,15 @@ const NotasFiscaisTab = React.lazy(() => import("../components/comercial/NotasFi
 
 export default function FiscalPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = Boolean(empresaAtual?.id || groupId || estaNoGrupo);
   const podeVerFiscal = hasPermission('Fiscal', null, 'ver') || hasPermission('Fiscal', null, 'visualizar');
+  // HTTP: NotaFiscal fora do piloto → count local ≠ fonte oficial.
+  const notaCountAuthoritative = !isHttpBackendMode
+    || resolveHttpPilotEntities().includes('NotaFiscal');
   // Árvore canônica owner: Fiscal.nfe.*; aliases UI (NotaFiscal / Notas Fiscais) via usePermissions.
   const podeEmitirNFe =
     hasPermission('Fiscal', 'nfe', 'emitir') ||
@@ -67,32 +75,76 @@ export default function FiscalPage() {
     }
   };
 
-  const { data: notasFiscais = [] } = useQuery({
+  const {
+    data: notasFiscais,
+    isError: isErrorNotas,
+    isSuccess: isSuccessNotas,
+    isFetching: isFetchingNotas,
+    dataUpdatedAt: notasListUpdatedAt,
+  } = useQuery({
     queryKey: ['notasFiscais', empresaAtual?.id, groupId, estaNoGrupo],
-    queryFn: async () => {
-      try {
-        const filtro = empresaAtual?.id ? { empresa_faturamento_id: empresaAtual.id } : {};
-        return await filtrarPorContexto('NotaFiscal', {}, '-created_date', 100, 'empresa_faturamento_id');
-      } catch (err) {
-        console.error('Erro ao buscar notas fiscais:', err);
-        return [];
-      }
-    },
+    queryFn: async () => filtrarPorContexto(
+      'NotaFiscal',
+      {},
+      '-created_date',
+      FISCAL_NOTAS_LIST_LIMIT,
+      'empresa_faturamento_id',
+    ),
     staleTime: 30000,
     retry: 2,
-    enabled: Boolean(contextoValido && podeVerFiscal)
+    enabled: Boolean(contextoValido && podeVerFiscal),
   });
 
-  // Dados já vêm filtrados do servidor
-  const notasFiltradasContexto = notasFiscais;
+  const {
+    data: notasCount,
+    isError: isErrorNotasCount,
+    isSuccess: isSuccessNotasCount,
+    isFetching: isFetchingNotasCount,
+  } = useQuery({
+    queryKey: ['notasFiscais-count', empresaAtual?.id, groupId, estaNoGrupo, notasListUpdatedAt || 0],
+    queryFn: async () => {
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'NotaFiscal',
+        filter: getFiltroContexto('empresa_faturamento_id', true),
+      });
+      const n = response.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      return n;
+    },
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 1,
+    enabled: Boolean(contextoValido && podeVerFiscal && notaCountAuthoritative && isSuccessNotas),
+  });
 
-  const statusCounts = {
-    total: notasFiltradasContexto.length,
-    autorizadas: notasFiltradasContexto.filter(n => n.status === "Autorizada").length,
-    rascunho: notasFiltradasContexto.filter(n => n.status === "Rascunho").length,
-    rejeitadas: notasFiltradasContexto.filter(n => n.status === "Rejeitada").length,
-    canceladas: notasFiltradasContexto.filter(n => n.status === "Cancelada").length
-  };
+  // Sem default []: loading/erro ≠ zero.
+  const notasFiltradasContexto = Array.isArray(notasFiscais) ? notasFiscais : [];
+
+  const notasListStatus = isSuccessNotas
+    ? (isFetchingNotas ? 'refreshing' : 'ok')
+    : isFetchingNotas
+      ? 'loading'
+      : isErrorNotas
+        ? 'error'
+        : 'unknown';
+  const notasCountStatus = isSuccessNotasCount
+    ? (isFetchingNotasCount ? 'refreshing' : 'ok')
+    : isFetchingNotasCount
+      ? 'loading'
+      : isErrorNotasCount
+        ? 'error'
+        : 'unknown';
+
+  const statusCounts = deriveFiscalStatusCounts({
+    notas: notasFiltradasContexto,
+    totalCount: typeof notasCount === 'number' ? notasCount : null,
+    listStatus: notasListStatus,
+    countStatus: notaCountAuthoritative ? notasCountStatus : 'unknown',
+    countAuthoritative: notaCountAuthoritative,
+    listLimit: FISCAL_NOTAS_LIST_LIMIT,
+  });
 
   if (loadingPermissions) {
     return (
@@ -260,6 +312,8 @@ export default function FiscalPage() {
             rascunho={statusCounts.rascunho}
             rejeitadas={statusCounts.rejeitadas}
             canceladas={statusCounts.canceladas}
+            amostraLimitada={Boolean(statusCounts.amostraLimitada)}
+            unavailable={Boolean(statusCounts.unavailable)}
           />
         </ModuleKPIs>
         <ModuleContent>

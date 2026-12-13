@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  FISCAL_NOTAS_LIST_LIMIT,
+  deriveFiscalStatusCounts,
+} from '../src/components/fiscal/fiscal-launchpad/fiscalLaunchpadKpis.js';
+
+function nota(i, status) {
+  return { id: `n-${i}`, status, created_date: new Date(Date.UTC(2026, 11, 12, 12, 0, i)).toISOString() };
+}
+
+test('101 notas, só a 101ª rejeitada: não afirma Rejeitadas 0', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => nota(i, 'Autorizada'));
+  const kpis = deriveFiscalStatusCounts({
+    notas: sample,
+    totalCount: 101,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.rejeitadas, null);
+  assert.equal(kpis.total, 101);
+  assert.equal(kpis.autorizadas, 100);
+});
+
+test('página no teto sem count settled: cobertura parcial', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => nota(i, 'Autorizada'));
+  const kpis = deriveFiscalStatusCounts({
+    notas: sample,
+    totalCount: null,
+    listStatus: 'ok',
+    countStatus: 'unknown',
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.rejeitadas, null);
+  assert.equal(kpis.percentual, undefined);
+});
+
+test('vazio confirmado: zeros oficiais', () => {
+  const kpis = deriveFiscalStatusCounts({
+    notas: [],
+    totalCount: 0,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.total, 0);
+  assert.equal(kpis.rejeitadas, 0);
+  assert.equal(kpis.autorizadas, 0);
+});
+
+test('falha de lista: indisponível ≠ zero', () => {
+  const kpis = deriveFiscalStatusCounts({
+    notas: [],
+    totalCount: 12,
+    listStatus: 'error',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.unavailable, true);
+  assert.equal(kpis.rejeitadas, null);
+  assert.equal(kpis.total, null);
+});
+
+test('count não autoritativo + teto: amostra (HTTP sem piloto)', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => nota(i, 'Autorizada'));
+  const kpis = deriveFiscalStatusCounts({
+    notas: sample,
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: false,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.rejeitadas, null);
+});
+
+test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
+  const page = readFileSync('src/pages/Fiscal.jsx', 'utf8');
+  const kpisUi = readFileSync('src/components/fiscal/fiscal-launchpad/KPIsFiscal.jsx', 'utf8');
+  assert.match(page, /deriveFiscalStatusCounts/);
+  assert.match(page, /FISCAL_NOTAS_LIST_LIMIT/);
+  assert.match(page, /countEntities/);
+  assert.match(page, /notaCountAuthoritative/);
+  assert.doesNotMatch(page, /data: notasFiscais = \[\]/);
+  assert.doesNotMatch(page, /return \[\]/);
+  assert.match(kpisUi, /amostraLimitada/);
+  assert.match(kpisUi, /unavailable/);
+  assert.equal(FISCAL_NOTAS_LIST_LIMIT, 100);
+});
