@@ -1,3 +1,7 @@
+## Conferência de clientes do legado — 13/12/2026
+
+Nuvem — #601 (7676288024), sobre `283178ab0`. Na composição, conferir a rejeição do mesmo UUID de empresa em caixas diferentes nas duas ordens e a preservação de dois UUIDs distintos nos parâmetros do plano e das consultas. Os testes locais usaram dados sintéticos sem banco. Integração e aceite pendentes. HD Externo — sem operação neste lote.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

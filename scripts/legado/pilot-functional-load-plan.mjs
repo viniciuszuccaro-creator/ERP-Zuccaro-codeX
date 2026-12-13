@@ -105,7 +105,8 @@ export function buildClientReconciliationReadPlan({ sourceBytes, expectedSourceS
     throw new Error('RECONCILIATION_SOURCE_PIN_REQUIRED');
   if (!target || target.schema !== 'public' || !hash(target.identitySha256) || !uuid(target.groupId)
     || !Array.isArray(target.companyIds) || target.companyIds.length < 1 || target.companyIds.length > 200
-    || !target.companyIds.every(uuid) || new Set(target.companyIds).size !== target.companyIds.length
+    || !target.companyIds.every(uuid)
+    || new Set(target.companyIds.map(id => id.toLowerCase())).size !== target.companyIds.length
     || typeof target.database !== 'string' || !/^[a-z_][a-z0-9_]{0,62}$/.test(target.database)
     || typeof target.executorRole !== 'string' || !/^[a-z_][a-z0-9_]{0,62}$/.test(target.executorRole))
     throw new Error('RECONCILIATION_TARGET_BINDING_REQUIRED');
