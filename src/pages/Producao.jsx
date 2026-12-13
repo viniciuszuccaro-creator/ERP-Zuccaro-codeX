@@ -3,6 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Factory, LayoutGrid, Clock, CheckCircle, AlertTriangle, Settings, BarChart3, Activity, Zap, FileText, Sparkles } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { buildMultiempresaReadFilter } from "@/components/lib/contextoMultiempresaPolicy";
+import {
+  PRODUCAO_OPS_LIST_LIMIT,
+  deriveProducaoStatusCounts,
+  resolveProducaoKpiDisplayState,
+} from "@/components/producao/producao-launchpad/producaoLaunchpadKpis";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useWindow } from "@/components/lib/useWindow";
@@ -31,7 +37,12 @@ const DocumentosProducao = React.lazy(() => import("../components/producao/Docum
 
 export default function Producao() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual } = useContextoVisual();
+  const {
+    filtrarPorContexto,
+    empresaAtual,
+    grupoAtual,
+    empresasDoGrupo,
+  } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const { toast } = useToast();
@@ -42,45 +53,90 @@ export default function Producao() {
   const canSeeProducao = hasPermission('Produção', null, 'visualizar') || hasPermission('Produção', null, 'ver') || hasPermission('Producao', null, 'visualizar') || hasPermission('Producao', null, 'ver');
   const canCreateOP = hasPermission('Produção', 'Ordens Produção', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Producao', 'OrdemProducao', 'criar');
 
-  const { data: ordensProducao = [] } = useQuery({
+  const producaoQueriesEnabled = canSeeProducao && contextoValido;
+  const opsCountFilter = buildMultiempresaReadFilter({
+    groupId,
+    empresaId,
+    ctxField: 'empresa_id',
+    shared: false,
+    rest: {},
+    empresaIdsDoGrupo: (!empresaId && Array.isArray(empresasDoGrupo))
+      ? empresasDoGrupo.map((empresa) => empresa.id)
+      : [],
+  });
+
+  const {
+    data: ordensProducao,
+    isError: isErrorOrdens,
+    isSuccess: ordensListSuccess,
+    isFetching: ordensListFetching,
+    dataUpdatedAt: ordensListUpdatedAt,
+  } = useQuery({
     queryKey: ['ordens-producao', contextKey],
-    queryFn: async () => {
-      try {
-        return await filtrarPorContexto('OrdemProducao', {}, '-created_date', 100);
-      } catch (err) {
-        console.error('Erro ao buscar ordens de produção:', err);
-        return [];
-      }
-    },
+    queryFn: () => filtrarPorContexto('OrdemProducao', {}, '-created_date', PRODUCAO_OPS_LIST_LIMIT),
     staleTime: 30000,
+    refetchOnMount: 'always',
     retry: 2,
-    enabled: canSeeProducao && contextoValido
+    enabled: producaoQueriesEnabled,
   });
 
-  const { data: totalOrdensProducao = 0 } = useQuery({
-    queryKey: ['ordens-producao-count', contextKey],
+  const {
+    data: ordensCount,
+    isError: isErrorOrdensCount,
+    isSuccess: ordensCountSuccess,
+    isFetching: ordensCountFetching,
+  } = useQuery({
+    queryKey: ['ordens-producao-count', contextKey, ordensListUpdatedAt || 0],
     queryFn: async () => {
-      try {
-        const response = await base44.functions.invoke('countEntities', {
-          entityName: 'OrdemProducao',
-          filter: getFiltroContexto('empresa_id', true)
-        });
-        return response.data?.count || ordensProducao.length;
-      } catch {
-        return ordensProducao.length;
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'OrdemProducao',
+        filter: opsCountFilter,
+      });
+      const n = response.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
       }
+      return n;
     },
-    staleTime: 60000,
+    staleTime: 0,
+    refetchOnMount: 'always',
     retry: 1,
-    enabled: canSeeProducao && contextoValido
+    enabled: producaoQueriesEnabled && ordensListSuccess,
   });
 
-  const totalOPs = ordensProducao.length;
-  const opsLiberadas = ordensProducao.filter(op => op.status === "Liberada").length;
-  const opsEmProducao = ordensProducao.filter(op =>
-    ["Em Corte", "Em Dobra", "Em Armação"].includes(op.status)
-  ).length;
-  const opsFinalizadas = ordensProducao.filter(op => op.status === "Finalizada").length;
+  const ordensFiltradas = Array.isArray(ordensProducao) ? ordensProducao : [];
+
+  const ordensListStatus = ordensListSuccess
+    ? (ordensListFetching ? 'refreshing' : 'ok')
+    : ordensListFetching
+      ? 'loading'
+      : isErrorOrdens
+        ? 'error'
+        : 'unknown';
+  const ordensCountStatus = ordensCountSuccess
+    ? (ordensCountFetching ? 'refreshing' : 'ok')
+    : ordensCountFetching
+      ? 'loading'
+      : isErrorOrdensCount
+        ? 'error'
+        : 'unknown';
+
+  const statusCounts = deriveProducaoStatusCounts({
+    ordens: ordensFiltradas,
+    totalCount: typeof ordensCount === 'number' ? ordensCount : null,
+    listStatus: ordensListStatus,
+    countStatus: ordensCountStatus,
+    listLimit: PRODUCAO_OPS_LIST_LIMIT,
+  });
+
+  const kpiDisplayState = resolveProducaoKpiDisplayState({
+    listStatus: ordensListStatus,
+    countStatus: ordensCountStatus,
+    amostraLimitada: Boolean(statusCounts.amostraLimitada),
+    unavailable: Boolean(statusCounts.unavailable),
+    coverageConfirmed: Boolean(statusCounts.coverageConfirmed),
+    queriesEnabled: producaoQueriesEnabled,
+  });
 
   if (loadingPermissions) {
     return (
@@ -142,7 +198,7 @@ export default function Producao() {
       windowTitle: '⚠️ Controle de Refugo',
       width: 1400,
       height: 800,
-      props: { ops: ordensProducao, windowMode: true },
+      props: { ops: ordensFiltradas, windowMode: true },
       sectionKey: 'Controle Refugo',
       permission: 'Producao.Controle Refugo.visualizar',
       action: 'abrir-controle-refugo'
@@ -212,7 +268,7 @@ export default function Producao() {
       windowTitle: '📈 Relatórios Produção',
       width: 1400,
       height: 800,
-      props: { ops: ordensProducao, windowMode: true },
+      props: { ops: ordensFiltradas, windowMode: true },
       sectionKey: 'Relatórios',
       permission: 'Producao.Relatórios.visualizar',
       action: 'abrir-relatorios-producao'
@@ -376,10 +432,13 @@ export default function Producao() {
       >
         <ModuleKPIs>
           <KPIsProducao
-            totalOPs={totalOPs}
-            opsLiberadas={opsLiberadas}
-            opsEmProducao={opsEmProducao}
-            opsFinalizadas={opsFinalizadas}
+            totalOPs={statusCounts.total}
+            opsLiberadas={statusCounts.liberadas}
+            opsEmProducao={statusCounts.emProducao}
+            opsFinalizadas={statusCounts.finalizadas}
+            amostraLimitada={Boolean(statusCounts.amostraLimitada)}
+            unavailable={Boolean(statusCounts.unavailable)}
+            displayState={kpiDisplayState}
           />
         </ModuleKPIs>
         <ModuleContent>

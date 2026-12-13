@@ -1,0 +1,159 @@
+/** Limite da listagem do launchpad Produção — amostra ≠ universo. */
+export const PRODUCAO_OPS_LIST_LIMIT = 100;
+
+const EM_PRODUCAO_STATUSES = new Set(['Em Corte', 'Em Dobra', 'Em Armação']);
+
+/**
+ * Classifica status de OP para os cartões do launchpad.
+ * @param {Record<string, unknown>} row
+ * @returns {'liberadas'|'emProducao'|'finalizadas'|null}
+ */
+export function classifyOrdemProducaoStatusBucket(row = {}) {
+  const status = String(row?.status || '').trim();
+  if (!status) return null;
+  if (status === 'Liberada') return 'liberadas';
+  if (EM_PRODUCAO_STATUSES.has(status)) return 'emProducao';
+  if (status === 'Finalizada') return 'finalizadas';
+  return null;
+}
+
+/**
+ * KPIs de status do launchpad Produção.
+ * - Zero definitivo só com cobertura confirmada (lista sob o teto e count coerente).
+ * - Página no teto: não confirmar zeros (lição Fiscal — igualdade stale no limite).
+ * - Erro/loading: indisponível.
+ */
+export function deriveProducaoStatusCounts({
+  ordens = [],
+  totalCount = null,
+  listStatus = 'ok',
+  countStatus = 'unknown',
+  countAuthoritative = true,
+  listLimit = PRODUCAO_OPS_LIST_LIMIT,
+} = {}) {
+  const limit = Number.isFinite(listLimit) && listLimit > 0 ? listLimit : PRODUCAO_OPS_LIST_LIMIT;
+  const empty = {
+    total: null,
+    liberadas: null,
+    emProducao: null,
+    finalizadas: null,
+    unavailable: true,
+    amostraLimitada: false,
+    sampleSize: 0,
+    coverageConfirmed: false,
+  };
+
+  const countHasNumber =
+    Boolean(countAuthoritative)
+    && typeof totalCount === 'number'
+    && Number.isSafeInteger(totalCount)
+    && totalCount >= 0;
+  const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
+
+  if (listStatus === 'error') {
+    return empty;
+  }
+
+  const listReady = listStatus === 'ok';
+  const listRefreshing = listStatus === 'refreshing';
+  const listBusy = listStatus === 'loading';
+  const sample = Array.isArray(ordens) ? ordens : [];
+  const sampleSize = sample.length;
+  const sampleTrusted = listReady || listRefreshing || (listBusy && sampleSize > 0);
+
+  if (!sampleTrusted) {
+    return empty;
+  }
+
+  const countIncoherent = countOk && totalCount < sampleSize;
+  const hitListLimit = sampleSize >= limit;
+  const universeMatched = listReady
+    && !countIncoherent
+    && !hitListLimit
+    && sampleSize === totalCount
+    && countOk
+    && countStatus === 'ok';
+
+  const amostraLimitada = countIncoherent
+    || (countOk && sampleSize < totalCount)
+    || hitListLimit
+    || (!countOk && sampleSize > 0)
+    || (listRefreshing && sampleSize > 0 && !universeMatched);
+
+  const coverageConfirmed = Boolean(universeMatched);
+
+  const raw = {
+    liberadas: 0,
+    emProducao: 0,
+    finalizadas: 0,
+  };
+  for (const row of sample) {
+    const bucket = classifyOrdemProducaoStatusBucket(row);
+    if (bucket && Object.prototype.hasOwnProperty.call(raw, bucket)) {
+      raw[bucket] += 1;
+    }
+  }
+
+  const publish = (n) => {
+    if (coverageConfirmed) return n;
+    if (amostraLimitada) return n > 0 ? n : null;
+    return null;
+  };
+
+  let total = null;
+  if (countOk && !countIncoherent) total = totalCount;
+  else if (coverageConfirmed) total = sampleSize;
+  else if (amostraLimitada && sampleSize > 0) total = sampleSize;
+
+  return {
+    total,
+    liberadas: publish(raw.liberadas),
+    emProducao: publish(raw.emProducao),
+    finalizadas: publish(raw.finalizadas),
+    unavailable: !coverageConfirmed && !amostraLimitada,
+    amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
+    sampleSize,
+    coverageConfirmed,
+  };
+}
+
+/**
+ * @param {object} [input]
+ * @returns {'loading'|'error'|'unavailable'|'amostra'|'ready'}
+ */
+export function resolveProducaoKpiDisplayState({
+  listStatus = 'unknown',
+  countStatus = 'unknown',
+  countAuthoritative = true,
+  amostraLimitada = false,
+  unavailable = false,
+  coverageConfirmed = false,
+  queriesEnabled = true,
+} = {}) {
+  if (!queriesEnabled) return 'unavailable';
+  if (listStatus === 'error') return 'error';
+  if (listStatus === 'loading' || listStatus === 'unknown') return 'loading';
+  if (countAuthoritative) {
+    if (countStatus === 'loading' || countStatus === 'unknown') return 'loading';
+    if (countStatus === 'error') return 'error';
+  }
+  if (coverageConfirmed) return 'ready';
+  if (amostraLimitada) return 'amostra';
+  if (unavailable) return 'unavailable';
+  return 'unavailable';
+}
+
+/**
+ * @param {object} [input]
+ * @returns {string|number}
+ */
+export function resolveProducaoKpiLabel({
+  displayState = 'unavailable',
+  value = null,
+} = {}) {
+  if (displayState === 'loading') return '…';
+  if (displayState === 'error') return 'Erro';
+  if (displayState === 'unavailable') return '—';
+  if (value != null && value !== '') return value;
+  return '—';
+}
