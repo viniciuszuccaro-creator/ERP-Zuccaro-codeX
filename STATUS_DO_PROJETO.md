@@ -1,3 +1,7 @@
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+
+Sobre `283178ab0`, esta entrega inclui o serviço `clienteLegacyNameCorrection.ts` e o teste SQL `cliente-legacy-name.test.ts` da #739 (`b66ea9467`). A busca de recibos reconhece o mesmo UUID em ambas as caixas, sem mudar os hashes de comandos, a auditoria, o RBAC ou o escopo de Grupo. O teste de preservação falhava ao comparar o serviço novo com a versão histórica. `tests/cliente-master-extras-preservation.test.js` agora verifica as duas comparações exatas, reconstrói a base em memória e mantém os hashes anteriores. Falha reproduzida e seis verificações isoladas aprovadas, inclusive rejeição de alterações parciais, duplicadas ou extras. Conferir CI e revisão da composição.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
