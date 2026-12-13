@@ -1,3 +1,9 @@
+## Histórico de Produtos do legado — 13/12/2026
+
+Nuvem — #601 (7672485598), base `283178ab0`. Conferir CI e conciliar os registros de STATUS e HANDOFF com #725–729 na integração. Com 199 ou 200 pedidos o total é conhecido. Com 201, usar apenas os 200 mais recentes e indicar histórico parcial mesmo com zero ou 100 linhas. Manter a paginação HTTP separada.
+
+HD Externo — sem ação nesta etapa. Publicação e aceite na HML permanecem pendentes.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

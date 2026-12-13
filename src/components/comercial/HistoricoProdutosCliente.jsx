@@ -338,21 +338,26 @@ export default function HistoricoProdutosCliente({ clienteId }) {
         "Pedido",
         { cliente_id: clienteId },
         "-data_pedido",
-        LEGADO_PEDIDOS_LIMIT,
+        LEGADO_PEDIDOS_LIMIT + 1,
       );
       if (epoch !== sessionEpochRef.current) {
         throw Object.assign(new Error("Contexto alterado durante consulta do historico."), {
           code: "CONTEXT_CHANGED",
         });
       }
-      const data = Array.isArray(rows) ? rows : [];
+      if (!Array.isArray(rows)) {
+        throw new Error("Resposta inválida do histórico de produtos.");
+      }
+      // O pedido extra só indica que há mais histórico.
+      const hasMore = rows.length > LEGADO_PEDIDOS_LIMIT;
+      const data = rows.slice(0, LEGADO_PEDIDOS_LIMIT);
       return {
         data,
         meta: {
           limit: LEGADO_PEDIDOS_LIMIT,
           offset: 0,
-          total: data.length,
-          hasMore: false,
+          total: hasMore ? null : data.length,
+          hasMore,
         },
       };
     },
@@ -395,8 +400,12 @@ export default function HistoricoProdutosCliente({ clienteId }) {
     return firstPage?.meta || null;
   }, [firstPage, extraPages]);
 
-  const totalPedidos = Number.isFinite(Number(meta?.total)) ? Number(meta.total) : pedidos.length;
   const hasMore = Boolean(meta?.hasMore);
+  const legadoParcial = !httpMode && hasMore;
+  const totalPedidos = meta?.total != null && Number.isFinite(Number(meta.total)) ? Number(meta.total) : pedidos.length;
+  const resumoPedidos = legadoParcial
+    ? `histórico parcial dos ${pedidos.length} pedidos mais recentes`
+    : `${pedidos.length}/${totalPedidos} pedidos`;
   const linhas = useMemo(() => mapPedidosToHistoricoLinhas(pedidos), [pedidos]);
   const linhasExibidas = Math.min(linhas.length, LINHAS_UI_LIMIT);
   const linhasTruncadas = linhas.length > LINHAS_UI_LIMIT;
@@ -486,7 +495,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
       data-permission="Comercial.Pedido.visualizar"
       data-historico-fonte={httpMode ? "http" : "legado"}
       data-historico-pedidos-carregados={pedidos.length}
-      data-historico-pedidos-total={totalPedidos}
+      data-historico-pedidos-total={legadoParcial ? undefined : totalPedidos}
       data-historico-linhas-carregadas={linhas.length}
       data-historico-linhas-exibidas={linhasExibidas}
     >
@@ -494,8 +503,8 @@ export default function HistoricoProdutosCliente({ clienteId }) {
         <CardTitle className="text-sm font-semibold text-slate-700 flex items-center gap-2">
           <Package className="w-4 h-4 text-sky-600" />
           Histórico de Produtos ({linhasExibidas}
-          {linhasTruncadas || (httpMode && totalPedidos > pedidos.length)
-            ? ` linhas · ${pedidos.length}/${totalPedidos} pedidos`
+          {legadoParcial || linhasTruncadas || (httpMode && totalPedidos > pedidos.length)
+            ? ` linhas · ${resumoPedidos}`
             : ""}
           ){isFetching || scopedLoadingMore ? "…" : ""}
         </CardTitle>
@@ -541,7 +550,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
               {linhas.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="text-center text-slate-500 py-8">
-                    Nenhum histórico de produtos encontrado
+                    {legadoParcial ? "Nenhum produto nos pedidos carregados" : "Nenhum histórico de produtos encontrado"}
                   </TableCell>
                 </TableRow>
               )}
@@ -554,7 +563,7 @@ export default function HistoricoProdutosCliente({ clienteId }) {
             data-historico-linhas-truncadas="true"
           >
             Exibindo {linhasExibidas} de {linhas.length} linhas dos pedidos já carregados
-            ({pedidos.length}/{totalPedidos} pedidos). Carregar mais pedidos não remove este teto de exibição.
+            ({resumoPedidos}). Limite de exibição de {LINHAS_UI_LIMIT} linhas.
           </p>
         ) : null}
         {httpMode && hasMore ? (
