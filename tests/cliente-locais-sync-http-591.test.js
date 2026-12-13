@@ -42,6 +42,7 @@ const baseEndereco = {
 const uuidA = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidB = 'bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidC = 'cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const uuidD = 'dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidDrop = 'ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 
 test('local nao inventa numero, bairro, pais ou finalidade e conserva rascunho',()=>{
@@ -229,6 +230,30 @@ test('reenvio após PARTIAL: listLocais ok e 503 preservam inativar A + update B
   // Regressão: baseline null perderia a exclusão explícita de A.
   const lostDelete = buildClienteLocaisSyncOperations(draftAfterPartial, null);
   assert.equal(lostDelete.operations.filter((op) => op.op === 'inactivate').length, 0);
+
+  // Duas exclusões: A confirmado, D falhou, listLocais 503 — descontar só A; reenviar D.
+  const draftKeepNone = [];
+  const summaryTwoDeletes = {
+    created: 0,
+    updated: 0,
+    deleted: 1,
+    ops: [{ op: 'delete', localId: uuidA }],
+    reconcileRequired: true,
+  };
+  const baselineAfterTwoDeletes503 = preserveClienteLocaisBaselineAfterPartialReadFailure({
+    previousBaseline: [{ id: uuidA }, { id: uuidD }],
+    summary: summaryTwoDeletes,
+  });
+  assert.deepEqual(
+    (baselineAfterTwoDeletes503 || []).map((row) => normalizeClienteLocalCanonicalId(row?.id)),
+    [uuidD],
+  );
+  const retryFailedD = buildClienteLocaisSyncOperations(
+    draftKeepNone,
+    (baselineAfterTwoDeletes503 || []).map((row) => String(row.id)),
+  );
+  assert.equal(retryFailedD.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 0);
+  assert.equal(retryFailedD.operations.filter((op) => op.op === 'inactivate' && op.id === uuidD).length, 1);
 
   // Completo: filtro na releitura ok + preserve na falha 503.
   const completo = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');

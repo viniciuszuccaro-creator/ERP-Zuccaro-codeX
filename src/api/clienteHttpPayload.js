@@ -869,9 +869,10 @@ export function filterClienteLocaisBaselineAfterPartialRead({
 }
 
 /**
- * listLocais 503 pós-PARTIAL: preserva baseline anterior e une UUIDs confirmados
- * (create/update no summary). Sem isso, excluir B do rascunho antes do reenvio
- * não gera inactivate — B permanece ativo.
+ * listLocais 503 pós-PARTIAL: preserva baseline anterior, une UUIDs create/update
+ * confirmados e desconta só `delete` confirmado em `summary.ops`.
+ * Sem desconto: reenvio tenta de novo A já inativado → 404. Sem união create:
+ * excluir B carimbado não gera inactivate.
  * @param {{
  *   previousBaseline?: unknown,
  *   summary?: { ops?: Array<{ op?: string, localId?: string }> }|null,
@@ -899,13 +900,21 @@ export function preserveClienteLocaisBaselineAfterPartialReadFailure({
   }
   const ops = Array.isArray(summary?.ops) ? summary.ops : [];
   for (const op of ops) {
-    if (op?.op !== 'create' && op?.op !== 'update') continue;
-    const id = normalizeClienteLocalCanonicalId(op.localId);
-    if (!id || byId.has(id)) continue;
+    const id = normalizeClienteLocalCanonicalId(op?.localId);
+    if (!id) continue;
+    if (op.op === 'delete' || op.op === 'inactivate') {
+      // Delete confirmado: fora da baseline — reenvio não deve 404 em A.
+      byId.delete(id);
+      continue;
+    }
+    if (op.op !== 'create' && op.op !== 'update') continue;
+    if (byId.has(id)) continue;
     byId.set(id, { id });
   }
-  if (byId.size === 0) {
-    return Array.isArray(previousBaseline) ? previousBaseline : null;
+  // Array vazio = sem deletes pendentes (não reintroduzir A confirmado).
+  // null só quando baseline anterior era desconhecida e nada foi confirmado.
+  if (!Array.isArray(previousBaseline) && byId.size === 0) {
+    return null;
   }
   return [...byId.values()];
 }
