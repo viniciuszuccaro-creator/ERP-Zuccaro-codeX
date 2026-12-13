@@ -1,3 +1,8 @@
+## Nuvem — #720 countPending antes do número (13/12/2026, America/Sao_Paulo)
+
+- Valor positivo na amostra não fura `…` enquanto count pendente; depois settled → número + amostra.
+- Ack [#601 7665105682](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665105682). Sem HML. SSH → HD.
+
 ## Nuvem — #720 countPending settled + textos (13/12/2026, America/Sao_Paulo)
 
 - Count pendente até ok|erro (idle/paused); textos amostra/indisponível só com cobertura settled.

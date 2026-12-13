@@ -105,7 +105,7 @@ test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmad
     kpiState: 'loading',
     value: null,
   }), '…');
-  // Lista ok + count ainda pendente (idle/paused inclusive) → … (não —).
+  // Lista ok + count ainda pendente: … mesmo com valor positivo na amostra.
   assert.equal(resolveWidgetFechamentoKpiLabel({
     kpiState: 'ready',
     value: null,
@@ -115,10 +115,24 @@ test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmad
   }), '…');
   assert.equal(resolveWidgetFechamentoKpiLabel({
     kpiState: 'ready',
-    value: null,
+    value: 25,
+    dependPedidos7d: true,
+    countPending: true,
+  }), '…');
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: 25,
     dependProntos: true,
     countPending: true,
   }), '…');
+  // Após settled com amostra: número positivo ok.
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: 25,
+    dependPedidos7d: true,
+    pedidos7dAmostra: true,
+    countPending: false,
+  }), 25);
   assert.match(src, /!isSuccessPedidosCount\s*\n\s*&& !isErrorPedidosCount/);
   assert.match(src, /countPending\s*\n\s*\? 'carregando contagem…'/);
   assert.match(src, /coberturaSettled && pedidos7d\.amostraLimitada/);

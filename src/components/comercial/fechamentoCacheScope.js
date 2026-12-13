@@ -274,10 +274,10 @@ export function resolveWidgetFechamentoKpiLabel({
   if (kpiState === 'unavailable') return '—';
   if (kpiState === 'error') return 'Erro';
   if (kpiState === 'loading') return '…';
-  if (value != null && value !== '') return value;
-  // Count ainda pendente: não tratar null como indisponível settled.
+  // Count pendente (idle/paused incluso): … antes de qualquer número da amostra.
   if (countPending && (dependPedidos7d || dependProntos)) return '…';
-  // Settled + null: nunca reticências (exceto countPending acima).
+  if (value != null && value !== '') return value;
+  // Settled + null: nunca reticências.
   if (dependProntos && prontosAmostra) return '—';
   if (dependPedidos7d && (pedidos7dAmostra || pedidos7dUnavailable)) return '—';
   if (dependPedidos7d || dependProntos) return '—';
