@@ -581,7 +581,7 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(reviewRetry.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
   assert.equal(reviewRetry.operations.filter((op) => op.op === 'create').length, 1);
 
-  // Sem listLocais: coords sem origem → MANUAL (mesmo default do create) para o retry não 422.
+  // Sem listLocais: par completo sem origem → MANUAL; par incompleto não inventa origem.
   const stampedCoordsNoRead = reconcileClienteLocaisDraftAfterPartial(
     [{
       ...baseEndereco,
@@ -598,6 +598,25 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(stampedCoordsNoRead[0].id, uuidA);
   assert.equal(stampedCoordsNoRead[0].coordinate_source, 'MANUAL');
   assert.doesNotThrow(() => mapUiEnderecoToClienteLocalCreate(stampedCoordsNoRead[0]));
+
+  const stampedIncomplete = reconcileClienteLocaisDraftAfterPartial(
+    [{
+      ...baseEndereco,
+      apelido: 'Half-Coords',
+      latitude: -23.5,
+      longitude: null,
+      coordinate_source: null,
+      _rascunho_revisao: true,
+      _fonte: 'cliente_locais_revisao',
+    }],
+    null,
+    { ops: [{ op: 'create', localId: uuidB }], created: 1 },
+  );
+  assert.equal(stampedIncomplete[0].id, uuidB);
+  assert.equal(stampedIncomplete[0].coordinate_source, undefined);
+  assert.equal(stampedIncomplete[0].latitude, undefined);
+  assert.equal(stampedIncomplete[0].longitude, undefined);
+  assert.doesNotThrow(() => mapUiEnderecoToClienteLocalCreate(stampedIncomplete[0]));
 });
 
 test('sync: assertScope CONTEXT_CHANGED no meio do lote', async () => {

@@ -876,11 +876,26 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
       }
     } else {
       const stamped = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
-      // Sem listLocais: alinhar ao default do create (`?? 'MANUAL'`) para não 422 no retry.
-      if (!draftHasProvenCoordSource
-        && (stamped.latitude != null || stamped.longitude != null)
-        && stamped.latitude !== '' && stamped.longitude !== '') {
-        stamped.coordinate_source = 'MANUAL';
+      // Sem listLocais: MANUAL só com par lat+lng válido (igual mapUi). Par incompleto
+      // não inventa origem — remove coords quebradas para o retry não 422 nem gravar MANUAL falso.
+      if (!draftHasProvenCoordSource) {
+        const lat = stamped.latitude == null || stamped.latitude === ''
+          ? null
+          : Number(stamped.latitude);
+        const lng = stamped.longitude == null || stamped.longitude === ''
+          ? null
+          : Number(stamped.longitude);
+        const pairOk = lat != null && lng != null
+          && Number.isFinite(lat) && Number.isFinite(lng)
+          && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+        if (pairOk) {
+          stamped.coordinate_source = 'MANUAL';
+        } else if (Object.hasOwn(stamped, 'latitude') || Object.hasOwn(stamped, 'longitude')
+          || Object.hasOwn(stamped, 'coordinate_source')) {
+          delete stamped.latitude;
+          delete stamped.longitude;
+          delete stamped.coordinate_source;
+        }
       }
       next[idx] = stamped;
     }
