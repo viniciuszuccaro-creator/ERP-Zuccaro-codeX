@@ -7,10 +7,10 @@ import {
   syncClienteLocaisViaHttp,
   syncClienteLocaisAtomicViaHttp,
   buildClienteLocaisSyncOperations,
+  assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
-  prepareClienteLocaisHttpDraft,
   normalizeClienteLocalCanonicalId,
   CLIENTE_LOCAIS_SYNC_PARTIAL,
   isContatoCanalCanonico,
@@ -589,7 +589,16 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         if (omitPristineEmpty) {
           locaisDraft = undefined;
         } else {
-          const localPlan = prepareClienteLocaisHttpDraft(locaisDraft);
+          const baseline = locaisHttpBaselineRef.current;
+          // Pré-MASTER: rascunho de inativo (revisão) / UUID fora do catálogo ativo → 422, sem MASTER.
+          const baselineIdsPlan = Array.isArray(baseline)
+            ? baseline
+              .map((row) => (row && typeof row === 'object'
+                ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
+                : ''))
+              .filter(Boolean)
+            : null;
+          const localPlan = assertClienteLocaisOperationalDraft(locaisDraft, baselineIdsPlan);
           const required = new Set(/** @type {string[]} */ (localPlan.map(step => step.kind === 'create' ? 'criar' : 'editar')));
           for (const step of localPlan) {
             const original = locaisDraft.find(
@@ -602,7 +611,6 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 || previous.some(before => before.principal && !next.some(row => row.finalidade === before.finalidade))) required.add('principal');
           }
           const keptIds = new Set(localPlan.map(step => step.localId).filter(Boolean));
-          const baseline = locaisHttpBaselineRef.current;
           if (Array.isArray(baseline) && baseline.some(row => {
             const id = row && typeof row === 'object'
               ? normalizeClienteLocalCanonicalId(/** @type {{id?: unknown}} */ (row).id)
@@ -614,13 +622,6 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
           }
           // Overflow (>50 ops): escolhe path legado. MASTER ainda grava antes do sync
           // (não é atomicidade MASTER+locais) — evita sync atômico que falharia após MASTER.
-          const baselineIdsPlan = Array.isArray(baseline)
-            ? baseline
-              .map((row) => (row && typeof row === 'object'
-                ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
-                : ''))
-              .filter(Boolean)
-            : null;
           const atomicPlan = buildClienteLocaisSyncOperations(locaisDraft, baselineIdsPlan);
           if (atomicPlan.overflow) locaisPreferLegacyRef.current = true;
         }
@@ -1324,7 +1325,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     });
     toast({
       title: 'Rascunho de entrega no formulário',
-      description: 'Local de revisão copiado para o rascunho operacional. Não foi ativado nem gravado — complete e Salve para validar.',
+      description: 'Cópia só para edição visual. Local inativo não grava pelo Salvar operacional — use «Revisar entrega» (activate:false).',
     });
   };
 

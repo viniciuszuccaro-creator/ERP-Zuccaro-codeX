@@ -967,7 +967,7 @@ export const CLIENTE_LOCAIS_BATCH_ATOMIC = false;
  */
 export function buildClienteLocaisSyncOperations(draft, baselineIds) {
   if (draft === undefined) return { skipped: true, operations: [], overflow: false };
-  const planned = prepareClienteLocaisHttpDraft(draft);
+  const planned = assertClienteLocaisOperationalDraft(draft, baselineIds);
   /** @type {Array<Record<string, unknown>>} */
   const operations = [];
   const keptIds = new Set();
@@ -1134,11 +1134,46 @@ export function prepareClienteLocaisHttpDraft(draft) {
       clienteLocalValidation(['id'], 'Identidade do local invalida. Nao criar substituto automaticamente.');
     if (localId && seen.has(localId)) clienteLocalValidation(['id'], 'Identidade de local repetida no lote.');
     if (localId) seen.add(localId);
+    // Abrir rascunho de inativo preserva UUID → update operacional → 404 requireActive.
+    // Persistência de inativo: «Revisar entrega» (op review, activate:false).
+    const fromReview = row._fonte === 'cliente_locais_revisao' || row._rascunho_revisao === true;
+    if (fromReview && localId) {
+      clienteLocalValidation(
+        ['id'],
+        'Local inativo de revisao nao pode ser gravado como update operacional. '
+          + 'Use «Revisar entrega» (activate:false). Rascunho preservado; MASTER nao enviado.',
+      );
+    }
     const body = localId ? mapUiEnderecoToClienteLocalUpdate(row) : mapUiEnderecoToClienteLocalCreate(row);
     return { kind: localId ? 'update' : 'create', localId, body,
       fins: localId ? finalidadesDoEndereco(row) : body.finalidades,
       nome: String(body.nome || row.apelido || localId) };
   });
+}
+
+/**
+ * Gate pré-MASTER/sync: update só de ids do catálogo ativo (baseline).
+ * UUID de inativo (fora do baseline) → 422 antes de qualquer escrita.
+ * @param {unknown} draft
+ * @param {string[]|null|undefined} baselineIds
+ * @returns {ReturnType<typeof prepareClienteLocaisHttpDraft>}
+ */
+export function assertClienteLocaisOperationalDraft(draft, baselineIds) {
+  const planned = prepareClienteLocaisHttpDraft(draft);
+  if (!Array.isArray(baselineIds)) return planned;
+  const base = new Set(
+    baselineIds.map((id) => normalizeClienteLocalCanonicalId(id)).filter(Boolean),
+  );
+  for (const step of planned) {
+    if (step.kind !== 'update' || !step.localId) continue;
+    if (base.has(step.localId)) continue;
+    clienteLocalValidation(
+      ['id'],
+      'Local fora do catalogo ativo nao pode ser atualizado pelo fluxo operacional. '
+        + 'Use «Revisar entrega» (activate:false). Rascunho preservado; MASTER nao enviado.',
+    );
+  }
+  return planned;
 }
 
 /**
@@ -1210,7 +1245,7 @@ export async function syncClienteLocaisViaHttp({
     }
   };
 
-  const planned = prepareClienteLocaisHttpDraft(draft);
+  const planned = assertClienteLocaisOperationalDraft(draft, baselineIds);
 
   /** @type {ClienteLocaisSyncSummary} */
   const summary = {

@@ -12,6 +12,7 @@ import {
   syncClienteLocaisAtomicViaHttp,
   buildClienteLocaisSyncOperations,
   prepareClienteLocaisHttpDraft,
+  assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
@@ -754,6 +755,47 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
     return Boolean(id) && !kept.has(id);
   });
   assert.equal(needsInativar, false);
+
+  // Abrir rascunho de inativo: UUID + marca de revisão → 422 antes de qualquer write/MASTER.
+  const inactiveReview = [{
+    ...baseEndereco,
+    id: uuidB,
+    apelido: 'Inativo-Revisao',
+    _rascunho_revisao: true,
+    _fonte: 'cliente_locais_revisao',
+  }];
+  const beforeReview = structuredClone(inactiveReview);
+  assert.throws(
+    () => assertClienteLocaisOperationalDraft(inactiveReview, [uuidA]),
+    (err) => err?.status === 422 && /Revisar entrega/i.test(err.message),
+  );
+  assert.throws(
+    () => prepareClienteLocaisHttpDraft(inactiveReview),
+    (err) => err?.status === 422 && /inativo de revisao/i.test(err.message),
+  );
+  assert.throws(
+    () => buildClienteLocaisSyncOperations(inactiveReview, [uuidA]),
+    (err) => err?.status === 422,
+  );
+  assert.deepEqual(inactiveReview, beforeReview);
+
+  // UUID ativo fora do baseline (catálogo ativo) → 422; sem marca de revisão.
+  assert.throws(
+    () => assertClienteLocaisOperationalDraft(
+      [{ ...baseEndereco, id: uuidB, apelido: 'Orfao' }],
+      [uuidA],
+    ),
+    (err) => err?.status === 422 && /catalogo ativo/i.test(err.message),
+  );
+  // Update no catálogo ativo permanece permitido.
+  const okPlan = assertClienteLocaisOperationalDraft(
+    [{ ...baseEndereco, id: uuidA, apelido: 'Ativo' }],
+    [uuidA],
+  );
+  assert.equal(okPlan[0].kind, 'update');
+  assert.equal(okPlan[0].localId, uuidA);
+
+  assert.match(formSrc, /assertClienteLocaisOperationalDraft\(locaisDraft, baselineIdsPlan\)/);
 });
 
 function locaisComFinalidadeAlterada(length) {

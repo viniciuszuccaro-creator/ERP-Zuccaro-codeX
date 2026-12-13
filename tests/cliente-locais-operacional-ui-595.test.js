@@ -64,6 +64,8 @@ test('Completo: ENTREGA onOpenDraft + FISCAL allowReviewEdit (sem MASTER)', () =
   assert.match(completo, /locaisOperacionalLoadStatus/);
   assert.match(completo, /loadStatus=\{locaisOperacionalLoadStatus\}/);
   assert.match(completo, /Limpa visão anterior antes do fetch/);
+  assert.match(completo, /assertClienteLocaisOperationalDraft\(locaisDraft, baselineIdsPlan\)/);
+  assert.match(completo, /use «Revisar entrega» \(activate:false\)/);
   assert.match(gerenciar, /loadStatus = "unknown"/);
   assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'visualizar'\)/);
 });
