@@ -705,19 +705,10 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
     reconciledCase[0]._finalidades_detalhadas?.map((f) => f.finalidade).sort(),
     ['ENTREGA', 'FISCAL'],
   );
-  // Reenvio com envelope canônico (FISCAL+ENTREGA) — não cai para só ENTREGA.
-  const retryDraft = [
-    {
-      ...baseEndereco,
-      id: reconciledCase[0].id,
-      apelido: 'Novo-Case',
-      tipo_endereco: 'Fiscal',
-      _tipo_endereco_original: 'Fiscal',
-      _finalidades_detalhadas: reconciledCase[0]._finalidades_detalhadas,
-    },
-    reconciledCase[1],
-  ];
-  const retryCase = buildClienteLocaisSyncOperations(retryDraft, [uuidA.toUpperCase()]);
+  // tipo alinhado ao envelope persistido (ENTREGA priorizada no map) — sem forçar Fiscal.
+  assert.equal(reconciledCase[0].tipo_endereco, reconciledCase[0]._tipo_endereco_original);
+  // Reenvio do rascunho reconciliado direto: 1 update + 1 create; FISCAL+ENTREGA intactos.
+  const retryCase = buildClienteLocaisSyncOperations(reconciledCase, [uuidA.toUpperCase()]);
   assert.equal(retryCase.operations.filter((op) => op.op === 'inactivate').length, 0);
   assert.equal(retryCase.operations.filter((op) => op.op === 'create').length, 1);
   assert.equal(retryCase.operations.filter((op) => op.op === 'update').length, 1);
@@ -725,6 +716,11 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
   if (purposes) {
     assert.deepEqual(
       purposes.finalidades.map((f) => f.finalidade).sort(),
+      ['ENTREGA', 'FISCAL'],
+    );
+  } else {
+    assert.deepEqual(
+      reconciledCase[0]._finalidades_detalhadas.map((f) => f.finalidade).sort(),
       ['ENTREGA', 'FISCAL'],
     );
   }

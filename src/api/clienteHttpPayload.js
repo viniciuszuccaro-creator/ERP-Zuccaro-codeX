@@ -851,9 +851,13 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
         id: opId,
         ...(persist.codigo !== undefined ? { codigo: persist.codigo } : {}),
         _fonte: 'cliente_locais',
+        // Envelope canônico do listLocais vence tipo provisório do create (ex.: Fiscal vs ENTREGA).
+        ...(persist.tipo_endereco !== undefined ? { tipo_endereco: persist.tipo_endereco } : {}),
         _finalidades: persist._finalidades ?? prev._finalidades,
         _finalidades_detalhadas: persist._finalidades_detalhadas ?? prev._finalidades_detalhadas,
-        _tipo_endereco_original: persist._tipo_endereco_original ?? prev._tipo_endereco_original,
+        _tipo_endereco_original: persist._tipo_endereco_original
+          ?? prev._tipo_endereco_original
+          ?? persist.tipo_endereco,
       };
     } else {
       next[idx] = { ...prev, id: opId, _fonte: 'cliente_locais' };

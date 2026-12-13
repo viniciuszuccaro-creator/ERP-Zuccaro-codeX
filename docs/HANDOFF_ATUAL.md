@@ -1,3 +1,8 @@
+## Nuvem — #722 reconcile tipo do persist (13/12/2026, America/Sao_Paulo)
+
+- Carimbo parcial: `tipo_endereco` do listLocais vence o create provisório; retry do `reconciledCase` direto → 1 update + 1 create, FISCAL+ENTREGA.
+- Ack [#601 7665620946](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665620946). Sem HML.
+
 ## Nuvem — #722 peels ancestrais UUID (13/12/2026, America/Sao_Paulo)
 
 - `clienteDocumentoHunks` peela normalize→`isClienteLocalCanonicalId` + preflight; restaura pins document/operational.
