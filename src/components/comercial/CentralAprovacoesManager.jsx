@@ -146,6 +146,14 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
     enabled: consultaHabilitada,
   });
 
+  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => {
+      const ta = Date.parse(a?.data_aprovacao || a?.updated_date || a?.created_date || 0) || 0;
+      const tb = Date.parse(b?.data_aprovacao || b?.updated_date || b?.created_date || 0) || 0;
+      return tb - ta;
+    })
+    .slice(0, 20);
 
   // V21.6: APROVAÇÃO COM FECHAMENTO AUTOMÁTICO OPCIONAL
   const aprovarPedidoMutation = useMutation({
@@ -581,7 +589,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {[...pedidosAprovados, ...pedidosNegados].slice(0, 20).map(pedido => (
+                  {historicoAprovacoesDesconto.map(pedido => (
                     <TableRow key={pedido.id} className="hover:bg-slate-50">
                       <TableCell className="font-semibold">{pedido.numero_pedido}</TableCell>
                       <TableCell>{pedido.cliente_nome}</TableCell>
@@ -614,7 +622,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                 </TableBody>
               </Table>
 
-              {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
+              {historicoAprovacoesDesconto.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Nenhuma aprovação registrada</p>

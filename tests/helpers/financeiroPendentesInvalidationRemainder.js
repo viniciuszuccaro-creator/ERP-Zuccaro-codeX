@@ -114,6 +114,15 @@ export const financeiroPendentesInvalidationHunks = {
     queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "negado" }, "-created_date", 500),
     enabled: consultaHabilitada,
   });
+
+  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => {
+      const ta = Date.parse(a?.data_aprovacao || a?.updated_date || a?.created_date || 0) || 0;
+      const tb = Date.parse(b?.data_aprovacao || b?.updated_date || b?.created_date || 0) || 0;
+      return tb - ta;
+    })
+    .slice(0, 20);
 `,
       `  const { data: pedidos = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", empresaContextoId, groupId, contexto],
@@ -121,6 +130,14 @@ export const financeiroPendentesInvalidationHunks = {
     enabled: consultaHabilitada,
   });
 `,
+    ],
+    [
+      '{historicoAprovacoesDesconto.map(pedido => (',
+      '{[...pedidosAprovados, ...pedidosNegados].slice(0, 20).map(pedido => (',
+    ],
+    [
+      '{historicoAprovacoesDesconto.length === 0 && (',
+      '{[...pedidosAprovados, ...pedidosNegados].length === 0 && (',
     ],
     [
       `  return (
