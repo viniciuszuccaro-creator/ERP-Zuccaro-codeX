@@ -1,3 +1,7 @@
+## Nuvem — #718 Bugbot escopo count + janela 7d (12/12/2026, America/Sao_Paulo)
+
+- Count alinhado a `scopeCriteria` (empresa prop); cobertura 7d por sentinela de idade (all-time ≠ truncamento). Sem HML. SSH → HD.
+
 ## Nuvem — #718 cobertura obrigatória + TS2339 (12/12/2026, America/Sao_Paulo)
 
 - Ack [7663977534](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663977534): tipagem `created_date`; vazio/taxa exigem count settled; Pedido fora do piloto HTTP ≠ fonte oficial. Sem HML. SSH → HD.

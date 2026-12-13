@@ -126,6 +126,27 @@ test('1 faturado na amostra + auto no 101º: taxa/percentual não oficiais', () 
   assert.equal(kpis.percentual, null);
 });
 
+test('página cheia com sentinela >7d: semana selada (count all-time não bloqueia)', () => {
+  // 100 mais novos: 40 na janela + 60 mais antigos → janela 7d completa na amostra.
+  const sample = [
+    ...Array.from({ length: 40 }, (_, i) => pedido(i, i === 0 ? 'Faturado' : 'Rascunho', 1)),
+    ...Array.from({ length: 60 }, (_, i) => pedido(100 + i, 'Rascunho', 10)),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 500,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.amostraLimitada, false);
+  assert.equal(kpis.fechados, 1);
+  assert.equal(kpis.recentes, 40);
+  assert.ok(Math.abs(kpis.percentual - 2.5) < 0.01);
+});
+
+
 test('count não autoritativo (Pedido fora do piloto HTTP): indisponível no vazio', () => {
   const kpis = deriveFechamentoPedidos7dKpis({
     pedidos: [],
@@ -180,6 +201,9 @@ test('DashboardFechamentoPedidos consome derive + count oficial', () => {
   assert.match(src, /fechamento-count/);
   assert.match(src, /pedidoCountAuthoritative/);
   assert.match(src, /resolveHttpPilotEntities/);
+  assert.match(src, /pedidosCountFilter/);
+  assert.match(src, /scopeCriteria/);
+  assert.doesNotMatch(src, /getFiltroContexto\('empresa_id',\s*true\)/);
   assert.match(src, /amostraLimitada/);
   assert.match(src, /Cobertura parcial/);
   assert.match(src, /coverageConfirmed/);

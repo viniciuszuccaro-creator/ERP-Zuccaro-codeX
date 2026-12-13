@@ -57,12 +57,17 @@ function readFechamentoActorAndSession(userId = null) {
 export default function DashboardFechamentoPedidos({ windowMode = false, empresaId = null }) {
   // V21.6: Multi-empresa + IA Analytics
   const [estatisticasIA, setEstatisticasIA] = React.useState(null);
-  const { empresaAtual, grupoAtual, filterInContext, getFiltroContexto } = useContextoVisual();
+  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaCtx = empresaId || empresaAtual?.id || null;
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
+  // Mesmo universo da listagem (prop empresaId / empresaAtual) — não misturar grupo inteiro.
+  const pedidosCountFilter = {
+    ...(groupId ? { group_id: groupId } : {}),
+    ...scopeCriteria,
+  };
   const scopeExpected = { actorId, sessionKey };
   const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
   // HTTP: Pedido fora do piloto → countEntities cai no store local (≠ fonte oficial).
@@ -137,7 +142,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     queryFn: async ({ signal }) => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Pedido',
-        filter: getFiltroContexto('empresa_id', true),
+        filter: pedidosCountFilter,
       });
       if (signal?.aborted) {
         const err = new Error('FECHAMENTO_PEDIDOS_COUNT_ABORTED');

@@ -118,21 +118,23 @@ export function deriveFechamentoPedidos7dKpis({
   const recentesNaAmostra = recentesRows.length;
   const fechadosNaAmostra = fechadosRows.length;
 
-  // Truncamento ocorre na listagem (antes do filtro 7d): teto da página manda.
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // Sem count oficial: amostra se há linhas; vazio sem fonte → indisponível (não 0%).
-  const amostraLimitada = countIncoherent
-    || (countOk && sampleSize < totalCount)
-    || hitListLimit
-    || (!countSettled && sampleSize > 0);
+  // Página newest-first: se há linha fora da janela 7d, a semana está selada (resto all-time ≠ truncamento 7d).
+  const windowSealedByAge = sampleSize > 0 && recentesNaAmostra < sampleSize;
+  const universeMatched = countSettled && !countIncoherent && sampleSize === totalCount;
 
-  // Zero/vazio/percentual oficiais exigem count settled coerente — falha ao recontar ≠ 0%.
+  // Cobertura 7d: universo listado OU janela selada por idade (não usar count all-time sozinho).
   const coverageConfirmed = (listReady || listRefreshing)
-    && countSettled
     && !countIncoherent
-    && !hitListLimit
-    && sampleSize === totalCount;
+    && (universeMatched || windowSealedByAge);
+
+  // Amostra só quando a página pode ter cortado a janela 7d (teto cheio só de recentes).
+  const amostraLimitada = !coverageConfirmed && (
+    countIncoherent
+    || (hitListLimit && !windowSealedByAge)
+    || (!countSettled && sampleSize > 0 && !windowSealedByAge)
+  );
 
   const publish = (n) => {
     if (coverageConfirmed) return n;
