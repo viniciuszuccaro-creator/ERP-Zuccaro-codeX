@@ -1,3 +1,8 @@
+## Nuvem — #718 Pedidos Fechados 7d amostra≠total + revisão Fiscal (12/12/2026, America/Sao_Paulo)
+
+- Fila [#601 7663895240](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663895240): `deriveFechamentoPedidos7dKpis` + `countEntities`; 101/1 faturado não afirma 0%; vazio confirmado e falha cobertos.
+- Revisão Fiscal [#601 7663913303](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663913303): Total/Rejeitadas amostra; erro→[]. Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

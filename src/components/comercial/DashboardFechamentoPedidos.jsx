@@ -22,9 +22,11 @@ import { obterEstatisticasAutomacao } from '@/components/lib/useFluxoPedido';
 import useContextoVisual from '@/components/lib/useContextoVisual';
 import { readErpHttpSession } from '@/api/erpHttpSession';
 import { central360SessionKey } from '@/api/httpApiClient';
-import { isHttpBackendMode } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import {
+  FECHAMENTO_PEDIDOS_LIST_LIMIT,
   buildFechamentoQueryKey,
+  deriveFechamentoPedidos7dKpis,
   isFechamentoScopeCurrent,
   resolveFechamentoDashboardKpiState,
 } from '@/components/comercial/fechamentoCacheScope';
@@ -54,7 +56,7 @@ function readFechamentoActorAndSession(userId = null) {
 export default function DashboardFechamentoPedidos({ windowMode = false, empresaId = null }) {
   // V21.6: Multi-empresa + IA Analytics
   const [estatisticasIA, setEstatisticasIA] = React.useState(null);
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, filterInContext, getFiltroContexto } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaCtx = empresaId || empresaAtual?.id || null;
   const { actorId, sessionKey } = readFechamentoActorAndSession();
@@ -90,7 +92,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   }, [empresaCtx, contextoValido, groupId, actorId, sessionKey]);
 
   const fetchScoped = async (entity, signal, staleCode) => {
-    const rows = await filterInContext(entity, scopeCriteria, '-created_date', 100);
+    const rows = await filterInContext(entity, scopeCriteria, '-created_date', FECHAMENTO_PEDIDOS_LIST_LIMIT);
     if (signal?.aborted) {
       const err = new Error(`${staleCode}_ABORTED`);
       err.name = 'AbortError';
@@ -108,10 +110,53 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   };
   
   // Namespaces raiz preservam invalidateQueries(['pedidos'|'movimentacoes'|…]) dos mutadores.
-  const { data: pedidos, isLoading: isLoadingPedidos, isError: isErrorPedidosFech, isFetching: isFetchingPedidos } = useQuery({
+  const {
+    data: pedidos,
+    isLoading: isLoadingPedidos,
+    isError: isErrorPedidosFech,
+    isFetching: isFetchingPedidos,
+    isSuccess: isSuccessPedidos,
+  } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', { ...scopeKeyArgs, extra: 'fechamento' }),
     queryFn: ({ signal }) => fetchScoped('Pedido', signal, 'FECHAMENTO_PEDIDOS'),
     enabled: contextoValido,
+  });
+
+  // Contagem canônica — amostra (limit) ≠ universo; falha não inventa zero no cartão 7d.
+  const {
+    data: pedidosCount,
+    isError: isErrorPedidosCount,
+    isSuccess: isSuccessPedidosCount,
+    isFetching: isFetchingPedidosCount,
+  } = useQuery({
+    queryKey: buildFechamentoQueryKey('pedidos', { ...scopeKeyArgs, extra: 'fechamento-count' }),
+    queryFn: async ({ signal }) => {
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'Pedido',
+        filter: getFiltroContexto('empresa_id', true),
+      });
+      if (signal?.aborted) {
+        const err = new Error('FECHAMENTO_PEDIDOS_COUNT_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      const live = {
+        ...readFechamentoActorAndSession(),
+        groupId,
+        empresaId: empresaCtx,
+      };
+      if (!isFechamentoScopeCurrent({ ...scopeExpected, groupId, empresaId: empresaCtx }, live)) {
+        throw new Error('FECHAMENTO_PEDIDOS_COUNT_STALE_SCOPE');
+      }
+      const n = response.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      return n;
+    },
+    enabled: contextoValido,
+    staleTime: 30000,
+    retry: 1,
   });
 
   const { data: movimentacoes, isLoading: isLoadingMov, isError: isErrorMovFech, isFetching: isFetchingMov } = useQuery({
@@ -158,30 +203,66 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   const listaContas = kpiState === 'ready' && Array.isArray(contas) ? contas : [];
   const listaEntregas = kpiState === 'ready' && Array.isArray(entregas) ? entregas : [];
 
-  // Análise de pedidos fechados nos últimos 7 dias
+  // Análise de pedidos fechados nos últimos 7 dias (amostra ≠ universo).
   const dataLimite = new Date();
   dataLimite.setDate(dataLimite.getDate() - 7);
 
-  const pedidosRecentes = contagemIndisponivel ? [] : listaPedidos.filter(p => {
-    const dataPedido = new Date(p.created_date);
-    return dataPedido >= dataLimite;
+  const pedidosListStatus = isSuccessPedidos
+    ? (isFetchingPedidos ? 'refreshing' : 'ok')
+    : isFetchingPedidos
+      ? 'loading'
+      : isErrorPedidosFech
+        ? 'error'
+        : contagemIndisponivel
+          ? (kpiState === 'error' ? 'error' : 'loading')
+          : 'unknown';
+  const pedidosCountStatus = isSuccessPedidosCount
+    ? (isFetchingPedidosCount ? 'refreshing' : 'ok')
+    : isFetchingPedidosCount
+      ? 'loading'
+      : isErrorPedidosCount
+        ? 'error'
+        : 'unknown';
+
+  const pedidos7d = deriveFechamentoPedidos7dKpis({
+    pedidos: contagemIndisponivel ? [] : listaPedidos,
+    totalCount: typeof pedidosCount === 'number' ? pedidosCount : null,
+    listStatus: contagemIndisponivel && kpiState === 'error'
+      ? 'error'
+      : contagemIndisponivel
+        ? 'loading'
+        : pedidosListStatus,
+    countStatus: pedidosCountStatus,
+    listLimit: FECHAMENTO_PEDIDOS_LIST_LIMIT,
+    now: new Date(),
+    days: 7,
   });
 
-  const pedidosFechados = pedidosRecentes.filter(p => 
-    p.status === 'Pronto para Faturar' || 
-    p.status === 'Faturado' || 
-    p.status === 'Em Expedição'
+  const pedidosRecentes = contagemIndisponivel || pedidos7d.unavailable
+    ? []
+    : listaPedidos.filter((p) => {
+      const dataPedido = new Date(p.created_date);
+      return dataPedido >= dataLimite;
+    });
+
+  const pedidosFechados = pedidosRecentes.filter((p) =>
+    p.status === 'Pronto para Faturar'
+    || p.status === 'Faturado'
+    || p.status === 'Em Expedição'
   );
 
-  const pedidosComAutomacao = pedidosFechados.filter(p => 
+  const pedidosComAutomacao = pedidosFechados.filter((p) =>
     p.observacoes_internas?.includes('[AUTOMAÇÃO')
   );
 
-  const taxaAutomacao = contagemIndisponivel
+  // Taxa: não afirmar 0% com cobertura parcial e zero fechados na amostra.
+  const taxaAutomacao = contagemIndisponivel || pedidos7d.unavailable
     ? null
-    : (pedidosFechados.length > 0
-      ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
-      : 0);
+    : pedidos7d.amostraLimitada && pedidosFechados.length === 0
+      ? null
+      : (pedidosFechados.length > 0
+        ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
+        : (pedidos7d.coverageConfirmed ? 0 : null));
 
   // Movimentações automáticas
   const movimentacoesAutomaticas = contagemIndisponivel ? [] : listaMov.filter(m => 
@@ -203,26 +284,33 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   const kpiLabel = (value) => {
     if (kpiState === 'unavailable') return '—';
     if (kpiState === 'error') return 'Erro';
-    if (kpiState === 'loading') return '…';
+    if (kpiState === 'loading' || pedidos7d.unavailable) return '…';
+    if (value == null) return '—';
     return value;
   };
 
   const metricas = [
     {
       label: 'Pedidos Fechados (7d)',
-      valor: contagemIndisponivel ? null : pedidosFechados.length,
-      total: contagemIndisponivel ? null : pedidosRecentes.length,
+      valor: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.fechados,
+      total: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.recentes,
       icon: ShoppingCart,
       cor: 'blue',
-      percentual: contagemIndisponivel ? null : (pedidosRecentes.length > 0 ? (pedidosFechados.length / pedidosRecentes.length) * 100 : 0)
+      percentual: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.percentual,
+      amostraLimitada: Boolean(pedidos7d.amostraLimitada),
     },
     {
       label: 'Taxa Automação',
-      valor: contagemIndisponivel ? null : pedidosComAutomacao.length,
-      total: contagemIndisponivel ? null : pedidosFechados.length,
+      valor: contagemIndisponivel || pedidos7d.unavailable
+        ? null
+        : (pedidos7d.amostraLimitada && pedidosComAutomacao.length === 0 ? null : pedidosComAutomacao.length),
+      total: contagemIndisponivel || pedidos7d.unavailable
+        ? null
+        : (pedidos7d.amostraLimitada && pedidosFechados.length === 0 ? null : pedidosFechados.length),
       icon: Zap,
       cor: 'purple',
-      percentual: taxaAutomacao
+      percentual: taxaAutomacao,
+      amostraLimitada: Boolean(pedidos7d.amostraLimitada),
     },
     {
       label: 'Itens Baixados',
@@ -349,7 +437,15 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                   )}
                 </div>
                 <p className="text-2xl font-bold">{kpiLabel(metrica.valor)}</p>
-                <p className="text-xs text-slate-600">{metrica.label}</p>
+                <p className="text-xs text-slate-600">
+                  {metrica.label}
+                  {metrica.amostraLimitada ? (
+                    <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+                  ) : null}
+                </p>
+                {metrica.amostraLimitada && metrica.percentual == null && (
+                  <p className="text-xs text-amber-700 mt-1">Cobertura parcial · 0% não confirmado</p>
+                )}
                 {metrica.total != null && metrica.percentual != null && (
                   <div className="mt-2">
                     <Progress value={metrica.percentual} className="h-1" />

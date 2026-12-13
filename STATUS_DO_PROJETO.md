@@ -1,3 +1,8 @@
+## Nuvem — #718 Pedidos Fechados 7d amostra≠total + revisão Fiscal (12/12/2026, America/Sao_Paulo)
+
+- Fila [#601 7663895240](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663895240): `deriveFechamentoPedidos7dKpis` + `countEntities`; 101/1 faturado não afirma 0%; vazio confirmado e falha cobertos.
+- Revisão Fiscal [#601 7663913303](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663913303): Total/Rejeitadas amostra; erro→[]. Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

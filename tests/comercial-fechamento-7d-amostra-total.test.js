@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  FECHAMENTO_PEDIDOS_LIST_LIMIT,
+  deriveFechamentoPedidos7dKpis,
+  filterPedidosRecentesJanela,
+  isPedidoFechadoStatus,
+} from '../src/components/comercial/fechamentoCacheScope.js';
+
+const NOW = new Date('2026-12-12T15:00:00.000Z');
+
+function pedido(i, status, daysAgo = 0) {
+  const created = new Date(NOW);
+  created.setDate(created.getDate() - daysAgo);
+  // Ordem: índice maior = mais antigo (created_date menor) quando daysAgo = i.
+  created.setMinutes(created.getMinutes() - i);
+  return {
+    id: `p-${i}`,
+    status,
+    created_date: created.toISOString(),
+  };
+}
+
+test('isPedidoFechadoStatus reconhece fechados canônicos', () => {
+  assert.equal(isPedidoFechadoStatus('Faturado'), true);
+  assert.equal(isPedidoFechadoStatus('Pronto para Faturar'), true);
+  assert.equal(isPedidoFechadoStatus('Em Expedição'), true);
+  assert.equal(isPedidoFechadoStatus('Rascunho'), false);
+});
+
+test('filterPedidosRecentesJanela: só últimos 7 dias', () => {
+  const rows = [
+    pedido(1, 'Rascunho', 1),
+    pedido(2, 'Faturado', 8),
+  ];
+  const recent = filterPedidosRecentesJanela(rows, { now: NOW, days: 7 });
+  assert.equal(recent.length, 1);
+  assert.equal(recent[0].id, 'p-1');
+});
+
+test('101 no período, só o 101º faturado: não afirma 0% (amostra)', () => {
+  // Página = 100 mais novos (i=0..99); o 101º (i=100) é o mais antigo e Faturado.
+  const sample = Array.from({ length: 100 }, (_, i) => pedido(i, 'Rascunho', 0));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 101,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    listLimit: FECHAMENTO_PEDIDOS_LIST_LIMIT,
+    now: NOW,
+    days: 7,
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.fechados, null);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechadosNaAmostra, 0);
+  assert.equal(kpis.recentesNaAmostra, 100);
+});
+
+test('página no teto sem count settled: cobertura parcial', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => pedido(i, 'Rascunho', 0));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: null,
+    listStatus: 'ok',
+    countStatus: 'unknown',
+    now: NOW,
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.fechados, null);
+  assert.equal(kpis.percentual, null);
+});
+
+test('vazio confirmado: 0/0 e 0% oficiais', () => {
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: 0,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.amostraLimitada, false);
+  assert.equal(kpis.fechados, 0);
+  assert.equal(kpis.recentes, 0);
+  assert.equal(kpis.percentual, 0);
+});
+
+test('amostra sob o teto com fechados: percentual oficial', () => {
+  const sample = [
+    pedido(1, 'Faturado', 1),
+    pedido(2, 'Rascunho', 1),
+    pedido(3, 'Rascunho', 1),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 3,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.fechados, 1);
+  assert.equal(kpis.recentes, 3);
+  assert.ok(Math.abs(kpis.percentual - (100 / 3)) < 0.01);
+});
+
+test('falha de lista: indisponível (≠ zero)', () => {
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: 12,
+    listStatus: 'error',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.unavailable, true);
+  assert.equal(kpis.fechados, null);
+  assert.equal(kpis.percentual, null);
+});
+
+test('DashboardFechamentoPedidos consome derive + countEntities', () => {
+  const src = readFileSync('src/components/comercial/DashboardFechamentoPedidos.jsx', 'utf8');
+  assert.match(src, /deriveFechamentoPedidos7dKpis/);
+  assert.match(src, /FECHAMENTO_PEDIDOS_LIST_LIMIT/);
+  assert.match(src, /countEntities/);
+  assert.match(src, /fechamento-count/);
+  assert.match(src, /amostraLimitada/);
+  assert.match(src, /Cobertura parcial/);
+  assert.doesNotMatch(src, /filterInContext\(entity, scopeCriteria, '-created_date', 100\)/);
+});
