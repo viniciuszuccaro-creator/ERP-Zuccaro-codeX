@@ -66,9 +66,30 @@ const STAGE54 = `  // Filtrar status_aprovacao no servidor antes do limite 500 (
   });
 `;
 
+const DECISION_IMPORT = 'import { pedidoDecisionSortMs } from "@/api/localEntityReadApi";\n';
+const HISTORICO_CURRENT = `  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
+    .slice(0, 20);
+`;
+const HISTORICO_STAGE54 = `  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => {
+      const ta = Date.parse(a?.data_aprovacao || a?.updated_date || a?.created_date || 0) || 0;
+      const tb = Date.parse(b?.data_aprovacao || b?.updated_date || b?.created_date || 0) || 0;
+      return tb - ta;
+    })
+    .slice(0, 20);
+`;
+
 export function centralAprovacoesPersistSortRemainder(file, text) {
   if (file !== CENTRAL && !file.endsWith('/CentralAprovacoesManager.jsx')) return text;
   let source = text.replace(/\r\n/g, '\n');
+  assert.equal(source.split(DECISION_IMPORT).length - 1, 1, `${CENTRAL}: exact pedidoDecisionSortMs import`);
+  source = source.replace(DECISION_IMPORT, '');
+  assert.equal(source.split(HISTORICO_CURRENT).length - 1, 1, `${CENTRAL}: exact historico decision sort`);
+  source = source.replace(HISTORICO_CURRENT, HISTORICO_STAGE54);
   assert.equal(source.split(CURRENT).length - 1, 1, `${CENTRAL}: exact persistSort stage54 hunk`);
   source = source.replace(CURRENT, STAGE54);
   return text.includes('\r\n') ? source.replace(/\n/g, '\r\n') : source;

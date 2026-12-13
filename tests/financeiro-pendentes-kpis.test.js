@@ -208,6 +208,7 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(central, /status_aprovacao:\s*"aprovado"/);
   assert.match(central, /filterPedidoSemPersistirSort/);
   assert.match(central, /persistSort:\s*false/);
+  assert.match(central, /pedidoDecisionSortMs/);
   assert.doesNotMatch(central, /localStorage\.getItem\(sortKey\)/);
   assert.doesNotMatch(central, /filterPedidoSemSequestrarSort/);
   assert.match(central, /status_aprovacao:\s*"aprovado".*"-data_aprovacao"/s);
@@ -215,9 +216,12 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);
 });
 
-test('histórico: leitura local real 500/501 — decisão recente e data_aprovacao ausente', async () => {
-  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
-  const { sortLocalEntityRecords } = await import('../src/api/localEntityReadApi.js');
+test('histórico: leitura local real 500/501 — decisão recente e fallback created_date', async () => {
+  const {
+    createLocalEntityReadApi,
+    sortLocalEntityRecords,
+    pedidoDecisionSortMs,
+  } = await import('../src/api/localEntityReadApi.js');
 
   const newest = {
     id: 'newest-decision',
@@ -231,55 +235,53 @@ test('histórico: leitura local real 500/501 — decisão recente e data_aprovac
     created_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
     data_aprovacao: `2026-06-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
   }));
-  // 500º sem data_aprovacao — comparador antigo empurrava newest para fora do teto 500.
-  const missingDate = {
-    id: 'missing-date',
+  // Sem data_aprovacao, created novembro — mesma regra da Central (fallback).
+  const missingNov = {
+    id: 'missing-nov',
     status_aprovacao: 'aprovado',
     created_date: '2026-11-01T00:00:00.000Z',
   };
-  const universe = [...withDates, missingDate, newest];
-  assert.equal(universe.length, 501);
+  const juneDated = {
+    id: 'june-dated',
+    status_aprovacao: 'aprovado',
+    created_date: '2026-01-15T00:00:00.000Z',
+    data_aprovacao: '2026-06-20T00:00:00.000Z',
+  };
 
-  const api = createLocalEntityReadApi('Pedido', {
-    loadDb: () => ({ Pedido: universe }),
+  const deps = (rows) => ({
+    loadDb: () => ({ Pedido: rows }),
     expandFilter: (_e, filter) => filter,
-    applyReadScope: (_db, _e, rows) => rows,
+    applyReadScope: (_db, _e, list) => list,
     getStore: (db, entityName) => db[entityName] || [],
     matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
     sortRecords: sortLocalEntityRecords,
     listeners: new Map(),
   });
 
-  const page = await api.filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
-  assert.equal(page.length, 500);
-  assert.equal(page[0].id, 'newest-decision');
-  assert.equal(page.some((r) => r.id === 'newest-decision'), true);
-  assert.equal(page.some((r) => r.id === 'missing-date'), false);
+  // 500: newest + missingNov + 498 datados → missingNov fica (fallback nov > jun).
+  const page500 = await createLocalEntityReadApi('Pedido', deps([
+    ...withDates.slice(0, 498),
+    missingNov,
+    newest,
+  ])).filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
+  assert.equal(page500[0].id, 'newest-decision');
+  assert.equal(page500[1].id, 'missing-nov');
 
-  // Antissimetria: missing vs dated deve inverter sinal.
-  const only = sortLocalEntityRecords(
-    [missingDate, newest],
-    '-data_aprovacao',
-  );
-  assert.equal(only[0].id, 'newest-decision');
-  assert.equal(only[1].id, 'missing-date');
+  // 501: acrescenta junho datado — missingNov permanece (nov > jun); corte remove o mais antigo.
+  const page501 = await createLocalEntityReadApi('Pedido', deps([
+    ...withDates.slice(0, 498),
+    missingNov,
+    juneDated,
+    newest,
+  ])).filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
+  assert.equal(page501.length, 500);
+  assert.equal(page501[0].id, 'newest-decision');
+  assert.equal(page501.some((r) => r.id === 'missing-nov'), true);
+  assert.equal(page501.some((r) => r.id === 'june-dated'), true);
 
-  // Com todas as datas: newest permanece 1º.
-  const apiAll = createLocalEntityReadApi('Pedido', {
-    loadDb: () => ({
-      Pedido: [
-        ...withDates,
-        { ...missingDate, data_aprovacao: '2026-06-15T00:00:00.000Z' },
-        newest,
-      ],
-    }),
-    expandFilter: (_e, filter) => filter,
-    applyReadScope: (_db, _e, rows) => rows,
-    getStore: (db, entityName) => db[entityName] || [],
-    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
-    sortRecords: sortLocalEntityRecords,
-    listeners: new Map(),
-  });
-  const pageAll = await apiAll.filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
-  assert.equal(pageAll[0].id, 'newest-decision');
+  // Histórico Central e sort local compartilham pedidoDecisionSortMs.
+  assert.ok(pedidoDecisionSortMs(missingNov) > pedidoDecisionSortMs(juneDated));
+  const historico = [missingNov, juneDated, newest]
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a));
+  assert.deepEqual(historico.map((r) => r.id), ['newest-decision', 'missing-nov', 'june-dated']);
 });

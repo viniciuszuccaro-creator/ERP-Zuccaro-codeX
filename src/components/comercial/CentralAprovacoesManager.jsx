@@ -1,5 +1,6 @@
 /// <reference path="../lib/browserRuntimeContracts.d.ts" />
 import React, { useState } from "react";
+import { pedidoDecisionSortMs } from "@/api/localEntityReadApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -151,12 +152,9 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
   });
 
   // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
   const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
-    .sort((a, b) => {
-      const ta = Date.parse(a?.data_aprovacao || a?.updated_date || a?.created_date || 0) || 0;
-      const tb = Date.parse(b?.data_aprovacao || b?.updated_date || b?.created_date || 0) || 0;
-      return tb - ta;
-    })
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
     .slice(0, 20);
 
   // V21.6: APROVAÇÃO COM FECHAMENTO AUTOMÁTICO OPCIONAL

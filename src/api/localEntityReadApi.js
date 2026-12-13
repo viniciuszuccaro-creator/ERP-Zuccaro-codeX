@@ -35,9 +35,32 @@ const normalizeLocalReadLimit = (value) => {
   return Math.min(limit, 500);
 };
 
+/** Fallbacks alinhados ao histórico da Central (data_aprovacao → updated → created). */
+const SORT_FIELD_FALLBACKS = Object.freeze({
+  data_aprovacao: Object.freeze(['data_aprovacao', 'updated_date', 'created_date']),
+});
+
+/**
+ * Timestamp de decisão de aprovação (mesma regra do histórico da Central).
+ * @param {LocalRecord} [row]
+ * @param {(record: LocalRecord, field: string) => unknown} [getValue]
+ */
+export function pedidoDecisionSortMs(
+  row = {},
+  getValue = (record, field) => (record == null ? undefined : record[field]),
+) {
+  for (const key of SORT_FIELD_FALLBACKS.data_aprovacao) {
+    const raw = getValue(row, key);
+    if (raw == null || raw === '') continue;
+    const ms = Date.parse(raw);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return 0;
+}
+
 /**
  * Ordenação local estável: datas ausentes/inválidas = mais antigas.
- * Corrige comparador não antissimétrico (undefined vs Date em desc).
+ * Em `data_aprovacao`, usa a mesma cadeia da Central (updated/created).
  * @param {LocalRecord[]} records
  * @param {string} [order]
  * @param {string} [direction]
@@ -55,6 +78,16 @@ export function sortLocalEntityRecords(
   if (typeof order === 'string' && order.startsWith('-')) {
     field = order.slice(1);
     dir = 'desc';
+  }
+
+  if (field === 'data_aprovacao') {
+    return [...records].sort((a, b) => {
+      const at = pedidoDecisionSortMs(a, getValue);
+      const bt = pedidoDecisionSortMs(b, getValue);
+      if (at === bt) return 0;
+      const result = at > bt ? 1 : -1;
+      return dir === 'desc' ? -result : result;
+    });
   }
 
   return [...records].sort((a, b) => {

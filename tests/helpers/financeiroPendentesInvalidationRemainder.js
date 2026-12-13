@@ -217,6 +217,10 @@ export const financeiroPendentesInvalidationHunks = {
   ],
   'src/components/comercial/CentralAprovacoesManager.jsx': [
     [
+      'import { pedidoDecisionSortMs } from "@/api/localEntityReadApi";\n',
+      '',
+    ],
+    [
       `  // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
   // Aprovados/negados: ordenar por data_aprovacao no servidor — pedido antigo com decisão recente não some no teto 500.
   // Sem persistir sort: consultas paralelas + finally de restore sequestravam sort_Pedido (usePersistedSort).
@@ -240,12 +244,9 @@ export const financeiroPendentesInvalidationHunks = {
   });
 
   // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
   const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
-    .sort((a, b) => {
-      const ta = Date.parse(a?.data_aprovacao || a?.updated_date || a?.created_date || 0) || 0;
-      const tb = Date.parse(b?.data_aprovacao || b?.updated_date || b?.created_date || 0) || 0;
-      return tb - ta;
-    })
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
     .slice(0, 20);
 `,
       `  const { data: pedidos = [] } = useQuery({
