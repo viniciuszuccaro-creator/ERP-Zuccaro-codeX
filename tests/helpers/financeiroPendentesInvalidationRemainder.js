@@ -99,20 +99,40 @@ export const financeiroPendentesInvalidationHunks = {
     [
       `  // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
   // Aprovados/negados: ordenar por data_aprovacao no servidor — pedido antigo com decisão recente não some no teto 500.
+  // filterInContext persiste sort_Pedido; restaurar para não sequestrar PedidosTab (usePersistedSort).
   const pedidoScopeFilter = empresaContextoId ? { empresa_id: empresaContextoId } : {};
+  const filterPedidoSemSequestrarSort = async (criterios, order, limit) => {
+    const sortKey = 'sort_Pedido';
+    let previous = null;
+    try {
+      previous = localStorage.getItem(sortKey);
+    } catch {
+      previous = null;
+    }
+    try {
+      return await filterInContext('Pedido', criterios, order, limit);
+    } finally {
+      try {
+        if (previous == null) localStorage.removeItem(sortKey);
+        else localStorage.setItem(sortKey, previous);
+      } catch {
+        // Persistência local é opcional.
+      }
+    }
+  };
   const { data: pedidosPendentes = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", 500),
+    queryFn: () => filterPedidoSemSequestrarSort({ ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", 500),
     enabled: consultaHabilitada,
   });
   const { data: pedidosAprovados = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", 500),
+    queryFn: () => filterPedidoSemSequestrarSort({ ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
   const { data: pedidosNegados = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", { ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
+    queryFn: () => filterPedidoSemSequestrarSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
 

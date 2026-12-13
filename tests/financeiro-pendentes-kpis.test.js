@@ -130,6 +130,8 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
   assert.match(central, /status_aprovacao:\s*"pendente"/);
   assert.match(central, /status_aprovacao:\s*"aprovado"/);
+  assert.match(central, /filterPedidoSemSequestrarSort/);
+  assert.match(central, /sort_Pedido/);
   assert.match(central, /status_aprovacao:\s*"aprovado".*"-data_aprovacao"/s);
   assert.match(central, /status_aprovacao:\s*"negado".*"-data_aprovacao"/s);
   assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);

@@ -11,7 +11,7 @@ const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
 const frozen = {
   [hook]: 'a40d1d7d68a80855cd3956254541fe58e931bc18ce9c61c12088b9ccd207c500',
-  'src/components/comercial/CentralAprovacoesManager.jsx': '93e660a2bc1ebfb4960233c07e5e3558f1b64d365fc3ee54cfb9718a2ac36581',
+  'src/components/comercial/CentralAprovacoesManager.jsx': '600b80cf5bb6c943e80736aefd02b3060503c192cc0e9e083af00f67ad6eced6',
   'src/components/comercial/PedidoFormCompleto.jsx': '11532f44ee23f67c934913579008ed6121b8d83559b29e122abb7a1098c4d8b3',
 };
 for (const [file, hash] of Object.entries(frozen)) test(`${file}: only one type-only reference added to stage54 source`, () => {
