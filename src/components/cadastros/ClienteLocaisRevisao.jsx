@@ -22,10 +22,9 @@ export default function ClienteLocaisRevisao({
   const canEdit = !permissionsLoading && allowReviewEdit && (finalidade === 'FISCAL' || finalidade === 'ENTREGA')
     && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
   const reviewLabel = finalidade === 'FISCAL' ? 'fiscal' : 'entrega';
-  // Revisao in-place exige opt-in; o rascunho de entrega permanece disponivel sem ativacao.
+  // Rascunho preserva UUID do inativo → save exige editar (não só criar).
   const canDraft = !permissionsLoading && !canEdit && finalidade === 'ENTREGA'
-    && (hasPermission('Cadastros', 'cliente_local', 'editar') === true
-      || hasPermission('Cadastros', 'cliente_local', 'criar') === true);
+    && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
   const session = readErpHttpSession();
   const purposeValid = finalidade === 'FISCAL' || finalidade === 'ENTREGA';
   const valid = purposeValid && allowed && session?.token && session.groupId === groupId
@@ -213,7 +212,7 @@ export default function ClienteLocaisRevisao({
               >
                 {canDraft
                   ? 'Abrir rascunho de entrega no formulário (não grava)'
-                  : 'Sem permissão para rascunho (cliente_local criar/editar)'}
+                  : 'Sem permissão para rascunho (cliente_local.editar)'}
               </button>
             )}
           </li>)}

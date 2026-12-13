@@ -81,6 +81,10 @@ test('Revisão: FISCAL/ENTREGA in-place e rascunho preservado; sem Ativar/Exclui
   // Casa #6882444389/#6882628864: openDraft congela binding + loaded/epoch/canDraft.
   assert.match(revisao, /Congela identidade da revisão visível/);
   assert.match(revisao, /!permissionsLoading && !canEdit && finalidade === 'ENTREGA'/);
+  // Rascunho preserva UUID → exige editar (criar sozinho não oferece Abrir rascunho).
+  assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'editar'\) === true/);
+  assert.match(revisao, /cliente_local\.editar/);
+  assert.doesNotMatch(revisao, /criar\/editar|criar'\) === true/);
   assert.match(revisao, /canEdit, canDraft \}/);
   assert.match(revisao, /loaded\.current !== state \|\| epoch\.current !== state\.generation/);
   assert.match(revisao, /clienteId: snap\.clienteId/);

@@ -1,3 +1,8 @@
+## Nuvem — #722 Abrir rascunho exige editar (13/12/2026, America/Sao_Paulo)
+
+- `canDraft` só com `cliente_local.editar` (criar sozinho não habilita; evita 403 no save com UUID inativo).
+- Ack [#601 7665866325](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665866325). Sem HML.
+
 ## Nuvem — #722 reconcile tipo do persist (13/12/2026, America/Sao_Paulo)
 
 - Carimbo parcial: `tipo_endereco` do listLocais vence o create provisório; retry do `reconciledCase` direto → 1 update + 1 create, FISCAL+ENTREGA.
