@@ -15,6 +15,7 @@ import {
   assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
   filterClienteLocaisBaselineAfterPartialRead,
+  preserveClienteLocaisBaselineAfterPartialReadFailure,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   assertClienteLocalUiExtrasWritable,
@@ -191,19 +192,48 @@ test('reenvio após PARTIAL: listLocais ok e 503 preservam inativar A + update B
   assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
   assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'create').length, 0);
 
-  // listLocais 503: Completo preserva baseline array — C nunca entrou; só A.
-  const retryBaselinePreserved = buildClienteLocaisSyncOperations(draftAfterPartial, [uuidA]);
+  // listLocais 503: baseline preservada + UUID confirmado de B; C nunca entrou.
+  const baselineAfter503 = preserveClienteLocaisBaselineAfterPartialReadFailure({
+    previousBaseline: [{ id: uuidA }],
+    summary: summaryPartial,
+  });
+  assert.deepEqual(
+    (baselineAfter503 || []).map((row) => normalizeClienteLocalCanonicalId(row?.id)).sort(),
+    [uuidA, uuidB].sort(),
+  );
+  const retryBaselinePreserved = buildClienteLocaisSyncOperations(
+    draftAfterPartial,
+    (baselineAfter503 || []).map((row) => String(row.id)),
+  );
   assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
   assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'inactivate' && op.id === uuidC).length, 0);
   assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
+
+  // Excluir B do rascunho antes do reenvio: inativa A e B (leitura ok e 503).
+  const draftWithoutB = [];
+  const deleteBAfterOk = buildClienteLocaisSyncOperations(
+    draftWithoutB,
+    (baselineAfterRead || []).map((row) => String(row.id)),
+  );
+  assert.equal(deleteBAfterOk.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(deleteBAfterOk.operations.filter((op) => op.op === 'inactivate' && op.id === uuidB).length, 1);
+  assert.equal(deleteBAfterOk.operations.filter((op) => op.op === 'inactivate' && op.id === uuidC).length, 0);
+  const deleteBAfter503 = buildClienteLocaisSyncOperations(
+    draftWithoutB,
+    (baselineAfter503 || []).map((row) => String(row.id)),
+  );
+  assert.equal(deleteBAfter503.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(deleteBAfter503.operations.filter((op) => op.op === 'inactivate' && op.id === uuidB).length, 1);
+  assert.equal(deleteBAfter503.operations.filter((op) => op.op === 'inactivate' && op.id === uuidC).length, 0);
 
   // Regressão: baseline null perderia a exclusão explícita de A.
   const lostDelete = buildClienteLocaisSyncOperations(draftAfterPartial, null);
   assert.equal(lostDelete.operations.filter((op) => op.op === 'inactivate').length, 0);
 
-  // Completo deve aplicar o filtro na releitura pós-PARTIAL.
+  // Completo: filtro na releitura ok + preserve na falha 503.
   const completo = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
   assert.match(completo, /filterClienteLocaisBaselineAfterPartialRead/);
+  assert.match(completo, /preserveClienteLocaisBaselineAfterPartialReadFailure/);
 });
 
 test('Abrir rascunho durante PARTIAL: trocar draft por C inativaria A — UI bloqueia no save', () => {
@@ -468,6 +498,7 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.match(block, /reconcileClienteLocaisDraftAfterPartial/);
   assert.match(block, /filterClienteLocaisBaselineAfterPartialRead/);
   assert.match(block, /locaisHttpBaselineRef\.current = filterClienteLocaisBaselineAfterPartialRead/);
+  assert.match(block, /preserveClienteLocaisBaselineAfterPartialReadFailure/);
   assert.equal(
     /locaisHttpBaselineRef\.current = mapped\b/.test(block),
     false,
@@ -476,12 +507,10 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   // Carimbo fora do catch da leitura — IDs confirmados sobrevivem a listLocais 503.
   assert.match(block, /locaisDraftOwnedRef\.current = true/);
   const reconcileAt = block.indexOf('reconcileClienteLocaisDraftAfterPartial');
-  const catchPreserveAt = block.indexOf('baselineBeforeRead');
+  const catchPreserveAt = block.indexOf('preserveClienteLocaisBaselineAfterPartialReadFailure');
   assert.ok(reconcileAt > 0 && catchPreserveAt > 0 && reconcileAt > catchPreserveAt,
-    'reconcile após try/catch da leitura; baseline array preservada no 503');
+    'reconcile após try/catch da leitura; baseline 503 une UUIDs confirmados');
   assert.match(block, /catalogReadOk/);
-  assert.match(block, /!Array\.isArray\(baselineBeforeRead\)/);
-  assert.match(block, /locaisHttpBaselineRef\.current = null/);
   // Bugbot: carimbar no rascunho vivo (prev.locais_entrega), não só no snapshot do save.
   assert.match(block, /prev\.locais_entrega/);
   assert.match(block, /const live = Array\.isArray\(prev\.locais_entrega\)/);

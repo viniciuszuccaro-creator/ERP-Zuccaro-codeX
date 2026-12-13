@@ -10,6 +10,7 @@ import {
   assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
   filterClienteLocaisBaselineAfterPartialRead,
+  preserveClienteLocaisBaselineAfterPartialReadFailure,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   normalizeClienteLocalCanonicalId,
@@ -855,13 +856,14 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 scopeRevoked = true;
                 lastLocaisSyncSummaryRef.current = null;
               } else {
-                // listLocais 503: preservar baseline array (exclusão explícita de A no reenvio).
-                // Só zera se já era desconhecida — senão retry perde soft-delete.
+                // listLocais 503: preservar baseline + UUIDs confirmados no PARTIAL
+                // (excluir B carimbado antes do reenvio deve inativar B).
                 mapped = null;
                 catalogReadOk = false;
-                if (!Array.isArray(baselineBeforeRead)) {
-                  locaisHttpBaselineRef.current = null;
-                }
+                locaisHttpBaselineRef.current = preserveClienteLocaisBaselineAfterPartialReadFailure({
+                  previousBaseline: baselineBeforeRead,
+                  summary: partialErr.summary,
+                });
               }
             }
             if (!scopeRevoked) {

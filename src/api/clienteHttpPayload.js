@@ -869,6 +869,48 @@ export function filterClienteLocaisBaselineAfterPartialRead({
 }
 
 /**
+ * listLocais 503 pós-PARTIAL: preserva baseline anterior e une UUIDs confirmados
+ * (create/update no summary). Sem isso, excluir B do rascunho antes do reenvio
+ * não gera inactivate — B permanece ativo.
+ * @param {{
+ *   previousBaseline?: unknown,
+ *   summary?: { ops?: Array<{ op?: string, localId?: string }> }|null,
+ * }} args
+ * @returns {unknown[]|null}
+ */
+export function preserveClienteLocaisBaselineAfterPartialReadFailure({
+  previousBaseline,
+  summary,
+}) {
+  /** @type {Map<string, Record<string, unknown>>} */
+  const byId = new Map();
+  if (Array.isArray(previousBaseline)) {
+    for (const row of previousBaseline) {
+      if (row && typeof row === 'object') {
+        const id = normalizeClienteLocalCanonicalId(
+          /** @type {{ id?: unknown }} */ (row).id,
+        );
+        if (id) byId.set(id, { .../** @type {Record<string, unknown>} */ (row), id });
+      } else {
+        const id = normalizeClienteLocalCanonicalId(row);
+        if (id) byId.set(id, { id });
+      }
+    }
+  }
+  const ops = Array.isArray(summary?.ops) ? summary.ops : [];
+  for (const op of ops) {
+    if (op?.op !== 'create' && op?.op !== 'update') continue;
+    const id = normalizeClienteLocalCanonicalId(op.localId);
+    if (!id || byId.has(id)) continue;
+    byId.set(id, { id });
+  }
+  if (byId.size === 0) {
+    return Array.isArray(previousBaseline) ? previousBaseline : null;
+  }
+  return [...byId.values()];
+}
+
+/**
  * Após PARTIAL: carimba `id`/`codigo` dos creates já persistidos no rascunho (ordem das ops),
  * preservando edições pendentes sem id. Evita retry que recria e soft-deleta o recém-gravado.
  * @param {unknown} draft

@@ -96,7 +96,7 @@ test('Revisão: FISCAL/ENTREGA in-place e rascunho preservado; sem Ativar/Exclui
   assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'criar'\) === true/);
   assert.match(revisao, /cliente_local\.editar\+criar/);
   assert.doesNotMatch(revisao, /!canEdit && finalidade === 'ENTREGA'/);
-  assert.match(revisao, /canEdit, canDraft \}/);
+  assert.match(revisao, /canEdit, canDraft, formPersistBusy/);
   assert.match(revisao, /loaded\.current !== state \|\| epoch\.current !== state\.generation/);
   assert.match(revisao, /clienteId: snap\.clienteId/);
   assert.match(revisao, /session: snap\.session/);
