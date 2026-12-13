@@ -1,3 +1,7 @@
+## Nuvem — #718 CI verde (12/12/2026, America/Sao_Paulo)
+
+- [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `f687c730a`: CI **13/13** verde (Pedidos Fechados 7d amostra≠total). Sem HML. SSH → HD.
+
 ## Nuvem — #718 undated≠selagem + count refreshing (12/12/2026, America/Sao_Paulo)
 
 - Bugbot: data inválida não sela semana; `countOk`/refreshing preserva cobertura. Sem HML. SSH → HD.
