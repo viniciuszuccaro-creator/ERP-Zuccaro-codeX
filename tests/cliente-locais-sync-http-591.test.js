@@ -47,6 +47,11 @@ test('local nao inventa numero, bairro, pais ou finalidade e conserva rascunho',
     assert.throws(()=>mapUiEnderecoToClienteLocalCreate(draft),e=>e.status===422&&e.fields.includes(field));
     assert.deepEqual(draft,before);
   }
+  // BFF pais.min(2): 1 letra rejeitada antes do MASTER/sync.
+  assert.throws(
+    () => mapUiEnderecoToClienteLocalCreate({ ...baseEndereco, pais: 'B' }),
+    (e) => e.status === 422 && e.fields.includes('pais'),
+  );
   assert.throws(()=>mapTipoEnderecoToFinalidade('SEM_PROVA'),e=>e.status===422);
   assert.throws(()=>mapUiEnderecoToClienteLocalCreate({...baseEndereco,cep:'x01310100'}),e=>e.status===422);
 });
@@ -617,6 +622,77 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(stampedIncomplete[0].latitude, undefined);
   assert.equal(stampedIncomplete[0].longitude, undefined);
   assert.doesNotThrow(() => mapUiEnderecoToClienteLocalCreate(stampedIncomplete[0]));
+
+  // API VALIDATION_ERROR no 2º create após 1º gravado → PARTIAL com UUID (não perde progresso).
+  const draftValidationAfterWrite = [
+    { ...baseEndereco, apelido: 'Primeiro-Ok' },
+    { ...baseEndereco, apelido: 'Segundo-Remoto' },
+  ];
+  let createsAfterWrite = 0;
+  let partialValidation;
+  try {
+    await syncClienteLocaisViaHttp({
+      clienteId: 'cli-validation-after-write',
+      draft: draftValidationAfterWrite,
+      baselineIds: [],
+      api: {
+        createLocal: async (_cid, body) => {
+          createsAfterWrite += 1;
+          if (createsAfterWrite === 1) return { id: uuidA, codigo: '00021' };
+          const err = /** @type {Error & { code: string, status: number }} */ (
+            new Error('pais min 2')
+          );
+          err.code = 'VALIDATION_ERROR';
+          err.status = 400;
+          throw err;
+        },
+        updateLocal: async () => {},
+        softDeleteLocal: async () => {},
+        setFinalidades: async () => {},
+      },
+    });
+  } catch (err) {
+    partialValidation = err;
+  }
+  assert.equal(partialValidation?.code, CLIENTE_LOCAIS_SYNC_PARTIAL);
+  assert.equal(partialValidation?.summary?.created, 1);
+  assert.equal(partialValidation?.summary?.ops?.[0]?.localId, uuidA);
+  const reconciledAfterValidation = reconcileClienteLocaisDraftAfterPartial(
+    draftValidationAfterWrite,
+    [
+      mapClienteLocalToUiEndereco({
+        id: uuidA, nome: 'Primeiro-Ok', codigo: '00021', cep: '01310100', logradouro: 'Av Paulista',
+        numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP', pais: 'BRASIL',
+        ativo: true, finalidades: [{ finalidade: 'ENTREGA', principal: true }],
+      }),
+    ],
+    partialValidation.summary,
+  );
+  assert.equal(reconciledAfterValidation[0].id, uuidA);
+  assert.ok(!isClienteLocalCanonicalId(reconciledAfterValidation[1].id));
+  // Retry: 1º endereço vira update — uma única criação do primeiro no total.
+  let retryCreates = 0;
+  let retryUpdates = 0;
+  await syncClienteLocaisViaHttp({
+    clienteId: 'cli-validation-after-write',
+    draft: [
+      reconciledAfterValidation[0],
+      { ...baseEndereco, apelido: 'Segundo-Corrigido', pais: 'BRASIL' },
+    ],
+    baselineIds: [uuidA],
+    api: {
+      createLocal: async () => {
+        retryCreates += 1;
+        return { id: uuidB, codigo: '00022' };
+      },
+      updateLocal: async () => { retryUpdates += 1; },
+      softDeleteLocal: async () => {},
+      setFinalidades: async () => {},
+    },
+  });
+  assert.equal(createsAfterWrite, 2, '1ª sync: create A ok + create B rejeitado pela API');
+  assert.equal(retryCreates, 1, 'retry cria só o segundo — A não é recriado');
+  assert.equal(retryUpdates, 1, 'primeiro endereço vira update (única criação efetiva de A)');
 });
 
 test('sync: assertScope CONTEXT_CHANGED no meio do lote', async () => {

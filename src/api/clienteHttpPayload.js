@@ -712,6 +712,11 @@ export function mapUiEnderecoToClienteLocalCreate(endereco) {
   assertClienteLocalUiExtrasWritable(row);
   const missing = ['numero','bairro','pais'].filter(key => typeof row[key] !== 'string' || !String(row[key]).trim());
   if (missing.length) clienteLocalValidation(missing, `Componentes nao comprovados: ${missing.join(', ')}. Rascunho preservado.`);
+  const paisTrim = String(row.pais).trim();
+  // Contrato BFF: pais.min(2) — rejeitar antes do MASTER/sync (1 letra → 400 remoto).
+  if (paisTrim.length < 2) {
+    clienteLocalValidation(['pais'], 'Pais deve ter ao menos 2 caracteres. Rascunho preservado.');
+  }
   const limits = { apelido: 160, nome: 160, logradouro: 220, numero: 40, bairro: 160, cidade: 160, pais: 80, complemento: 160, observacoes: 500 };
   const oversized = Object.entries(limits).filter(([key, max]) => String(row[key] ?? '').trim().length > max).map(([key]) => key);
   if (oversized.length) clienteLocalValidation(oversized, 'Campo excede o contrato canonico. Nenhum valor foi truncado.');
@@ -762,7 +767,7 @@ export function mapUiEnderecoToClienteLocalCreate(endereco) {
     bairro: String(row.bairro).trim().slice(0, 160),
     cidade: String(row.cidade ?? '').trim().slice(0, 160),
     uf,
-    pais: String(row.pais).trim(),
+    pais: paisTrim,
     origem: 'ERP',
     finalidades,
   };
@@ -1289,10 +1294,16 @@ export async function syncClienteLocaisViaHttp({
   const failPartial = (cause, op) => {
     if (cause && typeof cause === 'object' && 'code' in cause) {
       const code = /** @type {{ code?: string }} */ (cause).code;
+      const hasProgress = summary.created > 0 || summary.updated > 0 || summary.deleted > 0
+        || summary.ops.length > 0;
+      // CONTEXT_CHANGED sempre aborta. VALIDATION/UNSUPPORTED sem progresso: rejeição limpa.
+      // Com progresso (ex.: create ok + 400 no 2º): PARTIAL com UUID para carimbo/retry.
+      if (code === 'CONTEXT_CHANGED') {
+        throw cause;
+      }
       if (
-        code === 'VALIDATION_ERROR'
-        || code === CLIENTE_HTTP_UNSUPPORTED_FIELDS
-        || code === 'CONTEXT_CHANGED'
+        (code === 'VALIDATION_ERROR' || code === CLIENTE_HTTP_UNSUPPORTED_FIELDS)
+        && !hasProgress
       ) {
         throw cause;
       }
