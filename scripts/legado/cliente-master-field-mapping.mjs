@@ -12,7 +12,9 @@ export function mapLegadoClienteMasterFields(record, { validateFields } = {}) {
   const keyValid = (typeof nativeKey === 'string' && nativeKey.length > 0)
     || (typeof nativeKey === 'number' && Number.isSafeInteger(nativeKey));
   if (!keyValid || !nativeParent || !Object.hasOwn(nativeParent, 'CODIGOCLIENTE') || !canonical
-    || canonical.empresa_id !== null || !uuid.test(canonical.id || '') || !uuid.test(canonical.group_id || '')
+    || canonical.empresa_id !== null
+    || typeof canonical.id !== 'string' || !uuid.test(canonical.id)
+    || typeof canonical.group_id !== 'string' || !uuid.test(canonical.group_id)
     || typeof sourceSystem !== 'string' || !sourceSystem
     || canonical.source_system !== sourceSystem || canonical.codigo_legado !== String(nativeKey)
     || typeof nativeParent.CODIGOCLIENTE !== typeof nativeKey || nativeParent.CODIGOCLIENTE !== nativeKey) {

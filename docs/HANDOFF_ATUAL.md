@@ -1,3 +1,7 @@
+## Legado — UUIDs de clientes e contatos em 13/12/2026
+
+Nuvem — #601 (7677200593), base `283178ab0`. Os mapeadores de campos e contatos recusam listas em `canonical.id` e `canonical.group_id`. Contatos também recusa lista em `batchUUID`. Oito testes sintéticos passaram com as funções e os schemas isolados. Conferir CI e validar na composição antes de integrar. Sem ação do HD ou alteração na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

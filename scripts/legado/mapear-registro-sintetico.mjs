@@ -389,13 +389,15 @@ export const catalogarProdutoClasseUnidadeLegado = (rows = [], opts = {}) => {
 export const mapLegadoClienteContatos = (verifiedRecord, { batchUUID, validateContact } = {}) => {
   if (typeof validateContact !== 'function') throw new Error('CONTACT_VALIDATOR_REQUIRED');
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!uuid.test(batchUUID || '')) throw new Error('CONTACT_BATCH_UUID_REQUIRED');
+  if (typeof batchUUID !== 'string' || !uuid.test(batchUUID)) throw new Error('CONTACT_BATCH_UUID_REQUIRED');
   const { nativeParent, contacts34, sourceSystem, nativeKey, canonical } = verifiedRecord || {};
   const scalar = v => (typeof v === 'string' && v.length > 0) || (typeof v === 'number' && Number.isSafeInteger(v));
   const typed = v => [typeof v, v];
   if (!nativeParent || !Array.isArray(contacts34) || !scalar(nativeKey)
     || typeof nativeParent.CODIGOCLIENTE !== typeof nativeKey || nativeParent.CODIGOCLIENTE !== nativeKey
-    || !canonical || !uuid.test(canonical.id || '') || !uuid.test(canonical.group_id || '')
+    || !canonical
+    || typeof canonical.id !== 'string' || !uuid.test(canonical.id)
+    || typeof canonical.group_id !== 'string' || !uuid.test(canonical.group_id)
     || canonical.empresa_id !== null || typeof sourceSystem !== 'string' || !sourceSystem
     || canonical.source_system !== sourceSystem || canonical.codigo_legado !== String(nativeKey)) {
     throw new Error('CONTACT_NATIVE_CANONICAL_BINDING_REQUIRED');
