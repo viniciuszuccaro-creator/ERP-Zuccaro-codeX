@@ -1,3 +1,11 @@
+## Legado — reversão da inscrição estadual em 13/12/2026 (#601, pedido 7682908400)
+
+A busca literal em enrichLegacyStateRegistration podia perder o recibo original ou aceitar o UUID da aplicação na reversão com outra grafia. Sobre 283178ab0, esta composição inclui #740 e compara os dois UUIDs da inscrição sem distinguir caixa em clienteLegacyNameCorrection.ts. Mantém os hashes de comando, a auditoria, o escopo de Grupo e o RBAC. cliente-legacy-registration.test.ts cobre ambas as direções, conflito sem escrita, restauração e repetição. A prova focada de cliente-master-extras-preservation.test.js passou em 5/5 verificações isoladas, incluindo a reconstrução exata da base. Conferir os testes SQL e o CI da composição.
+
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+
+Sobre `283178ab0`, esta entrega inclui o serviço `clienteLegacyNameCorrection.ts` e o teste SQL `cliente-legacy-name.test.ts` da #739 (`b66ea9467`). A busca de recibos reconhece o mesmo UUID em ambas as caixas, sem mudar os hashes de comandos, a auditoria, o RBAC ou o escopo de Grupo. O teste de preservação falhava ao comparar o serviço novo com a versão histórica. `tests/cliente-master-extras-preservation.test.js` agora verifica as duas comparações exatas, reconstrói a base em memória e mantém os hashes anteriores. Falha reproduzida e seis verificações isoladas aprovadas, inclusive rejeição de alterações parciais, duplicadas ou extras. Conferir CI e revisão da composição.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
