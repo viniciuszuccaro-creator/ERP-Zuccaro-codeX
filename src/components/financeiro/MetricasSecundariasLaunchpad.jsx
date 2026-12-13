@@ -10,8 +10,14 @@ export default function MetricasSecundariasLaunchpad({
   extratosNaoConciliados,
   valorNaoConciliado,
   ordensLiquidacaoPendentes,
-  totalPendentesAprovacao
+  ordensLiquidacaoPendentesLabel,
+  totalPendentesAprovacao,
+  totalPendentesAprovacaoLabel,
 }) {
+  const liquidacaoLabel = ordensLiquidacaoPendentesLabel
+    ?? (ordensLiquidacaoPendentes == null ? '—' : String(ordensLiquidacaoPendentes));
+  const aprovacaoLabel = totalPendentesAprovacaoLabel
+    ?? (totalPendentesAprovacao == null ? '—' : String(totalPendentesAprovacao));
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
       <Card className="border-0 shadow-sm bg-blue-50 border-blue-200 min-h-[75px] max-h-[75px] transition-shadow hover:shadow-md">
@@ -57,7 +63,7 @@ export default function MetricasSecundariasLaunchpad({
         <CardContent className="p-2 flex items-center justify-between h-full">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-green-700 mb-0.5 truncate">Liquidações</p>
-            <p className="text-base font-bold text-green-900">{ordensLiquidacaoPendentes}</p>
+            <p className="text-base font-bold text-green-900" data-kpi="liquidacoes-pendentes">{liquidacaoLabel}</p>
             <p className="text-xs text-green-600 truncate">Pendentes</p>
           </div>
           <DollarSign className="w-5 h-5 text-green-400 flex-shrink-0" />
@@ -68,7 +74,7 @@ export default function MetricasSecundariasLaunchpad({
         <CardContent className="p-2 flex items-center justify-between h-full">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-red-700 mb-0.5 truncate">Aprovações</p>
-            <p className="text-base font-bold text-red-900">{totalPendentesAprovacao}</p>
+            <p className="text-base font-bold text-red-900" data-kpi="aprovacoes-pendentes">{aprovacaoLabel}</p>
             <p className="text-xs text-red-600 truncate">Pendentes</p>
           </div>
           <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />

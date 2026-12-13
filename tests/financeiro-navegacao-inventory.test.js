@@ -61,11 +61,12 @@ test('Consultas do launchpad usam contextKey grupo:empresa e filtro multiempresa
     'rateios',
     'extratos',
     'configs-gateway',
-    'caixa-ordens-liquidacao',
+    'caixa-ordens-liquidacao-pendentes',
     'pedidos-pendentes-aprovacao',
   ]) {
     assert.match(source, new RegExp(`queryKey:\\s*\\[['"]${key}['"],\\s*contextKey\\]`));
   }
+  assert.match(source, /status_ordem:\s*'Pendente'/);
   assert.match(source, /filtrarPorContexto\(/);
   assert.match(source, /getFiltroContexto\(/);
   assert.match(source, /group_id:\s*groupId/);

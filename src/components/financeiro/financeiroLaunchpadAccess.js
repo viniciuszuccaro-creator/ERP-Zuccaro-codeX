@@ -146,6 +146,8 @@ export const FINANCEIRO_SCOPE_QUERY_ROOTS = Object.freeze([
   'liquidacao-lote',
   'movimento-cartao',
   'caixa-ordens-liquidacao',
+  'caixa-ordens-liquidacao-pendentes',
+  'pedidos-pendentes-aprovacao',
   'extratos',
   'contas-receber',
   'contas-pagar',
@@ -183,4 +185,98 @@ export function cancelFinanceiroQueriesOnScopeSwitch(queryClient, previousScopeK
     removedPrevious = true;
   }
   return { cancelledRoots, removedPrevious };
+}
+
+/** Limite das listagens de pendentes (Aprovações / Liquidações) no launchpad. */
+export const FINANCEIRO_PENDENTES_LIST_LIMIT = 50;
+
+/**
+ * Em HTTP, Pedido/CaixaOrdemLiquidacao fora do piloto usam store local —
+ * amostra local ≠ total oficial. Só confiar quando a fonte é autoritativa.
+ * @param {string} entityName
+ * @param {{ isHttpBackendMode?: boolean, pilotEntities?: Iterable<string>|Set<string> }} [opts]
+ */
+export function isFinanceiroPendentesSourceAuthoritative(entityName, {
+  isHttpBackendMode = false,
+  pilotEntities = [],
+} = {}) {
+  if (!isHttpBackendMode) return true;
+  const set = pilotEntities instanceof Set ? pilotEntities : new Set(pilotEntities || []);
+  return set.has(String(entityName || ''));
+}
+
+/**
+ * Contagem de pendentes para cartões/selos.
+ * `value: null` = indisponível (não confundir com zero confirmado).
+ * @param {{
+ *   sample?: unknown[],
+ *   listLimit?: number,
+ *   listStatus?: 'ok'|'loading'|'error'|'refreshing'|'unknown',
+ *   count?: number|null,
+ *   countStatus?: 'ok'|'loading'|'error'|'unknown',
+ *   authoritativeSource?: boolean,
+ * }} args
+ */
+export function deriveFinanceiroPendentesCount({
+  sample = [],
+  listLimit = FINANCEIRO_PENDENTES_LIST_LIMIT,
+  listStatus = 'ok',
+  count = null,
+  countStatus = 'unknown',
+  authoritativeSource = true,
+} = {}) {
+  if (!authoritativeSource) {
+    return { value: null, label: '—', state: 'unavailable', amostraLimitada: true };
+  }
+
+  const limit = Number.isFinite(listLimit) && listLimit > 0
+    ? listLimit
+    : FINANCEIRO_PENDENTES_LIST_LIMIT;
+  const rows = Array.isArray(sample) ? sample : [];
+  const countOk = countStatus === 'ok'
+    && typeof count === 'number'
+    && Number.isSafeInteger(count)
+    && count >= 0;
+
+  if (countOk) {
+    return {
+      value: count,
+      label: String(count),
+      state: 'ok',
+      amostraLimitada: rows.length >= limit && rows.length < count,
+    };
+  }
+
+  if (listStatus === 'loading' || listStatus === 'refreshing') {
+    if (rows.length === 0) {
+      return { value: null, label: '…', state: 'loading', amostraLimitada: false };
+    }
+  }
+
+  if (listStatus === 'error' || listStatus === 'unknown') {
+    return { value: null, label: '—', state: 'unavailable', amostraLimitada: true };
+  }
+
+  if (rows.length >= limit) {
+    return { value: null, label: '—', state: 'unavailable', amostraLimitada: true };
+  }
+
+  return {
+    value: rows.length,
+    label: String(rows.length),
+    state: 'ok',
+    amostraLimitada: false,
+  };
+}
+
+/**
+ * Badge do módulo: só número quando total confirmado > 0.
+ * @param {number|null|undefined} value
+ * @param {string} [state]
+ */
+export function formatFinanceiroPendentesBadge(value, state) {
+  if (state === 'loading') return '…';
+  if (value == null || state === 'unavailable') return 'indisponível';
+  if (typeof value === 'number' && value > 0) return `${value} pendentes`;
+  return null;
 }
