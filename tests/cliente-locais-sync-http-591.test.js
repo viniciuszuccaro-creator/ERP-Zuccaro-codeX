@@ -145,6 +145,27 @@ test('contrato: lote multi-local NÃO é atômico no BFF atual', () => {
   assert.equal(CLIENTE_LOCAIS_BATCH_ATOMIC, false);
 });
 
+test('reenvio após PARTIAL: listLocais ok e 503 preservam inativar A + update B', () => {
+  // Create B ok + inativar A falhou: draft tem B carimbado; baseline ainda com A.
+  const draftAfterPartial = [
+    { ...baseEndereco, id: uuidB, apelido: 'B-criado', _fonte: 'cliente_locais', principal: false },
+  ];
+  // Releitura ok (A ainda ativo no catálogo): reenvio inativa A e atualiza B.
+  const retryWithCatalog = buildClienteLocaisSyncOperations(draftAfterPartial, [uuidA, uuidB]);
+  assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
+  assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'create').length, 0);
+
+  // listLocais 503: Completo preserva baseline array — mesmo plano (não baseline null).
+  const retryBaselinePreserved = buildClienteLocaisSyncOperations(draftAfterPartial, [uuidA]);
+  assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
+
+  // Regressão: baseline null perderia a exclusão explícita de A.
+  const lostDelete = buildClienteLocaisSyncOperations(draftAfterPartial, null);
+  assert.equal(lostDelete.operations.filter((op) => op.op === 'inactivate').length, 0);
+});
+
 test('Abrir rascunho durante PARTIAL: trocar draft por C inativaria A — UI bloqueia no save', () => {
   // Sem o clique: A carimbado + B pendente → update A + create B (A preservado).
   const preserved = buildClienteLocaisSyncOperations(
@@ -409,9 +430,12 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   // Carimbo fora do catch da leitura — IDs confirmados sobrevivem a listLocais 503.
   assert.match(block, /locaisDraftOwnedRef\.current = true/);
   const reconcileAt = block.indexOf('reconcileClienteLocaisDraftAfterPartial');
-  const catchBaselineAt = block.indexOf('locaisHttpBaselineRef.current = null');
-  assert.ok(reconcileAt > 0 && catchBaselineAt > 0 && reconcileAt > catchBaselineAt,
-    'reconcile deve rodar após try/catch da leitura (carimba mesmo com baseline null)');
+  const catchPreserveAt = block.indexOf('baselineBeforeRead');
+  assert.ok(reconcileAt > 0 && catchPreserveAt > 0 && reconcileAt > catchPreserveAt,
+    'reconcile após try/catch da leitura; baseline array preservada no 503');
+  assert.match(block, /catalogReadOk/);
+  assert.match(block, /!Array\.isArray\(baselineBeforeRead\)/);
+  assert.match(block, /locaisHttpBaselineRef\.current = null/);
   // Bugbot: carimbar no rascunho vivo (prev.locais_entrega), não só no snapshot do save.
   assert.match(block, /prev\.locais_entrega/);
   assert.match(block, /const live = Array\.isArray\(prev\.locais_entrega\)/);

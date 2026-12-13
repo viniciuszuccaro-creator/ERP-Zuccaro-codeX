@@ -713,7 +713,8 @@ export function clienteLocalOperationalRemainder(file, text) {
               updated?: number,
               deleted?: number,
               reconcileRequired?: boolean,
-              ops?: Array<{ op: string, localId?: string }>,
+              catalogReadOk?: boolean,
+              ops?: Array<{ op?: string, localId?: string }>,
             },
           }} */ (syncErr);
           const code = partialErr?.code;
@@ -749,6 +750,8 @@ export function clienteLocalOperationalRemainder(file, text) {
             /** @type {Array<Record<string, unknown>>|null} */
             let mapped = null;
             let scopeRevoked = false;
+            let catalogReadOk = false;
+            const baselineBeforeRead = locaisHttpBaselineRef.current;
             try {
               assertLocaisScope();
               if (!publishStillAllowed()) {
@@ -769,6 +772,7 @@ export function clienteLocalOperationalRemainder(file, text) {
                   ));
                   setLocaisHttpView(mapped);
                   locaisHttpBaselineRef.current = mapped;
+                  catalogReadOk = true;
                 }
               }
             } catch (readErr) {
@@ -777,9 +781,28 @@ export function clienteLocalOperationalRemainder(file, text) {
                 scopeRevoked = true;
                 lastLocaisSyncSummaryRef.current = null;
               } else {
-                // Baseline desconhecida — sem deletes no próximo save; carimbo só se A intacto.
-                locaisHttpBaselineRef.current = null;
+                // listLocais 503: preservar baseline array (exclusão explícita de A no reenvio).
+                // Só zera se já era desconhecida — senão retry perde soft-delete.
                 mapped = null;
+                catalogReadOk = false;
+                if (!Array.isArray(baselineBeforeRead)) {
+                  locaisHttpBaselineRef.current = null;
+                }
+              }
+            }
+            if (!scopeRevoked) {
+              const annotated = {
+                ...(lastLocaisSyncSummaryRef.current && typeof lastLocaisSyncSummaryRef.current === 'object'
+                  ? lastLocaisSyncSummaryRef.current
+                  : (partialErr.summary || {})),
+                catalogReadOk,
+                reconcileRequired: true,
+              };
+              lastLocaisSyncSummaryRef.current = annotated;
+              if (partialErr.summary && typeof partialErr.summary === 'object') {
+                Object.assign(partialErr.summary, annotated);
+              } else {
+                partialErr.summary = annotated;
               }
             }
             if (!scopeRevoked) {
@@ -890,7 +913,10 @@ export function clienteLocalOperationalRemainder(file, text) {
           ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
           : partial
             ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
-              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+              + (summary && /** @type {{ catalogReadOk?: boolean }} */ (summary).catalogReadOk === false
+                ? 'Catálogo NÃO relido após falha parcial — exclusões explícitas preservadas na baseline; reconcilie via listLocais antes de tratar como sucesso. '
+                : 'Catálogo operacional atualizado; ')
+              + 'edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
             : (err?.message || String(error)),
         variant: "destructive"
       });
