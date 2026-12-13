@@ -17,10 +17,18 @@ export function isPedidoFechadoStatus(status) {
 }
 
 /**
+ * @param {unknown} row
+ * @returns {row is Record<string, unknown>}
+ */
+function isPedidoRow(row) {
+  return Boolean(row) && typeof row === 'object' && !Array.isArray(row);
+}
+
+/**
  * Pedidos da amostra com created_date nos últimos `days` dias.
  * @param {unknown[]} pedidos
  * @param {{ now?: Date|number|string, days?: number }} [opts]
- * @returns {object[]}
+ * @returns {Record<string, unknown>[]}
  */
 export function filterPedidosRecentesJanela(pedidos, opts = {}) {
   const days = Number.isFinite(opts.days) && opts.days > 0 ? opts.days : 7;
@@ -28,13 +36,17 @@ export function filterPedidosRecentesJanela(pedidos, opts = {}) {
   const lim = new Date(now);
   lim.setDate(lim.getDate() - days);
   const rows = Array.isArray(pedidos) ? pedidos : [];
-  return rows.filter((p) => {
-    const raw = p?.created_date;
-    if (!raw) return false;
+  /** @type {Record<string, unknown>[]} */
+  const out = [];
+  for (const row of rows) {
+    if (!isPedidoRow(row)) continue;
+    const raw = row.created_date;
+    if (typeof raw !== 'string' && typeof raw !== 'number' && !(raw instanceof Date)) continue;
     const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return false;
-    return d >= lim;
-  });
+    if (Number.isNaN(d.getTime())) continue;
+    if (d >= lim) out.push(row);
+  }
+  return out;
 }
 
 /**
@@ -59,6 +71,8 @@ export function deriveFechamentoPedidos7dKpis({
   totalCount = null,
   listStatus = 'ok',
   countStatus = 'unknown',
+  /** Contagem canônica (piloto HTTP / store confiável). Local em HTTP sem piloto ≠ oficial. */
+  countAuthoritative = true,
   listLimit = FECHAMENTO_PEDIDOS_LIST_LIMIT,
   now = null,
   days = 7,
@@ -77,7 +91,8 @@ export function deriveFechamentoPedidos7dKpis({
   };
 
   const countHasNumber =
-    typeof totalCount === 'number'
+    Boolean(countAuthoritative)
+    && typeof totalCount === 'number'
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
   const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
@@ -99,29 +114,25 @@ export function deriveFechamentoPedidos7dKpis({
   }
 
   const recentesRows = filterPedidosRecentesJanela(sample, { now, days });
-  const fechadosRows = recentesRows.filter((p) => isPedidoFechadoStatus(p?.status));
+  const fechadosRows = recentesRows.filter((p) => isPedidoFechadoStatus(p.status));
   const recentesNaAmostra = recentesRows.length;
   const fechadosNaAmostra = fechadosRows.length;
 
   // Truncamento ocorre na listagem (antes do filtro 7d): teto da página manda.
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
+  // Sem count oficial: amostra se há linhas; vazio sem fonte → indisponível (não 0%).
   const amostraLimitada = countIncoherent
-    ? true
-    : (countOk && sampleSize < totalCount)
-      ? true
-      : countSettled
-        ? false
-        : hitListLimit;
+    || (countOk && sampleSize < totalCount)
+    || hitListLimit
+    || (!countSettled && sampleSize > 0);
 
+  // Zero/vazio/percentual oficiais exigem count settled coerente — falha ao recontar ≠ 0%.
   const coverageConfirmed = (listReady || listRefreshing)
+    && countSettled
     && !countIncoherent
-    && !amostraLimitada
-    && (
-      countSettled
-      || (!hitListLimit && !countOk && (listReady || listRefreshing))
-      || (!hitListLimit && countOk && sampleSize === totalCount)
-    );
+    && !hitListLimit
+    && sampleSize === totalCount;
 
   const publish = (n) => {
     if (coverageConfirmed) return n;
@@ -130,30 +141,23 @@ export function deriveFechamentoPedidos7dKpis({
   };
 
   const fechados = publish(fechadosNaAmostra);
-  // Recentes: com count coerente, universo; senão amostra só se cobertura ok ou amostra>0.
   let recentes = null;
-  if (countOk && !countIncoherent && coverageConfirmed) {
-    // Count é do universo Pedido (não só 7d) — não usar como denominador 7d.
-    recentes = recentesNaAmostra;
-  } else if (coverageConfirmed) {
+  if (coverageConfirmed) {
     recentes = recentesNaAmostra;
   } else if (amostraLimitada) {
     recentes = recentesNaAmostra > 0 ? recentesNaAmostra : null;
   }
 
-  let percentual = null;
-  if (coverageConfirmed) {
-    percentual = recentesNaAmostra > 0
-      ? (fechadosNaAmostra / recentesNaAmostra) * 100
-      : 0;
-  }
-  // Amostra parcial: nunca afirmar 0%; se há fechados na amostra, % da amostra com caveat na UI.
+  // Percentual e taxa: só com cobertura confirmada (nunca 0% em amostra parcial).
+  const percentual = coverageConfirmed
+    ? (recentesNaAmostra > 0 ? (fechadosNaAmostra / recentesNaAmostra) * 100 : 0)
+    : null;
 
   return {
     fechados,
     recentes,
     percentual,
-    amostraLimitada,
+    amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
     coverageConfirmed,
     unavailable: !coverageConfirmed && !amostraLimitada,
     sampleSize,

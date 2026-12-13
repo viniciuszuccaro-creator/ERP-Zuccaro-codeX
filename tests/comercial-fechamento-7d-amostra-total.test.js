@@ -74,7 +74,7 @@ test('página no teto sem count settled: cobertura parcial', () => {
   assert.equal(kpis.percentual, null);
 });
 
-test('vazio confirmado: 0/0 e 0% oficiais', () => {
+test('vazio confirmado: 0/0 e 0% oficiais com count settled', () => {
   const kpis = deriveFechamentoPedidos7dKpis({
     pedidos: [],
     totalCount: 0,
@@ -87,6 +87,57 @@ test('vazio confirmado: 0/0 e 0% oficiais', () => {
   assert.equal(kpis.fechados, 0);
   assert.equal(kpis.recentes, 0);
   assert.equal(kpis.percentual, 0);
+});
+
+test('lista vazia + falha ao recontar: não confirma 0%', () => {
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: 1,
+    listStatus: 'ok',
+    countStatus: 'error',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.unavailable, true);
+  assert.equal(kpis.fechados, null);
+  assert.equal(kpis.percentual, null);
+});
+
+test('1 faturado na amostra + auto no 101º: taxa/percentual não oficiais', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => {
+    if (i === 0) {
+      return {
+        ...pedido(i, 'Faturado', 0),
+        observacoes_internas: 'manual',
+      };
+    }
+    return pedido(i, 'Rascunho', 0);
+  });
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 101,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.fechados, 1);
+  assert.equal(kpis.percentual, null);
+});
+
+test('count não autoritativo (Pedido fora do piloto HTTP): indisponível no vazio', () => {
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: 0,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: false,
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.unavailable, true);
+  assert.equal(kpis.percentual, null);
 });
 
 test('amostra sob o teto com fechados: percentual oficial', () => {
@@ -121,13 +172,16 @@ test('falha de lista: indisponível (≠ zero)', () => {
   assert.equal(kpis.percentual, null);
 });
 
-test('DashboardFechamentoPedidos consome derive + countEntities', () => {
+test('DashboardFechamentoPedidos consome derive + count oficial', () => {
   const src = readFileSync('src/components/comercial/DashboardFechamentoPedidos.jsx', 'utf8');
   assert.match(src, /deriveFechamentoPedidos7dKpis/);
   assert.match(src, /FECHAMENTO_PEDIDOS_LIST_LIMIT/);
   assert.match(src, /countEntities/);
   assert.match(src, /fechamento-count/);
+  assert.match(src, /pedidoCountAuthoritative/);
+  assert.match(src, /resolveHttpPilotEntities/);
   assert.match(src, /amostraLimitada/);
   assert.match(src, /Cobertura parcial/);
+  assert.match(src, /coverageConfirmed/);
   assert.doesNotMatch(src, /filterInContext\(entity, scopeCriteria, '-created_date', 100\)/);
 });

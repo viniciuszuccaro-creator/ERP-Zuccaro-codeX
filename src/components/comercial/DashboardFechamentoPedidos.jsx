@@ -23,6 +23,7 @@ import useContextoVisual from '@/components/lib/useContextoVisual';
 import { readErpHttpSession } from '@/api/erpHttpSession';
 import { central360SessionKey } from '@/api/httpApiClient';
 import { base44, isHttpBackendMode } from '@/api/base44Client';
+import { resolveHttpPilotEntities } from '@/api/runtimeBackend';
 import {
   FECHAMENTO_PEDIDOS_LIST_LIMIT,
   buildFechamentoQueryKey,
@@ -64,6 +65,9 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
   const scopeExpected = { actorId, sessionKey };
   const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
+  // HTTP: Pedido fora do piloto → countEntities cai no store local (≠ fonte oficial).
+  const pedidoCountAuthoritative = !isHttpBackendMode
+    || resolveHttpPilotEntities().includes('Pedido');
 
   // Estatísticas IA — limpa na troca de Empresa/ator; cancela resposta tardia (#545).
   const scopeLiveRef = React.useRef({ actorId, sessionKey, groupId, empresaId: empresaCtx });
@@ -154,7 +158,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
       }
       return n;
     },
-    enabled: contextoValido,
+    enabled: contextoValido && pedidoCountAuthoritative,
     staleTime: 30000,
     retry: 1,
   });
@@ -232,7 +236,8 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
       : contagemIndisponivel
         ? 'loading'
         : pedidosListStatus,
-    countStatus: pedidosCountStatus,
+    countStatus: pedidoCountAuthoritative ? pedidosCountStatus : 'unknown',
+    countAuthoritative: pedidoCountAuthoritative,
     listLimit: FECHAMENTO_PEDIDOS_LIST_LIMIT,
     now: new Date(),
     days: 7,
@@ -255,14 +260,12 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     p.observacoes_internas?.includes('[AUTOMAÇÃO')
   );
 
-  // Taxa: não afirmar 0% com cobertura parcial e zero fechados na amostra.
-  const taxaAutomacao = contagemIndisponivel || pedidos7d.unavailable
+  // Taxa de sucesso/automação: só com cobertura confirmada (nunca 0% em amostra).
+  const taxaAutomacao = contagemIndisponivel || !pedidos7d.coverageConfirmed
     ? null
-    : pedidos7d.amostraLimitada && pedidosFechados.length === 0
-      ? null
-      : (pedidosFechados.length > 0
-        ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
-        : (pedidos7d.coverageConfirmed ? 0 : null));
+    : (pedidosFechados.length > 0
+      ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
+      : 0);
 
   // Movimentações automáticas
   const movimentacoesAutomaticas = contagemIndisponivel ? [] : listaMov.filter(m => 
@@ -301,12 +304,8 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     },
     {
       label: 'Taxa Automação',
-      valor: contagemIndisponivel || pedidos7d.unavailable
-        ? null
-        : (pedidos7d.amostraLimitada && pedidosComAutomacao.length === 0 ? null : pedidosComAutomacao.length),
-      total: contagemIndisponivel || pedidos7d.unavailable
-        ? null
-        : (pedidos7d.amostraLimitada && pedidosFechados.length === 0 ? null : pedidosFechados.length),
+      valor: pedidos7d.coverageConfirmed ? pedidosComAutomacao.length : null,
+      total: pedidos7d.coverageConfirmed ? pedidosFechados.length : null,
       icon: Zap,
       cor: 'purple',
       percentual: taxaAutomacao,
@@ -552,8 +551,10 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                 {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`)}
               </p>
               <p className="text-xs text-green-700 mt-1">
-                {contagemIndisponivel
-                  ? 'contagens indisponíveis ≠ zero'
+                {!pedidos7d.coverageConfirmed
+                  ? (pedidos7d.amostraLimitada
+                    ? 'cobertura parcial · taxa não confirmada'
+                    : 'contagens indisponíveis ≠ zero')
                   : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
               </p>
             </div>
@@ -620,7 +621,13 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
             {pedidosComAutomacao.length === 0 && (
               <div className="text-center py-8 text-slate-500">
                 <Zap className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Nenhum pedido fechado automaticamente ainda</p>
+                <p className="text-sm">
+                  {!pedidos7d.coverageConfirmed
+                    ? (pedidos7d.amostraLimitada
+                      ? 'Cobertura parcial: atividade automática não confirmada na amostra'
+                      : 'Atividade automática indisponível (sem fonte oficial)')
+                    : 'Nenhum pedido fechado automaticamente ainda'}
+                </p>
               </div>
             )}
           </div>

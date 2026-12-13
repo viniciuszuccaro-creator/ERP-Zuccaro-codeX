@@ -1,3 +1,7 @@
+## Nuvem — #718 cobertura obrigatória + TS2339 (12/12/2026, America/Sao_Paulo)
+
+- Ack [7663977534](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663977534): tipagem `created_date`; vazio/taxa exigem count settled; Pedido fora do piloto HTTP ≠ fonte oficial. Sem HML. SSH → HD.
+
 ## Nuvem — #718 Pedidos Fechados 7d amostra≠total + revisão Fiscal (12/12/2026, America/Sao_Paulo)
 
 - Fila [#601 7663895240](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663895240): `deriveFechamentoPedidos7dKpis` + `countEntities`; 101/1 faturado não afirma 0%; vazio confirmado e falha cobertos.
