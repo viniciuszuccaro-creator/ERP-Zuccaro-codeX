@@ -813,6 +813,62 @@ export function mapUiEnderecoToClienteLocalUpdate(endereco) {
 export const CLIENTE_LOCAIS_SYNC_PARTIAL = 'CLIENTE_LOCAIS_SYNC_PARTIAL';
 
 /**
+ * Após PARTIAL + listLocais ok: baseline de exclusão só com IDs já conhecidos
+ * (baseline anterior, rascunho com id, ou ops create/update confirmadas).
+ * Endereço peer novo no catálogo (outra sessão) não entra — senão o reenvio
+ * inativa C sem exclusão explícita do formulário.
+ * @param {{
+ *   mapped: unknown,
+ *   previousBaseline?: unknown,
+ *   draft?: unknown,
+ *   summary?: { ops?: Array<{ op?: string, localId?: string }> }|null,
+ * }} args
+ * @returns {unknown[]|null} subset de `mapped` para `locaisHttpBaselineRef`, ou null se mapped inválido
+ */
+export function filterClienteLocaisBaselineAfterPartialRead({
+  mapped,
+  previousBaseline,
+  draft,
+  summary,
+}) {
+  if (!Array.isArray(mapped)) return null;
+  /** @type {Set<string>} */
+  const known = new Set();
+  const absorb = (value) => {
+    if (Array.isArray(value)) {
+      for (const row of value) {
+        if (row && typeof row === 'object') {
+          const id = normalizeClienteLocalCanonicalId(
+            /** @type {{ id?: unknown }} */ (row).id,
+          );
+          if (id) known.add(id);
+        } else {
+          const id = normalizeClienteLocalCanonicalId(row);
+          if (id) known.add(id);
+        }
+      }
+      return;
+    }
+    const id = normalizeClienteLocalCanonicalId(value);
+    if (id) known.add(id);
+  };
+  absorb(previousBaseline);
+  absorb(draft);
+  const ops = Array.isArray(summary?.ops) ? summary.ops : [];
+  for (const op of ops) {
+    if (op?.op !== 'create' && op?.op !== 'update') continue;
+    const id = normalizeClienteLocalCanonicalId(op.localId);
+    if (id) known.add(id);
+  }
+  return mapped.filter((row) => {
+    const id = row && typeof row === 'object'
+      ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
+      : '';
+    return Boolean(id) && known.has(id);
+  });
+}
+
+/**
  * Após PARTIAL: carimba `id`/`codigo` dos creates já persistidos no rascunho (ordem das ops),
  * preservando edições pendentes sem id. Evita retry que recria e soft-deleta o recém-gravado.
  * @param {unknown} draft

@@ -14,6 +14,7 @@ import {
   prepareClienteLocaisHttpDraft,
   assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
+  filterClienteLocaisBaselineAfterPartialRead,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   assertClienteLocalUiExtrasWritable,
@@ -39,6 +40,7 @@ const baseEndereco = {
 
 const uuidA = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidB = 'bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const uuidC = 'cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidDrop = 'ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 
 test('local nao inventa numero, bairro, pais ou finalidade e conserva rascunho',()=>{
@@ -145,25 +147,63 @@ test('contrato: lote multi-local NÃO é atômico no BFF atual', () => {
   assert.equal(CLIENTE_LOCAIS_BATCH_ATOMIC, false);
 });
 
-test('reenvio após PARTIAL: listLocais ok e 503 preservam inativar A + update B', () => {
+test('reenvio após PARTIAL: listLocais ok e 503 preservam inativar A + update B; C peer permanece ativo', () => {
   // Create B ok + inativar A falhou: draft tem B carimbado; baseline ainda com A.
   const draftAfterPartial = [
     { ...baseEndereco, id: uuidB, apelido: 'B-criado', _fonte: 'cliente_locais', principal: false },
   ];
-  // Releitura ok (A ainda ativo no catálogo): reenvio inativa A e atualiza B.
-  const retryWithCatalog = buildClienteLocaisSyncOperations(draftAfterPartial, [uuidA, uuidB]);
+  const summaryPartial = {
+    created: 1,
+    updated: 0,
+    deleted: 0,
+    ops: [{ op: 'create', localId: uuidB }],
+    reconcileRequired: true,
+  };
+  const peerC = {
+    ...baseEndereco,
+    id: uuidC,
+    apelido: 'C-outra-sessao',
+    _fonte: 'cliente_locais',
+    principal: false,
+  };
+  const mappedCatalog = [
+    { ...baseEndereco, id: uuidA, apelido: 'A-ainda-ativo', _fonte: 'cliente_locais' },
+    { ...baseEndereco, id: uuidB, apelido: 'B-criado', _fonte: 'cliente_locais', principal: false },
+    peerC,
+  ];
+  // Releitura ok com peer C: baseline filtrada — não trata C como exclusão explícita.
+  const baselineAfterRead = filterClienteLocaisBaselineAfterPartialRead({
+    mapped: mappedCatalog,
+    previousBaseline: [{ id: uuidA }],
+    draft: draftAfterPartial,
+    summary: summaryPartial,
+  });
+  assert.deepEqual(
+    (baselineAfterRead || []).map((row) => normalizeClienteLocalCanonicalId(row?.id)).sort(),
+    [uuidA, uuidB].sort(),
+  );
+  const retryWithCatalog = buildClienteLocaisSyncOperations(
+    draftAfterPartial,
+    (baselineAfterRead || []).map((row) => String(row.id)),
+  );
   assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'inactivate' && op.id === uuidC).length, 0);
   assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
   assert.equal(retryWithCatalog.operations.filter((op) => op.op === 'create').length, 0);
 
-  // listLocais 503: Completo preserva baseline array — mesmo plano (não baseline null).
+  // listLocais 503: Completo preserva baseline array — C nunca entrou; só A.
   const retryBaselinePreserved = buildClienteLocaisSyncOperations(draftAfterPartial, [uuidA]);
   assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'inactivate' && op.id === uuidC).length, 0);
   assert.equal(retryBaselinePreserved.operations.filter((op) => op.op === 'update' && op.id === uuidB).length, 1);
 
   // Regressão: baseline null perderia a exclusão explícita de A.
   const lostDelete = buildClienteLocaisSyncOperations(draftAfterPartial, null);
   assert.equal(lostDelete.operations.filter((op) => op.op === 'inactivate').length, 0);
+
+  // Completo deve aplicar o filtro na releitura pós-PARTIAL.
+  const completo = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
+  assert.match(completo, /filterClienteLocaisBaselineAfterPartialRead/);
 });
 
 test('Abrir rascunho durante PARTIAL: trocar draft por C inativaria A — UI bloqueia no save', () => {
@@ -426,7 +466,13 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   const block = src.slice(start, end);
   assert.match(block, /listLocais/);
   assert.match(block, /reconcileClienteLocaisDraftAfterPartial/);
-  assert.match(block, /locaisHttpBaselineRef\.current = mapped/);
+  assert.match(block, /filterClienteLocaisBaselineAfterPartialRead/);
+  assert.match(block, /locaisHttpBaselineRef\.current = filterClienteLocaisBaselineAfterPartialRead/);
+  assert.equal(
+    /locaisHttpBaselineRef\.current = mapped\b/.test(block),
+    false,
+    'PARTIAL não usa mapped bruto como baseline (peer C não vira exclusão)',
+  );
   // Carimbo fora do catch da leitura — IDs confirmados sobrevivem a listLocais 503.
   assert.match(block, /locaisDraftOwnedRef\.current = true/);
   const reconcileAt = block.indexOf('reconcileClienteLocaisDraftAfterPartial');

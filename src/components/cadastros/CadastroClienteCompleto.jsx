@@ -9,6 +9,7 @@ import {
   buildClienteLocaisSyncOperations,
   assertClienteLocaisOperationalDraft,
   reconcileClienteLocaisDraftAfterPartial,
+  filterClienteLocaisBaselineAfterPartialRead,
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   normalizeClienteLocalCanonicalId,
@@ -838,7 +839,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     /** @type {Record<string, unknown>} */ (row),
                   ));
                   setLocaisHttpView(mapped);
-                  locaisHttpBaselineRef.current = mapped;
+                  // View pode mostrar peer C; baseline de exclusão só IDs conhecidos.
+                  locaisHttpBaselineRef.current = filterClienteLocaisBaselineAfterPartialRead({
+                    mapped,
+                    previousBaseline: baselineBeforeRead,
+                    draft: locaisDraft,
+                    summary: partialErr.summary,
+                  });
                   catalogReadOk = true;
                 }
               }

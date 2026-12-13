@@ -20,11 +20,13 @@ export const clienteDocumentoHunks = [
     '  buildClienteLocaisSyncOperations,\n'
     + '  assertClienteLocaisOperationalDraft,\n'
     + '  reconcileClienteLocaisDraftAfterPartial,\n'
+    + '  filterClienteLocaisBaselineAfterPartialRead,\n'
     + '  canPublishClienteLocaisPartialReconcile,\n'
     + '  canApplyClienteLocalReviewDraftToForm,\n'
     + '  normalizeClienteLocalCanonicalId,\n',
     '  buildClienteLocaisSyncOperations,\n'
     + '  reconcileClienteLocaisDraftAfterPartial,\n'
+    + '  filterClienteLocaisBaselineAfterPartialRead,\n'
     + '  canPublishClienteLocaisPartialReconcile,\n'
     + '  canApplyClienteLocalReviewDraftToForm,\n'
     + '  prepareClienteLocaisHttpDraft,\n'
@@ -258,7 +260,7 @@ export function clienteLocalOperationalRemainder(file, text) {
     // Atomic syncLocais (Cursor) — peel before ENTREGA onOpenDraft.
     [
       // Após clienteDocumentoRemainder: assert já virou prepare (pin 98ecfb6e).
-      '  syncClienteLocaisViaHttp,\n  syncClienteLocaisAtomicViaHttp,\n  buildClienteLocaisSyncOperations,\n  reconcileClienteLocaisDraftAfterPartial,\n  canPublishClienteLocaisPartialReconcile,\n  canApplyClienteLocalReviewDraftToForm,\n  prepareClienteLocaisHttpDraft,\n',
+      '  syncClienteLocaisViaHttp,\n  syncClienteLocaisAtomicViaHttp,\n  buildClienteLocaisSyncOperations,\n  reconcileClienteLocaisDraftAfterPartial,\n  filterClienteLocaisBaselineAfterPartialRead,\n  canPublishClienteLocaisPartialReconcile,\n  canApplyClienteLocalReviewDraftToForm,\n  prepareClienteLocaisHttpDraft,\n',
       '  syncClienteLocaisViaHttp,\n  prepareClienteLocaisHttpDraft,\n',
     ],
     [
@@ -771,7 +773,13 @@ export function clienteLocalOperationalRemainder(file, text) {
                     /** @type {Record<string, unknown>} */ (row),
                   ));
                   setLocaisHttpView(mapped);
-                  locaisHttpBaselineRef.current = mapped;
+                  // View pode mostrar peer C; baseline de exclusão só IDs conhecidos.
+                  locaisHttpBaselineRef.current = filterClienteLocaisBaselineAfterPartialRead({
+                    mapped,
+                    previousBaseline: baselineBeforeRead,
+                    draft: locaisDraft,
+                    summary: partialErr.summary,
+                  });
                   catalogReadOk = true;
                 }
               }
