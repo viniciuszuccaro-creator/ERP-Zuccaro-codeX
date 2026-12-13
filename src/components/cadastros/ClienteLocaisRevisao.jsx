@@ -22,10 +22,11 @@ export default function ClienteLocaisRevisao({
   const canEdit = !permissionsLoading && allowReviewEdit && (finalidade === 'FISCAL' || finalidade === 'ENTREGA')
     && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
   const reviewLabel = finalidade === 'FISCAL' ? 'fiscal' : 'entrega';
-  // Rascunho preserva UUID do inativo → save exige editar (não só criar).
+  // Cópia sem UUID → Salvar faz create: exige editar + criar (não só editar).
   // Independente de canEdit (revisão in-place MIGRACAO): ambos podem coexistir.
   const canDraft = !permissionsLoading && finalidade === 'ENTREGA'
-    && hasPermission('Cadastros', 'cliente_local', 'editar') === true;
+    && hasPermission('Cadastros', 'cliente_local', 'editar') === true
+    && hasPermission('Cadastros', 'cliente_local', 'criar') === true;
   const session = readErpHttpSession();
   const purposeValid = finalidade === 'FISCAL' || finalidade === 'ENTREGA';
   const valid = purposeValid && allowed && session?.token && session.groupId === groupId
@@ -208,12 +209,12 @@ export default function ClienteLocaisRevisao({
                 className="mt-2 text-sm text-blue-700 underline disabled:opacity-50 disabled:no-underline"
                 disabled={!canDraft}
                 data-action="cliente-local-revisao-abrir-rascunho"
-                data-permission={canDraft ? 'Cadastros.cliente_local.editar' : undefined}
+                data-permission={canDraft ? 'Cadastros.cliente_local.editar+criar' : undefined}
                 onClick={() => openDraft(row)}
               >
                 {canDraft
                   ? 'Abrir rascunho de entrega no formulário (não grava)'
-                  : 'Sem permissão para rascunho (cliente_local.editar)'}
+                  : 'Sem permissão para rascunho (cliente_local.editar+criar)'}
               </button>
             )}
           </li>)}

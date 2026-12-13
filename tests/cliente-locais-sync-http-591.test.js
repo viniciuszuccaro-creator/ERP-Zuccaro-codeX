@@ -797,7 +797,10 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
 
   assert.match(formSrc, /assertClienteLocaisOperationalDraft\(locaisDraft, baselineIdsPlan\)/);
   assert.match(formSrc, /_omitInactiveId/);
-  assert.match(formSrc, /Cópia sem identidade do inativo/);
+  assert.match(formSrc, /withoutPriorReviewCopies/);
+  assert.match(formSrc, /principal: false/);
+  assert.match(formSrc, /_finalidades_detalhadas: \[\{ finalidade: 'ENTREGA', principal: false \}\]/);
+  assert.match(formSrc, /Cópia sem identidade\/principal do inativo/);
 });
 
 function locaisComFinalidadeAlterada(length) {

@@ -66,7 +66,9 @@ test('Completo: ENTREGA onOpenDraft + FISCAL allowReviewEdit (sem MASTER)', () =
   assert.match(completo, /Limpa visão anterior antes do fetch/);
   assert.match(completo, /assertClienteLocaisOperationalDraft\(locaisDraft, baselineIdsPlan\)/);
   assert.match(completo, /_omitInactiveId/);
-  assert.match(completo, /Cópia sem identidade do inativo/);
+  assert.match(completo, /withoutPriorReviewCopies/);
+  assert.match(completo, /principal: false/);
+  assert.match(completo, /Cópia sem identidade\/principal do inativo/);
   assert.match(completo, /«Revisar entrega» \(activate:false\)/);
   assert.match(gerenciar, /loadStatus = "unknown"/);
   assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'visualizar'\)/);
@@ -84,12 +86,12 @@ test('Revisão: FISCAL/ENTREGA in-place e rascunho preservado; sem Ativar/Exclui
   assert.match(revisao, /Leitura indisponivel neste contexto ou sem permissao/);
   // Casa #6882444389/#6882628864: openDraft congela binding + loaded/epoch/canDraft.
   assert.match(revisao, /Congela identidade da revisão visível/);
-  // Rascunho: editar (não criar); não exige !canEdit — coexiste com revisão in-place.
+  // Rascunho: editar+criar (cópia sem UUID → create); coexiste com revisão in-place.
   assert.match(revisao, /!permissionsLoading && finalidade === 'ENTREGA'/);
   assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'editar'\) === true/);
-  assert.match(revisao, /cliente_local\.editar/);
+  assert.match(revisao, /hasPermission\('Cadastros', 'cliente_local', 'criar'\) === true/);
+  assert.match(revisao, /cliente_local\.editar\+criar/);
   assert.doesNotMatch(revisao, /!canEdit && finalidade === 'ENTREGA'/);
-  assert.doesNotMatch(revisao, /criar\/editar|criar'\) === true/);
   assert.match(revisao, /canEdit, canDraft \}/);
   assert.match(revisao, /loaded\.current !== state \|\| epoch\.current !== state\.generation/);
   assert.match(revisao, /clienteId: snap\.clienteId/);

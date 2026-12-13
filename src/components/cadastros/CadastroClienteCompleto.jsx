@@ -1316,17 +1316,29 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       const list = (draftList && draftList.length > 0)
         ? [...draftList]
         : (httpList ? [...httpList] : []);
-      // Sem UUID/código do inativo: Salvar cria endereço novo; não update → 404.
+      // Sem UUID/código; sem principal/envelope do inativo (não demove principal ativo).
+      // Um slot de cópia: reabrir substitui a cópia anterior (sem duplicar creates).
       // Persistência do inativo: «Revisar entrega» (activate:false).
       const {
         id: _omitInactiveId,
         codigo: _omitInactiveCodigo,
-        ...uiCopy
+        principal: _omitPrincipal,
+        _finalidades: _omitFins,
+        _finalidades_detalhadas: _omitFinsDet,
+        ...uiRest
       } = ui && typeof ui === 'object' ? ui : {};
+      const withoutPriorReviewCopies = list.filter((row) => !(
+        row?._rascunho_revisao === true || row?._fonte === 'cliente_locais_revisao'
+      ));
       return {
         ...prev,
-        locais_entrega: [...list, {
-          ...uiCopy,
+        locais_entrega: [...withoutPriorReviewCopies, {
+          ...uiRest,
+          principal: false,
+          tipo_endereco: 'Entrega',
+          _tipo_endereco_original: 'Entrega',
+          _finalidades: ['ENTREGA'],
+          _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: false }],
           _rascunho_revisao: true,
           _fonte: 'cliente_locais_revisao',
         }],
@@ -1334,7 +1346,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     });
     toast({
       title: 'Rascunho de entrega no formulário',
-      description: 'Cópia sem identidade do inativo — Salvar cria endereço novo. Persistência do inativo: «Revisar entrega» (activate:false).',
+      description: 'Cópia sem identidade/principal do inativo — Salvar cria endereço novo (exige criar). Persistência do inativo: «Revisar entrega» (activate:false).',
     });
   };
 
