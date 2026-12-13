@@ -65,17 +65,79 @@ export const financeiroPendentesInvalidationHunks = {
   ],
   'src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx': [
     [
-      "import { invalidateCaixaOrdensLiquidacaoQueries } from '@/components/financeiro/financeiroLaunchpadAccess';\n",
+      `import {
+  invalidateCaixaOrdensLiquidacaoQueries,
+  resolveOrdensLiquidacaoDetailState,
+} from '@/components/financeiro/financeiroLaunchpadAccess';
+`,
       '',
     ],
     [...invalidateCall, 2],
     [
-      "  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.\n  const { data: ordensLiquidacao = [], isLoading } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente'],\n    queryFn: () => filterInContext('CaixaOrdemLiquidacao', { status: 'Pendente' }, '-created_date'),\n    enabled: contextoValido\n  });",
+      "  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.\n  // Erro/consulta falha ≠ lista vazia (launchpad mostra —; detalhe não inventa “Nenhuma ordem”).\n  const {\n    data: ordensLiquidacao,\n    isLoading,\n    isError: ordensErro,\n    isSuccess: ordensOk,\n  } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente'],\n    queryFn: () => filterInContext('CaixaOrdemLiquidacao', { status: 'Pendente' }, '-created_date'),\n    enabled: contextoValido,\n  });",
       "  const { data: ordensLiquidacao = [], isLoading } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey],\n    queryFn: () => filterInContext('CaixaOrdemLiquidacao', {}, '-created_date'),\n    enabled: contextoValido\n  });",
     ],
     [
-      "  const ordensPendentes = ordensLiquidacao.filter(\n    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',\n  );",
-      '  const ordensPendentes = ordensLiquidacao.filter(o => o.status === "Pendente");',
+      "      const ordem = (Array.isArray(ordensLiquidacao) ? ordensLiquidacao : []).find(o => o.id === ordemId);\n",
+      "      const ordem = ordensLiquidacao.find(o => o.id === ordemId);\n",
+      2,
+    ],
+    [
+      `  const listaOrdens = Array.isArray(ordensLiquidacao) ? ordensLiquidacao : [];
+  const ordensPendentes = listaOrdens.filter(
+    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',
+  );
+  const detalheEstado = resolveOrdensLiquidacaoDetailState({
+    contextoValido,
+    isLoading,
+    isError: ordensErro,
+    isSuccess: ordensOk,
+    rows: listaOrdens,
+  });
+
+  if (detalheEstado === 'loading') {
+    return (
+      <Card>
+        <CardContent className="p-12 text-center text-slate-500">
+          Carregando ordens...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (detalheEstado === 'unavailable') {
+    return (
+      <Card data-action="ordens-liquidacao-indisponivel">
+        <CardHeader className="bg-orange-50 border-b">
+          <CardTitle className="text-orange-900 flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Ordens Pendentes de Liquidação (—)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-12 text-center text-slate-600">
+          <p>Lista de liquidações pendentes indisponível.</p>
+          <p className="text-sm text-slate-500 mt-2">Erro ou contexto ausente ≠ nenhuma ordem.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+`,
+      `  const ordensPendentes = ordensLiquidacao.filter(o => o.status === "Pendente");
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-12 text-center text-slate-500">
+          Carregando ordens...
+        </CardContent>
+      </Card>
+    );
+  }
+`,
+    ],
+    [
+      '{detalheEstado === \'empty\' && (\n            <div className="text-center py-12 text-slate-500" data-action="ordens-liquidacao-vazio">',
+      '{ordensPendentes.length === 0 && (\n            <div className="text-center py-12 text-slate-500">',
     ],
   ],
   'src/components/financeiro/caixa-central/LiquidarReceberPagar.jsx': [

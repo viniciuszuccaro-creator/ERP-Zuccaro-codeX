@@ -287,3 +287,20 @@ export function invalidateCaixaOrdensLiquidacaoQueries(queryClient) {
   queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
   queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao-pendentes'] });
 }
+
+/**
+ * Detalhe de liquidações: erro/contexto ≠ vazio confirmado.
+ * @returns {'loading'|'unavailable'|'empty'|'ready'}
+ */
+export function resolveOrdensLiquidacaoDetailState({
+  contextoValido = false,
+  isLoading = false,
+  isError = false,
+  isSuccess = false,
+  rows = null,
+} = {}) {
+  if (isLoading) return 'loading';
+  if (!contextoValido || isError || !isSuccess) return 'unavailable';
+  const list = Array.isArray(rows) ? rows : [];
+  return list.length === 0 ? 'empty' : 'ready';
+}

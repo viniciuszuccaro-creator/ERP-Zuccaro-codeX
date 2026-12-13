@@ -10,7 +10,39 @@ import {
   deriveFinanceiroPendentesCount,
   formatFinanceiroPendentesBadge,
   invalidateCaixaOrdensLiquidacaoQueries,
+  resolveOrdensLiquidacaoDetailState,
 } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
+
+test('detalhe liquidações: falha ≠ vazio confirmado ≠ 1 pendência', () => {
+  assert.equal(resolveOrdensLiquidacaoDetailState({
+    contextoValido: true,
+    isLoading: false,
+    isError: true,
+    isSuccess: false,
+    rows: undefined,
+  }), 'unavailable');
+  assert.equal(resolveOrdensLiquidacaoDetailState({
+    contextoValido: true,
+    isLoading: false,
+    isError: false,
+    isSuccess: true,
+    rows: [],
+  }), 'empty');
+  assert.equal(resolveOrdensLiquidacaoDetailState({
+    contextoValido: true,
+    isLoading: false,
+    isError: false,
+    isSuccess: true,
+    rows: [{ id: 'ord-1', status: 'Pendente' }],
+  }), 'ready');
+  assert.equal(resolveOrdensLiquidacaoDetailState({
+    contextoValido: false,
+    isLoading: false,
+    isError: false,
+    isSuccess: false,
+    rows: [],
+  }), 'unavailable');
+});
 
 test('HTTP fora do piloto: fonte não autoritativa (não confiar no store local)', () => {
   assert.equal(isFinanceiroPendentesSourceAuthoritative('Pedido', {
@@ -136,6 +168,14 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
 
   const ordens = readFileSync('src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx', 'utf8');
   assert.match(ordens, /filterInContext\('CaixaOrdemLiquidacao',\s*\{\s*status:\s*'Pendente'\s*\}/);
+  assert.match(ordens, /isError:\s*ordensErro/);
+  assert.match(ordens, /ordens-liquidacao-indisponivel/);
+  assert.match(ordens, /detalheEstado === 'empty'/);
+  assert.match(ordens, /ordens-liquidacao-vazio/);
+  assert.doesNotMatch(
+    ordens,
+    /data:\s*ordensLiquidacao\s*=\s*\[\]/,
+  );
 
   const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
   assert.match(central, /status_aprovacao:\s*"pendente"/);
