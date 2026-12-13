@@ -1316,16 +1316,25 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       const list = (draftList && draftList.length > 0)
         ? [...draftList]
         : (httpList ? [...httpList] : []);
-      const id = String(ui.id || '').trim();
-      const without = id ? list.filter((row) => String(row?.id || '') !== id) : list;
+      // Sem UUID/código do inativo: Salvar cria endereço novo; não update → 404.
+      // Persistência do inativo: «Revisar entrega» (activate:false).
+      const {
+        id: _omitInactiveId,
+        codigo: _omitInactiveCodigo,
+        ...uiCopy
+      } = ui && typeof ui === 'object' ? ui : {};
       return {
         ...prev,
-        locais_entrega: [...without, { ...ui, _rascunho_revisao: true, _fonte: 'cliente_locais_revisao' }],
+        locais_entrega: [...list, {
+          ...uiCopy,
+          _rascunho_revisao: true,
+          _fonte: 'cliente_locais_revisao',
+        }],
       };
     });
     toast({
       title: 'Rascunho de entrega no formulário',
-      description: 'Cópia só para edição visual. Local inativo não grava pelo Salvar operacional — use «Revisar entrega» (activate:false).',
+      description: 'Cópia sem identidade do inativo — Salvar cria endereço novo. Persistência do inativo: «Revisar entrega» (activate:false).',
     });
   };
 

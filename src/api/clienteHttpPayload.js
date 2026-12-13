@@ -1127,53 +1127,40 @@ export function prepareClienteLocaisHttpDraft(draft) {
   if (!Array.isArray(draft) || draft.length > 50)
     clienteLocalValidation(['locais_entrega'], 'O lote de locais deve ser um array com ate 50 itens. Nenhum item foi truncado.');
   const seen = new Set();
-  return draft.map(item => {
+  /** @type {ReturnType<typeof prepareClienteLocaisHttpDraft>} */
+  const planned = [];
+  for (const item of draft) {
     const row = item && typeof item === 'object' ? item : {};
     const localId = normalizeClienteLocalCanonicalId(row.id);
     if (row.id != null && row.id !== '' && !localId)
       clienteLocalValidation(['id'], 'Identidade do local invalida. Nao criar substituto automaticamente.');
+    // Cópia de revisão com UUID inativo: omite do lote (não update → 404), sem bloquear MASTER/outros.
+    // Persistência do inativo: «Revisar entrega» (op review, activate:false).
+    const fromReview = row._fonte === 'cliente_locais_revisao' || row._rascunho_revisao === true;
+    if (fromReview && localId) continue;
     if (localId && seen.has(localId)) clienteLocalValidation(['id'], 'Identidade de local repetida no lote.');
     if (localId) seen.add(localId);
-    // Abrir rascunho de inativo preserva UUID → update operacional → 404 requireActive.
-    // Persistência de inativo: «Revisar entrega» (op review, activate:false).
-    const fromReview = row._fonte === 'cliente_locais_revisao' || row._rascunho_revisao === true;
-    if (fromReview && localId) {
-      clienteLocalValidation(
-        ['id'],
-        'Local inativo de revisao nao pode ser gravado como update operacional. '
-          + 'Use «Revisar entrega» (activate:false). Rascunho preservado; MASTER nao enviado.',
-      );
-    }
     const body = localId ? mapUiEnderecoToClienteLocalUpdate(row) : mapUiEnderecoToClienteLocalCreate(row);
-    return { kind: localId ? 'update' : 'create', localId, body,
+    planned.push({
+      kind: localId ? 'update' : 'create',
+      localId,
+      body,
       fins: localId ? finalidadesDoEndereco(row) : body.finalidades,
-      nome: String(body.nome || row.apelido || localId) };
-  });
+      nome: String(body.nome || row.apelido || localId),
+    });
+  }
+  return planned;
 }
 
 /**
- * Gate pré-MASTER/sync: update só de ids do catálogo ativo (baseline).
- * UUID de inativo (fora do baseline) → 422 antes de qualquer escrita.
+ * Pré-MASTER/sync: mesmo plano de `prepareClienteLocaisHttpDraft`.
+ * Não exige id ∈ baseline — create carimbado pós-PARTIAL pode estar fora da página de 50.
  * @param {unknown} draft
- * @param {string[]|null|undefined} baselineIds
+ * @param {string[]|null|undefined} [_baselineIds]
  * @returns {ReturnType<typeof prepareClienteLocaisHttpDraft>}
  */
-export function assertClienteLocaisOperationalDraft(draft, baselineIds) {
-  const planned = prepareClienteLocaisHttpDraft(draft);
-  if (!Array.isArray(baselineIds)) return planned;
-  const base = new Set(
-    baselineIds.map((id) => normalizeClienteLocalCanonicalId(id)).filter(Boolean),
-  );
-  for (const step of planned) {
-    if (step.kind !== 'update' || !step.localId) continue;
-    if (base.has(step.localId)) continue;
-    clienteLocalValidation(
-      ['id'],
-      'Local fora do catalogo ativo nao pode ser atualizado pelo fluxo operacional. '
-        + 'Use «Revisar entrega» (activate:false). Rascunho preservado; MASTER nao enviado.',
-    );
-  }
-  return planned;
+export function assertClienteLocaisOperationalDraft(draft, _baselineIds) {
+  return prepareClienteLocaisHttpDraft(draft);
 }
 
 /**

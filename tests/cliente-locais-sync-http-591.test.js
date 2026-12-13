@@ -756,46 +756,48 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
   });
   assert.equal(needsInativar, false);
 
-  // Abrir rascunho de inativo: UUID + marca de revisão → 422 antes de qualquer write/MASTER.
+  // Cópia de revisão com UUID: omite do lote (não bloqueia MASTER/outros ativos).
   const inactiveReview = [{
     ...baseEndereco,
     id: uuidB,
     apelido: 'Inativo-Revisao',
     _rascunho_revisao: true,
     _fonte: 'cliente_locais_revisao',
+  }, {
+    ...baseEndereco,
+    id: uuidA,
+    apelido: 'Ativo-OK',
   }];
   const beforeReview = structuredClone(inactiveReview);
-  assert.throws(
-    () => assertClienteLocaisOperationalDraft(inactiveReview, [uuidA]),
-    (err) => err?.status === 422 && /Revisar entrega/i.test(err.message),
-  );
-  assert.throws(
-    () => prepareClienteLocaisHttpDraft(inactiveReview),
-    (err) => err?.status === 422 && /inativo de revisao/i.test(err.message),
-  );
-  assert.throws(
-    () => buildClienteLocaisSyncOperations(inactiveReview, [uuidA]),
-    (err) => err?.status === 422,
-  );
+  const omittedPlan = assertClienteLocaisOperationalDraft(inactiveReview, [uuidA]);
+  assert.equal(omittedPlan.length, 1);
+  assert.equal(omittedPlan[0].kind, 'update');
+  assert.equal(omittedPlan[0].localId, uuidA);
+  const builtOmit = buildClienteLocaisSyncOperations(inactiveReview, [uuidA]);
+  assert.equal(builtOmit.operations.filter((op) => op.op === 'update').length, 1);
+  assert.equal(builtOmit.operations.filter((op) => op.id === uuidB).length, 0);
   assert.deepEqual(inactiveReview, beforeReview);
 
-  // UUID ativo fora do baseline (catálogo ativo) → 422; sem marca de revisão.
-  assert.throws(
-    () => assertClienteLocaisOperationalDraft(
-      [{ ...baseEndereco, id: uuidB, apelido: 'Orfao' }],
-      [uuidA],
-    ),
-    (err) => err?.status === 422 && /catalogo ativo/i.test(err.message),
-  );
-  // Update no catálogo ativo permanece permitido.
-  const okPlan = assertClienteLocaisOperationalDraft(
-    [{ ...baseEndereco, id: uuidA, apelido: 'Ativo' }],
+  // Create carimbado fora do baseline (PARTIAL): update permitido no retry.
+  const stampedRetry = assertClienteLocaisOperationalDraft(
+    [{ ...baseEndereco, id: uuidB, apelido: 'Carimbado' }],
     [uuidA],
   );
-  assert.equal(okPlan[0].kind, 'update');
-  assert.equal(okPlan[0].localId, uuidA);
+  assert.equal(stampedRetry[0].kind, 'update');
+  assert.equal(stampedRetry[0].localId, uuidB);
+
+  // Cópia sem UUID (Abrir rascunho) → create.
+  const copyCreate = prepareClienteLocaisHttpDraft([{
+    ...baseEndereco,
+    apelido: 'Copia-Nova',
+    _rascunho_revisao: true,
+    _fonte: 'cliente_locais_revisao',
+  }]);
+  assert.equal(copyCreate[0].kind, 'create');
 
   assert.match(formSrc, /assertClienteLocaisOperationalDraft\(locaisDraft, baselineIdsPlan\)/);
+  assert.match(formSrc, /_omitInactiveId/);
+  assert.match(formSrc, /Cópia sem identidade do inativo/);
 });
 
 function locaisComFinalidadeAlterada(length) {
