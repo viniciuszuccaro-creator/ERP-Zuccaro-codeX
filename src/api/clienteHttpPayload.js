@@ -851,8 +851,9 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
         id: opId,
         ...(persist.codigo !== undefined ? { codigo: persist.codigo } : {}),
         _fonte: 'cliente_locais',
-        // Envelope canônico do listLocais vence tipo provisório do create (ex.: Fiscal vs ENTREGA).
+        // Envelope canônico do listLocais vence tipo/principal provisórios do create.
         ...(persist.tipo_endereco !== undefined ? { tipo_endereco: persist.tipo_endereco } : {}),
+        ...(Object.hasOwn(persist, 'principal') ? { principal: persist.principal === true } : {}),
         _finalidades: persist._finalidades ?? prev._finalidades,
         _finalidades_detalhadas: persist._finalidades_detalhadas ?? prev._finalidades_detalhadas,
         _tipo_endereco_original: persist._tipo_endereco_original

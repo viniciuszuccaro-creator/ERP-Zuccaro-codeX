@@ -705,25 +705,24 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
     reconciledCase[0]._finalidades_detalhadas?.map((f) => f.finalidade).sort(),
     ['ENTREGA', 'FISCAL'],
   );
-  // tipo alinhado ao envelope persistido (ENTREGA priorizada no map) — sem forçar Fiscal.
+  // tipo/principal alinhados ao envelope persistido — sem forçar Fiscal do create.
   assert.equal(reconciledCase[0].tipo_endereco, reconciledCase[0]._tipo_endereco_original);
+  assert.equal(
+    reconciledCase[0].principal,
+    reconciledCase[0]._finalidades_detalhadas.some(
+      (f) => f.finalidade === 'ENTREGA' && f.principal === true,
+    ),
+  );
   // Reenvio do rascunho reconciliado direto: 1 update + 1 create; FISCAL+ENTREGA intactos.
   const retryCase = buildClienteLocaisSyncOperations(reconciledCase, [uuidA.toUpperCase()]);
   assert.equal(retryCase.operations.filter((op) => op.op === 'inactivate').length, 0);
   assert.equal(retryCase.operations.filter((op) => op.op === 'create').length, 1);
   assert.equal(retryCase.operations.filter((op) => op.op === 'update').length, 1);
   const purposes = retryCase.operations.find((op) => op.op === 'purposes');
-  if (purposes) {
-    assert.deepEqual(
-      purposes.finalidades.map((f) => f.finalidade).sort(),
-      ['ENTREGA', 'FISCAL'],
-    );
-  } else {
-    assert.deepEqual(
-      reconciledCase[0]._finalidades_detalhadas.map((f) => f.finalidade).sort(),
-      ['ENTREGA', 'FISCAL'],
-    );
-  }
+  const fins = purposes?.finalidades ?? reconciledCase[0]._finalidades_detalhadas;
+  assert.deepEqual(fins.map((f) => f.finalidade).sort(), ['ENTREGA', 'FISCAL']);
+  assert.equal(fins.filter((f) => f.principal === true).length, 1);
+  assert.equal(fins.find((f) => f.finalidade === 'FISCAL')?.principal, true);
 
   // Preflight de permissão: edit com UUID maiúsculo encontra original (não exige principal/inativar).
   const formSrc = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
