@@ -15,6 +15,7 @@ function KpiValue({ value, unavailable }) {
 
 export default function KPIsExpedicao({ statusCounts }) {
   const unavailable = Boolean(statusCounts?.unavailable);
+  const amostraLimitada = Boolean(statusCounts?.amostraLimitada);
 
   const items = [
     { key: 'aguardando', label: 'Aguardando', tone: 'text-yellow-600', valueTone: 'text-yellow-700', Icon: Clock, iconTone: 'text-yellow-500' },
@@ -28,16 +29,26 @@ export default function KPIsExpedicao({ statusCounts }) {
     <div
       className="grid grid-cols-5 gap-2 min-h-[90px] max-h-[90px]"
       data-kpis-unavailable={unavailable ? 'true' : 'false'}
+      data-kpis-amostra-limitada={amostraLimitada ? 'true' : 'false'}
       role="status"
+      title={amostraLimitada ? 'Cobertura parcial: amostra da listagem; zeros não confirmados' : undefined}
     >
       {items.map(({ key, label, tone, valueTone, Icon, iconTone }) => (
         <Card key={key} className="border-0 shadow-sm">
           <CardContent className="p-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-xs ${tone}`}>{label}</p>
+                <p className={`text-xs ${tone}`}>
+                  {label}
+                  {amostraLimitada ? (
+                    <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+                  ) : null}
+                </p>
                 <p className={valueTone}>
-                  <KpiValue value={statusCounts?.[key]} unavailable={unavailable} />
+                  <KpiValue
+                    value={statusCounts?.[key]}
+                    unavailable={unavailable || (amostraLimitada && statusCounts?.[key] == null)}
+                  />
                 </p>
               </div>
               <Icon className={`w-7 h-7 ${iconTone} opacity-30`} />

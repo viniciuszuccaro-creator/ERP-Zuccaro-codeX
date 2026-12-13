@@ -1,3 +1,8 @@
+## Nuvem — Expedição KPIs amostra + Fechamento 7d (12/12/2026, America/Sao_Paulo)
+
+- Revisão Fechamento [7663118221](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663118221): Pedidos Fechados (7d) em `283178ab0` → 0/100/0% sem sinalizar amostra.
+- Branch `cursor/expedicao-kpis-amostra-total-3cfd`: count alimenta cartões; Entregue null sob cobertura parcial (101ª fora). Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
