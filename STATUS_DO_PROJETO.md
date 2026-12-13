@@ -1,3 +1,7 @@
+## Legado — correção de nomes de clientes inativos em 13/12/2026 (#601, pedido 7681012684)
+
+Na base `283178ab0`, a busca textual permitia reutilizar o UUID de uma correção com outra grafia e impedia a reversão pelo mesmo UUID em caixa diferente. Em `clienteLegacyNameCorrection.ts`, apenas as duas buscas de recibos de nome ignoram a caixa do UUID. O hash do comando, a grafia auditada, o escopo de Grupo e as permissões permanecem iguais. Em isolamento com dependências simuladas, seis de sete cenários falharam antes e os sete passaram depois. `cliente-legacy-name.test.ts` cobre as duas ordens de caixa no fluxo SQL. Conferir CI e revisão antes de integrar.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

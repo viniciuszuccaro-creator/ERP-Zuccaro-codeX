@@ -1,3 +1,7 @@
+## Legado — correção de nomes de clientes inativos em 13/12/2026 (#601, pedido 7681012684)
+
+Nuvem — conferir no CI a rejeição de nova correção divergente com o mesmo UUID em caixa invertida e impressão digital atual, sem nova escrita, e a reversão que restaura o nome e mantém o cadastro inativo. Conciliar estes registros com a composição da integração. HD Externo — sem ação neste lote. Não houve carga, publicação ou aceite na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
