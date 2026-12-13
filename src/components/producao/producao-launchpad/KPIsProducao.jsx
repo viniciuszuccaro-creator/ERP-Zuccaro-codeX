@@ -82,7 +82,7 @@ export default function KPIsProducao(props = {}) {
               {partial && displayState === 'amostra' && key !== 'total' ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
-              {totalSample && key === 'total' && value != null ? (
+              {totalSample && displayState === 'amostra' && key === 'total' && value != null ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
             </CardTitle>

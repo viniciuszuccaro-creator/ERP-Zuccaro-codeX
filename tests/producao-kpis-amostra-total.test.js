@@ -229,7 +229,7 @@ test('Producao.jsx e KPIsProducao consomem derive + count canônico', () => {
   assert.doesNotMatch(page, /catch \(err\)[\s\S]*return \[\]/);
   assert.match(kpisUi, /amostraLimitada/);
   assert.match(kpisUi, /totalIsSample/);
-  assert.match(kpisUi, /totalSample && key === 'total'/);
+  assert.match(kpisUi, /totalSample && displayState === 'amostra' && key === 'total'/);
   assert.match(page, /totalIsSample=\{Boolean\(statusCounts\.totalIsSample\)\}/);
   assert.match(kpisUi, /resolveProducaoKpiLabel/);
   assert.match(kpisUi, /displayState/);
