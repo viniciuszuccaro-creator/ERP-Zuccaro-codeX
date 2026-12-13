@@ -266,12 +266,14 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   // Aviso de amostra mesmo com valor null (zero não confirmado na selagem 7d).
   const prontosAmostra = Boolean(prontosCoveragePartial);
 
+  // Pendente enquanto o count autoritativo não settled (ok|erro), inclusive idle/paused.
   const countPending = Boolean(
     pedidoCountAuthoritative
     && isSuccessPedidos
     && !isSuccessPedidosCount
-    && (isFetchingPedidosCount || pedidosCountStatus === 'loading'),
+    && !isErrorPedidosCount,
   );
+  const coberturaSettled = !countPending;
 
   const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => (
     resolveWidgetFechamentoKpiLabel({
@@ -311,7 +313,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
             )}
           </CardTitle>
           <div className="flex items-center gap-1">
-            {pedidos7d.amostraLimitada ? (
+            {coberturaSettled && pedidos7d.amostraLimitada ? (
               <Badge className="bg-amber-100 text-amber-800 border border-amber-300 text-xs">
                 amostra
               </Badge>
@@ -324,7 +326,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
         {isErrorPedidosWidget && (
           <p className="text-xs text-slate-500">Indicadores indisponíveis (erro de carga ≠ zero).</p>
         )}
-        {!isErrorPedidosWidget && pedidos7d.amostraLimitada && (
+        {!isErrorPedidosWidget && coberturaSettled && pedidos7d.amostraLimitada && (
           <p className="text-xs text-amber-700">
             Cobertura parcial (limit {WIDGET_FECHAMENTO_LIST_LIMIT}) · 0% não confirmado
           </p>
@@ -340,11 +342,13 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
             {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`, { dependPedidos7d: true })}
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            {contagemIndisponivel || pedidos7d.unavailable
-              ? 'contagens indisponíveis ≠ zero'
-              : pedidos7d.amostraLimitada
-                ? 'amostra · taxa não confirmada'
-                : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
+            {countPending
+              ? 'carregando contagem…'
+              : contagemIndisponivel || pedidos7d.unavailable
+                ? 'contagens indisponíveis ≠ zero'
+                : pedidos7d.amostraLimitada
+                  ? 'amostra · taxa não confirmada'
+                  : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
           </p>
         </div>
 
@@ -356,7 +360,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
             </p>
             <p className="text-xs text-slate-600">
               Fechados
-              {pedidos7d.amostraLimitada ? (
+              {coberturaSettled && pedidos7d.amostraLimitada ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
             </p>
@@ -367,7 +371,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
             </p>
             <p className="text-xs text-slate-600">
               Prontos
-              {prontosAmostra ? (
+              {coberturaSettled && prontosAmostra ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
             </p>

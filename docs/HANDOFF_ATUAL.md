@@ -1,3 +1,8 @@
+## Nuvem — #720 countPending settled + textos (13/12/2026, America/Sao_Paulo)
+
+- Count pendente até ok|erro (idle/paused); textos amostra/indisponível só com cobertura settled.
+- Sem HML. SSH → HD.
+
 ## Nuvem — #720 countPending → … + #719 CI verde (13/12/2026, America/Sao_Paulo)
 
 - Count ainda carregando: KPIs mostram `…` (não `—`). #719 CI 13/13 em `a2de27c34`. Sem HML. SSH → HD.

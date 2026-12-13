@@ -105,7 +105,7 @@ test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmad
     kpiState: 'loading',
     value: null,
   }), '…');
-  // Lista ok + count ainda pendente → … (não —).
+  // Lista ok + count ainda pendente (idle/paused inclusive) → … (não —).
   assert.equal(resolveWidgetFechamentoKpiLabel({
     kpiState: 'ready',
     value: null,
@@ -119,6 +119,9 @@ test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmad
     dependProntos: true,
     countPending: true,
   }), '…');
+  assert.match(src, /!isSuccessPedidosCount\s*\n\s*&& !isErrorPedidosCount/);
+  assert.match(src, /countPending\s*\n\s*\? 'carregando contagem…'/);
+  assert.match(src, /coberturaSettled && pedidos7d\.amostraLimitada/);
   // Vazio confirmado.
   assert.equal(resolveWidgetFechamentoKpiLabel({
     kpiState: 'ready',
