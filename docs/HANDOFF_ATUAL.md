@@ -1,3 +1,13 @@
+## HD Externo — recibo SSH/15 min (13/12/2026 00h09 America/Sao_Paulo)
+
+Prova [#601 7664921888](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664921888) (pedido 7664787936, base `283178ab0`):
+
+- Retomada nativa **ACTIVE / 15 min** comprovada; **um único** monitor Windows (sem duplicata).
+- Diagnóstico local adicional: agente SSH parado; consulta de identidades indisponível; nenhuma chave pública local corresponde à referência; identidade de runtime ausente; nenhuma conexão TCP com destino/porta do alias.
+- Agente parado sozinho não explica a recusa. Sem nova tentativa, mudança de serviços, permissões ou deploy.
+- Próximo HD: retomar leitura autenticada após disponibilizar no executor o perfil previamente autorizado ou sessão privada verificável; repetir diagnóstico remoto só com mudança comprovada.
+- Nuvem: não opera SSH/VPS; independente frontend (#718/#719/#720) segue.
+
 ## Nuvem — #719 typecheck KPIsFiscal props (12/12/2026, America/Sao_Paulo)
 
 - TS2463: destructuring opcional → `props = {}`. Sem HML. SSH → HD.
