@@ -1453,11 +1453,26 @@ export async function syncClienteLocaisViaHttp({
       if (step.kind === 'update') {
         const stepId = normalizeClienteLocalCanonicalId(step.localId) || step.localId;
         await api.updateLocal(frozenClienteId, stepId, step.body);
-        guard();
-        await api.setFinalidades(frozenClienteId, stepId, step.fins);
+        // PATCH confirmado antes do PUT de finalidades — senão 400 no PUT some o PARTIAL.
         keptIds.add(stepId);
         summary.updated += 1;
-        summary.ops.push({ op: 'update', localId: stepId, nome: step.nome });
+        summary.ops.push({
+          op: 'update',
+          localId: stepId,
+          nome: step.nome,
+          purposesPending: true,
+        });
+        guard();
+        try {
+          await api.setFinalidades(frozenClienteId, stepId, step.fins);
+        } catch (finsCause) {
+          // Não marca finalidades como salvas; progresso do PATCH permanece no summary.
+          failPartial(finsCause, `purposes:${stepId}`);
+        }
+        const lastOp = summary.ops[summary.ops.length - 1];
+        if (lastOp && lastOp.op === 'update' && lastOp.localId === stepId) {
+          delete lastOp.purposesPending;
+        }
       } else {
         const created = await api.createLocal(frozenClienteId, step.body);
         const createdId = created && typeof created === 'object'
@@ -1472,6 +1487,13 @@ export async function syncClienteLocaisViaHttp({
         });
       }
     } catch (cause) {
+      if (
+        cause
+        && typeof cause === 'object'
+        && /** @type {{ code?: string }} */ (cause).code === CLIENTE_LOCAIS_SYNC_PARTIAL
+      ) {
+        throw cause;
+      }
       failPartial(cause, step.kind === 'update' ? `update:${step.localId}` : `create:${step.nome}`);
     }
   }

@@ -481,6 +481,71 @@ test('sync: draft undefined → skip (omissão ≠ lista vazia)', async () => {
   assert.equal(result.skipped, true);
 });
 
+test('sync legado: PATCH ok + PUT finalidades 400 → PARTIAL com update; fins não salvos', async () => {
+  let patchCount = 0;
+  let finsCount = 0;
+  await assert.rejects(
+    () => syncClienteLocaisViaHttp({
+      clienteId: 'cli-1',
+      draft: [{ ...baseEndereco, id: uuidA, apelido: 'A-editado' }],
+      baselineIds: [uuidA],
+      api: {
+        createLocal: async () => { throw new Error('não deveria create'); },
+        updateLocal: async () => { patchCount += 1; return {}; },
+        softDeleteLocal: async () => { throw new Error('não deveria delete'); },
+        setFinalidades: async () => {
+          finsCount += 1;
+          const err = /** @type {Error & { code?: string, status?: number }} */ (
+            new Error('finalidades inválidas')
+          );
+          err.code = 'VALIDATION_ERROR';
+          err.status = 400;
+          throw err;
+        },
+      },
+    }),
+    (err) => err?.code === CLIENTE_LOCAIS_SYNC_PARTIAL
+      && err.summary?.updated === 1
+      && err.summary?.reconcileRequired === true
+      && err.summary?.ops?.length === 1
+      && err.summary.ops[0]?.op === 'update'
+      && err.summary.ops[0]?.localId === uuidA
+      && err.summary.ops[0]?.purposesPending === true
+      && /purposes:/i.test(err.message),
+  );
+  assert.equal(patchCount, 1);
+  assert.equal(finsCount, 1);
+});
+
+test('sync legado: primeiro PATCH VALIDATION → rejeição limpa (sem PARTIAL)', async () => {
+  let patchCount = 0;
+  let finsCount = 0;
+  await assert.rejects(
+    () => syncClienteLocaisViaHttp({
+      clienteId: 'cli-1',
+      draft: [{ ...baseEndereco, id: uuidA, apelido: 'A-editado' }],
+      baselineIds: [uuidA],
+      api: {
+        createLocal: async () => {},
+        updateLocal: async () => {
+          patchCount += 1;
+          const err = /** @type {Error & { code?: string, status?: number }} */ (
+            new Error('payload inválido')
+          );
+          err.code = 'VALIDATION_ERROR';
+          err.status = 400;
+          throw err;
+        },
+        softDeleteLocal: async () => {},
+        setFinalidades: async () => { finsCount += 1; },
+      },
+    }),
+    (err) => err?.code === 'VALIDATION_ERROR' && err?.status === 400,
+  );
+  assert.equal(patchCount, 1);
+  assert.equal(finsCount, 0);
+});
+
 test('sync: falha intermediária → PARTIAL com ops + reconcileRequired', async () => {
   let creates = 0;
   await assert.rejects(
