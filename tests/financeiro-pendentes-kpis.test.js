@@ -9,6 +9,7 @@ import {
   isFinanceiroPendentesSourceAuthoritative,
   deriveFinanceiroPendentesCount,
   formatFinanceiroPendentesBadge,
+  invalidateCaixaOrdensLiquidacaoQueries,
 } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
 
 test('HTTP fora do piloto: fonte não autoritativa (não confiar no store local)', () => {
@@ -117,6 +118,15 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   const access = readFileSync('src/components/financeiro/financeiroLaunchpadAccess.js', 'utf8');
   assert.match(access, /invalidateCaixaOrdensLiquidacaoQueries/);
   assert.match(access, /caixa-ordens-liquidacao-pendentes/);
+
+  const keys = [];
+  invalidateCaixaOrdensLiquidacaoQueries({
+    invalidateQueries: ({ queryKey }) => keys.push(queryKey[0]),
+  });
+  assert.deepEqual(keys, [
+    'caixa-ordens-liquidacao',
+    'caixa-ordens-liquidacao-pendentes',
+  ]);
 
   const metricas = readFileSync('src/components/financeiro/MetricasSecundariasLaunchpad.jsx', 'utf8');
   assert.match(metricas, /ordensLiquidacaoPendentesLabel/);
