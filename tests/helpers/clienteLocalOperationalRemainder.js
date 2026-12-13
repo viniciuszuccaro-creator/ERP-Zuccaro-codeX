@@ -27,8 +27,6 @@ export const clienteDocumentoHunks = [
     + '  normalizeClienteLocalCanonicalId,\n',
     '  buildClienteLocaisSyncOperations,\n'
     + '  reconcileClienteLocaisDraftAfterPartial,\n'
-    + '  filterClienteLocaisBaselineAfterPartialRead,\n'
-    + '  preserveClienteLocaisBaselineAfterPartialReadFailure,\n'
     + '  canPublishClienteLocaisPartialReconcile,\n'
     + '  canApplyClienteLocalReviewDraftToForm,\n'
     + '  prepareClienteLocaisHttpDraft,\n'
@@ -206,6 +204,381 @@ export const clienteDocumentoHunks = [
           else if (data.documento) throw new Error('CPF/CNPJ vazio: documento anterior preservado. Corrija antes de salvar.');
         }
 `, ''],
+  [
+    `        } catch (syncErr) {
+          const partialErr = /** @type {Error & {
+            code?: string,
+            summary?: {
+              skipped?: boolean,
+              batchAtomic?: boolean,
+              created?: number,
+              updated?: number,
+              deleted?: number,
+              reconcileRequired?: boolean,
+              catalogReadOk?: boolean,
+              ops?: Array<{ op?: string, localId?: string }>,
+            },
+          }} */ (syncErr);
+          const code = partialErr?.code;
+          // Preserva summary parcial para toast/retry — não anula progresso conhecido.
+          if (code === CLIENTE_LOCAIS_SYNC_PARTIAL && partialErr.summary) {
+            lastLocaisSyncSummaryRef.current = {
+              ...partialErr.summary,
+              syncPath: 'legacy',
+              fallbackReason: 'SYNC_PARTIAL',
+            };
+          } else {
+            lastLocaisSyncSummaryRef.current = null;
+          }
+          if (code === CLIENTE_LOCAIS_SYNC_PARTIAL) {
+            // IDs confirmados no summary.ops devem ser carimbados mesmo se listLocais falhar
+            // (senão retry recria o create já OK). Baseline só quando a leitura confirma.
+            // P1/Bugbot: CONTEXT_CHANGED e A→B (mesmo tenant / create vazio) NÃO publicam
+            // baseline/view/owned/carimbo de A no formulário B.
+            const stampClienteId = frozenScope.clienteId;
+            const publishStillAllowed = () => {
+              const gate = locaisPartialStampGateRef.current;
+              return canPublishClienteLocaisPartialReconcile({
+                stampClienteId,
+                liveFormClienteId: formClienteIdLiveRef.current,
+                catalogClientId: locaisCatalogClientIdRef.current,
+                stampGateClienteId: gate.clienteId,
+                stampGateAllow: gate.allow,
+                stampGateSurfaceKey: gate.surfaceKey,
+                liveSurfaceKey: formSurfaceKeyRef.current,
+                scopeCurrent: isFormScopeCurrent(),
+              });
+            };
+            /** @type {Array<Record<string, unknown>>|null} */
+            let mapped = null;
+            let scopeRevoked = false;
+            let catalogReadOk = false;
+            const baselineBeforeRead = locaisHttpBaselineRef.current;
+            try {
+              assertLocaisScope();
+              if (!publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              } else {
+                const rows = await api.clientes.listLocais(frozenScope.clienteId, {
+                  limit: 50, ativo: true,
+                });
+                // Guard após await — antes de refs/setState (sessão + identidade A).
+                assertLocaisScope();
+                if (!publishStillAllowed()) {
+                  scopeRevoked = true;
+                  lastLocaisSyncSummaryRef.current = null;
+                } else {
+                  mapped = (Array.isArray(rows) ? rows : []).map((row) => mapClienteLocalToUiEndereco(
+                    /** @type {Record<string, unknown>} */ (row),
+                  ));
+                  setLocaisHttpView(mapped);
+                  // View pode mostrar peer C; baseline de exclusão só IDs conhecidos.
+                  locaisHttpBaselineRef.current = filterClienteLocaisBaselineAfterPartialRead({
+                    mapped,
+                    previousBaseline: baselineBeforeRead,
+                    draft: locaisDraft,
+                    summary: partialErr.summary,
+                  });
+                  catalogReadOk = true;
+                }
+              }
+            } catch (readErr) {
+              const readCode = /** @type {Error & { code?: string }} */ (readErr)?.code;
+              if (readCode === 'CONTEXT_CHANGED' || !isFormScopeCurrent() || !publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              } else {
+                // listLocais 503: preservar baseline + UUIDs confirmados no PARTIAL
+                // (excluir B carimbado antes do reenvio deve inativar B).
+                mapped = null;
+                catalogReadOk = false;
+                locaisHttpBaselineRef.current = preserveClienteLocaisBaselineAfterPartialReadFailure({
+                  previousBaseline: baselineBeforeRead,
+                  summary: partialErr.summary,
+                });
+              }
+            }
+            if (!scopeRevoked) {
+              const annotated = {
+                ...(lastLocaisSyncSummaryRef.current && typeof lastLocaisSyncSummaryRef.current === 'object'
+                  ? lastLocaisSyncSummaryRef.current
+                  : (partialErr.summary || {})),
+                catalogReadOk,
+                reconcileRequired: true,
+              };
+              lastLocaisSyncSummaryRef.current = annotated;
+              if (partialErr.summary && typeof partialErr.summary === 'object') {
+                Object.assign(partialErr.summary, annotated);
+              } else {
+                partialErr.summary = annotated;
+              }
+            }
+            if (!scopeRevoked) {
+              try { assertLocaisScope(); }
+              catch {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              }
+              if (!publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              }
+            }
+            if (!scopeRevoked) {
+              locaisDraftOwnedRef.current = true;
+              const stampMapped = mapped;
+              const stampSummary = partialErr.summary;
+              const stampSaveDraft = locaisDraft;
+              // Carimba sobre o rascunho VIVO (prev), não o snapshot do save — Abrir rascunho
+              // durante sync legado lento não pode ser descartado pelo catch PARTIAL.
+              setFormData((prev) => {
+                const gate = locaisPartialStampGateRef.current;
+                const prevId = String(prev?.id || '').trim() || null;
+                if (!canPublishClienteLocaisPartialReconcile({
+                  stampClienteId,
+                  liveFormClienteId: prevId,
+                  catalogClientId: locaisCatalogClientIdRef.current,
+                  stampGateClienteId: gate.clienteId,
+                  stampGateAllow: gate.allow,
+                  stampGateSurfaceKey: gate.surfaceKey,
+                  liveSurfaceKey: formSurfaceKeyRef.current,
+                  scopeCurrent: isFormScopeCurrent(),
+                })) {
+                  return prev;
+                }
+                try { assertLocaisScope(); }
+                catch { return prev; }
+                // Sem array vivo: só reutiliza snapshot do save A se o gate ainda é A (já checado).
+                const live = Array.isArray(prev.locais_entrega) ? prev.locais_entrega : stampSaveDraft;
+                const reconciled = reconcileClienteLocaisDraftAfterPartial(
+                  live,
+                  stampMapped,
+                  stampSummary,
+                );
+                if (reconciled === live) return prev;
+                return { ...prev, locais_entrega: reconciled };
+              });
+            }
+          }
+          throw syncErr;
+        }
+`,
+    `        } catch (syncErr) {
+          const partialErr = /** @type {Error & {
+            code?: string,
+            summary?: {
+              skipped?: boolean,
+              batchAtomic?: boolean,
+              created?: number,
+              updated?: number,
+              deleted?: number,
+              reconcileRequired?: boolean,
+              ops?: Array<{ op: string, localId?: string }>,
+            },
+          }} */ (syncErr);
+          const code = partialErr?.code;
+          // Preserva summary parcial para toast/retry — não anula progresso conhecido.
+          if (code === CLIENTE_LOCAIS_SYNC_PARTIAL && partialErr.summary) {
+            lastLocaisSyncSummaryRef.current = {
+              ...partialErr.summary,
+              syncPath: 'legacy',
+              fallbackReason: 'SYNC_PARTIAL',
+            };
+          } else {
+            lastLocaisSyncSummaryRef.current = null;
+          }
+          if (code === CLIENTE_LOCAIS_SYNC_PARTIAL) {
+            // IDs confirmados no summary.ops devem ser carimbados mesmo se listLocais falhar
+            // (senão retry recria o create já OK). Baseline só quando a leitura confirma.
+            // P1/Bugbot: CONTEXT_CHANGED e A→B (mesmo tenant / create vazio) NÃO publicam
+            // baseline/view/owned/carimbo de A no formulário B.
+            const stampClienteId = frozenScope.clienteId;
+            const publishStillAllowed = () => {
+              const gate = locaisPartialStampGateRef.current;
+              return canPublishClienteLocaisPartialReconcile({
+                stampClienteId,
+                liveFormClienteId: formClienteIdLiveRef.current,
+                catalogClientId: locaisCatalogClientIdRef.current,
+                stampGateClienteId: gate.clienteId,
+                stampGateAllow: gate.allow,
+                stampGateSurfaceKey: gate.surfaceKey,
+                liveSurfaceKey: formSurfaceKeyRef.current,
+                scopeCurrent: isFormScopeCurrent(),
+              });
+            };
+            /** @type {Array<Record<string, unknown>>|null} */
+            let mapped = null;
+            let scopeRevoked = false;
+            try {
+              assertLocaisScope();
+              if (!publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              } else {
+                const rows = await api.clientes.listLocais(frozenScope.clienteId, {
+                  limit: 50, ativo: true,
+                });
+                // Guard após await — antes de refs/setState (sessão + identidade A).
+                assertLocaisScope();
+                if (!publishStillAllowed()) {
+                  scopeRevoked = true;
+                  lastLocaisSyncSummaryRef.current = null;
+                } else {
+                  mapped = (Array.isArray(rows) ? rows : []).map((row) => mapClienteLocalToUiEndereco(
+                    /** @type {Record<string, unknown>} */ (row),
+                  ));
+                  setLocaisHttpView(mapped);
+                  locaisHttpBaselineRef.current = mapped;
+                }
+              }
+            } catch (readErr) {
+              const readCode = /** @type {Error & { code?: string }} */ (readErr)?.code;
+              if (readCode === 'CONTEXT_CHANGED' || !isFormScopeCurrent() || !publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              } else {
+                // Baseline desconhecida — sem deletes no próximo save; carimbo só se A intacto.
+                locaisHttpBaselineRef.current = null;
+                mapped = null;
+              }
+            }
+            if (!scopeRevoked) {
+              try { assertLocaisScope(); }
+              catch {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              }
+              if (!publishStillAllowed()) {
+                scopeRevoked = true;
+                lastLocaisSyncSummaryRef.current = null;
+              }
+            }
+            if (!scopeRevoked) {
+              locaisDraftOwnedRef.current = true;
+              const stampMapped = mapped;
+              const stampSummary = partialErr.summary;
+              const stampSaveDraft = locaisDraft;
+              // Carimba sobre o rascunho VIVO (prev), não o snapshot do save — Abrir rascunho
+              // durante sync legado lento não pode ser descartado pelo catch PARTIAL.
+              setFormData((prev) => {
+                const gate = locaisPartialStampGateRef.current;
+                const prevId = String(prev?.id || '').trim() || null;
+                if (!canPublishClienteLocaisPartialReconcile({
+                  stampClienteId,
+                  liveFormClienteId: prevId,
+                  catalogClientId: locaisCatalogClientIdRef.current,
+                  stampGateClienteId: gate.clienteId,
+                  stampGateAllow: gate.allow,
+                  stampGateSurfaceKey: gate.surfaceKey,
+                  liveSurfaceKey: formSurfaceKeyRef.current,
+                  scopeCurrent: isFormScopeCurrent(),
+                })) {
+                  return prev;
+                }
+                try { assertLocaisScope(); }
+                catch { return prev; }
+                // Sem array vivo: só reutiliza snapshot do save A se o gate ainda é A (já checado).
+                const live = Array.isArray(prev.locais_entrega) ? prev.locais_entrega : stampSaveDraft;
+                const reconciled = reconcileClienteLocaisDraftAfterPartial(
+                  live,
+                  stampMapped,
+                  stampSummary,
+                );
+                if (reconciled === live) return prev;
+                return { ...prev, locais_entrega: reconciled };
+              });
+            }
+          }
+          throw syncErr;
+        }
+`,
+  ],
+  [
+    `    onError: (error) => {
+      const sameScope = isFormScopeCurrent();
+      const err = /** @type {Error & {
+        code?: string,
+        summary?: {
+          reconcileRequired?: boolean,
+          created?: number,
+          updated?: number,
+          deleted?: number,
+          ops?: Array<{ op?: string, localId?: string }>,
+        },
+      }} */ (error);
+      const partial = err?.code === CLIENTE_LOCAIS_SYNC_PARTIAL;
+      // MASTER pode ter gravado; sync parcial ≠ sucesso. Baseline atualizada; rascunho preservado.
+      if (partial) {
+        queryClient.invalidateQueries({ queryKey: ['clientes'] });
+      }
+      const summary = err?.summary || lastLocaisSyncSummaryRef.current;
+      const done = summary
+        ? \`Progresso: criados=\${Number(summary.created || 0)}, atualizados=\${Number(summary.updated || 0)}, removidos=\${Number(summary.deleted || 0)}.\`
+        : '';
+      const ids = Array.isArray(summary?.ops)
+        ? summary.ops.map((op) => op?.localId).filter(Boolean).slice(0, 8)
+        : [];
+      const idsLabel = ids.length ? \` IDs gravados (amostra): \${ids.join(', ')}.\` : '';
+      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + (summary && /** @type {{ catalogReadOk?: boolean }} */ (summary).catalogReadOk === false
+                ? 'Catálogo NÃO relido após falha parcial — exclusões explícitas preservadas na baseline; reconcilie via listLocais antes de tratar como sucesso. '
+                : 'Catálogo operacional atualizado; ')
+              + 'edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : (err?.message || String(error)),
+        variant: "destructive"
+      });
+      if (partial) lastLocaisSyncSummaryRef.current = null;
+    }
+`,
+    `    onError: (error) => {
+      const sameScope = isFormScopeCurrent();
+      const err = /** @type {Error & {
+        code?: string,
+        summary?: {
+          reconcileRequired?: boolean,
+          created?: number,
+          updated?: number,
+          deleted?: number,
+          ops?: Array<{ op?: string, localId?: string }>,
+        },
+      }} */ (error);
+      const partial = err?.code === CLIENTE_LOCAIS_SYNC_PARTIAL;
+      // MASTER pode ter gravado; sync parcial ≠ sucesso. Baseline atualizada; rascunho preservado.
+      if (partial) {
+        queryClient.invalidateQueries({ queryKey: ['clientes'] });
+      }
+      const summary = err?.summary || lastLocaisSyncSummaryRef.current;
+      const done = summary
+        ? \`Progresso: criados=\${Number(summary.created || 0)}, atualizados=\${Number(summary.updated || 0)}, removidos=\${Number(summary.deleted || 0)}.\`
+        : '';
+      const ids = Array.isArray(summary?.ops)
+        ? summary.ops.map((op) => op?.localId).filter(Boolean).slice(0, 8)
+        : [];
+      const idsLabel = ids.length ? \` IDs gravados (amostra): \${ids.join(', ')}.\` : '';
+      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : (err?.message || String(error)),
+        variant: "destructive"
+      });
+      if (partial) lastLocaisSyncSummaryRef.current = null;
+    }
+`,
+  ],
 ];
 
 const inativacaoAnchor = '      const payload = buildPayload(data);\n      if (isHttpBackendMode) {\n';
@@ -262,7 +635,7 @@ export function clienteLocalOperationalRemainder(file, text) {
     // Atomic syncLocais (Cursor) — peel before ENTREGA onOpenDraft.
     [
       // Após clienteDocumentoRemainder: assert já virou prepare (pin 98ecfb6e).
-      '  syncClienteLocaisViaHttp,\n  syncClienteLocaisAtomicViaHttp,\n  buildClienteLocaisSyncOperations,\n  reconcileClienteLocaisDraftAfterPartial,\n  filterClienteLocaisBaselineAfterPartialRead,\n  preserveClienteLocaisBaselineAfterPartialReadFailure,\n  canPublishClienteLocaisPartialReconcile,\n  canApplyClienteLocalReviewDraftToForm,\n  prepareClienteLocaisHttpDraft,\n',
+      '  syncClienteLocaisViaHttp,\n  syncClienteLocaisAtomicViaHttp,\n  buildClienteLocaisSyncOperations,\n  reconcileClienteLocaisDraftAfterPartial,\n  canPublishClienteLocaisPartialReconcile,\n  canApplyClienteLocalReviewDraftToForm,\n  prepareClienteLocaisHttpDraft,\n',
       '  syncClienteLocaisViaHttp,\n  prepareClienteLocaisHttpDraft,\n',
     ],
     [
@@ -717,8 +1090,7 @@ export function clienteLocalOperationalRemainder(file, text) {
               updated?: number,
               deleted?: number,
               reconcileRequired?: boolean,
-              catalogReadOk?: boolean,
-              ops?: Array<{ op?: string, localId?: string }>,
+              ops?: Array<{ op: string, localId?: string }>,
             },
           }} */ (syncErr);
           const code = partialErr?.code;
@@ -754,8 +1126,6 @@ export function clienteLocalOperationalRemainder(file, text) {
             /** @type {Array<Record<string, unknown>>|null} */
             let mapped = null;
             let scopeRevoked = false;
-            let catalogReadOk = false;
-            const baselineBeforeRead = locaisHttpBaselineRef.current;
             try {
               assertLocaisScope();
               if (!publishStillAllowed()) {
@@ -775,14 +1145,7 @@ export function clienteLocalOperationalRemainder(file, text) {
                     /** @type {Record<string, unknown>} */ (row),
                   ));
                   setLocaisHttpView(mapped);
-                  // View pode mostrar peer C; baseline de exclusão só IDs conhecidos.
-                  locaisHttpBaselineRef.current = filterClienteLocaisBaselineAfterPartialRead({
-                    mapped,
-                    previousBaseline: baselineBeforeRead,
-                    draft: locaisDraft,
-                    summary: partialErr.summary,
-                  });
-                  catalogReadOk = true;
+                  locaisHttpBaselineRef.current = mapped;
                 }
               }
             } catch (readErr) {
@@ -791,29 +1154,9 @@ export function clienteLocalOperationalRemainder(file, text) {
                 scopeRevoked = true;
                 lastLocaisSyncSummaryRef.current = null;
               } else {
-                // listLocais 503: preservar baseline + UUIDs confirmados no PARTIAL
-                // (excluir B carimbado antes do reenvio deve inativar B).
+                // Baseline desconhecida — sem deletes no próximo save; carimbo só se A intacto.
+                locaisHttpBaselineRef.current = null;
                 mapped = null;
-                catalogReadOk = false;
-                locaisHttpBaselineRef.current = preserveClienteLocaisBaselineAfterPartialReadFailure({
-                  previousBaseline: baselineBeforeRead,
-                  summary: partialErr.summary,
-                });
-              }
-            }
-            if (!scopeRevoked) {
-              const annotated = {
-                ...(lastLocaisSyncSummaryRef.current && typeof lastLocaisSyncSummaryRef.current === 'object'
-                  ? lastLocaisSyncSummaryRef.current
-                  : (partialErr.summary || {})),
-                catalogReadOk,
-                reconcileRequired: true,
-              };
-              lastLocaisSyncSummaryRef.current = annotated;
-              if (partialErr.summary && typeof partialErr.summary === 'object') {
-                Object.assign(partialErr.summary, annotated);
-              } else {
-                partialErr.summary = annotated;
               }
             }
             if (!scopeRevoked) {
@@ -924,10 +1267,7 @@ export function clienteLocalOperationalRemainder(file, text) {
           ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
           : partial
             ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
-              + (summary && /** @type {{ catalogReadOk?: boolean }} */ (summary).catalogReadOk === false
-                ? 'Catálogo NÃO relido após falha parcial — exclusões explícitas preservadas na baseline; reconcilie via listLocais antes de tratar como sucesso. '
-                : 'Catálogo operacional atualizado; ')
-              + 'edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
             : (err?.message || String(error)),
         variant: "destructive"
       });
