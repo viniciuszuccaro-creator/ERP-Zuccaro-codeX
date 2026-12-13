@@ -1,3 +1,7 @@
+## Nuvem — #718 CI verde lista settled (12/12/2026, America/Sao_Paulo)
+
+- [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `29f13ddce`: CI **13/13** verde. Sem HML. SSH → HD.
+
 ## Nuvem — #718 lista settled + página curta (12/12/2026, America/Sao_Paulo)
 
 - Ack [7664458800](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664458800): coverage só com lista settled; selagem só no teto; 2/3 parcial. Sem HML. SSH → HD.
