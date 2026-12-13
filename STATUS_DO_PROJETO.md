@@ -1,3 +1,7 @@
+## Nuvem — #716 localId alfabético (12/12/2026)
+
+[7663058211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663058211) fixture com letras no UUID do update. Sem HML.
+
 ## Nuvem — #716 create×update UUID (12/12/2026)
 
 [7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854) create não reutiliza ID de update. Sem HML.

@@ -1,3 +1,7 @@
+## Nuvem — #716 localId com letras (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663058211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663058211): `localId` do teste passou a ter letras — `toUpperCase()` deixa de ser no-op e detecta regressão update×create. Sem HML.
+
 ## Nuvem — #716 create≠update UUID (12/12/2026, America/Sao_Paulo)
 
 - [#601 7662937854](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662937854): syncLocais rejeita create que reutiliza ID de update/alvo (case-insensitive); preserva [A,B] e update+purposes. Teste com UUID alfabético. Sem HML.

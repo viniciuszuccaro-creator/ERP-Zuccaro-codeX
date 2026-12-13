@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHttpApiClient } from '../src/api/httpApiClient.js';
 
 const clienteId = '11111111-1111-4111-8111-111111111111';
-const localId = '22222222-2222-4222-8222-222222222222';
+// Letras obrigatórias: toUpperCase() precisa diferir do literal (só dígitos mascara regressão).
+const localId = 'a2222222-b222-4222-8222-c22222222222';
 const version = 'a'.repeat(64), reviewVersion = 'b'.repeat(64);
 const scope = { groupId: 'synthetic-group', empresaId: undefined, actorId: 'synthetic-actor', token: 'synthetic-token' };
 const row = { id: localId, cliente_id: clienteId, group_id: scope.groupId, ativo: true, endereco_incompleto: false };
@@ -29,7 +30,7 @@ test('local snapshot and review sync use canonical routes, fixed scope and disti
 });
 
 test('local sync matches each update ID in order for two locations of the same client', async () => {
-  const second = { ...row, id: '33333333-3333-4333-8333-333333333333' };
+  const second = { ...row, id: 'd3333333-e333-4333-8333-f33333333333' };
   const operations = [
     { op: 'update', id: localId, data: { nome: 'Local A' } },
     { op: 'update', id: second.id, data: { nome: 'Local B' } },
@@ -74,7 +75,8 @@ test('syncLocais rejeita create que reutiliza UUID (create×create e update×cre
   const upperA = { ...createdA, id: createdA.id.toUpperCase() };
   await assert.rejects(syncWith(createOps, [createdA, upperA]), { message: 'CLIENTE_LOCAIS_SYNC_INVALID' });
 
-  // update(A) + create reutilizando A — inválido.
+  // update(A) + create reutilizando A — inválido (maiúsculas reais no alvo editado).
+  assert.notEqual(localId, localId.toUpperCase());
   const updateThenCreate = [
     { op: 'update', id: localId, data: { nome: 'Local A' } },
     { op: 'create', data: { nome: 'Clone' } },
