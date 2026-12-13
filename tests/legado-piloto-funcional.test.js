@@ -34,6 +34,45 @@ test('functional policy quarantines all owners of conflicting identities', () =>
   assert.equal(result.selected.cliente.length, 0); assert.equal(result.quarantine.length, 2);
 });
 
+for (const entity of ['cliente', 'fornecedor']) {
+  const sourceRow = (codigo_legado, codigo, doc) => ({
+    codigo_legado, codigo, nome: 'SYNTHETIC', status: 'Ativo',
+    ...(entity === 'cliente' ? { tipo: 'Pessoa Física', cpf: doc }
+      : { tipo_pessoa: 'Pessoa Física', cpf_cnpj: doc, status_fornecedor: 'Ativo' }),
+  });
+  const select = rows => selectFunctionalRows({ rows: { cliente: [], fornecedor: [], [entity]: rows } }, options);
+  const original = sourceRow('0012', '000123', '52998224725');
+  const independent = sourceRow('12', '000124', '11144477735');
+  for (const field of ['codigo_legado', 'codigo']) {
+    test(`functional policy quarantines both owners of a trimmed ${entity} ${field} in either order`, () => {
+      const other = { ...sourceRow('99', '000125', '12345678909'), [field]: ` ${original[field]} ` };
+      for (const [first, last] of [[original, other], [other, original]]) {
+        const result = select([first, independent, last]);
+        assert.deepEqual(result.quarantine, [
+          { entity, index: 0, sourceCode: first.codigo_legado, reason: 'SOURCE_IDENTITY_CONFLICT' },
+          { entity, index: 2, sourceCode: last.codigo_legado, reason: 'SOURCE_IDENTITY_CONFLICT' },
+        ]);
+        assert.deepEqual(result.selected[entity].map(row => row.payload.codigo_legado), ['12']);
+      }
+    });
+  }
+
+  test(`functional policy preserves leading zeros and counts only exact repeats for ${entity}`, () => {
+    const result = select([original, independent, { ...original }]);
+    assert.deepEqual(result.quarantine, []);
+    assert.deepEqual(result.selected[entity].map(row => row.payload.codigo_legado), ['0012', '12']);
+    assert.equal(result.counts[entity].duplicates, 1);
+  });
+
+  test(`functional policy rejects blank ${entity} codes before validation`, () => {
+    for (const field of ['codigo_legado', 'codigo']) {
+      const result = select([{ ...original, [field]: '   ' }, independent]);
+      assert.deepEqual(result.quarantine.map(row => row.reason), ['SOURCE_IDENTITY_CONFLICT']);
+      assert.deepEqual(result.selected[entity].map(row => row.index), [1]);
+    }
+  });
+}
+
 test('functional policy preserves explicit client scalar evidence without inventing absent fields', () => {
   const original = { ...client, inscricao_estadual: '001234567', inscricao_municipal: '009',
     nome_social: 'SYNTHETIC SOCIAL', telefone: '001100000000', celular: '0011999999999', observacoes: 'SYNTHETIC NOTE' };

@@ -1,3 +1,7 @@
+## Seleção do legado — 13/12/2026
+
+Nuvem — lote #601 (7675332916) sobre `283178ab0`. Ao compor, rodar `tests/legado-piloto-funcional.test.js`. Nas duas ordens, códigos que só diferem por espaços externos devem reter ambos os registros em quarentena, sem bloquear a linha independente. Conferir que `0012` e `12` continuam distintos. HD Externo — sem operação neste lote. Testes sintéticos não comprovam carga, publicação ou aceite na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
