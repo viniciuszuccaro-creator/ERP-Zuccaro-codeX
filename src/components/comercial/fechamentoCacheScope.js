@@ -153,16 +153,17 @@ export function deriveFechamentoPedidos7dKpis({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // Só sela com data válida mais antiga que a janela — undated/invalid ≠ sentinela.
-  // Sem fonte oficial (HTTP Pedido fora do piloto) a sentinela local não confirma 0%.
-  // Lista em refreshing: não validar a janela pela linha antiga (count pode chegar antes).
+  // Selagem por idade: só no teto (newest-first) com lista settled + data válida antiga.
+  // Página curta com total maior (ex.: 2/3) ≠ selada — pode faltar faturado na janela.
   const windowSealedByAge = listReady
+    && hitListLimit
     && olderDated > 0
     && undated === 0
     && Boolean(countAuthoritative);
-  // No teto: só count settled confirma (stale 100 em refreshing ≠ universo).
-  // Fora do teto: refreshing preserva cobertura já casada. Undated nunca casa universo.
-  const universeMatched = !countIncoherent
+  // Lista e count settled no mesmo snapshot; undated nunca casa universo.
+  // No teto: countSettled; abaixo: countOk (refreshing do count com lista ok).
+  const universeMatched = listReady
+    && !countIncoherent
     && undated === 0
     && sampleSize === totalCount
     && (
@@ -171,17 +172,19 @@ export function deriveFechamentoPedidos7dKpis({
         : countOk
     );
 
-  // Cobertura 7d: universo listado OU janela selada com lista settled (não all-time sozinho).
-  const coverageConfirmed = (listReady || listRefreshing)
+  // Cobertura 7d só com lista settled (count novo + lista stale ≠ 0%).
+  const coverageConfirmed = listReady
     && !countIncoherent
     && (universeMatched || windowSealedByAge);
 
-  // Amostra só quando a página pode ter cortado a janela 7d (teto cheio só de recentes).
+  // Amostra: teto sem selagem, total > amostra, sem count, undated, ou lista ainda refreshing.
   const amostraLimitada = !coverageConfirmed && (
     countIncoherent
+    || (countOk && sampleSize < totalCount)
     || (hitListLimit && !windowSealedByAge)
     || (!countOk && sampleSize > 0 && !windowSealedByAge)
     || (undated > 0 && sampleSize > 0)
+    || (listRefreshing && sampleSize > 0)
   );
 
   const publish = (n) => {

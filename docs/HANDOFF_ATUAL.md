@@ -1,3 +1,7 @@
+## Nuvem — #718 lista settled + página curta (12/12/2026, America/Sao_Paulo)
+
+- Ack [7664458800](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664458800): coverage só com lista settled; selagem só no teto; 2/3 parcial. Sem HML. SSH → HD.
+
 ## Nuvem — #718 sentinela só com lista settled (12/12/2026, America/Sao_Paulo)
 
 - Ack [7664407531](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664407531): list refreshing + count 101 ≠ 0% via linha antiga. Sem HML. SSH → HD.

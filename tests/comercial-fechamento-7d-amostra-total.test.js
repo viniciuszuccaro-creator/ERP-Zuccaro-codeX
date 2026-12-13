@@ -245,6 +245,38 @@ test('lista refreshing com sentinela antiga + count 101: não confirma 0/99', ()
   assert.equal(kpis.amostraLimitada || kpis.unavailable, true);
 });
 
+test('lista refreshing + count casa 100: não confirma 0% até lista settled', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => pedido(i, 'Rascunho', 0));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 100,
+    listStatus: 'refreshing',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.amostraLimitada, true);
+});
+
+test('página curta 2/3 com sentinela antiga: parcial (não 0%)', () => {
+  const sample = [
+    pedido(1, 'Rascunho', 1),
+    pedido(2, 'Rascunho', 10),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 3,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechados, null);
+});
+
 
 test('count não autoritativo (Pedido fora do piloto HTTP): indisponível no vazio', () => {
   const kpis = deriveFechamentoPedidos7dKpis({
