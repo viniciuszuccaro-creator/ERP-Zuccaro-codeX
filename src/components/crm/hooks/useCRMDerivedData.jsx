@@ -11,8 +11,6 @@ export default function useCRMDerivedData({
   countStatus = 'unknown',
   listStatus = 'ok',
   listLimit = CRM_OPORTUNIDADES_LIST_LIMIT,
-  listUpdatedAt = null,
-  countUpdatedAt = null,
 } = {}) {
   return deriveCrmLaunchpadKpis({
     oportunidades,
@@ -20,7 +18,5 @@ export default function useCRMDerivedData({
     countStatus,
     listStatus,
     listLimit,
-    listUpdatedAt,
-    countUpdatedAt,
   });
 }

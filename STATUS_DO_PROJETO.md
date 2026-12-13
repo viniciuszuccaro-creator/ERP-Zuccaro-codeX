@@ -1,3 +1,7 @@
+## Nuvem — #715 ciclo lista/count (12/12/2026)
+
+[7662464566](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662464566): sem exigir horários iguais; 0 abertas/100% após ciclo. Sem HML.
+
 ## Nuvem — #715 lista na reabertura (12/12/2026)
 
 [7662399401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662399401): lista+count juntos; lag de lista sem 0% falso. 13/13. Sem HML.

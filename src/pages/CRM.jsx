@@ -82,7 +82,6 @@ export default function CRMPage() {
 
   const {
     data: totalOportunidadesCount,
-    dataUpdatedAt: oportunidadesCountUpdatedAt,
     isError: oportunidadesCountError,
     isSuccess: oportunidadesCountSuccess,
     isFetching: oportunidadesCountFetching,
@@ -221,8 +220,6 @@ export default function CRMPage() {
       : null,
     countStatus: oportunidadesCountStatus,
     listStatus: oportunidadesListStatus,
-    listUpdatedAt: oportunidadesListUpdatedAt || null,
-    countUpdatedAt: oportunidadesCountUpdatedAt || null,
   });
 
   if (loadingPermissions) {

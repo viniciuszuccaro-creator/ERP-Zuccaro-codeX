@@ -223,31 +223,31 @@ test('reabertura: lista no teto com count stale=100 → sem 0%; após count 101 
   assert.equal(aligned.taxaConversao, null);
 });
 
-test('lista atrasada vs count (Aberto→Ganho noutra sessão): sem 1 aberta/0%; depois 0 abertas e 100%', () => {
-  const aberto = makeSample(1);
-  const mid = deriveCrmLaunchpadKpis({
-    oportunidades: aberto,
-    totalCount: 1,
-    countStatus: 'ok',
-    listStatus: 'ok',
-    listUpdatedAt: 1_000,
-    countUpdatedAt: 15_000,
-  });
-  assert.equal(mid.listLaggingBehindCount, true);
-  assert.equal(mid.oportunidadesAbertas, null);
-  assert.equal(mid.taxaConversao, null);
-  assert.notEqual(mid.taxaConversao, 0);
-
+test('após o ciclo lista→count (count termina depois): 0 abertas e 100% com Ganho', () => {
+  // Simula resposta em qualquer ordem: ambas ok, amostra já com Ganho.
+  // Não exige dataUpdatedAt iguais — count costuma terminar depois da lista.
   const ganho = makeSample(1, { ganhoAt: 1 });
-  const done = deriveCrmLaunchpadKpis({
+  for (const [listStatus, countStatus] of [
+    ['ok', 'ok'],
+  ]) {
+    const done = deriveCrmLaunchpadKpis({
+      oportunidades: ganho,
+      totalCount: 1,
+      countStatus,
+      listStatus,
+    });
+    assert.equal(done.oportunidadesAbertas, 0);
+    assert.equal(done.taxaConversao, 100);
+    assert.equal(done.kpisParciais, false);
+  }
+
+  // Enquanto o count ainda carrega após a lista, conversão fica indisponível.
+  const waiting = deriveCrmLaunchpadKpis({
     oportunidades: ganho,
-    totalCount: 1,
-    countStatus: 'ok',
+    totalCount: null,
+    countStatus: 'loading',
     listStatus: 'ok',
-    listUpdatedAt: 45_000,
-    countUpdatedAt: 45_000,
   });
-  assert.equal(done.listLaggingBehindCount, false);
-  assert.equal(done.oportunidadesAbertas, 0);
-  assert.equal(done.taxaConversao, 100);
+  assert.equal(waiting.taxaConversao, null);
+  assert.equal(waiting.oportunidadesAbertas, 0);
 });
