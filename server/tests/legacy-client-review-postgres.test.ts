@@ -182,11 +182,22 @@ test('new Assisted Review identity survives a new PostgreSQL connection without 
     const wrong = { ...plan, target: { ...target, database: 'wrong_database' } };
     await assert.rejects(runAssistedClientReviewManifest(wrong, scope, { ...firstConnection, checkpoint: async () => {} },
       { manifestSha256: pin(wrong) }), /REVIEW_PHYSICAL_TARGET_MISMATCH/);
+    const stagedCount = async () => (await f.admin.query(`SELECT count(*) n FROM legacy_client_review
+      WHERE native_key LIKE 'RESUME-%'`)).rows[0].n;
+    for (const change of [{ sourceStatus: 'XX' }, { reason: 'UNKNOWN' }, { reason: 'SITUACAO_FORA_ESCOPO_ATIVO' }]) {
+      for (const invalidIndex of [1, 0]) {
+        const invalid = { ...plan, rows: plan.rows.map((item, index) => index === invalidIndex ? { ...item, ...change } : item) };
+        let receipts = 0;
+        await assert.rejects(runAssistedClientReviewManifest(invalid, scope, {
+          ...firstConnection, checkpoint: async () => { receipts += 1; },
+        }, { manifestSha256: pin(invalid) }), /REVIEW_INTAKE_INVALID/);
+        assert.equal(await stagedCount(), '0');
+        assert.equal(receipts, 0);
+      }
+    }
     await assert.rejects(runAssistedClientReviewManifest(plan, scope, {
       ...firstConnection, checkpoint: async () => { throw new Error('AFTER_COMMIT'); },
     }, { manifestSha256: pin(plan) }), /AFTER_COMMIT/);
-    const stagedCount = async () => (await f.admin.query(`SELECT count(*) n FROM legacy_client_review
-      WHERE native_key LIKE 'RESUME-%'`)).rows[0].n;
     assert.equal(await stagedCount(), '1');
     const offsets: number[] = [];
     const resumed = await runAssistedClientReviewManifest(plan, scope, {
