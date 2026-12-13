@@ -1,3 +1,7 @@
+## Legado — empresas na conferência de clientes em 13/12/2026
+
+No lote #601 (7676288024), base `283178ab0`, o plano aceitava duas grafias do mesmo UUID de empresa e exigia duas correspondências onde o PostgreSQL contaria uma. Em `pilot-functional-load-plan.mjs`, a comparação agora ignora maiúsculas só para detectar duplicatas. A ordem e a grafia dos UUIDs distintos permanecem intactas. Uma regressão falhou na base e os seis testes focados de `cliente-conferencia-duplicates.test.ts` passaram após o ajuste. Nove casos sintéticos adicionais passaram em isolamento, inclusive o limite de 200. Sem mudança de SQL, permissões ou dados.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
