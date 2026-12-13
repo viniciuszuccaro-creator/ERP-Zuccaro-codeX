@@ -1,3 +1,7 @@
+## Nuvem — #718 CI verde count↔lista (12/12/2026, America/Sao_Paulo)
+
+- [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `f1b525b2b`: CI **13/13** verde. Sem HML. SSH → HD.
+
 ## Nuvem — #718 count↔lista + kpiLabel (12/12/2026, America/Sao_Paulo)
 
 - Ack [7664286439](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664286439): count keyed por `pedidosListUpdatedAt`; auxiliares não bloqueiam com `pedidos7d.unavailable`. Sem HML. SSH → HD.
