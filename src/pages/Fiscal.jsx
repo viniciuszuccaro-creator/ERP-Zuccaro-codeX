@@ -168,6 +168,7 @@ export default function FiscalPage() {
     listLimit: FISCAL_NOTAS_LIST_LIMIT,
   });
 
+  const fiscalQueriesEnabled = Boolean(contextoValido && podeVerFiscal);
   const kpiDisplayState = resolveFiscalKpiDisplayState({
     listStatus: notasListStatus,
     countStatus: notaCountAuthoritative ? notasCountStatus : 'unknown',
@@ -175,6 +176,7 @@ export default function FiscalPage() {
     amostraLimitada: Boolean(statusCounts.amostraLimitada),
     unavailable: Boolean(statusCounts.unavailable),
     coverageConfirmed: Boolean(statusCounts.coverageConfirmed),
+    queriesEnabled: fiscalQueriesEnabled,
   });
 
   if (loadingPermissions) {

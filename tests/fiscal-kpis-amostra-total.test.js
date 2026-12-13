@@ -136,6 +136,13 @@ test('rótulos fiscais: loading / erro / indisponível / vazio 0 distintos', () 
   }), 'unavailable');
   assert.equal(resolveFiscalKpiLabel({ displayState: 'unavailable', value: null }), '—');
 
+  // Query desabilitada (sem contexto): unknown ≠ loading.
+  assert.equal(resolveFiscalKpiDisplayState({
+    listStatus: 'unknown',
+    countStatus: 'unknown',
+    queriesEnabled: false,
+  }), 'unavailable');
+
   assert.equal(resolveFiscalKpiDisplayState({
     listStatus: 'ok',
     countStatus: 'ok',

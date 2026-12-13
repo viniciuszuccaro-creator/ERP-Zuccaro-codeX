@@ -1,3 +1,8 @@
+## Nuvem — #719 query desabilitada → — (13/12/2026, America/Sao_Paulo)
+
+- Sem contexto/permissão: `queriesEnabled: false` → indisponível (`—`), não `…`.
+- Bugbot thread disabled queries. Sem HML. SSH → HD.
+
 ## Nuvem — #719 rótulos fiscais loading/erro/—/0 (13/12/2026, America/Sao_Paulo)
 
 - `resolveFiscalKpiDisplayState` + `resolveFiscalKpiLabel`: count pendente → `…`; erro → `Erro`; HTTP off → `—`; vazio confirmado → `0`.

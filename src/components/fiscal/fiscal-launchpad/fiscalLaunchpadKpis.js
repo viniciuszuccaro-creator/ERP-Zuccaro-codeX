@@ -124,7 +124,10 @@ export function resolveFiscalKpiDisplayState({
   amostraLimitada = false,
   unavailable = false,
   coverageConfirmed = false,
+  /** false = query desabilitada (sem contexto/permissão) → indisponível, não loading. */
+  queriesEnabled = true,
 } = {}) {
+  if (!queriesEnabled) return 'unavailable';
   if (listStatus === 'error') return 'error';
   if (listStatus === 'loading' || listStatus === 'unknown') return 'loading';
   // Lista ok/refreshing: count autoritativo pendente ≠ indisponível settled.
