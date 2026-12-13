@@ -115,6 +115,15 @@ test('count refreshing sob o teto: mantém cobertura (não vira —)', () => {
 });
 
 test('rótulos: loading / erro / indisponível / zero confirmado distintos', () => {
+  // Escopo grupo aguardando empresas: listStatus loading + queriesEnabled → … ≠ —
+  assert.equal(resolveProducaoKpiDisplayState({
+    listStatus: 'loading',
+    countStatus: 'loading',
+    queriesEnabled: true,
+  }), 'loading');
+  assert.equal(resolveProducaoKpiLabel({ displayState: 'loading', value: null }), '…');
+  assert.notEqual(resolveProducaoKpiLabel({ displayState: 'loading', value: null }), '—');
+
   assert.equal(resolveProducaoKpiDisplayState({
     listStatus: 'ok',
     countStatus: 'loading',
@@ -157,6 +166,9 @@ test('Producao.jsx e KPIsProducao consomem derive + count canônico', () => {
   assert.match(page, /empresaAtual\?\.grupo_id/);
   assert.match(page, /empresasScopeKey/);
   assert.match(page, /groupEmpresasReady/);
+  assert.match(page, /empresa:\$\{empresaId\}\|grupo:/);
+  assert.match(page, /queriesAllowed/);
+  assert.match(page, /queriesEnabled: queriesAllowed/);
   assert.match(page, /\['ordens-producao', contextKey, empresasScopeKey\]/);
   assert.match(page, /refetchOnMount:\s*'always'/);
   assert.match(page, /displayState=\{kpiDisplayState\}/);

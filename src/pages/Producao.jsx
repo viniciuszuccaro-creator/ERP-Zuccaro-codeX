@@ -58,11 +58,15 @@ export default function Producao() {
   // Escopo grupo: não disparar lista/count com empresasDoGrupo ainda vazio (loading).
   const groupEmpresasReady = !isGroupScope || !loadingContexto;
   const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || 'sem-empresa'}`;
+  // Empresa A→B no mesmo grupo: chave distinta (não reusar cache de OPs da outra empresa).
+  const contextKey = empresaId
+    ? `empresa:${empresaId}|grupo:${groupId || 'sem-grupo'}`
+    : `grupo:${groupId || 'sem-grupo'}`;
   const canSeeProducao = hasPermission('Produção', null, 'visualizar') || hasPermission('Produção', null, 'ver') || hasPermission('Producao', null, 'visualizar') || hasPermission('Producao', null, 'ver');
   const canCreateOP = hasPermission('Produção', 'Ordens Produção', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Producao', 'OrdemProducao', 'criar');
 
-  const producaoQueriesEnabled = canSeeProducao && contextoValido && groupEmpresasReady;
+  const queriesAllowed = canSeeProducao && contextoValido;
+  const producaoQueriesEnabled = queriesAllowed && groupEmpresasReady;
   const opsCountFilter = buildMultiempresaReadFilter({
     groupId,
     empresaId,
@@ -136,13 +140,14 @@ export default function Producao() {
     listLimit: PRODUCAO_OPS_LIST_LIMIT,
   });
 
+  // Grupo ainda carregando empresas: … (loading), não — (unavailable por queriesEnabled=false).
   const kpiDisplayState = resolveProducaoKpiDisplayState({
-    listStatus: ordensListStatus,
-    countStatus: ordensCountStatus,
+    listStatus: (queriesAllowed && !groupEmpresasReady) ? 'loading' : ordensListStatus,
+    countStatus: (queriesAllowed && !groupEmpresasReady) ? 'loading' : ordensCountStatus,
     amostraLimitada: Boolean(statusCounts.amostraLimitada),
     unavailable: Boolean(statusCounts.unavailable),
     coverageConfirmed: Boolean(statusCounts.coverageConfirmed),
-    queriesEnabled: producaoQueriesEnabled,
+    queriesEnabled: queriesAllowed,
   });
 
   if (loadingPermissions) {
