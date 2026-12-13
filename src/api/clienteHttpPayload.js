@@ -710,7 +710,9 @@ export function mapUiEnderecoToClienteLocalCreate(endereco) {
     ? /** @type {Record<string, unknown>} */ (endereco)
     : {};
   assertClienteLocalUiExtrasWritable(row);
-  const missing = ['numero','bairro','pais'].filter(key => typeof row[key] !== 'string' || !String(row[key]).trim());
+  // BFF text().min(1) em logradouro/cidade — trim vazio/"   " vira "" e 400 remoto.
+  const missing = ['logradouro', 'numero', 'bairro', 'cidade', 'pais']
+    .filter((key) => typeof row[key] !== 'string' || !String(row[key]).trim());
   if (missing.length) clienteLocalValidation(missing, `Componentes nao comprovados: ${missing.join(', ')}. Rascunho preservado.`);
   const paisTrim = String(row.pais).trim();
   // Contrato BFF: pais.min(2) — rejeitar antes do MASTER/sync (1 letra → 400 remoto).

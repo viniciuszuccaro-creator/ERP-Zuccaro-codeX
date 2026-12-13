@@ -42,10 +42,16 @@ const uuidB = 'bbbbbbbb-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 const uuidDrop = 'ffffffff-bbbb-4ccc-8ddd-eeeeeeeeeeee';
 
 test('local nao inventa numero, bairro, pais ou finalidade e conserva rascunho',()=>{
-  for(const field of ['numero','bairro','pais'])for(const value of [undefined,null,'']) {
-    const draft={...baseEndereco,[field]:value},before=structuredClone(draft);
-    assert.throws(()=>mapUiEnderecoToClienteLocalCreate(draft),e=>e.status===422&&e.fields.includes(field));
-    assert.deepEqual(draft,before);
+  for (const field of ['logradouro', 'numero', 'bairro', 'cidade', 'pais']) {
+    for (const value of [undefined, null, '', '   ']) {
+      const draft = { ...baseEndereco, [field]: value };
+      const before = structuredClone(draft);
+      assert.throws(
+        () => mapUiEnderecoToClienteLocalCreate(draft),
+        (e) => e.status === 422 && e.fields.includes(field),
+      );
+      assert.deepEqual(draft, before);
+    }
   }
   // BFF pais.min(2): 1 letra rejeitada antes do MASTER/sync.
   assert.throws(
@@ -218,6 +224,47 @@ test('sync: draft incompleto → preflight VALIDATION (zero writes)', async () =
     (err) => err?.code === 'VALIDATION_ERROR',
   );
   assert.equal(writes, 0);
+});
+
+test('sync: cidade/logradouro só espaços → 422 local e zero gravações (create+update)', async () => {
+  const cases = [
+    { kind: 'create', field: 'cidade', draft: [{ ...baseEndereco, cidade: '   ' }], baselineIds: [] },
+    { kind: 'create', field: 'logradouro', draft: [{ ...baseEndereco, logradouro: '   ' }], baselineIds: [] },
+    {
+      kind: 'update',
+      field: 'cidade',
+      draft: [{ ...baseEndereco, id: uuidA, cidade: '   ' }],
+      baselineIds: [uuidA],
+    },
+    {
+      kind: 'update',
+      field: 'logradouro',
+      draft: [{ ...baseEndereco, id: uuidA, logradouro: '   ' }],
+      baselineIds: [uuidA],
+    },
+  ];
+  for (const c of cases) {
+    let writes = 0;
+    await assert.rejects(
+      () => syncClienteLocaisViaHttp({
+        clienteId: `cli-ws-${c.kind}-${c.field}`,
+        draft: c.draft,
+        baselineIds: c.baselineIds,
+        api: {
+          createLocal: async () => { writes += 1; throw new Error('não deveria create'); },
+          updateLocal: async () => { writes += 1; throw new Error('não deveria update'); },
+          softDeleteLocal: async () => { writes += 1; },
+          setFinalidades: async () => { writes += 1; },
+        },
+      }),
+      (err) => err?.status === 422
+        && err?.code === 'VALIDATION_ERROR'
+        && Array.isArray(err?.fields)
+        && err.fields.includes(c.field),
+      `${c.kind}/${c.field}`,
+    );
+    assert.equal(writes, 0, `${c.kind}/${c.field} zero writes`);
+  }
 });
 
 test('sync: extras no lote → preflight fail-closed (zero writes)', async () => {
