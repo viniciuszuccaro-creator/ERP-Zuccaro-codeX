@@ -163,7 +163,7 @@ test('created_date inválido não sela a semana', () => {
   assert.equal(kpis.percentual, null);
 });
 
-test('count refreshing preserva cobertura de universo já casado', () => {
+test('count refreshing preserva cobertura sob o teto (universo casado)', () => {
   const sample = [
     pedido(1, 'Faturado', 1),
     pedido(2, 'Rascunho', 1),
@@ -178,6 +178,52 @@ test('count refreshing preserva cobertura de universo já casado', () => {
   assert.equal(kpis.coverageConfirmed, true);
   assert.equal(kpis.fechados, 1);
   assert.equal(kpis.percentual != null, true);
+});
+
+test('teto 100 + count stale 100 refreshing: não confirma 0% (exige settled)', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => pedido(i, 'Rascunho', 0));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechados, null);
+});
+
+test('1 faturado sem data válida + total 1: não confirma 0%', () => {
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [{ id: 'p1', status: 'Faturado', created_date: '???' }],
+    totalCount: 1,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechados, null);
+});
+
+test('HTTP sem fonte oficial + linha antiga local: não confirma 0%', () => {
+  const sample = [
+    pedido(1, 'Rascunho', 1),
+    pedido(2, 'Rascunho', 10),
+  ];
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: null,
+    listStatus: 'ok',
+    countStatus: 'unknown',
+    countAuthoritative: false,
+    now: NOW,
+  });
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.percentual, null);
+  assert.equal(kpis.fechados, null);
 });
 
 

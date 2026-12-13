@@ -1,3 +1,7 @@
+## Nuvem — #718 teto exige count settled (12/12/2026, America/Sao_Paulo)
+
+- Ack [7664220243](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664220243): stale 100 refreshing no teto ≠ 0%; undated/HTTP sem fonte não confirmam. Sem HML. SSH → HD.
+
 ## Nuvem — #718 CI verde (12/12/2026, America/Sao_Paulo)
 
 - [#718](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/718) `f687c730a`: CI **13/13** verde (Pedidos Fechados 7d amostra≠total). Sem HML. SSH → HD.

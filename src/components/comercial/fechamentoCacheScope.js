@@ -107,6 +107,7 @@ export function deriveFechamentoPedidos7dKpis({
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
   const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
+  const countSettled = countHasNumber && countStatus === 'ok';
 
   if (listStatus === 'error') {
     return empty;
@@ -153,9 +154,18 @@ export function deriveFechamentoPedidos7dKpis({
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
   // Só sela com data válida mais antiga que a janela — undated/invalid ≠ sentinela.
-  const windowSealedByAge = olderDated > 0 && undated === 0;
-  // count refreshing preserva cobertura já confirmada (número ainda presente).
-  const universeMatched = countOk && !countIncoherent && sampleSize === totalCount;
+  // Sem fonte oficial (HTTP Pedido fora do piloto) a sentinela local não confirma 0%.
+  const windowSealedByAge = olderDated > 0 && undated === 0 && Boolean(countAuthoritative);
+  // No teto: só count settled confirma (stale 100 em refreshing ≠ universo).
+  // Fora do teto: refreshing preserva cobertura já casada. Undated nunca casa universo.
+  const universeMatched = !countIncoherent
+    && undated === 0
+    && sampleSize === totalCount
+    && (
+      hitListLimit
+        ? countSettled
+        : countOk
+    );
 
   // Cobertura 7d: universo listado OU janela selada por idade (não usar count all-time sozinho).
   const coverageConfirmed = (listReady || listRefreshing)
@@ -167,7 +177,7 @@ export function deriveFechamentoPedidos7dKpis({
     countIncoherent
     || (hitListLimit && !windowSealedByAge)
     || (!countOk && sampleSize > 0 && !windowSealedByAge)
-    || (undated > 0 && !windowSealedByAge && sampleSize > 0)
+    || (undated > 0 && sampleSize > 0)
   );
 
   const publish = (n) => {
