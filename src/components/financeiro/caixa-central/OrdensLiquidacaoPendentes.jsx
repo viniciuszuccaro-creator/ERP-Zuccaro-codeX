@@ -14,6 +14,7 @@ import usePermissions from '@/components/lib/usePermissions';
 import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@/components/lib/UserContext';
 import { Clock, TrendingUp, TrendingDown, CheckCircle2, XCircle, Wallet } from 'lucide-react';
+import { invalidateCaixaOrdensLiquidacaoQueries } from '@/components/financeiro/financeiroLaunchpadAccess';
 
 export default function OrdensLiquidacaoPendentes() {
   const { filterInContext, empresaAtual, grupoAtual, updateInContext } = useContextoVisual();
@@ -128,7 +129,7 @@ export default function OrdensLiquidacaoPendentes() {
         dadosAnteriores: ordem,
         dadosNovos: { status: 'Liquidado', forma_pagamento: formaPagamentoLiquidacao, observacoes: observacoesLiquidacao }
       });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['liquidacao'] });
       queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
       queryClient.invalidateQueries({ queryKey: ['contasPagar'] });
@@ -163,7 +164,7 @@ export default function OrdensLiquidacaoPendentes() {
         dadosAnteriores: ordem,
         dadosNovos: { status: 'Cancelado' }
       });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       toast({ title: "✅ Ordem cancelada" });
     }
   });

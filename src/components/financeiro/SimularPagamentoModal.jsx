@@ -11,6 +11,7 @@ import { Zap, CheckCircle2, X, CreditCard, QrCode } from "lucide-react";
 import { useUser } from "@/components/lib/UserContext";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { invalidateCaixaOrdensLiquidacaoQueries } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 /**
  * ETAPA 4 - Simulador de Pagamento
@@ -130,7 +131,7 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
       queryClient.invalidateQueries({ queryKey: ['pagamentos-omnichannel'] });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['historico-cliente'] });
       setPago(true);
       setProcessando(false);

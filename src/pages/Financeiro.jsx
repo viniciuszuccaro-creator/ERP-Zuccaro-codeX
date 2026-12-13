@@ -212,7 +212,7 @@ export default function Financeiro() {
     queryKey: ['caixa-ordens-liquidacao-pendentes', contextKey],
     queryFn: async () => filtrarPorContexto(
       'CaixaOrdemLiquidacao',
-      { status_ordem: 'Pendente' },
+      { status: 'Pendente' },
       '-created_date',
       FINANCEIRO_PENDENTES_LIST_LIMIT,
     ),

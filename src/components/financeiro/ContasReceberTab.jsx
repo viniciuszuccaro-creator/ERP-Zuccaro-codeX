@@ -30,6 +30,7 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  invalidateCaixaOrdensLiquidacaoQueries,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 export default function ContasReceberTab({ contas, empresas = [], windowMode = false }) {
@@ -192,7 +193,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
         descricao: `${ordens.length} titulo(s) a receber enviados para o Caixa`,
         dadosNovos: { quantidade: ordens.length, ordens_ids: ordens.map(ordem => ordem?.id).filter(Boolean) }
       });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['ordens-liquidacao'] });
       toast({ title: `✅ ${ordens.length} título(s) enviado(s) para o Caixa!` });
       setContasSelecionadas([]);

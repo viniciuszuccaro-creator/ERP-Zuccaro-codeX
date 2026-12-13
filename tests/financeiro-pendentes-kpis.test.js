@@ -100,7 +100,7 @@ test('badge: loading / indisponível / >0 / zero', () => {
 
 test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas usam labels', () => {
   const fin = readFileSync('src/pages/Financeiro.jsx', 'utf8');
-  assert.match(fin, /status_ordem:\s*'Pendente'/);
+  assert.match(fin, /status:\s*'Pendente'/);
   assert.match(fin, /deriveFinanceiroPendentesCount/);
   assert.match(fin, /formatFinanceiroPendentesBadge/);
   assert.match(fin, /isFinanceiroPendentesSourceAuthoritative/);
@@ -109,6 +109,11 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
     fin,
     /filtrarPorContexto\(\s*'CaixaOrdemLiquidacao',\s*\{\s*\},\s*'-created_date'/,
   );
+  assert.doesNotMatch(fin, /status_ordem:\s*'Pendente'/);
+
+  const access = readFileSync('src/components/financeiro/financeiroLaunchpadAccess.js', 'utf8');
+  assert.match(access, /invalidateCaixaOrdensLiquidacaoQueries/);
+  assert.match(access, /caixa-ordens-liquidacao-pendentes/);
 
   const metricas = readFileSync('src/components/financeiro/MetricasSecundariasLaunchpad.jsx', 'utf8');
   assert.match(metricas, /ordensLiquidacaoPendentesLabel/);

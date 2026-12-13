@@ -280,3 +280,10 @@ export function formatFinanceiroPendentesBadge(value, state) {
   if (typeof value === 'number' && value > 0) return `${value} pendentes`;
   return null;
 }
+
+/** Invalida listagens de ordens (caixa + launchpad pendentes). */
+export function invalidateCaixaOrdensLiquidacaoQueries(queryClient) {
+  if (!queryClient || typeof queryClient.invalidateQueries !== 'function') return;
+  queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+  queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao-pendentes'] });
+}

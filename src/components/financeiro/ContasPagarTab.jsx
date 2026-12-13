@@ -26,6 +26,7 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  invalidateCaixaOrdensLiquidacaoQueries,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 export default function ContasPagarTab({ contas, windowMode = false }) {
@@ -162,7 +163,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       return ordens;
     },
     onSuccess: async (ordens) => {
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['ordens-liquidacao'] });
       toast({ title: `✅ ${ordens.length} título(s) enviado(s) para o Caixa!` });
       await auditarFinanceiro({

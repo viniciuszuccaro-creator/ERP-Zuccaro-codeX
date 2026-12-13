@@ -25,7 +25,9 @@ export default function useFinanceiroDerivedData({ contasReceber = [], contasPag
     .filter(e => !e.conciliado)
     .reduce((sum, e) => sum + Math.abs(e.valor || 0), 0);
 
-  const ordensLiquidacaoPendentes = ordensLiquidacao.filter(o => o.status_ordem === 'Pendente').length;
+  const ordensLiquidacaoPendentes = ordensLiquidacao.filter(
+    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',
+  ).length;
   const totalPendentesAprovacao = pedidosPendentesAprovacao.length;
 
   return {
