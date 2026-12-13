@@ -476,6 +476,30 @@ test('in-memory parity: NULL/omission/[], serialized CAS and defensive contact c
   assert.equal(canonicalClienteJson({ b: 2, a: 1 }), '{"a":1,"b":2}');
 });
 
+for (const key of ['id', 'group_id'] as const) {
+  const canonical = { id: randomUUID(), group_id: randomUUID(), empresa_id: null,
+    source_system: 'SYNTHETIC', codigo_legado: '7', contatos: null, rg: null };
+  const record = { nativeParent: { CODIGOCLIENTE: 7, RG: '000123-X', EMAIL: 'valid@example.invalid' },
+    nativeKey: 7, sourceSystem: 'SYNTHETIC', contacts34: [],
+    canonical: { ...canonical, [key]: [canonical[key]] } };
+  const unexpectedValidation = () => assert.fail('Invalid binding reached field validation');
+
+  test(`master mapper rejects a UUID array in ${key} before field validation`, () => {
+    assert.throws(() => mapLegadoClienteMasterFields(record, { validateFields: unexpectedValidation }),
+      { message: 'MASTER_NATIVE_CANONICAL_BINDING_REQUIRED' });
+  });
+  test(`contact mapper rejects a UUID array in ${key} before contact validation`, () => {
+    assert.throws(() => mapLegadoClienteContatos(record, { batchUUID: randomUUID(), validateContact: unexpectedValidation }),
+      { message: 'CONTACT_NATIVE_CANONICAL_BINDING_REQUIRED' });
+  });
+}
+
+test('contact mapper rejects a UUID array as the migration batch before inspecting the record', () => {
+  assert.throws(() => mapLegadoClienteContatos(null, {
+    batchUUID: [randomUUID()], validateContact: () => assert.fail('Unexpected contact validation'),
+  }), { message: 'CONTACT_BATCH_UUID_REQUIRED' });
+});
+
 test('pure native mapper delegates to the canonical contact schema without losing valid sibling fields', () => {
   const result = mapLegadoClienteContatos({ nativeParent: { CODIGOCLIENTE: 7, EMAIL: 'valid@example.invalid' },
     nativeKey: 7, sourceSystem: 'SYNTHETIC',
