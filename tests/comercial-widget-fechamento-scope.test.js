@@ -105,6 +105,20 @@ test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmad
     kpiState: 'loading',
     value: null,
   }), '…');
+  // Lista ok + count ainda pendente → … (não —).
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: null,
+    dependPedidos7d: true,
+    pedidos7dUnavailable: true,
+    countPending: true,
+  }), '…');
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: null,
+    dependProntos: true,
+    countPending: true,
+  }), '…');
   // Vazio confirmado.
   assert.equal(resolveWidgetFechamentoKpiLabel({
     kpiState: 'ready',

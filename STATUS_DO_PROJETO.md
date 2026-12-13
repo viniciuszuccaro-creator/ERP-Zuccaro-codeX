@@ -1,3 +1,7 @@
+## Nuvem — #720 countPending → … + #719 CI verde (13/12/2026, America/Sao_Paulo)
+
+- Count ainda carregando: KPIs mostram `…` (não `—`). #719 CI 13/13 em `a2de27c34`. Sem HML. SSH → HD.
+
 ## Nuvem — #720 rótulos loading≠indisponível≠vazio (12/12/2026, America/Sao_Paulo)
 
 - `resolveWidgetFechamentoKpiLabel`: `…` só em loading; settled null → `—`/`Erro`; vazio confirmado → `0`.

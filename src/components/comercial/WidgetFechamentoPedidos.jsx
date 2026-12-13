@@ -266,6 +266,13 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   // Aviso de amostra mesmo com valor null (zero não confirmado na selagem 7d).
   const prontosAmostra = Boolean(prontosCoveragePartial);
 
+  const countPending = Boolean(
+    pedidoCountAuthoritative
+    && isSuccessPedidos
+    && !isSuccessPedidosCount
+    && (isFetchingPedidosCount || pedidosCountStatus === 'loading'),
+  );
+
   const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => (
     resolveWidgetFechamentoKpiLabel({
       kpiState,
@@ -275,6 +282,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
       pedidos7dUnavailable: Boolean(pedidos7d.unavailable),
       pedidos7dAmostra: Boolean(pedidos7d.amostraLimitada),
       prontosAmostra,
+      countPending,
     })
   );
 
