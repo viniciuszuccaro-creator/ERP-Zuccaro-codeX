@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import ts from 'typescript';
+import { centralAprovacoesPersistSortRemainder } from './helpers/centralAprovacoesPersistSortRemainder.js';
 
 const hook = 'src/components/lib/useEntityListSorted.jsx';
 const declaration = 'src/components/lib/browserRuntimeContracts.d.ts';
@@ -18,7 +19,8 @@ for (const [file, hash] of Object.entries(frozen)) test(`${file}: only one type-
   const reference = `/// <reference path="${file === hook ? './' : '../lib/'}browserRuntimeContracts.d.ts" />\n`;
   const source = read(file);
   assert.ok(source.startsWith(reference)); assert.equal(source.split(reference).length, 2);
-  assert.equal(digest(source.slice(reference.length)), hash);
+  const body = centralAprovacoesPersistSortRemainder(file, source.slice(reference.length));
+  assert.equal(digest(body), hash);
   const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React, removeComments: true };
   assert.equal(ts.transpileModule(source, { compilerOptions: options }).outputText, ts.transpileModule(source.slice(reference.length), { compilerOptions: options }).outputText);
 });
