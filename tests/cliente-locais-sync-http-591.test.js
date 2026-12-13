@@ -473,6 +473,9 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(stampedLive[2]._rascunho_revisao, true);
   assert.ok(!isClienteLocalCanonicalId(stampedLive[1].id));
   assert.ok(!isClienteLocalCanonicalId(stampedLive[2].id));
+  // Create da cópia de revisão: carimbo remove _rascunho_revisao (retry não omite/inativa).
+  assert.equal(stampedLive[0]._rascunho_revisao, undefined);
+  assert.equal(stampedLive[0]._fonte, 'cliente_locais');
 
   // Create ok + create falha: carimba id do 1º; 2º permanece sem id para retry.
   const draftPending = [
@@ -535,6 +538,39 @@ test('Completo PARTIAL: baseline + carimbo create; não substitui rascunho por m
   assert.equal(retryNoBaseline.operations.filter((op) => op.op === 'inactivate').length, 0);
   assert.equal(retryNoBaseline.operations.filter((op) => op.op === 'create').length, 1);
   assert.equal(retryNoBaseline.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
+
+  // Cópia Abrir rascunho (sem UUID) + 2º create falha: carimbo limpa revisão; retry update+create.
+  const reviewCopyDraft = [
+    {
+      ...baseEndereco,
+      apelido: 'Copia-Revisao',
+      principal: false,
+      _rascunho_revisao: true,
+      _fonte: 'cliente_locais_revisao',
+      _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: false }],
+    },
+    { ...baseEndereco, apelido: 'Segundo-Pendente', principal: false },
+  ];
+  const reviewPersisted = [
+    mapClienteLocalToUiEndereco({
+      id: uuidA, nome: 'Copia-Revisao', codigo: '00011', cep: '01310100', logradouro: 'Av Paulista',
+      numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP', pais: 'BRASIL',
+      ativo: true, finalidades: [{ finalidade: 'ENTREGA', principal: false }],
+    }),
+  ];
+  const reviewReconciled = reconcileClienteLocaisDraftAfterPartial(
+    reviewCopyDraft,
+    reviewPersisted,
+    { ops: [{ op: 'create', localId: uuidA }], created: 1 },
+  );
+  assert.equal(reviewReconciled[0].id, uuidA);
+  assert.equal(reviewReconciled[0]._rascunho_revisao, undefined);
+  assert.equal(reviewReconciled[0]._fonte, 'cliente_locais');
+  assert.ok(!isClienteLocalCanonicalId(reviewReconciled[1].id));
+  const reviewRetry = buildClienteLocaisSyncOperations(reviewReconciled, [uuidA]);
+  assert.equal(reviewRetry.operations.filter((op) => op.op === 'inactivate').length, 0);
+  assert.equal(reviewRetry.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
+  assert.equal(reviewRetry.operations.filter((op) => op.op === 'create').length, 1);
 });
 
 test('sync: assertScope CONTEXT_CHANGED no meio do lote', async () => {

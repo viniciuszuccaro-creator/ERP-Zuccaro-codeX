@@ -842,26 +842,32 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
     const idx = pendingIdx[pi];
     pi += 1;
     const prev = /** @type {Record<string, unknown>} */ (next[idx] || {});
+    // Create carimbado deixa de ser cópia de revisão — senão prepare omite e o retry inativa.
+    const {
+      _rascunho_revisao: _dropReviewFlag,
+      ...prevSansReview
+    } = prev;
     const opId = normalizeClienteLocalCanonicalId(op.localId) || String(op.localId || '');
     const persist = byId.get(opId);
     if (persist && typeof persist === 'object') {
       next[idx] = {
         ...persist,
-        ...prev,
+        ...prevSansReview,
         id: opId,
         ...(persist.codigo !== undefined ? { codigo: persist.codigo } : {}),
         _fonte: 'cliente_locais',
         // Envelope canônico do listLocais vence tipo/principal provisórios do create.
         ...(persist.tipo_endereco !== undefined ? { tipo_endereco: persist.tipo_endereco } : {}),
         ...(Object.hasOwn(persist, 'principal') ? { principal: persist.principal === true } : {}),
-        _finalidades: persist._finalidades ?? prev._finalidades,
-        _finalidades_detalhadas: persist._finalidades_detalhadas ?? prev._finalidades_detalhadas,
+        _finalidades: persist._finalidades ?? prevSansReview._finalidades,
+        _finalidades_detalhadas: persist._finalidades_detalhadas
+          ?? prevSansReview._finalidades_detalhadas,
         _tipo_endereco_original: persist._tipo_endereco_original
-          ?? prev._tipo_endereco_original
+          ?? prevSansReview._tipo_endereco_original
           ?? persist.tipo_endereco,
       };
     } else {
-      next[idx] = { ...prev, id: opId, _fonte: 'cliente_locais' };
+      next[idx] = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
     }
   }
   return next;
