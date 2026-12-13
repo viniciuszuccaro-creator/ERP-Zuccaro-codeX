@@ -42,27 +42,34 @@ export default function Producao() {
     empresaAtual,
     grupoAtual,
     empresasDoGrupo,
+    isLoading: loadingContexto,
   } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const { toast } = useToast();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  // Canonical group id: group_id e grupo_id (mesmo predicado de filtrarPorContexto).
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
+  const isGroupScope = Boolean(groupId) && !empresaId;
+  const empresaIdsDoGrupo = (!empresaId && Array.isArray(empresasDoGrupo))
+    ? empresasDoGrupo.map((empresa) => empresa?.id).filter(Boolean)
+    : [];
+  const empresasScopeKey = empresaIdsDoGrupo.slice().sort().join('|');
+  // Escopo grupo: não disparar lista/count com empresasDoGrupo ainda vazio (loading).
+  const groupEmpresasReady = !isGroupScope || !loadingContexto;
   const contextoValido = Boolean(groupId || empresaId);
   const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || 'sem-empresa'}`;
   const canSeeProducao = hasPermission('Produção', null, 'visualizar') || hasPermission('Produção', null, 'ver') || hasPermission('Producao', null, 'visualizar') || hasPermission('Producao', null, 'ver');
   const canCreateOP = hasPermission('Produção', 'Ordens Produção', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Producao', 'OrdemProducao', 'criar');
 
-  const producaoQueriesEnabled = canSeeProducao && contextoValido;
+  const producaoQueriesEnabled = canSeeProducao && contextoValido && groupEmpresasReady;
   const opsCountFilter = buildMultiempresaReadFilter({
     groupId,
     empresaId,
     ctxField: 'empresa_id',
     shared: false,
     rest: {},
-    empresaIdsDoGrupo: (!empresaId && Array.isArray(empresasDoGrupo))
-      ? empresasDoGrupo.map((empresa) => empresa.id)
-      : [],
+    empresaIdsDoGrupo,
   });
 
   const {
@@ -72,7 +79,7 @@ export default function Producao() {
     isFetching: ordensListFetching,
     dataUpdatedAt: ordensListUpdatedAt,
   } = useQuery({
-    queryKey: ['ordens-producao', contextKey],
+    queryKey: ['ordens-producao', contextKey, empresasScopeKey],
     queryFn: () => filtrarPorContexto('OrdemProducao', {}, '-created_date', PRODUCAO_OPS_LIST_LIMIT),
     staleTime: 30000,
     refetchOnMount: 'always',
@@ -86,7 +93,7 @@ export default function Producao() {
     isSuccess: ordensCountSuccess,
     isFetching: ordensCountFetching,
   } = useQuery({
-    queryKey: ['ordens-producao-count', contextKey, ordensListUpdatedAt || 0],
+    queryKey: ['ordens-producao-count', contextKey, empresasScopeKey, ordensListUpdatedAt || 0],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'OrdemProducao',

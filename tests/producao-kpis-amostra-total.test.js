@@ -94,6 +94,26 @@ test('cobertura sob o teto: Finalizada 1 confirmada', () => {
   assert.equal(kpis.liberadas, 1);
 });
 
+test('count refreshing sob o teto: mantém cobertura (não vira —)', () => {
+  const sample = [op(1, 'Liberada'), op(2, 'Finalizada')];
+  const kpis = deriveProducaoStatusCounts({
+    ordens: sample,
+    totalCount: 2,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+  });
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.unavailable, false);
+  assert.equal(kpis.finalizadas, 1);
+  assert.equal(kpis.total, 2);
+  assert.equal(resolveProducaoKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+    coverageConfirmed: true,
+    amostraLimitada: false,
+  }), 'ready');
+});
+
 test('rótulos: loading / erro / indisponível / zero confirmado distintos', () => {
   assert.equal(resolveProducaoKpiDisplayState({
     listStatus: 'ok',

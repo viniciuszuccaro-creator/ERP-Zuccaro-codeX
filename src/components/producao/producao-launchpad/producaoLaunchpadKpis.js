@@ -67,12 +67,14 @@ export function deriveProducaoStatusCounts({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
+  // Sob o teto: countOk (inclui refreshing) confirma cobertura casada — não apagar
+  // zeros/totais settled só porque staleTime:0 revalidou o count em background.
+  // No teto: coincidência 100/100 NÃO confirma (lista stale + count fresco).
   const universeMatched = listReady
     && !countIncoherent
     && !hitListLimit
     && sampleSize === totalCount
-    && countOk
-    && countStatus === 'ok';
+    && countOk;
 
   const amostraLimitada = countIncoherent
     || (countOk && sampleSize < totalCount)
