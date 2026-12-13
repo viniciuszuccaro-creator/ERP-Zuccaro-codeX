@@ -21,11 +21,12 @@ export function deriveCrmLaunchpadKpis({
   const listReady = listStatus === 'ok';
   const listFailed = listStatus === 'error';
   const listBusy = listStatus === 'loading';
-  // Durante refetch mantém a amostra anterior para abertas/pipeline; conversão exige lista estável.
-  const listUsable = listReady || listBusy;
-
-  const sample = listUsable && Array.isArray(oportunidades) ? oportunidades : [];
+  const sample = Array.isArray(oportunidades) ? oportunidades : [];
   const sampleSize = sample.length;
+  // Primeira abertura: lista loading com [] ≠ vazio confirmado.
+  // Refetch: mantém amostra anterior (length > 0) enquanto loading.
+  const sampleTrusted = listReady || (listBusy && sampleSize > 0);
+  const listUsable = sampleTrusted;
 
   const countOk =
     countStatus === 'ok'
@@ -69,11 +70,11 @@ export function deriveCrmLaunchpadKpis({
   }
 
   const abertas = sample.filter((o) => o.status === 'Aberto' || o.status === 'Em Andamento');
-  const oportunidadesAbertas = listUsable ? abertas.length : null;
-  const valorPipeline = listUsable
+  const oportunidadesAbertas = sampleTrusted ? abertas.length : null;
+  const valorPipeline = sampleTrusted
     ? abertas.reduce((sum, o) => sum + (o.valor_estimado || 0), 0)
     : null;
-  const valorPonderado = listUsable
+  const valorPonderado = sampleTrusted
     ? abertas.reduce(
       (sum, o) => sum + ((o.valor_estimado || 0) * (o.probabilidade || 0) / 100),
       0,
@@ -128,7 +129,7 @@ export function deriveCrmLaunchpadKpis({
     taxaConversao,
     amostraLimitada,
     sampleSize,
-    kpisParciais: amostraLimitada || totalOportunidades === null || listBusy || countStatus === 'loading' || countIncoherent,
+    kpisParciais: amostraLimitada || totalOportunidades === null || listBusy || !sampleTrusted || countStatus === 'loading' || countIncoherent,
     incoerente: countIncoherent,
   };
 }

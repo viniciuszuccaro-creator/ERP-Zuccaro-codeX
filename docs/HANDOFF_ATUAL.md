@@ -1,3 +1,7 @@
+## Nuvem — #715 primeira abertura sem zeros falsos (12/12/2026, America/Sao_Paulo)
+
+Pedido [#601 7662501479](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662501479): lista `loading` com `[]` → abertas/pipeline/conversão indisponíveis (não 0); vazio confirmado (`listStatus=ok`, total 0) → 0 oficial. Testes 14/14. Sem HML.
+
 ## Nuvem — #715 sem lag falso por dataUpdatedAt (12/12/2026, America/Sao_Paulo)
 
 Pedido [#601 7662464566](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7662464566) + Bugbot: removido `listLaggingBehindCount` por timestamps (count termina depois da lista por design). KPIs usam status ok de ambas; após ciclo → 0 abertas e 100%. Testes 13/13. Sem HML.

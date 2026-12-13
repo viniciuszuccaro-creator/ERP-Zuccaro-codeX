@@ -227,19 +227,15 @@ test('após o ciclo lista→count (count termina depois): 0 abertas e 100% com G
   // Simula resposta em qualquer ordem: ambas ok, amostra já com Ganho.
   // Não exige dataUpdatedAt iguais — count costuma terminar depois da lista.
   const ganho = makeSample(1, { ganhoAt: 1 });
-  for (const [listStatus, countStatus] of [
-    ['ok', 'ok'],
-  ]) {
-    const done = deriveCrmLaunchpadKpis({
-      oportunidades: ganho,
-      totalCount: 1,
-      countStatus,
-      listStatus,
-    });
-    assert.equal(done.oportunidadesAbertas, 0);
-    assert.equal(done.taxaConversao, 100);
-    assert.equal(done.kpisParciais, false);
-  }
+  const done = deriveCrmLaunchpadKpis({
+    oportunidades: ganho,
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(done.oportunidadesAbertas, 0);
+  assert.equal(done.taxaConversao, 100);
+  assert.equal(done.kpisParciais, false);
 
   // Enquanto o count ainda carrega após a lista, conversão fica indisponível.
   const waiting = deriveCrmLaunchpadKpis({
@@ -250,4 +246,28 @@ test('após o ciclo lista→count (count termina depois): 0 abertas e 100% com G
   });
   assert.equal(waiting.taxaConversao, null);
   assert.equal(waiting.oportunidadesAbertas, 0);
+});
+
+test('primeira abertura: lista loading com [] ≠ zeros; vazio confirmado é 0 oficial', () => {
+  const firstPaint = deriveCrmLaunchpadKpis({
+    oportunidades: [],
+    totalCount: 1,
+    countStatus: 'ok',
+    listStatus: 'loading',
+  });
+  assert.equal(firstPaint.oportunidadesAbertas, null);
+  assert.equal(firstPaint.valorPipeline, null);
+  assert.equal(firstPaint.taxaConversao, null);
+  assert.equal(firstPaint.kpisParciais, true);
+
+  const emptyConfirmed = deriveCrmLaunchpadKpis({
+    oportunidades: [],
+    totalCount: 0,
+    countStatus: 'ok',
+    listStatus: 'ok',
+  });
+  assert.equal(emptyConfirmed.oportunidadesAbertas, 0);
+  assert.equal(emptyConfirmed.valorPipeline, 0);
+  assert.equal(emptyConfirmed.taxaConversao, 0);
+  assert.equal(emptyConfirmed.kpisParciais, false);
 });
