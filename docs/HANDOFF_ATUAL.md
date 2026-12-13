@@ -1,3 +1,41 @@
+## Nuvem — #717 CI verde escopo freeze (12/12/2026, America/Sao_Paulo)
+
+- [#717](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/717) `85fb871bd`: CI 13/13 verde (escopo congelado A→B no submit). Sem HML. SSH → HD.
+
+## Nuvem — #717 escopo congelado A→B (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663453304](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663453304): submit congela empresa; invalidate/audit/cancelQueries no escopo A; seletor desabilitado em pending. Sem HML.
+
+## Nuvem — #717 CI verde 288a8a41a (12/12/2026, America/Sao_Paulo)
+
+- [#717](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/717) 13/13 CI OK (KPIs amostra≠total + invalidate pós-criar). Aguarda review/merge. SSH → HD. Sem HML.
+
+## Nuvem — #717 invalidate cartões pós-criar (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663336515](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663336515): FormularioEntrega invalida `entregas`+`entregas-count` empresa/grupo (0→1 sem reabrir). Sem HML.
+
+## Nuvem — #717 romaneio/parcial + count id (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663284002](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663284002): EM_ROMANEIO/ENTREGUE_PARCIAL fora dos cartões; lista vazia+count 12 não zera; Entrega.count recusa filtro id. Sem HML.
+
+## Nuvem — #717 count refreshing no teto (12/12/2026, America/Sao_Paulo)
+
+- Bugbot: count `refreshing` no limit=100 não confirma universo (evita Entregue 0 stale). Sem HML.
+
+## Nuvem — #717 CI: Entrega.count hunk + status_code (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663223293](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663223293): hunk autorizado `Entrega.count`; `kpisUnavailable` restaurado; cartões priorizam `status_code` HTTP. Sem HML.
+
+## Nuvem — #717 Bugbot + #716 CI (12/12/2026, America/Sao_Paulo)
+
+- #717: count=100 confirma universo; count refreshing preserva KPIs; `Entrega.count` via `meta.total` no piloto HTTP.
+- #716 `7c162380a` CI 13/13. Sem HML. SSH → HD.
+
+## Nuvem — Expedição KPIs amostra + Fechamento 7d (12/12/2026, America/Sao_Paulo)
+
+- Revisão Fechamento [7663118221](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663118221): Pedidos Fechados (7d) em `283178ab0` → 0/100/0% sem sinalizar amostra.
+- Branch `cursor/expedicao-kpis-amostra-total-3cfd`: count alimenta cartões; Entregue null sob cobertura parcial (101ª fora). Sem HML. SSH → HD.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

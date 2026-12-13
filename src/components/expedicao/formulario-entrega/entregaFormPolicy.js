@@ -125,6 +125,51 @@ export function resolveEntregaContext({
 }
 
 /**
+ * Congela o escopo no instante do envio (A→B durante a resposta não troca invalidação/auditoria).
+ * @param {{ groupId?: string|null, empresaId?: string|null, userId?: string|null }} input
+ */
+export function freezeEntregaSubmitScope({ groupId = null, empresaId = null, userId = null } = {}) {
+  return Object.freeze({
+    groupId: groupId || null,
+    empresaId: empresaId || null,
+    userId: userId || null,
+  });
+}
+
+/**
+ * @param {Partial<EntregaFormData>} data
+ * @param {{ groupId?: string|null, empresaId?: string|null }} scope
+ * @param {{ id?: string|null, full_name?: string|null, email?: string|null }|null|undefined} authUser
+ */
+export function stampEntregaWithScope(data, scope, authUser = null) {
+  return {
+    ...data,
+    group_id: scope?.groupId || null,
+    grupo_id: scope?.groupId || null,
+    empresa_id: scope?.empresaId || null,
+    usuario_responsavel: data.usuario_responsavel || authUser?.full_name || authUser?.email,
+    usuario_responsavel_id: data.usuario_responsavel_id || authUser?.id,
+  };
+}
+
+/**
+ * Chaves do launchpad + listas legadas a invalidar/cancelar após gravar.
+ * @param {{ groupId?: string|null, empresaId?: string|null, userId?: string|null }} scope
+ * @returns {Array<Array<string|null|undefined>>}
+ */
+export function entregaLaunchpadInvalidateKeys(scope = {}) {
+  const { groupId = null, empresaId = null, userId = null } = scope;
+  return [
+    ['entregas', userId, groupId, empresaId],
+    ['entregas', `empresa:${empresaId}`],
+    ['entregas', `grupo:${groupId}`],
+    ['entregas-count', `empresa:${empresaId}`],
+    ['entregas-count', `grupo:${groupId}`],
+    ['pedidos', userId, groupId, empresaId],
+  ];
+}
+
+/**
  * @param {unknown} resultado
  * @returns {{sugestao_recebida: boolean, confianca_faixa: string}}
  */

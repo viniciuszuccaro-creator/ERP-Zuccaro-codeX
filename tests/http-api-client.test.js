@@ -947,12 +947,13 @@ test('Pedido summary HTTP adapter discards delayed context/session A-B-A and abo
 test('Pedido summary client source peels only exact authorized hunks while retaining every historical byte', async()=>{
   const {readFileSync}=await import('node:fs');
   const {execFileSync}=await import('node:child_process');
-  const {pedidoSummaryClientHunks,organizacionalRemainder}=await import('./helpers/organizacionalRemainder.js');
+  const {pedidoSummaryClientHunks,entregaCountClientHunks,organizacionalRemainder}=await import('./helpers/organizacionalRemainder.js');
   const file='src/api/httpApiClient.js';const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
   const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
+  const authorizedHunks=[...pedidoSummaryClientHunks,...entregaCountClientHunks];
   const verify=source=>{
     let previous=cadastroKpiRemainder(file,source);
-    for(const {before,after}of pedidoSummaryClientHunks){
+    for(const {before,after}of authorizedHunks){
       assert.equal(previous.split(after).length,2);
       previous=previous.replace(after,()=>before);
     }
@@ -960,7 +961,7 @@ test('Pedido summary client source peels only exact authorized hunks while retai
     return organizacionalRemainder(file,source);
   };
   assert.equal(verify(raw),organizacionalRemainder(file,prior));
-  for(const {before,after}of pedidoSummaryClientHunks){
+  for(const {before,after}of authorizedHunks){
     for(const modified of [raw.replace(after,before),raw.replace(after,after+after),raw.replace(after,after+'\n// inside mutation\n')]){
       assert.throws(()=>verify(modified));
     }
