@@ -1,3 +1,7 @@
+## Comercial 360 — histórico de pedidos do cliente no legado em 13/12/2026
+
+Na base `283178ab0`, 51 pedidos sintéticos apareciam como 50 e o ticket de R$ 2 aparecia como R$ 1. A aba consulta até 51, exibe no máximo 50 e sinaliza a amostra quando há mais pedidos. Nesse caso, oculta total desconhecido, ticket, faturamento, taxa e ranking. O HTTP mantém a contagem oficial. Passaram 5 testes focados e 12 cenários de renderização com dependências simuladas. Próximo passo P1 — revisar o CI e a integração antes do aceite em HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
