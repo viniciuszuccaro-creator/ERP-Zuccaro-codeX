@@ -13,6 +13,7 @@ import { readErpHttpSession } from '@/api/erpHttpSession';
 import { central360SessionKey } from '@/api/httpApiClient';
 import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { resolveHttpPilotEntities } from '@/api/runtimeBackend';
+import { buildMultiempresaReadFilter } from '@/components/lib/contextoMultiempresaPolicy';
 import {
   WIDGET_FECHAMENTO_LIST_LIMIT,
   buildFechamentoQueryKey,
@@ -51,10 +52,12 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
-  const pedidosCountFilter = {
-    ...(groupId ? { group_id: groupId } : {}),
-    ...scopeCriteria,
-  };
+  // Mesmo predicado da listagem (group_id + grupo_id + aliases) — não só group_id literal.
+  const pedidosCountFilter = buildMultiempresaReadFilter({
+    groupId,
+    empresaId: empresaCtx,
+    ctxField: 'empresa_id',
+  });
   const scopeExpected = { actorId, sessionKey };
   const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
   const pedidoCountAuthoritative = !isHttpBackendMode
@@ -234,10 +237,15 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
     && (p.itens_revenda?.length > 0 || p.itens_armado_padrao?.length > 0)
   );
 
-  const publishSampleCount = (n) => {
+  // Prontos percorre a página inteira (não só 7d). Selagem por idade ≠ universo completo.
+  const universeFullyCovered = Boolean(pedidos7d.universeMatched);
+  const publishProntos = (n) => {
     if (contagemIndisponivel) return null;
-    if (pedidos7d.coverageConfirmed) return n;
-    if (pedidos7d.amostraLimitada) return n > 0 ? n : null;
+    if (universeFullyCovered) return n;
+    // Amostra / só janela 7d selada: positivo na página ok; zero não confirma.
+    if (pedidos7d.amostraLimitada || pedidos7d.windowSealedByAge || pedidos7d.coverageConfirmed) {
+      return n > 0 ? n : null;
+    }
     return null;
   };
 
@@ -246,7 +254,8 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
     : (pedidos7d.coverageConfirmed || pedidos7d.amostraLimitada
       ? pedidos7d.fechados
       : null);
-  const prontosExibidos = publishSampleCount(pedidosProntosFechar.length);
+  const prontosExibidos = publishProntos(pedidosProntosFechar.length);
+  const prontosAmostra = !contagemIndisponivel && prontosExibidos != null && !universeFullyCovered;
 
   const kpiLabel = (value, { dependPedidos7d = false } = {}) => {
     if (kpiState === 'unavailable') return '—';
@@ -339,7 +348,12 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
             <p className="text-xl font-bold text-orange-600">
               {kpiLabel(prontosExibidos, { dependPedidos7d: true })}
             </p>
-            <p className="text-xs text-slate-600">Prontos</p>
+            <p className="text-xs text-slate-600">
+              Prontos
+              {prontosAmostra ? (
+                <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+              ) : null}
+            </p>
           </div>
           <div className="bg-white/80 p-3 rounded-lg border text-center">
             <p className="text-xl font-bold text-sky-600">~10s</p>

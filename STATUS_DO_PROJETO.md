@@ -1,3 +1,8 @@
+## Nuvem — #720 Bugbot count grupo_id + Prontos (12/12/2026, America/Sao_Paulo)
+
+- Count via `buildMultiempresaReadFilter` (group_id/grupo_id).
+- Prontos zero só com `universeMatched` (selagem 7d ≠ universo). Sem HML. SSH → HD.
+
 ## Nuvem — Widget Fechamento amostra≠total (#720 candidata) (12/12/2026, America/Sao_Paulo)
 
 - `WIDGET_FECHAMENTO_LIST_LIMIT=50` + `countEntities` + `deriveFechamentoPedidos7dKpis`.

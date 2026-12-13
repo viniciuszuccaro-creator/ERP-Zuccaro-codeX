@@ -42,11 +42,33 @@ test('widget: Fechados = status canônico; amostra ≠ universo (limit 50)', () 
   assert.match(src, /WIDGET_FECHAMENTO_LIST_LIMIT/);
   assert.match(src, /deriveFechamentoPedidos7dKpis/);
   assert.match(src, /countEntities/);
+  assert.match(src, /buildMultiempresaReadFilter/);
   assert.match(src, /isPedidoFechadoStatus/);
   assert.match(src, /coverageConfirmed/);
+  assert.match(src, /universeMatched/);
+  assert.match(src, /windowSealedByAge/);
+  assert.match(src, /publishProntos/);
   assert.match(src, /amostraLimitada/);
+  assert.doesNotMatch(src, /group_id: groupId \}/);
   assert.doesNotMatch(src, /kpiLabel\(contagemIndisponivel \? null : pedidosComAutomacao\.length\)/);
   assert.equal(WIDGET_FECHAMENTO_LIST_LIMIT, 50);
+});
+
+test('Prontos: selagem 7d no teto não confirma zero do universo', () => {
+  // Página no teto com pedidos antigos → coverage 7d ok, mas Prontos ≠ universo.
+  const sample = Array.from({ length: 50 }, (_, i) => pedido(i, 'Rascunho', i < 40 ? 0 : 10, false));
+  const kpis = deriveFechamentoPedidos7dKpis({
+    pedidos: sample,
+    totalCount: 80,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: NOW,
+    days: 7,
+  });
+  assert.equal(kpis.windowSealedByAge, true);
+  assert.equal(kpis.coverageConfirmed, true);
+  assert.equal(kpis.universeMatched, false);
 });
 
 test('simulação 51 faturados / AUTO só no 51º: widget não afirma 0/0%', () => {

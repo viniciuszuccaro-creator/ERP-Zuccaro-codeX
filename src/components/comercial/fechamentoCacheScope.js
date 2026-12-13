@@ -98,6 +98,8 @@ export function deriveFechamentoPedidos7dKpis({
     percentual: null,
     amostraLimitada: false,
     coverageConfirmed: false,
+    universeMatched: false,
+    windowSealedByAge: false,
     unavailable: true,
     sampleSize: 0,
     recentesNaAmostra: 0,
@@ -215,6 +217,10 @@ export function deriveFechamentoPedidos7dKpis({
     percentual,
     amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
     coverageConfirmed,
+    /** Página = universo total (≠ selagem só por idade da janela 7d). */
+    universeMatched: Boolean(universeMatched),
+    /** Teto com pedidos mais antigos na página — cobre 7d, não o universo de Prontos. */
+    windowSealedByAge: Boolean(windowSealedByAge),
     unavailable: !coverageConfirmed && !amostraLimitada,
     sampleSize,
     recentesNaAmostra,
