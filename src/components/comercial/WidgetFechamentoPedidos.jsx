@@ -21,6 +21,7 @@ import {
   isFechamentoScopeCurrent,
   isPedidoFechadoStatus,
   resolveFechamentoKpiState,
+  resolveWidgetFechamentoKpiLabel,
 } from '@/components/comercial/fechamentoCacheScope';
 
 /** HTTP: sessão ERP. Legado/remoto: sem limpar token Base44 órfão. */
@@ -265,19 +266,17 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   // Aviso de amostra mesmo com valor null (zero não confirmado na selagem 7d).
   const prontosAmostra = Boolean(prontosCoveragePartial);
 
-  const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => {
-    if (kpiState === 'unavailable') return '—';
-    if (kpiState === 'error') return 'Erro';
-    if (kpiState === 'loading') return '…';
-    if (dependPedidos7d && pedidos7d.unavailable && !pedidos7d.amostraLimitada) return '…';
-    if (value == null) {
-      // Prontos: cobertura própria — null parcial → — (não … de loading).
-      if (dependProntos && prontosAmostra) return '—';
-      if (dependPedidos7d && pedidos7d.amostraLimitada) return '—';
-      return '…';
-    }
-    return value;
-  };
+  const kpiLabel = (value, { dependPedidos7d = false, dependProntos = false } = {}) => (
+    resolveWidgetFechamentoKpiLabel({
+      kpiState,
+      value,
+      dependPedidos7d,
+      dependProntos,
+      pedidos7dUnavailable: Boolean(pedidos7d.unavailable),
+      pedidos7dAmostra: Boolean(pedidos7d.amostraLimitada),
+      prontosAmostra,
+    })
+  );
 
   if (!contextoValido) {
     return (

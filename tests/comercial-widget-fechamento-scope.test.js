@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   WIDGET_FECHAMENTO_LIST_LIMIT,
   deriveFechamentoPedidos7dKpis,
+  resolveWidgetFechamentoKpiLabel,
 } from '../src/components/comercial/fechamentoCacheScope.js';
 
 const src = readFileSync('src/components/comercial/WidgetFechamentoPedidos.jsx', 'utf8');
@@ -75,8 +76,65 @@ test('Prontos: selagem 7d no teto não confirma zero do universo', () => {
 test('widget: Prontos usa cobertura própria (— + amostra, não …)', () => {
   assert.match(src, /prontosCoveragePartial/);
   assert.match(src, /dependProntos:\s*true/);
-  assert.match(src, /dependProntos && prontosAmostra/);
+  assert.match(src, /resolveWidgetFechamentoKpiLabel/);
   assert.match(src, /prontosAmostra = Boolean\(prontosCoveragePartial\)/);
+});
+
+test('rótulos: lista vazia + count off/erro → — (não …); vazio confirmado → 0', () => {
+  // HTTP sem piloto / count desligado: unavailable settled ≠ loading.
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: null,
+    dependPedidos7d: true,
+    pedidos7dUnavailable: true,
+  }), '—');
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: null,
+    dependProntos: true,
+    prontosAmostra: false,
+  }), '—');
+  // Erro definitivo da lista.
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'error',
+    value: null,
+    dependPedidos7d: true,
+  }), 'Erro');
+  // Loading real.
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'loading',
+    value: null,
+  }), '…');
+  // Vazio confirmado.
+  assert.equal(resolveWidgetFechamentoKpiLabel({
+    kpiState: 'ready',
+    value: 0,
+    dependPedidos7d: true,
+  }), 0);
+
+  const emptyKpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: 0,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: NOW,
+  });
+  assert.equal(emptyKpis.coverageConfirmed, true);
+  assert.equal(emptyKpis.fechados, 0);
+  assert.equal(emptyKpis.percentual, 0);
+
+  const noCountKpis = deriveFechamentoPedidos7dKpis({
+    pedidos: [],
+    totalCount: null,
+    listStatus: 'ok',
+    countStatus: 'unknown',
+    countAuthoritative: false,
+    listLimit: WIDGET_FECHAMENTO_LIST_LIMIT,
+    now: NOW,
+  });
+  assert.equal(noCountKpis.unavailable, true);
+  assert.equal(noCountKpis.coverageConfirmed, false);
 });
 
 test('simulação 51 faturados / AUTO só no 51º: widget não afirma 0/0%', () => {

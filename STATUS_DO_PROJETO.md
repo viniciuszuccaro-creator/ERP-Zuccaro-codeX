@@ -1,3 +1,8 @@
+## Nuvem — #720 rótulos loading≠indisponível≠vazio (12/12/2026, America/Sao_Paulo)
+
+- `resolveWidgetFechamentoKpiLabel`: `…` só em loading; settled null → `—`/`Erro`; vazio confirmado → `0`.
+- Ack [#601 7664943592](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664943592). Sem HML. SSH → HD.
+
 ## Nuvem — #720 Prontos —/amostra na selagem 7d (12/12/2026, America/Sao_Paulo)
 
 - Cobertura própria de Prontos: null parcial → `—` + badge amostra (não `…`).

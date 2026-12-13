@@ -254,6 +254,33 @@ export function isFechamentoScopeCurrent(expected, live) {
 }
 
 /**
+ * Rótulo dos KPIs do widget: `…` só em loading; settled null → `—` / `Erro` / número.
+ * Distingue HTTP sem count, erro definitivo e vazio confirmado (0).
+ *
+ * @param {object} [input]
+ * @returns {string|number}
+ */
+export function resolveWidgetFechamentoKpiLabel({
+  kpiState = 'unavailable',
+  value = null,
+  dependPedidos7d = false,
+  dependProntos = false,
+  pedidos7dUnavailable = false,
+  pedidos7dAmostra = false,
+  prontosAmostra = false,
+} = {}) {
+  if (kpiState === 'unavailable') return '—';
+  if (kpiState === 'error') return 'Erro';
+  if (kpiState === 'loading') return '…';
+  if (value != null && value !== '') return value;
+  // Settled + null: nunca reticências (loading reservado a kpiState).
+  if (dependProntos && prontosAmostra) return '—';
+  if (dependPedidos7d && (pedidos7dAmostra || pedidos7dUnavailable)) return '—';
+  if (dependPedidos7d || dependProntos) return '—';
+  return '—';
+}
+
+/**
  * KPI: loading/erro/sem contexto nunca viram zero.
  * Aceita agregação de dependências (Pedido + auxiliares).
  * @param {object} [input]
