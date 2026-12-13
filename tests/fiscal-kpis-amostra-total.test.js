@@ -77,7 +77,7 @@ test('count não autoritativo + teto: amostra (HTTP sem piloto)', () => {
   assert.equal(kpis.rejeitadas, null);
 });
 
-test('count refreshing sob o teto: preserva zeros confirmados', () => {
+test('count refreshing sob o limite: preserva zeros confirmados', () => {
   const sample = [
     nota(1, 'Autorizada'),
     nota(2, 'Autorizada'),
@@ -93,6 +93,22 @@ test('count refreshing sob o teto: preserva zeros confirmados', () => {
   assert.equal(kpis.autorizadas, 2);
 });
 
+test('teto 100/100: cobertura parcial (lista stale + count fresco ≠ 0 rejeitadas)', () => {
+  // Reprodução #601 7664804805: cache com 100 autorizadas; após remover 1,
+  // count volta 100 enquanto a página ainda não revalidou — não afirmar Rejeitadas 0.
+  const sample = Array.from({ length: 100 }, (_, i) => nota(i, 'Autorizada'));
+  const kpis = deriveFiscalStatusCounts({
+    notas: sample,
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.coverageConfirmed, false);
+  assert.equal(kpis.rejeitadas, null);
+  assert.equal(kpis.autorizadas, 100);
+});
+
 test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   const page = readFileSync('src/pages/Fiscal.jsx', 'utf8');
   const kpisUi = readFileSync('src/components/fiscal/fiscal-launchpad/KPIsFiscal.jsx', 'utf8');
@@ -103,6 +119,7 @@ test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   assert.match(page, /buildMultiempresaReadFilter/);
   assert.match(page, /notasCountFilter/);
   assert.match(page, /empresa_faturamento_id/);
+  assert.match(page, /refetchOnMount:\s*'always'/);
   assert.doesNotMatch(page, /getFiltroContexto\(/);
   assert.doesNotMatch(page, /data: notasFiscais = \[\]/);
   assert.match(kpisUi, /amostraLimitada/);

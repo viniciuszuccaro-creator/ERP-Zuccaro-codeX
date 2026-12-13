@@ -110,6 +110,8 @@ export default function FiscalPage() {
       'empresa_faturamento_id',
     ),
     staleTime: 30000,
+    // Reabrir <30s: revalida a página; count sozinho não pode confirmar zeros no teto.
+    refetchOnMount: 'always',
     retry: 2,
     enabled: Boolean(contextoValido && podeVerFiscal),
   });

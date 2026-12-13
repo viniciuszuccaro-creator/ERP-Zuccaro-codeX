@@ -1,3 +1,9 @@
+## Nuvem — #719 falso zero no teto + boundary test (12/12/2026, America/Sao_Paulo)
+
+- Teto 100/100: cobertura parcial até a lista revalidar (lista stale + count fresco ≠ Rejeitadas 0).
+- `refetchOnMount: 'always'` na listagem; `context-read-boundaries` injeta `FISCAL_NOTAS_LIST_LIMIT`.
+- Ack [#601 7664804805](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664804805). Sem HML. SSH → HD.
+
 ## PRIORIDADE MÁXIMA — SSH / 15 min → HD Externo (12/12/2026, America/Sao_Paulo)
 
 Encaminhado ao Codex HD Externo pela [#601 7664787936](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664787936).

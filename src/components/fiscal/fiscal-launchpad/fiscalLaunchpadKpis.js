@@ -37,7 +37,6 @@ export function deriveFiscalStatusCounts({
     && Number.isSafeInteger(totalCount)
     && totalCount >= 0;
   const countOk = countHasNumber && (countStatus === 'ok' || countStatus === 'refreshing');
-  const countSettled = countHasNumber && countStatus === 'ok';
 
   if (listStatus === 'error') {
     return empty;
@@ -56,23 +55,22 @@ export function deriveFiscalStatusCounts({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // count refreshing sob o teto: preserva cobertura já casada (não apagar zeros).
-  // No teto: só countSettled confirma (stale refreshing ≠ universo).
-  const universeMatched = !countIncoherent
+  // Sob o teto: countOk (inclui refreshing) confirma cobertura casada.
+  // No teto: tamanho coincidente NÃO confirma — lista em cache + count fresco
+  // pode igualar 100/100 e afirmar Rejeitadas 0 enquanto a página ainda é stale.
+  // Cobertura parcial até a listagem revalidar (ou total cair abaixo do limite).
+  const universeMatched = listReady
+    && !countIncoherent
+    && !hitListLimit
     && sampleSize === totalCount
-    && (
-      hitListLimit
-        ? countSettled
-        : countOk
-    );
+    && countOk;
   const amostraLimitada = countIncoherent
     || (countOk && sampleSize < totalCount)
-    || (hitListLimit && !universeMatched)
+    || hitListLimit
     || (!countOk && sampleSize > 0)
-    || (listRefreshing && sampleSize > 0 && hitListLimit && !universeMatched);
+    || (listRefreshing && sampleSize > 0 && !universeMatched);
 
-  const coverageConfirmed = listReady
-    && universeMatched;
+  const coverageConfirmed = Boolean(universeMatched);
 
   const raw = {
     autorizadas: 0,
