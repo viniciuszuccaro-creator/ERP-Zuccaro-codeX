@@ -81,6 +81,7 @@ export async function persistirEnderecoClienteGrupoLegado(source, options = {}) 
     if (known && known.clienteId !== source.clienteId) failure('WORKER_PARENT_CHANGED');
     if (action === 'revert') {
       if (!known) failure('WORKER_REVERSAL_SCOPE_DENIED');
+      if (source.payload.legacy_id !== known.snapshot?.legacy_id) failure('LEGACY_ADDRESS_IDENTITY_CHANGED');
       if (known.state === 'REVERTED') return { reverted: false };
     } else if (known?.state === 'REVERTED') failure('WORKER_RECORD_REVERTED');
     const payloadHash = fingerprintEnderecoLegado(source.payload);
