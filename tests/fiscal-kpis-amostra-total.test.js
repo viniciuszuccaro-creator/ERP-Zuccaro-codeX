@@ -142,6 +142,9 @@ test('rótulos fiscais: loading / erro / indisponível / vazio 0 distintos', () 
     countStatus: 'unknown',
     queriesEnabled: false,
   }), 'unavailable');
+  // Cache com números + unavailable → — nos cinco cartões.
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'unavailable', value: 1 }), '—');
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'unavailable', value: 0 }), '—');
 
   assert.equal(resolveFiscalKpiDisplayState({
     listStatus: 'ok',
@@ -150,6 +153,8 @@ test('rótulos fiscais: loading / erro / indisponível / vazio 0 distintos', () 
     coverageConfirmed: true,
   }), 'ready');
   assert.equal(resolveFiscalKpiLabel({ displayState: 'ready', value: 0 }), 0);
+  // Amostra preserva positivos.
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'amostra', value: 1 }), 1);
 });
 
 test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {

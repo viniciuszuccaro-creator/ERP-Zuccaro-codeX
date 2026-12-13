@@ -1,3 +1,8 @@
+## Nuvem — #719 unavailable sobre valor (13/12/2026, America/Sao_Paulo)
+
+- Rótulo fiscal: `unavailable` → `—` mesmo com cache numérico; `ready` 0 e `amostra` positivos preservados.
+- Ack [#601 7665226350](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665226350). Sem HML.
+
 ## Nuvem — #719 query desabilitada → — (13/12/2026, America/Sao_Paulo)
 
 - Sem contexto/permissão: `queriesEnabled: false` → indisponível (`—`), não `…`.

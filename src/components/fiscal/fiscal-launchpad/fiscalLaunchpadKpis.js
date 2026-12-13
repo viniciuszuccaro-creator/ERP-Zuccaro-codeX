@@ -152,7 +152,9 @@ export function resolveFiscalKpiLabel({
 } = {}) {
   if (displayState === 'loading') return '…';
   if (displayState === 'error') return 'Erro';
+  // Indisponível (ex.: queriesEnabled=false) nunca mostra cache numérico.
+  if (displayState === 'unavailable') return '—';
   if (value != null && value !== '') return value;
-  // amostra / unavailable / ready com null → —
+  // amostra / ready com null → —
   return '—';
 }
