@@ -1,3 +1,7 @@
+## Nuvem — #717 CI verde 288a8a41a (12/12/2026, America/Sao_Paulo)
+
+- [#717](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/717) 13/13 CI OK (KPIs amostra≠total + invalidate pós-criar). Aguarda review/merge. SSH → HD. Sem HML.
+
 ## Nuvem — #717 invalidate cartões pós-criar (12/12/2026, America/Sao_Paulo)
 
 - [#601 7663336515](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663336515): FormularioEntrega invalida `entregas`+`entregas-count` empresa/grupo (0→1 sem reabrir). Sem HML.
