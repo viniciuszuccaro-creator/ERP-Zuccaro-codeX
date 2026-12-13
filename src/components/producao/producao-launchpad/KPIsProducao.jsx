@@ -36,6 +36,7 @@ function KpiValue({ value, displayState }) {
  *   opsEmProducao?: number|null,
  *   opsFinalizadas?: number|null,
  *   amostraLimitada?: boolean,
+ *   totalIsSample?: boolean,
  *   unavailable?: boolean,
  *   displayState?: 'loading'|'error'|'unavailable'|'amostra'|'ready',
  * }} [props]
@@ -47,10 +48,12 @@ export default function KPIsProducao(props = {}) {
     opsEmProducao,
     opsFinalizadas,
     amostraLimitada = false,
+    totalIsSample = false,
     unavailable = false,
     displayState: displayStateProp,
   } = props;
   const partial = Boolean(amostraLimitada);
+  const totalSample = Boolean(totalIsSample);
   const blocked = Boolean(unavailable);
   const displayState = displayStateProp
     || (blocked ? 'unavailable' : partial ? 'amostra' : 'ready');
@@ -79,7 +82,7 @@ export default function KPIsProducao(props = {}) {
               {partial && displayState === 'amostra' && key !== 'total' ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
-              {partial && displayState === 'amostra' && key === 'total' && value != null ? (
+              {totalSample && key === 'total' && value != null ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
             </CardTitle>

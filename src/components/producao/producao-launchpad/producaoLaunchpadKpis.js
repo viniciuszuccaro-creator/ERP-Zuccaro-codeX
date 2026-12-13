@@ -102,18 +102,24 @@ export function deriveProducaoStatusCounts({
     return null;
   };
 
+  // Total oficial (count) ≠ cobertura de status na página.
+  const totalFromOfficialCount = Boolean(countOk && !countIncoherent);
   let total = null;
-  if (countOk && !countIncoherent) total = totalCount;
+  if (totalFromOfficialCount) total = totalCount;
   else if (coverageConfirmed) total = sampleSize;
   else if (amostraLimitada && sampleSize > 0) total = sampleSize;
 
+  const amostraParcial = Boolean(amostraLimitada && !coverageConfirmed);
   return {
     total,
     liberadas: publish(raw.liberadas),
     emProducao: publish(raw.emProducao),
     finalizadas: publish(raw.finalizadas),
     unavailable: !coverageConfirmed && !amostraLimitada,
-    amostraLimitada: Boolean(amostraLimitada && !coverageConfirmed),
+    amostraLimitada: amostraParcial,
+    // Selo no Total só quando o número é o tamanho da página, não o count oficial.
+    totalIsSample: Boolean(amostraParcial && total != null && !totalFromOfficialCount),
+    totalFromOfficialCount,
     sampleSize,
     coverageConfirmed,
   };

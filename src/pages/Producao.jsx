@@ -455,6 +455,7 @@ export default function Producao() {
             opsEmProducao={statusCounts.emProducao}
             opsFinalizadas={statusCounts.finalizadas}
             amostraLimitada={Boolean(statusCounts.amostraLimitada)}
+            totalIsSample={Boolean(statusCounts.totalIsSample)}
             unavailable={Boolean(statusCounts.unavailable)}
             displayState={kpiDisplayState}
           />

@@ -35,7 +35,34 @@ test('101 OPs, única Finalizada fora da página: não afirma Finalizadas 0', ()
   assert.equal(kpis.finalizadas, null);
   assert.notEqual(kpis.finalizadas, 0);
   assert.equal(kpis.total, 101);
+  assert.equal(kpis.totalFromOfficialCount, true);
+  assert.equal(kpis.totalIsSample, false);
   assert.equal(kpis.liberadas, 100);
+});
+
+test('Total oficial 101 ≠ selo amostra; página 100 sem count oficial = amostra no Total', () => {
+  const sample = Array.from({ length: 100 }, (_, i) => op(i, 'Liberada'));
+  const withCount = deriveProducaoStatusCounts({
+    ordens: sample,
+    totalCount: 101,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(withCount.total, 101);
+  assert.equal(withCount.totalIsSample, false);
+  assert.equal(withCount.amostraLimitada, true);
+
+  const noOfficialCount = deriveProducaoStatusCounts({
+    ordens: sample,
+    totalCount: 100,
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: false,
+  });
+  assert.equal(noOfficialCount.total, 100);
+  assert.equal(noOfficialCount.totalFromOfficialCount, false);
+  assert.equal(noOfficialCount.totalIsSample, true);
+  assert.equal(noOfficialCount.amostraLimitada, true);
 });
 
 test('página no teto 100/100 settled: cobertura parcial (não confirma zeros)', () => {
@@ -201,6 +228,9 @@ test('Producao.jsx e KPIsProducao consomem derive + count canônico', () => {
   assert.doesNotMatch(page, /data: ordensProducao = \[\]/);
   assert.doesNotMatch(page, /catch \(err\)[\s\S]*return \[\]/);
   assert.match(kpisUi, /amostraLimitada/);
+  assert.match(kpisUi, /totalIsSample/);
+  assert.match(kpisUi, /totalSample && key === 'total'/);
+  assert.match(page, /totalIsSample=\{Boolean\(statusCounts\.totalIsSample\)\}/);
   assert.match(kpisUi, /resolveProducaoKpiLabel/);
   assert.match(kpisUi, /displayState/);
   assert.equal(PRODUCAO_OPS_LIST_LIMIT, 100);
