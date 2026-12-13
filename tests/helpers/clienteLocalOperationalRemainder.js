@@ -131,6 +131,16 @@ export const clienteDocumentoHunks = [
     + '        ? [...draftList]\n'
     + '        : (httpList ? [...httpList] : []);\n',
   ],
+  // Bloqueio Abrir rascunho durante save → ausente no pin 98ecfb6e.
+  [
+    '    // Bloqueia durante Salvar/sync — Abrir rascunho no meio do lote troca o draft do carimbo.\n'
+    + '    if (isSaving || saveMutation.isPending) return;\n',
+    '',
+  ],
+  [
+    ' allowReviewEdit persistBusy={isSaving || saveMutation.isPending} onOpenDraft={openLocalDraftFromReview}',
+    ' allowReviewEdit onOpenDraft={openLocalDraftFromReview}',
+  ],
   // Cópia Abrir rascunho (UUID strip / principal false) → cópia simples do pin 98ecfb6e.
   [
     '      // Sem UUID/código; sem principal/envelope do inativo (não demove principal ativo).\n'
@@ -946,6 +956,7 @@ export function clienteLocalOperationalRemainder(file, text) {
       '',
     ],
     [
+      // Após documento: persistBusy já removido (pin 98ecfb6e).
       'finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />',
       'finalidade="ENTREGA" />',
     ],

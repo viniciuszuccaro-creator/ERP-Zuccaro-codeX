@@ -1241,6 +1241,8 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
    */
   const reviewDraftSurfaceAtRender = formSurfaceKeyRef.current;
   const openLocalDraftFromReview = (payload) => {
+    // Bloqueia durante Salvar/sync — Abrir rascunho no meio do lote troca o draft do carimbo.
+    if (isSaving || saveMutation.isPending) return;
     const {
       finalidade,
       ui,
@@ -2136,7 +2138,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 loadStatus={locaisOperacionalLoadStatus}
                 reviewPendingHint={revisaoEntregaTotal}
               />
-              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit persistBusy={isSaving || saveMutation.isPending} onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}
             </TabsContent>
 
             <TabsContent value="financeiro" className="space-y-6 m-0 mt-4">

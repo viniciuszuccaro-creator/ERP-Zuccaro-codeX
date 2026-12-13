@@ -16,6 +16,7 @@ const fields = [
 export default function ClienteLocaisRevisao({
   clienteId, groupId, empresaId, finalidade, allowReviewEdit = false,
   onOpenDraft = null, onReviewMeta = null,
+  persistBusy = false,
 }) {
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const allowed = hasPermission('Cadastros', 'cliente_local', 'visualizar') === true;
@@ -27,6 +28,7 @@ export default function ClienteLocaisRevisao({
   const canDraft = !permissionsLoading && finalidade === 'ENTREGA'
     && hasPermission('Cadastros', 'cliente_local', 'editar') === true
     && hasPermission('Cadastros', 'cliente_local', 'criar') === true;
+  const formPersistBusy = Boolean(persistBusy);
   const session = readErpHttpSession();
   const purposeValid = finalidade === 'FISCAL' || finalidade === 'ENTREGA';
   const valid = purposeValid && allowed && session?.token && session.groupId === groupId
@@ -42,7 +44,9 @@ export default function ClienteLocaisRevisao({
   loaded.current = state;
   const epoch = useRef(0);
   const current = useRef(null);
-  current.current = { clienteId, groupId, empresaId, session, valid, finalidade, canEdit, canDraft };
+  current.current = {
+    clienteId, groupId, empresaId, session, valid, finalidade, canEdit, canDraft, formPersistBusy,
+  };
   useEffect(() => {
     const invalidate = () => { epoch.current++; setState(null); setEditor(null); setSaveError(''); setOffset(0); setRevision(n => n + 1); };
     window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
@@ -147,6 +151,8 @@ export default function ClienteLocaisRevisao({
   };
   const openDraft = (row) => {
     if (typeof onOpenDraft !== 'function' || !canDraft || finalidade !== 'ENTREGA') return;
+    // Durante Salvar/sync: não trocar o rascunho (reenvio sobrescreveria create já gravado).
+    if (formPersistBusy || current.current.formPersistBusy) return;
     // Congela identidade da revisão visível — callback obsoleto de A não deve publicar em B.
     if (!visible || !state?.snapshot || state.error) return;
     // Reuse the review binding; old callbacks never revive after identity/token ABA.
@@ -207,14 +213,16 @@ export default function ClienteLocaisRevisao({
               <button
                 type="button"
                 className="mt-2 text-sm text-blue-700 underline disabled:opacity-50 disabled:no-underline"
-                disabled={!canDraft}
+                disabled={!canDraft || formPersistBusy}
                 data-action="cliente-local-revisao-abrir-rascunho"
                 data-permission={canDraft ? 'Cadastros.cliente_local.editar+criar' : undefined}
                 onClick={() => openDraft(row)}
               >
-                {canDraft
-                  ? 'Abrir rascunho de entrega no formulário (não grava)'
-                  : 'Sem permissão para rascunho (cliente_local.editar+criar)'}
+                {formPersistBusy
+                  ? 'Aguarde o salvamento para abrir rascunho'
+                  : canDraft
+                    ? 'Abrir rascunho de entrega no formulário (não grava)'
+                    : 'Sem permissão para rascunho (cliente_local.editar+criar)'}
               </button>
             )}
           </li>)}

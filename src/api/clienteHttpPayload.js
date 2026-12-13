@@ -882,6 +882,7 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
         if (Object.hasOwn(persist, 'longitude')) next[idx].longitude = persist.longitude;
       }
     } else {
+      /** @type {Record<string, unknown>} */
       const stamped = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
       // Sem listLocais: MANUAL só com par lat+lng válido (igual mapUi). Par incompleto
       // não inventa origem — remove coords quebradas para o retry não 422 nem gravar MANUAL falso.
@@ -1170,7 +1171,7 @@ export function prepareClienteLocaisHttpDraft(draft) {
   if (!Array.isArray(draft) || draft.length > 50)
     clienteLocalValidation(['locais_entrega'], 'O lote de locais deve ser um array com ate 50 itens. Nenhum item foi truncado.');
   const seen = new Set();
-  /** @type {ReturnType<typeof prepareClienteLocaisHttpDraft>} */
+  /** @type {Array<{ kind: 'create'|'update', localId: string, body: Record<string, unknown>, fins: unknown, nome: string }>} */
   const planned = [];
   for (const item of draft) {
     const row = item && typeof item === 'object' ? item : {};

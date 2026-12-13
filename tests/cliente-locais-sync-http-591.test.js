@@ -145,6 +145,43 @@ test('contrato: lote multi-local NÃO é atômico no BFF atual', () => {
   assert.equal(CLIENTE_LOCAIS_BATCH_ATOMIC, false);
 });
 
+test('Abrir rascunho durante PARTIAL: trocar draft por C inativaria A — UI bloqueia no save', () => {
+  // Sem o clique: A carimbado + B pendente → update A + create B (A preservado).
+  const preserved = buildClienteLocaisSyncOperations(
+    [
+      { ...baseEndereco, id: uuidA, apelido: 'A-gravado', _fonte: 'cliente_locais' },
+      { ...baseEndereco, apelido: 'B-pendente', principal: false },
+    ],
+    [uuidA],
+  );
+  assert.equal(preserved.operations.filter((op) => op.op === 'inactivate').length, 0);
+  assert.equal(preserved.operations.filter((op) => op.op === 'update' && op.id === uuidA).length, 1);
+  assert.equal(preserved.operations.filter((op) => op.op === 'create').length, 1);
+
+  // Com troca (Abrir rascunho C no meio): só C no draft → inativa A e cria C.
+  const swapped = buildClienteLocaisSyncOperations(
+    [{
+      ...baseEndereco,
+      apelido: 'Copia-C',
+      principal: false,
+      _rascunho_revisao: true,
+      _fonte: 'cliente_locais_revisao',
+    }],
+    [uuidA],
+  );
+  assert.equal(swapped.operations.filter((op) => op.op === 'inactivate' && op.id === uuidA).length, 1);
+  assert.equal(swapped.operations.filter((op) => op.op === 'create').length, 1);
+  assert.equal(swapped.operations.filter((op) => op.op === 'update').length, 0);
+
+  const completo = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
+  const revisao = readFileSync(new URL('../src/components/cadastros/ClienteLocaisRevisao.jsx', import.meta.url), 'utf8');
+  assert.match(completo, /if \(isSaving \|\| saveMutation\.isPending\) return;/);
+  assert.match(completo, /persistBusy=\{isSaving \|\| saveMutation\.isPending\}/);
+  assert.match(revisao, /persistBusy = false/);
+  assert.match(revisao, /formPersistBusy \|\| current\.current\.formPersistBusy/);
+  assert.match(revisao, /disabled=\{!canDraft \|\| formPersistBusy\}/);
+});
+
 test('plano: excluir A + rascunho B → inativar A e criar B; sem exclusão → update A e criar B', () => {
   const reviewCopyB = {
     ...baseEndereco,
