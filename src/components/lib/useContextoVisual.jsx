@@ -447,7 +447,8 @@ export function useContextoVisual() {
             }
           };
 
-          const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id') => {
+          const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id', options = {}) => {
+                   const persistSort = options?.persistSort !== false;
                    const ENTITY_CONTEXT_FIELD = { Fornecedor: 'empresa_dona_id', Transportadora: 'empresa_dona_id', Colaborador: 'empresa_alocada_id' };
                    const SHARED_SET = new Set(['Cliente','Fornecedor','Transportadora']);
                    const ctxCampo = ENTITY_CONTEXT_FIELD[entityName] || campo || 'empresa_id';
@@ -463,7 +464,7 @@ export function useContextoVisual() {
                      if (typeof order === 'string' && order.length) {
                        sortDirection = order.startsWith('-') ? 'desc' : 'asc';
                        sortField = normalizeSortField(entityName, order.replace(/^-/, ''));
-                       setLastSort(entityName, { sortField, sortDirection });
+                       if (persistSort) setLastSort(entityName, { sortField, sortDirection });
                      } else {
                        const last = getLastSort(entityName);
                        sortField = normalizeSortField(entityName, last?.sortField || DEFAULT_SORTS[entityName]?.field || 'updated_date');
@@ -531,7 +532,7 @@ export function useContextoVisual() {
                    if (typeof order === 'string' && order.length) {
                      sortDirection = order.startsWith('-') ? 'desc' : 'asc';
                      sortField = normalizeSortField(entityName, order.replace(/^-/, ''));
-                     setLastSort(entityName, { sortField, sortDirection });
+                     if (persistSort) setLastSort(entityName, { sortField, sortDirection });
                    } else {
                      const last = getLastSort(entityName);
                      sortField = normalizeSortField(entityName, last?.sortField || DEFAULT_SORTS[entityName]?.field || 'updated_date');
