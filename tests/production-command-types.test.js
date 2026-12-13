@@ -6,16 +6,38 @@ import ts from 'typescript';
 import crypto from 'node:crypto';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 
+const KANBAN='src/components/producao/KanbanProducaoInteligente.jsx';
+/** Peel: OPs Ativas alinhadas a Finalizada/Concluída via isOrdemProducaoAtiva. */
+function kanbanAtivasRemainder(file, text) {
+  if (file !== KANBAN) return text;
+  let source = text.replace(/\r\n/g, '\n');
+  const hunks = [
+    [
+      'import { isOrdemProducaoAtiva } from "@/components/producao/producao-launchpad/producaoLaunchpadKpis";\n',
+      '',
+    ],
+    [
+      '{opsFiltradas.filter(isOrdemProducaoAtiva).length}',
+      '{opsFiltradas.filter(op => op.status !== "Concluída" && op.status !== "Cancelada").length}',
+    ],
+  ];
+  for (const [current, previous] of hunks) {
+    assert.equal(source.split(current).length - 1, 1, `${file}: exact kanban ativas hunk`);
+    source = source.replace(current, previous);
+  }
+  return text.includes('\r\n') ? source.replace(/\n/g, '\r\n') : source;
+}
+
 const hashes={
   'src/pages/ProducaoMobile.jsx':'883f842f7858638b1546786663b624fba9c703a8c96400cfd52d5fec8306bea3',
   'src/components/producao/FormularioOrdemProducao.jsx':'48e3a21004e5ca4d9c91f509681193247fc617d31d94050225bbecbfd1da678b',
-  'src/components/producao/KanbanProducaoInteligente.jsx':'f7664fa534d3a58781977966658b6e1223278e7a39f2d0b73f951f5593a99957',
+  [KANBAN]:'f7664fa534d3a58781977966658b6e1223278e7a39f2d0b73f951f5593a99957',
   'src/components/producao/ConfiguracaoProducao.jsx':'2cf1a23c55a464a1f5ca240b3c508cd1dd5fd54c04e1e060bd91b897fea38e96',
   'src/components/cadastros/VisualizadorProdutos.jsx':'f66a24a75f1c50d47b0b8331350dc82f91cd4e2235de676cc5d7aedd9d3cbf57',
   'src/components/producao/SeletorProdutosProducao.jsx':'2f5a5f946d7673a535f7ac347ffcf327de07c5e533442c26add3fbe66862ce59',
 };
 for(const [file,hash] of Object.entries(hashes))test(`${file}: full emitted runtime unchanged by command annotations`,()=>{
-  let source=iaResponseValidationRemainder(file,fs.readFileSync(file,'utf8'));
+  let source=kanbanAtivasRemainder(file,iaResponseValidationRemainder(file,fs.readFileSync(file,'utf8')));
   // Git uses LF; the untagged prompt template has CRLF in this Windows checkout.
   if(file.endsWith('/FormularioOrdemProducao.jsx'))source=source.replaceAll('\r\n','\n');
   const emitted=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,

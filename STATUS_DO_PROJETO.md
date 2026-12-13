@@ -1,3 +1,7 @@
+## Produção launchpad — KPIs amostra≠total fail-closed (13/12/2026)
+
+Branch `cursor/producao-kpis-amostra-total-3cfd`. Cartões do launchpad Produção passam a usar `countEntities` (filtro `buildMultiempresaReadFilter`) + `deriveProducaoStatusCounts` (teto 100 sem confirmar zeros no limite; total autoritativo quando count ok). Erro de lista não vira `[]` nem zero. Testes: `tests/producao-kpis-amostra-total.test.js` (8/8). Próximo: integrar na composição com Expedição/Fiscal/CRM e aceite HML com cenário 101 OPs.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
