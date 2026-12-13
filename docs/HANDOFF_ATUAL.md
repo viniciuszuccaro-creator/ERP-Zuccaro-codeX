@@ -1,3 +1,7 @@
+## Legado — retomada de unidades de medida em 13/12/2026
+
+Nuvem — #601 (7678142322), base `283178ab0`. O importador recusa IDs compostos antes de processar o lote. Em isolamento, `0012` e `12` mantiveram destinos independentes nas duas ordens. Conferir CI e validar o teste PGlite na composição. Sem ação do HD, carga ou alteração na HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

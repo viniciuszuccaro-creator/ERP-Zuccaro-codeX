@@ -13,12 +13,14 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       hash(bytes) !== sha256) throw new Error('UNIT_IMPORT_SCOPE_OR_HASH');
   const manifest = JSON.parse(bytes.toString());
   const rows = manifest.rows;
+  const validId = id => typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
   if (manifest.destination?.groupId !== ctx.groupId || manifest.source?.entity !== entity ||
       !Array.isArray(rows) || rows.length !== manifest.source.count || rows.length === 0 ||
+      rows.some(row => !validId(row?.id)) ||
       new Set(rows.map(row => row.id)).size !== rows.length ||
       new Set(rows.map(row => row.codigo?.trim().toLowerCase())).size !== rows.length ||
       new Set(rows.map(row => row.sigla?.trim().toUpperCase())).size !== rows.length ||
-      rows.some(row => !row.id || !row.codigo?.trim() || !row.sigla?.trim() ||
+      rows.some(row => !row.codigo?.trim() || !row.sigla?.trim() ||
         row.empresa_id != null || row.ativo !== true || row.usa_em_producao !== false ||
         row.observacoes || row.group_id !== rows[0].group_id || !row.group_id)) {
     throw new Error('UNIT_IMPORT_MANIFEST_INVALID');

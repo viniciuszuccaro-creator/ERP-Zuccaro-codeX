@@ -1,3 +1,7 @@
+## Legado — retomada de unidades de medida em 13/12/2026
+
+Na base `283178ab0`, duas unidades com IDs em listas ou objetos iguais podiam compartilhar uma única chave de retomada. Na #601 (7678142322), `unidade-import-checkpoint.mjs` valida os IDs antes da transação e preserva os códigos literais. As cinco regressões de `unidade-import-checkpoint.test.ts` falharam na base e passaram após o ajuste. Seis casos adicionais com banco simulado passaram, incluindo retomada e preservação de edição manual. Sem carga ou mudança de RBAC.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
