@@ -1090,6 +1090,8 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     <div className="w-full h-full min-h-screen flex flex-col bg-gradient-to-br from-slate-50 to-blue-50" data-permission="Dashboard.visualizar">
       <div className="flex-1 overflow-hidden p-4 sm:p-6 space-y-4">
       <DashboardHeader
+        groupId={groupId}
+        empresaId={empresaId}
         empresaAtual={empresaAtual}
         estaNoGrupo={estaNoGrupo}
         grupoAtual={grupoAtual}

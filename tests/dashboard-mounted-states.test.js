@@ -160,6 +160,12 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
           await wait(() => String(window.__lastLocation || '').startsWith('/Relatorios?'), 'drilldown navigation');
           results.drillDownLocation = window.__lastLocation;
 
+          // O contexto React está ativo antes de existir um contexto gravado no navegador.
+          const atalhoRelatorios = rootEl.querySelector('[data-action="Dashboard.abrir_relatorios"]');
+          atalhoRelatorios.click();
+          await wait(() => String(window.__lastLocation || '').includes('kpi=resumo_periodo'), 'atalho do cabeçalho');
+          results.headerReportsLocation = window.__lastLocation;
+
           // 2) Troca de contexto para Empresa CPA
           window.__rerender({
             contexto: 'empresa',
@@ -856,6 +862,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
     assert.match(res.grupo.faturamentoDrillDown, /tab=vendas/);
     assert.match(res.grupo.faturamentoDrillDown, /scopeType=grupo/);
     assert.match(res.drillDownLocation, /^\/Relatorios\?.*tab=vendas.*group_id=grp-cpa/);
+    assert.match(res.headerReportsLocation, /^\/Relatorios\?.*tab=vendas.*group_id=grp-cpa/);
 
     // Troca para Empresa CPA
     assert.equal(res.cpa.bannerScope, "empresa");
