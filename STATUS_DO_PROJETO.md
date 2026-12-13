@@ -1,3 +1,7 @@
+## Reversão de endereços legados — 13/12/2026
+
+#601 (7673457478), base `283178ab0`. A reversão usava a chave e o cliente sem confrontar o identificador legado. Em `persistencia-endereco-legado.mjs`, comparar o `legacy_id` com o registro salvo antes de inativar, cancelar uma pendência ou reconhecer uma repetição. Dois testes sintéticos em memória falharam na base e passaram após o ajuste. A suíte `legacy-address-postgres.test.ts` cobre a divergência e a auditoria dentro da transação existente.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
