@@ -45,6 +45,7 @@ import {
 } from "recharts";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
+import { formatBRL } from "@/components/dashboard/dashboardViewModel";
 import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
 import { normalizePedidoResumoContract } from "@/components/lib/dashboardKpiPolicy";
 
@@ -460,7 +461,7 @@ export default function DashboardCorporativo() {
                     <div>
                       <p className="text-sm text-blue-700 font-medium">Valor dos pedidos</p>
                       <p className="text-3xl font-bold text-blue-900 mt-2">
-                        {typeof valorKpi === 'number' ? `R$ ${valorKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
+                        {typeof valorKpi === 'number' ? formatBRL(valorKpi) : estadoResumo}
                       </p>
                       <p className="text-xs text-blue-600 mt-1">{typeof pedidosKpi === 'number' ? `${pedidosKpi} pedidos` : null}</p>
                     </div>
@@ -475,7 +476,7 @@ export default function DashboardCorporativo() {
                     <div>
                       <p className="text-sm text-green-700 font-medium">Ticket Médio</p>
                       <p className="text-3xl font-bold text-green-900 mt-2">
-                        {typeof ticketKpi === 'number' ? `R$ ${ticketKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
+                        {typeof ticketKpi === 'number' ? formatBRL(ticketKpi) : estadoResumo}
                       </p>
                       <p className="text-xs text-green-600 mt-1">por pedido</p>
                     </div>
