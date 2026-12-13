@@ -1,3 +1,29 @@
+## Nuvem — #722 Abrir rascunho exige editar (13/12/2026, America/Sao_Paulo)
+
+- `canDraft` só com `cliente_local.editar` (criar sozinho não habilita; evita 403 no save com UUID inativo).
+- Ack [#601 7665866325](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665866325). Sem HML.
+
+## Nuvem — #722 reconcile tipo do persist (13/12/2026, America/Sao_Paulo)
+
+- Carimbo parcial: `tipo_endereco` do listLocais vence o create provisório; retry do `reconciledCase` direto → 1 update + 1 create, FISCAL+ENTREGA.
+- Ack [#601 7665620946](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665620946). Sem HML.
+
+## Nuvem — #722 peels ancestrais UUID (13/12/2026, America/Sao_Paulo)
+
+- `clienteDocumentoHunks` peela normalize→`isClienteLocalCanonicalId` + preflight; restaura pins document/operational.
+- CI frontend: 8 falhas de hunk; corrigido. Sem HML.
+
+## Nuvem — #722 reconcile/preflight UUID case (13/12/2026, America/Sao_Paulo)
+
+- `byId` e preflight do formulário usam `normalizeClienteLocalCanonicalId`; carimbo preserva codigo/FISCAL+ENTREGA; edit não exige principal/inativar indevido.
+- Ack [#601 7665477137](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665477137). Sem HML.
+
+## Nuvem — UUID locais case-insensitive + revisão Produção (13/12/2026, America/Sao_Paulo)
+
+- Sync locais: `normalizeClienteLocalCanonicalId` em validação/retenção (atômico+legado); duplicata por casing falha antes de escrita.
+- Revisão Produção @ `283178ab0`: KPIs na amostra 100; cenário 101/1 → Total 100 / Finalizadas 0; sem badge; precisa PR amostra≠total.
+- Ack [#601 7665423532](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665423532) / [7665425415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665425415). Sem HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
