@@ -1,3 +1,8 @@
+## Nuvem — #722 peels ancestrais UUID (13/12/2026, America/Sao_Paulo)
+
+- `clienteDocumentoHunks` peela normalize→`isClienteLocalCanonicalId` + preflight; restaura pins document/operational.
+- CI frontend: 8 falhas de hunk; corrigido. Sem HML.
+
 ## Nuvem — #722 reconcile/preflight UUID case (13/12/2026, America/Sao_Paulo)
 
 - `byId` e preflight do formulário usam `normalizeClienteLocalCanonicalId`; carimbo preserva codigo/FISCAL+ENTREGA; edit não exige principal/inativar indevido.

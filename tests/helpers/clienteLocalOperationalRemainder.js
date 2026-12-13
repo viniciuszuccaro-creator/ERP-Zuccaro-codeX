@@ -15,6 +15,25 @@ const cadastralAddressHunks = [
 // Exact document fix layer; historical pins and all non-document bytes stay unchanged.
 export const clienteDocumentoHunks = [
   ['  hydrateClienteHttpRowForUi,\n', ''],
+  // UUID case-insensitive preflight — peel to isClienteLocalCanonicalId for ancestral pins.
+  [
+    '  prepareClienteLocaisHttpDraft,\n  normalizeClienteLocalCanonicalId,\n',
+    '  prepareClienteLocaisHttpDraft,\n  isClienteLocalCanonicalId,\n',
+  ],
+  [
+    '            const original = locaisDraft.find(\n'
+    + '              (row) => normalizeClienteLocalCanonicalId(row?.id) === step.localId,\n'
+    + '            );\n',
+    '            const original = locaisDraft.find(row => String(row?.id || \'\') === step.localId);\n',
+  ],
+  [
+    '            const id = row && typeof row === \'object\'\n'
+    + '              ? normalizeClienteLocalCanonicalId(/** @type {{id?: unknown}} */ (row).id)\n'
+    + '              : \'\';\n'
+    + '            return Boolean(id) && !keptIds.has(id);\n',
+    '            const id = row && typeof row === \'object\' ? String(/** @type {{id?: unknown}} */ (row).id || \'\') : \'\';\n'
+    + '            return isClienteLocalCanonicalId(id) && !keptIds.has(id);\n',
+  ],
   ['  const [formData, setFormData] = useState(() => (cliente ? /** @type {typeof cliente} */ (hydrateClienteHttpRowForUi(cliente)) : {',
     '  const [formData, setFormData] = useState(cliente || {'],
   ['    group_id: groupId\n  }));', '    group_id: groupId\n  });'],
