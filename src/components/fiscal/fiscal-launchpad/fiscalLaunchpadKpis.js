@@ -109,3 +109,47 @@ export function deriveFiscalStatusCounts({
     coverageConfirmed,
   };
 }
+
+/**
+ * Estado de exibição dos cartões fiscais.
+ * Distingue loading (lista ou count pendente), erro, indisponível, amostra e ready.
+ *
+ * @param {object} [input]
+ * @returns {'loading'|'error'|'unavailable'|'amostra'|'ready'}
+ */
+export function resolveFiscalKpiDisplayState({
+  listStatus = 'unknown',
+  countStatus = 'unknown',
+  countAuthoritative = true,
+  amostraLimitada = false,
+  unavailable = false,
+  coverageConfirmed = false,
+} = {}) {
+  if (listStatus === 'error') return 'error';
+  if (listStatus === 'loading' || listStatus === 'unknown') return 'loading';
+  // Lista ok/refreshing: count autoritativo pendente ≠ indisponível settled.
+  if (countAuthoritative) {
+    if (countStatus === 'loading' || countStatus === 'unknown') return 'loading';
+    if (countStatus === 'error') return 'error';
+  }
+  if (coverageConfirmed) return 'ready';
+  if (amostraLimitada) return 'amostra';
+  if (unavailable) return 'unavailable';
+  return 'unavailable';
+}
+
+/**
+ * Rótulo de um cartão: `…` / `Erro` / `—` / número (0 confirmado).
+ * @param {object} [input]
+ * @returns {string|number}
+ */
+export function resolveFiscalKpiLabel({
+  displayState = 'unavailable',
+  value = null,
+} = {}) {
+  if (displayState === 'loading') return '…';
+  if (displayState === 'error') return 'Erro';
+  if (value != null && value !== '') return value;
+  // amostra / unavailable / ready com null → —
+  return '—';
+}

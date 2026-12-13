@@ -1,16 +1,32 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileText, CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react";
+import { resolveFiscalKpiLabel } from "@/components/fiscal/fiscal-launchpad/fiscalLaunchpadKpis";
 
-function KpiValue({ value, unavailable }) {
-  if (unavailable || value == null) {
+function KpiValue({ value, displayState }) {
+  const shown = resolveFiscalKpiLabel({ displayState, value });
+  if (shown === '…') {
+    return (
+      <span aria-label="Carregando contagem" className="text-2xl font-bold text-slate-500">
+        …
+      </span>
+    );
+  }
+  if (shown === 'Erro') {
+    return (
+      <span aria-label="Erro ao carregar contagem" className="text-2xl font-bold text-red-700">
+        Erro
+      </span>
+    );
+  }
+  if (shown === '—') {
     return (
       <span aria-label="Contagem indisponível" className="text-2xl font-bold text-amber-800">
         —
       </span>
     );
   }
-  return <div className="text-2xl font-bold">{value}</div>;
+  return <div className="text-2xl font-bold">{shown}</div>;
 }
 
 /**
@@ -22,6 +38,7 @@ function KpiValue({ value, unavailable }) {
  *   canceladas?: number|null,
  *   amostraLimitada?: boolean,
  *   unavailable?: boolean,
+ *   displayState?: 'loading'|'error'|'unavailable'|'amostra'|'ready',
  * }} [props]
  */
 export default function KPIsFiscal(props = {}) {
@@ -33,9 +50,12 @@ export default function KPIsFiscal(props = {}) {
     canceladas,
     amostraLimitada = false,
     unavailable = false,
+    displayState: displayStateProp,
   } = props;
   const partial = Boolean(amostraLimitada);
   const blocked = Boolean(unavailable);
+  const displayState = displayStateProp
+    || (blocked ? 'unavailable' : partial ? 'amostra' : 'ready');
 
   const cards = [
     { key: 'total', label: 'Total', value: total, Icon: FileText, tone: 'text-slate-900', sub: 'NF-e', bg: '' },
@@ -49,7 +69,8 @@ export default function KPIsFiscal(props = {}) {
     <div
       className="grid grid-cols-2 md:grid-cols-5 gap-1.5"
       data-kpis-amostra-limitada={partial ? 'true' : 'false'}
-      data-kpis-unavailable={blocked ? 'true' : 'false'}
+      data-kpis-unavailable={blocked || displayState === 'unavailable' ? 'true' : 'false'}
+      data-kpis-display={displayState}
       title={partial ? 'Cobertura parcial: amostra da listagem; zeros não confirmados' : undefined}
       role="status"
     >
@@ -58,7 +79,7 @@ export default function KPIsFiscal(props = {}) {
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
             <CardTitle className="text-xs font-medium">
               {label}
-              {partial ? (
+              {partial && displayState === 'amostra' ? (
                 <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
               ) : null}
             </CardTitle>
@@ -66,7 +87,7 @@ export default function KPIsFiscal(props = {}) {
           </CardHeader>
           <CardContent className="px-3 pb-2">
             <div className={tone}>
-              <KpiValue value={value} unavailable={blocked || (partial && value == null)} />
+              <KpiValue value={value} displayState={displayState} />
             </div>
             {sub ? <p className="text-xs text-slate-500">{sub}</p> : null}
           </CardContent>

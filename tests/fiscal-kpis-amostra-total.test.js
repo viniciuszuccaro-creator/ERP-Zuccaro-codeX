@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import {
   FISCAL_NOTAS_LIST_LIMIT,
   deriveFiscalStatusCounts,
+  resolveFiscalKpiDisplayState,
+  resolveFiscalKpiLabel,
 } from '../src/components/fiscal/fiscal-launchpad/fiscalLaunchpadKpis.js';
 
 function nota(i, status) {
@@ -109,10 +111,45 @@ test('teto 100/100: cobertura parcial (lista stale + count fresco ≠ 0 rejeitad
   assert.equal(kpis.autorizadas, 100);
 });
 
+test('rótulos fiscais: loading / erro / indisponível / vazio 0 distintos', () => {
+  assert.equal(resolveFiscalKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'loading',
+    countAuthoritative: true,
+    unavailable: true,
+  }), 'loading');
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'loading', value: null }), '…');
+
+  assert.equal(resolveFiscalKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'error',
+    countAuthoritative: true,
+    unavailable: true,
+  }), 'error');
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'error', value: null }), 'Erro');
+
+  assert.equal(resolveFiscalKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'unknown',
+    countAuthoritative: false,
+    unavailable: true,
+  }), 'unavailable');
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'unavailable', value: null }), '—');
+
+  assert.equal(resolveFiscalKpiDisplayState({
+    listStatus: 'ok',
+    countStatus: 'ok',
+    countAuthoritative: true,
+    coverageConfirmed: true,
+  }), 'ready');
+  assert.equal(resolveFiscalKpiLabel({ displayState: 'ready', value: 0 }), 0);
+});
+
 test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   const page = readFileSync('src/pages/Fiscal.jsx', 'utf8');
   const kpisUi = readFileSync('src/components/fiscal/fiscal-launchpad/KPIsFiscal.jsx', 'utf8');
   assert.match(page, /deriveFiscalStatusCounts/);
+  assert.match(page, /resolveFiscalKpiDisplayState/);
   assert.match(page, /FISCAL_NOTAS_LIST_LIMIT/);
   assert.match(page, /countEntities/);
   assert.match(page, /notaCountAuthoritative/);
@@ -120,9 +157,11 @@ test('Fiscal.jsx e KPIsFiscal consomem derive + amostra', () => {
   assert.match(page, /notasCountFilter/);
   assert.match(page, /empresa_faturamento_id/);
   assert.match(page, /refetchOnMount:\s*'always'/);
+  assert.match(page, /displayState=\{kpiDisplayState\}/);
   assert.doesNotMatch(page, /getFiltroContexto\(/);
   assert.doesNotMatch(page, /data: notasFiscais = \[\]/);
   assert.match(kpisUi, /amostraLimitada/);
-  assert.match(kpisUi, /unavailable/);
+  assert.match(kpisUi, /resolveFiscalKpiLabel/);
+  assert.match(kpisUi, /displayState/);
   assert.equal(FISCAL_NOTAS_LIST_LIMIT, 100);
 });

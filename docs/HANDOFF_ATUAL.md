@@ -1,3 +1,8 @@
+## Nuvem — #719 rótulos fiscais loading/erro/—/0 (13/12/2026, America/Sao_Paulo)
+
+- `resolveFiscalKpiDisplayState` + `resolveFiscalKpiLabel`: count pendente → `…`; erro → `Erro`; HTTP off → `—`; vazio confirmado → `0`.
+- Ack [#601 7665047421](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665047421). Sem HML. SSH → HD.
+
 ## HD Externo — recibo SSH/15 min (13/12/2026 00h09 America/Sao_Paulo)
 
 Prova [#601 7664921888](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664921888) (pedido 7664787936, base `283178ab0`):

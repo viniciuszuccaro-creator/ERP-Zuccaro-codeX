@@ -16,6 +16,7 @@ import ModulosGridFiscal from "@/components/fiscal/fiscal-launchpad/ModulosGridF
 import {
   FISCAL_NOTAS_LIST_LIMIT,
   deriveFiscalStatusCounts,
+  resolveFiscalKpiDisplayState,
 } from "@/components/fiscal/fiscal-launchpad/fiscalLaunchpadKpis";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import ModuleLayout from "@/components/layout/ModuleLayout";
@@ -165,6 +166,15 @@ export default function FiscalPage() {
     countStatus: notaCountAuthoritative ? notasCountStatus : 'unknown',
     countAuthoritative: notaCountAuthoritative,
     listLimit: FISCAL_NOTAS_LIST_LIMIT,
+  });
+
+  const kpiDisplayState = resolveFiscalKpiDisplayState({
+    listStatus: notasListStatus,
+    countStatus: notaCountAuthoritative ? notasCountStatus : 'unknown',
+    countAuthoritative: notaCountAuthoritative,
+    amostraLimitada: Boolean(statusCounts.amostraLimitada),
+    unavailable: Boolean(statusCounts.unavailable),
+    coverageConfirmed: Boolean(statusCounts.coverageConfirmed),
   });
 
   if (loadingPermissions) {
@@ -335,6 +345,7 @@ export default function FiscalPage() {
             canceladas={statusCounts.canceladas}
             amostraLimitada={Boolean(statusCounts.amostraLimitada)}
             unavailable={Boolean(statusCounts.unavailable)}
+            displayState={kpiDisplayState}
           />
         </ModuleKPIs>
         <ModuleContent>
