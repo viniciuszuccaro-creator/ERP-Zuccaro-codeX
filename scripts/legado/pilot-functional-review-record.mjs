@@ -58,20 +58,24 @@ export function collectAssistedReviewProposal(journal, proposal) {
   if (!Array.isArray(journal) || proposal?.applied !== false || proposal?.operationalAuthorized !== false
       || proposal.status !== 'PENDING_CANONICAL_REVALIDATION' || !hash(proposal.commandHash)) fail('REVIEW_PROPOSAL_REQUIRED');
   const { commandHash, ...payload } = proposal;
-  if (rowHash(payload) !== commandHash) fail('REVIEW_PROPOSAL_TAMPERED');
-  const operations = new Set();
+  if (!uuid(payload.operationId) || rowHash(payload) !== commandHash) fail('REVIEW_PROPOSAL_TAMPERED');
+  const operations = new Map();
   for (const entry of journal) {
+    if (entry == null) fail('REVIEW_JOURNAL_TAMPERED');
     const { commandHash: previousHash, ...previous } = entry;
     if (entry.applied !== false || entry.operationalAuthorized !== false
         || entry.status !== 'PENDING_CANONICAL_REVALIDATION'
-        || !hash(previousHash) || rowHash(previous) !== previousHash || operations.has(entry.operationId))
+        || !uuid(previous.operationId) || !hash(previousHash) || rowHash(previous) !== previousHash)
       fail('REVIEW_JOURNAL_TAMPERED');
-    operations.add(entry.operationId);
+    const key = previous.operationId.toLowerCase();
+    if (operations.has(key)) fail('REVIEW_JOURNAL_TAMPERED');
+    operations.set(key, previousHash);
   }
-  const known = journal.filter(item => item.operationId === proposal.operationId);
-  if (known.length > 1 || (known.length && known[0].commandHash !== commandHash)) fail('REVIEW_OPERATION_CONFLICT');
-  return { journal: known.length ? structuredClone(journal) : [...structuredClone(journal), structuredClone(proposal)],
-    reused: known.length === 1, masterWrites: 0 };
+  const knownHash = operations.get(payload.operationId.toLowerCase());
+  const reused = knownHash !== undefined;
+  if (reused && knownHash !== commandHash) fail('REVIEW_OPERATION_CONFLICT');
+  return { journal: reused ? structuredClone(journal) : [...structuredClone(journal), structuredClone(proposal)],
+    reused, masterWrites: 0 };
 }
 
 export function createSyntheticAssistedReviewRecords() {
