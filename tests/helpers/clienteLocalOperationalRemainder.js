@@ -15,24 +15,139 @@ const cadastralAddressHunks = [
 // Exact document fix layer; historical pins and all non-document bytes stay unchanged.
 export const clienteDocumentoHunks = [
   ['  hydrateClienteHttpRowForUi,\n', ''],
-  // UUID case-insensitive preflight — peel to isClienteLocalCanonicalId for ancestral pins.
+  // UUID + assert pré-MASTER (f6cbd): restaura prepare ao pin documental 98ecfb6e.
   [
-    '  prepareClienteLocaisHttpDraft,\n  normalizeClienteLocalCanonicalId,\n',
-    '  prepareClienteLocaisHttpDraft,\n  isClienteLocalCanonicalId,\n',
+    '  buildClienteLocaisSyncOperations,\n'
+    + '  assertClienteLocaisOperationalDraft,\n'
+    + '  reconcileClienteLocaisDraftAfterPartial,\n'
+    + '  canPublishClienteLocaisPartialReconcile,\n'
+    + '  canApplyClienteLocalReviewDraftToForm,\n'
+    + '  normalizeClienteLocalCanonicalId,\n',
+    '  buildClienteLocaisSyncOperations,\n'
+    + '  reconcileClienteLocaisDraftAfterPartial,\n'
+    + '  canPublishClienteLocaisPartialReconcile,\n'
+    + '  canApplyClienteLocalReviewDraftToForm,\n'
+    + '  prepareClienteLocaisHttpDraft,\n'
+    + '  isClienteLocalCanonicalId,\n',
   ],
+  // assert+baselineIds+normalize (f6cbd) → prepare do pin documental 98ecfb6e (String/isCliente).
   [
-    '            const original = locaisDraft.find(\n'
+    '          const baseline = locaisHttpBaselineRef.current;\n'
+    + '          // Pré-MASTER: rascunho de inativo (revisão) / UUID fora do catálogo ativo → 422, sem MASTER.\n'
+    + '          const baselineIdsPlan = Array.isArray(baseline)\n'
+    + '            ? baseline\n'
+    + '              .map((row) => (row && typeof row === \'object\'\n'
+    + '                ? String(/** @type {{ id?: unknown }} */ (row).id || \'\').trim()\n'
+    + '                : \'\'))\n'
+    + '              .filter(Boolean)\n'
+    + '            : null;\n'
+    + '          const localPlan = assertClienteLocaisOperationalDraft(locaisDraft, baselineIdsPlan);\n'
+    + '          const required = new Set(/** @type {string[]} */ (localPlan.map(step => step.kind === \'create\' ? \'criar\' : \'editar\')));\n'
+    + '          for (const step of localPlan) {\n'
+    + '            const original = locaisDraft.find(\n'
     + '              (row) => normalizeClienteLocalCanonicalId(row?.id) === step.localId,\n'
-    + '            );\n',
-    '            const original = locaisDraft.find(row => String(row?.id || \'\') === step.localId);\n',
-  ],
-  [
-    '            const id = row && typeof row === \'object\'\n'
+    + '            );\n'
+    + '            const previous = original?._finalidades_detalhadas;\n'
+    + '            const next = Array.isArray(step.fins) ? step.fins : [];\n'
+    + '            if (step.kind === \'create\' ? next.some(row => row.principal === true)\n'
+    + '              : !Array.isArray(previous) || next.some(row => !previous.some(before => before.finalidade === row.finalidade && before.principal === row.principal))\n'
+    + '                || previous.some(before => before.principal && !next.some(row => row.finalidade === before.finalidade))) required.add(\'principal\');\n'
+    + '          }\n'
+    + '          const keptIds = new Set(localPlan.map(step => step.localId).filter(Boolean));\n'
+    + '          if (Array.isArray(baseline) && baseline.some(row => {\n'
+    + '            const id = row && typeof row === \'object\'\n'
     + '              ? normalizeClienteLocalCanonicalId(/** @type {{id?: unknown}} */ (row).id)\n'
     + '              : \'\';\n'
-    + '            return Boolean(id) && !keptIds.has(id);\n',
-    '            const id = row && typeof row === \'object\' ? String(/** @type {{id?: unknown}} */ (row).id || \'\') : \'\';\n'
-    + '            return isClienteLocalCanonicalId(id) && !keptIds.has(id);\n',
+    + '            return Boolean(id) && !keptIds.has(id);\n'
+    + '          })) required.add(\'inativar\');\n'
+    + '          for (const action of required) if (!hasPermission(\'Cadastros\', \'cliente_local\', action)) {\n'
+    + '            throw Object.assign(new Error(`Permissao de locais ausente: ${action}. MASTER nao enviado; rascunho preservado.`), { code: \'PERMISSION_DENIED\', status: 403 });\n'
+    + '          }\n'
+    + '          // Overflow (>50 ops): escolhe path legado. MASTER ainda grava antes do sync\n'
+    + '          // (não é atomicidade MASTER+locais) — evita sync atômico que falharia após MASTER.\n'
+    + '          const atomicPlan = buildClienteLocaisSyncOperations(locaisDraft, baselineIdsPlan);\n'
+    + '          if (atomicPlan.overflow) locaisPreferLegacyRef.current = true;\n',
+    '          const localPlan = prepareClienteLocaisHttpDraft(locaisDraft);\n'
+    + '          const required = new Set(/** @type {string[]} */ (localPlan.map(step => step.kind === \'create\' ? \'criar\' : \'editar\')));\n'
+    + '          for (const step of localPlan) {\n'
+    + '            const original = locaisDraft.find(row => String(row?.id || \'\') === step.localId);\n'
+    + '            const previous = original?._finalidades_detalhadas;\n'
+    + '            const next = Array.isArray(step.fins) ? step.fins : [];\n'
+    + '            if (step.kind === \'create\' ? next.some(row => row.principal === true)\n'
+    + '              : !Array.isArray(previous) || next.some(row => !previous.some(before => before.finalidade === row.finalidade && before.principal === row.principal))\n'
+    + '                || previous.some(before => before.principal && !next.some(row => row.finalidade === before.finalidade))) required.add(\'principal\');\n'
+    + '          }\n'
+    + '          const keptIds = new Set(localPlan.map(step => step.localId).filter(Boolean));\n'
+    + '          const baseline = locaisHttpBaselineRef.current;\n'
+    + '          if (Array.isArray(baseline) && baseline.some(row => {\n'
+    + '            const id = row && typeof row === \'object\' ? String(/** @type {{id?: unknown}} */ (row).id || \'\') : \'\';\n'
+    + '            return isClienteLocalCanonicalId(id) && !keptIds.has(id);\n'
+    + '          })) required.add(\'inativar\');\n'
+    + '          for (const action of required) if (!hasPermission(\'Cadastros\', \'cliente_local\', action)) {\n'
+    + '            throw Object.assign(new Error(`Permissao de locais ausente: ${action}. MASTER nao enviado; rascunho preservado.`), { code: \'PERMISSION_DENIED\', status: 403 });\n'
+    + '          }\n'
+    + '          // Overflow (>50 ops): escolhe path legado. MASTER ainda grava antes do sync\n'
+    + '          // (não é atomicidade MASTER+locais) — evita sync atômico que falharia após MASTER.\n'
+    + '          const baselineIdsPlan = Array.isArray(baseline)\n'
+    + '            ? baseline\n'
+    + '              .map((row) => (row && typeof row === \'object\'\n'
+    + '                ? String(/** @type {{ id?: unknown }} */ (row).id || \'\').trim()\n'
+    + '                : \'\'))\n'
+    + '              .filter(Boolean)\n'
+    + '            : null;\n'
+    + '          const atomicPlan = buildClienteLocaisSyncOperations(locaisDraft, baselineIdsPlan);\n'
+    + '          if (atomicPlan.overflow) locaisPreferLegacyRef.current = true;\n',
+  ],
+  // Cópia Abrir rascunho (UUID strip / principal false) → cópia simples do pin 98ecfb6e.
+  [
+    '      // Sem UUID/código; sem principal/envelope do inativo (não demove principal ativo).\n'
+    + '      // Um slot de cópia: reabrir substitui a cópia anterior (sem duplicar creates).\n'
+    + '      // Persistência do inativo: «Revisar entrega» (activate:false).\n'
+    + '      const {\n'
+    + '        id: _omitInactiveId,\n'
+    + '        codigo: _omitInactiveCodigo,\n'
+    + '        principal: _omitPrincipal,\n'
+    + '        _finalidades: _omitFins,\n'
+    + '        _finalidades_detalhadas: _omitFinsDet,\n'
+    + '        ...uiRest\n'
+    + '      } = ui && typeof ui === \'object\' ? ui : {};\n'
+    + '      // Só remove cópia ainda sem UUID; create já carimbado permanece (não inativar no save).\n'
+    + '      const withoutPriorReviewCopies = list.filter((row) => {\n'
+    + '        const isUnsavedReviewCopy = (\n'
+    + '          (row?._rascunho_revisao === true || row?._fonte === \'cliente_locais_revisao\')\n'
+    + '          && !normalizeClienteLocalCanonicalId(row?.id)\n'
+    + '        );\n'
+    + '        return !isUnsavedReviewCopy;\n'
+    + '      });\n'
+    + '      return {\n'
+    + '        ...prev,\n'
+    + '        locais_entrega: [...withoutPriorReviewCopies, {\n'
+    + '          ...uiRest,\n'
+    + '          principal: false,\n'
+    + '          tipo_endereco: \'Entrega\',\n'
+    + '          _tipo_endereco_original: \'Entrega\',\n'
+    + '          _finalidades: [\'ENTREGA\'],\n'
+    + '          _finalidades_detalhadas: [{ finalidade: \'ENTREGA\', principal: false }],\n'
+    + '          _rascunho_revisao: true,\n'
+    + '          _fonte: \'cliente_locais_revisao\',\n'
+    + '        }],\n'
+    + '      };\n'
+    + '    });\n'
+    + '    toast({\n'
+    + '      title: \'Rascunho de entrega no formulário\',\n'
+    + '      description: \'Cópia sem identidade/principal do inativo — Salvar cria endereço novo (exige criar). Persistência do inativo: «Revisar entrega» (activate:false).\',\n'
+    + '    });\n',
+    '      const id = String(ui.id || \'\').trim();\n'
+    + '      const without = id ? list.filter((row) => String(row?.id || \'\') !== id) : list;\n'
+    + '      return {\n'
+    + '        ...prev,\n'
+    + '        locais_entrega: [...without, { ...ui, _rascunho_revisao: true, _fonte: \'cliente_locais_revisao\' }],\n'
+    + '      };\n'
+    + '    });\n'
+    + '    toast({\n'
+    + '      title: \'Rascunho de entrega no formulário\',\n'
+    + '      description: \'Local de revisão copiado para o rascunho operacional. Não foi ativado nem gravado — complete e Salve para validar.\',\n'
+    + '    });\n',
   ],
   ['  const [formData, setFormData] = useState(() => (cliente ? /** @type {typeof cliente} */ (hydrateClienteHttpRowForUi(cliente)) : {',
     '  const [formData, setFormData] = useState(cliente || {'],
@@ -99,6 +214,7 @@ export function clienteLocalOperationalRemainder(file, text) {
   ] : file === 'src/components/cadastros/CadastroClienteCompleto.jsx' ? [
     // Atomic syncLocais (Cursor) — peel before ENTREGA onOpenDraft.
     [
+      // Após clienteDocumentoRemainder: assert já virou prepare (pin 98ecfb6e).
       '  syncClienteLocaisViaHttp,\n  syncClienteLocaisAtomicViaHttp,\n  buildClienteLocaisSyncOperations,\n  reconcileClienteLocaisDraftAfterPartial,\n  canPublishClienteLocaisPartialReconcile,\n  canApplyClienteLocalReviewDraftToForm,\n  prepareClienteLocaisHttpDraft,\n',
       '  syncClienteLocaisViaHttp,\n  prepareClienteLocaisHttpDraft,\n',
     ],
@@ -450,7 +566,7 @@ export function clienteLocalOperationalRemainder(file, text) {
       + '        const omitPristineEmpty = Array.isArray(locaisDraft)\n'
       + '          && locaisDraft.length === 0\n'
       + '          && !locaisDraftOwnedRef.current;\n'
-      + '        if (omitPristineEmpty) {\n'
+      +       '        if (omitPristineEmpty) {\n'
       + '          locaisDraft = undefined;\n'
       + '        } else {\n'
       + '          const localPlan = prepareClienteLocaisHttpDraft(locaisDraft);\n'
