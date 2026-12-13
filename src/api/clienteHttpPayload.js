@@ -822,9 +822,9 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
   if (Array.isArray(persistedMapped)) {
     for (const row of persistedMapped) {
       const id = row && typeof row === 'object'
-        ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
+        ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
         : '';
-      if (isClienteLocalCanonicalId(id)) byId.set(id, row);
+      if (id) byId.set(id, row);
     }
   }
   const next = draft.map((row) => (row && typeof row === 'object' ? { ...row } : row));
@@ -832,9 +832,9 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
   for (let i = 0; i < next.length; i += 1) {
     const row = next[i];
     const id = row && typeof row === 'object'
-      ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
+      ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
       : '';
-    if (!isClienteLocalCanonicalId(id)) pendingIdx.push(i);
+    if (!id) pendingIdx.push(i);
   }
   let pi = 0;
   for (const op of createdOps) {
@@ -842,12 +842,13 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
     const idx = pendingIdx[pi];
     pi += 1;
     const prev = /** @type {Record<string, unknown>} */ (next[idx] || {});
-    const persist = byId.get(String(op.localId));
+    const opId = normalizeClienteLocalCanonicalId(op.localId) || String(op.localId || '');
+    const persist = byId.get(opId);
     if (persist && typeof persist === 'object') {
       next[idx] = {
         ...persist,
         ...prev,
-        id: String(op.localId),
+        id: opId,
         ...(persist.codigo !== undefined ? { codigo: persist.codigo } : {}),
         _fonte: 'cliente_locais',
         _finalidades: persist._finalidades ?? prev._finalidades,
@@ -855,7 +856,7 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
         _tipo_endereco_original: persist._tipo_endereco_original ?? prev._tipo_endereco_original,
       };
     } else {
-      next[idx] = { ...prev, id: String(op.localId), _fonte: 'cliente_locais' };
+      next[idx] = { ...prev, id: opId, _fonte: 'cliente_locais' };
     }
   }
   return next;

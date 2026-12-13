@@ -1,3 +1,8 @@
+## Nuvem — #722 reconcile/preflight UUID case (13/12/2026, America/Sao_Paulo)
+
+- `byId` e preflight do formulário usam `normalizeClienteLocalCanonicalId`; carimbo preserva codigo/FISCAL+ENTREGA; edit não exige principal/inativar indevido.
+- Ack [#601 7665477137](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665477137). Sem HML.
+
 ## Nuvem — UUID locais case-insensitive + revisão Produção (13/12/2026, America/Sao_Paulo)
 
 - Sync locais: `normalizeClienteLocalCanonicalId` em validação/retenção (atômico+legado); duplicata por casing falha antes de escrita.

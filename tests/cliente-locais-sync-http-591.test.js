@@ -642,6 +642,123 @@ test('UUID case: duplicata no rascunho falha antes de escrita; retenção e remo
   );
   assert.equal(dropPlan.operations.filter((op) => op.op === 'inactivate').length, 1);
   assert.equal(dropPlan.operations.find((op) => op.op === 'inactivate')?.id, uuidDrop);
+
+  // Create maiúsculo + listLocais maiúsculo + 503 no 2º: carimbo preserva codigo/FISCAL+ENTREGA.
+  const draftMixed = [
+    { ...baseEndereco, apelido: 'Novo-Case', tipo_endereco: 'Fiscal' },
+    { ...baseEndereco, apelido: 'Pendente-503' },
+  ];
+  let createsCase = 0;
+  let partialCase;
+  try {
+    await syncClienteLocaisViaHttp({
+      clienteId: 'synthetic-case-partial',
+      draft: draftMixed,
+      baselineIds: [],
+      api: {
+        createLocal: async () => {
+          createsCase += 1;
+          if (createsCase > 1) {
+            const err = /** @type {Error & { status: number }} */ (new Error('remoto 503'));
+            err.status = 503;
+            throw err;
+          }
+          return { id: uuidA.toUpperCase(), codigo: '00042' };
+        },
+        updateLocal: async () => {},
+        softDeleteLocal: async () => {},
+        setFinalidades: async () => {},
+      },
+    });
+  } catch (err) {
+    partialCase = err;
+  }
+  assert.equal(partialCase?.code, CLIENTE_LOCAIS_SYNC_PARTIAL);
+  assert.equal(partialCase?.summary?.ops?.[0]?.localId, uuidA);
+  const persistedUpper = [
+    mapClienteLocalToUiEndereco({
+      id: uuidA.toUpperCase(),
+      nome: 'Novo-Case',
+      codigo: '00042',
+      cep: '01310100',
+      logradouro: 'Av Paulista',
+      numero: '1000',
+      bairro: 'Bela Vista',
+      cidade: 'São Paulo',
+      uf: 'SP',
+      pais: 'BRASIL',
+      ativo: true,
+      finalidades: [
+        { finalidade: 'FISCAL', principal: true },
+        { finalidade: 'ENTREGA', principal: false },
+      ],
+    }),
+  ];
+  const reconciledCase = reconcileClienteLocaisDraftAfterPartial(
+    draftMixed,
+    persistedUpper,
+    partialCase.summary,
+  );
+  assert.equal(reconciledCase[0].id, uuidA);
+  assert.equal(reconciledCase[0].codigo, '00042');
+  assert.deepEqual(
+    reconciledCase[0]._finalidades_detalhadas?.map((f) => f.finalidade).sort(),
+    ['ENTREGA', 'FISCAL'],
+  );
+  // Reenvio com envelope canônico (FISCAL+ENTREGA) — não cai para só ENTREGA.
+  const retryDraft = [
+    {
+      ...baseEndereco,
+      id: reconciledCase[0].id,
+      apelido: 'Novo-Case',
+      tipo_endereco: 'Fiscal',
+      _tipo_endereco_original: 'Fiscal',
+      _finalidades_detalhadas: reconciledCase[0]._finalidades_detalhadas,
+    },
+    reconciledCase[1],
+  ];
+  const retryCase = buildClienteLocaisSyncOperations(retryDraft, [uuidA.toUpperCase()]);
+  assert.equal(retryCase.operations.filter((op) => op.op === 'inactivate').length, 0);
+  assert.equal(retryCase.operations.filter((op) => op.op === 'create').length, 1);
+  assert.equal(retryCase.operations.filter((op) => op.op === 'update').length, 1);
+  const purposes = retryCase.operations.find((op) => op.op === 'purposes');
+  if (purposes) {
+    assert.deepEqual(
+      purposes.finalidades.map((f) => f.finalidade).sort(),
+      ['ENTREGA', 'FISCAL'],
+    );
+  }
+
+  // Preflight de permissão: edit com UUID maiúsculo encontra original (não exige principal/inativar).
+  const formSrc = readFileSync(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
+  assert.match(formSrc, /normalizeClienteLocalCanonicalId\(row\?\.id\) === step\.localId/);
+  assert.match(formSrc, /normalizeClienteLocalCanonicalId\(\/\*\* @type \{\{id\?: unknown\}\} \*\/ \(row\)\.id\)/);
+  const editDraft = [{
+    ...baseEndereco,
+    id: uuidA.toUpperCase(),
+    apelido: 'Edit-Case',
+    tipo_endereco: 'Entrega',
+    _tipo_endereco_original: 'Entrega',
+    _finalidades_detalhadas: [{ finalidade: 'ENTREGA', principal: true }],
+  }];
+  const editPlan = prepareClienteLocaisHttpDraft(editDraft);
+  const original = editDraft.find(
+    (row) => normalizeClienteLocalCanonicalId(row?.id) === editPlan[0].localId,
+  );
+  assert.ok(original);
+  const previous = original._finalidades_detalhadas;
+  const nextFins = editPlan[0].fins;
+  const needsPrincipal = !Array.isArray(previous)
+    || nextFins.some((row) => !previous.some((before) => before.finalidade === row.finalidade && before.principal === row.principal))
+    || previous.some((before) => before.principal && !nextFins.some((row) => row.finalidade === before.finalidade));
+  assert.equal(needsPrincipal, false);
+  const kept = new Set(editPlan.map((s) => s.localId).filter(Boolean));
+  const baselineUpper = [{ id: uuidA.toUpperCase() }];
+  const needsInativar = baselineUpper.some((row) => {
+    const id = normalizeClienteLocalCanonicalId(row.id);
+    return Boolean(id) && !kept.has(id);
+  });
+  assert.equal(needsInativar, false);
 });
 
 function locaisComFinalidadeAlterada(length) {

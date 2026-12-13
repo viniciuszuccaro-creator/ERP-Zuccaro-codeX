@@ -11,7 +11,7 @@ import {
   canPublishClienteLocaisPartialReconcile,
   canApplyClienteLocalReviewDraftToForm,
   prepareClienteLocaisHttpDraft,
-  isClienteLocalCanonicalId,
+  normalizeClienteLocalCanonicalId,
   CLIENTE_LOCAIS_SYNC_PARTIAL,
   isContatoCanalCanonico,
   partitionContatosByCanal,
@@ -592,7 +592,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
           const localPlan = prepareClienteLocaisHttpDraft(locaisDraft);
           const required = new Set(/** @type {string[]} */ (localPlan.map(step => step.kind === 'create' ? 'criar' : 'editar')));
           for (const step of localPlan) {
-            const original = locaisDraft.find(row => String(row?.id || '') === step.localId);
+            const original = locaisDraft.find(
+              (row) => normalizeClienteLocalCanonicalId(row?.id) === step.localId,
+            );
             const previous = original?._finalidades_detalhadas;
             const next = Array.isArray(step.fins) ? step.fins : [];
             if (step.kind === 'create' ? next.some(row => row.principal === true)
@@ -602,8 +604,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
           const keptIds = new Set(localPlan.map(step => step.localId).filter(Boolean));
           const baseline = locaisHttpBaselineRef.current;
           if (Array.isArray(baseline) && baseline.some(row => {
-            const id = row && typeof row === 'object' ? String(/** @type {{id?: unknown}} */ (row).id || '') : '';
-            return isClienteLocalCanonicalId(id) && !keptIds.has(id);
+            const id = row && typeof row === 'object'
+              ? normalizeClienteLocalCanonicalId(/** @type {{id?: unknown}} */ (row).id)
+              : '';
+            return Boolean(id) && !keptIds.has(id);
           })) required.add('inativar');
           for (const action of required) if (!hasPermission('Cadastros', 'cliente_local', action)) {
             throw Object.assign(new Error(`Permissao de locais ausente: ${action}. MASTER nao enviado; rascunho preservado.`), { code: 'PERMISSION_DENIED', status: 403 });
