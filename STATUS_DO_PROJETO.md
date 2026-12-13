@@ -1,3 +1,7 @@
+## Nuvem — #719 typecheck KPIsFiscal props (12/12/2026, America/Sao_Paulo)
+
+- TS2463: destructuring opcional → `props = {}`. Sem HML. SSH → HD.
+
 ## Nuvem — #719 falso zero no teto + boundary test (12/12/2026, America/Sao_Paulo)
 
 - Teto 100/100: cobertura parcial até a lista revalidar (lista stale + count fresco ≠ Rejeitadas 0).

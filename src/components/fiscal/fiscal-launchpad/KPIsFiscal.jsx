@@ -24,15 +24,16 @@ function KpiValue({ value, unavailable }) {
  *   unavailable?: boolean,
  * }} [props]
  */
-export default function KPIsFiscal({
-  total,
-  autorizadas,
-  rascunho,
-  rejeitadas,
-  canceladas,
-  amostraLimitada = false,
-  unavailable = false,
-}) {
+export default function KPIsFiscal(props = {}) {
+  const {
+    total,
+    autorizadas,
+    rascunho,
+    rejeitadas,
+    canceladas,
+    amostraLimitada = false,
+    unavailable = false,
+  } = props;
   const partial = Boolean(amostraLimitada);
   const blocked = Boolean(unavailable);
 
