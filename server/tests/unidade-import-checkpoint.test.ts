@@ -1,10 +1,40 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import test from 'node:test';
 import {PGlite} from '@electric-sql/pglite';import {bindUnidadeImport} from '../../scripts/legado/unidade-import-checkpoint.mjs';import {PostgresUnidadeRepository} from '../src/repositories/postgresCadastroRepositories.ts';import {PostgresAuditRepository} from '../src/audit/auditRepository.ts';import {TenantCrudService} from '../src/services/tenantCrudService.ts';import {unidadeCreateSchemaWithCodigo,unidadeUpdateSchema} from '../src/repositories/cadastroTypes.ts';
+function bindSyntheticUnits(ids: unknown[], codes: string[]) {
+  const ctx = { groupId: '11111111-1111-4111-8111-111111111111', actorId: '77777777-1111-4111-8111-777777777777' };
+  const rows = ids.map((id, i) => ({ id, group_id: 'fixture-group', sigla: codes[i], codigo: 'UT'+codes[i],
+    nome_completo: 'Synthetic unit '+codes[i], ativo: true, usa_em_producao: false }));
+  const bytes = Buffer.from(JSON.stringify({ destination: { groupId: ctx.groupId },
+    source: { entity: 'UnidadeMedida', count: rows.length }, rows }));
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const unexpected = () => assert.fail('Invalid manifest reached a transaction or write');
+  return bindUnidadeImport({ ctx, bytes, sha256,
+    db: { withTenantContext: unexpected, withTransaction: unexpected },
+    service: { create: unexpected }, audit: { append: unexpected }, rbacGuard: { assertAllowed: unexpected },
+  });
+}
+
+for (const id of [['0012'], { code: '0012' }]) {
+  for (const codes of [['A', 'B'], ['B', 'A']]) {
+    test(`Unit import rejects repeated ${Array.isArray(id) ? 'array' : 'object'} IDs before writes (${codes.join(',')})`, () => {
+      assert.throws(() => bindSyntheticUnits([id, id], codes), { message: 'UNIT_IMPORT_MANIFEST_INVALID' });
+    });
+  }
+}
+
+test('Unit import validates each source ID without coercing literal codes', () => {
+  const bind = (id: unknown) => bindSyntheticUnits(['0012', '12', id], ['A', 'B', 'C']);
+  for (const id of [true, '   ', 0, 1.5, Number.MAX_SAFE_INTEGER + 1, '12', ['12'], { code: '12' }]) {
+    assert.throws(() => bind(id), { message: 'UNIT_IMPORT_MANIFEST_INVALID' });
+  }
+  assert.doesNotThrow(() => bind(12));
+});
+
 test('Unit import keeps committed checkpoints and preserves later edits', async () => {
 const group='11111111-1111-4111-8111-111111111111';
 const m={destination:{groupId:group},source:{entity:'UnidadeMedida',count:14},
-rows:Array.from({length:14},(_,i)=>({id:String(i),group_id:'fixture-group',sigla:'UT'+i,codigo:'UT'+i,
+rows:Array.from({length:14},(_,i)=>({id:i===1?'0012':String(i),group_id:'fixture-group',sigla:'UT'+i,codigo:'UT'+i,
 nome_completo:'Synthetic unit '+i,ativo:true,usa_em_producao:false}))};
 const bytes=Buffer.from(JSON.stringify(m)),sha256=createHash('sha256').update(bytes).digest('hex');
 const pg=new PGlite();
@@ -36,7 +66,10 @@ for (const [index, row] of m.rows.entries()) {
   assert.equal(result.state, index < 7 ? 'reused' : 'inserted');
   ids.push(result.id);
 }
-for (const row of m.rows) assert.equal((await a.apply(row.id)).state, 'reused');
+assert.notEqual(ids[1], ids[12]);
+for (const [index, row] of m.rows.entries()) {
+  assert.deepEqual(await a.apply(row.id), { state: 'reused', id: ids[index] });
+}
 await pg.query("update unidades_medida set nome_completo='edicao posterior' where id=$1",[ids[0]]);assert.equal((await a.reverse(m.rows[0].id)).state,'changed');for(const r of m.rows.slice(1)){assert.equal((await a.reverse(r.id)).state,'reversed');assert.equal((await a.reverse(r.id)).state,'reversed')}
 const rows=(await pg.query("select count(*)::int n,count(*) filter(where ativo)::int active from unidades_medida")).rows[0];assert.equal(rows.n,14);assert.equal(rows.active,1);assert.equal((await pg.query("select count(*)::int n from audit_logs")).rows[0].n,41);
 }finally{await pg.close()}
