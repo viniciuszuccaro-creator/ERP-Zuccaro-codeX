@@ -1,3 +1,7 @@
+## Nuvem — #720 JSDoc universeMatched/windowSealedByAge (13/12/2026, America/Sao_Paulo)
+
+- TS2339/TS2353: `@returns` declara booleanos; typecheck+build ok. Ack [#601 7665177989](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665177989). Sem HML.
+
 ## Nuvem — #720 countPending antes do número (13/12/2026, America/Sao_Paulo)
 
 - Valor positivo na amostra não fura `…` enquanto count pendente; depois settled → número + amostra.

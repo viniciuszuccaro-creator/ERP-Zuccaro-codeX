@@ -74,6 +74,8 @@ export function filterPedidosRecentesJanela(pedidos, opts = {}) {
  *   percentual: number|null,
  *   amostraLimitada: boolean,
  *   coverageConfirmed: boolean,
+ *   universeMatched: boolean,
+ *   windowSealedByAge: boolean,
  *   unavailable: boolean,
  *   sampleSize: number,
  *   recentesNaAmostra: number,
