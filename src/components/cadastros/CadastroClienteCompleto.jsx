@@ -1327,9 +1327,14 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         _finalidades_detalhadas: _omitFinsDet,
         ...uiRest
       } = ui && typeof ui === 'object' ? ui : {};
-      const withoutPriorReviewCopies = list.filter((row) => !(
-        row?._rascunho_revisao === true || row?._fonte === 'cliente_locais_revisao'
-      ));
+      // Só remove cópia ainda sem UUID; create já carimbado permanece (não inativar no save).
+      const withoutPriorReviewCopies = list.filter((row) => {
+        const isUnsavedReviewCopy = (
+          (row?._rascunho_revisao === true || row?._fonte === 'cliente_locais_revisao')
+          && !normalizeClienteLocalCanonicalId(row?.id)
+        );
+        return !isUnsavedReviewCopy;
+      });
       return {
         ...prev,
         locais_entrega: [...withoutPriorReviewCopies, {
