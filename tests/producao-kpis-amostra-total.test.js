@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   PRODUCAO_OPS_LIST_LIMIT,
   classifyOrdemProducaoStatusBucket,
+  isOrdemProducaoAtiva,
   deriveProducaoStatusCounts,
   resolveProducaoKpiDisplayState,
   resolveProducaoKpiLabel,
@@ -25,6 +26,26 @@ test('classifyOrdemProducaoStatusBucket: Liberada, chão e Finalizada', () => {
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Finalizada' }), 'finalizadas');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Concluída' }), 'finalizadas');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Planejada' }), null);
+});
+
+test('Kanban OPs Ativas: Finalizada e Concluída não contam como ativa', () => {
+  assert.equal(isOrdemProducaoAtiva({ status: 'Em Corte' }), true);
+  assert.equal(isOrdemProducaoAtiva({ status: 'Finalizada' }), false);
+  assert.equal(isOrdemProducaoAtiva({ status: 'Concluída' }), false);
+  assert.equal(isOrdemProducaoAtiva({ status: 'Cancelada' }), false);
+  const rows = [
+    { status: 'Finalizada' },
+    { status: 'Concluída' },
+    { status: 'Em Montagem' },
+  ];
+  assert.equal(rows.filter(isOrdemProducaoAtiva).length, 1);
+
+  const kanban = readFileSync('src/components/producao/KanbanProducaoInteligente.jsx', 'utf8');
+  assert.match(kanban, /isOrdemProducaoAtiva/);
+  assert.doesNotMatch(
+    kanban,
+    /op\.status !== "Concluída" && op\.status !== "Cancelada"/,
+  );
 });
 
 test('Kanban Em Montagem e formulário Concluída: Produção/Finalizadas não caem a 0 falso', () => {

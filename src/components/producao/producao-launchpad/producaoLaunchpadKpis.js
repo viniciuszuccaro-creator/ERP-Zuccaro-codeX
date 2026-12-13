@@ -15,6 +15,17 @@ const EM_PRODUCAO_STATUSES = new Set([
 const FINALIZADAS_STATUSES = new Set(['Finalizada', 'Concluída']);
 
 /**
+ * OP ainda em fluxo (não finalizada/concluída/cancelada).
+ * Alinha Kanban "OPs Ativas" com o bucket Finalizadas do launchpad.
+ * @param {Record<string, unknown>} row
+ */
+export function isOrdemProducaoAtiva(row = {}) {
+  const status = String(row?.status || '').trim();
+  if (!status || status === 'Cancelada') return false;
+  return !FINALIZADAS_STATUSES.has(status);
+}
+
+/**
  * Classifica status de OP para os cartões do launchpad.
  * @param {Record<string, unknown>} row
  * @returns {'liberadas'|'emProducao'|'finalizadas'|null}
