@@ -377,6 +377,10 @@ Entrega: {
       },
       /** Total autoritativo via meta.total — exige contrato de contagem no piloto HTTP. */
       async count(query = {}, signal) {
+        // filter() aplica id no cliente; meta.total da listagem não honra id → recusar.
+        if (query?.id != null && String(query.id).trim() !== '') {
+          throw new Error('HTTP_COUNT_UNAVAILABLE: filtro id sem suporte na contagem.');
+        }
         const page = await request('/api/v1/entregas', {
           query: {
             limit: 1,

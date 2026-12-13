@@ -15,24 +15,30 @@ function makeEntregas(size, { entregueAt } = {}) {
   }));
 }
 
-test('status_code HTTP tem prioridade; label local permanece', () => {
+test('status_code HTTP tem prioridade; romaneio/parcial fora de Trânsito/Entregue', () => {
   assert.equal(classifyEntregaStatusBucket({ status_code: 'ENTREGUE', status: 'Aguardando Separação' }), 'entregue');
   assert.equal(classifyEntregaStatusBucket({ status_code: 'AGUARDANDO_SEPARACAO' }), 'aguardando');
+  assert.equal(classifyEntregaStatusBucket({ status_code: 'EM_ROMANEIO' }), null);
+  assert.equal(classifyEntregaStatusBucket({ status_code: 'ENTREGUE_PARCIAL' }), null);
+  assert.equal(classifyEntregaStatusBucket({ status: 'Em Romaneio' }), null);
+  assert.equal(classifyEntregaStatusBucket({ status: 'Entrega Parcial' }), null);
   assert.equal(classifyEntregaStatusBucket({ status: 'Aguardando Separacao' }), 'aguardando');
   assert.equal(classifyEntregaStatusBucket({ status: 'Aguardando Separação' }), 'aguardando');
 });
 
-test('uma entrega por status_code HTTP: cartões 1/1 (não 0)', () => {
+test('uma entrega por status_code HTTP: cartões 1; romaneio/parcial → 0 nos cartões', () => {
   const rows = [
     { id: '1', status_code: 'AGUARDANDO_SEPARACAO', status: 'Aguardando Separacao' },
     { id: '2', status_code: 'EM_SEPARACAO', status: 'Em Separacao' },
     { id: '3', status_code: 'PRONTO_EXPEDIR', status: 'Pronto para Expedir' },
     { id: '4', status_code: 'SAIU_ENTREGA', status: 'Saiu para Entrega' },
     { id: '5', status_code: 'ENTREGUE', status: 'Entregue' },
+    { id: '6', status_code: 'EM_ROMANEIO', status: 'Em Romaneio' },
+    { id: '7', status_code: 'ENTREGUE_PARCIAL', status: 'Entrega Parcial' },
   ];
   const kpis = deriveExpedicaoStatusCounts({
     entregas: rows,
-    totalCount: 5,
+    totalCount: 7,
     listStatus: 'ok',
     countStatus: 'ok',
   });
@@ -41,6 +47,19 @@ test('uma entrega por status_code HTTP: cartões 1/1 (não 0)', () => {
   assert.equal(kpis.pronto, 1);
   assert.equal(kpis.transito, 1);
   assert.equal(kpis.entregue, 1);
+});
+
+test('lista vazia + count refreshing total 12: não confirma zero', () => {
+  const kpis = deriveExpedicaoStatusCounts({
+    entregas: [],
+    totalCount: 12,
+    listStatus: 'ok',
+    countStatus: 'refreshing',
+  });
+  assert.equal(kpis.amostraLimitada, true);
+  assert.equal(kpis.entregue, null);
+  assert.notEqual(kpis.entregue, 0);
+  assert.equal(kpis.coverageConfirmed, false);
 });
 
 test('101 entregas, única Entregue fora da página: Entregue indisponível (não 0)', () => {

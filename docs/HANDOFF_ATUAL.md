@@ -1,3 +1,7 @@
+## Nuvem — #717 romaneio/parcial + count id (12/12/2026, America/Sao_Paulo)
+
+- [#601 7663284002](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7663284002): EM_ROMANEIO/ENTREGUE_PARCIAL fora dos cartões; lista vazia+count 12 não zera; Entrega.count recusa filtro id. Sem HML.
+
 ## Nuvem — #717 count refreshing no teto (12/12/2026, America/Sao_Paulo)
 
 - Bugbot: count `refreshing` no limit=100 não confirma universo (evita Entregue 0 stale). Sem HML.

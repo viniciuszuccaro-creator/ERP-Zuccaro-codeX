@@ -13,8 +13,9 @@ export function classifyEntregaStatusBucket(row = {}) {
     if (code === 'AGUARDANDO_SEPARACAO') return 'aguardando';
     if (code === 'EM_SEPARACAO') return 'separacao';
     if (code === 'PRONTO_EXPEDIR') return 'pronto';
-    if (code === 'EM_ROMANEIO' || code === 'SAIU_ENTREGA') return 'transito';
-    if (code === 'ENTREGUE' || code === 'ENTREGUE_PARCIAL') return 'entregue';
+    // Romaneio sem despacho ≠ Trânsito; parcial ≠ Entregue.
+    if (code === 'SAIU_ENTREGA') return 'transito';
+    if (code === 'ENTREGUE') return 'entregue';
     if (code === 'FRUSTRADA') return 'frustrada';
     return null;
   }
@@ -25,17 +26,17 @@ export function classifyEntregaStatusBucket(row = {}) {
     .replace(/[\u0300-\u036f]/g, '');
   if (!label) return null;
   if (label.includes('frustr')) return 'frustrada';
-  if (label.includes('entregue') || label.includes('entrega parcial')) return 'entregue';
-  if (label.includes('transito') || label.includes('saiu') || label.includes('romane')) return 'transito';
+  if (label.includes('parcial')) return null;
+  if (label.includes('romane')) return null;
+  if (label === 'entregue' || (label.includes('entregue') && !label.includes('parcial'))) return 'entregue';
+  if (label.includes('saiu') || label === 'em transito' || label.includes('em transito')) return 'transito';
   if (label.includes('pronto') && label.includes('exped')) return 'pronto';
   if (label.includes('em separ')) return 'separacao';
   if (label.includes('aguard')) return 'aguardando';
-  // Labels locais legadas (acento removido acima).
   if (label === 'aguardando separacao') return 'aguardando';
   if (label === 'em separacao') return 'separacao';
   if (label === 'pronto para expedir') return 'pronto';
-  if (label === 'em transito' || label === 'saiu para entrega') return 'transito';
-  if (label === 'entregue') return 'entregue';
+  if (label === 'saiu para entrega') return 'transito';
   if (label === 'entrega frustrada') return 'frustrada';
   return null;
 }
@@ -96,17 +97,23 @@ export function deriveExpedicaoStatusCounts({
 
   const countIncoherent = countOk && totalCount < sampleSize;
   const hitListLimit = sampleSize >= limit;
-  // No teto, count refreshing (stale) não confirma universo — evita Entregue 0 falso.
+  // sample < total (mesmo com count refreshing) ou teto sem count settled → parcial.
   const amostraLimitada = countIncoherent
     ? true
-    : countSettled
-      ? sampleSize < totalCount
-      : hitListLimit;
+    : (countOk && sampleSize < totalCount)
+      ? true
+      : countSettled
+        ? false
+        : hitListLimit;
 
   const coverageConfirmed = (listReady || listRefreshing)
     && !countIncoherent
     && !amostraLimitada
-    && (countSettled || (!hitListLimit && (listReady || listRefreshing)));
+    && (
+      countSettled
+      || (!hitListLimit && !countOk && (listReady || listRefreshing))
+      || (!hitListLimit && countOk && sampleSize === totalCount)
+    );
 
   const raw = {
     aguardando: 0,
