@@ -125,20 +125,24 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     isError: isErrorPedidosFech,
     isFetching: isFetchingPedidos,
     isSuccess: isSuccessPedidos,
+    dataUpdatedAt: pedidosListUpdatedAt,
   } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', { ...scopeKeyArgs, extra: 'fechamento' }),
     queryFn: ({ signal }) => fetchScoped('Pedido', signal, 'FECHAMENTO_PEDIDOS'),
     enabled: contextoValido,
   });
 
-  // Contagem canônica — amostra (limit) ≠ universo; falha não inventa zero no cartão 7d.
+  // Contagem vinculada à lista (dataUpdatedAt): evita cache 30s confirmar 0% com total stale.
   const {
     data: pedidosCount,
     isError: isErrorPedidosCount,
     isSuccess: isSuccessPedidosCount,
     isFetching: isFetchingPedidosCount,
   } = useQuery({
-    queryKey: buildFechamentoQueryKey('pedidos', { ...scopeKeyArgs, extra: 'fechamento-count' }),
+    queryKey: buildFechamentoQueryKey('pedidos', {
+      ...scopeKeyArgs,
+      extra: `fechamento-count:${pedidosListUpdatedAt || 0}`,
+    }),
     queryFn: async ({ signal }) => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Pedido',
@@ -163,8 +167,9 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
       }
       return n;
     },
-    enabled: contextoValido && pedidoCountAuthoritative,
-    staleTime: 30000,
+    enabled: contextoValido && pedidoCountAuthoritative && isSuccessPedidos,
+    staleTime: 0,
+    refetchOnMount: 'always',
     retry: 1,
   });
 
@@ -289,10 +294,12 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     new Date(e.created_date) >= dataLimite
   );
 
-  const kpiLabel = (value) => {
+  // Bloqueio de pedidos7d só nos cartões que dependem da cobertura 7d (não Itens/Contas/Entregas).
+  const kpiLabel = (value, { dependPedidos7d = false } = {}) => {
     if (kpiState === 'unavailable') return '—';
     if (kpiState === 'error') return 'Erro';
-    if (kpiState === 'loading' || pedidos7d.unavailable) return '…';
+    if (kpiState === 'loading') return '…';
+    if (dependPedidos7d && pedidos7d.unavailable) return '…';
     if (value == null) return '—';
     return value;
   };
@@ -306,6 +313,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
       cor: 'blue',
       percentual: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.percentual,
       amostraLimitada: Boolean(pedidos7d.amostraLimitada),
+      dependPedidos7d: true,
     },
     {
       label: 'Taxa Automação',
@@ -315,27 +323,31 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
       cor: 'purple',
       percentual: taxaAutomacao,
       amostraLimitada: Boolean(pedidos7d.amostraLimitada),
+      dependPedidos7d: true,
     },
     {
       label: 'Itens Baixados',
       valor: contagemIndisponivel ? null : movimentacoesAutomaticas.length,
       icon: Package,
       cor: 'green',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     },
     {
       label: 'Contas Geradas',
       valor: contagemIndisponivel ? null : contasAutomaticas.length,
       icon: DollarSign,
       cor: 'orange',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     },
     {
       label: 'Entregas Criadas',
       valor: contagemIndisponivel ? null : entregasAutomaticas.length,
       icon: Truck,
       cor: 'indigo',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     }
   ];
 
@@ -440,7 +452,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                     <Badge className="text-xs bg-green-600 text-white">{metrica.badge}</Badge>
                   )}
                 </div>
-                <p className="text-2xl font-bold">{kpiLabel(metrica.valor)}</p>
+                <p className="text-2xl font-bold">{kpiLabel(metrica.valor, { dependPedidos7d: Boolean(metrica.dependPedidos7d) })}</p>
                 <p className="text-xs text-slate-600">
                   {metrica.label}
                   {metrica.amostraLimitada ? (
@@ -553,7 +565,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                 <p className="font-semibold text-green-900">Taxa de Sucesso</p>
               </div>
               <p className="text-3xl font-bold text-green-600">
-                {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`)}
+                {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`, { dependPedidos7d: true })}
               </p>
               <p className="text-xs text-green-700 mt-1">
                 {!pedidos7d.coverageConfirmed

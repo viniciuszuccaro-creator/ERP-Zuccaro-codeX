@@ -1,3 +1,7 @@
+## Nuvem — #718 count↔lista + kpiLabel (12/12/2026, America/Sao_Paulo)
+
+- Ack [7664286439](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664286439): count keyed por `pedidosListUpdatedAt`; auxiliares não bloqueiam com `pedidos7d.unavailable`. Sem HML. SSH → HD.
+
 ## Nuvem — #718 teto exige count settled (12/12/2026, America/Sao_Paulo)
 
 - Ack [7664220243](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7664220243): stale 100 refreshing no teto ≠ 0%; undated/HTTP sem fonte não confirmam. Sem HML. SSH → HD.

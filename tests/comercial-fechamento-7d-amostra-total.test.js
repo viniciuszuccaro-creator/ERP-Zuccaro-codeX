@@ -278,14 +278,20 @@ test('DashboardFechamentoPedidos consome derive + count oficial', () => {
   assert.match(src, /deriveFechamentoPedidos7dKpis/);
   assert.match(src, /FECHAMENTO_PEDIDOS_LIST_LIMIT/);
   assert.match(src, /countEntities/);
-  assert.match(src, /fechamento-count/);
+  assert.match(src, /fechamento-count:\$\{pedidosListUpdatedAt/);
+  assert.match(src, /pedidosListUpdatedAt/);
+  assert.match(src, /isSuccessPedidos/);
+  assert.match(src, /staleTime:\s*0/);
   assert.match(src, /pedidoCountAuthoritative/);
   assert.match(src, /resolveHttpPilotEntities/);
   assert.match(src, /pedidosCountFilter/);
   assert.match(src, /scopeCriteria/);
   assert.doesNotMatch(src, /getFiltroContexto\('empresa_id',\s*true\)/);
+  assert.match(src, /dependPedidos7d/);
   assert.match(src, /amostraLimitada/);
   assert.match(src, /Cobertura parcial/);
   assert.match(src, /coverageConfirmed/);
   assert.doesNotMatch(src, /filterInContext\(entity, scopeCriteria, '-created_date', 100\)/);
+  // kpiLabel não bloqueia auxiliares só porque pedidos7d.unavailable
+  assert.doesNotMatch(src, /kpiState === 'loading' \|\| pedidos7d\.unavailable/);
 });
