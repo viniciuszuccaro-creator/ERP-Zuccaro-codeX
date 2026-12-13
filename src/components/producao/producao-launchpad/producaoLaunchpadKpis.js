@@ -1,7 +1,17 @@
 /** Limite da listagem do launchpad Produção — amostra ≠ universo. */
 export const PRODUCAO_OPS_LIST_LIMIT = 100;
 
-const EM_PRODUCAO_STATUSES = new Set(['Em Corte', 'Em Dobra', 'Em Armação']);
+// Chão de fábrica: legado (Armação) + colunas do Kanban/Formulário (Montagem→Pronto).
+const EM_PRODUCAO_STATUSES = new Set([
+  'Em Corte',
+  'Em Dobra',
+  'Em Armação',
+  'Em Montagem',
+  'Inspeção',
+  'Pronto para Expedição',
+]);
+
+const FINALIZADAS_STATUSES = new Set(['Finalizada', 'Concluída']);
 
 /**
  * Classifica status de OP para os cartões do launchpad.
@@ -13,7 +23,7 @@ export function classifyOrdemProducaoStatusBucket(row = {}) {
   if (!status) return null;
   if (status === 'Liberada') return 'liberadas';
   if (EM_PRODUCAO_STATUSES.has(status)) return 'emProducao';
-  if (status === 'Finalizada') return 'finalizadas';
+  if (FINALIZADAS_STATUSES.has(status)) return 'finalizadas';
   return null;
 }
 

@@ -18,8 +18,40 @@ test('classifyOrdemProducaoStatusBucket: Liberada, chão e Finalizada', () => {
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Corte' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Dobra' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Armação' }), 'emProducao');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Montagem' }), 'emProducao');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Inspeção' }), 'emProducao');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Pronto para Expedição' }), 'emProducao');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Finalizada' }), 'finalizadas');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Concluída' }), 'finalizadas');
   assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Planejada' }), null);
+});
+
+test('Kanban Em Montagem e formulário Concluída: Produção/Finalizadas não caem a 0 falso', () => {
+  const emMontagem = deriveProducaoStatusCounts({
+    ordens: [op(1, 'Em Montagem')],
+    totalCount: 1,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(emMontagem.coverageConfirmed, true);
+  assert.equal(emMontagem.total, 1);
+  assert.equal(emMontagem.emProducao, 1);
+  assert.equal(emMontagem.finalizadas, 0);
+
+  const concluida = deriveProducaoStatusCounts({
+    ordens: [op(1, 'Concluída')],
+    totalCount: 1,
+    listStatus: 'ok',
+    countStatus: 'ok',
+  });
+  assert.equal(concluida.coverageConfirmed, true);
+  assert.equal(concluida.total, 1);
+  assert.equal(concluida.emProducao, 0);
+  assert.equal(concluida.finalizadas, 1);
+
+  // Legado preservado.
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Em Armação' }), 'emProducao');
+  assert.equal(classifyOrdemProducaoStatusBucket({ status: 'Finalizada' }), 'finalizadas');
 });
 
 test('101 OPs, única Finalizada fora da página: não afirma Finalizadas 0', () => {
