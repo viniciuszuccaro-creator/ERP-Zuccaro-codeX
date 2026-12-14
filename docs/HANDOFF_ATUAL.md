@@ -1,3 +1,13 @@
+## Fornecedores — conferência de vínculos em 14/12/2026
+
+Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
+
+HD Externo — sem operação neste lote. Se houver aplicação parcial anterior, reconciliar antes de reverter. Ensaio sintético sem carga nem aceite na HML.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Nuvem — #601 (7701174406), base `283178ab0`. Conferir CI no SHA desta correção isolada. A prévia inclui as duas grafias da mesma Empresa, exclui a outra e recusa vínculo divergente. HD Externo — sem operação neste lote de código. A prévia real e a carga histórica seguem os recibos e autorizações próprios.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

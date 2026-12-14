@@ -1,3 +1,11 @@
+## Baixas históricas — identidade do fornecedor em 14/12/2026
+
+Na #601 (7701314209), a comparação do UUID do fornecedor agora aceita variação de caixa no manifesto, no bloco e no retorno SQL. Preserva origem, código literal e snapshots. Com a mesma suíte sintética e SQL simulado, passaram 7/11 na integração, 9/11 na #761 e 11/11 na composição. Próximo passo é conferir o CI e integrar a correção uma só vez.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Na #601 (7701174406), a prévia de baixas históricas de Fornecedores agora reconhece a mesma Empresa quando o UUID varia em maiúsculas e minúsculas. IDs em listas são recusados antes de qualquer consulta. A grafia original e o hash do manifesto são preservados. A contraprova sintética reproduziu duas falhas antes e passou após o ajuste.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
