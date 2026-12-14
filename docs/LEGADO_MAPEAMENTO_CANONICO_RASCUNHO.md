@@ -39,7 +39,7 @@ Das 2.639 relações do snapshot, 2.639 têm exatamente um Cliente e uma condiç
 | Verificação da prévia | Contrato ou resultado esperado |
 | --- | --- |
 | Mestre do Cliente | Resolver o código de origem literal, com zeros à esquerda, para um UUID oficial no Grupo e confirmar o vínculo ativo do Cliente na Empresa de destino. Separar ausência ou ambiguidade antes de propor atualização. |
-| Condição | Resolver o código de origem literal e a semântica de tipo e parcelas para um UUID canônico de `condicoes_pagamento`. Conferir as parcelas em `condicao_pagamento_parcelas` e a autorização ativa em `condicao_pagamento_empresas`. |
+| Condição | Resolver o código de origem literal e a semântica de tipo e parcelas para um UUID canônico de `condicoes_pagamento` e conferir se a condição está ativa. Conferir as parcelas em `condicao_pagamento_parcelas` e a autorização ativa em `condicao_pagamento_empresas`. |
 | Padrão do Cliente | Se a origem provar o padrão e a elegibilidade em uma Empresa, comparar com `cliente_empresas.condicao_pagamento_id` pelo contrato oficial de Cliente–Empresa. O indicador da origem não define o padrão geral da Empresa. Um valor divergente existente segue para conciliação, preservando a edição posterior. |
 | Conciliação por Empresa e corte | Apresentar pares lidos, coincidentes entre recortes, divergentes, já presentes no ERP, candidatos, bloqueados por motivo e gravados. O HD fornece o recorte SCI com titularidade, tipo e corte. A Nuvem confronta IDs oficiais e prepara a prévia. A escrita exige decisão do lote. |
 
