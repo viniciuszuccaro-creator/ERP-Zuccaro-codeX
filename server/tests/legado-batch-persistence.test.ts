@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { SEED_IDS as ID } from '../scripts/seedDevIds.ts';
 import { persistirPlanoClientesLegado } from '../../scripts/legado/staging-checkpoint.mjs';
 import {localCrmFixture} from './helpers/crmFixture.ts';
 import {batchDependencies,nestedPgliteClient,syntheticBatch,sha} from './helpers/legadoBatchFixture.ts';
@@ -113,7 +114,49 @@ test('Client plan resumes after the first committed batch and can reverse only t
     const resumed = await persistirPlanoClientesLegado(input, deps, approval);
     assert.equal(resumed.replayedBatches, 1);
     assert.equal(resumed.newlyInserted, 1);
-    assert.equal((await persistirPlanoClientesLegado(input, deps, approval)).newlyInserted, 0);
+    const replay = await persistirPlanoClientesLegado(input, deps, approval);
+    assert.equal(replay.newlyInserted, 0);
+    assert.equal(replay.replayedBatches, 2);
+    assert.deepEqual(resumed.receipts.map(r => r.replayed), [true, false]);
+    const expected = plan.manifest.selection.map(s => ['INSERTED', s.index, s.nativeKey, s.payloadSha256]);
+    for (const result of [resumed, replay]) {
+      const items = result.receipts.flatMap(r => r.items);
+      assert.equal(new Set(items.map(i => i.id)).size, 3);
+      assert.deepEqual(items.map(i => [i.outcome, i.sourceIndex, i.nativeKey, i.payloadSha256]), expected);
+      assert.deepEqual(items.map(i => i.appliedPayloadSha256), plan.batches.flatMap(b =>
+        b.items.map(({payload}) => sha(JSON.stringify(payload, Object.keys(payload).sort())))));
+    }
+    assert.equal(await countActive(first.id), 2);
+    assert.equal(await countActive(last.id), 1);
+
+    // Simulate a pre-fix receipt on read only. Never rewrite the audit row.
+    const audit = deps.audit;
+    let corrupt = false;
+    const oldAudit = {
+      append: audit.append.bind(audit),
+      async listByEntity(...args: Parameters<typeof audit.listByEntity>) {
+        const entries = await audit.listByEntity(...args);
+        if (args[0] === 'LegacyClientImportBatch' && args[1] === first.id) {
+          const stored = entries.filter(e => e.action === 'create');
+          assert.equal(stored.length, 1);
+          const receipt = structuredClone(stored[0].afterData) as typeof resumed.receipts[number];
+          assert.deepEqual(receipt.items, resumed.receipts[0].items);
+          for (const item of receipt.items) {
+            item.payloadSha256 = corrupt ? '0'.repeat(64) : item.appliedPayloadSha256;
+            delete item.appliedPayloadSha256;
+          }
+          return [{...stored[0], afterData: receipt}];
+        }
+        return entries;
+      },
+    };
+    const oldDeps = {...deps, audit: oldAudit};
+    const legacy = await persistirPlanoClientesLegado(input, oldDeps, approval);
+    assert.deepEqual(legacy.receipts, replay.receipts);
+    corrupt = true;
+    await assert.rejects(persistirPlanoClientesLegado(input, oldDeps, approval), /LEGACY_BATCH_RECEIPT_MISMATCH/);
+    await assert.rejects(reverterLoteClientesLegado({...input, batchIndex: first.index}, oldDeps),
+      /LEGACY_BATCH_RECEIPT_MISMATCH/);
     const reversal = { ...input, batchIndex: last.index };
     assert.equal((await reverterLoteClientesLegado(reversal, deps)).items.length, 1);
     assert.equal((await reverterLoteClientesLegado(reversal, deps)).replayed, true);
@@ -122,4 +165,52 @@ test('Client plan resumes after the first committed batch and can reverse only t
   } finally {
     await f.close();
   }
+});
+
+test('Client import keeps the approved UUID spelling across SQL replay and reversal (PGlite)', async () => {
+  const f = await localCrmFixture();
+  try {
+    const deps = batchDependencies(nestedPgliteClient(f.admin));
+    const permissions = {Cadastros:{cliente:['visualizar','criar','importar','inativar']}};
+    const actions = async (entity:string, id:string) =>
+      (await deps.audit.listByEntity(entity,id)).map(e=>e.action).sort();
+    for (const [offset,groupId] of [[6000,ID.groupA],[6001,ID.groupA.toUpperCase()]] as const) {
+      const source = await syntheticBatch(deps,1,offset);
+      const ctx = {...source.ctx, actorId:source.ctx.actorId.toUpperCase(), groupId};
+      deps.rbac.link({...ctx, permissions});
+      const plan = prepararPersistenciaClientesLegado({...source,ctx},deps.schemas);
+      const {manifestSha256} = plan;
+      const input = {...source,ctx,manifestSha256};
+      assert.equal(plan.manifest.context.actorId,ctx.actorId);
+      assert.equal(plan.manifest.context.groupId,ctx.groupId);
+      await assert.rejects(persistirLoteClientesLegado(input,{...deps,
+        hooks:{afterCommit:()=>{throw Error('COMMIT_GAP');}}}),/COMMIT_GAP/);
+      const resumed = await persistirLoteClientesLegado(input,deps);
+      assert.equal(resumed.replayed,true);
+      assert.equal(resumed.manifestSha256,manifestSha256);
+      assert.equal(resumed.items[0].outcome,'INSERTED');
+      await assert.rejects(reverterLoteClientesLegado({...input,ctx:source.ctx},deps),/LEGACY_MANIFEST_CHANGED/);
+      for (const [otherGroup,reason] of [[groupId,/LEGACY_RECEIPT_ACTOR_MISMATCH/],
+        [ID.groupB,/LEGACY_RUN_NOT_FOUND/]] as const) {
+        const other = {...source,ctx:{...ctx,actorId:ID.runtimeActorB,groupId:otherGroup}};
+        deps.rbac.link({...other.ctx,permissions});
+        const otherPlan = prepararPersistenciaClientesLegado(other,deps.schemas);
+        await assert.rejects(reverterLoteClientesLegado({...other,manifestSha256:otherPlan.manifestSha256},deps),reason);
+      }
+      deps.rbac.link({...ctx,permissions:{Cadastros:{cliente:['visualizar','importar']}}});
+      await assert.rejects(reverterLoteClientesLegado(input,deps),{code:'PERMISSION_DENIED'});
+      deps.rbac.link({...ctx,permissions});
+      for (const replayed of [false,true]) {
+        const rev = await reverterLoteClientesLegado(input,deps);
+        assert.equal(rev.replayed,replayed);
+        assert.equal(rev.manifestSha256,manifestSha256);
+      }
+      const batchId = plan.batches[0].id;
+      assert.deepEqual(await actions('LegacyClientImportRun',input.runId),['create']);
+      assert.deepEqual(await actions('LegacyClientImportBatch',batchId),['create','inactivate']);
+      assert.deepEqual(await actions('Cliente',resumed.items[0].id),['create','soft_delete']);
+      const rows = await f.admin.query('SELECT id,ativo FROM clientes WHERE migration_batch=$1',[batchId]);
+      assert.deepEqual(rows.rows,[{id:resumed.items[0].id,ativo:false}]);
+    }
+  } finally { await f.close(); }
 });
