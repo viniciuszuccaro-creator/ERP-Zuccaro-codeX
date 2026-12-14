@@ -13,6 +13,11 @@ const receipt = z.object({ parcela: z.number().int().min(1).max(120),
   evento: z.string().regex(/^[a-zA-Z0-9_.:-]{1,120}$/),
   valor: z.string().regex(/^(?:0|[1-9]\d{0,13})\.\d{2}$/).refine(value => value !== '0.00'),
 }).strict();
+const receiptPage = z.object({
+  parcela: z.string().regex(/^[1-9]\d{0,2}$/).transform(Number).pipe(receipt.shape.parcela),
+  limite: z.string().regex(/^[1-9]\d?$/).default('25').transform(Number).pipe(z.number().max(50)),
+  cursor: receipt.shape.evento.optional(),
+}).strict();
 const reversal = receipt.extend({
   motivo: z.string().max(500).regex(/^[^\p{C}\p{Zl}\p{Zp}]+$/u)
     .transform(value => value.trim().normalize('NFC'))
@@ -123,6 +128,27 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
         const rows = await titles(q, scope);
         if (!rows.length) reject(404, 'TITULO_NAO_ENCONTRADO');
         return rows;
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    } catch (error) { next(error); }
+  });
+
+  app.get(base + '/titulos/baixas', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await run(req, 'visualizar', async (q, _ctx, scope) => {
+        const parsed = receiptPage.safeParse(req.query);
+        if (!parsed.success) reject(422, 'CONSULTA_BAIXAS_INVALIDA');
+        const { parcela, limite, cursor } = parsed.data;
+        const key = [...scope, parcela];
+        if (!(await q.query('SELECT 1 FROM contas_receber WHERE ' + scopeWhere + ' AND parcela=$4', key)).rowCount)
+          reject(404, 'TITULO_NAO_ENCONTRADO');
+        const { rows } = await q.query(`SELECT r.pedido_id, r.parcela, r.evento, r.valor::text,
+            e.evento IS NOT NULL AS estornado
+          FROM contas_receber_recebimentos r
+          LEFT JOIN contas_receber_estornos e USING (pedido_id,group_id,empresa_id,parcela,evento)
+          WHERE ${scopeWhere} AND parcela=$4 AND r.evento COLLATE "C" > $5
+          ORDER BY r.evento COLLATE "C" LIMIT $6`, [...key, cursor ?? '', limite + 1]);
+        return { baixas: rows.slice(0, limite), proximo_cursor: rows.length > limite ? rows[limite - 1].evento : null };
       });
       res.set('Cache-Control', 'no-store').json({ data });
     } catch (error) { next(error); }
