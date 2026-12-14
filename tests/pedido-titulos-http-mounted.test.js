@@ -7,7 +7,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura', 'ao alternar parcelas']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+  const alternating = scenario === 'ao alternar parcelas';
   const maximum = scenario === 'no limite decimal';
   const exact = '99999999999999.99';
   const concurrent = scenario === 'já processado';
@@ -76,6 +77,18 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const label='Registrar baixa';
   await click(label);button(label)?.click();
   await wait(()=>document.querySelector('[role=alert]'),'lost response');
+  if (${alternating}) {
+    const balance=n=>document.querySelector('tr[data-titulo-parcela="'+n+'"] td:last-child')?.textContent;
+    if(balance(2)!==money(100))throw Error('initial second balance');
+    select(0,'2');
+    await click(label);
+    await wait(()=>document.querySelector('[role=alert]')&&!button(label).disabled,'second payment unavailable');
+    select(0,'1');
+    await click(label);
+    await wait(()=>document.querySelector('[aria-label="Valor recebido na baixa"]')?.value==='','payment acknowledged');
+    if(balance(1)!==money(60)||balance(2)!==money(100))throw Error('balances: '+balance(1)+' / '+balance(2));
+    return report(null);
+  }
   if (${newPayment}) {
     await click('Consultar títulos');
     await wait(()=>hasSaldo(60),'committed payment');
@@ -200,7 +213,9 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   let finish;
   const result = new Promise(resolve => { finish = resolve; });
   const rows = () => [{ pedido_id: 'pedido-a', parcela: 1, data_vencimento: '2026-11-25', valor: '100.00',
-    valor_recebido: received.toFixed(2), saldo: (100 - received).toFixed(2) }];
+    valor_recebido: received.toFixed(2), saldo: (100 - received).toFixed(2) },
+    ...(alternating ? [{ pedido_id: 'pedido-a', parcela: 2, data_vencimento: '2026-12-25',
+      valor: '100.00', valor_recebido: '0.00', saldo: '100.00' }] : [])];
   const server = createServer(async (req, res) => {
     try {
       if (req.url === '/bundle.js') { res.setHeader('Content-Type', 'application/javascript'); return res.end(bundle.outputFiles[0].contents); }
@@ -233,9 +248,10 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         data = { titulos: rows() };
       } else if (operation === 'titulos/baixa') {
         const { parcela, valor, evento } = JSON.parse(body);
-        assert.equal(parcela, 1);
+        assert.equal(parcela, alternating && attempts.length === 1 ? 2 : 1);
         assert.match(evento, /^[a-f0-9-]{36}$/);
         attempts.push({ valor, evento });
+        if (parcela === 2) { res.statusCode = 503; res.end(); return; }
         if (!events.has(evento)) { events.set(evento, valor); received += Number(valor); }
         else assert.equal(events.get(evento), valor);
         if (attempts.length === 1) { res.statusCode = 502; res.end(); return; }
@@ -296,6 +312,14 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       return;
     }
     assert.equal(billCount, 1);
+    if (alternating) {
+      assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00', '40.00']);
+      assert.notEqual(attempts[0].evento, attempts[1].evento);
+      assert.equal(attempts[0].evento, attempts[2].evento);
+      assert.equal(events.size, 1);
+      assert.equal(received, 40);
+      return;
+    }
     if (newPayment) {
       assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00']);
       assert.notEqual(attempts[0].evento, attempts[1].evento);

@@ -1,3 +1,7 @@
+## Comercial 360 — reenvio entre parcelas em 14/12/2026
+
+#601 (7706742730), base 283178ab0 com a cadeia até #775 1a2c819df. PedidoTitulosHttp preserva o evento pendente por parcela e valor no mesmo contexto. Confirmação ou estorno do evento encerra só sua pendência. Sem alteração de contrato, escopo, RBAC ou auditoria nesse ajuste. Nos handlers com API sintética, 1 → 2 → 1 passou de saldos 20/100 para 60/100. Cinco cenários passaram. Teste montado ampliado em tests/pedido-titulos-http-mounted.test.js, a conferir no CI.
+
 ## Comercial 360 — nova baixa após estorno em 14/12/2026
 
 O estorno confirmado encerra a pendência de baixa somente quando se refere ao mesmo evento. Em dois cenários sintéticos, o reenvio gerava replay indevido antes da correção. Após o ajuste, uma nova baixa do mesmo valor gerou outro evento e deixou saldo de R$ 60, com ou sem falha na releitura. Seis testes Chromium passaram com API simulada.

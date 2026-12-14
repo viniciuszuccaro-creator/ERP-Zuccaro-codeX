@@ -1,3 +1,7 @@
+## Comercial 360 — reenvio entre parcelas em 14/12/2026
+
+Nuvem — #601 (7706742730). Candidata cumulativa sobre 283178ab0 inclui até #775 1a2c819df. Não reaplicar os deltas de origem. Conferir no CI a perda de resposta na primeira parcela, falha na segunda e reenvio da primeira com o mesmo UUID, além da nova baixa após estorno. Prova local isolada dos handlers 5/5, sem Chromium local. O mapa é restrito ao componente montado e ao contexto atual. Sem publicação em HML ou aceite.
+
 ## Comercial 360 — nova baixa após estorno em 14/12/2026
 
 Nuvem — contraprova da #601 (7705444477), sobre #773 em `b672ae54b`. Guardar o identificador na falha de leitura e encerrar a pendência após estorno confirmado do evento correspondente. Validar revisão e CI do recorte antes de compor a sequência #768 → #771 → #772 → #773 e a correção do estorno. HD Externo aguarda candidata integrada. R2 segue em decisão própria.

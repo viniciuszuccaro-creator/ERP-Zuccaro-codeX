@@ -62,7 +62,8 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef(null);
-  const pending = useRef(null);
+  // Unacknowledged payments must survive attempts on other installments and amounts.
+  const pending = useRef(new Map());
   const lastScopeKey = useRef(null);
   const notifyState = (next) => {
     if (typeof onTitulosStateChange === 'function') onTitulosStateChange(next);
@@ -79,7 +80,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     const clear = () => {
       active.current?.abort();
       active.current = null;
-      pending.current = null;
+      pending.current.clear();
       setRows(null);
       resetEvents();
       setCatalog(null);
@@ -187,9 +188,10 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     const parcela = Number(payment.parcela);
     if (!rows?.some(row => Number(row.parcela) === parcela && hasOpenOfficialSaldo(row))) return;
     const key = JSON.stringify([parcela, valor]);
-    if (pending.current?.key !== key) pending.current = { key, parcela, evento: crypto.randomUUID() };
-    run((api, options) => api.baixarTitulo(pedido.id, { parcela, valor, evento: pending.current.evento }, options), result => {
-      pending.current = null;
+    const evento = pending.current.get(key) ?? crypto.randomUUID();
+    pending.current.set(key, evento);
+    run((api, options) => api.baixarTitulo(pedido.id, { parcela, valor, evento }, options), result => {
+      pending.current.delete(key);
       setPayment({ parcela: '', valor: '' });
       applyTitulosRows(result.titulos);
     });
@@ -232,9 +234,12 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         return { fresh: null, replay: receipt.replay };
       }
     }, ({ fresh, replay }) => {
-      if (pending.current?.parcela === parcela && pending.current.evento === evento) {
-        pending.current = null;
-        setPayment({ parcela: '', valor: '' });
+      const key = JSON.stringify([parcela, valor]);
+      if (pending.current.get(key) === evento) {
+        pending.current.delete(key);
+        if (Number(payment.parcela) === parcela && payment.valor.trim().replace(',', '.') === valor) {
+          setPayment({ parcela: '', valor: '' });
+        }
       }
       const target = Array.isArray(fresh) && fresh.find(row => row?.pedido_id === pedido.id && row.parcela === parcela);
       if (target && resolveTituloRowSummary(target).estado !== 'indisponivel' && applyTitulosRows(fresh)) {
