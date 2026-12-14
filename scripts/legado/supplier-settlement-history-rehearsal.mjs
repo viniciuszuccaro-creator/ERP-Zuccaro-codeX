@@ -4,6 +4,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const digest = /^[a-f0-9]{64}$/;
 const historyClass = 'BAIXA_HISTORICA_SEM_COMPROVANTE';
+const pgIntMax = 2_147_483_647;
 const entity = 'LegacySupplierSettlementHistory';
 
 // O cruzamento aprovado carrega o código literal e o UUID esperado, por Grupo.
@@ -142,6 +143,11 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
   return async ({ mode, batchSize = 1000, onCommitted = () => {} }) => {
     if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
       throw new Error('HISTORY_INVALID_RUN_OPTIONS');
+    }
+    // A reversão de lotes antigos parcialmente aplicados precisa do manifesto original.
+    if (mode !== 'reverse' && m.rows.some(r =>
+      [r.relatorio, r.fornecedor, r.nota, r.dataBaixa].some(n => n > pgIntMax))) {
+      throw new Error('HISTORY_INVALID_MANIFEST');
     }
     if (mode === 'preflight' && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
     let total = 0;
