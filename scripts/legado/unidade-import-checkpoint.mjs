@@ -5,6 +5,7 @@ const entity = 'UnidadeMedida';
 const fields = ['codigo', 'sigla', 'nome_completo', 'tipo_grandeza',
   'unidade_base_conversao', 'fator_conversao_para_base', 'permite_conversao',
   'usa_em_estoque', 'usa_em_compras', 'usa_em_vendas', 'ativo'];
+const createPayload = row => Object.fromEntries(fields.filter(k => Object.hasOwn(row, k)).map(k => [k, row[k]]));
 
 // Adapter for the pinned Base44 manifest; creation still uses TenantCrudService.
 export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, sha256 }) {
@@ -13,14 +14,17 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       hash(bytes) !== sha256) throw new Error('UNIT_IMPORT_SCOPE_OR_HASH');
   const manifest = JSON.parse(bytes.toString());
   const rows = manifest.rows;
+  const validId = id => typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
   if (manifest.destination?.groupId !== ctx.groupId || manifest.source?.entity !== entity ||
       !Array.isArray(rows) || rows.length !== manifest.source.count || rows.length === 0 ||
-      new Set(rows.map(row => row.id)).size !== rows.length ||
-      new Set(rows.map(row => row.codigo?.trim().toLowerCase())).size !== rows.length ||
-      new Set(rows.map(row => row.sigla?.trim().toUpperCase())).size !== rows.length ||
-      rows.some(row => !row.id || !row.codigo?.trim() || !row.sigla?.trim() ||
+      rows.some(row => !validId(row?.id) || typeof row.codigo !== 'string' || !row.codigo.trim() ||
+        typeof row.sigla !== 'string' || !row.sigla.trim() ||
         row.empresa_id != null || row.ativo !== true || row.usa_em_producao !== false ||
-        row.observacoes || row.group_id !== rows[0].group_id || !row.group_id)) {
+        row.observacoes || row.group_id !== rows[0].group_id || !row.group_id ||
+        !service.isCreatePayloadValid(createPayload(row))) ||
+      new Set(rows.map(row => row.id)).size !== rows.length ||
+      new Set(rows.map(row => row.codigo.trim().toLowerCase())).size !== rows.length ||
+      new Set(rows.map(row => row.sigla.trim().toUpperCase())).size !== rows.length) {
     throw new Error('UNIT_IMPORT_MANIFEST_INVALID');
   }
   const group = ctx.groupId;
@@ -53,8 +57,7 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       }, q);
       if (!created.length) {
         if (reverse) return { state: 'not_applied' };
-        const payload = Object.fromEntries(fields.filter(k => Object.hasOwn(source, k)).map(k => [k, source[k]]));
-        const unit = await service.create(context, payload);
+        const unit = await service.create(context, createPayload(source));
         const image = await snapshot(unit.id);
         if (!image) throw new Error('UNIT_IMPORT_POSTIMAGE_MISSING');
         await mark('link', unit.id, { fingerprint: hash(image) });
