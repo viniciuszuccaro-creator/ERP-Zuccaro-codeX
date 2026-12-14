@@ -53,3 +53,21 @@ test('cliente não infere baixa de título nem converte recusa em comprovante', 
   await assert.rejects(api.estornarBaixa('p', { parcela: 1, evento: 'a', valor: '0.01', motivo: 'Teste' }),
     { code: 'ESTORNO_VALOR_DIVERGENTE' });
 });
+
+test('integridade do cliente exige os dois métodos de baixas exatos e na posição aprovada', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { cadastroKpiRemainder } = await import('./helpers/cadastroKpiRemainder.js');
+  const file = 'src/api/httpApiClient.js';
+  const source = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const start = source.indexOf('\n', source.indexOf('    baixarTitulo(')) + 1;
+  const end = source.lastIndexOf('    /**', source.indexOf('    vinculosContabeis('));
+  const methods = source.slice(start, end);
+  assert.match(methods, /consultarBaixas\([^]*estornarBaixa\(/);
+  const prior = source.replace(methods, '');
+  const verify = text => cadastroKpiRemainder(file, text);
+  assert.equal(verify(source), verify(prior));
+  for (const mutation of [source.replace('/titulos/estorno', '/titulos/outro'),
+    source.replace(methods, methods + methods), prior + methods, source.replace('    consultarBaixas(', '    outro(')]) {
+    assert.throws(() => verify(mutation));
+  }
+});
