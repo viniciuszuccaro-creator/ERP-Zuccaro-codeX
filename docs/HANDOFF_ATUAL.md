@@ -1,3 +1,7 @@
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+Nuvem — complemento da #770 em `234994e8c`, conforme #601 (7704806553). Revalidação final do conjunto impede atestar o par sintético alterado durante o inventário. Próximo passo: revisão independente e CI da composição selecionada. HD Externo mantém a operação do acervo isolada. Não há operação de cópia, carga ou HML nesta entrega.
+
 ## Legado — estabilidade da origem durante o inventário em 14/12/2026
 
 Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.

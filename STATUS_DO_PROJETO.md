@@ -1,3 +1,7 @@
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+O inventário legado revalida os arquivos e diretórios após o último hash. Em ensaio sintético, recusou o manifesto quando o MDF mudou durante o hash do LDF com tamanho e mtime preservados. Também recusou inclusão tardia e aceitou o par estável. São 15 testes locais. A conferência usa metadados e não substitui uma captura atômica.
+
 ## Legado — estabilidade da origem durante o inventário em 14/12/2026
 
 A leitura do inventário rejeita mudança de ctime ou dispositivo durante o cálculo do hash, além das verificações existentes. A regressão sintética altera os bytes sem mudar tamanho ou data de modificação e impede a emissão de manifesto completo com o hash anterior.

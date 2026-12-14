@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, readFile, rm, link, utimes } from 'node:fs/promises';
 import os from 'node:os';
@@ -88,4 +89,38 @@ test('secret size divergence is blocked and reported as changed; trailing dot ha
   await writeFile(path.join(source,'file.'),'synthetic');
   const inventory=await inventoryBackup(source);
   assert.equal(inventory.files.find(file=>file.name==='file.' || file.name==='file').extension,'sem_extensao');
+}));
+
+test('stable MDF/LDF pair completes but changing the earlier MDF during LDF hashing invalidates the set',()=>fixture(async({source,copy})=>{
+  const timestamp=1_700_000_000;
+  const mdf=path.join(source,'01-data.mdf');
+  for (const root of [source,copy]) {
+    await writeFile(path.join(root,'01-data.mdf'),'first');
+    await writeFile(path.join(root,'02-log.ldf'),'log');
+  }
+  await utimes(mdf,timestamp,timestamp);
+  const reference=await inventoryBackup(copy);
+  const stable=await inventoryBackup(source);
+  assert.equal(stable.complete,true);
+  assert.equal(compareBackupManifests(reference,stable).equivalent,true);
+  const reads=[];
+  await assert.rejects(inventoryBackup(source,{hashFile:async file=>{
+    reads.push(path.basename(file));
+    if (file.endsWith('.ldf')) {
+      await writeFile(mdf,'other');
+      await utimes(mdf,timestamp,timestamp);
+    }
+    return createHash('sha256').update(await readFile(file)).digest('hex');
+  }}),{code:'LEGACY_SOURCE_CHANGED_DURING_INVENTORY'});
+  assert.deepEqual(reads,['01-data.mdf','02-log.ldf']);
+  assert.equal(compareBackupManifests(reference,await inventoryBackup(source)).changed,1);
+}));
+
+test('adding a member after directory enumeration invalidates the inventory',()=>fixture(async({source})=>{
+  await writeFile(path.join(source,'data.mdf'),'first');
+  await assert.rejects(inventoryBackup(source,{hashFile:async()=>{
+    await writeFile(path.join(source,'log.ldf'),'late');
+    await utimes(source,1_700_000_000,1_700_000_000);
+    return 'a'.repeat(64);
+  }}),{code:'LEGACY_SOURCE_CHANGED_DURING_INVENTORY'});
 }));
