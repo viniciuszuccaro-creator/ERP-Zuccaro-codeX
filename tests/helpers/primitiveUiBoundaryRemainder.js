@@ -162,6 +162,35 @@ const corporateCanonicalSummaryEdits = [
 ];
 
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('const estoqueCompleto')) {
+    const stockCompletenessEdits = [
+    [
+        "  const estoqueCompleto = !carregandoProdutos && !erroProdutos && produtos.length < 9999;\n  const estadoEstoque = carregandoProdutos ? \"Carregando\" : \"Indisponível\";\n  const valorEstoqueTotal = produtos",
+        "  const valorEstoqueTotal = produtos"
+    ],
+    [
+        "{estoqueCompleto ? `R$ ${(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}",
+        "R$ {(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k"
+    ],
+    [
+        "{estoqueCompleto ? produtosEmpresa.length : estadoEstoque}",
+        "{produtosEmpresa.length}"
+    ],
+    [
+        "{estoqueCompleto ? `R$ ${(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}",
+        "R$ {(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k"
+    ],
+    [
+        "{estoqueCompleto ? produtosBaixo : estadoEstoque}",
+        "{produtosBaixo}"
+    ]
+];
+    for (const [after, before] of stockCompletenessEdits) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate stock completeness edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+
   if (file === 'src/pages/DashboardCorporativo.jsx') {
     for (const [after, before] of corporateCanonicalSummaryEdits) {
       assert.equal(source.split(after).length - 1, 1, 'Exact corporate summary edit required');
