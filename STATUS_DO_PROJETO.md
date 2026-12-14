@@ -1,3 +1,7 @@
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+
+O cliente HTTP de Pedidos expõe os métodos de consulta de baixas da parcela e de estorno sobre a #768. Usa autenticação e escopo do cliente existente, preserva valores decimais textuais e propaga cancelamento e erros à interface.
+
 ## Comercial 360 — tamanho do motivo do estorno em 14/12/2026
 
 Na composição de #764 e #766 sobre `283178ab0`, a API valida 3 a 500 pontos de código após retirar espaços das pontas e normalizar em NFC. Antes, `A😀` chegava à atualização e falhava na restrição de tamanho do banco. Com o ajuste, o ensaio da rota com Zod e banco simulado rejeitou 17 entradas sem escrita e aceitou 7 com repetição idempotente. A prova HTTP com PostgreSQL 16 ficou na suíte de composição para o CI. Integração e homologação pendentes.

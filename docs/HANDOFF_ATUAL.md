@@ -1,3 +1,7 @@
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+
+Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela, limite, cursor, signal })` e `pedidos.estornarBaixa(id, { parcela, evento, valor, motivo }, { signal })`. O cursor pertence à parcela e ao contexto atual. Reconsultar `titulos` após o comprovante e preservar os deltas de interface da #601, inclusive as funções de estado financeiro. HD Externo — sem operação nesta entrega.
+
 ## Comercial 360 — regressão Unicode do estorno em 14/12/2026
 
 Nuvem — #601, origem 7703717395. Composição cumulativa de #764 e #766 (`1caf0b4a6`) com correção no motivo. Conferir no CI o teste de composição com PostgreSQL, incluindo 422 sem UPDATE para `A😀`, saldo e auditoria intactos, aceite de `AB😀` e repetição no limite de 500 pontos. Integrar a composição uma única vez, sem reaplicar as duas PRs. HD Externo — sem operação nesta entrega.
