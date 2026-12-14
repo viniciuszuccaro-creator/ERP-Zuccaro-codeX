@@ -1,3 +1,7 @@
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Editar apenas observação comercial do vínculo Cliente–Empresa pode preservar uma condição antes cadastrada mesmo quando ela ficou indisponível. Mudanças de situação, habilitação ou tabela de preço continuam sujeitas à validação da condição e retornam conflito se ela perdeu a autorização. Validado com PostgreSQL descartável, sem carga ou mudança em HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

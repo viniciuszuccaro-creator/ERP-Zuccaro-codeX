@@ -1,3 +1,4 @@
+import { realCrmFixture } from './helpers/crmPostgresFixture.ts';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import test from 'node:test';
@@ -123,5 +124,70 @@ test('R08 PostgreSQL real: CondicaoPagamento reserves code above existing and so
       else await setSequence(groupId, nextValue);
     }
     await db.end();
+  }
+});
+
+test('R08 PostgreSQL: PATCH Cliente–Empresa distingue condição omitida, explícita e nula', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, clientePjA, condicaoPagamentoA, runtimeActorA, runtimeActorB } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/empresas/${empresaA}`;
+    const patch = async (body: object, actor: string = runtimeActorA, empresa: string = empresaA) => {
+      const response = await fetch(url, { method: 'PATCH', body: JSON.stringify(body), headers: {
+        'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresa, 'x-actor-id': actor,
+      } });
+      const result = await response.json();
+      if (response.status === 409) assert.equal(result.error.code, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED');
+      return response.status;
+    };
+    const read = async () => (await f.admin.query(
+      'SELECT id,condicao_pagamento_id,observacao_comercial FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3',
+      [groupA, empresaA, clientePjA])).rows[0];
+    const before = await read();
+    assert.equal(before.condicao_pagamento_id, condicaoPagamentoA);
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    await f.admin.query(`UPDATE condicao_pagamento_empresas SET ativo=false,eh_padrao=false
+      WHERE group_id=$1 AND empresa_id=$2 AND condicao_pagamento_id=$3`, [groupA, empresaA, condicaoPagamentoA]);
+    const edit = { observacao_comercial: 'Ajuste sintético' };
+    const explicit = { condicao_pagamento_id: condicaoPagamentoA };
+    assert.equal(await patch(edit, runtimeActorB), 403);
+    assert.equal(await patch(edit, runtimeActorA, empresaA2), 403);
+    assert.equal(await patch(explicit), 404);
+    assert.deepEqual(await read(), before);
+    assert.equal(await patch(edit), 200);
+    assert.deepEqual(await read(), { ...before, ...edit });
+    assert.equal(await patch(explicit), 404);
+    const logs = await f.admin.query(`SELECT actor_id FROM audit_logs WHERE entity='ClienteEmpresa'
+      AND entity_id=$1 AND group_id=$2 AND empresa_id=$3 AND action='update'`, [before.id, groupA, empresaA]);
+    assert.deepEqual(logs.rows, [{ actor_id: runtimeActorA }]);
+    await f.admin.query(`UPDATE cliente_empresas SET habilitado_operacao=false,situacao_comercial='INATIVO'
+      WHERE id=$1`, [before.id]);
+    assert.equal(await patch({ situacao_comercial: 'ATIVO' }), 409);
+    assert.equal(await patch({ situacao_comercial: 'ATIVO', habilitado_operacao: true }), 409);
+    assert.equal((await f.admin.query('SELECT habilitado_operacao FROM cliente_empresas WHERE id=$1', [before.id])).rows[0].habilitado_operacao, false);
+    await f.admin.query("UPDATE cliente_empresas SET situacao_comercial='ATIVO' WHERE id=$1", [before.id]);
+    assert.equal(await patch({ habilitado_operacao: true }), 409);
+    assert.equal(await patch({ tabela_preco_id: null }), 409);
+    assert.equal((await read()).condicao_pagamento_id, condicaoPagamentoA);
+    assert.equal(await patch({ condicao_pagamento_id: null }), 200);
+    assert.equal((await read()).condicao_pagamento_id, null);
+    await f.admin.query(`UPDATE condicao_pagamento_empresas SET ativo=true
+      WHERE group_id=$1 AND empresa_id=$2 AND condicao_pagamento_id=$3`, [groupA, empresaA, condicaoPagamentoA]);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=false WHERE id=$1', [condicaoPagamentoA]);
+    assert.equal(await patch(explicit), 404);
+    assert.equal((await read()).condicao_pagamento_id, null);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=true WHERE id=$1', [condicaoPagamentoA]);
+    assert.equal(await patch(explicit), 200);
+    assert.equal((await read()).condicao_pagamento_id, condicaoPagamentoA);
+    assert.equal(await patch({ habilitado_operacao: true }), 200);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
   }
 });

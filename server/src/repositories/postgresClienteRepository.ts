@@ -621,24 +621,30 @@ export class PostgresClienteRepository implements ClienteRepository {
     const client = executor ?? this.db;
     const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);
     if (!current) return null;
+    // PostgreSQL fires UPDATE OF even when SET assigns the previous value.
+    // Keep that gate for operational changes, using the stored preference under the row lock.
+    const setCondition = data.condicao_pagamento_id !== undefined;
+    const operational = data.situacao_comercial !== undefined || data.habilitado_operacao !== undefined
+      || data.tabela_preco_id !== undefined;
+    const conditionSql = setCondition ? ', condicao_pagamento_id=$15'
+      : operational ? ', condicao_pagamento_id=condicao_pagamento_id' : '';
     const result = await client.query(
       `UPDATE cliente_empresas SET
-        situacao_comercial=$1, habilitado_operacao=$2, observacao_comercial=$3,
-        tabela_preco_id=$4, condicao_pagamento_id=$5,
-        origem=$6, legacy_id=$7, legacy_code=$8, source_system=$9,
-        migration_batch=$10, imported_at=$11, updated_by=$12
-       WHERE group_id=$13 AND cliente_id=$14 AND empresa_id=$15
+        situacao_comercial=COALESCE($1,situacao_comercial), habilitado_operacao=COALESCE($2,habilitado_operacao), observacao_comercial=$3,
+        tabela_preco_id=$4,
+        origem=$5, legacy_id=$6, legacy_code=$7, source_system=$8,
+        migration_batch=$9, imported_at=$10, updated_by=$11${conditionSql}
+       WHERE group_id=$12 AND cliente_id=$13 AND empresa_id=$14
        RETURNING *`,
       [
-        data.situacao_comercial ?? current.situacao_comercial,
-        data.habilitado_operacao ?? current.habilitado_operacao,
+        data.situacao_comercial ?? null,
+        data.habilitado_operacao ?? null,
         data.observacao_comercial === undefined
           ? current.observacao_comercial
           : data.observacao_comercial,
         data.tabela_preco_id === undefined
           ? current.tabela_preco_id
           : data.tabela_preco_id,
-        data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,
         data.origem ?? current.origem,
         data.legacy_id === undefined ? current.legacy_id : data.legacy_id,
         data.legacy_code === undefined ? current.legacy_code : data.legacy_code,
@@ -649,8 +655,15 @@ export class PostgresClienteRepository implements ClienteRepository {
         scope.groupId,
         clienteId,
         empresaId,
+        ...(setCondition ? [data.condicao_pagamento_id] : []),
       ],
-    );
+    ).catch((error: unknown) => {
+      if (error instanceof Error && (error as { code?: string }).code === 'P0001'
+          && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
+        throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
+      }
+      throw error;
+    });
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }

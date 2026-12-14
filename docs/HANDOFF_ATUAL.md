@@ -1,3 +1,7 @@
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
