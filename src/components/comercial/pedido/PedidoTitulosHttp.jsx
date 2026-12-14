@@ -187,7 +187,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     const parcela = Number(payment.parcela);
     if (!rows?.some(row => Number(row.parcela) === parcela && hasOpenOfficialSaldo(row))) return;
     const key = JSON.stringify([parcela, valor]);
-    if (pending.current?.key !== key) pending.current = { key, evento: crypto.randomUUID() };
+    if (pending.current?.key !== key) pending.current = { key, parcela, evento: crypto.randomUUID() };
     run((api, options) => api.baixarTitulo(pedido.id, { parcela, valor, evento: pending.current.evento }, options), result => {
       pending.current = null;
       setPayment({ parcela: '', valor: '' });
@@ -232,7 +232,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         return { fresh: null, replay: receipt.replay };
       }
     }, ({ fresh, replay }) => {
-      if (pending.current?.evento === evento) {
+      if (pending.current?.parcela === parcela && pending.current.evento === evento) {
         pending.current = null;
         setPayment({ parcela: '', valor: '' });
       }
