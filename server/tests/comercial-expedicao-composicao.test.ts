@@ -182,7 +182,8 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
         GRANT SELECT ON ${table} TO "${f.role}"`);
     }
     await tx.query(candidate);
-    await tx.query(`GRANT SELECT, INSERT ON contas_receber, contas_receber_recebimentos TO "${f.role}";
+    await tx.query(await readFile(new URL('../schema-candidates/contas_receber_estornos.sql', import.meta.url), 'utf8'));
+    await tx.query(`GRANT SELECT, INSERT ON contas_receber, contas_receber_recebimentos, contas_receber_estornos TO "${f.role}";
       GRANT UPDATE(valor_recebido) ON contas_receber TO "${f.role}"`);
   });
   const inCompany = <T>(company: string, fn: (tx: DbQueryExecutor) => Promise<T>) => f.data.withTransaction(async tx => {
@@ -330,7 +331,7 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal((await http('/faturar', billing)).status, 403);
     await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
     await f.exec(`CREATE FUNCTION rehearsal_finance_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN IF NEW.entity='FaturamentoPedido' THEN RAISE EXCEPTION 'REHEARSAL_AUDIT_FAILURE'; END IF; RETURN NEW; END $$;
+      BEGIN IF NEW.entity IN ('FaturamentoPedido','EstornoRecebimentoPedido') THEN RAISE EXCEPTION 'REHEARSAL_AUDIT_FAILURE'; END IF; RETURN NEW; END $$;
       CREATE TRIGGER rehearsal_finance_audit_failure BEFORE INSERT ON audit_logs
       FOR EACH ROW EXECUTE FUNCTION rehearsal_finance_audit_failure()`);
     assert.equal((await http('/faturar', billing)).status, 500);
@@ -374,6 +375,33 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     const replayAfterLogin = await http('/titulos/baixa', { parcela: first.ordem, evento: 'partial', valor: '0.01' });
     assert.equal(replayAfterLogin.status, 200);
     assert.equal((await replayAfterLogin.json()).data.replay, true);
+    const reverse = '/titulos/estorno';
+    const event = { parcela: first.ordem, evento: 'partial', valor: '0.01' };
+    assert.equal((await http(reverse, event)).status, 403);
+    permissions.Financeiro.contas_receber.push('estornar');
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
+    assert.equal((await http(reverse, event, ctx.empresaId, false)).status, 401);
+    assert.equal((await http(reverse, event, ID.empresaA2)).status, 404);
+    assert.equal((await http(reverse, { ...event, evento: 'missing' })).status, 404);
+    assert.equal((await http(reverse, { ...event, valor: '0.02' })).status, 409);
+    await f.exec(`CREATE TRIGGER rehearsal_finance_audit_failure BEFORE INSERT ON audit_logs
+      FOR EACH ROW EXECUTE FUNCTION rehearsal_finance_audit_failure()`);
+    assert.equal((await http(reverse, event)).status, 500);
+    assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.00');
+    await f.exec('DROP TRIGGER rehearsal_finance_audit_failure ON audit_logs');
+    const reversals = await Promise.all([http(reverse, event), http(reverse, event)]);
+    const results = await Promise.all(reversals.map(async response => {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.titulos[0].saldo, '0.01');
+      return data.replay;
+    }));
+    assert.deepEqual(results.sort(), [false, true]);
+    issuedTokens.delete(token);
+    token = await login();
+    assert.equal((await (await http('/titulos/baixa', event)).json()).data.replay, true);
+    assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.01');
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('FaturamentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('RecebimentoPedido', orderId)).length, installments.length + 1);
   } finally {

@@ -20,7 +20,7 @@ function reject(status: number, code: string): never {
 export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
   const audit = new PostgresAuditRepository(db);
   const base = '/api/v1/pedidos/:id';
-  function run(req: Request, action: 'faturar' | 'baixar' | 'visualizar',
+  function run(req: Request, action: 'faturar' | 'baixar' | 'estornar' | 'visualizar',
     work: (q: DbQueryExecutor, ctx: { groupId: string; empresaId: string; actorId: string; requestId: string }, scope: string[]) => Promise<unknown>) {
     if (!req.authVerified || !req.actorId) reject(401, 'AUTH_REQUIRED');
     if (!req.groupId || !req.empresaId || req.scopeType !== 'empresa') reject(403, 'EMPRESA_REQUIRED');
@@ -41,11 +41,11 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
       await q.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [ctx.groupId, ctx.empresaId]);
       await rbac.assertAllowed(ctx, action === 'faturar' ? 'Comercial' : 'Financeiro',
         action === 'faturar' ? 'pedidos' : 'contas_receber', action, { executor: q, allowGlobalWildcard: false });
-      if (action === 'visualizar') assertReadContext();
+      if (action === 'visualizar' || action === 'estornar') assertReadContext();
       const result = await work(q, ctx, [parsed.data.id, ctx.groupId, ctx.empresaId]);
-      if (action === 'visualizar') {
+      if (action === 'visualizar' || action === 'estornar') {
         assertReadContext();
-        await rbac.assertAllowed(ctx, 'Financeiro', 'contas_receber', 'visualizar',
+        await rbac.assertAllowed(ctx, 'Financeiro', 'contas_receber', action,
           { executor: q, allowGlobalWildcard: false });
         assertReadContext();
       }
@@ -143,6 +143,37 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
         if (!updated.rowCount) reject(409, 'RECEBIMENTO_EXCEDE_SALDO');
         await q.query('INSERT INTO contas_receber_recebimentos VALUES ($1,$2,$3,$4,$5,$6)', [...key, evento, valor]);
         await audit.append({ ...ctx, entity: 'RecebimentoPedido', entityId: scope[0], action: 'create',
+          afterData: { parcela, evento, valor } }, q);
+        return { replay: false, titulos: await titles(q, scope) };
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    } catch (error) { next(error); }
+  });
+
+  // Reverse exactly one original event. Reusing the original payment key cannot pay again.
+  app.post(base + '/titulos/estorno', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await run(req, 'estornar', async (q, ctx, scope) => {
+        const parsed = receipt.safeParse(req.body);
+        if (!parsed.success) reject(422, 'ESTORNO_INVALIDO');
+        const { parcela, evento, valor } = parsed.data;
+        const key = [...scope, parcela];
+        if (!(await q.query('SELECT parcela FROM contas_receber WHERE ' + scopeWhere + ' AND parcela=$4 FOR UPDATE', key)).rowCount)
+          reject(404, 'TITULO_NAO_ENCONTRADO');
+        const eventKey = [...key, evento];
+        const filter = scopeWhere + ' AND parcela=$4 AND evento=$5';
+        const { rows: [original] } = await q.query(
+          'SELECT valor::text FROM contas_receber_recebimentos WHERE ' + filter, eventKey);
+        if (!original) reject(404, 'RECEBIMENTO_NAO_ENCONTRADO');
+        if (original.valor !== valor) reject(409, 'ESTORNO_VALOR_DIVERGENTE');
+        if ((await q.query('SELECT 1 FROM contas_receber_estornos WHERE ' + filter, eventKey)).rowCount)
+          return { replay: true, titulos: await titles(q, scope) };
+        const updated = await q.query('UPDATE contas_receber SET valor_recebido=valor_recebido-$5::numeric WHERE ' +
+          scopeWhere + ' AND parcela=$4 AND valor_recebido>=$5::numeric', [...key, original.valor]);
+        if (!updated.rowCount) reject(409, 'ESTORNO_SALDO_INCONSISTENTE');
+        await q.query('INSERT INTO contas_receber_estornos (pedido_id,group_id,empresa_id,parcela,evento,actor_id) ' +
+          'VALUES ($1,$2,$3,$4,$5,$6)', [...eventKey, ctx.actorId]);
+        await audit.append({ ...ctx, entity: 'EstornoRecebimentoPedido', entityId: scope[0], action: 'create',
           afterData: { parcela, evento, valor } }, q);
         return { replay: false, titulos: await titles(q, scope) };
       });
