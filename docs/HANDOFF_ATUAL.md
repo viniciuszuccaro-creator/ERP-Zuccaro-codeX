@@ -1,3 +1,7 @@
+## Legado — condições EXETPS em 14/12/2026
+
+Os 2.639 pares Cliente–Condição têm vínculos únicos na origem. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#exetps--condições-de-pagamento-e-vínculo-de-cliente-em-14122026) registra 2.617 com padrão positivo, 22 sem padrão e zero aptos para carga. HD Externo cruza o par nativo com os 2.217 candidatos anteriores e obtém a elegibilidade por Empresa, tipo e corte no SCI. Nuvem resolve os IDs oficiais, compara o valor existente e prepara prévia por Empresa. Preservar as duas divergências anteriores e as configurações já editadas.
+
 ## Legado — fila de EMP04 e EMP05 em 14/12/2026
 
 O HD Externo conferiu os pares e leu os snapshots em clone isolado. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#emp04-e-emp05--recortes-conferidos-em-14122026) registra seis entradas em revisão, zero aptas. Próximo do HD: demonstrar chave, Empresa e corte pelas fontes nativas, além de titularidade e local para estoque. A Nuvem confere os vínculos e destinação com o contrato oficial quando chegarem as provas.
