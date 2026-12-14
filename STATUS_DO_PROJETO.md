@@ -1,3 +1,11 @@
+## Clientes do legado — retomada por UUID em 14/12/2026
+
+#601 (7692826613), base `283178ab0`, inclui #732. O importador compara UUIDs de ator e Grupo sem distinguir maiúsculas e usa a mesma chave de bloqueio por Grupo. A grafia do manifesto continua protegida pelo hash. Três falhas reproduzidas sobre #732 e 17/17 simulações locais aprovadas após o ajuste. Conferir PGlite no CI.
+
+## Legado — conciliação de recibos de Clientes em 13/12/2026
+
+#601 (7674411375), base `283178ab0`. O recibo de inserção passa a distinguir o hash aprovado no manifesto do hash do conteúdo com o ID do lote. A retomada e a reversão conferem os recibos anteriores sem reescrever a auditoria. Em simulação isolada com três clientes e lotes 2+1, as divergências passaram de três a zero, com o mesmo manifesto. Oito testes locais com dependências simuladas passaram. Próximo passo é conferir o CI e a composição.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
