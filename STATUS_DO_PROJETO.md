@@ -1,3 +1,7 @@
+## Comercial 360 — consulta das baixas da parcela em 14/12/2026
+
+A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indicação de estorno. A leitura exige autorização antes e depois da consulta e mantém o isolamento por Empresa. Faz parte da sequência da #764, com SQL candidato e sem instalação em HML.
+
 ## Comercial 360 — estorno de baixa em 14/12/2026
 
 Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.
