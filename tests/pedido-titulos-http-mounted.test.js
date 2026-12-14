@@ -7,11 +7,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
   const maximum = scenario === 'no limite decimal';
   const exact = '99999999999999.99';
   const concurrent = scenario === 'já processado';
-  const failedRead = scenario === 'com releitura indisponível';
+  const newPayment = scenario.startsWith('baixa após estorno');
+  const failedRead = scenario === 'com releitura indisponível' || scenario.endsWith('falha de leitura');
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   const entry = `
@@ -33,8 +34,8 @@ const select=(index,value)=>{
   const el=document.querySelectorAll('select')[index];
   el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
 };
-const amount=value=>{
-  const el=document.querySelector('input');
+const amount=(value,selector='input')=>{
+  const el=document.querySelector(selector);
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);
   el.dispatchEvent(new Event('input',{bubbles:true}));
 };
@@ -75,6 +76,31 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const label='Registrar baixa';
   await click(label);button(label)?.click();
   await wait(()=>document.querySelector('[role=alert]'),'lost response');
+  if (${newPayment}) {
+    await click('Consultar títulos');
+    await wait(()=>hasSaldo(60),'committed payment');
+    const choose=async(name,value)=>{
+      const el=await wait(()=>document.querySelector('[aria-label="'+name+'"]'),name);
+      el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    await choose('Consultar baixas da parcela','1');
+    await wait(()=>document.querySelector('[aria-label="Baixa original"] option[value="00000000-0000-4000-8000-000000000001"]'),'original event');
+    await choose('Baixa original','00000000-0000-4000-8000-000000000001');
+    amount('Ajuste sintético','[aria-label="Motivo do estorno"]');
+    await click('Confirmar estorno');
+    if (${failedRead}) {
+      await wait(()=>document.querySelector('[role=alert]')?.textContent.includes('Estorno confirmado.'),'confirmed reversal');
+      await click('Consultar títulos');
+    }
+    await wait(()=>hasSaldo(100),'reopened balance');
+    if (document.querySelector('[aria-label="Parcela para baixa"]')?.value !== '' ||
+        document.querySelector('[aria-label="Valor recebido na baixa"]')?.value !== '') throw Error('reversed payment fields');
+    await fillPayment('40,00');
+    await click(label);
+    await wait(()=>hasSaldo(60),'new payment balance');
+    return report(null);
+  }
+
   await click('Consultar títulos');
   await wait(()=>document.querySelector('[role=alert]')&&!document.querySelector('tbody'),'failed balance read');
   await click('Consultar títulos');
@@ -192,7 +218,9 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         data = [{ pedido_id: 'pedido-a', parcela: 1, valor: exact,
           valor_recebido: reversals.length ? '0.00' : exact, saldo: reversals.length ? exact : '0.00' }];
       } else if (maximum && operation === 'titulos/baixas?parcela=1&limite=25') {
-        data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento: 'limite', valor: exact, estornado: false }], proximo_cursor: null };
+        if (newPayment) {
+          data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor, estornado: false }], proximo_cursor: null };
+        } else data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento: 'limite', valor: exact, estornado: false }], proximo_cursor: null };
       } else if (maximum && operation === 'titulos/estorno') {
         const payload = JSON.parse(body);
         assert.deepEqual(payload, { parcela: 1, evento: 'limite', valor: exact, motivo: 'Teste de valor máximo' });
@@ -219,8 +247,16 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         const cursor = query.get('cursor');
         if (cursor) assert.equal(cursor, attempts[0].evento);
         const { evento, valor } = cursor ? attempts[2] : attempts[0];
-        data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor,
+        if (newPayment) {
+          data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor, estornado: false }], proximo_cursor: null };
+        } else data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor,
           estornado: Boolean(cursor && reversals.length === 2) }], proximo_cursor: cursor ? null : evento };
+      } else if (newPayment && operation === 'titulos/estorno') {
+        const payload = JSON.parse(body);
+        assert.deepEqual(payload, { ...attempts[0], parcela: 1, motivo: 'Ajuste sintético' });
+        reversals.push(payload);
+        received -= Number(payload.valor);
+        data = { ...attempts[0], parcela: 1, replay: false };
       } else if (operation === 'titulos/estorno') {
         const payload = JSON.parse(body);
         assert.deepEqual(payload, { ...attempts[2], parcela: 1, motivo: 'Ajuste sintético' });
@@ -233,8 +269,8 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         if (!replay) received -= Number(payload.valor);
         data = { ...attempts[2], parcela: 1, replay };
       } else if (operation === 'titulos') {
-        if (attempts.length === 1 && ++readsAfterLostPayment === 1) { res.statusCode = 503; res.end(); return; }
-        if (reversals.length === 2) readsAfterReverse++;
+        if (!newPayment && attempts.length === 1 && ++readsAfterLostPayment === 1) { res.statusCode = 503; res.end(); return; }
+        if (reversals.length === (newPayment ? 1 : 2)) readsAfterReverse++;
         if (failedRead && readsAfterReverse === 1) { res.statusCode = 503; res.end(); return; }
         data = rows();
       }
@@ -260,6 +296,13 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       return;
     }
     assert.equal(billCount, 1);
+    if (newPayment) {
+      assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00']);
+      assert.notEqual(attempts[0].evento, attempts[1].evento);
+      assert.equal(reversals.length, 1);
+      assert.equal(received, 40);
+      return;
+    }
     assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00', '60.00']);
     assert.equal(attempts[0].evento, attempts[1].evento);
     assert.equal(events.size, 2);
