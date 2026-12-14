@@ -1,3 +1,7 @@
+## R2 fiscal — prova da prévia de 14/12/2026
+
+O [contrato da prévia](R2_PREVIA_HML.md) registra as diferenças de versão e proteção. HD Externo fornece a interface privada e a relação de tabelas por geração. Nuvem valida a composição isolada.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
