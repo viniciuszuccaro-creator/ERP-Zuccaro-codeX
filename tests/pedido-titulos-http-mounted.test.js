@@ -7,11 +7,15 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura', 'alternando parcelas', 'mantendo outro rascunho', 'valor e contexto', 'mudança de permissão']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
   const maximum = scenario === 'no limite decimal';
   const exact = '99999999999999.99';
   const concurrent = scenario === 'já processado';
-  const newPayment = scenario.startsWith('baixa após estorno');
+  const changePermission = scenario === 'mudança de permissão';
+  const switchValue = scenario === 'valor e contexto';
+  const otherDraft = scenario === 'mantendo outro rascunho';
+  const alternate = scenario === 'alternando parcelas' || otherDraft;
+  const newPayment = alternate || scenario.startsWith('baixa após estorno');
   const failedRead = scenario === 'com releitura indisponível' || scenario.endsWith('falha de leitura');
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
@@ -76,9 +80,63 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const label='Registrar baixa';
   await click(label);button(label)?.click();
   await wait(()=>document.querySelector('[role=alert]'),'lost response');
+  if (${changePermission}) {
+    window.restricted=true;
+    mount('first');
+    await wait(()=>!document.querySelector('tbody'),'permission refresh');
+    await click('Consultar títulos');
+    await wait(()=>hasSaldo(60),'permission balance');
+    if(document.querySelector('[aria-label="Consultar baixas da parcela"]'))throw Error('stale permission');
+    await fillPayment('40,00');
+    await click(label);
+    await wait(()=>!document.querySelector('input').value,'confirmed payment');
+    if(!hasSaldo(60))throw Error('duplicate after permission change');
+    return report(null);
+  }
+  if (${switchValue}) {
+    const fail=async value=>{
+      await fillPayment(value);
+      await click(label);
+      await wait(()=>document.querySelector('[role=alert]'),'unconfirmed payment');
+      if(!button(label)||!document.querySelector('[aria-label="Valor recebido na baixa"]').value)throw Error('pending draft discarded');
+    };
+    await fail('20,00');
+    await fail('40.00');
+    await fail('40,00');
+    await click(label);
+    await wait(()=>hasSaldo(60)&&!document.querySelector('input').value,'valid replay');
+    await fail('20,00');
+    window.company='empresa-b';
+    window.dispatchEvent(new Event('erp-http-context-changed'));
+    await wait(()=>!document.querySelector('tbody'),'cleared scope');
+    window.company='empresa-a';
+    mount('first');
+    await click('Consultar títulos');
+    await wait(()=>hasSaldo(60),'new scope');
+    await fail('20,00');
+    return report(null);
+  }
+  const switchTo=async parcela=>{
+    select(0,parcela);
+    await wait(()=>!button(label)?.disabled&&document.querySelector('[aria-label="Parcela para baixa"]').value===parcela,'select payment');
+    await new Promise(r=>setTimeout(r,10));
+  };
+  const secondUnpaid=()=>document.querySelector('[data-titulo-parcela="2"] td:last-child')?.textContent===money(100);
+  if (${alternate}) {
+    await switchTo('2');
+    await click(label);
+    await wait(()=>document.querySelector('[role=alert]')&&!button(label).disabled,'second response');
+    if (!${otherDraft}) {
+      await switchTo('1');
+      await click(label);
+      await wait(()=>!document.querySelector('[aria-label="Valor recebido na baixa"]').value,'retry confirmed');
+      if (!hasSaldo(60)||!secondUnpaid()) throw Error('balances after 1-2-1: '+
+        [...document.querySelectorAll('tbody tr td:last-child')].map(cell=>cell.textContent).join(' / '));
+    }
+  }
   if (${newPayment}) {
     await click('Consultar títulos');
-    await wait(()=>hasSaldo(60),'committed payment');
+    await wait(()=>hasSaldo(60)&&!button('Consultar títulos').disabled,'committed payment');
     const choose=async(name,value)=>{
       const el=await wait(()=>document.querySelector('[aria-label="'+name+'"]'),name);
       el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
@@ -93,11 +151,21 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       await click('Consultar títulos');
     }
     await wait(()=>hasSaldo(100),'reopened balance');
-    if (document.querySelector('[aria-label="Parcela para baixa"]')?.value !== '' ||
+    if (${otherDraft}) {
+      if (document.querySelector('[aria-label="Parcela para baixa"]').value!=='2'||
+          document.querySelector('[aria-label="Valor recebido na baixa"]').value!=='40,00') throw Error('lost other draft');
+    } else if (document.querySelector('[aria-label="Parcela para baixa"]')?.value !== '' ||
         document.querySelector('[aria-label="Valor recebido na baixa"]')?.value !== '') throw Error('reversed payment fields');
     await fillPayment('40,00');
     await click(label);
     await wait(()=>hasSaldo(60),'new payment balance');
+    if (${alternate}) {
+      if (!secondUnpaid()) throw Error('second payment changed');
+      await fillPayment('40,00');
+      await switchTo('2');
+      await click(label);
+      await wait(()=>document.querySelector('[role=alert]')&&!button(label).disabled,'pending second payment');
+    }
     return report(null);
   }
 
@@ -200,7 +268,9 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   let finish;
   const result = new Promise(resolve => { finish = resolve; });
   const rows = () => [{ pedido_id: 'pedido-a', parcela: 1, data_vencimento: '2026-11-25', valor: '100.00',
-    valor_recebido: received.toFixed(2), saldo: (100 - received).toFixed(2) }];
+    valor_recebido: received.toFixed(2), saldo: (100 - received).toFixed(2) },
+    ...(alternate ? [{ pedido_id: 'pedido-a', parcela: 2, data_vencimento: '2026-12-25', valor: '100.00',
+      valor_recebido: '0.00', saldo: '100.00' }] : [])];
   const server = createServer(async (req, res) => {
     try {
       if (req.url === '/bundle.js') { res.setHeader('Content-Type', 'application/javascript'); return res.end(bundle.outputFiles[0].contents); }
@@ -219,6 +289,8 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
           valor_recebido: reversals.length ? '0.00' : exact, saldo: reversals.length ? exact : '0.00' }];
       } else if (maximum && operation === 'titulos/baixas?parcela=1&limite=25') {
         if (newPayment) {
+          assert.equal(events.size, 1);
+          assert.equal(received, 40);
           data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor, estornado: false }], proximo_cursor: null };
         } else data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento: 'limite', valor: exact, estornado: false }], proximo_cursor: null };
       } else if (maximum && operation === 'titulos/estorno') {
@@ -233,13 +305,17 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         data = { titulos: rows() };
       } else if (operation === 'titulos/baixa') {
         const { parcela, valor, evento } = JSON.parse(body);
-        assert.equal(parcela, 1);
         assert.match(evento, /^[a-f0-9-]{36}$/);
-        attempts.push({ valor, evento });
+        attempts.push({ parcela, valor, evento });
+        if ((alternate && parcela === 2) || (switchValue && valor === '20.00')) { res.statusCode = 503; res.end(); return; }
+        assert.equal(parcela, 1);
+        const replay = events.has(evento);
         if (!events.has(evento)) { events.set(evento, valor); received += Number(valor); }
         else assert.equal(events.get(evento), valor);
         if (attempts.length === 1) { res.statusCode = 502; res.end(); return; }
-        data = { titulos: rows() };
+        data = { replay, titulos: rows() };
+        if (switchValue && attempts.length === 3) data = { replay };
+        if (switchValue && attempts.length === 4) data.titulos[0].saldo = '99.00';
       } else if (operation.startsWith('titulos/baixas?')) {
         const query = new URL(req.url, 'http://localhost').searchParams;
         assert.equal(query.get('parcela'), '1');
@@ -248,6 +324,8 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         if (cursor) assert.equal(cursor, attempts[0].evento);
         const { evento, valor } = cursor ? attempts[2] : attempts[0];
         if (newPayment) {
+          assert.equal(events.size, 1);
+          assert.equal(received, 40);
           data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor, estornado: false }], proximo_cursor: null };
         } else data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor,
           estornado: Boolean(cursor && reversals.length === 2) }], proximo_cursor: cursor ? null : evento };
@@ -269,7 +347,7 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         if (!replay) received -= Number(payload.valor);
         data = { ...attempts[2], parcela: 1, replay };
       } else if (operation === 'titulos') {
-        if (!newPayment && attempts.length === 1 && ++readsAfterLostPayment === 1) { res.statusCode = 503; res.end(); return; }
+        if (!changePermission && !newPayment && attempts.length === 1 && ++readsAfterLostPayment === 1) { res.statusCode = 503; res.end(); return; }
         if (reversals.length === (newPayment ? 1 : 2)) readsAfterReverse++;
         if (failedRead && readsAfterReverse === 1) { res.statusCode = 503; res.end(); return; }
         data = rows();
@@ -296,6 +374,36 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       return;
     }
     assert.equal(billCount, 1);
+    if (changePermission) {
+      assert.equal(attempts.length, 2);
+      assert.equal(attempts[0].evento, attempts[1].evento);
+      assert.equal(received, 40);
+      return;
+    }
+    if (switchValue) {
+      assert.deepEqual(attempts.map(a => a.valor), ['40.00', '20.00', '40.00', '40.00', '40.00', '20.00', '20.00']);
+      assert.equal(attempts[0].evento, attempts[2].evento);
+      assert.equal(attempts[0].evento, attempts[3].evento);
+      assert.notEqual(attempts[0].evento, attempts[1].evento);
+      assert.equal(attempts[0].evento, attempts[4].evento);
+      assert.equal(attempts[1].evento, attempts[5].evento);
+      assert.notEqual(attempts[5].evento, attempts[6].evento);
+      assert.equal(events.size, 1);
+      assert.equal(received, 40);
+      return;
+    }
+    if (alternate) {
+      assert.deepEqual(attempts.map(a => a.parcela), otherDraft ? [1, 2, 1, 2] : [1, 2, 1, 1, 2]);
+      assert.ok(attempts.every(a => a.valor === '40.00'));
+      assert.notEqual(attempts[0].evento, attempts[1].evento);
+      if (!otherDraft) assert.equal(attempts[0].evento, attempts[2].evento);
+      assert.notEqual(attempts[0].evento, attempts.at(-2).evento);
+      assert.equal(attempts[1].evento, attempts.at(-1).evento);
+      assert.equal(events.size, 2);
+      assert.equal(reversals.length, 1);
+      assert.equal(received, 40);
+      return;
+    }
     if (newPayment) {
       assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00']);
       assert.notEqual(attempts[0].evento, attempts[1].evento);
