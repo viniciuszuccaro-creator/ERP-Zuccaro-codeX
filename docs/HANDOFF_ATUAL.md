@@ -1,3 +1,7 @@
+## Legado — Marcas em 14/12/2026
+
+Nuvem — #601 (7690198443) sobre `283178ab0`. Composição inclui #746. Conferir MARCA_ATOMICITY no CI e revisão antes de integrar uma única vez. Para lote antigo parcial, `reverseOnly: true` permite reverter com os bytes originais e impede novas aplicações. A validação prévia cobre o contrato de criação. As verificações de permissão e de origem no banco continuam por linha. HD Externo — sem operação ou aceite novo.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

@@ -94,14 +94,36 @@ if(process.env.DATABASE_URL)test('Marca Grupo: origem, checkpoint, replay e reve
   const rows=Array.from({length:6},(_,i)=>({id:'source-'+i,codigo:String(i+1).padStart(3,'0'),
    nome_marca:'Shared '+i,ativo:i!==5,targetEmpresaId:null,sourceGroupId:'source-group',
    sourceCompanyId:i<2?'source-a':'source-b',originEmpresaId:i<2?I.empresaA:I.empresaA2}));
-  const bind=(records=rows,executable=true)=>{
+  type ManifestRow=Omit<typeof rows[number],'originEmpresaId'> & {originEmpresaId:unknown};
+  const options=(records:ManifestRow[],executable=true)=>{
    const bytes=Buffer.from(JSON.stringify({executable,destination:{groupId:I.groupA,empresaId:null,scope:'group'},
     source:{system:'Base44',entity:'Marca',count:records.length},rows:records}));
-   return bindMarcaImport({db,service,audit,rbacGuard,ctx,bytes,sha256:createHash('sha256').update(bytes).digest('hex')});
+   return {db,service,audit,rbacGuard,ctx,bytes,sha256:createHash('sha256').update(bytes).digest('hex')};
   };
+  const bind=(records:ManifestRow[]=rows,executable=true)=>bindMarcaImport(options(records,executable));
   assert.throws(()=>bind(rows,false),/MARCA_IMPORT_MANIFEST_INVALID/);
+  for(const originEmpresaId of [[I.empresaA],[[I.empresaA]]]){
+   const invalid={...rows[0],originEmpresaId};
+   assert.throws(()=>bind([invalid,rows[1]]),/MARCA_IMPORT_MANIFEST_INVALID/);
+   assert.throws(()=>bind([rows[1],invalid]),/MARCA_IMPORT_MANIFEST_INVALID/);
+  }
   const wrong={...rows[0],originEmpresaId:I.empresaB};
   await assert.rejects(()=>bind([wrong]).apply(wrong.id),/MARCA_IMPORT_ORIGIN_OUTSIDE_GROUP/);
+  const effects=async()=>(await f.admin.query(`SELECT
+   (SELECT count(*)::int FROM marcas WHERE group_id=$1) AS brands,
+   (SELECT count(*)::int FROM audit_logs WHERE group_id=$1 AND entity='Marca') AS audits`,[I.groupA])).rows;
+  const before=await effects();
+  const receipts:string[]=[];
+  const apply={mode:'apply',onCommitted:(r:{id:string})=>{receipts.push(r.id);}};
+  for(const bad of [{nome_marca:'   '},{nome_marca:'X'.repeat(201)},{codigo:'9'.repeat(65)},{categoria:'Y'.repeat(121)}]){
+   const invalid={...rows[1],...bad};
+   for(const records of [[rows[0],invalid],[invalid,rows[0]]]){
+    assert.throws(()=>bind(records).runManifest(apply),/MARCA_IMPORT_MANIFEST_INVALID/);
+   }
+  }
+  assert.deepEqual(receipts,[]);
+  assert.deepEqual(await effects(),before);
+  rows[0].nome_marca='A'.repeat(200);
   const job=bind();
   await assert.rejects(()=>job.runManifest({mode:'apply',onCommitted:()=>{throw Error('SIMULATED_RECEIPT_LOSS');}}),/SIMULATED_RECEIPT_LOSS/);
   assert.deepEqual(await job.runManifest({mode:'apply'}),{reused:1,inserted:5});
@@ -111,11 +133,36 @@ if(process.env.DATABASE_URL)test('Marca Grupo: origem, checkpoint, replay e reve
   const origins=(await f.admin.query("SELECT after_data FROM audit_logs WHERE group_id=$1 AND entity='Marca' AND action='link' ORDER BY after_data->>'codigo'",[I.groupA])).rows;
   assert.deepEqual(origins.map(r=>r.after_data.originEmpresaId),rows.map(r=>r.originEmpresaId));
   const applied=await job.apply(rows[0].id);
+  assert.equal((await f.admin.query('SELECT nome_marca FROM marcas WHERE id=$1',[applied.id])).rows[0].nome_marca,rows[0].nome_marca);
   await f.admin.query("UPDATE marcas SET descricao='Manual edit' WHERE id=$1",[applied.id]);
   await f.exec(`REVOKE UPDATE ON marcas FROM ${role}; GRANT UPDATE(ativo) ON marcas TO ${role};`);
   assert.deepEqual(await job.runManifest({mode:'reverse'}),{changed:1,reversed:5});
   assert.deepEqual(await job.runManifest({mode:'reverse'}),{changed:1,reversed:5});
   assert.deepEqual((await f.admin.query('SELECT descricao,ativo FROM marcas WHERE id=$1',[applied.id])).rows[0],{descricao:'Manual edit',ativo:true});
+
+  // Reproduce the old per-row validation with the real create service and original bytes.
+  const first={...rows[0],id:'legacy-a',codigo:'007',nome_marca:'M'.repeat(200)};
+  const second={...rows[1],id:'legacy-b',codigo:'008',nome_marca:' '};
+  const original=options([first,second]);
+  const legacy=bindMarcaImport({...original,service:{isCreatePayloadValid:()=>true,create:service.create.bind(service)}});
+  await assert.rejects(legacy.runManifest(apply),/Invalid marca payload/);
+  assert.equal(receipts.length,1);
+  const recovery={...original,reverseOnly:true};
+  const partial=await effects();
+  assert.throws(()=>bindMarcaImport({...recovery,sha256:'0'.repeat(64)}),/MARCA_IMPORT_SCOPE_OR_HASH/);
+  const denied=bindMarcaImport({...recovery,ctx:{...ctx,actorId:I.runtimeActorB}});
+  await assert.rejects(()=>denied.reverse(first.id),{code:'PERMISSION_DENIED'});
+  const fixed=bind([first,{...second,nome_marca:'Corrected'}]);
+  await assert.rejects(()=>fixed.reverse(first.id),/MARCA_IMPORT_MANIFEST_CHANGED/);
+  const rollback=bindMarcaImport(recovery);
+  assert.throws(()=>rollback.apply(first.id),/MARCA_IMPORT_REVERSE_ONLY/);
+  await assert.rejects(rollback.runManifest(apply),/MARCA_IMPORT_REVERSE_ONLY/);
+  assert.equal(receipts.length,1);
+  assert.deepEqual(await effects(),partial);
+  for(let i=0;i<2;i++)assert.deepEqual(await bindMarcaImport(recovery).runManifest({mode:'reverse'}),{reversed:1,not_applied:1});
+  assert.deepEqual((await f.admin.query("SELECT nome_marca,ativo FROM marcas WHERE group_id=$1 AND codigo IN ('007','008') AND empresa_id IS NULL",[I.groupA])).rows,
+   [{nome_marca:first.nome_marca,ativo:false}]);
+  assert.equal((await f.admin.query("SELECT count(*)::int n FROM audit_logs WHERE entity='Marca' AND entity_id=$1 AND action='inactivate'",[receipts[0]])).rows[0].n,1);
   assert.deepEqual((await privateMarks()).rows,privateBefore);
  }finally{await f.close();}
 });
