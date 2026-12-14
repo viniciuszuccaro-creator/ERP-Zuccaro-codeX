@@ -1,3 +1,13 @@
+## Fornecedores — conferência de vínculos em 14/12/2026
+
+Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
+
+HD Externo — sem operação neste lote. Se houver aplicação parcial anterior, reconciliar antes de reverter. Ensaio sintético sem carga nem aceite na HML.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Nuvem — #601 (7701174406), base `283178ab0`. Conferir CI no SHA desta correção isolada. A prévia inclui as duas grafias da mesma Empresa, exclui a outra e recusa vínculo divergente. HD Externo — sem operação neste lote de código. A prévia real e a carga histórica seguem os recibos e autorizações próprios.
+
 ## Retomada e reversão de endereços — 14/12/2026
 
 Nuvem — #601 (7699430945), base `283178ab0`. Inclui #731 `776419a4d`. Evitar reaplicá-la. Conferir no CI o teste de PostgreSQL com variação de caixa do UUID, uma criação e uma reversão, recusa de outro cliente e preservação literal do identificador legado.

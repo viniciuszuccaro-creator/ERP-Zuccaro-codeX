@@ -19,7 +19,7 @@ function fixture(options = {}) {
   const calls = [];
   const targetPin = { cluster_id: '12345', database_oid: '123', schema_oid: '456', role: 'history_runner' };
   let probes = 0;
-  const q = { query: async text => {
+  const q = { query: async (text, args) => {
     if (text.includes('current_database()')) {
       assert.match(text, /current_schemas\(false\)::text\[\] AS schemas/);
       return { rows: [{
@@ -34,6 +34,7 @@ function fixture(options = {}) {
     }
     if (text.includes('AS occupied')) {
       calls.push('read-history');
+      if (options.expectedRows) assert.deepEqual(JSON.parse(args[4]), options.expectedRows);
       return { rows: [{ existing: options.replay ? 1 : 0, occupied: options.conflict || options.replay ? 1 : 0 }] };
     }
     if (text.includes('INSERT INTO')) { calls.push('insert'); return { rowCount: options.replay ? 0 : 1 }; }
@@ -189,4 +190,73 @@ test('preflight reconciles exact history and verifies supplier links without wri
   await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)(runOptions), /HISTORY_CONFLICT_OR_ARCHIVED/);
   assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
   await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
+});
+
+test('preflight counts both UUID spellings of the same company and excludes another company', async () => {
+  const company = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const manifest = JSON.parse(fixture().input.bytes);
+  const row = { ...manifest.rows[0], empresaId: company,
+    supplierLink: { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId } };
+  manifest.rows = [row, { ...row, empresaId: company.toUpperCase(), sequenciaHex: '32' },
+    { ...row, empresaId, sequenciaHex: '33' }];
+  manifest.count = manifest.rows.length;
+
+  const valid = fixture({ manifest, supplierId: actorId });
+  valid.input.ctx.empresaId = company;
+  assert.deepEqual(await bindSupplierSettlementRehearsal(valid.input)({ mode: 'preflight' }),
+    { processed: 2, existing: 0, pending: 2 });
+  assert.deepEqual(valid.calls, ['apply', 'verify-links', 'read-history']);
+
+  const divergent = fixture({ manifest: { ...manifest, rows: [
+    row, { ...manifest.rows[1], supplierLink: { ...row.supplierLink, supplierId: empresaId } },
+    manifest.rows[2],
+  ] } });
+  divergent.input.ctx.empresaId = company;
+  assert.throws(() => bindSupplierSettlementRehearsal(divergent.input), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  assert.deepEqual(divergent.calls, []);
+});
+
+test('rejects a company UUID supplied as an array before any transaction', () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows.push({ ...manifest.rows[0], empresaId: [empresaId], sequenciaHex: '32' });
+  manifest.count = manifest.rows.length;
+  const invalid = fixture({ manifest });
+  invalid.input.db.withTransaction = () => assert.fail('invalid manifest must not open a transaction');
+  assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_INVALID_MANIFEST/);
+  assert.deepEqual(invalid.calls, []);
+});
+
+test('supplier UUID matches PostgreSQL lowercase output without rewriting the source link', async () => {
+  const supplierId = 'abcdefab-abcd-4abc-8abc-abcdefabcdef';
+  const link = { sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: supplierId.toUpperCase() };
+  const original = JSON.stringify([link]);
+  const result = id => ({ query: async (_, args) => {
+    assert.deepEqual(args, [groupId, original]);
+    return { rows: [{ ordinal: 1, supplierId: id }] };
+  } });
+  assert.equal(await verifySupplierHistoryLinks(result(supplierId), groupId, [link]), 1);
+  for (const id of [null, [supplierId], actorId]) {
+    await assert.rejects(verifySupplierHistoryLinks(result(id), groupId, [link]), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  }
+});
+
+test('preflight matches mixed-case supplier UUIDs in one block and keeps literal snapshots', async () => {
+  const supplierId = 'abcdefab-abcd-4abc-8abc-abcdefabcdef';
+  const row = JSON.parse(fixture().input.bytes).rows[0];
+  const link = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId };
+  const rows = [{ ...row, supplierLink: link },
+    { ...row, sequenciaHex: '32', supplierLink: { ...link, supplierId: supplierId.toUpperCase() } }];
+  const { input, calls } = fixture({ manifest: { count: 2, rows }, supplierId, expectedRows: rows });
+  assert.deepEqual(await bindSupplierSettlementRehearsal(input)({ mode: 'preflight' }),
+    { processed: 2, existing: 0, pending: 2 });
+  assert.deepEqual(calls, ['apply', 'verify-links', 'read-history']);
+  for (const delta of [{ sourceSystem: 'exetps' }, { legacyCode: '2' }, { supplierId: actorId }]) {
+    const changed = { ...rows[1], supplierLink: { ...link, ...delta } };
+    const invalid = fixture({ manifest: { count: 2, rows: [rows[0], changed] } });
+    assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  }
+  for (const id of [null, [supplierId]]) {
+    const invalid = fixture({ manifest: { rows: [{ ...row, supplierLink: { ...link, supplierId: id } }] } });
+    assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_SUPPLIER_LINK_INVALID/);
+  }
 });
