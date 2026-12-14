@@ -298,6 +298,8 @@ export default function DashboardCorporativo() {
       : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
   const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;
 
+  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;
+  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? "Carregando" : "Indisponível";
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
     .reduce((sum, p) => sum + ((p.estoque_atual || 0) * (p.custo_aquisicao || 0)), 0);
@@ -780,7 +782,7 @@ export default function DashboardCorporativo() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-green-600">
-                    R$ {(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                    {estoqueCompleto ? `R$ ${(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">estoque total</p>
                 </CardContent>
@@ -870,18 +872,18 @@ export default function DashboardCorporativo() {
                         <div className="grid grid-cols-3 gap-2 text-sm">
                           <div>
                             <p className="text-xs text-slate-500">Produtos</p>
-                            <p className="font-bold text-indigo-600">{produtosEmpresa.length}</p>
+                            <p className="font-bold text-indigo-600">{estoqueCompleto ? produtosEmpresa.length : estadoEstoque}</p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Valor</p>
                             <p className="font-bold text-green-600">
-                              R$ {(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                              {estoqueCompleto ? `R$ ${(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                             </p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Baixo</p>
                             <p className={`font-bold ${produtosBaixo > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                              {produtosBaixo}
+                              {estoqueCompleto ? produtosBaixo : estadoEstoque}
                             </p>
                           </div>
                         </div>
