@@ -1,3 +1,7 @@
+## Legado — recuperação de Marcas com origem em lista em 14/12/2026
+
+#601 (7691423535), base `283178ab0`, inclui #746 e #749. A validação do UUID impedia reverter a primeira marca de um lote antigo com lista na linha seguinte. Em marca-import-checkpoint.mjs, somente a reversão exclusiva reconhece listas unitárias de UUID, sem usá-las na consulta de empresas. Após RBAC e bloqueio, a linha com lista só é ignorada se não tiver registro de auditoria da importação. O contrato de criação de MarcaService continua obrigatório para novas aplicações. Sete falhas reproduzidas na #749. Com o ajuste, 15 regressões e 25 casos anteriores passaram com banco simulado. Conferir marca-atomicidade.test.ts com PostgreSQL no CI antes de integrar.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
