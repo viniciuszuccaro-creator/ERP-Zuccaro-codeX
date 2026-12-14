@@ -16,12 +16,11 @@ const ROW_BADGE_TONE = {
   amber: 'bg-amber-50 text-amber-800 border-amber-200',
 };
 
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const money = (value) => {
-  if (value === null || value === undefined || value === '') return '—';
-  const num = Number(value);
-  return Number.isFinite(num)
-    ? num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-    : '—';
+  // Keep the original decimal string through formatting, including numeric(16,2) limits.
+  if (parseOfficialMoneyMicros(value) === null) return '—';
+  return brl.format(value);
 };
 const sameScope = (a, b) => a?.token === b?.token && a?.actorId === b?.actorId && a?.groupId === b?.groupId && a?.empresaId === b?.empresaId;
 const blank = { centro_custo_id: '', plano_contas_id: '' };

@@ -7,7 +7,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const scenario of ['novo', 'já processado', 'com releitura indisponível']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+  const maximum = scenario === 'no limite decimal';
+  const exact = '99999999999999.99';
   const concurrent = scenario === 'já processado';
   const failedRead = scenario === 'com releitura indisponível';
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
@@ -46,6 +48,24 @@ const hasSaldo=value=>document.querySelector('tbody tr td:last-child')?.textCont
 const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})});
 (async()=>{
   mount('first');
+  if (${maximum}) {
+    await click('Consultar títulos');
+    const expected='R$\\u00a099.999.999.999.999,99';
+    const choose=async(label,value)=>{
+      const el=await wait(()=>document.querySelector('[aria-label="'+label+'"]'),label);
+      el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    await choose('Consultar baixas da parcela','1');
+    const event=await wait(()=>document.querySelector('[aria-label="Baixa original"] option[value="limite"]'),'limite');
+    if(!event.textContent.includes(expected))throw Error('centavos do seletor: '+event.textContent);
+    await choose('Baixa original','limite');
+    await wait(()=>button('Confirmar estorno'),'motivo');
+    if(!document.querySelector('fieldset p')?.textContent.includes(expected))throw Error('centavos da confirmação');
+    amount('Teste de valor máximo');
+    await click('Confirmar estorno');
+    await wait(()=>document.querySelector('tbody tr td:last-child')?.textContent===expected,'saldo exato');
+    return report(null);
+  }
   await click('Selecionar v\u00ednculos');
   await wait(()=>document.querySelectorAll('select option').length===4,'accounting');
   select(0,'centro-a');select(1,'plano-a');
@@ -163,7 +183,17 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       assert.equal(req.headers.authorization, 'Bearer synthetic');
       const operation = req.url.replace(/^\/api\/v1\/pedidos\/pedido-a\//, '');
       let data;
-      if (operation === 'vinculos-contabeis') data = { centros: [{ id: 'centro-a', descricao: 'Centro A' }], planos: [{ id: 'plano-a', descricao: 'Plano A' }] };
+      if (maximum && operation === 'titulos') {
+        data = [{ pedido_id: 'pedido-a', parcela: 1, valor: exact,
+          valor_recebido: reversals.length ? '0.00' : exact, saldo: reversals.length ? exact : '0.00' }];
+      } else if (maximum && operation === 'titulos/baixas?parcela=1&limite=25') {
+        data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento: 'limite', valor: exact, estornado: false }], proximo_cursor: null };
+      } else if (maximum && operation === 'titulos/estorno') {
+        const payload = JSON.parse(body);
+        assert.deepEqual(payload, { parcela: 1, evento: 'limite', valor: exact, motivo: 'Teste de valor máximo' });
+        reversals.push(payload);
+        data = { parcela: 1, evento: 'limite', valor: exact, replay: false };
+      } else if (operation === 'vinculos-contabeis') data = { centros: [{ id: 'centro-a', descricao: 'Centro A' }], planos: [{ id: 'plano-a', descricao: 'Plano A' }] };
       else if (operation === 'faturar') {
         assert.deepEqual(JSON.parse(body), { centro_custo_id: 'centro-a', plano_contas_id: 'plano-a' });
         billCount++;
@@ -219,6 +249,10 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const timer = setTimeout(() => finish({ error: 'PEDIDO_TITULOS_TIMEOUT' }), 45000);
   try {
     assert.deepEqual(await result, { error: null }, 'Fixture requests: ' + JSON.stringify({ billCount, attempts: attempts.map(a => a.valor) }));
+    if (maximum) {
+      assert.equal(reversals.length, 1);
+      return;
+    }
     assert.equal(billCount, 1);
     assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00', '60.00']);
     assert.equal(attempts[0].evento, attempts[1].evento);
