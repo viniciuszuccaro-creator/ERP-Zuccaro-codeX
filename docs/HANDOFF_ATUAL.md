@@ -1,3 +1,7 @@
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+Nuvem — base #763 `0fb377ff`. Conferir o cartão de Clientes Ativos em Grupo, troca para filial e acesso restrito. O teste sintético contrasta as 200 linhas da página com 15.972 no total oficial sem baixar registros. A contagem por Empresa exige definir o vínculo ativo e o contrato oficial. HD Externo — sem execução nesta rodada.
+
 ## Fornecedores — conferência de vínculos em 14/12/2026
 
 Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
