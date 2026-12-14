@@ -1,3 +1,11 @@
+## Legado — CPF e CNPJ na revisão por lote em 13/12/2026 (#601, pedido 7684297503)
+
+A composição sobre `283178ab0` inclui a #738 e verifica se CPF e CNPJ são textos com até 200 caracteres antes da primeira transação. Na #738, quatro casos com erro no segundo lote deixaram uma gravação, uma auditoria e um recibo cada no banco simulado. A candidata passou em 21/21 testes sintéticos, incluindo a retomada após falha no recibo. PostgreSQL e demais verificações ficam para o CI.
+
+## Legado — revisão de clientes por lote em 13/12/2026 (601, pedido 7680089586)
+
+Na base `283178ab0`, uma situação ou um motivo inválido no segundo lote permitia confirmar o primeiro. Em `scripts/legado/pilot-functional-review-store.mjs`, o manifesto e a entrada individual compartilham a validação de situação e motivo. Ela antecede a primeira transação do manifesto. Sem alterar escopo, RBAC, auditoria ou retomada. Em isolamento com banco simulado, seis casos falharam na base e 10/10 passaram na correção. `server/tests/legacy-client-review-postgres.test.ts` cobre as duas ordens e exige zero registros e recibos nesses casos. Validar o conjunto antes da integração.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

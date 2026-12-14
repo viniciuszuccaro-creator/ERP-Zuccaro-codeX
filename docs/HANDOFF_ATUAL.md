@@ -1,3 +1,11 @@
+## Legado — CPF e CNPJ na revisão por lote em 13/12/2026 (#601, pedido 7684297503)
+
+Nuvem — conferir no CI a regressão PostgreSQL com 14 combinações inválidas e a retomada válida. Integrar a composição uma única vez, sem reaplicar a #738. HD Externo — sem ação nesta etapa. Sem carga, publicação ou aceite.
+
+## Legado — revisão de clientes por lote em 13/12/2026 (601, pedido 7680089586)
+
+Nuvem — conferir no CI a regressão PostgreSQL com lotes de uma linha, hash válido, situação desconhecida e motivo desconhecido ou incompatível. A retomada após perda do recibo permanece coberta. HD Externo — sem ação neste lote. Sem carga, publicação ou aceite.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
