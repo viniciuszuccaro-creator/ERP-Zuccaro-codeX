@@ -7,13 +7,19 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-test('Pedido: baixa parcial retoma o mesmo evento e reabre quitada', { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+  const maximum = scenario === 'no limite decimal';
+  const exact = '99999999999999.99';
+  const concurrent = scenario === 'já processado';
+  const failedRead = scenario === 'com releitura indisponível';
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   const entry = `
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import PedidoTitulosHttp from '@/components/comercial/pedido/PedidoTitulosHttp';
+let serial=0;
+Object.defineProperty(crypto,'randomUUID',{value:()=> '00000000-0000-4000-8000-'+String(++serial).padStart(12,'0')});
 const pedido={id:'pedido-a',group_id:'grupo-a',empresa_id:'empresa-a'};
 const root=createRoot(document.querySelector('#root'));
 const mount=key=>root.render(<PedidoTitulosHttp pedido={pedido} key={key}/>);
@@ -42,6 +48,24 @@ const hasSaldo=value=>document.querySelector('tbody tr td:last-child')?.textCont
 const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})});
 (async()=>{
   mount('first');
+  if (${maximum}) {
+    await click('Consultar títulos');
+    const expected='R$\\u00a099.999.999.999.999,99';
+    const choose=async(label,value)=>{
+      const el=await wait(()=>document.querySelector('[aria-label="'+label+'"]'),label);
+      el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    await choose('Consultar baixas da parcela','1');
+    const event=await wait(()=>document.querySelector('[aria-label="Baixa original"] option[value="limite"]'),'limite');
+    if(!event.textContent.includes(expected))throw Error('centavos do seletor: '+event.textContent);
+    await choose('Baixa original','limite');
+    await wait(()=>button('Confirmar estorno'),'motivo');
+    if(!document.querySelector('fieldset p')?.textContent.includes(expected))throw Error('centavos da confirmação');
+    amount('Teste de valor máximo');
+    await click('Confirmar estorno');
+    await wait(()=>document.querySelector('tbody tr td:last-child')?.textContent===expected,'saldo exato');
+    return report(null);
+  }
   await click('Selecionar v\u00ednculos');
   await wait(()=>document.querySelectorAll('select option').length===4,'accounting');
   select(0,'centro-a');select(1,'plano-a');
@@ -59,6 +83,71 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   await wait(()=>!document.querySelector('tbody'),'new mount');
   await click('Consultar t\u00edtulos');
   await wait(()=>hasSaldo(0)&&!button(label),'reopened balance');
+  const field=name=>document.querySelector('[aria-label="'+name+'"]');
+  const choose=async(name,value)=>{
+    const el=await wait(()=>field(name)&&!field(name).matches(':disabled')&&field(name),name);
+    el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  const open=()=>choose('Consultar baixas da parcela','1');
+  const startReverse=async()=>{
+    await open();
+    await click('Próximas baixas');
+    await wait(()=>button('Primeira página'),'page two');
+    await choose('Baixa original',field('Baixa original').options[1].value);
+    await wait(()=>button('Confirmar estorno'),'reason');
+    if(!button('Confirmar estorno').disabled)throw Error('empty reason');
+    amount('A😀');
+    await new Promise(r=>setTimeout(r,10));
+    if(!button('Confirmar estorno').disabled)throw Error('invalid reason');
+    amount('Ajuste sintético');
+    await click('Confirmar estorno');
+    button('Confirmar estorno')?.click();
+  };
+  await startReverse();
+  await wait(()=>document.querySelector('[role=alert]')&&!document.querySelector('tbody'),'unknown outcome');
+  await click('Consultar títulos');
+  await wait(()=>hasSaldo(0),'retry balance');
+  await startReverse();
+  if (${failedRead}) {
+    await wait(()=>document.querySelector('[role=alert]')?.textContent.includes('Estorno confirmado. Saldo indisponível.'),'confirmed receipt');
+    if(document.querySelector('tbody')||button('Confirmar estorno')) throw Error('stale balance');
+    await click('Consultar títulos');
+  }
+  await wait(()=>hasSaldo(60)&&button(label),'official balance after reversal');
+  if (!${failedRead}) await wait(()=>document.body.textContent.includes('${concurrent ? 'Estorno já registrado.' : 'Estorno registrado.'}'),'receipt');
+  await open();
+  await click('Próximas baixas');
+  await wait(()=>button('Primeira página')&&field('Baixa original').options[1].disabled,'already reversed');
+  window.restricted=true;
+  mount('restricted');
+  await wait(()=>!document.querySelector('tbody'),'restricted mount');
+  await click('Consultar títulos');
+  await wait(()=>hasSaldo(60),'restricted balance');
+  if(field('Consultar baixas da parcela'))throw Error('missing permission');
+  window.restricted=false;
+  mount('late');
+  await wait(()=>!document.querySelector('tbody'),'late mount');
+  await click('Consultar títulos');
+  await wait(()=>hasSaldo(60),'late balance');
+  const original=window.fetch;
+  let release;
+  window.fetch=async(url,init)=>{
+    const response=await original(url,init);
+    if(String(url).includes('/titulos/baixas?')){
+      const text=await response.text();
+      await new Promise(resolve=>{release=resolve});
+      return new Response(text);
+    }
+    return response;
+  };
+  await open();
+  await wait(()=>release,'delay');
+  window.company='empresa-b';
+  window.dispatchEvent(new Event('erp-http-context-changed'));
+  await wait(()=>!document.querySelector('tbody'),'context cleared');
+  release();
+  await new Promise(r=>setTimeout(r,100));
+  if(field('Baixa original')||document.querySelector('tbody'))throw Error('stale result');
   await report(null);
 })().catch(e=>report(e.message));`;
   const bundle = await build({
@@ -67,17 +156,19 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
     plugins: [{ name: 'pedido-fixture', setup(b) {
       b.onResolve({ filter: /^@\/components\/lib\/usePermissions$|^@\/api\/erpHttpSession$/ }, a => ({ path: a.path, namespace: 'fixture' }));
       b.onLoad({ filter: /.*/, namespace: 'fixture' }, a => ({ contents: a.path.endsWith('usePermissions')
-        ? 'export default () => ({ hasPermission: () => true, isLoading: false });'
-        : "export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({groupId:'grupo-a',empresaId:'empresa-a',actorId:'actor-a',token:'synthetic'});" }));
+        ? 'export default () => ({ hasPermission: (_,__,action) => !window.restricted || action !== "estornar", isLoading: false });'
+        : "export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({groupId:'grupo-a',empresaId:window.company||'empresa-a',actorId:'actor-a',token:'synthetic'});" }));
     } }],
   });
   const events = new Map();
   const attempts = [];
+  const reversals = [];
+  let readsAfterReverse = 0;
   let billCount = 0;
   let received = 0;
   let finish;
   const result = new Promise(resolve => { finish = resolve; });
-  const rows = () => [{ parcela: 1, data_vencimento: '2026-11-25', valor: '100.00',
+  const rows = () => [{ pedido_id: 'pedido-a', parcela: 1, data_vencimento: '2026-11-25', valor: '100.00',
     valor_recebido: received.toFixed(2), saldo: (100 - received).toFixed(2) }];
   const server = createServer(async (req, res) => {
     try {
@@ -92,7 +183,17 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       assert.equal(req.headers.authorization, 'Bearer synthetic');
       const operation = req.url.replace(/^\/api\/v1\/pedidos\/pedido-a\//, '');
       let data;
-      if (operation === 'vinculos-contabeis') data = { centros: [{ id: 'centro-a', descricao: 'Centro A' }], planos: [{ id: 'plano-a', descricao: 'Plano A' }] };
+      if (maximum && operation === 'titulos') {
+        data = [{ pedido_id: 'pedido-a', parcela: 1, valor: exact,
+          valor_recebido: reversals.length ? '0.00' : exact, saldo: reversals.length ? exact : '0.00' }];
+      } else if (maximum && operation === 'titulos/baixas?parcela=1&limite=25') {
+        data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento: 'limite', valor: exact, estornado: false }], proximo_cursor: null };
+      } else if (maximum && operation === 'titulos/estorno') {
+        const payload = JSON.parse(body);
+        assert.deepEqual(payload, { parcela: 1, evento: 'limite', valor: exact, motivo: 'Teste de valor máximo' });
+        reversals.push(payload);
+        data = { parcela: 1, evento: 'limite', valor: exact, replay: false };
+      } else if (operation === 'vinculos-contabeis') data = { centros: [{ id: 'centro-a', descricao: 'Centro A' }], planos: [{ id: 'plano-a', descricao: 'Plano A' }] };
       else if (operation === 'faturar') {
         assert.deepEqual(JSON.parse(body), { centro_custo_id: 'centro-a', plano_contas_id: 'plano-a' });
         billCount++;
@@ -106,7 +207,31 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         else assert.equal(events.get(evento), valor);
         if (attempts.length === 1) { res.statusCode = 502; res.end(); return; }
         data = { titulos: rows() };
-      } else if (operation === 'titulos') data = rows();
+      } else if (operation.startsWith('titulos/baixas?')) {
+        const query = new URL(req.url, 'http://localhost').searchParams;
+        assert.equal(query.get('parcela'), '1');
+        assert.equal(query.get('limite'), '25');
+        const cursor = query.get('cursor');
+        if (cursor) assert.equal(cursor, attempts[0].evento);
+        const { evento, valor } = cursor ? attempts[2] : attempts[0];
+        data = { baixas: [{ pedido_id: 'pedido-a', parcela: 1, evento, valor,
+          estornado: Boolean(cursor && reversals.length === 2) }], proximo_cursor: cursor ? null : evento };
+      } else if (operation === 'titulos/estorno') {
+        const payload = JSON.parse(body);
+        assert.deepEqual(payload, { ...attempts[2], parcela: 1, motivo: 'Ajuste sintético' });
+        reversals.push(payload);
+        if (reversals.length === 1) { res.statusCode = 502; res.end(); return; }
+        // A concurrent operator may have committed after the page was loaded.
+        assert.equal(received, 100);
+        if (concurrent) received -= Number(payload.valor);
+        const replay = received === 40;
+        if (!replay) received -= Number(payload.valor);
+        data = { ...attempts[2], parcela: 1, replay };
+      } else if (operation === 'titulos') {
+        if (reversals.length === 2) readsAfterReverse++;
+        if (failedRead && readsAfterReverse === 1) { res.statusCode = 503; res.end(); return; }
+        data = rows();
+      }
       else throw Error('Unexpected fixture route');
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ data }));
@@ -124,11 +249,18 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const timer = setTimeout(() => finish({ error: 'PEDIDO_TITULOS_TIMEOUT' }), 45000);
   try {
     assert.deepEqual(await result, { error: null }, 'Fixture requests: ' + JSON.stringify({ billCount, attempts: attempts.map(a => a.valor) }));
+    if (maximum) {
+      assert.equal(reversals.length, 1);
+      return;
+    }
     assert.equal(billCount, 1);
     assert.deepEqual(attempts.map(a => a.valor), ['40.00', '40.00', '60.00']);
     assert.equal(attempts[0].evento, attempts[1].evento);
     assert.equal(events.size, 2);
-    assert.equal(received, 100);
+    assert.equal(reversals.length, 2);
+    assert.deepEqual(reversals[0], reversals[1]);
+    assert.equal(received, 40);
+    assert.equal(readsAfterReverse, failedRead ? 4 : 3);
   } finally {
     clearTimeout(timer);
     child.kill();
