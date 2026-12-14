@@ -1,3 +1,15 @@
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade já gravada. O modo exclusivo de reversão conserva os bytes originais e bloqueia vínculos ambíguos. As cinco regressões falharam antes e a suíte de Unidades passou em 21/21 com PGlite após o ajuste. Próximo passo P0 em código é conferir o CI da composição corrigida e integrar uma única vez.
+
+## Retomada do legado — 14/12/2026
+
+Composição de revisão sobre `283178ab0` com #748 (Unidades), #750 (Marcas, inclui #746/#749) e #751 (Clientes, inclui #732). Passaram 21 testes sintéticos no conjunto.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

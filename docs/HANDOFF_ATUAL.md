@@ -1,3 +1,15 @@
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a #752. Não reaplicar as PRs de origem. A reversão exige o manifesto e o hash originais. Se houver vínculo com ID ambíguo, preservar a unidade e conferir a auditoria antes de prosseguir. Passaram 21 testes de Unidades em PGlite, inclusive repetição, negação por permissão e edição posterior. HD Externo permanece responsável pela HML. Sem carga ou aceite nesta etapa.
+
+## Retomada do legado — 14/12/2026
+
+Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Evitar reaplicar as PRs de origem. HD Externo mantém a operação de HML e a investigação SCI. A VM EMP03 registrou execução com console 0×0, sem prova de acesso ao SCI. Para Clientes, aguardar evidência de origem do CADASTRAL e do vínculo por Empresa. Para Receber, usar totais nativos por empresa, modalidade e corte.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
