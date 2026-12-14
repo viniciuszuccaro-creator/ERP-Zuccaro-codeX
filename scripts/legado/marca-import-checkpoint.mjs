@@ -19,7 +19,8 @@ export function bindMarcaImport({ db, service, audit, rbacGuard, ctx, bytes, sha
       rows.some(r => !r || !nativeId(r.id) ||
         typeof r.codigo !== 'string' || !r.codigo || r.codigo !== r.codigo.trim() ||
         typeof r.ativo !== 'boolean' || r.targetEmpresaId !== scope.empresaId || r.fornecedor_id ||
-        (shared && (!nativeId(r.sourceGroupId) || !nativeId(r.sourceCompanyId) || !uuid.test(r.originEmpresaId)))) ||
+        (shared && (!nativeId(r.sourceGroupId) || !nativeId(r.sourceCompanyId) ||
+          typeof r.originEmpresaId !== 'string' || !uuid.test(r.originEmpresaId)))) ||
       new Set(rows.map(r => r.id)).size !== rows.length ||
       new Set(rows.map(r => r.codigo.toLowerCase())).size !== rows.length) {
     throw new Error('MARCA_IMPORT_MANIFEST_INVALID');

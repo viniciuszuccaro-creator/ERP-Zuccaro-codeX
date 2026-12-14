@@ -94,12 +94,18 @@ if(process.env.DATABASE_URL)test('Marca Grupo: origem, checkpoint, replay e reve
   const rows=Array.from({length:6},(_,i)=>({id:'source-'+i,codigo:String(i+1).padStart(3,'0'),
    nome_marca:'Shared '+i,ativo:i!==5,targetEmpresaId:null,sourceGroupId:'source-group',
    sourceCompanyId:i<2?'source-a':'source-b',originEmpresaId:i<2?I.empresaA:I.empresaA2}));
-  const bind=(records=rows,executable=true)=>{
+  type ManifestRow=Omit<typeof rows[number],'originEmpresaId'> & {originEmpresaId:unknown};
+  const bind=(records:ManifestRow[]=rows,executable=true)=>{
    const bytes=Buffer.from(JSON.stringify({executable,destination:{groupId:I.groupA,empresaId:null,scope:'group'},
     source:{system:'Base44',entity:'Marca',count:records.length},rows:records}));
    return bindMarcaImport({db,service,audit,rbacGuard,ctx,bytes,sha256:createHash('sha256').update(bytes).digest('hex')});
   };
   assert.throws(()=>bind(rows,false),/MARCA_IMPORT_MANIFEST_INVALID/);
+  for(const originEmpresaId of [[I.empresaA],[[I.empresaA]]]){
+   const invalid={...rows[0],originEmpresaId};
+   assert.throws(()=>bind([invalid,rows[1]]),/MARCA_IMPORT_MANIFEST_INVALID/);
+   assert.throws(()=>bind([rows[1],invalid]),/MARCA_IMPORT_MANIFEST_INVALID/);
+  }
   const wrong={...rows[0],originEmpresaId:I.empresaB};
   await assert.rejects(()=>bind([wrong]).apply(wrong.id),/MARCA_IMPORT_ORIGIN_OUTSIDE_GROUP/);
   const job=bind();

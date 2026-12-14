@@ -1,3 +1,7 @@
+## Marcas do Grupo — validação da empresa de origem em 14/12/2026 (#601, pedido 7686936540)
+
+Na base `283178ab0`, uma lista com UUID passava pela expressão regular. Em simulação, quando a segunda origem era uma lista, a primeira marca já tinha gerado recibo. O importador exige agora UUID textual no manifesto compartilhado antes de iniciar transações. Quatro falhas reproduzidas na base e 18/18 cenários aprovados com banco simulado após o ajuste. A regressão em `marca-atomicidade.test.ts` cobre listas simples e aninhadas nas duas posições. Validar no CI com PostgreSQL.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
