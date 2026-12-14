@@ -421,6 +421,32 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.deepEqual(saved.rows, [{ actor_id: ctx.actorId, motivo: event.motivo }]);
     assert.equal((await audit.listByEntity('FaturamentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('RecebimentoPedido', orderId)).length, installments.length + 1);
+
+    // Independent acceptance fixture for exact partial, settlement and reversal amounts.
+    const parcela = 120;
+    await f.admin.query(`INSERT INTO contas_receber
+      (pedido_id, group_id, empresa_id, parcela, data_vencimento, valor, centro_custo_id, plano_contas_id)
+      VALUES ($1,$2,$3,$4,CURRENT_DATE,1000,$5,$6)`,
+      [orderId, ctx.groupId, ctx.empresaId, parcela, ...accounting]);
+    const firstPayment = { parcela, evento: 'acceptance-partial', valor: '300.00' };
+    const settlement = { parcela, evento: 'acceptance-settlement', valor: '700.00' };
+    const readBalance = async () => {
+      const response = await http('/titulos');
+      assert.equal(response.status, 200);
+      return (await response.json()).data.find((title: { parcela: number }) => title.parcela === parcela).saldo;
+    };
+    assert.equal((await http('/titulos/baixa', firstPayment)).status, 200);
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await http('/titulos/baixa', settlement)).status, 200);
+    assert.equal(await readBalance(), '0.00');
+    const reversal = { ...settlement, motivo: 'Estorno sintético de quitação' };
+    assert.equal((await (await http(reverse, reversal)).json()).data.replay, false);
+    issuedTokens.delete(token);
+    token = await login();
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await (await http(reverse, reversal)).json()).data.replay, true);
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 2);
   } finally {
     await Promise.all([listener, identityServer].map(server => new Promise<void>((resolve, reject) =>
       server.close(error => error ? reject(error) : resolve()))));
