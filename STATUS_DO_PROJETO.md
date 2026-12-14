@@ -1,3 +1,7 @@
+## Legado — validação prévia de Marcas em 14/12/2026
+
+#601 (7690198443), base `283178ab0`, inclui #746. Uma segunda linha inválida deixava a primeira gravada. O importador agora valida todos os dados de criação com o mesmo esquema de MarcaService antes da primeira transação. A reversão exclusiva conserva hash, origem, RBAC e auditoria. Em isolamento, 25 casos com banco simulado passaram, incluindo quatro reproduções anteriores. Regressão PostgreSQL em marca-atomicidade.test.ts para conferir no CI. Sem carga ou HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
