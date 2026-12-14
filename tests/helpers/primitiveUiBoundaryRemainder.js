@@ -161,7 +161,36 @@ const corporateCanonicalSummaryEdits = [
     ["                  {isHttpBackendMode && !resumoComparativo && <p role=\"status\">{estadoResumo}</p>}\n                  {performancePorEmpresa.map((empresa, index) => (\n", "                  {performancePorEmpresa.map((empresa, index) => (\n"],
 ];
 
+const corporateClientEdits = [
+  [
+    "import { base44, countHttpClientes, getHttpProdutoApi, isHttpBackendMode, isHttpClienteListMode, isHttpProdutoEnabled } from \"@/api/base44Client\";\nimport { useCadastroHttpKpi } from \"@/components/lib/useCadastroHttpKpi\";",
+    "import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from \"@/api/base44Client\";"
+  ],
+  [
+    "function ClientesAtivosGrupo({ groupId }) {\n  const { data, status } = useCadastroHttpKpi('ClienteAtivoCorporativo', {\n    enabled: true, groupId, empresaId: null,\n  }, signal => countHttpClientes({ ativo: true }, signal));\n  if (data != null) return data;\n  if (status === '…') return 'Carregando';\n  return status === 'Acesso restrito' ? status : 'Indisponível';\n}\n\nexport default function DashboardCorporativo() {",
+    "export default function DashboardCorporativo() {"
+  ],
+  [
+    "    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    enabled: !isHttpBackendMode,",
+    "    queryKey: ['clientes-dashboard', grupoAtual?.id],"
+  ],
+  [
+    "  const estadoClientesHttp = carregandoPermissoes ? 'Carregando'\n    : !podeVerResumo || !hasPermission('Cadastros', 'cliente', 'visualizar') ? 'Acesso restrito'\n    : !isHttpClienteListMode || !resumoNoContexto || empresaFiltrada ? 'Indisponível'\n    : null;\n  const clientesAtivos = isHttpBackendMode || erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {",
+    "  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {"
+  ],
+  [
+    "                  <div className=\"text-3xl font-bold text-blue-600\">\n                    {isHttpBackendMode\n                      ? estadoClientesHttp ?? <ClientesAtivosGrupo groupId={grupoProdutos} />\n                      : carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}\n                  </div>\n                  <p className=\"text-xs text-slate-500 mt-1\">{empresaFiltrada ? \"na empresa selecionada\" : \"em todas as empresas\"}</p>",
+    "                  <div className=\"text-3xl font-bold text-blue-600\">{carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>"
+  ]
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx' && corporateClientEdits.some(([after]) => source.includes(after))) {
+    for (const [after, before] of corporateClientEdits) {
+      assert.equal(source.split(after).length, 2, 'Exact corporate active customer edit required');
+      source = source.replace(after, () => before);
+    }
+  }
   if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('const estoqueCompleto')) {
     const stockCompletenessEdits = [
     [

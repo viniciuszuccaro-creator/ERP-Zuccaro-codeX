@@ -1,3 +1,7 @@
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+No Dashboard Corporativo sobre #763, o cartão de Clientes Ativos substitui a amostra HTTP pela contagem oficial no Grupo autorizado. A consulta usa `ativo=true&limit=0`, preserva zero confirmado e mantém a lista no modo legado. A seleção de Empresa no modo HTTP exibe indisponibilidade enquanto faltar contagem oficial por filial.
+
 ## Baixas históricas — identidade do fornecedor em 14/12/2026
 
 Na #601 (7701314209), a comparação do UUID do fornecedor agora aceita variação de caixa no manifesto, no bloco e no retorno SQL. Preserva origem, código literal e snapshots. Com a mesma suíte sintética e SQL simulado, passaram 7/11 na integração, 9/11 na #761 e 11/11 na composição. Próximo passo é conferir o CI e integrar a correção uma só vez.
