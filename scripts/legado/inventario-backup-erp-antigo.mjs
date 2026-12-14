@@ -41,22 +41,28 @@ export async function writeInventoryReport(root, report, result) {
 export async function inventoryBackup(root, { hashFile = digestFile } = {}) {
   const origin = await realpath(root);
   const files = [];
-  async function walk(directory) {
+  const observed = new Map();
+  async function assertUnchanged(path,before) {
+    const after = await lstat(path, { bigint:true });
+    if (before.size !== after.size || before.mtimeNs !== after.mtimeNs
+        || before.ctimeNs !== after.ctimeNs || before.ino !== after.ino || before.dev !== after.dev) {
+      throw safeError('LEGACY_SOURCE_CHANGED_DURING_INVENTORY');
+    }
+  }
+  async function walk(directory, state) {
+    observed.set(directory,state);
     // No rglob error suppression: an unreadable subtree invalidates the complete inventory.
     for (const item of (await readdir(directory, { withFileTypes:true })).sort((a,b)=>a.name.localeCompare(b.name))) {
       const path = resolve(directory, item.name);
       const before = await lstat(path, { bigint:true });
       if (before.isSymbolicLink()) throw safeError('LEGACY_SYMLINK_REQUIRES_REVIEW');
-      if (before.isDirectory()) { await walk(path); continue; }
+      if (before.isDirectory()) { await walk(path,before); continue; }
       if (!before.isFile()) throw safeError('LEGACY_SPECIAL_FILE_REQUIRES_REVIEW');
       if (before.nlink > 1n) throw safeError('LEGACY_HARDLINK_REQUIRES_REVIEW');
+      observed.set(path,before);
       const blocked = secret(item.name);
       const digest = blocked ? null : await hashFile(path);
-      const after = await lstat(path, { bigint:true });
-      if (before.size !== after.size || before.mtimeNs !== after.mtimeNs
-          || before.ctimeNs !== after.ctimeNs || before.ino !== after.ino || before.dev !== after.dev) {
-        throw safeError('LEGACY_SOURCE_CHANGED_DURING_INVENTORY');
-      }
+      await assertUnchanged(path,before);
       if (before.size > BigInt(Number.MAX_SAFE_INTEGER)) throw safeError('LEGACY_FILE_SIZE_UNSAFE');
       const extension = (item.name.includes('.') ? item.name.split('.').at(-1).toLowerCase() : '') || 'sem_extensao';
       files.push({ name:blocked ? 'BLOCKED_SECRET_FILENAME' : item.name.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/g,'REDACTED_EMAIL').replace(/[\u0000-\u001f\u007f]/g,'_'), extension,
@@ -65,7 +71,10 @@ export async function inventoryBackup(root, { hashFile = digestFile } = {}) {
         mtime_utc:new Date(Number(before.mtimeMs)).toISOString() });
     }
   }
-  await walk(origin);
+  await walk(origin,await lstat(origin,{ bigint:true }));
+  // Catch earlier files modified during later hashes and directory membership changes.
+  // This metadata pass is not an atomic filesystem snapshot.
+  for (const [path,before] of observed) await assertUnchanged(path,before);
   return { schema_version:2, complete:true, generated_at_utc:new Date().toISOString(), file_count:files.length,
     bytes_total:files.reduce((sum,file)=>sum+file.bytes,0), files,
     note:'Somente metadados. Sem conteudo. Nao commitar manifestos privados ou dumps.' };
