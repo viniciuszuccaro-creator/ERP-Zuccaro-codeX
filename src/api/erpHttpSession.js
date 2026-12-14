@@ -143,16 +143,18 @@ function notifyExpiredHttpSession(store) {
   if (store !== resolveStorage(null)) return;
   const target = window;
   // A leitura pode ocorrer durante o render. Um novo login já emite seu próprio evento.
-  queueMicrotask(() => {
-    if (globalThis.window !== target || store !== resolveStorage(null)) return;
+  // Aguarde também a conclusão de checkUserAuth em primeiro plano.
+  setTimeout(() => {
+    if (globalThis.window !== target) return;
+    const activeStore = resolveStorage(null);
+    if (activeStore && activeStore !== store) return;
     try {
       if (store.getItem(SCOPE_KEY) !== null || store.getItem(TOKEN_KEY) !== null) return;
     } catch {
-      // O armazenamento pode ficar indisponível entre a leitura e o aviso.
-      return;
+      console.warn('[Auth] Armazenamento indisponível após expiração. Revalidando sessão.');
     }
     target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
-  });
+  }, 0);
 }
 
 /**

@@ -1,6 +1,6 @@
 ## Sessão HTTP após troca de empresa — 14/12/2026
 
-Nuvem, pedido 7696038221 da #601 sobre `283178ab0`. A expiração detectada na leitura limpa a sessão e avisa o AuthContext após a leitura, salvo se a sessão já tiver sido substituída. Regressão reproduzida e 41 testes de sessão aprovados em isolamento. Após integração e publicação autorizadas, o HD confere CPA → 3Z, expiração durante a busca, retorno ao login sem recarga e preservação de novo login. A causa do sintoma anterior na HML segue em aberto.
+Nuvem, pedido 7696038221 da #601 sobre `283178ab0`. A expiração detectada na leitura limpa a sessão e avisa o AuthContext após a leitura, salvo se a sessão já tiver sido substituída. Regressão reproduzida e 43 testes de sessão aprovados em isolamento. Após integração e publicação autorizadas, o HD confere CPA → 3Z, expiração durante a busca, retorno ao login sem recarga e preservação de novo login. A causa do sintoma anterior na HML segue em aberto.
 
 ## Clientes e Comercial 360 — composição de 12/12/2026
 

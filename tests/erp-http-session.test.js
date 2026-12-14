@@ -381,7 +381,7 @@ async function authAfterEmpresaSwitch(t) {
   const window = Object.assign(new EventTarget(), { localStorage: memoryStorage() });
   const api = await loadRealHook('../src/api/erpHttpSession.js', {
     './runtimeBackend.js': {},
-  }, { window, localStorage: window.localStorage, Event, queueMicrotask });
+  }, { window, localStorage: window.localStorage, Event, setTimeout });
   const expiresAt = Date.now() + 3600_000;
   const session = {
     accessToken: 'synthetic', groupId: GROUP, actorId: ACTOR, role: 'user', expiresAt,
@@ -393,12 +393,14 @@ async function authAfterEmpresaSwitch(t) {
     refreshErpHttpSessionFromServer: async () => api.readErpHttpSession(),
     ensureHttpTenantLocalMirror: async () => {},
   }, window);
-  assert.equal(await provider.checkUserAuth(), true);
+  await provider.checkAppState();
+  assert.equal(state[2], false);
+  assert.equal(state[3], false);
   assert.equal(state[0].empresa_atual_id, EMPRESA_A);
   const unsubscribe = effects[1]();
   t.after(unsubscribe);
   api.switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B });
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(state[0].empresa_atual_id, EMPRESA_B);
   assert.equal(state[1], true);
   const events = [];
@@ -414,18 +416,19 @@ test('AuthContext após CPA → 3Z encerra sessão expirada sem recarregar e só
   assert.equal(api.readErpHttpSession(), null);
   assert.deepEqual(events, []);
   assert.equal(state[1], true);
-  await new Promise((resolve) => setImmediate(resolve));
-  const [user, isAuthenticated, isLoadingAuth, , , authError] = state;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const [user, isAuthenticated, isLoadingAuth, isLoadingPublicSettings, , authError] = state;
   assert.equal(isAuthenticated, false);
   assert.equal(user, null);
   assert.equal(isLoadingAuth, false);
+  assert.equal(isLoadingPublicSettings, false);
   assert.equal(authError.type, 'auth_required');
   assert.deepEqual(events, [api.HTTP_CONTEXT_CHANGED]);
 
   const isolated = memoryStorage();
   api.persistErpHttpSession({ ...session, storage: isolated });
   assert.equal(api.readErpHttpSession(isolated, { now: session.expiresAt }), null);
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(events.length, 1);
 });
 
@@ -434,11 +437,36 @@ test('AuthContext após CPA → 3Z não recebe aviso de expiração antigo sobre
   assert.equal(api.readErpHttpSession(null, { now: session.expiresAt }), null);
   api.persistErpHttpSession({ ...session, accessToken: 'synthetic-new', expiresAt: session.expiresAt + 3600_000 });
   assert.equal(await provider.checkUserAuth(), true);
-  await new Promise((resolve) => setImmediate(resolve));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   assert.deepEqual(events, []);
   assert.equal(api.readErpHttpSession().token, 'synthetic-new');
   assert.equal(state[0].empresa_atual_id, EMPRESA_A);
   assert.equal(state[1], true);
+});
+
+test('expiração durante revalidação em primeiro plano libera o formulário de login', async (t) => {
+  const { api, provider, state, session } = await authAfterEmpresaSwitch(t);
+  api.persistErpHttpSession({ ...session, empresaId: EMPRESA_B, expiresAt: Date.now() - 1 });
+  await provider.checkUserAuth();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(state[1], false);
+  assert.equal(state[2], false);
+  assert.equal(state[3], false);
+  assert.equal(state[5].type, 'auth_required');
+});
+
+test('falha de leitura do storage após expiração não mantém a interface autenticada', async (t) => {
+  const { api, state, session, storage, events } = await authAfterEmpresaSwitch(t);
+  assert.equal(api.readErpHttpSession(null, { now: session.expiresAt }), null);
+  const getItem = storage.getItem;
+  storage.getItem = () => {
+    storage.getItem = getItem;
+    throw new Error('storage indisponível');
+  };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(events, [api.HTTP_CONTEXT_CHANGED]);
+  assert.equal(state[1], false);
+  assert.equal(state[2], false);
 });
 
 test('permissões HTTP do hook real usam perfil servidor mesmo com espelho local vazio', async () => {
