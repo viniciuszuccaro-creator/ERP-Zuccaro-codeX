@@ -376,12 +376,17 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal(replayAfterLogin.status, 200);
     assert.equal((await replayAfterLogin.json()).data.replay, true);
     const reverse = '/titulos/estorno';
-    const event = { parcela: first.ordem, evento: 'partial', valor: '0.01' };
+    const payment = { parcela: first.ordem, evento: 'partial', valor: '0.01' };
+    const event = { ...payment, motivo: 'Lançamento duplicado' };
     assert.equal((await http(reverse, event)).status, 403);
     permissions.Financeiro.contas_receber.push('estornar');
     await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
     assert.equal((await http(reverse, event, ctx.empresaId, false)).status, 401);
     assert.equal((await http(reverse, event, ID.empresaA2)).status, 404);
+    for (const motivo of [undefined, null, '', '   ', 'ab', '...', 'a'.repeat(501), 'erro\nlinha', 'erro\u202e']) {
+      assert.equal((await http(reverse, { ...payment, motivo })).status, 422);
+    }
+    assert.equal((await http(reverse, { ...event, actor_id: randomUUID() })).status, 422);
     assert.equal((await http(reverse, { ...event, evento: 'missing' })).status, 404);
     assert.equal((await http(reverse, { ...event, valor: '0.02' })).status, 409);
     await f.exec(`CREATE TRIGGER rehearsal_finance_audit_failure BEFORE INSERT ON audit_logs
@@ -389,19 +394,31 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal((await http(reverse, event)).status, 500);
     assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.00');
     await f.exec('DROP TRIGGER rehearsal_finance_audit_failure ON audit_logs');
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2',
+      [{ Financeiro: { contas_receber: ['estornar'] } }, ctx.actorId]);
+    assert.equal((await http('/titulos')).status, 403);
     const reversals = await Promise.all([http(reverse, event), http(reverse, event)]);
     const results = await Promise.all(reversals.map(async response => {
       assert.equal(response.status, 200);
       const { data } = await response.json();
-      assert.equal(data.titulos[0].saldo, '0.01');
+      assert.deepEqual(data, { ...payment, replay: data.replay });
       return data.replay;
     }));
     assert.deepEqual(results.sort(), [false, true]);
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
     issuedTokens.delete(token);
     token = await login();
-    assert.equal((await (await http('/titulos/baixa', event)).json()).data.replay, true);
+    assert.equal((await (await http('/titulos/baixa', payment)).json()).data.replay, true);
     assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.01');
-    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 1);
+    assert.equal((await http(reverse, { ...event, motivo: 'Outro motivo' })).status, 409);
+    const reverseReplay = await http(reverse, { ...event, motivo: '  ' + event.motivo.normalize('NFD') + ' ' });
+    assert.equal((await reverseReplay.json()).data.replay, true);
+    const logs = await audit.listByEntity('EstornoRecebimentoPedido', orderId);
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].actorId, ctx.actorId);
+    assert.deepEqual(logs[0].afterData, event);
+    const saved = await db.query('SELECT actor_id,motivo FROM contas_receber_estornos WHERE ' + scoped, identity);
+    assert.deepEqual(saved.rows, [{ actor_id: ctx.actorId, motivo: event.motivo }]);
     assert.equal((await audit.listByEntity('FaturamentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('RecebimentoPedido', orderId)).length, installments.length + 1);
   } finally {

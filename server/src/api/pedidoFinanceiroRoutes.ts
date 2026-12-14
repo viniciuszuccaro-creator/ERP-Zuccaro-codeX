@@ -13,6 +13,11 @@ const receipt = z.object({ parcela: z.number().int().min(1).max(120),
   evento: z.string().regex(/^[a-zA-Z0-9_.:-]{1,120}$/),
   valor: z.string().regex(/^(?:0|[1-9]\d{0,13})\.\d{2}$/).refine(value => value !== '0.00'),
 }).strict();
+const reversal = receipt.extend({
+  motivo: z.string().max(500).regex(/^[^\p{C}\p{Zl}\p{Zp}]+$/u)
+    .transform(value => value.trim().normalize('NFC'))
+    .pipe(z.string().min(3).max(500).regex(/\p{L}/u)),
+});
 function reject(status: number, code: string): never {
   throw new AppError(status, code, 'Operacao financeira recusada');
 }
@@ -154,9 +159,9 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
   app.post(base + '/titulos/estorno', requireTenantScope, async (req, res, next) => {
     try {
       const data = await run(req, 'estornar', async (q, ctx, scope) => {
-        const parsed = receipt.safeParse(req.body);
+        const parsed = reversal.safeParse(req.body);
         if (!parsed.success) reject(422, 'ESTORNO_INVALIDO');
-        const { parcela, evento, valor } = parsed.data;
+        const { parcela, evento, valor, motivo } = parsed.data;
         const key = [...scope, parcela];
         if (!(await q.query('SELECT parcela FROM contas_receber WHERE ' + scopeWhere + ' AND parcela=$4 FOR UPDATE', key)).rowCount)
           reject(404, 'TITULO_NAO_ENCONTRADO');
@@ -166,16 +171,19 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
           'SELECT valor::text FROM contas_receber_recebimentos WHERE ' + filter, eventKey);
         if (!original) reject(404, 'RECEBIMENTO_NAO_ENCONTRADO');
         if (original.valor !== valor) reject(409, 'ESTORNO_VALOR_DIVERGENTE');
-        if ((await q.query('SELECT 1 FROM contas_receber_estornos WHERE ' + filter, eventKey)).rowCount)
-          return { replay: true, titulos: await titles(q, scope) };
+        const { rows: [prior] } = await q.query('SELECT motivo FROM contas_receber_estornos WHERE ' + filter, eventKey);
+        if (prior) {
+          if (prior.motivo !== motivo) reject(409, 'ESTORNO_MOTIVO_DIVERGENTE');
+          return { replay: true, parcela, evento, valor };
+        }
         const updated = await q.query('UPDATE contas_receber SET valor_recebido=valor_recebido-$5::numeric WHERE ' +
           scopeWhere + ' AND parcela=$4 AND valor_recebido>=$5::numeric', [...key, original.valor]);
         if (!updated.rowCount) reject(409, 'ESTORNO_SALDO_INCONSISTENTE');
-        await q.query('INSERT INTO contas_receber_estornos (pedido_id,group_id,empresa_id,parcela,evento,actor_id) ' +
-          'VALUES ($1,$2,$3,$4,$5,$6)', [...eventKey, ctx.actorId]);
+        await q.query('INSERT INTO contas_receber_estornos (pedido_id,group_id,empresa_id,parcela,evento,actor_id,motivo) ' +
+          'VALUES ($1,$2,$3,$4,$5,$6,$7)', [...eventKey, ctx.actorId, motivo]);
         await audit.append({ ...ctx, entity: 'EstornoRecebimentoPedido', entityId: scope[0], action: 'create',
-          afterData: { parcela, evento, valor } }, q);
-        return { replay: false, titulos: await titles(q, scope) };
+          afterData: { parcela, evento, valor, motivo } }, q);
+        return { replay: false, parcela, evento, valor };
       });
       res.set('Cache-Control', 'no-store').json({ data });
     } catch (error) { next(error); }

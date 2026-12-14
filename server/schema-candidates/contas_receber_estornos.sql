@@ -14,6 +14,8 @@ CREATE TABLE contas_receber_estornos (
   parcela integer,
   evento text,
   actor_id uuid NOT NULL,
+  motivo text NOT NULL CHECK (motivo=btrim(motivo) AND length(motivo) BETWEEN 3 AND 500
+    AND motivo !~ '[[:cntrl:]]'),
   criado_em timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (pedido_id,group_id,empresa_id,parcela,evento),
   FOREIGN KEY (pedido_id,group_id,empresa_id,parcela,evento) REFERENCES contas_receber_recebimentos
