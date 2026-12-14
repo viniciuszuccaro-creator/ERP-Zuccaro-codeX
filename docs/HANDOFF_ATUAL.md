@@ -1,3 +1,15 @@
+## Legado — reversão de contatos em 13/12/2026 (#601, pedido 7683913503)
+
+Nuvem — conferir CI e revisão desta composição antes de integrar. Inclui #741 (b5b7b946c), #740 e #739. Não reaplicar essas PRs. Manter também os testes independentes da #735 ao conciliar cliente-contatos-persistence.test.ts. HD Externo — sem operação neste lote. Sem carga, publicação ou aceite em HML.
+
+## Legado — reversão da inscrição estadual em 13/12/2026 (#601, pedido 7682908400)
+
+Nuvem — validar o CI e a revisão desta composição antes de integrar. Ela inclui #740 (37a024f2b) e #739, sem reaplicar as anteriores. Conferir a reversão de inscrição com UUID em outra grafia e o conflito sem gravação ao reutilizar o ID da aplicação. HD Externo — sem operação neste lote. Sem carga, publicação ou aceite em HML.
+
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+
+Nuvem — usar esta composição no lugar da #739 após confirmar revisão e CI. Conferir preservação histórica e regressão de correção e reversão nos dois bancos de teste. Não reaplicar a #739 nem sobrescrever o histórico das demais entregas. HD Externo — sem ação neste lote. Não houve carga, publicação ou aceite em HML.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

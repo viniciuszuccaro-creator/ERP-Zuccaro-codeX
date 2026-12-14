@@ -246,6 +246,45 @@ test('contacts canonical persistence, CAS and legacy receipts: isolated syntheti
       const richRestored = await snapshot(); assert.ok(richRestored);
       assert.deepEqual(richRestored, { ...current, updated_at: richRestored.updated_at });
     });
+    for (const operationId of ['aaaaaaaa-1111-4111-8111-111111111111', 'BBBBBBBB-2222-4222-8222-222222222222']) {
+      await t.test(`legacy contacts reversal respects UUID case variants of ${operationId}`, async subtest => {
+        const alternate = operationId === operationId.toLowerCase() ? operationId.toUpperCase() : operationId.toLowerCase();
+        const before = await snapshot(); assert.ok(before);
+        assert.deepEqual(before.contatos, channels);
+        const source = { id: ID.clientePfA, sourceSystem: 'SYNTHETIC', legacyCode: 'SYNTHETIC-CONTACTS', batch };
+        const apply = { ...source, mode: 'apply', operationId, expectedFingerprint: legacyContactsFingerprint(before),
+          contatos: [...channels, { id: 'native-case-variant', tipo: 'Telefone', valor: '005566' }],
+          sourceProof: { fileSha256: 'a'.repeat(64), rowSha256: 'b'.repeat(64), parser: 'ndjson-v1' } };
+        const applied = await enrich(apply);
+        const after = await snapshot(); assert.ok(after);
+        assert.deepEqual(after, { ...before, contatos: apply.contatos, updated_at: after.updated_at });
+        assert.equal(applied.fingerprint, legacyContactsFingerprint(after));
+        const history = await audit.listByEntity('Cliente', source.id);
+        assert.ok(history.some(e => (e.afterData as { operationId?: string })?.operationId === operationId));
+
+        const update = subtest.mock.method(repo, 'update');
+        const append = subtest.mock.method(audit, 'append');
+        assert.equal((await enrich(apply)).reused, true);
+        const collision = { ...source, mode: 'reverse', operationId: alternate, originalOperationId: operationId,
+          expectedFingerprint: applied.fingerprint };
+        await assert.rejects(enrich(collision), { statusCode: 409, code: 'LEGACY_ENRICHMENT_CONFLICT' });
+        assert.equal(update.mock.callCount(), 0);
+        assert.equal(append.mock.callCount(), 0);
+        assert.deepEqual(await snapshot(), after);
+        assert.equal(await audits(), history.length);
+
+        const reverse = { ...collision, operationId: randomUUID(), originalOperationId: alternate };
+        const reverted = await enrich(reverse);
+        assert.equal(reverted.reused, false);
+        const restored = await snapshot(); assert.ok(restored);
+        assert.deepEqual(restored, { ...before, updated_at: restored.updated_at });
+        assert.deepEqual(await enrich(reverse), { ...reverted, reused: true });
+        assert.deepEqual(await snapshot(), restored);
+        assert.equal(update.mock.callCount(), 1);
+        assert.equal(append.mock.callCount(), 1);
+        assert.equal(await audits(), history.length + 1);
+      });
+    }
     await t.test('native mapper enriches an inactive imported master without restoration or unrelated changes', async () => {
       const original = await snapshot(); assert.ok(original);
       await f.admin.query('UPDATE clientes SET ativo=false WHERE id=$1', [ID.clientePfA]);
