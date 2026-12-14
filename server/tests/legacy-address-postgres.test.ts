@@ -151,6 +151,10 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, options)).created, false);
         assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
         const revert = { ...options, action: 'revert' as const };
+        const divergent = { ...fiscal, payload: { ...fiscal.payload, legacy_id: randomUUID() } };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
         assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, true);
         assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, false);
         const after = await f.admin.query('SELECT ativo FROM cliente_locais WHERE id=$1', [created.id]);
@@ -234,16 +238,50 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
       await t.test('logical reversal and ledger are atomic; outside edits remain protected', async () => {
         const s = source(), first = await apply(s), transaction = factory();
         const before = await counts();
-        assert.equal((await persistirEnderecoClienteGrupoLegado(s, { transaction, action: 'revert' })).reverted, true);
+        const divergent = { ...s, payload: { ...s.payload, legacy_id: randomUUID() } };
+        const revert = { transaction, action: 'revert' as const };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        assert.deepEqual(await counts(), before);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(s, revert)).reverted, true);
         const map = (await f.admin.query<{ state: string; raw_source_json: unknown }>('SELECT state,raw_source_json FROM pilot_worker_map WHERE source_key=$1', [s.key])).rows[0];
         assert.equal(map.state, 'REVERTED'); assert.equal(fingerprintEnderecoLegado(map.raw_source_json), fingerprintEnderecoLegado(s.raw));
         assert.equal((await f.admin.query<{ ativo: boolean }>('SELECT ativo FROM cliente_locais WHERE id=$1', [first.id])).rows[0].ativo, false);
-        assert.equal((await persistirEnderecoClienteGrupoLegado(s, { transaction, action: 'revert' })).reverted, false);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(s, revert)).reverted, false);
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
         const current = await counts(); assert.equal(current.addresses, before.addresses); assert.equal(current.audits, before.audits + 1);
         const edited = source(), created = await apply(edited);
         await f.admin.query("UPDATE cliente_locais SET numero='EXTERNAL' WHERE id=$1", [created.id]);
         await assert.rejects(persistirEnderecoClienteGrupoLegado(edited, { transaction: factory(), action: 'revert' }), /DESTINATION_CHANGED_OUTSIDE_BATCH/);
         assert.equal((await f.admin.query<{ state: string }>('SELECT state FROM pilot_worker_map WHERE source_key=$1', [edited.key])).rows[0].state, 'APPLIED');
+      });
+      await t.test('parent UUID casing preserves replay and reversal while legacy_id stays literal', async () => {
+        await f.admin.query('UPDATE clientes SET empresa_id=NULL WHERE id=$1', [ID.clientePjA]);
+        const before = await counts(), s = source('AbCd1234-aaaa-4aaa-8aaa-000000000042');
+        const upper = { ...s, clienteId: s.clienteId.toUpperCase() };
+        assert.notEqual(upper.clienteId, s.clienteId);
+        const first = await apply(s);
+        assert.equal(first.created, true);
+        assert.deepEqual(await persistirEnderecoClienteGrupoLegado(upper, { transaction: factory() }),
+          { id: first.id, created: false, updated: false });
+        const revert = { transaction: factory(), action: 'revert' as const };
+        const other = { ...s, clienteId: ID.clientePjA };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(other, revert), { code: 'WORKER_PARENT_CHANGED' });
+        const divergent = { ...upper, payload: { ...s.payload, legacy_id: s.payload.legacy_id.toLowerCase() } };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert), { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        const applied = { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 };
+        assert.deepEqual(await counts(), applied);
+        const mixed = { ...s, clienteId: s.clienteId.replace('a', 'A') };
+        assert.equal((await persistirEnderecoClienteGrupoLegado(mixed, revert)).reverted, true);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(upper, revert)).reverted, false);
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(upper, { transaction: factory() }), { code: 'WORKER_RECORD_REVERTED' });
+        assert.deepEqual(await counts(), { ...applied, audits: applied.audits + 1 });
+        const result = await f.admin.query(`SELECT l.id, l.cliente_id, l.legacy_id, l.ativo, m.state, m.revision
+          FROM pilot_worker_map m JOIN cliente_locais l ON l.id=m.target_id AND l.cliente_id=m.cliente_id
+          WHERE m.group_id=$1 AND m.source_key=$2`, [s.groupId, s.key]);
+        assert.deepEqual(result.rows, [{ id: first.id, cliente_id: s.clienteId, legacy_id: s.payload.legacy_id,
+          ativo: false, state: 'REVERTED', revision: 1 }]);
       });
     } finally { await f.close(); }
   });
