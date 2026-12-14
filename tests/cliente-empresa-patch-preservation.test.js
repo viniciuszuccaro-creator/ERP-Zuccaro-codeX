@@ -6,7 +6,7 @@ import {
   clienteEmpresaPatchHunks, clienteEmpresaPatchRemainder, organizacionalSourceForPath, organizacionalRemainder,
 } from './helpers/organizacionalRemainder.js';
 
-test('Cliente–Empresa PATCH preserves every original byte outside the three reviewed changes', () => {
+test('Cliente–Empresa PATCH and restore preserve every original byte outside the reviewed changes', () => {
   const file = 'server/src/repositories/postgresClienteRepository.ts';
   const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const prior = execFileSync('git', ['show', '283178ab0b7eafb0609ebc630be11601546eaa0a:' + file], { encoding: 'utf8' }).replace(/\r\n/g, '\n');

@@ -191,3 +191,60 @@ test('R08 PostgreSQL: PATCH Cliente–Empresa distingue condição omitida, expl
     await f.close();
   }
 });
+
+test('R08 PostgreSQL: restore Cliente–Empresa revalida a condição armazenada sem perder a preferência', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, clientePjA, condicaoPagamentoA, runtimeActorA, runtimeActorB } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/empresas/${empresaA}`;
+    const call = async (method: 'DELETE' | 'POST', actor: string = runtimeActorA) => {
+      const response = await fetch(method === 'POST' ? url + '/restore' : url, {
+        method, headers: { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': actor },
+      });
+      const result = await response.json();
+      if (response.status === 409) assert.equal(result.error.code, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED');
+      return response.status;
+    };
+    const read = async () => (await f.admin.query(`SELECT id,ativo,habilitado_operacao,situacao_comercial,condicao_pagamento_id
+      FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`, [groupA, empresaA, clientePjA])).rows[0];
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    assert.equal(await call('DELETE'), 200);
+    const inactive = await read();
+    assert.deepEqual(inactive, { id: inactive.id, ativo: false, habilitado_operacao: false,
+      situacao_comercial: 'INATIVO', condicao_pagamento_id: condicaoPagamentoA });
+    const restores = async () => (await f.admin.query(`SELECT actor_id FROM audit_logs WHERE entity='ClienteEmpresa'
+      AND entity_id=$1 AND group_id=$2 AND empresa_id=$3 AND action='restore'`, [inactive.id, groupA, empresaA])).rows;
+    const setAuthorized = async (active: boolean) => f.admin.query(`UPDATE condicao_pagamento_empresas SET ativo=$4,eh_padrao=false
+      WHERE group_id=$1 AND empresa_id=$2 AND condicao_pagamento_id=$3`, [groupA, empresaA, condicaoPagamentoA, active]);
+    await setAuthorized(false);
+    assert.equal(await call('POST', runtimeActorB), 403);
+    assert.deepEqual(await read(), inactive);
+    assert.equal(await call('POST'), 409);
+    assert.deepEqual(await read(), inactive);
+    await setAuthorized(true);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=false WHERE id=$1', [condicaoPagamentoA]);
+    assert.equal(await call('POST'), 409);
+    assert.deepEqual(await read(), inactive);
+    assert.deepEqual(await restores(), []);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=true WHERE id=$1', [condicaoPagamentoA]);
+    const active = { ...inactive, ativo: true, habilitado_operacao: true, situacao_comercial: 'ATIVO' };
+    assert.equal(await call('POST'), 200);
+    assert.deepEqual(await read(), active);
+    assert.deepEqual(await restores(), [{ actor_id: runtimeActorA }]);
+    assert.equal(await call('DELETE'), 200);
+    await f.admin.query('UPDATE cliente_empresas SET condicao_pagamento_id=NULL WHERE id=$1', [inactive.id]);
+    await setAuthorized(false);
+    assert.equal(await call('POST'), 200);
+    assert.deepEqual(await read(), { ...active, condicao_pagamento_id: null });
+    assert.deepEqual(await restores(), [{ actor_id: runtimeActorA }, { actor_id: runtimeActorA }]);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});

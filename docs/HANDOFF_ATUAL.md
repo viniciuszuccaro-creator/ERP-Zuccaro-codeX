@@ -1,3 +1,7 @@
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3, com base de integração 283178ab0. Seis provas isoladas passaram com PGlite (PostgreSQL 18.3) e o gatilho da migração 014, incluindo duas reproduções na versão anterior. Conferir o teste HTTP com PostgreSQL 16 no CI do novo SHA, inclusive 403, 409, 200 e auditoria. Integrar a composição uma única vez. Sem alteração em HML ou aceite nesta entrega.
+
 ## Cliente–Empresa — edição com condição indisponível em 14/12/2026
 
 Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.

@@ -1,3 +1,7 @@
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Na fila #601 (7717858148), a restauração revalida a condição armazenada na mesma atualização do vínculo. Condição inativa ou sem autorização na empresa gera conflito 409 e mantém o vínculo inativo, com a preferência preservada. Condição válida ou nula permite restaurar. A composição inclui a #778.
+
 ## Cliente–Empresa — edição com condição indisponível em 14/12/2026
 
 Editar apenas observação comercial do vínculo Cliente–Empresa pode preservar uma condição antes cadastrada mesmo quando ela ficou indisponível. Mudanças de situação, habilitação ou tabela de preço continuam sujeitas à validação da condição e retornam conflito se ela perdeu a autorização. Validado com PostgreSQL descartável, sem carga ou mudança em HML.

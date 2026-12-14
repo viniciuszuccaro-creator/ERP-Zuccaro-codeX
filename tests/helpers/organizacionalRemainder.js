@@ -786,8 +786,12 @@ const supplierPageTotalHunks = [
   ]
 ];
 
-// Only the reviewed Cliente–Empresa PATCH is projected onto its pre-#778 source.
+// Only the reviewed Cliente–Empresa PATCH and restore changes are projected onto its pre-#778 source.
 export const clienteEmpresaPatchHunks = [
+  {
+    "after": "function rethrowPaymentConditionError(error: unknown): never {\n  if (error instanceof Error && (error as { code?: string }).code === 'P0001'\n      && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n  }\n  throw error;\n}\n\nfunction mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n",
+    "before": "function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n"
+  },
   {
     "after": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    // PostgreSQL fires UPDATE OF even when SET assigns the previous value.\n    // Keep that gate for operational changes, using the stored preference under the row lock.\n    const setCondition = data.condicao_pagamento_id !== undefined;\n    const operational = data.situacao_comercial !== undefined || data.habilitado_operacao !== undefined\n      || data.tabela_preco_id !== undefined;\n    const conditionSql = setCondition ? ', condicao_pagamento_id=$15'\n      : operational ? ', condicao_pagamento_id=condicao_pagamento_id' : '';\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=COALESCE($1,situacao_comercial), habilitado_operacao=COALESCE($2,habilitado_operacao), observacao_comercial=$3,\n        tabela_preco_id=$4,\n        origem=$5, legacy_id=$6, legacy_code=$7, source_system=$8,\n        migration_batch=$9, imported_at=$10, updated_by=$11${conditionSql}\n       WHERE group_id=$12 AND cliente_id=$13 AND empresa_id=$14\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? null,\n        data.habilitado_operacao ?? null,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n",
     "before": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=$1, habilitado_operacao=$2, observacao_comercial=$3,\n        tabela_preco_id=$4, condicao_pagamento_id=$5,\n        origem=$6, legacy_id=$7, legacy_code=$8, source_system=$9,\n        migration_batch=$10, imported_at=$11, updated_by=$12\n       WHERE group_id=$13 AND cliente_id=$14 AND empresa_id=$15\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? current.situacao_comercial,\n        data.habilitado_operacao ?? current.habilitado_operacao,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n"
@@ -797,15 +801,19 @@ export const clienteEmpresaPatchHunks = [
     "before": "          ? current.tabela_preco_id\n          : data.tabela_preco_id,\n        data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,\n        data.origem ?? current.origem,\n        data.legacy_id === undefined ? current.legacy_id : data.legacy_id,\n"
   },
   {
-    "after": "        clienteId,\n        empresaId,\n        ...(setCondition ? [data.condicao_pagamento_id] : []),\n      ],\n    ).catch((error: unknown) => {\n      if (error instanceof Error && (error as { code?: string }).code === 'P0001'\n          && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n        throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n      }\n      throw error;\n    });\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapClienteEmpresa(row) : null;\n",
+    "after": "        clienteId,\n        empresaId,\n        ...(setCondition ? [data.condicao_pagamento_id] : []),\n      ],\n    ).catch(rethrowPaymentConditionError);\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapClienteEmpresa(row) : null;\n",
     "before": "        clienteId,\n        empresaId,\n      ],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapClienteEmpresa(row) : null;\n"
+  },
+  {
+    "after": "    // Include the stored condition so migration 014's UPDATE OF trigger revalidates it.\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        condicao_pagamento_id=condicao_pagamento_id, updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowPaymentConditionError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
   }
 ];
 
 export function clienteEmpresaPatchRemainder(source) {
  let result = source.replace(/\r\n/g, '\n');
  for (const {after, before} of clienteEmpresaPatchHunks) {
-  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa PATCH hunk');
+  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa PATCH or restore hunk');
   result = result.replace(after, () => before);
  }
  return result;

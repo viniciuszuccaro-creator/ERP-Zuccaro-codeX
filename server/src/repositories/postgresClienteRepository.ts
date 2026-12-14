@@ -74,6 +74,14 @@ function mapTimestamp(value: unknown): string | null {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
+function rethrowPaymentConditionError(error: unknown): never {
+  if (error instanceof Error && (error as { code?: string }).code === 'P0001'
+      && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
+    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
+  }
+  throw error;
+}
+
 function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {
   const ativo = Boolean(row.ativo);
   const situacao = String(row.situacao_comercial ?? 'ATIVO') as ClienteEmpresa['situacao_comercial'];
@@ -657,13 +665,7 @@ export class PostgresClienteRepository implements ClienteRepository {
         empresaId,
         ...(setCondition ? [data.condicao_pagamento_id] : []),
       ],
-    ).catch((error: unknown) => {
-      if (error instanceof Error && (error as { code?: string }).code === 'P0001'
-          && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
-        throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
-      }
-      throw error;
-    });
+    ).catch(rethrowPaymentConditionError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
@@ -718,14 +720,15 @@ export class PostgresClienteRepository implements ClienteRepository {
     actorId?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
+    // Include the stored condition so migration 014's UPDATE OF trigger revalidates it.
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,
-        updated_by=$1
+        condicao_pagamento_id=condicao_pagamento_id, updated_by=$1
        WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false
        RETURNING *`,
       [actorId ?? null, scope.groupId, clienteId, empresaId],
-    );
+    ).catch(rethrowPaymentConditionError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
