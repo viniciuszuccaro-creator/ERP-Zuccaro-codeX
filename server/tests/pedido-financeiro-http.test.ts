@@ -16,7 +16,7 @@ type Mode = 'stable' | 'revoke' | 'context' | 'final-context' | 'missing-auth' |
 
 // Real HTTP route with synthetic verified middleware flags and a transaction double.
 // This does not claim Supabase login, PostgreSQL READ ONLY enforcement or operational RBAC.
-async function fixture(mode: Mode) {
+async function fixture(mode: Mode, suffix = '') {
   const queries: Array<{ sql: string; args: unknown }> = [];
   let currentRequest: Request | undefined;
   let allowed = true;
@@ -31,7 +31,7 @@ async function fixture(mode: Mode) {
       if (sql.includes('current_schema()')) rows = [{ ns: 'synthetic_hml',
         path: ['synthetic_hml', 'pg_catalog'], rolsuper: false, rolbypassrls: mode === 'bypass' }];
       if (sql.includes('FROM contas_receber WHERE')) {
-        assert.deepEqual(args, [pedidoId, groupId, empresaId]);
+        assert.deepEqual(args, suffix ? [pedidoId, groupId, empresaId, 1] : [pedidoId, groupId, empresaId]);
         if (mode === 'revoke') allowed = false;
         if (mode === 'context' && currentRequest) currentRequest.actorId = otherId;
         rows = mode === 'empty' ? [] : [title];
@@ -74,7 +74,7 @@ async function fixture(mode: Mode) {
   const address = server.address();
   assert.ok(address && typeof address !== 'string');
   try {
-    const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/pedidos/${pedidoId}/titulos`);
+    const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/pedidos/${pedidoId}/titulos${suffix}`);
     return { status: response.status, body: await response.json(), cache: response.headers.get('cache-control'),
       queries, checks, transactions, title };
   } finally {
@@ -117,3 +117,25 @@ for (const [mode, status, code] of [
     if (mode !== 'empty') assert.equal(result.queries.some(q => q.sql.includes('FROM contas_receber WHERE')), false);
   });
 }
+
+for (const mode of ['stable', 'revoke', 'context', 'final-context'] as const) {
+  test(`Pedido baixas: ${mode} revalida a leitura antes da resposta`, async () => {
+    const result = await fixture(mode, '/baixas?parcela=1');
+    assert.equal(result.queries[0].sql, 'SET TRANSACTION READ ONLY');
+    assert.equal(result.status, mode === 'stable' ? 200 : mode === 'revoke' ? 403 : 409);
+    if (mode === 'stable') {
+      assert.equal(result.checks, 2);
+      assert.equal(result.cache, 'no-store');
+      assert.deepEqual(result.queries.at(-1)?.args, [pedidoId, groupId, empresaId, 1, '', 26]);
+    } else assert.equal(Object.hasOwn(result.body, 'data'), false);
+  });
+}
+
+test('Pedido baixas: rejeita filtros inválidos antes da consulta de título', async () => {
+  for (const query of ['', 'parcela=0', 'parcela=121', 'parcela=1&limite=51', 'parcela=1&limite=0',
+    'parcela=1&cursor=%20', 'parcela=1&parcela=2', 'parcela=1&empresa_id=outra']) {
+    const result = await fixture('stable', '/baixas?' + query);
+    assert.equal(result.status, 422);
+    assert.equal(result.queries.some(q => q.sql.includes('FROM contas_receber')), false);
+  }
+});
