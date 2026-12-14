@@ -1,3 +1,7 @@
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
 ## Unidades — reversão de lote interrompido em 14/12/2026
 
 Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a #752. Não reaplicar as PRs de origem. A reversão exige o manifesto e o hash originais. Se houver vínculo com ID ambíguo, preservar a unidade e conferir a auditoria antes de prosseguir. Passaram 21 testes de Unidades em PGlite, inclusive repetição, negação por permissão e edição posterior. HD Externo permanece responsável pela HML. Sem carga ou aceite nesta etapa.

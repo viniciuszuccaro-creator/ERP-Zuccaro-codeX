@@ -1,3 +1,7 @@
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
 ## Unidades — reversão de lote interrompido em 14/12/2026
 
 Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade já gravada. O modo exclusivo de reversão conserva os bytes originais e bloqueia vínculos ambíguos. As cinco regressões falharam antes e a suíte de Unidades passou em 21/21 com PGlite após o ajuste. Próximo passo P0 em código é conferir o CI da composição corrigida e integrar uma única vez.
