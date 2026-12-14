@@ -1,3 +1,7 @@
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Na #601 (7701174406), a prévia de baixas históricas de Fornecedores agora reconhece a mesma Empresa quando o UUID varia em maiúsculas e minúsculas. IDs em listas são recusados antes de qualquer consulta. A grafia original e o hash do manifesto são preservados. A contraprova sintética reproduziu duas falhas antes e passou após o ajuste.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
