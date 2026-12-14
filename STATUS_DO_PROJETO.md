@@ -1,3 +1,7 @@
+## Sessão HTTP após troca de empresa — 14/12/2026
+
+Sobre `283178ab0`, o teste com AuthContext e armazenamento sintético confirmou que a sessão expirada deixava a interface autenticada. O aviso de mudança de contexto agora aguarda a conclusão da leitura e da revalidação em primeiro plano, sem atingir sessão nova ou armazenamento separado. `tests/erp-http-session.test.js` passou de 41/43 a 43/43 em isolamento. Revisão de integração, CI e aceite no navegador são etapas separadas.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

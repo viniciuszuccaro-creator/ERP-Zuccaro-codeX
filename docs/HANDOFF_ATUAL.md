@@ -1,3 +1,7 @@
+## Sessão HTTP após troca de empresa — 14/12/2026
+
+Nuvem, pedido 7696038221 da #601 sobre `283178ab0`. A expiração detectada na leitura limpa a sessão e avisa o AuthContext após a leitura, salvo se a sessão já tiver sido substituída. Regressão reproduzida e 43 testes de sessão aprovados em isolamento. Após integração e publicação autorizadas, o HD confere CPA → 3Z, expiração durante a busca, retorno ao login sem recarga e preservação de novo login. A causa do sintoma anterior na HML segue em aberto.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
