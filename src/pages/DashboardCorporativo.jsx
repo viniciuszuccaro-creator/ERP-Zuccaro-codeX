@@ -298,8 +298,8 @@ export default function DashboardCorporativo() {
       : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
   const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;
 
-  const estoqueCompleto = !carregandoProdutos && !erroProdutos && produtos.length < 9999;
-  const estadoEstoque = carregandoProdutos ? "Carregando" : "Indisponível";
+  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;
+  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? "Carregando" : "Indisponível";
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
     .reduce((sum, p) => sum + ((p.estoque_atual || 0) * (p.custo_aquisicao || 0)), 0);

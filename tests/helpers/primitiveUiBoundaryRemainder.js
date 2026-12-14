@@ -165,7 +165,7 @@ export function primitiveUiBoundaryRemainder(file, source) {
   if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('const estoqueCompleto')) {
     const stockCompletenessEdits = [
     [
-        "  const estoqueCompleto = !carregandoProdutos && !erroProdutos && produtos.length < 9999;\n  const estadoEstoque = carregandoProdutos ? \"Carregando\" : \"Indisponível\";\n  const valorEstoqueTotal = produtos",
+        "  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;\n  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? \"Carregando\" : \"Indisponível\";\n  const valorEstoqueTotal = produtos",
         "  const valorEstoqueTotal = produtos"
     ],
     [
