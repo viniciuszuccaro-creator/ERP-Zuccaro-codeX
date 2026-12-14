@@ -31,7 +31,7 @@ export async function verifySupplierHistoryLinks(q, groupId, links) {
 
 export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }) {
   if (sha(bytes) !== expectedSha || !db.withTenantContext || typeof authorize !== 'function'
-      || !uuid.test(ctx.actorId) || !uuid.test(ctx.groupId) || !uuid.test(ctx.empresaId)) {
+      || ![ctx.actorId, ctx.groupId, ctx.empresaId].every(id => typeof id === 'string' && uuid.test(id))) {
     throw new Error('HISTORY_SCOPE_OR_HASH');
   }
   const scope = Object.freeze({ ...ctx });
@@ -40,21 +40,24 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       || m.createsPayable !== false || m.confirmsPayment !== false
       || m.destination?.groupId !== scope.groupId || !digest.test(m.sourceArchiveSha256)
       || !Array.isArray(m.rows) || m.rows.length !== m.count || !m.rows.length
-      || m.rows.some(r => !uuid.test(r.empresaId) || r.classe !== historyClass
+      || m.rows.some(r => !r || typeof r.empresaId !== 'string' || !uuid.test(r.empresaId)
+        || r.classe !== historyClass
         || ![r.relatorio, r.fornecedor, r.nota, r.dataBaixa].every(n => Number.isSafeInteger(n) && n > 0)
         || !/^([0-9A-F]{2}){1,25}$/.test(r.sequenciaHex)
         || typeof r.valor !== 'string' || !/^\d+(?:\.\d+)?$/.test(r.valor) || !/[1-9]/.test(r.valor))
       || new Set(m.rows.map(r => `${r.relatorio}:${r.sequenciaHex}`)).size !== m.rows.length) {
     throw new Error('HISTORY_INVALID_MANIFEST');
   }
-  const rows = m.rows.filter(r => r.empresaId === scope.empresaId);
+  // Compare UUID identity without changing manifest bytes, snapshots or the bound scope.
+  const companyId = scope.empresaId.toLowerCase();
+  const rows = m.rows.filter(r => r.empresaId.toLowerCase() === companyId);
   const linksRequired = m.rows.some(row => Object.hasOwn(row, 'supplierLink'));
   if (linksRequired) {
     const byNativeSupplier = new Map();
     for (const row of m.rows) {
       const link = row.supplierLink;
       if (!link || link.sourceSupplier !== row.fornecedor) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
-      const key = JSON.stringify([row.empresaId, row.fornecedor]);
+      const key = JSON.stringify([row.empresaId.toLowerCase(), row.fornecedor]);
       const identity = JSON.stringify([link.sourceSystem, link.legacyCode, link.supplierId]);
       if (byNativeSupplier.has(key) && byNativeSupplier.get(key) !== identity) {
         throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');

@@ -190,3 +190,37 @@ test('preflight reconciles exact history and verifies supplier links without wri
   assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
   await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
 });
+
+test('preflight counts both UUID spellings of the same company and excludes another company', async () => {
+  const company = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const manifest = JSON.parse(fixture().input.bytes);
+  const row = { ...manifest.rows[0], empresaId: company,
+    supplierLink: { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId } };
+  manifest.rows = [row, { ...row, empresaId: company.toUpperCase(), sequenciaHex: '32' },
+    { ...row, empresaId, sequenciaHex: '33' }];
+  manifest.count = manifest.rows.length;
+
+  const valid = fixture({ manifest, supplierId: actorId });
+  valid.input.ctx.empresaId = company;
+  assert.deepEqual(await bindSupplierSettlementRehearsal(valid.input)({ mode: 'preflight' }),
+    { processed: 2, existing: 0, pending: 2 });
+  assert.deepEqual(valid.calls, ['apply', 'verify-links', 'read-history']);
+
+  const divergent = fixture({ manifest: { ...manifest, rows: [
+    row, { ...manifest.rows[1], supplierLink: { ...row.supplierLink, supplierId: empresaId } },
+    manifest.rows[2],
+  ] } });
+  divergent.input.ctx.empresaId = company;
+  assert.throws(() => bindSupplierSettlementRehearsal(divergent.input), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  assert.deepEqual(divergent.calls, []);
+});
+
+test('rejects a company UUID supplied as an array before any transaction', () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows.push({ ...manifest.rows[0], empresaId: [empresaId], sequenciaHex: '32' });
+  manifest.count = manifest.rows.length;
+  const invalid = fixture({ manifest });
+  invalid.input.db.withTransaction = () => assert.fail('invalid manifest must not open a transaction');
+  assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_INVALID_MANIFEST/);
+  assert.deepEqual(invalid.calls, []);
+});
