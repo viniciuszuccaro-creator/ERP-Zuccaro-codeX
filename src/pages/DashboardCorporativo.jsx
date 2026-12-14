@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { base44, countHttpClientes, getHttpProdutoApi, isHttpBackendMode, isHttpClienteListMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import usePermissions from "@/components/lib/usePermissions";
@@ -47,6 +48,15 @@ import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
 import { normalizePedidoResumoContract } from "@/components/lib/dashboardKpiPolicy";
+
+function ClientesAtivosGrupo({ groupId }) {
+  const { data, status } = useCadastroHttpKpi('ClienteAtivoCorporativo', {
+    enabled: true, groupId, empresaId: null,
+  }, signal => countHttpClientes({ ativo: true }, signal));
+  if (data != null) return data;
+  if (status === '…') return 'Carregando';
+  return status === 'Acesso restrito' ? status : 'Indisponível';
+}
 
 export default function DashboardCorporativo() {
   const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
@@ -161,6 +171,7 @@ export default function DashboardCorporativo() {
 
   const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({
     queryKey: ['clientes-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Cliente.list('-created_date', 9999),
@@ -285,7 +296,11 @@ export default function DashboardCorporativo() {
     .slice(-6);
 
   // KPIs Operacionais Consolidados
-  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
+  const estadoClientesHttp = carregandoPermissoes ? 'Carregando'
+    : !podeVerResumo || !hasPermission('Cadastros', 'cliente', 'visualizar') ? 'Acesso restrito'
+    : !isHttpClienteListMode || !resumoNoContexto || empresaFiltrada ? 'Indisponível'
+    : null;
+  const clientesAtivos = isHttpBackendMode || erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
     const daEmpresa = empresaSelecionada === "todas" || c.empresa_id === empresaSelecionada;
     return c.status === 'Ativo' && daEmpresa;
   }).length;
@@ -759,8 +774,12 @@ export default function DashboardCorporativo() {
                   <Users className="w-5 h-5 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">{carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}</div>
-                  <p className="text-xs text-slate-500 mt-1">em todas as empresas</p>
+                  <div className="text-3xl font-bold text-blue-600">
+                    {isHttpBackendMode
+                      ? estadoClientesHttp ?? <ClientesAtivosGrupo groupId={grupoProdutos} />
+                      : carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">{empresaFiltrada ? "na empresa selecionada" : "em todas as empresas"}</p>
                 </CardContent>
               </Card>
 
