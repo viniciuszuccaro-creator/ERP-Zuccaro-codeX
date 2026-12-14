@@ -377,15 +377,17 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal((await replayAfterLogin.json()).data.replay, true);
     const reverse = '/titulos/estorno';
     const payment = { parcela: first.ordem, evento: 'partial', valor: '0.01' };
-    const event = { ...payment, motivo: 'Lançamento duplicado' };
+    const event = { ...payment, motivo: 'AB😀' };
     assert.equal((await http(reverse, event)).status, 403);
     permissions.Financeiro.contas_receber.push('estornar');
     await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
     assert.equal((await http(reverse, event, ctx.empresaId, false)).status, 401);
     assert.equal((await http(reverse, event, ID.empresaA2)).status, 404);
-    for (const motivo of [undefined, null, '', '   ', 'ab', '...', 'a'.repeat(501), 'erro\nlinha', 'erro\u202e']) {
+    for (const motivo of [undefined, null, '', '   ', 'ab', 'A😀', '...', 'a'.repeat(501), 'A' + '😀'.repeat(500), 'erro\nlinha', 'erro\u202e']) {
       assert.equal((await http(reverse, { ...payment, motivo })).status, 422);
     }
+    assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.00');
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 0);
     assert.equal((await http(reverse, { ...event, actor_id: randomUUID() })).status, 422);
     assert.equal((await http(reverse, { ...event, evento: 'missing' })).status, 404);
     assert.equal((await http(reverse, { ...event, valor: '0.02' })).status, 409);
@@ -444,12 +446,12 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal(await readBalance(), '700.00');
     assert.equal((await http('/titulos/baixa', settlement)).status, 200);
     assert.equal(await readBalance(), '0.00');
-    const reversal = { ...settlement, motivo: 'Estorno sintético de quitação' };
+    const reversal = { ...settlement, motivo: 'Á' + '😀'.repeat(499) };
     assert.equal((await (await http(reverse, reversal)).json()).data.replay, false);
     issuedTokens.delete(token);
     token = await login();
     assert.equal(await readBalance(), '700.00');
-    assert.equal((await (await http(reverse, reversal)).json()).data.replay, true);
+    assert.equal((await (await http(reverse, { ...reversal, motivo: reversal.motivo.normalize('NFD') })).json()).data.replay, true);
     assert.equal(await readBalance(), '700.00');
     assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 2);
     const page = (await (await http(list)).json()).data;

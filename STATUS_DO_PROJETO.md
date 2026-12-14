@@ -1,3 +1,7 @@
+## Estorno — comprimento Unicode do motivo em 14/12/2026
+
+A validação do motivo de estorno conta pontos de código após normalizar o texto, na mesma unidade que PostgreSQL. A contraprova de dois pontos de código representados por três unidades UTF-16 falhou antes com 500 e passa a receber 422, sem atualizar saldo nem auditoria.
+
 ## Comercial 360 — consulta das baixas da parcela em 14/12/2026
 
 A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indicação de estorno. A leitura exige autorização antes e depois da consulta e mantém o isolamento por Empresa. Faz parte da sequência da #764, com SQL candidato e sem instalação em HML.

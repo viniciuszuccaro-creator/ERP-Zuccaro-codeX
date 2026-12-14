@@ -19,9 +19,12 @@ const receiptPage = z.object({
   cursor: receipt.shape.evento.optional(),
 }).strict();
 const reversal = receipt.extend({
-  motivo: z.string().max(500).regex(/^[^\p{C}\p{Zl}\p{Zp}]+$/u)
+  motivo: z.string().regex(/^[^\p{C}\p{Zl}\p{Zp}]+$/u)
     .transform(value => value.trim().normalize('NFC'))
-    .pipe(z.string().min(3).max(500).regex(/\p{L}/u)),
+    .pipe(z.string().regex(/\p{L}/u).refine(value => {
+      const length = Array.from(value).length;
+      return length >= 3 && length <= 500;
+    })),
 });
 function reject(status: number, code: string): never {
   throw new AppError(status, code, 'Operacao financeira recusada');

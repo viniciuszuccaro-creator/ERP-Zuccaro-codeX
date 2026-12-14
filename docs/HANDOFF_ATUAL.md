@@ -1,3 +1,7 @@
+## Estorno — comprimento Unicode do motivo em 14/12/2026
+
+Nuvem — correção de validação sobre #766 `1caf0b4a`, dependente de #764. Conferir motivo Unicode curto, limite superior de 500 pontos de código e repetição após NFC, com PostgreSQL descartável. Sem operação do HD Externo nesta entrega.
+
 ## Comercial 360 — consulta das baixas da parcela em 14/12/2026
 
 Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `parcela`, usa `limite` até 50 e aceita `cursor`. Devolve `baixas` com pedido, parcela, evento, valor decimal e indicação de estorno, além de `proximo_cursor`. Interface liga o seletor existente ao contrato, apresenta o motivo no comando de estorno e relê o saldo oficial pela consulta autorizada. HD Externo — sem operação nesta rodada.
