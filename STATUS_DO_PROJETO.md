@@ -1,3 +1,7 @@
+## Comercial 360 — nova baixa após estorno em 14/12/2026
+
+O estorno confirmado encerra a pendência de baixa somente quando se refere ao mesmo evento. Em dois cenários sintéticos, o reenvio gerava replay indevido antes da correção. Após o ajuste, uma nova baixa do mesmo valor gerou outro evento e deixou saldo de R$ 60, com ou sem falha na releitura. Seis testes Chromium passaram com API simulada.
+
 ## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
 
 Uma baixa sintética de R$ 40 devolveu HTTP 502 após ser registrada. Uma consulta de títulos falhou com HTTP 503 e a seguinte mostrou saldo de R$ 60. Antes da correção, reenviar a mesma baixa duplicava o efeito. Os quatro cenários Chromium passaram após preservar o identificador no reenvio. API simulada. Integração e HML pendentes.

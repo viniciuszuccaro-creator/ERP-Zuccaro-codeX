@@ -232,6 +232,10 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         return { fresh: null, replay: receipt.replay };
       }
     }, ({ fresh, replay }) => {
+      if (pending.current?.evento === evento) {
+        pending.current = null;
+        setPayment({ parcela: '', valor: '' });
+      }
       const target = Array.isArray(fresh) && fresh.find(row => row?.pedido_id === pedido.id && row.parcela === parcela);
       if (target && resolveTituloRowSummary(target).estado !== 'indisponivel' && applyTitulosRows(fresh)) {
         setNotice(replay ? 'Estorno já registrado. Títulos consultados novamente.' : 'Estorno registrado. Títulos consultados novamente.');

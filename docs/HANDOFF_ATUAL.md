@@ -1,3 +1,7 @@
+## Comercial 360 — nova baixa após estorno em 14/12/2026
+
+Nuvem — contraprova da #601 (7705444477), sobre #773 em `b672ae54b`. Guardar o identificador na falha de leitura e encerrar a pendência após estorno confirmado do evento correspondente. Validar revisão e CI do recorte antes de compor a sequência #768 → #771 → #772 → #773 e a correção do estorno. HD Externo aguarda candidata integrada. R2 segue em decisão própria.
+
 ## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
 
 Nuvem — contraprova da #601 (7704991271), sobre #772 em `d9c3d69f`. Preservar o identificador da baixa quando a leitura de títulos falhar, mantendo a limpeza da grade e a invalidação em troca de contexto. A regressão falhou antes e passou após a correção no Chromium com API simulada. Próximo passo da Nuvem é revisar e validar o CI da composição. HD Externo aguarda uma candidata integrada antes de operar na HML.
