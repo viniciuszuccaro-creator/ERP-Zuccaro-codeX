@@ -1,3 +1,15 @@
+## Retomada e reversão de endereços — 14/12/2026
+
+Nuvem — #601 (7699430945), base `283178ab0`. Inclui #731 `776419a4d`. Evitar reaplicá-la. Conferir no CI o teste de PostgreSQL com variação de caixa do UUID, uma criação e uma reversão, recusa de outro cliente e preservação literal do identificador legado.
+
+HD Externo — sem operação nesta entrega. Integração e aceite na HML pendentes.
+
+## Legado — identidade na reversão de endereço em 13/12/2026
+
+Nuvem — #601 (7673457478), base `283178ab0`. Conferir no CI a suíte PostgreSQL de endereços regulares e pendentes. Com mesma chave e cliente, outro `legacy_id` deve falhar antes da escrita. Repetir a reversão correta deve gerar apenas uma inativação ou cancelamento. Conciliar este registro com as outras entradas de integração.
+
+HD Externo — validação restrita a dados sintéticos. Publicação e aceite na HML seguem pendentes.
+
 ## Legado de Clientes — identidade da execução em 14/12/2026
 
 Nuvem — #601 (7697843658), base `283178ab0`, inclui #757. Conferir CI e revisão da composição corrigida antes de integrar uma única vez. Recibos com múltiplas grafias para a mesma execução no Grupo bloqueiam a operação para conciliação. HD Externo — sem carga ou publicação neste lote. Aceite da sessão na HML continua separado.

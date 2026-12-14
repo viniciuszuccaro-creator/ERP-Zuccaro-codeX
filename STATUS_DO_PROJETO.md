@@ -1,3 +1,11 @@
+## Endereços do legado e UUID do cliente — 14/12/2026
+
+Na #601 (7699430945), a retomada e a reversão recusavam o mesmo cliente quando o UUID vinha com letras maiúsculas. Sobre `283178ab0`, a composição preserva a #731 e compara apenas UUIDs válidos sem distinguir caixa. `legacy_id` e os demais identificadores continuam literais. Em memória, seis casos falharam na #731 e os dez passaram com a correção. A regressão PostgreSQL segue para o CI antes da integração.
+
+## Reversão de endereços legados — 13/12/2026
+
+#601 (7673457478), base `283178ab0`. A reversão usava a chave e o cliente sem confrontar o identificador legado. Em `persistencia-endereco-legado.mjs`, comparar o `legacy_id` com o registro salvo antes de inativar, cancelar uma pendência ou reconhecer uma repetição. Dois testes sintéticos em memória falharam na base e passaram após o ajuste. A suíte `legacy-address-postgres.test.ts` cobre a divergência e a auditoria dentro da transação existente.
+
 ## Legado de Clientes — identidade da execução em 14/12/2026
 
 Na composição #757 (`4e0d010e8`), a grafia do UUID podia separar os recibos de uma execução entre lotes. A trava agora usa o UUID em minúsculas e a consulta recupera a grafia original por Grupo, sem alterar o manifesto. Em PGlite isolado com auditoria SQL e Clientes simulados, seis de sete cenários falharam antes e os sete passaram depois.
