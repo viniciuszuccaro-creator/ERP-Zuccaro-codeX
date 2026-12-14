@@ -13,6 +13,23 @@ destino antes de operacao;045-049 nao devem executar automaticamente.
 
 A fila de execução e suas dependências estão no [HANDOFF atual](HANDOFF_ATUAL.md). As contagens do inventário registram o recorte da fonte. A elegibilidade para ensaio depende da chave nativa, do escopo de destino e dos vínculos oficiais. A conciliação identifica o que já existe, o que entra no lote, o que foi excluído e o que permanece pendente. A escrita em HML segue as aprovações de cada lote.
 
+## EMP04 e EMP05 — recortes conferidos em 14/12/2026
+
+O HD Externo conferiu os pares pelos hashes integrais e leu os snapshots exatos em clone descartável, somente leitura. Os rótulos EMP04 e EMP05 identificam fontes. A Empresa no ERP e a data de corte seguem pendentes. Preservar as variantes em separado. As contagens abaixo têm alcance de catálogo do snapshot.
+
+| Fonte e domínio | Linhas no catálogo | Destino a avaliar após conciliação | Evidência necessária para a próxima decisão |
+| --- | ---: | --- | --- |
+| EMP04, observação de compra | 1 | Histórico da compra existente | Documento ou chave nativa, Empresa e correspondência com cabeçalho do destino. |
+| EMP04, estoque de materiais | 1 | Conciliação de estoque por Empresa e local | Produto, unidade, titularidade, local, corte e semântica da linha. Saldo de abertura exige conciliação própria. |
+| EMP04, comentário de venda | 1 | Histórico da venda existente | Chave do documento, Empresa e semântica dos campos de data antes de vincular. |
+| EMP05, pedido de cercamento | 1 | Pedido ou histórico do pedido, conforme a origem | Cabeçalho e chave nativa, Empresa e corte comprovados em fonte complementar. |
+| EMP05, log de nota fiscal de saída | 1 | Evidência histórica fiscal | Documento de referência, emitente, Empresa e corte em fonte nativa. |
+| EMP05, sequência pedido/nota fiscal | 1 | Metadado legado para revisão | Empresa, corte e finalidade do contador. Sequências operacionais do ERP seguem o contrato oficial. |
+
+EMP04 tem 687 tabelas no catálogo, quatro com linhas, incluindo 36 parâmetros de campos. EMP05 tem 692 tabelas, cinco com linhas, incluindo 1.587 parâmetros de módulos e 937 parâmetros de campos. Os parâmetros ficam no inventário técnico, fora das contagens transacionais. As seis linhas da tabela seguem em revisão, com zero aptas, zero incluídas em carga e sem conciliação de destino comprovada. As ausências de cabeçalho no snapshot se limitam ao recorte consultado. O HD Externo busca a prova nativa. A Nuvem valida chave, escopo e destino quando houver evidência.
+
+[EMP04: catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7704846879) · [EMP04: vínculos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705809557) · [EMP05: catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705748393) · [EMP05: vínculos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705768637)
+
 ## Inventário conciliado em 03/12/2026
 
 As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O HD Externo registra variante, Empresa, corte, filtro, tamanho e SHA na leitura privada. A Nuvem valida contrato, testes e empacotamento. A fila operacional e os recibos estão no [HANDOFF](HANDOFF_ATUAL.md).
