@@ -1,3 +1,7 @@
+## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
+
+Uma baixa sintética de R$ 40 devolveu HTTP 502 após ser registrada. Uma consulta de títulos falhou com HTTP 503 e a seguinte mostrou saldo de R$ 60. Antes da correção, reenviar a mesma baixa duplicava o efeito. Os quatro cenários Chromium passaram após preservar o identificador no reenvio. API simulada. Integração e HML pendentes.
+
 ## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
 
 A tela de títulos passou a consultar baixas da parcela, selecionar o evento original, registrar motivo e reler o saldo após confirmação. Se a releitura falhar, o estorno confirmado permanece explícito e o saldo antigo é ocultado. O recorte preserva sete etapas do Comercial 360 e os estados financeiros da interface da #601.

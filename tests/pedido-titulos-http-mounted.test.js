@@ -75,8 +75,12 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const label='Registrar baixa';
   await click(label);button(label)?.click();
   await wait(()=>document.querySelector('[role=alert]'),'lost response');
+  await click('Consultar títulos');
+  await wait(()=>document.querySelector('[role=alert]')&&!document.querySelector('tbody'),'failed balance read');
+  await click('Consultar títulos');
+  await wait(()=>hasSaldo(60),'recovered balance');
   await click(label);
-  await wait(()=>hasSaldo(60),'partial balance');
+  await wait(()=>hasSaldo(60)&&!document.querySelector('input')?.value,'partial balance');
   await fillPayment('60,00');await click(label);
   await wait(()=>hasSaldo(0)&&!button(label),'settled balance');
   mount('reopened');
@@ -164,6 +168,7 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
   const attempts = [];
   const reversals = [];
   let readsAfterReverse = 0;
+  let readsAfterLostPayment = 0;
   let billCount = 0;
   let received = 0;
   let finish;
@@ -228,6 +233,7 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
         if (!replay) received -= Number(payload.valor);
         data = { ...attempts[2], parcela: 1, replay };
       } else if (operation === 'titulos') {
+        if (attempts.length === 1 && ++readsAfterLostPayment === 1) { res.statusCode = 503; res.end(); return; }
         if (reversals.length === 2) readsAfterReverse++;
         if (failedRead && readsAfterReverse === 1) { res.statusCode = 503; res.end(); return; }
         data = rows();
