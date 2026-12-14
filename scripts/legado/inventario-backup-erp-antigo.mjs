@@ -53,7 +53,8 @@ export async function inventoryBackup(root, { hashFile = digestFile } = {}) {
       const blocked = secret(item.name);
       const digest = blocked ? null : await hashFile(path);
       const after = await lstat(path, { bigint:true });
-      if (before.size !== after.size || before.mtimeNs !== after.mtimeNs || before.ino !== after.ino) {
+      if (before.size !== after.size || before.mtimeNs !== after.mtimeNs
+          || before.ctimeNs !== after.ctimeNs || before.ino !== after.ino || before.dev !== after.dev) {
         throw safeError('LEGACY_SOURCE_CHANGED_DURING_INVENTORY');
       }
       if (before.size > BigInt(Number.MAX_SAFE_INTEGER)) throw safeError('LEGACY_FILE_SIZE_UNSAFE');

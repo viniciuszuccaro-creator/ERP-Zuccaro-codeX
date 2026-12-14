@@ -1,3 +1,7 @@
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.

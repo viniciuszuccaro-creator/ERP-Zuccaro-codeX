@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm, link } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm, link, utimes } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -51,6 +51,18 @@ test('missing source and hashing access failures invalidate inventory',()=>fixtu
 test('source changing during hash fails closed',()=>fixture(async({source})=>{
   const file=path.join(source,'sample.sql');await writeFile(file,'first');
   await assert.rejects(()=>inventoryBackup(source,{hashFile:async()=>{await writeFile(file,'different length');return 'a'.repeat(64);}}),/LEGACY_SOURCE_CHANGED_DURING_INVENTORY/);
+}));
+
+test('same-size source changes with restored modification time fail closed',()=>fixture(async({source})=>{
+  const file = path.join(source, 'sample.mdf');
+  const timestamp = 1_700_000_000;
+  await writeFile(file, 'first');
+  await utimes(file, timestamp, timestamp);
+  await assert.rejects(() => inventoryBackup(source, { hashFile: async () => {
+    await writeFile(file, 'other');
+    await utimes(file, timestamp, timestamp);
+    return 'a'.repeat(64);
+  } }), /LEGACY_SOURCE_CHANGED_DURING_INVENTORY/);
 }));
 
 test('reports stay outside original and never overwrite an existing file',()=>fixture(async({tmp,source})=>{
