@@ -747,6 +747,14 @@ SeparacaoConferencia: {
     faturar(id, body, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/faturar`, { method: 'POST', body, signal }); },
     /** @param {string} id @param {unknown} body @param {{signal?: AbortSignal}} options */
     baixarTitulo(id, body, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/baixa`, { method: 'POST', body, signal }); },
+    /** @param {string} id @param {{parcela: number, limite?: number, cursor?: string|null, signal?: AbortSignal}} options */
+    consultarBaixas(id, { parcela, limite, cursor, signal }) {
+      return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/baixas`, { query: { parcela, limite, cursor }, signal });
+    },
+    /** @param {string} id @param {{parcela: number, evento: string, valor: string, motivo: string}} body @param {{signal?: AbortSignal}} [options] */
+    estornarBaixa(id, body, { signal } = {}) {
+      return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/estorno`, { method: 'POST', body, signal });
+    },
     /** @param {string} id @param {{signal?: AbortSignal}} options */
     vinculosContabeis(id, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/vinculos-contabeis`, { signal }); },
     /** @param {{ limit?: number, offset?: number, search?: string, status?: string, clienteEmpresaId?: string, clienteId?: string, tipoOperacao?: string, signal?: AbortSignal, incluirResumo?: boolean|'true'|'false', periodoInicio?: string, periodoFim?: string, excluirCancelados?: boolean|'true'|'false' }} [options] */
