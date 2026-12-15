@@ -317,3 +317,166 @@ test('Chrome real: WindowManager reutiliza janela de Expedição com refreshProp
     await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
+
+test('Chrome real: EntregasListagem real reutilizada no WindowManager zera seleção ao sair A (A -> A+B -> B) e primeiro clique em todos seleciona B', { timeout: 30000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { build } = await import('esbuild');
+
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import { WindowProvider, useWindowManager } from './src/components/lib/WindowManager.jsx';
+        import { useWindow } from './src/components/lib/useWindow.jsx';
+        import { TooltipProvider } from './src/components/ui/tooltip';
+        import EntregasListagem from './src/components/expedicao/EntregasListagem.jsx';
+        const qc = new QueryClient();
+
+        const entA = { id: 'ent-A', numero_pedido: 'PED-A', cliente_id: 'cli-1', cliente_nome: 'Cliente A', empresa_id: 'emp-1', group_id: 'grp-1', status: 'Aguardando Separacao', data_previsao: '2026-12-15' };
+        const entB = { id: 'ent-B', numero_pedido: 'PED-B', cliente_id: 'cli-2', cliente_nome: 'Cliente B', empresa_id: 'emp-1', group_id: 'grp-1', status: 'Aguardando Separacao', data_previsao: '2026-12-15' };
+        const clientes = [{ id: 'cli-1', nome: 'Cliente A' }, { id: 'cli-2', nome: 'Cliente B' }];
+
+        function Harness() {
+          const { openWindow } = useWindow();
+          const { windows } = useWindowManager();
+          const abrir = (entregas) => openWindow(
+            EntregasListagem,
+            { entregas, clientes, pedidos: [], empresasDoGrupo: [{ id: 'emp-1', nome_fantasia: 'Emp 1' }], estaNoGrupo: false, windowMode: true },
+            { title: 'Entregas', width: 900, height: 600, uniqueKey: 'expedicao-entregas', refreshPropsOnReuse: true }
+          );
+          window.__abrir = abrir;
+          return (
+            <div>
+              <div data-testid="win-count">{windows.length}</div>
+              {windows.map((w) => {
+                const Comp = w.component;
+                return <Comp key={w.id} {...w.props} />;
+              })}
+            </div>
+          );
+        }
+        createRoot(document.getElementById('root')).render(<QueryClientProvider client={qc}><TooltipProvider><WindowProvider><Harness /></WindowProvider></TooltipProvider></QueryClientProvider>);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+        b.onResolve({ filter: /usePermissions/ }, () => ({ path: 'perm', namespace: 'stub' }));
+        b.onLoad({ filter: /^perm$/, namespace: 'stub' }, () => ({ contents: 'export default function usePermissions(){return {hasPermission:()=>true,hasPermissionKey:()=>true,user:{id:"act-1",role:"admin"},isAdmin:()=>true};}', loader: 'js' }));
+        b.onResolve({ filter: /useContextoVisual/ }, () => ({ path: 'ctx', namespace: 'stub' }));
+        b.onLoad({ filter: /^ctx$/, namespace: 'stub' }, () => ({
+          contents: 'export function useContextoVisual(){return {empresaAtual:{id:"emp-1",nome_fantasia:"Emp 1"},grupoAtual:{id:"grp-1"},estaNoGrupo:false,filterInContext:()=>[],carimboContexto:()=>({empresa_id:"emp-1",group_id:"grp-1"})};}',
+          loader: 'js',
+        }));
+        b.onResolve({ filter: /base44Client/ }, () => ({ path: 'b44', namespace: 'stub' }));
+        b.onLoad({ filter: /^b44$/, namespace: 'stub' }, () => ({ contents: 'export const base44={entities:{AuditLog:{create:async()=>({})}}};', loader: 'js' }));
+        b.onResolve({ filter: /(FormularioEntrega|DetalhesEntregaView|SeparacaoConferencia|LogisticaReversa|IconeAcessoCliente|IconeAcessoTransportadora)/ }, () => ({ path: 'noop', namespace: 'stub' }));
+        b.onLoad({ filter: /^noop$/, namespace: 'stub' }, () => ({ contents: 'export default function Stub(){return null;}', loader: 'js' }));
+      },
+    }],
+  });
+
+  let result = null;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        window.onerror = (m) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(m) }) });
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          try {
+            const tick = () => new Promise((r) => setTimeout(r, 40));
+            const entA = { id: 'ent-A', numero_pedido: 'PED-A', cliente_id: 'cli-1', cliente_nome: 'Cliente A', empresa_id: 'emp-1', group_id: 'grp-1', status: 'Aguardando Separacao', data_previsao: '2026-12-15' };
+            const entB = { id: 'ent-B', numero_pedido: 'PED-B', cliente_id: 'cli-2', cliente_nome: 'Cliente B', empresa_id: 'emp-1', group_id: 'grp-1', status: 'Aguardando Separacao', data_previsao: '2026-12-15' };
+            for (let i = 0; i < 40 && typeof window.__abrir !== 'function'; i++) await tick();
+            window.__abrir([entA]);
+            for (let i = 0; i < 40 && !document.querySelector('tbody [role="checkbox"]'); i++) await tick();
+            document.querySelector('tbody [role="checkbox"]').click();
+            await tick();
+            const csvAfterSelectA = document.querySelector('[data-action="Entrega.exportar_csv"]')?.textContent?.trim() || '';
+
+            window.__abrir([entA, entB]); await tick();
+            window.__abrir([entB]);
+            for (let i = 0; i < 40 && document.getElementById('root')?.textContent?.includes('PED-A'); i++) await tick();
+            await tick();
+
+            const winCountAfterB = document.querySelector('[data-testid="win-count"]')?.textContent;
+            const csvAfterExitA = document.querySelector('[data-action="Entrega.exportar_csv"]')?.textContent?.trim() || null;
+            const selectAllBtn = document.querySelector('thead [role="checkbox"]');
+            const selectAllCheckedAfterExitA = selectAllBtn?.getAttribute('aria-checked');
+
+            selectAllBtn?.click(); await tick();
+            const csvAfterClickAll = document.querySelector('[data-action="Entrega.exportar_csv"]')?.textContent?.trim() || null;
+            const selectAllCheckedAfterClick = document.querySelector('thead [role="checkbox"]')?.getAttribute('aria-checked');
+
+            await fetch('/result', {
+              method: 'POST',
+              body: JSON.stringify({
+                csvAfterSelectA,
+                winCountAfterB,
+                csvAfterExitA,
+                selectAllCheckedAfterExitA,
+                csvAfterClickAll,
+                selectAllCheckedAfterClick,
+              }),
+            });
+          } catch (err) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
+          }
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'ent-list-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, result.error);
+    assert.match(result.csvAfterSelectA, /CSV \(1\)/);
+    assert.equal(result.winCountAfterB, '1');
+    assert.equal(result.csvAfterExitA, null, 'CSV deve sumir quando A sai da lista');
+    assert.equal(result.selectAllCheckedAfterExitA, 'false', 'Checkbox todos deve ficar desmarcado após A sair');
+    assert.match(result.csvAfterClickAll || '', /CSV \(1\)/, 'Primeiro clique em todos deve selecionar B');
+    assert.equal(result.selectAllCheckedAfterClick, 'true');
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
