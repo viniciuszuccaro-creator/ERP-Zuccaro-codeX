@@ -27,6 +27,8 @@ const parseDueDateLocal = (raw) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
+export const INADIMPLENCIA_ENTITY_LIST_CAP = 500;
+
 export function computeInadimplenciaSummary({
   contasReceber = [],
   clientes = [],
@@ -34,18 +36,23 @@ export function computeInadimplenciaSummary({
   filtroRisco = "todos",
   referenceDate = new Date(),
 } = {}) {
+  const contasList = Array.isArray(contasReceber) ? contasReceber : [];
+  const clientesList = Array.isArray(clientes) ? clientes : [];
+  const amostraLimitada =
+    contasList.length >= INADIMPLENCIA_ENTITY_LIST_CAP
+    || clientesList.length >= INADIMPLENCIA_ENTITY_LIST_CAP;
   const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
   const refLocalDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
   const porCliente = {};
 
-  (Array.isArray(contasReceber) ? contasReceber : [])
+  contasList
     .filter((c) => !empresaId || c.empresa_id === empresaId)
     .forEach((conta) => {
       const key = conta.cliente_id || conta.cliente;
       if (!key) return;
 
       if (!porCliente[key]) {
-        const cliente = (Array.isArray(clientes) ? clientes : []).find(
+        const cliente = clientesList.find(
           (cl) => cl.id === conta.cliente_id || cl.nome === conta.cliente,
         );
 
@@ -164,6 +171,9 @@ export function computeInadimplenciaSummary({
     totalTitulosVencidos,
     diasAtrasoMedioGeral,
     distribuicaoRisco,
+    totalClientesCount: todosClientes.length,
+    clientesComAtrasoCount: clientesInadimplentes.length,
+    amostraLimitada,
   };
 }
 
@@ -191,31 +201,41 @@ export default function DashboardInadimplencia({ empresaId }) {
     enabled: contextoValido && canViewInadimplencia,
   });
 
-  const { data: clientes = [], isLoading: clientesLoading } = useQuery({
+  const {
+    data: clientes = [],
+    isLoading: clientesLoading,
+    isError: clientesError,
+    error: clientesErrorObj,
+  } = useQuery({
     queryKey: ['clientes', 'dashboard-inadimplencia', contextKey],
     queryFn: () => filterInContext('Cliente', {}, 'nome', 9999),
     enabled: contextoValido && canViewInadimplencia,
   });
 
-  const inadimplenciaCarregando = Boolean(contextoValido && canViewInadimplencia && (contasLoading || clientesLoading));
-  const contasErrStatus = Number(/** @type {any} */ (contasErrorObj)?.status);
-  const inadimplenciaNegada = !canViewInadimplencia || (contasError && [401, 403].includes(contasErrStatus));
-  const inadimplenciaIndisponivel = !contextoValido || contasError;
-
   const {
-    dados,
     dadosFiltrados,
     totalVencido,
     totalAVencer,
     totalTitulosVencidos,
     diasAtrasoMedioGeral,
     distribuicaoRisco,
+    totalClientesCount,
+    clientesComAtrasoCount,
+    amostraLimitada,
   } = computeInadimplenciaSummary({
     contasReceber,
     clientes,
     empresaId: empresaSelecionadaId,
     filtroRisco,
   });
+
+  const inadimplenciaCarregando = Boolean(contextoValido && canViewInadimplencia && (contasLoading || clientesLoading));
+  const contasErrStatus = Number(/** @type {any} */ (contasErrorObj)?.status);
+  const clientesErrStatus = Number(/** @type {any} */ (clientesErrorObj)?.status);
+  const inadimplenciaNegada = !canViewInadimplencia
+    || (contasError && [401, 403].includes(contasErrStatus))
+    || (clientesError && [401, 403].includes(clientesErrStatus));
+  const inadimplenciaIndisponivel = !contextoValido || contasError || clientesError || amostraLimitada;
 
   const COLORS = {
     'Crítico': '#ef4444',
@@ -239,7 +259,6 @@ export default function DashboardInadimplencia({ empresaId }) {
     if (inadimplenciaCarregando) return "Carregando...";
     return suffix ? `${val} ${suffix}` : String(val);
   };
-  const clientesComAtrasoCount = dados.filter((c) => c.titulos_vencidos > 0).length;
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Financeiro.Inadimplencia.visualizar" data-context-required="group-or-company">
@@ -249,13 +268,21 @@ export default function DashboardInadimplencia({ empresaId }) {
           <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar inadimplencia.</AlertDescription>
         </Alert>
       )}
-      {contasError && (
+      {(contasError || clientesError) && (
         <Alert className="border-red-300 bg-red-50">
           <AlertTriangle className="h-5 w-5 text-red-600" />
           <AlertDescription>
             {inadimplenciaNegada
               ? "Acesso negado ao consultar contas a receber."
               : "Não foi possível carregar os títulos a receber neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!contasError && !clientesError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="dashboard-inadimplencia-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada ao teto de 500 registros da consulta; os indicadores totais estão indisponíveis até consulta paginada.
           </AlertDescription>
         </Alert>
       )}
@@ -350,10 +377,10 @@ export default function DashboardInadimplencia({ empresaId }) {
               <p className="text-2xl font-bold text-slate-900">
                 {formatKpiCount(clientesComAtrasoCount)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1" data-testid="kpi-clientes-atraso-percentual">
                 {inadimplenciaNegada || inadimplenciaIndisponivel || inadimplenciaCarregando
                   ? "—"
-                  : `${((clientesComAtrasoCount / Math.max(1, dados.length)) * 100).toFixed(1)}% do total`}
+                  : `${((clientesComAtrasoCount / Math.max(1, totalClientesCount)) * 100).toFixed(1)}% do total`}
               </p>
             </div>
           </CardContent>

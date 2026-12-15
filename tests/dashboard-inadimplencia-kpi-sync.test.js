@@ -79,9 +79,10 @@ function resolveChrome() {
   return null;
 }
 
-test('DashboardInadimplencia converge com Dashboard e RelatorioFinanceiro em Atrasado + Pendente vencido', async () => {
+test('DashboardInadimplencia converge com Dashboard e RelatorioFinanceiro em Atrasado + Pendente vencido', async (t) => {
   const computeInadimplenciaSummary = await loadComputeInadimplenciaSummary();
   const ref = new Date(2026, 11, 15, 10, 0, 0);
+  t.mock.timers.enable({ apis: ['Date'], now: ref });
   const contas = [
     { id: 'c1', empresa_id: 'emp-1', cliente_id: 'cli-1', cliente: 'Cliente A', status: 'Atrasado', data_vencimento: '2026-12-10', valor: 1500 },
     { id: 'c2', empresa_id: 'emp-1', cliente_id: 'cli-1', cliente: 'Cliente A', status: 'Pendente', data_vencimento: '2026-12-14', valor: 500 },
@@ -122,6 +123,8 @@ test('DashboardInadimplencia converge com Dashboard e RelatorioFinanceiro em Atr
   assert.equal(summary.totalVencido, derived.valorVencido);
   assert.equal(summary.totalVencido, 2000);
   assert.equal(summary.totalAVencer, 800);
+  assert.equal(summary.totalClientesCount, 2);
+  assert.equal(summary.clientesComAtrasoCount, 1);
 
   const summaryOk = computeInadimplenciaSummary({
     contasReceber: contas,
@@ -133,6 +136,34 @@ test('DashboardInadimplencia converge com Dashboard e RelatorioFinanceiro em Atr
   assert.equal(summaryOk.dadosFiltrados.length, 1);
   assert.equal(summaryOk.dadosFiltrados[0].cliente_nome, 'Cliente B');
   assert.equal(summaryOk.totalVencido, 2000);
+
+  const summaryAlto = computeInadimplenciaSummary({
+    contasReceber: contas,
+    clientes,
+    empresaId: 'emp-1',
+    filtroRisco: 'Alto',
+    referenceDate: ref,
+  });
+  assert.equal(summaryAlto.dadosFiltrados.length, 0);
+  assert.equal(summaryAlto.totalClientesCount, 2);
+  assert.equal(summaryAlto.clientesComAtrasoCount, 1);
+
+  const capped = Array.from({ length: 500 }, (_, i) => ({
+    id: `cap-${i + 1}`,
+    empresa_id: 'emp-1',
+    cliente_id: 'cli-1',
+    cliente: 'Cliente A',
+    status: 'Pendente',
+    data_vencimento: '2099-01-01',
+    valor: 10,
+  }));
+  const summaryCapped = computeInadimplenciaSummary({
+    contasReceber: capped,
+    clientes,
+    empresaId: 'emp-1',
+    referenceDate: ref,
+  });
+  assert.equal(summaryCapped.amostraLimitada, true);
 });
 
 test('Chrome real: DashboardInadimplencia exibe valor vencido convergente e estados 500/403 sem falso zero', async () => {
@@ -238,15 +269,32 @@ test('Chrome real: DashboardInadimplencia exibe valor vencido convergente e esta
           const readKpi = () => ({
             valor: document.querySelector('[data-testid="kpi-valor-vencido"]')?.textContent || '',
             titulos: document.querySelector('[data-testid="kpi-titulos-vencidos"]')?.textContent || '',
+            pct: document.querySelector('[data-testid="kpi-clientes-atraso-percentual"]')?.textContent || '',
+            banner: Boolean(document.querySelector('[data-testid="dashboard-inadimplencia-amostra-limitada"]')),
           });
           try {
             window.__currentEmp = 'emp-ok';
             for (let i = 0; i < 80 && !readKpi().valor.includes('2.000'); i++) await tick();
             const ok = readKpi();
 
+            const sel = document.querySelector('select');
+            if (sel) {
+              const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+              setter.call(sel, 'Alto');
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              await tick();
+              await tick();
+            }
+            const okAlto = readKpi();
+
+            window.__currentEmp = 'emp-capped';
+            window.__setEmp('emp-capped');
+            for (let i = 0; i < 80 && !readKpi().banner; i++) await tick();
+            const capped = readKpi();
+
             window.__currentEmp = 'emp-500';
             window.__setEmp('emp-500');
-            for (let i = 0; i < 80 && readKpi().valor !== 'Indisponível'; i++) await tick();
+            for (let i = 0; i < 80 && (readKpi().valor !== 'Indisponível' || readKpi().banner); i++) await tick();
             const err500 = readKpi();
 
             window.__currentEmp = 'emp-403';
@@ -254,7 +302,7 @@ test('Chrome real: DashboardInadimplencia exibe valor vencido convergente e esta
             for (let i = 0; i < 80 && readKpi().valor !== 'Sem acesso'; i++) await tick();
             const err403 = readKpi();
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ ok, err500, err403 }) });
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ ok, okAlto, capped, err500, err403 }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -274,16 +322,30 @@ test('Chrome real: DashboardInadimplencia exibe valor vencido convergente e esta
         res.end(JSON.stringify({ message: 'Acesso negado' }));
         return;
       }
+      if (emp === 'emp-capped') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(Array.from({ length: 500 }, (_, i) => ({
+          id: `cap-${i + 1}`,
+          empresa_id: 'emp-capped',
+          cliente_id: 'cli-1',
+          cliente: 'Cliente A',
+          status: 'Pendente',
+          data_vencimento: '2099-01-01',
+          valor: 10,
+        }))));
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify([
         { id: 'c1', empresa_id: 'emp-ok', cliente_id: 'cli-1', cliente: 'Cliente A', status: 'Atrasado', data_vencimento: '2026-12-10', valor: 1500 },
         { id: 'c2', empresa_id: 'emp-ok', cliente_id: 'cli-1', cliente: 'Cliente A', status: 'Pendente', data_vencimento: '2026-12-14', valor: 500 },
+        { id: 'c3', empresa_id: 'emp-ok', cliente_id: 'cli-2', cliente: 'Cliente B', status: 'Pendente', data_vencimento: '2099-01-01', valor: 800 },
       ]));
       return;
     }
     if (u.pathname === '/mock/Cliente') {
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify([{ id: 'cli-1', nome: 'Cliente A' }]));
+      res.end(JSON.stringify([{ id: 'cli-1', nome: 'Cliente A' }, { id: 'cli-2', nome: 'Cliente B' }]));
       return;
     }
     if (u.pathname === '/result') {
@@ -306,8 +368,11 @@ test('Chrome real: DashboardInadimplencia exibe valor vencido convergente e esta
     assert.equal(result.error, undefined, result.error);
     assert.equal(result.ok.valor, 'R$ 2.000,00');
     assert.equal(result.ok.titulos, '2 títulos');
-    assert.deepEqual(result.err500, { valor: 'Indisponível', titulos: 'Indisponível' });
-    assert.deepEqual(result.err403, { valor: 'Sem acesso', titulos: 'Sem acesso' });
+    assert.equal(result.ok.pct, '50.0% do total');
+    assert.equal(result.okAlto.pct, '50.0% do total');
+    assert.deepEqual(result.capped, { valor: 'Indisponível', titulos: 'Indisponível', pct: '—', banner: true });
+    assert.deepEqual(result.err500, { valor: 'Indisponível', titulos: 'Indisponível', pct: '—', banner: false });
+    assert.deepEqual(result.err403, { valor: 'Sem acesso', titulos: 'Sem acesso', pct: '—', banner: false });
   } finally {
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill();
