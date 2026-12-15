@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Bot,
@@ -72,7 +72,7 @@ function resolveSugestaoCopiloto({ selected, situacao }) {
  *   clienteId?: string | null,
  *   hasPermission?: (module: string, section?: string | null, action?: string) => boolean,
  *   proposalMode?: boolean,
- *   openHub?: () => void,
+ *   openHub?: ((handoff?: Record<string, any>) => void) | null,
  *   openEntregas?: () => void,
  *   onNavigate?: ((page: string) => void) | null,
  *   onFocusMainPanel?: ((action: string) => void) | null,
@@ -107,6 +107,7 @@ export default function CentralVendas360AcoesCopiloto({
     || canUsePedidoAction(hasPermission, 'visualizar'),
   );
 
+  const selectionContextKey = `${situacao?.id || ''}|${selected?.id || ''}|${clienteId || ''}|${proposalMode ? '1' : '0'}`;
   const sugestao = useMemo(
     () => resolveSugestaoCopiloto({ selected, situacao }),
     [selected, situacao],
@@ -114,8 +115,14 @@ export default function CentralVendas360AcoesCopiloto({
   const [rascunhoEditado, setRascunhoEditado] = useState('');
   const [aprovacaoPendente, setAprovacaoPendente] = useState(false);
 
+  useEffect(() => {
+    setRascunhoEditado('');
+    setAprovacaoPendente(false);
+  }, [selectionContextKey]);
+
   const textoRascunho = rascunhoEditado || sugestao.rascunho;
   const hasSelection = Boolean(selected && clienteId);
+  const hasMainPanelFocus = typeof onFocusMainPanel === 'function';
 
   const acoes = [
     {
@@ -123,7 +130,7 @@ export default function CentralVendas360AcoesCopiloto({
       label: 'Fechar Orçamento',
       icon: ShieldCheck,
       visible: isOrcamento,
-      enabled: hasSelection && canConvert && !proposalMode,
+      enabled: hasSelection && canConvert && !proposalMode && hasMainPanelFocus,
       reason: proposalMode ? 'Indisponível em modo proposta' : (!canConvert ? 'Sem permissão para converter orçamento' : 'Selecione um orçamento em aberto'),
       onClick: () => onFocusMainPanel?.('converter'),
     },
@@ -131,8 +138,8 @@ export default function CentralVendas360AcoesCopiloto({
       id: 'duplicar-orcamento',
       label: 'Duplicar',
       icon: ExternalLink,
-      visible: true,
-      enabled: hasSelection && canCreateOrc && !proposalMode,
+      visible: isOrcamento,
+      enabled: hasSelection && canCreateOrc && !proposalMode && hasMainPanelFocus,
       reason: !canCreateOrc ? 'Sem permissão para criar orçamento' : 'Selecione um registro',
       onClick: () => onFocusMainPanel?.('duplicar'),
     },
@@ -140,8 +147,8 @@ export default function CentralVendas360AcoesCopiloto({
       id: 'reaproveitar-itens',
       label: 'Reaproveitar Item',
       icon: ShoppingCart,
-      visible: true,
-      enabled: hasSelection && canEditDoc && !proposalMode,
+      visible: isOrcamento,
+      enabled: hasSelection && canEditDoc && !proposalMode && hasMainPanelFocus,
       reason: !canEditDoc ? 'Sem permissão de edição no estágio' : 'Selecione um registro',
       onClick: () => onFocusMainPanel?.('reaproveitar'),
     },
@@ -150,7 +157,7 @@ export default function CentralVendas360AcoesCopiloto({
       label: 'Enviar PDF',
       icon: MessageCircle,
       visible: true,
-      enabled: hasSelection && !proposalMode,
+      enabled: hasSelection && !proposalMode && hasMainPanelFocus,
       reason: 'Selecione um orçamento ou pedido',
       onClick: () => onFocusMainPanel?.('pdf'),
     },
@@ -159,7 +166,7 @@ export default function CentralVendas360AcoesCopiloto({
       label: 'Nota / Boleto',
       icon: LayoutDashboard,
       visible: !isOrcamento,
-      enabled: hasSelection && canFaturar && !proposalMode,
+      enabled: hasSelection && canFaturar && !proposalMode && hasMainPanelFocus,
       reason: !canFaturar ? 'Sem permissão de faturamento/títulos' : 'Selecione um pedido',
       onClick: () => onFocusMainPanel?.('titulos'),
     },
@@ -168,7 +175,7 @@ export default function CentralVendas360AcoesCopiloto({
       label: 'Entrega / Pgto',
       icon: ChevronRight,
       visible: !isOrcamento,
-      enabled: hasSelection && canEditDoc && !proposalMode,
+      enabled: hasSelection && canEditDoc && !proposalMode && hasMainPanelFocus,
       reason: !canEditDoc ? 'Estágio ou perfil sem permissão de ajuste' : 'Selecione um pedido',
       onClick: () => onFocusMainPanel?.('ajuste'),
     },
@@ -292,7 +299,14 @@ export default function CentralVendas360AcoesCopiloto({
                 variant="outline"
                 className="text-xs h-7 border-sky-200"
                 disabled={proposalMode}
-                onClick={() => openHub?.()}
+                onClick={() => openHub?.({
+                  clienteId,
+                  clienteNome: selected?.cliente_nome || selected?.cliente_razao_social || '',
+                  documentoId: selected?.id || null,
+                  documentoNumero: selected?.numero || selected?.codigo || '',
+                  situacaoLabel: situacao?.label || '',
+                  origem: 'bot-para-humano',
+                })}
                 data-action="central360-copiloto-transferir-humano"
               >
                 <ShieldCheck className="w-3 h-3 mr-1 text-sky-700" />
@@ -312,8 +326,17 @@ export default function CentralVendas360AcoesCopiloto({
                     size="sm"
                     className="h-6 text-[11px] px-2"
                     onClick={() => {
+                      const handoff = {
+                        textoRascunho,
+                        clienteId,
+                        clienteNome: selected?.cliente_nome || selected?.cliente_razao_social || '',
+                        documentoId: selected?.id || null,
+                        documentoNumero: selected?.numero || selected?.codigo || '',
+                        situacaoLabel: situacao?.label || '',
+                        origem: 'copiloto-aprovado',
+                      };
                       setAprovacaoPendente(false);
-                      openHub?.();
+                      openHub?.(handoff);
                     }}
                   >
                     <Bot className="w-3 h-3 mr-1" />

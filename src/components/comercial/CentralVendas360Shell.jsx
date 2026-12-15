@@ -323,13 +323,15 @@ export default function CentralVendas360Shell({
     return () => controller.abort();
   }, [entregasScopeKey, entregasDataCivil, entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
 
-  const openHub = () => {
+  const openHub = (handoff = null) => {
+    const payload = handoff && typeof handoff === 'object' && !handoff.nativeEvent ? handoff : null;
     void import('@/pages/HubAtendimento').then((mod) => {
-      openWindow(mod.default, { windowMode: true }, {
+      openWindow(mod.default, { windowMode: true, initialHandoff: payload }, {
         title: 'Atendimento Unificado',
         width: 1400,
         height: 850,
         uniqueKey: 'central360-hub-atendimento',
+        refreshPropsOnReuse: true,
       });
     });
   };
@@ -362,6 +364,54 @@ export default function CentralVendas360Shell({
       uniqueKey: 'central360-aprovacoes',
     });
   };
+
+  const mainPanelRef = useRef(null);
+  const handleFocusMainPanel = useCallback((actionKey) => {
+    const root = mainPanelRef.current;
+    const triggerControl = (selectors) => {
+      if (!root) return false;
+      for (const sel of selectors) {
+        const el = root.querySelector(sel);
+        if (!el) continue;
+        el.focus?.();
+        if (!el.disabled && el.getAttribute('aria-disabled') !== 'true') {
+          el.click();
+        }
+        return true;
+      }
+      return false;
+    };
+
+    if (actionKey === 'converter') {
+      triggerControl(['[data-action="central360-fechar-orcamento"]']);
+      return;
+    }
+    if (actionKey === 'duplicar') {
+      triggerControl(['[data-action="central360-duplicar"]', '[data-action="central360-mais-acoes"]']);
+      return;
+    }
+    if (actionKey === 'reaproveitar') {
+      triggerControl(['[data-action="central360-itens-anteriores"]', '[data-action="central360-mais-acoes"]']);
+      return;
+    }
+    if (actionKey === 'pdf') {
+      if (triggerControl(['[data-action="central360-imprimir"]', '[data-action="Comercial.pedido.imprimir-pdf"]'])) return;
+      const selectedRow = root?.querySelector('[data-action="central360-selecionar-pedido"][data-selected="true"]');
+      if (selectedRow) {
+        selectedRow.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      }
+      return;
+    }
+    if (actionKey === 'titulos') {
+      if (triggerControl(['[data-action="Comercial.pedido.titulos"]', '[data-action="central360-proxima-acao-btn"]'])) return;
+      onNavigate?.('Financeiro');
+      return;
+    }
+    if (actionKey === 'ajuste') {
+      if (triggerControl(['[data-action="central360-proxima-acao-btn"]'])) return;
+      openEntregas();
+    }
+  }, [onNavigate, openEntregas]);
 
   const pesoSelecionado = sumCentralPesoKg(selectionForView?.itens);
   const mainPanel = (
@@ -729,7 +779,7 @@ export default function CentralVendas360Shell({
       <div className="flex-1 min-h-0">
         <ResizablePanelGroup direction="horizontal" className="w-full h-full rounded-md border border-sky-100 bg-white">
           <ResizablePanel defaultSize={clientePanelOpen ? 72 : 100} minSize={45}>
-            <div className="h-full overflow-hidden p-2">{mainPanel}</div>
+            <div ref={mainPanelRef} className="h-full overflow-hidden p-2">{mainPanel}</div>
           </ResizablePanel>
           {clientePanelOpen && (
             <>
@@ -767,6 +817,7 @@ export default function CentralVendas360Shell({
                       openHub={openHub}
                       openEntregas={openEntregas}
                       onNavigate={onNavigate}
+                      onFocusMainPanel={handleFocusMainPanel}
                     />
                   </Suspense>
                   <div className="p-2 border-t border-sky-100 grid grid-cols-2 gap-1" data-block="central360-atalhos-comunicacao">

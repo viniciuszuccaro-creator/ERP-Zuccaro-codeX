@@ -394,3 +394,160 @@ test('Chrome real: virada de meia-noite São Paulo (15/12 -> 16/12) descarta res
     await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
+
+test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na troca A -> B e handoff completo para o Hub', { timeout: 30000 }, async () => {
+  const shellSrc = fs.readFileSync(path.join(ROOT, 'src/components/comercial/CentralVendas360Shell.jsx'), 'utf8');
+  const hubSrc = fs.readFileSync(path.join(ROOT, 'src/pages/HubAtendimento.jsx'), 'utf8');
+  assert.match(shellSrc, /onFocusMainPanel=\{handleFocusMainPanel\}/);
+  assert.match(hubSrc, /initialHandoff/);
+
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import CentralVendas360AcoesCopiloto from './src/components/comercial/CentralVendas360AcoesCopiloto.jsx';
+        const qc = new QueryClient();
+
+        const docA = { id: 'doc-1', numero: 'ORC-001', cliente_nome: 'Alfa Aço', valor_total: 1200 };
+        const docB = { id: 'doc-2', numero: 'ORC-002', cliente_nome: 'Beta Ferragens', valor_total: 3400 };
+        const sitOrc = { id: 'orcamentos_abertos', label: 'Orçamentos em aberto', kind: 'orcamento' };
+
+        function Harness() {
+          const [doc, setDoc] = useState(docA);
+          const [cid, setCid] = useState('cli-1');
+          const [withFocus, setWithFocus] = useState(false);
+          window.__switchB = () => { setDoc(docB); setCid('cli-2'); };
+          window.__enableFocus = () => setWithFocus(true);
+          window.__events = window.__events || { focusCalls: [], hubPayloads: [] };
+          return (
+            <CentralVendas360AcoesCopiloto
+              selected={doc}
+              situacao={sitOrc}
+              clienteId={cid}
+              hasPermission={() => true}
+              proposalMode={false}
+              openHub={(p) => window.__events.hubPayloads.push(p)}
+              onFocusMainPanel={withFocus ? (k) => window.__events.focusCalls.push(k) : null}
+            />
+          );
+        }
+        createRoot(document.getElementById('root')).render(<QueryClientProvider client={qc}><Harness /></QueryClientProvider>);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+      },
+    }],
+  });
+
+  let result = null;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        window.onerror = (m) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(m) }) });
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          try {
+            const tick = () => new Promise((r) => setTimeout(r, 40));
+            for (let i = 0; i < 40 && !document.querySelector('[data-action="central360-acao-fechar-orcamento"]'); i++) await tick();
+            const disabledWithoutHandler = document.querySelector('[data-action="central360-acao-fechar-orcamento"]').disabled;
+            window.__enableFocus();
+            for (let i = 0; i < 40 && document.querySelector('[data-action="central360-acao-fechar-orcamento"]').disabled; i++) await tick();
+            document.querySelector('[data-action="central360-acao-fechar-orcamento"]').click(); await tick();
+
+            const ta = document.querySelector('[data-block="central360-copiloto-ia"] textarea');
+            const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+            setter.call(ta, 'Rascunho privado de Alfa Aço');
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+            ta.dispatchEvent(new Event('change', { bubbles: true }));
+            await tick();
+            document.querySelector('[data-action="central360-copiloto-aprovar"]').click(); await tick();
+            const confirmBeforeSwitch = Boolean(document.querySelector('[data-testid="copiloto-confirmacao-envio"]'));
+
+            window.__switchB(); await tick();
+            const confirmAfterSwitch = Boolean(document.querySelector('[data-testid="copiloto-confirmacao-envio"]'));
+            const draftAfterSwitch = document.querySelector('[data-block="central360-copiloto-ia"] textarea').value;
+
+            document.querySelector('[data-action="central360-copiloto-aprovar"]').click(); await tick();
+            const openHubBtn = Array.from(document.querySelectorAll('[data-testid="copiloto-confirmacao-envio"] button')).find((b) => b.textContent.includes('Abrir Hub'));
+            openHubBtn.click(); await tick();
+
+            await fetch('/result', {
+              method: 'POST',
+              body: JSON.stringify({
+                disabledWithoutHandler,
+                focusCalls: window.__events.focusCalls,
+                confirmBeforeSwitch,
+                confirmAfterSwitch,
+                draftAfterSwitch,
+                hubPayloads: window.__events.hubPayloads,
+              }),
+            });
+          } catch (err) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
+          }
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'c360-rev-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, result.error);
+    assert.equal(result.disabledWithoutHandler, true);
+    assert.deepEqual(result.focusCalls, ['converter']);
+    assert.equal(result.confirmBeforeSwitch, true);
+    assert.equal(result.confirmAfterSwitch, false);
+    assert.match(result.draftAfterSwitch, /Beta Ferragens|ORC-002/);
+    assert.doesNotMatch(result.draftAfterSwitch, /Alfa Aço/);
+    assert.equal(result.hubPayloads.length, 1);
+    assert.equal(result.hubPayloads[0].clienteId, 'cli-2');
+    assert.equal(result.hubPayloads[0].documentoNumero, 'ORC-002');
+    assert.equal(result.hubPayloads[0].origem, 'copiloto-aprovado');
+    assert.match(result.hubPayloads[0].textoRascunho, /Beta Ferragens|ORC-002/);
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});

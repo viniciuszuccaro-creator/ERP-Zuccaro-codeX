@@ -96,7 +96,7 @@ const sanitizeAttachmentText = (value, max = 180) => String(value || "")
  * ✅ Integração com ERP (criar pedidos, consultar dados, etc)
  * ✅ Controle de acesso por perfil
  */
-export default function HubAtendimento() {
+export default function HubAtendimento({ initialHandoff = null } = {}) {
   const [abaAtiva, setAbaAtiva] = useState("atendimento");
   const [filtroStatus, setFiltroStatus] = useState("Todas");
   const [filtroCanal, setFiltroCanal] = useState("Todos");
@@ -112,12 +112,32 @@ export default function HubAtendimento() {
   const [notificacoesAudio, setNotificacoesAudio] = useState(true);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const appliedHandoffKeyRef = useRef(null);
   
   const queryClient = useQueryClient();
   const { hasPermission, user, isAdmin } = usePermissions();
   const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
   const contextKey = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
   const contextoValido = contextKey !== 'sem-contexto';
+
+  useEffect(() => {
+    if (!initialHandoff || typeof initialHandoff !== 'object') return;
+    const key = [
+      initialHandoff.documentoId || '',
+      initialHandoff.clienteId || '',
+      initialHandoff.textoRascunho || '',
+      initialHandoff.origem || '',
+    ].join('|');
+    if (appliedHandoffKeyRef.current === key) return;
+    appliedHandoffKeyRef.current = key;
+    setAbaAtiva("atendimento");
+    if (typeof initialHandoff.textoRascunho === 'string' && initialHandoff.textoRascunho.trim()) {
+      setMensagemAtendente(initialHandoff.textoRascunho);
+    }
+    if (typeof initialHandoff.clienteNome === 'string' && initialHandoff.clienteNome.trim()) {
+      setBuscaTexto(initialHandoff.clienteNome.trim());
+    }
+  }, [initialHandoff]);
 
   // Auto-scroll para última mensagem
   useEffect(() => {
