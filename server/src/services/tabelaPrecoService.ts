@@ -120,6 +120,7 @@ export class TabelaPrecoService {
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
         if (itens && !executor) this.requireAtomicStorage();
+        await this.repo.lock(this.scope(ctx), tabelaId, executor);
         const before = await this.requireActive(ctx, tabelaId, executor);
         if (
           cabecalho.vigencia_inicio
