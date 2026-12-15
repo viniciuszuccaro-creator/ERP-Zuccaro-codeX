@@ -1,3 +1,4 @@
+
 ## Primeira onda — candidata de Cadastros, legado e condições
 
 A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.
@@ -53,6 +54,39 @@ Na fila #601 (7717858148), a restauração revalida a condição armazenada na m
 ## Cliente–Empresa — edição com condição indisponível em 14/12/2026
 
 Editar apenas observação comercial do vínculo Cliente–Empresa pode preservar uma condição antes cadastrada mesmo quando ela ficou indisponível. Mudanças de situação, habilitação ou tabela de preço continuam sujeitas à validação da condição e retornam conflito se ela perdeu a autorização. Validado com PostgreSQL descartável, sem carga ou mudança em HML.
+
+## Comercial 360 — baixa após alternar parcelas em 14/12/2026
+
+A baixa mantém uma tentativa pendente por parcela e valor no contexto do pedido. No ensaio sintético, ao gravar R$ 40 na primeira parcela com resposta perdida, falhar na segunda e reenviar na primeira, o mesmo evento deixa saldos de R$ 60 e R$ 100. A mudança isolada da permissão de estorno preserva a identidade da baixa. O estorno confirmado permite nova baixa sem apagar o rascunho de outra parcela.
+
+## Comercial 360 — nova baixa após estorno em 14/12/2026
+
+O estorno confirmado encerra a pendência de baixa somente quando se refere ao mesmo evento. Em dois cenários sintéticos, o reenvio gerava replay indevido antes da correção. Após o ajuste, uma nova baixa do mesmo valor gerou outro evento e deixou saldo de R$ 60, com ou sem falha na releitura. Seis testes Chromium passaram com API simulada.
+
+## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
+
+Uma baixa sintética de R$ 40 devolveu HTTP 502 após ser registrada. Uma consulta de títulos falhou com HTTP 503 e a seguinte mostrou saldo de R$ 60. Antes da correção, reenviar a mesma baixa duplicava o efeito. Os quatro cenários Chromium passaram após preservar o identificador no reenvio. API simulada. Integração e HML pendentes.
+
+## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
+
+A tela de títulos passou a consultar baixas da parcela, selecionar o evento original, registrar motivo e reler o saldo após confirmação. Se a releitura falhar, o estorno confirmado permanece explícito e o saldo antigo é ocultado. O recorte preserva sete etapas do Comercial 360 e os estados financeiros da interface da #601.
+
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+
+O cliente HTTP de Pedidos expõe os métodos de consulta de baixas da parcela e de estorno sobre a #768. Usa autenticação e escopo do cliente existente, preserva valores decimais textuais e propaga cancelamento e erros à interface.
+
+## Comercial 360 — tamanho do motivo do estorno em 14/12/2026
+
+Na composição de #764 e #766 sobre `283178ab0`, a API valida 3 a 500 pontos de código após retirar espaços das pontas e normalizar em NFC. Antes, `A😀` chegava à atualização e falhava na restrição de tamanho do banco. Com o ajuste, o ensaio da rota com Zod e banco simulado rejeitou 17 entradas sem escrita e aceitou 7 com repetição idempotente. A prova HTTP com PostgreSQL 16 ficou na suíte de composição para o CI. Integração e homologação pendentes.
+
+## Comercial 360 — consulta das baixas da parcela em 14/12/2026
+
+A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indicação de estorno. A leitura exige autorização antes e depois da consulta e mantém o isolamento por Empresa. Faz parte da sequência da #764, com SQL candidato e sem instalação em HML.
+
+## Comercial 360 — estorno de baixa em 14/12/2026
+
+Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.
+
 
 ## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
 
