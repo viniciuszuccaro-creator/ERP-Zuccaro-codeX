@@ -2,6 +2,11 @@ import type { DbQueryExecutor } from '../db/client.js';
 import { z } from 'zod';
 import { AppError } from '../api/errors.js';
 
+export const FUSO_ENTREGA = 'America/Sao_Paulo';
+export const resumoEntregasSchema = z.object({
+  data_solicitada: z.string().date().refine(value => !value.startsWith('0000-')),
+}).strict();
+
 export const ENTREGA_STATUS = [
   'AGUARDANDO_SEPARACAO',
   'EM_SEPARACAO',
@@ -325,6 +330,7 @@ export interface ExpedicaoRepository {
   getEntregaForUpdate(scope: ExpedicaoScope, id: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   getEntregaByPedido(scope: ExpedicaoScope, pedidoId: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   getEntregaByIdempotency(scope: ExpedicaoScope, key: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
+  contarEntregasSolicitadas(scope: ExpedicaoScope, dia: string, executor?: DbQueryExecutor): Promise<number>;
   listEntregas(scope: ExpedicaoScope, limit?: number, offset?: number, executor?: DbQueryExecutor, filters?: EntregaListFilters): Promise<EntregaPage>;
   updateEntregaRow(scope: ExpedicaoScope, id: string, patch: Partial<Entrega> & { itens?: EntregaItem[] }, actorId: string, executor?: DbQueryExecutor): Promise<Entrega | null>;
   changeEntregaStatus(scope: ExpedicaoScope, id: string, status: EntregaStatus, actorId: string, motivo?: string, idempotencyKey?: string, executor?: DbQueryExecutor): Promise<Entrega | null>;

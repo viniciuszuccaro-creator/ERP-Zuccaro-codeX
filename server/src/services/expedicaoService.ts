@@ -4,6 +4,8 @@ import type { AuditAction, AuditRepository, RequestContext } from '../audit/type
 import type { RbacAction, RbacGuard } from '../db/rbacGuard.js';
 import type { TenantGuard } from '../db/tenantGuard.js';
 import {
+  FUSO_ENTREGA,
+  resumoEntregasSchema,
   devolucaoSchema,
   quantityMicros as qtyMicros,
   formatQtyMicros,
@@ -163,6 +165,22 @@ export class ExpedicaoService {
     private readonly estoquePort: ExpedicaoEstoquePort = reservedEstoquePort,
     private readonly pedidoRepo?: Pick<PedidoRepository, 'getForExpedicao'>,
   ) {}
+
+  async resumoEntregasSolicitadas(ctx: RequestContext, query: unknown) {
+    const snapshot = { ...ctx };
+    const scope = await this.prepare(snapshot, 'visualizar', 'entrega');
+    if (snapshot.scopeType !== 'empresa') throw new AppError(400, 'EMPRESA_ID_REQUIRED', 'Company scope required');
+    const parsed = resumoEntregasSchema.safeParse(query);
+    if (!parsed.success) throw new AppError(422, 'ENTREGA_DATA_INVALIDA', 'Expected data_solicitada as YYYY-MM-DD');
+    const { data_solicitada } = parsed.data;
+    const solicitadas = await this.repo.contarEntregasSolicitadas(scope, data_solicitada);
+    await this.prepare(snapshot, 'visualizar', 'entrega');
+    if (ctx.groupId !== snapshot.groupId || ctx.empresaId !== snapshot.empresaId ||
+        ctx.actorId !== snapshot.actorId || ctx.scopeType !== snapshot.scopeType) {
+      throw new AppError(409, 'ENTREGA_CONTEXT_CHANGED', 'Delivery context changed');
+    }
+    return { data_solicitada, fuso: FUSO_ENTREGA, inclui_canceladas: true, solicitadas };
+  }
 
   async listEntregas(ctx: RequestContext, options: {
     limit?: number; offset?: number; search?: string; status?: string; pedidoId?: string; cidade?: string; clienteId?: string;

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DbQueryExecutor } from '../db/client.js';
 import {
+  FUSO_ENTREGA,
   entregaStatusToLabel,
   sortedEntregasKey,
   sumQty,
@@ -163,6 +164,16 @@ export class InMemoryExpedicaoRepository implements ExpedicaoRepository {
       (item) => item.group_id === scope.groupId && item.empresa_id === scope.empresaId && item.idempotency_key === key,
     );
     return row ? mapEntrega(row) : null;
+  }
+
+  async contarEntregasSolicitadas(scope: ExpedicaoScope, dia: string) {
+    const civil = new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO_ENTREGA, year: 'numeric', month: '2-digit', day: '2-digit' });
+    let total = 0;
+    for (const row of this.entregas.values()) {
+      if (row.group_id === scope.groupId && row.empresa_id === scope.empresaId && row.data_entrega_solicitada &&
+          civil.format(new Date(row.data_entrega_solicitada)).padStart(10, '0') === dia) total++;
+    }
+    return total;
   }
 
   async listEntregas(scope: ExpedicaoScope, limit = 50, offset = 0, _executor?: DbQueryExecutor, filters: EntregaListFilters = {}) {

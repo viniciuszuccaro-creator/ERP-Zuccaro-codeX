@@ -52,7 +52,8 @@ test('R11 PostgreSQL: migration 036 presente e Entrega/Romaneio tenant-scoped', 
       {descricao:'Integer',unidade_sigla:'UN',quantidade_pedida:'999999999998.000001'},
       {descricao:'Fraction',unidade_sigla:'UN',quantidade_pedida:'0.000002'}]}),SEED_IDS.runtimeActorA);
     entregaIds.push(exact.id);assert.equal(exact.quantidade_total,'999999999998.000003');
-    assert.equal((await repo.getEntrega(scope,exact.id))?.itens[0].quantidade_pedida,'999999999998.000001');
+    const exactItems = (await repo.getEntrega(scope, exact.id))?.itens;
+    assert.deepEqual(exactItems?.map(item => item.quantidade_pedida).sort(), ['0.000002', '999999999998.000001']);
     assert.equal(await repo.getEntrega(other,exact.id),null);
     const unchanged=await repo.getEntrega(scope,exact.id);
     await assert.rejects(repo.withTransaction(async tx=>{
@@ -82,4 +83,26 @@ test('R11 PostgreSQL: migration 036 presente e Entrega/Romaneio tenant-scoped', 
     finally { await db.end(); }
     if (error) throw error;
   }
+});
+
+test('R11 PostgreSQL: resumo por Empresa no dia de 23 horas em São Paulo, sem itens', { skip: !enabled }, async () => {
+  const db = createDbClient(loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL,
+  }));
+  const repo = new PostgresExpedicaoRepository(db);
+  try {
+    await assert.rejects(db.withTransaction(async (tx) => {
+      await tx.query("SET LOCAL TIME ZONE 'Asia/Tokyo'");
+      await tx.query(`INSERT INTO entregas (group_id, empresa_id, numero, data_entrega_solicitada, status, ativo) VALUES
+        ($1,$2,'89800001','2018-11-04T02:59:59.999999Z','AGUARDANDO_SEPARACAO',true),
+        ($1,$2,'89800002','2018-11-04T03:00:00Z','AGUARDANDO_SEPARACAO',true),
+        ($1,$2,'89800003','2018-11-05T01:59:59.999999Z','CANCELADA',false),
+        ($1,$2,'89800004','2018-11-05T02:00:00Z','AGUARDANDO_SEPARACAO',true),
+        ($1,$3,'89800005','2018-11-04T03:00:00Z','AGUARDANDO_SEPARACAO',true)`,
+      [scope.groupId, scope.empresaId, other.empresaId]);
+      assert.equal(await repo.contarEntregasSolicitadas(scope, '2018-11-04', tx), 2);
+      assert.equal(await repo.contarEntregasSolicitadas(other, '2018-11-04', tx), 1);
+      throw new Error('ROLLBACK_SUMMARY');
+    }), /ROLLBACK_SUMMARY/);
+  } finally { await db.end(); }
 });
