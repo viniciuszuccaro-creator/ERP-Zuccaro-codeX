@@ -274,7 +274,10 @@ export default function CentralVendas360AcoesCopiloto({
           <>
             <textarea
               value={textoRascunho}
-              onChange={(e) => setRascunhoEditado(e.target.value)}
+              onChange={(e) => {
+                setRascunhoEditado(e.target.value);
+                setAprovacaoPendente(false);
+              }}
               rows={3}
               aria-label="Rascunho de atendimento sugerido pela IA"
               className="w-full rounded-md border border-sky-200 bg-sky-50/40 p-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"

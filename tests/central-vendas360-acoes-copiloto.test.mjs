@@ -493,6 +493,16 @@ test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na
             const draftAfterSwitch = document.querySelector('[data-block="central360-copiloto-ia"] textarea').value;
 
             document.querySelector('[data-action="central360-copiloto-aprovar"]').click(); await tick();
+            const confirmAfterApproveB = Boolean(document.querySelector('[data-testid="copiloto-confirmacao-envio"]'));
+
+            const setter2 = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+            setter2.call(document.querySelector('[data-block="central360-copiloto-ia"] textarea'), 'Texto atualizado Beta ORC-002');
+            document.querySelector('[data-block="central360-copiloto-ia"] textarea').dispatchEvent(new Event('input', { bubbles: true }));
+            document.querySelector('[data-block="central360-copiloto-ia"] textarea').dispatchEvent(new Event('change', { bubbles: true }));
+            await tick();
+            const confirmAfterEditApproved = Boolean(document.querySelector('[data-testid="copiloto-confirmacao-envio"]'));
+
+            document.querySelector('[data-action="central360-copiloto-aprovar"]').click(); await tick();
             const openHubBtn = Array.from(document.querySelectorAll('[data-testid="copiloto-confirmacao-envio"] button')).find((b) => b.textContent.includes('Abrir Hub'));
             openHubBtn.click(); await tick();
 
@@ -504,6 +514,8 @@ test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na
                 confirmBeforeSwitch,
                 confirmAfterSwitch,
                 draftAfterSwitch,
+                confirmAfterApproveB,
+                confirmAfterEditApproved,
                 hubPayloads: window.__events.hubPayloads,
               }),
             });
@@ -538,11 +550,13 @@ test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na
     assert.equal(result.confirmAfterSwitch, false);
     assert.match(result.draftAfterSwitch, /Beta Ferragens|ORC-002/);
     assert.doesNotMatch(result.draftAfterSwitch, /Alfa Aço/);
+    assert.equal(result.confirmAfterApproveB, true);
+    assert.equal(result.confirmAfterEditApproved, false, 'Editar rascunho aprovado deve exigir nova confirmação');
     assert.equal(result.hubPayloads.length, 1);
     assert.equal(result.hubPayloads[0].clienteId, 'cli-2');
     assert.equal(result.hubPayloads[0].documentoNumero, 'ORC-002');
     assert.equal(result.hubPayloads[0].origem, 'copiloto-aprovado');
-    assert.match(result.hubPayloads[0].textoRascunho, /Beta Ferragens|ORC-002/);
+    assert.equal(result.hubPayloads[0].textoRascunho, 'Texto atualizado Beta ORC-002');
   } finally {
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill();
