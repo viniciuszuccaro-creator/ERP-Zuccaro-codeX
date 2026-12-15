@@ -77,7 +77,7 @@ async function loadComputeProducaoReportKpis() {
   return mod.computeProducaoReportKpis;
 }
 
-test('computeProducaoReportKpis isola empresa, exclui Cancelada/Concluída de atrasadas e unifica Finalizada', async () => {
+test('computeProducaoReportKpis isola empresa, exclui Cancelada/Concluída de atrasadas, unifica Finalizada no cartão/gráfico/CSV e trata datas SP + teto 9999', async () => {
   const computeProducaoReportKpis = await loadComputeProducaoReportKpis();
   const ordens = [
     { id: 'op1', empresa_id: 'emp-cpa', status: 'Concluída', data_inicio: '2026-12-05', atraso_dias: 3 },
@@ -96,6 +96,38 @@ test('computeProducaoReportKpis isola empresa, exclui Cancelada/Concluída de at
   assert.equal(cpa.concluidas, 2);
   assert.equal(cpa.emAndamento, 1);
   assert.equal(cpa.atrasadas, 1);
+  assert.equal(cpa.amostraLimitada, false);
+  assert.deepEqual(cpa.producaoMensal, [{ mes: '2026-12', total: 4, concluidas: 2 }]);
+
+  // Caso 1 da revisão: apenas created_at=2026-12-05T15:00Z com status Finalizada
+  const casoCreatedAt = computeProducaoReportKpis(
+    [{ id: 'op-ca', empresa_id: 'emp-cpa', status: 'Finalizada', created_at: '2026-12-05T15:00:00Z' }],
+    { empresaId: 'emp-cpa', data_inicio: '2026-12-01', data_fim: '2026-12-31' },
+  );
+  assert.equal(casoCreatedAt.concluidas, 1);
+  assert.deepEqual(casoCreatedAt.producaoMensal, [{ mes: '2026-12', total: 1, concluidas: 1 }]);
+
+  // Caso 2 da revisão: apenas created_date=2027-01-01T01:00Z (2026-12-31 22:00 em São Paulo)
+  const casoViradaUtc = computeProducaoReportKpis(
+    [{ id: 'op-utc', empresa_id: 'emp-cpa', status: 'Finalizada', created_date: '2027-01-01T01:00:00Z' }],
+    { empresaId: 'emp-cpa', data_inicio: '2026-12-01', data_fim: '2026-12-31' },
+  );
+  assert.equal(casoViradaUtc.concluidas, 1);
+  assert.deepEqual(casoViradaUtc.producaoMensal, [{ mes: '2026-12', total: 1, concluidas: 1 }]);
+
+  // Caso teto 9999: amostra limitada
+  const loteCheio = Array.from({ length: 9999 }, (_, i) => ({
+    id: `op-cap-${i}`,
+    empresa_id: 'emp-cpa',
+    status: 'Finalizada',
+    data_inicio: '2026-12-10',
+  }));
+  const capped = computeProducaoReportKpis(loteCheio, {
+    empresaId: 'emp-cpa',
+    data_inicio: '2026-12-01',
+    data_fim: '2026-12-31',
+  });
+  assert.equal(capped.amostraLimitada, true);
 });
 
 test('Chrome real: RelatorioProducao isola cache na troca CPA -> 3Z -> CPA dentro do mesmo grupo e trata 500/403', async () => {

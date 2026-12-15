@@ -16,36 +16,75 @@ import { exportarCSV } from "@/components/relatorios/exportUtils";
 import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+export const PROD_QUERY_LIMIT = 9999;
+
+export function isOpConcluida(o) {
+  return ['concluída', 'concluida', 'finalizado', 'finalizada'].includes(
+    String(o?.status || '').trim().toLowerCase(),
+  );
+}
+
+export function resolveOpLocalDate(o) {
+  if (!o) return null;
+  const hasCivilDate = Boolean(o.data_inicio);
+  const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
+  if (!rawDate) return null;
+  const str = String(rawDate).trim();
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})(?:$|T00:00:00(?:\.000)?Z$)/.exec(str);
+  if (civilMatch) return civilMatch[1];
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(parsed);
+  } catch {
+    return parsed.toISOString().slice(0, 10);
+  }
+}
 
 export function computeProducaoReportKpis(ordens = [], filtros = {}) {
   const empresaId = filtros?.empresaId || null;
-  const orsFiltrados = (Array.isArray(ordens) ? ordens : []).filter((o) => {
+  const rawList = Array.isArray(ordens) ? ordens : [];
+  const amostraLimitada = rawList.length >= PROD_QUERY_LIMIT;
+  const orsFiltrados = rawList.filter((o) => {
     if (!o) return false;
     if (empresaId && o.empresa_id && o.empresa_id !== empresaId) return false;
     if (empresaId && !o.empresa_id) return false;
-    const hasCivilDate = Boolean(o.data_inicio);
-    const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
-    return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, {
-      fieldKind: hasCivilDate ? 'date' : 'timestamp',
+    const localIso = resolveOpLocalDate(o);
+    return isDateInCalendarRange(localIso, filtros.data_inicio, filtros.data_fim, {
+      fieldKind: 'date',
     });
   });
 
   const total = orsFiltrados.length;
-  const concluidas = orsFiltrados.filter((o) =>
-    ['concluída', 'concluida', 'finalizado', 'finalizada'].includes(String(o.status || '').trim().toLowerCase()),
-  ).length;
+  const concluidas = orsFiltrados.filter(isOpConcluida).length;
   const emAndamento = orsFiltrados.filter((o) =>
     ['Em Produção', 'Em Andamento', 'Iniciada'].includes(o.status),
   ).length;
   const atrasadas = orsFiltrados.filter((o) => {
     const st = String(o.status || '').trim().toLowerCase();
-    if (st === 'cancelada' || st === 'cancelado' || st === 'concluída' || st === 'concluida' || st === 'finalizado' || st === 'finalizada') {
+    if (st === 'cancelada' || st === 'cancelado' || isOpConcluida(o)) {
       return false;
     }
     return o.status === 'Atrasada' || Number(o.atraso_dias || 0) > 0;
   }).length;
 
-  return { orsFiltrados, total, concluidas, emAndamento, atrasadas };
+  const porMes = {};
+  orsFiltrados.forEach((o) => {
+    const localIso = resolveOpLocalDate(o);
+    const mes = localIso ? localIso.slice(0, 7) : '';
+    if (!mes) return;
+    if (!porMes[mes]) porMes[mes] = { mes, total: 0, concluidas: 0 };
+    porMes[mes].total += 1;
+    if (isOpConcluida(o)) porMes[mes].concluidas += 1;
+  });
+  const producaoMensal = Object.values(porMes).sort((a, b) => a.mes.localeCompare(b.mes));
+
+  return { orsFiltrados, total, concluidas, emAndamento, atrasadas, producaoMensal, amostraLimitada };
 }
 
 export default function RelatorioProducao() {
@@ -83,19 +122,14 @@ export default function RelatorioProducao() {
     error: opsErrorObj,
   } = useQuery({
     queryKey: ['rel-ops', contextKey],
-    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 9999),
+    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', PROD_QUERY_LIMIT),
     enabled: contextoValido && podeVerRelatorio,
   });
   const { data: apontamentos = [] } = useQuery({
     queryKey: ['rel-apontamentos', contextKey],
-    queryFn: () => filterInContext('ApontamentoProducao', {}, '-created_date', 9999),
+    queryFn: () => filterInContext('ApontamentoProducao', {}, '-created_date', PROD_QUERY_LIMIT),
     enabled: contextoValido && podeVerRelatorio,
   });
-
-  const prodCarregando = Boolean(contextoValido && podeVerRelatorio && opsLoading);
-  const opsErrStatus = Number(/** @type {any} */ (opsErrorObj)?.status);
-  const prodNegado = !podeVerRelatorio || (opsError && [401, 403].includes(opsErrStatus));
-  const prodIndisponivel = !contextoValido || opsError;
 
   const {
     orsFiltrados,
@@ -103,26 +137,22 @@ export default function RelatorioProducao() {
     concluidas,
     emAndamento,
     atrasadas,
+    producaoMensal,
+    amostraLimitada,
   } = useMemo(
     () => computeProducaoReportKpis(ordens, { ...filtros, empresaId }),
     [ordens, filtros, empresaId],
   );
 
+  const prodCarregando = Boolean(contextoValido && podeVerRelatorio && opsLoading);
+  const opsErrStatus = Number(/** @type {any} */ (opsErrorObj)?.status);
+  const prodNegado = !podeVerRelatorio || (opsError && [401, 403].includes(opsErrStatus));
+  const prodIndisponivel = !contextoValido || opsError || amostraLimitada;
+
   const porStatus = useMemo(() => {
     const m = {};
     orsFiltrados.forEach(o => { m[o.status||'N/A'] = (m[o.status||'N/A']||0)+1; });
     return Object.entries(m).map(([name, value]) => ({ name, value }));
-  }, [orsFiltrados]);
-
-  const producaoMensal = useMemo(() => {
-    const m = {};
-    orsFiltrados.forEach(o => {
-      const mes = (o.data_inicio||o.created_date||'').slice(0,7); if(!mes) return;
-      if(!m[mes]) m[mes] = { mes, total: 0, concluidas: 0 };
-      m[mes].total++;
-      if (o.status === 'Concluída' || o.status === 'Finalizado') m[mes].concluidas++;
-    });
-    return Object.values(m).sort((a,b)=>a.mes.localeCompare(b.mes));
   }, [orsFiltrados]);
 
   const porProduto = useMemo(() => {
@@ -215,6 +245,13 @@ export default function RelatorioProducao() {
             {prodNegado
               ? "Acesso negado ao consultar ordens de produção."
               : "Não foi possível carregar as ordens de produção neste momento."}
+          </CardContent>
+        </Card>
+      )}
+      {!opsError && amostraLimitada && (
+        <Card className="border-amber-200 bg-amber-50" data-testid="relatorio-producao-amostra-limitada">
+          <CardContent className="p-4 text-amber-900 text-sm">
+            Amostra limitada (≥ 9.999 OPs): refine o período ou empresa para apurar totais completos.
           </CardContent>
         </Card>
       )}
