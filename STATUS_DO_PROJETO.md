@@ -82,6 +82,42 @@ A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indica�
 
 Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.
 
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+No Dashboard Corporativo sobre #763, o cartão de Clientes Ativos substitui a amostra HTTP pela contagem oficial no Grupo autorizado. A consulta usa `ativo=true&limit=0`, preserva zero confirmado e mantém a lista no modo legado. A seleção de Empresa no modo HTTP exibe indisponibilidade enquanto faltar contagem oficial por filial.
+
+## Baixas históricas — identidade do fornecedor em 14/12/2026
+
+Na #601 (7701314209), a comparação do UUID do fornecedor agora aceita variação de caixa no manifesto, no bloco e no retorno SQL. Preserva origem, código literal e snapshots. Com a mesma suíte sintética e SQL simulado, passaram 7/11 na integração, 9/11 na #761 e 11/11 na composição. Próximo passo é conferir o CI e integrar a correção uma só vez.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Na #601 (7701174406), a prévia de baixas históricas de Fornecedores agora reconhece a mesma Empresa quando o UUID varia em maiúsculas e minúsculas. IDs em listas são recusados antes de qualquer consulta. A grafia original e o hash do manifesto são preservados. A contraprova sintética reproduziu duas falhas antes e passou após o ajuste.
+
+## Endereços do legado e UUID do cliente — 14/12/2026
+
+Na #601 (7699430945), a retomada e a reversão recusavam o mesmo cliente quando o UUID vinha com letras maiúsculas. Sobre `283178ab0`, a composição preserva a #731 e compara apenas UUIDs válidos sem distinguir caixa. `legacy_id` e os demais identificadores continuam literais. Em memória, seis casos falharam na #731 e os dez passaram com a correção. A regressão PostgreSQL segue para o CI antes da integração.
+
+## Reversão de endereços legados — 13/12/2026
+
+#601 (7673457478), base `283178ab0`. A reversão usava a chave e o cliente sem confrontar o identificador legado. Em `persistencia-endereco-legado.mjs`, comparar o `legacy_id` com o registro salvo antes de inativar, cancelar uma pendência ou reconhecer uma repetição. Dois testes sintéticos em memória falharam na base e passaram após o ajuste. A suíte `legacy-address-postgres.test.ts` cobre a divergência e a auditoria dentro da transação existente.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Na composição #757 (`4e0d010e8`), a grafia do UUID podia separar os recibos de uma execução entre lotes. A trava agora usa o UUID em minúsculas e a consulta recupera a grafia original por Grupo, sem alterar o manifesto. Em PGlite isolado com auditoria SQL e Clientes simulados, seis de sete cenários falharam antes e os sete passaram depois.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade já gravada. O modo exclusivo de reversão conserva os bytes originais e bloqueia vínculos ambíguos. As cinco regressões falharam antes e a suíte de Unidades passou em 21/21 com PGlite após o ajuste. Próximo passo P0 em código é conferir o CI da composição corrigida e integrar uma única vez.
+
+## Retomada do legado — 14/12/2026
+
+Composição de revisão sobre `283178ab0` com #748 (Unidades), #750 (Marcas, inclui #746/#749) e #751 (Clientes, inclui #732). Passaram 21 testes sintéticos no conjunto.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
