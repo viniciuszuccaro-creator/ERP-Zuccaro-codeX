@@ -206,18 +206,21 @@ export class TabelaPrecoService {
     this.assertUuid(empresaId, 'empresaId');
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
+        // Setting another table as default can change this link without locking this header.
+        await this.repo.lock({ groupId: ctx.groupId, empresaId }, tabelaId, executor, 'unlinkEmpresa');
         const before = await this.requireActive(ctx, tabelaId, executor);
-        const beforeLink = before.empresas.find((row) => row.empresa_id === empresaId);
-        const after = await this.repo.unlinkEmpresa(this.scope(ctx), tabelaId, empresaId, ctx.actorId, executor);
+        const beforeLink = before.empresas.find((row) => row.ativo && row.empresa_id.toLowerCase() === empresaId.toLowerCase());
+        if (!beforeLink) this.notFound();
+        const after = await this.repo.unlinkEmpresa(this.scope(ctx), tabelaId, beforeLink.empresa_id, ctx.actorId, executor);
         if (!after) this.notFound();
-        const afterLink = after.empresas.find((row) => row.empresa_id === empresaId);
+        const afterLink = after.empresas.find((row) => row.empresa_id === beforeLink.empresa_id);
         await this.appendLinkAudit(
           ctx,
           'inactivate',
           tabelaId,
           afterLink ?? {
             tabela_preco_id: tabelaId,
-            empresa_id: empresaId,
+            empresa_id: beforeLink.empresa_id,
             eh_padrao: false,
             ativo: false,
           },
@@ -250,19 +253,23 @@ export class TabelaPrecoService {
   async setPadrao(ctx: RequestContext, tabelaId: string) {
     await this.prepare(ctx, 'definir-padrao', { requireEmpresa: true, tabelaId });
     try {
-      const updated = await this.repo.withTransaction(async (executor) => {
-        await this.requireActive(ctx, tabelaId, executor);
-        const after = await this.repo.setPadrao(
-          { groupId: ctx.groupId, empresaId: ctx.empresaId! },
-          tabelaId,
-          ctx.actorId,
-          executor,
-        );
-        const link = after.empresas.find((row) => row.empresa_id === ctx.empresaId)!;
-        await this.appendLinkAudit(ctx, 'update', tabelaId, link, executor);
-        return after;
+      return await this.repo.withTransaction(async (executor) => {
+        const scope = { groupId: ctx.groupId, empresaId: ctx.empresaId! };
+        const activeLink = (tabela: TabelaPreco) => {
+          const link = tabela.empresas.find((row) =>
+            row.ativo && row.group_id === tabela.group_id && row.tabela_preco_id === tabela.id
+            && row.empresa_id.toLowerCase() === scope.empresaId.toLowerCase(),
+          );
+          if (!link) this.notFound();
+          return link;
+        };
+        await this.repo.lock(scope, tabelaId, executor, 'setDefault');
+        const beforeLink = activeLink(await this.requireActive(ctx, tabelaId, executor));
+        const after = await this.repo.setPadrao(scope, tabelaId, ctx.actorId, executor);
+        const afterLink = activeLink(after);
+        await this.appendLinkAudit(ctx, 'update', tabelaId, afterLink, executor, beforeLink);
+        return publicTabelaPreco(after, { empresaId: afterLink.empresa_id });
       });
-      return publicTabelaPreco(updated, { empresaId: ctx.empresaId });
     } catch (error) {
       this.rethrowKnown(error);
       throw error;
