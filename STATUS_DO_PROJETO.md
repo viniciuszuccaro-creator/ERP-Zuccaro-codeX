@@ -1,3 +1,7 @@
+## Cliente–Empresa — concorrência com inativação de tabela de preço (15/12/2026)
+
+Sobre #786, com duas conexões PostgreSQL 16.16 e dados sintéticos, restaurar o vínculo e inativar a tabela podiam confirmar juntas, deixando um vínculo ativo com tabela inativa. Os dois serviços agora travam a mesma tabela antes de revalidar ou contar referências. Prova isolada com métodos extraídos e gatilho 013, nas duas ordens, antes da escrita e antes do commit. Quatro reproduções antes e quatro casos corrigidos com um sucesso, um conflito 409 e só uma auditoria. Testes HTTP em R08 para as duas ordens. Integração e HML pendentes.
+
 ## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
 
 Fila #601 (7723897055), sobre #785. O gatilho 013 verifica o compartilhamento, que pode permanecer ativo após a inativação da tabela. ClienteEmpresaOperations.restore agora consulta a autorização existente na mesma transação e devolve 409 antes de gravar ou auditar sucesso. Mantidos escopo, permissões e preferência nula. Passaram 36 verificações isoladas em PGlite com trechos do serviço e repositórios, incluindo reprodução na #785. O R08 cobre a restauração por HTTP em PostgreSQL 16. Sem prova de inativação concorrente.

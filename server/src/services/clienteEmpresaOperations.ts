@@ -234,6 +234,8 @@ export class ClienteEmpresaOperations {
       );
       if (!before || before.ativo) this.notFound();
       if (before.tabela_preco_id !== null) {
+        // Serialize with TabelaPrecoService.softDelete before checking the stored preference.
+        await this.tabelaPrecoRepo?.lock({ groupId: ctx.groupId, empresaId }, before.tabela_preco_id, executor);
         const authorized = await this.isTabelaPrecoAuthorized(
           ctx, empresaId, before.tabela_preco_id, executor,
         );

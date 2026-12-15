@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config/env.ts';
-import { createDbClient } from '../src/db/client.ts';
+import { createDbClient, type DbClient } from '../src/db/client.ts';
 import { PostgresCondicaoPagamentoRepository } from '../src/repositories/postgresCondicaoPagamentoRepository.ts';
 import { SEED_IDS } from '../scripts/seedDevIds.ts';
 
@@ -555,6 +555,83 @@ for (const action of ['restore', 'unblock'] as const) {
       const twice = [{ actor_id: runtimeActorA }, { actor_id: runtimeActorA }];
       assert.deepEqual(await audits(restrict), twice);
       assert.deepEqual(await audits(action), twice);
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      await f.close();
+    }
+  });
+}
+
+for (const first of ['restore', 'inactivate'] as const) {
+  test(`R08 PostgreSQL: restauração e inativação de tabela concorrentes, ${first} primeiro`, { skip: !enabled }, async () => {
+    const f = await realCrmFixture(process.env.DATABASE_URL!);
+    const { groupA, empresaA, clientePjA, runtimeActorA } = SEED_IDS;
+    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+    const restoreFirst = first === 'restore';
+    let second: Promise<Response> | undefined;
+    let startSecond: () => Promise<Response>;
+    let waitingPid: number | undefined;
+    let completed = false;
+    let blocked = false;
+    // Hold the first write uncommitted. The other request must wait for this
+    // transaction, not read stale state and succeed. Observe via the first
+    // connection because the fixture's admin pool has exactly two slots.
+    const db: DbClient = {
+      ...f.admin,
+      withTransaction: fn => f.admin.withTransaction(async tx => {
+        if (second) {
+          waitingPid = (await tx.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+          return fn(tx);
+        }
+        const result = await fn(tx);
+        second = startSecond();
+        const finish = () => { completed = true; };
+        void second.then(finish, finish);
+        const deadline = Date.now() + 10_000;
+        while (!completed && !blocked) {
+          if (Date.now() > deadline) throw new Error('Concurrent operation did not reach the barrier');
+          if (waitingPid) {
+            blocked = (await tx.query('SELECT pg_backend_pid() = ANY(pg_blocking_pids($1)) AS blocked',
+              [waitingPid])).rows[0].blocked;
+          } else {
+            await new Promise<void>(resolve => setImmediate(resolve));
+          }
+        }
+        return result;
+      }),
+    };
+    const { app } = createApp({ config, db, useMemory: false });
+    const server = app.listen(0, '127.0.0.1');
+    try {
+      await new Promise<void>(resolve => server.once('listening', resolve));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const { specific } = await setupSharedPriceTable(f);
+      const { rows: [link] } = await f.admin.query(`UPDATE cliente_empresas SET
+        ativo=false, situacao_comercial='INATIVO', habilitado_operacao=false
+        WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3 AND tabela_preco_id=$4 RETURNING id`,
+        [groupA, empresaA, clientePjA, specific]);
+      const api = `http://127.0.0.1:${address.port}/api/v1`;
+      const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+      const restore = () => fetch(`${api}/clientes/${clientePjA}/empresas/${empresaA}/restore`, { method: 'POST', headers });
+      const inactivate = () => fetch(`${api}/tabelas-preco/${specific}`, { method: 'DELETE', headers });
+      startSecond = restoreFirst ? inactivate : restore;
+      const winner = await (restoreFirst ? restore() : inactivate());
+      assert.equal(winner.status, 200);
+      assert.equal((await winner.json()).data.ativo, restoreFirst);
+      assert.ok(second);
+      const loser = await second;
+      assert.equal(loser.status, 409);
+      assert.equal((await loser.json()).error.code, restoreFirst ? 'TABELA_PRECO_IN_USE' : 'TABELA_PRECO_NOT_AUTHORIZED');
+      assert.ok(blocked, 'second operation must wait for the first transaction');
+      const state = await f.admin.query(`SELECT c.ativo AS link, c.habilitado_operacao, t.ativo AS tabela
+        FROM cliente_empresas c JOIN tabelas_preco t ON t.id=c.tabela_preco_id AND t.group_id=c.group_id
+        WHERE c.id=$1 AND t.id=$2`, [link.id, specific]);
+      assert.deepEqual(state.rows, [{ link: restoreFirst, habilitado_operacao: restoreFirst, tabela: restoreFirst }]);
+      const audit = await f.admin.query(`SELECT entity, action, actor_id FROM audit_logs WHERE group_id=$1 AND empresa_id=$2
+        AND ((entity='ClienteEmpresa' AND entity_id=$3) OR (entity='TabelaPreco' AND entity_id=$4))`,
+        [groupA, empresaA, link.id, specific]);
+      assert.deepEqual(audit.rows, [{ entity: restoreFirst ? 'ClienteEmpresa' : 'TabelaPreco', action: first, actor_id: runtimeActorA }]);
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));
       await f.close();

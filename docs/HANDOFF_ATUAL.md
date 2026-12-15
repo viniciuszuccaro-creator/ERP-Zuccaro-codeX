@@ -1,3 +1,7 @@
+## Cliente–Empresa — concorrência de restauração (15/12/2026)
+
+Fila #601 (7725042269). Candidata cumulativa sobre #786 `400c3d1b2`. Conferir em R08 as duas ordens de restauração do vínculo e inativação da tabela, com espera entre transações, 409 para a perdedora e só uma auditoria. Incluir a cadeia uma vez e validar o CI da composição. Sem publicação na HML ou aceite nesta etapa.
+
 ## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
 
 Nuvem, #601 (7723897055). Composição cumulativa sobre #785 desde 283178ab0. Integrar uma vez. Conferir no R08 de runtime08-postgres-e2e.test.ts o 409 com compartilhamento ativo e tabela inativa, preservação do vínculo e auditoria, 403 sem permissão e 200 após reativação ou com preferência nula. Validar CI conjunto antes do repasse ao HD Externo, único operador da HML. Sem publicação em ambiente ou aceite.

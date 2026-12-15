@@ -151,6 +151,8 @@ export class TabelaPrecoService {
   async softDelete(ctx: RequestContext, tabelaId: string) {
     await this.prepare(ctx, 'inativar', { requireEmpresa: true, tabelaId });
     const updated = await this.repo.withTransaction(async (executor) => {
+      // A concurrent Cliente–Empresa restore must finish before we count active references.
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       const before = await this.requireActive(ctx, tabelaId, executor);
       if (await this.repo.hasActivePadrao(ctx.groupId, tabelaId, executor)) {
         throw new AppError(409, 'TABELA_PRECO_IN_USE', 'Tabela is empresa default; unset padrao first');
