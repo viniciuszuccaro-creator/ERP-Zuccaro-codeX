@@ -1,3 +1,7 @@
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Nuvem, #601 (7723897055). Composição cumulativa sobre #785 desde 283178ab0. Integrar uma vez. Conferir no R08 de runtime08-postgres-e2e.test.ts o 409 com compartilhamento ativo e tabela inativa, preservação do vínculo e auditoria, 403 sem permissão e 200 após reativação ou com preferência nula. Validar CI conjunto antes do repasse ao HD Externo, único operador da HML. Sem publicação em ambiente ou aceite.
+
 ## Cliente–Empresa — restaurar e desbloquear em 15/12/2026
 
 Nuvem, #601 (7722708210). Composição cumulativa sobre #784 desde 283178ab0. Integrar uma vez. Em postgresClienteRepository.ts, revalidar a autorização da tabela compartilhada na empresa junto com a condição. O teste de preservação mantém a comparação com a integração fora dos trechos revisados. Conferir no R08 os dois conflitos 409, estado, motivo, auditoria, 403 e sucesso com tabela autorizada ou nula. HD Externo continua como único operador. Sem alteração de HML ou aceite.

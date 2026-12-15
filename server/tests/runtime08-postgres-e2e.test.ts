@@ -515,14 +515,30 @@ for (const action of ['restore', 'unblock'] as const) {
         assert.deepEqual(restricted, { ...active, bloqueado: true, motivo_bloqueio: motivo,
           bloqueado_por: runtimeActorA, bloqueado_em: restricted.bloqueado_em });
       }
+      const expectDenied = async (status: 403 | 409, actor: string) => {
+        await call(action, status, actor);
+        assert.deepEqual(await read(), restricted);
+        assert.deepEqual(await audits(action), []);
+      };
+      const setTableActive = async (ativo: boolean) => {
+        const result = await f.admin.query('UPDATE tabelas_preco SET ativo=$3 WHERE id=$1 AND group_id=$2 RETURNING ativo',
+          [specific, groupA, ativo]);
+        assert.deepEqual(result.rows, [{ ativo }]);
+      };
       await setShared(false);
-      await call(action, 403, runtimeActorB);
-      assert.deepEqual(await read(), restricted);
-      await call(action, 409);
-      assert.deepEqual(await read(), restricted);
-      assert.deepEqual(await audits(action), []);
+      await expectDenied(403, runtimeActorB);
+      await expectDenied(409, runtimeActorA);
 
       await setShared(true);
+      if (action === 'restore') {
+        await setTableActive(false);
+        const share = await f.admin.query(`SELECT ativo,eh_padrao FROM tabela_preco_empresas
+          WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3`, [groupA, specific, empresaA]);
+        assert.deepEqual(share.rows, [{ ativo: true, eh_padrao: false }]);
+        await expectDenied(403, runtimeActorB);
+        await expectDenied(409, runtimeActorA);
+        await setTableActive(true);
+      }
       await call(action, 200);
       assert.deepEqual(await read(), active);
       assert.deepEqual(await audits(action), [{ actor_id: runtimeActorA }]);
@@ -532,6 +548,7 @@ for (const action of ['restore', 'unblock'] as const) {
       const restrictedAgain = await read();
       if (action === 'unblock') assert.ok(restrictedAgain.bloqueado_em);
       assert.deepEqual(restrictedAgain, { ...restricted, bloqueado_em: restrictedAgain.bloqueado_em });
+      if (action === 'restore') await setTableActive(false);
       await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE id=$1', [active.id]);
       await call(action, 200);
       assert.deepEqual(await read(), { ...active, tabela_preco_id: null });

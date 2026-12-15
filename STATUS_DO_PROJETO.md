@@ -1,3 +1,7 @@
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Fila #601 (7723897055), sobre #785. O gatilho 013 verifica o compartilhamento, que pode permanecer ativo após a inativação da tabela. ClienteEmpresaOperations.restore agora consulta a autorização existente na mesma transação e devolve 409 antes de gravar ou auditar sucesso. Mantidos escopo, permissões e preferência nula. Passaram 36 verificações isoladas em PGlite com trechos do serviço e repositórios, incluindo reprodução na #785. O R08 cobre a restauração por HTTP em PostgreSQL 16. Sem prova de inativação concorrente.
+
 ## Cliente–Empresa — reativação com tabela compartilhada em 15/12/2026
 
 Fila #601 (7722708210), sobre #784. Restaurar e desbloquear podiam devolver elegibilidade após a revogação da tabela na filial. O repositório PostgreSQL agora inclui as duas preferências no UPDATE dessas transições para disparar 013 e 014. O mesmo tratamento do PATCH devolve 409 sem gravar ou auditar sucesso. Bloquear continua possível. Sem mudança de permissões. Passaram 28 provas isoladas com trechos do repositório e gatilhos em PGlite, incluindo a reprodução anterior. Conferir R08 HTTP/PG16 e CI da composição antes da HML.

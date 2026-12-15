@@ -233,6 +233,14 @@ export class ClienteEmpresaOperations {
         this.scope(ctx), clienteId, empresaId, executor,
       );
       if (!before || before.ativo) this.notFound();
+      if (before.tabela_preco_id !== null) {
+        const authorized = await this.isTabelaPrecoAuthorized(
+          ctx, empresaId, before.tabela_preco_id, executor,
+        );
+        if (!authorized) {
+          throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');
+        }
+      }
       const updated = await this.repo.restoreEmpresaLink(
         this.scope(ctx), clienteId, empresaId, ctx.actorId, executor,
       );
@@ -260,15 +268,24 @@ export class ClienteEmpresaOperations {
   private async assertTabelaPreco(ctx: RequestContext, empresaId: string, tabelaPrecoId?: string | null) {
     if (!tabelaPrecoId) return;
     await this.assertPermission(ctx, 'visualizar', 'tabela_preco');
-    if (!this.tabelaPrecoRepo) {
-      throw new AppError(500, 'TABELA_PRECO_UNAVAILABLE', 'TabelaPreco repository unavailable');
-    }
-    const authorized = await this.tabelaPrecoRepo.isAuthorizedForEmpresa(
-      ctx.groupId, tabelaPrecoId, empresaId,
-    );
+    const authorized = await this.isTabelaPrecoAuthorized(ctx, empresaId, tabelaPrecoId);
     if (!authorized) {
       throw new AppError(404, 'TABELA_PRECO_NOT_FOUND', 'TabelaPreco not found');
     }
+  }
+
+  private isTabelaPrecoAuthorized(
+    ctx: RequestContext,
+    empresaId: string,
+    tabelaPrecoId: string,
+    executor?: DbQueryExecutor,
+  ) {
+    if (!this.tabelaPrecoRepo) {
+      throw new AppError(500, 'TABELA_PRECO_UNAVAILABLE', 'TabelaPreco repository unavailable');
+    }
+    return this.tabelaPrecoRepo.isAuthorizedForEmpresa(
+      ctx.groupId, tabelaPrecoId, empresaId, executor,
+    );
   }
 
   private async assertClienteAtivo(ctx: RequestContext, clienteId: string) {
