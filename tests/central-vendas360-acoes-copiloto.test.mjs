@@ -397,9 +397,10 @@ test('Chrome real: virada de meia-noite São Paulo (15/12 -> 16/12) descarta res
 
 test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na troca A -> B e handoff completo para o Hub', { timeout: 30000 }, async () => {
   const shellSrc = fs.readFileSync(path.join(ROOT, 'src/components/comercial/CentralVendas360Shell.jsx'), 'utf8');
-  const hubSrc = fs.readFileSync(path.join(ROOT, 'src/pages/HubAtendimento.jsx'), 'utf8');
+  const bridgeSrc = fs.readFileSync(path.join(ROOT, 'src/components/comercial/CentralHubAtendimentoBridge.jsx'), 'utf8');
   assert.match(shellSrc, /onFocusMainPanel=\{handleFocusMainPanel\}/);
-  assert.match(hubSrc, /initialHandoff/);
+  assert.match(shellSrc, /CentralHubAtendimentoBridge/);
+  assert.match(bridgeSrc, /initialHandoff/);
 
   const { createServer } = await import('node:http');
   const { spawn } = await import('node:child_process');
@@ -542,6 +543,170 @@ test('Chrome real: ações rápidas conectadas, reset de rascunho/aprovação na
     assert.equal(result.hubPayloads[0].documentoNumero, 'ORC-002');
     assert.equal(result.hubPayloads[0].origem, 'copiloto-aprovado');
     assert.match(result.hubPayloads[0].textoRascunho, /Beta Ferragens|ORC-002/);
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
+
+test('Chrome real: CentralHubAtendimentoBridge desvincula conversa A na troca A -> B (inclusive homônimos) e bloqueia envio até confirmar B', { timeout: 30000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import CentralHubAtendimentoBridge from './src/components/comercial/CentralHubAtendimentoBridge.jsx';
+        const qc = new QueryClient();
+
+        const handoffA = {
+          clienteId: 'cli-A',
+          clienteNome: 'João Silva',
+          documentoId: 'doc-A',
+          documentoNumero: 'ORC-A',
+          textoRascunho: 'Texto A',
+          origem: 'copiloto-aprovado',
+        };
+        const handoffB = {
+          clienteId: 'cli-B',
+          clienteNome: 'João Silva',
+          documentoId: 'doc-B',
+          documentoNumero: 'ORC-B',
+          textoRascunho: 'Texto B',
+          origem: 'copiloto-aprovado',
+        };
+        window.__sentMessages = [];
+
+        function Harness() {
+          const [handoff, setHandoff] = useState(handoffA);
+          window.__switchToB = () => setHandoff(handoffB);
+          return <CentralHubAtendimentoBridge initialHandoff={handoff} groupId="grp-1" empresaId="emp-1" />;
+        }
+        createRoot(document.getElementById('root')).render(<QueryClientProvider client={qc}><Harness /></QueryClientProvider>);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+        b.onResolve({ filter: /usePermissions/ }, () => ({ path: 'perm', namespace: 'stub' }));
+        b.onLoad({ filter: /^perm$/, namespace: 'stub' }, () => ({ contents: 'export default function usePermissions(){return {hasPermission:()=>true,user:{id:"act-1",role:"admin"},isAdmin:()=>true};}', loader: 'js' }));
+        b.onResolve({ filter: /useContextoVisual/ }, () => ({ path: 'ctx', namespace: 'stub' }));
+        b.onLoad({ filter: /^ctx$/, namespace: 'stub' }, () => ({
+          contents: `
+            const conversas = [
+              { id: 'conv-A', sessao_id: 'sess-A-000000000000', cliente_id: 'cli-A', cliente_nome: 'João Silva', intent_principal: 'Assunto A', canal: 'WhatsApp', status: 'Em Progresso', data_ultima_mensagem: '2026-12-15T10:00:00Z', mensagens_nao_lidas: 1 },
+              { id: 'conv-B', sessao_id: 'sess-B-000000000000', cliente_id: 'cli-B', cliente_nome: 'João Silva', intent_principal: 'Assunto B', canal: 'WhatsApp', status: 'Aguardando', data_ultima_mensagem: '2026-12-15T10:05:00Z', mensagens_nao_lidas: 0 },
+            ];
+            export function useContextoVisual() {
+              return {
+                empresaAtual: { id: 'emp-1', nome_fantasia: 'Empresa 1' },
+                grupoAtual: { id: 'grp-1', nome: 'Grupo 1' },
+                filterInContext: async (entity) => entity === 'ConversaOmnicanal' ? conversas : [],
+                createInContext: async (entity, payload) => { window.__sentMessages.push({ entity, payload }); return { id: 'msg-1', ...payload }; },
+                updateInContext: async () => ({}),
+              };
+            }
+          `,
+          loader: 'js',
+        }));
+        b.onResolve({ filter: /react-router-dom/ }, () => ({ path: 'rrd', namespace: 'stub' }));
+        b.onLoad({ filter: /^rrd$/, namespace: 'stub' }, () => ({ contents: 'export const Link=({children})=>children;', loader: 'js' }));
+      },
+    }],
+  });
+
+  let result = null;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        window.onerror = (m) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(m) }) });
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          try {
+            const tick = () => new Promise((r) => setTimeout(r, 40));
+            for (let i = 0; i < 120 && !document.getElementById('root')?.textContent?.includes('Assunto A'); i++) await tick();
+            const composerSel = 'input[placeholder*="Digite sua mensagem"]';
+            const convAEl = Array.from(document.querySelectorAll('button')).find((el) => el.textContent.includes('Assunto A'));
+            convAEl?.click();
+            for (let i = 0; i < 40 && !document.querySelector(composerSel); i++) await tick();
+            const textareaBeforeSwitch = Boolean(document.querySelector(composerSel));
+
+            window.__switchToB();
+            for (let i = 0; i < 40 && !document.querySelector('[data-handoff-cliente-id="cli-B"]'); i++) await tick();
+            await tick();
+
+            const bannerClienteId = document.querySelector('[data-block="central360-hub-handoff-banner"]')?.getAttribute('data-handoff-cliente-id');
+            const bannerDoc = document.querySelector('[data-block="central360-hub-handoff-banner"]')?.getAttribute('data-handoff-documento');
+            const composerPresentAfterSwitch = Boolean(document.querySelector(composerSel));
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            await tick();
+
+            await fetch('/result', {
+              method: 'POST',
+              body: JSON.stringify({
+                convAFound: Boolean(convAEl),
+                bodySnippet: document.body.innerText.slice(600, 1400),
+                textareaBeforeSwitch,
+                bannerClienteId,
+                bannerDoc,
+                composerPresentAfterSwitch,
+                sentMessages: window.__sentMessages,
+              }),
+            });
+          } catch (err) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
+          }
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'c360-hub-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, result.error);
+    assert.equal(result.textareaBeforeSwitch, true, `Antes da troca A->B conversa A estava aberta (convAFound=${result.convAFound}, body=${JSON.stringify(result.bodySnippet)})`);
+    assert.equal(result.bannerClienteId, 'cli-B');
+    assert.equal(result.bannerDoc, 'ORC-B');
+    assert.equal(result.composerPresentAfterSwitch, false, 'Troca A->B deve desvincular conversa A e ocultar/bloquear envio até confirmar B');
+    assert.deepEqual(result.sentMessages, [], 'Nenhuma mensagem pode ser enviada para A após troca A->B');
   } finally {
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill();

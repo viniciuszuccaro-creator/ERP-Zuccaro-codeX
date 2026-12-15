@@ -325,8 +325,8 @@ export default function CentralVendas360Shell({
 
   const openHub = (handoff = null) => {
     const payload = handoff && typeof handoff === 'object' && !handoff.nativeEvent ? handoff : null;
-    void import('@/pages/HubAtendimento').then((mod) => {
-      openWindow(mod.default, { windowMode: true, initialHandoff: payload }, {
+    void import('@/components/comercial/CentralHubAtendimentoBridge').then((mod) => {
+      openWindow(mod.default, { windowMode: true, groupId, empresaId, initialHandoff: payload }, {
         title: 'Atendimento Unificado',
         width: 1400,
         height: 850,
