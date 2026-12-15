@@ -439,7 +439,14 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
       && podeVisualizar
       && (!httpMode || (empresaId && sessionActorId && sessionCacheKey)),
   );
-  const { data: entregas = [], isError: entregasErro } = useQuery({
+  const {
+    data: entregasRaw,
+    isError: entregasErro,
+    error: entregasError,
+    isLoading: entregasLoading,
+    isFetching: entregasFetching,
+    isSuccess: entregasSuccess,
+  } = useQuery({
     queryKey: [
       "historico-cliente-tab-entregas",
       clienteId,
@@ -495,15 +502,27 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
   );
 
   const contasList = Array.isArray(contasReceber) ? contasReceber : [];
-  const entregasList = Array.isArray(entregas) ? entregas : [];
+  const entregasList = Array.isArray(entregasRaw) ? entregasRaw : [];
   const nfList = Array.isArray(notasFiscais) ? notasFiscais : [];
-  const entregasIndisponivel = !consultaEntregasHabilitada || entregasErro;
+  const entregasCarregando = Boolean(consultaEntregasHabilitada && (entregasLoading || (entregasFetching && !entregasSuccess)));
+  const entregasErrObj = /** @type {any} */ (entregasError);
+  const entregasNegado = Boolean(
+    entregasErro && (
+      Number(entregasErrObj?.status) === 401
+      || Number(entregasErrObj?.status) === 403
+      || String(entregasErrObj?.code || "").toUpperCase().includes("DENIED")
+    ),
+  );
+  const entregasConfirmadoVazio = Boolean(
+    consultaEntregasHabilitada && entregasSuccess && !entregasFetching && !entregasErro && entregasList.length === 0,
+  );
+  const entregasIndisponivel = !consultaEntregasHabilitada || entregasErro || (!entregasSuccess && !entregasCarregando);
   const entregasRealizadas = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Entregue").length;
   const entregasEmTransito = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Em Trânsito").length;
   const entregasFrustradas = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Entrega Frustrada").length;
-  const taxaEntregaEfetiva = !entregasIndisponivel && entregasList.length > 0
+  const taxaEntregaEfetiva = !entregasCarregando && !entregasIndisponivel && entregasList.length > 0
     ? (entregasRealizadas / entregasList.length) * 100
-    : resolved.taxaEntrega;
+    : (!entregasCarregando && !entregasErro && resolved.taxaEntrega != null ? resolved.taxaEntrega : null);
   const contasPagas = contasList.filter((c) => c.status === "Recebido").length;
   const contasAtrasadas = contasList.filter((c) => isContaReceberVencida(c)).length;
 
@@ -569,7 +588,7 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
         >
           <ShieldAlert className="h-4 w-4 text-slate-600" />
           <AlertDescription className="text-slate-800">
-            NF-e, entregas e contas a receber por cliente ainda sem listagem HTTP canônica neste painel —
+            NF-e e contas a receber por cliente ainda sem listagem HTTP canônica neste painel —
             seções auxiliares ficam indisponíveis (fail-closed), sem inventar lista vazia.
           </AlertDescription>
         </Alert>
@@ -619,18 +638,34 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
               <Truck className="w-8 h-8 text-orange-600" />
               <div>
                 <p className="text-xs text-slate-600">Taxa Entrega</p>
-                <p className="text-2xl font-bold text-orange-600">
-                  {pedidosFetching && !kpisDisponiveis
+                <p className="text-2xl font-bold text-orange-600" data-testid="historico-taxa-entrega-valor">
+                  {entregasCarregando || (pedidosFetching && !kpisDisponiveis)
                     ? "…"
                     : taxaEntregaEfetiva == null
                       ? "—"
                       : fmtPct(taxaEntregaEfetiva)}
                 </p>
-                {httpMode && kpisDisponiveis && !resolved.moneyIncomplete && taxaEntregaEfetiva == null && (
-                  <p className="text-[10px] text-slate-500" data-action="historico-cliente-tab-taxa-http-indisponivel">
-                    Sem entregas registradas para cálculo da taxa
+                {entregasCarregando ? (
+                  <p className="text-[10px] text-slate-500" data-action="historico-cliente-tab-taxa-carregando">
+                    Carregando entregas…
                   </p>
-                )}
+                ) : entregasNegado ? (
+                  <p className="text-[10px] text-amber-700" data-action="historico-cliente-tab-taxa-negada">
+                    Sem permissão para entregas
+                  </p>
+                ) : entregasErro ? (
+                  <p className="text-[10px] text-red-700" data-action="historico-cliente-tab-taxa-erro">
+                    Entregas indisponíveis (erro na consulta)
+                  </p>
+                ) : !consultaEntregasHabilitada ? (
+                  <p className="text-[10px] text-slate-500" data-action="historico-cliente-tab-taxa-http-indisponivel">
+                    Contexto ou permissão ausente para entregas
+                  </p>
+                ) : entregasConfirmadoVazio ? (
+                  <p className="text-[10px] text-slate-500" data-action="historico-cliente-tab-taxa-vazia">
+                    Sem entregas registradas (confirmado)
+                  </p>
+                ) : null}
               </div>
             </div>
           </CardContent>
@@ -793,9 +828,25 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4">
-          {entregasIndisponivel ? (
+          {entregasCarregando ? (
+            <p className="text-center text-slate-500 py-4" data-action="historico-cliente-tab-entregas-carregando">
+              Carregando entregas…
+            </p>
+          ) : entregasNegado ? (
+            <p className="text-center text-amber-700 py-4" data-action="historico-cliente-tab-entregas-negada">
+              Sem permissão para visualizar entregas.
+            </p>
+          ) : entregasErro ? (
+            <p className="text-center text-red-700 py-4" data-action="historico-cliente-tab-entregas-erro">
+              Entregas indisponíveis (erro na consulta).
+            </p>
+          ) : entregasIndisponivel ? (
             <p className="text-center text-slate-500 py-4" data-action="historico-cliente-tab-entregas-indisponivel">
               Entregas indisponíveis neste modo (fail-closed).
+            </p>
+          ) : entregasConfirmadoVazio ? (
+            <p className="text-center text-slate-500 py-4" data-action="historico-cliente-tab-entregas-vazia">
+              Nenhuma entrega registrada
             </p>
           ) : entregasList.length > 0 ? (
             <div className="space-y-2">

@@ -108,12 +108,14 @@ test('Chrome real: HistoricoClienteTab agrega pedidos além da 1ª página e car
             for (let i = 0; i < 40 && !document.getElementById('root')?.textContent?.includes('Tela Soldada Página 2'); i++) await tick();
             await tick();
             const text = document.getElementById('root')?.textContent || '';
+            const bannerText = document.querySelector('[data-action="historico-cliente-tab-auxiliar-http-indisponivel"]')?.textContent || '';
             const resumoEntregas = document.querySelector('[data-testid="historico-entregas-resumo"]')?.textContent || '';
             await fetch('/result', {
               method: 'POST',
               body: JSON.stringify({
                 unit: window.__unitChecks,
                 resumoEntregas,
+                bannerMentionsEntregas: bannerText.toLowerCase().includes('entregas'),
                 hasTotal60: text.includes('60'),
                 hasProd1: text.includes('Vergalhão CA50 Página 1'),
                 hasProd2: text.includes('Tela Soldada Página 2'),
@@ -184,7 +186,187 @@ test('Chrome real: HistoricoClienteTab agrega pedidos além da 1ª página e car
     assert.equal(result.hasEntregue, true);
     assert.equal(result.hasEmTransito, true);
     assert.equal(result.hasFrustrada, true);
+    assert.equal(result.bannerMentionsEntregas, false, 'Aviso auxiliar não deve mais negar listagem HTTP de entregas');
   } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
+
+test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 200 vazio em entregas sem exibir falso "Sem entregas registradas"', { timeout: 30000 }, async () => {
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import HistoricoClienteTab from './src/components/comercial/HistoricoClienteTab.jsx';
+
+        function App() {
+          const [cid, setCid] = useState('cli-pending');
+          const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+          window.__setCid = (next) => { qc.clear(); setCid(next); };
+          return (
+            <QueryClientProvider client={qc}>
+              <HistoricoClienteTab formData={{ cliente_id: cid, group_id: 'grp-1', empresa_id: 'emp-1' }} />
+            </QueryClientProvider>
+          );
+        }
+        createRoot(document.getElementById('root')).render(<App />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+        b.onResolve({ filter: /usePermissions/ }, () => ({ path: 'perm', namespace: 'stub' }));
+        b.onLoad({ filter: /^perm$/, namespace: 'stub' }, () => ({ contents: 'export default function usePermissions(){return {hasPermission:()=>true,user:{id:"act-1",role:"admin"},isAdmin:()=>true};}', loader: 'js' }));
+        b.onResolve({ filter: /useContextoVisual/ }, () => ({ path: 'ctx', namespace: 'stub' }));
+        b.onLoad({ filter: /^ctx$/, namespace: 'stub' }, () => ({
+          contents: 'export function useContextoVisual(){return {empresaAtual:{id:"emp-1",group_id:"grp-1"},grupoAtual:{id:"grp-1"},contexto:"empresa",filterInContext:()=>[]};}',
+          loader: 'js',
+        }));
+        b.onResolve({ filter: /base44Client/ }, () => ({ path: 'b44', namespace: 'stub' }));
+        b.onLoad({ filter: /^b44$/, namespace: 'stub' }, () => ({ contents: 'export const base44={entities:{}};', loader: 'js' }));
+        b.onResolve({ filter: /runtimeBackend/ }, () => ({ path: 'rb', namespace: 'stub' }));
+        b.onLoad({ filter: /^rb$/, namespace: 'stub' }, () => ({ contents: 'export const HTTP_PILOT_ENTITIES=new Set();export const resolveErpBackendMode=()=>"http";export const resolveErpApiBaseUrl=()=>window.location.origin;export const getErpHttpApiUrl=()=>window.location.origin;', loader: 'js' }));
+        b.onResolve({ filter: /erpHttpSession/ }, () => ({ path: 'sess', namespace: 'stub' }));
+        b.onLoad({ filter: /^sess$/, namespace: 'stub' }, () => ({
+          contents: 'export const HTTP_CONTEXT_CHANGED="erp-http-context-changed";export const readErpHttpSession=()=>({token:"tok-1234567890",actorId:"act-1",groupId:"grp-1",empresaId:"emp-1"});',
+          loader: 'js',
+        }));
+      },
+    }],
+  });
+
+  let releasePending;
+  const pendingPromise = new Promise((r) => { releasePending = r; });
+  let result = null;
+
+  const server = createServer(async (req, res) => {
+    const u = new URL(req.url, 'http://127.0.0.1');
+    if (u.pathname === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        window.onerror = (m) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(m) }) });
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          try {
+            const tick = () => new Promise((r) => setTimeout(r, 40));
+            const snap = () => ({
+              val: document.querySelector('[data-testid="historico-taxa-entrega-valor"]')?.textContent || '',
+              carregando: Boolean(document.querySelector('[data-action="historico-cliente-tab-taxa-carregando"]')),
+              negada: Boolean(document.querySelector('[data-action="historico-cliente-tab-taxa-negada"]')),
+              erro: Boolean(document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]')),
+              vazia: Boolean(document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]')),
+              hasSemEntregasText: (document.getElementById('root')?.textContent || '').includes('Sem entregas registradas'),
+            });
+
+            // 1. Pendente (entregas em aberto enquanto pedidos já concluiu)
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-carregando"]'); i++) await tick();
+            const pending = snap();
+            await fetch('/release-pending');
+
+            // 2. 403
+            window.__setCid('cli-403');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-negada"]'); i++) await tick();
+            const err403 = snap();
+
+            // 3. 500
+            window.__setCid('cli-500');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
+            const err500 = snap();
+
+            // 4. 200 vazio
+            window.__setCid('cli-empty');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]'); i++) await tick();
+            const empty200 = snap();
+
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200 }) });
+          } catch (err) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
+          }
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (u.pathname === '/api/v1/pedidos') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        data: [{ id: 'p1', numero: 'PED-1', status: 'FINALIZADO', total: 100, itens: [] }],
+        meta: { limit: 50, offset: 0, total: 1, hasMore: false },
+      }));
+      return;
+    }
+    if (u.pathname === '/api/v1/entregas') {
+      const cid = u.searchParams.get('clienteId');
+      if (cid === 'cli-pending') {
+        await pendingPromise;
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: [], meta: { limit: 50, offset: 0, total: 0, hasMore: false } }));
+        return;
+      }
+      if (cid === 'cli-403') {
+        res.writeHead(403, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ code: 'FORBIDDEN', message: 'Sem permissão' }));
+        return;
+      }
+      if (cid === 'cli-500') {
+        res.writeHead(500, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ code: 'INTERNAL_ERROR', message: 'Falha no banco' }));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: [], meta: { limit: 50, offset: 0, total: 0, hasMore: false } }));
+      return;
+    }
+    if (u.pathname === '/release-pending') {
+      releasePending();
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    if (u.pathname === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'hist-states-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 160 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, result.error);
+    assert.deepEqual(result.pending, { val: '…', carregando: true, negada: false, erro: false, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.err403, { val: '—', carregando: false, negada: true, erro: false, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.err500, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.empty200, { val: '—', carregando: false, negada: false, erro: false, vazia: true, hasSemEntregasText: true });
+  } finally {
+    releasePending?.();
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill();
     await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
