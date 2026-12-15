@@ -131,6 +131,19 @@ Movimento, vencimento e baixa usam a data civil obtida somando os dias da origem
 
 O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a partir do relatório e dos eventos conciliados. Uma parcela exibida em mais de uma exportação deve ser vinculada à mesma obrigação quando houver prova de identidade. A carga fica pendente até a conciliação das diferenças e a decisão de escrita aplicável.
 
+### Repasse de extração SCI e TPS ao HD Externo
+
+O HD usa leitor Windows/SQL/SCI isolado com acesso à cópia verificada, ou export nativo que identifique origem, variante e horário de referência. Fixar corte inclusivo e filtros por Empresa titular e modalidade. Para EMP03, comprovar a correspondência do código da Empresa em cada registro. Confirmar os componentes SQL compatíveis com o módulo SCI x86. Preservar os originais e encaminhar valores, identificadores de registros e manifestos detalhados pelo canal privado. [Pedido do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7742823625)
+
+| Recorte | Evidência de extração e vínculo |
+| --- | --- |
+| PDITESCO | Exportar as chaves literais de pedido, item e Cliente e cruzar com cabeçalho e itens do mesmo corte. Medir cardinalidade do cruzamento e comprovar Empresa pelo cabeçalho. |
+| PROPPV | Conferir a chave de proposta e o vínculo nativo ao pós-venda. A semelhança de nomes com POSVENDA é candidata a teste. Preservar como histórico em revisão até comprovar cardinalidade e semântica. |
+| ENPROVIT | Cruzar controle e pedido de remessa com o cabeçalho correspondente. Confirmar Empresa e significado antes de classificar o registro ou atribuir movimento. |
+| Carteira SCI | Seguir o contrato acima, com extratos por Empresa, credor, modalidade e corte. Conciliar em centavos título/parcela, vencimento, pagamento, estorno, juros, descontos e saldo. Cruzar duplicata, cartão, boleto e bordereau pela chave nativa e manter rubricas ainda indefinidas em revisão. |
+
+Para cada cruzamento, registrar total de origem, correspondências únicas, múltiplas, ausentes e linhas sem Empresa comprovada. Vincular os arquivos ao recibo por SHA-256. Na #601, publicar apenas a identificação sanitizada do repasse, corte, SHA e contagens. Nuvem aplica a prévia da #802 após normalizar as rubricas comprovadas. O HD executa cargas somente após as decisões aplicáveis.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
