@@ -1,3 +1,9 @@
+## HML — sucessora com correção de Condições de Pagamento
+
+Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
 ## Condições de pagamento — edição concorrente
 
 Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.

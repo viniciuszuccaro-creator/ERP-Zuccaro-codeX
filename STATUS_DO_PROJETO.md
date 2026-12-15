@@ -1,3 +1,9 @@
+## HML — sucessora com correção de Condições de Pagamento
+
+A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
 ## Condições de pagamento — PATCH concorrente
 
 O PATCH preserva campos omitidos no servidor e obtém a imagem anterior de auditoria após aguardar a gravação concorrente. No ensaio sintético com duas conexões, editar nome e descrição em ordens distintas preserva as duas mudanças e o código legado. Sem alteração de schema ou instalação em HML.
