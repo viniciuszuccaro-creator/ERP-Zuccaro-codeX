@@ -17,6 +17,37 @@ import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
 
+export function computeProducaoReportKpis(ordens = [], filtros = {}) {
+  const empresaId = filtros?.empresaId || null;
+  const orsFiltrados = (Array.isArray(ordens) ? ordens : []).filter((o) => {
+    if (!o) return false;
+    if (empresaId && o.empresa_id && o.empresa_id !== empresaId) return false;
+    if (empresaId && !o.empresa_id) return false;
+    const hasCivilDate = Boolean(o.data_inicio);
+    const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
+    return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, {
+      fieldKind: hasCivilDate ? 'date' : 'timestamp',
+    });
+  });
+
+  const total = orsFiltrados.length;
+  const concluidas = orsFiltrados.filter((o) =>
+    ['concluída', 'concluida', 'finalizado', 'finalizada'].includes(String(o.status || '').trim().toLowerCase()),
+  ).length;
+  const emAndamento = orsFiltrados.filter((o) =>
+    ['Em Produção', 'Em Andamento', 'Iniciada'].includes(o.status),
+  ).length;
+  const atrasadas = orsFiltrados.filter((o) => {
+    const st = String(o.status || '').trim().toLowerCase();
+    if (st === 'cancelada' || st === 'cancelado' || st === 'concluída' || st === 'concluida' || st === 'finalizado' || st === 'finalizada') {
+      return false;
+    }
+    return o.status === 'Atrasada' || Number(o.atraso_dias || 0) > 0;
+  }).length;
+
+  return { orsFiltrados, total, concluidas, emAndamento, atrasadas };
+}
+
 export default function RelatorioProducao() {
   const [filtros, setFiltros] = useState(() => {
     const synced = resolveDashboardReportFiltersFromSearch(typeof window !== 'undefined' ? window.location.search : '');
@@ -33,9 +64,9 @@ export default function RelatorioProducao() {
   const { hasPermission } = usePermissions();
   const { user } = useUser();
   const empresaId = empresaAtual?.id || null;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || "sem-empresa"}`;
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaId || "grupo"}`;
   const podeVerRelatorio = hasPermission("Produção", "Relatórios", "visualizar") ||
     hasPermission("Produção", null, "visualizar") ||
     hasPermission("Producao", "Relatorios", "visualizar") ||
@@ -45,7 +76,12 @@ export default function RelatorioProducao() {
     hasPermission("Relatórios", "Produção", "exportar") ||
     hasPermission("Relatorios", "Producao", "exportar");
 
-  const { data: ordens = [] } = useQuery({
+  const {
+    data: ordens = [],
+    isLoading: opsLoading,
+    isError: opsError,
+    error: opsErrorObj,
+  } = useQuery({
     queryKey: ['rel-ops', contextKey],
     queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 9999),
     enabled: contextoValido && podeVerRelatorio,
@@ -56,18 +92,21 @@ export default function RelatorioProducao() {
     enabled: contextoValido && podeVerRelatorio,
   });
 
-  const orsFiltrados = useMemo(() => {
-    return ordens.filter(o => {
-      const hasCivilDate = Boolean(o.data_inicio);
-      const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
-      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
-    });
-  }, [ordens, filtros]);
+  const prodCarregando = Boolean(contextoValido && podeVerRelatorio && opsLoading);
+  const opsErrStatus = Number(/** @type {any} */ (opsErrorObj)?.status);
+  const prodNegado = !podeVerRelatorio || (opsError && [401, 403].includes(opsErrStatus));
+  const prodIndisponivel = !contextoValido || opsError;
 
-  const total = orsFiltrados.length;
-  const concluidas = orsFiltrados.filter(o => o.status === 'Concluída' || o.status === 'Finalizado').length;
-  const emAndamento = orsFiltrados.filter(o => ['Em Produção','Em Andamento','Iniciada'].includes(o.status)).length;
-  const atrasadas = orsFiltrados.filter(o => o.status === 'Atrasada' || o.atraso_dias > 0).length;
+  const {
+    orsFiltrados,
+    total,
+    concluidas,
+    emAndamento,
+    atrasadas,
+  } = useMemo(
+    () => computeProducaoReportKpis(ordens, { ...filtros, empresaId }),
+    [ordens, filtros, empresaId],
+  );
 
   const porStatus = useMemo(() => {
     const m = {};
@@ -154,25 +193,48 @@ export default function RelatorioProducao() {
     );
   }
 
+  const formatProdCount = (val, suffix = "") => {
+    if (prodNegado) return "Sem acesso";
+    if (prodIndisponivel) return "Indisponível";
+    if (prodCarregando) return "Carregando...";
+    return suffix ? `${val} ${suffix}` : String(val);
+  };
+  const eficienciaLabel = prodNegado
+    ? "Eficiência —"
+    : prodIndisponivel
+      ? "Eficiência —"
+      : prodCarregando
+        ? "Eficiência ..."
+        : `Eficiência ${eficiencia}%`;
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="true">
+      {opsError && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="p-4 text-red-800 text-sm">
+            {prodNegado
+              ? "Acesso negado ao consultar ordens de produção."
+              : "Não foi possível carregar as ordens de produção neste momento."}
+          </CardContent>
+        </Card>
+      )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total de OPs', value: total, icon: Factory, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Concluídas', value: concluidas, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Em Andamento', value: emAndamento, icon: Clock, color: 'text-orange-600', bg: 'bg-orange-50' },
-          { label: `Eficiência ${eficiencia}%`, value: atrasadas + ' atrasadas', icon: AlertCircle, color: atrasadas > 0 ? 'text-red-600' : 'text-green-600', bg: atrasadas > 0 ? 'bg-red-50' : 'bg-green-50' },
+          { id: 'total', label: 'Total de OPs', value: formatProdCount(total), icon: Factory, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { id: 'concluidas', label: 'Concluídas', value: formatProdCount(concluidas), icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
+          { id: 'andamento', label: 'Em Andamento', value: formatProdCount(emAndamento), icon: Clock, color: 'text-orange-600', bg: 'bg-orange-50' },
+          { id: 'atrasadas', label: eficienciaLabel, value: formatProdCount(atrasadas, 'atrasadas'), icon: AlertCircle, color: atrasadas > 0 ? 'text-red-600' : 'text-green-600', bg: atrasadas > 0 ? 'bg-red-50' : 'bg-green-50' },
         ].map(k => (
-          <Card key={k.label} className="border-0 shadow-md">
+          <Card key={k.id} className="border-0 shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
               <div className={`w-10 h-10 rounded-lg ${k.bg} flex items-center justify-center`}>
                 <k.icon className={`w-5 h-5 ${k.color}`} />
               </div>
               <div>
                 <p className="text-xs text-slate-500">{k.label}</p>
-                <p className="text-lg font-bold text-slate-900">{k.value}</p>
+                <p className="text-lg font-bold text-slate-900" data-testid={`relatorio-producao-${k.id}`}>{k.value}</p>
               </div>
             </CardContent>
           </Card>
