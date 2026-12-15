@@ -315,6 +315,7 @@ export class TabelaPrecoService {
     const parsed = tabelaPrecoItemUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.updateAuditedItem(ctx, tabelaId, itemId, parsed.data, executor);
     });
