@@ -22,11 +22,13 @@ export default function AdminHeader() {
 
   const grupoLabel = grupoAtual?.nome_do_grupo || "Grupo não selecionado";
   const empresaLabel = empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa não selecionada";
-  const contextoEfetivo = estaNoGrupo ? "Grupo (Visão Consolidada)" : "Empresa (Operação Direta)";
+  const contextoIncompleto = estaNoGrupo ? !grupoAtual?.id : !empresaAtual?.id;
+  const contextoEfetivo = contextoIncompleto
+    ? "Contexto incompleto"
+    : estaNoGrupo ? "Grupo (Visão Consolidada)" : "Empresa (Operação Direta)";
   const contextoColor = estaNoGrupo
     ? "bg-purple-50 text-purple-800 border-purple-200"
     : "bg-sky-50 text-sky-800 border-sky-200";
-  const contextoIncompleto = !estaNoGrupo && !empresaAtual?.id;
   const perfilLabel = resolveAdminPerfilLabel({ user, perfilAcesso, isLoading: loadingPerfil });
   const isAdminConfirmed = perfilLabel === 'Administrador';
 
@@ -55,7 +57,7 @@ export default function AdminHeader() {
 
           <Badge variant="outline" className={`${contextoColor} flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium`} data-testid="admin-empresa-badge">
             <Building2 className="w-3 h-3" />
-            {estaNoGrupo ? "Consolidado" : `Empresa: ${empresaLabel}`}
+            {estaNoGrupo ? (contextoIncompleto ? "Consolidado indisponível" : "Consolidado") : `Empresa: ${empresaLabel}`}
           </Badge>
 
           <Badge
@@ -69,13 +71,15 @@ export default function AdminHeader() {
         </div>
       </div>
 
-      {contextoIncompleto && (
+      {(contextoIncompleto || estaNoGrupo) && (
         <div
           className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
           role="status"
           data-testid="admin-contexto-bloqueado"
         >
-          Contexto incompleto: selecione uma empresa ou o modo Grupo para carregar e editar parâmetros por empresa.
+          {contextoIncompleto && estaNoGrupo
+            ? "Selecione um grupo para abrir a visão consolidada."
+            : "Selecione uma empresa para carregar e editar os parâmetros dela."}
         </div>
       )}
     </header>
