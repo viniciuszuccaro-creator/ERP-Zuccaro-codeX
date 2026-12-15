@@ -380,6 +380,12 @@ export default function Producao() {
             opsLiberadas={opsLiberadas}
             opsEmProducao={opsEmProducao}
             opsFinalizadas={opsFinalizadas}
+            onCardClick={(cardKey) => {
+              const targetTitle = cardKey === 'ops-producao' ? 'Kanban' : 'Ordens Produção';
+              const mod = allowedModules.find((m) => m.title === targetTitle)
+                || allowedModules.find((m) => m.title === 'Ordens Produção');
+              if (mod) handleModuleClick(mod);
+            }}
           />
         </ModuleKPIs>
         <ModuleContent>

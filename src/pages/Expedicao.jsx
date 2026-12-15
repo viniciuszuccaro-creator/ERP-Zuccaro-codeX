@@ -535,7 +535,21 @@ export default function Expedicao() {
       <div className="w-full h-full" data-permission="Expedicao.visualizar" data-context-required="true">
       <ModuleLayout title="Expedição e Logística" subtitle="Entregas, romaneios e rotas" actions={<div className="flex items-center gap-2"><Button size="sm" onClick={handlePrimaryAction} data-permission="Expedicao.Entregas.criar" data-action="Expedicao.nova_entrega">Nova Entrega</Button></div>}>
         <ModuleKPIs>
-          <KPIsExpedicao statusCounts={statusCounts} />
+          <KPIsExpedicao
+            statusCounts={statusCounts}
+            onCardClick={(cardKey) => {
+              const targetTitle = {
+                aguardando: 'Entregas',
+                separacao: 'Separação',
+                pronto: 'Entregas',
+                transito: 'Rotas e Mapa',
+                entregue: 'Entregas',
+              }[cardKey] || 'Entregas';
+              const mod = allowedModules.find((m) => m.title === targetTitle)
+                || allowedModules.find((m) => m.title === 'Entregas');
+              if (mod) handleModuleClick(mod);
+            }}
+          />
           {kpisUnavailable && (
             <Badge className="bg-amber-100 text-amber-900 px-3 py-1.5" data-kpis-error="true" role="status">
               KPIs de entrega indisponíveis — não é zero confirmado
