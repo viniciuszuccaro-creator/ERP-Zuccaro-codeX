@@ -1,3 +1,8 @@
+
+## Primeira onda — candidata de Cadastros, legado e condições
+
+A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.
+
 ## Comercial 360 — trocas simultâneas de condição padrão (15/12/2026)
 
 Fila #601 (7732252838), sobre #791. Com A padrão, uma troca para B seguida de outra para A antes do primeiro commit registrava A como verdadeiro → verdadeiro. A operação agora trava, em ordem de ID, os vínculos da empresa antes de ler o valor anterior. Preservada a trava contra inativação. Em PostgreSQL 16.16 isolado com duas conexões, métodos extraídos, migrações 014/015, tabelas auxiliares sintéticas e guardas simuladas, passaram 19/24 antes e 24/24 em três execuções após o ajuste. Acrescentada prova HTTP ao R08. Integração e aceite pendentes.
@@ -81,6 +86,7 @@ A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indica�
 ## Comercial 360 — estorno de baixa em 14/12/2026
 
 Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.
+
 
 ## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
 

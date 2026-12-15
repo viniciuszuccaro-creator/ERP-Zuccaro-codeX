@@ -1,3 +1,8 @@
+
+## Primeira onda — entrega e reconciliação
+
+Nuvem prepara a candidata de Cadastros, legado e condições. A [fila da primeira onda](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#primeira-onda--15122026-brt) registra EMP01/CPA, EMP03/Grupo CPA e EMP02/3Z na migração completa. HD Externo deve confirmar ACK oficial da proteção 7a741b19, retorno e aceite autenticado. O [recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) confirma cópia física e progresso da origem. Entrega de pacote, escrita e decisão R2 têm recibos próprios.
+
 ## Comercial 360 — auditoria de trocas concorrentes (15/12/2026)
 
 Nuvem, #601 (7732252838). Candidata cumulativa sobre #791 `2b7889b9e` desde `283178ab0`. Compor a cadeia uma só vez. No R08 HTTP/PG16, conferir duas trocas na mesma filial com auditorias B e A de falso para verdadeiro, somente A como padrão final e outra filial preservada. Manter as provas de disputa com inativação. Validar o CI conjunto antes de repassar ao HD. Sem alteração de HML ou aceite.
@@ -81,6 +86,7 @@ Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `
 ## Comercial 360 — estorno de baixa em 14/12/2026
 
 Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
+
 
 ## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
 

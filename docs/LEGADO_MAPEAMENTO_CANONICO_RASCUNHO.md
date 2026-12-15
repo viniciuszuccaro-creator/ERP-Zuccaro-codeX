@@ -13,6 +13,22 @@ destino antes de operacao;045-049 nao devem executar automaticamente.
 
 A fila de execução e suas dependências estão no [HANDOFF atual](HANDOFF_ATUAL.md). As contagens do inventário registram o recorte da fonte. A elegibilidade para ensaio depende da chave nativa, do escopo de destino e dos vínculos oficiais. A conciliação identifica o que já existe, o que entra no lote, o que foi excluído e o que permanece pendente. A escrita em HML segue as aprovações de cada lote.
 
+## Primeira onda — 15/12/2026 BRT
+
+O [recibo do HD na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) atualiza a prioridade e os bloqueios. Os quadros anteriores de aptidão e autorização abaixo valem para seus respectivos cortes.
+
+| Fonte e destino | Inventário | Próxima prévia |
+| --- | --- | --- |
+| EMP01 · CPA | 141.963 duplicatas | HD obtém relatório SCI e corte. |
+| EMP03 · Grupo CPA | 238.790 duplicatas e, separadamente, 78.634 parcelas de cartão | HD abre o par exato em volume isolado e comprova titularidade por registro. |
+| EMP02 · 3Z | Preservar recibos e exceções | Retomar na migração completa, fora da primeira onda. |
+
+CPA e Grupo tiveram **zero novos registros aptos, gravados ou conferidos**. Com os exports SCI, a Nuvem cruza título, parcela, baixas, estornos e saldo por Empresa, modalidade e corte inclusivo. A prévia em leitura concilia em centavos, mantém duplicatas, cartão, boletos e Contas a Pagar separados por credor e modalidade e identifica juros e descontos em rubricas próprias. Divide as linhas entre existentes, divergentes e candidatas antes de qualquer decisão de escrita. Sem titularidade comprovada, o registro de EMP03 permanece na conciliação privada, inclusive quando houver uma empresa de destino sugerida.
+
+- **EXETPS** — 2.639 relações Cliente–Condição, zero órfãs, 2.617 padrões e 22 sem padrão. Falta comprovar Empresa. Zero aptas por Empresa e zero gravadas. Preservar as 1.500 reativações e os 117 locais sem reaplicar. Complementos exigem prova nativa.
+- **Fornecedores** — a prévia histórica `e9af1359` inclui 9.963 eventos CPA e 141 de 3Z. Os 10.104 ensaiados em clone, com zero gravados na HML, não comprovam saldo operacional.
+- **R2 fiscal** — 1.469 na prévia anterior, zero gravados. O HD conferiu a cópia física da geração `7a741b19` por SHA-256, com 39 provas e restauração registrada. Faltam ACK oficial (`externalVerified=false`) e novo ensaio de retorno. O HD fecha ambos. A Nuvem verifica adaptador, ponte e worker fixados na geração antiga e vincula procedimento, pacote e decisão à proteção vigente antes de nova prévia em leitura. A geração anterior não autoriza escrita neste corte.
+
 ## EMP04 e EMP05 — recortes conferidos em 14/12/2026
 
 O HD Externo conferiu os pares pelos hashes integrais e leu os snapshots exatos em clone descartável, somente leitura. Os rótulos EMP04 e EMP05 identificam fontes. A Empresa no ERP e a data de corte seguem pendentes. Preservar as variantes em separado. As contagens abaixo têm alcance de catálogo do snapshot.
