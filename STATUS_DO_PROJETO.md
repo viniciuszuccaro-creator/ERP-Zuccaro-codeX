@@ -1,3 +1,7 @@
+## Expedição — contagem de entregas solicitadas por Empresa
+
+O resumo HTTP conta entregas pela data solicitada, em dia civil de São Paulo, com filtro da Empresa autorizada. Inclui canceladas e devolve só o total. A listagem paginada e os indicadores de previsão ou entrega efetiva mantêm seus contratos. A interface ainda precisa escolher o indicador correspondente.
+
 ## Primeira onda — candidata de Cadastros, legado e condições
 
 A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.

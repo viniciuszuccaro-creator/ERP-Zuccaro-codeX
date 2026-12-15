@@ -1,3 +1,7 @@
+## Expedição — contrato de leitura para Central 360
+
+Sobre 28ca46561, o endpoint `GET /api/v1/entregas/resumo?data_solicitada=YYYY-MM-DD` usa o intervalo civil America/Sao_Paulo no campo solicitado. Exige Empresa e permissão de visualizar Entrega. Retorna data, fuso, inclusão de canceladas e total `solicitadas`, sem itens ou páginas. Grupo segue fora desse contrato. Antigravity pode usar o total apenas com o rótulo de entregas solicitadas e preservar estados de acesso, erro e zero. Sem publicação em HML nesta entrega.
+
 ## Primeira onda — entrega e reconciliação
 
 Nuvem prepara a candidata de Cadastros, legado e condições. A [fila da primeira onda](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#primeira-onda--15122026-brt) registra EMP01/CPA, EMP03/Grupo CPA e EMP02/3Z na migração completa. HD Externo deve confirmar ACK oficial da proteção 7a741b19, retorno e aceite autenticado. O [recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) confirma cópia física e progresso da origem. Entrega de pacote, escrita e decisão R2 têm recibos próprios.
