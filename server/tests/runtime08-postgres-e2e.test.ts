@@ -848,6 +848,48 @@ for (const defaultFirst of [true, false]) {
 }
 
 for (const nomeFirst of [true, false]) {
+  testInactivationRace(`PATCH concorrente de tabela de preço, ${nomeFirst ? 'nome' : 'vigência'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+      const { specific: id } = await setupSharedPriceTable(f);
+      await f.admin.query("UPDATE tabelas_preco SET codigo_tabela_legado='LEG-42' WHERE group_id=$1 AND id=$2",
+        [groupA, id]);
+      const path = `${api}/tabelas-preco/${id}`;
+      const patch = (body: object) => () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const nome = patch({ nome: 'Tabela revisada' });
+      const vigencia = patch({ vigencia_fim: '2030-12-31' });
+      const { winner, loser } = nomeFirst ? await race(nome, vigencia) : await race(vigencia, nome);
+      const initial = ['Tabela compartilhada', null];
+      const intermediate = nomeFirst ? ['Tabela revisada', null] : ['Tabela compartilhada', '2030-12-31'];
+      const final = ['Tabela revisada', '2030-12-31'];
+      for (const response of [winner, loser, await fetch(path, { headers })]) {
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.deepEqual([data.nome, data.vigencia_fim], response === winner ? intermediate : final);
+        assert.equal(data.codigo_tabela_legado, 'LEG-42');
+      }
+      const { rows } = await f.admin.query(`SELECT empresa_id, actor_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPreco' AND entity_id=$2 AND action='update'`,
+        [groupA, id]);
+      assert.equal(rows.length, 2);
+      const [first, second] = [winner, loser].map(response => {
+        const requestId = response.headers.get('x-request-id');
+        assert.ok(requestId);
+        const event = rows.find(row => row.request_id === requestId);
+        assert.ok(event);
+        assert.equal(event.empresa_id, empresaA);
+        assert.equal(event.actor_id, runtimeActorA);
+        return event;
+      });
+      assert.deepEqual(first.after_data, second.before_data);
+      assert.deepEqual([first.before_data, first.after_data, second.after_data].map(row => [row.nome, row.vigencia_fim]),
+        [initial, intermediate, final]);
+    });
+}
+
+for (const nomeFirst of [true, false]) {
   testInactivationRace(`PATCH concorrente de condição, ${nomeFirst ? 'nome' : 'descrição'} primeiro`,
     async ({ f, api, headers, race }) => {
       const { groupA, empresaA, runtimeActorA } = SEED_IDS;
