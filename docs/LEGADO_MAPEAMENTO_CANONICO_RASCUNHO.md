@@ -13,6 +13,38 @@ destino antes de operacao;045-049 nao devem executar automaticamente.
 
 A fila de execução e suas dependências estão no [HANDOFF atual](HANDOFF_ATUAL.md). As contagens do inventário registram o recorte da fonte. A elegibilidade para ensaio depende da chave nativa, do escopo de destino e dos vínculos oficiais. A conciliação identifica o que já existe, o que entra no lote, o que foi excluído e o que permanece pendente. A escrita em HML segue as aprovações de cada lote.
 
+## EMP04 e EMP05 — recortes conferidos em 14/12/2026
+
+O HD Externo conferiu os pares pelos hashes integrais e leu os snapshots exatos em clone descartável, somente leitura. Os rótulos EMP04 e EMP05 identificam fontes. A Empresa no ERP e a data de corte seguem pendentes. Preservar as variantes em separado. As contagens abaixo têm alcance de catálogo do snapshot.
+
+| Fonte e domínio | Linhas no catálogo | Destino a avaliar após conciliação | Evidência necessária para a próxima decisão |
+| --- | ---: | --- | --- |
+| EMP04, observação de compra | 1 | Histórico da compra existente | Documento ou chave nativa, Empresa e correspondência com cabeçalho do destino. |
+| EMP04, estoque de materiais | 1 | Conciliação de estoque por Empresa e local | Produto, unidade, titularidade, local, corte e semântica da linha. Saldo de abertura exige conciliação própria. |
+| EMP04, comentário de venda | 1 | Histórico da venda existente | Chave do documento, Empresa e semântica dos campos de data antes de vincular. |
+| EMP05, pedido de cercamento | 1 | Pedido ou histórico do pedido, conforme a origem | Cabeçalho e chave nativa, Empresa e corte comprovados em fonte complementar. |
+| EMP05, log de nota fiscal de saída | 1 | Evidência histórica fiscal | Documento de referência, emitente, Empresa e corte em fonte nativa. |
+| EMP05, sequência pedido/nota fiscal | 1 | Metadado legado para revisão | Empresa, corte e finalidade do contador. Sequências operacionais do ERP seguem o contrato oficial. |
+
+EMP04 tem 687 tabelas no catálogo, quatro com linhas, incluindo 36 parâmetros de campos. EMP05 tem 692 tabelas, cinco com linhas, incluindo 1.587 parâmetros de módulos e 937 parâmetros de campos. Os parâmetros ficam no inventário técnico, fora das contagens transacionais. As seis linhas da tabela seguem em revisão, com zero aptas, zero incluídas em carga e sem conciliação de destino comprovada. As ausências de cabeçalho no snapshot se limitam ao recorte consultado. O HD Externo busca a prova nativa. A Nuvem valida chave, escopo e destino quando houver evidência.
+
+[EMP04: catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7704846879) · [EMP04: vínculos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705809557) · [EMP05: catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705748393) · [EMP05: vínculos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705768637)
+
+## EXETPS — condições de pagamento e vínculo de Cliente em 14/12/2026
+
+Leitura em clone somente leitura do par exato conferido pelo HD Externo. O catálogo contém 69 condições, 2.639 relações Cliente–Condição, 111 ajustes históricos, 24 linhas de fluxo Compra–Condição e 19 relações Fornecedor–Condição. Manter os três últimos conjuntos separados do padrão de Clientes. As tabelas consultadas de Condição–Empresa e de parametrização/forma de cobrança estavam vazias. Empresa de origem, corte e elegibilidade por Empresa e tipo ainda dependem de prova nativa.
+
+Das 2.639 relações do snapshot, 2.639 têm exatamente um Cliente e uma condição na origem. Não houve órfãos, ambiguidades ou pares repetidos. Há 2.617 Clientes com um padrão positivo e 22 sem padrão. Preservar a ausência de padrão sem preencher nem apagar configurações existentes no ERP. O recorte anterior tinha 2.217 candidatos, 2.215 pares exatos e dois códigos de condição divergentes. Comparar os dois recortes por par nativo para confirmar interseção, novos pares e divergências. A diferença entre totais não mede uma carga elegível.
+
+| Verificação da prévia | Contrato ou resultado esperado |
+| --- | --- |
+| Mestre do Cliente | Resolver o código de origem literal, com zeros à esquerda, para um UUID oficial no Grupo e confirmar o vínculo ativo do Cliente na Empresa de destino. Separar ausência ou ambiguidade antes de propor atualização. |
+| Condição | Resolver o código de origem literal e a semântica de tipo e parcelas para um UUID canônico de `condicoes_pagamento` e conferir se a condição está ativa. Conferir as parcelas em `condicao_pagamento_parcelas` e a autorização ativa em `condicao_pagamento_empresas`. |
+| Padrão do Cliente | Se a origem provar o padrão e a elegibilidade em uma Empresa, comparar com `cliente_empresas.condicao_pagamento_id` pelo contrato oficial de Cliente–Empresa. O indicador da origem não define o padrão geral da Empresa. Um valor divergente existente segue para conciliação, preservando a edição posterior. |
+| Conciliação por Empresa e corte | Apresentar pares lidos, coincidentes entre recortes, divergentes, já presentes no ERP, candidatos, bloqueados por motivo e gravados. O HD fornece o recorte SCI com titularidade, tipo e corte. A Nuvem confronta IDs oficiais e prepara a prévia. A escrita exige decisão do lote. |
+
+Neste recorte, a integridade dos pares foi comprovada na origem. Há zero vínculos aptos para carga com a evidência disponível e zero gravados por esta conferência. Manter a variante de EXETPS separada. [Par de trabalho](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705928124) · [Catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7705964467) · [Vínculos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7706033433) · [Cruzamento anterior](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7697690188)
+
 ## Inventário conciliado em 03/12/2026
 
 As contagens são expectativas para reproduzir o **mesmo recorte de origem**. O HD Externo registra variante, Empresa, corte, filtro, tamanho e SHA na leitura privada. A Nuvem valida contrato, testes e empacotamento. A fila operacional e os recibos estão no [HANDOFF](HANDOFF_ATUAL.md).
