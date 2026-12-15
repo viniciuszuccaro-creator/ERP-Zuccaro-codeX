@@ -156,6 +156,21 @@ test('contrato de telas: KPIsComercial, KPIsCompras e KPIsEstoque usam estados e
   assert.match(estoque, /fromCadastroStatusValue/);
   assert.match(estoque, /Agregação pendente na API/);
   assert.doesNotMatch(estoque, /max-h-\[90px\]/);
+
+  const financeiro = fs.readFileSync(path.join(ROOT, 'src/components/financeiro/KPIsFinanceiroLaunchpad.jsx'), 'utf8');
+  assert.match(financeiro, /fromCadastroStatusValue/);
+  assert.match(financeiro, /data-kpi-state=/);
+  assert.doesNotMatch(financeiro, /max-h-\[90px\]/);
+  assert.doesNotMatch(financeiro, /\/ 1000\)\.toFixed\(0\)/);
+
+  const producao = fs.readFileSync(path.join(ROOT, 'src/components/producao/producao-launchpad/KPIsProducao.jsx'), 'utf8');
+  assert.match(producao, /fromCadastroStatusValue/);
+  assert.match(producao, /data-kpi-state=/);
+
+  const expedicao = fs.readFileSync(path.join(ROOT, 'src/components/expedicao/expedicao-launchpad/KPIsExpedicao.jsx'), 'utf8');
+  assert.match(expedicao, /resolveKpiCardState/);
+  assert.match(expedicao, /data-kpi-state=/);
+  assert.doesNotMatch(expedicao, /max-h-\[90px\]/);
 });
 
 test('kpiCardInteractionProps habilita drill-down por clique e teclado', () => {
