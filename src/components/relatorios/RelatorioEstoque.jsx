@@ -17,9 +17,11 @@ import { exportarCSV } from "@/components/relatorios/exportUtils";
 import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+export const ESTOQUE_QUERY_LIMIT = 9999;
 
 export function computeEstoqueReportKpis(produtos = []) {
   const list = Array.isArray(produtos) ? produtos : [];
+  const amostraLimitada = list.length >= ESTOQUE_QUERY_LIMIT;
   const produtosAtivos = list.filter((p) => p?.status === 'Ativo');
   const abaixoMinimo = produtosAtivos.filter(
     (p) => Number(p.estoque_atual || 0) <= Number(p.estoque_minimo || 0),
@@ -29,7 +31,7 @@ export function computeEstoqueReportKpis(produtos = []) {
     (s, p) => s + (Number(p.estoque_atual || 0) * Number(p.custo_medio || p.custo_aquisicao || 0)),
     0,
   );
-  return { produtosAtivos, abaixoMinimo, semEstoque, valorTotal };
+  return { produtosAtivos, abaixoMinimo, semEstoque, valorTotal, amostraLimitada };
 }
 
 export default function RelatorioEstoque() {
@@ -63,26 +65,27 @@ export default function RelatorioEstoque() {
     error: produtosErrorObj,
   } = useQuery({
     queryKey: ['rel-produtos', contextKey],
-    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', 9999),
+    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', ESTOQUE_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
   const { data: movimentacoes = [] } = useQuery({
     queryKey: ['rel-mov', contextKey],
-    queryFn: () => filterInContext('MovimentacaoEstoque', {}, '-data_movimentacao', 9999),
+    queryFn: () => filterInContext('MovimentacaoEstoque', {}, '-data_movimentacao', ESTOQUE_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
-
-  const estoqueCarregando = Boolean(contextoValido && canViewRelatorio && produtosLoading);
-  const produtosErrStatus = Number(/** @type {any} */ (produtosErrorObj)?.status);
-  const estoqueNegado = !canViewRelatorio || (produtosError && [401, 403].includes(produtosErrStatus));
-  const estoqueIndisponivel = !contextoValido || produtosError;
 
   const {
     produtosAtivos,
     abaixoMinimo,
     semEstoque,
     valorTotal,
+    amostraLimitada,
   } = computeEstoqueReportKpis(produtos);
+
+  const estoqueCarregando = Boolean(contextoValido && canViewRelatorio && produtosLoading);
+  const produtosErrStatus = Number(/** @type {any} */ (produtosErrorObj)?.status);
+  const estoqueNegado = !canViewRelatorio || (produtosError && [401, 403].includes(produtosErrStatus));
+  const estoqueIndisponivel = !contextoValido || produtosError || amostraLimitada;
 
   const porGrupo = useMemo(() => {
     const m = {};
@@ -189,6 +192,14 @@ export default function RelatorioEstoque() {
             {estoqueNegado
               ? "Acesso negado ao consultar produtos em estoque."
               : "Não foi possível carregar os produtos em estoque neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!produtosError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="relatorio-estoque-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada (≥ 9.999 produtos): refine o filtro ou utilize o total oficial de Produtos para catálogo completo.
           </AlertDescription>
         </Alert>
       )}

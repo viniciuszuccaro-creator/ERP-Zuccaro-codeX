@@ -98,6 +98,12 @@ test('RelatorioEstoque converge com Dashboard em produtosBaixoEstoque (<= minimo
   assert.equal(report.abaixoMinimo.length, 2);
   assert.equal(report.semEstoque.length, 1);
   assert.equal(report.valorTotal, 150);
+  assert.equal(report.amostraLimitada, false);
+
+  const capped = computeEstoqueReportKpis(
+    Array.from({ length: 9999 }, (_, i) => ({ id: `cap-${i}`, status: 'Ativo', estoque_atual: 10, estoque_minimo: 5, custo_medio: 1 })),
+  );
+  assert.equal(capped.amostraLimitada, true);
 });
 
 test('Chrome real: RelatorioEstoque contabiliza além de 200 produtos e distingue 500/403 de zero', async () => {
