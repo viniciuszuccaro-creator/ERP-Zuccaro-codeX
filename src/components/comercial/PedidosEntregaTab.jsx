@@ -63,11 +63,25 @@ export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
     || null;
   if (!raw) return null;
   const str = String(raw).trim();
-  const civilMatch = /^(\d{4}-\d{2}-\d{2})(?:$|T00:00:00(?:\.000)?Z$)/.exec(str);
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
   if (civilMatch) return civilMatch[1];
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return null;
   return saoPauloCivilToday(parsed);
+}
+
+export function resolveEntregaDoDia(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
+  if (!pedido?.id) return null;
+  const linked = (Array.isArray(entregas) ? entregas : []).filter((e) => {
+    if (!e || e.pedido_id !== pedido.id) return false;
+    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return false;
+    return true;
+  });
+  if (dataSolicitada) {
+    const matched = linked.find((e) => extractPedidoEntregaDataCivil(pedido, e) === dataSolicitada);
+    if (matched) return matched;
+  }
+  return linked[0] || null;
 }
 
 export function filterPedidosEntregaPorDia({
@@ -76,9 +90,13 @@ export function filterPedidosEntregaPorDia({
   empresaId = null,
   dataSolicitada = "",
 } = {}) {
-  const entregaByPedido = new Map();
+  const entregasByPedido = new Map();
   (Array.isArray(entregas) ? entregas : []).forEach((e) => {
-    if (e?.pedido_id) entregaByPedido.set(e.pedido_id, e);
+    if (!e?.pedido_id) return;
+    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return;
+    const list = entregasByPedido.get(e.pedido_id);
+    if (list) list.push(e);
+    else entregasByPedido.set(e.pedido_id, [e]);
   });
   return (Array.isArray(pedidos) ? pedidos : []).filter((p) => {
     if (!p) return false;
@@ -87,8 +105,11 @@ export function filterPedidosEntregaPorDia({
     if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;
     if (empresaId && !p.empresa_id) return false;
     if (dataSolicitada) {
-      const entrega = entregaByPedido.get(p.id) || null;
-      if (extractPedidoEntregaDataCivil(p, entrega) !== dataSolicitada) return false;
+      const linked = entregasByPedido.get(p.id) || [];
+      if (linked.length > 0) {
+        return linked.some((e) => extractPedidoEntregaDataCivil(p, e) === dataSolicitada);
+      }
+      return extractPedidoEntregaDataCivil(p, null) === dataSolicitada;
     }
     return true;
   });
@@ -349,7 +370,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
   });
 
   const handleVerDetalhes = (pedido) => {
-    const entrega = entregas.find(e => e.pedido_id === pedido.id);
+    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);
     setEntregaSelecionada({ pedido, entrega });
     setDetalhesOpen(true);
   };
@@ -562,7 +583,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
                 <TableBody>
                   {pedidosFiltrados.map(pedido => {
                     const regiao = pedido.endereco_entrega_principal?.cidade || 'Sem Região';
-                    const entrega = entregas.find(e => e.pedido_id === pedido.id);
+                    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);
                     
                     return (
                       <TableRow key={pedido.id} className="hover:bg-slate-50">

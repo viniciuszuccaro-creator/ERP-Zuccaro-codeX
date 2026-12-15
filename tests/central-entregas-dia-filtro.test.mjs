@@ -29,6 +29,79 @@ test('CentralVendas360Shell passa dataSolicitada e refreshPropsOnReuse ao abrir 
   assert.match(shellSrc, /openWindow\(PedidosEntregaTab,\s*\{[\s\S]*dataSolicitada:\s*entregasDataCivil[\s\S]*refreshPropsOnReuse:\s*true/);
 });
 
+test('PedidosEntregaTab: converte meia-noite UTC para São Paulo, preserva data sem hora e vincula duas entregas do mesmo pedido nas duas ordens', async () => {
+  const res = await esbuild.build({
+    stdin: {
+      contents: `export { extractPedidoEntregaDataCivil, resolveEntregaDoDia, filterPedidosEntregaPorDia } from './src/components/comercial/PedidosEntregaTab.jsx';`,
+      resolveDir: ROOT,
+      loader: 'js',
+    },
+    bundle: true,
+    format: 'esm',
+    write: false,
+    jsx: 'automatic',
+    define: { 'import.meta.env': '{}' },
+    alias: { '@': path.join(ROOT, 'src') },
+    plugins: [{
+      name: 'unit-stubs',
+      setup(build) {
+        build.onResolve({ filter: /^(recharts|lucide-react|sonner)$/ }, (args) => ({ path: args.path, namespace: 'stub' }));
+        build.onResolve({ filter: /(?:\/components\/(?:ui|logistica)\/|^\.\.\/logistica\/|useWindow$|useContextoVisual$|usePermissions$|UserContext$)/ }, () => ({ path: 'ui', namespace: 'stub' }));
+        build.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
+          contents: `
+            const noop = () => null;
+            export const Card = noop, CardContent = noop, CardHeader = noop, CardTitle = noop;
+            export const Button = noop, Badge = noop, Input = noop;
+            export const Tabs = noop, TabsContent = noop, TabsList = noop, TabsTrigger = noop;
+            export const Table = noop, TableBody = noop, TableCell = noop, TableHead = noop, TableHeader = noop, TableRow = noop;
+            export const Select = noop, SelectContent = noop, SelectItem = noop, SelectTrigger = noop, SelectValue = noop;
+            export const Dialog = noop, DialogContent = noop, DialogHeader = noop, DialogTitle = noop;
+            export const Truck = noop, MapPin = noop, CheckCircle2 = noop, Clock = noop, Package = noop, Search = noop, Eye = noop, Image = noop, Download = noop, AlertCircle = noop, AlertTriangle = noop, Navigation = noop, Bell = noop, BarChart3 = noop, Route = noop, Zap = noop, MessageCircle = noop, Camera = noop, FileText = noop;
+            export const toast = { success: noop, error: noop };
+            export const useWindow = () => ({ openWindow: noop });
+            export const usePermissoesLogistica = () => ({});
+            export const useContextoVisual = () => ({});
+            export const useUser = () => ({ user: null });
+            export default noop;
+          `,
+          loader: 'js',
+          resolveDir: ROOT,
+        }));
+      },
+    }],
+  });
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text, 'utf8').toString('base64')}`);
+  const { extractPedidoEntregaDataCivil, resolveEntregaDoDia, filterPedidosEntregaPorDia } = mod;
+
+  // Meia-noite UTC 2026-12-16T00:00:00Z -> 2026-12-15 em America/Sao_Paulo (-03:00)
+  assert.equal(
+    extractPedidoEntregaDataCivil({ id: 'p1' }, { data_entrega_solicitada: '2026-12-16T00:00:00Z' }),
+    '2026-12-15',
+  );
+  // Data sem hora 2026-12-16 -> preservada como 2026-12-16
+  assert.equal(
+    extractPedidoEntregaDataCivil({ id: 'p1', data_entrega_solicitada: '2026-12-16' }, null),
+    '2026-12-16',
+  );
+
+  // Duas entregas do mesmo pedido: uma em 15/12 e outra em 16/12, testadas nas duas ordens
+  const pedido = { id: 'p-multi', empresa_id: 'emp-1', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-20' };
+  const entHoje = { id: 'e-15', pedido_id: 'p-multi', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' };
+  const entAmanha = { id: 'e-16', pedido_id: 'p-multi', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-16' };
+
+  for (const ordem of [[entHoje, entAmanha], [entAmanha, entHoje]]) {
+    const filtrados15 = filterPedidosEntregaPorDia({
+      pedidos: [pedido],
+      entregas: ordem,
+      empresaId: 'emp-1',
+      dataSolicitada: '2026-12-15',
+    });
+    assert.equal(filtrados15.length, 1);
+    assert.equal(resolveEntregaDoDia(pedido, ordem, '2026-12-15', 'emp-1')?.id, 'e-15');
+    assert.equal(resolveEntregaDoDia(pedido, ordem, '2026-12-16', 'emp-1')?.id, 'e-16');
+  }
+});
+
 test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entregas solicitadas hoje na Empresa (ontem/hoje/amanhã)', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');
