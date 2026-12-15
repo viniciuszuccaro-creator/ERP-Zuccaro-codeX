@@ -124,6 +124,14 @@ Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a
 
 Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Evitar reaplicar as PRs de origem. HD Externo mantém a operação de HML e a investigação SCI. A VM EMP03 registrou execução com console 0×0, sem prova de acesso ao SCI. Para Clientes, aguardar evidência de origem do CADASTRAL e do vínculo por Empresa. Para Receber, usar totais nativos por empresa, modalidade e corte.
 
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+Nuvem — complemento da #770 em `234994e8c`, conforme #601 (7704806553). Revalidação final do conjunto impede atestar o par sintético alterado durante o inventário. Próximo passo: revisão independente e CI da composição selecionada. HD Externo mantém a operação do acervo isolada. Não há operação de cópia, carga ou HML nesta entrega.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
