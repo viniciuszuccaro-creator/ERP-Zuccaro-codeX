@@ -259,6 +259,7 @@ export class ClienteLocalService {
     if (!parsed.success) this.validationError(parsed.error.flatten());
     try {
       const updated = await this.withTransaction(async (executor) => {
+        await this.repo.lockScope(this.scope(ctx, clienteId), executor);
         const before = await this.requireActive(ctx, clienteId, localId, executor);
         this.validateCandidate(before, parsed.data);
         const after = await this.repo.update(
@@ -361,6 +362,7 @@ export class ClienteLocalService {
   async softDelete(ctx: RequestContext, clienteId: string, localId: string) {
     await this.prepare(ctx, clienteId, 'inativar', localId);
     const updated = await this.withTransaction(async (executor) => {
+      await this.repo.lockScope(this.scope(ctx, clienteId), executor);
       const before = await this.requireActive(ctx, clienteId, localId, executor);
       if (before.finalidades.some((purpose) => purpose.principal)) {
         throw new AppError(

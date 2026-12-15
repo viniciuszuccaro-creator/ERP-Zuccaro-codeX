@@ -852,3 +852,44 @@ for (const nomeFirst of [true, false]) {
         nomeFirst ? ['B', null, 'LEG-42'] : ['B', 'E', null]);
     });
 }
+
+for (const patchFirst of [false, true]) {
+  testInactivationRace(`local de Cliente: ${patchFirst ? 'PATCH' : 'inativação'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, clientePjA, clienteLocalC } = SEED_IDS;
+      const path = `${api}/clientes/${clientePjA}/locais/${clienteLocalC}`;
+      const getLocal = async () => (await f.admin.query(
+        'SELECT ativo, nome, complemento FROM cliente_locais WHERE group_id=$1 AND cliente_id=$2 AND id=$3',
+        [groupA, clientePjA, clienteLocalC])).rows[0];
+      const before = await getLocal();
+      assert.equal(before.ativo, true);
+      const edit = { nome: 'Local editado', complemento: 'Bloco sintético' };
+      const patch = () => fetch(path, { method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify(edit) });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = patchFirst ? await race(patch, remove) : await race(remove, patch);
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+      if (!patchFirst) assert.equal((await loser.json()).error.code, 'CLIENTE_LOCAL_NOT_FOUND');
+      const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='ClienteLocal' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, clienteLocalC]);
+      assert.deepEqual(audit.rows.map(row => row.action), patchFirst ? ['update', 'soft_delete'] : ['soft_delete']);
+      const deletion = audit.rows.at(-1);
+      assert.equal(deletion.before_data.nome, patchFirst ? edit.nome : before.nome);
+      assert.equal(deletion.before_data.ativo, true);
+      assert.equal(deletion.after_data.ativo, false);
+      assert.equal(deletion.request_id, (patchFirst ? loser : winner).headers.get('x-request-id'));
+      if (patchFirst) {
+        const update = audit.rows[0];
+        assert.equal(update.request_id, winner.headers.get('x-request-id'));
+        assert.equal(update.before_data.nome, before.nome);
+        assert.deepEqual(update.after_data, deletion.before_data);
+      }
+      for (const row of audit.rows) {
+        assert.equal(row.actor_id, runtimeActorA);
+        assert.equal(row.empresa_id, empresaA);
+      }
+      assert.deepEqual(await getLocal(), { ...before, ...(patchFirst ? edit : {}), ativo: false });
+    });
+}
