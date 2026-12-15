@@ -823,7 +823,14 @@ export function clienteEmpresaPatchRemainder(source) {
  return result;
 }
 
+export const entregasResumoRoute = "  router.get(`${entregas}/resumo`, requireTenantScope, async (req, res, next) => {\n    res.set('Cache-Control', 'no-store');\n    try { res.json({ data: await service.resumoEntregasSolicitadas(ctxFromReq(req), req.query) }); }\n    catch (error) { next(error); }\n  });\n";
+
 export function organizacionalRemainder(file, source) {
+ if (file === 'server/src/api/router.ts' && source.includes('resumoEntregasSolicitadas')) {
+  const exact = source.includes('\r\n') ? entregasResumoRoute.replaceAll('\n', '\r\n') : entregasResumoRoute;
+  assert.equal(source.split(exact).length, 2, 'Exact requested-delivery summary route');
+  source = source.replace(exact, '');
+ }
  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
   for (const [reviewed, historical] of supplierPageTotalHunks) {
    assert.equal(source.split(reviewed).length, 2, 'Exact supplier page total hunk');

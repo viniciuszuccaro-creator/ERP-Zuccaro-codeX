@@ -1,3 +1,7 @@
+## Expedição — contrato de leitura para Central 360
+
+Sobre 28ca46561, o endpoint `GET /api/v1/entregas/resumo?data_solicitada=YYYY-MM-DD` usa o intervalo civil America/Sao_Paulo no campo solicitado. Exige Empresa e permissão de visualizar Entrega. Retorna data, fuso, inclusão de canceladas e total `solicitadas`, sem itens ou páginas. Grupo segue fora desse contrato. Antigravity pode usar o total apenas com o rótulo de entregas solicitadas e preservar estados de acesso, erro e zero. Sem publicação em HML nesta entrega.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.

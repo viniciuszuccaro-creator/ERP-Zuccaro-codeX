@@ -1,3 +1,7 @@
+## Expedição — contagem de entregas solicitadas por Empresa
+
+O resumo HTTP conta entregas pela data solicitada, em dia civil de São Paulo, com filtro da Empresa autorizada. Inclui canceladas e devolve só o total. A listagem paginada e os indicadores de previsão ou entrega efetiva mantêm seus contratos. A interface ainda precisa escolher o indicador correspondente.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.

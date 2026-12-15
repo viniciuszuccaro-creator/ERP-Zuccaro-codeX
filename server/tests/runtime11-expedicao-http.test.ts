@@ -86,7 +86,7 @@ async function request(app: ReturnType<typeof createApp>['app'], path: string, i
   assert.ok(address && typeof address !== 'string');
   try {
     const response = await fetch(`http://127.0.0.1:${address.port}${path}`, init);
-    return { status: response.status, body: await response.json() as any };
+    return { status: response.status, body: await response.json() as any, cache: response.headers.get('cache-control') };
   } finally {
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   }
@@ -478,4 +478,36 @@ test('HTTP Expedicao: micros exatos em separacao parcial retry e devolucao',asyn
  const reduced=await post(`/api/v1/entregas/${id}/registrar`,partial);assert.equal(reduced.status,422);
  const returned=await post(`/api/v1/entregas/${id}/devolucao`,{confirmed:true,motivo:'Synthetic reverse',acao:'devolver_estoque',quantidade_devolvida:'0.000001'});
  assert.equal(returned.status,200,JSON.stringify(returned.body));assert.equal(returned.body.data.entrega.logistica_reversa.quantidade_devolvida_decimal,'0.000001');
+});
+
+test('HTTP resumo de entregas solicitadas: data civil, escopo, acesso e nenhuma listagem', async () => {
+  const runtime = fixture();
+  const base = '/api/v1/entregas';
+  const url = base + '/resumo?data_solicitada=2028-02-29';
+  const expected = (solicitadas: number) => ({ data: { data_solicitada: '2028-02-29', fuso: 'America/Sao_Paulo',
+    inclui_canceladas: true, solicitadas } });
+  const times = ['2028-02-29T02:59:59.999Z', '2028-02-29T03:00:00.000Z', '2028-03-01T02:59:59.999Z', '2028-03-01T03:00:00.000Z', '0001-02-03T12:00:00Z', null];
+  for (const [index, data_entrega_solicitada] of times.entries()) {
+    const created = await request(runtime.app, base, { method: 'POST', headers: headers(),
+      body: JSON.stringify({ ...entregaPayload, data_entrega_solicitada, idempotency_key: 'resumo-data-' + index }) });
+    assert.equal(created.status, 201);
+  }
+  runtime.expedicaoService.listEntregas = async () => assert.fail('summary must not list deliveries');
+  const read = await request(runtime.app, url, { headers: headers() });
+  assert.equal(read.status, 200);
+  assert.deepEqual(read.body, expected(2));
+  assert.equal(read.cache, 'no-store');
+  const early = await request(runtime.app, base + '/resumo?data_solicitada=0001-02-03', { headers: headers() });
+  assert.equal(early.body.data.solicitadas, 1);
+  assert.deepEqual((await request(runtime.app, url, { headers: headers({ 'x-empresa-id': otherEmpresaId }) })).body, expected(0));
+  const denied = await request(runtime.app, url, { headers: headers({ 'x-actor-id': deniedActorId }) });
+  assert.equal(denied.status, 403);
+  assert.equal(Object.hasOwn(denied.body, 'data'), false);
+  const { 'x-empresa-id': _, ...group } = headers();
+  assert.equal((await request(runtime.app, url, { headers: group })).status, 400);
+  for (const suffix of ['', '?data_solicitada=2027-02-29', '?data_solicitada=0000-01-01',
+    '?data_solicitada=2028-02-29T00:00:00Z', '?data_solicitada=2028-02-29&data_solicitada=2028-02-29',
+    '?data_solicitada=2028-02-29&empresa_id=outra']) {
+    assert.equal((await request(runtime.app, base + '/resumo' + suffix, { headers: headers() })).status, 422);
+  }
 });
