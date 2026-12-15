@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,54 @@ import { usePermissoesLogistica } from "../logistica/ControleAcessoLogistica";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
+import { saoPauloCivilToday } from "./centralEntregasResumo";
+
+const PEDIDO_ENTREGA_STATUS_ATIVOS = [
+  'Aprovado',
+  'Pronto para Faturar',
+  'Faturado',
+  'Em Expedição',
+  'Em Trânsito',
+];
+
+export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
+  const raw = entrega?.data_solicitada
+    || entrega?.data_prevista
+    || pedido?.data_entrega_solicitada
+    || pedido?.data_prevista_entrega
+    || null;
+  if (!raw) return null;
+  const str = String(raw).trim();
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})(?:$|T00:00:00(?:\.000)?Z$)/.exec(str);
+  if (civilMatch) return civilMatch[1];
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return saoPauloCivilToday(parsed);
+}
+
+export function filterPedidosEntregaPorDia({
+  pedidos = [],
+  entregas = [],
+  empresaId = null,
+  dataSolicitada = "",
+} = {}) {
+  const entregaByPedido = new Map();
+  (Array.isArray(entregas) ? entregas : []).forEach((e) => {
+    if (e?.pedido_id) entregaByPedido.set(e.pedido_id, e);
+  });
+  return (Array.isArray(pedidos) ? pedidos : []).filter((p) => {
+    if (!p) return false;
+    if (p.tipo_frete !== 'CIF' && p.tipo_frete !== 'FOB') return false;
+    if (!PEDIDO_ENTREGA_STATUS_ATIVOS.includes(p.status)) return false;
+    if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;
+    if (empresaId && !p.empresa_id) return false;
+    if (dataSolicitada) {
+      const entrega = entregaByPedido.get(p.id) || null;
+      if (extractPedidoEntregaDataCivil(p, entrega) !== dataSolicitada) return false;
+    }
+    return true;
+  });
+}
 
 /**
  * 🚚 PEDIDOS PARA ENTREGA V21.5
@@ -58,16 +106,21 @@ import { useUser } from "@/components/lib/UserContext";
  * @typedef {Record<string, unknown> & {id?: string, pedido_id?: string, empresa_id?: string, group_id?: string, grupo_id?: string, historico_status?: unknown[], comprovante_entrega?: {nome_recebedor?: string}}} EntregaStatusSnapshot
  * @typedef {{novoStatus: string, motivo?: string, entrega?: EntregaStatusSnapshot} & ({pedido: PedidoStatusSnapshot, pedidoId?: string} | {pedido?: PedidoStatusSnapshot, pedidoId: string})} AtualizarStatusEntregaCommand
  */
-export default function PedidosEntregaTab({ windowMode = false }) {
+export default function PedidosEntregaTab({ windowMode = false, empresaId = null, groupId = null, dataSolicitada = "" }) {
   const [busca, setBusca] = useState("");
   const [regiaoFiltro, setRegiaoFiltro] = useState("todas");
   const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [dataFiltro, setDataFiltro] = useState(dataSolicitada || "");
   const [detalhesOpen, setDetalhesOpen] = useState(false);
   const [entregaSelecionada, setEntregaSelecionada] = useState(null);
   const [notificadorOpen, setNotificadorOpen] = useState(false);
   const [comprovanteOpen, setComprovanteOpen] = useState(false);
   const [ocorrenciaOpen, setOcorrenciaOpen] = useState(false);
   const [romaneioOpen, setRomaneioOpen] = useState(false);
+
+  useEffect(() => {
+    setDataFiltro(dataSolicitada || "");
+  }, [dataSolicitada]);
 
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
@@ -76,8 +129,8 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const effectiveEmpresaId = empresaAtual?.id || null;
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
+  const effectiveGroupId = groupId || grupoAtual?.id || empresaAtual?.group_id || null;
   const contextoValido = Boolean(effectiveGroupId || effectiveEmpresaId);
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
@@ -191,11 +244,13 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   };
 
   const pedidosParaEntrega = useMemo(() => {
-    return pedidos.filter(p => 
-      (p.tipo_frete === 'CIF' || p.tipo_frete === 'FOB') &&
-      ['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)
-    );
-  }, [pedidos]);
+    return filterPedidosEntregaPorDia({
+      pedidos,
+      entregas,
+      empresaId: effectiveEmpresaId,
+      dataSolicitada: dataFiltro,
+    });
+  }, [pedidos, entregas, effectiveEmpresaId, dataFiltro]);
 
   // Agrupar por região
   const pedidosPorRegiao = useMemo(() => {
@@ -412,7 +467,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Filtros */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
@@ -421,6 +476,27 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 placeholder="Buscar por pedido ou cliente..."
                 className="pl-10"
               />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Input
+                type="date"
+                value={dataFiltro}
+                onChange={(e) => setDataFiltro(e.target.value)}
+                aria-label="Filtrar entregas por data solicitada"
+                data-testid="pedidos-entrega-data-filtro"
+              />
+              {dataFiltro && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDataFiltro("")}
+                  data-action="pedidos-entrega-limpar-data"
+                >
+                  Todas
+                </Button>
+              )}
             </div>
 
             <Select value={regiaoFiltro} onValueChange={setRegiaoFiltro}>

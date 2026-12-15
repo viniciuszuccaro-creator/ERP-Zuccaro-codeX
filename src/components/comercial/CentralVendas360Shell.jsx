@@ -348,11 +348,17 @@ export default function CentralVendas360Shell({
   };
 
   const openEntregas = () => {
-    openWindow(PedidosEntregaTab, { windowMode: true, groupId, empresaId }, {
+    openWindow(PedidosEntregaTab, {
+      windowMode: true,
+      groupId,
+      empresaId,
+      dataSolicitada: entregasDataCivil,
+    }, {
       title: 'Entregas do Dia',
       width: 1400,
       height: 850,
       uniqueKey: 'central360-entregas-dia',
+      refreshPropsOnReuse: true,
     });
   };
 
