@@ -1,3 +1,7 @@
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Fila #601 (7719358380). Em postgresClienteRepository.ts, o desbloqueio agora revalida a condição pelo gatilho 014. Se a condição estiver inativa ou sem autorização na empresa, o conflito 409 preserva o bloqueio, o motivo e a preferência. O vínculo continua podendo ser bloqueado mesmo após a revogação. Permissões, escopo e auditoria permanecem no serviço existente.
+
 ## Cliente–Empresa — restauração do vínculo em 14/12/2026
 
 Na fila #601 (7717858148), a restauração revalida a condição armazenada na mesma atualização do vínculo. Condição inativa ou sem autorização na empresa gera conflito 409 e mantém o vínculo inativo, com a preferência preservada. Condição válida ou nula permite restaurar. A composição inclui a #778.

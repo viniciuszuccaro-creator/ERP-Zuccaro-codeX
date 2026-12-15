@@ -1,3 +1,7 @@
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Nuvem, fila #601 (7719358380). Composição sobre #781 em a206300b8, incluindo #778 desde a integração 283178ab0. Onze testes isolados passaram com PGlite (PostgreSQL 18.3), incluindo as duas reproduções na #781 e a preservação dos demais trechos. Conferir no CI o teste HTTP de bloqueio e desbloqueio com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição uma única vez. Sem intervenção ou aceite na HML.
+
 ## Cliente–Empresa — restauração do vínculo em 14/12/2026
 
 Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3, com base de integração 283178ab0. Seis provas isoladas passaram com PGlite (PostgreSQL 18.3) e o gatilho da migração 014, incluindo duas reproduções na versão anterior. Conferir o teste HTTP com PostgreSQL 16 no CI do novo SHA, inclusive 403, 409, 200 e auditoria. Integrar a composição uma única vez. Sem alteração em HML ou aceite nesta entrega.

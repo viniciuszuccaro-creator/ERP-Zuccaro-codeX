@@ -679,17 +679,19 @@ export class PostgresClienteRepository implements ClienteRepository {
     motivo?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
+    // Only unblock must fire migration 014's UPDATE OF trigger. Blocking must remain possible.
+    const conditionSql = blocked ? '' : ', condicao_pagamento_id=condicao_pagamento_id';
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         bloqueado=$1,
         motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,
         bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,
         bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,
-        updated_by=$3
+        updated_by=$3${conditionSql}
        WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true
        RETURNING *`,
       [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],
-    );
+    ).catch(rethrowPaymentConditionError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }

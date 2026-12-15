@@ -248,3 +248,73 @@ test('R08 PostgreSQL: restore Cliente–Empresa revalida a condição armazenada
     await f.close();
   }
 });
+
+test('R08 PostgreSQL: desbloqueio Cliente–Empresa revalida a condição sem impedir o bloqueio', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, clientePjA, condicaoPagamentoA, runtimeActorA, runtimeActorB } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/empresas/${empresaA}`;
+    const motivo = 'Bloqueio sintético';
+    const call = async (action: 'block' | 'unblock', actor: string = runtimeActorA) => {
+      const response = await fetch(url + '/' + action, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-group-id': groupA,
+          'x-empresa-id': empresaA, 'x-actor-id': actor },
+        body: JSON.stringify(action === 'block' ? { motivo } : {}),
+      });
+      const result = await response.json();
+      if (response.status === 409) assert.equal(result.error.code, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED');
+      if (response.status === 200) assert.equal(result.data.elegivel_operacao, action === 'unblock');
+      return response.status;
+    };
+    const read = async () => (await f.admin.query(`SELECT id,ativo,habilitado_operacao,situacao_comercial,
+      bloqueado,motivo_bloqueio,bloqueado_em,bloqueado_por,condicao_pagamento_id FROM cliente_empresas
+      WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`, [groupA, empresaA, clientePjA])).rows[0];
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const active = await read();
+    assert.equal(active.condicao_pagamento_id, condicaoPagamentoA);
+    const audits = async (action: 'block' | 'unblock') => (await f.admin.query(`SELECT actor_id FROM audit_logs
+      WHERE entity='ClienteEmpresa' AND entity_id=$1 AND group_id=$2 AND empresa_id=$3 AND action=$4`,
+      [active.id, groupA, empresaA, action])).rows;
+    const setAuthorized = async (allowed: boolean) => f.admin.query(`UPDATE condicao_pagamento_empresas SET ativo=$4,eh_padrao=false
+      WHERE group_id=$1 AND empresa_id=$2 AND condicao_pagamento_id=$3`, [groupA, empresaA, condicaoPagamentoA, allowed]);
+
+    assert.equal(await call('block'), 200);
+    const blocked = await read();
+    assert.ok(blocked.bloqueado_em);
+    assert.deepEqual(blocked, { ...active, bloqueado: true, motivo_bloqueio: motivo,
+      bloqueado_por: runtimeActorA, bloqueado_em: blocked.bloqueado_em });
+    await setAuthorized(false);
+    assert.equal(await call('unblock', runtimeActorB), 403);
+    assert.deepEqual(await read(), blocked);
+    assert.equal(await call('unblock'), 409);
+    assert.deepEqual(await read(), blocked);
+    await setAuthorized(true);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=false WHERE id=$1', [condicaoPagamentoA]);
+    assert.equal(await call('unblock'), 409);
+    assert.deepEqual(await read(), blocked);
+    assert.deepEqual(await audits('unblock'), []);
+    await f.admin.query('UPDATE condicoes_pagamento SET ativo=true WHERE id=$1', [condicaoPagamentoA]);
+    assert.equal(await call('unblock'), 200);
+    assert.deepEqual(await read(), active);
+    assert.deepEqual(await audits('unblock'), [{ actor_id: runtimeActorA }]);
+
+    await setAuthorized(false);
+    assert.equal(await call('block'), 200);
+    assert.equal((await read()).condicao_pagamento_id, condicaoPagamentoA);
+    await f.admin.query('UPDATE cliente_empresas SET condicao_pagamento_id=NULL WHERE id=$1', [active.id]);
+    assert.equal(await call('unblock'), 200);
+    assert.deepEqual(await read(), { ...active, condicao_pagamento_id: null });
+    const twice = [{ actor_id: runtimeActorA }, { actor_id: runtimeActorA }];
+    assert.deepEqual(await audits('block'), twice);
+    assert.deepEqual(await audits('unblock'), twice);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});

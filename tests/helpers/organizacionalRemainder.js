@@ -786,7 +786,7 @@ const supplierPageTotalHunks = [
   ]
 ];
 
-// Only the reviewed Cliente–Empresa PATCH and restore changes are projected onto its pre-#778 source.
+// Only the reviewed Cliente–Empresa PATCH, unblock and restore changes are projected onto its pre-#778 source.
 export const clienteEmpresaPatchHunks = [
   {
     "after": "function rethrowPaymentConditionError(error: unknown): never {\n  if (error instanceof Error && (error as { code?: string }).code === 'P0001'\n      && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n  }\n  throw error;\n}\n\nfunction mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n",
@@ -805,6 +805,10 @@ export const clienteEmpresaPatchHunks = [
     "before": "        clienteId,\n        empresaId,\n      ],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapClienteEmpresa(row) : null;\n"
   },
   {
+    "after": "    // Only unblock must fire migration 014's UPDATE OF trigger. Blocking must remain possible.\n    const conditionSql = blocked ? '' : ', condicao_pagamento_id=condicao_pagamento_id';\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3${conditionSql}\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowPaymentConditionError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
+  },
+  {
     "after": "    // Include the stored condition so migration 014's UPDATE OF trigger revalidates it.\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        condicao_pagamento_id=condicao_pagamento_id, updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowPaymentConditionError);\n",
     "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
   }
@@ -813,7 +817,7 @@ export const clienteEmpresaPatchHunks = [
 export function clienteEmpresaPatchRemainder(source) {
  let result = source.replace(/\r\n/g, '\n');
  for (const {after, before} of clienteEmpresaPatchHunks) {
-  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa PATCH or restore hunk');
+  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa PATCH, unblock or restore hunk');
   result = result.replace(after, () => before);
  }
  return result;
