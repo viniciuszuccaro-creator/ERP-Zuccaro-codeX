@@ -160,6 +160,8 @@ export async function loadEntregasClienteHttp({
     },
   });
   const all = [];
+  const seenIds = new Set();
+  let expectedTotal = null;
   let offset = 0;
   for (let pageIdx = 0; pageIdx < MAX_PEDIDOS_PAGES; pageIdx += 1) {
     const res = await api.expedicao.listEntregas({ clienteId, limit: PEDIDOS_PAGE_LIMIT, offset, signal });
@@ -177,16 +179,42 @@ export async function loadEntregasClienteHttp({
         code: "INVALID_ENTREGAS_PAYLOAD",
       });
     }
+    for (const row of rows) {
+      if (row?.id != null) {
+        const key = String(row.id);
+        if (seenIds.has(key)) {
+          throw Object.assign(new Error("Listagem de entregas retornou IDs repetidos durante a paginação."), {
+            code: "DUPLICATE_ENTREGAS_ID",
+          });
+        }
+        seenIds.add(key);
+      }
+    }
     all.push(...rows);
     const meta = res?.meta;
-    const totalNum = Number(meta?.total);
-    const hasMore = Boolean(meta?.hasMore) || (meta?.total != null && Number.isFinite(totalNum) && all.length < totalNum);
+    const totalNum = meta?.total != null ? Number(meta.total) : null;
+    if (totalNum !== null && Number.isFinite(totalNum) && totalNum >= 0) {
+      if (expectedTotal === null) {
+        expectedTotal = totalNum;
+      } else if (totalNum !== expectedTotal) {
+        throw Object.assign(new Error("Total esperado de entregas divergiu durante a paginação."), {
+          code: "INCOMPLETE_ENTREGAS_PAYLOAD",
+        });
+      }
+    }
+    const effectiveTotal = expectedTotal !== null ? expectedTotal : null;
+    const hasMore = Boolean(meta?.hasMore) || (effectiveTotal !== null && all.length < effectiveTotal);
     if (hasMore && rows.length === 0) {
       throw Object.assign(new Error("Resposta incompleta de entregas: paginação indica mais registros sem itens."), {
         code: "INCOMPLETE_ENTREGAS_PAYLOAD",
       });
     }
     if (!hasMore || rows.length === 0) {
+      if (effectiveTotal !== null && all.length < effectiveTotal) {
+        throw Object.assign(new Error("Resposta incompleta de entregas: total esperado não atingido."), {
+          code: "INCOMPLETE_ENTREGAS_PAYLOAD",
+        });
+      }
       return all;
     }
     offset += rows.length;

@@ -314,7 +314,25 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
             for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
             const invalidNull200 = snap();
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200, invalidObj200, invalidNull200 }) });
+            // Volta para estado vazio confirmado antes de testar paginação com ID repetido
+            window.__setCid('cli-empty');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]'); i++) await tick();
+
+            // 7. Paginação com ID repetido (não deve publicar 100%)
+            window.__setCid('cli-dup-id');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
+            const dupId = snap();
+
+            // Volta para estado vazio confirmado antes de testar última página vazia sem total
+            window.__setCid('cli-empty');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]'); i++) await tick();
+
+            // 8. Paginação com última página vazia omitindo meta.total (total=2 inicial -> indisponível, nunca 100%)
+            window.__setCid('cli-omitted-total');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
+            const omittedTotal = snap();
+
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200, invalidObj200, invalidNull200, dupId, omittedTotal }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -332,6 +350,7 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
     }
     if (u.pathname === '/api/v1/entregas') {
       const cid = u.searchParams.get('clienteId');
+      const offset = Number(u.searchParams.get('offset') || 0);
       if (cid === 'cli-pending') {
         await pendingPromise;
         res.writeHead(200, { 'content-type': 'application/json' });
@@ -356,6 +375,23 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
       if (cid === 'cli-invalid-null') {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ data: null }));
+        return;
+      }
+      if (cid === 'cli-dup-id') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          data: [{ id: 'e-dup', status: 'ENTREGUE' }],
+          meta: { limit: 50, offset, total: 2, hasMore: offset === 0 },
+        }));
+        return;
+      }
+      if (cid === 'cli-omitted-total') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        if (offset === 0) {
+          res.end(JSON.stringify({ data: [{ id: 'e-1', status: 'ENTREGUE' }], meta: { limit: 50, offset: 0, total: 2, hasMore: true } }));
+        } else {
+          res.end(JSON.stringify({ data: [], meta: { limit: 50, offset, hasMore: false } }));
+        }
         return;
       }
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -391,6 +427,8 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
     assert.deepEqual(result.empty200, { val: '—', carregando: false, negada: false, erro: false, vazia: true, hasSemEntregasText: true });
     assert.deepEqual(result.invalidObj200, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
     assert.deepEqual(result.invalidNull200, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.dupId, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.omittedTotal, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
   } finally {
     releasePending?.();
     const exited = new Promise((r) => proc.once('exit', r));
