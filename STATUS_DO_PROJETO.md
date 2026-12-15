@@ -1,3 +1,11 @@
+## HML — pacote #800 verificado, prévia pendente
+
+A integração está em `375cd47b158f164960de5db9bd8b77bd8f01e4cc`. O CI oficial passou em cinco jobs. A Nuvem conferiu 2.240 arquivos, API e web no mesmo SHA, Fornecedores em leitura e Preços HTTP. TAR SHA-256 `08dd751c3d4209a8865c89f11b662556d7953a3b135a98596f0e71e1f7599281`. [Artefato oficial 16878770809](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/49536204263/artifacts/16878770809)
+
+O último SHA servido confirmado na HML é `283178ab0`. O próximo passo do HD é confirmar o hash no destino. Coordenação e HD identificam o executor aprovado com SHA-256 e prévia do par `375cd47b1 → 283178ab0`, com identidade do destino, proteção e retorno. O HD comprovou continuidade entre as gerações `6c94dec0` e `7a741b19` por 39/39 provas iguais. Publicação, aceite e decisão R2 têm recibos próprios. [Repasse com hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736979389) · [Continuidade da proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736985826)
+
+Expedição segue em revisão no SHA `4a0521f14`, com CI 4/4. Integrar após o desfecho da #800. Estornos #794 mantêm validação própria de schema e papel efetivo. [CI de Expedição](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/49553812825)
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
