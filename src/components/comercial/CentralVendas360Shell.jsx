@@ -44,6 +44,7 @@ import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
+import { fetchEntregasDiaResumo } from './centralEntregasResumo';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
@@ -166,6 +167,7 @@ export default function CentralVendas360Shell({
   windowMode = false,
   proposalMode = false,
   canonicalHttp = true,
+  entregasResumoEnabled = false,
   onNavigate = null,
   ...rest
 }) {
@@ -244,6 +246,8 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
+  const [entregasDiaBadge, setEntregasDiaBadge] = useState(null);
+
   // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
@@ -252,6 +256,44 @@ export default function CentralVendas360Shell({
     setSelected(null);
     setSelectedClienteId(null);
   }, [groupId, empresaId, actorId, sessionIdentity]);
+
+  useEffect(() => {
+    if (!entregasResumoEnabled || proposalMode || !canonicalHttp) {
+      setEntregasDiaBadge(null);
+      return undefined;
+    }
+    const checkPermission = /** @type {(m: string, s?: string | null, a?: string) => boolean} */ (hasPermission);
+    const canEntregas = Boolean(
+      checkPermission('Expedicao', null, 'visualizar')
+      || checkPermission('Expedição', null, 'visualizar')
+      || checkPermission('Comercial', 'Pedidos', 'visualizar'),
+    );
+    if (!canEntregas) {
+      setEntregasDiaBadge('Bloq.');
+      return undefined;
+    }
+    if (!empresaId || !groupId || !sessionIdentity) {
+      setEntregasDiaBadge(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    fetchEntregasDiaResumo({
+      token: sessionIdentity,
+      groupId,
+      empresaId,
+      actorId,
+      signal: controller.signal,
+    }).then((res) => {
+      if (!controller.signal.aborted) {
+        setEntregasDiaBadge(res.badge);
+      }
+    }).catch((err) => {
+      if (err?.name !== 'AbortError' && !controller.signal.aborted) {
+        setEntregasDiaBadge(null);
+      }
+    });
+    return () => controller.abort();
+  }, [entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -557,7 +599,7 @@ export default function CentralVendas360Shell({
       >
         <FaixaTile icon={MessageCircle} label="Atendimento Unificado" onClick={openHub} action="central360-atendimento" />
         <FaixaTile icon={Bot} label="Bot Vendas" badge="exceções" onClick={openChatbot} action="central360-bot" />
-        <FaixaTile icon={MapPinned} label="Entregas do Dia" onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
+        <FaixaTile icon={MapPinned} label="Entregas do Dia" badge={entregasDiaBadge} onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
         <FaixaTile icon={ShieldCheck} label="Aprovações pendentes" onClick={openAprovacoes} action="central360-aprovacoes" disabled={proposalMode} />
       </div>
 

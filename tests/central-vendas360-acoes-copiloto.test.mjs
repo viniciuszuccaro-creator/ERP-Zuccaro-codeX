@@ -72,4 +72,35 @@ test('CentralVendas360Shell: possui botão 2º Monitor e pluga CentralVendas360A
   const shell = fs.readFileSync(path.join(ROOT, 'src/components/comercial/CentralVendas360Shell.jsx'), 'utf8');
   assert.match(shell, /data-action="central360-nova-janela"/);
   assert.match(shell, /CentralVendas360AcoesCopiloto/);
+  assert.match(shell, /fetchEntregasDiaResumo/);
+});
+
+test('centralEntregasResumo: respeita contrato /api/v1/entregas/resumo e estados explícitos', async () => {
+  const { fetchEntregasDiaResumo, saoPauloCivilToday } = await import('../src/components/comercial/centralEntregasResumo.js');
+  assert.match(saoPauloCivilToday(new Date('2026-12-15T12:00:00Z')), /^\d{4}-\d{2}-\d{2}$/);
+
+  const missing = await fetchEntregasDiaResumo({ token: 'tok', groupId: 'g1', empresaId: null });
+  assert.equal(missing.status, 'sem_contexto');
+  assert.equal(missing.badge, null);
+
+  const denied = await fetchEntregasDiaResumo({
+    token: 'tok', groupId: 'g1', empresaId: 'e1',
+    fetchImpl: async () => new Response('{}', { status: 403 }),
+  });
+  assert.equal(denied.status, 'negado');
+  assert.equal(denied.badge, 'Bloq.');
+
+  const zero = await fetchEntregasDiaResumo({
+    token: 'tok', groupId: 'g1', empresaId: 'e1',
+    fetchImpl: async () => new Response(JSON.stringify({ data: { solicitadas: 0 } }), { status: 200 }),
+  });
+  assert.equal(zero.status, 'zero');
+  assert.equal(zero.badge, '0');
+
+  const ready = await fetchEntregasDiaResumo({
+    token: 'tok', groupId: 'g1', empresaId: 'e1',
+    fetchImpl: async () => new Response(JSON.stringify({ data: { solicitadas: 7 } }), { status: 200 }),
+  });
+  assert.equal(ready.status, 'pronto');
+  assert.equal(ready.badge, '7');
 });
