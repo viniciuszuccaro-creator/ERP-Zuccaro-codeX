@@ -171,14 +171,29 @@ export async function loadEntregasClienteHttp({
       expectedActorId,
       expectedSessionKey,
     });
-    const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+    const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : null);
+    if (!rows) {
+      throw Object.assign(new Error("Resposta inválida de entregas: esperado array em data."), {
+        code: "INVALID_ENTREGAS_PAYLOAD",
+      });
+    }
     all.push(...rows);
     const meta = res?.meta;
-    const hasMore = Boolean(meta?.hasMore) || (Number.isFinite(Number(meta?.total)) && all.length < Number(meta.total));
-    if (!hasMore || rows.length === 0) break;
+    const totalNum = Number(meta?.total);
+    const hasMore = Boolean(meta?.hasMore) || (meta?.total != null && Number.isFinite(totalNum) && all.length < totalNum);
+    if (hasMore && rows.length === 0) {
+      throw Object.assign(new Error("Resposta incompleta de entregas: paginação indica mais registros sem itens."), {
+        code: "INCOMPLETE_ENTREGAS_PAYLOAD",
+      });
+    }
+    if (!hasMore || rows.length === 0) {
+      return all;
+    }
     offset += rows.length;
   }
-  return all;
+  throw Object.assign(new Error("Listagem de entregas excedeu o limite de paginação sem concluir."), {
+    code: "INCOMPLETE_ENTREGAS_PAYLOAD",
+  });
 }
 
 /**

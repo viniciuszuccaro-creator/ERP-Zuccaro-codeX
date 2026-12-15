@@ -295,12 +295,26 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
             for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
             const err500 = snap();
 
-            // 4. 200 vazio
+            // 4. 200 vazio confirmado
             window.__setCid('cli-empty');
             for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]'); i++) await tick();
             const empty200 = snap();
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200 }) });
+            // 5. 200 {} (payload inválido -> indisponível, nunca vazio confirmado)
+            window.__setCid('cli-invalid-obj');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
+            const invalidObj200 = snap();
+
+            // Volta para estado vazio confirmado antes do próximo caso de erro
+            window.__setCid('cli-empty');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-vazia"]'); i++) await tick();
+
+            // 6. 200 {"data":null} (payload inválido -> indisponível, nunca vazio confirmado)
+            window.__setCid('cli-invalid-null');
+            for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
+            const invalidNull200 = snap();
+
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200, invalidObj200, invalidNull200 }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -334,6 +348,16 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
         res.end(JSON.stringify({ code: 'INTERNAL_ERROR', message: 'Falha no banco' }));
         return;
       }
+      if (cid === 'cli-invalid-obj') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({}));
+        return;
+      }
+      if (cid === 'cli-invalid-null') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: null }));
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ data: [], meta: { limit: 50, offset: 0, total: 0, hasMore: false } }));
       return;
@@ -365,6 +389,8 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
     assert.deepEqual(result.err403, { val: '—', carregando: false, negada: true, erro: false, vazia: false, hasSemEntregasText: false });
     assert.deepEqual(result.err500, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
     assert.deepEqual(result.empty200, { val: '—', carregando: false, negada: false, erro: false, vazia: true, hasSemEntregasText: true });
+    assert.deepEqual(result.invalidObj200, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.invalidNull200, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
   } finally {
     releasePending?.();
     const exited = new Promise((r) => proc.once('exit', r));
