@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Bot,
   ChevronRight,
+  ExternalLink,
   LayoutDashboard,
   MapPinned,
   MessageCircle,
@@ -50,6 +51,7 @@ const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
 const CentralCliente360Panel = React.lazy(() => import('./CentralCliente360Panel'));
 const CentralAprovacoesManager = React.lazy(() => import('./CentralAprovacoesManager'));
 const PedidosEntregaTab = React.lazy(() => import('./PedidosEntregaTab'));
+const CentralVendas360AcoesCopiloto = React.lazy(() => import('./CentralVendas360AcoesCopiloto'));
 
 const money = (value) => {
   const n = Number(value);
@@ -513,18 +515,37 @@ export default function CentralVendas360Shell({
             </select>
           )}
         </form>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="border-sky-200"
-          onClick={() => setClientePanelOpen((v) => !v)}
-          data-action="central360-toggle-cliente360"
-          title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
-        >
-          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
-          <span className="ml-1 hidden sm:inline">Cliente360</span>
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-200 bg-white"
+            onClick={() => {
+              if (typeof window === 'undefined') return;
+              const url = new URL(window.location.href);
+              url.searchParams.set('windowMode', '1');
+              window.open(url.toString(), '_blank', 'noopener,noreferrer,width=1360,height=860');
+            }}
+            data-action="central360-nova-janela"
+            title="Abrir Central de Vendas 360 em janela separada (2º monitor)"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span className="ml-1 hidden md:inline">2º Monitor</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-200"
+            onClick={() => setClientePanelOpen((v) => !v)}
+            data-action="central360-toggle-cliente360"
+            title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
+          >
+            {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+            <span className="ml-1 hidden sm:inline">Cliente360</span>
+          </Button>
+        </div>
       </header>
 
       {/* Faixa compacta */}
@@ -666,6 +687,18 @@ export default function CentralVendas360Shell({
                       />
                     </Suspense>
                   )}
+                  <Suspense fallback={<p className="p-2 text-xs text-slate-500">Carregando ações rápidas…</p>}>
+                    <CentralVendas360AcoesCopiloto
+                      selected={selectionForView}
+                      situacao={situacao}
+                      clienteId={clienteForView}
+                      hasPermission={hasPermission}
+                      proposalMode={proposalMode}
+                      openHub={openHub}
+                      openEntregas={openEntregas}
+                      onNavigate={onNavigate}
+                    />
+                  </Suspense>
                   <div className="p-2 border-t border-sky-100 grid grid-cols-2 gap-1" data-block="central360-atalhos-comunicacao">
                     <Button type="button" size="sm" variant="outline" className="text-xs" onClick={openHub} data-action="central360-com-atendimento">
                       Atendimento
