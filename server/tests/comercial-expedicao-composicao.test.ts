@@ -182,8 +182,7 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
         GRANT SELECT ON ${table} TO "${f.role}"`);
     }
     await tx.query(candidate);
-    await tx.query(await readFile(new URL('../schema-candidates/contas_receber_estornos.sql', import.meta.url), 'utf8'));
-    await tx.query(`GRANT SELECT, INSERT ON contas_receber, contas_receber_recebimentos, contas_receber_estornos TO "${f.role}";
+    await tx.query(`GRANT SELECT, INSERT ON contas_receber, contas_receber_recebimentos TO "${f.role}";
       GRANT UPDATE(valor_recebido) ON contas_receber TO "${f.role}"`);
   });
   const inCompany = <T>(company: string, fn: (tx: DbQueryExecutor) => Promise<T>) => f.data.withTransaction(async tx => {
@@ -389,6 +388,27 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
       BEGIN RAISE EXCEPTION 'UNEXPECTED_REVERSAL_UPDATE'; END $$;
       CREATE TRIGGER unexpected_reversal_update BEFORE UPDATE ON contas_receber
       FOR EACH STATEMENT EXECUTE FUNCTION unexpected_reversal_update()`);
+    // Original title reads, payments and retries above run before reversal storage is installed.
+    const listPath = '/titulos/baixas?parcela=' + first.ordem;
+    const missing = [await http(listPath), await http(reverse, minimum)];
+    assert.deepEqual(missing.map(response => response.status), [503, 503]);
+    for (const response of missing) {
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const payload = await response.json();
+      assert.equal(payload.error.code, 'ESTORNO_INDISPONIVEL');
+      assert.equal(Object.hasOwn(payload, 'data'), false);
+      assert.doesNotMatch(JSON.stringify(payload), /contas_receber|42P01|schema/i);
+    }
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 0);
+    assert.deepEqual((await (await http('/titulos')).json()).data, (await (await http('/titulos/baixa', payment)).json()).data.titulos);
+    await f.admin.query("UPDATE profiles SET permissoes='{}'::jsonb WHERE id=$1", [ctx.actorId]);
+    assert.equal((await http(listPath)).status, 403);
+    assert.equal((await http(reverse, minimum)).status, 403);
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
+    await f.admin.withTransaction(async tx => {
+      await tx.query(await readFile(new URL('../schema-candidates/contas_receber_estornos.sql', import.meta.url), 'utf8'));
+      await tx.query(`GRANT SELECT, INSERT ON contas_receber_estornos TO "${f.role}"`);
+    });
     for (const motivo of [undefined, null, '', '   ', 'ab', '...', 'a'.repeat(501), 'erro\nlinha', 'erro\u202e',
       'A😀', 'A\u0301😀', event.motivo + 'a']) {
       assert.equal((await http(reverse, { ...payment, motivo })).status, 422);

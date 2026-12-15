@@ -12,7 +12,7 @@ const empresaId = '22222222-2222-4222-8222-222222222222';
 const actorId = '33333333-3333-4333-8333-333333333333';
 const pedidoId = '44444444-4444-4444-8444-444444444444';
 const otherId = '55555555-5555-4555-8555-555555555555';
-type Mode = 'stable' | 'revoke' | 'context' | 'final-context' | 'missing-auth' | 'group' | 'cross-company' | 'cross-group' | 'bypass' | 'empty';
+type Mode = 'missing-reversals' | 'missing-revoked' | 'unrelated-sql' | 'stable' | 'revoke' | 'context' | 'final-context' | 'missing-auth' | 'group' | 'cross-company' | 'cross-group' | 'bypass' | 'empty';
 
 // Real HTTP route with synthetic verified middleware flags and a transaction double.
 // This does not claim Supabase login, PostgreSQL READ ONLY enforcement or operational RBAC.
@@ -28,7 +28,11 @@ async function fixture(mode: Mode, suffix = '') {
     query: async (sql: string, args?: unknown) => {
       queries.push({ sql, args });
       let rows: Record<string, unknown>[] = [];
-      if (sql.includes('current_schema()')) rows = [{ ns: 'synthetic_hml',
+      if (sql.includes('to_regclass')) {
+        if (mode === 'missing-revoked') allowed = false;
+        rows = [{ available: mode !== 'missing-reversals' && mode !== 'missing-revoked' }];
+      }
+      else if (sql.includes('current_schema()')) rows = [{ ns: 'synthetic_hml',
         path: ['synthetic_hml', 'pg_catalog'], rolsuper: false, rolbypassrls: mode === 'bypass' }];
       if (sql.includes('FROM contas_receber WHERE')) {
         assert.deepEqual(args, suffix ? [pedidoId, groupId, empresaId, 1] : [pedidoId, groupId, empresaId]);
@@ -36,6 +40,8 @@ async function fixture(mode: Mode, suffix = '') {
         if (mode === 'context' && currentRequest) currentRequest.actorId = otherId;
         rows = mode === 'empty' ? [] : [title];
       }
+      if (sql.includes('LEFT JOIN contas_receber_estornos') && mode === 'unrelated-sql')
+        throw Object.assign(new Error('missing unrelated relation'), { code: '42P01' });
       return { rows, rowCount: rows.length };
     },
   } as unknown as DbQueryExecutor;
@@ -138,4 +144,17 @@ test('Pedido baixas: rejeita filtros inválidos antes da consulta de título', a
     assert.equal(result.status, 422);
     assert.equal(result.queries.some(q => q.sql.includes('FROM contas_receber')), false);
   }
+});
+
+test('Pedido baixas: só informa ausência de estornos após revalidar acesso e sem mascarar outro erro SQL', async () => {
+  for (const mode of ['missing-reversals', 'missing-revoked'] as const) {
+    const result = await fixture(mode, '/baixas?parcela=1');
+    assert.equal(result.checks, 2);
+    assert.equal(result.status, mode === 'missing-revoked' ? 403 : 503);
+    assert.equal(result.body.error.code, mode === 'missing-revoked' ? 'FORBIDDEN' : 'ESTORNO_INDISPONIVEL');
+    assert.equal(result.queries.some(q => q.sql.includes('LEFT JOIN contas_receber_estornos')), false);
+  }
+  const unrelated = await fixture('unrelated-sql', '/baixas?parcela=1');
+  assert.equal(unrelated.status, 500);
+  assert.notEqual(unrelated.body.error.code, 'ESTORNO_INDISPONIVEL');
 });

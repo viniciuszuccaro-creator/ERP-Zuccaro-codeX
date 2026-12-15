@@ -30,6 +30,13 @@ function reject(status: number, code: string): never {
 export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
   const audit = new PostgresAuditRepository(db);
   const base = '/api/v1/pedidos/:id';
+  const unavailable = Symbol('reversal storage unavailable');
+  async function hasReversalStorage(q: DbQueryExecutor) {
+    // Probe only the validated local schema. Other SQL errors must keep their own handling.
+    const { rows: [row] } = await q.query(
+      "SELECT pg_catalog.to_regclass(pg_catalog.format('%I.contas_receber_estornos', current_schema())) IS NOT NULL AS available");
+    return row.available;
+  }
   function run(req: Request, action: 'faturar' | 'baixar' | 'estornar' | 'visualizar',
     work: (q: DbQueryExecutor, ctx: { groupId: string; empresaId: string; actorId: string; requestId: string }, scope: string[]) => Promise<unknown>) {
     if (!req.authVerified || !req.actorId) reject(401, 'AUTH_REQUIRED');
@@ -59,6 +66,8 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
           { executor: q, allowGlobalWildcard: false });
         assertReadContext();
       }
+      // Recheck scope and RBAC above before disclosing availability.
+      if (result === unavailable) reject(503, 'ESTORNO_INDISPONIVEL');
       return result;
     });
   }
@@ -134,6 +143,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
   });
 
   app.get(base + '/titulos/baixas', requireTenantScope, async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
     try {
       const data = await run(req, 'visualizar', async (q, _ctx, scope) => {
         const parsed = receiptPage.safeParse(req.query);
@@ -142,6 +152,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
         const key = [...scope, parcela];
         if (!(await q.query('SELECT 1 FROM contas_receber WHERE ' + scopeWhere + ' AND parcela=$4', key)).rowCount)
           reject(404, 'TITULO_NAO_ENCONTRADO');
+        if (!await hasReversalStorage(q)) return unavailable;
         const { rows } = await q.query(`SELECT r.pedido_id, r.parcela, r.evento, r.valor::text,
             e.evento IS NOT NULL AS estornado
           FROM contas_receber_recebimentos r
@@ -150,7 +161,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
           ORDER BY r.evento COLLATE "C" LIMIT $6`, [...key, cursor ?? '', limite + 1]);
         return { baixas: rows.slice(0, limite), proximo_cursor: rows.length > limite ? rows[limite - 1].evento : null };
       });
-      res.set('Cache-Control', 'no-store').json({ data });
+      res.json({ data });
     } catch (error) { next(error); }
   });
 
@@ -183,6 +194,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
 
   // Reverse exactly one original event. Reusing the original payment key cannot pay again.
   app.post(base + '/titulos/estorno', requireTenantScope, async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
     try {
       const data = await run(req, 'estornar', async (q, ctx, scope) => {
         const parsed = reversal.safeParse(req.body);
@@ -197,6 +209,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
           'SELECT valor::text FROM contas_receber_recebimentos WHERE ' + filter, eventKey);
         if (!original) reject(404, 'RECEBIMENTO_NAO_ENCONTRADO');
         if (original.valor !== valor) reject(409, 'ESTORNO_VALOR_DIVERGENTE');
+        if (!await hasReversalStorage(q)) return unavailable;
         const { rows: [prior] } = await q.query('SELECT motivo FROM contas_receber_estornos WHERE ' + filter, eventKey);
         if (prior) {
           if (prior.motivo !== motivo) reject(409, 'ESTORNO_MOTIVO_DIVERGENTE');
@@ -211,7 +224,7 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
           afterData: { parcela, evento, valor, motivo } }, q);
         return { replay: false, parcela, evento, valor };
       });
-      res.set('Cache-Control', 'no-store').json({ data });
+      res.json({ data });
     } catch (error) { next(error); }
   });
 }

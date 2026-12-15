@@ -7,7 +7,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura', 'alternando parcelas', 'mantendo outro rascunho', 'valor e contexto', 'mudança de permissão']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+for (const scenario of ['novo', 'já processado', 'com releitura indisponível', 'no limite decimal', 'baixa após estorno', 'baixa após estorno e falha de leitura', 'alternando parcelas', 'mantendo outro rascunho', 'valor e contexto', 'mudança de permissão', 'consulta indisponível', 'estorno indisponível']) test('Pedido: baixa parcial, quitação e estorno ' + scenario, { timeout: 60000 }, async () => {
+  const unavailable = scenario === 'consulta indisponível' || scenario === 'estorno indisponível';
   const maximum = scenario === 'no limite decimal';
   const exact = '99999999999999.99';
   const concurrent = scenario === 'já processado';
@@ -15,7 +16,7 @@ for (const scenario of ['novo', 'já processado', 'com releitura indisponível',
   const switchValue = scenario === 'valor e contexto';
   const otherDraft = scenario === 'mantendo outro rascunho';
   const alternate = scenario === 'alternando parcelas' || otherDraft;
-  const newPayment = alternate || scenario.startsWith('baixa após estorno');
+  const newPayment = unavailable || alternate || scenario.startsWith('baixa após estorno');
   const failedRead = scenario === 'com releitura indisponível' || scenario.endsWith('falha de leitura');
   const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
@@ -142,10 +143,19 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
     };
     await choose('Consultar baixas da parcela','1');
+    const checkUnavailable=async()=>{
+      await wait(()=>document.querySelector('[role=alert]')?.textContent.includes('Estorno indisponível'),'specific error');
+      if(!hasSaldo(60)||button('Confirmar estorno'))throw Error('balance or unavailable action');
+      await click(label);
+      await wait(()=>!document.querySelector('input').value&&hasSaldo(60),'payment retry');
+      await report(null);
+    };
+    if (${scenario === 'consulta indisponível'}) return checkUnavailable();
     await wait(()=>document.querySelector('[aria-label="Baixa original"] option[value="00000000-0000-4000-8000-000000000001"]'),'original event');
     await choose('Baixa original','00000000-0000-4000-8000-000000000001');
     amount('Ajuste sintético','[aria-label="Motivo do estorno"]');
     await click('Confirmar estorno');
+    if (${scenario === 'estorno indisponível'}) return checkUnavailable();
     if (${failedRead}) {
       await wait(()=>document.querySelector('[role=alert]')?.textContent.includes('Estorno confirmado.'),'confirmed reversal');
       await click('Consultar títulos');
@@ -284,6 +294,12 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       assert.equal(req.headers.authorization, 'Bearer synthetic');
       const operation = req.url.replace(/^\/api\/v1\/pedidos\/pedido-a\//, '');
       let data;
+      if ((scenario === 'consulta indisponível' && operation.startsWith('titulos/baixas?')) ||
+          (scenario === 'estorno indisponível' && operation === 'titulos/estorno')) {
+        res.statusCode = 503;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ error: { code: 'ESTORNO_INDISPONIVEL' } }));
+      }
       if (maximum && operation === 'titulos') {
         data = [{ pedido_id: 'pedido-a', parcela: 1, valor: exact,
           valor_recebido: reversals.length ? '0.00' : exact, saldo: reversals.length ? exact : '0.00' }];
@@ -374,6 +390,13 @@ const report=error=>fetch('/result',{method:'POST',body:JSON.stringify({error})}
       return;
     }
     assert.equal(billCount, 1);
+    if (unavailable) {
+      assert.equal(attempts.length, 2);
+      assert.equal(attempts[0].evento, attempts[1].evento);
+      assert.equal(received, 40);
+      assert.equal(reversals.length, 0);
+      return;
+    }
     if (changePermission) {
       assert.equal(attempts.length, 2);
       assert.equal(attempts[0].evento, attempts[1].evento);

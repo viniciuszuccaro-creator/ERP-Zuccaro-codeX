@@ -160,6 +160,11 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       if (!controller.signal.aborted && sameScope(session, readErpHttpSession())) accept(result);
     } catch (error) {
       if (!controller.signal.aborted && sameScope(session, readErpHttpSession())) {
+        if (eventRequest && error?.status === 503 && error?.code === 'ESTORNO_INDISPONIVEL') {
+          resetEvents();
+          setMessage('Estorno indisponível. Nenhum estorno foi realizado. Os títulos continuam disponíveis para consulta.');
+          return;
+        }
         if (!eventRequest && error?.code === 'TITULO_NAO_ENCONTRADO') {
           applyTitulosRows([]);
         } else {
