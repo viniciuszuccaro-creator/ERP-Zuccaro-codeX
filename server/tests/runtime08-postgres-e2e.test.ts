@@ -714,6 +714,40 @@ function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'res
     });
 }
 
+testInactivationRace('trocas concorrentes de condição padrão auditam o vínculo após a troca anterior',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, condicaoPagamentoA: initial } = SEED_IDS;
+    const candidate = await setupPaymentCondition(f);
+    await f.admin.query(`INSERT INTO condicao_pagamento_empresas(group_id, condicao_pagamento_id, empresa_id, eh_padrao)
+      VALUES ($1, $2, $3, true)`, [groupA, candidate, empresaA2]);
+    const defaults = async (empresaId: string) => (await f.admin.query(`SELECT condicao_pagamento_id FROM condicao_pagamento_empresas
+      WHERE group_id=$1 AND empresa_id=$2 AND ativo AND eh_padrao`, [groupA, empresaId])).rows;
+    assert.deepEqual(await defaults(empresaA), [{ condicao_pagamento_id: initial }]);
+    assert.deepEqual(await defaults(empresaA2), [{ condicao_pagamento_id: candidate }]);
+
+    const setDefault = (id: string) => fetch(`${api}/condicoes-pagamento/${id}/padrao`, { method: 'POST', headers });
+    // The second request starts before the first commits. Both writes must succeed.
+    const { winner: first, loser: second } = await race(() => setDefault(candidate), () => setDefault(initial));
+    for (const [response, id] of [[first, candidate], [second, initial]] as const) {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.id, id);
+      assert.deepEqual(data.empresas, [{ empresa_id: empresaA, ativo: true, eh_padrao: true }]);
+    }
+    assert.deepEqual(await defaults(empresaA), [{ condicao_pagamento_id: initial }]);
+    assert.deepEqual(await defaults(empresaA2), [{ condicao_pagamento_id: candidate }]);
+
+    const audit = await f.admin.query(`SELECT empresa_id, actor_id, entity_id, action, before_data, after_data
+      FROM audit_logs WHERE group_id=$1 AND entity='CondicaoPagamentoEmpresa' ORDER BY created_at, id`, [groupA]);
+    assert.deepEqual(audit.rows, [candidate, initial].map(id => {
+      const link = { condicao_pagamento_id: id, empresa_id: empresaA, ativo: true };
+      return {
+        empresa_id: empresaA, actor_id: runtimeActorA, entity_id: id, action: 'update',
+        before_data: { ...link, eh_padrao: false }, after_data: { ...link, eh_padrao: true },
+      };
+    }));
+  });
+
 for (const defaultFirst of [true, false]) {
   const first = defaultFirst ? 'setPadrao' : 'inactivate';
   testInactivationRace(`definir padrão e inativar condição, ${first} primeiro`,

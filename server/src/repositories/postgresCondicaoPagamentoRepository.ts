@@ -9,7 +9,7 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
     scope: { groupId: string; empresaId: string },
     id: string,
     tx: DbQueryExecutor,
-    mode: 'link' | 'inactivate',
+    mode: 'link' | 'inactivate' | 'setDefault',
   ) {
     const result = await tx.query(
       `SELECT c.id FROM condicoes_pagamento c
@@ -18,7 +18,18 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
        ${mode === 'link' ? 'FOR SHARE OF c, ce' : 'FOR UPDATE OF c'}`,
       [id, scope.groupId, scope.empresaId],
     );
-    return result.rows.length > 0;
+    if (!result.rows.length) return false;
+    if (mode === 'setDefault') {
+      // Different candidates share the links that setPadrao updates. Lock them in
+      // the same order before the service reads the previous value for its audit.
+      await tx.query(
+        `SELECT 1 FROM condicao_pagamento_empresas
+         WHERE group_id = $1 AND empresa_id = $2
+         ORDER BY id FOR NO KEY UPDATE`,
+        [scope.groupId, scope.empresaId],
+      );
+    }
+    return true;
   }
   private async reserveCodigo(groupId:string,tx?:DbQueryExecutor){const q=this.q(tx);await q.query(`WITH high_water AS (SELECT COALESCE(MAX(codigo::bigint),0)+1 AS next_value FROM condicoes_pagamento WHERE group_id=$1 AND codigo ~ '^[0-9]{6}$') INSERT INTO entity_code_sequences(group_id,entity_name,next_value) SELECT $1,'CondicaoPagamento',high_water.next_value FROM high_water ON CONFLICT(group_id,entity_name) DO UPDATE SET next_value=GREATEST(entity_code_sequences.next_value,EXCLUDED.next_value),updated_at=timezone('utc',now())`,[groupId]);const result=await q.query<{codigo:string}>(`SELECT reserve_entity_codigo($1,'CondicaoPagamento',6) AS codigo`,[groupId]);const codigo=result.rows[0]?.codigo;if(!codigo)throw new Error('CONDICAO_PAGAMENTO_CODIGO_RESERVATION_FAILED');return codigo;}
   private async row(id:string,groupId:string,empresaId?:string|null,tx?:DbQueryExecutor):Promise<CondicaoPagamento|null>{const q=this.q(tx);const r=await q.query<any>(`SELECT c.* FROM condicoes_pagamento c WHERE c.id=$1 AND c.group_id=$2 ${empresaId?`AND EXISTS(SELECT 1 FROM condicao_pagamento_empresas e WHERE e.condicao_pagamento_id=c.id AND e.group_id=c.group_id AND e.empresa_id=$3 AND e.ativo)`:''}`,[id,groupId,...(empresaId?[empresaId]:[])]);if(!r.rows[0])return null;const c=r.rows[0], [e,p]=await Promise.all([q.query<any>('SELECT * FROM condicao_pagamento_empresas WHERE condicao_pagamento_id=$1 AND group_id=$2 ORDER BY created_at',[id,groupId]),q.query<any>('SELECT * FROM condicao_pagamento_parcelas WHERE condicao_pagamento_id=$1 AND group_id=$2 ORDER BY ordem',[id,groupId])]);return {...c,id:String(c.id),group_id:String(c.group_id),empresa_id:String(c.empresa_id),codigo:String(c.codigo),nome:String(c.nome),descricao:c.descricao??null,ativo:Boolean(c.ativo),codigo_condicao_legado:c.codigo_condicao_legado??null,origem:String(c.origem),legacy_id:c.legacy_id??null,legacy_code:c.legacy_code??null,source_system:c.source_system??null,migration_batch:c.migration_batch??null,imported_at:c.imported_at?iso(c.imported_at):null,created_by:c.created_by?String(c.created_by):null,updated_by:c.updated_by?String(c.updated_by):null,created_at:iso(c.created_at),updated_at:iso(c.updated_at),empresas:e.rows.map((x:any)=>({...x,id:String(x.id),group_id:String(x.group_id),condicao_pagamento_id:String(x.condicao_pagamento_id),empresa_id:String(x.empresa_id),eh_padrao:Boolean(x.eh_padrao),ativo:Boolean(x.ativo),created_by:x.created_by?String(x.created_by):null,updated_by:x.updated_by?String(x.updated_by):null,created_at:iso(x.created_at),updated_at:iso(x.updated_at)}) as CondicaoPagamentoEmpresa),parcelas:p.rows.map((x:any)=>({...x,id:String(x.id),group_id:String(x.group_id),condicao_pagamento_id:String(x.condicao_pagamento_id),ordem:Number(x.ordem),dias:Number(x.dias),percentual:String(x.percentual),ativo:Boolean(x.ativo),created_by:x.created_by?String(x.created_by):null,updated_by:x.updated_by?String(x.updated_by):null,created_at:iso(x.created_at),updated_at:iso(x.updated_at)}) as CondicaoPagamentoParcela)};}

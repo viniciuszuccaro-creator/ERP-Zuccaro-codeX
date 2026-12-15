@@ -1,3 +1,7 @@
+## Comercial 360 — trocas simultâneas de condição padrão (15/12/2026)
+
+Fila #601 (7732252838), sobre #791. Com A padrão, uma troca para B seguida de outra para A antes do primeiro commit registrava A como verdadeiro → verdadeiro. A operação agora trava, em ordem de ID, os vínculos da empresa antes de ler o valor anterior. Preservada a trava contra inativação. Em PostgreSQL 16.16 isolado com duas conexões, métodos extraídos, migrações 014/015, tabelas auxiliares sintéticas e guardas simuladas, passaram 19/24 antes e 24/24 em três execuções após o ajuste. Acrescentada prova HTTP ao R08. Integração e aceite pendentes.
+
 ## Comercial 360 — auditoria da condição padrão (15/12/2026)
 
 Fila #601 (7730624903), sobre #790. Ao trocar o padrão da empresa, o registro de auditoria repetia os dados da condição. Agora registra somente o vínculo ativo da empresa, com os identificadores de condição e empresa, ativo e eh_padrao. Em PostgreSQL 16.16 isolado, três casos falharam antes e os 16 passaram após a correção. Prova com métodos extraídos, repositório de auditoria PostgreSQL, tabelas auxiliares sintéticas e guardas simuladas. O R08 HTTP verifica a transição e a preservação da segunda filial. Integração e aceite pendentes.

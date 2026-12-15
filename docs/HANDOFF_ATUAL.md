@@ -1,3 +1,7 @@
+## Comercial 360 — auditoria de trocas concorrentes (15/12/2026)
+
+Nuvem, #601 (7732252838). Candidata cumulativa sobre #791 `2b7889b9e` desde `283178ab0`. Compor a cadeia uma só vez. No R08 HTTP/PG16, conferir duas trocas na mesma filial com auditorias B e A de falso para verdadeiro, somente A como padrão final e outra filial preservada. Manter as provas de disputa com inativação. Validar o CI conjunto antes de repassar ao HD. Sem alteração de HML ou aceite.
+
 ## Comercial 360 — troca da condição padrão (15/12/2026)
 
 Nuvem, #601 (7730624903). Candidata cumulativa sobre #790 `27553a5da`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir no CI R08 HTTP/PG16 um evento de troca com eh_padrao de falso para verdadeiro apenas na filial alvo e nenhum evento da operação recusada. Preservar a trava da #790. Validar a composição antes do repasse ao HD. Sem mudança de HML ou de aceite.

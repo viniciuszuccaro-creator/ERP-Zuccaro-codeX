@@ -40,8 +40,7 @@ export class CondicaoPagamentoService {
     await this.prepare(ctx, 'definir-padrao', id);
     const scope = { groupId: ctx.groupId, empresaId: ctx.empresaId! };
     const row = await this.repo.withTransaction(async (tx) => {
-      // Lock only the condition as in softDelete before updating the company's default links.
-      if (tx && !(await this.repo.lockActive(scope, id, tx, 'inactivate'))) {
+      if (tx && !(await this.repo.lockActive(scope, id, tx, 'setDefault'))) {
         this.notFound();
       }
       const snapshot = (condition: CondicaoPagamento) => {

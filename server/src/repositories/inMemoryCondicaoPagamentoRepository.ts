@@ -6,7 +6,7 @@ export type CondicaoPagamentoScope = { groupId: string; empresaId?: string | nul
 export type CondicaoPagamentoListFilter = CondicaoPagamentoScope & { ativo?: boolean; ehPadrao?: boolean; search?: string; limit: number; offset: number };
 export interface CondicaoPagamentoRepository {
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
-  lockActive(scope: { groupId: string; empresaId: string }, id: string, executor: DbQueryExecutor, mode: 'link' | 'inactivate'): Promise<boolean>;
+  lockActive(scope: { groupId: string; empresaId: string }, id: string, executor: DbQueryExecutor, mode: 'link' | 'inactivate' | 'setDefault'): Promise<boolean>;
   listPage(filter: CondicaoPagamentoListFilter, executor?: DbQueryExecutor): Promise<{ rows: CondicaoPagamento[]; total: number }>;
   get(scope: CondicaoPagamentoScope, id: string, executor?: DbQueryExecutor): Promise<CondicaoPagamento | null>;
   create(scope: { groupId: string; empresaId: string }, data: CondicaoPagamentoCreate, actorId: string | null | undefined, executor?: DbQueryExecutor): Promise<CondicaoPagamento>;
