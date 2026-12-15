@@ -1,3 +1,7 @@
+## Cliente–Empresa — condição de pagamento e inativação concorrente (15/12/2026)
+
+Fila #601 (7727703901), sobre #788. Em nove disputas sintéticas com duas conexões PostgreSQL 16.16, os métodos extraídos permitiram confirmar a gravação do vínculo e a inativação da condição. Agora a restauração e o POST/PATCH com condição explícita bloqueiam a condição e seu compartilhamento na transação. A inativação bloqueia a condição antes de recontar referências. Nas 12 disputas corrigidas houve um sucesso, um 409 e uma auditoria por disputa. Mais 24 controles isolados passaram. Seis cenários HTTP adicionados ao R08. Integração e HML pendentes.
+
 ## Cliente–Empresa — concorrência no POST e PATCH com tabela de preço (15/12/2026)
 
 Fila #601 (7726339667), sobre #787. A criação e a edição com tabela explícita agora revalidam sua autorização na transação, após bloquear a tabela usada pela inativação. Mantida a validação inicial de permissão. Em PostgreSQL 16.16 isolado, métodos extraídos e gatilho 013 com dados sintéticos reproduziram oito confirmações duplas na versão anterior. Os oito casos corrigidos registraram apenas o vencedor. Mais dois casos cobriram a inativação entre a validação inicial e a transação. Testes HTTP adicionados ao R08. Integração e HML pendentes.

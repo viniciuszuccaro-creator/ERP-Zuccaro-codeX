@@ -129,10 +129,11 @@ export class ClienteEmpresaOperations {
       }
     }
     return this.repo.withTransaction(async (executor) => {
-      if (executor && parsed.data.tabela_preco_id) {
-        // An idempotent POST must lock an existing link before the table, like PATCH and restore.
+      if (executor && (parsed.data.tabela_preco_id || parsed.data.condicao_pagamento_id)) {
+        // Same lock order as PATCH and restore: existing link, price table, payment condition.
         await this.repo.getEmpresaLink(this.scope(ctx), clienteId, empresaId, executor);
         await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id, executor);
+        await this.lockCondicaoPagamento(ctx, empresaId, parsed.data.condicao_pagamento_id, executor);
       }
       const result = await this.repo.createEmpresaLink(
         this.scope(ctx), clienteId, empresaId, parsed.data, ctx.actorId, executor,
@@ -173,7 +174,10 @@ export class ClienteEmpresaOperations {
         parsed.data.situacao_comercial ?? before.situacao_comercial,
         parsed.data.habilitado_operacao ?? before.habilitado_operacao,
       );
-      if (executor) await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id, executor);
+      if (executor) {
+        await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id, executor);
+        await this.lockCondicaoPagamento(ctx, empresaId, parsed.data.condicao_pagamento_id, executor);
+      }
       const updated = await this.repo.updateEmpresaLink(
         this.scope(ctx), clienteId, empresaId, parsed.data, ctx.actorId, executor,
       );
@@ -249,6 +253,7 @@ export class ClienteEmpresaOperations {
           throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');
         }
       }
+      if (executor) await this.lockCondicaoPagamento(ctx, empresaId, before.condicao_pagamento_id, executor);
       const updated = await this.repo.restoreEmpresaLink(
         this.scope(ctx), clienteId, empresaId, ctx.actorId, executor,
       );
@@ -271,6 +276,21 @@ export class ClienteEmpresaOperations {
     if (ctx.empresaId && ctx.empresaId !== empresaId) this.permissionDenied();
     await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, empresaId);
     await this.assertClienteAtivo(ctx, clienteId);
+  }
+
+  private async lockCondicaoPagamento(
+    ctx: RequestContext,
+    empresaId: string,
+    id: string | null | undefined,
+    executor: DbQueryExecutor,
+  ) {
+    if (!id) return;
+    if (!this.condicaoPagamentoRepo) {
+      throw new AppError(500, 'CONDICAO_PAGAMENTO_UNAVAILABLE', 'CondicaoPagamento repository unavailable');
+    }
+    if (!(await this.condicaoPagamentoRepo.lockActive({ groupId: ctx.groupId, empresaId }, id, executor, 'link'))) {
+      throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
+    }
   }
 
   private async assertTabelaPreco(

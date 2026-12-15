@@ -13,6 +13,7 @@ import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.ts';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.ts';
 import { createInMemoryClienteRepo } from '../src/repositories/inMemoryClienteRepository.ts';
+import { PostgresCondicaoPagamentoRepository } from '../src/repositories/postgresCondicaoPagamentoRepository.ts';
 import { PostgresClienteRepository } from '../src/repositories/postgresClienteRepository.ts';
 import { PostgresTabelaPrecoRepository } from '../src/repositories/postgresTabelaPrecoRepository.ts';
 import { ClienteEmpresaOperations } from '../src/services/clienteEmpresaOperations.ts';
@@ -104,6 +105,7 @@ test('PostgreSQL rollbacka LINK/UPDATE/BLOCK/UNBLOCK/INACTIVATE/RESTORE se audit
       tenantGuard(),
       rbacGuard(),
       new PostgresTabelaPrecoRepository(db),
+      new PostgresCondicaoPagamentoRepository(db),
     );
     const scope = { groupId: SEED_IDS.groupA };
     const getA = () => repo.getEmpresaLink(scope, SEED_IDS.clientePjA, SEED_IDS.empresaA);

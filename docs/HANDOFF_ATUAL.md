@@ -1,3 +1,7 @@
+## Cliente–Empresa — condição de pagamento na restauração, criação e edição (15/12/2026)
+
+Nuvem, #601 (7727703901). Candidata cumulativa sobre #788 `beab91918`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir o rollback em R05 e as duas ordens de cada disputa no R08 HTTP/PG16. A operação que perde deve receber 409 sem registrar sucesso e nenhum vínculo ativo pode apontar para condição inativa. Validar a composição antes do repasse ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
 ## Cliente–Empresa — tabela explícita na criação e na edição (15/12/2026)
 
 Nuvem, #601 (7726339667). Candidata cumulativa sobre #787 `ee26ff776`, desde `283178ab0`. Incluir a cadeia uma vez. Conferir no R08 HTTP com PostgreSQL 16 as duas ordens de POST e PATCH contra inativação. Se o vínculo vencer, a inativação deve retornar 409. Se a tabela for inativada primeiro, a gravação deve retornar 404. Exigir espera entre transações, estado consistente e uma auditoria por disputa. Validar o CI conjunto antes de repassar ao HD Externo. Sem alteração da HML ou aceite nesta etapa.

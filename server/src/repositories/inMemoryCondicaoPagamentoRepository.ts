@@ -6,6 +6,7 @@ export type CondicaoPagamentoScope = { groupId: string; empresaId?: string | nul
 export type CondicaoPagamentoListFilter = CondicaoPagamentoScope & { ativo?: boolean; ehPadrao?: boolean; search?: string; limit: number; offset: number };
 export interface CondicaoPagamentoRepository {
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
+  lockActive(scope: { groupId: string; empresaId: string }, id: string, executor: DbQueryExecutor, mode: 'link' | 'inactivate'): Promise<boolean>;
   listPage(filter: CondicaoPagamentoListFilter, executor?: DbQueryExecutor): Promise<{ rows: CondicaoPagamento[]; total: number }>;
   get(scope: CondicaoPagamentoScope, id: string, executor?: DbQueryExecutor): Promise<CondicaoPagamento | null>;
   create(scope: { groupId: string; empresaId: string }, data: CondicaoPagamentoCreate, actorId: string | null | undefined, executor?: DbQueryExecutor): Promise<CondicaoPagamento>;
@@ -27,6 +28,10 @@ export class InMemoryCondicaoPagamentoRepository implements CondicaoPagamentoRep
   private readonly nextCodigoByGroup = new Map<string, number>();
   private readonly clienteRefs = new Set<string>();
   async withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>) { return fn(); }
+  async lockActive(scope: { groupId: string; empresaId: string }, id: string) {
+    const row = this.rows.get(id);
+    return !!row?.ativo && this.visible(row, scope);
+  }
   private visible(row: CondicaoPagamento, scope: CondicaoPagamentoScope) { return row.group_id === scope.groupId && (!scope.empresaId || row.empresas.some((e) => e.empresa_id === scope.empresaId && e.ativo)); }
   async listPage(filter: CondicaoPagamentoListFilter) { const rows = [...this.rows.values()].filter((r) => this.visible(r, filter) && (filter.ativo === undefined || r.ativo === filter.ativo) && (!filter.ehPadrao || r.empresas.some((e) => e.empresa_id === filter.empresaId && e.ativo && e.eh_padrao)) && (!filter.search || r.nome.toLowerCase().includes(filter.search.toLowerCase()) || r.codigo.includes(filter.search))).sort((a,b) => a.nome.localeCompare(b.nome)); return { rows: rows.slice(filter.offset, filter.offset + filter.limit).map(clone), total: rows.length }; }
   async get(scope: CondicaoPagamentoScope, id: string) { const row = this.rows.get(id); return row && this.visible(row, scope) ? clone(row) : null; }

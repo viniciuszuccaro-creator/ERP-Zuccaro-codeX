@@ -562,14 +562,35 @@ for (const action of ['restore', 'unblock'] as const) {
   });
 }
 
-for (const [operation, linkFirst] of [
-  ['restore', true], ['restore', false],
-  ['POST', true], ['POST', false],
-  ['PATCH', true], ['PATCH', false],
-] as const) {
+async function setupPaymentCondition(f: Awaited<ReturnType<typeof realCrmFixture>>) {
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+  const repo = new PostgresCondicaoPagamentoRepository(f.admin);
+  const condition = await f.admin.withTransaction(tx => repo.create(
+    { groupId: groupA, empresaId: empresaA },
+    { nome: 'Condição específica', parcelas: [{ ordem: 1, dias: 0, percentual: '100.000000' }] },
+    runtimeActorA, tx,
+  ));
+  assert.equal(condition.ativo, true);
+  assert.equal(await repo.hasActivePadrao(groupA, condition.id), false);
+  return condition.id;
+}
+
+for (const operation of ['restore', 'POST', 'PATCH'] as const) {
+  for (const linkFirst of [true, false]) {
+    testPreferenceRace('tabela', operation, linkFirst);
+    testPreferenceRace('condição', operation, linkFirst);
+  }
+}
+
+function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'restore' | 'POST' | 'PATCH', linkFirst: boolean) {
+  const condition = preference === 'condição';
+  const column = condition ? 'condicao_pagamento_id' : 'tabela_preco_id';
+  const resource = condition ? 'condicoes-pagamento' : 'tabelas-preco';
+  const entity = condition ? 'CondicaoPagamento' : 'TabelaPreco';
   const first = linkFirst ? operation : 'inactivate';
   const label = operation === 'restore' ? 'restauração' : operation;
-  test(`R08 PostgreSQL: ${label} e inativação de tabela concorrentes, ${first} primeiro`, { skip: !enabled }, async () => {
+  test(`R08 PostgreSQL: ${label} e inativação de ${preference} concorrentes, ${first} primeiro`, { skip: !enabled }, async () => {
     const f = await realCrmFixture(process.env.DATABASE_URL!);
     const { groupA, empresaA, clientePjA, runtimeActorA } = SEED_IDS;
     const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
@@ -611,55 +632,62 @@ for (const [operation, linkFirst] of [
       await new Promise<void>(resolve => server.once('listening', resolve));
       const address = server.address();
       assert.ok(address && typeof address !== 'string');
-      const { specific } = await setupSharedPriceTable(f);
+      const specific = condition ? await setupPaymentCondition(f) : (await setupSharedPriceTable(f)).specific;
       const restoring = operation === 'restore';
       const cliente = operation === 'POST' ? randomUUID() : clientePjA;
       if (operation === 'POST') {
         await f.admin.query(`INSERT INTO clientes(id,group_id,codigo,tipo,nome)
           VALUES ($1,$2,'900001','Pessoa Física','Cliente específico')`, [cliente, groupA]);
       }
-      // Only restore starts with a reference to the shared table.
+      // Only restore starts with a reference to the disputed preference.
       const { rows: [link] } = await f.admin.query(`UPDATE cliente_empresas SET
-        ativo=$5, situacao_comercial=$6, habilitado_operacao=$5, tabela_preco_id=$7
-        WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3 AND tabela_preco_id=$4 RETURNING id`,
-        [groupA, empresaA, clientePjA, specific, !restoring, restoring ? 'INATIVO' : 'ATIVO', restoring ? specific : null]);
+        ativo=$4, situacao_comercial=$5, habilitado_operacao=$4, ${column}=$6
+        WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3 RETURNING id`,
+        [groupA, empresaA, clientePjA, !restoring, restoring ? 'INATIVO' : 'ATIVO', restoring ? specific : null]);
       assert.ok(link);
+      const references = await f.admin.query(`SELECT id, ativo FROM cliente_empresas WHERE group_id=$1 AND ${column}=$2`,
+        [groupA, specific]);
+      assert.deepEqual(references.rows, restoring ? [{ id: link.id, ativo: false }] : []);
       const api = `http://127.0.0.1:${address.port}/api/v1`;
       const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
       const path = `${api}/clientes/${cliente}/empresas/${empresaA}`;
       const writeLink = () => restoring
         ? fetch(`${path}/restore`, { method: 'POST', headers })
         : fetch(path, { method: operation, headers: { ...headers, 'content-type': 'application/json' },
-          body: JSON.stringify({ tabela_preco_id: specific }) });
-      const inactivate = () => fetch(`${api}/tabelas-preco/${specific}`, { method: 'DELETE', headers });
+          body: JSON.stringify({ [column]: specific }) });
+      const inactivate = () => fetch(`${api}/${resource}/${specific}`, { method: 'DELETE', headers });
       startSecond = linkFirst ? inactivate : writeLink;
       const winner = await (linkFirst ? writeLink() : inactivate());
       assert.equal(winner.status, first === 'POST' ? 201 : 200);
       const { data } = await winner.json();
       assert.equal(data.ativo, linkFirst);
       if (linkFirst) {
-        assert.equal(data.tabela_preco_id, specific);
+        assert.equal(data[column], specific);
         if (operation !== 'POST') assert.equal(data.id, link.id);
       } else assert.equal(data.id, specific);
       assert.ok(second);
       const loser = await second;
-      assert.equal(loser.status, linkFirst || restoring ? 409 : 404);
-      assert.equal((await loser.json()).error.code, linkFirst ? 'TABELA_PRECO_IN_USE'
-        : restoring ? 'TABELA_PRECO_NOT_AUTHORIZED' : 'TABELA_PRECO_NOT_FOUND');
+      assert.equal(loser.status, condition || linkFirst || restoring ? 409 : 404);
+      const expectedCode = condition
+        ? (linkFirst ? 'CONDICAO_PAGAMENTO_IN_USE' : 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED')
+        : (linkFirst ? 'TABELA_PRECO_IN_USE' : restoring ? 'TABELA_PRECO_NOT_AUTHORIZED' : 'TABELA_PRECO_NOT_FOUND');
+      assert.equal((await loser.json()).error.code, expectedCode);
       assert.ok(blocked, 'second operation must wait for the first transaction');
-      const table = await f.admin.query('SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific]);
-      assert.deepEqual(table.rows, [{ ativo: linkFirst }]);
-      const state = await f.admin.query(`SELECT id, ativo, habilitado_operacao, tabela_preco_id FROM cliente_empresas
+      const preferenceState = await f.admin.query(condition
+        ? 'SELECT ativo FROM condicoes_pagamento WHERE group_id=$1 AND id=$2'
+        : 'SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific]);
+      assert.deepEqual(preferenceState.rows, [{ ativo: linkFirst }]);
+      const state = await f.admin.query(`SELECT id, ativo, habilitado_operacao, ${column} FROM cliente_empresas
         WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`, [groupA, empresaA, cliente]);
       const active = linkFirst || !restoring;
       assert.deepEqual(state.rows, !linkFirst && operation === 'POST' ? [] : [{
         id: operation === 'POST' ? data.id : link.id, ativo: active, habilitado_operacao: active,
-        tabela_preco_id: linkFirst || restoring ? specific : null,
+        [column]: linkFirst || restoring ? specific : null,
       }]);
       const audit = await f.admin.query(`SELECT entity, entity_id, action, actor_id FROM audit_logs
-        WHERE group_id=$1 AND empresa_id=$2 AND entity IN ('ClienteEmpresa', 'TabelaPreco')`, [groupA, empresaA]);
+        WHERE group_id=$1 AND empresa_id=$2 AND entity IN ('ClienteEmpresa', $3)`, [groupA, empresaA, entity]);
       const action = first === 'POST' ? 'link' : first === 'PATCH' ? 'update' : first;
-      assert.deepEqual(audit.rows, [{ entity: linkFirst ? 'ClienteEmpresa' : 'TabelaPreco',
+      assert.deepEqual(audit.rows, [{ entity: linkFirst ? 'ClienteEmpresa' : entity,
         entity_id: data.id, action, actor_id: runtimeActorA }]);
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));
