@@ -19,15 +19,18 @@ import {
 } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { createHttpApiClient } from "@/api/httpApiClient";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
 import {
+  assertHistoricoHttpScope,
   loadPedidosHistoricoHttp,
   historicoSessionCacheKey,
 } from "./HistoricoProdutosCliente";
 
 const PEDIDOS_PAGE_LIMIT = 50;
-const AUX_PAGE_LIMIT = 20;
+const MAX_PEDIDOS_PAGES = 10;
+const AUX_PAGE_LIMIT = 100;
 
 /**
  * Status cancelado (legado string ou canônico HTTP).
@@ -61,6 +64,121 @@ export function isHistoricoClientePedidosPageComplete(meta, pedidos) {
   const total = Number(meta?.total);
   if (Number.isFinite(total) && total > rows.length) return false;
   return true;
+}
+
+/**
+ * Normaliza status de entrega legado/canônico para Realizada, Em Trânsito ou Entrega Frustrada.
+ * @param {string | null | undefined} status
+ */
+export function normalizeEntregaStatusLabel(status) {
+  const raw = String(status || "").trim();
+  const up = raw.toUpperCase();
+  if (up === "ENTREGUE" || up === "DELIVERED") return "Entregue";
+  if (up === "EM_TRANSITO" || up === "EM TRÂNSITO" || up === "EM_ROTA" || up === "SAIU_PARA_ENTREGA") {
+    return "Em Trânsito";
+  }
+  if (up === "ENTREGA_FRUSTRADA" || up === "ENTREGA FRUSTRADA" || up === "FRUSTRADA" || up === "DEVOLVIDA") {
+    return "Entrega Frustrada";
+  }
+  return raw || "Aguardando";
+}
+
+/**
+ * Identifica duplicata/título vencido (status literal Atrasado ou título em aberto com data_vencimento < hoje).
+ * @param {{ status?: string, data_vencimento?: string } | null | undefined} conta
+ * @param {string} [hojeIso]
+ */
+export function isContaReceberVencida(conta, hojeIso = new Date().toISOString().slice(0, 10)) {
+  const status = String(conta?.status || "").trim().toUpperCase();
+  if (status === "ATRASADO" || status === "VENCIDO") return true;
+  if (["RECEBIDO", "PAGO", "CANCELADO", "ESTORNADO", "BAIXADO"].includes(status)) return false;
+  const venc = String(conta?.data_vencimento || "").slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(venc)) return false;
+  return venc < hojeIso;
+}
+
+/**
+ * Carrega pedidos do cliente em HTTP paginando além da 1ª página (até MAX_PEDIDOS_PAGES).
+ */
+export async function loadAllPedidosHistoricoHttp(options) {
+  const all = [];
+  let offset = 0;
+  let lastMeta = { limit: PEDIDOS_PAGE_LIMIT, offset: 0, total: 0, hasMore: false };
+  for (let pageIdx = 0; pageIdx < MAX_PEDIDOS_PAGES; pageIdx += 1) {
+    const page = await loadPedidosHistoricoHttp({
+      ...options,
+      limit: PEDIDOS_PAGE_LIMIT,
+      offset,
+    });
+    const rows = Array.isArray(page?.data) ? page.data : [];
+    all.push(...rows);
+    lastMeta = page?.meta || { limit: PEDIDOS_PAGE_LIMIT, offset, total: all.length, hasMore: false };
+    const hasMore = Boolean(lastMeta.hasMore) || (Number.isFinite(Number(lastMeta.total)) && all.length < Number(lastMeta.total));
+    if (!hasMore || rows.length === 0) {
+      return {
+        data: all,
+        meta: { ...lastMeta, offset: 0, total: Number.isFinite(Number(lastMeta.total)) ? Number(lastMeta.total) : all.length, hasMore: false },
+      };
+    }
+    offset += rows.length;
+  }
+  return {
+    data: all,
+    meta: { ...lastMeta, offset: 0, hasMore: true },
+  };
+}
+
+/**
+ * Carrega entregas do cliente via GET /api/v1/entregas?clienteId=... (reutilizando httpApiClient).
+ */
+export async function loadEntregasClienteHttp({
+  clienteId,
+  groupId,
+  empresaId,
+  signal,
+  expectedActorId = null,
+  expectedSessionKey = null,
+}) {
+  const sessionBefore = readErpHttpSession();
+  assertHistoricoHttpScope({
+    session: sessionBefore,
+    groupId,
+    empresaId,
+    expectedActorId,
+    expectedSessionKey,
+  });
+  const api = createHttpApiClient({
+    getScope: () => {
+      const live = readErpHttpSession() || sessionBefore;
+      return {
+        token: live.token,
+        groupId: groupId || live.groupId,
+        empresaId,
+        actorId: live.actorId,
+        actorEmail: live.email || null,
+      };
+    },
+  });
+  const all = [];
+  let offset = 0;
+  for (let pageIdx = 0; pageIdx < MAX_PEDIDOS_PAGES; pageIdx += 1) {
+    const res = await api.expedicao.listEntregas({ clienteId, limit: PEDIDOS_PAGE_LIMIT, offset, signal });
+    const sessionAfter = readErpHttpSession();
+    assertHistoricoHttpScope({
+      session: sessionAfter,
+      groupId,
+      empresaId,
+      expectedActorId,
+      expectedSessionKey,
+    });
+    const rows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+    all.push(...rows);
+    const meta = res?.meta;
+    const hasMore = Boolean(meta?.hasMore) || (Number.isFinite(Number(meta?.total)) && all.length < Number(meta.total));
+    if (!hasMore || rows.length === 0) break;
+    offset += rows.length;
+  }
+  return all;
 }
 
 /**
@@ -287,13 +405,11 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
             code: "EMPRESA_CONTEXT_REQUIRED",
           });
         }
-        return loadPedidosHistoricoHttp({
+        return loadAllPedidosHistoricoHttp({
           clienteId,
           groupId,
           empresaId,
           signal,
-          limit: PEDIDOS_PAGE_LIMIT,
-          offset: 0,
           expectedActorId: sessionActorId,
           expectedSessionKey: sessionCacheKey,
         });
@@ -317,10 +433,36 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
     retry: false,
   });
 
+  const consultaEntregasHabilitada = Boolean(
+    clienteId
+      && contextoValido
+      && podeVisualizar
+      && (!httpMode || (empresaId && sessionActorId && sessionCacheKey)),
+  );
   const { data: entregas = [], isError: entregasErro } = useQuery({
-    queryKey: ["historico-cliente-tab-entregas", clienteId, groupId, empresaId, "legado"],
-    queryFn: () => filterInContext("Entrega", { cliente_id: clienteId }, "-created_date", AUX_PAGE_LIMIT),
-    enabled: consultaAuxLegado,
+    queryKey: [
+      "historico-cliente-tab-entregas",
+      clienteId,
+      groupId,
+      empresaId,
+      sessionActorId,
+      sessionCacheKey,
+      httpMode ? "http" : "legado",
+    ],
+    queryFn: async ({ signal }) => {
+      if (httpMode) {
+        return loadEntregasClienteHttp({
+          clienteId,
+          groupId,
+          empresaId,
+          signal,
+          expectedActorId: sessionActorId,
+          expectedSessionKey: sessionCacheKey,
+        });
+      }
+      return filterInContext("Entrega", { cliente_id: clienteId }, "-created_date", AUX_PAGE_LIMIT);
+    },
+    enabled: consultaEntregasHabilitada,
     retry: false,
   });
 
@@ -338,7 +480,6 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
     ? resolveHistoricoClienteKpisFromPage({
         pedidos,
         meta: pedidosPage?.meta,
-        // HTTP: status Pedido ≠ prova de entrega (FINALIZADO ≠ ENTREGUE); auxiliares fail-closed.
         deliveryRateFromPedidoStatus: !httpMode,
       })
     : {
@@ -356,8 +497,15 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
   const contasList = Array.isArray(contasReceber) ? contasReceber : [];
   const entregasList = Array.isArray(entregas) ? entregas : [];
   const nfList = Array.isArray(notasFiscais) ? notasFiscais : [];
+  const entregasIndisponivel = !consultaEntregasHabilitada || entregasErro;
+  const entregasRealizadas = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Entregue").length;
+  const entregasEmTransito = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Em Trânsito").length;
+  const entregasFrustradas = entregasList.filter((e) => normalizeEntregaStatusLabel(e.status) === "Entrega Frustrada").length;
+  const taxaEntregaEfetiva = !entregasIndisponivel && entregasList.length > 0
+    ? (entregasRealizadas / entregasList.length) * 100
+    : resolved.taxaEntrega;
   const contasPagas = contasList.filter((c) => c.status === "Recebido").length;
-  const contasAtrasadas = contasList.filter((c) => c.status === "Atrasado").length;
+  const contasAtrasadas = contasList.filter((c) => isContaReceberVencida(c)).length;
 
   const fmtMoney = (n) =>
     n == null ? "—" : `R$ ${n.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
@@ -474,13 +622,13 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
                 <p className="text-2xl font-bold text-orange-600">
                   {pedidosFetching && !kpisDisponiveis
                     ? "…"
-                    : resolved.taxaEntrega == null
+                    : taxaEntregaEfetiva == null
                       ? "—"
-                      : fmtPct(resolved.taxaEntrega)}
+                      : fmtPct(taxaEntregaEfetiva)}
                 </p>
-                {httpMode && kpisDisponiveis && !resolved.moneyIncomplete && resolved.taxaEntrega == null && (
+                {httpMode && kpisDisponiveis && !resolved.moneyIncomplete && taxaEntregaEfetiva == null && (
                   <p className="text-[10px] text-slate-500" data-action="historico-cliente-tab-taxa-http-indisponivel">
-                    Exige Entrega HTTP — não inferir 0% de Pedido.FINALIZADO
+                    Sem entregas registradas para cálculo da taxa
                   </p>
                 )}
               </div>
@@ -631,24 +779,33 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
 
       <Card>
         <CardHeader className="bg-orange-50 border-b">
-          <CardTitle className="flex items-center gap-2">
-            <Truck className="w-5 h-5 text-orange-600" />
-            Histórico de Entregas
-            {!httpAuxIndisponivel && !entregasErro ? ` (${entregasList.length})` : ""}
+          <CardTitle className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="flex items-center gap-2">
+              <Truck className="w-5 h-5 text-orange-600" />
+              Histórico de Entregas
+              {!entregasIndisponivel ? ` (${entregasList.length})` : ""}
+            </span>
+            {!entregasIndisponivel && entregasList.length > 0 && (
+              <span className="text-xs font-normal text-slate-600" data-testid="historico-entregas-resumo">
+                {entregasRealizadas} realizadas · {entregasEmTransito} em trânsito · {entregasFrustradas} frustradas
+              </span>
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4">
-          {httpAuxIndisponivel || entregasErro ? (
+          {entregasIndisponivel ? (
             <p className="text-center text-slate-500 py-4" data-action="historico-cliente-tab-entregas-indisponivel">
               Entregas indisponíveis neste modo (fail-closed).
             </p>
           ) : entregasList.length > 0 ? (
             <div className="space-y-2">
-              {entregasList.slice(0, 10).map((entrega) => (
+              {entregasList.slice(0, 10).map((entrega) => {
+                const statusLabel = normalizeEntregaStatusLabel(entrega.status);
+                return (
                 <div key={entrega.id} className="flex items-center justify-between p-3 border rounded-lg">
                   <div>
                     <p className="font-semibold text-sm">
-                      {entrega.endereco_entrega_completo?.cidade || "Endereço não especificado"}
+                      {entrega.endereco_entrega_completo?.cidade || entrega.cidade || "Endereço não especificado"}
                     </p>
                     <p className="text-xs text-slate-600">
                       Previsão:{" "}
@@ -662,19 +819,20 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
                   </div>
                   <Badge
                     className={
-                      entrega.status === "Entregue"
+                      statusLabel === "Entregue"
                         ? "bg-green-600"
-                        : entrega.status === "Em Trânsito"
+                        : statusLabel === "Em Trânsito"
                           ? "bg-blue-600"
-                          : entrega.status === "Entrega Frustrada"
+                          : statusLabel === "Entrega Frustrada"
                             ? "bg-red-600"
                             : "bg-orange-600"
                     }
                   >
-                    {entrega.status}
+                    {statusLabel}
                   </Badge>
                 </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="text-center text-slate-500 py-4">Nenhuma entrega registrada</p>
