@@ -74,7 +74,7 @@ export interface TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ): Promise<TabelaPreco | null>;
-  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor): Promise<void>;
+  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor, mode?: 'setDefault'): Promise<void>;
   linkEmpresa(
     scope: TabelaPrecoScope,
     tabelaId: string,
