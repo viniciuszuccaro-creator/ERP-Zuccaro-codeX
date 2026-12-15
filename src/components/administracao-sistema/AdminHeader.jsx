@@ -5,48 +5,65 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 
 export default function AdminHeader() {
-  const { empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo, contexto } = useContextoVisual();
   const { user } = useUser();
 
-  const contextoLabel = estaNoGrupo
-    ? (grupoAtual?.nome_do_grupo || "Grupo Empresarial")
-    : (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa não selecionada");
-
-  const contextoColor = estaNoGrupo ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700";
+  const grupoLabel = grupoAtual?.nome_do_grupo || "Grupo não selecionado";
+  const empresaLabel = empresaAtual?.nome_fantasia || empresaAtual?.razao_social || "Empresa não selecionada";
+  const contextoEfetivo = estaNoGrupo ? "Grupo (Visão Consolidada)" : "Empresa (Operação Direta)";
+  const contextoColor = estaNoGrupo
+    ? "bg-purple-50 text-purple-800 border-purple-200"
+    : "bg-sky-50 text-sky-800 border-sky-200";
+  const contextoIncompleto = !estaNoGrupo && !empresaAtual?.id;
 
   return (
-    <header className="px-4 md:px-6 py-4 border-b bg-white/90 backdrop-blur-sm sticky top-0 z-10">
+    <header className="px-4 md:px-6 py-4 border-b border-sky-200/80 bg-white/90 backdrop-blur-sm sticky top-0 z-10" data-block="admin-header-contexto">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow">
+          <div className="w-10 h-10 bg-gradient-to-br from-sky-600 to-blue-700 rounded-xl flex items-center justify-center shadow">
             <Settings className="w-5 h-5 text-white" />
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-bold text-slate-900 leading-tight">
               Administração do Sistema
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Hub central de configurações • multiempresa • RBAC
+            <p className="text-xs text-slate-600 mt-0.5">
+              Parâmetros por empresa • contexto efetivo: <strong className="text-sky-900">{contextoEfetivo}</strong>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Contexto atual */}
-          <Badge className={`${contextoColor} flex items-center gap-1.5 px-2 py-1 text-xs font-medium`}>
-            {estaNoGrupo ? <Users className="w-3 h-3" /> : <Building2 className="w-3 h-3" />}
-            {contextoLabel}
+          <Badge variant="outline" className="bg-white text-slate-700 border-sky-200 flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium" data-testid="admin-grupo-badge">
+            <Users className="w-3 h-3 text-sky-700" />
+            Grupo: {grupoLabel}
           </Badge>
 
-          {/* Role do usuário */}
-          {user?.role === 'admin' && (
-            <Badge className="bg-purple-100 text-purple-700 flex items-center gap-1.5 px-2 py-1 text-xs">
-              <Shield className="w-3 h-3" />
-              Administrador
-            </Badge>
-          )}
+          <Badge variant="outline" className={`${contextoColor} flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium`} data-testid="admin-empresa-badge">
+            <Building2 className="w-3 h-3" />
+            {estaNoGrupo ? "Consolidado" : `Empresa: ${empresaLabel}`}
+          </Badge>
+
+          <Badge
+            variant="outline"
+            className={`${user?.role === 'admin' ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-sky-50 text-sky-800 border-sky-200'} flex items-center gap-1.5 px-2.5 py-1 text-xs`}
+            data-testid="admin-perfil-badge"
+          >
+            <Shield className="w-3 h-3" />
+            {user?.role === 'admin' ? 'Administrador' : `Perfil RBAC (${contexto || 'empresa'})`}
+          </Badge>
         </div>
       </div>
+
+      {contextoIncompleto && (
+        <div
+          className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+          role="status"
+          data-testid="admin-contexto-bloqueado"
+        >
+          Contexto incompleto: selecione uma empresa ou o modo Grupo para carregar e editar parâmetros por empresa.
+        </div>
+      )}
     </header>
   );
 }
