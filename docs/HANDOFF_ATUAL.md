@@ -50,6 +50,48 @@ Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3,
 
 Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.
 
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+Nuvem — base #763 `0fb377ff`. Conferir o cartão de Clientes Ativos em Grupo, troca para filial e acesso restrito. O teste sintético contrasta as 200 linhas da página com 15.972 no total oficial sem baixar registros. A contagem por Empresa exige definir o vínculo ativo e o contrato oficial. HD Externo — sem execução nesta rodada.
+
+## Fornecedores — conferência de vínculos em 14/12/2026
+
+Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
+
+HD Externo — sem operação neste lote. Se houver aplicação parcial anterior, reconciliar antes de reverter. Ensaio sintético sem carga nem aceite na HML.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Nuvem — #601 (7701174406), base `283178ab0`. Conferir CI no SHA desta correção isolada. A prévia inclui as duas grafias da mesma Empresa, exclui a outra e recusa vínculo divergente. HD Externo — sem operação neste lote de código. A prévia real e a carga histórica seguem os recibos e autorizações próprios.
+
+## Retomada e reversão de endereços — 14/12/2026
+
+Nuvem — #601 (7699430945), base `283178ab0`. Inclui #731 `776419a4d`. Evitar reaplicá-la. Conferir no CI o teste de PostgreSQL com variação de caixa do UUID, uma criação e uma reversão, recusa de outro cliente e preservação literal do identificador legado.
+
+HD Externo — sem operação nesta entrega. Integração e aceite na HML pendentes.
+
+## Legado — identidade na reversão de endereço em 13/12/2026
+
+Nuvem — #601 (7673457478), base `283178ab0`. Conferir no CI a suíte PostgreSQL de endereços regulares e pendentes. Com mesma chave e cliente, outro `legacy_id` deve falhar antes da escrita. Repetir a reversão correta deve gerar apenas uma inativação ou cancelamento. Conciliar este registro com as outras entradas de integração.
+
+HD Externo — validação restrita a dados sintéticos. Publicação e aceite na HML seguem pendentes.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Nuvem — #601 (7697843658), base `283178ab0`, inclui #757. Conferir CI e revisão da composição corrigida antes de integrar uma única vez. Recibos com múltiplas grafias para a mesma execução no Grupo bloqueiam a operação para conciliação. HD Externo — sem carga ou publicação neste lote. Aceite da sessão na HML continua separado.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a #752. Não reaplicar as PRs de origem. A reversão exige o manifesto e o hash originais. Se houver vínculo com ID ambíguo, preservar a unidade e conferir a auditoria antes de prosseguir. Passaram 21 testes de Unidades em PGlite, inclusive repetição, negação por permissão e edição posterior. HD Externo permanece responsável pela HML. Sem carga ou aceite nesta etapa.
+
+## Retomada do legado — 14/12/2026
+
+Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Evitar reaplicar as PRs de origem. HD Externo mantém a operação de HML e a investigação SCI. A VM EMP03 registrou execução com console 0×0, sem prova de acesso ao SCI. Para Clientes, aguardar evidência de origem do CADASTRAL e do vínculo por Empresa. Para Receber, usar totais nativos por empresa, modalidade e corte.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
