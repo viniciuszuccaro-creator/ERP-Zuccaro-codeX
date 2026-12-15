@@ -332,7 +332,18 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
             for (let i = 0; i < 60 && !document.querySelector('[data-action="historico-cliente-tab-taxa-erro"]'); i++) await tick();
             const omittedTotal = snap();
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200, invalidObj200, invalidNull200, dupId, omittedTotal }) });
+            // 9. Volume > 500 pedidos (11 páginas -> trava em 500 -> indica consulta incompleta com total oficial 520)
+            window.__setCid('cli-over-500');
+            for (let i = 0; i < 80 && !document.querySelector('[data-action="historico-cliente-tab-top-incompleto"]'); i++) await tick();
+            const kpisText = document.querySelector('[data-action="historico-cliente-tab-kpis"]')?.textContent || '';
+            const over500 = {
+              topIncompleto: Boolean(document.querySelector('[data-action="historico-cliente-tab-top-incompleto"]')),
+              kpiIncompleto: Boolean(document.querySelector('[data-action="historico-cliente-tab-kpi-incompleto"]')),
+              hasTotal520: kpisText.includes('520'),
+              hasDashTicket: kpisText.includes('Ticket Médio—'),
+            };
+
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ pending, err403, err500, empty200, invalidObj200, invalidNull200, dupId, omittedTotal, over500 }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -341,6 +352,23 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
       return;
     }
     if (u.pathname === '/api/v1/pedidos') {
+      const cid = u.searchParams.get('clienteId');
+      const offset = Number(u.searchParams.get('offset') || 0);
+      if (cid === 'cli-over-500') {
+        const pageRows = Array.from({ length: 50 }, (_, idx) => ({
+          id: `po-${offset + idx}`,
+          numero: `PED-${offset + idx}`,
+          status: 'FINALIZADO',
+          total: 100,
+          itens: [{ produto_id: `pr-${(offset + idx) % 30}`, descricao: `Prod ${(offset + idx) % 30}`, quantidade: 1, total: 100 }],
+        }));
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          data: pageRows,
+          meta: { limit: 50, offset, total: 520, hasMore: offset + 50 < 520 },
+        }));
+        return;
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({
         data: [{ id: 'p1', numero: 'PED-1', status: 'FINALIZADO', total: 100, itens: [] }],
@@ -429,6 +457,7 @@ test('Chrome real: HistoricoClienteTab distingue espera (pendente), 403, 500 e 2
     assert.deepEqual(result.invalidNull200, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
     assert.deepEqual(result.dupId, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
     assert.deepEqual(result.omittedTotal, { val: '—', carregando: false, negada: false, erro: true, vazia: false, hasSemEntregasText: false });
+    assert.deepEqual(result.over500, { topIncompleto: true, kpiIncompleto: true, hasTotal520: true, hasDashTicket: true });
   } finally {
     releasePending?.();
     const exited = new Promise((r) => proc.once('exit', r));
