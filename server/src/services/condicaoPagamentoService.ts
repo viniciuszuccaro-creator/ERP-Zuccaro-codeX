@@ -36,7 +36,28 @@ export class CondicaoPagamentoService {
   async linkEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);await this.tenantGuard.assertEmpresaInGroup(ctx.groupId,empresaId);return this.companyMutation(ctx,id,empresaId,'link',(tx)=>this.repo.linkEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
   async unlinkEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);return this.companyMutation(ctx,id,empresaId,'inactivate',(tx)=>this.repo.unlinkEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
   async restoreEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);await this.tenantGuard.assertEmpresaInGroup(ctx.groupId,empresaId);return this.companyMutation(ctx,id,empresaId,'restore',(tx)=>this.repo.restoreEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
-  async setPadrao(ctx:RequestContext,id:string) { await this.prepare(ctx,'definir-padrao',id);const row=await this.repo.withTransaction(async(tx)=>{const before=await this.active(ctx,id,tx);const after=await this.repo.setPadrao({groupId:ctx.groupId,empresaId:ctx.empresaId!},id,ctx.actorId,tx);if(!after)this.notFound();await this.audit.append({groupId:ctx.groupId,empresaId:ctx.empresaId,actorId:ctx.actorId,actorEmail:ctx.actorEmail,entity:'CondicaoPagamentoEmpresa',entityId:id,action:'update',beforeData:sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(before)),afterData:sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(after)),requestId:ctx.requestId,ipAddress:ctx.ipAddress},tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
+  async setPadrao(ctx: RequestContext, id: string) {
+    await this.prepare(ctx, 'definir-padrao', id);
+    const scope = { groupId: ctx.groupId, empresaId: ctx.empresaId! };
+    const row = await this.repo.withTransaction(async (tx) => {
+      // Lock only the condition as in softDelete before updating the company's default links.
+      if (tx && !(await this.repo.lockActive(scope, id, tx, 'inactivate'))) {
+        this.notFound();
+      }
+      const before = await this.active(ctx, id, tx);
+      const after = await this.repo.setPadrao(scope, id, ctx.actorId, tx);
+      if (!after) this.notFound();
+      await this.audit.append({
+        groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId, actorEmail: ctx.actorEmail,
+        entity: 'CondicaoPagamentoEmpresa', entityId: id, action: 'update',
+        beforeData: sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(before)),
+        afterData: sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(after)),
+        requestId: ctx.requestId, ipAddress: ctx.ipAddress,
+      }, tx);
+      return after;
+    });
+    return publicCondicaoPagamento(row, ctx.empresaId);
+  }
   private async companyMutation(ctx:RequestContext,id:string,empresaId:string,action:AuditAction,mutate:(tx?:DbQueryExecutor)=>Promise<CondicaoPagamento|null>) { const row=await this.repo.withTransaction(async(tx)=>{const before=await this.active(ctx,id,tx);const after=await mutate(tx);if(!after)this.notFound();const old=before.empresas.find((e)=>e.empresa_id===empresaId);const link=after.empresas.find((e)=>e.empresa_id===empresaId);await this.audit.append({groupId:ctx.groupId,empresaId:ctx.empresaId,actorId:ctx.actorId,actorEmail:ctx.actorEmail,entity:'CondicaoPagamentoEmpresa',entityId:id,action,beforeData:old?sanitizeAuditSnapshot(condicaoPagamentoEmpresaAuditSnapshot(old)):undefined,afterData:link?sanitizeAuditSnapshot(condicaoPagamentoEmpresaAuditSnapshot(link)):undefined,requestId:ctx.requestId,ipAddress:ctx.ipAddress},tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
   private async prepare(ctx:RequestContext,action:string,id?:string) { if(!ctx.groupId)throw new AppError(400,'GROUP_ID_REQUIRED','groupId is required');if(!ctx.empresaId)throw new AppError(400,'EMPRESA_ID_REQUIRED','empresaId is required');await this.tenantGuard.assertEmpresaInGroup(ctx.groupId,ctx.empresaId);await this.rbac.assertAllowed(ctx,'Cadastros','condicao_pagamento',action as any);if(id&&!/^[0-9a-f]{8}-/i.test(id))throw new AppError(400,'VALIDATION_ERROR','Invalid condicaoPagamentoId'); }
   private scope(ctx:RequestContext):CondicaoPagamentoScope{return {groupId:ctx.groupId,empresaId:ctx.empresaId};}

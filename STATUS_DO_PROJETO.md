@@ -1,3 +1,7 @@
+## Condição de pagamento — definição do padrão e inativação concorrente (15/12/2026)
+
+Fila #601 (7729075233), sobre #789. Em três de quatro disputas, as duas transações confirmavam e a empresa ficava com uma condição inativa como padrão. A definição do padrão agora trava a condição na mesma transação antes de ler seu estado e trocar o padrão. PostgreSQL 16.16 isolado com métodos extraídos, migrações 014/015 e dados sintéticos passou em quatro disputas e nove controles, incluindo isolamento entre empresas e rollback em falha de auditoria. Acrescentados dois casos HTTP ao R08. Integração e HML pendentes.
+
 ## Cliente–Empresa — condição de pagamento e inativação concorrente (15/12/2026)
 
 Fila #601 (7727703901), sobre #788. Em nove disputas sintéticas com duas conexões PostgreSQL 16.16, os métodos extraídos permitiram confirmar a gravação do vínculo e a inativação da condição. Agora a restauração e o POST/PATCH com condição explícita bloqueiam a condição e seu compartilhamento na transação. A inativação bloqueia a condição antes de recontar referências. Nas 12 disputas corrigidas houve um sucesso, um 409 e uma auditoria por disputa. Mais 24 controles isolados passaram. Seis cenários HTTP adicionados ao R08. Integração e HML pendentes.
