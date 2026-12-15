@@ -101,7 +101,7 @@ test('RelatorioEstoque converge com Dashboard em produtosBaixoEstoque (<= minimo
   assert.equal(report.amostraLimitada, false);
 
   const capped = computeEstoqueReportKpis(
-    Array.from({ length: 9999 }, (_, i) => ({ id: `cap-${i}`, status: 'Ativo', estoque_atual: 10, estoque_minimo: 5, custo_medio: 1 })),
+    Array.from({ length: 500 }, (_, i) => ({ id: `cap-${i}`, status: 'Ativo', estoque_atual: 10, estoque_minimo: 5, custo_medio: 1 })),
   );
   assert.equal(capped.amostraLimitada, true);
 });

@@ -18,10 +18,11 @@ import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
 export const ESTOQUE_QUERY_LIMIT = 9999;
+export const ESTOQUE_ENTITY_LIST_CAP = 500;
 
 export function computeEstoqueReportKpis(produtos = []) {
   const list = Array.isArray(produtos) ? produtos : [];
-  const amostraLimitada = list.length >= ESTOQUE_QUERY_LIMIT;
+  const amostraLimitada = list.length >= ESTOQUE_ENTITY_LIST_CAP;
   const produtosAtivos = list.filter((p) => p?.status === 'Ativo');
   const abaixoMinimo = produtosAtivos.filter(
     (p) => Number(p.estoque_atual || 0) <= Number(p.estoque_minimo || 0),
@@ -199,7 +200,7 @@ export default function RelatorioEstoque() {
         <Alert className="border-amber-300 bg-amber-50" data-testid="relatorio-estoque-amostra-limitada">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
           <AlertDescription>
-            Amostra limitada (≥ 9.999 produtos): refine o filtro ou utilize o total oficial de Produtos para catálogo completo.
+            Amostra limitada (≥ 500 produtos): refine o filtro ou utilize o total oficial de Produtos para catálogo completo.
           </AlertDescription>
         </Alert>
       )}
