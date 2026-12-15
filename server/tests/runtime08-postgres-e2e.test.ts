@@ -202,9 +202,25 @@ test('R08 PostgreSQL: POST Cliente–Empresa preserva a tabela específica e res
   }
 });
 
+async function setupSharedPriceTable(f: Awaited<ReturnType<typeof realCrmFixture>>) {
+  const { groupA, empresaA, empresaA2, clientePjA, runtimeActorA } = SEED_IDS;
+  const specific = randomUUID();
+  await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+  await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+    VALUES($1,$2,$3,'900001','Tabela compartilhada','2020-01-01')`, [specific, groupA, empresaA2]);
+  await f.admin.query(`INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id)
+    VALUES($1,$2,$3),($1,$2,$4)`, [groupA, specific, empresaA2, empresaA]);
+  await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=$1 WHERE group_id=$2 AND empresa_id=$3 AND cliente_id=$4',
+    [specific, groupA, empresaA, clientePjA]);
+  const setShared = (active: boolean) => f.admin.query(
+    'UPDATE tabela_preco_empresas SET ativo=$4 WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3',
+    [groupA, specific, empresaA, active]);
+  return { specific, setShared };
+}
+
 test('R08 PostgreSQL: PATCH cadastral preserva a tabela omitida após revogação do compartilhamento', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
-  const { groupA, empresaA, empresaA2, clientePjA, runtimeActorA, runtimeActorB, tabelaPrecoA, produtoA, unidadeA } = SEED_IDS;
+  const { groupA, empresaA, clientePjA, runtimeActorA, runtimeActorB, tabelaPrecoA, produtoA, unidadeA } = SEED_IDS;
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
   const { app } = createApp({ config, db: f.admin, useMemory: false });
   const server = app.listen(0, '127.0.0.1');
@@ -228,16 +244,8 @@ test('R08 PostgreSQL: PATCH cadastral preserva a tabela omitida após revogaçã
       `SELECT id,tabela_preco_id,condicao_pagamento_id,observacao_comercial,situacao_comercial,habilitado_operacao
        FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`,
       [groupA, empresaA, clientePjA])).rows[0];
-    const specific = randomUUID();
-    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
-    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
-      VALUES($1,$2,$3,'900001','Tabela compartilhada','2020-01-01')`, [specific, groupA, empresaA2]);
-    await f.admin.query(`INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id)
-      VALUES($1,$2,$3),($1,$2,$4)`, [groupA, specific, empresaA2, empresaA]);
-    await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=$1 WHERE group_id=$2 AND empresa_id=$3 AND cliente_id=$4',
-      [specific, groupA, empresaA, clientePjA]);
-    await f.admin.query('UPDATE tabela_preco_empresas SET ativo=false WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3',
-      [groupA, specific, empresaA]);
+    const { specific, setShared } = await setupSharedPriceTable(f);
+    await setShared(false);
     const before = await read();
     assert.equal(before.tabela_preco_id, specific);
     const logs = async () => (await f.admin.query(`SELECT actor_id FROM audit_logs WHERE entity='ClienteEmpresa'
@@ -461,3 +469,78 @@ test('R08 PostgreSQL: desbloqueio Cliente–Empresa revalida a condição sem im
     await f.close();
   }
 });
+
+for (const action of ['restore', 'unblock'] as const) {
+  test(`R08 PostgreSQL: ${action} Cliente–Empresa revalida a tabela compartilhada`, { skip: !enabled }, async () => {
+    const f = await realCrmFixture(process.env.DATABASE_URL!);
+    const { groupA, empresaA, clientePjA, runtimeActorA, runtimeActorB, condicaoPagamentoA } = SEED_IDS;
+    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+    const { app } = createApp({ config, db: f.admin, useMemory: false });
+    const server = app.listen(0, '127.0.0.1');
+    try {
+      await new Promise<void>(resolve => server.once('listening', resolve));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const url = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/empresas/${empresaA}`;
+      const motivo = 'Bloqueio sintético';
+      const restrict = action === 'restore' ? 'inactivate' : 'block';
+      const call = async (operation: 'inactivate' | 'block' | 'restore' | 'unblock', expected: number, actor: string = runtimeActorA) => {
+        const inactivate = operation === 'inactivate';
+        const response = await fetch(inactivate ? url : `${url}/${operation}`, {
+          method: inactivate ? 'DELETE' : 'POST',
+          headers: { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': actor },
+          body: inactivate ? null : JSON.stringify(operation === 'block' ? { motivo } : {}),
+        });
+        const result = await response.json();
+        assert.equal(response.status, expected, operation);
+        if (expected === 409) assert.equal(result.error.code, 'TABELA_PRECO_NOT_AUTHORIZED');
+      };
+      const read = async () => (await f.admin.query(`SELECT id,ativo,habilitado_operacao,situacao_comercial,
+        bloqueado,motivo_bloqueio,bloqueado_em,bloqueado_por,tabela_preco_id,condicao_pagamento_id
+        FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`, [groupA, empresaA, clientePjA])).rows[0];
+      const { specific, setShared } = await setupSharedPriceTable(f);
+      const active = await read();
+      assert.equal(active.tabela_preco_id, specific);
+      assert.equal(active.condicao_pagamento_id, condicaoPagamentoA);
+      const audits = async (operation: string) => (await f.admin.query(`SELECT actor_id FROM audit_logs
+        WHERE entity='ClienteEmpresa' AND entity_id=$1 AND group_id=$2 AND empresa_id=$3 AND action=$4`,
+        [active.id, groupA, empresaA, operation])).rows;
+
+      await call(restrict, 200);
+      const restricted = await read();
+      if (action === 'restore') {
+        assert.deepEqual(restricted, { ...active, ativo: false, habilitado_operacao: false, situacao_comercial: 'INATIVO' });
+      } else {
+        assert.ok(restricted.bloqueado_em);
+        assert.deepEqual(restricted, { ...active, bloqueado: true, motivo_bloqueio: motivo,
+          bloqueado_por: runtimeActorA, bloqueado_em: restricted.bloqueado_em });
+      }
+      await setShared(false);
+      await call(action, 403, runtimeActorB);
+      assert.deepEqual(await read(), restricted);
+      await call(action, 409);
+      assert.deepEqual(await read(), restricted);
+      assert.deepEqual(await audits(action), []);
+
+      await setShared(true);
+      await call(action, 200);
+      assert.deepEqual(await read(), active);
+      assert.deepEqual(await audits(action), [{ actor_id: runtimeActorA }]);
+
+      await setShared(false);
+      await call(restrict, 200);
+      const restrictedAgain = await read();
+      if (action === 'unblock') assert.ok(restrictedAgain.bloqueado_em);
+      assert.deepEqual(restrictedAgain, { ...restricted, bloqueado_em: restrictedAgain.bloqueado_em });
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE id=$1', [active.id]);
+      await call(action, 200);
+      assert.deepEqual(await read(), { ...active, tabela_preco_id: null });
+      const twice = [{ actor_id: runtimeActorA }, { actor_id: runtimeActorA }];
+      assert.deepEqual(await audits(restrict), twice);
+      assert.deepEqual(await audits(action), twice);
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      await f.close();
+    }
+  });
+}

@@ -1,3 +1,7 @@
+## Cliente–Empresa — restaurar e desbloquear em 15/12/2026
+
+Nuvem, #601 (7722708210). Composição cumulativa sobre #784 desde 283178ab0. Integrar uma vez. Em postgresClienteRepository.ts, revalidar a autorização da tabela compartilhada na empresa junto com a condição. O teste de preservação mantém a comparação com a integração fora dos trechos revisados. Conferir no R08 os dois conflitos 409, estado, motivo, auditoria, 403 e sucesso com tabela autorizada ou nula. HD Externo continua como único operador. Sem alteração de HML ou aceite.
+
 ## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
 
 Nuvem, fila #601 (7721571891). Composição sobre #783 em 2a6be482b desde 283178ab0. Falha reproduzida na #783 com os gatilhos 013 e 014 e 16 testes isolados aprovados em PGlite (PostgreSQL 18.3). Conferir os sete casos HTTP do R08 em PostgreSQL 16, incluindo auditoria e retorno ao preço padrão. Integrar a composição uma única vez. Sem operação ou aceite em HML.

@@ -1,3 +1,7 @@
+## Cliente–Empresa — reativação com tabela compartilhada em 15/12/2026
+
+Fila #601 (7722708210), sobre #784. Restaurar e desbloquear podiam devolver elegibilidade após a revogação da tabela na filial. O repositório PostgreSQL agora inclui as duas preferências no UPDATE dessas transições para disparar 013 e 014. O mesmo tratamento do PATCH devolve 409 sem gravar ou auditar sucesso. Bloquear continua possível. Sem mudança de permissões. Passaram 28 provas isoladas com trechos do repositório e gatilhos em PGlite, incluindo a reprodução anterior. Conferir R08 HTTP/PG16 e CI da composição antes da HML.
+
 ## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
 
 Fila #601 (7721571891). Após a revogação da tabela compartilhada com a filial, editar a observação disparava o gatilho 013. O PATCH cadastral agora preserva a tabela e a condição omitidas. Alterar situação, habilitação ou uma das preferências revalida ambas. Tabela revogada explícita continua retornando 404 e o conflito operacional da tabela retorna 409.

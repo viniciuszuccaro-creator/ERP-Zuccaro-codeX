@@ -74,9 +74,12 @@ function mapTimestamp(value: unknown): string | null {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
-function rethrowPaymentConditionError(error: unknown): never {
-  if (error instanceof Error && (error as { code?: string }).code === 'P0001'
-      && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
+function rethrowEmpresaPreferenceError(error: unknown): never {
+  if (!(error instanceof Error) || (error as { code?: string }).code !== 'P0001') throw error;
+  if (error.message.startsWith('TABELA_PRECO_NOT_AUTHORIZED:')) {
+    throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');
+  }
+  if (error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
     throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
   }
   throw error;
@@ -663,13 +666,7 @@ export class PostgresClienteRepository implements ClienteRepository {
           data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,
         ] : []),
       ],
-    ).catch((error: unknown) => {
-      if (error instanceof Error && (error as { code?: string }).code === 'P0001'
-          && error.message.startsWith('TABELA_PRECO_NOT_AUTHORIZED:')) {
-        throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');
-      }
-      return rethrowPaymentConditionError(error);
-    });
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
@@ -683,19 +680,19 @@ export class PostgresClienteRepository implements ClienteRepository {
     motivo?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
-    // Only unblock must fire migration 014's UPDATE OF trigger. Blocking must remain possible.
-    const conditionSql = blocked ? '' : ', condicao_pagamento_id=condicao_pagamento_id';
+    // Only unblock must fire the UPDATE OF triggers (013 and 014). Blocking must remain possible.
+    const preferenceSql = blocked ? '' : ', tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id';
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         bloqueado=$1,
         motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,
         bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,
         bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,
-        updated_by=$3${conditionSql}
+        updated_by=$3${preferenceSql}
        WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true
        RETURNING *`,
       [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],
-    ).catch(rethrowPaymentConditionError);
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
@@ -726,15 +723,15 @@ export class PostgresClienteRepository implements ClienteRepository {
     actorId?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
-    // Include the stored condition so migration 014's UPDATE OF trigger revalidates it.
+    // Revalidate both stored preferences via the UPDATE OF triggers (013 and 014).
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,
-        condicao_pagamento_id=condicao_pagamento_id, updated_by=$1
+        tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id, updated_by=$1
        WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false
        RETURNING *`,
       [actorId ?? null, scope.groupId, clienteId, empresaId],
-    ).catch(rethrowPaymentConditionError);
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
