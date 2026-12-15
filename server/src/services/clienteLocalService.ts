@@ -341,9 +341,10 @@ export class ClienteLocalService {
     );
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const updated = await this.withTransaction(async (executor) => {
+      await this.repo.lockScope(this.scope(ctx, clienteId), executor);
       const before = await this.requireActive(ctx, clienteId, localId, executor);
       if (this.principalChanged(before, parsed.data)) {
-        await this.assertPermission(ctx, 'principal');
+        await this.assertPermission(ctx, 'principal', executor);
       }
       const after = await this.repo.replaceFinalidades(
         this.scope(ctx, clienteId),
@@ -540,9 +541,8 @@ export class ClienteLocalService {
     return row;
   }
 
-  private assertPermission(ctx: RequestContext, action: RbacAction) {
-    return this.rbacGuard.assertAllowed(ctx, 'Cadastros', 'cliente_local', action,
-      { executor: this.transaction?.executor });
+  private assertPermission(ctx: RequestContext, action: RbacAction, executor = this.transaction?.executor) {
+    return this.rbacGuard.assertAllowed(ctx, 'Cadastros', 'cliente_local', action, { executor });
   }
 
   private scope(ctx: RequestContext, clienteId: string) {
