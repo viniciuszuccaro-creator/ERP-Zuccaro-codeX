@@ -650,6 +650,49 @@ function testInactivationRace(title: string, run: (context: {
   });
 }
 
+for (const patchFirst of [false, true]) {
+  testInactivationRace(`Obra: ${patchFirst ? 'PATCH' : 'DELETE'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, clientePjA, obraA } = SEED_IDS;
+      const path = `${api}/clientes/${clientePjA}/obras/${obraA}`;
+      const readObra = async () => (await f.admin.query(
+        'SELECT ativo, status FROM obras WHERE group_id=$1 AND cliente_id=$2 AND id=$3',
+        [groupA, clientePjA, obraA])).rows[0];
+      assert.deepEqual(await readObra(), { ativo: true, status: 'ATIVA' });
+      const patch = () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ status: 'PAUSADA' }),
+      });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = patchFirst ? await race(patch, remove) : await race(remove, patch);
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+      if (!patchFirst) assert.equal((await loser.json()).error.code, 'OBRA_NOT_FOUND');
+      const expectedStatus = patchFirst ? 'PAUSADA' : 'ATIVA';
+      assert.deepEqual(await readObra(), { ativo: false, status: expectedStatus });
+
+      const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, obraA]);
+      assert.deepEqual(audit.rows.map(row => row.action), patchFirst ? ['change_status', 'inactivate'] : ['inactivate']);
+      const deletion = audit.rows.at(-1);
+      assert.equal(deletion.before_data.status, expectedStatus);
+      assert.equal(deletion.before_data.ativo, true);
+      assert.deepEqual(deletion.after_data, { ...deletion.before_data, ativo: false });
+      if (patchFirst) {
+        const change = audit.rows[0];
+        assert.equal(change.before_data.status, 'ATIVA');
+        assert.deepEqual(change.after_data, deletion.before_data);
+      }
+      for (const [index, row] of audit.rows.entries()) {
+        assert.equal(row.actor_id, runtimeActorA);
+        assert.equal(row.empresa_id, empresaA);
+        assert.ok(row.request_id);
+        assert.equal(row.request_id, (index === 0 ? winner : loser).headers.get('x-request-id'));
+      }
+    });
+}
+
 function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'restore' | 'POST' | 'PATCH', linkFirst: boolean) {
   const condition = preference === 'condição';
   const column = condition ? 'condicao_pagamento_id' : 'tabela_preco_id';
