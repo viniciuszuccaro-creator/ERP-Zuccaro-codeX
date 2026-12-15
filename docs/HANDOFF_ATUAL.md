@@ -1,3 +1,7 @@
+## Cliente–Empresa — tabela explícita na criação e na edição (15/12/2026)
+
+Nuvem, #601 (7726339667). Candidata cumulativa sobre #787 `ee26ff776`, desde `283178ab0`. Incluir a cadeia uma vez. Conferir no R08 HTTP com PostgreSQL 16 as duas ordens de POST e PATCH contra inativação. Se o vínculo vencer, a inativação deve retornar 409. Se a tabela for inativada primeiro, a gravação deve retornar 404. Exigir espera entre transações, estado consistente e uma auditoria por disputa. Validar o CI conjunto antes de repassar ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
 ## Cliente–Empresa — concorrência de restauração (15/12/2026)
 
 Fila #601 (7725042269). Candidata cumulativa sobre #786 `400c3d1b2`. Conferir em R08 as duas ordens de restauração do vínculo e inativação da tabela, com espera entre transações, 409 para a perdedora e só uma auditoria. Incluir a cadeia uma vez e validar o CI da composição. Sem publicação na HML ou aceite nesta etapa.

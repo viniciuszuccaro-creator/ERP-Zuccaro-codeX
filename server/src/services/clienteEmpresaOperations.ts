@@ -129,6 +129,11 @@ export class ClienteEmpresaOperations {
       }
     }
     return this.repo.withTransaction(async (executor) => {
+      if (executor && parsed.data.tabela_preco_id) {
+        // An idempotent POST must lock an existing link before the table, like PATCH and restore.
+        await this.repo.getEmpresaLink(this.scope(ctx), clienteId, empresaId, executor);
+        await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id, executor);
+      }
       const result = await this.repo.createEmpresaLink(
         this.scope(ctx), clienteId, empresaId, parsed.data, ctx.actorId, executor,
       );
@@ -168,6 +173,7 @@ export class ClienteEmpresaOperations {
         parsed.data.situacao_comercial ?? before.situacao_comercial,
         parsed.data.habilitado_operacao ?? before.habilitado_operacao,
       );
+      if (executor) await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id, executor);
       const updated = await this.repo.updateEmpresaLink(
         this.scope(ctx), clienteId, empresaId, parsed.data, ctx.actorId, executor,
       );
@@ -267,10 +273,19 @@ export class ClienteEmpresaOperations {
     await this.assertClienteAtivo(ctx, clienteId);
   }
 
-  private async assertTabelaPreco(ctx: RequestContext, empresaId: string, tabelaPrecoId?: string | null) {
+  private async assertTabelaPreco(
+    ctx: RequestContext,
+    empresaId: string,
+    tabelaPrecoId?: string | null,
+    executor?: DbQueryExecutor,
+  ) {
     if (!tabelaPrecoId) return;
-    await this.assertPermission(ctx, 'visualizar', 'tabela_preco');
-    const authorized = await this.isTabelaPrecoAuthorized(ctx, empresaId, tabelaPrecoId);
+    if (executor) {
+      await this.tabelaPrecoRepo?.lock({ groupId: ctx.groupId, empresaId }, tabelaPrecoId, executor);
+    } else {
+      await this.assertPermission(ctx, 'visualizar', 'tabela_preco');
+    }
+    const authorized = await this.isTabelaPrecoAuthorized(ctx, empresaId, tabelaPrecoId, executor);
     if (!authorized) {
       throw new AppError(404, 'TABELA_PRECO_NOT_FOUND', 'TabelaPreco not found');
     }

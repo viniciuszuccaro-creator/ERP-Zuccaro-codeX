@@ -562,12 +562,17 @@ for (const action of ['restore', 'unblock'] as const) {
   });
 }
 
-for (const first of ['restore', 'inactivate'] as const) {
-  test(`R08 PostgreSQL: restauração e inativação de tabela concorrentes, ${first} primeiro`, { skip: !enabled }, async () => {
+for (const [operation, linkFirst] of [
+  ['restore', true], ['restore', false],
+  ['POST', true], ['POST', false],
+  ['PATCH', true], ['PATCH', false],
+] as const) {
+  const first = linkFirst ? operation : 'inactivate';
+  const label = operation === 'restore' ? 'restauração' : operation;
+  test(`R08 PostgreSQL: ${label} e inativação de tabela concorrentes, ${first} primeiro`, { skip: !enabled }, async () => {
     const f = await realCrmFixture(process.env.DATABASE_URL!);
     const { groupA, empresaA, clientePjA, runtimeActorA } = SEED_IDS;
     const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
-    const restoreFirst = first === 'restore';
     let second: Promise<Response> | undefined;
     let startSecond: () => Promise<Response>;
     let waitingPid: number | undefined;
@@ -607,31 +612,55 @@ for (const first of ['restore', 'inactivate'] as const) {
       const address = server.address();
       assert.ok(address && typeof address !== 'string');
       const { specific } = await setupSharedPriceTable(f);
+      const restoring = operation === 'restore';
+      const cliente = operation === 'POST' ? randomUUID() : clientePjA;
+      if (operation === 'POST') {
+        await f.admin.query(`INSERT INTO clientes(id,group_id,codigo,tipo,nome)
+          VALUES ($1,$2,'900001','Pessoa Física','Cliente específico')`, [cliente, groupA]);
+      }
+      // Only restore starts with a reference to the shared table.
       const { rows: [link] } = await f.admin.query(`UPDATE cliente_empresas SET
-        ativo=false, situacao_comercial='INATIVO', habilitado_operacao=false
+        ativo=$5, situacao_comercial=$6, habilitado_operacao=$5, tabela_preco_id=$7
         WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3 AND tabela_preco_id=$4 RETURNING id`,
-        [groupA, empresaA, clientePjA, specific]);
+        [groupA, empresaA, clientePjA, specific, !restoring, restoring ? 'INATIVO' : 'ATIVO', restoring ? specific : null]);
+      assert.ok(link);
       const api = `http://127.0.0.1:${address.port}/api/v1`;
       const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
-      const restore = () => fetch(`${api}/clientes/${clientePjA}/empresas/${empresaA}/restore`, { method: 'POST', headers });
+      const path = `${api}/clientes/${cliente}/empresas/${empresaA}`;
+      const writeLink = () => restoring
+        ? fetch(`${path}/restore`, { method: 'POST', headers })
+        : fetch(path, { method: operation, headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ tabela_preco_id: specific }) });
       const inactivate = () => fetch(`${api}/tabelas-preco/${specific}`, { method: 'DELETE', headers });
-      startSecond = restoreFirst ? inactivate : restore;
-      const winner = await (restoreFirst ? restore() : inactivate());
-      assert.equal(winner.status, 200);
-      assert.equal((await winner.json()).data.ativo, restoreFirst);
+      startSecond = linkFirst ? inactivate : writeLink;
+      const winner = await (linkFirst ? writeLink() : inactivate());
+      assert.equal(winner.status, first === 'POST' ? 201 : 200);
+      const { data } = await winner.json();
+      assert.equal(data.ativo, linkFirst);
+      if (linkFirst) {
+        assert.equal(data.tabela_preco_id, specific);
+        if (operation !== 'POST') assert.equal(data.id, link.id);
+      } else assert.equal(data.id, specific);
       assert.ok(second);
       const loser = await second;
-      assert.equal(loser.status, 409);
-      assert.equal((await loser.json()).error.code, restoreFirst ? 'TABELA_PRECO_IN_USE' : 'TABELA_PRECO_NOT_AUTHORIZED');
+      assert.equal(loser.status, linkFirst || restoring ? 409 : 404);
+      assert.equal((await loser.json()).error.code, linkFirst ? 'TABELA_PRECO_IN_USE'
+        : restoring ? 'TABELA_PRECO_NOT_AUTHORIZED' : 'TABELA_PRECO_NOT_FOUND');
       assert.ok(blocked, 'second operation must wait for the first transaction');
-      const state = await f.admin.query(`SELECT c.ativo AS link, c.habilitado_operacao, t.ativo AS tabela
-        FROM cliente_empresas c JOIN tabelas_preco t ON t.id=c.tabela_preco_id AND t.group_id=c.group_id
-        WHERE c.id=$1 AND t.id=$2`, [link.id, specific]);
-      assert.deepEqual(state.rows, [{ link: restoreFirst, habilitado_operacao: restoreFirst, tabela: restoreFirst }]);
-      const audit = await f.admin.query(`SELECT entity, action, actor_id FROM audit_logs WHERE group_id=$1 AND empresa_id=$2
-        AND ((entity='ClienteEmpresa' AND entity_id=$3) OR (entity='TabelaPreco' AND entity_id=$4))`,
-        [groupA, empresaA, link.id, specific]);
-      assert.deepEqual(audit.rows, [{ entity: restoreFirst ? 'ClienteEmpresa' : 'TabelaPreco', action: first, actor_id: runtimeActorA }]);
+      const table = await f.admin.query('SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific]);
+      assert.deepEqual(table.rows, [{ ativo: linkFirst }]);
+      const state = await f.admin.query(`SELECT id, ativo, habilitado_operacao, tabela_preco_id FROM cliente_empresas
+        WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`, [groupA, empresaA, cliente]);
+      const active = linkFirst || !restoring;
+      assert.deepEqual(state.rows, !linkFirst && operation === 'POST' ? [] : [{
+        id: operation === 'POST' ? data.id : link.id, ativo: active, habilitado_operacao: active,
+        tabela_preco_id: linkFirst || restoring ? specific : null,
+      }]);
+      const audit = await f.admin.query(`SELECT entity, entity_id, action, actor_id FROM audit_logs
+        WHERE group_id=$1 AND empresa_id=$2 AND entity IN ('ClienteEmpresa', 'TabelaPreco')`, [groupA, empresaA]);
+      const action = first === 'POST' ? 'link' : first === 'PATCH' ? 'update' : first;
+      assert.deepEqual(audit.rows, [{ entity: linkFirst ? 'ClienteEmpresa' : 'TabelaPreco',
+        entity_id: data.id, action, actor_id: runtimeActorA }]);
     } finally {
       await new Promise<void>(resolve => server.close(() => resolve()));
       await f.close();
