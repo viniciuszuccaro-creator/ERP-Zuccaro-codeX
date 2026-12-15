@@ -202,6 +202,74 @@ test('R08 PostgreSQL: POST Cliente–Empresa preserva a tabela específica e res
   }
 });
 
+test('R08 PostgreSQL: PATCH cadastral preserva a tabela omitida após revogação do compartilhamento', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, clientePjA, runtimeActorA, runtimeActorB, tabelaPrecoA, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA,
+      'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    const patch = async (body: object, actor: string = runtimeActorA) => {
+      const response = await fetch(`${api}/clientes/${clientePjA}/empresas/${empresaA}`, {
+        method: 'PATCH', headers: { ...headers, 'x-actor-id': actor }, body: JSON.stringify(body),
+      });
+      const result = await response.json();
+      if (response.status === 404) assert.equal(result.error.code, 'TABELA_PRECO_NOT_FOUND');
+      if (response.status === 409) assert.equal(result.error.code, 'TABELA_PRECO_NOT_AUTHORIZED');
+      return response.status;
+    };
+    const read = async () => (await f.admin.query(
+      `SELECT id,tabela_preco_id,condicao_pagamento_id,observacao_comercial,situacao_comercial,habilitado_operacao
+       FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`,
+      [groupA, empresaA, clientePjA])).rows[0];
+    const specific = randomUUID();
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+      VALUES($1,$2,$3,'900001','Tabela compartilhada','2020-01-01')`, [specific, groupA, empresaA2]);
+    await f.admin.query(`INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id)
+      VALUES($1,$2,$3),($1,$2,$4)`, [groupA, specific, empresaA2, empresaA]);
+    await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=$1 WHERE group_id=$2 AND empresa_id=$3 AND cliente_id=$4',
+      [specific, groupA, empresaA, clientePjA]);
+    await f.admin.query('UPDATE tabela_preco_empresas SET ativo=false WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3',
+      [groupA, specific, empresaA]);
+    const before = await read();
+    assert.equal(before.tabela_preco_id, specific);
+    const logs = async () => (await f.admin.query(`SELECT actor_id FROM audit_logs WHERE entity='ClienteEmpresa'
+      AND entity_id=$1 AND group_id=$2 AND empresa_id=$3 AND action='update'`, [before.id, groupA, empresaA])).rows;
+    const edit = { observacao_comercial: 'Observação após revogação' };
+    assert.equal(await patch(edit, runtimeActorB), 403);
+    assert.equal(await patch({ ...edit, tabela_preco_id: specific }), 404);
+    assert.deepEqual(await read(), before);
+    assert.deepEqual(await logs(), []);
+    assert.equal(await patch(edit), 200);
+    assert.deepEqual(await read(), { ...before, ...edit });
+    assert.equal(await patch({ habilitado_operacao: false }), 409);
+    assert.equal(await patch({ situacao_comercial: 'INATIVO', habilitado_operacao: false }), 409);
+    assert.equal(await patch({ condicao_pagamento_id: null }), 409);
+    assert.deepEqual(await read(), { ...before, ...edit });
+    assert.deepEqual(await logs(), [{ actor_id: runtimeActorA }]);
+    assert.equal(await patch({ tabela_preco_id: null }), 200);
+    assert.deepEqual(await read(), { ...before, ...edit, tabela_preco_id: null });
+    assert.deepEqual(await logs(), [{ actor_id: runtimeActorA }, { actor_id: runtimeActorA }]);
+    const query = new URLSearchParams({ clienteEmpresaId: before.id, produtoId: produtoA, unidadeMedidaId: unidadeA, businessDate: '2026-12-14' });
+    const price = await fetch(`${api}/tabelas-preco/preco-cliente?${query}`, { headers });
+    assert.equal(price.status, 200);
+    const { data } = await price.json();
+    assert.equal(data.tabela_preco_id, tabelaPrecoA);
+    assert.equal(data.origem_resolucao, 'padrao_empresa');
+    assert.equal(Number(data.preco), 12.345678);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
 test('R08 PostgreSQL: PATCH Cliente–Empresa distingue condição omitida, explícita e nula', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, empresaA2, clientePjA, condicaoPagamentoA, runtimeActorA, runtimeActorB } = SEED_IDS;

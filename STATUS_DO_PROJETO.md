@@ -1,3 +1,7 @@
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Fila #601 (7721571891). Após a revogação da tabela compartilhada com a filial, editar a observação disparava o gatilho 013. O PATCH cadastral agora preserva a tabela e a condição omitidas. Alterar situação, habilitação ou uma das preferências revalida ambas. Tabela revogada explícita continua retornando 404 e o conflito operacional da tabela retorna 409.
+
 ## Cliente–Empresa — tabela de preço na criação em 14/12/2026
 
 Fila #601 (7720383519). O POST agora valida a leitura e a autorização da tabela ativa na empresa como o PATCH e grava a escolha no PostgreSQL. Repetir a criação mantém o vínculo. Omissão e nulo em um vínculo novo mantêm o padrão da empresa.

@@ -1,3 +1,7 @@
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Nuvem, fila #601 (7721571891). Composição sobre #783 em 2a6be482b desde 283178ab0. Falha reproduzida na #783 com os gatilhos 013 e 014 e 16 testes isolados aprovados em PGlite (PostgreSQL 18.3). Conferir os sete casos HTTP do R08 em PostgreSQL 16, incluindo auditoria e retorno ao preço padrão. Integrar a composição uma única vez. Sem operação ou aceite em HML.
+
 ## Cliente–Empresa — tabela de preço na criação em 14/12/2026
 
 Nuvem, fila #601 (7720383519). Composição sobre #782 em c3df99cb4, incluindo #781 e #778 desde 283178ab0. Reproduzida a perda da tabela específica. Passaram 11 testes isolados com PGlite (PostgreSQL 18.3). Conferir os seis casos HTTP com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição apenas uma vez. HML e aceite pendentes para esta mudança.
