@@ -246,7 +246,11 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  const [entregasDiaBadge, setEntregasDiaBadge] = useState(null);
+  const entregasScopeKey = `${groupId || ''}:${empresaId || ''}:${actorId || ''}:${sessionIdentity || ''}`;
+  const [entregasDiaState, setEntregasDiaState] = useState(
+    /** @type {{ scopeKey: string, badge: string | null } | null} */ (null),
+  );
+  const entregasDiaBadge = entregasDiaState?.scopeKey === entregasScopeKey ? entregasDiaState.badge : null;
 
   // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
   useEffect(() => {
@@ -258,8 +262,8 @@ export default function CentralVendas360Shell({
   }, [groupId, empresaId, actorId, sessionIdentity]);
 
   useEffect(() => {
+    setEntregasDiaState(null);
     if (!entregasResumoEnabled || proposalMode || !canonicalHttp) {
-      setEntregasDiaBadge(null);
       return undefined;
     }
     const checkPermission = /** @type {(m: string, s?: string | null, a?: string) => boolean} */ (hasPermission);
@@ -269,11 +273,10 @@ export default function CentralVendas360Shell({
       || checkPermission('Comercial', 'Pedidos', 'visualizar'),
     );
     if (!canEntregas) {
-      setEntregasDiaBadge('Bloq.');
+      setEntregasDiaState({ scopeKey: entregasScopeKey, badge: 'Bloq.' });
       return undefined;
     }
     if (!empresaId || !groupId || !sessionIdentity) {
-      setEntregasDiaBadge(null);
       return undefined;
     }
     const controller = new AbortController();
@@ -285,15 +288,15 @@ export default function CentralVendas360Shell({
       signal: controller.signal,
     }).then((res) => {
       if (!controller.signal.aborted) {
-        setEntregasDiaBadge(res.badge);
+        setEntregasDiaState({ scopeKey: entregasScopeKey, badge: res.badge });
       }
     }).catch((err) => {
       if (err?.name !== 'AbortError' && !controller.signal.aborted) {
-        setEntregasDiaBadge(null);
+        setEntregasDiaState({ scopeKey: entregasScopeKey, badge: null });
       }
     });
     return () => controller.abort();
-  }, [entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
+  }, [entregasScopeKey, entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {

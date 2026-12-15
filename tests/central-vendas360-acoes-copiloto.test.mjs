@@ -104,3 +104,139 @@ test('centralEntregasResumo: respeita contrato /api/v1/entregas/resumo e estados
   assert.equal(ready.status, 'pronto');
   assert.equal(ready.badge, '7');
 });
+
+test('Chrome real: troca de empresa A(7) -> B limpa badge de Entregas do Dia durante a espera e depois mostra 0', { timeout: 30000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import CentralVendas360Shell from './src/components/comercial/CentralVendas360Shell.jsx';
+        const qc = new QueryClient();
+        function App() {
+          const [empresaId, setEmpresaId] = useState('emp-A');
+          window.__setEmpresa = setEmpresaId;
+          return (
+            <QueryClientProvider client={qc}>
+              <CentralVendas360Shell
+                groupId="grp-1"
+                empresaId={empresaId}
+                actorId="act-1"
+                sessionToken="tok-1"
+                entregasResumoEnabled
+                hasPermission={() => true}
+              />
+            </QueryClientProvider>
+          );
+        }
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /^@\/pages\// }, () => ({ path: 'page', namespace: 'stub' }));
+        b.onLoad({ filter: /^page$/, namespace: 'stub' }, () => ({ contents: 'export default () => null;', loader: 'js' }));
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/components\/lib\/useWindow$/ }, () => ({ path: 'win', namespace: 'stub' }));
+        b.onLoad({ filter: /^win$/, namespace: 'stub' }, () => ({ contents: 'export const useWindow=()=>({openWindow:()=>{}});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'ctx', namespace: 'stub' }));
+        b.onLoad({ filter: /^ctx$/, namespace: 'stub' }, () => ({ contents: 'export const useContextoVisual=()=>({grupoAtual:{id:"grp-1"},contexto:"empresa",empresasDoGrupo:[]});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'sess', namespace: 'stub' }));
+        b.onLoad({ filter: /^sess$/, namespace: 'stub' }, () => ({ contents: 'export const HTTP_CONTEXT_CHANGED="erp-http-context-changed"; export const readErpHttpSession=()=>({token:"tok-1"});', loader: 'js' }));
+        b.onResolve({ filter: /^\.\/(OrcamentosTab|PedidoCanonicoPanel|CentralCliente360Panel|CentralAprovacoesManager|PedidosEntregaTab|CentralVendas360AcoesCopiloto)$/ }, () => ({ path: 'leaf', namespace: 'stub' }));
+        b.onLoad({ filter: /^leaf$/, namespace: 'stub' }, () => ({ contents: 'export default () => null;', loader: 'js' }));
+      },
+    }],
+  });
+
+  let releaseB;
+  const bReleased = new Promise((r) => { releaseB = r; });
+  let result = null;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          const badgeText = () => {
+            const btn = document.querySelector('[data-action="central360-entregas"]');
+            return btn ? btn.textContent.replace('Entregas do Dia', '').trim() : null;
+          };
+          const wait = async (fn) => { for (let i = 0; i < 80; i++) { const v = fn(); if (v !== false && v !== null) return v; await new Promise(r => setTimeout(r, 30)); } throw new Error('timeout'); };
+          const a = await wait(() => badgeText() === '7' ? '7' : null);
+          window.__setEmpresa('emp-B');
+          await new Promise(r => setTimeout(r, 40));
+          const duringWait = badgeText();
+          await fetch('/release-b', { method: 'POST' });
+          const b = await wait(() => badgeText() === '0' ? '0' : null);
+          await fetch('/result', { method: 'POST', body: JSON.stringify({ a, duringWait, b }) });
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url?.startsWith('/api/v1/entregas/resumo')) {
+      const emp = req.headers['x-empresa-id'];
+      if (emp === 'emp-A') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: { solicitadas: 7 } }));
+        return;
+      }
+      await bReleased;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: { solicitadas: 0 } }));
+      return;
+    }
+    if (req.url === '/release-b') {
+      releaseB();
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'c360-ent-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.a, '7');
+    assert.equal(result.duringWait, '', 'Durante a espera de B o badge deve ficar sem número');
+    assert.equal(result.b, '0');
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
