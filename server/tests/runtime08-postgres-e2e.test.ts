@@ -757,6 +757,46 @@ function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'res
     });
 }
 
+for (const patchFirst of [true, false]) {
+  testInactivationRace(`PATCH e DELETE concorrentes de item de preço (${patchFirst ? 'PATCH' : 'DELETE'} primeiro)`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: id } = SEED_IDS;
+      const path = `${api}/tabelas-preco/${tabelaPrecoA}/itens/${id}`;
+      const { rows: [initial] } = await f.admin.query(`UPDATE tabela_preco_itens SET preco=10
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND id=$3 AND ativo
+        RETURNING id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo`, [groupA, tabelaPrecoA, id]);
+      assert.equal(initial.preco, '10.000000');
+
+      const patch = () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ preco: '12.000000' }),
+      });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (patchFirst ? race(patch, inactivate) : race(inactivate, patch));
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+
+      const beforeDelete = patchFirst ? { ...initial, preco: '12.000000' } : initial;
+      const finalItem = { ...beforeDelete, ativo: false };
+      assert.deepEqual((await f.admin.query(
+        'SELECT id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo FROM tabela_preco_itens WHERE group_id=$1 AND id=$2',
+        [groupA, id],
+      )).rows, [finalItem]);
+      const audit = await f.admin.query(`SELECT empresa_id, actor_id, request_id, action, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPrecoItem' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, id]);
+      const deleteResponse = patchFirst ? loser : winner;
+      const actor = { empresa_id: empresaA, actor_id: runtimeActorA };
+      const deletion = { ...actor, request_id: deleteResponse.headers.get('x-request-id'),
+        action: 'inactivate', before_data: beforeDelete, after_data: finalItem };
+      assert.deepEqual(audit.rows, patchFirst ? [
+        { ...actor, request_id: winner.headers.get('x-request-id'),
+          action: 'update', before_data: initial, after_data: beforeDelete },
+        deletion,
+      ] : [deletion]);
+    });
+}
+
 for (const [firstPrice, lastPrice] of [['12.000000', '15.000000'], ['15.000000', '12.000000']]) {
   testInactivationRace(`PATCH concorrente de item da tabela de preço, ${firstPrice} primeiro`,
     async ({ f, api, headers, race }) => {

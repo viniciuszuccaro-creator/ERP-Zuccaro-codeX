@@ -325,6 +325,7 @@ export class TabelaPrecoService {
   async softDeleteItem(ctx: RequestContext, tabelaId: string, itemId: string) {
     await this.prepare(ctx, 'gerenciar-itens', { requireEmpresa: true, tabelaId });
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.inactivateAuditedItem(ctx, tabelaId, itemId, executor);
     });
