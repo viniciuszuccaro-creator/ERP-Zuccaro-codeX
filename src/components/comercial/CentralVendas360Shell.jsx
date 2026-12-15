@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Bot,
   ChevronRight,
+  ExternalLink,
   LayoutDashboard,
   MapPinned,
   MessageCircle,
@@ -43,6 +44,7 @@ import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
+import { fetchEntregasDiaResumo, saoPauloCivilToday } from './centralEntregasResumo';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
@@ -50,6 +52,7 @@ const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
 const CentralCliente360Panel = React.lazy(() => import('./CentralCliente360Panel'));
 const CentralAprovacoesManager = React.lazy(() => import('./CentralAprovacoesManager'));
 const PedidosEntregaTab = React.lazy(() => import('./PedidosEntregaTab'));
+const CentralVendas360AcoesCopiloto = React.lazy(() => import('./CentralVendas360AcoesCopiloto'));
 
 const money = (value) => {
   const n = Number(value);
@@ -164,6 +167,7 @@ export default function CentralVendas360Shell({
   windowMode = false,
   proposalMode = false,
   canonicalHttp = true,
+  entregasResumoEnabled = false,
   onNavigate = null,
   ...rest
 }) {
@@ -242,6 +246,32 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
+  const [entregasDataCivil, setEntregasDataCivil] = useState(() => saoPauloCivilToday());
+  useEffect(() => {
+    if (!entregasResumoEnabled) return undefined;
+    const syncDay = () => {
+      const today = saoPauloCivilToday();
+      setEntregasDataCivil((prev) => (prev === today ? prev : today));
+    };
+    const onVisibility = () => {
+      if (typeof document === 'undefined' || !document.hidden) syncDay();
+    };
+    const iv = setInterval(syncDay, 15000);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
+    if (typeof window !== 'undefined') window.addEventListener('focus', syncDay);
+    return () => {
+      clearInterval(iv);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+      if (typeof window !== 'undefined') window.removeEventListener('focus', syncDay);
+    };
+  }, [entregasResumoEnabled]);
+
+  const entregasScopeKey = `${groupId || ''}:${empresaId || ''}:${actorId || ''}:${sessionIdentity || ''}:${entregasDataCivil}`;
+  const [entregasDiaState, setEntregasDiaState] = useState(
+    /** @type {{ scopeKey: string, badge: string | null } | null} */ (null),
+  );
+  const entregasDiaBadge = entregasDiaState?.scopeKey === entregasScopeKey ? entregasDiaState.badge : null;
+
   // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
@@ -251,13 +281,57 @@ export default function CentralVendas360Shell({
     setSelectedClienteId(null);
   }, [groupId, empresaId, actorId, sessionIdentity]);
 
-  const openHub = () => {
-    void import('@/pages/HubAtendimento').then((mod) => {
-      openWindow(mod.default, { windowMode: true }, {
+  useEffect(() => {
+    setEntregasDiaState(null);
+    if (!entregasResumoEnabled || proposalMode || !canonicalHttp) {
+      return undefined;
+    }
+    const checkPermission = /** @type {(m: string, s?: string | null, a?: string) => boolean} */ (hasPermission);
+    const canEntregas = Boolean(
+      checkPermission('Expedicao', null, 'visualizar')
+      || checkPermission('Expedição', null, 'visualizar')
+      || checkPermission('Comercial', 'Pedidos', 'visualizar'),
+    );
+    if (!canEntregas) {
+      setEntregasDiaState({ scopeKey: entregasScopeKey, badge: 'Bloq.' });
+      return undefined;
+    }
+    if (!empresaId || !groupId || !sessionIdentity) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    fetchEntregasDiaResumo({
+      token: sessionIdentity,
+      groupId,
+      empresaId,
+      actorId,
+      dataSolicitada: entregasDataCivil,
+      signal: controller.signal,
+    }).then((res) => {
+      if (controller.signal.aborted) return;
+      const currentDay = saoPauloCivilToday();
+      if (currentDay !== entregasDataCivil) {
+        setEntregasDataCivil(currentDay);
+        return;
+      }
+      setEntregasDiaState({ scopeKey: entregasScopeKey, badge: res.badge });
+    }).catch((err) => {
+      if (err?.name !== 'AbortError' && !controller.signal.aborted) {
+        setEntregasDiaState({ scopeKey: entregasScopeKey, badge: null });
+      }
+    });
+    return () => controller.abort();
+  }, [entregasScopeKey, entregasDataCivil, entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
+
+  const openHub = (handoff = null) => {
+    const payload = handoff && typeof handoff === 'object' && !handoff.nativeEvent ? handoff : null;
+    void import('@/components/comercial/CentralHubAtendimentoBridge').then((mod) => {
+      openWindow(mod.default, { windowMode: true, groupId, empresaId, initialHandoff: payload }, {
         title: 'Atendimento Unificado',
         width: 1400,
         height: 850,
         uniqueKey: 'central360-hub-atendimento',
+        refreshPropsOnReuse: true,
       });
     });
   };
@@ -290,6 +364,54 @@ export default function CentralVendas360Shell({
       uniqueKey: 'central360-aprovacoes',
     });
   };
+
+  const mainPanelRef = useRef(null);
+  const handleFocusMainPanel = useCallback((actionKey) => {
+    const root = mainPanelRef.current;
+    const triggerControl = (selectors) => {
+      if (!root) return false;
+      for (const sel of selectors) {
+        const el = root.querySelector(sel);
+        if (!el) continue;
+        el.focus?.();
+        if (!el.disabled && el.getAttribute('aria-disabled') !== 'true') {
+          el.click();
+        }
+        return true;
+      }
+      return false;
+    };
+
+    if (actionKey === 'converter') {
+      triggerControl(['[data-action="central360-fechar-orcamento"]']);
+      return;
+    }
+    if (actionKey === 'duplicar') {
+      triggerControl(['[data-action="central360-duplicar"]', '[data-action="central360-mais-acoes"]']);
+      return;
+    }
+    if (actionKey === 'reaproveitar') {
+      triggerControl(['[data-action="central360-itens-anteriores"]', '[data-action="central360-mais-acoes"]']);
+      return;
+    }
+    if (actionKey === 'pdf') {
+      if (triggerControl(['[data-action="central360-imprimir"]', '[data-action="Comercial.pedido.imprimir-pdf"]'])) return;
+      const selectedRow = root?.querySelector('[data-action="central360-selecionar-pedido"][data-selected="true"]');
+      if (selectedRow) {
+        selectedRow.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      }
+      return;
+    }
+    if (actionKey === 'titulos') {
+      if (triggerControl(['[data-action="Comercial.pedido.titulos"]', '[data-action="central360-proxima-acao-btn"]'])) return;
+      onNavigate?.('Financeiro');
+      return;
+    }
+    if (actionKey === 'ajuste') {
+      if (triggerControl(['[data-action="central360-proxima-acao-btn"]'])) return;
+      openEntregas();
+    }
+  }, [onNavigate, openEntregas]);
 
   const pesoSelecionado = sumCentralPesoKg(selectionForView?.itens);
   const mainPanel = (
@@ -513,18 +635,37 @@ export default function CentralVendas360Shell({
             </select>
           )}
         </form>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="border-sky-200"
-          onClick={() => setClientePanelOpen((v) => !v)}
-          data-action="central360-toggle-cliente360"
-          title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
-        >
-          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
-          <span className="ml-1 hidden sm:inline">Cliente360</span>
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-200 bg-white"
+            onClick={() => {
+              if (typeof window === 'undefined') return;
+              const url = new URL(window.location.href);
+              url.searchParams.set('windowMode', '1');
+              window.open(url.toString(), '_blank', 'noopener,noreferrer,width=1360,height=860');
+            }}
+            data-action="central360-nova-janela"
+            title="Abrir Central de Vendas 360 em janela separada (2º monitor)"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span className="ml-1 hidden md:inline">2º Monitor</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-sky-200"
+            onClick={() => setClientePanelOpen((v) => !v)}
+            data-action="central360-toggle-cliente360"
+            title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
+          >
+            {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+            <span className="ml-1 hidden sm:inline">Cliente360</span>
+          </Button>
+        </div>
       </header>
 
       {/* Faixa compacta */}
@@ -536,7 +677,7 @@ export default function CentralVendas360Shell({
       >
         <FaixaTile icon={MessageCircle} label="Atendimento Unificado" onClick={openHub} action="central360-atendimento" />
         <FaixaTile icon={Bot} label="Bot Vendas" badge="exceções" onClick={openChatbot} action="central360-bot" />
-        <FaixaTile icon={MapPinned} label="Entregas do Dia" onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
+        <FaixaTile icon={MapPinned} label="Entregas do Dia" badge={entregasDiaBadge} onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
         <FaixaTile icon={ShieldCheck} label="Aprovações pendentes" onClick={openAprovacoes} action="central360-aprovacoes" disabled={proposalMode} />
       </div>
 
@@ -638,7 +779,7 @@ export default function CentralVendas360Shell({
       <div className="flex-1 min-h-0">
         <ResizablePanelGroup direction="horizontal" className="w-full h-full rounded-md border border-sky-100 bg-white">
           <ResizablePanel defaultSize={clientePanelOpen ? 72 : 100} minSize={45}>
-            <div className="h-full overflow-hidden p-2">{mainPanel}</div>
+            <div ref={mainPanelRef} className="h-full overflow-hidden p-2">{mainPanel}</div>
           </ResizablePanel>
           {clientePanelOpen && (
             <>
@@ -666,6 +807,19 @@ export default function CentralVendas360Shell({
                       />
                     </Suspense>
                   )}
+                  <Suspense fallback={<p className="p-2 text-xs text-slate-500">Carregando ações rápidas…</p>}>
+                    <CentralVendas360AcoesCopiloto
+                      selected={selectionForView}
+                      situacao={situacao}
+                      clienteId={clienteForView}
+                      hasPermission={hasPermission}
+                      proposalMode={proposalMode}
+                      openHub={openHub}
+                      openEntregas={openEntregas}
+                      onNavigate={onNavigate}
+                      onFocusMainPanel={handleFocusMainPanel}
+                    />
+                  </Suspense>
                   <div className="p-2 border-t border-sky-100 grid grid-cols-2 gap-1" data-block="central360-atalhos-comunicacao">
                     <Button type="button" size="sm" variant="outline" className="text-xs" onClick={openHub} data-action="central360-com-atendimento">
                       Atendimento

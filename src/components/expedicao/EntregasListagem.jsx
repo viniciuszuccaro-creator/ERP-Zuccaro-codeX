@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import ERPDataTable from '@/components/ui/erp/DataTable';
@@ -142,6 +142,22 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
   const filteredEntregas = (!contextoValido || !canViewEntrega)
     ? []
     : filterEntregasList(entregasContextuais, listFilters);
+  const filteredIdsSet = React.useMemo(
+    () => new Set(filteredEntregas.map((e) => e.id)),
+    [filteredEntregas],
+  );
+  const selectedEntregasVisiveis = React.useMemo(
+    () => selectedEntregas.filter((id) => filteredIdsSet.has(id)),
+    [selectedEntregas, filteredIdsSet],
+  );
+  const allVisibleSelected = filteredEntregas.length > 0 && selectedEntregasVisiveis.length === filteredEntregas.length;
+
+  React.useEffect(() => {
+    setSelectedEntregas((prev) => {
+      const next = prev.filter((id) => filteredIdsSet.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [filteredIdsSet]);
 
   const pendencias = (!contextoValido || !canViewEntrega)
     ? []
@@ -293,7 +309,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 <SelectItem value="Entregue">Entregue</SelectItem>
               </SelectContent>
             </Select>
-            {selectedEntregas.length > 0 && canExportEntrega && (
+            {selectedEntregasVisiveis.length > 0 && canExportEntrega && (
               <Button
                 variant="outline"
                 size="sm"
@@ -304,7 +320,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 data-context-required="true"
                 data-sensitive="true"
               >
-                <Download className="w-3 h-3 mr-1" /> CSV ({selectedEntregas.length})
+                <Download className="w-3 h-3 mr-1" /> CSV ({selectedEntregasVisiveis.length})
               </Button>
             )}
             </div>
@@ -473,11 +489,10 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
             sortField={sortField}
             sortDirection={sortDirection}
             onSortChange={(sf, sd) => { setSortField(sf); setSortDirection(sd); }}
-            selectedIds={selectedEntregas}
-            allSelected={selectedEntregas.length === filteredEntregas.length && filteredEntregas.length > 0}
+            selectedIds={selectedEntregasVisiveis}
+            allSelected={allVisibleSelected}
             onToggleSelectAll={() => {
-              const all = selectedEntregas.length === filteredEntregas.length && filteredEntregas.length > 0;
-              setSelectedEntregas(all ? [] : filteredEntregas.map(e=>e.id));
+              setSelectedEntregas(allVisibleSelected ? [] : filteredEntregas.map(e => e.id));
             }}
             onToggleItem={(id) => setSelectedEntregas(prev => prev.includes(id) ? prev.filter(x => x!==id) : [...prev, id])}
             permission="Expedicao.Entrega.visualizar"

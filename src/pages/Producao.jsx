@@ -360,7 +360,8 @@ export default function Producao() {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `producao-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `producao-${module.title.toLowerCase().replace(/\s/g, '-')}`,
+          refreshPropsOnReuse: true,
         }
       );
     });
@@ -380,6 +381,12 @@ export default function Producao() {
             opsLiberadas={opsLiberadas}
             opsEmProducao={opsEmProducao}
             opsFinalizadas={opsFinalizadas}
+            onCardClick={(cardKey) => {
+              const targetTitle = cardKey === 'ops-producao' ? 'Kanban' : 'Ordens Produção';
+              const mod = allowedModules.find((m) => m.title === targetTitle)
+                || allowedModules.find((m) => m.title === 'Ordens Produção');
+              if (mod) handleModuleClick(mod);
+            }}
           />
         </ModuleKPIs>
         <ModuleContent>
