@@ -86,6 +86,14 @@ Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade j�
 
 Composição de revisão sobre `283178ab0` com #748 (Unidades), #750 (Marcas, inclui #746/#749) e #751 (Clientes, inclui #732). Passaram 21 testes sintéticos no conjunto.
 
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+O inventário legado revalida os arquivos e diretórios após o último hash. Em ensaio sintético, recusou o manifesto quando o MDF mudou durante o hash do LDF com tamanho e mtime preservados. Também recusou inclusão tardia e aceitou o par estável. São 15 testes locais. A conferência usa metadados e não substitui uma captura atômica.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+A leitura do inventário rejeita mudança de ctime ou dispositivo durante o cálculo do hash, além das verificações existentes. A regressão sintética altera os bytes sem mudar tamanho ou data de modificação e impede a emissão de manifesto completo com o hash anterior.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
