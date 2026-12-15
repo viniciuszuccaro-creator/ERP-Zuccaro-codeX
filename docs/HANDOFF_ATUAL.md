@@ -8,6 +8,12 @@ Expedição #797 e Dashboard #801 estão em revisão no SHA combinado `b04c0713`
 
 Nuvem validou 105/105 provas locais na composição `30ead4e3` de prévia SCI, finalidades de endereços e EXETPS. A revisão permanece separada do runtime em serviço. O HD deve comprovar os recortes SCI de EMP01/EMP03 e o saldo nativo de Revenda de 224 ocorrências únicas. Zero novos aptos para escrita. R2 aguarda decisão original ou gerador e recibo do decision-check. [Fila e evidências](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736979389)
 
+## Guarda privada e recuperação da primeira onda
+
+- Para recuperar a HML, guardar o ZIP, TAR, manifesto e SHA-256 oficiais da candidata `375cd47b1` e do retorno `283178ab0`. Juntar o recibo de staging, o procedimento de troca e retorno, o executor aprovado com hash quando localizado, o ACK da proteção `7a741b19` e as provas de restauração. Registrar a versão servida e o aceite após o HD executar. [Candidata](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/49536204263/artifacts/16878770809) · [Retorno](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/49029884740/artifacts/16641100607) · [Recibos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736979389)
+- Para reproduzir a migração, guardar os exports nativos e dicionários do corte, manifestos detalhados com chaves e variantes, prévias, quarentenas, conciliações e recibos de aplicação, retomada e reversão. R2 guarda adaptador, ponte, worker, manifesto, decisão e recibo próprios. Conferir hash na pasta privada e manter a cópia verificada no HD. Referenciar o SHA dos scripts no GitHub. Credenciais e chaves de recuperação ficam no cofre autorizado.
+- O HD confirma recebimento e integridade no destino privado. O estado de guarda é comprovado pelo recibo de cópia. A [fila do legado](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém a dependência por família e o contrato de extração SCI/TPS.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
