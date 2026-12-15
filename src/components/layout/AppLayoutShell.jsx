@@ -91,7 +91,7 @@ export default function AppLayoutShell({
               </div>
               <div>
                 <h2 className="font-bold text-xl text-slate-900">ERP Zuccaro</h2>
-                <p className="text-xs text-sky-800/80 font-medium">V22.1 • Sistema Completo</p>
+                <p className="text-xs text-sky-800/80 font-medium">V21.5 • Sistema Completo</p>
               </div>
             </div>
           </SidebarHeader>
