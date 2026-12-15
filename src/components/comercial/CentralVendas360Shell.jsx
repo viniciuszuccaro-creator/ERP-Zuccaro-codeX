@@ -44,7 +44,7 @@ import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
-import { fetchEntregasDiaResumo } from './centralEntregasResumo';
+import { fetchEntregasDiaResumo, saoPauloCivilToday } from './centralEntregasResumo';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
@@ -246,7 +246,27 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  const entregasScopeKey = `${groupId || ''}:${empresaId || ''}:${actorId || ''}:${sessionIdentity || ''}`;
+  const [entregasDataCivil, setEntregasDataCivil] = useState(() => saoPauloCivilToday());
+  useEffect(() => {
+    if (!entregasResumoEnabled) return undefined;
+    const syncDay = () => {
+      const today = saoPauloCivilToday();
+      setEntregasDataCivil((prev) => (prev === today ? prev : today));
+    };
+    const onVisibility = () => {
+      if (typeof document === 'undefined' || !document.hidden) syncDay();
+    };
+    const iv = setInterval(syncDay, 15000);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
+    if (typeof window !== 'undefined') window.addEventListener('focus', syncDay);
+    return () => {
+      clearInterval(iv);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+      if (typeof window !== 'undefined') window.removeEventListener('focus', syncDay);
+    };
+  }, [entregasResumoEnabled]);
+
+  const entregasScopeKey = `${groupId || ''}:${empresaId || ''}:${actorId || ''}:${sessionIdentity || ''}:${entregasDataCivil}`;
   const [entregasDiaState, setEntregasDiaState] = useState(
     /** @type {{ scopeKey: string, badge: string | null } | null} */ (null),
   );
@@ -285,18 +305,23 @@ export default function CentralVendas360Shell({
       groupId,
       empresaId,
       actorId,
+      dataSolicitada: entregasDataCivil,
       signal: controller.signal,
     }).then((res) => {
-      if (!controller.signal.aborted) {
-        setEntregasDiaState({ scopeKey: entregasScopeKey, badge: res.badge });
+      if (controller.signal.aborted) return;
+      const currentDay = saoPauloCivilToday();
+      if (currentDay !== entregasDataCivil) {
+        setEntregasDataCivil(currentDay);
+        return;
       }
+      setEntregasDiaState({ scopeKey: entregasScopeKey, badge: res.badge });
     }).catch((err) => {
       if (err?.name !== 'AbortError' && !controller.signal.aborted) {
         setEntregasDiaState({ scopeKey: entregasScopeKey, badge: null });
       }
     });
     return () => controller.abort();
-  }, [entregasScopeKey, entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
+  }, [entregasScopeKey, entregasDataCivil, entregasResumoEnabled, proposalMode, canonicalHttp, groupId, empresaId, actorId, sessionIdentity, hasPermission]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {

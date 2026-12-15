@@ -240,3 +240,157 @@ test('Chrome real: troca de empresa A(7) -> B limpa badge de Entregas do Dia dur
     await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
+
+test('Chrome real: virada de meia-noite São Paulo (15/12 -> 16/12) descarta resposta tardia 7 de ontem e mostra 0 de hoje', { timeout: 30000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import CentralVendas360Shell from './src/components/comercial/CentralVendas360Shell.jsx';
+        const qc = new QueryClient();
+        createRoot(document.getElementById('root')).render(
+          <QueryClientProvider client={qc}>
+            <CentralVendas360Shell
+              groupId="grp-1"
+              empresaId="emp-A"
+              actorId="act-1"
+              sessionToken="tok-1"
+              entregasResumoEnabled
+              hasPermission={() => true}
+            />
+          </QueryClientProvider>
+        );
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /^@\/pages\// }, () => ({ path: 'page', namespace: 'stub' }));
+        b.onLoad({ filter: /^page$/, namespace: 'stub' }, () => ({ contents: 'export default () => null;', loader: 'js' }));
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/components\/lib\/useWindow$/ }, () => ({ path: 'win', namespace: 'stub' }));
+        b.onLoad({ filter: /^win$/, namespace: 'stub' }, () => ({ contents: 'export const useWindow=()=>({openWindow:()=>{}});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'ctx', namespace: 'stub' }));
+        b.onLoad({ filter: /^ctx$/, namespace: 'stub' }, () => ({ contents: 'export const useContextoVisual=()=>({grupoAtual:{id:"grp-1"},contexto:"empresa",empresasDoGrupo:[]});', loader: 'js' }));
+        b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'sess', namespace: 'stub' }));
+        b.onLoad({ filter: /^sess$/, namespace: 'stub' }, () => ({ contents: 'export const HTTP_CONTEXT_CHANGED="erp-http-context-changed"; export const readErpHttpSession=()=>({token:"tok-1"});', loader: 'js' }));
+        b.onResolve({ filter: /^\.\/(OrcamentosTab|PedidoCanonicoPanel|CentralCliente360Panel|CentralAprovacoesManager|PedidosEntregaTab|CentralVendas360AcoesCopiloto)$/ }, () => ({ path: 'leaf', namespace: 'stub' }));
+        b.onLoad({ filter: /^leaf$/, namespace: 'stub' }, () => ({ contents: 'export default () => null;', loader: 'js' }));
+      },
+    }],
+  });
+
+  let release15, release16;
+  const p15 = new Promise((r) => { release15 = r; });
+  const p16 = new Promise((r) => { release16 = r; });
+  let seen15 = false;
+  let seen16 = false;
+  let result = null;
+
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        (function(){
+          let fakeNow = Date.parse('2026-12-15T23:59:59-03:00');
+          const OrigDate = Date;
+          function FakeDate(...args) { return args.length ? new OrigDate(...args) : new OrigDate(fakeNow); }
+          FakeDate.now = () => fakeNow;
+          FakeDate.parse = OrigDate.parse;
+          FakeDate.UTC = OrigDate.UTC;
+          FakeDate.prototype = OrigDate.prototype;
+          window.Date = FakeDate;
+          window.__advanceMidnight = () => {
+            fakeNow = OrigDate.parse('2026-12-16T00:00:01-03:00');
+            window.dispatchEvent(new Event('focus'));
+          };
+        })();
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          const badgeText = () => {
+            const btn = document.querySelector('[data-action="central360-entregas"]');
+            return btn ? btn.textContent.replace('Entregas do Dia', '').trim() : null;
+          };
+          const wait = async (fn) => { for (let i = 0; i < 80; i++) { const v = fn(); if (v) return v; await new Promise(r => setTimeout(r, 25)); } throw new Error('timeout'); };
+          while (!(await fetch('/seen15').then(r => r.json()))) await new Promise(r => setTimeout(r, 20));
+          window.__advanceMidnight();
+          await fetch('/release-15', { method: 'POST' });
+          await new Promise(r => setTimeout(r, 60));
+          const duringWait = badgeText();
+          await fetch('/release-16', { method: 'POST' });
+          const after16 = await wait(() => badgeText() === '0' ? '0' : null);
+          await fetch('/result', { method: 'POST', body: JSON.stringify({ duringWait, after16 }) });
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url === '/seen15') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(seen15)); return; }
+    if (req.url?.startsWith('/api/v1/entregas/resumo')) {
+      const u = new URL(req.url, 'http://127.0.0.1');
+      const d = u.searchParams.get('data_solicitada');
+      if (d === '2026-12-15') {
+        seen15 = true;
+        await p15;
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: { solicitadas: 7 } }));
+        return;
+      }
+      if (d === '2026-12-16') {
+        seen16 = true;
+        await p16;
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ data: { solicitadas: 0 } }));
+        return;
+      }
+    }
+    if (req.url === '/release-15') { release15(); res.writeHead(200); res.end('ok'); return; }
+    if (req.url === '/release-16') { release16(); res.writeHead(200); res.end('ok'); return; }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok'); return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'c360-mid-'));
+  // Pequeno ajuste: o script da página libera após seen15 no servidor, então polling no /status não é necessário se /release-15 aguardar seen15.
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(seen15 && seen16, 'Ambas as datas (15/12 e 16/12) devem ser consultadas');
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.duringWait, '', 'Resposta tardia 7 de 15/12 deve ser descartada e badge ficar vazio');
+    assert.equal(result.after16, '0', 'Após resposta de 16/12 o badge deve exibir 0');
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
