@@ -718,12 +718,20 @@ for (const defaultFirst of [true, false]) {
   const first = defaultFirst ? 'setPadrao' : 'inactivate';
   testInactivationRace(`definir padrão e inativar condição, ${first} primeiro`,
     async ({ f, api, headers, race }) => {
-      const { groupA, empresaA, runtimeActorA, condicaoPagamentoA } = SEED_IDS;
+      const { groupA, empresaA, empresaA2, runtimeActorA, condicaoPagamentoA } = SEED_IDS;
       const candidate = await setupPaymentCondition(f);
-      const defaults = async () => (await f.admin.query(`SELECT c.id, c.ativo FROM condicao_pagamento_empresas ce
+      if (defaultFirst) {
+        // Return the sibling's link first so an unscoped snapshot cannot pass by accident.
+        await f.admin.query(`INSERT INTO condicao_pagamento_empresas(group_id, condicao_pagamento_id, empresa_id, created_at)
+          VALUES ($1, $2, $3, '2020-01-01')`, [groupA, candidate, empresaA2]);
+        await f.admin.query(`UPDATE condicao_pagamento_empresas SET eh_padrao=true
+          WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3`, [groupA, condicaoPagamentoA, empresaA2]);
+      }
+      const defaults = async (empresaId: string) => (await f.admin.query(`SELECT c.id, c.ativo FROM condicao_pagamento_empresas ce
         JOIN condicoes_pagamento c ON c.id=ce.condicao_pagamento_id AND c.group_id=ce.group_id
-        WHERE ce.group_id=$1 AND ce.empresa_id=$2 AND ce.ativo AND ce.eh_padrao`, [groupA, empresaA])).rows;
-      assert.deepEqual(await defaults(), [{ id: condicaoPagamentoA, ativo: true }]);
+        WHERE ce.group_id=$1 AND ce.empresa_id=$2 AND ce.ativo AND ce.eh_padrao`, [groupA, empresaId])).rows;
+      assert.deepEqual(await defaults(empresaA), [{ id: condicaoPagamentoA, ativo: true }]);
+      if (defaultFirst) assert.deepEqual(await defaults(empresaA2), [{ id: condicaoPagamentoA, ativo: true }]);
       assert.deepEqual((await f.admin.query('SELECT id FROM cliente_empresas WHERE group_id=$1 AND condicao_pagamento_id=$2',
         [groupA, candidate])).rows, []);
 
@@ -737,7 +745,7 @@ for (const defaultFirst of [true, false]) {
       assert.equal(data.ativo, defaultFirst);
       assert.equal(loser.status, defaultFirst ? 409 : 404);
       assert.equal((await loser.json()).error.code, defaultFirst ? 'CONDICAO_PAGAMENTO_IN_USE' : 'CONDICAO_PAGAMENTO_NOT_FOUND');
-      assert.deepEqual(await defaults(), [{ id: defaultFirst ? candidate : condicaoPagamentoA, ativo: true }]);
+      assert.deepEqual(await defaults(empresaA), [{ id: defaultFirst ? candidate : condicaoPagamentoA, ativo: true }]);
       assert.deepEqual((await f.admin.query('SELECT ativo FROM condicoes_pagamento WHERE group_id=$1 AND id=$2',
         [groupA, candidate])).rows, [{ ativo: defaultFirst }]);
       const audit = await f.admin.query(`SELECT entity, entity_id, action, actor_id FROM audit_logs
@@ -745,5 +753,19 @@ for (const defaultFirst of [true, false]) {
         [groupA, empresaA]);
       assert.deepEqual(audit.rows, [{ entity: defaultFirst ? 'CondicaoPagamentoEmpresa' : 'CondicaoPagamento',
         entity_id: candidate, action: defaultFirst ? 'update' : 'inactivate', actor_id: runtimeActorA }]);
+      if (defaultFirst) {
+        assert.deepEqual(await defaults(empresaA2), [{ id: condicaoPagamentoA, ativo: true }]);
+        const sibling = await f.admin.query(`SELECT ativo, eh_padrao FROM condicao_pagamento_empresas
+          WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3`, [groupA, candidate, empresaA2]);
+        assert.deepEqual(sibling.rows, [{ ativo: true, eh_padrao: false }]);
+        const link = { condicao_pagamento_id: candidate, empresa_id: empresaA, ativo: true };
+        const snapshots = await f.admin.query(`SELECT group_id, empresa_id, before_data, after_data FROM audit_logs
+          WHERE entity='CondicaoPagamentoEmpresa' AND entity_id=$1`, [candidate]);
+        assert.deepEqual(snapshots.rows, [{
+          group_id: groupA, empresa_id: empresaA,
+          before_data: { ...link, eh_padrao: false },
+          after_data: { ...link, eh_padrao: true },
+        }]);
+      }
     });
 }

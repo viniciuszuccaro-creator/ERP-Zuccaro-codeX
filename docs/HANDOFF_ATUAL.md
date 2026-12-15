@@ -1,3 +1,7 @@
+## Comercial 360 — troca da condição padrão (15/12/2026)
+
+Nuvem, #601 (7730624903). Candidata cumulativa sobre #790 `27553a5da`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir no CI R08 HTTP/PG16 um evento de troca com eh_padrao de falso para verdadeiro apenas na filial alvo e nenhum evento da operação recusada. Preservar a trava da #790. Validar a composição antes do repasse ao HD. Sem mudança de HML ou de aceite.
+
 ## Condição de pagamento — padrão por empresa (15/12/2026)
 
 Nuvem, #601 (7729075233). Candidata cumulativa sobre #789 `10683e79d`, desde `283178ab0`. Incluir a cadeia uma única vez. No R08 HTTP/PG16, conferir que definir o padrão primeiro impede a inativação com 409. Se a inativação vencer, a definição deve retornar 404 e manter o padrão anterior. Exigir somente a auditoria da vencedora. Validar o CI conjunto antes de repassar ao HD. Sem alteração da HML ou aceite nesta etapa.

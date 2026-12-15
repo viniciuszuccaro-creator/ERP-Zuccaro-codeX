@@ -1,3 +1,7 @@
+## Comercial 360 — auditoria da condição padrão (15/12/2026)
+
+Fila #601 (7730624903), sobre #790. Ao trocar o padrão da empresa, o registro de auditoria repetia os dados da condição. Agora registra somente o vínculo ativo da empresa, com os identificadores de condição e empresa, ativo e eh_padrao. Em PostgreSQL 16.16 isolado, três casos falharam antes e os 16 passaram após a correção. Prova com métodos extraídos, repositório de auditoria PostgreSQL, tabelas auxiliares sintéticas e guardas simuladas. O R08 HTTP verifica a transição e a preservação da segunda filial. Integração e aceite pendentes.
+
 ## Condição de pagamento — definição do padrão e inativação concorrente (15/12/2026)
 
 Fila #601 (7729075233), sobre #789. Em três de quatro disputas, as duas transações confirmavam e a empresa ficava com uma condição inativa como padrão. A definição do padrão agora trava a condição na mesma transação antes de ler seu estado e trocar o padrão. PostgreSQL 16.16 isolado com métodos extraídos, migrações 014/015 e dados sintéticos passou em quatro disputas e nove controles, incluindo isolamento entre empresas e rollback em falha de auditoria. Acrescentados dois casos HTTP ao R08. Integração e HML pendentes.

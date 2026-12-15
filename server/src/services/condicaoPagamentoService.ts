@@ -44,14 +44,23 @@ export class CondicaoPagamentoService {
       if (tx && !(await this.repo.lockActive(scope, id, tx, 'inactivate'))) {
         this.notFound();
       }
-      const before = await this.active(ctx, id, tx);
+      const snapshot = (condition: CondicaoPagamento) => {
+        const link = condition.empresas.find((entry) =>
+          entry.ativo && entry.group_id === condition.group_id && entry.condicao_pagamento_id === condition.id &&
+          entry.empresa_id.toLowerCase() === scope.empresaId.toLowerCase());
+        if (!link) this.notFound();
+        const { condicao_pagamento_id, empresa_id, eh_padrao, ativo } = link;
+        return sanitizeAuditSnapshot(condicaoPagamentoEmpresaAuditSnapshot({
+          condicao_pagamento_id, empresa_id, eh_padrao, ativo,
+        }));
+      };
+      const beforeData = snapshot(await this.active(ctx, id, tx));
       const after = await this.repo.setPadrao(scope, id, ctx.actorId, tx);
       if (!after) this.notFound();
       await this.audit.append({
         groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId, actorEmail: ctx.actorEmail,
         entity: 'CondicaoPagamentoEmpresa', entityId: id, action: 'update',
-        beforeData: sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(before)),
-        afterData: sanitizeAuditSnapshot(condicaoPagamentoAuditSnapshot(after)),
+        beforeData, afterData: snapshot(after),
         requestId: ctx.requestId, ipAddress: ctx.ipAddress,
       }, tx);
       return after;
