@@ -132,6 +132,14 @@ Nuvem — complemento da #770 em `234994e8c`, conforme #601 (7704806553). Revali
 
 Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.
 
+## Legado — condições EXETPS em 14/12/2026
+
+Os 2.639 pares Cliente–Condição têm vínculos únicos na origem. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#exetps--condições-de-pagamento-e-vínculo-de-cliente-em-14122026) registra 2.617 com padrão positivo, 22 sem padrão e zero aptos para carga. HD Externo cruza o par nativo com os 2.217 candidatos anteriores e obtém a elegibilidade por Empresa, tipo e corte no SCI. Nuvem resolve os IDs oficiais, compara o valor existente e prepara prévia por Empresa. Preservar as duas divergências anteriores e as configurações já editadas.
+
+## Legado — fila de EMP04 e EMP05 em 14/12/2026
+
+O HD Externo conferiu os pares e leu os snapshots em clone isolado. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#emp04-e-emp05--recortes-conferidos-em-14122026) registra seis entradas em revisão, zero aptas. Próximo do HD: demonstrar chave, Empresa e corte pelas fontes nativas, além de titularidade e local para estoque. A Nuvem confere os vínculos e destinação com o contrato oficial quando chegarem as provas.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
