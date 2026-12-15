@@ -714,6 +714,54 @@ function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'res
     });
 }
 
+for (const [firstPrice, lastPrice] of [['12.000000', '15.000000'], ['15.000000', '12.000000']]) {
+  testInactivationRace(`PATCH concorrente de item da tabela de preço, ${firstPrice} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: id } = SEED_IDS;
+      const path = `${api}/tabelas-preco/${tabelaPrecoA}`;
+      const { rows: [initial] } = await f.admin.query(`UPDATE tabela_preco_itens SET preco=10
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND id=$3 AND ativo
+        RETURNING id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo`, [groupA, tabelaPrecoA, id]);
+      assert.equal(initial.preco, '10.000000');
+      const readTable = async () => {
+        const response = await fetch(path, { headers });
+        assert.equal(response.status, 200);
+        return (await response.json()).data;
+      };
+      const before = await readTable();
+      assert.ok(before.codigo);
+      assert.equal(before.ativo, true);
+      const patch = (preco: string) => () => fetch(`${path}/itens/${id}`, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ preco }),
+      });
+      const { winner, loser } = await race(patch(firstPrice), patch(lastPrice));
+      const list = await fetch(path + '/itens', { headers });
+      assert.equal(list.status, 200);
+      const finalItem = (await list.json()).data.find((item: { id: string }) => item.id === id);
+      assert.equal(finalItem.preco, lastPrice);
+      assert.equal(finalItem.ativo, true);
+      const after = await readTable();
+      assert.equal(after.codigo, before.codigo);
+      assert.equal(after.codigo_tabela_legado, before.codigo_tabela_legado);
+      assert.equal(after.ativo, true);
+      const audit = await f.admin.query(`SELECT empresa_id, actor_id, request_id, action, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPrecoItem' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, id]);
+      assert.equal(audit.rows.length, 2);
+      for (const [index, response, preco] of [[0, winner, firstPrice], [1, loser, lastPrice]] as const) {
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.equal(data.id, id);
+        assert.equal(data.preco, preco);
+        assert.equal(data.ativo, true);
+        assert.deepEqual(audit.rows[index], {
+          empresa_id: empresaA, actor_id: runtimeActorA, request_id: response.headers.get('x-request-id'), action: 'update',
+          before_data: index === 0 ? initial : { ...initial, preco: firstPrice }, after_data: { ...initial, preco },
+        });
+      }
+    });
+}
+
 testInactivationRace('trocas concorrentes de condição padrão auditam o vínculo após a troca anterior',
   async ({ f, api, headers, race }) => {
     const { groupA, empresaA, empresaA2, runtimeActorA, condicaoPagamentoA: initial } = SEED_IDS;
