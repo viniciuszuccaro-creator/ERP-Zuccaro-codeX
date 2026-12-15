@@ -1,3 +1,7 @@
+## Condições de pagamento — PATCH concorrente
+
+O PATCH preserva campos omitidos no servidor e obtém a imagem anterior de auditoria após aguardar a gravação concorrente. No ensaio sintético com duas conexões, editar nome e descrição em ordens distintas preserva as duas mudanças e o código legado. Sem alteração de schema ou instalação em HML.
+
 ## Primeira onda — candidata de Cadastros, legado e condições
 
 A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.

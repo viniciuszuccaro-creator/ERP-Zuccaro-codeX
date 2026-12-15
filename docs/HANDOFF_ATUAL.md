@@ -1,3 +1,7 @@
+## Condições de pagamento — edição concorrente
+
+Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.
+
 ## Primeira onda — entrega e reconciliação
 
 Nuvem prepara a candidata de Cadastros, legado e condições. A [fila da primeira onda](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#primeira-onda--15122026-brt) registra EMP01/CPA, EMP03/Grupo CPA e EMP02/3Z na migração completa. HD Externo deve confirmar ACK oficial da proteção 7a741b19, retorno e aceite autenticado. O [recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) confirma cópia física e progresso da origem. Entrega de pacote, escrita e decisão R2 têm recibos próprios.

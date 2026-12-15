@@ -9,7 +9,7 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
     scope: { groupId: string; empresaId: string },
     id: string,
     tx: DbQueryExecutor,
-    mode: 'link' | 'inactivate' | 'setDefault',
+    mode: 'link' | 'inactivate' | 'setDefault' | 'update',
   ) {
     const result = await tx.query(
       `SELECT c.id FROM condicoes_pagamento c
@@ -36,7 +36,24 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
   async listPage(f:CondicaoPagamentoListFilter,tx?:DbQueryExecutor){const q=this.q(tx);const p:any[]=[f.groupId,f.empresaId];let w='c.group_id=$1 AND EXISTS(SELECT 1 FROM condicao_pagamento_empresas e WHERE e.condicao_pagamento_id=c.id AND e.group_id=c.group_id AND e.empresa_id=$2 AND e.ativo)';if(f.ativo!==undefined){p.push(f.ativo);w+=` AND c.ativo=$${p.length}`;}if(f.ehPadrao){w+=' AND EXISTS(SELECT 1 FROM condicao_pagamento_empresas ep WHERE ep.condicao_pagamento_id=c.id AND ep.empresa_id=$2 AND ep.ativo AND ep.eh_padrao)';}if(f.search){p.push(`%${f.search}%`);w+=` AND (c.nome ILIKE $${p.length} OR c.codigo ILIKE $${p.length})`;}const count=await q.query<any>(`SELECT count(*)::int total FROM condicoes_pagamento c WHERE ${w}`,p);p.push(f.limit,f.offset);const ids=await q.query<any>(`SELECT c.id FROM condicoes_pagamento c WHERE ${w} ORDER BY c.nome LIMIT $${p.length-1} OFFSET $${p.length}`,p);return {rows:(await Promise.all(ids.rows.map((x:any)=>this.row(String(x.id),f.groupId,f.empresaId,tx)))).filter(Boolean) as CondicaoPagamento[],total:Number(count.rows[0].total)};}
   get(s:CondicaoPagamentoScope,id:string,tx?:DbQueryExecutor){return this.row(id,s.groupId,s.empresaId,tx);}
   async create(s:{groupId:string;empresaId:string},d:CondicaoPagamentoCreate,a:string|null|undefined,tx?:DbQueryExecutor){const q=this.q(tx),codigo=await this.reserveCodigo(s.groupId,tx);const r=await q.query<any>(`INSERT INTO condicoes_pagamento(group_id,empresa_id,codigo,nome,descricao,codigo_condicao_legado,origem,legacy_id,legacy_code,source_system,migration_batch,imported_at,created_by,updated_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$13) RETURNING id`,[s.groupId,s.empresaId,codigo,d.nome,d.descricao??null,d.codigo_condicao_legado??null,d.origem??'ERP',d.legacy_id??null,d.legacy_code??null,d.source_system??null,d.migration_batch??null,d.imported_at??null,a??null]);const id=String(r.rows[0].id);await q.query('INSERT INTO condicao_pagamento_empresas(group_id,condicao_pagamento_id,empresa_id,created_by,updated_by) VALUES($1,$2,$3,$4,$4)',[s.groupId,id,s.empresaId,a??null]);await this.replaceParcelas({groupId:s.groupId,empresaId:s.empresaId},id,d.parcelas,a,tx);return (await this.row(id,s.groupId,s.empresaId,tx))!;}
-  async update(s:CondicaoPagamentoScope,id:string,d:CondicaoPagamentoUpdate,a:string|null|undefined,tx?:DbQueryExecutor){const q=this.q(tx);const c=await this.row(id,s.groupId,s.empresaId,tx);if(!c)return null;await q.query('UPDATE condicoes_pagamento SET nome=$3,descricao=$4,codigo_condicao_legado=$5,updated_by=$6 WHERE id=$1 AND group_id=$2',[id,s.groupId,d.nome??c.nome,d.descricao===undefined?c.descricao:d.descricao,d.codigo_condicao_legado===undefined?c.codigo_condicao_legado:d.codigo_condicao_legado,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}
+  async update(scope: CondicaoPagamentoScope, id: string, data: CondicaoPagamentoUpdate, actor: string | null | undefined, tx?: DbQueryExecutor) {
+    const result = await this.q(tx).query(
+      `UPDATE condicoes_pagamento c
+       SET nome=COALESCE($3, c.nome),
+           descricao=CASE WHEN $4 THEN $5 ELSE c.descricao END,
+           codigo_condicao_legado=CASE WHEN $6 THEN $7 ELSE c.codigo_condicao_legado END,
+           updated_by=$8
+       WHERE c.id=$1 AND c.group_id=$2 AND c.ativo
+         AND ($9::uuid IS NULL OR EXISTS (
+           SELECT 1 FROM condicao_pagamento_empresas ce
+           WHERE ce.condicao_pagamento_id=c.id AND ce.group_id=c.group_id AND ce.empresa_id=$9 AND ce.ativo
+         ))
+       RETURNING c.id`,
+      [id, scope.groupId, data.nome, data.descricao !== undefined, data.descricao,
+        data.codigo_condicao_legado !== undefined, data.codigo_condicao_legado, actor ?? null, scope.empresaId],
+    );
+    return result.rows.length ? this.row(id, scope.groupId, scope.empresaId, tx) : null;
+  }
   async softDelete(s:CondicaoPagamentoScope,id:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicoes_pagamento SET ativo=false,updated_by=$3 WHERE id=$1 AND group_id=$2',[id,s.groupId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} async restore(s:CondicaoPagamentoScope,id:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicoes_pagamento SET ativo=true,updated_by=$3 WHERE id=$1 AND group_id=$2',[id,s.groupId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}
   async linkEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query(`INSERT INTO condicao_pagamento_empresas(group_id,condicao_pagamento_id,empresa_id,created_by,updated_by) VALUES($1,$2,$3,$4,$4) ON CONFLICT(condicao_pagamento_id,empresa_id) DO UPDATE SET ativo=true,updated_by=EXCLUDED.updated_by`,[s.groupId,id,e,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} async unlinkEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicao_pagamento_empresas SET ativo=false,eh_padrao=false,updated_by=$4 WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3',[s.groupId,id,e,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} restoreEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){return this.linkEmpresa(s,id,e,a,tx);}
   async setPadrao(s:{groupId:string;empresaId:string},id:string,a:string|null|undefined,tx?:DbQueryExecutor){const q=this.q(tx);await q.query('UPDATE condicao_pagamento_empresas SET eh_padrao=false,updated_by=$3 WHERE group_id=$1 AND empresa_id=$2',[s.groupId,s.empresaId,a??null]);await q.query('UPDATE condicao_pagamento_empresas SET eh_padrao=true,updated_by=$4 WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3 AND ativo',[s.groupId,id,s.empresaId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}

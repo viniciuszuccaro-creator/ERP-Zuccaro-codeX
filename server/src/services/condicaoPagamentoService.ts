@@ -12,7 +12,22 @@ export class CondicaoPagamentoService {
   async list(ctx:RequestContext, options:{ativo?:boolean;ehPadrao?:boolean;search?:string;limit?:number;offset?:number}={}) { await this.prepare(ctx,'visualizar'); const limit=Math.min(200,Math.max(1,Math.trunc(options.limit??50))),offset=Math.max(0,Math.trunc(options.offset??0)); const page=await this.repo.listPage({groupId:ctx.groupId,empresaId:ctx.empresaId,ativo:options.ativo??true,ehPadrao:options.ehPadrao,search:options.search,limit,offset}); return {data:page.rows.map((r)=>publicCondicaoPagamento(r,ctx.empresaId)),meta:{limit,offset,total:page.total,hasMore:offset+page.rows.length<page.total}}; }
   async get(ctx:RequestContext,id:string) { await this.prepare(ctx,'visualizar',id); const row=await this.active(ctx,id); return publicCondicaoPagamento(row,ctx.empresaId); }
   async create(ctx:RequestContext,payload:unknown) { await this.prepare(ctx,'criar'); const parsed=condicaoPagamentoCreateSchema.safeParse(payload); if(!parsed.success) this.invalid(parsed.error.flatten()); const row=await this.repo.withTransaction(async(tx)=>{const created=await this.repo.create({groupId:ctx.groupId,empresaId:ctx.empresaId!},parsed.data,ctx.actorId,tx);await this.auditRow(ctx,'create',null,created,tx);return created;});return publicCondicaoPagamento(row,ctx.empresaId); }
-  async update(ctx:RequestContext,id:string,payload:unknown) { await this.prepare(ctx,'editar',id);const parsed=condicaoPagamentoUpdateSchema.safeParse(payload);if(!parsed.success)this.invalid(parsed.error.flatten());const row=await this.repo.withTransaction(async(tx)=>{const before=await this.active(ctx,id,tx);const after=await this.repo.update(this.scope(ctx),id,parsed.data,ctx.actorId,tx);if(!after)this.notFound();await this.auditRow(ctx,'update',before,after,tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
+  async update(ctx: RequestContext, id: string, payload: unknown) {
+    await this.prepare(ctx, 'editar', id);
+    const parsed = condicaoPagamentoUpdateSchema.safeParse(payload);
+    if (!parsed.success) this.invalid(parsed.error.flatten());
+    const scope = { groupId: ctx.groupId, empresaId: ctx.empresaId! };
+    const row = await this.repo.withTransaction(async (tx) => {
+      // Read the audit snapshot in a fresh statement after any competing PATCH commits.
+      if (tx && !(await this.repo.lockActive(scope, id, tx, 'update'))) this.notFound();
+      const before = await this.active(ctx, id, tx);
+      const after = await this.repo.update(scope, id, parsed.data, ctx.actorId, tx);
+      if (!after) this.notFound();
+      await this.auditRow(ctx, 'update', before, after, tx);
+      return after;
+    });
+    return publicCondicaoPagamento(row, ctx.empresaId);
+  }
   async replaceParcelas(ctx:RequestContext,id:string,payload:unknown) { await this.prepare(ctx,'gerenciar-parcelas',id); const parsed=condicaoPagamentoParcelasSchema.safeParse(payload);if(!parsed.success)this.invalid(parsed.error.flatten());const row=await this.repo.withTransaction(async(tx)=>{const before=await this.active(ctx,id,tx);const after=await this.repo.replaceParcelas(this.scope(ctx),id,parsed.data,ctx.actorId,tx);if(!after)this.notFound();await this.auditRow(ctx,'update',before,after,tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
   async softDelete(ctx: RequestContext, id: string) {
     await this.prepare(ctx, 'inativar', id);

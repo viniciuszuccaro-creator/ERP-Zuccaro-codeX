@@ -803,3 +803,52 @@ for (const defaultFirst of [true, false]) {
       }
     });
 }
+
+for (const nomeFirst of [true, false]) {
+  testInactivationRace(`PATCH concorrente de condição, ${nomeFirst ? 'nome' : 'descrição'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+      const id = await setupPaymentCondition(f);
+      await f.admin.query(`UPDATE condicoes_pagamento SET nome='A', descricao='D', codigo_condicao_legado='LEG-42'
+        WHERE group_id=$1 AND id=$2`, [groupA, id]);
+      const path = `${api}/condicoes-pagamento/${id}`;
+      const patch = (body: object) => () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const nome = patch({ nome: 'B' });
+      const descricao = patch({ descricao: 'E' });
+      const { winner, loser } = nomeFirst ? await race(nome, descricao) : await race(descricao, nome);
+      const read = await fetch(path, { headers });
+      for (const response of [winner, loser, read]) {
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.deepEqual([data.nome, data.descricao, data.codigo_condicao_legado],
+          [response === winner && !nomeFirst ? 'A' : 'B', response === winner && nomeFirst ? 'D' : 'E', 'LEG-42']);
+      }
+      const audit = await f.admin.query(`SELECT empresa_id, actor_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='CondicaoPagamento' AND entity_id=$2 AND action='update'
+        ORDER BY created_at, id`, [groupA, id]);
+      assert.equal(audit.rows.length, 2);
+      const [first, second] = audit.rows;
+      assert.deepEqual(first.after_data, second.before_data);
+      assert.deepEqual([first.before_data.nome, first.after_data.nome, second.after_data.nome],
+        ['A', nomeFirst ? 'B' : 'A', 'B']);
+      for (const [event, response] of [[first, winner], [second, loser]] as const) {
+        assert.equal(event.empresa_id, empresaA);
+        assert.equal(event.actor_id, runtimeActorA);
+        assert.ok(event.request_id);
+        assert.equal(event.request_id, response.headers.get('x-request-id'));
+        for (const snapshot of [event.before_data, event.after_data]) {
+          assert.equal(Object.hasOwn(snapshot, 'descricao'), false);
+          assert.equal(Object.hasOwn(snapshot, 'codigo_condicao_legado'), false);
+        }
+      }
+
+      // Explicit null clears only the requested field. Omitted values survive.
+      const clear = await patch(nomeFirst ? { descricao: null } : { codigo_condicao_legado: null })();
+      assert.equal(clear.status, 200);
+      const { data } = await clear.json();
+      assert.deepEqual([data.nome, data.descricao, data.codigo_condicao_legado],
+        nomeFirst ? ['B', null, 'LEG-42'] : ['B', 'E', null]);
+    });
+}
