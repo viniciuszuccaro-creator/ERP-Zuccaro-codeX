@@ -47,12 +47,24 @@ export const commandAuditHunks={
     `  const pedidosParaEntrega = useMemo(() => {\n    return pedidos.filter(p => \n      (p.tipo_frete === 'CIF' || p.tipo_frete === 'FOB') &&\n      ['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)\n    );\n  }, [pedidos]);`,
   ],
   [
+    `      const entregasDoPedido = entregas.filter(e => e.pedido_id === pedidoAlvo.id);\n      if (!entrega && entregasDoPedido.length > 1) {\n        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: entregasDoPedido.length, novoStatus }, registroId: pedidoAlvo.id });\n        throw new Error("Alvo ambíguo: o pedido possui múltiplas entregas; selecione a entrega do dia antes de atualizar.");\n      }\n      const entregaAlvo = entrega || entregasDoPedido[0];`,
+    `      const entregaAlvo = entrega || entregas.find(e => e.pedido_id === pedidoAlvo.id);`,
+  ],
+  [
     '  const handleVerDetalhes = (pedido) => {\n    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);',
     '  const handleVerDetalhes = (pedido) => {\n    const entrega = entregas.find(e => e.pedido_id === pedido.id);',
   ],
   [
     '                    const regiao = pedido.endereco_entrega_principal?.cidade || \'Sem Região\';\n                    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);',
     '                    const regiao = pedido.endereco_entrega_principal?.cidade || \'Sem Região\';\n                    const entrega = entregas.find(e => e.pedido_id === pedido.id);',
+  ],
+  [
+    `                        atualizarStatusMutation.mutate({\n                          pedidoId: entregaSelecionada.pedido.id,\n                          entrega: entregaSelecionada.entrega,\n                          novoStatus: 'Em Expedição'\n                        });`,
+    `                        atualizarStatusMutation.mutate({\n                          pedidoId: entregaSelecionada.pedido.id,\n                          novoStatus: 'Em Expedição'\n                        });`,
+  ],
+  [
+    `                        atualizarStatusMutation.mutate({\n                          pedidoId: entregaSelecionada.pedido.id,\n                          entrega: entregaSelecionada.entrega,\n                          novoStatus: 'Em Trânsito'\n                        });`,
+    `                        atualizarStatusMutation.mutate({\n                          pedidoId: entregaSelecionada.pedido.id,\n                          novoStatus: 'Em Trânsito'\n                        });`,
   ],
   ['          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">','          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">'],
   [

@@ -156,8 +156,16 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
                   const res = await fetch('/mock/' + entity);
                   return res.json();
                 },
-                updateInContext: async () => ({}),
-                createInContext: async () => ({}),
+                updateInContext: async (entity, id, data) => {
+                  window.__updates = window.__updates || [];
+                  window.__updates.push({ entity, id, data });
+                  return { id, ...data };
+                },
+                createInContext: async (entity, data) => {
+                  window.__audits = window.__audits || [];
+                  window.__audits.push({ entity, data });
+                  return { id: 'aud-1', ...data };
+                },
               };
             }
             export default useContextoVisual;
@@ -198,16 +206,32 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
         (async () => {
           const tick = () => new Promise(r => setTimeout(r, 30));
           const rootText = () => document.getElementById('root')?.textContent || '';
+          window.confirm = () => true;
           try {
             for (let i = 0; i < 80 && !rootText().includes('PED-HOJE'); i++) await tick();
             const initial = {
               dateInput: document.querySelector('[data-testid="pedidos-entrega-data-filtro"]')?.value || '',
               hasHoje: rootText().includes('PED-HOJE'),
               hasDivergente15Utc: rootText().includes('PED-DIVERGENTE'),
+              hasMulti: rootText().includes('PED-MULTI'),
               hasAmanhaEnt: rootText().includes('PED-AMANHA-ENT'),
               hasOntem: rootText().includes('PED-ONTEM'),
               hasAmanha: rootText().includes('PED-AMANHA'),
               hasOutraEmp: rootText().includes('PED-OUTRA-EMP'),
+            };
+
+            // Abre detalhes de PED-MULTI (que possui [e-16, e-15]) e dispara Iniciar Separação/Expedição
+            const multiRow = Array.from(document.querySelectorAll('tr')).find((tr) => tr.textContent?.includes('PED-MULTI'));
+            const verBtn = Array.from(multiRow?.querySelectorAll('button') || []).find((b) => b.textContent?.includes('Ver'));
+            verBtn?.click();
+            for (let i = 0; i < 60 && !Array.from(document.querySelectorAll('button')).some((b) => b.textContent?.includes('Iniciar Separação')); i++) await tick();
+            const sepBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Iniciar Separação'));
+            sepBtn?.click();
+            for (let i = 0; i < 60 && !(window.__audits || []).some((a) => a.data?.acao === 'PedidoEntrega.alterar_status'); i++) await tick();
+
+            const multiAction = {
+              updatedEntregaId: (window.__updates || []).find((u) => u.entity === 'Entrega')?.id || null,
+              auditEntregaId: (window.__audits || []).find((a) => a.data?.acao === 'PedidoEntrega.alterar_status')?.data?.detalhes?.entrega_id || null,
             };
 
             document.querySelector('[data-action="pedidos-entrega-limpar-data"]')?.click();
@@ -216,13 +240,14 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
               dateInput: document.querySelector('[data-testid="pedidos-entrega-data-filtro"]')?.value || '',
               hasHoje: rootText().includes('PED-HOJE'),
               hasDivergente15Utc: rootText().includes('PED-DIVERGENTE'),
+              hasMulti: rootText().includes('PED-MULTI'),
               hasAmanhaEnt: rootText().includes('PED-AMANHA-ENT'),
               hasOntem: rootText().includes('PED-ONTEM'),
               hasAmanha: rootText().includes('PED-AMANHA'),
               hasOutraEmp: rootText().includes('PED-OUTRA-EMP'),
             };
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ initial, afterClear }) });
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ initial, multiAction, afterClear }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -236,6 +261,7 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
         { id: 'p-ontem', numero_pedido: 'PED-ONTEM', empresa_id: 'emp-1', cliente_nome: 'Cli Ontem', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-14', valor_total: 100, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-hoje', numero_pedido: 'PED-HOJE', empresa_id: 'emp-1', cliente_nome: 'Cli Hoje', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-15', valor_total: 200, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-divergente', numero_pedido: 'PED-DIVERGENTE', empresa_id: 'emp-1', cliente_nome: 'Cli Div', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-16', valor_total: 250, endereco_entrega_principal: { cidade: 'SP' } },
+        { id: 'p-multi', numero_pedido: 'PED-MULTI', empresa_id: 'emp-1', cliente_nome: 'Cli Multi', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-20', valor_total: 275, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-amanha-ent', numero_pedido: 'PED-AMANHA-ENT', empresa_id: 'emp-1', cliente_nome: 'Cli Amanha Ent', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-15', valor_total: 260, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-amanha', numero_pedido: 'PED-AMANHA', empresa_id: 'emp-1', cliente_nome: 'Cli Amanha', tipo_frete: 'FOB', status: 'Faturado', data_entrega_solicitada: '2026-12-16', valor_total: 300, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-outra', numero_pedido: 'PED-OUTRA-EMP', empresa_id: 'emp-2', cliente_nome: 'Cli Outra', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-15', valor_total: 400, endereco_entrega_principal: { cidade: 'RJ' } },
@@ -246,6 +272,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify([
         { id: 'ent-div', pedido_id: 'p-divergente', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15T15:00:00Z' },
+        { id: 'e-16', pedido_id: 'p-multi', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-16' },
+        { id: 'e-15', pedido_id: 'p-multi', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' },
         { id: 'ent-am', pedido_id: 'p-amanha-ent', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-16T15:00:00Z' },
       ]));
       return;
@@ -272,15 +300,21 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
       dateInput: '2026-12-15',
       hasHoje: true,
       hasDivergente15Utc: true,
+      hasMulti: true,
       hasAmanhaEnt: false,
       hasOntem: false,
       hasAmanha: false,
       hasOutraEmp: false,
     });
+    assert.deepEqual(result.multiAction, {
+      updatedEntregaId: 'e-15',
+      auditEntregaId: 'e-15',
+    });
     assert.deepEqual(result.afterClear, {
       dateInput: '',
       hasHoje: true,
       hasDivergente15Utc: true,
+      hasMulti: true,
       hasAmanhaEnt: true,
       hasOntem: true,
       hasAmanha: true,

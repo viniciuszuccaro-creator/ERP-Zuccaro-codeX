@@ -334,7 +334,12 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
         await auditEntrega({ acao: "PedidoEntrega.status_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Alteracao cancelada pelo usuario.");
       }
-      const entregaAlvo = entrega || entregas.find(e => e.pedido_id === pedidoAlvo.id);
+      const entregasDoPedido = entregas.filter(e => e.pedido_id === pedidoAlvo.id);
+      if (!entrega && entregasDoPedido.length > 1) {
+        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: entregasDoPedido.length, novoStatus }, registroId: pedidoAlvo.id });
+        throw new Error("Alvo ambíguo: o pedido possui múltiplas entregas; selecione a entrega do dia antes de atualizar.");
+      }
+      const entregaAlvo = entrega || entregasDoPedido[0];
       let entregaAtualizada = null;
       if (entregaAlvo?.id) {
         entregaAtualizada = await updateInContext("Entrega", entregaAlvo.id, withContextData({
@@ -853,6 +858,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Expedição'
                         });
                         setDetalhesOpen(false);
@@ -870,6 +876,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Trânsito'
                         });
                         setDetalhesOpen(false);
