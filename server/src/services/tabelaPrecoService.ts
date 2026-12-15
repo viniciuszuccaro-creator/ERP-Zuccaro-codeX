@@ -251,6 +251,7 @@ export class TabelaPrecoService {
     await this.prepare(ctx, 'definir-padrao', { requireEmpresa: true, tabelaId });
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
+        await this.repo.lock(this.scope(ctx), tabelaId, executor);
         await this.requireActive(ctx, tabelaId, executor);
         const after = await this.repo.setPadrao(
           { groupId: ctx.groupId, empresaId: ctx.empresaId! },
