@@ -138,6 +138,8 @@ O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a 
 
 ### Recibos de origem e de ensaio
 
+- **Conjunto SQL original**. O HD conferiu os 18 MDF/LDF de nove bases por SHA-256 integral, com 18.663.342.080 bytes e 4.612 tabelas catalogadas. Essa prova encerra a verificação física dos originais. O par de trabalho EMP03 permanece separado. Variantes, XML, anexos e posição contábil conservam provas próprias. O HD obtém SCI ou exports de CPA e Grupo CPA no mesmo corte, em cópia verificada, com titularidade por registro. A Nuvem concilia após o recebimento. [Recibo consolidado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7741754625)
+
 - O recibo inicial `197c87f9` conciliou 20 caminhos MDF/LDF acima de 256 MiB e apontou seis variantes distintas. O recibo posterior no HANDOFF fecha o saldo desses seis objetos por pacotes e diferencial verificados: 1.073.689.781 bytes transferidos HD → VPS, zero objetos sem cobertura nesse recorte. Não é inventário integral nem prova de abertura SQL. EMP03 permanece representada por diferencial na VPS; a cópia de trabalho no HD foi relida por SHA-256.
 
 - Clientes EXETPS: binário `5244d0cc` ensaiado nos 1.500 registros do manifesto `93a8f8dc`. Aplicação, retomada, repetição, auditoria, reversão e proteção de edição posterior passaram no clone. O lote foi aplicado na HML `1936c057` com três checkpoints e 1.500 auditorias; leitura pós-carga confirmada no recibo `e1f1ce39`. Não reaplicar. Aceite de grade e formulário no navegador continua separado.
