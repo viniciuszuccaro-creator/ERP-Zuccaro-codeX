@@ -27,7 +27,17 @@ CPA e Grupo tiveram **zero novos registros aptos, gravados ou conferidos**. Com 
 
 - **EXETPS** — 2.639 relações Cliente–Condição, zero órfãs, 2.617 padrões e 22 sem padrão. Falta comprovar Empresa. Zero aptas por Empresa e zero gravadas. Preservar as 1.500 reativações e os 117 locais sem reaplicar. Complementos exigem prova nativa.
 - **Fornecedores** — a prévia histórica `e9af1359` inclui 9.963 eventos CPA e 141 de 3Z. Os 10.104 ensaiados em clone, com zero gravados na HML, não comprovam saldo operacional.
-- **R2 fiscal** — 1.469 na prévia anterior, zero gravados. O HD conferiu a cópia física da geração `7a741b19` por SHA-256, com 39 provas e restauração registrada. Faltam ACK oficial (`externalVerified=false`) e novo ensaio de retorno. O HD fecha ambos. A Nuvem verifica adaptador, ponte e worker fixados na geração antiga e vincula procedimento, pacote e decisão à proteção vigente antes de nova prévia em leitura. A geração anterior não autoriza escrita neste corte.
+- **R2 fiscal** — 1.469 na prévia anterior, zero gravados. O HD confirmou o ACK oficial de `7a741b19` e a continuidade das 39 provas entre os TARs. A Coordenação e o HD recuperam a decisão original ou seu gerador, o índice `6241d9ce` e os executáveis verificados pelo canal privado. A Nuvem vincula adaptador, ponte, worker e manifesto à API efetivamente servida e à proteção do mesmo corte. O HD registra o resultado do `decision-check` e da prévia em leitura. A escrita exige decisão própria. [ACK](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7733577863) · [Continuidade](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736985826)
+
+| Família | Primeiro recorte em revisão | Insumo que falta para definir aptos |
+| --- | --- | --- |
+| Clientes, contatos, documentos, endereços, condições e Obras | Reaproveitar os 1.500 mestres e os canais já aplicados. #803 preserva finalidades no reenvio. #804 preserva os 22 casos sem padrão. #806 a #808 verificam a consistência das edições e da auditoria. | HD comprova Empresa, titularidade, origem e vínculos dos deltas. Em Obras, confirmar a semântica da sequência e o Cliente/Item. |
+| Fornecedores e baixas históricas | Preservar os mestres conciliados e os 10.104 eventos ensaiados no clone. | HD recupera o delta renderizado, vincula destino, ator e proteção e encaminha decisões de acesso e escrita. O histórico permanece consultável sem impacto no saldo. |
+| Produtos, unidades, classes, marcas, códigos de barras, preços e estoque | #805 confere as chaves das 224 ocorrências de saldo de Revenda. As quatro transferências da EMP03 seguem na fila de eventos. | HD entrega relatórios autenticados por Empresa, local, unidade e corte. Nuvem confere quantidades, vigência de preços, classificações e vínculo Produto–Empresa. Para transferências, comprovar ambas as pontas. |
+| Compras, pedidos, produção, expedição, devoluções, fiscal e documentos | Conciliar documentos e itens por classe de operação em prévia. | HD comprova fonte, titularidade, corte e chave nativa. Nuvem valida vínculos com estoque, nota, XML, anexos e auditoria. |
+| Receber, pagar, cartões, boletos e SCI | #802 confere recibos normalizados em centavos em modo leitura. | HD obtém export nativo com o mesmo corte por Empresa, modalidade e credor. Nuvem concilia sobreposições, título/parcela, baixas, estornos, juros, descontos e saldo. |
+
+As prévias e os testes de código desta rodada mantêm zero novos registros aptos para escrita na primeira onda. [Recibos e próximos passos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7736979389)
 
 ## EMP04 e EMP05 — recortes conferidos em 14/12/2026
 
