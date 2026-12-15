@@ -33,6 +33,24 @@ export const commandAuditHunks={
  ],
  'src/components/comercial/PedidosEntregaTab.jsx':[
   ['                contextoValido={contextoValido}\n                canView={canView}\n                onAudit={auditEntrega}\n',''],
+  ['import React, { useState, useMemo, useEffect } from "react";','import React, { useState, useMemo } from "react";'],
+  [
+    `import { saoPauloCivilToday } from "./centralEntregasResumo";\n\nconst PEDIDO_ENTREGA_STATUS_ATIVOS = [\n  'Aprovado',\n  'Pronto para Faturar',\n  'Faturado',\n  'Em Expedição',\n  'Em Trânsito',\n];\n\nexport function extractPedidoEntregaDataCivil(pedido, entrega = null) {\n  const raw = entrega?.data_entrega_solicitada\n    || entrega?.data_solicitada\n    || entrega?.data_prevista\n    || pedido?.data_entrega_solicitada\n    || pedido?.data_prevista_entrega\n    || null;\n  if (!raw) return null;\n  const str = String(raw).trim();\n  const civilMatch = /^(\\d{4}-\\d{2}-\\d{2})(?:$|T00:00:00(?:\\.000)?Z$)/.exec(str);\n  if (civilMatch) return civilMatch[1];\n  const parsed = new Date(str);\n  if (Number.isNaN(parsed.getTime())) return null;\n  return saoPauloCivilToday(parsed);\n}\n\nexport function filterPedidosEntregaPorDia({\n  pedidos = [],\n  entregas = [],\n  empresaId = null,\n  dataSolicitada = "",\n} = {}) {\n  const entregaByPedido = new Map();\n  (Array.isArray(entregas) ? entregas : []).forEach((e) => {\n    if (e?.pedido_id) entregaByPedido.set(e.pedido_id, e);\n  });\n  return (Array.isArray(pedidos) ? pedidos : []).filter((p) => {\n    if (!p) return false;\n    if (p.tipo_frete !== 'CIF' && p.tipo_frete !== 'FOB') return false;\n    if (!PEDIDO_ENTREGA_STATUS_ATIVOS.includes(p.status)) return false;\n    if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;\n    if (empresaId && !p.empresa_id) return false;\n    if (dataSolicitada) {\n      const entrega = entregaByPedido.get(p.id) || null;\n      if (extractPedidoEntregaDataCivil(p, entrega) !== dataSolicitada) return false;\n    }\n    return true;\n  });\n}\n`,
+    '',
+  ],
+  ['export default function PedidosEntregaTab({ windowMode = false, empresaId = null, groupId = null, dataSolicitada = "" }) {','export default function PedidosEntregaTab({ windowMode = false }) {'],
+  ['  const [statusFiltro, setStatusFiltro] = useState("todos");\n  const [dataFiltro, setDataFiltro] = useState(dataSolicitada || "");','  const [statusFiltro, setStatusFiltro] = useState("todos");'],
+  ['  useEffect(() => {\n    setDataFiltro(dataSolicitada || "");\n  }, [dataSolicitada]);\n\n',''],
+  ['  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;\n  const effectiveGroupId = groupId || grupoAtual?.id || empresaAtual?.group_id || null;','  const effectiveEmpresaId = empresaAtual?.id || null;\n  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;'],
+  [
+    `  const pedidosParaEntrega = useMemo(() => {\n    return filterPedidosEntregaPorDia({\n      pedidos,\n      entregas,\n      empresaId: effectiveEmpresaId,\n      dataSolicitada: dataFiltro,\n    });\n  }, [pedidos, entregas, effectiveEmpresaId, dataFiltro]);`,
+    `  const pedidosParaEntrega = useMemo(() => {\n    return pedidos.filter(p => \n      (p.tipo_frete === 'CIF' || p.tipo_frete === 'FOB') &&\n      ['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)\n    );\n  }, [pedidos]);`,
+  ],
+  ['          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">','          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">'],
+  [
+    `            <div className="flex items-center gap-2">\n              <Input\n                type="date"\n                value={dataFiltro}\n                onChange={(e) => setDataFiltro(e.target.value)}\n                aria-label="Filtrar entregas por data solicitada"\n                data-testid="pedidos-entrega-data-filtro"\n              />\n              {dataFiltro && (\n                <Button\n                  type="button"\n                  variant="ghost"\n                  size="sm"\n                  onClick={() => setDataFiltro("")}\n                  data-action="pedidos-entrega-limpar-data"\n                >\n                  Todas\n                </Button>\n              )}\n            </div>\n\n`,
+    '',
+  ],
  ],
 };
 export function commandAuditRemainder(file,text){

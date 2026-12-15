@@ -130,6 +130,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
             const initial = {
               dateInput: document.querySelector('[data-testid="pedidos-entrega-data-filtro"]')?.value || '',
               hasHoje: rootText().includes('PED-HOJE'),
+              hasDivergente15Utc: rootText().includes('PED-DIVERGENTE'),
+              hasAmanhaEnt: rootText().includes('PED-AMANHA-ENT'),
               hasOntem: rootText().includes('PED-ONTEM'),
               hasAmanha: rootText().includes('PED-AMANHA'),
               hasOutraEmp: rootText().includes('PED-OUTRA-EMP'),
@@ -140,6 +142,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
             const afterClear = {
               dateInput: document.querySelector('[data-testid="pedidos-entrega-data-filtro"]')?.value || '',
               hasHoje: rootText().includes('PED-HOJE'),
+              hasDivergente15Utc: rootText().includes('PED-DIVERGENTE'),
+              hasAmanhaEnt: rootText().includes('PED-AMANHA-ENT'),
               hasOntem: rootText().includes('PED-ONTEM'),
               hasAmanha: rootText().includes('PED-AMANHA'),
               hasOutraEmp: rootText().includes('PED-OUTRA-EMP'),
@@ -158,6 +162,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
       res.end(JSON.stringify([
         { id: 'p-ontem', numero_pedido: 'PED-ONTEM', empresa_id: 'emp-1', cliente_nome: 'Cli Ontem', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-14', valor_total: 100, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-hoje', numero_pedido: 'PED-HOJE', empresa_id: 'emp-1', cliente_nome: 'Cli Hoje', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-15', valor_total: 200, endereco_entrega_principal: { cidade: 'SP' } },
+        { id: 'p-divergente', numero_pedido: 'PED-DIVERGENTE', empresa_id: 'emp-1', cliente_nome: 'Cli Div', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-16', valor_total: 250, endereco_entrega_principal: { cidade: 'SP' } },
+        { id: 'p-amanha-ent', numero_pedido: 'PED-AMANHA-ENT', empresa_id: 'emp-1', cliente_nome: 'Cli Amanha Ent', tipo_frete: 'CIF', status: 'Aprovado', data_prevista_entrega: '2026-12-15', valor_total: 260, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-amanha', numero_pedido: 'PED-AMANHA', empresa_id: 'emp-1', cliente_nome: 'Cli Amanha', tipo_frete: 'FOB', status: 'Faturado', data_entrega_solicitada: '2026-12-16', valor_total: 300, endereco_entrega_principal: { cidade: 'SP' } },
         { id: 'p-outra', numero_pedido: 'PED-OUTRA-EMP', empresa_id: 'emp-2', cliente_nome: 'Cli Outra', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-15', valor_total: 400, endereco_entrega_principal: { cidade: 'RJ' } },
       ]));
@@ -165,7 +171,10 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
     }
     if (u.pathname === '/mock/Entrega') {
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify([]));
+      res.end(JSON.stringify([
+        { id: 'ent-div', pedido_id: 'p-divergente', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15T15:00:00Z' },
+        { id: 'ent-am', pedido_id: 'p-amanha-ent', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-16T15:00:00Z' },
+      ]));
       return;
     }
     if (u.pathname === '/result') {
@@ -189,6 +198,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
     assert.deepEqual(result.initial, {
       dateInput: '2026-12-15',
       hasHoje: true,
+      hasDivergente15Utc: true,
+      hasAmanhaEnt: false,
       hasOntem: false,
       hasAmanha: false,
       hasOutraEmp: false,
@@ -196,6 +207,8 @@ test('Chrome real: PedidosEntregaTab aberto com dataSolicitada exibe apenas entr
     assert.deepEqual(result.afterClear, {
       dateInput: '',
       hasHoje: true,
+      hasDivergente15Utc: true,
+      hasAmanhaEnt: true,
       hasOntem: true,
       hasAmanha: true,
       hasOutraEmp: false,

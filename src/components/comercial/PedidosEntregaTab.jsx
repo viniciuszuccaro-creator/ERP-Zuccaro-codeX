@@ -55,7 +55,8 @@ const PEDIDO_ENTREGA_STATUS_ATIVOS = [
 ];
 
 export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
-  const raw = entrega?.data_solicitada
+  const raw = entrega?.data_entrega_solicitada
+    || entrega?.data_solicitada
     || entrega?.data_prevista
     || pedido?.data_entrega_solicitada
     || pedido?.data_prevista_entrega
