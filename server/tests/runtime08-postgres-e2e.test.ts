@@ -852,3 +852,118 @@ for (const nomeFirst of [true, false]) {
         nomeFirst ? ['B', null, 'LEG-42'] : ['B', 'E', null]);
     });
 }
+
+for (const patchFirst of [false, true]) {
+  testInactivationRace(`local de Cliente: ${patchFirst ? 'PATCH' : 'inativação'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, clientePjA, clienteLocalC } = SEED_IDS;
+      const path = `${api}/clientes/${clientePjA}/locais/${clienteLocalC}`;
+      const getLocal = async () => (await f.admin.query(
+        'SELECT ativo, nome, complemento FROM cliente_locais WHERE group_id=$1 AND cliente_id=$2 AND id=$3',
+        [groupA, clientePjA, clienteLocalC])).rows[0];
+      const before = await getLocal();
+      assert.equal(before.ativo, true);
+      const edit = { nome: 'Local editado', complemento: 'Bloco sintético' };
+      const patch = () => fetch(path, { method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify(edit) });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = patchFirst ? await race(patch, remove) : await race(remove, patch);
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+      if (!patchFirst) assert.equal((await loser.json()).error.code, 'CLIENTE_LOCAL_NOT_FOUND');
+      const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='ClienteLocal' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, clienteLocalC]);
+      assert.deepEqual(audit.rows.map(row => row.action), patchFirst ? ['update', 'soft_delete'] : ['soft_delete']);
+      const deletion = audit.rows.at(-1);
+      assert.equal(deletion.before_data.nome, patchFirst ? edit.nome : before.nome);
+      assert.equal(deletion.before_data.ativo, true);
+      assert.equal(deletion.after_data.ativo, false);
+      assert.equal(deletion.request_id, (patchFirst ? loser : winner).headers.get('x-request-id'));
+      if (patchFirst) {
+        const update = audit.rows[0];
+        assert.equal(update.request_id, winner.headers.get('x-request-id'));
+        assert.equal(update.before_data.nome, before.nome);
+        assert.deepEqual(update.after_data, deletion.before_data);
+      }
+      for (const row of audit.rows) {
+        assert.equal(row.actor_id, runtimeActorA);
+        assert.equal(row.empresa_id, empresaA);
+      }
+      assert.deepEqual(await getLocal(), { ...before, ...(patchFirst ? edit : {}), ativo: false });
+    });
+}
+
+for (const promote of [false, true]) {
+  for (const putFirst of [false, true]) {
+    testInactivationRace(`finalidades do local: ${promote ? 'promoção' : 'troca'}, ${putFirst ? 'PUT' : 'DELETE'} primeiro`,
+      async ({ f, api, headers, race }) => {
+        const { groupA, clientePjA, clienteLocalB, clienteLocalC } = SEED_IDS;
+        const path = `${api}/clientes/${clientePjA}/locais/${clienteLocalC}`;
+        if (!promote) {
+          // Removing a secondary purpose does not require a principal change.
+          await f.admin.query(`INSERT INTO cliente_local_finalidades
+            (group_id,cliente_id,cliente_local_id,finalidade,principal,ativo) VALUES ($1,$2,$3,'CADASTRAL',false,true)`,
+          [groupA, clientePjA, clienteLocalC]);
+        }
+        const put = () => fetch(path + '/finalidades', {
+          method: 'PUT', headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ finalidades: [{ finalidade: promote ? 'ENTREGA' : 'CADASTRAL', principal: promote }] }),
+        });
+        const remove = () => fetch(path, { method: 'DELETE', headers });
+        const { winner, loser } = putFirst ? await race(put, remove) : await race(remove, put);
+        assert.equal(winner.status, 200);
+        assert.equal(loser.status, !putFirst ? 404 : promote ? 409 : 200);
+        if (!putFirst || promote) {
+          assert.equal((await loser.json()).error.code, putFirst ? 'CLIENTE_LOCAL_IS_PRIMARY' : 'CLIENTE_LOCAL_NOT_FOUND');
+        }
+
+        const promoted = putFirst && promote;
+        const purposes = await f.admin.query(`SELECT l.ativo, p.finalidade, p.principal
+          FROM cliente_locais l JOIN cliente_local_finalidades p ON p.cliente_local_id=l.id AND p.ativo
+          WHERE l.group_id=$1 AND l.cliente_id=$2 AND l.id=$3 ORDER BY p.finalidade`, [groupA, clientePjA, clienteLocalC]);
+        assert.deepEqual(purposes.rows, [
+          ...(!promote ? [{ ativo: false, finalidade: 'CADASTRAL', principal: false }] : []),
+          ...(!putFirst || promote ? [{ ativo: promoted, finalidade: 'ENTREGA', principal: promoted }] : []),
+        ]);
+        const principal = await f.admin.query(`SELECT cliente_local_id FROM cliente_local_finalidades
+          WHERE group_id=$1 AND cliente_id=$2 AND finalidade='ENTREGA' AND ativo AND principal`, [groupA, clientePjA]);
+        assert.deepEqual(principal.rows, [{ cliente_local_id: promoted ? clienteLocalC : clienteLocalB }]);
+        const audit = await f.admin.query(`SELECT action, before_data, after_data FROM audit_logs
+          WHERE group_id=$1 AND entity='ClienteLocal' AND entity_id=$2 ORDER BY created_at, id`, [groupA, clienteLocalC]);
+        assert.deepEqual(audit.rows.map(row => row.action), [
+          ...(putFirst ? ['set_purposes'] : []), ...(!promoted ? ['soft_delete'] : []),
+        ]);
+        if (audit.rows.length === 2) assert.deepEqual(audit.rows[0].after_data, audit.rows[1].before_data);
+      });
+  }
+}
+
+test('R08 PostgreSQL: finalidades do local verificam principal na conexão já reservada', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, clientePjA, clienteLocalC } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const path = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/locais/${clienteLocalC}/finalidades`;
+    // Occupy one of two slots so a separate authorization query would exhaust the pool.
+    const put = () => f.admin.withTransaction(() => fetch(path, {
+      method: 'PUT', headers: { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA,
+        'content-type': 'application/json' },
+      body: JSON.stringify({ finalidades: [{ finalidade: 'ENTREGA', principal: true }] }),
+    }));
+    await f.admin.query("UPDATE profiles SET permissoes=$1 WHERE id=$2",
+      [{ Cadastros: { cliente_local: ['editar'] } }, runtimeActorA]);
+    assert.equal((await put()).status, 403);
+    await f.admin.query("UPDATE profiles SET permissoes=$1 WHERE id=$2",
+      [{ Cadastros: { cliente_local: ['editar', 'principal'] } }, runtimeActorA]);
+    assert.equal((await put()).status, 200);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
