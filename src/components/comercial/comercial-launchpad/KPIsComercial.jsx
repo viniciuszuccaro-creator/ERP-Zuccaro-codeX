@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { isHttpBackendMode } from '@/api/base44Client';
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 import { apresentarPedidoKpi, comercialPedidoKpi, periodoComercial } from './comercialPedidoKpi.js';
+import { fromCadastroStatusValue } from '@/components/lib/kpiCardState';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -27,6 +28,13 @@ export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, 
   });
   const query = useQuery(options);
   const kpi = apresentarPedidoKpi(status, query);
+  const clientesKpi = fromCadastroStatusValue(totalClientes, {
+    readySubtitle: typeof clientesAtivos === 'number'
+      ? `${clientesAtivos.toLocaleString('pt-BR')} ativos`
+      : 'Ativos indisponível',
+    zeroSubtitle: '0 clientes (confirmado)',
+    unavailableSubtitle: 'Total indisponível',
+  });
   const periodo = range.label + ' · sem cancelados';
   const cards = [
     ['Pedidos', ShoppingCart, 'text-sky-600', kpi.resumo?.quantidade],
@@ -35,14 +43,14 @@ export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, 
   ];
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 min-h-[90px]">
-      <Card className="border-0 shadow-sm">
+      <Card className="border-0 shadow-sm" data-kpi-card="clientes" data-kpi-state={clientesKpi.status}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">Clientes</CardTitle>
-          <Users className="w-4 h-4 text-blue-600" />
+          <Users className="w-4 h-4 text-sky-600" />
         </CardHeader>
         <CardContent className="px-3 pb-2">
-          <div className="text-2xl font-bold text-blue-600">{totalClientes ?? "—"}</div>
-          <p className="text-xs text-slate-500">{typeof clientesAtivos !== "number" ? "Clientes ativos" : `${clientesAtivos} ativos`}</p>
+          <div className="text-2xl font-bold text-sky-700">{clientesKpi.displayValue}</div>
+          <p className="text-xs text-slate-500">{clientesKpi.subtitle}</p>
         </CardContent>
       </Card>
       {cards.map(([title, Icon, color, value]) => (
