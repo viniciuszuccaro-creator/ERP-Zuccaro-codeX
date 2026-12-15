@@ -96,6 +96,10 @@ Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Ev
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
 
+## Legado de Fornecedores — 14/12/2026, #601 (7703011109)
+
+Conferir o CI e compor o ajuste de limite inteiro com #763, preservando os testes de UUID. Para lotes parciais antigos, reconciliar recibos e usar o manifesto e o hash originais. O ensaio sintético confirmou a reversão do primeiro bloco, sem atestar reversão integral. Sem carga, alteração da HML ou aceite.
+
 ## Comercial 360 — reentrada da filial em 12/12/2026
 
 Nuvem — base bc0343f79. Incorporada a cobertura de isolamento da #700 com a regra de atualização da #699. Em Grupo, atualizar o resumo de imediato e consultar a lista da filial ao voltar. Não sobrepor #700. Conferir CI e marcadores de Fornecedores e Preços no SHA de integração. HD Externo — confirmar proteção externa antes da troca, depois validar o resumo e a reentrada em CPA e 3Z. Sem carga ou aceite novo.
