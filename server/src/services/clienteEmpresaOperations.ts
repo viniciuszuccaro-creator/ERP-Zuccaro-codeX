@@ -118,6 +118,7 @@ export class ClienteEmpresaOperations {
     const parsed = clienteEmpresaCreateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     this.assertConsistency(parsed.data.situacao_comercial, parsed.data.habilitado_operacao);
+    await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id);
     if (parsed.data.condicao_pagamento_id) {
       await this.assertPermission(ctx, 'visualizar', 'condicao_pagamento');
       const condition = await this.condicaoPagamentoRepo?.get(
@@ -151,20 +152,7 @@ export class ClienteEmpresaOperations {
     await this.prepare(ctx, clienteId, empresaId, 'editar');
     const parsed = clienteEmpresaUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
-    if (parsed.data.tabela_preco_id) {
-      await this.assertPermission(ctx, 'visualizar', 'tabela_preco');
-      if (!this.tabelaPrecoRepo) {
-        throw new AppError(500, 'TABELA_PRECO_UNAVAILABLE', 'TabelaPreco repository unavailable');
-      }
-      const authorized = await this.tabelaPrecoRepo.isAuthorizedForEmpresa(
-        ctx.groupId,
-        parsed.data.tabela_preco_id,
-        empresaId,
-      );
-      if (!authorized) {
-        throw new AppError(404, 'TABELA_PRECO_NOT_FOUND', 'TabelaPreco not found');
-      }
-    }
+    await this.assertTabelaPreco(ctx, empresaId, parsed.data.tabela_preco_id);
     if (parsed.data.condicao_pagamento_id) {
       await this.assertPermission(ctx, 'visualizar', 'condicao_pagamento');
       const condition = await this.condicaoPagamentoRepo?.get(
@@ -267,6 +255,20 @@ export class ClienteEmpresaOperations {
     if (ctx.empresaId && ctx.empresaId !== empresaId) this.permissionDenied();
     await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, empresaId);
     await this.assertClienteAtivo(ctx, clienteId);
+  }
+
+  private async assertTabelaPreco(ctx: RequestContext, empresaId: string, tabelaPrecoId?: string | null) {
+    if (!tabelaPrecoId) return;
+    await this.assertPermission(ctx, 'visualizar', 'tabela_preco');
+    if (!this.tabelaPrecoRepo) {
+      throw new AppError(500, 'TABELA_PRECO_UNAVAILABLE', 'TabelaPreco repository unavailable');
+    }
+    const authorized = await this.tabelaPrecoRepo.isAuthorizedForEmpresa(
+      ctx.groupId, tabelaPrecoId, empresaId,
+    );
+    if (!authorized) {
+      throw new AppError(404, 'TABELA_PRECO_NOT_FOUND', 'TabelaPreco not found');
+    }
   }
 
   private async assertClienteAtivo(ctx: RequestContext, clienteId: string) {

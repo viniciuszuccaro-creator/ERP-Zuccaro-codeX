@@ -786,8 +786,16 @@ const supplierPageTotalHunks = [
   ]
 ];
 
-// Only the reviewed Cliente–Empresa PATCH, unblock and restore changes are projected onto its pre-#778 source.
+// Only the reviewed Cliente–Empresa POST, PATCH, unblock and restore changes are projected onto its pre-#778 source.
 export const clienteEmpresaPatchHunks = [
+  {
+    "after": "          created_by, updated_by, tabela_preco_id\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14,$15",
+    "before": "          created_by, updated_by\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14"
+  },
+  {
+    "after": "          data.imported_at ?? null,\n          actorId ?? null,\n          data.tabela_preco_id ?? null,",
+    "before": "          data.imported_at ?? null,\n          actorId ?? null,"
+  },
   {
     "after": "function rethrowPaymentConditionError(error: unknown): never {\n  if (error instanceof Error && (error as { code?: string }).code === 'P0001'\n      && error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n  }\n  throw error;\n}\n\nfunction mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n",
     "before": "function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n"
@@ -817,7 +825,7 @@ export const clienteEmpresaPatchHunks = [
 export function clienteEmpresaPatchRemainder(source) {
  let result = source.replace(/\r\n/g, '\n');
  for (const {after, before} of clienteEmpresaPatchHunks) {
-  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa PATCH, unblock or restore hunk');
+  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa POST, PATCH, unblock or restore hunk');
   result = result.replace(after, () => before);
  }
  return result;

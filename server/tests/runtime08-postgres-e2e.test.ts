@@ -127,6 +127,81 @@ test('R08 PostgreSQL real: CondicaoPagamento reserves code above existing and so
   }
 });
 
+test('R08 PostgreSQL: POST Cliente–Empresa preserva a tabela específica e respeita o padrão da empresa', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoB, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA,
+      'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    const specific = randomUUID();
+    const cliente = randomUUID();
+    const omitted = randomUUID();
+    const cleared = randomUUID();
+    await f.admin.query(`INSERT INTO clientes(id,group_id,codigo,tipo,nome) VALUES
+      ($1,$4,'900001','Pessoa Física','Cliente específico'),($2,$4,'900002','Pessoa Física','Cliente padrão'),
+      ($3,$4,'900003','Pessoa Física','Cliente nulo')`, [cliente, omitted, cleared, groupA]);
+    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+      VALUES($1,$2,$3,'900001','Tabela específica','2020-01-01')`, [specific, groupA, empresaA]);
+    await f.admin.query(`INSERT INTO tabela_preco_itens(group_id,tabela_preco_id,produto_id,unidade_medida_id,preco)
+      VALUES($1,$2,$3,$4,17)`, [groupA, specific, produtoA, unidadeA]);
+    const profile = async (view: boolean) => f.admin.query('UPDATE profiles SET empresa_id=$1,permissoes=$2 WHERE id=$3',
+      [empresaA, { Cadastros: { cliente_empresa: ['criar', 'visualizar'], tabela_preco: view ? ['visualizar'] : [] } }, runtimeActorA]);
+    const path = (id: string) => `${api}/clientes/${id}/empresas/${empresaA}`;
+    const post = async (id: string, body: object, expected: number) => {
+      const response = await fetch(path(id), { method: 'POST', headers, body: JSON.stringify(body) });
+      const result = await response.json();
+      assert.equal(response.status, expected);
+      if (expected === 404) assert.equal(result.error.code, 'TABELA_PRECO_NOT_FOUND');
+      return result.data;
+    };
+    const explicit = { tabela_preco_id: specific };
+    await profile(false);
+    await post(cliente, explicit, 403);
+    await profile(true);
+    await post(cliente, { tabela_preco_id: tabelaPrecoB }, 404);
+    await post(cliente, explicit, 404);
+    await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES($1,$2,$3)',
+      [groupA, specific, empresaA]);
+    await f.admin.query('UPDATE tabelas_preco SET ativo=false WHERE id=$1', [specific]);
+    await post(cliente, explicit, 404);
+    assert.deepEqual((await f.admin.query('SELECT id FROM cliente_empresas WHERE cliente_id=$1', [cliente])).rows, []);
+    await f.admin.query('UPDATE tabelas_preco SET ativo=true WHERE id=$1', [specific]);
+
+    for (const [id, body, table] of [[cliente, explicit, specific], [omitted, {}, null], [cleared, { tabela_preco_id: null }, null]] as const) {
+      const created = await post(id, body, 201);
+      assert.equal(created.tabela_preco_id, table);
+      if (table) {
+        const repeated = await post(id, { tabela_preco_id: tabelaPrecoA }, 200);
+        assert.equal(repeated.id, created.id);
+        assert.equal(repeated.tabela_preco_id, specific);
+      }
+      const read = await fetch(path(id), { headers });
+      assert.equal(read.status, 200);
+      assert.equal((await read.json()).data.tabela_preco_id, table);
+      const query = new URLSearchParams({ clienteEmpresaId: created.id, produtoId: produtoA, unidadeMedidaId: unidadeA, businessDate: '2026-12-14' });
+      const price = await fetch(`${api}/tabelas-preco/preco-cliente?${query}`, { headers });
+      assert.equal(price.status, 200);
+      const { data } = await price.json();
+      assert.equal(data.tabela_preco_id, table ?? tabelaPrecoA);
+      assert.equal(data.origem_resolucao, table ? 'cliente_empresa' : 'padrao_empresa');
+      assert.equal(Number(data.preco), table ? 17 : 12.345678);
+      const logs = await f.admin.query(`SELECT actor_id FROM audit_logs WHERE entity='ClienteEmpresa'
+        AND entity_id=$1 AND action='link'`, [created.id]);
+      assert.deepEqual(logs.rows, [{ actor_id: runtimeActorA }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
 test('R08 PostgreSQL: PATCH Cliente–Empresa distingue condição omitida, explícita e nula', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, empresaA2, clientePjA, condicaoPagamentoA, runtimeActorA, runtimeActorB } = SEED_IDS;

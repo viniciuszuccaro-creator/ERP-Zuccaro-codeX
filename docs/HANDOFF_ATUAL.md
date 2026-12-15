@@ -1,3 +1,7 @@
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Nuvem, fila #601 (7720383519). Composição sobre #782 em c3df99cb4, incluindo #781 e #778 desde 283178ab0. Reproduzida a perda da tabela específica. Passaram 11 testes isolados com PGlite (PostgreSQL 18.3). Conferir os seis casos HTTP com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição apenas uma vez. HML e aceite pendentes para esta mudança.
+
 ## Cliente–Empresa — desbloqueio em 14/12/2026
 
 Nuvem, fila #601 (7719358380). Composição sobre #781 em a206300b8, incluindo #778 desde a integração 283178ab0. Onze testes isolados passaram com PGlite (PostgreSQL 18.3), incluindo as duas reproduções na #781 e a preservação dos demais trechos. Conferir no CI o teste HTTP de bloqueio e desbloqueio com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição uma única vez. Sem intervenção ou aceite na HML.

@@ -580,9 +580,9 @@ export class PostgresClienteRepository implements ClienteRepository {
           group_id, cliente_id, empresa_id, ativo, situacao_comercial,
           habilitado_operacao, bloqueado, observacao_comercial, condicao_pagamento_id, origem,
           legacy_id, legacy_code, source_system, migration_batch, imported_at,
-          created_by, updated_by
+          created_by, updated_by, tabela_preco_id
         ) VALUES (
-          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14
+          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14,$15
         )
         ON CONFLICT (cliente_id, empresa_id) DO NOTHING
         RETURNING *`,
@@ -601,6 +601,7 @@ export class PostgresClienteRepository implements ClienteRepository {
           data.migration_batch ?? null,
           data.imported_at ?? null,
           actorId ?? null,
+          data.tabela_preco_id ?? null,
         ],
       );
       const insertedRow = inserted.rows[0] as Record<string, unknown> | undefined;

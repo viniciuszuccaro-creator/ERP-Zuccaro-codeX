@@ -1,3 +1,7 @@
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Fila #601 (7720383519). O POST agora valida a leitura e a autorização da tabela ativa na empresa como o PATCH e grava a escolha no PostgreSQL. Repetir a criação mantém o vínculo. Omissão e nulo em um vínculo novo mantêm o padrão da empresa.
+
 ## Cliente–Empresa — desbloqueio em 14/12/2026
 
 Fila #601 (7719358380). Em postgresClienteRepository.ts, o desbloqueio agora revalida a condição pelo gatilho 014. Se a condição estiver inativa ou sem autorização na empresa, o conflito 409 preserva o bloqueio, o motivo e a preferência. O vínculo continua podendo ser bloqueado mesmo após a revogação. Permissões, escopo e auditoria permanecem no serviço existente.
