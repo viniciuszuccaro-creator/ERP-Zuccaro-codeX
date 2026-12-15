@@ -524,7 +524,8 @@ export default function Expedicao() {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}`,
+          refreshPropsOnReuse: true,
         }
       );
     });

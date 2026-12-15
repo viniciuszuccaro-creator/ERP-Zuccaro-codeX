@@ -360,7 +360,8 @@ export default function Producao() {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `producao-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `producao-${module.title.toLowerCase().replace(/\s/g, '-')}`,
+          refreshPropsOnReuse: true,
         }
       );
     });

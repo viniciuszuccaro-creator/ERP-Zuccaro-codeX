@@ -184,3 +184,136 @@ test('kpiCardInteractionProps habilita drill-down por clique e teclado', () => {
   props.onKeyDown({ key: ' ', preventDefault: () => {} });
   assert.deepEqual(calls, ['clientes', 'clientes', 'clientes']);
 });
+
+test('Chrome real: WindowManager reutiliza janela de Expedição com refreshPropsOnReuse (A -> A+B -> B) sem duplicar', { timeout: 30000 }, async () => {
+  const { createServer } = await import('node:http');
+  const { spawn } = await import('node:child_process');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { build } = await import('esbuild');
+
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
+  assert.ok(chromeBin, 'Chrome necessário');
+
+  const expedicaoSource = fs.readFileSync(path.join(ROOT, 'src/pages/Expedicao.jsx'), 'utf8');
+  assert.match(expedicaoSource, /refreshPropsOnReuse:\s*true/);
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: ROOT,
+      contents: `
+        import React, { useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+        import { WindowProvider, useWindowManager } from './src/components/lib/WindowManager.jsx';
+        import { useWindow } from './src/components/lib/useWindow.jsx';
+        import KPIsExpedicao from './src/components/expedicao/expedicao-launchpad/KPIsExpedicao.jsx';
+        const qc = new QueryClient();
+
+        function EntregasView({ entregas }) {
+          return <div data-testid="win-entregas">{entregas.join(',')}</div>;
+        }
+        function Harness() {
+          const { openWindow } = useWindow();
+          const { windows } = useWindowManager();
+          const [entregas, setEntregas] = useState(['A']);
+          window.__setEntregas = setEntregas;
+          const abrir = () => openWindow(
+            EntregasView,
+            { entregas, windowMode: true },
+            { title: 'Entregas', width: 900, height: 600, uniqueKey: 'expedicao-entregas', refreshPropsOnReuse: true }
+          );
+          return (
+            <div>
+              <KPIsExpedicao statusCounts={{ entregue: entregas.length }} onCardClick={() => abrir()} />
+              <div data-testid="win-count">{windows.length}</div>
+              {windows.map((w) => {
+                const Comp = w.component;
+                return <Comp key={w.id} {...w.props} />;
+              })}
+            </div>
+          );
+        }
+        createRoot(document.getElementById('root')).render(<QueryClientProvider client={qc}><WindowProvider><Harness /></WindowProvider></QueryClientProvider>);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'iife',
+    jsx: 'automatic',
+    alias: { '@': path.join(ROOT, 'src') },
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
+    logLevel: 'silent',
+    plugins: [{
+      name: 'stubs',
+      setup(b) {
+        b.onResolve({ filter: /UserContext/ }, () => ({ path: 'usr', namespace: 'stub' }));
+        b.onLoad({ filter: /^usr$/, namespace: 'stub' }, () => ({ contents: 'export const useUser=()=>({user:{id:"act-1",role:"admin"},isLoading:false});', loader: 'js' }));
+      },
+    }],
+  });
+
+  let result = null;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf8' });
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        window.onerror = (m) => fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(m) }) });
+      </script><script>${bundle.outputFiles[0].text.replace(/<\/script>/g, '<\\/script>')}</script><script>
+        (async () => {
+          try {
+            const clickEntregue = () => document.querySelector('[data-kpi-card="entregue"]').click();
+            const read = () => ({
+              count: document.querySelector('[data-testid="win-count"]')?.textContent,
+              list: document.querySelector('[data-testid="win-entregas"]')?.textContent || '',
+            });
+            const tick = () => new Promise((r) => setTimeout(r, 40));
+            for (let i = 0; i < 40 && !document.querySelector('[data-kpi-card="entregue"]'); i++) await tick();
+            clickEntregue(); await tick();
+            const s1 = read();
+            window.__setEntregas(['A', 'B']); await tick();
+            clickEntregue(); await tick();
+            const s2 = read();
+            window.__setEntregas(['B']); await tick();
+            clickEntregue(); await tick();
+            const s3 = read();
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ s1, s2, s3 }) });
+          } catch (err) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
+          }
+        })();
+      </script></body></html>`);
+      return;
+    }
+    if (req.url === '/result') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      res.writeHead(200); res.end('ok');
+      return;
+    }
+    res.writeHead(404); res.end();
+  });
+
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  const userDir = await mkdtemp(path.join(tmpdir(), 'exp-win-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu', `--user-data-dir=${userDir}`, `http://127.0.0.1:${port}/`]);
+  try {
+    for (let i = 0; i < 150 && !result; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, result.error);
+    assert.deepEqual(result.s1, { count: '1', list: 'A' });
+    assert.deepEqual(result.s2, { count: '1', list: 'A,B' });
+    assert.deepEqual(result.s3, { count: '1', list: 'B' });
+  } finally {
+    const exited = new Promise((r) => proc.once('exit', r));
+    proc.kill();
+    await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
