@@ -263,7 +263,17 @@ test('Chrome real: RelatorioProducao isola cache na troca CPA -> 3Z -> CPA dentr
             for (let i = 0; i < 80 && readTotal() !== 'Sem acesso'; i++) await tick();
             const err403 = readTotal();
 
-            await fetch('/result', { method: 'POST', body: JSON.stringify({ cpa1, emp3z, cpa2, err500, err403 }) });
+            window.__setEmp('emp-capped');
+            for (let i = 0; i < 80 && !document.querySelector('[data-testid="relatorio-producao-amostra-limitada"]'); i++) await tick();
+            const cappedUi = {
+              total: readTotal(),
+              banner: Boolean(document.querySelector('[data-testid="relatorio-producao-amostra-limitada"]')),
+              graficoIndisponivel: Boolean(document.querySelector('[data-testid="relatorio-producao-grafico-indisponivel"]')),
+              csvMensalDisabled: Boolean(document.querySelector('[data-action="RelatorioProducao.exportarMensal"]')?.disabled),
+              csvProdDisabled: Boolean(document.querySelector('[data-action="RelatorioProducao.exportarProdutos"]')?.disabled),
+            };
+
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ cpa1, emp3z, cpa2, err500, err403, cappedUi }) });
           } catch (err) {
             await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
           }
@@ -282,6 +292,18 @@ test('Chrome real: RelatorioProducao isola cache na troca CPA -> 3Z -> CPA dentr
       if (emp === 'emp-403') {
         res.writeHead(403, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ message: 'Acesso negado' }));
+        return;
+      }
+      if (emp === 'emp-capped') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(
+          Array.from({ length: 500 }, (_, i) => ({
+            id: `op-cap-${i}`,
+            empresa_id: 'emp-capped',
+            status: 'Finalizada',
+            data_inicio: todayIso,
+          })),
+        ));
         return;
       }
       if (emp === 'emp-3z') {
@@ -322,7 +344,20 @@ test('Chrome real: RelatorioProducao isola cache na troca CPA -> 3Z -> CPA dentr
     for (let i = 0; i < 160 && !result; i++) await new Promise((r) => setTimeout(r, 50));
     assert.ok(result, 'Resultado do Chrome deve chegar');
     assert.equal(result.error, undefined, result.error);
-    assert.deepEqual(result, { cpa1: '3', emp3z: '1', cpa2: '3', err500: 'Indisponível', err403: 'Sem acesso' });
+    assert.deepEqual(result, {
+      cpa1: '3',
+      emp3z: '1',
+      cpa2: '3',
+      err500: 'Indisponível',
+      err403: 'Sem acesso',
+      cappedUi: {
+        total: 'Indisponível',
+        banner: true,
+        graficoIndisponivel: true,
+        csvMensalDisabled: true,
+        csvProdDisabled: true,
+      },
+    });
   } finally {
     const exited = new Promise((r) => proc.once('exit', r));
     proc.kill();

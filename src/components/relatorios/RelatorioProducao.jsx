@@ -13,7 +13,7 @@ import { useUser } from "@/components/lib/UserContext";
 import { base44 } from "@/api/base44Client";
 import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa";
 import { exportarCSV } from "@/components/relatorios/exportUtils";
-import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
+import { isCappedListUnreliable, isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
 export const PROD_QUERY_LIMIT = 9999;
@@ -30,7 +30,7 @@ export function resolveOpLocalDate(o) {
   const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
   if (!rawDate) return null;
   const str = String(rawDate).trim();
-  const civilMatch = /^(\d{4}-\d{2}-\d{2})(?:$|T00:00:00(?:\.000)?Z$)/.exec(str);
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
   if (civilMatch) return civilMatch[1];
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return null;
@@ -49,7 +49,7 @@ export function resolveOpLocalDate(o) {
 export function computeProducaoReportKpis(ordens = [], filtros = {}) {
   const empresaId = filtros?.empresaId || null;
   const rawList = Array.isArray(ordens) ? ordens : [];
-  const amostraLimitada = rawList.length >= PROD_QUERY_LIMIT;
+  const amostraLimitada = isCappedListUnreliable(rawList) || rawList.length >= PROD_QUERY_LIMIT;
   const orsFiltrados = rawList.filter((o) => {
     if (!o) return false;
     if (empresaId && o.empresa_id && o.empresa_id !== empresaId) return false;
@@ -251,7 +251,7 @@ export default function RelatorioProducao() {
       {!opsError && amostraLimitada && (
         <Card className="border-amber-200 bg-amber-50" data-testid="relatorio-producao-amostra-limitada">
           <CardContent className="p-4 text-amber-900 text-sm">
-            Amostra limitada (≥ 9.999 OPs): refine o período ou empresa para apurar totais completos.
+            Amostra limitada (≥ 500 OPs): refine o período ou empresa para apurar totais completos.
           </CardContent>
         </Card>
       )}
@@ -283,23 +283,29 @@ export default function RelatorioProducao() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">OPs por Mês (Total × Concluídas)</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(producaoMensal, 'producao_mensal')} disabled={!contextoValido || !podeExportarRelatorio} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarMensal" data-context-required="group-or-company" data-sensitive>
+              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(producaoMensal, 'producao_mensal')} disabled={!contextoValido || !podeExportarRelatorio || prodIndisponivel || prodCarregando} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarMensal" data-context-required="group-or-company" data-sensitive>
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={producaoMensal}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="total" fill="#94a3b8" name="Total" />
-                <Bar dataKey="concluidas" fill="#10b981" name="Concluídas" />
-              </BarChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[280px] flex items-center justify-center text-sm text-slate-600" data-testid="relatorio-producao-grafico-indisponivel">
+                {prodNegado ? "Acesso negado para consultar gráfico mensal." : "Gráfico mensal indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={producaoMensal}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="total" fill="#94a3b8" name="Total" />
+                  <Bar dataKey="concluidas" fill="#10b981" name="Concluídas" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -308,15 +314,21 @@ export default function RelatorioProducao() {
             <CardTitle className="text-base">OPs por Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={porStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name,value}) => `${name}: ${value}`} labelLine={false}>
-                  {porStatus.map((_,i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[260px] flex items-center justify-center text-sm text-slate-600">
+                {prodNegado ? "Acesso negado." : "Distribuição indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie data={porStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name,value}) => `${name}: ${value}`} labelLine={false}>
+                    {porStatus.map((_,i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -324,21 +336,27 @@ export default function RelatorioProducao() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Top 10 Produtos Produzidos</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(porProduto, 'top_produtos_producao')} disabled={!contextoValido || !podeExportarRelatorio} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarProdutos" data-context-required="group-or-company" data-sensitive>
+              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(porProduto, 'top_produtos_producao')} disabled={!contextoValido || !podeExportarRelatorio || prodIndisponivel || prodCarregando} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarProdutos" data-context-required="group-or-company" data-sensitive>
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={porProduto} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis type="number" tick={{ fontSize: 10 }} />
-                <YAxis type="category" dataKey="produto" width={130} tick={{ fontSize: 9 }} />
-                <Tooltip />
-                <Bar dataKey="quantidade" fill="#8b5cf6" name="Qtd Produzida" />
-              </BarChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[260px] flex items-center justify-center text-sm text-slate-600">
+                {prodNegado ? "Acesso negado." : "Ranking indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={porProduto} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis type="number" tick={{ fontSize: 10 }} />
+                  <YAxis type="category" dataKey="produto" width={130} tick={{ fontSize: 9 }} />
+                  <Tooltip />
+                  <Bar dataKey="quantidade" fill="#8b5cf6" name="Qtd Produzida" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>
