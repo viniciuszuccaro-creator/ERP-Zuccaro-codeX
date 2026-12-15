@@ -302,3 +302,26 @@ export function fromCadastroStatusValue(rawValue, options = {}) {
   }
   return resolveKpiCardState({ hasContext: true, value: null, unavailableSubtitle });
 }
+
+/**
+ * Props de acessibilidade por teclado e clique para drill-down em cartoes KPI.
+ *
+ * @param {string} cardKey
+ * @param {((cardKey: string) => void) | undefined | null} onCardClick
+ * @returns {Record<string, unknown>}
+ */
+export function kpiCardInteractionProps(cardKey, onCardClick) {
+  if (typeof onCardClick !== 'function') return {};
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: () => onCardClick(cardKey),
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onCardClick(cardKey);
+      }
+    },
+    className: 'border-0 shadow-sm cursor-pointer transition hover:ring-1 hover:ring-sky-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500',
+  };
+}

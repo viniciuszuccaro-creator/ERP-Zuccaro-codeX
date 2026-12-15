@@ -6,6 +6,7 @@ import {
   extractHttpMetaTotal,
   fromCadastroStatusValue,
   isKpiPermissionDeniedError,
+  kpiCardInteractionProps,
   resolveFornecedorHttpSummary,
   resolveKpiCardState,
 } from '../src/components/lib/kpiCardState.js';
@@ -155,4 +156,16 @@ test('contrato de telas: KPIsComercial, KPIsCompras e KPIsEstoque usam estados e
   assert.match(estoque, /fromCadastroStatusValue/);
   assert.match(estoque, /Agregação pendente na API/);
   assert.doesNotMatch(estoque, /max-h-\[90px\]/);
+});
+
+test('kpiCardInteractionProps habilita drill-down por clique e teclado', () => {
+  assert.deepEqual(kpiCardInteractionProps('clientes', null), {});
+  const calls = [];
+  const props = kpiCardInteractionProps('clientes', (k) => calls.push(k));
+  assert.equal(props.role, 'button');
+  assert.equal(props.tabIndex, 0);
+  props.onClick();
+  props.onKeyDown({ key: 'Enter', preventDefault: () => {} });
+  props.onKeyDown({ key: ' ', preventDefault: () => {} });
+  assert.deepEqual(calls, ['clientes', 'clientes', 'clientes']);
 });

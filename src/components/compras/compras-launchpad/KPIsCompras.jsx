@@ -1,9 +1,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, ShoppingCart, Package } from 'lucide-react';
-import { fromCadastroStatusValue } from '@/components/lib/kpiCardState';
+import { fromCadastroStatusValue, kpiCardInteractionProps } from '@/components/lib/kpiCardState';
 
-export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, totalOrdens, totalCompras }) {
+export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, totalOrdens, totalCompras, onCardClick = null }) {
   const fornecedoresKpi = fromCadastroStatusValue(totalFornecedores, {
     readySubtitle: typeof fornecedoresAtivos === 'number'
       ? `${fornecedoresAtivos.toLocaleString('pt-BR')} ativos`
@@ -23,7 +23,12 @@ export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, tot
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-h-[90px]">
-      <Card className="border-0 shadow-sm" data-kpi-card="fornecedores" data-kpi-state={fornecedoresKpi.status}>
+      <Card
+        className="border-0 shadow-sm"
+        data-kpi-card="fornecedores"
+        data-kpi-state={fornecedoresKpi.status}
+        {...kpiCardInteractionProps('fornecedores', onCardClick)}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">Fornecedores</CardTitle>
           <Users className="w-4 h-4 text-cyan-600" />
@@ -34,7 +39,12 @@ export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, tot
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-sm" data-kpi-card="ordens" data-kpi-state={ordensKpi.status}>
+      <Card
+        className="border-0 shadow-sm"
+        data-kpi-card="ordens"
+        data-kpi-state={ordensKpi.status}
+        {...kpiCardInteractionProps('ordens', onCardClick)}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">Ordens</CardTitle>
           <ShoppingCart className="w-4 h-4 text-sky-600" />
@@ -45,7 +55,12 @@ export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, tot
         </CardContent>
       </Card>
 
-      <Card className="border-0 shadow-sm" data-kpi-card="compras" data-kpi-state={comprasKpi.status}>
+      <Card
+        className="border-0 shadow-sm"
+        data-kpi-card="compras"
+        data-kpi-state={comprasKpi.status}
+        {...kpiCardInteractionProps('compras', onCardClick)}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">Total em Compras</CardTitle>
           <Package className="w-4 h-4 text-purple-600" />

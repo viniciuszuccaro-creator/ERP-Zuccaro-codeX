@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Box, AlertTriangle, PackageOpen, TrendingUp, ShoppingCart, Factory } from 'lucide-react';
 import ProtectedField from '@/components/security/ProtectedField';
 import { isHttpBackendMode } from '@/api/base44Client';
-import { fromCadastroStatusValue, resolveKpiCardState } from '@/components/lib/kpiCardState';
+import { fromCadastroStatusValue, kpiCardInteractionProps, resolveKpiCardState } from '@/components/lib/kpiCardState';
 
 export default function KPIsEstoque({ 
   produtosAtivos,
@@ -12,7 +12,8 @@ export default function KPIsEstoque({
   totalReservado, 
   estoqueDisponivel,
   produtosRevenda,
-  produtosProducao
+  produtosProducao,
+  onCardClick = null,
 }) {
   const ativosKpi = fromCadastroStatusValue(produtosAtivos, {
     readySubtitle: 'no catálogo',
@@ -42,7 +43,12 @@ export default function KPIsEstoque({
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 min-h-[90px]">
-      <Card className="border-0 shadow-sm" data-kpi-card="produtos-ativos" data-kpi-state={ativosKpi.status}>
+      <Card
+        className="border-0 shadow-sm"
+        data-kpi-card="produtos-ativos"
+        data-kpi-state={ativosKpi.status}
+        {...kpiCardInteractionProps('produtos-ativos', onCardClick)}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">{produtosTitulo}</CardTitle>
           <Box className="w-4 h-4 text-sky-600" />

@@ -6,11 +6,11 @@ import { useQuery } from '@tanstack/react-query';
 import { isHttpBackendMode } from '@/api/base44Client';
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 import { apresentarPedidoKpi, comercialPedidoKpi, periodoComercial } from './comercialPedidoKpi.js';
-import { fromCadastroStatusValue } from '@/components/lib/kpiCardState';
+import { fromCadastroStatusValue, kpiCardInteractionProps } from '@/components/lib/kpiCardState';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, empresaId, scopeType, hasPermission, loadingPermissions }) {
+export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, empresaId, scopeType, hasPermission, loadingPermissions, onCardClick = null }) {
   const [generation, advance] = React.useReducer(n => n + 1, 0);
   React.useEffect(() => {
     const refresh = () => advance();
@@ -37,13 +37,18 @@ export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, 
   });
   const periodo = range.label + ' · sem cancelados';
   const cards = [
-    ['Pedidos', ShoppingCart, 'text-sky-600', kpi.resumo?.quantidade],
-    ['Valor dos pedidos', TrendingUp, 'text-green-600', kpi.resumo && brl.format(kpi.resumo.valor_total)],
-    ['Ticket médio', FileText, 'text-orange-600', kpi.resumo && brl.format(kpi.resumo.ticket_medio)],
+    ['pedidos', 'Pedidos', ShoppingCart, 'text-sky-600', kpi.resumo?.quantidade],
+    ['vendas', 'Valor dos pedidos', TrendingUp, 'text-green-600', kpi.resumo && brl.format(kpi.resumo.valor_total)],
+    ['ticket', 'Ticket médio', FileText, 'text-orange-600', kpi.resumo && brl.format(kpi.resumo.ticket_medio)],
   ];
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 min-h-[90px]">
-      <Card className="border-0 shadow-sm" data-kpi-card="clientes" data-kpi-state={clientesKpi.status}>
+      <Card
+        className="border-0 shadow-sm"
+        data-kpi-card="clientes"
+        data-kpi-state={clientesKpi.status}
+        {...kpiCardInteractionProps('clientes', onCardClick)}
+      >
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
           <CardTitle className="text-xs font-medium">Clientes</CardTitle>
           <Users className="w-4 h-4 text-sky-600" />
@@ -53,8 +58,13 @@ export default function KPIsComercial({ totalClientes, clientesAtivos, groupId, 
           <p className="text-xs text-slate-500">{clientesKpi.subtitle}</p>
         </CardContent>
       </Card>
-      {cards.map(([title, Icon, color, value]) => (
-        <Card key={title} className="border-0 shadow-sm">
+      {cards.map(([key, title, Icon, color, value]) => (
+        <Card
+          key={key}
+          className="border-0 shadow-sm"
+          data-kpi-card={String(key)}
+          {...kpiCardInteractionProps(String(key), onCardClick)}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
             <CardTitle className="text-xs font-medium">{title}</CardTitle>
             <Icon className={`w-4 h-4 ${color}`} />
