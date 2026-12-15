@@ -218,6 +218,207 @@ async function setupSharedPriceTable(f: Awaited<ReturnType<typeof realCrmFixture
   return { specific, setShared };
 }
 
+for (const defaultFirst of [true, false]) {
+  const first = defaultFirst ? 'setPadrao' : 'inactivate';
+  testInactivationRace(`definir padrão e inativar tabela de preço, ${first} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+      const { specific } = await setupSharedPriceTable(f);
+      // Only the default designation should prevent inactivation, not a client reference.
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, specific]);
+      const defaults = async () => (await f.admin.query(`SELECT t.id, t.ativo FROM tabela_preco_empresas te
+        JOIN tabelas_preco t ON t.id=te.tabela_preco_id AND t.group_id=te.group_id
+        WHERE te.group_id=$1 AND te.empresa_id=$2 AND te.ativo AND te.eh_padrao`, [groupA, empresaA])).rows;
+      assert.deepEqual(await defaults(), [{ id: tabelaPrecoA, ativo: true }]);
+
+      const path = `${api}/tabelas-preco/${specific}`;
+      const setDefault = () => fetch(`${path}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (defaultFirst ? race(setDefault, inactivate) : race(inactivate, setDefault));
+      assert.equal(winner.status, 200);
+      const { data } = await winner.json();
+      assert.equal(data.id, specific);
+      assert.equal(data.ativo, defaultFirst);
+      assert.equal(loser.status, defaultFirst ? 409 : 404);
+      assert.equal((await loser.json()).error.code, defaultFirst ? 'TABELA_PRECO_IN_USE' : 'TABELA_PRECO_NOT_FOUND');
+      assert.deepEqual(await defaults(), [{ id: defaultFirst ? specific : tabelaPrecoA, ativo: true }]);
+      const table = await f.admin.query('SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific]);
+      assert.deepEqual(table.rows, [{ ativo: defaultFirst }]);
+      const sibling = await f.admin.query(`SELECT ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3`, [groupA, specific, empresaA2]);
+      assert.deepEqual(sibling.rows, [{ ativo: true, eh_padrao: false }]);
+      const audit = await f.admin.query(`SELECT entity, entity_id, action, actor_id FROM audit_logs
+        WHERE group_id=$1 AND empresa_id=$2 AND entity IN ('TabelaPreco', 'TabelaPrecoEmpresa')`, [groupA, empresaA]);
+      assert.deepEqual(audit.rows, [{ entity: defaultFirst ? 'TabelaPrecoEmpresa' : 'TabelaPreco',
+        entity_id: specific, action: defaultFirst ? 'update' : 'inactivate', actor_id: runtimeActorA }]);
+    });
+}
+
+testInactivationRace('trocas concorrentes de tabela de preço padrão auditam o vínculo após a troca anterior',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA: initial } = SEED_IDS;
+    const { specific } = await setupSharedPriceTable(f);
+    const defaults = async () => (await f.admin.query(`SELECT tabela_preco_id FROM tabela_preco_empresas
+      WHERE group_id=$1 AND empresa_id=$2 AND ativo AND eh_padrao`, [groupA, empresaA])).rows;
+    const sibling = async () => (await f.admin.query(`SELECT tabela_preco_id, ativo, eh_padrao FROM tabela_preco_empresas
+      WHERE group_id=$1 AND empresa_id=$2 ORDER BY tabela_preco_id`, [groupA, empresaA2])).rows;
+    const previousSibling = await sibling();
+    assert.ok(previousSibling.some(row => row.tabela_preco_id === specific && row.ativo && !row.eh_padrao));
+    assert.deepEqual(await defaults(), [{ tabela_preco_id: initial }]);
+
+    const setDefault = (id: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+    // Before the first commit a stale read would still see the initial table as default.
+    const { winner: first, loser: second } = await race(() => setDefault(specific), () => setDefault(initial));
+    for (const [response, id] of [[first, specific], [second, initial]] as const) {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.id, id);
+      assert.deepEqual(data.empresas, [{ empresa_id: empresaA, ativo: true, eh_padrao: true }]);
+    }
+    const denied = await setDefault(randomUUID());
+    assert.equal(denied.status, 404);
+    assert.equal((await denied.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+    assert.deepEqual(await defaults(), [{ tabela_preco_id: initial }]);
+    assert.deepEqual(await sibling(), previousSibling);
+
+    const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+      FROM audit_logs WHERE entity='TabelaPrecoEmpresa' ORDER BY created_at, id`);
+    assert.deepEqual(audit.rows, [specific, initial].map(id => {
+      const link = { tabela_preco_id: id, empresa_id: empresaA, ativo: true };
+      return {
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: id, action: 'update',
+        before_data: { ...link, eh_padrao: false }, after_data: { ...link, eh_padrao: true },
+      };
+    }));
+  });
+
+for (const switchFirst of [true, false]) {
+  const first = switchFirst ? 'setPadrao' : 'unlinkEmpresa';
+  testInactivationRace(`trocar padrão e desvincular tabela compartilhada, ${first} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+      const { specific } = await setupSharedPriceTable(f);
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, specific]);
+      await f.admin.query('UPDATE tabela_preco_empresas SET eh_padrao=false WHERE group_id=$1 AND empresa_id=$2 AND eh_padrao',
+        [groupA, empresaA]);
+      await f.admin.query('UPDATE tabela_preco_empresas SET eh_padrao=true WHERE group_id=$1 AND empresa_id=$2 AND tabela_preco_id=$3',
+        [groupA, empresaA, specific]);
+      const defaults = async () => (await f.admin.query(`SELECT tabela_preco_id FROM tabela_preco_empresas
+        WHERE group_id=$1 AND empresa_id=$2 AND ativo AND eh_padrao`, [groupA, empresaA])).rows;
+      assert.deepEqual(await defaults(), [{ tabela_preco_id: specific }]);
+
+      const setDefault = () => fetch(`${api}/tabelas-preco/${tabelaPrecoA}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+      const unlink = () => fetch(`${api}/tabelas-preco/${specific}/empresas/${empresaA}`, { method: 'DELETE', headers });
+      const { winner, loser } = await (switchFirst ? race(setDefault, unlink) : race(unlink, setDefault));
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, 200);
+      const owner = await fetch(`${api}/tabelas-preco/${tabelaPrecoA}/empresas/${empresaA.toUpperCase()}`, { method: 'DELETE', headers });
+      assert.equal(owner.status, 409);
+      assert.equal((await owner.json()).error.code, 'TABELA_PRECO_OWNER_REQUIRED');
+      assert.equal((await unlink()).status, 404);
+      assert.deepEqual(await defaults(), [{ tabela_preco_id: tabelaPrecoA }]);
+      const links = await f.admin.query(`SELECT empresa_id, ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE group_id=$1 AND tabela_preco_id=$2 ORDER BY empresa_id=$3 DESC`, [groupA, specific, empresaA]);
+      assert.deepEqual(links.rows, [
+        { empresa_id: empresaA, ativo: false, eh_padrao: false },
+        { empresa_id: empresaA2, ativo: true, eh_padrao: false },
+      ]);
+
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+        FROM audit_logs WHERE entity='TabelaPrecoEmpresa' ORDER BY created_at, id`);
+      const scope = { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA };
+      const local = { tabela_preco_id: tabelaPrecoA, empresa_id: empresaA, ativo: true };
+      const shared = { tabela_preco_id: specific, empresa_id: empresaA };
+      const change = { ...scope, entity_id: tabelaPrecoA, action: 'update',
+        before_data: { ...local, eh_padrao: false }, after_data: { ...local, eh_padrao: true } };
+      // A completed switch already cleared the shared default before the unlink.
+      const removal = { ...scope, entity_id: specific, action: 'inactivate',
+        before_data: { ...shared, ativo: true, eh_padrao: !switchFirst },
+        after_data: { ...shared, ativo: false, eh_padrao: false } };
+      assert.deepEqual(audit.rows, switchFirst ? [change, removal] : [removal, change]);
+    });
+}
+
+testInactivationRace('restaurações simultâneas de tabela compartilhada auditam uma única reativação',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+    const shared = randomUUID();
+    const unshared = randomUUID();
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+      VALUES ($1,$3,$4,'900001','Compartilhada','2020-01-01'), ($2,$3,$4,'900002','Local','2020-01-01')`,
+      [shared, unshared, groupA, empresaA]);
+    await f.admin.query(`INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id,ativo)
+      VALUES ($1,$2,$4,true), ($1,$3,$4,true), ($1,$2,$5,false)`, [groupA, shared, unshared, empresaA, empresaA2]);
+    const links = async () => (await f.admin.query(`SELECT id, tabela_preco_id, empresa_id, ativo, eh_padrao
+      FROM tabela_preco_empresas WHERE group_id=$1 ORDER BY id`, [groupA])).rows;
+    const before = await links();
+    const target = before.find(row => row.tabela_preco_id === shared && row.empresa_id === empresaA2);
+    assert.ok(target && !target.ativo && !target.eh_padrao);
+    assert.ok(before.some(row => row.tabela_preco_id === tabelaPrecoA && row.empresa_id === empresaA && row.eh_padrao));
+
+    const restore = (id: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${empresaA2}/restore`, { method: 'POST', headers });
+    const { winner, loser } = await race(() => restore(shared), () => restore(shared));
+    assert.equal(winner.status, 200);
+    for (const denied of [loser, await restore(unshared)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+    }
+    assert.deepEqual(await links(), before.map(row => row.id === target.id ? { ...row, ativo: true } : row));
+    const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+      FROM audit_logs WHERE entity='TabelaPrecoEmpresa'`);
+    const link = { tabela_preco_id: shared, empresa_id: empresaA2, eh_padrao: false };
+    assert.deepEqual(audit.rows, [{
+      group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: shared, action: 'restore',
+      before_data: { ...link, ativo: false }, after_data: { ...link, ativo: true },
+    }]);
+  });
+
+test('R08 PostgreSQL: POST de vínculo de preço audita o UUID canônico e recusa outro grupo', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, empresaB, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    for (const [codigo, target] of [['900001', empresaA2], ['900002', empresaA2.toUpperCase()]] as const) {
+      const id = randomUUID();
+      await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+        VALUES ($1,$2,$3,$4,$5,'2020-01-01')`, [id, groupA, empresaA, codigo, `Tabela ${codigo}`]);
+      await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES ($1,$2,$3)',
+        [groupA, id, empresaA]);
+      const post = (dest: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${dest}`, { method: 'POST', headers });
+      const response = await post(target);
+      assert.equal(response.status, 201);
+      assert.equal((await response.json()).data.id, id);
+      const denied = await post(empresaB.toUpperCase());
+      assert.equal(denied.status, 409);
+      assert.equal((await denied.json()).error.code, 'TENANT_MISMATCH');
+
+      const links = await f.admin.query(`SELECT group_id, empresa_id, ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE tabela_preco_id=$1 ORDER BY empresa_id=$2 DESC`, [id, empresaA]);
+      assert.deepEqual(links.rows, [empresaA, empresaA2].map(empresa_id => ({ group_id: groupA, empresa_id, ativo: true, eh_padrao: false })));
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, action, after_data FROM audit_logs
+        WHERE entity='TabelaPrecoEmpresa' AND entity_id=$1`, [id]);
+      assert.deepEqual(audit.rows, [{
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, action: 'link',
+        after_data: { tabela_preco_id: id, empresa_id: empresaA2, ativo: true, eh_padrao: false },
+      }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
 test('R08 PostgreSQL: PATCH cadastral preserva a tabela omitida após revogação do compartilhamento', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, clientePjA, runtimeActorA, runtimeActorB, tabelaPrecoA, produtoA, unidadeA } = SEED_IDS;
