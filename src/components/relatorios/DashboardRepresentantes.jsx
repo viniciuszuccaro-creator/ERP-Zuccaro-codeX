@@ -29,6 +29,35 @@ const tiposRepresentante = [
   { value: 'Outro', label: 'Outro' },
 ];
 
+const toCents = (val) => Math.round(Number(val || 0) * 100);
+
+export function computeDashboardRepresentantes(representantes = []) {
+  const list = Array.isArray(representantes) ? representantes : [];
+  const totalVendasCents = list.reduce((sum, rep) => sum + toCents(rep?.vendas), 0);
+  const totalComissoesCents = list.reduce((sum, rep) => sum + toCents(rep?.comissao), 0);
+  const clientesIndicados = list.reduce((sum, rep) => sum + Number(rep?.clientes || 0), 0);
+  const totalVendas = totalVendasCents / 100;
+  const totalComissoes = totalComissoesCents / 100;
+  const metricas = {
+    totalRepresentantes: list.length,
+    clientesIndicados,
+    totalVendas,
+    totalComissoes,
+    ticketMedio: clientesIndicados > 0 ? totalVendas / clientesIndicados : 0,
+  };
+  const dadosRankingRepresentantes = [...list]
+    .sort((a, b) => (Number(b?.vendas || 0) - Number(a?.vendas || 0)) || String(a?.nome || '').localeCompare(String(b?.nome || '')))
+    .slice(0, 10);
+  const dadosPorTipo = [
+    { name: 'Representante', value: list.filter((r) => r.tipo === 'Representante Comercial').length, color: '#8b5cf6' },
+    { name: 'Construtor', value: list.filter((r) => r.tipo === 'Construtor').length, color: '#3b82f6' },
+    { name: 'Arquiteto', value: list.filter((r) => r.tipo === 'Arquiteto').length, color: '#10b981' },
+    { name: 'Engenheiro', value: list.filter((r) => r.tipo === 'Engenheiro').length, color: '#f59e0b' },
+    { name: 'Outros', value: list.filter((r) => !['Representante Comercial', 'Construtor', 'Arquiteto', 'Engenheiro'].includes(String(r.tipo))).length, color: '#6b7280' },
+  ].filter((d) => d.value > 0);
+  return { metricas, dadosRankingRepresentantes, dadosPorTipo };
+}
+
 export default function DashboardRepresentantes() {
   const [periodoFiltro, setPeriodoFiltro] = React.useState("mes");
   const [tipoFiltro, setTipoFiltro] = React.useState("todos");
@@ -36,23 +65,11 @@ export default function DashboardRepresentantes() {
     report:{ periodo:periodoFiltro === 'tudo' ? 'todos' : periodoFiltro,tipo:tipoFiltro } });
   const representantes = secure.data?.data || [];
   const canSeeCommission = secure.data?.capabilities?.comissao === true;
-  const totalVendas = representantes.reduce((sum,rep) => sum + Number(rep.vendas),0);
-  const clientesIndicados = representantes.reduce((sum,rep) => sum + Number(rep.clientes),0);
-  const metricas = { totalRepresentantes:representantes.length,clientesIndicados,totalVendas,
-    totalComissoes:representantes.reduce((sum,rep) => sum + Number(rep.comissao || 0),0),
-    ticketMedio:clientesIndicados ? totalVendas/clientesIndicados : 0 };
-  const dadosRankingRepresentantes = [...representantes].sort((a,b) => Number(b.vendas)-Number(a.vendas)).slice(0,10);
+  const { metricas, dadosRankingRepresentantes, dadosPorTipo } = computeDashboardRepresentantes(representantes);
   const exportarRepresentantes = async () => {
     try { await secure.exportCsv(); }
     catch { toast.error('Exportação não concluída. Verifique a autorização e tente novamente.'); }
   };
-  const dadosPorTipo = [
-    { name: 'Representante', value: representantes.filter(r => r.tipo === 'Representante Comercial').length, color: '#8b5cf6' },
-    { name: 'Construtor', value: representantes.filter(r => r.tipo === 'Construtor').length, color: '#3b82f6' },
-    { name: 'Arquiteto', value: representantes.filter(r => r.tipo === 'Arquiteto').length, color: '#10b981' },
-    { name: 'Engenheiro', value: representantes.filter(r => r.tipo === 'Engenheiro').length, color: '#f59e0b' },
-    { name: 'Outros', value: representantes.filter(r => !['Representante Comercial', 'Construtor', 'Arquiteto', 'Engenheiro'].includes(String(r.tipo))).length, color: '#6b7280' }
-  ].filter(d => d.value > 0);
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Comercial.Representantes.visualizar" data-context-required="group-or-company">
