@@ -1,3 +1,9 @@
+## Comercial 360 — restauração de condição de pagamento (16/12/2026)
+
+Fila #601 (7785415393), base `2de2bbc12173`. Na restauração concorrente, duas requisições podiam ler a mesma condição inativa e registrar dois sucessos. O serviço agora trava a condição e o vínculo ativo da Empresa no Grupo antes de ler o estado para auditoria. Os repositórios exigem a transição de inativa para ativa e recusam repetição ou vínculo inválido.
+
+Ensaio isolado com dados sintéticos, serviço e memória, guardas e auditoria simulados. Na base houve dois sucessos e duas auditorias. Com a correção houve um sucesso, um 404 e uma auditoria. Vínculo inativo deixou de permitir restauração. Próximo passo P0 é conferir no CI o R08 com duas conexões PostgreSQL 16, a preservação do código, a auditoria da vencedora e a ausência de regravação. Integração e aceite em HML pendentes.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.

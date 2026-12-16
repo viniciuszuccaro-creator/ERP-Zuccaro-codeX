@@ -4,6 +4,8 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
+import { SEED_IDS } from '../scripts/seedDevIds.ts';
+import { InMemoryCondicaoPagamentoRepository } from '../src/repositories/inMemoryCondicaoPagamentoRepository.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const group = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -39,6 +41,28 @@ async function count(db: PGlite, codigo: string) {
   );
   return result.rows[0]?.n;
 }
+
+test('R08 memória: restore exige vínculo ativo e só altera a condição inativa uma vez', async () => {
+  const { groupA, groupB, empresaA, empresaA2, runtimeActorA } = SEED_IDS;
+  const repo = new InMemoryCondicaoPagamentoRepository();
+  const scope = { groupId: groupA, empresaId: empresaA };
+  const { id, codigo } = await repo.create(scope, {
+    nome: 'Condição de teste', parcelas: [{ ordem: 1, dias: 0, percentual: '100.000000' }],
+  }, runtimeActorA);
+  await repo.linkEmpresa(scope, id, empresaA2, runtimeActorA);
+  await repo.unlinkEmpresa(scope, id, empresaA2, runtimeActorA);
+  const inactive = await repo.softDelete(scope, id, runtimeActorA);
+  assert.ok(inactive && !inactive.ativo);
+  for (const denied of [{ groupId: groupA }, { groupId: groupB, empresaId: empresaA }, { groupId: groupA, empresaId: empresaA2 }]) {
+    assert.equal(await repo.restore(denied, id, runtimeActorA), null);
+    assert.deepEqual(await repo.get(scope, id), inactive);
+  }
+  const restored = await repo.restore(scope, id, runtimeActorA);
+  assert.ok(restored && restored.ativo);
+  assert.deepEqual([restored.id, restored.codigo], [id, codigo]);
+  assert.equal(await repo.restore(scope, id, null), null);
+  assert.deepEqual(await repo.get(scope, id), restored);
+});
 
 test('R08 barrier rejects active condition without parcelas at commit and rolls it back', async () => {
   const db = await boot();
