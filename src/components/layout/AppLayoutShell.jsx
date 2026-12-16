@@ -82,16 +82,16 @@ export default function AppLayoutShell({
 }) {
   return (
     <SidebarProvider>
-      <div className="min-h-screen h-full flex w-full bg-gradient-to-br from-slate-50 to-blue-50">
-        <Sidebar className="border-r border-slate-200 bg-white/80 backdrop-blur-sm">
-          <SidebarHeader className="border-b border-slate-200 p-6">
+      <div className="min-h-screen h-full flex w-full bg-gradient-to-br from-sky-50/90 via-blue-50/60 to-slate-50">
+        <Sidebar className="border-r border-sky-200/80 bg-sky-50/80 backdrop-blur-sm">
+          <SidebarHeader className="border-b border-sky-200/80 p-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 bg-gradient-to-br from-sky-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-sky-200">
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h2 className="font-bold text-xl text-slate-900">ERP Zuccaro</h2>
-                <p className="text-xs text-slate-500">V21.5 • Sistema Completo</p>
+                <p className="text-xs text-sky-800/80 font-medium">V21.5 • Sistema Completo</p>
               </div>
             </div>
           </SidebarHeader>
@@ -101,7 +101,7 @@ export default function AppLayoutShell({
               if (items.length === 0) return null;
               return (
                 <SidebarGroup key={groupName}>
-                  <SidebarGroupLabel className="text-xs font-semibold text-slate-500 uppercase tracking-wider px-3 py-2 mb-1">
+                  <SidebarGroupLabel className="text-xs font-semibold text-sky-900/70 uppercase tracking-wider px-3 py-2 mb-1">
                     {GROUP_LABELS[groupName] || groupName}
                   </SidebarGroupLabel>
                   <SidebarGroupContent>
@@ -113,11 +113,11 @@ export default function AppLayoutShell({
                             <SidebarMenuButton
                               asChild
                               className={`transition-all duration-200 rounded-lg mb-1 ${isActive
-                                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-200'
-                                : 'hover:bg-slate-100 text-slate-700'}`}
+                                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-200/80'
+                                : 'hover:bg-sky-100/80 text-slate-700 hover:text-sky-950'}`}
                             >
                               <Link to={item.url} onMouseEnter={() => onPrefetch(item)} className="flex items-center gap-3 px-4 py-3">
-                                <item.icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                                <item.icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-sky-700/80'}`} />
                                 <span className="font-medium">{item.title}</span>
                               </Link>
                             </SidebarMenuButton>
@@ -131,21 +131,21 @@ export default function AppLayoutShell({
             })}
           </SidebarContent>
 
-          <SidebarFooter className="border-t border-slate-200 p-4 bg-slate-50/50">
+          <SidebarFooter className="border-t border-sky-200/80 p-4 bg-sky-100/40">
             <div className="flex items-center justify-between">
-              <Link to={createPageUrl('ConfiguracoesUsuario')} className="flex items-center gap-3 hover:bg-slate-100 p-2 rounded-lg transition-colors flex-1">
-                <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+              <Link to={createPageUrl('ConfiguracoesUsuario')} className="flex items-center gap-3 hover:bg-sky-100/80 p-2 rounded-lg transition-colors flex-1">
+                <div className="w-9 h-9 bg-gradient-to-br from-sky-600 to-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-semibold text-sm">{user?.full_name?.[0] || 'U'}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-slate-900 text-sm truncate">{user?.full_name || 'Usuário'}</p>
-                  <p className="text-xs text-slate-500 truncate">{user?.role === 'admin' ? 'Administrador' : 'Usuário'}</p>
+                  <p className="text-xs text-slate-600 truncate">{user?.role === 'admin' ? 'Administrador' : 'Usuário'}</p>
                 </div>
               </Link>
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center gap-1.5 px-2 py-2 hover:bg-slate-200 rounded-lg transition-colors text-slate-600"
+                className="inline-flex items-center gap-1.5 px-2 py-2 hover:bg-sky-200/70 rounded-lg transition-colors text-slate-700"
                 title="Sair"
               >
                 <LogOut className="w-4 h-4" />
@@ -156,11 +156,11 @@ export default function AppLayoutShell({
         </Sidebar>
 
         <main className="flex-1 min-w-0 flex flex-col">
-          <header className="bg-white/80 backdrop-blur-sm border-b border-slate-200 px-4 md:px-6 py-4 sticky top-0 z-10">
-            <div className="flex items-center justify-between gap-4">
+          <header className="bg-white/85 backdrop-blur-sm border-b border-sky-200/80 px-4 md:px-6 py-4 sticky top-0 z-10">
+            <div className="flex items-center justify-between gap-2 md:gap-4 flex-wrap">
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 <div className="lg:hidden">
-                  <SidebarTrigger className="hover:bg-slate-100 p-2 rounded-lg transition-colors">
+                  <SidebarTrigger className="hover:bg-sky-100 p-2 rounded-lg transition-colors" aria-label="Abrir menu lateral">
                     <Menu className="w-5 h-5" />
                   </SidebarTrigger>
                 </div>
@@ -168,22 +168,22 @@ export default function AppLayoutShell({
               </div>
               <div className="hidden sm:block"><EmpresaSwitcher /></div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPesquisaOpen(true)} className="p-2 hover:bg-slate-100 rounded-lg transition-colors hidden md:flex items-center gap-2" title="Pesquisa Universal (Ctrl+K)">
-                  <Search className="w-5 h-5 text-slate-600" />
-                  <span className="text-sm text-slate-500 hidden lg:inline">Ctrl+K</span>
+                <button type="button" onClick={() => setPesquisaOpen(true)} className="p-2 hover:bg-sky-100 rounded-lg transition-colors hidden md:flex items-center gap-2" title="Pesquisa Universal (Ctrl+K)">
+                  <Search className="w-5 h-5 text-sky-700" />
+                  <span className="text-sm text-slate-600 hidden lg:inline">Ctrl+K</span>
                 </button>
                 <AtalhosTecladoInfo />
                 <AcoesRapidasGlobal />
                 <NotificationCenter />
                 <Link to={createPageUrl('ConfiguracoesUsuario')}>
-                  <button type="button" className="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Configurações do usuário">
+                  <button type="button" className="p-2 hover:bg-sky-100 rounded-lg transition-colors" title="Configurações do usuário" aria-label="Configurações do usuário">
                     <Settings className="w-5 h-5 text-slate-600" />
                   </button>
                 </Link>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="inline-flex items-center gap-1.5 px-2 py-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-600"
+                  className="inline-flex items-center gap-1.5 px-2 py-2 hover:bg-sky-100 rounded-lg transition-colors text-slate-700"
                   title="Sair"
                 >
                   <LogOut className="w-5 h-5" />
