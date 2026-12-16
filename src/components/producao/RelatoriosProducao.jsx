@@ -29,6 +29,160 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 
+export const PRODUCAO_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+
+export function toProducaoCivilIso(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const [y, m, d] = text.split('-').map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (
+      probe.getUTCFullYear() === y &&
+      probe.getUTCMonth() === m - 1 &&
+      probe.getUTCDate() === d
+    ) {
+      return text;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
+export function computeRelatoriosProducao(ops = [], { groupId = null, empresaId = null, periodoInicio = '', periodoFim = '' } = {}) {
+  const lista = Array.isArray(ops) ? ops : [];
+  const opsContextuais = lista.filter((op) => {
+    const registroGroupId = op?.group_id || op?.grupo_id;
+    const registroEmpresaId = op?.empresa_id || op?.empresa_dona_id;
+    if (registroGroupId !== groupId) return false;
+    if (empresaId && registroEmpresaId !== empresaId) return false;
+    return true;
+  });
+
+  const temFiltroPeriodo = Boolean(periodoInicio || periodoFim);
+  const opsFiltradas = opsContextuais.filter((op) => {
+    if (!temFiltroPeriodo) return true;
+    const civil = toProducaoCivilIso(op?.data_emissao || op?.created_date);
+    if (!civil) return false;
+    if (periodoInicio && civil < periodoInicio) return false;
+    if (periodoFim && civil > periodoFim) return false;
+    return true;
+  });
+
+  const totalOPs = opsFiltradas.length;
+  const opsFinalizadas = opsFiltradas.filter((op) => op.status === "Finalizada").length;
+  const taxaConclusao = totalOPs > 0 ? ((opsFinalizadas / totalOPs) * 100).toFixed(1) : 0;
+
+  const pesoTotal = opsFiltradas.reduce((sum, op) => sum + (Number(op.peso_teorico_total_kg) || 0), 0);
+  const pesoReal = opsFiltradas.reduce((sum, op) => sum + (Number(op.peso_real_total_kg) || 0), 0);
+  const perdaTotal = opsFiltradas.reduce((sum, op) => sum + (Number(op.perda_kg_real) || 0), 0);
+  const taxaPerda = pesoTotal > 0 ? ((perdaTotal / pesoTotal) * 100).toFixed(2) : 0;
+
+  const custoPrevisto = opsFiltradas.reduce((sum, op) => sum + (Number(op.custos_previstos?.total) || 0), 0);
+  const custoReal = opsFiltradas.reduce((sum, op) => sum + (Number(op.custos_reais?.total) || 0), 0);
+  const variacaoCusto = custoPrevisto > 0 ? (((custoReal - custoPrevisto) / custoPrevisto) * 100).toFixed(1) : 0;
+
+  const tempoEstimado = opsFiltradas.reduce((sum, op) => sum + (Number(op.tempo_estimado_horas) || 0), 0);
+  const tempoReal = opsFiltradas.reduce((sum, op) => sum + (Number(op.tempo_real_horas) || 0), 0);
+  const eficienciaMedia = tempoEstimado > 0 && tempoReal > 0
+    ? ((tempoEstimado / tempoReal) * 100).toFixed(1)
+    : 0;
+
+  const porStatus = {};
+  opsFiltradas.forEach((op) => {
+    const status = op.status || "Rascunho";
+    porStatus[status] = (porStatus[status] || 0) + 1;
+  });
+  const dadosStatus = Object.entries(porStatus)
+    .map(([status, quantidade]) => ({ status, quantidade }))
+    .sort((a, b) => b.quantidade - a.quantidade || a.status.localeCompare(b.status, 'pt-BR'));
+
+  const porTipo = {};
+  opsFiltradas.forEach((op) => {
+    const tipo = op.tipo_producao || "outro";
+    if (!porTipo[tipo]) {
+      porTipo[tipo] = { tipo, quantidade: 0, peso: 0 };
+    }
+    porTipo[tipo].quantidade += 1;
+    porTipo[tipo].peso += Number(op.peso_real_total_kg) || 0;
+  });
+  const dadosTipo = Object.values(porTipo)
+    .sort((a, b) => b.quantidade - a.quantidade || a.tipo.localeCompare(b.tipo, 'pt-BR'));
+
+  const porOperador = {};
+  opsFiltradas.forEach((op, idx) => {
+    const opKey = op.id || op.numero_op || op.numero || `op-${idx}`;
+    (op.apontamentos || []).forEach((apt) => {
+      const operador = apt.operador || "Não informado";
+      if (!porOperador[operador]) {
+        porOperador[operador] = { operador, _opSet: new Set(), ops: 0, peso: 0, tempo: 0, refugo: 0 };
+      }
+      porOperador[operador]._opSet.add(opKey);
+      porOperador[operador].ops = porOperador[operador]._opSet.size;
+      porOperador[operador].peso += Number(apt.peso_produzido_kg) || 0;
+      porOperador[operador].tempo += Number(apt.tempo_minutos) || 0;
+      porOperador[operador].refugo += Number(apt.peso_refugado_kg) || 0;
+    });
+  });
+  const dadosOperadores = Object.values(porOperador)
+    .map(({ _opSet, ...rest }) => rest)
+    .sort((a, b) => b.peso - a.peso || a.operador.localeCompare(b.operador, 'pt-BR'));
+
+  return {
+    opsContextuais,
+    opsFiltradas,
+    totalOPs,
+    opsFinalizadas,
+    taxaConclusao,
+    pesoTotal,
+    pesoReal,
+    perdaTotal,
+    taxaPerda,
+    custoPrevisto,
+    custoReal,
+    variacaoCusto,
+    tempoEstimado,
+    tempoReal,
+    eficienciaMedia,
+    dadosStatus,
+    dadosTipo,
+    dadosOperadores,
+  };
+}
+
+export function buildProducaoCsv(opsFiltradas = [], { groupId = null, empresaId = null } = {}) {
+  const headers = ['numero_op', 'status', 'tipo_producao', 'data_emissao', 'peso_teorico_total_kg', 'peso_real_total_kg', 'perda_kg_real', 'custo_previsto', 'custo_real', 'group_id', 'grupo_id', 'empresa_id'];
+  const linhas = opsFiltradas.map((op) => [
+    op.numero_op || op.numero || op.id || '',
+    op.status || '',
+    op.tipo_producao || '',
+    toProducaoCivilIso(op.data_emissao || op.created_date) || op.data_emissao || '',
+    op.peso_teorico_total_kg || 0,
+    op.peso_real_total_kg || 0,
+    op.perda_kg_real || 0,
+    op.custos_previstos?.total || 0,
+    op.custos_reais?.total || 0,
+    groupId || '',
+    groupId || '',
+    empresaId || '',
+  ]);
+  return [headers, ...linhas]
+    .map((row) => row.map((value) => {
+      const semQuebras = String(value ?? '').replace(/\r?\n|\r/g, ' ');
+      const seguro = /^[=+\-@]/.test(semQuebras.trimStart()) ? `'${semQuebras}` : semQuebras;
+      return `"${seguro.replace(/"/g, '""')}"`;
+    }).join(';'))
+    .join('\n');
+}
+
 export default function RelatoriosProducao({ ops = [] }) {
   const { contexto, empresaAtual, grupoAtual } = useContextoVisual();
   const { hasPermission } = usePermissions();
@@ -50,76 +204,29 @@ export default function RelatoriosProducao({ ops = [] }) {
   const [periodoInicio, setPeriodoInicio] = useState("");
   const [periodoFim, setPeriodoFim] = useState("");
 
-  const opsContextuais = Array.isArray(ops) ? ops.filter(op => {
-    const registroGroupId = op.group_id || op.grupo_id;
-    const registroEmpresaId = op.empresa_id || op.empresa_dona_id;
-    if (registroGroupId !== groupId) return false;
-    if (empresaId && registroEmpresaId !== empresaId) return false;
-    return true;
-  }) : [];
+  const amostraTruncada = Array.isArray(ops) && ops.length >= PRODUCAO_ENTITY_LIST_CAP;
 
-  const opsFiltradas = opsContextuais.filter(op => {
-    if (periodoInicio && op.data_emissao < periodoInicio) return false;
-    if (periodoFim && op.data_emissao > periodoFim) return false;
-    return true;
-  });
-
-  const totalOPs = opsFiltradas.length;
-  const opsFinalizadas = opsFiltradas.filter(op => op.status === "Finalizada").length;
-  const taxaConclusao = totalOPs > 0 ? ((opsFinalizadas / totalOPs) * 100).toFixed(1) : 0;
-
-  const pesoTotal = opsFiltradas.reduce((sum, op) => sum + (op.peso_teorico_total_kg || 0), 0);
-  const pesoReal = opsFiltradas.reduce((sum, op) => sum + (op.peso_real_total_kg || 0), 0);
-  const perdaTotal = opsFiltradas.reduce((sum, op) => sum + (op.perda_kg_real || 0), 0);
-  const taxaPerda = pesoTotal > 0 ? ((perdaTotal / pesoTotal) * 100).toFixed(2) : 0;
-
-  const custoPrevisto = opsFiltradas.reduce((sum, op) => sum + (op.custos_previstos?.total || 0), 0);
-  const custoReal = opsFiltradas.reduce((sum, op) => sum + (op.custos_reais?.total || 0), 0);
-  const variacaoCusto = custoPrevisto > 0 ? (((custoReal - custoPrevisto) / custoPrevisto) * 100).toFixed(1) : 0;
-
-  const tempoEstimado = opsFiltradas.reduce((sum, op) => sum + (op.tempo_estimado_horas || 0), 0);
-  const tempoReal = opsFiltradas.reduce((sum, op) => sum + (op.tempo_real_horas || 0), 0);
-  const eficienciaMedia = tempoEstimado > 0 && tempoReal > 0
-    ? ((tempoEstimado / tempoReal) * 100).toFixed(1)
-    : 0;
-
-  const porStatus = {};
-  opsFiltradas.forEach(op => {
-    const status = op.status || "Rascunho";
-    if (!porStatus[status]) {
-      porStatus[status] = 0;
-    }
-    porStatus[status] += 1;
-  });
-  const dadosStatus = Object.entries(porStatus).map(([status, quantidade]) => ({
-    status,
-    quantidade
-  }));
-
-  const porTipo = {};
-  opsFiltradas.forEach(op => {
-    const tipo = op.tipo_producao || "outro";
-    if (!porTipo[tipo]) {
-      porTipo[tipo] = { tipo, quantidade: 0, peso: 0 };
-    }
-    porTipo[tipo].quantidade += 1;
-    porTipo[tipo].peso += op.peso_real_total_kg || 0;
-  });
-  const dadosTipo = Object.values(porTipo);
-
-  const porOperador = {};
-  opsFiltradas.forEach(op => {
-    (op.apontamentos || []).forEach(apt => {
-      const operador = apt.operador || "Não informado";
-      if (!porOperador[operador]) {
-        porOperador[operador] = { operador, ops: 0, peso: 0, tempo: 0, refugo: 0 };
-      }
-      porOperador[operador].peso += apt.peso_produzido_kg || 0;
-      porOperador[operador].tempo += apt.tempo_minutos || 0;
-      porOperador[operador].refugo += apt.peso_refugado_kg || 0;
-    });
-  });
-  const dadosOperadores = Object.values(porOperador);
+  const {
+    opsFiltradas,
+    totalOPs,
+    opsFinalizadas,
+    taxaConclusao,
+    pesoTotal,
+    pesoReal,
+    perdaTotal,
+    taxaPerda,
+    custoPrevisto,
+    custoReal,
+    variacaoCusto,
+    tempoReal,
+    eficienciaMedia,
+    dadosStatus,
+    dadosTipo,
+    dadosOperadores,
+  } = React.useMemo(
+    () => computeRelatoriosProducao(ops, { groupId, empresaId, periodoInicio, periodoFim }),
+    [ops, groupId, empresaId, periodoInicio, periodoFim]
+  );
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
   const auditRelatorioProducao = async ({ acao, descricao, sucesso = true, dadosNovos = {} }) => {
@@ -174,33 +281,12 @@ export default function RelatoriosProducao({ ops = [] }) {
       return;
     }
 
-    const headers = ['numero_op', 'status', 'tipo_producao', 'data_emissao', 'peso_teorico_total_kg', 'peso_real_total_kg', 'perda_kg_real', 'custo_previsto', 'custo_real', 'group_id', 'grupo_id', 'empresa_id'];
-    const linhas = opsFiltradas.map(op => [
-      op.numero_op || op.numero || op.id || '',
-      op.status || '',
-      op.tipo_producao || '',
-      op.data_emissao || '',
-      op.peso_teorico_total_kg || 0,
-      op.peso_real_total_kg || 0,
-      op.perda_kg_real || 0,
-      op.custos_previstos?.total || 0,
-      op.custos_reais?.total || 0,
-      groupId || '',
-      groupId || '',
-      empresaId || '',
-    ]);
-    const csv = [headers, ...linhas]
-      .map(row => row.map(value => {
-        const semQuebras = String(value ?? '').replace(/\r?\n|\r/g, ' ');
-        const seguro = /^[=+\-@]/.test(semQuebras.trimStart()) ? `'${semQuebras}` : semQuebras;
-        return `"${seguro.replace(/"/g, '""')}"`;
-      }).join(';'))
-      .join('\n');
+    const csv = buildProducaoCsv(opsFiltradas, { groupId, empresaId });
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `relatorio-producao-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `relatorio-producao-${toProducaoCivilIso(new Date().toISOString()) || 'hoje'}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -243,6 +329,14 @@ export default function RelatoriosProducao({ ops = [] }) {
   }
   return (
     <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="group-or-company">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertTriangle className="h-4 w-4 text-amber-700" />
+          <AlertDescription>
+            Amostra limitada às primeiras {PRODUCAO_ENTITY_LIST_CAP} ordens de produção carregadas pela tela. Os totais exibidos podem estar parciais.
+          </AlertDescription>
+        </Alert>
+      )}
       <Card>
         <CardContent className="p-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
