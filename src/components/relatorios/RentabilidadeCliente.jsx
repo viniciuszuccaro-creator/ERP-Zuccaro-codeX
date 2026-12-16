@@ -116,8 +116,14 @@ export function computeRentabilidadeCliente({
         const diasAtraso = venc
           ? Math.max(0, Math.floor((hoje.getTime() - venc.getTime()) / (1000 * 60 * 60 * 24)))
           : 0;
-        porCliente[key].dias_atraso_medio = (porCliente[key].dias_atraso_medio || 0) + diasAtraso;
-        porCliente[key].status_pagamento = diasAtraso > 30 ? 'Crítico' : 'Alerta';
+        porCliente[key].titulos_em_atraso = (porCliente[key].titulos_em_atraso || 0) + 1;
+        porCliente[key].dias_atraso_total = (porCliente[key].dias_atraso_total || 0) + diasAtraso;
+        porCliente[key].dias_atraso_medio = porCliente[key].dias_atraso_total / porCliente[key].titulos_em_atraso;
+        if (diasAtraso > 30) {
+          porCliente[key].status_pagamento = 'Crítico';
+        } else if (porCliente[key].status_pagamento !== 'Crítico') {
+          porCliente[key].status_pagamento = 'Alerta';
+        }
       }
     });
 

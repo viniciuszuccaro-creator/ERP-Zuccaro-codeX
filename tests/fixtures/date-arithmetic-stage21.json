@@ -302,16 +302,16 @@
   },
   {
     "file": "src/components/relatorios/RentabilidadeCliente.jsx",
-    "emittedBeforeSha256": "be406ab960904a2f189dabac40038a71392e4a8c15e942609be1f9b89d3dfa70",
+    "emittedBeforeSha256": "30a7c110fcd430570380ffd92ecf2cba66ec79ebbd9ef00f5c255d9ea75647ce",
     "operands": 4,
     "lines": [
       {
-        "before": "          const diasAtraso = Math.floor((hoje - new Date(c.data_vencimento)) / (1000 * 60 * 60 * 24));",
-        "after": "          const diasAtraso = Math.floor((hoje.getTime() - new Date(c.data_vencimento).getTime()) / (1000 * 60 * 60 * 24));"
+        "before": "          ? Math.max(0, Math.floor((hoje - venc) / (1000 * 60 * 60 * 24)))",
+        "after": "          ? Math.max(0, Math.floor((hoje.getTime() - venc.getTime()) / (1000 * 60 * 60 * 24)))"
       },
       {
-        "before": "          const diasAtivo = Math.floor((new Date(c.ultima_compra) - new Date(c.primeira_compra)) / (1000 * 60 * 60 * 24));",
-        "after": "          const diasAtivo = Math.floor((new Date(c.ultima_compra).getTime() - new Date(c.primeira_compra).getTime()) / (1000 * 60 * 60 * 24));"
+        "before": "        const diasAtivo = Math.floor((c.ultima_compra - c.primeira_compra) / (1000 * 60 * 60 * 24));",
+        "after": "        const diasAtivo = Math.floor((c.ultima_compra.getTime() - c.primeira_compra.getTime()) / (1000 * 60 * 60 * 24));"
       }
     ]
   },

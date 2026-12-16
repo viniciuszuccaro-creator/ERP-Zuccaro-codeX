@@ -109,6 +109,40 @@ test('RentabilidadeCliente: usa data civil local, alinha inadimplência com Dash
   );
 });
 
+test('RentabilidadeCliente (revisão #840): atrasos de 40 e 2 dias nas duas ordens preservam Crítico e descontam média 21 no score', async () => {
+  const { computeRentabilidadeCliente } = await loadRentCliHelpers();
+  const ref = new Date(2026, 11, 15, 10, 0, 0);
+  const clientes = [{ id: 'cli-1', nome: 'Cliente Atraso', empresa_id: 'emp-1', classificacao_abc: 'A' }];
+  const pedidos = [
+    { id: 'ped-1', empresa_id: 'emp-1', cliente_id: 'cli-1', cliente_nome: 'Cliente Atraso', status: 'Aprovado', data_pedido: '2026-12-01', valor_total: 1000, custo_total: 400 },
+  ];
+  const atraso40 = { id: 'cr-40', empresa_id: 'emp-1', cliente_id: 'cli-1', status: 'Pendente', data_vencimento: '2026-11-05', valor: 500 }; // 40 dias antes de 15/12
+  const atraso2 = { id: 'cr-2', empresa_id: 'emp-1', cliente_id: 'cli-1', status: 'Pendente', data_vencimento: '2026-12-13', valor: 200 };  // 2 dias antes de 15/12
+
+  const ordem1 = computeRentabilidadeCliente({
+    clientes,
+    pedidos,
+    contasReceber: [atraso40, atraso2],
+    empresaId: 'emp-1',
+    referenceDate: ref,
+  });
+  const ordem2 = computeRentabilidadeCliente({
+    clientes,
+    pedidos,
+    contasReceber: [atraso2, atraso40],
+    empresaId: 'emp-1',
+    referenceDate: ref,
+  });
+
+  // Base score sem atraso: (1 * 5) + (60 * 0.5) + (0 / 20) = 35; descontando média 21 -> 14
+  for (const res of [ordem1, ordem2]) {
+    assert.equal(res.dados.length, 1);
+    assert.equal(res.dados[0].status_pagamento, 'Crítico');
+    assert.equal(res.dados[0].dias_atraso_medio, 21);
+    assert.equal(res.dados[0].score_relacionamento, 14);
+  }
+});
+
 test('Chrome real: RentabilidadeCliente isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');
