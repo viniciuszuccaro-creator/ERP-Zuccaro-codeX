@@ -63,6 +63,32 @@ test('Delivery proof storage is private, image-only and scoped to the delivery a
   assert.equal(requests, 1);
 });
 
+test('Delivery proof confirms bytes and reopens privately with the same scope', async () => {
+  const deliveryKey = storageKey.replace('/products/', '/deliveries/');
+  const delivery = { ...request, entity: 'Entrega' as const, storageKey: deliveryKey };
+  let requests = 0;
+  const adapter = makeAdapter(async (input) => {
+    requests += 1;
+    const pathname = new URL(String(input)).pathname;
+    if (pathname.includes('/object/authenticated/')) {
+      return new Response(bytes, { headers: { 'content-type': 'image/png' } });
+    }
+    assert.ok(pathname.includes('/object/sign/'));
+    return Response.json({ signedURL: `/object/sign/private/${deliveryKey}?token=synthetic-token` });
+  });
+
+  const metadata = await adapter.confirmUpload(delivery);
+  assert.equal(metadata.storageKey, deliveryKey);
+  assert.equal(metadata.sha256, delivery.sha256);
+  await assert.rejects(adapter.confirmUpload({ ...delivery, sha256: '0'.repeat(64) }), /STORAGE_CHECKSUM_MISMATCH/);
+  await assert.rejects(adapter.createSignedDownloadUrl({ ...delivery, empresaId: groupId }, deliveryKey), /STORAGE_SCOPE_INVALID/);
+  assert.equal(requests, 2);
+  const reopened = await adapter.createSignedDownloadUrl(delivery, metadata.storageKey);
+  assert.equal(new URL(reopened.url).origin, 'https://public.example.test');
+  assert.ok(reopened.url.includes('/deliveries/'));
+  assert.equal(requests, 3);
+});
+
 test('Storage adapter rejects cross-tenant path before network', async () => {
   const adapter = makeAdapter(async () => { throw new Error('network must not run'); });
   await assert.rejects(adapter.createSignedUploadUrl({ ...request, empresaId: groupId }), /STORAGE_SCOPE_INVALID/);
