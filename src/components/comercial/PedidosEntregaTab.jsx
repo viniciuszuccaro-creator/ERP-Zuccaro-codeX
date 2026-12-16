@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ import {
   FileText
 } from "lucide-react";
 import { toast } from "sonner";
+import { isHttpExpedicaoMode } from "@/api/base44Client";
+import { httpApiClient } from "@/api/httpApiClient";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -44,6 +46,78 @@ import { usePermissoesLogistica } from "../logistica/ControleAcessoLogistica";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
+import { saoPauloCivilToday } from "./centralEntregasResumo";
+
+const PEDIDO_ENTREGA_STATUS_ATIVOS = [
+  'Aprovado',
+  'Pronto para Faturar',
+  'Faturado',
+  'Em Expedição',
+  'Em Trânsito',
+];
+
+export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
+  const raw = entrega
+    ? entrega.data_entrega_solicitada || entrega.data_solicitada
+    : pedido?.data_entrega_solicitada;
+  if (!raw) return null;
+  const str = String(raw).trim();
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
+  if (civilMatch) return civilMatch[1];
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return saoPauloCivilToday(parsed);
+}
+
+export function resolveEntregasCandidatas(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
+  if (!pedido?.id) return [];
+  const linked = (Array.isArray(entregas) ? entregas : []).filter((e) => {
+    if (!e?.id || e.pedido_id !== pedido.id) return false;
+    if (pedido.empresa_id && e.empresa_id !== pedido.empresa_id) return false;
+    if (empresaId && e.empresa_id !== empresaId) return false;
+    return true;
+  });
+  if (dataSolicitada) {
+    return linked.filter((e) => extractPedidoEntregaDataCivil(pedido, e) === dataSolicitada);
+  }
+  return linked;
+}
+
+export function resolveEntregaDoDia(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
+  const candidatas = resolveEntregasCandidatas(pedido, entregas, dataSolicitada, empresaId);
+  return candidatas.length === 1 ? candidatas[0] : null;
+}
+
+export function filterPedidosEntregaPorDia({
+  pedidos = [],
+  entregas = [],
+  empresaId = null,
+  dataSolicitada = "",
+} = {}) {
+  const entregasByPedido = new Map();
+  (Array.isArray(entregas) ? entregas : []).forEach((e) => {
+    if (!e?.pedido_id) return;
+    if (empresaId && e.empresa_id !== empresaId) return;
+    const list = entregasByPedido.get(e.pedido_id);
+    if (list) list.push(e);
+    else entregasByPedido.set(e.pedido_id, [e]);
+  });
+  return (Array.isArray(pedidos) ? pedidos : []).filter((p) => {
+    if (!p) return false;
+    if (p.tipo_frete !== 'CIF' && p.tipo_frete !== 'FOB') return false;
+    if (!PEDIDO_ENTREGA_STATUS_ATIVOS.includes(p.status)) return false;
+    if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;
+    if (empresaId && !p.empresa_id) return false;
+    if (dataSolicitada) {
+      const linked = entregasByPedido.get(p.id) || [];
+      if (linked.length > 0) {
+        return linked.some((e) => extractPedidoEntregaDataCivil(p, e) === dataSolicitada);
+      }
+      return extractPedidoEntregaDataCivil(p, null) === dataSolicitada;
+    }
+    return true;
+  });
+}
 
 /**
  * 🚚 PEDIDOS PARA ENTREGA V21.5
@@ -58,16 +132,21 @@ import { useUser } from "@/components/lib/UserContext";
  * @typedef {Record<string, unknown> & {id?: string, pedido_id?: string, empresa_id?: string, group_id?: string, grupo_id?: string, historico_status?: unknown[], comprovante_entrega?: {nome_recebedor?: string}}} EntregaStatusSnapshot
  * @typedef {{novoStatus: string, motivo?: string, entrega?: EntregaStatusSnapshot} & ({pedido: PedidoStatusSnapshot, pedidoId?: string} | {pedido?: PedidoStatusSnapshot, pedidoId: string})} AtualizarStatusEntregaCommand
  */
-export default function PedidosEntregaTab({ windowMode = false }) {
+export default function PedidosEntregaTab({ windowMode = false, empresaId = null, groupId = null, dataSolicitada = "" }) {
   const [busca, setBusca] = useState("");
   const [regiaoFiltro, setRegiaoFiltro] = useState("todas");
   const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [dataFiltro, setDataFiltro] = useState(dataSolicitada || "");
   const [detalhesOpen, setDetalhesOpen] = useState(false);
   const [entregaSelecionada, setEntregaSelecionada] = useState(null);
   const [notificadorOpen, setNotificadorOpen] = useState(false);
   const [comprovanteOpen, setComprovanteOpen] = useState(false);
   const [ocorrenciaOpen, setOcorrenciaOpen] = useState(false);
   const [romaneioOpen, setRomaneioOpen] = useState(false);
+
+  useEffect(() => {
+    setDataFiltro(dataSolicitada || "");
+  }, [dataSolicitada]);
 
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
@@ -76,13 +155,26 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const effectiveEmpresaId = empresaAtual?.id || null;
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const contextoValido = Boolean(effectiveGroupId || effectiveEmpresaId);
+  const empresaDaSessao = empresaAtual?.id || null;
+  const grupoDaSessao = grupoAtual?.id || empresaAtual?.group_id || null;
+  const effectiveEmpresaId = empresaId || empresaDaSessao;
+  const effectiveGroupId = groupId || grupoDaSessao;
+  const contextoDivergente = Boolean(
+    (empresaId && empresaId !== empresaDaSessao) ||
+    (groupId && groupId !== grupoDaSessao),
+  );
+  useEffect(() => {
+    setEntregaSelecionada(null);
+    setDetalhesOpen(false);
+    setNotificadorOpen(false);
+    setComprovanteOpen(false);
+    setOcorrenciaOpen(false);
+  }, [effectiveGroupId, effectiveEmpresaId, grupoDaSessao, empresaDaSessao, dataFiltro, user?.id]);
+
+  const contextoValido = !contextoDivergente && Boolean(effectiveGroupId || effectiveEmpresaId);
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
   const canEntregar = hasPermission("Expedicao", "Entrega", "entregar") || hasPermission("Expedicao", "Entregas", "entregar") || hasPermission("Expedicao", "Entrega", "confirmar");
-  const canStockMove = hasPermission("Estoque", "Movimentacoes", "criar") || hasPermission("Estoque", "Produto", "editar");
   const canNotify = hasPermission("Expedicao", "Entrega", "notificar") || hasPermission("Expedicao", "Entregas", "editar") || canEdit;
   const canCreateRomaneio = permissoes.podeCriarRomaneio && (hasPermission("Expedicao", "Romaneio", "criar") || hasPermission("Expedicao", "Entregas", "editar") || canEdit);
   const canRoute = hasPermission("Expedicao", "Roteirizacao", "executar") || hasPermission("Expedicao", "Painel Logistico", "editar") || canEdit;
@@ -136,11 +228,19 @@ export default function PedidosEntregaTab({ windowMode = false }) {
     enabled: contextoValido && canView,
   });
 
-  const { data: entregas = [] } = useQuery({
+  const limiteEntregas = 500;
+  const { data: entregas = [], isSuccess: entregasCarregadas } = useQuery({
     queryKey: ["entregas-comercial", effectiveGroupId, effectiveEmpresaId],
-    queryFn: () => filterInContext("Entrega", {}, "-created_date", 1000),
+    queryFn: () => filterInContext("Entrega", {}, "-created_date", limiteEntregas),
     enabled: contextoValido && canView,
   });
+  const entregasNoLimite = entregas.length >= limiteEntregas;
+  const mensagemEntregasNoLimite = "A lista atingiu o limite de entregas. Use a Expedição para confirmar a entrega antes de alterar o status.";
+
+  const exigirListaCompletaDeEntregas = () => {
+    if (entregasNoLimite) throw new Error(mensagemEntregasNoLimite);
+    if (!entregasCarregadas) throw new Error("Aguarde a confirmação da lista de entregas.");
+  };
 
   const { data: regioes = [] } = useQuery({
     queryKey: ["regioes-entrega", effectiveGroupId, effectiveEmpresaId],
@@ -191,11 +291,13 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   };
 
   const pedidosParaEntrega = useMemo(() => {
-    return pedidos.filter(p => 
-      (p.tipo_frete === 'CIF' || p.tipo_frete === 'FOB') &&
-      ['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)
-    );
-  }, [pedidos]);
+    return filterPedidosEntregaPorDia({
+      pedidos,
+      entregas,
+      empresaId: effectiveEmpresaId,
+      dataSolicitada: dataFiltro,
+    });
+  }, [pedidos, entregas, effectiveEmpresaId, dataFiltro]);
 
   // Agrupar por região
   const pedidosPorRegiao = useMemo(() => {
@@ -238,8 +340,22 @@ export default function PedidosEntregaTab({ windowMode = false }) {
 
   const atualizarStatusMutation = useMutation({
     mutationFn: async (/** @type {AtualizarStatusEntregaCommand} */ { pedido, pedidoId, entrega, novoStatus, motivo }) => {
-      const pedidoAlvo = pedido || pedidos.find(p => p.id === pedidoId);
-      if (!pedidoAlvo) throw new Error("Pedido nao encontrado para atualizar status.");
+      exigirListaCompletaDeEntregas();
+      const pedidoAlvo = pedidos.find(p => p.id === (pedidoId || pedido?.id));
+      if (!pedidoAlvo || (effectiveEmpresaId && pedidoAlvo.empresa_id !== effectiveEmpresaId)) {
+        throw new Error("Pedido indisponível no contexto atual.");
+      }
+      const candidatas = resolveEntregasCandidatas(pedidoAlvo, entregas, dataFiltro, effectiveEmpresaId);
+      if (!entrega?.id && candidatas.length > 1) {
+        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: candidatas.length, novoStatus }, registroId: pedidoAlvo.id });
+        throw new Error("Selecione a entrega antes de atualizar.");
+      }
+      const entregaAlvo = entrega?.id
+        ? candidatas.find(item => item.id === entrega.id)
+        : candidatas.length === 1 ? candidatas[0] : null;
+      if ((entrega?.id || dataFiltro || entregas.some(item => item.pedido_id === pedidoAlvo.id)) && !entregaAlvo) {
+        throw new Error("Selecione uma entrega válida para o pedido, a empresa e o dia atuais.");
+      }
       if (!contextoValido || !(canEdit || canEntregar)) {
         await auditEntrega({ acao: "PedidoEntrega.status_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Contexto e permissao sao obrigatorios para alterar status.");
@@ -248,7 +364,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         if (!canEntregar && !canRegisterProof) {
           throw new Error("Sem permissao para confirmar entrega.");
         }
-        const prova = entrega?.comprovante_entrega || {};
+        const prova = entregaAlvo?.comprovante_entrega || {};
         if (!String(prova.nome_recebedor || '').trim()) {
           throw new Error("Registre o comprovante (recebedor) antes de marcar como Entregue.");
         }
@@ -257,7 +373,6 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         await auditEntrega({ acao: "PedidoEntrega.status_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Alteracao cancelada pelo usuario.");
       }
-      const entregaAlvo = entrega || entregas.find(e => e.pedido_id === pedidoAlvo.id);
       let entregaAtualizada = null;
       if (entregaAlvo?.id) {
         entregaAtualizada = await updateInContext("Entrega", entregaAlvo.id, withContextData({
@@ -292,9 +407,33 @@ export default function PedidosEntregaTab({ windowMode = false }) {
     }
   });
 
+  const registrarEntregaMutation = useMutation({
+    mutationFn: async (/** @type {{ pedidoId: string, entregaId: string }} */ { pedidoId, entregaId }) => {
+      exigirListaCompletaDeEntregas();
+      const pedido = pedidos.find(item => item.id === pedidoId);
+      const entrega = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId)
+        .find(item => item.id === entregaId);
+      if (!isHttpExpedicaoMode || !contextoValido || !canEntregar || !pedido || !entrega) {
+        throw new Error("Selecione uma entrega e confirme seu acesso à Expedição.");
+      }
+      if (!window.confirm("Confirma registrar a entrega na Expedição?")) return null;
+      return httpApiClient.expedicao.registrar(entrega.id, { confirmed: true, modo: 'total' });
+    },
+    onSuccess: (result) => {
+      if (!result) return;
+      queryClient.invalidateQueries({ queryKey: ["entregas-comercial"] });
+      queryClient.invalidateQueries({ queryKey: ["entregas"] });
+      queryClient.invalidateQueries({ queryKey: ["pedidos-entrega"] });
+      setDetalhesOpen(false);
+      toast.success("Entrega registrada na Expedição.");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Falha ao registrar a entrega."),
+  });
+
   const handleVerDetalhes = (pedido) => {
-    const entrega = entregas.find(e => e.pedido_id === pedido.id);
-    setEntregaSelecionada({ pedido, entrega });
+    const candidatas = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId);
+    const entrega = candidatas.length === 1 ? candidatas[0] : null;
+    setEntregaSelecionada({ pedido, entrega, candidatas });
     setDetalhesOpen(true);
   };
 
@@ -315,6 +454,11 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   return (
     <div className={containerClass}>
       <div className={windowMode ? "p-6 space-y-6 flex-1" : "space-y-6"}>
+      {entregasNoLimite && (
+        <p role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          {mensagemEntregasNoLimite}
+        </p>
+      )}
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
@@ -412,7 +556,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Filtros */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
@@ -421,6 +565,27 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 placeholder="Buscar por pedido ou cliente..."
                 className="pl-10"
               />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Input
+                type="date"
+                value={dataFiltro}
+                onChange={(e) => setDataFiltro(e.target.value)}
+                aria-label="Filtrar entregas por data solicitada"
+                data-testid="pedidos-entrega-data-filtro"
+              />
+              {dataFiltro && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDataFiltro("")}
+                  data-action="pedidos-entrega-limpar-data"
+                >
+                  Todas
+                </Button>
+              )}
             </div>
 
             <Select value={regiaoFiltro} onValueChange={setRegiaoFiltro}>
@@ -485,7 +650,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 <TableBody>
                   {pedidosFiltrados.map(pedido => {
                     const regiao = pedido.endereco_entrega_principal?.cidade || 'Sem Região';
-                    const entrega = entregas.find(e => e.pedido_id === pedido.id);
+                    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);
                     
                     return (
                       <TableRow key={pedido.id} className="hover:bg-slate-50">
@@ -750,15 +915,43 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                   <p className="text-sm text-slate-600">Clique para atualizar o status automaticamente</p>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  {(entregaSelecionada.candidatas?.length || 0) > 1 && (
+                    <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 space-y-2" data-testid="entrega-candidata-selector">
+                      <p className="text-xs font-medium text-amber-900">
+                        {entregaSelecionada.entrega
+                          ? `Entrega selecionada: ${entregaSelecionada.entrega.numero_entrega || entregaSelecionada.entrega.id}`
+                          : `Este pedido possui ${entregaSelecionada.candidatas.length} entregas candidatas. Selecione qual deseja atualizar:`}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {entregaSelecionada.candidatas.map((cand) => {
+                          const selecionada = entregaSelecionada.entrega?.id === cand.id;
+                          return (
+                            <Button
+                              key={cand.id}
+                              type="button"
+                              size="sm"
+                              variant={selecionada ? "default" : "outline"}
+                              data-testid={`selecionar-entrega-${cand.id}`}
+                              onClick={() => setEntregaSelecionada((prev) => ({ ...prev, entrega: cand }))}
+                            >
+                              {cand.numero_entrega || cand.id} ({extractPedidoEntregaDataCivil(entregaSelecionada.pedido, cand) || "sem data"})
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {entregaSelecionada.pedido.status === 'Aprovado' || entregaSelecionada.pedido.status === 'Pronto para Faturar' ? (
                     <Button
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Expedição'
+                        }, {
+                          onSuccess: () => setDetalhesOpen(false),
                         });
-                        setDetalhesOpen(false);
-                        toast.success("📦 Pedido enviado para expedição!");
                       }}
                       className="bg-orange-600 hover:bg-orange-700 w-full"
                     >
@@ -772,10 +965,11 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Trânsito'
+                        }, {
+                          onSuccess: () => setDetalhesOpen(false),
                         });
-                        setDetalhesOpen(false);
-                        toast.success("🚚 Pedido saiu para entrega!");
                       }}
                       className="bg-sky-600 hover:bg-sky-700 w-full"
                     >
@@ -784,70 +978,24 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                     </Button>
                   ) : null}
 
-                  {entregaSelecionada.pedido.status === 'Em Trânsito' ? (
+                  {entregaSelecionada.pedido.status === 'Em Trânsito' && isHttpExpedicaoMode && canEntregar && (
                     <Button
-                      onClick={async () => {
-                        const pedido = entregaSelecionada.pedido;
-                        const entrega = entregaSelecionada.entrega;
-                        if (!contextoValido || !(canEntregar || canRegisterProof) || !canStockMove) {
-                          await auditEntrega({ acao: "PedidoEntrega.confirmar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          toast.error("Contexto e permissoes de entrega/estoque sao obrigatorios.");
-                          return;
-                        }
-                        if (!entrega?.comprovante_entrega?.nome_recebedor) {
-                          toast.error("Registre o comprovante antes de confirmar a entrega.");
-                          return;
-                        }
-                        if (!window.confirm("Confirma a entrega e a baixa automatica de estoque deste pedido?")) {
-                          await auditEntrega({ acao: "PedidoEntrega.confirmar_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          return;
-                        }
-                        for (const item of pedido.itens_revenda || []) {
-                          if (!item.produto_id) continue;
-                          const produtos = await filterInContext("Produto", { id: item.produto_id }, undefined, 1);
-                          const produto = produtos[0];
-                          if (!produto) continue;
-                          const quantidade = Number(item.quantidade || 0);
-                          const estoqueAnterior = Number(produto.estoque_atual || 0);
-                          if (estoqueAnterior < quantidade) {
-                            await auditEntrega({ acao: "PedidoEntrega.estoque_insuficiente", sucesso: false, motivo: "estoque_insuficiente", detalhes: { pedido_id: pedido.id, produto_id: item.produto_id, estoqueAnterior, quantidade }, registroId: pedido.id });
-                            continue;
-                          }
-                          const novoEstoque = estoqueAnterior - quantidade;
-                          await createInContext("MovimentacaoEstoque", withContextData({
-                            group_id: pedido.group_id || effectiveGroupId,
-                            grupo_id: pedido.grupo_id || pedido.group_id || effectiveGroupId,
-                            empresa_id: pedido.empresa_id || effectiveEmpresaId,
-                            tipo_movimento: "saida",
-                            origem_movimento: "pedido",
-                            origem_documento_id: pedido.id,
-                            produto_id: item.produto_id,
-                            produto_descricao: sanitizeText(item.descricao || item.produto_descricao),
-                            quantidade,
-                            unidade_medida: item.unidade,
-                            estoque_anterior: estoqueAnterior,
-                            estoque_atual: novoEstoque,
-                            data_movimentacao: new Date().toISOString(),
-                            documento: pedido.numero_pedido,
-                            motivo: "Entrega confirmada",
-                            aprovado: true
-                          }));
-                        }
-                        atualizarStatusMutation.mutate({ pedido, entrega, novoStatus: 'Entregue', motivo: 'Entrega confirmada com baixa automatica de estoque.' });
-                        setDetalhesOpen(false);
-                      }}
+                      onClick={() => registrarEntregaMutation.mutate({
+                        pedidoId: entregaSelecionada.pedido.id,
+                        entregaId: entregaSelecionada.entrega?.id,
+                      })}
+                      disabled={!entregaSelecionada.entrega?.id || registrarEntregaMutation.isPending}
                       className="bg-green-600 hover:bg-green-700 w-full"
                     >
                       <CheckCircle2 className="w-4 h-4 mr-2" />
-                      ✅ Confirmar Entrega (Baixa Estoque Automática)
+                      Registrar entrega na Expedição
                     </Button>
-                  ) : null}
+                  )}
 
                   {entregaSelecionada.pedido.status === 'Entregue' && (
                     <div className="bg-green-100 border border-green-300 rounded-lg p-4 text-center">
                       <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
                       <p className="font-semibold text-green-800">Pedido já foi entregue!</p>
-                      <p className="text-sm text-green-700">Estoque baixado automaticamente.</p>
                     </div>
                   )}
                 </CardContent>

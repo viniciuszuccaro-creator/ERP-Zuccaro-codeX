@@ -9,6 +9,7 @@ import ts from 'typescript';
 import {isStatusBackupConcluido} from '../src/components/lib/viradaProducaoPolicy.js';
 import {primitiveUiBoundaryRemainder} from './helpers/primitiveUiBoundaryRemainder.js';
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
+import {saoPauloCivilToday} from '../src/components/comercial/centralEntregasResumo.js';
 
 const entries={
   notification:{file:'NotificationCenter',hash:'e25a1e6742bc84e8b3e9858bfa6b8b0f02dc410af19ef3260e5c9cc8b2bf5a7b',names:['marcarComoLidaMutation','arquivarMutation']},
@@ -25,7 +26,13 @@ function variable(kind,name){const ast=astFor(kind);let found;
   function visit(node){if(ts.isVariableDeclaration(node)&&(name===entries[kind].state?ts.isArrayBindingPattern(node.name)&&node.name.elements[0]?.getText(ast)===name:node.name.getText(ast)===name)){assert.ok(found===undefined,`Duplicate variable: ${name}`);found=node;}ts.forEachChild(node,visit);}visit(ast);assert.ok(found,name);return {ast,node:found};
 }
 function command(kind,name){const {ast,node}=variable(kind,name);return {ast,fn:node.initializer.arguments[0].properties.find(p=>p.name?.getText(ast)==='mutationFn').initializer};}
-function bind(kind,name,deps){const {ast,fn}=command(kind,name);return new Function(...Object.keys(deps),`return (${fn.getText(ast)});`)(...Object.values(deps));}
+function bind(kind,name,deps){
+  const {ast,fn}=command(kind,name);
+  const deliveryHelpers=kind==='entrega' ? ast.statements
+    .filter(node=>ts.isFunctionDeclaration(node)&&['extractPedidoEntregaDataCivil','resolveEntregasCandidatas'].includes(node.name?.text))
+    .map(node=>node.getText(ast).replace(/^export /,'')).join('\n') : '';
+  return new Function(...Object.keys(deps),`${deliveryHelpers}\nreturn (${fn.getText(ast)});`)(...Object.values(deps));
+}
 const record=()=>({id:'synthetic-record',numero_pedido:'SYNTHETIC',empresa_id:'synthetic-a',group_id:'synthetic-group',historico_status:[],historico:[],status:'Solicitada'});
 function payload(kind,name){
   if(kind==='notification'||kind==='backup')return 'synthetic-record';
@@ -78,11 +85,12 @@ function environment(override={}){
   for(const entity of ['Notificacao','Pedido','MovimentacaoEstoque','Produto','Entrega'])base44.entities[entity]={create:data=>create(entity,data),update:(id,data)=>update(entity,id,data),filter:async query=>{lookups.push([entity,query]);return [{id:'synthetic-product',estoque_atual:10}];}};
   base44.entities.BackupAutomatico={restore:async(id,options)=>{writes.push(['synthetic-restore',id,options]);return {backup:{id},summary:{synthetic:true}};}};
   const deps={base44,createInContext:create,updateInContext:update,filterInContext:async(entity,filter)=>{lookups.push([entity,filter]);return [record()];},
+    exigirListaCompletaDeEntregas:()=>{},
     contextoValido:true,podeEditarAprovacoes:true,canEdit:true,canEntregar:true,canRegisterProof:true,canApproveOC:true,canSendOC:true,canRestaurar:true,canExpirar:true,controlesDesabilitados:false,podeLiquidarTitulosReceber:true,podeLiquidarTitulosPagar:true,
     user:{id:'synthetic-user',full_name:'Synthetic user'},authUser:{id:'synthetic-user',full_name:'Synthetic user'},hasPermission:()=>false,validarLimiteCredito:async()=>({aprovado:true}),
     groupId:'synthetic-group',empresaId:'synthetic-a',empresaContextoId:'synthetic-a',empresaAtual:{id:'synthetic-a'},grupoAtivoId:'synthetic-group',empresaAtivaId:'synthetic-a',effectiveGroupId:'synthetic-group',effectiveEmpresaId:'synthetic-a',
     auditAprovacao:async value=>audits.push(value),auditEntrega:async value=>audits.push(value),auditCaixaAction:async(...args)=>audits.push(args),auditOrdemCompra:async value=>audits.push(value),auditBackup:async value=>audits.push(value),
-    pedidos:[record()],entregas:[],fornecedores:[],withContextData:data=>data,window:{confirm:()=>true},
+    pedidos:[record()],entregas:[],dataFiltro:'',saoPauloCivilToday,fornecedores:[],withContextData:data=>data,window:{confirm:()=>true},
     nomeRecebedor:'Synthetic recipient',docRecebedor:'synthetic-document',observacoes:'Synthetic note',hoje:'2026-10-20',isStatusBackupConcluido,toast:{success:()=>{}},...override};
   return {writes,audits,lookups,deps};
 }
@@ -111,7 +119,11 @@ test('approval central preserves guards, missing order/credit denial, item split
 test('delivery status retains context/proof/confirmation gates and Entrega then Pedido then audit sequence',async()=>{
   for(const override of [{contextoValido:false},{canEdit:false,canEntregar:false},{window:{confirm:()=>false}}]){const e=environment(override);await assert.rejects(bind('entrega','atualizarStatusMutation',e.deps)(payload('entrega','atualizarStatusMutation')));assert.deepEqual(e.writes,[]);}
   const noProof=environment();await assert.rejects(bind('entrega','atualizarStatusMutation',noProof.deps)({...payload('entrega','atualizarStatusMutation'),novoStatus:'Entregue'}),/comprovante/);assert.deepEqual(noProof.writes,[]);
-  const e=environment(),input={pedido:record(),novoStatus:'Entregue',entrega:{id:'synthetic-delivery',comprovante_entrega:{nome_recebedor:'Synthetic recipient'}}};
+  const entrega={id:'synthetic-delivery',pedido_id:'synthetic-record',empresa_id:'synthetic-a',comprovante_entrega:{nome_recebedor:'Synthetic recipient'}};
+  const e=environment({entregas:[entrega]}),input={pedido:record(),novoStatus:'Entregue',entrega:{id:entrega.id}};
+  const wrongCompany=environment({entregas:[{...entrega,empresa_id:'synthetic-b'}]});
+  await assert.rejects(bind('entrega','atualizarStatusMutation',wrongCompany.deps)(input),/entrega válida/);
+  assert.deepEqual(wrongCompany.writes,[]);
   await bind('entrega','atualizarStatusMutation',e.deps)(input);assert.deepEqual(e.writes.map(row=>row[1]),['Entrega','Pedido']);assert.equal(e.writes[0][3].group_id,'synthetic-group');assert.equal(e.writes[1][3].empresa_id,'synthetic-a');assert.equal(e.audits.at(-1).acao,'PedidoEntrega.alterar_status');
 });
 test('pickup preserves product lookup company and movement/product/order/delivery ordering with synthetic stock',async()=>{
