@@ -1,3 +1,11 @@
+## Comercial 360 — restauração de item durante inativação da tabela (16/12/2026)
+
+Fila #601 (7786892551), base `2de2bbc12173`. Em `restoreItem`, o serviço trava a tabela na mesma transação antes de conferir se continua ativa e visível. Em memória, o repositório confere novamente a tabela e o vínculo antes da escrita.
+
+No ensaio sintético isolado com os métodos do serviço e do repositório em memória e guardas simulados, inativar a tabela entre leitura e gravação passou de restauração indevida com auditoria para 404 sem alterar o item nem auditar a restauração. O novo caso R07B isolado falhou na base e passou com o ajuste. Com espera simulada, DELETE primeiro deu 200/404 e uma auditoria. Na ordem inversa, dois sucessos com a restauração auditada antes da inativação.
+
+Próximo passo P0 é validar os dois cenários HTTP do R08 no CI com duas conexões PostgreSQL 16. Ao compor com #860 e #861, preservar os testes independentes e os registros de cada entrega. Sem integração ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.

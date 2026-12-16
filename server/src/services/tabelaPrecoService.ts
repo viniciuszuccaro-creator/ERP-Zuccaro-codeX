@@ -348,6 +348,7 @@ export class TabelaPrecoService {
   async restoreItem(ctx: RequestContext, tabelaId: string, itemId: string) {
     await this.prepare(ctx, 'gerenciar-itens', { requireEmpresa: true, tabelaId });
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       const before = await this.repo.getItem(this.scope(ctx), tabelaId, itemId, executor);
       if (!before || before.ativo) this.notFound();

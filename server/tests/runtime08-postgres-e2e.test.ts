@@ -1505,6 +1505,63 @@ function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'res
     });
 }
 
+for (const restoreFirst of [false, true]) {
+  testInactivationRace(`restaurar item e inativar tabela de preço, ${restoreFirst ? 'restoreItem' : 'DELETE'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, produtoA, unidadeA } = SEED_IDS;
+      const { specific: tabelaId } = await setupSharedPriceTable(f);
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, tabelaId]);
+      const { rows: [inserted] } = await f.admin.query(`INSERT INTO tabela_preco_itens
+        (group_id,tabela_preco_id,produto_id,unidade_medida_id,preco,ativo) VALUES ($1,$2,$3,$4,17,false)
+        RETURNING xmin::text AS version, id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo`,
+      [groupA, tabelaId, produtoA, unidadeA]);
+      const { version, ...initial } = inserted;
+      const path = `${api}/tabelas-preco/${tabelaId}`;
+      const restore = () => fetch(`${path}/itens/${initial.id}/restore`, { method: 'POST', headers });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (restoreFirst ? race(restore, inactivate) : race(inactivate, restore));
+      const deletion = restoreFirst ? loser : winner;
+      const restoration = restoreFirst ? winner : loser;
+      const deleteId = deletion.headers.get('x-request-id');
+      const restoreId = restoration.headers.get('x-request-id');
+      assert.ok(deleteId && restoreId && deleteId !== restoreId);
+      assert.equal(deletion.status, 200);
+      const { data: deleted } = await deletion.json();
+      assert.equal(deleted.id, tabelaId);
+      assert.equal(deleted.ativo, false);
+      assert.equal(restoration.status, restoreFirst ? 200 : 404);
+      if (restoreFirst) {
+        const { data } = await restoration.json();
+        assert.equal(data.id, initial.id);
+        assert.equal(data.ativo, true);
+      } else {
+        assert.equal((await restoration.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+      }
+
+      const { rows: [table] } = await f.admin.query(`SELECT id, group_id, empresa_id, codigo, nome, moeda,
+        vigencia_inicio::text, vigencia_fim::text, ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2`, [groupA, tabelaId]);
+      assert.equal(table.ativo, false);
+      const items = await f.admin.query(`SELECT xmin::text AS version, id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo
+        FROM tabela_preco_itens WHERE group_id=$1 AND tabela_preco_id=$2`, [groupA, tabelaId]);
+      assert.equal(items.rows.length, 1);
+      const { version: finalVersion, ...finalItem } = items.rows[0];
+      assert.deepEqual(finalItem, { ...initial, ativo: restoreFirst });
+      if (!restoreFirst) assert.equal(finalVersion, version, 'a restauração recusada não pode regravar o item');
+
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, request_id, entity, entity_id, action, before_data, after_data
+        FROM audit_logs WHERE entity IN ('TabelaPreco','TabelaPrecoItem') ORDER BY created_at, id`);
+      const actor = { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA };
+      const inactivated = { ...actor, request_id: deleteId, entity: 'TabelaPreco', entity_id: tabelaId,
+        action: 'inactivate', before_data: { ...table, ativo: true }, after_data: table };
+      assert.deepEqual(audit.rows, restoreFirst ? [
+        { ...actor, request_id: restoreId, entity: 'TabelaPrecoItem', entity_id: initial.id,
+          action: 'restore', before_data: initial, after_data: finalItem },
+        inactivated,
+      ] : [inactivated]);
+    });
+}
+
 for (const patchFirst of [true, false]) {
   testInactivationRace(`PATCH e DELETE concorrentes de item de preço (${patchFirst ? 'PATCH' : 'DELETE'} primeiro)`,
     async ({ f, api, headers, race }) => {
