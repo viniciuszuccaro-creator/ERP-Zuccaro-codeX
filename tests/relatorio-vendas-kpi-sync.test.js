@@ -115,6 +115,35 @@ test('RelatorioVendas: converte meia-noite UTC para mês civil em São Paulo, ex
   );
 });
 
+test('RelatorioVendas (revisão #834): gráfico por status aplica filtros e homônimos com IDs distintos permanecem separados no Top 10', async () => {
+  const { computeVendasReportKpis } = await loadRelatorioVendasHelpers();
+
+  const pedidos = [
+    { id: 'dec-1', cliente_id: 'cli-hom-1', cliente_nome: 'João Silva', status: 'Aprovado', data_pedido: '2026-12-10', valor_total: 300.00 },
+    { id: 'nov-1', cliente_id: 'cli-hom-2', cliente_nome: 'João Silva', status: 'Faturado', data_pedido: '2026-11-15', valor_total: 450.00 },
+  ];
+
+  // Caso 1: filtrar apenas dezembro -> 1 no cartão e 1 no gráfico por status
+  const soDezembro = computeVendasReportKpis({
+    pedidos,
+    filtros: { data_inicio: '2026-12-01', data_fim: '2026-12-31' },
+  });
+  assert.equal(soDezembro.qtdPedidos, 1);
+  assert.deepEqual(soDezembro.vendasPorStatus, [{ name: 'Aprovado', value: 1 }]);
+
+  // Caso 2: ambos os meses -> dois homônimos de IDs distintos permanecem separados no Top 10 (e CSV)
+  const ambosMeses = computeVendasReportKpis({
+    pedidos,
+    filtros: { data_inicio: '2026-11-01', data_fim: '2026-12-31' },
+  });
+  assert.equal(ambosMeses.qtdPedidos, 2);
+  assert.equal(ambosMeses.clientesUnicos, 2);
+  assert.deepEqual(ambosMeses.top10Clientes, [
+    { cliente_id: 'cli-hom-2', cliente: 'João Silva', valor: 450.00 },
+    { cliente_id: 'cli-hom-1', cliente: 'João Silva', valor: 300.00 },
+  ]);
+});
+
 test('Chrome real: RelatorioVendas isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');

@@ -75,7 +75,7 @@ export function computeVendasReportKpis({
   const vendasMensais = Object.entries(mapaMensal).sort().map(([mes, valor]) => ({ mes, valor }));
 
   const mapaStatus = {};
-  rawList.forEach((p) => {
+  pedidosFiltrados.forEach((p) => {
     const s = p.status || 'Sem Status';
     mapaStatus[s] = (mapaStatus[s] || 0) + 1;
   });
@@ -83,13 +83,24 @@ export function computeVendasReportKpis({
 
   const mapaClientes = {};
   pedidosFiltrados.forEach((p) => {
-    const c = p.cliente_nome || 'N/A';
-    mapaClientes[c] = (mapaClientes[c] || 0) + Number(p.valor_total || 0);
+    const key = p.cliente_id ? `id:${p.cliente_id}` : `nome:${p.cliente_nome || 'N/A'}`;
+    if (!mapaClientes[key]) {
+      mapaClientes[key] = {
+        cliente_id: p.cliente_id || null,
+        cliente: p.cliente_nome || 'N/A',
+        valorCents: 0,
+      };
+    }
+    mapaClientes[key].valorCents += Math.round(Number(p.valor_total || 0) * 100);
   });
-  const top10Clientes = Object.entries(mapaClientes)
-    .sort((a, b) => b[1] - a[1])
+  const top10Clientes = Object.values(mapaClientes)
+    .sort((a, b) => b.valorCents - a.valorCents)
     .slice(0, 10)
-    .map(([cliente, valor]) => ({ cliente, valor }));
+    .map((entry) => ({
+      cliente_id: entry.cliente_id,
+      cliente: entry.cliente,
+      valor: entry.valorCents / 100,
+    }));
 
   return {
     pedidosFiltrados,
