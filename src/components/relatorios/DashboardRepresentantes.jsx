@@ -46,7 +46,11 @@ export function computeDashboardRepresentantes(representantes = []) {
     ticketMedio: clientesIndicados > 0 ? totalVendas / clientesIndicados : 0,
   };
   const dadosRankingRepresentantes = [...list]
-    .sort((a, b) => (Number(b?.vendas || 0) - Number(a?.vendas || 0)) || String(a?.nome || '').localeCompare(String(b?.nome || '')))
+    .sort((a, b) => (
+      (toCents(b?.vendas) - toCents(a?.vendas))
+      || String(a?.nome || '').localeCompare(String(b?.nome || ''), 'pt-BR')
+      || String(a?.id ?? '').localeCompare(String(b?.id ?? ''), 'pt-BR')
+    ))
     .slice(0, 10);
   const dadosPorTipo = [
     { name: 'Representante', value: list.filter((r) => r.tipo === 'Representante Comercial').length, color: '#8b5cf6' },
