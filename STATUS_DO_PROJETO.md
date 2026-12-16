@@ -1,3 +1,9 @@
+## Obras — reenvio do local principal com vários usos (16/12/2026)
+
+Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
+
+Ensaios isolados com dados sintéticos e dependências simuladas sobre a #855. Serviço e memória passaram de 11/18 para 18/18. O ensaio com o handler passou de 2/10 para 10/10, incluindo reenvio simultâneo. Regressões de UUID e escopo mantidas (9/9). Próximo passo P0 é conferir R06b e R08 em PostgreSQL 16 no CI e a revisão da composição antes de integrar. Sem operação ou aceite em HML.
+
 ## Obras — UUID do local principal (16/12/2026)
 
 Fila #601 (7780307146), base `5b66e89a9`. Em `obraService.ts`, o validador aceitava maiúsculas, mas a comparação literal com o vínculo ativo devolvia 404. Após validar, `setPrincipal` usa o UUID em minúsculas na busca e no repositório, como na restauração. Mantidos o escopo por Grupo, Cliente e Empresa, a autorização e a auditoria na transação.

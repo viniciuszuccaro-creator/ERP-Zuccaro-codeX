@@ -314,17 +314,22 @@ export class ObraService {
       await this.repo.lock(scope, obraId, executor);
       const before = await this.repo.get(scope, obraId, executor);
       if (!before?.ativo) this.notFound();
-      const target = before.locais.find((row) => row.cliente_local_id === localUuid && row.ativo);
-      if (!target) this.notFound();
+      const targets = before.locais.filter((row) => row.cliente_local_id === localUuid && row.ativo);
+      if (!targets.length) this.notFound();
+      if (targets.some((row) => row.principal)) return before;
       const after = await this.repo.setPrincipal(
         scope, obraId, localUuid, ctx.actorId, executor,
       );
       if (!after) this.notFound();
+      const principal = after.locais.find((row) => (
+        row.cliente_local_id === localUuid && row.ativo && row.principal
+      ));
+      if (!principal) this.notFound();
       await this.appendLinkAudit(
         ctx,
         'change_primary_local',
         after.id,
-        obraLocalAuditSnapshot(after.id, { ...target, principal: true }),
+        obraLocalAuditSnapshot(after.id, principal),
         executor,
       );
       return after;
