@@ -390,6 +390,15 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
     plugins: [{
       name: 'chrome-same-date-stubs',
       setup(build) {
+        build.onResolve({ filter: /^@\/api\/base44Client$/ }, () => ({ path: 'http-mode', namespace: 's' }));
+        build.onResolve({ filter: /^@\/api\/httpApiClient$/ }, () => ({ path: 'http-api', namespace: 's' }));
+        build.onLoad({ filter: /^http-mode$/, namespace: 's' }, () => ({ contents: 'export const isHttpExpedicaoMode = true; export const base44 = {}; export const invokeErpIa = async () => null;' }));
+        build.onLoad({ filter: /^http-api$/, namespace: 's' }, () => ({
+          contents: `export const httpApiClient = { expedicao: { registrar: async (id, body) => {
+            (window.__registros ??= []).push({ id, body });
+            return { entrega: { id } };
+          } } };`,
+        }));
         build.onResolve({ filter: /\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'ctx', namespace: 's' }));
         build.onResolve({ filter: /\/components\/lib\/usePermissions$/ }, () => ({ path: 'perm', namespace: 's' }));
         build.onResolve({ filter: /\/components\/lib\/UserContext$/ }, () => ({ path: 'usr', namespace: 's' }));
@@ -495,7 +504,26 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
               const selectionCleared = !document.querySelector('[data-testid="entrega-candidata-selector"]');
               const orderHidden = !rootText().includes('PED-SAME');
               const updatesAfterSwitch = (window.__updates || []).length;
-              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice, selectedBeforeSwitch: Boolean(selectedBeforeSwitch), selectionCleared, orderHidden, updatesAfterSwitch }) });
+              window.__setEmpresa('emp-1');
+              for (let i = 0; i < 60 && !rootText().includes('PED-TRANSITO'); i++) await tick();
+              Array.from(document.querySelectorAll("[role=tab]")).find(tab => tab.textContent?.includes("Visão Geral"))?.click();
+              await tick();
+              const transitRow = Array.from(document.querySelectorAll('tr')).find(tr => tr.textContent?.includes('PED-TRANSITO'));
+              Array.from(transitRow?.querySelectorAll('button') || []).find(b => /Ver|Detalhes/.test(b.textContent || ''))?.click();
+              const getRegisterButton = () => Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Registrar entrega na Expedição'));
+              for (let i = 0; i < 60 && !getRegisterButton(); i++) await tick();
+              if (!getRegisterButton()) throw Error("Botão ausente: " + rootText().slice(0,900) + " | " + document.querySelector("[role=dialog]")?.textContent?.slice(0,500));
+              window.confirm = () => false;
+              getRegisterButton()?.click();
+              await tick();
+              const registrationsOnCancel = (window.__registros || []).length;
+              window.confirm = () => true;
+              getRegisterButton()?.click();
+              for (let i = 0; i < 60 && !window.__registros?.length; i++) await tick();
+              const stockWrites = (window.__audits || []).filter(row => row.entity === 'MovimentacaoEstoque').length;
+              const registrations = window.__registros || [];
+              const extraUpdates = (window.__updates || []).length - updatesAfterSwitch;
+              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice, selectedBeforeSwitch: Boolean(selectedBeforeSwitch), selectionCleared, orderHidden, updatesAfterSwitch, registrationsOnCancel, stockWrites, registrations, extraUpdates }) });
             } catch (err) {
               await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
             }
@@ -507,12 +535,13 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify([
           { id: 'p-same', numero_pedido: 'PED-SAME', empresa_id: 'emp-1', cliente_nome: 'Cli Same', tipo_frete: 'CIF', status: 'Aprovado', data_entrega_solicitada: '2026-12-15', valor_total: 500, endereco_entrega_principal: { cidade: 'SP' } },
+          { id: 'p-transito', numero_pedido: 'PED-TRANSITO', empresa_id: 'emp-1', tipo_frete: 'CIF', status: 'Em Trânsito', valor_total: 200, endereco_entrega_principal: { cidade: 'SP' }, itens_revenda: [{ produto_id: 'estoque-1', quantidade: 1 }] },
         ]));
         return;
       }
       if (u.pathname === '/mock/Entrega') {
         res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify(ordem));
+        res.end(JSON.stringify([...ordem, { id: 'e-transito', pedido_id: 'p-transito', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' }]));
         return;
       }
       if (u.pathname === '/result') {
@@ -540,6 +569,10 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
       assert.equal(result.selectionCleared, true);
       assert.equal(result.orderHidden, true);
       assert.equal(result.updatesAfterSwitch, 2);
+      assert.equal(result.registrationsOnCancel, 0);
+      assert.equal(result.stockWrites, 0);
+      assert.equal(result.extraUpdates, 0);
+      assert.deepEqual(result.registrations, [{ id: 'e-transito', body: { confirmed: true, modo: 'total' } }]);
       assert.deepEqual(result.updatesAfterChoice, [
         { entity: 'Entrega', id: 'e-15-b' },
         { entity: 'Pedido', id: 'p-same' },

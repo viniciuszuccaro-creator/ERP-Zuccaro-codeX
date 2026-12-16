@@ -27,6 +27,8 @@ import {
   FileText
 } from "lucide-react";
 import { toast } from "sonner";
+import { isHttpExpedicaoMode } from "@/api/base44Client";
+import { httpApiClient } from "@/api/httpApiClient";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -173,7 +175,6 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
   const canEntregar = hasPermission("Expedicao", "Entrega", "entregar") || hasPermission("Expedicao", "Entregas", "entregar") || hasPermission("Expedicao", "Entrega", "confirmar");
-  const canStockMove = hasPermission("Estoque", "Movimentacoes", "criar") || hasPermission("Estoque", "Produto", "editar");
   const canNotify = hasPermission("Expedicao", "Entrega", "notificar") || hasPermission("Expedicao", "Entregas", "editar") || canEdit;
   const canCreateRomaneio = permissoes.podeCriarRomaneio && (hasPermission("Expedicao", "Romaneio", "criar") || hasPermission("Expedicao", "Entregas", "editar") || canEdit);
   const canRoute = hasPermission("Expedicao", "Roteirizacao", "executar") || hasPermission("Expedicao", "Painel Logistico", "editar") || canEdit;
@@ -395,6 +396,28 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
     onError: (error) => {
       if (error?.message !== "Alteracao cancelada pelo usuario.") toast.error(error?.message || "Erro ao atualizar status.");
     }
+  });
+
+  const registrarEntregaMutation = useMutation({
+    mutationFn: async ({ pedidoId, entregaId }) => {
+      const pedido = pedidos.find(item => item.id === pedidoId);
+      const entrega = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId)
+        .find(item => item.id === entregaId);
+      if (!isHttpExpedicaoMode || !contextoValido || !canEntregar || !pedido || !entrega) {
+        throw new Error("Selecione uma entrega e confirme seu acesso à Expedição.");
+      }
+      if (!window.confirm("Confirma registrar a entrega na Expedição?")) return null;
+      return httpApiClient.expedicao.registrar(entrega.id, { confirmed: true, modo: 'total' });
+    },
+    onSuccess: (result) => {
+      if (!result) return;
+      queryClient.invalidateQueries({ queryKey: ["entregas-comercial"] });
+      queryClient.invalidateQueries({ queryKey: ["entregas"] });
+      queryClient.invalidateQueries({ queryKey: ["pedidos-entrega"] });
+      setDetalhesOpen(false);
+      toast.success("Entrega registrada na Expedição.");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Falha ao registrar a entrega."),
   });
 
   const handleVerDetalhes = (pedido) => {
@@ -940,75 +963,24 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
                     </Button>
                   ) : null}
 
-                  {entregaSelecionada.pedido.status === 'Em Trânsito' ? (
+                  {entregaSelecionada.pedido.status === 'Em Trânsito' && isHttpExpedicaoMode && canEntregar && (
                     <Button
-                      onClick={async () => {
-                        const pedido = pedidos.find(item => item.id === entregaSelecionada.pedido.id);
-                        const entrega = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId)
-                          .find(item => item.id === entregaSelecionada.entrega?.id);
-                        if (!pedido || !entrega || (effectiveEmpresaId && pedido.empresa_id !== effectiveEmpresaId)) {
-                          toast.error("Selecione uma entrega válida no contexto atual.");
-                          return;
-                        }
-                        if (!contextoValido || !(canEntregar || canRegisterProof) || !canStockMove) {
-                          await auditEntrega({ acao: "PedidoEntrega.confirmar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          toast.error("Contexto e permissoes de entrega/estoque sao obrigatorios.");
-                          return;
-                        }
-                        if (!entrega?.comprovante_entrega?.nome_recebedor) {
-                          toast.error("Registre o comprovante antes de confirmar a entrega.");
-                          return;
-                        }
-                        if (!window.confirm("Confirma a entrega e a baixa automatica de estoque deste pedido?")) {
-                          await auditEntrega({ acao: "PedidoEntrega.confirmar_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          return;
-                        }
-                        for (const item of pedido.itens_revenda || []) {
-                          if (!item.produto_id) continue;
-                          const produtos = await filterInContext("Produto", { id: item.produto_id }, undefined, 1);
-                          const produto = produtos[0];
-                          if (!produto) continue;
-                          const quantidade = Number(item.quantidade || 0);
-                          const estoqueAnterior = Number(produto.estoque_atual || 0);
-                          if (estoqueAnterior < quantidade) {
-                            await auditEntrega({ acao: "PedidoEntrega.estoque_insuficiente", sucesso: false, motivo: "estoque_insuficiente", detalhes: { pedido_id: pedido.id, produto_id: item.produto_id, estoqueAnterior, quantidade }, registroId: pedido.id });
-                            continue;
-                          }
-                          const novoEstoque = estoqueAnterior - quantidade;
-                          await createInContext("MovimentacaoEstoque", withContextData({
-                            group_id: pedido.group_id || effectiveGroupId,
-                            grupo_id: pedido.grupo_id || pedido.group_id || effectiveGroupId,
-                            empresa_id: pedido.empresa_id || effectiveEmpresaId,
-                            tipo_movimento: "saida",
-                            origem_movimento: "pedido",
-                            origem_documento_id: pedido.id,
-                            produto_id: item.produto_id,
-                            produto_descricao: sanitizeText(item.descricao || item.produto_descricao),
-                            quantidade,
-                            unidade_medida: item.unidade,
-                            estoque_anterior: estoqueAnterior,
-                            estoque_atual: novoEstoque,
-                            data_movimentacao: new Date().toISOString(),
-                            documento: pedido.numero_pedido,
-                            motivo: "Entrega confirmada",
-                            aprovado: true
-                          }));
-                        }
-                        atualizarStatusMutation.mutate({ pedido, entrega, novoStatus: 'Entregue', motivo: 'Entrega confirmada com baixa automatica de estoque.' });
-                        setDetalhesOpen(false);
-                      }}
+                      onClick={() => registrarEntregaMutation.mutate({
+                        pedidoId: entregaSelecionada.pedido.id,
+                        entregaId: entregaSelecionada.entrega?.id,
+                      })}
+                      disabled={!entregaSelecionada.entrega?.id || registrarEntregaMutation.isPending}
                       className="bg-green-600 hover:bg-green-700 w-full"
                     >
                       <CheckCircle2 className="w-4 h-4 mr-2" />
-                      ✅ Confirmar Entrega (Baixa Estoque Automática)
+                      Registrar entrega na Expedição
                     </Button>
-                  ) : null}
+                  )}
 
                   {entregaSelecionada.pedido.status === 'Entregue' && (
                     <div className="bg-green-100 border border-green-300 rounded-lg p-4 text-center">
                       <CheckCircle2 className="w-8 h-8 text-green-600 mx-auto mb-2" />
                       <p className="font-semibold text-green-800">Pedido já foi entregue!</p>
-                      <p className="text-sm text-green-700">Estoque baixado automaticamente.</p>
                     </div>
                   )}
                 </CardContent>
