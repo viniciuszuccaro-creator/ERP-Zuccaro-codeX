@@ -240,7 +240,11 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
           const result = await httpApiClient.expedicao.registrar(entrega.id, {
             confirmed: true,
             modo: "total",
-            comprovante: comprovanteData,
+            comprovante: {
+              nome_recebedor: recebedorSanitizado,
+              documento_recebedor: documentoRecebedor || undefined,
+              foto_comprovante: fotoComprovante,
+            },
             idempotency_key: `comp:${entrega.id}:${agora}`,
           });
           entregaPersistidaId = result?.entrega?.id || entrega.id;
@@ -403,40 +407,44 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label className="flex items-center gap-2"><User className="w-4 h-4" /> Nome de quem recebeu *</Label>
-            <Input value={nomeRecebedor} onChange={(e) => setNomeRecebedor(sanitizeText(e.target.value))} placeholder="Nome completo" disabled={!contextoValido || !canConfirmDelivery} />
+            <Input value={nomeRecebedor} onChange={(e) => setNomeRecebedor(sanitizeText(e.target.value))} placeholder="Nome completo" maxLength={isHttpExpedicaoMode ? 200 : undefined} disabled={!contextoValido || !canConfirmDelivery} />
           </div>
           <div>
             <Label className="flex items-center gap-2"><FileText className="w-4 h-4" /> CPF/RG do recebedor</Label>
-            <Input value={documentoRecebedor} onChange={(e) => setDocumentoRecebedor(sanitizeText(e.target.value))} placeholder="000.000.000-00" disabled={!contextoValido || !canConfirmDelivery} />
+            <Input value={documentoRecebedor} onChange={(e) => setDocumentoRecebedor(sanitizeText(e.target.value))} placeholder="000.000.000-00" maxLength={isHttpExpedicaoMode ? 40 : undefined} disabled={!contextoValido || !canConfirmDelivery} />
           </div>
         </div>
 
-        <div>
-          <Label>Cargo/funcao do recebedor</Label>
-          <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
-        </div>
-
-        <div>
-          <Label>Observacoes da entrega</Label>
-          <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
-        </div>
-
-        <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>
-          <CardContent className="p-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <MapPin className={`w-5 h-5 ${geolocalizacao ? "text-green-600" : "text-slate-400"}`} />
-                <div>
-                  <p className="text-sm font-semibold">{geolocalizacao ? "Localizacao capturada" : "Capturar localizacao"}</p>
-                  {geolocalizacao && <p className="text-xs text-slate-600">Lat: {geolocalizacao.latitude.toFixed(6)}, Lng: {geolocalizacao.longitude.toFixed(6)}</p>}
-                </div>
-              </div>
-              <Button type="button" size="sm" variant="outline" onClick={capturarGeolocalizacao} disabled={!contextoValido || !canConfirmDelivery} className={geolocalizacao ? "border-green-300" : ""} data-action="Entrega.comprovante.gps.capturar" data-context-required="true">
-                {geolocalizacao ? "Recapturar" : "Capturar GPS"}
-              </Button>
+        {!isHttpExpedicaoMode && (
+          <>
+            <div>
+              <Label>Cargo/funcao do recebedor</Label>
+              <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
             </div>
-          </CardContent>
-        </Card>
+
+            <div>
+              <Label>Observacoes da entrega</Label>
+              <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
+            </div>
+
+            <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>
+              <CardContent className="p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <MapPin className={`w-5 h-5 ${geolocalizacao ? "text-green-600" : "text-slate-400"}`} />
+                    <div>
+                      <p className="text-sm font-semibold">{geolocalizacao ? "Localizacao capturada" : "Capturar localizacao"}</p>
+                      {geolocalizacao && <p className="text-xs text-slate-600">Lat: {geolocalizacao.latitude.toFixed(6)}, Lng: {geolocalizacao.longitude.toFixed(6)}</p>}
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={capturarGeolocalizacao} disabled={!contextoValido || !canConfirmDelivery} className={geolocalizacao ? "border-green-300" : ""} data-action="Entrega.comprovante.gps.capturar" data-context-required="true">
+                    {geolocalizacao ? "Recapturar" : "Capturar GPS"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
 
         {!podeConfirmar && (
           <Card className="bg-orange-50 border-orange-300">
