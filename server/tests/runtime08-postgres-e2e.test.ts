@@ -6,6 +6,7 @@ import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { createDbClient, type DbClient } from '../src/db/client.ts';
 import { PostgresCondicaoPagamentoRepository } from '../src/repositories/postgresCondicaoPagamentoRepository.ts';
+import { PostgresObraRepository } from '../src/repositories/postgresObraRepository.ts';
 import { PostgresTabelaPrecoRepository } from '../src/repositories/postgresTabelaPrecoRepository.ts';
 import { SEED_IDS } from '../scripts/seedDevIds.ts';
 
@@ -1888,6 +1889,53 @@ test('R08 PostgreSQL: finalidades do local verificam principal na conexão já r
     await f.close();
   }
 });
+
+testInactivationRace('Obra: restaurações simultâneas auditam apenas a reativação vencedora',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, runtimeActorA, clientePjA, obraA, clienteLocalA } = SEED_IDS;
+    const path = `${api}/clientes/${clientePjA}/obras/${obraA}`;
+    const restore = () => fetch(`${path}/restore`, { method: 'POST', headers });
+    const params = [groupA, clientePjA, obraA];
+    const inactive = await f.admin.query<{ codigo: string; status: string }>(`UPDATE obras SET ativo=false
+      WHERE group_id=$1 AND cliente_id=$2 AND id=$3 AND ativo RETURNING codigo, status`, params);
+    assert.equal(inactive.rows.length, 1);
+    const snapshot = {
+      id: obraA, group_id: groupA, cliente_id: clientePjA, ...inactive.rows[0], principal_cliente_local_id: clienteLocalA,
+    };
+
+    const repo = new PostgresObraRepository(f.admin);
+    const scope = { groupId: groupA, clienteId: clientePjA, empresaId: empresaA };
+    const unlinked = { ...scope, empresaId: SEED_IDS.empresaA2 };
+    assert.equal(await repo.restore(unlinked, obraA, runtimeActorA), null);
+    assert.equal((await repo.get(scope, obraA))?.ativo, false);
+
+    const { winner, loser } = await race(restore, restore);
+    assert.equal(winner.status, 200);
+    const requestId = winner.headers.get('x-request-id');
+    assert.ok(requestId && loser.headers.get('x-request-id'));
+    assert.notEqual(requestId, loser.headers.get('x-request-id'));
+    const { data } = await winner.json();
+    assert.equal(data.id, obraA);
+    assert.equal(data.ativo, true);
+    assert.equal(data.codigo, snapshot.codigo);
+    assert.equal(data.local_principal.id, clienteLocalA);
+    for (const denied of [loser, await restore()]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'OBRA_NOT_FOUND');
+    }
+
+    // A trava do serviço não deve mascarar um UPDATE sem linha no repositório.
+    assert.equal(await repo.restore(scope, obraA, runtimeActorA), null);
+    const read = await fetch(path, { headers });
+    assert.equal(read.status, 200);
+    assert.deepEqual((await read.json()).data, data);
+    const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+      FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2`, [groupA, obraA]);
+    assert.deepEqual(audit.rows, [{
+      action: 'restore', actor_id: runtimeActorA, empresa_id: empresaA, request_id: requestId,
+      before_data: { ...snapshot, ativo: false }, after_data: { ...snapshot, ativo: true },
+    }]);
+  });
 
 testInactivationRace('Obra: restauração concorrente de local audita apenas a transição de ENTREGA',
   async ({ f, api, headers, race }) => {

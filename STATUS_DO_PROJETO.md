@@ -1,3 +1,9 @@
+## Obras — restauração concorrente (16/12/2026)
+
+Fila #601 (7784090381), base `2de2bbc12`. Duas requisições podiam auditar a mesma reativação. O serviço trava a Obra antes da leitura por Grupo, Cliente e Empresa. O PostgreSQL exige vínculo ativo quando há Empresa e devolve `null` se nenhuma linha mudou. Só a transição confirmada gera auditoria na transação.
+
+Ensaios sintéticos isolados com dependências simuladas. Serviço e repositório PostgreSQL com executor simulado passaram de 8/14 para 14/14, com um 200, um 404 e uma auditoria nas duas ordens. O handler com memória passou de 4/5 para 5/5, inclusive Empresa desvinculada e reversão por falha de auditoria. Próximo P0 é conferir R06b e R08 com HTTP e PostgreSQL 16 e revisar o SHA antes de integrar. Sem operação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.

@@ -253,12 +253,18 @@ export class PostgresObraRepository implements ObraRepository {
   }
 
   async restore(scope: ObraScope, obraId: string, actorId: string | null | undefined, executor?: DbQueryExecutor) {
-    await this.exec(executor).query(
+    const result = await this.exec(executor).query(
       `UPDATE obras SET ativo=true, updated_by=$4, updated_at=timezone('utc', now())
-       WHERE group_id=$1 AND cliente_id=$2 AND id=$3 AND ativo=false`,
-      [scope.groupId, scope.clienteId, obraId, actorId ?? null],
+       WHERE group_id=$1 AND cliente_id=$2 AND id=$3 AND ativo=false
+         AND ($5::uuid IS NULL OR EXISTS (
+           SELECT 1 FROM obra_empresas oe
+           WHERE oe.group_id=$1 AND oe.obra_id=$3 AND oe.empresa_id=$5 AND oe.ativo=true
+         ))
+       RETURNING id`,
+      [scope.groupId, scope.clienteId, obraId, actorId ?? null, scope.empresaId ?? null],
     );
-    return this.get({ ...scope, empresaId: undefined }, obraId, executor);
+    if (!result.rows[0]) return null;
+    return this.get(scope, obraId, executor);
   }
 
   async linkEmpresa(
