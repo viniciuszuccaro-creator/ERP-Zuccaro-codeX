@@ -45,6 +45,9 @@ test("Unit: constants, civil date formatting (America/Sao_Paulo), Cancelado excl
           formatOrigemPedidoDateLocal,
           computePedidosPorOrigem,
         } from './src/components/relatorios/RelatorioPedidosPorOrigem.jsx';
+        export {
+          computeCanaisOrigemAnalytics,
+        } from './src/components/cadastros/DashboardCanaisOrigem.jsx';
       `,
     },
     bundle: true,
@@ -58,7 +61,10 @@ test("Unit: constants, civil date formatting (America/Sao_Paulo), Cancelado excl
           b.onResolve({ filter: /^@\/components\/lib\/dashboardKpiPolicy$/ }, () => ({
             path: join(process.cwd(), "src/components/lib/dashboardKpiPolicy.js"),
           }));
-          b.onResolve({ filter: /^(react|@tanstack\/react-query|lucide-react|@\/)/ }, (args) => ({
+          b.onResolve({ filter: /^@\/components\/relatorios\/RelatorioPedidosPorOrigem$/ }, () => ({
+            path: join(process.cwd(), "src/components/relatorios/RelatorioPedidosPorOrigem.jsx"),
+          }));
+          b.onResolve({ filter: /^(react|@tanstack\/react-query|lucide-react|recharts|@\/)/ }, (args) => ({
             path: args.path,
             namespace: "stub-ns",
           }));
@@ -70,9 +76,11 @@ test("Unit: constants, civil date formatting (America/Sao_Paulo), Cancelado excl
               export const useState = (v) => [v, noop];
               export const useQuery = () => ({ data: [], isLoading: false, isError: false, error: null });
               export const FileText = noop, Download = noop, Eye = noop, TrendingUp = noop, BarChart3 = noop;
+              export const Bolt = noop, ShoppingCart = noop, CheckCircle = noop, AlertCircle = noop, Activity = noop;
+              export const BarChart = noop, Bar = noop, XAxis = noop, YAxis = noop, CartesianGrid = noop, Tooltip = noop, ResponsiveContainer = noop, PieChart = noop, Pie = noop, Cell = noop, LineChart = noop, Line = noop;
               export const base44 = {};
               export const Card = noop, CardContent = noop, CardHeader = noop, CardTitle = noop;
-              export const Button = noop, Input = noop, Label = noop, Badge = noop;
+              export const Button = noop, Input = noop, Label = noop, Badge = noop, Progress = noop;
               export const Alert = noop, AlertDescription = noop;
               export const Tabs = noop, TabsContent = noop, TabsList = noop, TabsTrigger = noop;
               export const Table = noop, TableBody = noop, TableCell = noop, TableHead = noop, TableHeader = noop, TableRow = noop;
@@ -92,6 +100,7 @@ test("Unit: constants, civil date formatting (America/Sao_Paulo), Cancelado excl
     ORIGEM_ENTITY_LIST_CAP,
     formatOrigemPedidoDateLocal,
     computePedidosPorOrigem,
+    computeCanaisOrigemAnalytics,
   } = await import(dataUrl);
 
   assert.equal(ORIGEM_QUERY_LIMIT, 9999);
@@ -182,6 +191,31 @@ test("Unit: constants, civil date formatting (America/Sao_Paulo), Cancelado excl
   });
   assert.equal(cappedClients.amostraLimitada, true);
   assert.equal(cappedClients.amostraLimitadaClientes, true);
+
+  // Revisão #842: R$ 1.000 aprovado + R$ 2.000 cancelado no mesmo canal -> R$ 1.000 em ambas as abas e exportação
+  const parametros = [
+    { id: "par-wpp", nome: "WhatsApp Oficial", canal: "WhatsApp", tipo_criacao: "Integrado", cor_badge: "green", ativo: true },
+  ];
+  const pedidosCancelamento = [
+    { id: "ok-1", origem_pedido: "WhatsApp", data_pedido: "2026-12-10", status: "Aprovado", valor_total: 1000 },
+    { id: "can-1", origem_pedido: "WhatsApp", data_pedido: "2026-12-10", status: "Cancelado", valor_total: 2000 },
+  ];
+  const detalhe = computePedidosPorOrigem({ pedidos: pedidosCancelamento, clientes: [] });
+  const analytics = computeCanaisOrigemAnalytics({
+    parametros,
+    pedidos: pedidosCancelamento,
+    groupId: "grp-1",
+    empresaSelecionadaId: "emp-1",
+  });
+  assert.equal(detalhe.pedidosPorOrigem["WhatsApp"].valorTotal, 1000);
+  assert.equal(detalhe.pedidosPorOrigem["WhatsApp"].total, 1);
+  assert.equal(analytics.totalGeralValor, 1000);
+  assert.equal(analytics.totalGeralPedidos, 1);
+  assert.equal(analytics.dadosExportacao[0]["Valor Total"], 1000);
+  assert.equal(analytics.dadosExportacao[0]["Total Pedidos"], 1);
+
+  const analyticsCapped = computeCanaisOrigemAnalytics({ parametros, pedidos: cappedOrders });
+  assert.equal(analyticsCapped.amostraLimitada, true);
 });
 
 test(
@@ -223,6 +257,7 @@ test(
             }
             if (entity === 'Pedido') return s.pedidos || [];
             if (entity === 'Cliente') return s.clientes || [];
+            if (entity === 'ParametroOrigemPedido') return s.parametros || [];
             return [];
           },
         };
@@ -261,13 +296,6 @@ test(
       stubBase44,
       `
       export const base44 = { entities: { AuditLog: { create: async () => ({}) } } };
-    `
-    );
-
-    await writeFile(
-      stubDashboardCanais,
-      `
-      export default function DashboardCanaisOrigem() { return null; }
     `
     );
 
@@ -316,10 +344,23 @@ test(
 
           const readState = () => {
             const btn = document.querySelector('[data-action="RelatorioPedidosPorOrigem.exportarCSV"]');
+            const dashBtn = document.querySelector('[data-action="DashboardCanaisOrigem.exportar"]');
             return {
               text: document.body.innerText,
               csvDisabled: btn ? btn.disabled : null,
+              dashExportDisabled: dashBtn ? dashBtn.disabled : null,
+              dashValor: document.querySelector('[data-testid="canais-kpi-valor"]')?.textContent || '',
+              dashPedidos: document.querySelector('[data-testid="canais-kpi-pedidos"]')?.textContent || '',
             };
+          };
+
+          const openAnalyticsTab = async () => {
+            const tab = Array.from(document.querySelectorAll('[role="tab"]'))
+              .find((el) => el.textContent.includes('Dashboard Analytics'));
+            if (!tab) throw new Error('Tab Dashboard Analytics not found');
+            tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+            tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+            tab.click();
           };
 
           (async () => {
@@ -328,6 +369,9 @@ test(
               const cpaScenario = {
                 empresaAtual: { id: 'emp-cpa', group_id: 'grp-1' },
                 grupoAtual: { id: 'grp-1' },
+                parametros: [
+                  { id: 'par-wpp', nome: 'WhatsApp Comercial', canal: 'WhatsApp', tipo_criacao: 'Integrado', cor_badge: 'green', ativo: true },
+                ],
                 pedidos: [
                   { id: 'c1', numero_pedido: 'CPA-001', cliente_nome: 'Cliente CPA', data_pedido: '2026-12-01', origem_pedido: 'WhatsApp', status: 'Aprovado', valor_total: 100 },
                   { id: 'c2', numero_pedido: 'CPA-002', cliente_nome: 'Cliente CPA 2', created_at: '2026-12-01T02:00:00Z', origem_pedido: 'Site', status: 'Aprovado', valor_total: 50 },
@@ -341,6 +385,7 @@ test(
               const z3Scenario = {
                 empresaAtual: { id: 'emp-3z', group_id: 'grp-1' },
                 grupoAtual: { id: 'grp-1' },
+                parametros: [],
                 pedidos: [
                   { id: 'z1', numero_pedido: '3Z-009', cliente_nome: 'Cliente 3Z', data_pedido: '2026-12-02', origem_pedido: 'Balcao', status: 'Faturado', valor_total: 200 },
                 ],
@@ -354,16 +399,42 @@ test(
               await wait(() => document.body.innerText.includes('CPA-001') && !document.body.innerText.includes('3Z-009'), 'CPA back');
               const cpaBack = readState();
 
+              // Revisão #842 caso 1: R$ 1.000 aprovado + R$ 2.000 cancelado no mesmo canal (painel real)
+              window.__applyScenario({
+                empresaAtual: { id: 'emp-cancel', group_id: 'grp-1' },
+                grupoAtual: { id: 'grp-1' },
+                parametros: [
+                  { id: 'par-wpp', nome: 'WhatsApp Comercial', canal: 'WhatsApp', tipo_criacao: 'Integrado', cor_badge: 'green', ativo: true },
+                ],
+                pedidos: [
+                  { id: 'ok-1', numero_pedido: 'OK-1000', cliente_nome: 'Cli OK', data_pedido: '2026-12-10', origem_pedido: 'WhatsApp', status: 'Aprovado', valor_total: 1000 },
+                  { id: 'can-1', numero_pedido: 'CAN-2000', cliente_nome: 'Cli Cancel', data_pedido: '2026-12-10', origem_pedido: 'WhatsApp', status: 'Cancelado', valor_total: 2000 },
+                ],
+                clientes: [],
+              });
+              await wait(() => document.body.innerText.includes('OK-1000'), 'Cancel detail');
+              const cancelDetail = readState();
+              await openAnalyticsTab();
+              await wait(() => Boolean(document.querySelector('[data-testid="canais-kpi-valor"]')), 'Cancel analytics');
+              const cancelAnalytics = readState();
+
+              // Revisão #842 caso 2: 500 pedidos bloqueia exportação no detalhe E no Dashboard Analytics real
               window.__applyScenario({
                 empresaAtual: { id: 'emp-cap', group_id: 'grp-1' },
                 grupoAtual: { id: 'grp-1' },
+                parametros: [
+                  { id: 'par-wpp', nome: 'WhatsApp Comercial', canal: 'WhatsApp', tipo_criacao: 'Integrado', cor_badge: 'green', ativo: true },
+                ],
                 pedidos: Array.from({ length: 500 }, (_, i) => ({
                   id: 'cap-' + i, numero_pedido: 'P-' + i, cliente_nome: 'C', data_pedido: '2026-12-01', origem_pedido: 'WhatsApp', status: 'Aprovado', valor_total: 1
                 })),
                 clientes: [],
               });
-              await wait(() => document.body.innerText.includes('Amostra limitada ao teto de 500'), '500 cap');
+              await wait(() => document.body.innerText.includes('Amostra limitada ao teto de 500'), '500 cap detail');
               const cap = readState();
+              await openAnalyticsTab();
+              await wait(() => Boolean(document.querySelector('[data-testid="canais-kpi-valor"]')) && document.body.innerText.includes('Amostra limitada ao teto de 500'), '500 cap analytics');
+              const capAnalytics = readState();
 
               window.__applyScenario({
                 empresaAtual: { id: 'emp-500', group_id: 'grp-1' },
@@ -383,7 +454,7 @@ test(
 
               await fetch('/result', {
                 method: 'POST',
-                body: JSON.stringify({ cpa, z3, cpaBack, cap, err500, err403 }),
+                body: JSON.stringify({ cpa, z3, cpaBack, cancelDetail, cancelAnalytics, cap, capAnalytics, err500, err403 }),
               });
             } catch (err) {
               await fetch('/result', {
@@ -403,7 +474,6 @@ test(
         "@/components/lib/UserContext": stubUserContext,
         "@/components/lib/useWindow": stubUseWindow,
         "@/api/base44Client": stubBase44,
-        "@/components/cadastros/DashboardCanaisOrigem": stubDashboardCanais,
         "@/components/comercial/PedidoFormCompleto": stubPedidoForm,
         "@": join(process.cwd(), "src"),
       },
@@ -461,9 +531,20 @@ test(
       assert.doesNotMatch(res.cpaBack.text, /3Z-009/);
       assert.equal(res.cpaBack.csvDisabled, false);
 
+      assert.match(res.cancelDetail.text, /1\.000,00/);
+      assert.doesNotMatch(res.cancelDetail.text, /3\.000,00/);
+      assert.equal(res.cancelAnalytics.dashPedidos, "1");
+      assert.match(res.cancelAnalytics.dashValor, /1\.000,00/);
+      assert.doesNotMatch(res.cancelAnalytics.dashValor, /3\.000,00/);
+      assert.equal(res.cancelAnalytics.dashExportDisabled, false);
+
       assert.match(res.cap.text, /Amostra limitada ao teto de 500/);
       assert.match(res.cap.text, /Indisponível/);
       assert.equal(res.cap.csvDisabled, true);
+
+      assert.match(res.capAnalytics.text, /Amostra limitada ao teto de 500/);
+      assert.equal(res.capAnalytics.dashValor, "Indisponível");
+      assert.equal(res.capAnalytics.dashExportDisabled, true);
 
       assert.match(res.err500.text, /Indisponível/);
       assert.equal(res.err500.csvDisabled, true);
@@ -471,7 +552,7 @@ test(
       assert.match(res.err403.text, /Sem acesso/);
       assert.equal(res.err403.csvDisabled, true);
 
-      t.diagnostic("Chrome real passed for RelatorioPedidosPorOrigem (CPA->3Z->CPA, 500-cap, 500 error, 403 error)");
+      t.diagnostic("Chrome real passed for RelatorioPedidosPorOrigem + real DashboardCanaisOrigem (CPA->3Z->CPA, R$ 1000 vs R$ 2000 canceled, 500-cap export lock, 500 error, 403 error)");
     } finally {
       clearTimeout(timer);
       if (child.pid && child.exitCode === null && child.signalCode === null) {
