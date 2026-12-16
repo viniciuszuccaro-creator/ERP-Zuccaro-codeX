@@ -517,8 +517,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async createItem(scope: TabelaPrecoScope, tabelaId: string, data: TabelaPrecoItemCreate, actorId: string | null | undefined) {
-    const tabela = this.tabelas.get(tabelaId);
-    if (!tabela || tabela.group_id !== scope.groupId) throw new Error('TABELA_PRECO_NOT_FOUND');
+    if (!this.require(scope, tabelaId)?.ativo) throw new Error('TABELA_PRECO_NOT_AUTHORIZED');
     const keyConflict = [...this.itens.values()].some((row) => (
       row.tabela_preco_id === tabelaId
       && row.produto_id === data.produto_id

@@ -219,6 +219,61 @@ async function setupSharedPriceTable(f: Awaited<ReturnType<typeof realCrmFixture
   return { specific, setShared };
 }
 
+for (const createFirst of [false, true]) {
+  testInactivationRace(`POST avulso de item e DELETE da tabela de preço, ${createFirst ? 'POST' : 'DELETE'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA, produtoA, unidadeA } = SEED_IDS;
+      const { specific } = await setupSharedPriceTable(f);
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, specific]);
+      const path = `${api}/tabelas-preco/${specific}`;
+      const create = () => fetch(`${path}/itens`, {
+        method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ produto_id: produtoA, unidade_medida_id: unidadeA, preco: 17 }),
+      });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (createFirst ? race(create, inactivate) : race(inactivate, create));
+      const post = createFirst ? winner : loser;
+      const deletion = createFirst ? loser : winner;
+      assert.equal(deletion.status, 200);
+      const deleteId = deletion.headers.get('x-request-id');
+      const postId = post.headers.get('x-request-id');
+      assert.ok(deleteId && postId && deleteId !== postId);
+      const { data: table } = await deletion.json();
+      assert.deepEqual([table.id, table.group_id, table.empresa_id, table.ativo], [specific, groupA, empresaA2, false]);
+      assert.equal(post.status, createFirst ? 201 : 404);
+      const result = await post.json();
+      if (!createFirst) assert.equal(result.error.code, 'TABELA_PRECO_NOT_FOUND');
+
+      const saved = await f.admin.query(`SELECT id, group_id, empresa_id, codigo, nome, moeda, vigencia_inicio::text,
+        vigencia_fim::text, ativo FROM tabelas_preco WHERE id=$1`, [specific]);
+      assert.equal(saved.rows.length, 1);
+      assert.equal(saved.rows[0].ativo, false);
+      const items = await f.admin.query(`SELECT id, group_id, tabela_preco_id, produto_id, unidade_medida_id, preco::text, ativo
+        FROM tabela_preco_itens WHERE tabela_preco_id=$1`, [specific]);
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, request_id, entity, entity_id, action,
+        before_data->'ativo' AS was_active, after_data FROM audit_logs
+        WHERE entity IN ('TabelaPreco', 'TabelaPrecoItem') ORDER BY created_at, id`);
+      const scope = { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA };
+      const deleted = { ...scope, request_id: deleteId, entity: 'TabelaPreco', entity_id: specific,
+        action: 'inactivate', was_active: true, after_data: saved.rows[0] };
+      if (createFirst) {
+        const item = { id: result.data.id, tabela_preco_id: specific, produto_id: produtoA,
+          unidade_medida_id: unidadeA, preco: '17.000000', ativo: true };
+        assert.equal(result.data.tabela_preco_id, specific);
+        assert.deepEqual(items.rows, [{ ...item, group_id: groupA }]);
+        assert.deepEqual(audit.rows, [
+          { ...scope, request_id: postId, entity: 'TabelaPrecoItem', entity_id: item.id,
+            action: 'create', was_active: null, after_data: item },
+          deleted,
+        ]);
+      } else {
+        assert.deepEqual(items.rows, []);
+        assert.deepEqual(audit.rows, [deleted]);
+      }
+    });
+}
+
 for (const defaultFirst of [true, false]) {
   const first = defaultFirst ? 'setPadrao' : 'inactivate';
   testInactivationRace(`definir padrão e inativar tabela de preço, ${first} primeiro`,
