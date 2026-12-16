@@ -313,6 +313,7 @@ export class TabelaPrecoService {
     if (!parsed.success) this.validationError(parsed.error.flatten());
     try {
       const item = await this.repo.withTransaction(async (executor) => {
+        await this.repo.lock(this.scope(ctx), tabelaId, executor);
         await this.requireActive(ctx, tabelaId, executor);
         return this.createAuditedItem(ctx, tabelaId, parsed.data, executor);
       });

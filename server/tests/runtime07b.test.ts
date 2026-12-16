@@ -1022,6 +1022,32 @@ test('preço em memória normaliza o UUID do produto no item avulso e respeita a
   }
 });
 
+for (const change of ['inativação da tabela', 'desvinculação da empresa']) {
+  test(`preço em memória recusa criar item após ${change} entre a leitura e a escrita`, async () => {
+    const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+    const { groupA, empresaA, empresaA2, produtoA, unidadeA } = SEED_IDS;
+    repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+    repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: empresaA, unidade_medida_id: unidadeA });
+    const owner = { groupId: groupA, empresaId: empresaA2 };
+    const { id } = await repo.create(owner, { nome: 'Compartilhada', vigencia_inicio: '2020-01-01', moeda: 'BRL' }, runtimeActorA);
+    await repo.linkEmpresa(owner, id, empresaA, runtimeActorA);
+    const context = repo.getProdutoUnidadeContext.bind(repo);
+    repo.getProdutoUnidadeContext = async (...args) => {
+      const result = await context(...args);
+      if (change === 'inativação da tabela') assert.ok(await repo.softDelete(owner, id, runtimeActorA));
+      else assert.ok(await repo.unlinkEmpresa(owner, id, empresaA, runtimeActorA));
+      return result;
+    };
+    await assert.rejects(svc.createItem(ctxA, id, {
+      produto_id: produtoA, unidade_medida_id: unidadeA, preco: '17',
+    }), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+    assert.equal((await repo.get(owner, id))?.ativo, change === 'desvinculação da empresa');
+    if (change === 'desvinculação da empresa') assert.equal(await repo.get(scope, id), null);
+    assert.equal((await repo.listItens({ ...owner, tabelaPrecoId: id, limit: 10, offset: 0 })).total, 0);
+    assert.equal(audit.entries.length, 0);
+  });
+}
+
 test('preço em memória mantém a prioridade em resolvePrice com UUIDs em maiúsculas', async () => {
   const { repo, scope, runtimeActorA } = memoryPriceFixture();
   const { groupA, empresaA2, produtoA, unidadeA } = SEED_IDS;
