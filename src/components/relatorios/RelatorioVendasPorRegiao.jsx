@@ -53,13 +53,19 @@ export function computeVendasPorRegiao({
     || clientesList.length >= REGIAO_ENTITY_LIST_CAP;
 
   const hoje = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
-  const diasAtras = parseInt(String(periodoSelecionado), 10) || 30;
-  const dataLimite = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - diasAtras);
+  const hojeCivil = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  const fimHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 23, 59, 59, 999);
+  const diasAtras = Math.max(1, parseInt(String(periodoSelecionado), 10) || 30);
+  const dataLimite = new Date(
+    hojeCivil.getFullYear(),
+    hojeCivil.getMonth(),
+    hojeCivil.getDate() - (diasAtras - 1),
+  );
 
   const pedidosFiltrados = pedidosList.filter((p) => {
     if (!p || String(p.status || '').toUpperCase() === 'CANCELADO') return false;
     const dataPedido = parseRegiaoOrderDateLocal(p.data_pedido || p.created_at || p.created_date);
-    if (!dataPedido || dataPedido < dataLimite) return false;
+    if (!dataPedido || dataPedido < dataLimite || dataPedido > fimHoje) return false;
     const vendedorMatch = vendedorSelecionado === 'todos' || p.vendedor_id === vendedorSelecionado;
     return vendedorMatch;
   });

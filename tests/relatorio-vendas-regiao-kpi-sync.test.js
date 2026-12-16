@@ -100,6 +100,32 @@ test('RelatorioVendasPorRegiao: usa data civil local, exclui Cancelado, preserva
   );
 });
 
+test('RelatorioVendasPorRegiao (revisão #841): Últimos 7 dias em 16/12/2026 limita aos 7 dias civis de 10 a 16/12 (7 pedidos, R$ 70) e exclui 09/12 e 17/12', async () => {
+  const { computeVendasPorRegiao } = await loadRegiaoHelpers();
+  const ref = new Date(2026, 11, 16, 15, 0, 0);
+  const dias = ['09', '10', '11', '12', '13', '14', '15', '16', '17'];
+  const pedidos = dias.map((dia) => ({
+    id: `ped-${dia}`,
+    cliente_id: 'cli-1',
+    status: 'Aprovado',
+    data_pedido: `2026-12-${dia}`,
+    valor_total: 10,
+  }));
+
+  const res7d = computeVendasPorRegiao({
+    regioes: [{ id: 'reg-1', nome_regiao: 'Sul', tipo_regiao: 'Zona', comercial: { meta_vendas_mensal: 500 } }],
+    clientes: [{ id: 'cli-1', regiao_atendimento_id: 'reg-1' }],
+    pedidos,
+    periodoSelecionado: '7',
+    referenceDate: ref,
+  });
+
+  assert.equal(res7d.totaisGerais.totalPedidos, 7);
+  assert.equal(res7d.totaisGerais.totalVendas, 70);
+  assert.equal(res7d.dadosPorRegiao[0].quantidadePedidos, 7);
+  assert.equal(res7d.dadosPorRegiao[0].valorTotal, 70);
+});
+
 test('Chrome real: RelatorioVendasPorRegiao isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');
@@ -191,7 +217,19 @@ test('Chrome real: RelatorioVendasPorRegiao isola troca CPA -> 3Z -> CPA, trava 
     const u = new URL(req.url, 'http://127.0.0.1');
     if (u.pathname === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(`<!doctype html><html><body><div id="root"></div><script>${code}</script><script>
+      res.end(`<!doctype html><html><body><div id="root"></div><script>
+        (() => {
+          const RealDate = Date;
+          const FIXED_MS = RealDate.UTC(2026, 11, 16, 15, 0, 0);
+          class FixedDate extends RealDate {
+            constructor(...args) {
+              super(...(args.length === 0 ? [FIXED_MS] : args));
+            }
+            static now() { return FIXED_MS; }
+          }
+          window.Date = FixedDate;
+        })();
+      </script><script>${code}</script><script>
         (async () => {
           const tick = () => new Promise(r => setTimeout(r, 30));
           const readKpi = () => ({
