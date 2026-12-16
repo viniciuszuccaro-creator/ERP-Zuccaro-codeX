@@ -1,3 +1,4 @@
+import { expedicaoProofPhotoRemainder } from './expedicaoProofPhotoRemainder.js';
 import assert from 'node:assert/strict';
 
 const hunks = {
@@ -124,6 +125,7 @@ const pedidosComercial = [
 ];
 
 export function cadastroKpiRemainder(file, source) {
+  source = expedicaoProofPhotoRemainder(file, source);
   if (file === 'src/pages/Comercial.jsx' && pedidosComercial.some(({ after }) => source.includes(after))) {
     for (const { before, after } of pedidosComercial) {
       assert.equal(source.split(after).length, 2, 'Exact Comercial official summary hunk');
