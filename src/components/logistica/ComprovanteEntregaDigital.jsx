@@ -30,7 +30,7 @@ const toNumber = (value) => Number(value || 0);
  * Comprovante digital de entrega.
  * Registra foto, recebedor, GPS, baixa de estoque e auditoria no contexto grupo/empresa.
  */
-export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, validateBeforeSave, windowMode = false }) {
+export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, validateBeforeSave = undefined, windowMode = false }) {
   const [nomeRecebedor, setNomeRecebedor] = useState("");
   const [documentoRecebedor, setDocumentoRecebedor] = useState("");
   const [cargoRecebedor, setCargoRecebedor] = useState("");
@@ -129,6 +129,10 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
     setUploadando(true);
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      if (isHttpExpedicaoMode && !/^https?:\/\//i.test(String(file_url || ""))) {
+        setFotoComprovante(null);
+        throw new Error("O serviço não retornou uma foto persistida.");
+      }
       setFotoComprovante(file_url);
       await auditComprovante({ acao: "Entrega.comprovante.foto.enviada", detalhes: { nome_arquivo: file.name, tamanho: file.size } });
       toast.success("Foto enviada.");
@@ -199,7 +203,8 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
       }
 
       const recebedorSanitizado = sanitizeText(nomeRecebedor);
-      if (!recebedorSanitizado || !fotoComprovante) {
+      if (!recebedorSanitizado || !fotoComprovante
+          || (isHttpExpedicaoMode && !/^https?:\/\//i.test(String(fotoComprovante)))) {
         throw new Error("Nome do recebedor e foto do comprovante sao obrigatorios.");
       }
 

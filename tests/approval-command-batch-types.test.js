@@ -141,6 +141,13 @@ test('proof save calls the current delivery validation before any effect', async
   const rejected = new Error('A lista atingiu o limite');
   const save = new Function('validateBeforeSave', `return (${mutation.getText(ast)});`)(() => { throw rejected; });
   await assert.rejects(save(), rejected);
+  const saveLocalPhoto = new Function(
+    'validateBeforeSave', 'contextoValido', 'canConfirmDelivery', 'sanitizeText',
+    'nomeRecebedor', 'fotoComprovante', 'isHttpExpedicaoMode',
+    `return (${mutation.getText(ast)});`,
+  )(undefined, true, true, String, 'Recebedor sintético', 'local://proof.png', true);
+  await assert.rejects(saveLocalPhoto(), /foto do comprovante/);
+
 });
 
 test('delivery status retains context/proof/confirmation gates and Entrega then Pedido then audit sequence',async()=>{
