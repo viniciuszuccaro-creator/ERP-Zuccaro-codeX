@@ -427,7 +427,43 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   assert.equal(denied.statusCode, 404);
   assert.equal(denied.body.error.code, 'OBRA_NOT_FOUND');
   assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeDenied);
+
+  const restoreDelivery = (requestId: string) => runtime.obraService.restoreLocal({
+    groupId: GROUP_A, empresaId: EMPRESA_A, actorId: ACTOR_COMPANY_A, requestId,
+  }, clienteId, created.data.id, localB.data.id);
+  const append = auditRepo.append;
+  try {
+    auditRepo.append = async () => { throw new Error('falha sintética de auditoria'); };
+    await assert.rejects(restoreDelivery('audit-failure'), /falha sintética de auditoria/);
+  } finally {
+    auditRepo.append = append;
+  }
+  const rolledBack = await fetchOk(app, `${base}/${created.data.id}`, { headers: company });
+  assert.equal(rolledBack.data.local_principal.id, localA.data.id);
+  assert.deepEqual(rolledBack.data.locais.map((row: { cliente_local_id: string }) => row.cliente_local_id), [localA.data.id]);
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeDenied);
   await fetchOk(app, `${deliveryPath}/restore`, { method: 'POST', headers: company });
+  const afterRetry = await auditRepo.listByEntity('Obra', created.data.id);
+  assert.equal(afterRetry.length, beforeDenied.length + 1);
+  assert.equal(afterRetry.at(-1)?.action, 'restore');
+  assert.deepEqual(afterRetry.at(-1)?.afterData, {
+    obra_id: created.data.id, cliente_local_id: localB.data.id, uso_na_obra: 'ENTREGA', principal: false, ativo: true,
+  });
+
+  await fetchOk(app, deliveryPath, { method: 'DELETE', headers: company });
+  const beforeRace = await auditRepo.listByEntity('Obra', created.data.id);
+  const race = await Promise.allSettled([restoreDelivery('race-a'), restoreDelivery('race-b')]);
+  assert.equal(race.filter((result) => result.status === 'fulfilled').length, 1);
+  const loser = race.find((result) => result.status === 'rejected');
+  assert.equal(loser?.reason.statusCode, 404);
+  assert.equal(loser?.reason.code, 'OBRA_NOT_FOUND');
+  const afterRace = await fetchOk(app, `${base}/${created.data.id}`, { headers: company });
+  assert.equal(afterRace.data.local_principal.id, localA.data.id);
+  assert.ok(afterRace.data.locais.some((row: { cliente_local_id: string }) => row.cliente_local_id === localB.data.id));
+  const raceLogs = await auditRepo.listByEntity('Obra', created.data.id);
+  assert.equal(raceLogs.length, beforeRace.length + 1);
+  assert.equal(raceLogs.at(-1)?.action, 'restore');
+  assert.deepEqual(raceLogs.at(-1)?.afterData, afterRetry.at(-1)?.afterData);
 
   await fetchOk(app, `${base}/${created.data.id}/empresas/${EMPRESA_A2}`, {
     method: 'POST', headers: groupHeaders(),

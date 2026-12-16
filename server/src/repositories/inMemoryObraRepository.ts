@@ -148,15 +148,23 @@ export class InMemoryObraRepository implements ObraRepository {
     ativo: boolean;
   }>();
   private clienteEmpresas = new Set<string>();
+  private transactionTail: Promise<void> = Promise.resolve();
 
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T> {
-    const obras = new Map(this.obras);
-    const sequences = new Map(this.sequences);
-    return Promise.resolve(fn(undefined)).catch((error) => {
-      this.obras = obras;
-      this.sequences = sequences;
-      throw error;
+    // O rollback repõe o mapa inteiro e não pode desfazer outra transação já confirmada.
+    const transaction = this.transactionTail.then(async () => {
+      const obras = structuredClone(this.obras);
+      const sequences = new Map(this.sequences);
+      try {
+        return await fn(undefined);
+      } catch (error) {
+        this.obras = obras;
+        this.sequences = sequences;
+        throw error;
+      }
     });
+    this.transactionTail = transaction.then(() => undefined, () => undefined);
+    return transaction;
   }
 
   seedLocal(local: {
