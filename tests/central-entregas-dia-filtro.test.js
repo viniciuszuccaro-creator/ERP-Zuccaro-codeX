@@ -523,7 +523,10 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
               const stockWrites = (window.__audits || []).filter(row => row.entity === 'MovimentacaoEstoque').length;
               const registrations = window.__registros || [];
               const extraUpdates = (window.__updates || []).length - updatesAfterSwitch;
-              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice, selectedBeforeSwitch: Boolean(selectedBeforeSwitch), selectionCleared, orderHidden, updatesAfterSwitch, registrationsOnCancel, stockWrites, registrations, extraUpdates }) });
+              window.__setEmpresa('emp-1', null);
+              for (let i = 0; i < 60 && rootText().includes('PED-TRANSITO'); i++) await tick();
+              const staleCompanyHiddenInGroup = !rootText().includes('PED-TRANSITO') && !rootText().includes('PED-SAME');
+              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice, selectedBeforeSwitch: Boolean(selectedBeforeSwitch), selectionCleared, orderHidden, updatesAfterSwitch, registrationsOnCancel, stockWrites, registrations, extraUpdates, staleCompanyHiddenInGroup }) });
             } catch (err) {
               await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
             }
@@ -572,6 +575,7 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
       assert.equal(result.registrationsOnCancel, 0);
       assert.equal(result.stockWrites, 0);
       assert.equal(result.extraUpdates, 0);
+      assert.equal(result.staleCompanyHiddenInGroup, true);
       assert.deepEqual(result.registrations, [{ id: 'e-transito', body: { confirmed: true, modo: 'total' } }]);
       assert.deepEqual(result.updatesAfterChoice, [
         { entity: 'Entrega', id: 'e-15-b' },

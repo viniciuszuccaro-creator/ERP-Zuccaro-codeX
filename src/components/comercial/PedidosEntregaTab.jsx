@@ -160,8 +160,8 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
   const effectiveEmpresaId = empresaId || empresaDaSessao;
   const effectiveGroupId = groupId || grupoDaSessao;
   const contextoDivergente = Boolean(
-    (empresaId && empresaDaSessao && empresaId !== empresaDaSessao) ||
-    (groupId && grupoDaSessao && groupId !== grupoDaSessao),
+    (empresaId && empresaId !== empresaDaSessao) ||
+    (groupId && groupId !== grupoDaSessao),
   );
   useEffect(() => {
     setEntregaSelecionada(null);
