@@ -143,6 +143,22 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(rom.body.data.estoqueSideEffect, 'reserved');
   assert.equal(rom.body.data.entregas[0].status, 'Saiu para Entrega');
 
+  const auditBeforeLocalPhoto = await runtime.auditRepo.listByEntity('Entrega', id);
+  const localPhoto = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({
+      confirmed: true,
+      modo: 'total',
+      comprovante: { nome_recebedor: 'Recebedor', foto_comprovante: 'local://foto.png' },
+      idempotency_key: 'reg-local-photo',
+    }),
+  });
+  assert.equal(localPhoto.status, 422);
+  const afterLocalPhoto = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(afterLocalPhoto.body.data.status, 'Saiu para Entrega');
+  assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), auditBeforeLocalPhoto);
+
   const parcial = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
     headers: headers(),
