@@ -556,6 +556,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async restoreItem(scope: TabelaPrecoScope, tabelaId: string, itemId: string, actorId: string | null | undefined) {
+    if (!this.require(scope, tabelaId)?.ativo) return null;
     const item = this.itens.get(itemId);
     if (!item || item.group_id !== scope.groupId || item.tabela_preco_id !== tabelaId || item.ativo) return null;
     const updated = { ...item, ativo: true, ...stamp(actorId, item) };

@@ -985,6 +985,29 @@ function memoryPriceFixture() {
   return { repo, audit, svc, scope, runtimeActorA, clientes };
 }
 
+test('preço em memória recusa restaurar o item se a tabela foi inativada após a leitura', async () => {
+  const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+  const { groupA, empresaA, produtoA, unidadeA } = SEED_IDS;
+  repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+  repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: empresaA, unidade_medida_id: unidadeA });
+  const { id } = await repo.create(scope, { nome: 'Teste', vigencia_inicio: '2020-01-01', moeda: 'BRL' }, runtimeActorA);
+  const item = await repo.createItem(scope, id, {
+    produto_id: produtoA, unidade_medida_id: unidadeA, preco: '17',
+  }, runtimeActorA);
+  const inactive = await repo.softDeleteItem(scope, id, item.id, runtimeActorA);
+  assert.ok(inactive && !inactive.ativo);
+  const context = repo.getProdutoUnidadeContext.bind(repo);
+  repo.getProdutoUnidadeContext = async (...args) => {
+    const result = await context(...args);
+    assert.ok(await repo.softDelete(scope, id, runtimeActorA));
+    return result;
+  };
+  await assert.rejects(svc.restoreItem(ctxA, id, item.id), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+  assert.equal((await repo.get(scope, id))?.ativo, false);
+  assert.deepEqual(await repo.getItem(scope, id, item.id), inactive);
+  assert.equal(audit.entries.length, 0);
+});
+
 test('preço em memória normaliza o UUID do produto no item avulso e respeita a empresa', async () => {
   const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
   const { groupA, empresaA, empresaA2, produtoA, unidadeA } = SEED_IDS;
