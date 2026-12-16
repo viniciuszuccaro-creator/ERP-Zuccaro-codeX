@@ -125,6 +125,24 @@ test('delivery mutations refuse a partial list even with an explicit delivery ID
   }
   assert.deepEqual(e.writes, []);
 });
+test('proof save calls the current delivery validation before any effect', async () => {
+  const file = 'src/components/logistica/ComprovanteEntregaDigital.jsx';
+  const source = fs.readFileSync(file, 'utf8');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let mutation;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'confirmarEntregaMutation') {
+      mutation = node.initializer.arguments[0].properties.find(prop => prop.name?.getText(ast) === 'mutationFn').initializer;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(mutation);
+  const rejected = new Error('A lista atingiu o limite');
+  const save = new Function('validateBeforeSave', `return (${mutation.getText(ast)});`)(() => { throw rejected; });
+  await assert.rejects(save(), rejected);
+});
+
 test('delivery status retains context/proof/confirmation gates and Entrega then Pedido then audit sequence',async()=>{
   for(const override of [{contextoValido:false},{canEdit:false,canEntregar:false},{window:{confirm:()=>false}}]){const e=environment(override);await assert.rejects(bind('entrega','atualizarStatusMutation',e.deps)(payload('entrega','atualizarStatusMutation')));assert.deepEqual(e.writes,[]);}
   const noProof=environment();await assert.rejects(bind('entrega','atualizarStatusMutation',noProof.deps)({...payload('entrega','atualizarStatusMutation'),novoStatus:'Entregue'}),/comprovante/);assert.deepEqual(noProof.writes,[]);

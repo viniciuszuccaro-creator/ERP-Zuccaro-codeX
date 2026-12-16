@@ -30,7 +30,7 @@ const toNumber = (value) => Number(value || 0);
  * Comprovante digital de entrega.
  * Registra foto, recebedor, GPS, baixa de estoque e auditoria no contexto grupo/empresa.
  */
-export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, windowMode = false }) {
+export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, validateBeforeSave, windowMode = false }) {
   const [nomeRecebedor, setNomeRecebedor] = useState("");
   const [documentoRecebedor, setDocumentoRecebedor] = useState("");
   const [cargoRecebedor, setCargoRecebedor] = useState("");
@@ -192,6 +192,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
   const confirmarEntregaMutation = useMutation({
     mutationFn: async () => {
+      validateBeforeSave?.();
       if (!contextoValido || !canConfirmDelivery) {
         await auditComprovante({ acao: "Entrega.comprovante.confirmar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
         throw new Error("Contexto grupo/empresa e permissao sao obrigatorios.");

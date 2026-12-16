@@ -263,11 +263,28 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
     openWindow(Component, { windowMode: true, contextoValido, empresaId: effectiveEmpresaId, groupId: effectiveGroupId }, config);
   };
 
+  const exigirComprovanteAtual = (pedido, entrega) => {
+    exigirListaCompletaDeEntregas();
+    const candidatas = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId);
+    if (!contextoValido || !canRegisterProof || !entrega?.id
+        || !candidatas.some((item) => item.id === entrega.id)) {
+      throw new Error("Selecione uma entrega válida no contexto atual para registrar o comprovante.");
+    }
+  };
+
   const abrirDialogEntrega = async (tipo, pedido, entrega, permitido = true) => {
     if (!contextoValido || !permitido) {
       await auditEntrega({ acao: `PedidoEntrega.${tipo}_bloqueado`, sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido?.id }, registroId: pedido?.id });
       toast.error("Contexto e permissao sao obrigatorios para esta acao.");
       return;
+    }
+    if (tipo === "comprovante") {
+      try {
+        exigirComprovanteAtual(pedido, entrega);
+      } catch (error) {
+        toast.error(error.message);
+        return;
+      }
     }
     setEntregaSelecionada({ pedido, entrega });
     if (tipo === "notificar") setNotificadorOpen(true);
@@ -826,6 +843,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
             <ComprovanteEntregaDigital
               pedido={entregaSelecionada.pedido}
               entrega={entregaSelecionada.entrega}
+              validateBeforeSave={() => exigirComprovanteAtual(entregaSelecionada.pedido, entregaSelecionada.entrega)}
               onSuccess={() => {
                 setComprovanteOpen(false);
                 setDetalhesOpen(false);
