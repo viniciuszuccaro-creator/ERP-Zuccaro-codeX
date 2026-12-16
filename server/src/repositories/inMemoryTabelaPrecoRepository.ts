@@ -74,7 +74,7 @@ export interface TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ): Promise<TabelaPreco | null>;
-  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor): Promise<void>;
+  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor, mode?: 'setDefault' | 'unlinkEmpresa'): Promise<void>;
   linkEmpresa(
     scope: TabelaPrecoScope,
     tabelaId: string,
@@ -95,7 +95,7 @@ export interface TabelaPrecoRepository {
     empresaId: string,
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
-  ): Promise<TabelaPreco>;
+  ): Promise<TabelaPreco | null>;
   setPadrao(
     scope: { groupId: string; empresaId: string },
     tabelaId: string,
@@ -457,7 +457,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async restoreEmpresa(scope: TabelaPrecoScope, tabelaId: string, empresaId: string, actorId: string | null | undefined) {
-    return this.linkEmpresa(scope, tabelaId, empresaId, actorId);
+    const current = this.tabelas.get(tabelaId);
+    if (!current || current.group_id !== scope.groupId) return null;
+    const link = current.empresas.find((row) => row.empresa_id === empresaId && !row.ativo);
+    if (!link) return null;
+    link.ativo = true;
+    Object.assign(link, stamp(actorId, link));
+    current.updated_at = nowIso();
+    current.updated_by = actorId ?? null;
+    return this.clone(current);
   }
 
   async setPadrao(scope: { groupId: string; empresaId: string }, tabelaId: string, actorId: string | null | undefined) {
