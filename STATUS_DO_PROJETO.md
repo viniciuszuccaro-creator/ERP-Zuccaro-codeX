@@ -1,3 +1,9 @@
+## Obras — desvinculação de endereço com vários usos (16/12/2026)
+
+Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.
+
+Ensaio isolado dos métodos com dados sintéticos e dependências simuladas, 3/11 antes e 11/11 depois. R06b e R08 ampliados para cobrir falha na segunda auditoria, reversão, reenvio e repetição sem novo registro. Próximo passo P0 é conferir o CI HTTP/PostgreSQL e a revisão da composição antes de integrar a cadeia uma única vez. Sem mudança de schema, HML ou aceite.
+
 ## Obras — reversão em memória (16/12/2026)
 
 Fila #601 (7771223494), integração `375cd47b1`, candidata cumulativa sobre #847 `45f7df082`. Em memória, as transações da mesma instância passam a executar em sequência com cópia profunda das obras. Se a primeira auditoria falhar, o vínculo de ENTREGA permanece inativo e pode ser restaurado novamente sem alterar o principal.

@@ -1923,3 +1923,56 @@ testInactivationRace('Obra: restauração concorrente de local audita apenas a t
       after_data: { obra_id: obraA, ...restored },
     }]);
   });
+
+testInactivationRace('Obra: DELETE do local reverte falha e audita ENTREGA e FISCAL uma vez por uso',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, runtimeActorA, clientePjA, obraA, clienteLocalA, clienteLocalB } = SEED_IDS;
+    const path = `${api}/clientes/${clientePjA}/obras/${obraA}/locais`;
+    const unlink = (id: string) => fetch(`${path}/${id}`, { method: 'DELETE', headers });
+    await f.admin.query(`INSERT INTO obra_locais (group_id, obra_id, cliente_local_id, uso_na_obra, principal, ativo)
+      VALUES ($1,$2,$3,'FISCAL',false,true)`, [groupA, obraA, clienteLocalB]);
+    const locals = async () => (await f.admin.query(`SELECT cliente_local_id, uso_na_obra, principal, ativo
+      FROM obra_locais WHERE group_id=$1 AND obra_id=$2 ORDER BY principal DESC, uso_na_obra`, [groupA, obraA])).rows;
+    const audit = async () => (await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, after_data FROM audit_logs
+      WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY after_data->>'uso_na_obra'`, [groupA, obraA])).rows;
+    const principal = { cliente_local_id: clienteLocalA, uso_na_obra: 'FISICO', principal: true, ativo: true };
+    const uses = (ativo: boolean) => ['ENTREGA', 'FISCAL'].map(uso_na_obra => ({
+      cliente_local_id: clienteLocalB, uso_na_obra, principal: false, ativo,
+    }));
+
+    // Isolate the injected failure from the HTTP race and keep the first INSERT on the real transaction.
+    const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+    const { obraService, auditRepo } = createApp({ config, db: f.admin, useMemory: false });
+    const append = auditRepo.append;
+    let writes = 0;
+    try {
+      auditRepo.append = async (entry, executor) => {
+        assert.ok(executor);
+        if (++writes === 2) throw new Error('falha na segunda auditoria de desvinculação');
+        await append.call(auditRepo, entry, executor);
+      };
+      await assert.rejects(obraService.unlinkLocal({
+        groupId: groupA, empresaId: empresaA, actorId: runtimeActorA, requestId: randomUUID(),
+      }, clientePjA, obraA, clienteLocalB), /falha na segunda auditoria de desvinculação/);
+    } finally {
+      auditRepo.append = append;
+    }
+    assert.deepEqual(await locals(), [principal, ...uses(true)]);
+    assert.deepEqual(await audit(), []);
+
+    const { winner, loser } = await race(() => unlink(clienteLocalB.toUpperCase()), () => unlink(clienteLocalB));
+    assert.equal(winner.status, 200);
+    const { data } = await winner.json();
+    assert.equal(data.local_principal.id, clienteLocalA);
+    assert.deepEqual(data.locais.map((row: { cliente_local_id: string }) => row.cliente_local_id), [clienteLocalA]);
+    for (const denied of [loser, await unlink(clienteLocalB)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'OBRA_NOT_FOUND');
+    }
+    assert.deepEqual(await locals(), [principal, ...uses(false)]);
+    assert.ok(winner.headers.get('x-request-id'));
+    assert.deepEqual(await audit(), uses(false).map(row => ({
+      action: 'inactivate', actor_id: runtimeActorA, empresa_id: empresaA, request_id: winner.headers.get('x-request-id'),
+      after_data: { obra_id: obraA, ...row },
+    })));
+  });

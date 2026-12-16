@@ -255,51 +255,39 @@ export class ObraService {
   }
 
   async unlinkLocal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
-    await this.prepare(ctx, clienteId, 'vincular-local', { requireEligible: true, obraId });
-    this.assertUuid(localId, 'localId');
-    const updated = await this.repo.withTransaction(async (executor) => {
-      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
-      const before = await this.requireActive(ctx, clienteId, obraId, executor);
-      const target = before.locais.find((row) => row.cliente_local_id === localId && row.ativo);
-      if (!target) this.notFound();
-      if (target.principal) {
-        throw new AppError(409, 'OBRA_PRIMARY_LOCAL_REQUIRED', 'Replace primary local before unlink');
-      }
-      const after = await this.repo.unlinkLocal(
-        this.scope(ctx, clienteId), obraId, localId, ctx.actorId, executor,
-      );
-      if (!after) this.notFound();
-      await this.appendLinkAudit(
-        ctx,
-        'inactivate',
-        after.id,
-        obraLocalAuditSnapshot(after.id, { ...target, ativo: false }),
-        executor,
-      );
-      return after;
-    });
-    return publicObra(updated, { empresaId: ctx.empresaId });
+    return this.changeLocalActivity(ctx, clienteId, obraId, localId, 'inactivate');
   }
 
   async restoreLocal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
+    return this.changeLocalActivity(ctx, clienteId, obraId, localId, 'restore');
+  }
+
+  private async changeLocalActivity(
+    ctx: RequestContext, clienteId: string, obraId: string, localId: string, action: 'inactivate' | 'restore',
+  ) {
     await this.prepare(ctx, clienteId, 'vincular-local', { requireEligible: true, obraId });
     this.assertUuid(localId, 'localId');
     const scope = this.scope(ctx, clienteId);
     const localUuid = localId.toLowerCase();
+    const restoring = action === 'restore';
     const updated = await this.repo.withTransaction(async (executor) => {
       await this.repo.lock(scope, obraId, executor);
       const before = await this.repo.get(scope, obraId, executor);
       if (!before?.ativo) this.notFound();
-      const inactiveIds = new Set(before.locais
-        .filter((row) => row.cliente_local_id === localUuid && !row.ativo)
-        .map((row) => row.id));
-      if (!inactiveIds.size) this.notFound();
-      const after = await this.repo.restoreLocal(scope, obraId, localUuid, ctx.actorId, executor);
+      const targets = before.locais.filter((row) => row.cliente_local_id === localUuid && row.ativo !== restoring);
+      if (!targets.length) this.notFound();
+      if (!restoring && targets.some((row) => row.principal)) {
+        throw new AppError(409, 'OBRA_PRIMARY_LOCAL_REQUIRED', 'Replace primary local before unlink');
+      }
+      const targetIds = new Set(targets.map((row) => row.id));
+      const after = restoring
+        ? await this.repo.restoreLocal(scope, obraId, localUuid, ctx.actorId, executor)
+        : await this.repo.unlinkLocal(scope, obraId, localUuid, ctx.actorId, executor);
       if (!after) this.notFound();
-      const restored = after.locais.filter((row) => row.ativo && inactiveIds.has(row.id));
-      if (!restored.length) this.notFound();
-      const entries = restored.map((row) => this.linkAuditEntry(
-        ctx, 'restore', after.id, obraLocalAuditSnapshot(after.id, row),
+      const changed = after.locais.filter((row) => row.ativo === restoring && targetIds.has(row.id));
+      if (changed.length !== targetIds.size) this.notFound();
+      const entries = changed.map((row) => this.linkAuditEntry(
+        ctx, action, after.id, obraLocalAuditSnapshot(after.id, row),
       ));
       if (this.audit instanceof InMemoryAuditRepository && entries.length > 1) {
         await this.audit.appendBatch(entries);

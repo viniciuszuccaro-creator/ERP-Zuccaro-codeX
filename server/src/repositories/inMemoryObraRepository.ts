@@ -343,15 +343,16 @@ export class InMemoryObraRepository implements ObraRepository {
 
   async unlinkLocal(scope: ObraScope, obraId: string, localId: string, actorId: string | null | undefined) {
     const current = await this.require(scope, obraId);
-    const existing = current.locais.find((row) => row.cliente_local_id === localId && row.ativo);
-    if (!existing) return null;
-    if (existing.principal && current.ativo) {
+    const active = current.locais.filter((row) => row.cliente_local_id === localId && row.ativo);
+    if (!active.length) return null;
+    if (active.some((row) => row.principal)) {
       throw new Error('PRINCIPAL_REQUIRED');
     }
-    existing.ativo = false;
-    existing.principal = false;
-    existing.updated_by = actorId ?? null;
-    existing.updated_at = nowIso();
+    for (const row of active) {
+      row.ativo = false;
+      row.updated_by = actorId ?? null;
+      row.updated_at = nowIso();
+    }
     Object.assign(current, stamp(actorId, current));
     return structuredClone(current);
   }
