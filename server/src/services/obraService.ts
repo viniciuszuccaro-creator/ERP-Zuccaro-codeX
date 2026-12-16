@@ -1,4 +1,5 @@
 import { AppError } from '../api/errors.js';
+import { InMemoryAuditRepository } from '../audit/auditRepository.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
 import type { RbacAction, RbacGuard } from '../db/rbacGuard.js';
 import type { TenantGuard } from '../db/tenantGuard.js';
@@ -297,10 +298,13 @@ export class ObraService {
       if (!after) this.notFound();
       const restored = after.locais.filter((row) => row.ativo && inactiveIds.has(row.id));
       if (!restored.length) this.notFound();
-      for (const row of restored) {
-        await this.appendLinkAudit(
-          ctx, 'restore', after.id, obraLocalAuditSnapshot(after.id, row), executor,
-        );
+      const entries = restored.map((row) => this.linkAuditEntry(
+        ctx, 'restore', after.id, obraLocalAuditSnapshot(after.id, row),
+      ));
+      if (this.audit instanceof InMemoryAuditRepository && entries.length > 1) {
+        await this.audit.appendBatch(entries);
+      } else {
+        for (const entry of entries) await this.audit.append(entry, executor);
       }
       return after;
     });
@@ -465,7 +469,11 @@ export class ObraService {
     afterData: unknown,
     executor?: DbQueryExecutor,
   ) {
-    return this.audit.append({
+    return this.audit.append(this.linkAuditEntry(ctx, action, obraId, afterData), executor);
+  }
+
+  private linkAuditEntry(ctx: RequestContext, action: AuditAction, obraId: string, afterData: unknown) {
+    return {
       groupId: ctx.groupId,
       empresaId: ctx.empresaId,
       actorId: ctx.actorId,
@@ -476,7 +484,7 @@ export class ObraService {
       afterData,
       requestId: ctx.requestId,
       ipAddress: ctx.ipAddress,
-    }, executor);
+    };
   }
 
   private scope(ctx: RequestContext, clienteId: string): ObraScope {

@@ -465,6 +465,35 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   assert.equal(raceLogs.at(-1)?.action, 'restore');
   assert.deepEqual(raceLogs.at(-1)?.afterData, afterRetry.at(-1)?.afterData);
 
+  await fetchOk(app, `${base}/${created.data.id}/locais`, {
+    method: 'POST', headers: company,
+    body: JSON.stringify({ cliente_local_id: localB.data.id, uso_na_obra: 'FISCAL', principal: false }),
+  });
+  await fetchOk(app, deliveryPath, { method: 'DELETE', headers: company });
+  await fetchOk(app, deliveryPath, { method: 'DELETE', headers: company });
+  const beforeBatch = await auditRepo.listByEntity('Obra', created.data.id);
+  const batch = auditRepo.appendBatch;
+  try {
+    auditRepo.appendBatch = async (entries) => {
+      assert.equal(entries.length, 2);
+      const failingEntry = {
+        ...entries[1],
+        get afterData(): never { throw new Error('falha na segunda auditoria'); },
+      };
+      await batch.call(auditRepo, [entries[0], failingEntry]);
+    };
+    await assert.rejects(restoreDelivery('batch-failure'), /falha na segunda auditoria/);
+  } finally {
+    auditRepo.appendBatch = batch;
+  }
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeBatch);
+  const afterBatchFailure = await fetchOk(app, `${base}/${created.data.id}`, { headers: company });
+  assert.equal(afterBatchFailure.data.local_principal.id, localA.data.id);
+  assert.deepEqual(afterBatchFailure.data.locais.map((row: { cliente_local_id: string }) => row.cliente_local_id), [localA.data.id]);
+  await restoreDelivery('batch-retry');
+  const batchLogs = (await auditRepo.listByEntity('Obra', created.data.id)).slice(beforeBatch.length);
+  assert.deepEqual(batchLogs.map((entry) => (entry.afterData as { uso_na_obra: string }).uso_na_obra).sort(), ['ENTREGA', 'FISCAL']);
+
   await fetchOk(app, `${base}/${created.data.id}/empresas/${EMPRESA_A2}`, {
     method: 'POST', headers: groupHeaders(),
   });
