@@ -24,8 +24,10 @@ const nullableText = (max: number) => z.string().trim().max(max)
   .optional();
 
 const uuid = z.string().uuid();
+const canonicalUuid = uuid.transform((id) => id.toLowerCase());
 
-const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date_yyyy_mm_dd');
+const dateOnly = z.string().date('date_yyyy_mm_dd')
+  .refine((value) => !value.startsWith('0000-'), 'date_yyyy_mm_dd');
 
 const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) => {
   const raw = typeof value === 'number' ? value.toString() : value.trim();
@@ -54,7 +56,7 @@ const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) =
 
 export const tabelaPrecoItemCreateSchema = z.object({
   produto_id: uuid,
-  unidade_medida_id: uuid,
+  unidade_medida_id: canonicalUuid,
   preco: precoSchema,
 }).strict();
 
@@ -91,8 +93,8 @@ export const tabelaPrecoItemUpdateSchema = z.object({
 export const tabelaPrecoUpdateSchema = z.object({
   itens: z.object({
     criar: z.array(tabelaPrecoItemCreateSchema).max(1000).default([]),
-    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: uuid })).max(1000).default([]),
-    inativar: z.array(uuid).max(1000).default([]),
+    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: canonicalUuid })).max(1000).default([]),
+    inativar: z.array(canonicalUuid).max(1000).default([]),
   }).strict().optional(),
   nome: text(160).optional(),
   descricao: nullableText(500),
