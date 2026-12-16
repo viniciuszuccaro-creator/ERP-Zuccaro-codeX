@@ -422,6 +422,21 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   assert.equal(histA2BeforeLink.data.length, 0);
   const deliveryPath = `${base}/${created.data.id}/locais/${localB.data.id}`;
   const beforeForbidden = await auditRepo.listByEntity('Obra', created.data.id);
+  const forbiddenLink = await fetchStatus(app, `${base}/${created.data.id}/locais`, {
+    method: 'POST', headers: a2,
+    body: JSON.stringify({ cliente_local_id: localB.data.id, uso_na_obra: 'FISCAL', principal: false }),
+  });
+  const forbiddenPrincipal = await fetchStatus(app, `${deliveryPath}/principal`, {
+    method: 'POST', headers: a2,
+  });
+  for (const result of [forbiddenLink, forbiddenPrincipal]) {
+    assert.equal(result.statusCode, 404);
+    assert.equal(result.body.error.code, 'OBRA_NOT_FOUND');
+  }
+  const afterForeignMutations = await fetchOk(app, `${base}/${created.data.id}`, { headers: company });
+  assert.deepEqual(afterForeignMutations.data.locais, created.data.locais);
+  assert.equal(afterForeignMutations.data.local_principal.id, localA.data.id);
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeForbidden);
   const forbidden = await fetchStatus(app, deliveryPath, { method: 'DELETE', headers: a2 });
   assert.equal(forbidden.statusCode, 404);
   assert.equal(forbidden.body.error.code, 'OBRA_NOT_FOUND');
