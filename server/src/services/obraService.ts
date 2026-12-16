@@ -309,14 +309,15 @@ export class ObraService {
     await this.prepare(ctx, clienteId, 'principal', { requireEligible: true, obraId });
     this.assertUuid(localId, 'localId');
     const scope = this.scope(ctx, clienteId);
+    const localUuid = localId.toLowerCase();
     const updated = await this.repo.withTransaction(async (executor) => {
       await this.repo.lock(scope, obraId, executor);
       const before = await this.repo.get(scope, obraId, executor);
       if (!before?.ativo) this.notFound();
-      const target = before.locais.find((row) => row.cliente_local_id === localId && row.ativo);
+      const target = before.locais.find((row) => row.cliente_local_id === localUuid && row.ativo);
       if (!target) this.notFound();
       const after = await this.repo.setPrincipal(
-        scope, obraId, localId, ctx.actorId, executor,
+        scope, obraId, localUuid, ctx.actorId, executor,
       );
       if (!after) this.notFound();
       await this.appendLinkAudit(

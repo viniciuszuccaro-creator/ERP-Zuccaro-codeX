@@ -284,7 +284,7 @@ test('PostgreSQL: migration 012 é convergente, RLS, tenant e principal único',
   }
 });
 
-test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e paginação', async () => {
+async function obraFixture() {
   const appConfig = testConfig();
   const db = createDbClient(appConfig);
   const runtime = createApp({
@@ -294,7 +294,7 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
     tenantGuard: tenantGuard(),
     rbacGuard: rbacGuard(),
   });
-  const { app, auditRepo } = runtime;
+  const { app } = runtime;
 
   const cliente = await fetchOk(app, '/api/v1/clientes', {
     method: 'POST',
@@ -327,6 +327,70 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
 
   const base = `/api/v1/clientes/${clienteId}/obras`;
   const company = groupHeaders(ACTOR_COMPANY_A, EMPRESA_A);
+  return { runtime, clienteId, localA, localB, base, company };
+}
+
+test('API Obra: o UUID do local principal aceita ambas as grafias sem cruzar empresas', async (t) => {
+  const { runtime: { app, auditRepo }, clienteId, localA, localB, base, company } = await obraFixture();
+  let target: string = localB.data.id;
+  // Um UUID gerado pode conter apenas dígitos. Nesse caso, crie outro local sintético.
+  for (let n = 1; target === target.toUpperCase() && n <= 3; n++) {
+    const extra = await fetchOk(app, `/api/v1/clientes/${clienteId}/locais`, {
+      method: 'POST', headers: groupHeaders(),
+      body: JSON.stringify(localPayload({ nome: `Entrega ${n}`, numero: String(20 + n), cep: `0000002${n}` })),
+    });
+    target = extra.data.id;
+  }
+  assert.notEqual(target, target.toUpperCase());
+  for (const [grafia, id] of [['minúsculas', target], ['maiúsculas', target.toUpperCase()]] as const) {
+    await t.test(grafia, async () => {
+      const { data: obra } = await fetchOk(app, base, {
+        method: 'POST', headers: company,
+        body: JSON.stringify({
+          nome: `Obra UUID ${grafia}`,
+          locais: [
+            { cliente_local_id: localA.data.id, uso_na_obra: 'FISICO', principal: true },
+            { cliente_local_id: target, uso_na_obra: 'ENTREGA', principal: false },
+          ],
+        }),
+      });
+      const path = `${base}/${obra.id}`;
+      const promote = (headers: ReturnType<typeof groupHeaders>) =>
+        fetchStatus(app, `${path}/locais/${id}/principal`, { method: 'POST', headers });
+      const read = async () => (await fetchOk(app, path, { headers: company })).data;
+      const audit = () => auditRepo.listByEntity('Obra', obra.id);
+      const before = await audit();
+      assert.equal(obra.local_principal.id, localA.data.id);
+      const denied = await promote(groupHeaders(ACTOR_COMPANY_A2, EMPRESA_A2));
+      assert.equal(denied.statusCode, 404);
+      assert.equal(denied.body.error.code, 'OBRA_NOT_FOUND');
+      assert.deepEqual(await read(), obra);
+      assert.deepEqual(await audit(), before);
+
+      const promoted = await promote(company);
+      assert.equal(promoted.statusCode, 200);
+      for (const data of [promoted.body.data, await read()]) {
+        assert.equal(data.local_principal.id, target);
+        const primary = data.locais.filter((row: { principal: boolean }) => row.principal);
+        assert.equal(primary.length, 1);
+        assert.equal(primary[0].cliente_local_id, target);
+      }
+      const logs = await audit();
+      assert.equal(logs.length, before.length + 1);
+      const changes = logs.filter(entry => entry.action === 'change_primary_local');
+      assert.equal(changes.length, 1);
+      assert.equal(changes[0].empresaId, EMPRESA_A);
+      assert.equal(changes[0].actorId, ACTOR_COMPANY_A);
+      assert.deepEqual(changes[0].afterData, {
+        obra_id: obra.id, cliente_local_id: target, uso_na_obra: 'ENTREGA', principal: true, ativo: true,
+      });
+    });
+  }
+});
+
+test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e paginação', async () => {
+  const { runtime, clienteId, localA, localB, base, company } = await obraFixture();
+  const { app, auditRepo } = runtime;
   assert.equal((await fetchStatus(app, base, {
     headers: { 'content-type': 'application/json', 'x-group-id': GROUP_A },
   })).statusCode, 403);
