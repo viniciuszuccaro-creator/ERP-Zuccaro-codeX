@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { createApp } from '../src/app.ts';
-import { PostgresAuditRepository } from '../src/audit/auditRepository.ts';
+import { InMemoryAuditRepository, PostgresAuditRepository } from '../src/audit/auditRepository.ts';
 import type { RequestContext } from '../src/audit/types.ts';
 import { loadConfig } from '../src/config/env.ts';
 import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
@@ -965,6 +965,33 @@ test('ClienteEmpresa cross-company + produto/unidade + precisão + vigência', a
   } finally {
     await pg.close();
   }
+});
+
+test('preço em memória valida a vigência resultante do PATCH parcial antes de gravar', async () => {
+  const repo = new InMemoryTabelaPrecoRepository();
+  const audit = new InMemoryAuditRepository();
+  const tenant = new InMemoryTenantGuard();
+  const rbac = new InMemoryRbacGuard();
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  tenant.link(empresaA, groupA);
+  rbac.link({ groupId: groupA, actorId: runtimeActorA, permissions: { Cadastros: { tabela_preco: ['editar'] } } });
+  const svc = new TabelaPrecoService(repo, audit, tenant, rbac, { getEmpresaLinkById: async () => null });
+  const scope = { groupId: groupA, empresaId: empresaA };
+  const inicio = '2026-12-15';
+  const original = await repo.create(scope, { nome: 'Vigência', vigencia_inicio: inicio }, runtimeActorA);
+  const patch = (data: object) => svc.update(ctxA, original.id, data);
+  const invalid = { statusCode: 422, code: 'VALIDATION_ERROR' };
+  await assert.rejects(() => patch({ vigencia_fim: '2026-12-14' }), invalid);
+  assert.deepEqual(await repo.get(scope, original.id), original);
+  assert.equal(audit.entries.length, 0);
+
+  const closed = await patch({ vigencia_fim: inicio });
+  assert.equal(closed.vigencia_fim, inicio);
+  await assert.rejects(() => patch({ vigencia_inicio: '2026-12-16' }), invalid);
+  assert.equal(audit.entries.length, 1);
+  const open = await patch({ vigencia_fim: null });
+  assert.deepEqual([open.vigencia_inicio, open.vigencia_fim], [inicio, null]);
+  assert.equal(audit.entries.length, 2);
 });
 
 test('preço em memória respeita Produto específico ou compartilhado', async () => {
