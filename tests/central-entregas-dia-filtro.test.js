@@ -554,9 +554,9 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
       if (u.pathname === '/mock/Entrega') {
         res.writeHead(200, { 'content-type': 'application/json' });
         if (capped) {
-          const other = Array.from({ length: 499 }, (_, i) => ({ id: 'e-other-' + i, pedido_id: 'outro', empresa_id: 'emp-1' }));
-          // The HTTP reader returns the first 500 rows of a list with 501 deliveries.
-          res.end(JSON.stringify([ordem[0], ...other, ordem[1]].slice(0, 500)));
+          const other = Array.from({ length: 199 }, (_, i) => ({ id: 'e-other-' + i, pedido_id: 'outro', empresa_id: 'emp-1' }));
+          // The HTTP reader returns the first 200 rows of a list with 201 deliveries.
+          res.end(JSON.stringify([ordem[0], ...other, ordem[1]].slice(0, 200)));
           return;
         }
         res.end(JSON.stringify([...ordem, { id: 'e-transito', pedido_id: 'p-transito', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' }]));

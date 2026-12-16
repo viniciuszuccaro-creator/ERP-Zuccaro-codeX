@@ -116,6 +116,15 @@ test('approval central preserves guards, missing order/credit denial, item split
   const result=await bind('central','aprovarPedidoMutation',e.deps)(input);assert.equal(e.writes[0][3].itens_revenda.length,1);assert.equal(e.writes[0][3].valor_total,20);assert.equal(result.executarFechamento,true);assert.equal(result.pedido.id,'synthetic-record');
   const denied=environment();await bind('central','negarPedidoMutation',denied.deps)(payload('central','negarPedidoMutation'));assert.equal(denied.writes[0][3].status_aprovacao,'negado');assert.equal(denied.audits[0].detalhes.comentarios,'Synthetic reason');
 });
+test('delivery mutations refuse a partial list even with an explicit delivery ID', async () => {
+  const error = new Error('Lista de entregas incompleta');
+  const e = environment({ exigirListaCompletaDeEntregas: () => { throw error; } });
+  const input = { pedidoId: 'synthetic-record', entregaId: 'synthetic-delivery', entrega: { id: 'synthetic-delivery' } };
+  for (const mutation of ['atualizarStatusMutation', 'registrarEntregaMutation']) {
+    await assert.rejects(bind('entrega', mutation, e.deps)(input), error);
+  }
+  assert.deepEqual(e.writes, []);
+});
 test('delivery status retains context/proof/confirmation gates and Entrega then Pedido then audit sequence',async()=>{
   for(const override of [{contextoValido:false},{canEdit:false,canEntregar:false},{window:{confirm:()=>false}}]){const e=environment(override);await assert.rejects(bind('entrega','atualizarStatusMutation',e.deps)(payload('entrega','atualizarStatusMutation')));assert.deepEqual(e.writes,[]);}
   const noProof=environment();await assert.rejects(bind('entrega','atualizarStatusMutation',noProof.deps)({...payload('entrega','atualizarStatusMutation'),novoStatus:'Entregue'}),/comprovante/);assert.deepEqual(noProof.writes,[]);

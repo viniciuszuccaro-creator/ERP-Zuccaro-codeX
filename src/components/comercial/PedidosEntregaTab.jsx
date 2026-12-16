@@ -228,7 +228,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
     enabled: contextoValido && canView,
   });
 
-  const limiteEntregas = 500;
+  const limiteEntregas = 200;
   const { data: entregas = [], isSuccess: entregasCarregadas } = useQuery({
     queryKey: ["entregas-comercial", effectiveGroupId, effectiveEmpresaId],
     queryFn: () => filterInContext("Entrega", {}, "-created_date", limiteEntregas),
