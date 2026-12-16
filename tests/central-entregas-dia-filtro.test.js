@@ -361,7 +361,9 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
 
         const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         const root = createRoot(document.getElementById('root'));
-        window.__setEmpresa = (empresaId) => root.render(
+        window.__setEmpresa = (empresaId, empresaDaSessao = empresaId) => {
+          window.__empresaDaSessao = empresaDaSessao;
+          root.render(
           React.createElement(
             QueryClientProvider,
             { client: qc },
@@ -373,6 +375,7 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
             }),
           ),
         );
+        };
         window.__setEmpresa('emp-1');
       `,
       resolveDir: ROOT,
@@ -397,7 +400,7 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
           contents: `
             export function useContextoVisual() {
               return {
-                empresaAtual: { id: 'emp-1', group_id: 'grp-1', nome_fantasia: 'CPA Teste' },
+                empresaAtual: { id: window.__empresaDaSessao, group_id: 'grp-1', nome_fantasia: 'CPA Teste' },
                 grupoAtual: { id: 'grp-1', nome: 'Grupo Teste' },
                 filterInContext: async (entity) => {
                   const res = await fetch('/mock/' + entity);
@@ -487,7 +490,7 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
               for (let i = 0; i < 60 && !document.querySelector('[data-testid="selecionar-entrega-e-15-b"]'); i++) await tick();
               const selectedBeforeSwitch = document.querySelector('[data-testid="selecionar-entrega-e-15-b"]');
               selectedBeforeSwitch?.click();
-              window.__setEmpresa('emp-2');
+              window.__setEmpresa('emp-1', 'emp-2');
               for (let i = 0; i < 60 && document.querySelector('[data-testid="entrega-candidata-selector"]'); i++) await tick();
               const selectionCleared = !document.querySelector('[data-testid="entrega-candidata-selector"]');
               const orderHidden = !rootText().includes('PED-SAME');

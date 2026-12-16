@@ -153,17 +153,23 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
   const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
-  const effectiveGroupId = groupId || grupoAtual?.id || empresaAtual?.group_id || null;
+  const empresaDaSessao = empresaAtual?.id || null;
+  const grupoDaSessao = grupoAtual?.id || empresaAtual?.group_id || null;
+  const effectiveEmpresaId = empresaId || empresaDaSessao;
+  const effectiveGroupId = groupId || grupoDaSessao;
+  const contextoDivergente = Boolean(
+    (empresaId && empresaDaSessao && empresaId !== empresaDaSessao) ||
+    (groupId && grupoDaSessao && groupId !== grupoDaSessao),
+  );
   useEffect(() => {
     setEntregaSelecionada(null);
     setDetalhesOpen(false);
     setNotificadorOpen(false);
     setComprovanteOpen(false);
     setOcorrenciaOpen(false);
-  }, [effectiveGroupId, effectiveEmpresaId, dataFiltro, user?.id]);
+  }, [effectiveGroupId, effectiveEmpresaId, grupoDaSessao, empresaDaSessao, dataFiltro, user?.id]);
 
-  const contextoValido = Boolean(effectiveGroupId || effectiveEmpresaId);
+  const contextoValido = !contextoDivergente && Boolean(effectiveGroupId || effectiveEmpresaId);
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
   const canEntregar = hasPermission("Expedicao", "Entrega", "entregar") || hasPermission("Expedicao", "Entregas", "entregar") || hasPermission("Expedicao", "Entrega", "confirmar");
