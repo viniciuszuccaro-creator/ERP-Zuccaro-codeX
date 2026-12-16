@@ -15,7 +15,10 @@ export type SupabaseStorageOptions = {
 };
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const KEY = new RegExp(`^groups/(${UUID})/companies/(${UUID})/products/(${UUID})/([a-z-]+)/(${UUID})-([a-z0-9][a-z0-9._-]*)$`, 'i');
+const privateKey = (namespace: string, category: string) =>
+  new RegExp(`^groups/(${UUID})/companies/(${UUID})/${namespace}/(${UUID})/(${category})/(${UUID})-([a-z0-9][a-z0-9._-]*)$`, 'i');
+const PRODUCT_KEY = privateKey('products', '[a-z-]+');
+const DELIVERY_KEY = privateKey('deliveries', 'images');
 const MIME_BY_CATEGORY: Record<string, Record<string, string>> = {
   images: { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' },
   videos: { mp4: 'video/mp4' },
@@ -26,13 +29,14 @@ const MIME_BY_CATEGORY: Record<string, Record<string, string>> = {
 };
 
 function assertContext(context: StorageObjectContext, storageKey: string): RegExpExecArray {
-  const match = KEY.exec(storageKey);
+  const pattern = context.entity === 'Entrega' ? DELIVERY_KEY
+    : context.entity === 'Produto' ? PRODUCT_KEY : null;
+  const match = pattern?.exec(storageKey);
   if (!match || !context.actorId || !context.empresaId ||
       match[1].toLowerCase() !== context.groupId.toLowerCase() ||
       match[2].toLowerCase() !== context.empresaId.toLowerCase() ||
       match[3].toLowerCase() !== context.entityId.toLowerCase() ||
-      !MIME_BY_CATEGORY[match[4].toLowerCase()] ||
-      context.entity !== 'Produto') {
+      !MIME_BY_CATEGORY[match[4].toLowerCase()]) {
     throw new Error('STORAGE_SCOPE_INVALID');
   }
   return match;
@@ -77,7 +81,7 @@ function baseUrl(value: string): URL {
   return new URL(`${url.toString().replace(/\/$/, '')}/storage/v1/`);
 }
 
-/** Backend-only adapter. Authorization/RBAC and metadata persistence stay with ProdutoService. */
+/** Backend-only adapter. Authorization/RBAC and metadata persistence stay with the calling service. */
 export class SupabaseStorageAdapter implements StoragePort, MalwareScanPort {
   private readonly internalBase: URL;
   private readonly publicBase: URL;
