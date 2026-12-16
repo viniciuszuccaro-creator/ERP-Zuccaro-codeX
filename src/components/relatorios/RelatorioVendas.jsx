@@ -21,6 +21,88 @@ import { buildErpSessionFingerprint, fetchOfficialPedidoResumo, isErpSessionAlig
 import { isDateInCalendarRange, normalizePedidoResumoContract, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#64748b'];
+export const VENDAS_QUERY_LIMIT = 9999;
+export const VENDAS_ENTITY_LIST_CAP = 500;
+
+export function resolvePedidoCivilMonth(pedido) {
+  if (!pedido) return "";
+  if (pedido.data_pedido) {
+    const str = String(pedido.data_pedido).trim();
+    const civil = /^(\d{4}-\d{2})/.exec(str);
+    if (civil && !str.includes("T")) return civil[1];
+  }
+  const raw = pedido.data_pedido || pedido.created_at || pedido.created_date || "";
+  if (!raw) return "";
+  const str = String(raw).trim();
+  const civilOnly = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
+  if (civilOnly) return civilOnly[1].slice(0, 7);
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return "";
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).format(parsed);
+  return fmt.slice(0, 7);
+}
+
+export function computeVendasReportKpis({
+  pedidos = [],
+  filtros = /** @type {any} */ ({}),
+} = {}) {
+  const rawList = Array.isArray(pedidos) ? pedidos : [];
+  const amostraLimitada = rawList.length >= VENDAS_ENTITY_LIST_CAP;
+
+  const pedidosFiltrados = rawList.filter((p) => {
+    const hasCivilDate = Boolean(p.data_pedido);
+    const rawDate = hasCivilDate ? p.data_pedido : (p.created_at || p.created_date);
+    if (!(isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' }) && String(p.status || '').toUpperCase() !== 'CANCELADO')) return false;
+    if (filtros.status && String(p.status || '').toLowerCase() !== String(filtros.status).toLowerCase()) return false;
+    return true;
+  });
+
+  const totalFaturado = pedidosFiltrados.reduce((s, p) => s + Number(p.valor_total || 0), 0);
+  const qtdPedidos = pedidosFiltrados.length;
+  const ticketMedio = qtdPedidos > 0 ? totalFaturado / qtdPedidos : 0;
+  const totalClientesUnicos = new Set(pedidosFiltrados.map((p) => p.cliente_id || p.cliente_nome).filter(Boolean)).size;
+
+  const mapaMensal = {};
+  pedidosFiltrados.forEach((p) => {
+    const mes = resolvePedidoCivilMonth(p);
+    if (!mes) return;
+    mapaMensal[mes] = (mapaMensal[mes] || 0) + Number(p.valor_total || 0);
+  });
+  const vendasMensais = Object.entries(mapaMensal).sort().map(([mes, valor]) => ({ mes, valor }));
+
+  const mapaStatus = {};
+  rawList.forEach((p) => {
+    const s = p.status || 'Sem Status';
+    mapaStatus[s] = (mapaStatus[s] || 0) + 1;
+  });
+  const vendasPorStatus = Object.entries(mapaStatus).map(([name, value]) => ({ name, value }));
+
+  const mapaClientes = {};
+  pedidosFiltrados.forEach((p) => {
+    const c = p.cliente_nome || 'N/A';
+    mapaClientes[c] = (mapaClientes[c] || 0) + Number(p.valor_total || 0);
+  });
+  const top10Clientes = Object.entries(mapaClientes)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([cliente, valor]) => ({ cliente, valor }));
+
+  return {
+    pedidosFiltrados,
+    totalFaturado,
+    qtdPedidos,
+    ticketMedio,
+    clientesUnicos: totalClientesUnicos,
+    vendasMensais,
+    vendasPorStatus,
+    top10Clientes,
+    amostraLimitada,
+  };
+}
 
 export default function RelatorioVendas() {
   const [filtros, setFiltros] = useState(() => {
@@ -39,8 +121,8 @@ export default function RelatorioVendas() {
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaId || "grupo"}`;
   const canViewRelatorio = hasPermission("Comercial", "Relatorios", "visualizar") ||
     hasPermission("Comercial", "Vendas", "visualizar") ||
     hasPermission("Comercial", null, "visualizar");
@@ -69,25 +151,44 @@ export default function RelatorioVendas() {
     }),
   });
 
-  const { data: pedidos = [], isLoading } = useQuery({
+  const {
+    data: pedidos = [],
+    isLoading,
+    isError: pedidosError,
+    error: pedidosErrorObj,
+  } = useQuery({
     queryKey: ['pedidos-relatorio', contextKey],
-    queryFn: () => filterInContext('Pedido', {}, '-data_pedido', 9999),
+    queryFn: () => filterInContext('Pedido', {}, '-data_pedido', VENDAS_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
 
-  const pedidosFiltrados = useMemo(() => {
-    return pedidos.filter(p => {
-      const hasCivilDate = Boolean(p.data_pedido);
-      const rawDate = hasCivilDate ? p.data_pedido : (p.created_at || p.created_date);
-      if (!(isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' }) && String(p.status || '').toUpperCase() !== 'CANCELADO')) return false;
-      if (filtros.status && String(p.status || '').toLowerCase() !== String(filtros.status).toLowerCase()) return false;
-      return true;
-    });
-  }, [pedidos, filtros]);
+  const {
+    totalFaturado,
+    qtdPedidos,
+    ticketMedio,
+    clientesUnicos: clientesUnicosKpi,
+    vendasMensais,
+    vendasPorStatus,
+    top10Clientes,
+    amostraLimitada,
+  } = useMemo(
+    () => computeVendasReportKpis({ pedidos, filtros }),
+    [pedidos, filtros],
+  );
 
-  const totalFaturado = pedidosFiltrados.reduce((s, p) => s + (p.valor_total || 0), 0);
-  const qtdPedidos = pedidosFiltrados.length;
-  const ticketMedio = qtdPedidos > 0 ? totalFaturado / qtdPedidos : 0;
+  const pedidosErrStatus = Number(/** @type {any} */ (pedidosErrorObj)?.status);
+  const pedidosNegado = !canViewRelatorio || (pedidosError && [401, 403].includes(pedidosErrStatus));
+  const pedidosIndisponivel = !contextoValido || pedidosError || amostraLimitada;
+  const pedidosCarregando = Boolean(contextoValido && canViewRelatorio && isLoading);
+  const estadoLista = pedidosNegado
+    ? 'Sem acesso'
+    : pedidosIndisponivel
+      ? 'Indisponível'
+      : pedidosCarregando
+        ? 'Carregando...'
+        : null;
+  const exportDisabled = !contextoValido || !canExportRelatorio || pedidosNegado || pedidosIndisponivel || pedidosCarregando;
+
   const resumo = resumoHabilitado && !resumoQuery.isError
     ? normalizePedidoResumoContract(resumoQuery.data, scope)
     : null;
@@ -98,35 +199,7 @@ export default function RelatorioVendas() {
   const valorKpi = usaResumo ? resumo?.totalVendas : totalFaturado;
   const quantidadeKpi = usaResumo ? resumo?.quantidade : qtdPedidos;
   const ticketKpi = usaResumo ? resumo?.ticketMedio : ticketMedio;
-  const clientesUnicos = new Set(pedidosFiltrados.map(p => p.cliente_id || p.cliente_nome)).size;
-
-  const vendasMensais = useMemo(() => {
-    const mapa = {};
-    pedidosFiltrados.forEach(p => {
-      const mes = (p.data_pedido || p.created_date || '').slice(0, 7);
-      if (!mes) return;
-      mapa[mes] = (mapa[mes] || 0) + (p.valor_total || 0);
-    });
-    return Object.entries(mapa).sort().map(([mes, valor]) => ({ mes, valor }));
-  }, [pedidosFiltrados]);
-
-  const vendasPorStatus = useMemo(() => {
-    const mapa = {};
-    pedidos.forEach(p => {
-      const s = p.status || 'Sem Status';
-      mapa[s] = (mapa[s] || 0) + 1;
-    });
-    return Object.entries(mapa).map(([name, value]) => ({ name, value }));
-  }, [pedidos]);
-
-  const top10Clientes = useMemo(() => {
-    const mapa = {};
-    pedidosFiltrados.forEach(p => {
-      const c = p.cliente_nome || 'N/A';
-      mapa[c] = (mapa[c] || 0) + (p.valor_total || 0);
-    });
-    return Object.entries(mapa).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([cliente, valor])=>({ cliente, valor }));
-  }, [pedidosFiltrados]);
+  const clientesUnicos = clientesUnicosKpi;
 
   const fmt = (v) => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
@@ -154,8 +227,8 @@ export default function RelatorioVendas() {
 
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const quantidade = dados?.length || 0;
-    if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de vendas sem contexto grupo/empresa ou permissao RBAC.");
+    if (exportDisabled) {
+      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de vendas sem contexto, permissao ou amostra confiavel.");
       return;
     }
     const confirmado = window.confirm(`Exportar ${quantidade} registros de ${nomeArquivo} para CSV?`);
@@ -181,15 +254,33 @@ export default function RelatorioVendas() {
           <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio de vendas.</AlertDescription>
         </Alert>
       )}
+      {pedidosError && (
+        <Alert className="border-red-300 bg-red-50" data-testid="relatorio-vendas-erro">
+          <AlertCircle className="h-5 w-5 text-red-600" />
+          <AlertDescription>
+            {pedidosNegado
+              ? "Acesso negado ao consultar pedidos."
+              : "Não foi possível carregar os pedidos neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!pedidosError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="relatorio-vendas-amostra-limitada">
+          <AlertCircle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada ao teto de 500 pedidos da consulta; totais por listagem, gráficos e exportação estão indisponíveis até consulta paginada.
+          </AlertDescription>
+        </Alert>
+      )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Valor dos pedidos', value: valorKpi == null ? estadoResumo : fmt(valorKpi), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Pedidos', value: quantidadeKpi ?? estadoResumo, icon: ShoppingCart, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Ticket Médio', value: ticketKpi == null ? estadoResumo : fmt(ticketKpi), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
-          { label: 'Clientes Ativos', value: clientesUnicos, icon: Users, color: 'text-orange-600', bg: 'bg-orange-50' },
+          { testId: 'kpi-vendas-valor', label: 'Valor dos pedidos', value: usaResumo ? (valorKpi == null ? estadoResumo : fmt(valorKpi)) : (estadoLista ?? fmt(valorKpi)), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { testId: 'kpi-vendas-qtd', label: 'Pedidos', value: usaResumo ? (quantidadeKpi ?? estadoResumo) : (estadoLista ?? quantidadeKpi), icon: ShoppingCart, color: 'text-green-600', bg: 'bg-green-50' },
+          { testId: 'kpi-vendas-ticket', label: 'Ticket Médio', value: usaResumo ? (ticketKpi == null ? estadoResumo : fmt(ticketKpi)) : (estadoLista ?? fmt(ticketKpi)), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+          { testId: 'kpi-vendas-clientes', label: 'Clientes Ativos', value: estadoLista ?? clientesUnicos, icon: Users, color: 'text-orange-600', bg: 'bg-orange-50' },
         ].map(k => (
           <Card key={k.label} className="border-0 shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
@@ -198,7 +289,7 @@ export default function RelatorioVendas() {
               </div>
               <div>
                 <p className="text-xs text-slate-500">{k.label}</p>
-                <p className="text-lg font-bold text-slate-900">{k.value}</p>
+                <p className="text-lg font-bold text-slate-900" data-testid={k.testId}>{k.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -211,27 +302,33 @@ export default function RelatorioVendas() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Faturamento Mensal</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(vendasMensais, 'vendas_mensais')} disabled={!contextoValido || !canExportRelatorio} data-action="RelatorioVendas.exportarMensal" data-permission="Comercial.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
+              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(vendasMensais, 'vendas_mensais')} disabled={exportDisabled} data-action="RelatorioVendas.exportarMensal" data-permission="Comercial.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <AreaChart data={vendasMensais}>
-                <defs>
-                  <linearGradient id="colorVendas" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
-                <Tooltip formatter={v => fmt(v)} />
-                <Area type="monotone" dataKey="valor" stroke="#3b82f6" fill="url(#colorVendas)" name="Faturamento" />
-              </AreaChart>
-            </ResponsiveContainer>
+            {(pedidosNegado || pedidosIndisponivel) ? (
+              <p className="text-sm text-slate-500 py-8 text-center" data-testid="relatorio-vendas-grafico-indisponivel">
+                {pedidosNegado ? "Sem acesso aos pedidos." : "Gráfico indisponível para a amostra atual."}
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <AreaChart data={vendasMensais}>
+                  <defs>
+                    <linearGradient id="colorVendas" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
+                  <Tooltip formatter={v => fmt(v)} />
+                  <Area type="monotone" dataKey="valor" stroke="#3b82f6" fill="url(#colorVendas)" name="Faturamento" />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -240,15 +337,21 @@ export default function RelatorioVendas() {
             <CardTitle className="text-base">Pedidos por Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={vendasPorStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name, percent}) => `${name} ${(percent*100).toFixed(0)}%`} labelLine={false}>
-                  {vendasPorStatus.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+            {(pedidosNegado || pedidosIndisponivel) ? (
+              <p className="text-sm text-slate-500 py-8 text-center">
+                {pedidosNegado ? "Sem acesso aos pedidos." : "Gráfico indisponível para a amostra atual."}
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie data={vendasPorStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name, percent}) => `${name} ${(percent*100).toFixed(0)}%`} labelLine={false}>
+                    {vendasPorStatus.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -256,21 +359,27 @@ export default function RelatorioVendas() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Top 10 Clientes por Faturamento</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(top10Clientes, 'top_clientes')} disabled={!contextoValido || !canExportRelatorio} data-action="RelatorioVendas.exportarClientes" data-permission="Comercial.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
+              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(top10Clientes, 'top_clientes')} disabled={exportDisabled} data-action="RelatorioVendas.exportarClientes" data-permission="Comercial.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={top10Clientes} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
-                <YAxis type="category" dataKey="cliente" width={140} tick={{ fontSize: 10 }} />
-                <Tooltip formatter={v => fmt(v)} />
-                <Bar dataKey="valor" fill="#3b82f6" name="Faturamento" />
-              </BarChart>
-            </ResponsiveContainer>
+            {(pedidosNegado || pedidosIndisponivel) ? (
+              <p className="text-sm text-slate-500 py-8 text-center">
+                {pedidosNegado ? "Sem acesso aos pedidos." : "Gráfico indisponível para a amostra atual."}
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={top10Clientes} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
+                  <YAxis type="category" dataKey="cliente" width={140} tick={{ fontSize: 10 }} />
+                  <Tooltip formatter={v => fmt(v)} />
+                  <Bar dataKey="valor" fill="#3b82f6" name="Faturamento" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>
