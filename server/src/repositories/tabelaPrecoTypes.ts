@@ -54,7 +54,7 @@ const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) =
 
 export const tabelaPrecoItemCreateSchema = z.object({
   produto_id: uuid,
-  unidade_medida_id: uuid,
+  unidade_medida_id: uuid.transform((id) => id.toLowerCase()),
   preco: precoSchema,
 }).strict();
 
