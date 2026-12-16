@@ -48,7 +48,7 @@ const precoSchema = z.union([z.number(), z.string().trim()]).transform(String).s
 });
 
 export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
+  produto_id: canonicalUuid,
   unidade_medida_id: canonicalUuid,
   preco: precoSchema,
 }).strict();

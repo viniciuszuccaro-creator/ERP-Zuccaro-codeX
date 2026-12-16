@@ -1361,3 +1361,23 @@ test('HTTP releitura oficial preserva código 001 e edição conjunta após rein
     await pg.close();
   }
 });
+
+test('criação de item de preço aceita produto em ambas as caixas sem duplicar o item', async () => {
+  const { repo, svc, audit } = memoryPriceFixture();
+  const { groupA, empresaA, empresaA2, produtoA, unidadeA } = SEED_IDS;
+  repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: empresaA, unidade_medida_id: unidadeA });
+  repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+  const produtoOutro = 'ab000000-aaaa-4aaa-8aaa-000000000123';
+  repo.hydrateProduto({ id: produtoOutro, group_id: groupA, empresa_id: empresaA2, unidade_medida_id: unidadeA });
+  const lower = await svc.create(ctxA, { nome: 'Produto minúsculo', vigencia_inicio: '2020-01-01' });
+  const upper = await svc.create(ctxA, { nome: 'Produto maiúsculo', vigencia_inicio: '2020-01-01' });
+  const payload = { produto_id: produtoA, unidade_medida_id: unidadeA, preco: '12' };
+  const upperPayload = { ...payload, produto_id: produtoA.toUpperCase() };
+  const first = await svc.createItem(ctxA, lower.id, payload);
+  assert.equal(first.produto_id, produtoA);
+  assert.equal((await svc.createItem(ctxA, upper.id, upperPayload)).produto_id, produtoA);
+  await assert.rejects(() => svc.createItem(ctxA, lower.id, upperPayload), { statusCode: 409 });
+  await assert.rejects(() => svc.createItem(ctxA, lower.id, { ...payload, produto_id: produtoOutro.toUpperCase() }), { statusCode: 404 });
+  assert.equal((await svc.listItens(ctxA, lower.id, { ativo: true })).data.length, 1);
+  assert.equal(audit.entries.filter(row => row.entity === 'TabelaPrecoItem' && row.action === 'create').length, 2);
+});

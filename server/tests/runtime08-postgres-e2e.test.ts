@@ -1783,3 +1783,44 @@ test('R08 PostgreSQL: finalidades do local verificam principal na conexão já r
     await f.close();
   }
 });
+
+test('R08 PostgreSQL: POST item aceita caixa do UUID sem duplicar ou cruzar Empresa', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, runtimeActorA, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA, 'content-type': 'application/json' };
+    const post = (path: string, payload: object) => fetch(path, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const ids: string[] = [];
+    for (const produto_id of [produtoA, produtoA.toUpperCase()]) {
+      const created = await post(api, { nome: `Tabela ${ids.length + 1}`, vigencia_inicio: '2020-01-01' });
+      assert.equal(created.status, 201);
+      const { data: tabela } = await created.json();
+      const item = await post(`${api}/${tabela.id}/itens`, { produto_id, unidade_medida_id: unidadeA, preco: '12' });
+      assert.equal(item.status, 201);
+      const { data } = await item.json();
+      assert.equal(data.produto_id, produtoA);
+      ids.push(tabela.id);
+    }
+    const path = `${api}/${ids[0]}/itens`;
+    const payload = { produto_id: produtoA.toUpperCase(), unidade_medida_id: unidadeA, preco: '12' };
+    assert.equal((await post(path, payload)).status, 409);
+    await f.admin.query('UPDATE produtos SET empresa_id=$1 WHERE group_id=$2 AND id=$3', [empresaA2, groupA, produtoA]);
+    assert.equal((await post(path, payload)).status, 404);
+    const { rows } = await f.admin.query(`SELECT count(*)::int AS total
+      FROM tabela_preco_itens WHERE group_id=$1 AND tabela_preco_id=$2`, [groupA, ids[0]]);
+    assert.equal(rows[0].total, 1);
+    const audit = await f.admin.query(`SELECT count(*)::int AS total FROM audit_logs
+      WHERE group_id=$1 AND entity='TabelaPrecoItem' AND action='create' AND after_data->>'tabela_preco_id'=$2`, [groupA, ids[0]]);
+    assert.equal(audit.rows[0].total, 1);
+  } finally {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    await f.close();
+  }
+});
