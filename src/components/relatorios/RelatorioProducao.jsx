@@ -13,9 +13,79 @@ import { useUser } from "@/components/lib/UserContext";
 import { base44 } from "@/api/base44Client";
 import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa";
 import { exportarCSV } from "@/components/relatorios/exportUtils";
-import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
+import { isCappedListUnreliable, isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+export const PROD_QUERY_LIMIT = 9999;
+
+export function isOpConcluida(o) {
+  return ['concluída', 'concluida', 'finalizado', 'finalizada'].includes(
+    String(o?.status || '').trim().toLowerCase(),
+  );
+}
+
+export function resolveOpLocalDate(o) {
+  if (!o) return null;
+  const hasCivilDate = Boolean(o.data_inicio);
+  const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
+  if (!rawDate) return null;
+  const str = String(rawDate).trim();
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
+  if (civilMatch) return civilMatch[1];
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(parsed);
+  } catch {
+    return parsed.toISOString().slice(0, 10);
+  }
+}
+
+export function computeProducaoReportKpis(ordens = [], filtros = {}) {
+  const empresaId = filtros?.empresaId || null;
+  const rawList = Array.isArray(ordens) ? ordens : [];
+  const amostraLimitada = isCappedListUnreliable(rawList) || rawList.length >= PROD_QUERY_LIMIT;
+  const orsFiltrados = rawList.filter((o) => {
+    if (!o) return false;
+    if (empresaId && o.empresa_id && o.empresa_id !== empresaId) return false;
+    if (empresaId && !o.empresa_id) return false;
+    const localIso = resolveOpLocalDate(o);
+    return isDateInCalendarRange(localIso, filtros.data_inicio, filtros.data_fim, {
+      fieldKind: 'date',
+    });
+  });
+
+  const total = orsFiltrados.length;
+  const concluidas = orsFiltrados.filter(isOpConcluida).length;
+  const emAndamento = orsFiltrados.filter((o) =>
+    ['Em Produção', 'Em Andamento', 'Iniciada'].includes(o.status),
+  ).length;
+  const atrasadas = orsFiltrados.filter((o) => {
+    const st = String(o.status || '').trim().toLowerCase();
+    if (st === 'cancelada' || st === 'cancelado' || isOpConcluida(o)) {
+      return false;
+    }
+    return o.status === 'Atrasada' || Number(o.atraso_dias || 0) > 0;
+  }).length;
+
+  const porMes = {};
+  orsFiltrados.forEach((o) => {
+    const localIso = resolveOpLocalDate(o);
+    const mes = localIso ? localIso.slice(0, 7) : '';
+    if (!mes) return;
+    if (!porMes[mes]) porMes[mes] = { mes, total: 0, concluidas: 0 };
+    porMes[mes].total += 1;
+    if (isOpConcluida(o)) porMes[mes].concluidas += 1;
+  });
+  const producaoMensal = Object.values(porMes).sort((a, b) => a.mes.localeCompare(b.mes));
+
+  return { orsFiltrados, total, concluidas, emAndamento, atrasadas, producaoMensal, amostraLimitada };
+}
 
 export default function RelatorioProducao() {
   const [filtros, setFiltros] = useState(() => {
@@ -33,9 +103,9 @@ export default function RelatorioProducao() {
   const { hasPermission } = usePermissions();
   const { user } = useUser();
   const empresaId = empresaAtual?.id || null;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || "sem-empresa"}`;
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaId || "grupo"}`;
   const podeVerRelatorio = hasPermission("Produção", "Relatórios", "visualizar") ||
     hasPermission("Produção", null, "visualizar") ||
     hasPermission("Producao", "Relatorios", "visualizar") ||
@@ -45,45 +115,44 @@ export default function RelatorioProducao() {
     hasPermission("Relatórios", "Produção", "exportar") ||
     hasPermission("Relatorios", "Producao", "exportar");
 
-  const { data: ordens = [] } = useQuery({
+  const {
+    data: ordens = [],
+    isLoading: opsLoading,
+    isError: opsError,
+    error: opsErrorObj,
+  } = useQuery({
     queryKey: ['rel-ops', contextKey],
-    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 9999),
+    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', PROD_QUERY_LIMIT),
     enabled: contextoValido && podeVerRelatorio,
   });
   const { data: apontamentos = [] } = useQuery({
     queryKey: ['rel-apontamentos', contextKey],
-    queryFn: () => filterInContext('ApontamentoProducao', {}, '-created_date', 9999),
+    queryFn: () => filterInContext('ApontamentoProducao', {}, '-created_date', PROD_QUERY_LIMIT),
     enabled: contextoValido && podeVerRelatorio,
   });
 
-  const orsFiltrados = useMemo(() => {
-    return ordens.filter(o => {
-      const hasCivilDate = Boolean(o.data_inicio);
-      const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
-      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
-    });
-  }, [ordens, filtros]);
+  const {
+    orsFiltrados,
+    total,
+    concluidas,
+    emAndamento,
+    atrasadas,
+    producaoMensal,
+    amostraLimitada,
+  } = useMemo(
+    () => computeProducaoReportKpis(ordens, { ...filtros, empresaId }),
+    [ordens, filtros, empresaId],
+  );
 
-  const total = orsFiltrados.length;
-  const concluidas = orsFiltrados.filter(o => o.status === 'Concluída' || o.status === 'Finalizado').length;
-  const emAndamento = orsFiltrados.filter(o => ['Em Produção','Em Andamento','Iniciada'].includes(o.status)).length;
-  const atrasadas = orsFiltrados.filter(o => o.status === 'Atrasada' || o.atraso_dias > 0).length;
+  const prodCarregando = Boolean(contextoValido && podeVerRelatorio && opsLoading);
+  const opsErrStatus = Number(/** @type {any} */ (opsErrorObj)?.status);
+  const prodNegado = !podeVerRelatorio || (opsError && [401, 403].includes(opsErrStatus));
+  const prodIndisponivel = !contextoValido || opsError || amostraLimitada;
 
   const porStatus = useMemo(() => {
     const m = {};
     orsFiltrados.forEach(o => { m[o.status||'N/A'] = (m[o.status||'N/A']||0)+1; });
     return Object.entries(m).map(([name, value]) => ({ name, value }));
-  }, [orsFiltrados]);
-
-  const producaoMensal = useMemo(() => {
-    const m = {};
-    orsFiltrados.forEach(o => {
-      const mes = (o.data_inicio||o.created_date||'').slice(0,7); if(!mes) return;
-      if(!m[mes]) m[mes] = { mes, total: 0, concluidas: 0 };
-      m[mes].total++;
-      if (o.status === 'Concluída' || o.status === 'Finalizado') m[mes].concluidas++;
-    });
-    return Object.values(m).sort((a,b)=>a.mes.localeCompare(b.mes));
   }, [orsFiltrados]);
 
   const porProduto = useMemo(() => {
@@ -154,25 +223,55 @@ export default function RelatorioProducao() {
     );
   }
 
+  const formatProdCount = (val, suffix = "") => {
+    if (prodNegado) return "Sem acesso";
+    if (prodIndisponivel) return "Indisponível";
+    if (prodCarregando) return "Carregando...";
+    return suffix ? `${val} ${suffix}` : String(val);
+  };
+  const eficienciaLabel = prodNegado
+    ? "Eficiência —"
+    : prodIndisponivel
+      ? "Eficiência —"
+      : prodCarregando
+        ? "Eficiência ..."
+        : `Eficiência ${eficiencia}%`;
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="true">
+      {opsError && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="p-4 text-red-800 text-sm">
+            {prodNegado
+              ? "Acesso negado ao consultar ordens de produção."
+              : "Não foi possível carregar as ordens de produção neste momento."}
+          </CardContent>
+        </Card>
+      )}
+      {!opsError && amostraLimitada && (
+        <Card className="border-amber-200 bg-amber-50" data-testid="relatorio-producao-amostra-limitada">
+          <CardContent className="p-4 text-amber-900 text-sm">
+            Amostra limitada (≥ 500 OPs): refine o período ou empresa para apurar totais completos.
+          </CardContent>
+        </Card>
+      )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total de OPs', value: total, icon: Factory, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Concluídas', value: concluidas, icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Em Andamento', value: emAndamento, icon: Clock, color: 'text-orange-600', bg: 'bg-orange-50' },
-          { label: `Eficiência ${eficiencia}%`, value: atrasadas + ' atrasadas', icon: AlertCircle, color: atrasadas > 0 ? 'text-red-600' : 'text-green-600', bg: atrasadas > 0 ? 'bg-red-50' : 'bg-green-50' },
+          { id: 'total', label: 'Total de OPs', value: formatProdCount(total), icon: Factory, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { id: 'concluidas', label: 'Concluídas', value: formatProdCount(concluidas), icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-50' },
+          { id: 'andamento', label: 'Em Andamento', value: formatProdCount(emAndamento), icon: Clock, color: 'text-orange-600', bg: 'bg-orange-50' },
+          { id: 'atrasadas', label: eficienciaLabel, value: formatProdCount(atrasadas, 'atrasadas'), icon: AlertCircle, color: atrasadas > 0 ? 'text-red-600' : 'text-green-600', bg: atrasadas > 0 ? 'bg-red-50' : 'bg-green-50' },
         ].map(k => (
-          <Card key={k.label} className="border-0 shadow-md">
+          <Card key={k.id} className="border-0 shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
               <div className={`w-10 h-10 rounded-lg ${k.bg} flex items-center justify-center`}>
                 <k.icon className={`w-5 h-5 ${k.color}`} />
               </div>
               <div>
                 <p className="text-xs text-slate-500">{k.label}</p>
-                <p className="text-lg font-bold text-slate-900">{k.value}</p>
+                <p className="text-lg font-bold text-slate-900" data-testid={`relatorio-producao-${k.id}`}>{k.value}</p>
               </div>
             </CardContent>
           </Card>
@@ -184,23 +283,29 @@ export default function RelatorioProducao() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">OPs por Mês (Total × Concluídas)</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(producaoMensal, 'producao_mensal')} disabled={!contextoValido || !podeExportarRelatorio} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarMensal" data-context-required="group-or-company" data-sensitive>
+              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(producaoMensal, 'producao_mensal')} disabled={!contextoValido || !podeExportarRelatorio || prodIndisponivel || prodCarregando} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarMensal" data-context-required="group-or-company" data-sensitive>
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={producaoMensal}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="total" fill="#94a3b8" name="Total" />
-                <Bar dataKey="concluidas" fill="#10b981" name="Concluídas" />
-              </BarChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[280px] flex items-center justify-center text-sm text-slate-600" data-testid="relatorio-producao-grafico-indisponivel">
+                {prodNegado ? "Acesso negado para consultar gráfico mensal." : "Gráfico mensal indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={producaoMensal}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="total" fill="#94a3b8" name="Total" />
+                  <Bar dataKey="concluidas" fill="#10b981" name="Concluídas" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -209,15 +314,21 @@ export default function RelatorioProducao() {
             <CardTitle className="text-base">OPs por Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie data={porStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name,value}) => `${name}: ${value}`} labelLine={false}>
-                  {porStatus.map((_,i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[260px] flex items-center justify-center text-sm text-slate-600">
+                {prodNegado ? "Acesso negado." : "Distribuição indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie data={porStatus} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({name,value}) => `${name}: ${value}`} labelLine={false}>
+                    {porStatus.map((_,i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -225,21 +336,27 @@ export default function RelatorioProducao() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Top 10 Produtos Produzidos</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(porProduto, 'top_produtos_producao')} disabled={!contextoValido || !podeExportarRelatorio} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarProdutos" data-context-required="group-or-company" data-sensitive>
+              <Button size="sm" variant="outline" onClick={() => handleExportarCSV(porProduto, 'top_produtos_producao')} disabled={!contextoValido || !podeExportarRelatorio || prodIndisponivel || prodCarregando} data-permission="Producao.Relatorios.exportar" data-action="RelatorioProducao.exportarProdutos" data-context-required="group-or-company" data-sensitive>
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={porProduto} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis type="number" tick={{ fontSize: 10 }} />
-                <YAxis type="category" dataKey="produto" width={130} tick={{ fontSize: 9 }} />
-                <Tooltip />
-                <Bar dataKey="quantidade" fill="#8b5cf6" name="Qtd Produzida" />
-              </BarChart>
-            </ResponsiveContainer>
+            {prodIndisponivel ? (
+              <div className="h-[260px] flex items-center justify-center text-sm text-slate-600">
+                {prodNegado ? "Acesso negado." : "Ranking indisponível para amostra incompleta."}
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={porProduto} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis type="number" tick={{ fontSize: 10 }} />
+                  <YAxis type="category" dataKey="produto" width={130} tick={{ fontSize: 9 }} />
+                  <Tooltip />
+                  <Bar dataKey="quantidade" fill="#8b5cf6" name="Qtd Produzida" />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>
