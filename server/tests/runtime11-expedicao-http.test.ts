@@ -1,3 +1,4 @@
+import type { StorageUploadRequest } from '../src/services/storagePort.ts';
 import {entregaItemSchema,sumQty} from '../src/repositories/expedicaoTypes.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -519,4 +520,37 @@ test('delivery proof upload signs only a server-created key for the authorized d
   assert.equal(response.status, 200);
   assert.ok(signedKeys[0]?.startsWith(`groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/`));
   assert.equal(response.body.data.storageKey, signedKeys[0]);
+});
+
+test('delivery proof confirmation requires the exact object and a clean scanner result', async () => {
+  let confirms = 0;
+  let verdict = 'INFECTED';
+  const runtime = fixture({
+    storagePort: {
+      async confirmUpload(upload: StorageUploadRequest) {
+        confirms += 1;
+        return { ...upload, version: 1 };
+      },
+    },
+    malwareScanPort: {
+      async scan(upload: StorageUploadRequest) {
+        return { ...upload, version: 1, verdict, scanner: 'synthetic', scannedAt: new Date().toISOString() };
+      },
+    },
+  });
+  const { id } = await seedPronto(runtime, 'proof-confirm');
+  const path = `/api/v1/entregas/${id}/comprovante/foto/confirmar`;
+  const storageKey = `groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/${groupId}-comprovante.png`;
+  const photo = { storageKey, mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
+  const post = (body = photo) => request(runtime.app, path, {
+    method: 'POST', headers: headers(), body: JSON.stringify(body),
+  });
+  assert.equal((await post({ ...photo, storageKey: storageKey.replace(empresaId, otherEmpresaId) })).status, 422);
+  assert.equal(confirms, 0);
+  assert.equal((await post()).status, 422);
+  verdict = 'CLEAN';
+  const response = await post();
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.storageKey, storageKey);
+  assert.equal(confirms, 2);
 });

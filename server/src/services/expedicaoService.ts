@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { StoragePort } from './storagePort.js';
+import { assertCleanMalwareScan, type MalwareScanPort, type StoragePort } from './storagePort.js';
 import { AppError } from '../api/errors.js';
 import { sanitizeAuditSnapshot } from '../audit/sanitizeAuditSnapshot.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
@@ -172,6 +172,7 @@ export class ExpedicaoService {
     private readonly estoquePort: ExpedicaoEstoquePort = reservedEstoquePort,
     private readonly pedidoRepo?: Pick<PedidoRepository, 'getForExpedicao'>,
     private readonly storage?: StoragePort,
+    private readonly scanner?: MalwareScanPort,
   ) {}
 
   async listEntregas(ctx: RequestContext, options: {
@@ -225,6 +226,39 @@ export class ExpedicaoService {
       storageKey, fileName, mimeType, sizeBytes, sha256,
     });
     return { ...signed, storageKey, fileName };
+  }
+
+  async confirmProofPhotoUpload(ctx: RequestContext, entregaId: string, payload: unknown) {
+    const scope = await this.prepare(ctx, 'entregar', 'entrega');
+    this.assertId(entregaId, 'entregaId');
+    const parsed = proofUploadSchema.extend({ storageKey: z.string().max(512) }).safeParse(payload);
+    if (!parsed.success) this.validation(parsed.error.flatten());
+    const row = await this.repo.getEntrega(scope, entregaId);
+    if (!row) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
+    if (!this.storage || !this.scanner) {
+      throw new AppError(503, 'ENTREGA_STORAGE_UNAVAILABLE', 'Photo storage unavailable');
+    }
+
+    const { mimeType, sizeBytes, sha256, storageKey } = parsed.data;
+    const fileName = `comprovante.${proofExtensions[mimeType]}`;
+    const prefix = `groups/${scope.groupId}/companies/${scope.empresaId}/deliveries/${row.id}/images/`;
+    const suffix = storageKey.slice(prefix.length);
+    if (!storageKey.startsWith(prefix) || !suffix.endsWith(`-${fileName}`)
+        || !UUID_RE.test(suffix.slice(0, -(fileName.length + 1)))) {
+      throw new AppError(422, 'ENTREGA_FOTO_REFERENCIA_INVALIDA', 'Photo reference is outside the delivery scope');
+    }
+    const upload = {
+      ...scope, actorId: ctx.actorId!, entity: 'Entrega' as const, entityId: row.id,
+      storageKey, fileName, mimeType, sizeBytes, sha256,
+    };
+    try {
+      const metadata = await this.storage.confirmUpload(upload);
+      const startedAt = Date.now();
+      assertCleanMalwareScan(upload, await this.scanner.scan(upload), startedAt);
+      return metadata;
+    } catch {
+      throw new AppError(422, 'ENTREGA_FOTO_NAO_VERIFICADA', 'Photo could not be verified');
+    }
   }
 
   async createEntrega(ctx: RequestContext, payload: unknown) {
