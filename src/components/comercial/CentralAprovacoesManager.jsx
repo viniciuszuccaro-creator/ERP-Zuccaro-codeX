@@ -1,5 +1,6 @@
 /// <reference path="../lib/browserRuntimeContracts.d.ts" />
 import React, { useState } from "react";
+import { pedidoDecisionSortMs } from "@/api/localEntityReadApi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -128,12 +129,33 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
     }
   };
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ["pedidos-aprovacoes-contexto", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", empresaContextoId ? { empresa_id: empresaContextoId } : {}, "-created_date", 500),
+  // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
+  // Aprovados/negados: ordenar por data_aprovacao no servidor — pedido antigo com decisão recente não some no teto 500.
+  // Sem persistir sort: consultas paralelas + finally de restore sequestravam sort_Pedido (usePersistedSort).
+  const pedidoScopeFilter = empresaContextoId ? { empresa_id: empresaContextoId } : {};
+  const filterPedidoSemPersistirSort = (criterios, order, limit) =>
+    filterInContext('Pedido', criterios, order, limit, 'empresa_id', { persistSort: false });
+  const { data: pedidosPendentes = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosAprovados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosNegados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
 
+  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
+    .slice(0, 20);
 
   // V21.6: APROVAÇÃO COM FECHAMENTO AUTOMÁTICO OPCIONAL
   const aprovarPedidoMutation = useMutation({
@@ -309,10 +331,6 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       setPedidoSelecionado(null);
     }
   });
-
-  const pedidosPendentes = pedidos.filter(p => p.status_aprovacao === "pendente");
-  const pedidosAprovados = pedidos.filter(p => p.status_aprovacao === "aprovado");
-  const pedidosNegados = pedidos.filter(p => p.status_aprovacao === "negado");
 
   return (
     <CentralAprovacoesShell
@@ -573,7 +591,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {[...pedidosAprovados, ...pedidosNegados].slice(0, 20).map(pedido => (
+                  {historicoAprovacoesDesconto.map(pedido => (
                     <TableRow key={pedido.id} className="hover:bg-slate-50">
                       <TableCell className="font-semibold">{pedido.numero_pedido}</TableCell>
                       <TableCell>{pedido.cliente_nome}</TableCell>
@@ -606,7 +624,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                 </TableBody>
               </Table>
 
-              {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
+              {historicoAprovacoesDesconto.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Nenhuma aprovação registrada</p>

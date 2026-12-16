@@ -14,9 +14,23 @@ import usePermissions from '@/components/lib/usePermissions';
 import { useToast } from '@/components/ui/use-toast';
 import { useUser } from '@/components/lib/UserContext';
 import { Clock, TrendingUp, TrendingDown, CheckCircle2, XCircle, Wallet } from 'lucide-react';
+import {
+  buildFinanceiroQueryScopeKey,
+  invalidateCaixaOrdensLiquidacaoQueries,
+  ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+  resolveOrdensLiquidacaoCoverage,
+  resolveOrdensLiquidacaoDetailState,
+} from '@/components/financeiro/financeiroLaunchpadAccess';
 
 export default function OrdensLiquidacaoPendentes() {
-  const { filterInContext, empresaAtual, grupoAtual, updateInContext } = useContextoVisual();
+  const {
+    filterInContext,
+    empresaAtual,
+    grupoAtual,
+    updateInContext,
+    contexto,
+    estaNoGrupo,
+  } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { toast } = useToast();
   const { user } = useUser();
@@ -27,8 +41,12 @@ export default function OrdensLiquidacaoPendentes() {
   const [observacoesLiquidacao, setObservacoesLiquidacao] = useState("");
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaAtual?.id || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  // Prefixo de escopo: Empresa sem seleção não reutiliza a chave de Grupo (`g:`).
+  const scopeKey = buildFinanceiroQueryScopeKey({ groupId, empresaId });
+  const contextKey = `${contexto || 'n/a'}:${scopeKey}`;
+  const contextoValido = (contexto === 'grupo' || estaNoGrupo)
+    ? Boolean(groupId)
+    : Boolean(groupId && empresaId);
   const podeReceber = hasPermission('Financeiro', 'ContaReceber', 'receber')
     || hasPermission('Financeiro', 'ContaReceber', 'baixar')
     || hasPermission('Financeiro', 'ContaReceber', 'liquidar');
@@ -65,16 +83,30 @@ export default function OrdensLiquidacaoPendentes() {
     }
   };
 
-  const { data: ordensLiquidacao = [], isLoading } = useQuery({
-    queryKey: ['caixa-ordens-liquidacao', contextKey],
-    queryFn: () => filterInContext('CaixaOrdemLiquidacao', {}, '-created_date'),
-    enabled: contextoValido
+  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.
+  // Erro/consulta falha ≠ lista vazia (launchpad mostra —; detalhe não inventa “Nenhuma ordem”).
+  const {
+    data: ordensLiquidacao,
+    isLoading,
+    isError: ordensErro,
+    isSuccess: ordensOk,
+  } = useQuery({
+    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente', ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT],
+    queryFn: () => filterInContext(
+      'CaixaOrdemLiquidacao',
+      { status: 'Pendente' },
+      '-created_date',
+      ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+      'empresa_id',
+      { persistSort: false },
+    ),
+    enabled: contextoValido,
   });
 
   const liquidarOrdemMutation = useMutation({
     /** @param {{ordemId: string | number, dados: {forma_pagamento: string, observacoes: string, usuario_id?: string | number}}} command */
     mutationFn: async ({ ordemId, dados }) => {
-      const ordem = ordensLiquidacao.find(o => o.id === ordemId);
+      const ordem = (Array.isArray(ordensLiquidacao) ? ordensLiquidacao : []).find(o => o.id === ordemId);
       if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissao para liquidar.");
       
       if (ordem.titulos_vinculados && ordem.titulos_vinculados.length > 0) {
@@ -128,7 +160,7 @@ export default function OrdensLiquidacaoPendentes() {
         dadosAnteriores: ordem,
         dadosNovos: { status: 'Liquidado', forma_pagamento: formaPagamentoLiquidacao, observacoes: observacoesLiquidacao }
       });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['liquidacao'] });
       queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
       queryClient.invalidateQueries({ queryKey: ['contasPagar'] });
@@ -143,7 +175,7 @@ export default function OrdensLiquidacaoPendentes() {
   const cancelarOrdemMutation = useMutation({
     mutationFn: async (ordemId) => {
       if (!contextoValido || !podeLiquidar) throw new Error("Sem contexto ou permissÃ£o para cancelar.");
-      const ordem = ordensLiquidacao.find(o => o.id === ordemId);
+      const ordem = (Array.isArray(ordensLiquidacao) ? ordensLiquidacao : []).find(o => o.id === ordemId);
       await updateInContext('CaixaOrdemLiquidacao', ordemId, {
         group_id: ordem?.group_id || groupId,
         grupo_id: ordem?.grupo_id || ordem?.group_id || groupId,
@@ -163,18 +195,49 @@ export default function OrdensLiquidacaoPendentes() {
         dadosAnteriores: ordem,
         dadosNovos: { status: 'Cancelado' }
       });
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       toast({ title: "✅ Ordem cancelada" });
     }
   });
 
-  const ordensPendentes = ordensLiquidacao.filter(o => o.status === "Pendente");
+  const listaOrdens = Array.isArray(ordensLiquidacao) ? ordensLiquidacao : [];
+  const ordensPendentes = listaOrdens.filter(
+    (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',
+  );
+  const detalheEstado = resolveOrdensLiquidacaoDetailState({
+    contextoValido,
+    isLoading,
+    isError: ordensErro,
+    isSuccess: ordensOk,
+    rows: listaOrdens,
+  });
+  const cobertura = resolveOrdensLiquidacaoCoverage({
+    rowCount: ordensPendentes.length,
+    listLimit: ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,
+  });
 
-  if (isLoading) {
+  if (detalheEstado === 'loading') {
     return (
       <Card>
         <CardContent className="p-12 text-center text-slate-500">
           Carregando ordens...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (detalheEstado === 'unavailable') {
+    return (
+      <Card data-action="ordens-liquidacao-indisponivel">
+        <CardHeader className="bg-orange-50 border-b">
+          <CardTitle className="text-orange-900 flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Ordens Pendentes de Liquidação (—)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-12 text-center text-slate-600">
+          <p>Lista de liquidações pendentes indisponível.</p>
+          <p className="text-sm text-slate-500 mt-2">Erro ou contexto ausente ≠ nenhuma ordem.</p>
         </CardContent>
       </Card>
     );
@@ -219,8 +282,18 @@ export default function OrdensLiquidacaoPendentes() {
         <CardHeader className="bg-orange-50 border-b">
           <CardTitle className="text-orange-900 flex items-center gap-2">
             <Clock className="w-5 h-5" />
-            Ordens Pendentes de Liquidação ({ordensPendentes.length})
+            Ordens Pendentes de Liquidação ({cobertura.titleCount})
+            {cobertura.badge ? (
+              <Badge variant="outline" className="ml-2 text-xs border-amber-300 text-amber-800" data-action="ordens-liquidacao-amostra">
+                {cobertura.badge}
+              </Badge>
+            ) : null}
           </CardTitle>
+          {cobertura.amostraLimitada ? (
+            <p className="text-xs text-amber-800 mt-2" data-action="ordens-liquidacao-cobertura">
+              Página no teto de {ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT}: ranking/contagem são amostra — pode haver mais pendentes.
+            </p>
+          ) : null}
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-[500px] overflow-auto">
@@ -291,8 +364,8 @@ export default function OrdensLiquidacaoPendentes() {
               </TableBody>
             </Table>
           </div>
-          {ordensPendentes.length === 0 && (
-            <div className="text-center py-12 text-slate-500">
+          {detalheEstado === 'empty' && (
+            <div className="text-center py-12 text-slate-500" data-action="ordens-liquidacao-vazio">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
               <p>Nenhuma ordem pendente de liquidação</p>
             </div>

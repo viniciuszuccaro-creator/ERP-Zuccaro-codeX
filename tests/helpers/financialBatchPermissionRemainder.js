@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { financeiroPendentesInvalidationRemainder } from './financeiroPendentesInvalidationRemainder.js';
 
 export const financialBatchHunks = {};
 for (const [kind, entity, message] of [['Pagar', 'ContaPagar', 'pagamento multiplo'], ['Receber', 'ContaReceber', 'baixa multipla']]) {
@@ -25,6 +26,7 @@ financialBatchHunks['src/components/fiscal/RelatorioDRE.jsx'] = [[
   "new Date(periodo.split('-')[0], periodo.split('-')[1], 0)",
 ]];
 export function financialBatchPermissionRemainder(file, text) {
+  text = financeiroPendentesInvalidationRemainder(file, text);
   if (!financialBatchHunks[file]) return text;
   let source = text.replace(/\r\n/g, '\n');
   for (const [after, before] of financialBatchHunks[file]) {

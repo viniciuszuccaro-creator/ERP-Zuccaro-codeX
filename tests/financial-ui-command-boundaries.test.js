@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { QueryClient } from '@tanstack/react-query';
 import { financialUiBoundaryHunks, financialUiBoundaryRemainder } from './helpers/financialUiBoundaryRemainder.js';
 import {consolidation80Hunks} from './helpers/consolidation80Remainder.js';
+import { invalidateCaixaOrdensLiquidacaoQueries } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
 
 const prefix = 'src/components/financeiro/';
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -72,7 +73,8 @@ for (const name of ['ConciliacaoBancaria', 'ConciliacaoBancariaTab', 'SimularPag
   }
 }
 // Three legacy writer invalidations were replaced by canonical scoped refetches, exercised by bank-manual-reconciliation-ui.
-test('four remaining writer invalidations accounted for after canonical reconciliation migration', () => assert.equal(invalidationCount, 4));
+// SimularPagamentoModal passou a invalidar caixa via invalidateCaixaOrdensLiquidacaoQueries (fora de queryClient.invalidateQueries).
+test('three remaining writer invalidations accounted for after canonical reconciliation migration', () => assert.equal(invalidationCount, 3));
 
 for (const [name, setter] of [['CaixaPDVCompleto', 'setEmitirRecibo'], ['CaixaPDVCompleto', 'setEmitirNFe'], ['CaixaPDVCompleto', 'setEmitirBoleto'], ['DuplicarMesAnterior', 'setIncluirRecorrentes']]) {
   test(`${name}/${setter}: actual checkbox admits only literal true and has no financial side effect`, () => {
@@ -139,6 +141,8 @@ function orderEnvironment(type = 'Recebimento', patch = {}) {
     podeLiquidarOrdem: () => true, groupId: 'group-a', empresaId: 'company-a', user: { id: 'user-a', full_name: 'Synthetic user' },
     updateInContext: async (...args) => { writes.push(args); }, auditarOrdem: async data => audits.push(data),
     queryClient: { invalidateQueries: data => events.push(['invalidate', data]) }, toast: data => events.push(['toast', data]),
+    // Função real — cópia local mascarava omissão de caixa-ordens-liquidacao-pendentes.
+    invalidateCaixaOrdensLiquidacaoQueries,
     formaPagamentoLiquidacao: 'Synthetic form', observacoesLiquidacao: 'Synthetic note',
     setLiquidacaoDialogOpen: data => events.push(['dialog', data]), setOrdemSelecionada: data => events.push(['selected', data]),
     setFormaPagamentoLiquidacao: data => events.push(['form', data]), setObservacoesLiquidacao: data => events.push(['note', data]),
@@ -147,6 +151,18 @@ function orderEnvironment(type = 'Recebimento', patch = {}) {
   return { writes, audits, events, ordem, env };
 }
 const orderCommand = () => ({ ordemId: 'order-a', dados: { forma_pagamento: 'Synthetic form', observacoes: 'Synthetic note', usuario_id: 'user-a' } });
+
+test('invalidateCaixaOrdensLiquidacaoQueries real exige as duas chaves de caixa', () => {
+  const keys = [];
+  invalidateCaixaOrdensLiquidacaoQueries({
+    invalidateQueries: ({ queryKey }) => keys.push(queryKey[0]),
+  });
+  assert.deepEqual(
+    keys,
+    ['caixa-ordens-liquidacao', 'caixa-ordens-liquidacao-pendentes'],
+  );
+});
+
 for (const type of ['Recebimento', 'Pagamento']) test(`${type}: actual manual order handler preserves title/owner update and order completion`, async () => {
   const h = orderEnvironment(type);
   const output = await callback(orders, 'liquidarOrdemMutation', 'mutationFn', h.env)(orderCommand());
@@ -156,7 +172,20 @@ for (const type of ['Recebimento', 'Pagamento']) test(`${type}: actual manual or
   assert.equal(h.writes[0][2].status, type === 'Pagamento' ? 'Pago' : 'Recebido');
   assert.equal(h.writes[1][0], 'CaixaOrdemLiquidacao'); assert.equal(h.writes[1][2].status, 'Liquidado');
   await callback(orders, 'liquidarOrdemMutation', 'onSuccess', h.env)(output);
-  assert.equal(h.audits[0].ordem, h.ordem); assert.equal(h.events.filter(event => event[0] === 'invalidate').length, 4);
+  assert.equal(h.audits[0].ordem, h.ordem);
+  const invalidateKeys = h.events
+    .filter((event) => event[0] === 'invalidate')
+    .map((event) => event[1]?.queryKey?.[0]);
+  assert.ok(
+    invalidateKeys.includes('caixa-ordens-liquidacao'),
+    `${type}: falta invalidar caixa-ordens-liquidacao`,
+  );
+  assert.ok(
+    invalidateKeys.includes('caixa-ordens-liquidacao-pendentes'),
+    `${type}: falta invalidar caixa-ordens-liquidacao-pendentes`,
+  );
+  // helper real (2) + liquidacao + contasReceber + contasPagar
+  assert.equal(invalidateKeys.length, 5);
   assert.deepEqual(h.events.at(-1), ['note', '']);
 });
 test('actual order mutation blocks context/action/title permissions and propagates update errors', async () => {

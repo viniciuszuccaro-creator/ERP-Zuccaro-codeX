@@ -62,13 +62,13 @@ export default function CaixaCentral({ windowMode = false }) {
     observacoes: ""
   });
 
-  // Buscar ordens de liquidação pendentes
+  // Buscar ordens: status no servidor antes do limite 200 (pendente após liquidadas não some).
   const { data: ordensLiquidacao = [], isLoading } = useQuery({
     queryKey: ['caixa-ordens', filtros, contextKey],
     queryFn: async () => {
-      const ordens = await filterInContext('CaixaOrdemLiquidacao', {}, '-created_date', 200);
+      const serverFilter = filtros.status !== 'todos' ? { status: filtros.status } : {};
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
       return ordens.filter(o => {
-        if (filtros.status !== "todos" && o.status !== filtros.status) return false;
         if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
         if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
         return true;

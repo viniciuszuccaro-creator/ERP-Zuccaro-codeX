@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {bankManualReconciliationRemainder} from './bankManualReconciliationRemainder.js';
+import { financeiroPendentesInvalidationRemainder } from './financeiroPendentesInvalidationRemainder.js';
 
 const prefix = 'src/components/financeiro/';
 const checkbox = setter => [`onCheckedChange={(checked) => ${setter}(checked === true)}`, `onCheckedChange={${setter}}`];
@@ -33,6 +34,7 @@ const appendedLf = {
   [prefix + 'SimularPagamentoModal.jsx']: '    </div>\n  );\n}\n',
 };
 export function financialUiBoundaryRemainder(file, text) {
+  text = financeiroPendentesInvalidationRemainder(file, text);
   text=bankManualReconciliationRemainder(file,text,false);
   const hunks = financialUiBoundaryHunks[file];
   if (!hunks) return text;
