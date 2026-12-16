@@ -1,3 +1,15 @@
+## Obras — reenvio do local principal com vários usos (16/12/2026)
+
+Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
+
+Ensaios isolados com dados sintéticos e dependências simuladas sobre a #855. Serviço e memória passaram de 11/18 para 18/18. O ensaio com o handler passou de 2/10 para 10/10, incluindo reenvio simultâneo. Regressões de UUID e escopo mantidas (9/9). Próximo passo P0 é conferir R06b e R08 em PostgreSQL 16 no CI e a revisão da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Obras — UUID do local principal (16/12/2026)
+
+Fila #601 (7780307146), base `5b66e89a9`. Em `obraService.ts`, o validador aceitava maiúsculas, mas a comparação literal com o vínculo ativo devolvia 404. Após validar, `setPrincipal` usa o UUID em minúsculas na busca e no repositório, como na restauração. Mantidos o escopo por Grupo, Cliente e Empresa, a autorização e a auditoria na transação.
+
+Ensaios sintéticos isolados com dependências simuladas, sem servidor HTTP ou banco. Serviço e memória passaram de 10/13 para 13/13, incluindo reversão por falha de auditoria. O ensaio do handler com serviço e memória passou de 7/9 para 9/9. Regressões em `runtime06b.test.ts` e `runtime08-postgres-e2e.test.ts`. Próximo passo P0 é conferir o CI com HTTP e PostgreSQL 16 e a revisão da PR antes de integrar. Sem alteração de HML ou aceite.
+
 ## Obras — desvinculação de endereço com vários usos (16/12/2026)
 
 Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.

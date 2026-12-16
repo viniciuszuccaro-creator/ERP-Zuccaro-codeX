@@ -1977,7 +1977,13 @@ testInactivationRace('Obra: DELETE do local reverte falha e audita ENTREGA e FIS
     })));
   });
 
-test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', { skip: !enabled }, async () => {
+test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', { skip: !enabled },
+  () => checkObraPrincipal(SEED_IDS.clienteLocalB, 'ENTREGA'));
+test('R08 PostgreSQL: principal da Obra com UUID em maiúsculas respeita a empresa', { skip: !enabled },
+  () => checkObraPrincipal(SEED_IDS.clienteLocalB.toUpperCase(), 'FISCAL'));
+
+async function checkObraPrincipal(localId: string, primeiroUso: 'ENTREGA' | 'FISCAL') {
+  assert.notEqual(SEED_IDS.clienteLocalB, SEED_IDS.clienteLocalB.toUpperCase());
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, empresaA2, runtimeActorA, clientePjA, obraA, clienteLocalB } = SEED_IDS;
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
@@ -2000,14 +2006,15 @@ test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', 
       'SELECT * FROM obra_locais WHERE group_id=$1 AND obra_id=$2 ORDER BY id', [groupA, obraA],
     )).rows;
     const audit = async () => (await f.admin.query(
-      "SELECT action, empresa_id FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY action",
+      "SELECT action, empresa_id, actor_id, request_id, after_data FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY action",
       [groupA, obraA],
     )).rows;
 
     const before = await locals();
     const beforeAudit = await audit();
+    assert.deepEqual(before.filter(row => row.principal).map(row => row.cliente_local_id), [SEED_IDS.clienteLocalA]);
     const link = { cliente_local_id: clienteLocalB, uso_na_obra: 'FISCAL', principal: false };
-    const principalPath = `/${clienteLocalB}/principal`;
+    const principalPath = `/${localId}/principal`;
     await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA2, runtimeActorA]);
     for (const denied of [await post(empresaA2, '', link), await post(empresaA2, principalPath)]) {
       assert.equal(denied.status, 404);
@@ -2027,15 +2034,40 @@ test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', 
     assert.deepEqual(await locals(), before);
     assert.deepEqual(await audit(), beforeAudit);
     assert.equal((await post(empresaA, '', link)).status, 201);
+    // Controle a ordem dos usos na leitura da obra sem depender do relógio da fixture.
+    await f.admin.query(`UPDATE obra_locais SET created_at = CASE WHEN uso_na_obra=$4
+      THEN timestamp '2020-01-01' ELSE timestamp '2020-01-02' END
+      WHERE group_id=$1 AND obra_id=$2 AND cliente_local_id=$3`, [groupA, obraA, clienteLocalB, primeiroUso]);
     const promoted = await post(empresaA, principalPath);
     assert.equal(promoted.status, 200);
-    assert.equal((await promoted.json()).data.local_principal.id, clienteLocalB);
-    assert.deepEqual(await audit(), [
+    const { data } = await promoted.json();
+    assert.equal(data.local_principal.id, clienteLocalB);
+    const saved = await locals();
+    const primary = saved.filter(row => row.principal);
+    assert.equal(primary.length, 1);
+    assert.equal(primary[0].cliente_local_id, clienteLocalB);
+    assert.equal(primary[0].ativo, true);
+    const logs = await audit();
+    assert.deepEqual(logs.map(({ action, empresa_id }) => ({ action, empresa_id })), [
       { action: 'change_primary_local', empresa_id: empresaA },
       { action: 'link', empresa_id: empresaA },
     ]);
+    assert.equal(logs[0].actor_id, runtimeActorA);
+    assert.ok(promoted.headers.get('x-request-id'));
+    assert.equal(logs[0].request_id, promoted.headers.get('x-request-id'));
+    assert.equal(logs[0].after_data.cliente_local_id, clienteLocalB);
+    assert.equal(logs[0].after_data.principal, true);
+    assert.equal(logs[0].after_data.uso_na_obra, primary[0].uso_na_obra);
+    assert.equal(data.local_principal.uso_na_obra, primary[0].uso_na_obra);
+    for (const id of [clienteLocalB, clienteLocalB.toUpperCase()]) {
+      const replay = await post(empresaA, `/${id}/principal`);
+      assert.equal(replay.status, 200);
+      assert.deepEqual((await replay.json()).data, data);
+      assert.deepEqual(await locals(), saved);
+      assert.deepEqual(await audit(), logs);
+    }
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     await f.close();
   }
-});
+}
