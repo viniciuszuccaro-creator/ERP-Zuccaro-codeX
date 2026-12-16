@@ -29,6 +29,7 @@ const envSchema = z.object({
   ENABLE_PRODUTO_EMPRESA: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP_READ_ONLY: z.string().optional(),
+  ENABLE_PRECOS_HISTORICOS_HML: z.string().optional(),
   ENABLE_PEDIDO_FINANCEIRO_HML: z.string().optional(),
 });
 
@@ -57,6 +58,7 @@ export type AppConfig = {
   produtoEmpresaEnabled?:boolean;
   fornecedorHttpEnabled?: boolean;
   fornecedorHttpReadOnly?: boolean;
+  precosHistoricosEnabled?: boolean;
   pedidoFinanceiroEnabled?: boolean;
 };
 
@@ -71,6 +73,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const requireDatabase = boolFromEnv(data.REQUIRE_DATABASE, data.NODE_ENV === 'production');
   const authMode = data.ERP_AUTH_MODE ?? (data.ERP_ENV === 'dev' && data.NODE_ENV !== 'production' ? 'dev_headers' : 'supabase_user');
   const tenantContextEnabled = boolFromEnv(data.ENABLE_TENANT_CONTEXT, false);
+  const precosHistoricosEnabled = boolFromEnv(data.ENABLE_PRECOS_HISTORICOS_HML, false);
+  if (precosHistoricosEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled || authMode !== 'supabase_user' || !data.DATABASE_URL)) {
+    throw new Error('Preço histórico requires HML PostgreSQL and authenticated tenant context');
+  }
   const pedidoFinanceiroEnabled = boolFromEnv(data.ENABLE_PEDIDO_FINANCEIRO_HML, false);
   if (pedidoFinanceiroEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled || authMode !== 'supabase_user' || !data.DATABASE_URL)) {
     throw new Error('Pedido financeiro requires HML PostgreSQL and authenticated tenant context');
@@ -119,6 +125,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     fornecedorHttpEnabled: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP, false),
     fornecedorHttpReadOnly: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP_READ_ONLY, false),
     pedidoFinanceiroEnabled,
+    precosHistoricosEnabled,
   };
 }
 
