@@ -679,6 +679,54 @@ test('R08 PostgreSQL: POST e PATCH de tabela de preço rejeitam nome vazio após
   }
 });
 
+test('R08 PostgreSQL: POST de tabela de preço preserva código explícito, avança a sequência e rejeita repetição sem gravar ou auditar', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const post = (nome: string, codigo?: string) => fetch(url, {
+      method: 'POST', headers, body: JSON.stringify({ nome, codigo, vigencia_inicio: '2026-01-01' }),
+    });
+    const tables = async () => (await f.admin.query(
+      'SELECT id, codigo, nome FROM tabelas_preco WHERE group_id=$1 ORDER BY codigo', [groupA])).rows;
+    const before = await tables();
+    const explicit = await post('Preço explícito', '000042');
+    assert.equal(explicit.status, 201);
+    const { data: first } = await explicit.json();
+    const automatic = await post('Preço automático');
+    assert.equal(automatic.status, 201);
+    const { data: second } = await automatic.json();
+    assert.deepEqual([first.codigo, second.codigo], ['000042', '000043']);
+
+    const duplicate = await post('Outro nome', '000042');
+    assert.equal(duplicate.status, 409);
+    assert.equal((await duplicate.json()).error.code, 'CONFLICT');
+    for (const codigo of ['ABC123', '<>', '00<0042']) {
+      const invalid = await post('Inválido', codigo);
+      assert.equal(invalid.status, 422);
+      assert.equal((await invalid.json()).error.code, 'VALIDATION_ERROR');
+    }
+    assert.deepEqual(await tables(), [...before,
+      { id: first.id, codigo: '000042', nome: 'Preço explícito' },
+      { id: second.id, codigo: '000043', nome: 'Preço automático' },
+    ]);
+    const audit = await f.admin.query(`SELECT entity_id FROM audit_logs
+      WHERE group_id=$1 AND entity='TabelaPreco' AND action='create' ORDER BY entity_id`, [groupA]);
+    assert.deepEqual(audit.rows.map(row => row.entity_id), [first.id, second.id].sort());
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
 test('R08 PostgreSQL: POST de tabela de preço valida a origem antes de reservar código, gravar ou auditar', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, runtimeActorA } = SEED_IDS;

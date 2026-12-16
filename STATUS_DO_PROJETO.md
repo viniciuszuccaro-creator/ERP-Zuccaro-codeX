@@ -1,3 +1,9 @@
+## Comercial 360 — código da tabela de preço (16/12/2026)
+
+Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.
+
+Em grupo sem tabelas, o ensaio sintético isolado passou de 3/6 para 6/6, sem testes ignorados, com serviço em memória e adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. O código explícito `000042` precede o automático `000043`. Repetir o primeiro com outro nome retorna 409, mantendo duas tabelas e duas auditorias de criação. Conferir CI da candidata com a API completa e a fixture R08 já populada antes de integrar. Sem operação em HML.
+
 ## Comercial 360 — UUID do produto na criação de item de preço (16/12/2026)
 
 Fila #601 (7766507093), base `375cd47b1`, preserva #831 `32a1c7e8f`. O serviço em memória retornava 404 ao receber em maiúsculas o UUID de um produto cadastrado em minúsculas. O schema de criação agora normaliza o UUID do produto antes de consultar, gravar e auditar, como já fazia para a unidade.

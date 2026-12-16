@@ -246,12 +246,6 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     return fn(undefined);
   }
 
-  private nextCodigo(groupId: string) {
-    const current = this.sequences.get(groupId) ?? 1;
-    this.sequences.set(groupId, current + 1);
-    return String(current).padStart(6, '0');
-  }
-
   private clone(tabela: TabelaPreco): TabelaPreco {
     return {
       ...tabela,
@@ -312,6 +306,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async create(scope: { groupId: string; empresaId: string }, data: TabelaPrecoCreate, actorId: string | null | undefined) {
+    const next = this.sequences.get(scope.groupId) ?? 1;
+    const codigo = data.codigo?.trim() || String(next).padStart(6, '0');
+    if (!/^[0-9]{6}$/.test(codigo)) {
+      throw new Error('new row for relation "tabelas_preco" violates check constraint "tabelas_preco_codigo_check"');
+    }
+    const rows = [...this.tabelas.values()];
+    if (rows.some((row) => row.group_id === scope.groupId && row.codigo === codigo)) {
+      throw new Error('duplicate key value violates unique constraint "tabelas_preco_group_id_codigo_key"');
+    }
     const meta = stamp(actorId);
     const id = randomUUID();
     const empresaLink: TabelaPrecoEmpresa = {
@@ -327,7 +330,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       id,
       group_id: scope.groupId,
       empresa_id: scope.empresaId,
-      codigo: this.nextCodigo(scope.groupId),
+      codigo,
       nome: data.nome,
       descricao: data.descricao ?? null,
       moeda: 'BRL',
@@ -344,7 +347,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       ...meta,
       empresas: [empresaLink],
     };
-    const conflict = [...this.tabelas.values()].some((row) => (
+    const conflict = rows.some((row) => (
       row.ativo
       && row.group_id === scope.groupId
       && row.empresa_id === scope.empresaId
@@ -355,6 +358,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       throw err;
     }
     this.tabelas.set(id, tabela);
+    this.sequences.set(scope.groupId, Math.max(next, Number(codigo) + 1));
     return this.clone(tabela);
   }
 

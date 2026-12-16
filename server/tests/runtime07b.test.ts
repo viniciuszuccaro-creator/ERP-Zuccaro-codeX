@@ -1151,6 +1151,42 @@ test('preço em memória rejeita nome vazio após limpeza no POST e PATCH', asyn
   assert.equal(updated.descricao, 'Nova descrição');
 });
 
+test('preço em memória preserva código explícito, avança a sequência e rejeita repetição sem gravar ou auditar', async () => {
+  const { repo, audit, svc, scope } = memoryPriceFixture();
+  const create = (nome: string, codigo?: string) => svc.create(ctxA, { nome, codigo, vigencia_inicio: '2026-01-01' });
+  const explicit = await create('Preço explícito', '000042');
+  const automatic = await create('Preço automático');
+  assert.deepEqual([explicit.codigo, automatic.codigo], ['000042', '000043']);
+
+  await assert.rejects(() => create('Outro nome', '000042'), { statusCode: 409, code: 'CONFLICT' });
+  for (const codigo of ['ABC123', '<>', '00<0042']) {
+    await assert.rejects(() => create('Inválido', codigo), { statusCode: 422, code: 'VALIDATION_ERROR' });
+  }
+  const saved = await repo.listPage({ ...scope, orderBy: 'codigo', orderDir: 'asc', limit: 10, offset: 0 });
+  assert.equal(saved.total, 2);
+  assert.deepEqual(saved.rows.map(row => [row.id, row.codigo, row.nome]), [
+    [explicit.id, '000042', 'Preço explícito'], [automatic.id, '000043', 'Preço automático'],
+  ]);
+  assert.deepEqual(audit.entries.map(entry => [entry.entity, entry.entityId, entry.action]), [
+    ['TabelaPreco', explicit.id, 'create'], ['TabelaPreco', automatic.id, 'create'],
+  ]);
+});
+
+test('preço em memória reserva o código por grupo inclusive após inativar e não reduz a sequência', async () => {
+  const { repo, scope } = memoryPriceFixture();
+  const { empresaA2, groupB, empresaB } = SEED_IDS;
+  const data = { nome: 'Tabela', moeda: 'BRL', vigencia_inicio: '2026-01-01', codigo: '000042' } as const;
+  const row = await repo.create(scope, data, null);
+  await repo.softDelete(scope, row.id, null);
+  const sibling = { ...scope, empresaId: empresaA2 };
+  await assert.rejects(() => repo.create(sibling, data, null), /duplicate key/);
+  assert.equal((await repo.create({ groupId: groupB, empresaId: empresaB }, data, null)).codigo, '000042');
+  await repo.create(scope, { ...data, codigo: '000003' }, null);
+  const auto = await repo.create(sibling, { ...data, codigo: null, codigo_tabela_legado: '900001' }, null);
+  assert.equal(auto.codigo, '000043');
+  assert.equal(auto.codigo_tabela_legado, '900001');
+});
+
 test('preço em memória valida a origem no POST antes de reservar código, gravar ou auditar', async () => {
   const { repo, audit, svc, scope } = memoryPriceFixture();
   const tabela = { nome: 'Origem sintética', vigencia_inicio: '2026-01-01' };
