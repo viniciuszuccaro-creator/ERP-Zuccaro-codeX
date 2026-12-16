@@ -420,6 +420,16 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   const a2 = groupHeaders(ACTOR_COMPANY_A2, EMPRESA_A2);
   const histA2BeforeLink = await fetchOk(app, base, { headers: a2 });
   assert.equal(histA2BeforeLink.data.length, 0);
+  const auditBeforeReplay = await auditRepo.listByEntity('Obra', created.data.id);
+  for (const principal of [{}, { principal: false }, { principal: true }]) {
+    const replay = await fetchOk(app, `${base}/${created.data.id}/locais`, {
+      method: 'POST', headers: company,
+      body: JSON.stringify({ cliente_local_id: localA.data.id, uso_na_obra: 'FISICO', ...principal }),
+    });
+    assert.equal(replay.data.local_principal.id, localA.data.id);
+    assert.deepEqual(replay.data.locais, created.data.locais);
+  }
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), auditBeforeReplay);
   const deliveryPath = `${base}/${created.data.id}/locais/${localB.data.id}`;
   const beforeForbidden = await auditRepo.listByEntity('Obra', created.data.id);
   const forbiddenLink = await fetchStatus(app, `${base}/${created.data.id}/locais`, {
