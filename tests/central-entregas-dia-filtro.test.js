@@ -360,18 +360,20 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
         import PedidosEntregaTab from './src/components/comercial/PedidosEntregaTab.jsx';
 
         const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-        createRoot(document.getElementById('root')).render(
+        const root = createRoot(document.getElementById('root'));
+        window.__setEmpresa = (empresaId) => root.render(
           React.createElement(
             QueryClientProvider,
             { client: qc },
             React.createElement(PedidosEntregaTab, {
               windowMode: true,
               groupId: 'grp-1',
-              empresaId: 'emp-1',
+              empresaId,
               dataSolicitada: '2026-12-15',
             }),
           ),
         );
+        window.__setEmpresa('emp-1');
       `,
       resolveDir: ROOT,
       loader: 'jsx',
@@ -481,7 +483,16 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
               for (let i = 0; i < 60 && !(window.__audits || []).some((a) => a.data?.acao === 'PedidoEntrega.alterar_status'); i++) await tick();
 
               const updatesAfterChoice = (window.__updates || []).map((u) => ({ entity: u.entity, id: u.id }));
-              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice }) });
+              verBtn?.click();
+              for (let i = 0; i < 60 && !document.querySelector('[data-testid="selecionar-entrega-e-15-b"]'); i++) await tick();
+              const selectedBeforeSwitch = document.querySelector('[data-testid="selecionar-entrega-e-15-b"]');
+              selectedBeforeSwitch?.click();
+              window.__setEmpresa('emp-2');
+              for (let i = 0; i < 60 && document.querySelector('[data-testid="entrega-candidata-selector"]'); i++) await tick();
+              const selectionCleared = !document.querySelector('[data-testid="entrega-candidata-selector"]');
+              const orderHidden = !rootText().includes('PED-SAME');
+              const updatesAfterSwitch = (window.__updates || []).length;
+              await fetch('/result', { method: 'POST', body: JSON.stringify({ hasSelector, updatesBeforeChoice, blockedAudit, updatesAfterChoice, selectedBeforeSwitch: Boolean(selectedBeforeSwitch), selectionCleared, orderHidden, updatesAfterSwitch }) });
             } catch (err) {
               await fetch('/result', { method: 'POST', body: JSON.stringify({ error: String(err) }) });
             }
@@ -522,6 +533,10 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
       assert.equal(result.hasSelector, true);
       assert.equal(result.updatesBeforeChoice, 0);
       assert.equal(result.blockedAudit, true);
+      assert.equal(result.selectedBeforeSwitch, true);
+      assert.equal(result.selectionCleared, true);
+      assert.equal(result.orderHidden, true);
+      assert.equal(result.updatesAfterSwitch, 2);
       assert.deepEqual(result.updatesAfterChoice, [
         { entity: 'Entrega', id: 'e-15-b' },
         { entity: 'Pedido', id: 'p-same' },
