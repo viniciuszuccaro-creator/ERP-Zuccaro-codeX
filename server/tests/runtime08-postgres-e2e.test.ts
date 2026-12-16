@@ -1888,3 +1888,38 @@ test('R08 PostgreSQL: finalidades do local verificam principal na conexão já r
     await f.close();
   }
 });
+
+testInactivationRace('Obra: restauração concorrente de local audita apenas a transição de ENTREGA',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, runtimeActorA, clientePjA, obraA, clienteLocalA, clienteLocalB, clienteLocalC } = SEED_IDS;
+    const path = `${api}/clientes/${clientePjA}/obras/${obraA}/locais`;
+    const restore = (id: string) => fetch(`${path}/${id}/restore`, { method: 'POST', headers });
+    const delivery = await f.admin.query(`UPDATE obra_locais SET ativo=false
+      WHERE group_id=$1 AND obra_id=$2 AND cliente_local_id=$3 AND uso_na_obra='ENTREGA' AND ativo AND NOT principal
+      RETURNING id`, [groupA, obraA, clienteLocalB]);
+    assert.equal(delivery.rows.length, 1);
+
+    const { winner, loser } = await race(() => restore(clienteLocalB.toUpperCase()), () => restore(clienteLocalB));
+    assert.equal(winner.status, 200);
+    const { data } = await winner.json();
+    assert.equal(data.local_principal.id, clienteLocalA);
+    assert.ok(data.locais.some((row: { id: string }) => row.id === delivery.rows[0].id));
+    for (const denied of [loser, await restore(clienteLocalB), await restore(clienteLocalC)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'OBRA_NOT_FOUND');
+    }
+
+    const locals = await f.admin.query(`SELECT cliente_local_id, uso_na_obra, principal, ativo FROM obra_locais
+      WHERE group_id=$1 AND obra_id=$2 ORDER BY principal DESC`, [groupA, obraA]);
+    const restored = { cliente_local_id: clienteLocalB, uso_na_obra: 'ENTREGA', principal: false, ativo: true };
+    assert.deepEqual(locals.rows, [
+      { cliente_local_id: clienteLocalA, uso_na_obra: 'FISICO', principal: true, ativo: true }, restored,
+    ]);
+    const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, after_data FROM audit_logs
+      WHERE group_id=$1 AND entity='Obra' AND entity_id=$2`, [groupA, obraA]);
+    assert.ok(winner.headers.get('x-request-id'));
+    assert.deepEqual(audit.rows, [{
+      action: 'restore', actor_id: runtimeActorA, empresa_id: empresaA, request_id: winner.headers.get('x-request-id'),
+      after_data: { obra_id: obraA, ...restored },
+    }]);
+  });

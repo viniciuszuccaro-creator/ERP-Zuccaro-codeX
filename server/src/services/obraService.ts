@@ -283,22 +283,25 @@ export class ObraService {
   async restoreLocal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
     await this.prepare(ctx, clienteId, 'vincular-local', { requireEligible: true, obraId });
     this.assertUuid(localId, 'localId');
+    const scope = this.scope(ctx, clienteId);
+    const localUuid = localId.toLowerCase();
     const updated = await this.repo.withTransaction(async (executor) => {
-      await this.requireActive(ctx, clienteId, obraId, executor);
-      const after = await this.repo.restoreLocal(
-        this.scope(ctx, clienteId), obraId, localId, ctx.actorId, executor,
-      );
+      await this.repo.lock(scope, obraId, executor);
+      const before = await this.repo.get(scope, obraId, executor);
+      if (!before?.ativo) this.notFound();
+      const inactiveIds = new Set(before.locais
+        .filter((row) => row.cliente_local_id === localUuid && !row.ativo)
+        .map((row) => row.id));
+      if (!inactiveIds.size) this.notFound();
+      const after = await this.repo.restoreLocal(scope, obraId, localUuid, ctx.actorId, executor);
       if (!after) this.notFound();
-      const restored = after.locais.find((row) => row.cliente_local_id === localId);
-      await this.appendLinkAudit(
-        ctx,
-        'restore',
-        after.id,
-        obraLocalAuditSnapshot(after.id, restored ?? {
-          cliente_local_id: localId, uso_na_obra: 'OUTRO', principal: false, ativo: true,
-        }),
-        executor,
-      );
+      const restored = after.locais.filter((row) => row.ativo && inactiveIds.has(row.id));
+      if (!restored.length) this.notFound();
+      for (const row of restored) {
+        await this.appendLinkAudit(
+          ctx, 'restore', after.id, obraLocalAuditSnapshot(after.id, row), executor,
+        );
+      }
       return after;
     });
     return publicObra(updated, { empresaId: ctx.empresaId });

@@ -420,6 +420,14 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   const a2 = groupHeaders(ACTOR_COMPANY_A2, EMPRESA_A2);
   const histA2BeforeLink = await fetchOk(app, base, { headers: a2 });
   assert.equal(histA2BeforeLink.data.length, 0);
+  const deliveryPath = `${base}/${created.data.id}/locais/${localB.data.id}`;
+  await fetchOk(app, deliveryPath, { method: 'DELETE', headers: company });
+  const beforeDenied = await auditRepo.listByEntity('Obra', created.data.id);
+  const denied = await fetchStatus(app, `${deliveryPath}/restore`, { method: 'POST', headers: a2 });
+  assert.equal(denied.statusCode, 404);
+  assert.equal(denied.body.error.code, 'OBRA_NOT_FOUND');
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeDenied);
+  await fetchOk(app, `${deliveryPath}/restore`, { method: 'POST', headers: company });
 
   await fetchOk(app, `${base}/${created.data.id}/empresas/${EMPRESA_A2}`, {
     method: 'POST', headers: groupHeaders(),
@@ -502,6 +510,17 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   });
   assert.equal(restoredLocal.data.locais.find((row: { cliente_local_id: string }) => row.cliente_local_id === localA.data.id).principal, false);
   assert.equal(restoredLocal.data.local_principal.id, localB.data.id);
+  const afterRestore = await auditRepo.listByEntity('Obra', created.data.id);
+  for (const id of [localA.data.id, localB.data.id, SEED_IDS.clienteLocalC]) {
+    const retry = await fetchStatus(app, `${base}/${created.data.id}/locais/${id}/restore`, {
+      method: 'POST', headers: company,
+    });
+    assert.equal(retry.statusCode, 404);
+    assert.equal(retry.body.error.code, 'OBRA_NOT_FOUND');
+  }
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), afterRestore);
+  const unchanged = await fetchOk(app, `${base}/${created.data.id}`, { headers: company });
+  assert.deepEqual(unchanged.data, restoredLocal.data);
 
   await fetchOk(app, `${base}/${created.data.id}/empresas/${EMPRESA_A}`, {
     method: 'DELETE', headers: groupHeaders(),

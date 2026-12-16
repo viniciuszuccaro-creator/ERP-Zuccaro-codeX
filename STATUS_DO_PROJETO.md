@@ -1,3 +1,9 @@
+## Obras — restauração de local de entrega (16/12/2026)
+
+Fila #601 (7769652073), base `375cd47b1`, preserva #845 `b62eddd08`. A restauração de local agora verifica a empresa vinculada à obra e o estado inativo antes de gravar. A auditoria registra cada uso efetivamente reativado. O principal permanece intacto. Ausência ou repetição retorna 404.
+
+Ensaio sintético isolado com guardas simuladas, adaptador HTTP reduzido e PostgreSQL 16.16. Antes passaram 3/8 e depois 8/8. Duas requisições concorrentes produziram 200/404 e uma única auditoria de ENTREGA. Um nono teste confirmou a reversão transacional no PostgreSQL ao falhar a segunda auditoria de usos distintos. Conferir a API e as fixtures completas no CI da candidata antes da integração. Sem operação em HML.
+
 ## Comercial 360 — código da tabela de preço (16/12/2026)
 
 Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.

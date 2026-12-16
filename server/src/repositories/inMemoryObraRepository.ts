@@ -350,11 +350,13 @@ export class InMemoryObraRepository implements ObraRepository {
 
   async restoreLocal(scope: ObraScope, obraId: string, localId: string, actorId: string | null | undefined) {
     const current = await this.require(scope, obraId);
-    const existing = current.locais.find((row) => row.cliente_local_id === localId);
-    if (!existing) return null;
-    existing.ativo = true;
-    existing.updated_by = actorId ?? null;
-    existing.updated_at = nowIso();
+    const inactive = current.locais.filter((row) => row.cliente_local_id === localId && !row.ativo);
+    if (!inactive.length) return null;
+    for (const row of inactive) {
+      row.ativo = true;
+      row.updated_by = actorId ?? null;
+      row.updated_at = nowIso();
+    }
     this.assertSinglePrincipal(current);
     Object.assign(current, stamp(actorId, current));
     return structuredClone(current);
