@@ -399,7 +399,7 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
   });
 
   const registrarEntregaMutation = useMutation({
-    mutationFn: async ({ pedidoId, entregaId }) => {
+    mutationFn: async (/** @type {{ pedidoId: string, entregaId: string }} */ { pedidoId, entregaId }) => {
       const pedido = pedidos.find(item => item.id === pedidoId);
       const entrega = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId)
         .find(item => item.id === entregaId);
