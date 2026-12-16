@@ -2017,6 +2017,15 @@ test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', 
     assert.deepEqual(await audit(), beforeAudit);
 
     await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    for (const principal of [{}, { principal: false }, { principal: true }]) {
+      const replay = await post(empresaA, '', {
+        cliente_local_id: SEED_IDS.clienteLocalA, uso_na_obra: 'FISICO', ...principal,
+      });
+      assert.equal(replay.status, 201);
+      assert.equal((await replay.json()).data.local_principal.id, SEED_IDS.clienteLocalA);
+    }
+    assert.deepEqual(await locals(), before);
+    assert.deepEqual(await audit(), beforeAudit);
     assert.equal((await post(empresaA, '', link)).status, 201);
     const promoted = await post(empresaA, principalPath);
     assert.equal(promoted.status, 200);

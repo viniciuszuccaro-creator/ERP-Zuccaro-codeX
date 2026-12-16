@@ -241,6 +241,10 @@ export class ObraService {
       await this.repo.lock(scope, obraId, executor);
       const before = await this.repo.get(scope, obraId, executor);
       if (!before?.ativo) this.notFound();
+      const existing = before.locais.find((row) => row.ativo
+        && row.cliente_local_id === local.id
+        && row.uso_na_obra === parsed.data.uso_na_obra);
+      if (existing && (existing.principal || !parsed.data.principal)) return before;
       const after = await this.repo.linkLocal(
         scope, obraId, parsed.data, ctx.actorId, executor,
       );
