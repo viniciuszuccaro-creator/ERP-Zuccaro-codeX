@@ -236,11 +236,13 @@ export class ObraService {
     if (parsed.data.principal) await this.assertPermission(ctx, 'principal');
     const local = await this.requireLocal(ctx, clienteId, parsed.data.cliente_local_id);
     this.hydrateMemory(ctx, clienteId, [local]);
+    const scope = this.scope(ctx, clienteId);
     const updated = await this.repo.withTransaction(async (executor) => {
-      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
-      await this.requireActive(ctx, clienteId, obraId, executor);
+      await this.repo.lock(scope, obraId, executor);
+      const before = await this.repo.get(scope, obraId, executor);
+      if (!before?.ativo) this.notFound();
       const after = await this.repo.linkLocal(
-        this.scope(ctx, clienteId), obraId, parsed.data, ctx.actorId, executor,
+        scope, obraId, parsed.data, ctx.actorId, executor,
       );
       await this.appendLinkAudit(
         ctx,
@@ -302,13 +304,15 @@ export class ObraService {
   async setPrincipal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
     await this.prepare(ctx, clienteId, 'principal', { requireEligible: true, obraId });
     this.assertUuid(localId, 'localId');
+    const scope = this.scope(ctx, clienteId);
     const updated = await this.repo.withTransaction(async (executor) => {
-      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
-      const before = await this.requireActive(ctx, clienteId, obraId, executor);
+      await this.repo.lock(scope, obraId, executor);
+      const before = await this.repo.get(scope, obraId, executor);
+      if (!before?.ativo) this.notFound();
       const target = before.locais.find((row) => row.cliente_local_id === localId && row.ativo);
       if (!target) this.notFound();
       const after = await this.repo.setPrincipal(
-        this.scope(ctx, clienteId), obraId, localId, ctx.actorId, executor,
+        scope, obraId, localId, ctx.actorId, executor,
       );
       if (!after) this.notFound();
       await this.appendLinkAudit(

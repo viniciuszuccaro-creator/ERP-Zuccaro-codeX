@@ -1976,3 +1976,57 @@ testInactivationRace('Obra: DELETE do local reverte falha e audita ENTREGA e FIS
       after_data: { obra_id: obraA, ...row },
     })));
   });
+
+test('R08 PostgreSQL: locais de Obra exigem vínculo com a empresa da sessão', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, runtimeActorA, clientePjA, obraA, clienteLocalB } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const path = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/obras/${obraA}/locais`;
+    await f.admin.query(`UPDATE cliente_empresas SET bloqueado=false, motivo_bloqueio=NULL,
+      bloqueado_em=NULL, bloqueado_por=NULL WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3`,
+    [groupA, empresaA2, clientePjA]);
+    const post = (empresa: string, suffix: string, data?: object) => fetch(path + suffix, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresa, 'x-actor-id': runtimeActorA },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    const locals = async () => (await f.admin.query(
+      'SELECT * FROM obra_locais WHERE group_id=$1 AND obra_id=$2 ORDER BY id', [groupA, obraA],
+    )).rows;
+    const audit = async () => (await f.admin.query(
+      "SELECT action, empresa_id FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY action",
+      [groupA, obraA],
+    )).rows;
+
+    const before = await locals();
+    const beforeAudit = await audit();
+    const link = { cliente_local_id: clienteLocalB, uso_na_obra: 'FISCAL', principal: false };
+    const principalPath = `/${clienteLocalB}/principal`;
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA2, runtimeActorA]);
+    for (const denied of [await post(empresaA2, '', link), await post(empresaA2, principalPath)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'OBRA_NOT_FOUND');
+    }
+    assert.deepEqual(await locals(), before);
+    assert.deepEqual(await audit(), beforeAudit);
+
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    assert.equal((await post(empresaA, '', link)).status, 201);
+    const promoted = await post(empresaA, principalPath);
+    assert.equal(promoted.status, 200);
+    assert.equal((await promoted.json()).data.local_principal.id, clienteLocalB);
+    assert.deepEqual(await audit(), [
+      { action: 'change_primary_local', empresa_id: empresaA },
+      { action: 'link', empresa_id: empresaA },
+    ]);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
