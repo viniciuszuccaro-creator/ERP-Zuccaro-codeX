@@ -1,4 +1,5 @@
 import { AppError } from '../api/errors.js';
+import { InMemoryAuditRepository } from '../audit/auditRepository.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
 import type { RbacAction, RbacGuard } from '../db/rbacGuard.js';
 import type { TenantGuard } from '../db/tenantGuard.js';
@@ -141,6 +142,7 @@ export class ObraService {
     const parsed = obraUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const updated = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
       const before = await this.requireActive(ctx, clienteId, obraId, executor);
       const after = await this.repo.update(
         this.scope(ctx, clienteId), obraId, parsed.data, ctx.actorId, executor,
@@ -158,6 +160,7 @@ export class ObraService {
   async softDelete(ctx: RequestContext, clienteId: string, obraId: string) {
     await this.prepare(ctx, clienteId, 'inativar', { requireEligible: true, obraId });
     const updated = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
       const before = await this.requireActive(ctx, clienteId, obraId, executor);
       const after = await this.repo.softDelete(
         this.scope(ctx, clienteId), obraId, ctx.actorId, executor,
@@ -252,51 +255,45 @@ export class ObraService {
   }
 
   async unlinkLocal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
-    await this.prepare(ctx, clienteId, 'vincular-local', { requireEligible: true, obraId });
-    this.assertUuid(localId, 'localId');
-    const updated = await this.repo.withTransaction(async (executor) => {
-      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
-      const before = await this.requireActive(ctx, clienteId, obraId, executor);
-      const target = before.locais.find((row) => row.cliente_local_id === localId && row.ativo);
-      if (!target) this.notFound();
-      if (target.principal) {
-        throw new AppError(409, 'OBRA_PRIMARY_LOCAL_REQUIRED', 'Replace primary local before unlink');
-      }
-      const after = await this.repo.unlinkLocal(
-        this.scope(ctx, clienteId), obraId, localId, ctx.actorId, executor,
-      );
-      if (!after) this.notFound();
-      await this.appendLinkAudit(
-        ctx,
-        'inactivate',
-        after.id,
-        obraLocalAuditSnapshot(after.id, { ...target, ativo: false }),
-        executor,
-      );
-      return after;
-    });
-    return publicObra(updated, { empresaId: ctx.empresaId });
+    return this.changeLocalActivity(ctx, clienteId, obraId, localId, 'inactivate');
   }
 
   async restoreLocal(ctx: RequestContext, clienteId: string, obraId: string, localId: string) {
+    return this.changeLocalActivity(ctx, clienteId, obraId, localId, 'restore');
+  }
+
+  private async changeLocalActivity(
+    ctx: RequestContext, clienteId: string, obraId: string, localId: string, action: 'inactivate' | 'restore',
+  ) {
     await this.prepare(ctx, clienteId, 'vincular-local', { requireEligible: true, obraId });
     this.assertUuid(localId, 'localId');
+    const scope = this.scope(ctx, clienteId);
+    const localUuid = localId.toLowerCase();
+    const restoring = action === 'restore';
     const updated = await this.repo.withTransaction(async (executor) => {
-      await this.requireActive(ctx, clienteId, obraId, executor);
-      const after = await this.repo.restoreLocal(
-        this.scope(ctx, clienteId), obraId, localId, ctx.actorId, executor,
-      );
+      await this.repo.lock(scope, obraId, executor);
+      const before = await this.repo.get(scope, obraId, executor);
+      if (!before?.ativo) this.notFound();
+      const targets = before.locais.filter((row) => row.cliente_local_id === localUuid && row.ativo !== restoring);
+      if (!targets.length) this.notFound();
+      if (!restoring && targets.some((row) => row.principal)) {
+        throw new AppError(409, 'OBRA_PRIMARY_LOCAL_REQUIRED', 'Replace primary local before unlink');
+      }
+      const targetIds = new Set(targets.map((row) => row.id));
+      const after = restoring
+        ? await this.repo.restoreLocal(scope, obraId, localUuid, ctx.actorId, executor)
+        : await this.repo.unlinkLocal(scope, obraId, localUuid, ctx.actorId, executor);
       if (!after) this.notFound();
-      const restored = after.locais.find((row) => row.cliente_local_id === localId);
-      await this.appendLinkAudit(
-        ctx,
-        'restore',
-        after.id,
-        obraLocalAuditSnapshot(after.id, restored ?? {
-          cliente_local_id: localId, uso_na_obra: 'OUTRO', principal: false, ativo: true,
-        }),
-        executor,
-      );
+      const changed = after.locais.filter((row) => row.ativo === restoring && targetIds.has(row.id));
+      if (changed.length !== targetIds.size) this.notFound();
+      const entries = changed.map((row) => this.linkAuditEntry(
+        ctx, action, after.id, obraLocalAuditSnapshot(after.id, row),
+      ));
+      if (this.audit instanceof InMemoryAuditRepository && entries.length > 1) {
+        await this.audit.appendBatch(entries);
+      } else {
+        for (const entry of entries) await this.audit.append(entry, executor);
+      }
       return after;
     });
     return publicObra(updated, { empresaId: ctx.empresaId });
@@ -460,7 +457,11 @@ export class ObraService {
     afterData: unknown,
     executor?: DbQueryExecutor,
   ) {
-    return this.audit.append({
+    return this.audit.append(this.linkAuditEntry(ctx, action, obraId, afterData), executor);
+  }
+
+  private linkAuditEntry(ctx: RequestContext, action: AuditAction, obraId: string, afterData: unknown) {
+    return {
       groupId: ctx.groupId,
       empresaId: ctx.empresaId,
       actorId: ctx.actorId,
@@ -471,7 +472,7 @@ export class ObraService {
       afterData,
       requestId: ctx.requestId,
       ipAddress: ctx.ipAddress,
-    }, executor);
+    };
   }
 
   private scope(ctx: RequestContext, clienteId: string): ObraScope {

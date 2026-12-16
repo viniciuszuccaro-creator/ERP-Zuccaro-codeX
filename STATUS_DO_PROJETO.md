@@ -1,3 +1,119 @@
+## Obras — desvinculação de endereço com vários usos (16/12/2026)
+
+Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.
+
+Ensaio isolado dos métodos com dados sintéticos e dependências simuladas, 3/11 antes e 11/11 depois. R06b e R08 ampliados para cobrir falha na segunda auditoria, reversão, reenvio e repetição sem novo registro. Próximo passo P0 é conferir o CI HTTP/PostgreSQL e a revisão da composição antes de integrar a cadeia uma única vez. Sem mudança de schema, HML ou aceite.
+
+## Obras — reversão em memória (16/12/2026)
+
+Fila #601 (7771223494), integração `375cd47b1`, candidata cumulativa sobre #847 `45f7df082`. Em memória, as transações da mesma instância passam a executar em sequência com cópia profunda das obras. Se a primeira auditoria falhar, o vínculo de ENTREGA permanece inativo e pode ser restaurado novamente sem alterar o principal.
+
+Ensaio sintético isolado de métodos do serviço e repositório com dependências simuladas, 2/4 antes e 4/4 depois. R06b ampliado para validar reversão, reenvio e disputa. Conferir o CI da candidata antes de integrar a cadeia uma vez. Sem alteração de PostgreSQL, HML ou aceite.
+
+## Obras — restauração de local de entrega (16/12/2026)
+
+Fila #601 (7769652073), base `375cd47b1`, preserva #845 `b62eddd08`. A restauração de local agora verifica a empresa vinculada à obra e o estado inativo antes de gravar. A auditoria registra cada uso efetivamente reativado. O principal permanece intacto. Ausência ou repetição retorna 404.
+
+Ensaio sintético isolado com guardas simuladas, adaptador HTTP reduzido e PostgreSQL 16.16. Antes passaram 3/8 e depois 8/8. Duas requisições concorrentes produziram 200/404 e uma única auditoria de ENTREGA. Um nono teste confirmou a reversão transacional no PostgreSQL ao falhar a segunda auditoria de usos distintos. Conferir a API e as fixtures completas no CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — código da tabela de preço (16/12/2026)
+
+Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.
+
+Em grupo sem tabelas, o ensaio sintético isolado passou de 3/6 para 6/6, sem testes ignorados, com serviço em memória e adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. O código explícito `000042` precede o automático `000043`. Repetir o primeiro com outro nome retorna 409, mantendo duas tabelas e duas auditorias de criação. Conferir CI da candidata com a API completa e a fixture R08 já populada antes de integrar. Sem operação em HML.
+
+## Comercial 360 — UUID do produto na criação de item de preço (16/12/2026)
+
+Fila #601 (7766507093), base `375cd47b1`, preserva #831 `32a1c7e8f`. O serviço em memória retornava 404 ao receber em maiúsculas o UUID de um produto cadastrado em minúsculas. O schema de criação agora normaliza o UUID do produto antes de consultar, gravar e auditar, como já fazia para a unidade.
+
+Ensaio sintético isolado com adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. Antes, 14/15 passaram, com falha em memória. Depois, 15/15 passaram. Em tabelas distintas, ambas as grafias resultaram no mesmo ID canônico. A repetição em caixa inversa retornou 409, com um item e uma auditoria por tabela. Produto de outra empresa retornou 404 sem item nem auditoria. Conferir CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — UUIDs na consulta de preço (16/12/2026)
+
+Fila #601 (7764586073), base `375cd47b1`, inclui #829 `2c9e8f973`. Em memória, mudar só a caixa do UUID da tabela do cliente trocava R$ 80 por R$ 100. Com o UUID do produto ou da unidade em maiúsculas, a consulta perdia o preço. A busca em resolvePrice agora preserva a chave exata e consulta também a chave canônica de UUID. Grupo e empresa continuam com comparação estrita.
+
+O teste novo falhou em memória e passou no PostgreSQL 16.16 antes do ajuste. Depois passaram 13/13 testes sintéticos focados e 13/13 com as três travas de Preços da #815 `c6f680329`. Nas três variações, preço do cliente até o último dia, padrão após o vencimento e nenhum preço na empresa sem tabela aplicável. Ensaio isolado com adaptador HTTP reduzido e RBAC em memória. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — origem da tabela de preço (16/12/2026)
+
+Fila #601 (7763228391), base `375cd47b1`, inclui #828 `8f81bc8ff`. O POST aceitava em memória uma origem só com espaços ou fora da lista da migração 013. O PostgreSQL 16.16 recusava ambas com 23514. O schema agora valida as dez origens após aparar espaços, antes da reserva do código. Omitir a origem mantém ERP.
+
+Antes do ajuste, os dois testes novos falharam. Depois passaram 11/11 testes focados e 11/11 com as travas do serviço de Preços da #815 `c6f680329`. Ensaio sintético local em memória e PostgreSQL com adaptador HTTP reduzido e RBAC em memória. As recusas retornaram 422 sem mudar tabelas, sequência ou auditoria. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — nome da tabela de preço (16/12/2026)
+
+Fila #601 (7761932305), base `375cd47b1`, inclui #827 `ec2d51b02`. O mínimo de um caractere era validado antes da limpeza do nome. A memória aceitou um nome vazio e o PostgreSQL 16.16 recusou a gravação com 23514. O schema compartilhado de criação e edição agora valida o mínimo no texto limpo e mantém o limite de 160 caracteres na entrada aparada.
+
+Os dois testes novos falharam antes da correção. Depois passaram 9/9 testes focados e 9/9 com o serviço de Preços combinado com #815 `c6f680329`. Ensaio local com memória, adaptador HTTP reduzido, RBAC em memória e PostgreSQL sintético. POST e PATCH inválidos retornaram 422 sem alterar tabela, sequência ou auditoria. Nome válido é limpo e o PATCH sem nome mantém o valor. Conferir o CI da PR e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — data da consulta de preço (16/12/2026)
+
+Fila #601 (7760735437), base `375cd47b1`, inclui #826 `ae348318e`. A conversão por Date aceitava ano zero em três consultas e o PostgreSQL recusava a data com 22008. As consultas direta, de cliente e de venda agora reutilizam a regra de calendário do cadastro antes de buscar preço. Datas inválidas retornam 422. A omissão mantém o dia de São Paulo.
+
+Os dois testes novos falharam antes da correção. Depois passaram 6/6 testes focados em isolamento local e 6/6 com o serviço de Preços combinado com #815 `c6f680329`. O ensaio usou memória e o handler GET preco-cliente em adaptador HTTP reduzido com RBAC em memória e PostgreSQL 16.16 sintético. Conferir CI da PR e da composição completa antes de integrar. Sem alteração de acesso, operação ou aceite em HML.
+
+## Comercial 360 — limite e precisão dos preços (16/12/2026)
+
+Fila #601 (7759631302), base `375cd47b1`, inclui #825 `544cb57cb`. O schema comum dos itens avulsos e em lote limita a parte inteira a 12 dígitos após desconsiderar zeros à esquerda, conforme NUMERIC(18,6). Preserva a representação decimal recebida sem passar por toFixed. Para o máximo exato, enviar a string `"999999999999.999999"`.
+
+Antes, a memória aceitou 1000000000000 e o PostgreSQL 16.16 retornou 22003. O número 999999999999.99 virava 999999999999.98999. Após o ajuste passaram 21/21 testes sintéticos locais e 21/21 com o serviço de Preços da #815 `c6f680329`. Houve dez recusas com 422 sem alteração em tabelas, itens, sequência ou auditoria. O ensaio local usa serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e o da composição completa antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — calendário da vigência de preços (16/12/2026)
+
+Fila #601 (7758495422), base `375cd47b1`, inclui #824 `d2168816c`. POST e PATCH validam o calendário no início e no fim da vigência. Datas inexistentes retornam 422 antes de reservar código, gravar ou auditar. Permanecem válidos 29/02/2028 e fim nulo.
+
+Antes do ajuste, a memória aceitou 29/02/2026 e o PostgreSQL 16.16 retornou 22008. Passaram 18/18 testes sintéticos locais após o ajuste e 18/18 com o serviço de Preços da #815 `c6f680329`. O ensaio usa o serviço em memória e um adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e da composição completa com #815 antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — vigência parcial da tabela de preço (15/12/2026)
+
+Fila #601 (7757408410), base `375cd47b1`, inclui #823 `16517bcd6`. O PATCH compara as datas resultantes da edição com os valores persistidos para os campos omitidos. Informar somente um fim anterior ao início agora retorna 422 antes da gravação e da auditoria. Fim igual ao início e remoção explícita com null continuam válidos.
+
+Antes do ajuste, a memória aceitava o intervalo invertido e o PostgreSQL 16.16 disparava 23514. Após o ajuste, 16/16 testes locais passaram, também com os arquivos de Preços da #815 `c6f680329`. Ensaio sintético com serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir CI da PR e da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — item repetido no PATCH da tabela de preço (15/12/2026)
+
+Fila #601 (7756200218), base `375cd47b1`. Inclui #822 `3c5440a21` e sua cadeia. O schema normaliza os UUIDs validados nas listas de atualização e inativação antes da verificação de duplicidade.
+
+No PostgreSQL 16.16 sintético da #822, duas grafias do mesmo item permitiam mudar o cabeçalho e o preço duas vezes, com três eventos. Repetir o ID entre listas ou em inativar resultava em 404. Após o ajuste, os três casos retornaram 422 sem escrita nem auditoria. Com dois itens distintos, a atualização e a inativação retornaram 200 com os eventos esperados.
+
+Passaram 14/14 testes locais com HTTP reduzido e RBAC simulado, também com os arquivos de Preços da #815 `c6f680329`. Conferir CI da PR e da composição antes de integrar, sem reaplicar antecessoras. Sem alteração de HML ou aceite.
+
+## Comercial 360 — UUID da unidade principal no item de preço (15/12/2026)
+
+Fila #601 (7755028062), base `375cd47b1`. Inclui a #821 `f281038bb` e suas antecessoras. A validação do item normaliza o UUID da unidade após validar o formato, antes da consulta e da gravação. Preserva a regra de unidades permitidas.
+
+No ensaio sintético com PostgreSQL 16.16, adaptador HTTP reduzido e RBAC simulado, a #821 devolvia 422 para o UUID principal em maiúsculas. Após o ajuste, ambas as grafias retornaram 201 em tabelas distintas com um item e um evento cada. Unidade ativa não permitida manteve 422 sem escrita adicional. Passaram 11/11 casos locais (8 PostgreSQL e 3 em memória), também na composição local dos arquivos de Preços com #815 `c6f680329`. Conferir o CI da PR e validar a composição em CI antes da integração. Sem mudança de HML ou aceite.
+
+## Comercial 360 — UUID da empresa no vínculo de preço (15/12/2026)
+
+Fila #601 (7753741724), base `375cd47b1`. Inclui #820 (`ae2fb958a`) e #817–#819. Com UUID de destino em maiúsculas, o POST de vínculo falhava na auditoria ao comparar o texto recebido com o UUID devolvido pelo PostgreSQL. O serviço agora normaliza o destino validado antes de conferir o grupo, gravar e localizar o vínculo ativo. Mantém as permissões e a transação existentes.
+
+Em PostgreSQL 16.16 isolado com HTTP reduzido, guarda de grupo real e RBAC simulado, reproduzido 500 na #820. Após o ajuste, ambas as grafias retornaram 201 com um vínculo de destino e um evento por tabela. Empresa de outro grupo retornou 409 sem escrita adicional. Sete casos PostgreSQL e dois em memória passaram em duas rodadas e na composição local dos arquivos de Preços com #815 (`c6f680329`). Validar o CI conjunto antes de integrar, sem reaplicar antecessoras. Sem alteração na HML.
+
+## Comercial 360 — restauração do vínculo de tabela de preço (15/12/2026)
+
+Fila #601 (7752449522), base `375cd47b1`. Inclui #819 (`186212a93`), #818 e #817. Duas restaurações simultâneas retornavam 200 e gravavam dois eventos sem estado anterior. Agora o serviço relê o vínculo sob trava e os repositórios reativam apenas um vínculo inativo existente. A segunda operação e a tentativa sobre vínculo ausente retornam 404 sem criar vínculo ou evento.
+
+Ensaio isolado com PostgreSQL 16.16, duas conexões, HTTP reduzido e guardas simuladas. Seis casos R08 e um em memória passaram, também na composição local dos arquivos de Preços com #815 (`c6f680329`). Uma transição auditada, proprietária e padrão preservados. Validar o CI conjunto antes da integração sem reaplicar antecessoras. Sem operação de HML.
+
+## Comercial 360 — desvinculação concorrente de tabela de preço (15/12/2026)
+
+Fila #601 (7750972718), base `375cd47b1`. Inclui #818 (`ba399d9de`) e #817. Quando a troca de B para A confirmava primeiro, a auditoria da desvinculação ainda indicava B como padrão. Em `tabelaPrecoService.ts`, `unlinkEmpresa` agora aguarda a trava do cabeçalho e do vínculo da filial de destino antes de reler no contexto original. O contrato de TabelaPrecoRepository e `postgresTabelaPrecoRepository.ts` usam a transação existente, sem mudanças de schema ou RBAC.
+
+O R08 reproduziu a leitura antiga na #818 em PostgreSQL 16.16 com duas conexões, HTTP reduzido e guardas simuladas. Com a correção, 5/5 em três rodadas e 5/5 na composição local com #815 (`c6f680329`). Nas duas ordens, A ficou como único padrão, a filial proprietária de B permaneceu intacta e houve só dois eventos. A remoção da proprietária de A retornou 409 e a repetição da desvinculação de B retornou 404. Validar o CI conjunto com #815 antes de integrar, sem reaplicar #817 ou #818. Sem operação na HML.
+
+## Comercial 360 — auditoria da troca de tabela padrão (15/12/2026)
+
+Fila #601 (7749375901), base `375cd47b1`. Este lote inclui a proteção da #817 (`cf50b92fa`). Na troca A → B → A, os dois eventos de TabelaPrecoEmpresa ficavam sem `before_data`. Ler antes da trava também gravava um valor desatualizado para A. Agora `setPadrao` trava o cabeçalho e os vínculos ativos da filial em ordem de ID antes de ler o vínculo e auditar a troca na mesma transação.
+
+No PostgreSQL 16.16 isolado, com duas conexões, HTTP reduzido e guardas simuladas, o novo teste R08 reproduziu as duas falhas em ensaios separados. Com a correção, passaram 3/3 em três rodadas e 3/3 na composição local com a #815 (`c6f680329`). As duas trocas registraram falso → verdadeiro, só A ficou padrão, a outra filial permaneceu intacta e a recusa não gerou evento. Conferir o CI conjunto com a #815 antes da integração, sem reaplicar a #817. HML e aceite seguem separados.
+
+## Comercial 360 — tabela de preço padrão e inativação (15/12/2026)
+
+Fila #601 (7747729774), base `375cd47b1`. A definição de padrão travava apenas os vínculos. Em disputa com a inativação, as duas operações retornavam 200 e deixavam a tabela padrão inativa. Em `tabelaPrecoService.ts`, a definição agora trava o cabeçalho antes de revalidar o estado, como faz a inativação. Sem alteração de RBAC ou schema.
+
+Em `runtime08-postgres-e2e.test.ts`, duas ordens verificam 409 se a definição vencer, 404 e preservação do padrão anterior se a inativação vencer, outra Empresa preservada e auditoria apenas da vencedora. No ensaio isolado com HTTP reduzido, guardas simuladas e PostgreSQL 16.16, passaram 2/2 em três rodadas e 2/2 na combinação local com #815 `c6f680329`. Próximo passo é conferir R08 no CI da PR antes da integração. Sem operação na HML.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
