@@ -495,3 +495,28 @@ test('HTTP Expedicao: micros exatos em separacao parcial retry e devolucao',asyn
  const returned=await post(`/api/v1/entregas/${id}/devolucao`,{confirmed:true,motivo:'Synthetic reverse',acao:'devolver_estoque',quantidade_devolvida:'0.000001'});
  assert.equal(returned.status,200,JSON.stringify(returned.body));assert.equal(returned.body.data.entrega.logistica_reversa.quantidade_devolvida_decimal,'0.000001');
 });
+
+test('delivery proof upload signs only a server-created key for the authorized delivery', async () => {
+  const signedKeys: string[] = [];
+  const runtime = fixture({ storagePort: {
+    async createSignedUploadUrl(input: { storageKey: string }) {
+      signedKeys.push(input.storageKey);
+      return { url: 'https://upload.example.test/signed', expiresAt: '2027-04-01T12:01:00Z', requiredHeaders: {} };
+    },
+  } });
+  const { id } = await seedPronto(runtime, 'proof-upload');
+  const path = `/api/v1/entregas/${id}/comprovante/foto/upload`;
+  const photo = { mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
+  const post = (body = photo, overrides: Record<string, string> = {}) =>
+    request(runtime.app, path, { method: 'POST', headers: headers(overrides), body: JSON.stringify(body) });
+
+  assert.equal((await post(photo, { 'x-actor-id': deniedActorId })).status, 403);
+  assert.equal((await post(photo, { 'x-empresa-id': otherEmpresaId })).status, 404);
+  assert.equal((await post({ ...photo, mimeType: 'application/pdf' })).status, 422);
+  assert.deepEqual(signedKeys, []);
+
+  const response = await post();
+  assert.equal(response.status, 200);
+  assert.ok(signedKeys[0]?.startsWith(`groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/`));
+  assert.equal(response.body.data.storageKey, signedKeys[0]);
+});

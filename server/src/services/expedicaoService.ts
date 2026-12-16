@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import type { StoragePort } from './storagePort.js';
 import { AppError } from '../api/errors.js';
 import { sanitizeAuditSnapshot } from '../audit/sanitizeAuditSnapshot.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
@@ -33,6 +35,13 @@ import {
 } from '../repositories/expedicaoTypes.js';
 import { z } from 'zod';
 import type { Pedido, PedidoRepository } from '../repositories/pedidoTypes.js';
+
+const proofUploadSchema = z.object({
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+  sizeBytes: z.number().int().positive().max(8 * 1024 * 1024),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/i),
+}).strict();
+const proofExtensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -162,6 +171,7 @@ export class ExpedicaoService {
     private readonly pedidoPort: ExpedicaoPedidoSideEffectPort = reservedPedidoPort,
     private readonly estoquePort: ExpedicaoEstoquePort = reservedEstoquePort,
     private readonly pedidoRepo?: Pick<PedidoRepository, 'getForExpedicao'>,
+    private readonly storage?: StoragePort,
   ) {}
 
   async listEntregas(ctx: RequestContext, options: {
@@ -196,6 +206,25 @@ export class ExpedicaoService {
     const row = await this.repo.getEntrega(scope, id);
     if (!row) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
     return toSpaEntrega(row);
+  }
+
+  async prepareProofPhotoUpload(ctx: RequestContext, entregaId: string, payload: unknown) {
+    const scope = await this.prepare(ctx, 'entregar', 'entrega');
+    this.assertId(entregaId, 'entregaId');
+    const parsed = proofUploadSchema.safeParse(payload);
+    if (!parsed.success) this.validation(parsed.error.flatten());
+    const row = await this.repo.getEntrega(scope, entregaId);
+    if (!row) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
+    if (!this.storage) throw new AppError(503, 'ENTREGA_STORAGE_UNAVAILABLE', 'Photo storage unavailable');
+
+    const { mimeType, sizeBytes, sha256 } = parsed.data;
+    const fileName = `comprovante.${proofExtensions[mimeType]}`;
+    const storageKey = `groups/${scope.groupId}/companies/${scope.empresaId}/deliveries/${row.id}/images/${randomUUID()}-${fileName}`;
+    const signed = await this.storage.createSignedUploadUrl({
+      ...scope, actorId: ctx.actorId!, entity: 'Entrega', entityId: row.id,
+      storageKey, fileName, mimeType, sizeBytes, sha256,
+    });
+    return { ...signed, storageKey, fileName };
   }
 
   async createEntrega(ctx: RequestContext, payload: unknown) {
