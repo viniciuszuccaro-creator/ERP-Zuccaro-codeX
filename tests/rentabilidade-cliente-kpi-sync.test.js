@@ -143,6 +143,58 @@ test('RentabilidadeCliente (revisão #840): atrasos de 40 e 2 dias nas duas orde
   }
 });
 
+test('RentabilidadeCliente (missão): ticket médio geral = faturamento / pedidos (R$ 200) e atraso idêntico com ms e µs', async () => {
+  const { computeRentabilidadeCliente } = await loadRentCliHelpers();
+  const ref = new Date(2026, 11, 15, 10, 0, 0);
+  const clientes = [
+    { id: 'cli-a', nome: 'Cliente A', empresa_id: 'emp-1', classificacao_abc: 'A' },
+    { id: 'cli-b', nome: 'Cliente B', empresa_id: 'emp-1', classificacao_abc: 'B' },
+  ];
+  const pedidos = [
+    { id: 'p1', empresa_id: 'emp-1', cliente_id: 'cli-a', cliente_nome: 'Cliente A', status: 'Aprovado', data_pedido: '2026-12-10', valor_total: 100, custo_total: 50 },
+    { id: 'p2', empresa_id: 'emp-1', cliente_id: 'cli-a', cliente_nome: 'Cliente A', status: 'Aprovado', data_pedido: '2026-12-11', valor_total: 100, custo_total: 50 },
+    { id: 'p3', empresa_id: 'emp-1', cliente_id: 'cli-b', cliente_nome: 'Cliente B', status: 'Aprovado', data_pedido: '2026-12-12', valor_total: 400, custo_total: 200 },
+  ];
+
+  const comMs = computeRentabilidadeCliente({
+    clientes,
+    pedidos,
+    contasReceber: [
+      { id: 'cr-a-ms', empresa_id: 'emp-1', cliente_id: 'cli-a', status: 'Pendente', data_vencimento: '2026-11-05T00:00:00.000Z', valor: 100 },
+      { id: 'cr-b-ms', empresa_id: 'emp-1', cliente_id: 'cli-b', status: 'Pendente', data_vencimento: '2026-12-13T15:00:00.123Z', valor: 100 },
+    ],
+    empresaId: 'emp-1',
+    referenceDate: ref,
+  });
+
+  const comUs = computeRentabilidadeCliente({
+    clientes,
+    pedidos,
+    contasReceber: [
+      { id: 'cr-a-us', empresa_id: 'emp-1', cliente_id: 'cli-a', status: 'Pendente', data_vencimento: '2026-11-05T00:00:00.000000Z', valor: 100 },
+      { id: 'cr-b-us', empresa_id: 'emp-1', cliente_id: 'cli-b', status: 'Pendente', data_vencimento: '2026-12-13T15:00:00.123000Z', valor: 100 },
+    ],
+    empresaId: 'emp-1',
+    referenceDate: ref,
+  });
+
+  assert.equal(comMs.totalFaturamento, 600);
+  assert.equal(comMs.ticketMedioGeral, 200);
+  assert.equal(comUs.ticketMedioGeral, 200);
+  assert.equal(comMs.dados.find(c => c.cliente_id === 'cli-a')?.status_pagamento, 'Crítico');
+  assert.equal(comUs.dados.find(c => c.cliente_id === 'cli-a')?.status_pagamento, 'Crítico');
+  assert.equal(comMs.dados.find(c => c.cliente_id === 'cli-b')?.status_pagamento, 'Alerta');
+  assert.equal(comUs.dados.find(c => c.cliente_id === 'cli-b')?.status_pagamento, 'Alerta');
+  assert.equal(
+    comMs.dados.find(c => c.cliente_id === 'cli-a')?.dias_atraso_medio,
+    comUs.dados.find(c => c.cliente_id === 'cli-a')?.dias_atraso_medio,
+  );
+  assert.equal(
+    comMs.dados.find(c => c.cliente_id === 'cli-b')?.dias_atraso_medio,
+    comUs.dados.find(c => c.cliente_id === 'cli-b')?.dias_atraso_medio,
+  );
+});
+
 test('Chrome real: RentabilidadeCliente isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');

@@ -302,7 +302,7 @@
   },
   {
     "file": "src/components/relatorios/RentabilidadeCliente.jsx",
-    "emittedBeforeSha256": "30a7c110fcd430570380ffd92ecf2cba66ec79ebbd9ef00f5c255d9ea75647ce",
+    "emittedBeforeSha256": "975fdd628caf90f3283a77ff8bb9ad54c80be9d04d6caea5316923af427a8f14",
     "operands": 4,
     "lines": [
       {

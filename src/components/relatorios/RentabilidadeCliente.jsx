@@ -16,23 +16,28 @@ import { isDashboardReceivableOverdue } from "@/components/lib/dashboardKpiPolic
 export const RENT_CLI_QUERY_LIMIT = 9999;
 export const RENT_CLI_ENTITY_LIST_CAP = 500;
 
+const SAO_PAULO_DATE_PARTS_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function parseRentCliDateLocal(raw) {
   if (!raw) return null;
   const str = String(raw).trim();
-  const civilMatch = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/.exec(str);
+  const civilMatch = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.0+)?Z)?$/.exec(str);
   if (civilMatch) {
     return new Date(Number(civilMatch[1]), Number(civilMatch[2]) - 1, Number(civilMatch[3]));
   }
   const parsed = new Date(str);
   if (Number.isNaN(parsed.getTime())) return null;
-  const spStr = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(parsed);
-  const [y, m, d] = spStr.split("-").map(Number);
-  return new Date(y, m - 1, d);
+  const parts = SAO_PAULO_DATE_PARTS_FMT.formatToParts(parsed);
+  const year = Number(parts.find((p) => p.type === "year")?.value);
+  const month = Number(parts.find((p) => p.type === "month")?.value);
+  const day = Number(parts.find((p) => p.type === "day")?.value);
+  if (!year || !month || !day) return null;
+  return new Date(year, month - 1, day);
 }
 
 export function computeRentabilidadeCliente({
@@ -154,7 +159,8 @@ export function computeRentabilidadeCliente({
   const totalFaturamento = dados.reduce((sum, c) => sum + c.faturamento, 0);
   const totalMargem = dados.reduce((sum, c) => sum + c.margem_valor, 0);
   const margemMedia = totalFaturamento > 0 ? (totalMargem / totalFaturamento) * 100 : 0;
-  const ticketMedioGeral = dados.length > 0 ? (dados.reduce((sum, c) => sum + c.ticket_medio, 0) / dados.length) : 0;
+  const totalPedidosRecorte = dados.reduce((sum, c) => sum + Number(c.quantidade_pedidos || 0), 0);
+  const ticketMedioGeral = totalPedidosRecorte > 0 ? totalFaturamento / totalPedidosRecorte : 0;
   const top5Rentaveis = dados.slice(0, 5);
   const distribuicaoABC = ['A', 'B', 'C', 'Novo']
     .map((classe) => {
