@@ -73,11 +73,12 @@ export function computeRelatorioFormasPagamento({
     || movimentosRaw.length >= FORMAS_PAGAMENTO_ENTITY_LIST_CAP;
 
   const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
-  const hojeLocal = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+  const fimIso = toFormasPagamentoCivilIso(ref.toISOString(), 'timestamp') || format(ref, 'yyyy-MM-dd');
+  const [fimY, fimM, fimD] = fimIso.split('-').map(Number);
+  const hojeLocal = new Date(fimY, fimM - 1, fimD);
   const dias = Math.max(1, parseInt(String(periodo), 10) || 30);
   const inicioLocal = subDays(hojeLocal, dias - 1);
   const inicioIso = format(inicioLocal, 'yyyy-MM-dd');
-  const fimIso = format(hojeLocal, 'yyyy-MM-dd');
 
   const pedidosPeriodo = pedidosRaw.filter((p) => {
     if (!p || isCancelado(p)) return false;
@@ -157,6 +158,38 @@ export function computeRelatorioFormasPagamento({
     valorTotalGeral,
     amostraLimitada,
   };
+}
+
+const escapeFormasCsvCell = (value) => {
+  const str = String(value ?? '');
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+};
+
+export function buildFormasPagamentoCsv({
+  totalizadores = [],
+  valorTotalGeral = 0,
+  groupId = '',
+  empresaSelecionadaId = '',
+} = {}) {
+  const headers = ['Forma de Pagamento', 'Tipo', 'Pedidos', 'Contas', 'Movimentos', 'Valor Total', 'Ticket Médio', '% do Total', 'group_id', 'empresa_id'];
+  const rows = (Array.isArray(totalizadores) ? totalizadores : []).map((t) => [
+    t.forma?.descricao ?? '',
+    t.forma?.tipo ?? '',
+    t.pedidos ?? 0,
+    t.contas ?? 0,
+    t.movimentos ?? 0,
+    Number(t.valor_total || 0).toFixed(2),
+    Number(t.ticket_medio || 0).toFixed(2),
+    (valorTotalGeral > 0 ? ((Number(t.valor_total || 0) / valorTotalGeral) * 100).toFixed(1) : '0.0') + '%',
+    groupId || '',
+    empresaSelecionadaId || '',
+  ]);
+  return [headers, ...rows]
+    .map((row) => row.map(escapeFormasCsvCell).join(','))
+    .join('\n');
 }
 
 /**
@@ -283,21 +316,12 @@ export default function RelatorioFormasPagamento({ empresaId }) {
       return;
     }
 
-    const headers = ['Forma de Pagamento', 'Tipo', 'Pedidos', 'Contas', 'Movimentos', 'Valor Total', 'Ticket Médio', '% do Total', 'group_id', 'empresa_id'];
-    const rows = totalizadores.map(t => [
-      t.forma.descricao,
-      t.forma.tipo,
-      t.pedidos,
-      t.contas,
-      t.movimentos,
-      t.valor_total.toFixed(2),
-      t.ticket_medio.toFixed(2),
-      (valorTotalGeral > 0 ? ((t.valor_total / valorTotalGeral) * 100).toFixed(1) : '0.0') + '%',
-      groupId || '',
-      empresaSelecionadaId || '',
-    ]);
-    
-    const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+    const csv = buildFormasPagamentoCsv({
+      totalizadores,
+      valorTotalGeral,
+      groupId,
+      empresaSelecionadaId,
+    });
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

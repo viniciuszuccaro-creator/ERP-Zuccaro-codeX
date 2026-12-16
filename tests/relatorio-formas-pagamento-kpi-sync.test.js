@@ -44,6 +44,7 @@ async function loadFormasHelpers() {
           FORMAS_PAGAMENTO_ENTITY_LIST_CAP,
           toFormasPagamentoCivilIso,
           computeRelatorioFormasPagamento,
+          buildFormasPagamentoCsv,
         } from './src/components/financeiro/RelatorioFormasPagamento.jsx';
       `,
       resolveDir: ROOT,
@@ -94,6 +95,41 @@ async function loadFormasHelpers() {
   return import(
     `data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text, "utf8").toString("base64")}`
   );
+}
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    if (inQuotes) {
+      if (ch === '"' && csvText[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows;
 }
 
 test("RelatorioFormasPagamento: janela civil 7d (10..16/12), exclui Cancelado, centavos e amostra >= 500", async () => {
@@ -178,6 +214,48 @@ test("RelatorioFormasPagamento: janela civil 7d (10..16/12), exclui Cancelado, c
     }).amostraLimitada,
     true
   );
+});
+
+test("RelatorioFormasPagamento (missão #846): virada UTC em 7 dias SP soma R$ 300 e CSV escapa vírgula/aspas/quebra mantendo 10 colunas", async () => {
+  const { computeRelatorioFormasPagamento, buildFormasPagamentoCsv } = await loadFormasHelpers();
+
+  // Virada UTC: 2026-12-17T01:00:00Z = 2026-12-16 22:00 em America/Sao_Paulo -> 7 dias civis = 10/12 a 16/12
+  const viradaUtc = new Date("2026-12-17T01:00:00Z");
+  const formas = [{ id: "fp-cartao", descricao: "Cartão, 2x", tipo: 'Crédito "Especial"\nParcelado' }];
+  const pedidos = [
+    { id: "p-09", forma_pagamento: "Cartão, 2x", status: "Aprovado", data_pedido: "2026-12-09", valor_total: 100 }, // fora (09/12)
+    { id: "p-10", forma_pagamento: "Cartão, 2x", status: "Aprovado", data_pedido: "2026-12-10", valor_total: 100 }, // dentro (10/12)
+    { id: "p-16a", forma_pagamento: "Cartão, 2x", status: "Aprovado", data_pedido: "2026-12-16", valor_total: 100 }, // dentro (16/12)
+    { id: "p-16b", forma_pagamento: "Cartão, 2x", status: "Aprovado", created_at: "2026-12-17T00:30:00Z", valor_total: 100 }, // dentro (16/12 21:30 SP)
+    { id: "p-17", forma_pagamento: "Cartão, 2x", status: "Aprovado", data_pedido: "2026-12-17", valor_total: 100 }, // futuro em SP (17/12)
+  ];
+
+  const res = computeRelatorioFormasPagamento({
+    formasPagamento: formas,
+    pedidos,
+    contasReceber: [],
+    movimentosCaixa: [],
+    periodo: 7,
+    referenceDate: viradaUtc,
+  });
+
+  assert.equal(res.valorTotalGeral, 300);
+  assert.equal(res.totalizadores[0].pedidos, 3);
+  assert.equal(res.totalizadores[0].valor_total, 300);
+
+  const csv = buildFormasPagamentoCsv({
+    totalizadores: res.totalizadores,
+    valorTotalGeral: res.valorTotalGeral,
+    groupId: "grp-1",
+    empresaSelecionadaId: "emp-1",
+  });
+  const parsed = parseCsvRows(csv);
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].length, 10);
+  assert.equal(parsed[1].length, 10);
+  assert.equal(parsed[1][0], "Cartão, 2x");
+  assert.equal(parsed[1][1], 'Crédito "Especial"\nParcelado');
+  assert.equal(parsed[1][5], "300.00");
 });
 
 test("Chrome real: RelatorioFormasPagamento isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403", async () => {
