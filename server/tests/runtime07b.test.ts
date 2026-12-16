@@ -1249,6 +1249,74 @@ test('preço em memória valida a vigência resultante do PATCH parcial antes de
   assert.equal(audit.entries.length, 2);
 });
 
+for (const operation of ['PATCH', 'DELETE'] as const) {
+  for (const target of ['tabela', 'vínculo', 'item'] as const) {
+    if (target === 'item' && operation === 'DELETE') continue;
+    for (const first of ['inativação', 'gravação'] as const) {
+      test(`preço em memória: ${operation} de item e inativação de ${target}, ${first} primeiro`, async () => {
+        const { groupA, empresaA, empresaA2, produtoA, unidadeA, runtimeActorA } = SEED_IDS;
+        const owner = { groupId: groupA, empresaId: empresaA };
+        const filial = { ...ctxA, empresaId: empresaA2 };
+        const repo = new InMemoryTabelaPrecoRepository();
+        const audit = new InMemoryAuditRepository();
+        const tenant = new InMemoryTenantGuard();
+        tenant.link(empresaA, groupA);
+        tenant.link(empresaA2, groupA);
+        const rbac = new InMemoryRbacGuard();
+        rbac.link({ groupId: groupA, actorId: runtimeActorA, permissions: { Cadastros: {
+          tabela_preco: ['gerenciar-itens', 'inativar', 'vincular-empresa'],
+        } } });
+        const svc = new TabelaPrecoService(repo, audit, tenant, rbac, new InMemoryClienteRepository());
+        repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: null, unidade_medida_id: unidadeA });
+        repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+        const { id } = await repo.create(owner, { nome: 'Compartilhada', vigencia_inicio: '2020-01-01', moeda: 'BRL' }, runtimeActorA);
+        await repo.linkEmpresa(owner, id, empresaA2, runtimeActorA);
+        const item = await repo.createItem(owner, id, { produto_id: produtoA, unidade_medida_id: unidadeA, preco: '17' }, runtimeActorA);
+        const read = () => repo.getItem(owner, id, item.id);
+        const write = () => operation === 'PATCH'
+          ? svc.updateItem(filial, id, item.id, { preco: '23' })
+          : svc.softDeleteItem(filial, id, item.id);
+        const invalidate = async () => {
+          if (target === 'tabela') await svc.softDelete(ctxA, id);
+          else if (target === 'vínculo') await svc.unlinkEmpresa(ctxA, id, empresaA2);
+          else await svc.softDeleteItem(ctxA, id, item.id);
+        };
+        const log = () => audit.entries.map(e => [e.entity, e.entityId, e.action]);
+        const entity = { tabela: 'TabelaPreco', vínculo: 'TabelaPrecoEmpresa', item: 'TabelaPrecoItem' }[target];
+        const invalidation = [entity, target === 'item' ? item.id : id, 'inactivate'];
+
+        if (first === 'inativação') {
+          // Intercalar exatamente antes da escrita, após as validações do serviço.
+          let snapshot = await read();
+          const interrupt = async () => {
+            await invalidate();
+            snapshot = await read();
+          };
+          if (operation === 'PATCH') {
+            const update = repo.updateItem.bind(repo);
+            repo.updateItem = async (...args) => { await interrupt(); return update(...args); };
+          } else {
+            const remove = repo.softDeleteItem.bind(repo);
+            repo.softDeleteItem = async (...args) => { await interrupt(); return remove(...args); };
+          }
+          await assert.rejects(write, { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+          assert.deepEqual(await read(), snapshot);
+          assert.deepEqual(log(), [invalidation]);
+        } else {
+          await write();
+          await invalidate();
+          const saved = await read();
+          assert.equal(saved?.preco, operation === 'PATCH' ? '23' : '17');
+          assert.equal(saved?.ativo, operation === 'PATCH' && target !== 'item');
+          assert.deepEqual(log(), [
+            ['TabelaPrecoItem', item.id, operation === 'PATCH' ? 'update' : 'inactivate'], invalidation,
+          ]);
+        }
+      });
+    }
+  }
+}
+
 test('preço em memória respeita Produto específico ou compartilhado', async () => {
   const repo = new InMemoryTabelaPrecoRepository();
   const tabela = await repo.create(

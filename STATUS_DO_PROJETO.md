@@ -1,3 +1,9 @@
+## Comercial 360 — edição e inativação de itens de preço em memória (16/12/2026)
+
+Fila #601 (7789658159), base `2de2bbc12`. Em `inMemoryTabelaPrecoRepository.ts`, a trava em memória não serializa as escritas. Agora `updateItem` e `softDeleteItem` reaplicam `require` para Grupo, vínculo da Empresa e tabela ativa no momento da gravação. A edição também recusa item já inativo. O serviço mantém o 404 sem auditar a operação recusada.
+
+Em `runtime07b.test.ts`, dez casos sintéticos nas duas ordens. No ensaio isolado com trechos do serviço e repositório, guardas e auditoria em memória, schema simulado e cliente vazio, 5/10 antes e 10/10 depois. Dois controles adicionais de escopo, permissão, ID e reenvio passaram. Validar a suíte completa no CI e preservar os testes de #862 e #863 na composição. Sem mudança no PostgreSQL, operação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
