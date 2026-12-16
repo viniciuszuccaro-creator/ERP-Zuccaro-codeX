@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { createApp } from '../src/app.ts';
-import { PostgresAuditRepository } from '../src/audit/auditRepository.ts';
+import { InMemoryAuditRepository, PostgresAuditRepository } from '../src/audit/auditRepository.ts';
 import type { RequestContext } from '../src/audit/types.ts';
 import { loadConfig } from '../src/config/env.ts';
 import type { DbClient, DbQueryExecutor } from '../src/db/client.ts';
@@ -13,9 +13,11 @@ import { createDbClient } from '../src/db/client.ts';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.ts';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.ts';
 import { CLIENTE_FORBIDDEN_FIELDS } from '../src/repositories/clienteTypes.ts';
+import { InMemoryClienteRepository } from '../src/repositories/inMemoryClienteRepository.ts';
 import { InMemoryTabelaPrecoRepository } from '../src/repositories/inMemoryTabelaPrecoRepository.ts';
 import { PostgresClienteRepository } from '../src/repositories/postgresClienteRepository.ts';
 import { PostgresTabelaPrecoRepository } from '../src/repositories/postgresTabelaPrecoRepository.ts';
+import { businessDateSaoPaulo } from '../src/repositories/tabelaPrecoTypes.ts';
 import { TabelaPrecoService } from '../src/services/tabelaPrecoService.ts';
 import { SEED_IDS } from '../scripts/seedDevIds.ts';
 
@@ -965,6 +967,136 @@ test('ClienteEmpresa cross-company + produto/unidade + precisão + vigência', a
   } finally {
     await pg.close();
   }
+});
+
+function memoryPriceFixture() {
+  const repo = new InMemoryTabelaPrecoRepository();
+  const audit = new InMemoryAuditRepository();
+  const tenant = new InMemoryTenantGuard();
+  const rbac = new InMemoryRbacGuard();
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  tenant.link(empresaA, groupA);
+  rbac.link({ groupId: groupA, actorId: runtimeActorA, permissions: { Cadastros: {
+    tabela_preco: ['criar', 'editar', 'gerenciar-itens', 'visualizar'], cliente_empresa: ['visualizar'],
+  } } });
+  const clientes = new InMemoryClienteRepository();
+  const svc = new TabelaPrecoService(repo, audit, tenant, rbac, clientes);
+  const scope = { groupId: groupA, empresaId: empresaA };
+  return { repo, audit, svc, scope, runtimeActorA, clientes };
+}
+
+test('preço em memória valida businessDate antes de resolver preços', async () => {
+  const { repo, svc, scope, clientes, runtimeActorA } = memoryPriceFixture();
+  const { groupA, empresaA, produtoA, unidadeA, clientePjA } = SEED_IDS;
+  repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: empresaA, unidade_medida_id: unidadeA });
+  repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+  const { id } = await svc.create(ctxA, { nome: 'Calendário comercial', vigencia_inicio: '2020-01-01' });
+  await svc.createItem(ctxA, id, { produto_id: produtoA, unidade_medida_id: unidadeA, preco: '12.34' });
+  const { row } = await clientes.createEmpresaLink(scope, clientePjA, empresaA, {
+    tabela_preco_id: id, situacao_comercial: 'ATIVO', habilitado_operacao: true, origem: 'ERP',
+  }, runtimeActorA);
+  const dates: string[] = [];
+  const lookup = repo.resolvePrice.bind(repo);
+  repo.resolvePrice = async input => {
+    dates.push(input.businessDate);
+    return lookup(input);
+  };
+  const item = { produtoId: produtoA, unidadeMedidaId: unidadeA };
+  const client = { ...item, clienteEmpresaId: row.id };
+  const resolve = [
+    (date: { businessDate?: string }) => svc.resolvePrice(ctxA, { ...item, clienteEmpresaTabelaId: id, ...date }),
+    (date: { businessDate?: string }) => svc.resolveClientPrice(ctxA, { ...client, ...date }),
+    (date: { businessDate?: string }) => svc.resolveSalePrice(ctxA, { ...client, ...date }),
+  ];
+  for (const query of resolve) {
+    dates.length = 0;
+    for (const businessDate of ['0000-01-01', '2026-02-29']) {
+      await assert.rejects(() => query({ businessDate }), { statusCode: 422, code: 'VALIDATION_ERROR' });
+    }
+    assert.deepEqual(dates, []);
+    assert.equal((await query({ businessDate: '2028-02-29' }))?.preco, '12.34');
+    const today = businessDateSaoPaulo();
+    assert.equal((await query({}))?.preco, '12.34');
+    assert.equal(dates.length, 2);
+    assert.equal(dates[0], '2028-02-29');
+    assert.ok(dates[1] === today || dates[1] === businessDateSaoPaulo());
+  }
+});
+
+test('preço em memória respeita NUMERIC(18,6) em item avulso e no corpo da tabela', async () => {
+  const { repo, audit, svc, scope } = memoryPriceFixture();
+  const { produtoA, unidadeA, groupA, empresaA } = SEED_IDS;
+  repo.hydrateProduto({ id: produtoA, group_id: groupA, empresa_id: empresaA, unidade_medida_id: unidadeA });
+  repo.hydrateUnidade({ id: unidadeA, group_id: groupA, sigla: 'KG' });
+  const tabela = { nome: 'Precisão', vigencia_inicio: '2026-01-01' };
+  const item = { produto_id: produtoA, unidade_medida_id: unidadeA };
+  const invalid = { statusCode: 422, code: 'VALIDATION_ERROR' };
+  const { id } = await svc.create(ctxA, tabela);
+  const before = await repo.get(scope, id);
+  const excesso = '1000000000000';
+  await assert.rejects(() => svc.createItem(ctxA, id, { ...item, preco: excesso }), invalid);
+  await assert.rejects(() => svc.create(ctxA, { ...tabela, itens: [{ ...item, preco: 1e12 }] }), invalid);
+  await assert.rejects(() => svc.update(ctxA, id, { itens: { criar: [{ ...item, preco: excesso }] } }), invalid);
+  assert.equal((await repo.listPage({ ...scope, limit: 10, offset: 0 })).total, 1);
+  assert.equal((await repo.listItens({ ...scope, tabelaPrecoId: id, limit: 10, offset: 0 })).total, 0);
+  assert.equal(audit.entries.length, 1);
+
+  const max = '999999999999.999999';
+  const created = await svc.createItem(ctxA, id, { ...item, preco: max });
+  assert.equal(created.preco, max);
+  const patch = (preco: number | string) => svc.updateItem(ctxA, id, created.id, { preco });
+  await assert.rejects(() => patch(1e12), invalid);
+  await assert.rejects(() => svc.update(ctxA, id, {
+    nome: 'Recusado', itens: { atualizar: [{ id: created.id, preco: '0001000000000000.00' }] },
+  }), invalid);
+  assert.deepEqual(await repo.get(scope, id), before);
+  assert.equal((await repo.getItem(scope, id, created.id))?.preco, max);
+  assert.equal(audit.entries.length, 2);
+  assert.equal((await patch(999999999999.99)).preco, '999999999999.99');
+  assert.equal((await patch(0)).preco, '0');
+  assert.equal((await patch('00000000000001.25')).preco, '00000000000001.25');
+});
+
+test('preço em memória rejeita datas inexistentes no POST e PATCH sem gravar nem auditar', async () => {
+  const { repo, audit, svc, scope } = memoryPriceFixture();
+  const create = (dates: object) => svc.create(ctxA, { nome: 'Calendário', ...dates });
+  const invalid = { statusCode: 422, code: 'VALIDATION_ERROR' };
+  const cases = [
+    { vigencia_inicio: '2026-02-29' },
+    { vigencia_inicio: '2026-01-01', vigencia_fim: '2026-04-31' },
+    { vigencia_inicio: '0000-01-01' },
+  ];
+  for (const dates of cases) await assert.rejects(() => create(dates), invalid);
+  assert.equal((await repo.listPage({ ...scope, limit: 10, offset: 0 })).total, 0);
+  assert.equal(audit.entries.length, 0);
+
+  const inicio = '2028-02-29';
+  const created = await create({ vigencia_inicio: inicio, vigencia_fim: null });
+  const original = await repo.get(scope, created.id);
+  assert.ok(original);
+  assert.deepEqual([original.vigencia_inicio, original.vigencia_fim], [inicio, null]);
+  for (const dates of cases) await assert.rejects(() => svc.update(ctxA, created.id, dates), invalid);
+  assert.deepEqual(await repo.get(scope, created.id), original);
+  assert.equal(audit.entries.length, 1);
+});
+
+test('preço em memória valida a vigência resultante do PATCH parcial antes de gravar', async () => {
+  const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+  const inicio = '2026-12-15';
+  const original = await repo.create(scope, { nome: 'Vigência', vigencia_inicio: inicio }, runtimeActorA);
+  const patch = (data: object) => svc.update(ctxA, original.id, data);
+  const invalid = { statusCode: 422, code: 'VALIDATION_ERROR' };
+  await assert.rejects(() => patch({ vigencia_fim: '2026-12-14' }), invalid);
+  assert.deepEqual(await repo.get(scope, original.id), original);
+  assert.equal(audit.entries.length, 0);
+
+  const closed = await patch({ vigencia_fim: inicio });
+  assert.equal(closed.vigencia_fim, inicio);
+  await assert.rejects(() => patch({ vigencia_inicio: '2026-12-16' }), invalid);
+  assert.equal(audit.entries.length, 1);
+  const open = await patch({ vigencia_fim: null });
+  assert.deepEqual([open.vigencia_inicio, open.vigencia_fim], [inicio, null]);
+  assert.equal(audit.entries.length, 2);
 });
 
 test('preço em memória respeita Produto específico ou compartilhado', async () => {
