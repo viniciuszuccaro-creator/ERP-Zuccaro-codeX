@@ -48,16 +48,19 @@ export function computeFluxoCaixaProjetado({
     receberList.length >= FLUXO_ENTITY_LIST_CAP
     || pagarList.length >= FLUXO_ENTITY_LIST_CAP;
 
-  const recebido = receberList
+  const toCents = (val) => Math.round(Number(val || 0) * 100);
+
+  const recebidoCents = receberList
     .filter((c) => c?.status === 'Recebido')
-    .reduce((sum, c) => sum + Number(c.valor_recebido || c.valor || 0), 0);
-  const pago = pagarList
+    .reduce((sum, c) => sum + toCents(c.valor_recebido || c.valor), 0);
+  const pagoCents = pagarList
     .filter((c) => c?.status === 'Pago')
-    .reduce((sum, c) => sum + Number(c.valor_pago || c.valor || 0), 0);
-  const saldoAtual = recebido - pago;
+    .reduce((sum, c) => sum + toCents(c.valor_pago || c.valor), 0);
+  const saldoAtualCents = recebidoCents - pagoCents;
+  const saldoAtual = saldoAtualCents / 100;
 
   const dados = [];
-  let saldoAcumulado = saldoAtual;
+  let saldoAcumuladoCents = saldoAtualCents;
   const hoje = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
 
   for (let i = 0; i < mesesProjecao; i++) {
@@ -66,38 +69,42 @@ export function computeFluxoCaixaProjetado({
     const fim = endOfMonth(mesRef);
     const mesNome = format(mesRef, 'MMM/yy');
 
-    const receitaPrevista = receberList
+    const receitaPrevistaCents = receberList
       .filter((c) => {
         if (c?.status !== 'Pendente' && c?.status !== 'Atrasado') return false;
         const dataVencimento = parseFluxoDueDateLocal(c.data_vencimento);
         return Boolean(dataVencimento && isWithinInterval(dataVencimento, { start: inicio, end: fim }));
       })
-      .reduce((sum, c) => sum + Number(c.valor || 0), 0);
+      .reduce((sum, c) => sum + toCents(c.valor), 0);
 
-    const despesaPrevista = pagarList
+    const despesaPrevistaCents = pagarList
       .filter((c) => {
         if (c?.status !== 'Pendente' && c?.status !== 'Atrasado') return false;
         const dataVencimento = parseFluxoDueDateLocal(c.data_vencimento);
         return Boolean(dataVencimento && isWithinInterval(dataVencimento, { start: inicio, end: fim }));
       })
-      .reduce((sum, c) => sum + Number(c.valor || 0), 0);
+      .reduce((sum, c) => sum + toCents(c.valor), 0);
 
-    const saldoMes = receitaPrevista - despesaPrevista;
-    saldoAcumulado += saldoMes;
+    const saldoMesCents = receitaPrevistaCents - despesaPrevistaCents;
+    saldoAcumuladoCents += saldoMesCents;
+    const saldoAcumulado = saldoAcumuladoCents / 100;
 
     dados.push({
       mes: mesNome,
       mesCompleto: format(mesRef, 'yyyy-MM'),
-      receitaPrevista,
-      despesaPrevista,
-      saldoMes,
+      receitaPrevista: receitaPrevistaCents / 100,
+      despesaPrevista: despesaPrevistaCents / 100,
+      saldoMes: saldoMesCents / 100,
       saldoAcumulado,
-      deficitPrevisto: saldoAcumulado < 0,
-      alertaNivel: saldoAcumulado < 0 ? 'crítico' : saldoAcumulado < 10000 ? 'alerta' : 'ok',
+      deficitPrevisto: saldoAcumuladoCents < 0,
+      alertaNivel: saldoAcumuladoCents < 0 ? 'crítico' : saldoAcumuladoCents < 1000000 ? 'alerta' : 'ok',
     });
   }
 
   const mesesDeficit = dados.filter((m) => m.deficitPrevisto);
+  const piorCenario = mesesDeficit.length > 0
+    ? mesesDeficit.reduce((worst, item) => (item.saldoAcumulado < worst.saldoAcumulado ? item : worst), mesesDeficit[0])
+    : null;
   const maiorEntrada = dados.length > 0 ? Math.max(...dados.map((m) => m.receitaPrevista)) : 0;
   const maiorSaida = dados.length > 0 ? Math.max(...dados.map((m) => m.despesaPrevista)) : 0;
 
@@ -105,6 +112,7 @@ export function computeFluxoCaixaProjetado({
     projecao: dados,
     saldoAtual,
     mesesDeficit,
+    piorCenario,
     maiorEntrada,
     maiorSaida,
     amostraLimitada,
@@ -154,6 +162,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     projecao,
     saldoAtual,
     mesesDeficit,
+    piorCenario,
     maiorEntrada,
     maiorSaida,
     amostraLimitada,
@@ -303,7 +312,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
                   {mesesDeficit.length} mês(es) com saldo negativo previsto: {mesesDeficit.map(m => m.mes).join(', ')}
                 </p>
                 <p className="text-xs text-red-600 mt-1">
-                  Pior cenário: {mesesDeficit[0]?.mes} com saldo de R$ {mesesDeficit[0]?.saldoAcumulado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  Pior cenário: {piorCenario?.mes} com saldo de R$ {piorCenario?.saldoAcumulado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </p>
               </div>
             </div>

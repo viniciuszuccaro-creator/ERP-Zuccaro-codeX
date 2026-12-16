@@ -105,6 +105,41 @@ test('FluxoCaixaProjetado: trata 1º dia do mês sem deslocamento UTC, calcula c
   );
 });
 
+test('FluxoCaixaProjetado (revisão #837): centavos exatos (0,30 - 0,10 - 0,20 = 0 sem déficit) e piorCenario pelo menor saldo acumulado', async () => {
+  const { computeFluxoCaixaProjetado } = await loadFluxoHelpers();
+  const ref = new Date(2026, 11, 15, 10, 0, 0);
+
+  // Caso 1: R$ 0,30 recebido - (R$ 0,10 + R$ 0,20) pagos -> saldo 0 exato, zero meses críticos
+  const zeroExact = computeFluxoCaixaProjetado({
+    contasReceber: [{ id: 'r-030', status: 'Recebido', valor_recebido: 0.30 }],
+    contasPagar: [
+      { id: 'p-010', status: 'Pago', valor_pago: 0.10 },
+      { id: 'p-020', status: 'Pago', valor_pago: 0.20 },
+    ],
+    mesesProjecao: 6,
+    referenceDate: ref,
+  });
+  assert.equal(zeroExact.saldoAtual, 0);
+  assert.equal(zeroExact.mesesDeficit.length, 0);
+  assert.equal(zeroExact.piorCenario, null);
+
+  // Caso 2: -R$ 100 em dezembro e -R$ 1.000 em janeiro -> piorCenario aponta janeiro (menor saldo acumulado)
+  const deficitOrder = computeFluxoCaixaProjetado({
+    contasReceber: [],
+    contasPagar: [
+      { id: 'd-dec', status: 'Pendente', data_vencimento: '2026-12-20', valor: 100 },
+      { id: 'd-jan', status: 'Pendente', data_vencimento: '2027-01-20', valor: 900 },
+    ],
+    mesesProjecao: 2,
+    referenceDate: ref,
+  });
+  assert.equal(deficitOrder.mesesDeficit.length, 2);
+  assert.equal(deficitOrder.mesesDeficit[0].saldoAcumulado, -100);
+  assert.equal(deficitOrder.mesesDeficit[1].saldoAcumulado, -1000);
+  assert.equal(deficitOrder.piorCenario?.mesCompleto, '2027-01');
+  assert.equal(deficitOrder.piorCenario?.saldoAcumulado, -1000);
+});
+
 test('Chrome real: FluxoCaixaProjetado isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe estados 500/403', async () => {
   const chromeBin = resolveChrome();
   assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');
