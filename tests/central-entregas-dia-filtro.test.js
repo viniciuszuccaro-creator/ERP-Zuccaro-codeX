@@ -108,6 +108,11 @@ test('PedidosEntregaTab: converte meia-noite UTC para São Paulo, preserva data 
   const ent15a = { id: 'e-15-a', pedido_id: 'p-same', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' };
   const ent15b = { id: 'e-15-b', pedido_id: 'p-same', empresa_id: 'emp-1', data_entrega_solicitada: '2026-12-15' };
   const pedidoSame = { id: 'p-same', empresa_id: 'emp-1', tipo_frete: 'CIF', status: 'Aprovado' };
+  assert.deepEqual(resolveEntregasCandidatas(pedidoSame, [
+    { ...ent15a, empresa_id: 'emp-2' },
+    { ...ent15a, empresa_id: undefined },
+    { ...ent15a, data_entrega_solicitada: null, data_prevista: '2026-12-15' },
+  ], '2026-12-15', 'emp-1'), []);
   for (const ordem of [[ent15a, ent15b], [ent15b, ent15a]]) {
     assert.equal(resolveEntregaDoDia(pedidoSame, ordem, '2026-12-15', 'emp-1'), null);
     assert.equal(resolveEntregasCandidatas(pedidoSame, ordem, '2026-12-15', 'emp-1').length, 2);

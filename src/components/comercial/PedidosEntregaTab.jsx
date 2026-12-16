@@ -55,12 +55,9 @@ const PEDIDO_ENTREGA_STATUS_ATIVOS = [
 ];
 
 export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
-  const raw = entrega?.data_entrega_solicitada
-    || entrega?.data_solicitada
-    || entrega?.data_prevista
-    || pedido?.data_entrega_solicitada
-    || pedido?.data_prevista_entrega
-    || null;
+  const raw = entrega
+    ? entrega.data_entrega_solicitada || entrega.data_solicitada
+    : pedido?.data_entrega_solicitada;
   if (!raw) return null;
   const str = String(raw).trim();
   const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
@@ -73,8 +70,9 @@ export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
 export function resolveEntregasCandidatas(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
   if (!pedido?.id) return [];
   const linked = (Array.isArray(entregas) ? entregas : []).filter((e) => {
-    if (!e || e.pedido_id !== pedido.id) return false;
-    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return false;
+    if (!e?.id || e.pedido_id !== pedido.id) return false;
+    if (pedido.empresa_id && e.empresa_id !== pedido.empresa_id) return false;
+    if (empresaId && e.empresa_id !== empresaId) return false;
     return true;
   });
   if (dataSolicitada) {
@@ -97,7 +95,7 @@ export function filterPedidosEntregaPorDia({
   const entregasByPedido = new Map();
   (Array.isArray(entregas) ? entregas : []).forEach((e) => {
     if (!e?.pedido_id) return;
-    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return;
+    if (empresaId && e.empresa_id !== empresaId) return;
     const list = entregasByPedido.get(e.pedido_id);
     if (list) list.push(e);
     else entregasByPedido.set(e.pedido_id, [e]);
@@ -157,6 +155,14 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
 
   const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
   const effectiveGroupId = groupId || grupoAtual?.id || empresaAtual?.group_id || null;
+  useEffect(() => {
+    setEntregaSelecionada(null);
+    setDetalhesOpen(false);
+    setNotificadorOpen(false);
+    setComprovanteOpen(false);
+    setOcorrenciaOpen(false);
+  }, [effectiveGroupId, effectiveEmpresaId, dataFiltro, user?.id]);
+
   const contextoValido = Boolean(effectiveGroupId || effectiveEmpresaId);
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
@@ -319,8 +325,21 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
 
   const atualizarStatusMutation = useMutation({
     mutationFn: async (/** @type {AtualizarStatusEntregaCommand} */ { pedido, pedidoId, entrega, novoStatus, motivo }) => {
-      const pedidoAlvo = pedido || pedidos.find(p => p.id === pedidoId);
-      if (!pedidoAlvo) throw new Error("Pedido nao encontrado para atualizar status.");
+      const pedidoAlvo = pedidos.find(p => p.id === (pedidoId || pedido?.id));
+      if (!pedidoAlvo || (effectiveEmpresaId && pedidoAlvo.empresa_id !== effectiveEmpresaId)) {
+        throw new Error("Pedido indisponível no contexto atual.");
+      }
+      const candidatas = resolveEntregasCandidatas(pedidoAlvo, entregas, dataFiltro, effectiveEmpresaId);
+      if (!entrega?.id && candidatas.length > 1) {
+        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: candidatas.length, novoStatus }, registroId: pedidoAlvo.id });
+        throw new Error("Selecione a entrega antes de atualizar.");
+      }
+      const entregaAlvo = entrega?.id
+        ? candidatas.find(item => item.id === entrega.id)
+        : candidatas.length === 1 ? candidatas[0] : null;
+      if ((entrega?.id || dataFiltro || entregas.some(item => item.pedido_id === pedidoAlvo.id)) && !entregaAlvo) {
+        throw new Error("Selecione uma entrega válida para o pedido, a empresa e o dia atuais.");
+      }
       if (!contextoValido || !(canEdit || canEntregar)) {
         await auditEntrega({ acao: "PedidoEntrega.status_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Contexto e permissao sao obrigatorios para alterar status.");
@@ -329,21 +348,15 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
         if (!canEntregar && !canRegisterProof) {
           throw new Error("Sem permissao para confirmar entrega.");
         }
-        const prova = entrega?.comprovante_entrega || {};
+        const prova = entregaAlvo?.comprovante_entrega || {};
         if (!String(prova.nome_recebedor || '').trim()) {
           throw new Error("Registre o comprovante (recebedor) antes de marcar como Entregue.");
         }
-      }
-      const entregasDoPedido = entregas.filter(e => e.pedido_id === pedidoAlvo.id);
-      if (!entrega?.id && entregasDoPedido.length > 1) {
-        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: entregasDoPedido.length, novoStatus }, registroId: pedidoAlvo.id });
-        throw new Error("Alvo ambíguo: o pedido possui múltiplas entregas; selecione a entrega antes de atualizar.");
       }
       if (!window.confirm(`Confirma alterar o status do pedido para ${novoStatus}?`)) {
         await auditEntrega({ acao: "PedidoEntrega.status_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Alteracao cancelada pelo usuario.");
       }
-      const entregaAlvo = entrega || entregasDoPedido[0];
       let entregaAtualizada = null;
       if (entregaAlvo?.id) {
         entregaAtualizada = await updateInContext("Entrega", entregaAlvo.id, withContextData({
@@ -924,8 +937,13 @@ export default function PedidosEntregaTab({ windowMode = false, empresaId = null
                   {entregaSelecionada.pedido.status === 'Em Trânsito' ? (
                     <Button
                       onClick={async () => {
-                        const pedido = entregaSelecionada.pedido;
-                        const entrega = entregaSelecionada.entrega;
+                        const pedido = pedidos.find(item => item.id === entregaSelecionada.pedido.id);
+                        const entrega = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId)
+                          .find(item => item.id === entregaSelecionada.entrega?.id);
+                        if (!pedido || !entrega || (effectiveEmpresaId && pedido.empresa_id !== effectiveEmpresaId)) {
+                          toast.error("Selecione uma entrega válida no contexto atual.");
+                          return;
+                        }
                         if (!contextoValido || !(canEntregar || canRegisterProof) || !canStockMove) {
                           await auditEntrega({ acao: "PedidoEntrega.confirmar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
                           toast.error("Contexto e permissoes de entrega/estoque sao obrigatorios.");
