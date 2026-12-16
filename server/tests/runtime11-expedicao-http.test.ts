@@ -1,3 +1,4 @@
+import type { StorageUploadRequest } from '../src/services/storagePort.ts';
 import {entregaItemSchema,sumQty} from '../src/repositories/expedicaoTypes.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -142,6 +143,22 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(rom.body.data.pedidoSideEffect, 'reserved');
   assert.equal(rom.body.data.estoqueSideEffect, 'reserved');
   assert.equal(rom.body.data.entregas[0].status, 'Saiu para Entrega');
+
+  const auditBeforeLocalPhoto = await runtime.auditRepo.listByEntity('Entrega', id);
+  const localPhoto = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({
+      confirmed: true,
+      modo: 'total',
+      comprovante: { nome_recebedor: 'Recebedor', foto_comprovante: 'local://foto.png' },
+      idempotency_key: 'reg-local-photo',
+    }),
+  });
+  assert.equal(localPhoto.status, 422);
+  const afterLocalPhoto = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(afterLocalPhoto.body.data.status, 'Saiu para Entrega');
+  assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), auditBeforeLocalPhoto);
 
   const parcial = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
@@ -478,4 +495,62 @@ test('HTTP Expedicao: micros exatos em separacao parcial retry e devolucao',asyn
  const reduced=await post(`/api/v1/entregas/${id}/registrar`,partial);assert.equal(reduced.status,422);
  const returned=await post(`/api/v1/entregas/${id}/devolucao`,{confirmed:true,motivo:'Synthetic reverse',acao:'devolver_estoque',quantidade_devolvida:'0.000001'});
  assert.equal(returned.status,200,JSON.stringify(returned.body));assert.equal(returned.body.data.entrega.logistica_reversa.quantidade_devolvida_decimal,'0.000001');
+});
+
+test('delivery proof upload signs only a server-created key for the authorized delivery', async () => {
+  const signedKeys: string[] = [];
+  const runtime = fixture({ storagePort: {
+    async createSignedUploadUrl(input: { storageKey: string }) {
+      signedKeys.push(input.storageKey);
+      return { url: 'https://upload.example.test/signed', expiresAt: '2027-04-01T12:01:00Z', requiredHeaders: {} };
+    },
+  } });
+  const { id } = await seedPronto(runtime, 'proof-upload');
+  const path = `/api/v1/entregas/${id}/comprovante/foto/upload`;
+  const photo = { mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
+  const post = (body = photo, overrides: Record<string, string> = {}) =>
+    request(runtime.app, path, { method: 'POST', headers: headers(overrides), body: JSON.stringify(body) });
+
+  assert.equal((await post(photo, { 'x-actor-id': deniedActorId })).status, 403);
+  assert.equal((await post(photo, { 'x-empresa-id': otherEmpresaId })).status, 404);
+  assert.equal((await post({ ...photo, mimeType: 'application/pdf' })).status, 422);
+  assert.deepEqual(signedKeys, []);
+
+  const response = await post();
+  assert.equal(response.status, 200);
+  assert.ok(signedKeys[0]?.startsWith(`groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/`));
+  assert.equal(response.body.data.storageKey, signedKeys[0]);
+});
+
+test('delivery proof confirmation requires the exact object and a clean scanner result', async () => {
+  let confirms = 0;
+  let verdict = 'INFECTED';
+  const runtime = fixture({
+    storagePort: {
+      async confirmUpload(upload: StorageUploadRequest) {
+        confirms += 1;
+        return { ...upload, version: 1 };
+      },
+    },
+    malwareScanPort: {
+      async scan(upload: StorageUploadRequest) {
+        return { ...upload, version: 1, verdict, scanner: 'synthetic', scannedAt: new Date().toISOString() };
+      },
+    },
+  });
+  const { id } = await seedPronto(runtime, 'proof-confirm');
+  const path = `/api/v1/entregas/${id}/comprovante/foto/confirmar`;
+  const storageKey = `groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/${groupId}-comprovante.png`;
+  const photo = { storageKey, mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
+  const post = (body = photo) => request(runtime.app, path, {
+    method: 'POST', headers: headers(), body: JSON.stringify(body),
+  });
+  assert.equal((await post({ ...photo, storageKey: storageKey.replace(empresaId, otherEmpresaId) })).status, 422);
+  assert.equal(confirms, 0);
+  assert.equal((await post()).status, 422);
+  verdict = 'CLEAN';
+  const response = await post();
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.storageKey, storageKey);
+  assert.equal(confirms, 2);
 });

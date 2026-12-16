@@ -1,3 +1,4 @@
+import { expedicaoProofPhotoRemainder } from './expedicaoProofPhotoRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { clienteLocalBatchRemainder } from './clienteLocalBatchRemainder.js';
@@ -6,6 +7,7 @@ const wiring = "    authorization: { guard: rbacGuard, moduleName: 'Cadastros', 
 
 /** Peel only the Setor authorization wiring, retaining the entire prior app. */
 export function setorRbacRemainder(file, text) {
+  text = expedicaoProofPhotoRemainder(file, text);
   if (file === 'server/src/app.ts' && /mountSupplierSettlementHistoryRead|supplierSettlementHistoryEnabled/.test(text)) {
     const wire = [
       "import { mountSupplierSettlementHistoryRead } from './api/supplierSettlementHistoryRead.js';",
