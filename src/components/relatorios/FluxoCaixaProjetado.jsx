@@ -14,8 +14,105 @@ import usePermissions from "@/components/lib/usePermissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useUser } from "@/components/lib/UserContext";
 
+export const FLUXO_QUERY_LIMIT = 9999;
+export const FLUXO_ENTITY_LIST_CAP = 500;
+
+export function parseFluxoDueDateLocal(raw) {
+  if (!raw) return null;
+  const str = String(raw).trim();
+  const civilMatch = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/.exec(str);
+  if (civilMatch) {
+    return new Date(Number(civilMatch[1]), Number(civilMatch[2]) - 1, Number(civilMatch[3]));
+  }
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const spStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsed);
+  const [y, m, d] = spStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function computeFluxoCaixaProjetado({
+  contasReceber = [],
+  contasPagar = [],
+  mesesProjecao = 6,
+  referenceDate = new Date(),
+} = {}) {
+  const receberList = Array.isArray(contasReceber) ? contasReceber : [];
+  const pagarList = Array.isArray(contasPagar) ? contasPagar : [];
+  const amostraLimitada =
+    receberList.length >= FLUXO_ENTITY_LIST_CAP
+    || pagarList.length >= FLUXO_ENTITY_LIST_CAP;
+
+  const recebido = receberList
+    .filter((c) => c?.status === 'Recebido')
+    .reduce((sum, c) => sum + Number(c.valor_recebido || c.valor || 0), 0);
+  const pago = pagarList
+    .filter((c) => c?.status === 'Pago')
+    .reduce((sum, c) => sum + Number(c.valor_pago || c.valor || 0), 0);
+  const saldoAtual = recebido - pago;
+
+  const dados = [];
+  let saldoAcumulado = saldoAtual;
+  const hoje = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+
+  for (let i = 0; i < mesesProjecao; i++) {
+    const mesRef = addMonths(hoje, i);
+    const inicio = startOfMonth(mesRef);
+    const fim = endOfMonth(mesRef);
+    const mesNome = format(mesRef, 'MMM/yy');
+
+    const receitaPrevista = receberList
+      .filter((c) => {
+        if (c?.status !== 'Pendente' && c?.status !== 'Atrasado') return false;
+        const dataVencimento = parseFluxoDueDateLocal(c.data_vencimento);
+        return Boolean(dataVencimento && isWithinInterval(dataVencimento, { start: inicio, end: fim }));
+      })
+      .reduce((sum, c) => sum + Number(c.valor || 0), 0);
+
+    const despesaPrevista = pagarList
+      .filter((c) => {
+        if (c?.status !== 'Pendente' && c?.status !== 'Atrasado') return false;
+        const dataVencimento = parseFluxoDueDateLocal(c.data_vencimento);
+        return Boolean(dataVencimento && isWithinInterval(dataVencimento, { start: inicio, end: fim }));
+      })
+      .reduce((sum, c) => sum + Number(c.valor || 0), 0);
+
+    const saldoMes = receitaPrevista - despesaPrevista;
+    saldoAcumulado += saldoMes;
+
+    dados.push({
+      mes: mesNome,
+      mesCompleto: format(mesRef, 'yyyy-MM'),
+      receitaPrevista,
+      despesaPrevista,
+      saldoMes,
+      saldoAcumulado,
+      deficitPrevisto: saldoAcumulado < 0,
+      alertaNivel: saldoAcumulado < 0 ? 'crítico' : saldoAcumulado < 10000 ? 'alerta' : 'ok',
+    });
+  }
+
+  const mesesDeficit = dados.filter((m) => m.deficitPrevisto);
+  const maiorEntrada = dados.length > 0 ? Math.max(...dados.map((m) => m.receitaPrevista)) : 0;
+  const maiorSaida = dados.length > 0 ? Math.max(...dados.map((m) => m.despesaPrevista)) : 0;
+
+  return {
+    projecao: dados,
+    saldoAtual,
+    mesesDeficit,
+    maiorEntrada,
+    maiorSaida,
+    amostraLimitada,
+  };
+}
+
 export default function FluxoCaixaProjetado({ windowMode = false }) {
-  const [mesesProjecao, setMesesProjecao] = useState(6);
+  const [mesesProjecao] = useState(6);
   const { filterInContext, empresaAtual, grupoAtual, estaNoGrupo, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
@@ -23,6 +120,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
   const empresaId = empresaAtual?.id || null;
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
   const contextoValido = Boolean(groupId && (scopeType === 'grupo' || empresaId));
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${scopeType}:${empresaId || "grupo"}`;
   const canViewRelatorio = hasPermission("Financeiro", "Relatorios", "visualizar") ||
     hasPermission("Financeiro", "Fluxo Caixa", "visualizar") ||
     hasPermission("Financeiro", null, "visualizar");
@@ -30,89 +128,52 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     hasPermission("Financeiro", "Fluxo Caixa", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contasReceber', 'fluxo-caixa-projetado', groupId, empresaId],
-    queryFn: () => filterInContext('ContaReceber', {}, '-data_vencimento', 1000),
+  const {
+    data: contasReceber = [],
+    isLoading: receberLoading,
+    isError: receberError,
+    error: receberErrorObj,
+  } = useQuery({
+    queryKey: ['contasReceber', 'fluxo-caixa-projetado', contextKey],
+    queryFn: () => filterInContext('ContaReceber', {}, '-data_vencimento', FLUXO_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
 
-  const { data: contasPagar = [] } = useQuery({
-    queryKey: ['contasPagar', 'fluxo-caixa-projetado', groupId, empresaId],
-    queryFn: () => filterInContext('ContaPagar', {}, '-data_vencimento', 1000),
+  const {
+    data: contasPagar = [],
+    isLoading: pagarLoading,
+    isError: pagarError,
+    error: pagarErrorObj,
+  } = useQuery({
+    queryKey: ['contasPagar', 'fluxo-caixa-projetado', contextKey],
+    queryFn: () => filterInContext('ContaPagar', {}, '-data_vencimento', FLUXO_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
 
-  // Calcular saldo inicial (caixa atual)
-  const saldoInicial = () => {
-    const recebido = contasReceber
-      .filter(c => c.status === 'Recebido' /* Removed && (!empresaId || c.empresa_id === empresaId) */)
-      .reduce((sum, c) => sum + (c.valor_recebido || c.valor || 0), 0);
-    
-    const pago = contasPagar
-      .filter(c => c.status === 'Pago' /* Removed && (!empresaId || c.empresa_id === empresaId) */)
-      .reduce((sum, c) => sum + (c.valor_pago || c.valor || 0), 0);
-    
-    return recebido - pago;
+  const {
+    projecao,
+    saldoAtual,
+    mesesDeficit,
+    maiorEntrada,
+    maiorSaida,
+    amostraLimitada,
+  } = computeFluxoCaixaProjetado({ contasReceber, contasPagar, mesesProjecao });
+
+  const fluxoCarregando = Boolean(contextoValido && canViewRelatorio && (receberLoading || pagarLoading));
+  const receberErrStatus = Number(/** @type {any} */ (receberErrorObj)?.status);
+  const pagarErrStatus = Number(/** @type {any} */ (pagarErrorObj)?.status);
+  const fluxoNegado = !canViewRelatorio
+    || (receberError && [401, 403].includes(receberErrStatus))
+    || (pagarError && [401, 403].includes(pagarErrStatus));
+  const fluxoIndisponivel = !contextoValido || receberError || pagarError || amostraLimitada;
+  const exportDisabled = !contextoValido || !canExportRelatorio || fluxoNegado || fluxoIndisponivel || fluxoCarregando;
+
+  const formatKpiMoney = (v) => {
+    if (fluxoNegado) return "Sem acesso";
+    if (fluxoIndisponivel) return "Indisponível";
+    if (fluxoCarregando) return "Carregando...";
+    return `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
   };
-
-  // Gerar projeção mês a mês
-  const gerarProjecao = () => {
-    const dados = [];
-    let saldoAcumulado = saldoInicial();
-    const hoje = new Date();
-
-    for (let i = 0; i < mesesProjecao; i++) {
-      const mesRef = addMonths(hoje, i);
-      const inicio = startOfMonth(mesRef);
-      const fim = endOfMonth(mesRef);
-      const mesNome = format(mesRef, 'MMM/yy');
-
-      // Contas a receber do mês
-      const receitaPrevista = contasReceber
-        .filter(c => {
-          const dataVencimento = new Date(c.data_vencimento);
-          return (c.status === 'Pendente' || c.status === 'Atrasado') &&
-                 isWithinInterval(dataVencimento, { start: inicio, end: fim }); // Removed && (!empresaId || c.empresa_id === empresaId)
-        })
-        .reduce((sum, c) => sum + (c.valor || 0), 0);
-
-      // Contas a pagar do mês
-      const despesaPrevista = contasPagar
-        .filter(c => {
-          const dataVencimento = new Date(c.data_vencimento);
-          return (c.status === 'Pendente' || c.status === 'Atrasado') &&
-                 isWithinInterval(dataVencimento, { start: inicio, end: fim }); // Removed && (!empresaId || c.empresa_id === empresaId)
-        })
-        .reduce((sum, c) => sum + (c.valor || 0), 0);
-
-      const saldoMes = receitaPrevista - despesaPrevista;
-      saldoAcumulado += saldoMes;
-
-      dados.push({
-        mes: mesNome,
-        mesCompleto: format(mesRef, 'yyyy-MM'),
-        receitaPrevista,
-        despesaPrevista,
-        saldoMes,
-        saldoAcumulado,
-        deficitPrevisto: saldoAcumulado < 0,
-        alertaNivel: saldoAcumulado < 0 ? 'crítico' : saldoAcumulado < 10000 ? 'alerta' : 'ok',
-      });
-    }
-
-    return dados;
-  };
-
-  const projecao = gerarProjecao();
-  const saldoAtual = saldoInicial();
-
-  // Identificar meses com déficit
-  const mesesDeficit = projecao.filter(m => m.deficitPrevisto);
-
-  // Maior entrada e saída prevista
-  const maiorEntrada = Math.max(...projecao.map(m => m.receitaPrevista));
-  const maiorSaida = Math.max(...projecao.map(m => m.despesaPrevista));
-
 
   const auditarRelatorio = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     if (!contextoValido) return;
@@ -138,10 +199,10 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
   };
 
   const confirmarExportacao = async ({ formato, quantidade }) => {
-    if (!contextoValido || !canExportRelatorio) {
+    if (exportDisabled) {
       await auditarRelatorio({
         acao: "Bloqueio",
-        descricao: "Exportacao do fluxo de caixa projetado bloqueada por falta de contexto ou permissao.",
+        descricao: "Exportacao do fluxo de caixa projetado bloqueada por falta de contexto, permissao ou amostra confiavel.",
         dadosNovos: { formato, quantidade, mesesProjecao },
         sucesso: false
       });
@@ -183,23 +244,40 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           </AlertDescription>
         </Alert>
       )}
+      {(receberError || pagarError) && (
+        <Alert className="border-red-300 bg-red-50" data-testid="fluxo-caixa-erro">
+          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertDescription>
+            {fluxoNegado
+              ? "Acesso negado ao consultar fluxo de caixa."
+              : "Não foi possível carregar os títulos do fluxo de caixa neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!receberError && !pagarError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="fluxo-caixa-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada ao teto de 500 registros da consulta; projeções, gráficos e exportação estão indisponíveis até consulta paginada.
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold">Fluxo de Caixa Projetado ({mesesProjecao} meses)</h2> {/* Updated title */}
-          <p className="text-sm text-slate-600">Previsão de entradas e saídas com IA</p> {/* Updated description */}
+          <h2 className="text-2xl font-bold">Fluxo de Caixa Projetado ({mesesProjecao} meses)</h2>
+          <p className="text-sm text-slate-600">Previsão de entradas e saídas com IA</p>
         </div>
         <ExportMenu 
-          data={projecao} // Passed projecao array as data
+          data={projecao}
           fileName="fluxo_caixa_projetado" 
           title="Fluxo de Caixa Projetado"
           module="Financeiro"
           section="Relatorios"
-          disabled={!contextoValido || !canExportRelatorio}
+          disabled={exportDisabled}
           onBeforeExport={confirmarExportacao}
           onExport={registrarExportacao}
           data-permission="Financeiro.Relatorios.exportar"
           data-context-required="true"
-          // You might want to specify columns for ExportMenu if it doesn't infer them or if you want specific order/names
           columns={[
             { header: 'Mês', accessor: 'mes' },
             { header: 'Receita Prevista', accessor: 'receitaPrevista' },
@@ -214,7 +292,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
       </div>
 
       {/* Alertas Críticos */}
-      {mesesDeficit.length > 0 && (
+      {!fluxoNegado && !fluxoIndisponivel && !fluxoCarregando && mesesDeficit.length > 0 && (
         <Card className="border-0 shadow-md bg-red-50 border-red-200">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
@@ -239,8 +317,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Saldo Atual (Caixa)</p>
-              <p className={`text-2xl font-bold ${saldoAtual >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                R$ {saldoAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className={`text-2xl font-bold ${saldoAtual >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid="kpi-fluxo-saldo-atual">
+                {formatKpiMoney(saldoAtual)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Calculado em tempo real
@@ -253,8 +331,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Saldo Projetado (6 meses)</p>
-              <p className={`text-2xl font-bold ${projecao[projecao.length - 1]?.saldoAcumulado >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                R$ {(projecao[projecao.length - 1]?.saldoAcumulado || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className={`text-2xl font-bold ${(projecao[projecao.length - 1]?.saldoAcumulado || 0) >= 0 ? 'text-blue-600' : 'text-orange-600'}`} data-testid="kpi-fluxo-saldo-projetado">
+                {formatKpiMoney(projecao[projecao.length - 1]?.saldoAcumulado || 0)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Projeção para {projecao[projecao.length - 1]?.mes}
@@ -267,8 +345,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Maior Entrada Prevista</p>
-              <p className="text-2xl font-bold text-green-600">
-                R$ {maiorEntrada.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className="text-2xl font-bold text-green-600" data-testid="kpi-fluxo-maior-entrada">
+                {formatKpiMoney(maiorEntrada)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Melhor mês de recebimento
@@ -281,8 +359,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Maior Saída Prevista</p>
-              <p className="text-2xl font-bold text-red-600">
-                R$ {maiorSaida.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className="text-2xl font-bold text-red-600" data-testid="kpi-fluxo-maior-saida">
+                {formatKpiMoney(maiorSaida)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Pico de despesas
@@ -298,33 +376,39 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardTitle>Projeção de Saldo Acumulado</CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
-            <AreaChart data={projecao}>
-              <defs>
-                <linearGradient id="colorSaldo" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="mes" />
-              <YAxis />
-              <Tooltip
-                formatter={(value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
-              />
-              <Legend />
-              <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="3 3" label="Linha de Déficit" />
-              <Area 
-                type="monotone" 
-                dataKey="saldoAcumulado" 
-                stroke="#3b82f6" 
-                fillOpacity={1} 
-                fill="url(#colorSaldo)"
-                name="Saldo Acumulado"
-                strokeWidth={3}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          {(fluxoNegado || fluxoIndisponivel) ? (
+            <p className="text-sm text-slate-500 py-8 text-center" data-testid="fluxo-caixa-grafico-indisponivel">
+              {fluxoNegado ? "Sem acesso ao fluxo de caixa." : "Gráfico indisponível para a amostra atual."}
+            </p>
+          ) : (
+            <ResponsiveContainer width="100%" height={350}>
+              <AreaChart data={projecao}>
+                <defs>
+                  <linearGradient id="colorSaldo" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8}/>
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="mes" />
+                <YAxis />
+                <Tooltip
+                  formatter={(value) => `R$ ${Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
+                />
+                <Legend />
+                <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="3 3" label="Linha de Déficit" />
+                <Area 
+                  type="monotone" 
+                  dataKey="saldoAcumulado" 
+                  stroke="#3b82f6" 
+                  fillOpacity={1} 
+                  fill="url(#colorSaldo)"
+                  name="Saldo Acumulado"
+                  strokeWidth={3}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </CardContent>
       </Card>
 
@@ -334,67 +418,73 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <CardTitle>Projeção Mês a Mês</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-slate-50">
-                  <TableHead>Mês</TableHead>
-                  <TableHead className="text-right">Receita Prevista</TableHead>
-                  <TableHead className="text-right">Despesa Prevista</TableHead>
-                  <TableHead className="text-right">Saldo do Mês</TableHead>
-                  <TableHead className="text-right">Saldo Acumulado</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {projecao.map((mes, idx) => (
-                  <TableRow key={idx} className={`hover:bg-slate-50 ${mes.deficitPrevisto ? 'bg-red-50' : ''}`}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-slate-400" />
-                        {mes.mes}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right text-green-600 font-semibold">
-                      <div className="flex items-center justify-end gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        R$ {mes.receitaPrevista.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right text-red-600 font-semibold">
-                      <div className="flex items-center justify-end gap-1">
-                        <TrendingDown className="w-3 h-3" />
-                        R$ {mes.despesaPrevista.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                      </div>
-                    </TableCell>
-                    <TableCell className={`text-right font-bold ${mes.saldoMes >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
-                      R$ {mes.saldoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className={`text-right font-bold text-lg ${mes.saldoAcumulado >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                      R$ {mes.saldoAcumulado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell>
-                      {mes.alertaNivel === 'crítico' && (
-                        <Badge className="bg-red-100 text-red-700">
-                          <AlertTriangle className="w-3 h-3 mr-1" />
-                          Déficit
-                        </Badge>
-                      )}
-                      {mes.alertaNivel === 'alerta' && (
-                        <Badge className="bg-yellow-100 text-yellow-700">
-                          <AlertTriangle className="w-3 h-3 mr-1" />
-                          Atenção
-                        </Badge>
-                      )}
-                      {mes.alertaNivel === 'ok' && (
-                        <Badge className="bg-green-100 text-green-700">Saudável</Badge>
-                      )}
-                    </TableCell>
+          {(fluxoNegado || fluxoIndisponivel) ? (
+            <p className="text-sm text-slate-500 py-6 text-center">
+              {fluxoNegado ? "Sem acesso ao fluxo de caixa." : "Tabela indisponível para a amostra atual."}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50">
+                    <TableHead>Mês</TableHead>
+                    <TableHead className="text-right">Receita Prevista</TableHead>
+                    <TableHead className="text-right">Despesa Prevista</TableHead>
+                    <TableHead className="text-right">Saldo do Mês</TableHead>
+                    <TableHead className="text-right">Saldo Acumulado</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {projecao.map((mes, idx) => (
+                    <TableRow key={idx} className={`hover:bg-slate-50 ${mes.deficitPrevisto ? 'bg-red-50' : ''}`}>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-slate-400" />
+                          {mes.mes}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right text-green-600 font-semibold">
+                        <div className="flex items-center justify-end gap-1">
+                          <TrendingUp className="w-3 h-3" />
+                          R$ {mes.receitaPrevista.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right text-red-600 font-semibold">
+                        <div className="flex items-center justify-end gap-1">
+                          <TrendingDown className="w-3 h-3" />
+                          R$ {mes.despesaPrevista.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </div>
+                      </TableCell>
+                      <TableCell className={`text-right font-bold ${mes.saldoMes >= 0 ? 'text-blue-600' : 'text-orange-600'}`}>
+                        R$ {mes.saldoMes.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                      <TableCell className={`text-right font-bold text-lg ${mes.saldoAcumulado >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                        R$ {mes.saldoAcumulado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </TableCell>
+                      <TableCell>
+                        {mes.alertaNivel === 'crítico' && (
+                          <Badge className="bg-red-100 text-red-700">
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            Déficit
+                          </Badge>
+                        )}
+                        {mes.alertaNivel === 'alerta' && (
+                          <Badge className="bg-yellow-100 text-yellow-700">
+                            <AlertTriangle className="w-3 h-3 mr-1" />
+                            Atenção
+                          </Badge>
+                        )}
+                        {mes.alertaNivel === 'ok' && (
+                          <Badge className="bg-green-100 text-green-700">Saudável</Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
       </div>
