@@ -26,6 +26,46 @@ test('external copy rejects traversal, duplicate names, untested restores and co
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
 
+test('external sync issues ACK only after rereading a verified copy', { skip: process.platform === 'win32' }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hml-sync-'));
+  try {
+    const name = 'hml-20261114T120000Z-00000000';
+    const manifest = { name, bytes: 3,
+      sha256: createHash('sha256').update('abc').digest('hex'), restoreVerified: true };
+    const bin = path.join(root, 'bin');
+    const commands = path.join(root, 'commands');
+    const config = path.join(root, 'config.json');
+    fs.mkdirSync(bin, { mode: 0o700 });
+    fs.writeFileSync(path.join(bin, 'ssh'), `#!/bin/sh
+case "$*" in
+  *--list*) printf '%s' "$TEST_MANIFEST" ;;
+  *--ack*) printf '%s\n' "$*" >> "$TEST_COMMANDS"; printf '%s' EXTERNAL_ACK_VERIFIED ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o700 });
+    fs.writeFileSync(path.join(bin, 'scp'), `#!/bin/sh
+for arg do target="$arg"; done
+printf '%s' "$TEST_ARCHIVE" > "$target"
+`, { mode: 0o700 });
+    const run = (localRoot, body) => {
+      fs.mkdirSync(localRoot, { mode: 0o700 });
+      fs.writeFileSync(config, JSON.stringify({ localRoot, sshAlias: 'erp-zuccaro-vps' }));
+      return spawnSync(process.execPath, ['scripts/vps/sync-hml-backup.mjs', config], {
+        encoding: 'utf8', env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH,
+          TEST_MANIFEST: JSON.stringify([manifest]), TEST_COMMANDS: commands, TEST_ARCHIVE: body },
+      });
+    };
+    const invalid = run(path.join(root, 'invalid'), 'def');
+    assert.equal(invalid.status, 1);
+    assert.equal(fs.existsSync(commands), false);
+    const validRoot = path.join(root, 'valid');
+    const valid = run(validRoot, 'abc');
+    assert.equal(valid.status, 0, valid.stderr);
+    assert.equal(fs.readFileSync(path.join(validRoot, name + '.tar'), 'utf8'), 'abc');
+    assert.match(fs.readFileSync(commands, 'utf8'), new RegExp(`--ack .* ${name} ${manifest.sha256}`));
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
 test('external retention removes only verified own generations and preserves older unrelated backup', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hml-retain-test-'));
   try {
