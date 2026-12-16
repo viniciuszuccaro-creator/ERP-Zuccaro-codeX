@@ -6,6 +6,7 @@ import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { createDbClient, type DbClient } from '../src/db/client.ts';
 import { PostgresCondicaoPagamentoRepository } from '../src/repositories/postgresCondicaoPagamentoRepository.ts';
+import { PostgresTabelaPrecoRepository } from '../src/repositories/postgresTabelaPrecoRepository.ts';
 import { SEED_IDS } from '../scripts/seedDevIds.ts';
 
 const enabled = Boolean(process.env.DATABASE_URL);
@@ -217,6 +218,705 @@ async function setupSharedPriceTable(f: Awaited<ReturnType<typeof realCrmFixture
     [groupA, specific, empresaA, active]);
   return { specific, setShared };
 }
+
+for (const defaultFirst of [true, false]) {
+  const first = defaultFirst ? 'setPadrao' : 'inactivate';
+  testInactivationRace(`definir padrão e inativar tabela de preço, ${first} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+      const { specific } = await setupSharedPriceTable(f);
+      // Only the default designation should prevent inactivation, not a client reference.
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, specific]);
+      const defaults = async () => (await f.admin.query(`SELECT t.id, t.ativo FROM tabela_preco_empresas te
+        JOIN tabelas_preco t ON t.id=te.tabela_preco_id AND t.group_id=te.group_id
+        WHERE te.group_id=$1 AND te.empresa_id=$2 AND te.ativo AND te.eh_padrao`, [groupA, empresaA])).rows;
+      assert.deepEqual(await defaults(), [{ id: tabelaPrecoA, ativo: true }]);
+
+      const path = `${api}/tabelas-preco/${specific}`;
+      const setDefault = () => fetch(`${path}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (defaultFirst ? race(setDefault, inactivate) : race(inactivate, setDefault));
+      assert.equal(winner.status, 200);
+      const { data } = await winner.json();
+      assert.equal(data.id, specific);
+      assert.equal(data.ativo, defaultFirst);
+      assert.equal(loser.status, defaultFirst ? 409 : 404);
+      assert.equal((await loser.json()).error.code, defaultFirst ? 'TABELA_PRECO_IN_USE' : 'TABELA_PRECO_NOT_FOUND');
+      assert.deepEqual(await defaults(), [{ id: defaultFirst ? specific : tabelaPrecoA, ativo: true }]);
+      const table = await f.admin.query('SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific]);
+      assert.deepEqual(table.rows, [{ ativo: defaultFirst }]);
+      const sibling = await f.admin.query(`SELECT ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3`, [groupA, specific, empresaA2]);
+      assert.deepEqual(sibling.rows, [{ ativo: true, eh_padrao: false }]);
+      const audit = await f.admin.query(`SELECT entity, entity_id, action, actor_id FROM audit_logs
+        WHERE group_id=$1 AND empresa_id=$2 AND entity IN ('TabelaPreco', 'TabelaPrecoEmpresa')`, [groupA, empresaA]);
+      assert.deepEqual(audit.rows, [{ entity: defaultFirst ? 'TabelaPrecoEmpresa' : 'TabelaPreco',
+        entity_id: specific, action: defaultFirst ? 'update' : 'inactivate', actor_id: runtimeActorA }]);
+    });
+}
+
+testInactivationRace('trocas concorrentes de tabela de preço padrão auditam o vínculo após a troca anterior',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA: initial } = SEED_IDS;
+    const { specific } = await setupSharedPriceTable(f);
+    const defaults = async () => (await f.admin.query(`SELECT tabela_preco_id FROM tabela_preco_empresas
+      WHERE group_id=$1 AND empresa_id=$2 AND ativo AND eh_padrao`, [groupA, empresaA])).rows;
+    const sibling = async () => (await f.admin.query(`SELECT tabela_preco_id, ativo, eh_padrao FROM tabela_preco_empresas
+      WHERE group_id=$1 AND empresa_id=$2 ORDER BY tabela_preco_id`, [groupA, empresaA2])).rows;
+    const previousSibling = await sibling();
+    assert.ok(previousSibling.some(row => row.tabela_preco_id === specific && row.ativo && !row.eh_padrao));
+    assert.deepEqual(await defaults(), [{ tabela_preco_id: initial }]);
+
+    const setDefault = (id: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+    // Before the first commit a stale read would still see the initial table as default.
+    const { winner: first, loser: second } = await race(() => setDefault(specific), () => setDefault(initial));
+    for (const [response, id] of [[first, specific], [second, initial]] as const) {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.equal(data.id, id);
+      assert.deepEqual(data.empresas, [{ empresa_id: empresaA, ativo: true, eh_padrao: true }]);
+    }
+    const denied = await setDefault(randomUUID());
+    assert.equal(denied.status, 404);
+    assert.equal((await denied.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+    assert.deepEqual(await defaults(), [{ tabela_preco_id: initial }]);
+    assert.deepEqual(await sibling(), previousSibling);
+
+    const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+      FROM audit_logs WHERE entity='TabelaPrecoEmpresa' ORDER BY created_at, id`);
+    assert.deepEqual(audit.rows, [specific, initial].map(id => {
+      const link = { tabela_preco_id: id, empresa_id: empresaA, ativo: true };
+      return {
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: id, action: 'update',
+        before_data: { ...link, eh_padrao: false }, after_data: { ...link, eh_padrao: true },
+      };
+    }));
+  });
+
+for (const switchFirst of [true, false]) {
+  const first = switchFirst ? 'setPadrao' : 'unlinkEmpresa';
+  testInactivationRace(`trocar padrão e desvincular tabela compartilhada, ${first} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+      const { specific } = await setupSharedPriceTable(f);
+      await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+        [groupA, specific]);
+      await f.admin.query('UPDATE tabela_preco_empresas SET eh_padrao=false WHERE group_id=$1 AND empresa_id=$2 AND eh_padrao',
+        [groupA, empresaA]);
+      await f.admin.query('UPDATE tabela_preco_empresas SET eh_padrao=true WHERE group_id=$1 AND empresa_id=$2 AND tabela_preco_id=$3',
+        [groupA, empresaA, specific]);
+      const defaults = async () => (await f.admin.query(`SELECT tabela_preco_id FROM tabela_preco_empresas
+        WHERE group_id=$1 AND empresa_id=$2 AND ativo AND eh_padrao`, [groupA, empresaA])).rows;
+      assert.deepEqual(await defaults(), [{ tabela_preco_id: specific }]);
+
+      const setDefault = () => fetch(`${api}/tabelas-preco/${tabelaPrecoA}/empresas/${empresaA}/padrao`, { method: 'POST', headers });
+      const unlink = () => fetch(`${api}/tabelas-preco/${specific}/empresas/${empresaA}`, { method: 'DELETE', headers });
+      const { winner, loser } = await (switchFirst ? race(setDefault, unlink) : race(unlink, setDefault));
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, 200);
+      const owner = await fetch(`${api}/tabelas-preco/${tabelaPrecoA}/empresas/${empresaA.toUpperCase()}`, { method: 'DELETE', headers });
+      assert.equal(owner.status, 409);
+      assert.equal((await owner.json()).error.code, 'TABELA_PRECO_OWNER_REQUIRED');
+      assert.equal((await unlink()).status, 404);
+      assert.deepEqual(await defaults(), [{ tabela_preco_id: tabelaPrecoA }]);
+      const links = await f.admin.query(`SELECT empresa_id, ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE group_id=$1 AND tabela_preco_id=$2 ORDER BY empresa_id=$3 DESC`, [groupA, specific, empresaA]);
+      assert.deepEqual(links.rows, [
+        { empresa_id: empresaA, ativo: false, eh_padrao: false },
+        { empresa_id: empresaA2, ativo: true, eh_padrao: false },
+      ]);
+
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+        FROM audit_logs WHERE entity='TabelaPrecoEmpresa' ORDER BY created_at, id`);
+      const scope = { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA };
+      const local = { tabela_preco_id: tabelaPrecoA, empresa_id: empresaA, ativo: true };
+      const shared = { tabela_preco_id: specific, empresa_id: empresaA };
+      const change = { ...scope, entity_id: tabelaPrecoA, action: 'update',
+        before_data: { ...local, eh_padrao: false }, after_data: { ...local, eh_padrao: true } };
+      // A completed switch already cleared the shared default before the unlink.
+      const removal = { ...scope, entity_id: specific, action: 'inactivate',
+        before_data: { ...shared, ativo: true, eh_padrao: !switchFirst },
+        after_data: { ...shared, ativo: false, eh_padrao: false } };
+      assert.deepEqual(audit.rows, switchFirst ? [change, removal] : [removal, change]);
+    });
+}
+
+testInactivationRace('restaurações simultâneas de tabela compartilhada auditam uma única reativação',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+    const shared = randomUUID();
+    const unshared = randomUUID();
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+      VALUES ($1,$3,$4,'900001','Compartilhada','2020-01-01'), ($2,$3,$4,'900002','Local','2020-01-01')`,
+      [shared, unshared, groupA, empresaA]);
+    await f.admin.query(`INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id,ativo)
+      VALUES ($1,$2,$4,true), ($1,$3,$4,true), ($1,$2,$5,false)`, [groupA, shared, unshared, empresaA, empresaA2]);
+    const links = async () => (await f.admin.query(`SELECT id, tabela_preco_id, empresa_id, ativo, eh_padrao
+      FROM tabela_preco_empresas WHERE group_id=$1 ORDER BY id`, [groupA])).rows;
+    const before = await links();
+    const target = before.find(row => row.tabela_preco_id === shared && row.empresa_id === empresaA2);
+    assert.ok(target && !target.ativo && !target.eh_padrao);
+    assert.ok(before.some(row => row.tabela_preco_id === tabelaPrecoA && row.empresa_id === empresaA && row.eh_padrao));
+
+    const restore = (id: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${empresaA2}/restore`, { method: 'POST', headers });
+    const { winner, loser } = await race(() => restore(shared), () => restore(shared));
+    assert.equal(winner.status, 200);
+    for (const denied of [loser, await restore(unshared)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+    }
+    assert.deepEqual(await links(), before.map(row => row.id === target.id ? { ...row, ativo: true } : row));
+    const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, before_data, after_data
+      FROM audit_logs WHERE entity='TabelaPrecoEmpresa'`);
+    const link = { tabela_preco_id: shared, empresa_id: empresaA2, eh_padrao: false };
+    assert.deepEqual(audit.rows, [{
+      group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: shared, action: 'restore',
+      before_data: { ...link, ativo: false }, after_data: { ...link, ativo: true },
+    }]);
+  });
+
+test('R08 PostgreSQL: POST de vínculo de preço audita o UUID canônico e recusa outro grupo', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, empresaB, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    for (const [codigo, target] of [['900001', empresaA2], ['900002', empresaA2.toUpperCase()]] as const) {
+      const id = randomUUID();
+      await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+        VALUES ($1,$2,$3,$4,$5,'2020-01-01')`, [id, groupA, empresaA, codigo, `Tabela ${codigo}`]);
+      await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES ($1,$2,$3)',
+        [groupA, id, empresaA]);
+      const post = (dest: string) => fetch(`${api}/tabelas-preco/${id}/empresas/${dest}`, { method: 'POST', headers });
+      const response = await post(target);
+      assert.equal(response.status, 201);
+      assert.equal((await response.json()).data.id, id);
+      const denied = await post(empresaB.toUpperCase());
+      assert.equal(denied.status, 409);
+      assert.equal((await denied.json()).error.code, 'TENANT_MISMATCH');
+
+      const links = await f.admin.query(`SELECT group_id, empresa_id, ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE tabela_preco_id=$1 ORDER BY empresa_id=$2 DESC`, [id, empresaA]);
+      assert.deepEqual(links.rows, [empresaA, empresaA2].map(empresa_id => ({ group_id: groupA, empresa_id, ativo: true, eh_padrao: false })));
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, action, after_data FROM audit_logs
+        WHERE entity='TabelaPrecoEmpresa' AND entity_id=$1`, [id]);
+      assert.deepEqual(audit.rows, [{
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, action: 'link',
+        after_data: { tabela_preco_id: id, empresa_id: empresaA2, ativo: true, eh_padrao: false },
+      }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: POST de item normaliza o UUID do produto e respeita a empresa', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, runtimeActorA, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const setOwner = (owner: string) => f.admin.query(
+      'UPDATE produtos SET empresa_id=$1 WHERE group_id=$2 AND id=$3', [owner, groupA, produtoA]);
+    const upper = produtoA.toUpperCase();
+    assert.notEqual(upper, produtoA);
+    for (const [codigo, first, repeat] of [['900001', upper, produtoA], ['900002', produtoA, upper]] as const) {
+      const id = randomUUID();
+      await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+        VALUES ($1,$2,$3,$4,$5,'2020-01-01')`, [id, groupA, empresaA, codigo, `Tabela ${codigo}`]);
+      await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES ($1,$2,$3)',
+        [groupA, id, empresaA]);
+      const post = (produto_id: string) => fetch(`${api}/tabelas-preco/${id}/itens`, {
+        method: 'POST', headers, body: JSON.stringify({ produto_id, unidade_medida_id: unidadeA, preco: 17 }),
+      });
+      const items = async () => (await f.admin.query(`SELECT id, tabela_preco_id, produto_id, unidade_medida_id, preco::text, ativo
+        FROM tabela_preco_itens WHERE tabela_preco_id=$1`, [id])).rows;
+      const audit = async () => (await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, after_data FROM audit_logs
+        WHERE entity='TabelaPrecoItem' AND after_data->>'tabela_preco_id'=$1`, [id])).rows;
+      await setOwner(empresaA2);
+      const denied = await post(first);
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'PRODUTO_UNIDADE_NOT_FOUND');
+      assert.deepEqual(await items(), []);
+      assert.deepEqual(await audit(), []);
+
+      await setOwner(empresaA);
+      const response = await post(first);
+      assert.equal(response.status, 201);
+      const { data } = await response.json();
+      assert.equal(data.produto_id, produtoA);
+      const duplicate = await post(repeat);
+      assert.equal(duplicate.status, 409);
+      assert.equal((await duplicate.json()).error.code, 'CONFLICT');
+      const expected = { id: data.id, tabela_preco_id: id, produto_id: produtoA, unidade_medida_id: unidadeA, preco: '17.000000', ativo: true };
+      assert.deepEqual(await items(), [expected]);
+      assert.deepEqual(await audit(), [{
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: data.id, action: 'create', after_data: expected,
+      }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: POST de item aceita UUID da unidade principal nas duas grafias e recusa unidade não permitida', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, produtoA, unidadeA, unidadeUnA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const api = `http://127.0.0.1:${address.port}/api/v1`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    // UN continua ativa no grupo, mas o produto aceita apenas KG.
+    await f.admin.query("UPDATE produtos SET unidades_secundarias='[]' WHERE id=$1", [produtoA]);
+    assert.notEqual(unidadeA, unidadeA.toUpperCase());
+    for (const [codigo, unidade] of [['900001', unidadeA], ['900002', unidadeA.toUpperCase()]] as const) {
+      const id = randomUUID();
+      await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+        VALUES ($1,$2,$3,$4,$5,'2020-01-01')`, [id, groupA, empresaA, codigo, `Tabela ${codigo}`]);
+      await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES ($1,$2,$3)',
+        [groupA, id, empresaA]);
+      const post = (unidade_medida_id: string) => fetch(`${api}/tabelas-preco/${id}/itens`, {
+        method: 'POST', headers, body: JSON.stringify({ produto_id: produtoA, unidade_medida_id, preco: 17 }),
+      });
+      const response = await post(unidade);
+      assert.equal(response.status, 201);
+      const { data } = await response.json();
+      assert.equal(data.unidade_medida_id, unidadeA);
+      const denied = await post(unidadeUnA.toUpperCase());
+      assert.equal(denied.status, 422);
+      assert.equal((await denied.json()).error.code, 'UNIDADE_NOT_ALLOWED');
+
+      const expected = { id: data.id, tabela_preco_id: id, produto_id: produtoA, unidade_medida_id: unidadeA, preco: '17.000000', ativo: true };
+      const items = await f.admin.query(`SELECT id, tabela_preco_id, produto_id, unidade_medida_id, preco::text, ativo
+        FROM tabela_preco_itens WHERE tabela_preco_id=$1`, [id]);
+      assert.deepEqual(items.rows, [expected]);
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, after_data FROM audit_logs
+        WHERE entity='TabelaPrecoItem' AND after_data->>'tabela_preco_id'=$1`, [id]);
+      assert.deepEqual(audit.rows, [{
+        group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA, entity_id: data.id, action: 'create', after_data: expected,
+      }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: PATCH de tabela recusa UUID de item repetido em grafias diferentes antes de gravar', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: kg, tabelaPrecoItemAUn: un } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco/${tabelaPrecoA}`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const nome = 'R08 preço em lote';
+    const patch = (itens: object) => fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ nome, itens }) });
+    const read = async () => ({
+      nome: (await f.admin.query('SELECT nome FROM tabelas_preco WHERE id=$1', [tabelaPrecoA])).rows[0].nome,
+      items: (await f.admin.query(`SELECT id, preco::text, ativo FROM tabela_preco_itens
+        WHERE tabela_preco_id=$1 ORDER BY id`, [tabelaPrecoA])).rows,
+      audit: (await f.admin.query(`SELECT entity_id, action FROM audit_logs
+        WHERE entity IN ('TabelaPreco', 'TabelaPrecoItem') AND entity_id IN ($1,$2,$3)
+        ORDER BY entity_id, action`, [tabelaPrecoA, kg, un])).rows,
+    });
+    const before = await read();
+    const upper = kg.toUpperCase();
+    assert.notEqual(upper, kg);
+    for (const itens of [
+      { atualizar: [{ id: kg, preco: 16 }, { id: upper, preco: 17 }] },
+      { atualizar: [{ id: upper, preco: 17 }], inativar: [kg] },
+      { inativar: [kg, upper] },
+    ]) {
+      const denied = await patch(itens);
+      assert.equal(denied.status, 422);
+      assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+      assert.deepEqual(await read(), before);
+    }
+    const ok = await patch({ atualizar: [{ id: upper, preco: 17 }], inativar: [un] });
+    assert.equal(ok.status, 200);
+    assert.equal((await ok.json()).data.nome, nome);
+    assert.deepEqual(await read(), {
+      nome,
+      items: [{ id: kg, preco: '17.000000', ativo: true }, { id: un, preco: before.items[1].preco, ativo: false }],
+      audit: [
+        { entity_id: tabelaPrecoA, action: 'update' },
+        { entity_id: kg, action: 'update' },
+        { entity_id: un, action: 'inactivate' },
+      ],
+    });
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: PATCH só do fim de vigência respeita o início gravado na tabela de preço', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco/${tabelaPrecoA}`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const inicio = '2026-12-15';
+    const ids = [groupA, tabelaPrecoA];
+    await f.admin.query('UPDATE tabelas_preco SET vigencia_inicio=$3, vigencia_fim=NULL WHERE group_id=$1 AND id=$2',
+      [...ids, inicio]);
+    const patch = (vigencia_fim: string | null) => fetch(url, {
+      method: 'PATCH', headers, body: JSON.stringify({ vigencia_fim }),
+    });
+    const read = async () => (await f.admin.query(`SELECT xmin::text AS version, vigencia_inicio::text AS inicio,
+      vigencia_fim::text AS fim FROM tabelas_preco WHERE group_id=$1 AND id=$2`, ids)).rows[0];
+    const audit = async () => (await f.admin.query(`SELECT request_id, action, before_data, after_data
+      FROM audit_logs WHERE group_id=$1 AND entity='TabelaPreco' AND entity_id=$2`, ids)).rows;
+    const before = await read();
+    const denied = await patch('2026-12-14');
+    assert.equal(denied.status, 422);
+    assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+    assert.deepEqual(await read(), before);
+    assert.deepEqual(await audit(), []);
+
+    for (const [index, fim] of [inicio, null].entries()) {
+      const ok = await patch(fim);
+      assert.equal(ok.status, 200);
+      const { data } = await ok.json();
+      assert.deepEqual([data.vigencia_inicio, data.vigencia_fim], [inicio, fim]);
+      const row = await read();
+      assert.deepEqual([row.inicio, row.fim], [inicio, fim]);
+      const events = await audit();
+      assert.equal(events.length, index + 1);
+      const event = events.find(e => e.request_id === ok.headers.get('x-request-id'));
+      assert.ok(event);
+      assert.equal(event.action, 'update');
+      assert.deepEqual([event.before_data.vigencia_fim, event.after_data.vigencia_fim], [index === 0 ? null : inicio, fim]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: POST e PATCH de tabela de preço rejeitam nome vazio após limpeza', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, tabelaPrecoA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const post = (nome: string, codigo?: string) => fetch(url, {
+      method: 'POST', headers, body: JSON.stringify({ nome, codigo, vigencia_inicio: '2026-01-01' }),
+    });
+    const patch = (body: object) => fetch(`${url}/${tabelaPrecoA}`, { method: 'PATCH', headers, body: JSON.stringify(body) });
+    const snapshot = async () => ({
+      tabelas: (await f.admin.query('SELECT id, xmin::text AS version, nome FROM tabelas_preco WHERE group_id=$1 ORDER BY id', [groupA])).rows,
+      sequencia: (await f.admin.query(`SELECT xmin::text AS version, next_value FROM entity_code_sequences
+        WHERE group_id=$1 AND entity_name='TabelaPreco'`, [groupA])).rows,
+      auditoria: (await f.admin.query(`SELECT count(*) FROM audit_logs WHERE group_id=$1 AND entity='TabelaPreco'`, [groupA])).rows,
+    });
+    const before = await snapshot();
+    for (const nome of ['<>', '< >']) {
+      for (const send of [() => post(nome), () => patch({ nome })]) {
+        const denied = await send();
+        assert.equal(denied.status, 422);
+        assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+        assert.deepEqual(await snapshot(), before);
+      }
+    }
+    const created = await post('<Varejo sintético>', '900079');
+    assert.equal(created.status, 201);
+    assert.equal((await created.json()).data.nome, 'Varejo sintético');
+    const renamed = await patch({ nome: '<Atacado>' });
+    assert.equal(renamed.status, 200);
+    assert.equal((await renamed.json()).data.nome, 'Atacado');
+    const edited = await patch({ descricao: 'Nova descrição' });
+    assert.equal(edited.status, 200);
+    const saved = await f.admin.query('SELECT nome, descricao FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, tabelaPrecoA]);
+    assert.deepEqual(saved.rows, [{ nome: 'Atacado', descricao: 'Nova descrição' }]);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: POST de tabela de preço valida a origem antes de reservar código, gravar ou auditar', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const post = (origem?: string, codigo?: string) => fetch(url, {
+      method: 'POST', headers, body: JSON.stringify({ nome: `Origem sintética ${codigo ?? ''}`, vigencia_inicio: '2026-01-01', origem, codigo }),
+    });
+    const snapshot = async () => ({
+      tabelas: (await f.admin.query('SELECT id, xmin::text AS version, origem FROM tabelas_preco WHERE group_id=$1 ORDER BY id', [groupA])).rows,
+      sequencia: (await f.admin.query(`SELECT xmin::text AS version, next_value FROM entity_code_sequences
+        WHERE group_id=$1 AND entity_name='TabelaPreco'`, [groupA])).rows,
+      auditoria: (await f.admin.query(`SELECT count(*) FROM audit_logs WHERE group_id=$1 AND entity='TabelaPreco'`, [groupA])).rows,
+    });
+    const before = await snapshot();
+    for (const origem of ['   ', 'INVALIDA']) {
+      const denied = await post(origem);
+      assert.equal(denied.status, 422);
+      assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+      assert.deepEqual(await snapshot(), before);
+    }
+    for (const [origem, codigo, expected] of [[' API ', '900080', 'API'], [undefined, '900081', 'ERP']] as const) {
+      const created = await post(origem, codigo);
+      assert.equal(created.status, 201);
+      const { data } = await created.json();
+      assert.equal(data.origem, expected);
+      const saved = await f.admin.query('SELECT origem FROM tabelas_preco WHERE group_id=$1 AND empresa_id=$2 AND id=$3',
+        [groupA, empresaA, data.id]);
+      assert.deepEqual(saved.rows, [{ origem: expected }]);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: POST e PATCH de tabela de preço rejeitam datas inexistentes sem escrita ou auditoria', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const post = (dates: object) => fetch(url, {
+      method: 'POST', headers, body: JSON.stringify({ codigo: '900078', nome: 'Calendário sintético', ...dates }),
+    });
+    const snapshot = async () => ({
+      tabelas: (await f.admin.query(`SELECT id, xmin::text AS version, vigencia_inicio::text, vigencia_fim::text
+        FROM tabelas_preco WHERE group_id=$1 ORDER BY id`, [groupA])).rows,
+      sequencia: (await f.admin.query(`SELECT xmin::text AS version, next_value FROM entity_code_sequences
+        WHERE group_id=$1 AND entity_name='TabelaPreco'`, [groupA])).rows,
+      auditoria: (await f.admin.query(`SELECT request_id, entity_id, action FROM audit_logs
+        WHERE group_id=$1 AND entity='TabelaPreco' ORDER BY request_id, entity_id, action`, [groupA])).rows,
+    });
+    const invalid = [
+      { vigencia_inicio: '2026-02-29', vigencia_fim: null },
+      { vigencia_inicio: '2026-01-01', vigencia_fim: '2026-04-31' },
+    ];
+    const rejectDates = async (send: (dates: object) => Promise<Response>) => {
+      const before = await snapshot();
+      for (const dates of invalid) {
+        const denied = await send(dates);
+        assert.equal(denied.status, 422);
+        assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+        assert.deepEqual(await snapshot(), before);
+      }
+    };
+    await rejectDates(post);
+    const inicio = '2028-02-29';
+    const created = await post({ vigencia_inicio: inicio, vigencia_fim: null });
+    assert.equal(created.status, 201);
+    const { data } = await created.json();
+    const read = async () => (await f.admin.query(`SELECT vigencia_inicio::text AS inicio, vigencia_fim::text AS fim
+      FROM tabelas_preco WHERE group_id=$1 AND id=$2`, [groupA, data.id])).rows[0];
+    assert.deepEqual(await read(), { inicio, fim: null });
+    const patch = (dates: object) => fetch(`${url}/${data.id}`, {
+      method: 'PATCH', headers, body: JSON.stringify(dates),
+    });
+    await rejectDates(patch);
+    const fim = '2032-02-29';
+    const updated = await patch({ vigencia_fim: fim });
+    assert.equal(updated.status, 200);
+    assert.deepEqual(await read(), { inicio, fim });
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: preços avulsos e em lote respeitam NUMERIC(18,6) sem arredondar ou gravar excessos', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco`;
+    const headers = { 'content-type': 'application/json', 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+    const send = (method: 'POST' | 'PATCH', path: string, body: object) =>
+      fetch(url + path, { method, headers, body: JSON.stringify(body) });
+    const snapshot = async () => ({
+      tabelas: (await f.admin.query('SELECT id, xmin::text FROM tabelas_preco WHERE group_id=$1 ORDER BY id', [groupA])).rows,
+      itens: (await f.admin.query('SELECT id, xmin::text, preco::text FROM tabela_preco_itens WHERE group_id=$1 ORDER BY id', [groupA])).rows,
+      sequencia: (await f.admin.query(`SELECT xmin::text, next_value FROM entity_code_sequences
+        WHERE group_id=$1 AND entity_name='TabelaPreco'`, [groupA])).rows,
+      auditoria: (await f.admin.query(`SELECT id FROM audit_logs
+        WHERE group_id=$1 AND entity IN ('TabelaPreco','TabelaPrecoItem') ORDER BY id`, [groupA])).rows,
+    });
+    const rejectOverflow = async (request: (preco: number | string) => Promise<Response>) => {
+      const before = await snapshot();
+      for (const preco of [1000000000000, '1000000000000']) {
+        const denied = await request(preco);
+        assert.equal(denied.status, 422);
+        assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+        assert.deepEqual(await snapshot(), before);
+      }
+    };
+    const tabela = { codigo: '900079', nome: 'Limites de preço', vigencia_inicio: '2026-01-01' };
+    const item = (preco: number | string) => ({ produto_id: produtoA, unidade_medida_id: unidadeA, preco });
+    await rejectOverflow(preco => send('POST', '', { ...tabela, itens: [item(preco)] }));
+    const created = await send('POST', '', tabela);
+    assert.equal(created.status, 201);
+    const path = '/' + (await created.json()).data.id;
+    const patch = (itens: object) => send('PATCH', path, { nome: 'Preço revisado', itens });
+    await rejectOverflow(preco => patch({ criar: [item(preco)] }));
+    await rejectOverflow(preco => send('POST', path + '/itens', item(preco)));
+    const inserted = await send('POST', path + '/itens', item('0000000000001.25'));
+    assert.equal(inserted.status, 201);
+    const { data: { id } } = await inserted.json();
+    const read = async () => (await f.admin.query('SELECT preco::text FROM tabela_preco_itens WHERE group_id=$1 AND id=$2', [groupA, id])).rows[0].preco;
+    assert.equal(await read(), '1.250000');
+    const update = (preco: number | string) => send('PATCH', path + '/itens/' + id, { preco });
+    await rejectOverflow(update);
+    await rejectOverflow(preco => patch({ atualizar: [{ id, preco }] }));
+    assert.equal((await update(999999999999.99)).status, 200);
+    assert.equal(await read(), '999999999999.990000');
+    const max = '999999999999.999999';
+    assert.equal((await patch({ atualizar: [{ id, preco: max }] })).status, 200);
+    assert.equal(await read(), max);
+    assert.equal((await update(0)).status, 200);
+    assert.equal(await read(), '0.000000');
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: resolvePrice mantém a prioridade com UUIDs em maiúsculas', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, empresaA2, tabelaPrecoA, tabelaPrecoItemAKg, produtoA, unidadeA } = SEED_IDS;
+  const repo = new PostgresTabelaPrecoRepository(f.admin);
+  const specificId = 'abc00000-aaaa-4aaa-8aaa-000000000080';
+  try {
+    // Produto compartilhado. A2 tem vínculo sem padrão e não participa da tabela específica.
+    await f.admin.query('UPDATE produtos SET empresa_id=NULL WHERE group_id=$1 AND id=$2', [groupA, produtoA]);
+    await f.admin.query('UPDATE tabela_preco_itens SET preco=100 WHERE group_id=$1 AND id=$2', [groupA, tabelaPrecoItemAKg]);
+    await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio,vigencia_fim)
+      VALUES($1,$2,$3,'900001','Cliente','2028-01-01','2028-02-28')`, [specificId, groupA, empresaA]);
+    await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES($1,$2,$3)',
+      [groupA, specificId, empresaA]);
+    await f.admin.query(`INSERT INTO tabela_preco_itens(group_id,tabela_preco_id,produto_id,unidade_medida_id,preco)
+      VALUES($1,$2,$3,$4,80)`, [groupA, specificId, produtoA, unidadeA]);
+
+    const input = { groupId: groupA, empresaId: empresaA, clienteEmpresaTabelaId: specificId, produtoId: produtoA, unidadeMedidaId: unidadeA };
+    for (const field of ['clienteEmpresaTabelaId', 'produtoId', 'unidadeMedidaId'] as const) {
+      const query = { ...input, [field]: input[field].toUpperCase(), businessDate: '2028-02-28' };
+      assert.notEqual(query[field], input[field]);
+      const active = await repo.resolvePrice(query);
+      assert.equal(active?.tabela_preco_id, specificId, field);
+      assert.equal(active?.origem_resolucao, 'cliente_empresa', field);
+      assert.equal(active?.preco, '80.000000', field);
+      const expired = await repo.resolvePrice({ ...query, businessDate: '2028-02-29' });
+      assert.equal(expired?.tabela_preco_id, tabelaPrecoA, field);
+      assert.equal(expired?.origem_resolucao, 'padrao_empresa', field);
+      assert.equal(expired?.preco, '100.000000', field);
+      assert.equal(await repo.resolvePrice({ ...query, empresaId: empresaA2 }), null, field);
+    }
+  } finally {
+    await f.close();
+  }
+});
+
+test('R08 PostgreSQL: GET preco-cliente valida businessDate com vínculo ativo', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, clientePjA, runtimeActorA, tabelaPrecoA, produtoA, unidadeA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    const link = await f.admin.query<{ id: string }>(
+      'SELECT id FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND cliente_id=$3 AND ativo',
+      [groupA, empresaA, clientePjA]);
+    assert.equal(link.rows.length, 1);
+    const get = (businessDate?: string) => {
+      const query = new URLSearchParams({ clienteEmpresaId: link.rows[0].id, produtoId: produtoA, unidadeMedidaId: unidadeA });
+      if (businessDate !== undefined) query.set('businessDate', businessDate);
+      return fetch(`http://127.0.0.1:${address.port}/api/v1/tabelas-preco/preco-cliente?${query}`, { headers });
+    };
+    for (const date of ['0000-01-01', '2026-02-29']) {
+      const denied = await get(date);
+      assert.equal(denied.status, 422);
+      assert.equal((await denied.json()).error.code, 'VALIDATION_ERROR');
+    }
+    for (const date of ['2028-02-29', undefined]) {
+      const price = await get(date);
+      assert.equal(price.status, 200);
+      const { data } = await price.json();
+      assert.equal(data.tabela_preco_id, tabelaPrecoA);
+      assert.equal(data.origem_resolucao, 'cliente_empresa');
+      assert.equal(Number(data.preco), 12.345678);
+    }
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
 
 test('R08 PostgreSQL: PATCH cadastral preserva a tabela omitida após revogação do compartilhamento', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
@@ -650,6 +1350,49 @@ function testInactivationRace(title: string, run: (context: {
   });
 }
 
+for (const patchFirst of [false, true]) {
+  testInactivationRace(`Obra: ${patchFirst ? 'PATCH' : 'DELETE'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, clientePjA, obraA } = SEED_IDS;
+      const path = `${api}/clientes/${clientePjA}/obras/${obraA}`;
+      const readObra = async () => (await f.admin.query(
+        'SELECT ativo, status FROM obras WHERE group_id=$1 AND cliente_id=$2 AND id=$3',
+        [groupA, clientePjA, obraA])).rows[0];
+      assert.deepEqual(await readObra(), { ativo: true, status: 'ATIVA' });
+      const patch = () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ status: 'PAUSADA' }),
+      });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = patchFirst ? await race(patch, remove) : await race(remove, patch);
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+      if (!patchFirst) assert.equal((await loser.json()).error.code, 'OBRA_NOT_FOUND');
+      const expectedStatus = patchFirst ? 'PAUSADA' : 'ATIVA';
+      assert.deepEqual(await readObra(), { ativo: false, status: expectedStatus });
+
+      const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='Obra' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, obraA]);
+      assert.deepEqual(audit.rows.map(row => row.action), patchFirst ? ['change_status', 'inactivate'] : ['inactivate']);
+      const deletion = audit.rows.at(-1);
+      assert.equal(deletion.before_data.status, expectedStatus);
+      assert.equal(deletion.before_data.ativo, true);
+      assert.deepEqual(deletion.after_data, { ...deletion.before_data, ativo: false });
+      if (patchFirst) {
+        const change = audit.rows[0];
+        assert.equal(change.before_data.status, 'ATIVA');
+        assert.deepEqual(change.after_data, deletion.before_data);
+      }
+      for (const [index, row] of audit.rows.entries()) {
+        assert.equal(row.actor_id, runtimeActorA);
+        assert.equal(row.empresa_id, empresaA);
+        assert.ok(row.request_id);
+        assert.equal(row.request_id, (index === 0 ? winner : loser).headers.get('x-request-id'));
+      }
+    });
+}
+
 function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'restore' | 'POST' | 'PATCH', linkFirst: boolean) {
   const condition = preference === 'condição';
   const column = condition ? 'condicao_pagamento_id' : 'tabela_preco_id';
@@ -711,6 +1454,94 @@ function testPreferenceRace(preference: 'tabela' | 'condição', operation: 'res
       const action = first === 'POST' ? 'link' : first === 'PATCH' ? 'update' : first;
       assert.deepEqual(audit.rows, [{ entity: linkFirst ? 'ClienteEmpresa' : entity,
         entity_id: data.id, action, actor_id: runtimeActorA }]);
+    });
+}
+
+for (const patchFirst of [true, false]) {
+  testInactivationRace(`PATCH e DELETE concorrentes de item de preço (${patchFirst ? 'PATCH' : 'DELETE'} primeiro)`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: id } = SEED_IDS;
+      const path = `${api}/tabelas-preco/${tabelaPrecoA}/itens/${id}`;
+      const { rows: [initial] } = await f.admin.query(`UPDATE tabela_preco_itens SET preco=10
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND id=$3 AND ativo
+        RETURNING id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo`, [groupA, tabelaPrecoA, id]);
+      assert.equal(initial.preco, '10.000000');
+
+      const patch = () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ preco: '12.000000' }),
+      });
+      const inactivate = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = await (patchFirst ? race(patch, inactivate) : race(inactivate, patch));
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+
+      const beforeDelete = patchFirst ? { ...initial, preco: '12.000000' } : initial;
+      const finalItem = { ...beforeDelete, ativo: false };
+      assert.deepEqual((await f.admin.query(
+        'SELECT id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo FROM tabela_preco_itens WHERE group_id=$1 AND id=$2',
+        [groupA, id],
+      )).rows, [finalItem]);
+      const audit = await f.admin.query(`SELECT empresa_id, actor_id, request_id, action, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPrecoItem' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, id]);
+      const deleteResponse = patchFirst ? loser : winner;
+      const actor = { empresa_id: empresaA, actor_id: runtimeActorA };
+      const deletion = { ...actor, request_id: deleteResponse.headers.get('x-request-id'),
+        action: 'inactivate', before_data: beforeDelete, after_data: finalItem };
+      assert.deepEqual(audit.rows, patchFirst ? [
+        { ...actor, request_id: winner.headers.get('x-request-id'),
+          action: 'update', before_data: initial, after_data: beforeDelete },
+        deletion,
+      ] : [deletion]);
+    });
+}
+
+for (const [firstPrice, lastPrice] of [['12.000000', '15.000000'], ['15.000000', '12.000000']]) {
+  testInactivationRace(`PATCH concorrente de item da tabela de preço, ${firstPrice} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: id } = SEED_IDS;
+      const path = `${api}/tabelas-preco/${tabelaPrecoA}`;
+      const { rows: [initial] } = await f.admin.query(`UPDATE tabela_preco_itens SET preco=10
+        WHERE group_id=$1 AND tabela_preco_id=$2 AND id=$3 AND ativo
+        RETURNING id, tabela_preco_id, produto_id, unidade_medida_id, preco, ativo`, [groupA, tabelaPrecoA, id]);
+      assert.equal(initial.preco, '10.000000');
+      const readTable = async () => {
+        const response = await fetch(path, { headers });
+        assert.equal(response.status, 200);
+        return (await response.json()).data;
+      };
+      const before = await readTable();
+      assert.ok(before.codigo);
+      assert.equal(before.ativo, true);
+      const patch = (preco: string) => () => fetch(`${path}/itens/${id}`, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ preco }),
+      });
+      const { winner, loser } = await race(patch(firstPrice), patch(lastPrice));
+      const list = await fetch(path + '/itens', { headers });
+      assert.equal(list.status, 200);
+      const finalItem = (await list.json()).data.find((item: { id: string }) => item.id === id);
+      assert.equal(finalItem.preco, lastPrice);
+      assert.equal(finalItem.ativo, true);
+      const after = await readTable();
+      assert.equal(after.codigo, before.codigo);
+      assert.equal(after.codigo_tabela_legado, before.codigo_tabela_legado);
+      assert.equal(after.ativo, true);
+      const audit = await f.admin.query(`SELECT empresa_id, actor_id, request_id, action, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPrecoItem' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, id]);
+      assert.equal(audit.rows.length, 2);
+      for (const [index, response, preco] of [[0, winner, firstPrice], [1, loser, lastPrice]] as const) {
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.equal(data.id, id);
+        assert.equal(data.preco, preco);
+        assert.equal(data.ativo, true);
+        assert.deepEqual(audit.rows[index], {
+          empresa_id: empresaA, actor_id: runtimeActorA, request_id: response.headers.get('x-request-id'), action: 'update',
+          before_data: index === 0 ? initial : { ...initial, preco: firstPrice }, after_data: { ...initial, preco },
+        });
+      }
     });
 }
 
@@ -805,6 +1636,48 @@ for (const defaultFirst of [true, false]) {
 }
 
 for (const nomeFirst of [true, false]) {
+  testInactivationRace(`PATCH concorrente de tabela de preço, ${nomeFirst ? 'nome' : 'vigência'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+      const { specific: id } = await setupSharedPriceTable(f);
+      await f.admin.query("UPDATE tabelas_preco SET codigo_tabela_legado='LEG-42' WHERE group_id=$1 AND id=$2",
+        [groupA, id]);
+      const path = `${api}/tabelas-preco/${id}`;
+      const patch = (body: object) => () => fetch(path, {
+        method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const nome = patch({ nome: 'Tabela revisada' });
+      const vigencia = patch({ vigencia_fim: '2030-12-31' });
+      const { winner, loser } = nomeFirst ? await race(nome, vigencia) : await race(vigencia, nome);
+      const initial = ['Tabela compartilhada', null];
+      const intermediate = nomeFirst ? ['Tabela revisada', null] : ['Tabela compartilhada', '2030-12-31'];
+      const final = ['Tabela revisada', '2030-12-31'];
+      for (const response of [winner, loser, await fetch(path, { headers })]) {
+        assert.equal(response.status, 200);
+        const { data } = await response.json();
+        assert.deepEqual([data.nome, data.vigencia_fim], response === winner ? intermediate : final);
+        assert.equal(data.codigo_tabela_legado, 'LEG-42');
+      }
+      const { rows } = await f.admin.query(`SELECT empresa_id, actor_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='TabelaPreco' AND entity_id=$2 AND action='update'`,
+        [groupA, id]);
+      assert.equal(rows.length, 2);
+      const [first, second] = [winner, loser].map(response => {
+        const requestId = response.headers.get('x-request-id');
+        assert.ok(requestId);
+        const event = rows.find(row => row.request_id === requestId);
+        assert.ok(event);
+        assert.equal(event.empresa_id, empresaA);
+        assert.equal(event.actor_id, runtimeActorA);
+        return event;
+      });
+      assert.deepEqual(first.after_data, second.before_data);
+      assert.deepEqual([first.before_data, first.after_data, second.after_data].map(row => [row.nome, row.vigencia_fim]),
+        [initial, intermediate, final]);
+    });
+}
+
+for (const nomeFirst of [true, false]) {
   testInactivationRace(`PATCH concorrente de condição, ${nomeFirst ? 'nome' : 'descrição'} primeiro`,
     async ({ f, api, headers, race }) => {
       const { groupA, empresaA, runtimeActorA } = SEED_IDS;
@@ -852,3 +1725,118 @@ for (const nomeFirst of [true, false]) {
         nomeFirst ? ['B', null, 'LEG-42'] : ['B', 'E', null]);
     });
 }
+
+for (const patchFirst of [false, true]) {
+  testInactivationRace(`local de Cliente: ${patchFirst ? 'PATCH' : 'inativação'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, runtimeActorA, clientePjA, clienteLocalC } = SEED_IDS;
+      const path = `${api}/clientes/${clientePjA}/locais/${clienteLocalC}`;
+      const getLocal = async () => (await f.admin.query(
+        'SELECT ativo, nome, complemento FROM cliente_locais WHERE group_id=$1 AND cliente_id=$2 AND id=$3',
+        [groupA, clientePjA, clienteLocalC])).rows[0];
+      const before = await getLocal();
+      assert.equal(before.ativo, true);
+      const edit = { nome: 'Local editado', complemento: 'Bloco sintético' };
+      const patch = () => fetch(path, { method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify(edit) });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = patchFirst ? await race(patch, remove) : await race(remove, patch);
+      assert.equal(winner.status, 200);
+      assert.equal(loser.status, patchFirst ? 200 : 404);
+      if (!patchFirst) assert.equal((await loser.json()).error.code, 'CLIENTE_LOCAL_NOT_FOUND');
+      const audit = await f.admin.query(`SELECT action, actor_id, empresa_id, request_id, before_data, after_data
+        FROM audit_logs WHERE group_id=$1 AND entity='ClienteLocal' AND entity_id=$2 ORDER BY created_at, id`,
+      [groupA, clienteLocalC]);
+      assert.deepEqual(audit.rows.map(row => row.action), patchFirst ? ['update', 'soft_delete'] : ['soft_delete']);
+      const deletion = audit.rows.at(-1);
+      assert.equal(deletion.before_data.nome, patchFirst ? edit.nome : before.nome);
+      assert.equal(deletion.before_data.ativo, true);
+      assert.equal(deletion.after_data.ativo, false);
+      assert.equal(deletion.request_id, (patchFirst ? loser : winner).headers.get('x-request-id'));
+      if (patchFirst) {
+        const update = audit.rows[0];
+        assert.equal(update.request_id, winner.headers.get('x-request-id'));
+        assert.equal(update.before_data.nome, before.nome);
+        assert.deepEqual(update.after_data, deletion.before_data);
+      }
+      for (const row of audit.rows) {
+        assert.equal(row.actor_id, runtimeActorA);
+        assert.equal(row.empresa_id, empresaA);
+      }
+      assert.deepEqual(await getLocal(), { ...before, ...(patchFirst ? edit : {}), ativo: false });
+    });
+}
+
+for (const promote of [false, true]) {
+  for (const putFirst of [false, true]) {
+    testInactivationRace(`finalidades do local: ${promote ? 'promoção' : 'troca'}, ${putFirst ? 'PUT' : 'DELETE'} primeiro`,
+      async ({ f, api, headers, race }) => {
+        const { groupA, clientePjA, clienteLocalB, clienteLocalC } = SEED_IDS;
+        const path = `${api}/clientes/${clientePjA}/locais/${clienteLocalC}`;
+        if (!promote) {
+          // Removing a secondary purpose does not require a principal change.
+          await f.admin.query(`INSERT INTO cliente_local_finalidades
+            (group_id,cliente_id,cliente_local_id,finalidade,principal,ativo) VALUES ($1,$2,$3,'CADASTRAL',false,true)`,
+          [groupA, clientePjA, clienteLocalC]);
+        }
+        const put = () => fetch(path + '/finalidades', {
+          method: 'PUT', headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ finalidades: [{ finalidade: promote ? 'ENTREGA' : 'CADASTRAL', principal: promote }] }),
+        });
+        const remove = () => fetch(path, { method: 'DELETE', headers });
+        const { winner, loser } = putFirst ? await race(put, remove) : await race(remove, put);
+        assert.equal(winner.status, 200);
+        assert.equal(loser.status, !putFirst ? 404 : promote ? 409 : 200);
+        if (!putFirst || promote) {
+          assert.equal((await loser.json()).error.code, putFirst ? 'CLIENTE_LOCAL_IS_PRIMARY' : 'CLIENTE_LOCAL_NOT_FOUND');
+        }
+
+        const promoted = putFirst && promote;
+        const purposes = await f.admin.query(`SELECT l.ativo, p.finalidade, p.principal
+          FROM cliente_locais l JOIN cliente_local_finalidades p ON p.cliente_local_id=l.id AND p.ativo
+          WHERE l.group_id=$1 AND l.cliente_id=$2 AND l.id=$3 ORDER BY p.finalidade`, [groupA, clientePjA, clienteLocalC]);
+        assert.deepEqual(purposes.rows, [
+          ...(!promote ? [{ ativo: false, finalidade: 'CADASTRAL', principal: false }] : []),
+          ...(!putFirst || promote ? [{ ativo: promoted, finalidade: 'ENTREGA', principal: promoted }] : []),
+        ]);
+        const principal = await f.admin.query(`SELECT cliente_local_id FROM cliente_local_finalidades
+          WHERE group_id=$1 AND cliente_id=$2 AND finalidade='ENTREGA' AND ativo AND principal`, [groupA, clientePjA]);
+        assert.deepEqual(principal.rows, [{ cliente_local_id: promoted ? clienteLocalC : clienteLocalB }]);
+        const audit = await f.admin.query(`SELECT action, before_data, after_data FROM audit_logs
+          WHERE group_id=$1 AND entity='ClienteLocal' AND entity_id=$2 ORDER BY created_at, id`, [groupA, clienteLocalC]);
+        assert.deepEqual(audit.rows.map(row => row.action), [
+          ...(putFirst ? ['set_purposes'] : []), ...(!promoted ? ['soft_delete'] : []),
+        ]);
+        if (audit.rows.length === 2) assert.deepEqual(audit.rows[0].after_data, audit.rows[1].before_data);
+      });
+  }
+}
+
+test('R08 PostgreSQL: finalidades do local verificam principal na conexão já reservada', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA, clientePjA, clienteLocalC } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  const { app } = createApp({ config, db: f.admin, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const path = `http://127.0.0.1:${address.port}/api/v1/clientes/${clientePjA}/locais/${clienteLocalC}/finalidades`;
+    // Occupy one of two slots so a separate authorization query would exhaust the pool.
+    const put = () => f.admin.withTransaction(() => fetch(path, {
+      method: 'PUT', headers: { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA,
+        'content-type': 'application/json' },
+      body: JSON.stringify({ finalidades: [{ finalidade: 'ENTREGA', principal: true }] }),
+    }));
+    await f.admin.query("UPDATE profiles SET permissoes=$1 WHERE id=$2",
+      [{ Cadastros: { cliente_local: ['editar'] } }, runtimeActorA]);
+    assert.equal((await put()).status, 403);
+    await f.admin.query("UPDATE profiles SET permissoes=$1 WHERE id=$2",
+      [{ Cadastros: { cliente_local: ['editar', 'principal'] } }, runtimeActorA]);
+    assert.equal((await put()).status, 200);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});

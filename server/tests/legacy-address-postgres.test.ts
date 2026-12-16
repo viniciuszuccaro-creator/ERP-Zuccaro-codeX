@@ -1,3 +1,7 @@
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { createApp } from '../src/app.ts';
+import { loadConfig } from '../src/config/env.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -235,6 +239,63 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         assert.deepEqual(untouched.finalidades.map(row => row.finalidade), ['ENTREGA']);
         assert.notEqual(untouched.complemento, after.complemento);
       });
+      await t.test('ENTREGA then CADASTRAL reconciles with canonical HTTP order and replays once', async () => {
+        const item = source('000043');
+        item.payload.finalidades.push({ finalidade: 'CADASTRAL', principal: false });
+        const original = structuredClone(item);
+        const before = await counts();
+        const first = await apply(item);
+        assert.equal(first.created, true);
+        assert.deepEqual(await apply(item), { id: first.id, created: false, updated: false });
+        assert.deepEqual(item, original);
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
+
+        // Dev headers identify the synthetic caller. Bind the restricted connection to this fixture's group.
+        const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', DATABASE_URL: url });
+        const { app } = createApp({ config, db, useMemory: false });
+        const server = createServer((req, res) => db.withTenantContext(ctx, () => app(req, res)));
+        server.listen(0, '127.0.0.1');
+        try {
+          await once(server, 'listening');
+          const address = server.address();
+          assert.ok(address && typeof address !== 'string');
+          const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/clientes/${item.clienteId}/locais/${first.id}`, {
+            headers: { 'x-group-id': ctx.groupId, 'x-actor-id': ctx.actorId },
+          });
+          assert.equal(response.status, 200);
+          const { data } = await response.json();
+          assert.equal(data.legacy_id, '000043');
+          assert.deepEqual(data.finalidades.map((row: { finalidade: string; principal: boolean }) => ({ finalidade: row.finalidade, principal: row.principal })),
+            [...original.payload.finalidades].reverse());
+        } finally {
+          await new Promise<void>(resolve => server.close(() => resolve()));
+        }
+      });
+
+      await t.test('reconciliation rejects a changed principal or duplicate purpose and rolls back the patch', async () => {
+        const item = source('000044');
+        item.payload.finalidades.push({ finalidade: 'CADASTRAL', principal: false });
+        const first = await apply(item);
+        const before = await counts();
+        const { rows: [known] } = await f.admin.query(
+          'SELECT snapshot, payload_hash FROM pilot_worker_map WHERE group_id=$1 AND source_key=$2', [item.groupId, item.key]);
+        assert.equal(known.payload_hash, fingerprintEnderecoLegado(item.payload));
+        const delivery = item.payload.finalidades[0];
+        const patch = { complemento: 'SYNTHETIC PATCH' };
+        for (const finalidades of [
+          [{ ...delivery, principal: true }, item.payload.finalidades[1]],
+          [...item.payload.finalidades, delivery],
+        ]) {
+          const revision = { ...item, payload: { ...item.payload, ...patch, finalidades } };
+          await assert.rejects(persistirEnderecoClienteGrupoLegado(revision, {
+            transaction: factory(), allowUpdate: true, expectedFingerprint: item.fingerprint,
+            expectedSnapshot: fingerprintEnderecoLegado(known.snapshot), patch,
+          }), { code: 'LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED' });
+          assert.deepEqual(await counts(), before);
+          assert.deepEqual(await apply(item), { id: first.id, created: false, updated: false });
+        }
+      });
+
       await t.test('logical reversal and ledger are atomic; outside edits remain protected', async () => {
         const s = source(), first = await apply(s), transaction = factory();
         const before = await counts();

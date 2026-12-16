@@ -141,6 +141,7 @@ export class ObraService {
     const parsed = obraUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const updated = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
       const before = await this.requireActive(ctx, clienteId, obraId, executor);
       const after = await this.repo.update(
         this.scope(ctx, clienteId), obraId, parsed.data, ctx.actorId, executor,
@@ -158,6 +159,7 @@ export class ObraService {
   async softDelete(ctx: RequestContext, clienteId: string, obraId: string) {
     await this.prepare(ctx, clienteId, 'inativar', { requireEligible: true, obraId });
     const updated = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx, clienteId), obraId, executor);
       const before = await this.requireActive(ctx, clienteId, obraId, executor);
       const after = await this.repo.softDelete(
         this.scope(ctx, clienteId), obraId, ctx.actorId, executor,
