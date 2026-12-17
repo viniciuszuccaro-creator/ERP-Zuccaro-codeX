@@ -9,7 +9,10 @@ import { useWindow } from "@/components/lib/useWindow";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 import HeaderProducaoCompacto from "@/components/producao/producao-launchpad/HeaderProducaoCompacto";
-import KPIsProducao from "@/components/producao/producao-launchpad/KPIsProducao";
+import KPIsProducao, {
+  computeKPIsProducao,
+  PRODUCAO_LAUNCHPAD_ENTITY_LIST_CAP,
+} from "@/components/producao/producao-launchpad/KPIsProducao";
 import ModulosGridProducao from "@/components/producao/producao-launchpad/ModulosGridProducao";
 import ModuleLayout from "@/components/layout/ModuleLayout";
 import ModuleKPIs from "@/components/layout/ModuleKPIs";
@@ -31,33 +34,36 @@ const DocumentosProducao = React.lazy(() => import("../components/producao/Docum
 
 export default function Producao() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual } = useContextoVisual();
+  const { contexto, filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const { toast } = useToast();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = contexto === 'grupo' ? null : (empresaAtual?.id || null);
   const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || 'sem-empresa'}`;
+  const escopoId = empresaId || groupId || 'sem-contexto';
+  const contextKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${escopoId}`;
   const canSeeProducao = hasPermission('Produção', null, 'visualizar') || hasPermission('Produção', null, 'ver') || hasPermission('Producao', null, 'visualizar') || hasPermission('Producao', null, 'ver');
   const canCreateOP = hasPermission('Produção', 'Ordens Produção', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Producao', 'OrdemProducao', 'criar');
 
-  const { data: ordensProducao = [] } = useQuery({
+  const {
+    data: ordensProducao = [],
+    isLoading: loadingOrdens,
+    isError: errorOrdens,
+    error: ordensError,
+    refetch: refetchOrdens,
+  } = useQuery({
     queryKey: ['ordens-producao', contextKey],
     queryFn: async () => {
-      try {
-        return await filtrarPorContexto('OrdemProducao', {}, '-created_date', 100);
-      } catch (err) {
-        console.error('Erro ao buscar ordens de produção:', err);
-        return [];
-      }
+      const result = await filtrarPorContexto('OrdemProducao', {}, '-created_date', 9999);
+      return Array.isArray(result) ? result : [];
     },
     staleTime: 30000,
     retry: 2,
     enabled: canSeeProducao && contextoValido
   });
 
-  const { data: totalOrdensProducao = 0 } = useQuery({
+  const { data: totalOrdensProducao } = useQuery({
     queryKey: ['ordens-producao-count', contextKey],
     queryFn: async () => {
       try {
@@ -65,9 +71,10 @@ export default function Producao() {
           entityName: 'OrdemProducao',
           filter: getFiltroContexto('empresa_id', true)
         });
-        return response.data?.count || ordensProducao.length;
+        const count = Number(response?.data?.count);
+        return Number.isFinite(count) ? count : null;
       } catch {
-        return ordensProducao.length;
+        return null;
       }
     },
     staleTime: 60000,
@@ -75,12 +82,11 @@ export default function Producao() {
     enabled: canSeeProducao && contextoValido
   });
 
-  const totalOPs = ordensProducao.length;
-  const opsLiberadas = ordensProducao.filter(op => op.status === "Liberada").length;
-  const opsEmProducao = ordensProducao.filter(op =>
-    ["Em Corte", "Em Dobra", "Em Armação"].includes(op.status)
-  ).length;
-  const opsFinalizadas = ordensProducao.filter(op => op.status === "Finalizada").length;
+  const amostraTruncada = ordensProducao.length >= PRODUCAO_LAUNCHPAD_ENTITY_LIST_CAP;
+  const { totalOPs, opsLiberadas, opsEmProducao, opsFinalizadas } = computeKPIsProducao(
+    ordensProducao,
+    { totalOficial: typeof totalOrdensProducao === 'number' ? totalOrdensProducao : null }
+  );
 
   if (loadingPermissions) {
     return (
@@ -380,6 +386,11 @@ export default function Producao() {
             opsLiberadas={opsLiberadas}
             opsEmProducao={opsEmProducao}
             opsFinalizadas={opsFinalizadas}
+            isLoading={loadingOrdens}
+            isError={errorOrdens}
+            errorMessage={ordensError?.message || ''}
+            onRetry={refetchOrdens}
+            amostraTruncada={amostraTruncada}
           />
         </ModuleKPIs>
         <ModuleContent>
