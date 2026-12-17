@@ -52,6 +52,20 @@ function csvCell(value) {
   return str;
 }
 
+function normalizeResultadoQualidade(inspecao) {
+  const raw = String(inspecao?.resultado ?? inspecao?.status_qualidade ?? "").trim();
+  if (raw === "Aprovado" || raw === "Aprovada") return "Aprovado";
+  if (raw === "Reprovado" || raw === "Reprovada") return "Reprovado";
+  if (raw === "Revisar" || raw === "Aprovado com Ressalvas" || raw === "Em Revisão") return "Revisar";
+  return raw;
+}
+
+function resolveResponsavelQualidade(inspecao) {
+  return String(
+    inspecao?.responsavel_nome || inspecao?.aprovado_por || inspecao?.inspetor_nome || ""
+  ).trim() || "Não informado";
+}
+
 export function computeRelatorioQualidade(inspecoes = [], { periodoInicio = "", periodoFim = "" } = {}) {
   const lista = Array.isArray(inspecoes) ? inspecoes : [];
   const filtradas = lista.filter((i) => {
@@ -63,9 +77,9 @@ export function computeRelatorioQualidade(inspecoes = [], { periodoInicio = "", 
   });
 
   const totalInspecoes = filtradas.length;
-  const aprovadas = filtradas.filter((i) => i.resultado === "Aprovado").length;
-  const reprovadas = filtradas.filter((i) => i.resultado === "Reprovado").length;
-  const revisar = filtradas.filter((i) => i.resultado === "Revisar").length;
+  const aprovadas = filtradas.filter((i) => normalizeResultadoQualidade(i) === "Aprovado").length;
+  const reprovadas = filtradas.filter((i) => normalizeResultadoQualidade(i) === "Reprovado").length;
+  const revisar = filtradas.filter((i) => normalizeResultadoQualidade(i) === "Revisar").length;
   const taxaAprovacao = totalInspecoes > 0 ? ((aprovadas / totalInspecoes) * 100).toFixed(1) : "0.0";
 
   const tempoMedio = totalInspecoes > 0
@@ -80,9 +94,9 @@ export function computeRelatorioQualidade(inspecoes = [], { periodoInicio = "", 
 
   const porMotivo = {};
   filtradas
-    .filter((i) => i.resultado === "Reprovado")
+    .filter((i) => normalizeResultadoQualidade(i) === "Reprovado")
     .forEach((i) => {
-      const motivo = String(i.motivo_reprovacao || "Não informado").substring(0, 50);
+      const motivo = String(i.motivo_reprovacao || i.observacoes || "Não informado").substring(0, 50);
       porMotivo[motivo] = (porMotivo[motivo] || 0) + 1;
     });
 
@@ -93,13 +107,14 @@ export function computeRelatorioQualidade(inspecoes = [], { periodoInicio = "", 
 
   const porResponsavel = {};
   filtradas.forEach((i) => {
-    const resp = String(i.responsavel_nome || "Não informado");
+    const resp = resolveResponsavelQualidade(i);
+    const resNorm = normalizeResultadoQualidade(i);
     if (!porResponsavel[resp]) {
       porResponsavel[resp] = { total: 0, aprovadas: 0, reprovadas: 0 };
     }
     porResponsavel[resp].total += 1;
-    if (i.resultado === "Aprovado") porResponsavel[resp].aprovadas += 1;
-    if (i.resultado === "Reprovado") porResponsavel[resp].reprovadas += 1;
+    if (resNorm === "Aprovado") porResponsavel[resp].aprovadas += 1;
+    if (resNorm === "Reprovado") porResponsavel[resp].reprovadas += 1;
   });
 
   const dadosResponsaveis = Object.entries(porResponsavel)
@@ -216,7 +231,7 @@ export default function RelatorioQualidade({ empresaId }) {
   );
 
   const exportarExcel = () => {
-    if (!contextoValido || !canViewQualidade || isError) return;
+    if (!contextoValido || !canViewQualidade || isError || amostraTruncada) return;
     const csv = buildQualidadeCsv({
       periodoInicio,
       periodoFim,
@@ -282,7 +297,7 @@ export default function RelatorioQualidade({ empresaId }) {
         <Alert className="border-amber-300 bg-amber-50 text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-600" />
           <AlertDescription>
-            Amostra limitada aos primeiros {QUALIDADE_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais.
+            Amostra limitada aos primeiros {QUALIDADE_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais e a exportação CSV está bloqueada até haver consulta completa.
           </AlertDescription>
         </Alert>
       )}
@@ -306,7 +321,12 @@ export default function RelatorioQualidade({ empresaId }) {
                 onChange={(e) => setPeriodoFim(e.target.value)}
               />
             </div>
-            <Button variant="outline" onClick={exportarExcel}>
+            <Button
+              variant="outline"
+              onClick={exportarExcel}
+              disabled={!contextoValido || !canViewQualidade || isError || amostraTruncada}
+              title={amostraTruncada ? "Exportação bloqueada: amostra limitada aos primeiros 500 registros." : "Exportar CSV"}
+            >
               <Download className="w-4 h-4 mr-2" />
               Excel
             </Button>

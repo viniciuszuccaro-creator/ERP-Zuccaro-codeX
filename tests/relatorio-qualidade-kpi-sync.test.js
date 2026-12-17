@@ -298,6 +298,24 @@ test('RelatorioQualidade: data civil SP (incluindo timestamp em periodoFim), des
   assert.ok(csv.includes('"Ana ""Insp""",1,0,1,0.0%'));
 });
 
+test('RelatorioQualidade: cobre formato do FormularioInspecao (status_qualidade e aprovado_por) junto ao formato legado', async () => {
+  const mod = await importModuleForUnitTest();
+  const inspecoes = [
+    { id: 'f1', data_inspecao: '2026-12-16T10:00:00Z', status_qualidade: 'Aprovado', aprovado_por: 'Inspetora Maria', observacoes: 'Ok' },
+    { id: 'f2', data_inspecao: '2026-12-16T11:00:00Z', status_qualidade: 'Reprovado', aprovado_por: 'Inspetor Joao', observacoes: 'Empenamento' },
+  ];
+
+  const calc = mod.computeRelatorioQualidade(inspecoes, {
+    periodoInicio: '2026-12-01',
+    periodoFim: '2026-12-16'
+  });
+  assert.equal(calc.totalInspecoes, 2);
+  assert.equal(calc.aprovadas, 1);
+  assert.equal(calc.reprovadas, 1);
+  assert.equal(calc.taxaAprovacao, '50.0');
+  assert.deepEqual(calc.dadosResponsaveis.map((r) => r.responsavel), ['Inspetor Joao', 'Inspetora Maria']);
+});
+
 test('Chrome real: RelatorioQualidade usa filterInContext, isola CPA -> 3Z -> CPA, trava amostra 500 e exibe 500/403', { timeout: 30000 }, async () => {
   const binary = resolveChromeBinary();
   assert.ok(binary && fs.existsSync(binary), 'Chrome existente necessário para teste montado');
@@ -396,6 +414,8 @@ test('Chrome real: RelatorioQualidade usa filterInContext, isola CPA -> 3Z -> CP
           root = window.__mountRelatorioQualidade(rootEl);
           await wait(() => rootEl.innerText.includes('Amostra limitada aos primeiros 500'), 'cap500');
           results.cap500 = rootEl.innerText;
+          const excelBtnCap500 = Array.from(rootEl.querySelectorAll('button')).find((b) => b.textContent.includes('Excel'));
+          results.cap500ExportDisabled = Boolean(excelBtnCap500 && excelBtnCap500.disabled);
 
           window.__state.mode = 'error';
           root.unmount();
@@ -450,6 +470,7 @@ test('Chrome real: RelatorioQualidade usa filterInContext, isola CPA -> 3Z -> CP
     assert.ok(res.cpa.includes('50.0%'), 'CPA deve mostrar 50.0%');
     assert.ok(res.emp3z.includes('100.0%'), '3Z deve mostrar 100.0%');
     assert.ok(res.cap500.includes('Amostra limitada aos primeiros 500'));
+    assert.equal(res.cap500ExportDisabled, true, 'Botão Excel deve ficar bloqueado quando amostra estiver truncada em 500');
     assert.ok(!res.errorText.includes('Performance dos Inspetores'), 'Erro 500 não pode renderizar painel zerado');
     assert.ok(!res.denied.includes('Performance dos Inspetores'), '403 não pode renderizar painel zerado');
     assert.ok(res.calls.some((c) => c.entity === 'InspecaoQualidade' && c.emp === 'CPA' && c.limit === 9999 && c.userId === 'usr-1'));
