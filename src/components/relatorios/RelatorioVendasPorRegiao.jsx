@@ -79,8 +79,8 @@ export function computeRelatorioVendasPorRegiao({
   const dataLimiteIso = addDaysCivilIso(hojeCivil, -dias);
 
   const pedidosFiltrados = listaPedidos.filter((p) => {
-    const statusNorm = String(p?.status || '').trim();
-    if (statusNorm === 'Cancelado' || statusNorm === 'Cancelada') return false;
+    const statusNorm = String(p?.status || '').trim().toUpperCase();
+    if (statusNorm === 'CANCELADO' || statusNorm === 'CANCELADA') return false;
     if (empresaSelecionadaId && p?.empresa_id !== empresaSelecionadaId) return false;
     if (vendedorSelecionado !== 'todos' && p?.vendedor_id !== vendedorSelecionado) return false;
     const civil = toVendasRegiaoCivilIso(p?.data_pedido || p?.created_at || p?.created_date);

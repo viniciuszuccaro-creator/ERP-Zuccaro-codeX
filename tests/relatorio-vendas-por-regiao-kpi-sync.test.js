@@ -291,6 +291,8 @@ test('RelatorioVendasPorRegiao: data civil SP, centavos exatos, cancelados ignor
     { id: 'p2', cliente_id: 'c1', status: 'Aprovado', valor_total: 0.2, data_pedido: '2026-12-16' }, // r1 = 0.30
     { id: 'p3', cliente_id: 'c2', status: 'Faturado', valor_total: 0.3, data_pedido: '2026-12-16' }, // r2 = 0.30
     { id: 'p4', cliente_id: 'c1', status: 'Cancelado', valor_total: 999, data_pedido: '2026-12-16' }, // ignorado
+    { id: 'p4b', cliente_id: 'c1', status: 'CANCELADO', valor_total: 200, data_pedido: '2026-12-16' }, // ignorado (canônico)
+    { id: 'p4c', cliente_id: 'c1', status: 'Cancelada', valor_total: 300, data_pedido: '2026-12-16' }, // ignorado
     { id: 'p5', cliente_id: 'c1', status: 'Faturado', valor_total: 500, data_pedido: '2026-11-16T01:00:00Z' }, // 15/11 SP -> >30d, fora
   ];
 
