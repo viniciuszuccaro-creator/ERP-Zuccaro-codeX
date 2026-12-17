@@ -570,6 +570,13 @@ export class TabelaPrecoService {
     after: TabelaPreco,
     executor?: DbQueryExecutor,
   ) {
+    const snapshot = (row: TabelaPreco) => {
+      const fields = tabelaPrecoAuditSnapshot(row);
+      // O PATCH também edita estes campos. Preserve o formato dos demais eventos.
+      return sanitizeAuditSnapshot(action === 'update'
+        ? { ...fields, descricao: row.descricao, codigo_tabela_legado: row.codigo_tabela_legado }
+        : fields);
+    };
     await this.audit.append({
       groupId: ctx.groupId,
       empresaId: ctx.empresaId,
@@ -578,8 +585,8 @@ export class TabelaPrecoService {
       entity: 'TabelaPreco',
       entityId: after.id,
       action,
-      beforeData: before ? sanitizeAuditSnapshot(tabelaPrecoAuditSnapshot(before)) : undefined,
-      afterData: sanitizeAuditSnapshot(tabelaPrecoAuditSnapshot(after)),
+      beforeData: before ? snapshot(before) : undefined,
+      afterData: snapshot(after),
       requestId: ctx.requestId,
       ipAddress: ctx.ipAddress,
     }, executor);

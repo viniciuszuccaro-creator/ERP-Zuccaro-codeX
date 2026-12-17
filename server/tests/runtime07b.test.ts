@@ -1151,6 +1151,36 @@ test('preço em memória rejeita nome vazio após limpeza no POST e PATCH', asyn
   assert.equal(updated.descricao, 'Nova descrição');
 });
 
+test('preço em memória audita edição e limpeza de código legado e descrição sem incluir metadados de migração', async () => {
+  const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+  const { id } = await repo.create(scope, {
+    nome: 'Atacado', moeda: 'BRL', vigencia_inicio: '2026-01-01', codigo_tabela_legado: '001', descricao: 'A',
+    legacy_id: 'id-sintetico', legacy_code: 'legado-interno', source_system: 'origem-teste', migration_batch: 'lote-teste',
+  }, runtimeActorA);
+  const fixed = {
+    id, group_id: scope.groupId, empresa_id: scope.empresaId, codigo: '000001', nome: 'Atacado',
+    moeda: 'BRL', vigencia_inicio: '2026-01-01', vigencia_fim: null, ativo: true,
+  };
+  const edits = [
+    [{ codigo_tabela_legado: '002' }, '001', 'A', '002', 'A'],
+    [{ descricao: 'B' }, '002', 'A', '002', 'B'],
+    [{ codigo_tabela_legado: null }, '002', 'B', null, 'B'],
+    [{ descricao: null }, null, 'B', null, null],
+  ] as const;
+  for (const [index, [patch, oldCode, oldDescription, code, description]] of edits.entries()) {
+    const updated = await svc.update(ctxA, id, patch);
+    const saved = await repo.get(scope, id);
+    assert.deepEqual([updated.codigo_tabela_legado, updated.descricao], [code, description]);
+    assert.deepEqual([saved?.codigo_tabela_legado, saved?.descricao], [code, description]);
+    assert.equal(audit.entries.length, index + 1);
+    const entry = audit.entries[index]!;
+    assert.deepEqual([entry.groupId, entry.empresaId, entry.actorId], [scope.groupId, scope.empresaId, runtimeActorA]);
+    assert.deepEqual([entry.entity, entry.entityId, entry.action], ['TabelaPreco', id, 'update']);
+    assert.deepEqual(entry.beforeData, { ...fixed, codigo_tabela_legado: oldCode, descricao: oldDescription });
+    assert.deepEqual(entry.afterData, { ...fixed, codigo_tabela_legado: code, descricao: description });
+  }
+});
+
 test('preço em memória preserva código explícito, avança a sequência e rejeita repetição sem gravar ou auditar', async () => {
   const { repo, audit, svc, scope } = memoryPriceFixture();
   const create = (nome: string, codigo?: string) => svc.create(ctxA, { nome, codigo, vigencia_inicio: '2026-01-01' });

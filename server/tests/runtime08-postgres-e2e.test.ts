@@ -1725,6 +1725,44 @@ for (const nomeFirst of [true, false]) {
     });
 }
 
+testInactivationRace('PATCH de tabela de preço audita código legado e descrição nas edições e limpezas',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA } = SEED_IDS;
+    const { specific: id } = await setupSharedPriceTable(f);
+    await f.admin.query(`UPDATE tabelas_preco SET codigo_tabela_legado='001', descricao='A'
+      WHERE group_id=$1 AND id=$2`, [groupA, id]);
+    const path = `${api}/tabelas-preco/${id}`;
+    const patch = (body: object) => () => fetch(path, {
+      method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const { winner, loser } = await race(patch({ codigo_tabela_legado: '002' }), patch({ descricao: 'B' }));
+    const edits = [winner, loser, await patch({ codigo_tabela_legado: null })(), await patch({ descricao: null })()];
+    const states = [['001', 'A'], ['002', 'A'], ['002', 'B'], [null, 'B'], [null, null]];
+    const { rows } = await f.admin.query(`SELECT group_id, empresa_id, actor_id, request_id, action, before_data, after_data
+      FROM audit_logs WHERE entity='TabelaPreco' AND entity_id=$1`, [id]);
+    assert.equal(rows.length, edits.length);
+    const requestIds = edits.map(response => response.headers.get('x-request-id'));
+    assert.equal(new Set(requestIds).size, edits.length);
+    for (const [index, response] of edits.entries()) {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.deepEqual([data.codigo_tabela_legado, data.descricao], states[index + 1]);
+      const requestId = requestIds[index];
+      assert.ok(requestId);
+      const event = rows.find(row => row.request_id === requestId);
+      assert.ok(event);
+      assert.deepEqual([event.group_id, event.empresa_id, event.actor_id, event.action], [groupA, empresaA, runtimeActorA, 'update']);
+      for (const [offset, snapshot] of [event.before_data, event.after_data].entries()) {
+        assert.deepEqual([snapshot.id, snapshot.group_id, snapshot.empresa_id], [id, groupA, empresaA2]);
+        assert.deepEqual([snapshot.codigo_tabela_legado, snapshot.descricao], states[index + offset]);
+      }
+    }
+    const read = await fetch(path, { headers });
+    assert.equal(read.status, 200);
+    const { data } = await read.json();
+    assert.deepEqual([data.codigo_tabela_legado, data.descricao], [null, null]);
+  });
+
 for (const nomeFirst of [true, false]) {
   testInactivationRace(`PATCH concorrente de condição, ${nomeFirst ? 'nome' : 'descrição'} primeiro`,
     async ({ f, api, headers, race }) => {
