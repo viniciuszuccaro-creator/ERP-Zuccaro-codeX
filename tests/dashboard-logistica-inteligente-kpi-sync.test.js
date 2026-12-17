@@ -267,6 +267,26 @@ test('DashboardLogisticaInteligente: entrega no mesmo dia civil SP é pontual e 
   assert.deepEqual(calc.topRegioes.map((r) => r.regiao), ['Araras', 'Campinas']);
 });
 
+test('DashboardLogisticaInteligente: Cancelado sozinho dá 0% sucesso e Entregue sem data_entrega dá 0% pontualidade', async () => {
+  const mod = await importModuleForUnitTest();
+  const ref = new Date('2026-12-16T15:00:00Z');
+
+  const somenteCancelado = mod.computeDashboardLogisticaInteligente({
+    entregas: [{ id: 'c1', status: 'Cancelado', created_date: '2026-12-16T10:00:00Z' }],
+    referenceDate: ref
+  });
+  assert.equal(somenteCancelado.totalEntregas, 1);
+  assert.equal(somenteCancelado.taxaSucesso, 0);
+
+  const entregueSemDataEfetiva = mod.computeDashboardLogisticaInteligente({
+    entregas: [{ id: 'e-sem-data', status: 'Entregue', created_date: '2026-12-15T12:00:00Z', data_previsao: '2026-12-16' }],
+    referenceDate: ref
+  });
+  assert.equal(entregueSemDataEfetiva.totalEntregas, 1);
+  assert.equal(entregueSemDataEfetiva.taxaPontualidade, 0);
+  assert.equal(entregueSemDataEfetiva.taxaSucesso, 100);
+});
+
 test('Chrome real: DashboardLogisticaInteligente isola troca CPA -> 3Z -> CPA, trava amostra 500 e exibe 500/403', { timeout: 30000 }, async () => {
   const binary = resolveChromeBinary();
   assert.ok(binary && fs.existsSync(binary), 'Chrome existente necessário para teste montado');

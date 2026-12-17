@@ -72,9 +72,9 @@ export function computeDashboardLogisticaInteligente({
 
   const entregasPrazo = entregasRecentes.filter((e) => {
     if (e?.status !== "Entregue") return false;
-    if (!e?.data_previsao) return true;
+    if (!e?.data_previsao || !e?.data_entrega) return false;
     const prevCivil = toLogisticaCivilIso(e.data_previsao, { fieldKind: "date" });
-    const entCivil = toLogisticaCivilIso(e.data_entrega || e.updated_at || e.created_date);
+    const entCivil = toLogisticaCivilIso(e.data_entrega);
     if (!prevCivil || !entCivil) return false;
     return entCivil <= prevCivil;
   }).length;
@@ -83,11 +83,12 @@ export function computeDashboardLogisticaInteligente({
     ? (entregasPrazo / entregasRecentes.length) * 100
     : 0;
 
+  const entregasConcluidas = entregasRecentes.filter((e) => e?.status === "Entregue").length;
   const entregasFrustradas = entregasRecentes.filter((e) => e?.status === "Entrega Frustrada").length;
 
   const taxaSucesso = entregasRecentes.length > 0
-    ? ((entregasRecentes.length - entregasFrustradas) / entregasRecentes.length) * 100
-    : 100;
+    ? (entregasConcluidas / entregasRecentes.length) * 100
+    : 0;
 
   const pedidosPorRegiao = {};
   listaPedidos.forEach((p) => {
