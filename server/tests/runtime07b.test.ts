@@ -1130,6 +1130,73 @@ test('preço em memória respeita NUMERIC(18,6) em item avulso e no corpo da tab
   assert.equal((await patch('00000000000001.25')).preco, '00000000000001.25');
 });
 
+for (const cenario of [
+  'perda de vínculo', 'padrão de outra empresa', 'referência de cliente', 'inativação vence', 'sem impedimento',
+] as const) {
+  test(`preço em memória revalida a inativação da tabela na escrita: ${cenario}`, async () => {
+    const { repo, audit, scope, runtimeActorA, clientes } = memoryPriceFixture();
+    const owner = { ...scope, empresaId: SEED_IDS.empresaA2 };
+    const tenant = new InMemoryTenantGuard();
+    tenant.link(scope.empresaId, scope.groupId);
+    const rbac = new InMemoryRbacGuard();
+    rbac.link({ groupId: scope.groupId, actorId: runtimeActorA, permissions: {
+      Cadastros: { tabela_preco: ['inativar', 'definir-padrao'] },
+    } });
+    const svc = new TabelaPrecoService(repo, audit, tenant, rbac, clientes);
+    const { id } = await repo.create(owner, {
+      nome: 'Tabela compartilhada', moeda: 'BRL', vigencia_inicio: '2026-01-01',
+    }, runtimeActorA);
+    await repo.linkEmpresa(owner, id, scope.empresaId, runtimeActorA);
+    const remove = () => svc.softDelete(ctxA, id);
+    if (cenario === 'inativação vence') {
+      const previous = await repo.create(scope, {
+        nome: 'Padrão anterior', moeda: 'BRL', vigencia_inicio: '2026-01-01',
+      }, runtimeActorA);
+      const original = await repo.setPadrao(scope, previous.id, runtimeActorA);
+      const setPadrao = repo.setPadrao.bind(repo);
+      repo.setPadrao = async (...args) => {
+        await remove();
+        return setPadrao(...args);
+      };
+      await assert.rejects(() => svc.setPadrao(ctxA, id), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+      assert.equal((await repo.get(owner, id))?.ativo, false);
+      assert.equal(await repo.hasActivePadrao(scope.groupId, id), false);
+      assert.deepEqual(await repo.get(scope, previous.id), original);
+      assert.deepEqual(audit.entries.map(entry => [entry.entity, entry.entityId, entry.action]), [
+        ['TabelaPreco', id, 'inactivate'],
+      ]);
+      return;
+    }
+    if (cenario === 'sem impedimento') {
+      assert.equal((await remove()).ativo, false);
+      assert.equal((await repo.get(owner, id))?.ativo, false);
+      assert.equal(audit.entries.length, 1);
+      const entry = audit.entries[0]!;
+      assert.deepEqual([entry.entity, entry.entityId, entry.action], ['TabelaPreco', id, 'inactivate']);
+      assert.deepEqual([entry.groupId, entry.empresaId, entry.actorId], [scope.groupId, scope.empresaId, runtimeActorA]);
+      return;
+    }
+
+    const softDelete = repo.softDelete.bind(repo);
+    let interrupted: Awaited<ReturnType<typeof repo.get>> = null;
+    repo.softDelete = async (...args) => {
+      if (cenario === 'perda de vínculo') await repo.unlinkEmpresa(owner, id, scope.empresaId, runtimeActorA);
+      if (cenario === 'padrão de outra empresa') await repo.setPadrao(owner, id, runtimeActorA);
+      if (cenario === 'referência de cliente') repo.setClienteEmpresaRefCount(scope.groupId, id, 1);
+      interrupted = await repo.get(owner, id);
+      return softDelete(...args);
+    };
+    await assert.rejects(remove, cenario === 'perda de vínculo'
+      ? { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' }
+      : { statusCode: 409, code: 'TABELA_PRECO_IN_USE' });
+    const saved = await repo.get(owner, id);
+    assert.equal(saved?.ativo, true);
+    assert.deepEqual(saved, interrupted);
+    assert.equal(await repo.countActiveClienteEmpresaRefs(scope.groupId, id), cenario === 'referência de cliente' ? 1 : 0);
+    assert.equal(audit.entries.length, 0);
+  });
+}
+
 test('preço em memória rejeita nome vazio após limpeza no POST e PATCH', async () => {
   const { repo, audit, svc, scope } = memoryPriceFixture();
   const create = (nome: string) => svc.create(ctxA, { nome, vigencia_inicio: '2026-01-01' });

@@ -1,3 +1,9 @@
+## Comercial 360 — inativação concorrente da tabela de preço em memória (17/12/2026)
+
+Fila #601 (7794382250), base `2de2bbc12`. Entre as leituras do serviço e a gravação, a empresa podia perder o vínculo ou a tabela passar a ser usada. Em `inMemoryTabelaPrecoRepository.ts`, `softDelete` reutiliza `require` e confere o uso sem pausa até a escrita. Perda de vínculo retorna 404. Padrão ativo de qualquer empresa ou referência ativa de cliente retorna 409. A recusa preserva o estado e não gera auditoria de inativação. RBAC e PostgreSQL preservados.
+
+Se a inativação vencer, `setPadrao` retorna 404 e mantém o padrão anterior. Os cinco casos novos de `runtime07b.test.ts` passaram de 1/5 para 5/5 em ensaio isolado com trechos revisados, guardas e dependências simuladas. Com as duas ordens de início concorrente, duplo DELETE, outro grupo e falta de permissão, o ensaio passou de 5/10 para 10/10. Próximo P0 é conferir o CI e conciliar STATUS na composição. Sem operação em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
