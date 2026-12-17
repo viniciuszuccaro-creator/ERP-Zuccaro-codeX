@@ -1,3 +1,9 @@
+## Comercial 360 — desvinculação e restauração de empresas na tabela de preço (16/12/2026)
+
+Fila #601 (7792103373), base `2de2bbc12`. Em `inMemoryTabelaPrecoRepository.ts`, a escrita conferia só o grupo e permitia alterar outra empresa após inativação da tabela ou perda do vínculo da solicitante. Agora os dois métodos reutilizam `require`, verificam a tabela ativa e persistem o clone. A desvinculação exige destino ativo, evitando auditoria duplicada. Preservados RBAC e proteção da proprietária.
+
+Em `runtime07b.test.ts`, quatro corridas, dupla desvinculação e controle de transições válidas, reenvios e proprietária. Ensaio isolado com trechos revisados e dependências simuladas passou de 1/6 para 6/6. Com os trechos compartilhados de #862 a #865, 8/8 casos de vínculo passaram, incluindo os dois da #865. Próximo P0 é conferir o CI e conciliar STATUS na composição. Sem mudança de banco ou operação em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
