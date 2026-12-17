@@ -1,3 +1,9 @@
+## Comercial 360 — auditoria da edição de tabelas de preço (17/12/2026)
+
+Fila #601 (7796765289), base `2de2bbc12`. O PATCH persistia descrição e código legado, mas a auditoria não distinguia os valores anteriores dos novos. Em `tabelaPrecoService.ts`, apenas a edição acrescenta os dois campos ao registro sanitizado. Criação, inativação e restauração preservam o formato anterior. Sem mudança de acesso ou de persistência da tabela.
+
+Ensaios isolados em memória com dados sintéticos, validação de entrada e cliente simulados. A regressão de `runtime07b.test.ts` e o controle passaram de 0/2 para 2/2. Com os trechos comuns de #860 e #862–869, os dois ensaios e os três casos de restauração da #869 passaram (5/5). Próximo P0 é conferir no CI o PATCH concorrente em HTTP/PostgreSQL 16 de `runtime08-postgres-e2e.test.ts`, conciliar STATUS e validar a composição. Sem operação em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
