@@ -363,8 +363,8 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async update(scope: TabelaPrecoScope, tabelaId: string, data: TabelaPrecoUpdate, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId) return null;
+    const current = this.require(scope, tabelaId);
+    if (!current?.ativo) return null;
     const nextNome = data.nome ?? current.nome;
     if (data.nome) {
       const conflict = [...this.tabelas.values()].some((row) => (
