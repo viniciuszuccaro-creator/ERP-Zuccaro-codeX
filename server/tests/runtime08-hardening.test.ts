@@ -3,6 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { AuditEntry } from '../src/audit/types.ts';
+import { InMemoryCondicaoPagamentoRepository } from '../src/repositories/inMemoryCondicaoPagamentoRepository.ts';
+import { CondicaoPagamentoService } from '../src/services/condicaoPagamentoService.ts';
 import { PGlite } from '@electric-sql/pglite';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +24,76 @@ async function boot() {
   }
   await db.exec(readFileSync(join(root, '../scripts/seed-dev-synthetic.sql'), 'utf8'));
   return db;
+}
+
+for (const [first, second, finalDays, active] of [
+  ['inativar', 60, 30, false],
+  [60, 'inativar', 60, false],
+  [60, 90, 90, true],
+] as const) {
+  test(`R08 memória: parcelas de 30 dias, ${first} antes de ${second}`, { timeout: 5000 }, async () => {
+    const repo = new InMemoryCondicaoPagamentoRepository();
+    const scope = { groupId: group, empresaId: empresa };
+    const parcelas = (dias: number) => [{ ordem: 1, dias, percentual: '100.000000' }];
+    const initial = await repo.create(scope, { nome: 'Prazo', parcelas: parcelas(30) }, null);
+    const { id } = initial;
+    const events: AuditEntry[] = [];
+    const service = new CondicaoPagamentoService(repo, {
+      async append(entry) { events.push(entry); },
+      async listByEntity(entity, entityId) {
+        return events.filter(e => e.entity === entity && e.entityId === entityId);
+      },
+    }, { async assertEmpresaInGroup() {} }, { async assertAllowed() {} });
+
+    // A segunda operação lê 30 dias, mas só grava depois de a primeira concluir.
+    let reached!: () => void, release!: () => void;
+    const ready = new Promise<void>(resolve => { reached = resolve; });
+    const resume = new Promise<void>(resolve => { release = resolve; });
+    function pauseOnce<T extends unknown[], R>(write: (...args: T) => Promise<R>) {
+      let waiting = true;
+      return async (...args: T) => {
+        if (waiting) {
+          waiting = false;
+          reached();
+          await resume;
+        }
+        return write(...args);
+      };
+    }
+    if (second === 'inativar') repo.softDelete = pauseOnce(repo.softDelete.bind(repo));
+    else repo.replaceParcelas = pauseOnce(repo.replaceParcelas.bind(repo));
+    const run = (op: number | 'inativar', requestId: string) => {
+      const ctx = { ...scope, requestId };
+      return op === 'inativar' ? service.softDelete(ctx, id) : service.replaceParcelas(ctx, id, parcelas(op));
+    };
+    const delayed = run(second, 'second');
+    await Promise.race([ready, delayed.then(() => assert.fail('Escrita não interceptada'))]);
+    const written = await run(first, 'first').finally(release);
+    const snapshot = (dias: number, ativo: boolean) => ({
+      id, group_id: group, empresa_id: empresa, codigo: initial.codigo, nome: initial.nome, ativo, parcelas: parcelas(dias),
+    });
+    assert.deepEqual(events[0]?.beforeData, snapshot(30, true));
+    if (first === 'inativar') {
+      await assert.rejects(delayed, { statusCode: 404, code: 'CONDICAO_PAGAMENTO_NOT_FOUND' });
+      assert.deepEqual(events.map(e => [e.requestId, e.action]), [['first', 'inactivate']]);
+      assert.deepEqual([written.ativo, written.parcelas[0]?.dias], [false, 30]);
+    } else {
+      const last = await delayed;
+      assert.deepEqual([written.ativo, written.parcelas[0]?.dias], [true, 60]);
+      assert.deepEqual(events.map(e => [e.requestId, e.action]), [
+        ['first', 'update'], ['second', second === 'inativar' ? 'inactivate' : 'update'],
+      ]);
+      assert.deepEqual(events[0].afterData, snapshot(60, true));
+      assert.deepEqual(events[1].beforeData, events[0].afterData);
+      assert.deepEqual([last.ativo, last.parcelas[0]?.dias], [active, finalDays]);
+    }
+    const row = await repo.get(scope, id);
+    assert.ok(row);
+    if (first === 'inativar') assert.deepEqual(row.parcelas, initial.parcelas);
+    assert.equal(row.ativo, active);
+    assert.deepEqual(row.parcelas.map(p => p.dias), [finalDays]);
+    assert.deepEqual(events.at(-1)?.afterData, snapshot(finalDays, active));
+  });
 }
 
 function condition(id: string, codigo: string, ativo = true) {
