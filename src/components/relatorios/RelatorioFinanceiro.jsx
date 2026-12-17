@@ -20,25 +20,140 @@ import {
   resolveDashboardReportFiltersFromSearch,
 } from "@/components/lib/dashboardKpiPolicy";
 
-export default function RelatorioFinanceiro() {
+export const FINANCEIRO_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = "America/Sao_Paulo";
+
+export function toFinanceiroCivilIso(rawValue, { fieldKind = "auto" } = {}) {
+  if (rawValue === null || rawValue === undefined || rawValue === "") return null;
+  const text = String(rawValue).trim();
+  const dateOnlyMatch = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyMatch && (/^\d{4}-\d{2}-\d{2}$/.test(text) || fieldKind === "date")) {
+    const iso = dateOnlyMatch[1];
+    const [y, m, d] = iso.split("-").map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d) {
+      return iso;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsed);
+}
+
+function toCents(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.round(num * 100) : 0;
+}
+
+/**
+ * @param {{ receber?: any[], pagar?: any[], filtros?: Record<string, any>, referenceDate?: Date }} [params]
+ */
+export function computeRelatorioFinanceiro({
+  receber = [],
+  pagar = [],
+  filtros = {},
+  referenceDate = new Date(),
+} = {}) {
+  const receberFiltrado = filterFinancialReportItems(Array.isArray(receber) ? receber : [], {
+    campo: "data_vencimento",
+    data_inicio: filtros.data_inicio,
+    data_fim: filtros.data_fim,
+    status: filtros.status,
+    kpi: filtros.kpi,
+    kind: "receber",
+  });
+  const pagarFiltrado = filterFinancialReportItems(Array.isArray(pagar) ? pagar : [], {
+    campo: "data_vencimento",
+    data_inicio: filtros.data_inicio,
+    data_fim: filtros.data_fim,
+    status: filtros.status,
+    kpi: filtros.kpi,
+    kind: "pagar",
+  });
+
+  const totalReceberCentavos = receberFiltrado.reduce((s, i) => s + toCents(i?.valor), 0);
+  const totalPagarCentavos = pagarFiltrado.reduce((s, i) => s + toCents(i?.valor), 0);
+  const totalReceber = totalReceberCentavos / 100;
+  const totalPagar = totalPagarCentavos / 100;
+  const saldo = (totalReceberCentavos - totalPagarCentavos) / 100;
+  const inadimplentes = receberFiltrado.filter((i) => isDashboardReceivableOverdue(i, referenceDate)).length;
+
+  const mapaMensal = {};
+  receberFiltrado.forEach((i) => {
+    const civil = toFinanceiroCivilIso(i?.data_vencimento, { fieldKind: "date" });
+    const m = civil ? civil.slice(0, 7) : "";
+    if (!m) return;
+    if (!mapaMensal[m]) mapaMensal[m] = { mes: m, receitasCentavos: 0, despesasCentavos: 0 };
+    mapaMensal[m].receitasCentavos += toCents(i?.valor);
+  });
+  pagarFiltrado.forEach((i) => {
+    const civil = toFinanceiroCivilIso(i?.data_vencimento, { fieldKind: "date" });
+    const m = civil ? civil.slice(0, 7) : "";
+    if (!m) return;
+    if (!mapaMensal[m]) mapaMensal[m] = { mes: m, receitasCentavos: 0, despesasCentavos: 0 };
+    mapaMensal[m].despesasCentavos += toCents(i?.valor);
+  });
+
+  const fluxoMensal = Object.values(mapaMensal)
+    .sort((a, b) => a.mes.localeCompare(b.mes))
+    .map((m) => ({
+      mes: m.mes,
+      receitas: m.receitasCentavos / 100,
+      despesas: m.despesasCentavos / 100,
+      saldo: (m.receitasCentavos - m.despesasCentavos) / 100,
+    }));
+
+  const mapaStatus = {};
+  receberFiltrado.forEach((i) => {
+    const st = i?.status || "N/A";
+    mapaStatus[st] = (mapaStatus[st] || 0) + toCents(i?.valor);
+  });
+  const statusReceber = Object.entries(mapaStatus)
+    .map(([status, centavos]) => ({ status, valor: centavos / 100, centavos }))
+    .sort((a, b) => b.centavos - a.centavos || String(a.status).localeCompare(String(b.status), "pt-BR"))
+    .map(({ status, valor }) => ({ status, valor }));
+
+  return {
+    receberFiltrado,
+    pagarFiltrado,
+    totalReceber,
+    totalPagar,
+    saldo,
+    inadimplentes,
+    fluxoMensal,
+    statusReceber,
+  };
+}
+
+export default function RelatorioFinanceiro({ empresaId: empresaIdProp = null } = { empresaId: null }) {
   const [filtros, setFiltros] = useState(() => {
-    const synced = resolveDashboardReportFiltersFromSearch(typeof window !== 'undefined' ? window.location.search : '');
+    const synced = resolveDashboardReportFiltersFromSearch(typeof window !== "undefined" ? window.location.search : "");
+    const hojeCivil = toFinanceiroCivilIso(new Date().toISOString()) || new Date().toISOString().slice(0, 10);
+    const inicioAno = `${hojeCivil.slice(0, 4)}-01-01`;
     return {
-      data_inicio: synced.data_inicio || new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0],
-      data_fim: synced.data_fim || new Date().toISOString().split('T')[0],
+      data_inicio: synced.data_inicio || inicioAno,
+      data_fim: synced.data_fim || hojeCivil,
       status: synced.status || null,
       kpi: synced.kpi || null,
       origem: synced.origem || null,
       periodoLabel: synced.periodoLabel || null,
     };
   });
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
+
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const empresaId = contexto === "grupo" ? null : (empresaIdProp || empresaAtual?.id || null);
+  const escopoId = empresaId || groupId || "sem-contexto";
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || "anon"}:${contexto || "empresa"}:${escopoId}`;
   const canViewRelatorio = hasPermission("Financeiro", "Relatorios", "visualizar") ||
     hasPermission("Financeiro", "Relatorio Financeiro", "visualizar") ||
     hasPermission("Financeiro", null, "visualizar");
@@ -46,76 +161,65 @@ export default function RelatorioFinanceiro() {
     hasPermission("Financeiro", "Relatorio Financeiro", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
-  const { data: receber = [] } = useQuery({
-    queryKey: ['rel-receber', contextKey],
-    queryFn: () => filterInContext('ContaReceber', {}, '-data_vencimento', 9999),
-    enabled: contextoValido && canViewRelatorio,
-  });
-  const { data: pagar = [] } = useQuery({
-    queryKey: ['rel-pagar', contextKey],
-    queryFn: () => filterInContext('ContaPagar', {}, '-data_vencimento', 9999),
+  const {
+    data: receber = [],
+    isLoading: loadingReceber,
+    isError: errorReceber,
+    error: receberError,
+    refetch: refetchReceber,
+  } = useQuery({
+    queryKey: ["rel-receber", contextKey],
+    queryFn: async () => {
+      const result = await filterInContext("ContaReceber", {}, "-data_vencimento", 9999);
+      return Array.isArray(result) ? result : [];
+    },
     enabled: contextoValido && canViewRelatorio,
   });
 
+  const {
+    data: pagar = [],
+    isLoading: loadingPagar,
+    isError: errorPagar,
+    error: pagarError,
+    refetch: refetchPagar,
+  } = useQuery({
+    queryKey: ["rel-pagar", contextKey],
+    queryFn: async () => {
+      const result = await filterInContext("ContaPagar", {}, "-data_vencimento", 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewRelatorio,
+  });
+
+  const isLoading = loadingReceber || loadingPagar;
+  const isError = errorReceber || errorPagar;
+  const queryError = receberError || pagarError;
+  const amostraTruncada =
+    receber.length >= FINANCEIRO_ENTITY_LIST_CAP ||
+    pagar.length >= FINANCEIRO_ENTITY_LIST_CAP;
+
   const handleSetFiltros = (updater) => {
     setFiltros((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
+      const next = typeof updater === "function" ? updater(prev) : updater;
       if (!next) return prev;
       const dateChanged = next.data_inicio !== prev.data_inicio || next.data_fim !== prev.data_fim;
       return dateChanged ? { ...next, kpi: null } : next;
     });
   };
 
-  const receberFiltrado = useMemo(
-    () => filterFinancialReportItems(receber, {
-      campo: 'data_vencimento',
-      data_inicio: filtros.data_inicio,
-      data_fim: filtros.data_fim,
-      status: filtros.status,
-      kpi: filtros.kpi,
-      kind: 'receber',
-    }),
-    [receber, filtros],
-  );
-  const pagarFiltrado = useMemo(
-    () => filterFinancialReportItems(pagar, {
-      campo: 'data_vencimento',
-      data_inicio: filtros.data_inicio,
-      data_fim: filtros.data_fim,
-      status: filtros.status,
-      kpi: filtros.kpi,
-      kind: 'pagar',
-    }),
-    [pagar, filtros],
+  const {
+    totalReceber,
+    totalPagar,
+    saldo,
+    inadimplentes,
+    fluxoMensal,
+    statusReceber,
+  } = useMemo(
+    () => computeRelatorioFinanceiro({ receber, pagar, filtros }),
+    [receber, pagar, filtros]
   );
 
-  const totalReceber = receberFiltrado.reduce((s,i) => s+(i.valor||0), 0);
-  const totalPagar = pagarFiltrado.reduce((s,i) => s+(i.valor||0), 0);
-  const saldo = totalReceber - totalPagar;
-  const inadimplentes = receberFiltrado.filter((i) => isDashboardReceivableOverdue(i)).length;
-
-  const fluxoMensal = useMemo(() => {
-    const mapa = {};
-    receberFiltrado.forEach(i => {
-      const m = (i.data_vencimento||'').slice(0,7); if(!m) return;
-      if(!mapa[m]) mapa[m] = { mes: m, receitas: 0, despesas: 0 };
-      mapa[m].receitas += i.valor || 0;
-    });
-    pagarFiltrado.forEach(i => {
-      const m = (i.data_vencimento||'').slice(0,7); if(!m) return;
-      if(!mapa[m]) mapa[m] = { mes: m, receitas: 0, despesas: 0 };
-      mapa[m].despesas += i.valor || 0;
-    });
-    return Object.values(mapa).sort((a,b)=>a.mes.localeCompare(b.mes)).map(m => ({ ...m, saldo: m.receitas - m.despesas }));
-  }, [receberFiltrado, pagarFiltrado]);
-
-  const statusReceber = useMemo(() => {
-    const m = {};
-    receberFiltrado.forEach(i => { m[i.status||'N/A'] = (m[i.status||'N/A']||0) + (i.valor||0); });
-    return Object.entries(m).map(([status, valor]) => ({ status, valor }));
-  }, [receberFiltrado]);
-
-  const fmt = v => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  const fmt = (v) => `R$ ${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`;
 
   const auditarExportacao = async (nome, quantidade, sucesso = true) => {
     try {
@@ -130,9 +234,9 @@ export default function RelatorioFinanceiro() {
         group_id: groupId,
         grupo_id: groupId,
         tipo_auditoria: sucesso ? "operacional" : "seguranca",
-        dados_novos: { nome, quantidade, filtros },
+        dados_novos: { nome, quantidade, filtros, contextKey },
         sucesso,
-        data_hora: new Date().toISOString()
+        data_hora: new Date().toISOString(),
       });
     } catch (error) {
       console.warn("Falha ao auditar exportacao do relatorio financeiro:", error);
@@ -141,8 +245,12 @@ export default function RelatorioFinanceiro() {
 
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const linhas = Array.isArray(dados) ? dados : [];
-    if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, linhas.length, false);
+    if (!contextoValido || !canExportRelatorio || isError || amostraTruncada) {
+      await auditarExportacao(
+        amostraTruncada ? `${nomeArquivo}: amostra parcial (>=500)` : nomeArquivo,
+        linhas.length,
+        false
+      );
       return;
     }
     if (!window.confirm(`Exportar ${linhas.length} registro(s) do relatorio financeiro (${nomeArquivo})?`)) {
@@ -153,18 +261,59 @@ export default function RelatorioFinanceiro() {
       ...linha,
       group_id: linha.group_id || groupId,
       grupo_id: linha.grupo_id || linha.group_id || groupId,
-      empresa_id: linha.empresa_id || empresaId
+      empresa_id: linha.empresa_id || empresaId,
     }));
     exportarCSV(dadosComContexto, nomeArquivo);
     await auditarExportacao(nomeArquivo, dadosComContexto.length, true);
   };
 
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!contextoValido || !canViewRelatorio) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.Relatorios.visualizar" data-context-required="group-or-company">
+        <Alert className={contextoValido ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}>
+          <AlertCircle className="h-5 w-5" />
+          <AlertDescription>
+            {!contextoValido
+              ? "Selecione grupo ou empresa para visualizar o relatorio financeiro."
+              : "Acesso negado: seu perfil não possui permissão para visualizar o relatorio financeiro."}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.Relatorios.visualizar" data-context-required="group-or-company">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertCircle className="h-5 w-5" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar relatorio financeiro: {queryError?.message || "Erro desconhecido"}.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => { refetchReceber(); refetchPagar(); }}>
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Financeiro.Relatorios.visualizar" data-context-required="group-or-company">
-      {(!contextoValido || !canViewRelatorio) && (
-        <Alert className="border-amber-300 bg-amber-50">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio financeiro.</AlertDescription>
+          <AlertDescription>
+            Amostra limitada aos primeiros {FINANCEIRO_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais e a exportação CSV está bloqueada.
+          </AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={handleSetFiltros} />
@@ -213,7 +362,7 @@ export default function RelatorioFinanceiro() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Fluxo de Caixa Mensal (Receitas × Despesas)</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(fluxoMensal, 'fluxo_mensal')} disabled={!contextoValido || !canExportRelatorio} data-action="RelatorioFinanceiro.exportarFluxo" data-permission="Financeiro.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
+              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(fluxoMensal, 'fluxo_mensal')} disabled={!contextoValido || !canExportRelatorio || isError || amostraTruncada} title={amostraTruncada ? 'Exportação bloqueada: amostra limitada aos primeiros 500 registros.' : 'Exportar CSV'} data-action="RelatorioFinanceiro.exportarFluxo" data-permission="Financeiro.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
@@ -239,7 +388,7 @@ export default function RelatorioFinanceiro() {
           <CardHeader className="pb-2">
             <div className="flex justify-between items-center">
               <CardTitle className="text-base">Contas a Receber por Status</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(statusReceber, 'status_receber')} disabled={!contextoValido || !canExportRelatorio} data-action="RelatorioFinanceiro.exportarStatusReceber" data-permission="Financeiro.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
+              <Button size="sm" variant="outline" onClick={() => exportarRelatorio(statusReceber, 'status_receber')} disabled={!contextoValido || !canExportRelatorio || isError || amostraTruncada} title={amostraTruncada ? 'Exportação bloqueada: amostra limitada aos primeiros 500 registros.' : 'Exportar CSV'} data-action="RelatorioFinanceiro.exportarStatusReceber" data-permission="Financeiro.Relatorios.exportar" data-context-required="group-or-company" data-sensitive="true">
                 <Download className="w-3 h-3 mr-1" /> CSV
               </Button>
             </div>
