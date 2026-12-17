@@ -20,7 +20,7 @@ import ModuleContent from "@/components/layout/ModuleContent";
 import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
 import HeaderExpedicaoCompacto from "@/components/expedicao/expedicao-launchpad/HeaderExpedicaoCompacto";
-import KPIsExpedicao from "@/components/expedicao/expedicao-launchpad/KPIsExpedicao";
+import KPIsExpedicao, { computeKPIsExpedicao, EXPEDICAO_FETCH_LIMIT } from "@/components/expedicao/expedicao-launchpad/KPIsExpedicao";
 import ModulosGridExpedicao from "@/components/expedicao/expedicao-launchpad/ModulosGridExpedicao";
 import { useRealtimeEntregas } from '@/components/lib/useRealtimeData';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -62,6 +62,7 @@ export default function Expedicao() {
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId || empresaId);
   const contextKey = estaNoGrupo ? `grupo:${groupId || 'sem-grupo'}` : `empresa:${empresaId || 'sem-empresa'}`;
+  const scopeKey = `${user?.id || 'anon'}:${contextKey}`;
 
   const [searchParams] = useSearchParams();
   const pedidoId = searchParams.get("pedido_id");
@@ -100,16 +101,16 @@ export default function Expedicao() {
 
   // Erro/negativa ≠ lista vazia nem KPI 0. Auxiliares isolados: falha de um não zera o restante.
   const { data: entregas, isError: isErrorEntregas, isLoading: isLoadingEntregas } = useQuery({
-    queryKey: ['entregas', contextKey],
-    queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', 100),
+    queryKey: ['entregas', scopeKey],
+    queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', EXPEDICAO_FETCH_LIMIT),
     staleTime: 30000,
     retry: 2,
     enabled: canSeeExpedicao && contextoValido
   });
 
   // Contagem auxiliar isolada — falha aqui não zera KPIs de status nem lista.
-  useQuery({
-    queryKey: ['entregas-count', contextKey],
+  const { data: totalEntregasOficial, isError: isErrorEntregasCount } = useQuery({
+    queryKey: ['entregas-count', scopeKey],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Entrega',
@@ -127,7 +128,7 @@ export default function Expedicao() {
   });
 
   const { data: clientes } = useQuery({
-    queryKey: ['clientes', contextKey],
+    queryKey: ['clientes', scopeKey],
     queryFn: () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
@@ -135,7 +136,7 @@ export default function Expedicao() {
   });
 
   const { data: pedidos } = useQuery({
-    queryKey: ['pedidos', contextKey],
+    queryKey: ['pedidos', scopeKey],
     queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
@@ -144,7 +145,7 @@ export default function Expedicao() {
 
   // Romaneios/rotas: consumidores próprios nas janelas; falha isolada (sem default []).
   useQuery({
-    queryKey: ['romaneios', contextKey],
+    queryKey: ['romaneios', scopeKey],
     queryFn: () => filtrarPorContexto('Romaneio', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
@@ -152,7 +153,7 @@ export default function Expedicao() {
   });
 
   useQuery({
-    queryKey: ['rotas', contextKey],
+    queryKey: ['rotas', scopeKey],
     queryFn: () => filtrarPorContexto('Rota', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
@@ -166,38 +167,12 @@ export default function Expedicao() {
   const kpisUnavailable = Boolean(isErrorEntregas);
   useRealtimeEntregas(empresaAtual?.id);
 
-  const statusCounts = kpisUnavailable
-    ? {
-      total: null,
-      aguardando: null,
-      separacao: null,
-      pronto: null,
-      transito: null,
-      entregue: null,
-      frustrada: null,
-      unavailable: true,
-    }
-    : isLoadingEntregas && !Array.isArray(entregas)
-      ? {
-        total: null,
-        aguardando: null,
-        separacao: null,
-        pronto: null,
-        transito: null,
-        entregue: null,
-        frustrada: null,
-        unavailable: true,
-      }
-      : {
-        total: entregasFiltradas.length,
-        aguardando: entregasFiltradas.filter(e => e.status === "Aguardando Separação").length,
-        separacao: entregasFiltradas.filter(e => e.status === "Em Separação").length,
-        pronto: entregasFiltradas.filter(e => e.status === "Pronto para Expedir").length,
-        transito: entregasFiltradas.filter(e => e.status === "Em Trânsito" || e.status === "Saiu para Entrega").length,
-        entregue: entregasFiltradas.filter(e => e.status === "Entregue").length,
-        frustrada: entregasFiltradas.filter(e => e.status === "Entrega Frustrada").length,
-        unavailable: false,
-      };
+  const statusCounts = computeKPIsExpedicao(entregas, {
+    totalOficial: isErrorEntregasCount ? null : totalEntregasOficial,
+    isLoading: isLoadingEntregas,
+    isError: isErrorEntregas,
+    hasAccess: canSeeExpedicao,
+  });
 
   if (loadingPermissions) {
     return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div></div>;
