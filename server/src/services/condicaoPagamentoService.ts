@@ -28,7 +28,19 @@ export class CondicaoPagamentoService {
     });
     return publicCondicaoPagamento(row, ctx.empresaId);
   }
-  async replaceParcelas(ctx:RequestContext,id:string,payload:unknown) { await this.prepare(ctx,'gerenciar-parcelas',id); const parsed=condicaoPagamentoParcelasSchema.safeParse(payload);if(!parsed.success)this.invalid(parsed.error.flatten());const row=await this.repo.withTransaction(async(tx)=>{const before=await this.active(ctx,id,tx);const after=await this.repo.replaceParcelas(this.scope(ctx),id,parsed.data,ctx.actorId,tx);if(!after)this.notFound();await this.auditRow(ctx,'update',before,after,tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
+  async replaceParcelas(ctx: RequestContext, id: string, payload: unknown) {
+    await this.prepare(ctx, 'gerenciar-parcelas', id);
+    const parsed = condicaoPagamentoParcelasSchema.safeParse(payload);
+    if (!parsed.success) this.invalid(parsed.error.flatten());
+    const row = await this.repo.withTransaction(async (tx) => {
+      const snapshot = { before: await this.active(ctx, id, tx) };
+      const after = await this.repo.replaceParcelas(this.scope(ctx), id, parsed.data, ctx.actorId, tx, snapshot);
+      if (!after) this.notFound();
+      await this.auditRow(ctx, 'update', snapshot.before, after, tx);
+      return after;
+    });
+    return publicCondicaoPagamento(row, ctx.empresaId);
+  }
   async softDelete(ctx: RequestContext, id: string) {
     await this.prepare(ctx, 'inativar', id);
     const row = await this.repo.withTransaction(async (tx) => {
@@ -36,13 +48,13 @@ export class CondicaoPagamentoService {
       if (tx && !(await this.repo.lockActive({ groupId: ctx.groupId, empresaId: ctx.empresaId! }, id, tx, 'inactivate'))) {
         this.notFound();
       }
-      const before = await this.active(ctx, id, tx);
+      const snapshot = { before: await this.active(ctx, id, tx) };
       if (await this.repo.hasActivePadrao(ctx.groupId, id, tx) || await this.repo.countActiveClienteEmpresaRefs(ctx.groupId, id, tx)) {
         throw new AppError(409, 'CONDICAO_PAGAMENTO_IN_USE', 'Condition is in use');
       }
-      const after = await this.repo.softDelete(this.scope(ctx), id, ctx.actorId, tx);
+      const after = await this.repo.softDelete(this.scope(ctx), id, ctx.actorId, tx, snapshot);
       if (!after) this.notFound();
-      await this.auditRow(ctx, 'inactivate', before, after, tx);
+      await this.auditRow(ctx, 'inactivate', snapshot.before, after, tx);
       return after;
     });
     return publicCondicaoPagamento(row, ctx.empresaId);

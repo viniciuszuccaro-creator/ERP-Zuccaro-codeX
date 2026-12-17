@@ -1,3 +1,9 @@
+## Comercial 360 — troca de parcelas durante a inativação (17/12/2026)
+
+Fila #601 (7801978754), base `2de2bbc12`. Em memória, uma troca de parcelas iniciada antes da inativação ainda podia gravar e gerar auditoria após ela. A escrita agora confere condição ativa, Grupo e vínculo da Empresa. Troca e inativação capturam o estado imediatamente anterior à gravação.
+
+As três regressões R08 passaram de 0/3 para 3/3 no ensaio isolado do serviço e repositório com guardas e validação simuladas. Inativar primeiro preserva os 30 dias e devolve 404 à troca. Trocar primeiro mantém 60 dias na auditoria da inativação. Duas trocas registram 30 → 60 → 90. Próximo passo P0 é validar a composição com #872 e #873, preservando a checagem de uso e uma única captura em `softDelete`. Sem mudança no PostgreSQL ou operação em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
