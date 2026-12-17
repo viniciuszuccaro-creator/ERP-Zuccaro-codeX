@@ -20,10 +20,10 @@ export class CondicaoPagamentoService {
     const row = await this.repo.withTransaction(async (tx) => {
       // Read the audit snapshot in a fresh statement after any competing PATCH commits.
       if (tx && !(await this.repo.lockActive(scope, id, tx, 'update'))) this.notFound();
-      const before = await this.active(ctx, id, tx);
-      const after = await this.repo.update(scope, id, parsed.data, ctx.actorId, tx);
+      const snapshot = { before: await this.active(ctx, id, tx) };
+      const after = await this.repo.update(scope, id, parsed.data, ctx.actorId, tx, snapshot);
       if (!after) this.notFound();
-      await this.auditRow(ctx, 'update', before, after, tx);
+      await this.auditRow(ctx, 'update', snapshot.before, after, tx);
       return after;
     });
     return publicCondicaoPagamento(row, ctx.empresaId);
@@ -36,13 +36,13 @@ export class CondicaoPagamentoService {
       if (tx && !(await this.repo.lockActive({ groupId: ctx.groupId, empresaId: ctx.empresaId! }, id, tx, 'inactivate'))) {
         this.notFound();
       }
-      const before = await this.active(ctx, id, tx);
+      const snapshot = { before: await this.active(ctx, id, tx) };
       if (await this.repo.hasActivePadrao(ctx.groupId, id, tx) || await this.repo.countActiveClienteEmpresaRefs(ctx.groupId, id, tx)) {
         throw new AppError(409, 'CONDICAO_PAGAMENTO_IN_USE', 'Condition is in use');
       }
-      const after = await this.repo.softDelete(this.scope(ctx), id, ctx.actorId, tx);
+      const after = await this.repo.softDelete(this.scope(ctx), id, ctx.actorId, tx, snapshot);
       if (!after) this.notFound();
-      await this.auditRow(ctx, 'inactivate', before, after, tx);
+      await this.auditRow(ctx, 'inactivate', snapshot.before, after, tx);
       return after;
     });
     return publicCondicaoPagamento(row, ctx.empresaId);
