@@ -1,15 +1,16 @@
 import React, { useMemo } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Truck, 
-  Package, 
-  MapPin, 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  TrendingUp,
+  TrendingDown,
+  Truck,
+  Package,
+  MapPin,
   Clock,
   CheckCircle2,
   AlertTriangle,
@@ -17,98 +18,245 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from "recharts";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+
+export const LOGISTICA_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = "America/Sao_Paulo";
+
+export function toLogisticaCivilIso(rawValue, { fieldKind = "timestamp" } = {}) {
+  if (rawValue === null || rawValue === undefined || rawValue === "") return null;
+  const text = String(rawValue).trim();
+  const dateOnlyOrMidnight = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyOrMidnight && (fieldKind === "date" || /^\d{4}-\d{2}-\d{2}$/.test(text))) {
+    const iso = dateOnlyOrMidnight[1];
+    const [y, m, d] = iso.split("-").map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d) {
+      return iso;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(parsed);
+}
+
+function addDaysCivilIso(civilIso, deltaDays) {
+  const [y, m, d] = civilIso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
+}
+
+export function computeDashboardLogisticaInteligente({
+  pedidos = [],
+  entregas = [],
+  referenceDate = new Date(),
+} = {}) {
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const listaEntregas = Array.isArray(entregas) ? entregas : [];
+  const refIso = referenceDate instanceof Date
+    ? referenceDate.toISOString()
+    : String(referenceDate || new Date().toISOString());
+  const hojeCivil = toLogisticaCivilIso(refIso) || toLogisticaCivilIso(new Date().toISOString());
+  const inicio30Civil = addDaysCivilIso(hojeCivil, -29);
+
+  const entregasRecentes = listaEntregas.filter((e) => {
+    const civil = toLogisticaCivilIso(e?.created_at || e?.created_date || e?.data_entrega || e?.data_previsao);
+    return Boolean(civil && civil >= inicio30Civil && civil <= hojeCivil);
+  });
+
+  const entregasPrazo = entregasRecentes.filter((e) => {
+    if (e?.status !== "Entregue") return false;
+    if (!e?.data_previsao || !e?.data_entrega) return false;
+    const prevCivil = toLogisticaCivilIso(e.data_previsao, { fieldKind: "date" });
+    const entCivil = toLogisticaCivilIso(e.data_entrega);
+    if (!prevCivil || !entCivil) return false;
+    return entCivil <= prevCivil;
+  }).length;
+
+  const taxaPontualidade = entregasRecentes.length > 0
+    ? (entregasPrazo / entregasRecentes.length) * 100
+    : 0;
+
+  const entregasConcluidas = entregasRecentes.filter((e) => e?.status === "Entregue").length;
+  const entregasFrustradas = entregasRecentes.filter((e) => e?.status === "Entrega Frustrada").length;
+
+  const taxaSucesso = entregasRecentes.length > 0
+    ? (entregasConcluidas / entregasRecentes.length) * 100
+    : 0;
+
+  const pedidosPorRegiao = {};
+  listaPedidos.forEach((p) => {
+    if (["Aprovado", "Pronto para Faturar", "Faturado", "Em Expedição", "Em Trânsito"].includes(p?.status)) {
+      const regiao = p.endereco_entrega_principal?.cidade || "Sem Região";
+      pedidosPorRegiao[regiao] = (pedidosPorRegiao[regiao] || 0) + 1;
+    }
+  });
+
+  const topRegioes = Object.entries(pedidosPorRegiao)
+    .sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "pt-BR"))
+    .slice(0, 5)
+    .map(([regiao, quantidade]) => ({ regiao, quantidade }));
+
+  const statusDistribuicao = {};
+  const statusList = ["Aguardando Separação", "Em Separação", "Pronto para Expedir", "Saiu para Entrega", "Em Trânsito", "Entregue"];
+  statusList.forEach((status) => {
+    statusDistribuicao[status] = listaEntregas.filter((e) => e?.status === status).length;
+  });
+
+  const pieData = Object.entries(statusDistribuicao)
+    .filter(([, count]) => count > 0)
+    .map(([name, value]) => ({ name, value }));
+
+  return {
+    taxaPontualidade,
+    taxaSucesso,
+    totalEntregas: entregasRecentes.length,
+    entregasFrustradas,
+    topRegioes,
+    pieData,
+    emTransito: listaPedidos.filter((p) => p?.status === "Em Trânsito").length,
+    prontosFaturar: listaPedidos.filter((p) => p?.status === "Pronto para Faturar").length,
+  };
+}
 
 /**
  * 📊 DASHBOARD DE LOGÍSTICA INTELIGENTE V21.5
  * Analytics avançado com IA preditiva
  */
 function DashboardLogisticaInteligente({ windowMode = false }) {
-  const { filterInContext } = useContextoVisual();
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos'],
-    queryFn: () => filterInContext('Pedido', {}, '-created_date', 500),
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { hasPermission } = usePermissions();
+  const { user } = useUser();
+
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = contexto === "grupo" ? null : (empresaAtual?.id || null);
+  const escopoId = empresaId || groupId || "sem-contexto";
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || "anon"}:${contexto || "empresa"}:${escopoId}`;
+
+  const canViewLogistica = hasPermission("Expedicao", "Logistica", "visualizar") ||
+    hasPermission("Expedicao", "Entregas", "visualizar") ||
+    hasPermission("Expedicao", null, "visualizar") ||
+    hasPermission("Logistica", null, "visualizar");
+
+  const {
+    data: pedidos = [],
+    isLoading: isLoadingPedidos,
+    isError: isErrorPedidos,
+    error: errorPedidos,
+    refetch: refetchPedidos,
+  } = useQuery({
+    queryKey: ["logistica-inteligente", "pedidos", contextKey],
+    queryFn: () => filterInContext("Pedido", {}, "-created_date", 9999),
+    enabled: contextoValido && canViewLogistica,
   });
 
-  const { data: entregas = [] } = useQuery({
-    queryKey: ['entregas'],
-    queryFn: () => filterInContext('Entrega', {}, '-created_date', 500),
+  const {
+    data: entregas = [],
+    isLoading: isLoadingEntregas,
+    isError: isErrorEntregas,
+    error: errorEntregas,
+    refetch: refetchEntregas,
+  } = useQuery({
+    queryKey: ["logistica-inteligente", "entregas", contextKey],
+    queryFn: () => filterInContext("Entrega", {}, "-created_date", 9999),
+    enabled: contextoValido && canViewLogistica,
   });
 
-  const { data: regioes = [] } = useQuery({
-    queryKey: ['regioes'],
-    queryFn: () => filterInContext('RegiaoAtendimento', {}),
+  const {
+    data: regioes = [],
+    isLoading: isLoadingRegioes,
+    isError: isErrorRegioes,
+    error: errorRegioes,
+    refetch: refetchRegioes,
+  } = useQuery({
+    queryKey: ["logistica-inteligente", "regioes", contextKey],
+    queryFn: () => filterInContext("RegiaoAtendimento", {}, "nome", 9999),
+    enabled: contextoValido && canViewLogistica,
   });
+
+  const isLoading = isLoadingPedidos || isLoadingEntregas || isLoadingRegioes;
+  const isError = isErrorPedidos || isErrorEntregas || isErrorRegioes;
+  const errorMessage = errorPedidos?.message || errorEntregas?.message || errorRegioes?.message || "Erro desconhecido";
+  const amostraTruncada =
+    (Array.isArray(pedidos) && pedidos.length >= LOGISTICA_ENTITY_LIST_CAP) ||
+    (Array.isArray(entregas) && entregas.length >= LOGISTICA_ENTITY_LIST_CAP);
 
   // 🤖 IA: Análise de Performance
-  const analytics = useMemo(() => {
-    const hoje = new Date();
-    const mes30Dias = new Date(hoje.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const analytics = useMemo(
+    () => computeDashboardLogisticaInteligente({ pedidos, entregas }),
+    [pedidos, entregas]
+  );
 
-    const entregasRecentes = entregas.filter(e => 
-      new Date(e.created_date) >= mes30Dias
-    );
-
-    const entregasPrazo = entregasRecentes.filter(e => 
-      e.status === 'Entregue' && 
-      (!e.data_previsao || new Date(e.data_entrega) <= new Date(e.data_previsao))
-    ).length;
-
-    const taxaPontualidade = entregasRecentes.length > 0 
-      ? (entregasPrazo / entregasRecentes.length) * 100 
-      : 0;
-
-    const entregasFrustradas = entregasRecentes.filter(e => 
-      e.status === 'Entrega Frustrada'
-    ).length;
-
-    const taxaSucesso = entregasRecentes.length > 0
-      ? ((entregasRecentes.length - entregasFrustradas) / entregasRecentes.length) * 100
-      : 100;
-
-    // Pedidos por região
-    const pedidosPorRegiao = {};
-    pedidos.forEach(p => {
-      if (['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)) {
-        const regiao = p.endereco_entrega_principal?.cidade || 'Sem Região';
-        pedidosPorRegiao[regiao] = (pedidosPorRegiao[regiao] || 0) + 1;
-      }
-    });
-
-    const topRegioes = Object.entries(pedidosPorRegiao)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([regiao, quantidade]) => ({ regiao, quantidade }));
-
-    // Status atual das entregas
-    const statusDistribuicao = {};
-    const statusList = ['Aguardando Separação', 'Em Separação', 'Pronto para Expedir', 'Saiu para Entrega', 'Em Trânsito', 'Entregue'];
-    statusList.forEach(status => {
-      statusDistribuicao[status] = entregas.filter(e => e.status === status).length;
-    });
-
-    const pieData = Object.entries(statusDistribuicao)
-      .filter(([_, count]) => count > 0)
-      .map(([name, value]) => ({ name, value }));
-
-    return {
-      taxaPontualidade,
-      taxaSucesso,
-      totalEntregas: entregasRecentes.length,
-      entregasFrustradas,
-      topRegioes,
-      pieData,
-      emTransito: pedidos.filter(p => p.status === 'Em Trânsito').length,
-      prontosFaturar: pedidos.filter(p => p.status === 'Pronto para Faturar').length,
-    };
-  }, [pedidos, entregas]);
-
-  const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'];
+  const COLORS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#06b6d4"];
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "w-full h-full space-y-6";
 
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!contextoValido || !canViewLogistica) {
+    return (
+      <div className="p-6 w-full" data-permission="Expedicao.Logistica.visualizar" data-context-required="group-or-company">
+        <Alert className={contextoValido ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}>
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription>
+            {!contextoValido
+              ? "Selecione grupo ou empresa para visualizar o dashboard de logística."
+              : "Acesso negado: seu perfil não possui permissão para visualizar o dashboard de logística."}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-6 w-full" data-permission="Expedicao.Logistica.visualizar" data-context-required="group-or-company">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar dashboard de logística: {errorMessage}.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                refetchPedidos();
+                refetchEntregas();
+                refetchRegioes();
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
-    <div className={containerClass}>
+    <div className={containerClass} data-permission="Expedicao.Logistica.visualizar" data-context-required="group-or-company">
       <div className={windowMode ? "p-6 space-y-6 flex-1 overflow-auto" : "space-y-6"}>
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada aos primeiros {LOGISTICA_ENTITY_LIST_CAP} registros retornados pela API. Os indicadores podem estar parciais.
+          </AlertDescription>
+        </Alert>
+      )}
       {/* KPIs Principais */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-50 to-blue-100">
