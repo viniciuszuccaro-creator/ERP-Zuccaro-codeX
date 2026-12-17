@@ -447,9 +447,9 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async unlinkEmpresa(scope: TabelaPrecoScope, tabelaId: string, empresaId: string, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId) return null;
-    const link = current.empresas.find((row) => row.empresa_id === empresaId);
+    const current = this.require(scope, tabelaId);
+    if (!current?.ativo) return null;
+    const link = current.empresas.find((row) => row.empresa_id === empresaId && row.ativo);
     if (!link) return null;
     if (empresaId === current.empresa_id) {
       throw new Error('TABELA_PRECO_OWNER_REQUIRED');
@@ -457,18 +457,20 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     link.ativo = false;
     link.eh_padrao = false;
     Object.assign(link, stamp(actorId, link));
+    this.tabelas.set(tabelaId, current);
     return this.clone(current);
   }
 
   async restoreEmpresa(scope: TabelaPrecoScope, tabelaId: string, empresaId: string, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId) return null;
+    const current = this.require(scope, tabelaId);
+    if (!current?.ativo) return null;
     const link = current.empresas.find((row) => row.empresa_id === empresaId && !row.ativo);
     if (!link) return null;
     link.ativo = true;
     Object.assign(link, stamp(actorId, link));
     current.updated_at = nowIso();
     current.updated_by = actorId ?? null;
+    this.tabelas.set(tabelaId, current);
     return this.clone(current);
   }
 

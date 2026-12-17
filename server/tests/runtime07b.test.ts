@@ -1284,6 +1284,78 @@ test('preço em memória respeita Produto específico ou compartilhado', async (
   assert.equal((await repo.resolvePrice(input))?.preco, '12.34');
 });
 
+async function sharedPriceLinksFixture() {
+  const { repo, audit, clientes, runtimeActorA } = memoryPriceFixture();
+  const { groupA, empresaA, empresaA2 } = SEED_IDS;
+  const target = 'dddddddd-aaaa-4000-8000-000000000003';
+  const owner = { groupId: groupA, empresaId: empresaA2 };
+  const tenant = new InMemoryTenantGuard();
+  for (const empresa of [empresaA, empresaA2, target]) tenant.link(empresa, groupA);
+  const rbac = new InMemoryRbacGuard();
+  rbac.link({ groupId: groupA, actorId: runtimeActorA,
+    permissions: { Cadastros: { tabela_preco: ['vincular-empresa'] } } });
+  const svc = new TabelaPrecoService(repo, audit, tenant, rbac, clientes);
+  const { id } = await repo.create(owner, { nome: 'Compartilhada', vigencia_inicio: '2020-01-01', moeda: 'BRL' }, runtimeActorA);
+  await repo.linkEmpresa(owner, id, empresaA, runtimeActorA);
+  await repo.linkEmpresa(owner, id, target, runtimeActorA);
+  return { repo, audit, svc, owner, target, id, runtimeActorA };
+}
+
+for (const operation of ['unlinkEmpresa', 'restoreEmpresa'] as const) {
+  for (const change of ['inativação da tabela', 'desvinculação da solicitante']) {
+    test(`preço em memória impede ${operation} após ${change} entre validação e escrita`, async () => {
+      const { repo, audit, svc, owner, target, id, runtimeActorA } = await sharedPriceLinksFixture();
+      const unlink = repo.unlinkEmpresa.bind(repo);
+      if (operation === 'restoreEmpresa') assert.ok(await unlink(owner, id, target, runtimeActorA));
+      const write = repo[operation].bind(repo);
+      let snapshot = await repo.get(owner, id);
+      repo[operation] = async (...args: Parameters<typeof write>) => {
+        if (change === 'inativação da tabela') assert.ok(await repo.softDelete(owner, id, runtimeActorA));
+        else assert.ok(await unlink(owner, id, SEED_IDS.empresaA, runtimeActorA));
+        snapshot = await repo.get(owner, id);
+        return write(...args);
+      };
+      await assert.rejects(() => svc[operation](ctxA, id, target), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+      assert.equal(snapshot?.ativo, change !== 'inativação da tabela');
+      assert.equal(snapshot?.empresas.find(e => e.empresa_id === SEED_IDS.empresaA)?.ativo, change === 'inativação da tabela');
+      assert.equal(snapshot?.empresas.find(e => e.empresa_id === target)?.ativo, operation === 'unlinkEmpresa');
+      assert.deepEqual(await repo.get(owner, id), snapshot);
+      assert.equal(audit.entries.length, 0);
+    });
+  }
+}
+
+test('preço em memória audita uma única vez duas desvinculações concorrentes do mesmo destino', async () => {
+  const { repo, audit, svc, owner, target, id } = await sharedPriceLinksFixture();
+  const unlink = repo.unlinkEmpresa.bind(repo);
+  let saved = await repo.get(owner, id);
+  repo.unlinkEmpresa = async (...args) => {
+    repo.unlinkEmpresa = unlink;
+    await svc.unlinkEmpresa(ctxA, id, target);
+    saved = await repo.get(owner, id);
+    return unlink(...args);
+  };
+  await assert.rejects(() => svc.unlinkEmpresa(ctxA, id, target), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+  assert.equal(saved?.empresas.find(e => e.empresa_id === target)?.ativo, false);
+  assert.deepEqual(await repo.get(owner, id), saved);
+  assert.deepEqual(audit.entries.map(entry => entry.action), ['inactivate']);
+});
+
+test('preço em memória preserva a proprietária e audita só as transições válidas do vínculo', async () => {
+  const { repo, audit, svc, owner, target, id } = await sharedPriceLinksFixture();
+  const initial = await repo.get(owner, id);
+  await assert.rejects(() => svc.unlinkEmpresa(ctxA, id, owner.empresaId), { statusCode: 409, code: 'TABELA_PRECO_OWNER_REQUIRED' });
+  assert.deepEqual(await repo.get(owner, id), initial);
+  for (const operation of ['unlinkEmpresa', 'restoreEmpresa'] as const) {
+    await svc[operation](ctxA, id, target);
+    const saved = await repo.get(owner, id);
+    assert.equal(saved?.empresas.find(e => e.empresa_id === target)?.ativo, operation === 'restoreEmpresa');
+    await assert.rejects(() => svc[operation](ctxA, id, target), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+    assert.deepEqual(await repo.get(owner, id), saved);
+  }
+  assert.deepEqual(audit.entries.map(entry => entry.action), ['inactivate', 'restore']);
+});
+
 test('HTTP preco-cliente usa vinculo tenant e rejeita escolha de tabela', async () => {
   const pg = await boot();
   const tenant = new InMemoryTenantGuard();
