@@ -1207,6 +1207,100 @@ test('preço em memória valida a origem no POST antes de reservar código, grav
   }
 });
 
+async function sharedPriceRestoreFixture() {
+  const { repo, audit, clientes, scope, runtimeActorA } = memoryPriceFixture();
+  const { groupA, empresaA, empresaA2 } = SEED_IDS;
+  const tenant = new InMemoryTenantGuard();
+  tenant.link(empresaA, groupA);
+  tenant.link(empresaA2, groupA);
+  const rbac = new InMemoryRbacGuard();
+  rbac.link({ groupId: groupA, actorId: runtimeActorA, permissions: { Cadastros: {
+    tabela_preco: ['restaurar', 'vincular-empresa', 'inativar'],
+  } } });
+  const svc = new TabelaPrecoService(repo, audit, tenant, rbac, clientes);
+  const owner = { ...scope, empresaId: empresaA2 };
+  const ctxA2 = { ...ctxA, empresaId: empresaA2 };
+  const { id } = await repo.create(owner, { nome: 'Compartilhada', vigencia_inicio: '2026-01-01', moeda: 'BRL' }, runtimeActorA);
+  await repo.linkEmpresa(owner, id, empresaA, runtimeActorA);
+  const snapshot = async () => ({
+    tabela: await repo.get(owner, id),
+    entries: structuredClone(audit.entries),
+  });
+  const expectDenied = () => assert.rejects(() => svc.restore(ctxA, id), {
+    statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND',
+  });
+  return { repo, svc, scope, owner, ctxA2, id, snapshot, expectDenied };
+}
+
+test('preço em memória nega restauração se a proprietária desvincula a solicitante e inativa antes da transação', async () => {
+  const { repo, svc, scope, ctxA2, id, snapshot, expectDenied } = await sharedPriceRestoreFixture();
+  const transaction = repo.withTransaction.bind(repo);
+  repo.restore = async () => assert.fail('A releitura sem vínculo deve barrar a restauração antes da escrita');
+  let interrupted: Awaited<ReturnType<typeof snapshot>> | undefined;
+  repo.withTransaction = async (run) => {
+    repo.withTransaction = transaction;
+    await svc.unlinkEmpresa(ctxA2, id, scope.empresaId);
+    await svc.softDelete(ctxA2, id);
+    interrupted = await snapshot();
+    return transaction(run);
+  };
+
+  await expectDenied();
+  assert.ok(interrupted);
+  assert.equal(interrupted.tabela?.ativo, false);
+  assert.equal(await repo.get(scope, id), null);
+  assert.deepEqual(interrupted.entries.map(e => [e.entity, e.action]), [
+    ['TabelaPrecoEmpresa', 'inactivate'], ['TabelaPreco', 'inactivate'],
+  ]);
+  assert.deepEqual(await snapshot(), interrupted);
+});
+
+test('preço em memória revalida o vínculo na escrita da restauração após a leitura da tabela inativa', async () => {
+  const { repo, svc, scope, owner, ctxA2, id, snapshot, expectDenied } = await sharedPriceRestoreFixture();
+  await svc.softDelete(ctxA2, id);
+  const restore = repo.restore.bind(repo);
+  let interrupted: Awaited<ReturnType<typeof snapshot>> | undefined;
+  repo.restore = async (...args) => {
+    // Entre leitura e escrita a proprietária abre, desvincula e inativa novamente.
+    assert.equal((await restore(owner, id, ctxA2.actorId))?.ativo, true);
+    assert.ok(await repo.unlinkEmpresa(owner, id, scope.empresaId, ctxA2.actorId));
+    assert.equal((await repo.softDelete(owner, id, ctxA2.actorId))?.ativo, false);
+    interrupted = await snapshot();
+    return restore(...args);
+  };
+
+  await expectDenied();
+  assert.ok(interrupted);
+  assert.equal(interrupted.tabela?.ativo, false);
+  assert.equal(await repo.get(scope, id), null);
+  assert.deepEqual(interrupted.entries.map(e => e.action), ['inactivate']);
+  assert.deepEqual(await snapshot(), interrupted);
+});
+
+test('preço em memória restaura por vínculo ativo uma só vez e preserva a auditoria no reenvio', async () => {
+  const { svc, scope, ctxA2, id, snapshot, expectDenied } = await sharedPriceRestoreFixture();
+  await svc.softDelete(ctxA2, id);
+  const before = await snapshot();
+  const restored = await svc.restore(ctxA, id);
+  assert.equal(restored.ativo, true);
+  assert.deepEqual(restored.empresas.map(e => e.empresa_id), [scope.empresaId]);
+  const saved = await snapshot();
+  assert.ok(saved.tabela);
+  assert.equal(saved.tabela.ativo, true);
+  assert.deepEqual(saved.tabela.empresas, before.tabela?.empresas);
+  assert.deepEqual(saved.entries.map(e => e.action), ['inactivate', 'restore']);
+  const entry = saved.entries[1]!;
+  assert.deepEqual([entry.groupId, entry.empresaId, entry.actorId], [scope.groupId, scope.empresaId, ctxA.actorId]);
+  assert.deepEqual([entry.entity, entry.entityId], ['TabelaPreco', id]);
+  const { group_id, empresa_id, codigo, nome, moeda, vigencia_inicio, vigencia_fim } = saved.tabela;
+  const fields = { id, group_id, empresa_id, codigo, nome, moeda, vigencia_inicio, vigencia_fim };
+  assert.deepEqual(entry.beforeData, { ...fields, ativo: false });
+  assert.deepEqual(entry.afterData, { ...fields, ativo: true });
+
+  await expectDenied();
+  assert.deepEqual(await snapshot(), saved);
+});
+
 test('preço em memória rejeita datas inexistentes no POST e PATCH sem gravar nem auditar', async () => {
   const { repo, audit, svc, scope } = memoryPriceFixture();
   const create = (dates: object) => svc.create(ctxA, { nome: 'Calendário', ...dates });

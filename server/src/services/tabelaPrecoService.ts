@@ -172,9 +172,11 @@ export class TabelaPrecoService {
     await this.prepare(ctx, 'restaurar', { requireEmpresa: true, tabelaId });
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
-        const before = await this.repo.get({ groupId: ctx.groupId }, tabelaId, executor);
+        const scope = this.scope(ctx);
+        await this.repo.lock(scope, tabelaId, executor);
+        const before = await this.repo.get(scope, tabelaId, executor);
         if (!before || before.ativo) this.notFound();
-        const after = await this.repo.restore({ groupId: ctx.groupId }, tabelaId, ctx.actorId, executor);
+        const after = await this.repo.restore(scope, tabelaId, ctx.actorId, executor);
         if (!after) this.notFound();
         await this.appendTabelaAudit(ctx, 'restore', before, after, executor);
         return after;

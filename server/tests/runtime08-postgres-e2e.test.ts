@@ -526,6 +526,64 @@ test('R08 PostgreSQL: POST de item aceita UUID da unidade principal nas duas gra
   }
 });
 
+test('R08 PostgreSQL: restauração do cabeçalho de preço revalida a empresa na transação e na escrita', { skip: !enabled }, async () => {
+  const f = await realCrmFixture(process.env.DATABASE_URL!);
+  const { groupA, empresaA, runtimeActorA } = SEED_IDS;
+  const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL });
+  let beforeTransaction: (() => Promise<void>) | undefined;
+  const db: DbClient = {
+    ...f.admin,
+    withTransaction: async fn => {
+      const interrupt = beforeTransaction;
+      beforeTransaction = undefined;
+      await interrupt?.();
+      return f.admin.withTransaction(fn);
+    },
+  };
+  const { app } = createApp({ config, db, useMemory: false });
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const { specific, setShared } = await setupSharedPriceTable(f);
+    await f.admin.query('UPDATE cliente_empresas SET tabela_preco_id=NULL WHERE group_id=$1 AND tabela_preco_id=$2',
+      [groupA, specific]);
+    const url = `http://127.0.0.1:${address.port}/api/v1/tabelas-preco/${specific}/restore`;
+    const headers = { 'x-group-id': groupA, 'x-empresa-id': empresaA, 'x-actor-id': runtimeActorA };
+    const restore = () => fetch(url, { method: 'POST', headers });
+    const state = async () => (await f.admin.query(
+      'SELECT ativo, updated_by FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, specific])).rows;
+    const audit = async () => (await f.admin.query(`SELECT empresa_id, actor_id, action FROM audit_logs
+      WHERE group_id=$1 AND entity='TabelaPreco' AND entity_id=$2`, [groupA, specific])).rows;
+
+    // A proprietária retira o vínculo e inativa o cabeçalho depois da autorização inicial.
+    beforeTransaction = async () => {
+      await setShared(false);
+      await f.admin.query('UPDATE tabelas_preco SET ativo=false, updated_by=NULL WHERE group_id=$1 AND id=$2',
+        [groupA, specific]);
+    };
+    const denied = await restore();
+    assert.equal(denied.status, 404);
+    assert.equal((await denied.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+    assert.deepEqual(await state(), [{ ativo: false, updated_by: null }]);
+    assert.deepEqual(await audit(), []);
+
+    // Sem o serviço, o próprio UPDATE também precisa recusar o vínculo inativo.
+    const repo = new PostgresTabelaPrecoRepository(f.admin);
+    assert.equal(await repo.restore({ groupId: groupA, empresaId: empresaA }, specific, runtimeActorA), null);
+    assert.deepEqual(await state(), [{ ativo: false, updated_by: null }]);
+    await setShared(true);
+    assert.equal((await restore()).status, 200);
+    assert.equal((await restore()).status, 404);
+    assert.deepEqual(await state(), [{ ativo: true, updated_by: runtimeActorA }]);
+    assert.deepEqual(await audit(), [{ empresa_id: empresaA, actor_id: runtimeActorA, action: 'restore' }]);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.close();
+  }
+});
+
 test('R08 PostgreSQL: PATCH de tabela recusa UUID de item repetido em grafias diferentes antes de gravar', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, runtimeActorA, tabelaPrecoA, tabelaPrecoItemAKg: kg, tabelaPrecoItemAUn: un } = SEED_IDS;
