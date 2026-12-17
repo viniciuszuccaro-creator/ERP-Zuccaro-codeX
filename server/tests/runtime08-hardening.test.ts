@@ -3,11 +3,76 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { AuditEntry } from '../src/audit/types.ts';
+import { InMemoryCondicaoPagamentoRepository } from '../src/repositories/inMemoryCondicaoPagamentoRepository.ts';
+import { CondicaoPagamentoService } from '../src/services/condicaoPagamentoService.ts';
 import { PGlite } from '@electric-sql/pglite';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const group = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const empresa = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+for (const [first, second] of [['DELETE', 'PATCH'], ['PATCH', 'DELETE'], ['PATCH', 'PATCH']] as const) {
+  test(`R08 memória: ${first} antes de ${second} preserva condição e histórico`, { timeout: 5000 }, async () => {
+    const repo = new InMemoryCondicaoPagamentoRepository();
+    const scope = { groupId: group, empresaId: empresa };
+    const { id } = await repo.create(scope, {
+      nome: 'A', parcelas: [{ ordem: 1, dias: 0, percentual: '100.000000' }],
+    }, null);
+    const events: AuditEntry[] = [];
+    const service = new CondicaoPagamentoService(repo, {
+      async append(entry) { events.push(entry); },
+      async listByEntity(entity, entityId) {
+        return events.filter(e => e.entity === entity && e.entityId === entityId);
+      },
+    }, { async assertEmpresaInGroup() {} }, { async assertAllowed() {} });
+
+    // Let the second writer read A, then hold its first write until the other request finishes.
+    let reached!: () => void, release!: () => void;
+    const ready = new Promise<void>(resolve => { reached = resolve; });
+    const resume = new Promise<void>(resolve => { release = resolve; });
+    function holdOnce<T extends unknown[], R>(write: (...args: T) => Promise<R>) {
+      let waiting = true;
+      return async (...args: T) => {
+        if (waiting) {
+          waiting = false;
+          reached();
+          await resume;
+        }
+        return write(...args);
+      };
+    }
+    if (second === 'DELETE') repo.softDelete = holdOnce(repo.softDelete.bind(repo));
+    else repo.update = holdOnce(repo.update.bind(repo));
+    const run = (op: string, requestId: string, nome: string) => {
+      const ctx = { ...scope, requestId };
+      return op === 'DELETE' ? service.softDelete(ctx, id) : service.update(ctx, id, { nome });
+    };
+    const delayed = run(second, 'second', first === 'DELETE' ? 'B' : 'C');
+    await ready;
+    const written = await run(first, 'first', 'B');
+    release();
+    if (first === 'DELETE') {
+      await assert.rejects(delayed, { statusCode: 404, code: 'CONDICAO_PAGAMENTO_NOT_FOUND' });
+      assert.deepEqual([written.nome, written.ativo], ['A', false]);
+      assert.deepEqual(events.map(e => [e.requestId, e.action]), [['first', 'inactivate']]);
+    } else {
+      const last = await delayed;
+      assert.deepEqual([written.nome, written.ativo], ['B', true]);
+      assert.deepEqual([last.nome, last.ativo], second === 'DELETE' ? ['B', false] : ['C', true]);
+      assert.deepEqual(events.map(e => [e.requestId, e.action]), [
+        ['first', 'update'], ['second', second === 'DELETE' ? 'inactivate' : 'update'],
+      ]);
+      assert.deepEqual(events[1].beforeData, events[0].afterData);
+      assert.equal((events[1].beforeData as { nome: string }).nome, 'B');
+    }
+    const row = await repo.get(scope, id);
+    const expected = first === 'DELETE' ? ['A', false] : second === 'DELETE' ? ['B', false] : ['C', true];
+    assert.deepEqual([row?.nome, row?.ativo], expected);
+    const after = events.at(-1)!.afterData as { nome: string; ativo: boolean };
+    assert.deepEqual([after.nome, after.ativo], expected);
+  });
+}
 
 async function boot() {
   const db = new PGlite();

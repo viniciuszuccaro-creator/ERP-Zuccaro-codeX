@@ -1,3 +1,9 @@
+## Comercial 360 — edição e inativação de condição de pagamento em memória (17/12/2026)
+
+Fila #601 (7800477569), base `2de2bbc12`. O PATCH revalida a condição ativa e o vínculo antes da gravação. Após inativação, responde 404 sem editar nem auditar. Edição e inativação em memória capturam o estado imediatamente anterior à escrita, preservando a sequência da auditoria. PostgreSQL mantém a leitura sob trava.
+
+Ensaio isolado de serviço e memória com dados sintéticos, validação de entrada e guardas simuladas. As três regressões passaram de 0/3 para 3/3. Seis controles adicionais passaram, incluindo perda de vínculo e transação simulada. Composição local de trechos com #872 e #861 passou em 7/7. Próximo passo P0 é conferir CI e revisão do SHA. Ao compor, manter as verificações de uso da #872 antes da captura em softDelete e validar o conjunto. Sem operação em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
