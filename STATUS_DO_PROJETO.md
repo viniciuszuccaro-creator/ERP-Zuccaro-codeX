@@ -1,3 +1,9 @@
+## Comercial 360 — vínculo de empresa à tabela de preço (16/12/2026)
+
+Fila #601 (7790917117), base `2de2bbc12`. O POST podia validar a tabela antes de uma inativação e gravar o vínculo depois. Em `tabelaPrecoService.ts`, `linkEmpresa` trava o cabeçalho antes de validar a tabela e o vínculo da solicitante na transação. Em `inMemoryTabelaPrecoRepository.ts`, a escrita revalida Grupo, Empresa e tabela ativa. Se perder o escopo ou a tabela for inativada, o serviço retorna 404 sem gravar nem auditar o vínculo.
+
+Em ensaio isolado sobre trechos revisados com dados sintéticos e cliente simulado, os dois casos de `runtime07b.test.ts` falharam na base e passaram após o ajuste. Sete controles adicionais passaram, incluindo reativação, permissões e trava simulada. Validar no CI os dois casos HTTP com duas conexões PostgreSQL 16 em `runtime08-postgres-e2e.test.ts`. Preservar #862, #863 e #864 na composição. Sem operação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
