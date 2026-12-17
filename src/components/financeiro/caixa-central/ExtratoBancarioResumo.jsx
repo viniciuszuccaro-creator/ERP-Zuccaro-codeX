@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,26 +10,136 @@ import useContextoVisual from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { useUser } from '@/components/lib/UserContext';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  Building2, 
-  TrendingUp, 
-  TrendingDown, 
+import {
+  Building2,
+  TrendingUp,
+  TrendingDown,
   Calendar,
   Download,
   Filter,
   AlertTriangle
 } from 'lucide-react';
 
-export default function ExtratoBancarioResumo() {
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+export const EXTRATO_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+
+export function toExtratoCivilIso(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  const dateOnlyMatch = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyMatch && /^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const iso = dateOnlyMatch[1];
+    const [y, m, d] = iso.split('-').map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d) {
+      return iso;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
+function toCents(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.round(num * 100) : 0;
+}
+
+function csvCell(value) {
+  const str = String(value ?? '');
+  if (/[;,"\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function computeExtratoBancarioResumo(extratos = [], { dataInicio = '', dataFim = '', empresaId = null } = {}) {
+  const lista = Array.isArray(extratos) ? extratos : [];
+  const filtrados = lista.filter((ext) => {
+    if (empresaId && ext?.empresa_id && ext.empresa_id !== empresaId) return false;
+    const civil = toExtratoCivilIso(ext?.data_lancamento || ext?.created_at || ext?.created_date);
+    if (!civil) return false;
+    if (dataInicio && civil < dataInicio) return false;
+    if (dataFim && civil > dataFim) return false;
+    return true;
+  });
+
+  const entradasCentavos = filtrados
+    .filter((e) => e?.tipo_lancamento === 'Crédito')
+    .reduce((sum, e) => sum + toCents(e?.valor), 0);
+  const saidasCentavos = filtrados
+    .filter((e) => e?.tipo_lancamento === 'Débito')
+    .reduce((sum, e) => sum + toCents(e?.valor), 0);
+
+  const porContaMap = {};
+  filtrados.forEach((ext) => {
+    const conta = ext?.conta_bancaria_nome || 'Não definido';
+    if (!porContaMap[conta]) {
+      porContaMap[conta] = { creditosCentavos: 0, debitosCentavos: 0, creditos: 0, debitos: 0, saldo: 0 };
+    }
+    const valCents = toCents(ext?.valor);
+    if (ext?.tipo_lancamento === 'Crédito') porContaMap[conta].creditosCentavos += valCents;
+    else porContaMap[conta].debitosCentavos += valCents;
+  });
+
+  const porConta = Object.fromEntries(
+    Object.entries(porContaMap)
+      .sort(([a], [b]) => String(a).localeCompare(String(b), 'pt-BR'))
+      .map(([conta, d]) => [
+        conta,
+        {
+          creditos: d.creditosCentavos / 100,
+          debitos: d.debitosCentavos / 100,
+          saldo: (d.creditosCentavos - d.debitosCentavos) / 100,
+        },
+      ])
+  );
+
+  return {
+    extratosFiltrados: filtrados,
+    totalEntradas: entradasCentavos / 100,
+    totalSaidas: saidasCentavos / 100,
+    saldoPeriodo: (entradasCentavos - saidasCentavos) / 100,
+    porConta,
+  };
+}
+
+export function buildExtratoBancarioCsv({ extratos = [], groupId = '', empresaId = '' } = {}) {
+  const colunas = ['data', 'conta', 'tipo', 'historico', 'valor', 'saldo', 'group_id', 'grupo_id', 'empresa_id'];
+  const linhas = (Array.isArray(extratos) ? extratos : []).map((ext) => [
+    toExtratoCivilIso(ext?.data_lancamento || ext?.created_at || ext?.created_date) || '',
+    ext?.conta_bancaria_nome || '',
+    ext?.tipo_lancamento || '',
+    ext?.historico || ext?.descricao || '',
+    Number(ext?.valor || 0).toFixed(2),
+    Number(ext?.saldo_apos || 0).toFixed(2),
+    ext?.group_id || groupId || '',
+    ext?.grupo_id || ext?.group_id || groupId || '',
+    ext?.empresa_id || empresaId || '',
+  ]);
+  return [colunas, ...linhas].map((row) => row.map(csvCell).join(';')).join('\n');
+}
+
+export default function ExtratoBancarioResumo({ empresaId: empresaIdProp = null } = { empresaId: null }) {
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
-  const [dataInicio, setDataInicio] = useState(new Date(new Date().setDate(1)).toISOString().split('T')[0]);
-  const [dataFim, setDataFim] = useState(new Date().toISOString().split('T')[0]);
+
+  const hojeCivil = toExtratoCivilIso(new Date().toISOString()) || new Date().toISOString().slice(0, 10);
+  const [dataInicio, setDataInicio] = useState(() => `${hojeCivil.slice(0, 7)}-01`);
+  const [dataFim, setDataFim] = useState(() => hojeCivil);
+
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const empresaId = contexto === 'grupo' ? null : (empresaIdProp || empresaAtual?.id || null);
+  const escopoId = empresaId || groupId || 'sem-contexto';
+  const contextoValido = Boolean(groupId || empresaId);
+  const scopeKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${escopoId}`;
   const canViewExtrato = hasPermission('Financeiro', 'Extrato Bancario', 'visualizar') ||
     hasPermission('Financeiro', 'Caixa Central', 'visualizar') ||
     hasPermission('Financeiro', null, 'visualizar');
@@ -37,30 +147,33 @@ export default function ExtratoBancarioResumo() {
     hasPermission('Financeiro', 'Caixa Central', 'exportar') ||
     hasPermission('Financeiro', null, 'exportar');
 
-  const { data: extratos = [], isLoading } = useQuery({
-    queryKey: ['extrato-bancario', dataInicio, dataFim, contextKey],
-    queryFn: () => filterInContext('ExtratoBancario', {
-      data_lancamento: {
-        $gte: new Date(dataInicio + 'T00:00:00').toISOString(),
-        $lte: new Date(dataFim + 'T23:59:59').toISOString()
-      }
-    }, '-data_lancamento'),
-    enabled: contextoValido && canViewExtrato
+  const {
+    data: extratosRaw = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['extrato-bancario', dataInicio, dataFim, scopeKey],
+    queryFn: async () => {
+      const result = await filterInContext('ExtratoBancario', {}, '-data_lancamento', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewExtrato,
   });
 
-  const totalEntradas = extratos.filter(e => e.tipo_lancamento === 'Crédito').reduce((sum, e) => sum + (e.valor || 0), 0);
-  const totalSaidas = extratos.filter(e => e.tipo_lancamento === 'Débito').reduce((sum, e) => sum + (e.valor || 0), 0);
-  const saldoPeriodo = totalEntradas - totalSaidas;
+  const amostraTruncada = extratosRaw.length >= EXTRATO_ENTITY_LIST_CAP;
 
-  // Agrupar por conta bancária
-  const porConta = {};
-  extratos.forEach(ext => {
-    const conta = ext.conta_bancaria_nome || 'Não definido';
-    if (!porConta[conta]) porConta[conta] = { creditos: 0, debitos: 0, saldo: 0 };
-    if (ext.tipo_lancamento === 'Crédito') porConta[conta].creditos += (ext.valor || 0);
-    else porConta[conta].debitos += (ext.valor || 0);
-    porConta[conta].saldo = porConta[conta].creditos - porConta[conta].debitos;
-  });
+  const {
+    extratosFiltrados: extratos,
+    totalEntradas,
+    totalSaidas,
+    saldoPeriodo,
+    porConta,
+  } = useMemo(
+    () => computeExtratoBancarioResumo(extratosRaw, { dataInicio, dataFim, empresaId }),
+    [extratosRaw, dataInicio, dataFim, empresaId]
+  );
 
   const auditarExtrato = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     try {
@@ -77,29 +190,31 @@ export default function ExtratoBancarioResumo() {
         tipo_auditoria: sucesso ? 'operacional' : 'seguranca',
         dados_novos: dadosNovos,
         sucesso,
-        data_hora: new Date().toISOString()
+        data_hora: new Date().toISOString(),
       });
-    } catch (error) {
-      console.warn('Falha ao auditar extrato bancario:', error);
+    } catch (err) {
+      console.warn('Falha ao auditar extrato bancario:', err);
     }
   };
 
   const handleExportar = async () => {
-    if (!contextoValido || !canExportExtrato) {
+    if (!contextoValido || !canExportExtrato || isError || amostraTruncada) {
       await auditarExtrato({
         acao: 'Bloqueio',
-        descricao: 'Exportacao de extrato bloqueada por falta de contexto ou permissao.',
-        dadosNovos: { dataInicio, dataFim, quantidade: extratos.length },
-        sucesso: false
+        descricao: amostraTruncada
+          ? 'Exportacao de extrato bloqueada por amostra limitada a 500 registros.'
+          : 'Exportacao de extrato bloqueada por falta de contexto ou permissao.',
+        dadosNovos: { dataInicio, dataFim, quantidade: extratos.length, scopeKey },
+        sucesso: false,
       });
       return;
     }
-    if (!dataInicio || !dataFim || new Date(dataInicio) > new Date(dataFim)) {
+    if (!dataInicio || !dataFim || dataInicio > dataFim) {
       await auditarExtrato({
         acao: 'Bloqueio',
         descricao: 'Exportacao de extrato bloqueada por periodo invalido.',
         dadosNovos: { dataInicio, dataFim },
-        sucesso: false
+        sucesso: false,
       });
       return;
     }
@@ -108,27 +223,13 @@ export default function ExtratoBancarioResumo() {
         acao: 'Cancelamento',
         descricao: 'Exportacao de extrato bancario cancelada pelo usuario.',
         dadosNovos: { dataInicio, dataFim, quantidade: extratos.length },
-        sucesso: false
+        sucesso: false,
       });
       return;
     }
 
-    const colunas = ['data', 'conta', 'tipo', 'historico', 'valor', 'saldo', 'group_id', 'grupo_id', 'empresa_id'];
-    const linhas = extratos.map((ext) => [
-      ext.data_lancamento ? new Date(ext.data_lancamento).toLocaleDateString('pt-BR') : '',
-      ext.conta_bancaria_nome || '',
-      ext.tipo_lancamento || '',
-      ext.historico || ext.descricao || '',
-      ext.valor || 0,
-      ext.saldo_apos || 0,
-      ext.group_id || groupId || '',
-      ext.grupo_id || ext.group_id || groupId || '',
-      ext.empresa_id || empresaId || ''
-    ]);
-    const csv = [colunas, ...linhas]
-      .map((row) => row.map((value) => JSON.stringify(String(value ?? ''))).join(';'))
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const csv = buildExtratoBancarioCsv({ extratos, groupId, empresaId });
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -141,7 +242,7 @@ export default function ExtratoBancarioResumo() {
     await auditarExtrato({
       acao: 'Exportacao',
       descricao: 'Exportacao CSV do resumo de extrato bancario.',
-      dadosNovos: { dataInicio, dataFim, quantidade: extratos.length, group_id: groupId, empresa_id: empresaId }
+      dadosNovos: { dataInicio, dataFim, quantidade: extratos.length, group_id: groupId, empresa_id: empresaId },
     });
   };
 
@@ -155,12 +256,45 @@ export default function ExtratoBancarioResumo() {
     );
   }
 
+  if (!contextoValido || !canViewExtrato) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.ExtratoBancario.visualizar" data-context-required="group-or-company">
+        <Alert className={contextoValido ? 'border-red-300 bg-red-50 text-red-900' : 'border-amber-300 bg-amber-50 text-amber-900'}>
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription>
+            {!contextoValido
+              ? 'Selecione grupo ou empresa para visualizar o extrato bancario.'
+              : 'Acesso negado: seu perfil não possui permissão para visualizar o extrato bancario.'}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.ExtratoBancario.visualizar" data-context-required="group-or-company">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar extrato bancário: {error?.message || 'Erro desconhecido'}.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 w-full h-full" data-permission="Financeiro.ExtratoBancario.visualizar" data-context-required="group-or-company">
-      {(!contextoValido || !canViewExtrato) && (
-        <Alert className="border-amber-300 bg-amber-50">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o extrato bancario.</AlertDescription>
+          <AlertDescription>
+            Amostra limitada aos primeiros {EXTRATO_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais e a exportação CSV está bloqueada.
+          </AlertDescription>
         </Alert>
       )}
       {/* Filtros de Período */}
@@ -192,13 +326,14 @@ export default function ExtratoBancarioResumo() {
                 variant="outline"
                 size="sm"
                 onClick={handleExportar}
-                disabled={!contextoValido || !canExportExtrato}
+                disabled={!contextoValido || !canExportExtrato || isError || amostraTruncada}
+                title={amostraTruncada ? 'Exportação bloqueada: amostra limitada aos primeiros 500 registros.' : 'Exportar CSV'}
                 data-action="ExtratoBancarioResumo.exportarCSV"
                 data-permission="Financeiro.ExtratoBancario.exportar"
                 data-context-required="group-or-company"
                 data-sensitive="true"
               >
-                <Download className="w-4 h-4 mr-2" />
+                <Download className="w-4 h-4 mr-1" />
                 Exportar
               </Button>
             </div>
