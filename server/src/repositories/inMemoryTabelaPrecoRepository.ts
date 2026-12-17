@@ -46,7 +46,7 @@ export type ResolvedPrice = {
 } | null;
 
 export interface TabelaPrecoRepository {
-  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T>;
+  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>, tabelaId?: string): Promise<T>;
   listPage(filter: TabelaPrecoListFilter, executor?: DbQueryExecutor): Promise<{ rows: TabelaPreco[]; total: number }>;
   get(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor): Promise<TabelaPreco | null>;
   create(
@@ -193,6 +193,7 @@ function dateOnly(value: string): string {
 
 export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   private tabelas = new Map<string, TabelaPreco>();
+  private readonly pendingUpdates = new Map<string, Promise<void>>();
   private itens = new Map<string, TabelaPrecoItem>();
   private sequences = new Map<string, number>();
   private produtos = new Map<string, {
@@ -242,8 +243,21 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     this.clienteEmpresaRefs.set(`${groupId}:${tabelaId}`, count);
   }
 
-  withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T> {
-    return fn(undefined);
+  async withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>, tabelaId?: string): Promise<T> {
+    if (tabelaId === undefined) return fn(undefined);
+
+    // Empresas vinculadas editam o mesmo cabeçalho. A fila inclui a leitura e a auditoria.
+    const previous = this.pendingUpdates.get(tabelaId);
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    this.pendingUpdates.set(tabelaId, current);
+    try {
+      if (previous) await previous;
+      return await fn(undefined);
+    } finally {
+      release();
+      if (this.pendingUpdates.get(tabelaId) === current) this.pendingUpdates.delete(tabelaId);
+    }
   }
 
   private clone(tabela: TabelaPreco): TabelaPreco {

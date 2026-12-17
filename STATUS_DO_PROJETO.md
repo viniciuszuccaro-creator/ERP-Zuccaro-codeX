@@ -1,3 +1,9 @@
+## Comercial 360 — edições simultâneas da vigência de preços (17/12/2026)
+
+Fila #601 (7797786765), base `2de2bbc12`. Dois PATCHs em memória podiam inverter o período ou auditar a segunda edição a partir do estado inicial. Em `inMemoryTabelaPrecoRepository.ts`, uma fila por ID da tabela protege a releitura, validação, escrita e auditoria de `TabelaPrecoService.update`. A edição incompatível retorna 422 sem nova gravação ou auditoria. O PostgreSQL mantém o bloqueio existente.
+
+Com dados sintéticos, cliente e validação de entrada simulados, os dois testes de vigência em `runtime07b.test.ts` passaram de 1/2 para 2/2. Outros 3/3 ensaios isolados cobriram liberação após erro, tabelas independentes e recusas de permissão e empresa. Com os diffs de servidor de #862 a #870 aplicados localmente, passaram 9/9 casos focados, incluindo os de edição de #867 e #870. Próximo P0 é conferir CI e revisão, conciliar STATUS e validar a integração conjunta. Sem alteração na HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
