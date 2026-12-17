@@ -283,6 +283,30 @@ test('DashboardEntregasRealtime: data civil SP, prevista para hoje não atrasa, 
   assert.equal(dadosEntregasPorDia[6].entregas, 1);
 });
 
+test('DashboardEntregasRealtime: KM Rodado Hoje converte created_at e created_date à meia-noite UTC para SP e mantém regra civil para data_rota', async () => {
+  const mod = await importModuleForUnitTest();
+  const ref23hSp = new Date('2026-12-17T02:00:00Z'); // 16/12 às 23h em São Paulo
+
+  const comCreatedAt = mod.computeDashboardEntregasRealtime({
+    rotas: [
+      { id: 'r-ontem', created_at: '2026-12-16T00:00:00Z', distancia_total_km: 100 }, // 15/12 21h SP -> fora
+      { id: 'r-hoje', created_at: '2026-12-17T00:00:00Z', distancia_total_km: 200 }, // 16/12 21h SP -> dentro
+    ],
+    referenceDate: ref23hSp,
+  });
+  assert.equal(comCreatedAt.metricas.kmRodadoHoje, 200);
+
+  const comCreatedDate = mod.computeDashboardEntregasRealtime({
+    rotas: [
+      { id: 'r-ontem', created_date: '2026-12-16T00:00:00Z', distancia_total_km: 100 }, // 15/12 21h SP -> fora
+      { id: 'r-hoje', created_date: '2026-12-17T00:00:00Z', distancia_total_km: 200 }, // 16/12 21h SP -> dentro
+      { id: 'r-civil', data_rota: '2026-12-16T00:00:00Z', distancia_total_km: 50 }, // data_rota civil 16/12 -> dentro
+    ],
+    referenceDate: ref23hSp,
+  });
+  assert.equal(comCreatedDate.metricas.kmRodadoHoje, 250);
+});
+
 test('Chrome real: DashboardEntregasRealtime isola CPA -> 3Z -> grupo, trava 500-cap e exibe 500/403', { timeout: 30000 }, async () => {
   const binary = resolveChromeBinary();
   assert.ok(binary && fs.existsSync(binary), 'Chrome existente necessário para teste montado');

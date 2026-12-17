@@ -87,7 +87,12 @@ export function computeDashboardEntregasRealtime({
     .map((e) => Number(e.tempo_total_minutos));
   const tempoMedio = tempos.length > 0 ? tempos.reduce((a, b) => a + b, 0) / tempos.length : 0;
   const kmTotal = listaRotas
-    .filter((r) => toEntregasRealtimeCivilIso(r?.data_rota || r?.created_at || r?.created_date, { fieldKind: "date" }) === hojeCivil)
+    .filter((r) => {
+      const rotaCivil = r?.data_rota
+        ? toEntregasRealtimeCivilIso(r.data_rota, { fieldKind: "date" })
+        : toEntregasRealtimeCivilIso(r?.created_at || r?.created_date);
+      return rotaCivil === hojeCivil;
+    })
     .reduce((sum, r) => sum + (Number(r?.otimizacao_ia?.distancia_total_km || r?.distancia_total_km) || 0), 0);
 
   const metricas = {
