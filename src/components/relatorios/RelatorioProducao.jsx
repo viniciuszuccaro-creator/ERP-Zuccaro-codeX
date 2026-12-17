@@ -2,11 +2,12 @@ import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
-import { Download, Factory, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { Download, Factory, CheckCircle, Clock, AlertCircle, AlertTriangle } from "lucide-react";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
@@ -15,27 +16,111 @@ import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa
 import { exportarCSV } from "@/components/relatorios/exportUtils";
 import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
-const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+export const PRODUCAO_REL_ENTITY_LIST_CAP = 500;
+
+export function toRelatorioProducaoCivilIso(rawValue, { fieldKind = 'timestamp' } = {}) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  const dateOnlyOrMidnight = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyOrMidnight && (fieldKind === 'date' || /^\d{4}-\d{2}-\d{2}$/.test(text))) {
+    return dateOnlyOrMidnight[1];
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
+export function computeRelatorioProducao(ordens = [], { data_inicio = '', data_fim = '' } = {}) {
+  const lista = Array.isArray(ordens) ? ordens : [];
+  const orsFiltrados = lista.filter((o) => {
+    const hasCivilDate = Boolean(o?.data_inicio);
+    const rawDate = hasCivilDate ? o.data_inicio : (o?.created_at || o?.created_date);
+    const civil = toRelatorioProducaoCivilIso(rawDate, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
+    if (!civil) return false;
+    return isDateInCalendarRange(civil, data_inicio, data_fim, { fieldKind: 'date' });
+  });
+
+  const total = orsFiltrados.length;
+  const concluidas = orsFiltrados.filter((o) => o.status === 'Concluída' || o.status === 'Finalizado').length;
+  const emAndamento = orsFiltrados.filter((o) => ['Em Produção', 'Em Andamento', 'Iniciada'].includes(o.status)).length;
+  const atrasadas = orsFiltrados.filter((o) => o.status === 'Atrasada' || Number(o.atraso_dias) > 0).length;
+
+  const statusMap = {};
+  orsFiltrados.forEach((o) => {
+    const key = o.status || 'N/A';
+    statusMap[key] = (statusMap[key] || 0) + 1;
+  });
+  const porStatus = Object.entries(statusMap)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'pt-BR'));
+
+  const mensalMap = {};
+  orsFiltrados.forEach((o) => {
+    const hasCivilDate = Boolean(o?.data_inicio);
+    const rawDate = hasCivilDate ? o.data_inicio : (o?.created_at || o?.created_date);
+    const civil = toRelatorioProducaoCivilIso(rawDate, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
+    const mes = civil ? civil.slice(0, 7) : '';
+    if (!mes) return;
+    if (!mensalMap[mes]) mensalMap[mes] = { mes, total: 0, concluidas: 0 };
+    mensalMap[mes].total += 1;
+    if (o.status === 'Concluída' || o.status === 'Finalizado') mensalMap[mes].concluidas += 1;
+  });
+  const producaoMensal = Object.values(mensalMap).sort((a, b) => a.mes.localeCompare(b.mes));
+
+  const produtoMap = {};
+  orsFiltrados.forEach((o) => {
+    const p = o.produto_descricao || o.descricao || 'N/A';
+    if (!produtoMap[p]) produtoMap[p] = { produto: p, quantidade: 0, ops: 0 };
+    produtoMap[p].quantidade += Number(o.quantidade_produzida ?? o.quantidade ?? 0) || 0;
+    produtoMap[p].ops += 1;
+  });
+  const porProduto = Object.values(produtoMap)
+    .sort((a, b) => b.quantidade - a.quantidade || a.produto.localeCompare(b.produto, 'pt-BR'))
+    .slice(0, 10);
+
+  const eficiencia = total > 0 ? Math.round((concluidas / total) * 100) : 0;
+
+  return {
+    orsFiltrados,
+    total,
+    concluidas,
+    emAndamento,
+    atrasadas,
+    porStatus,
+    producaoMensal,
+    porProduto,
+    eficiencia,
+  };
+}
 
 export default function RelatorioProducao() {
   const [filtros, setFiltros] = useState(() => {
     const synced = resolveDashboardReportFiltersFromSearch(typeof window !== 'undefined' ? window.location.search : '');
+    const hojeCivil = toRelatorioProducaoCivilIso(new Date().toISOString()) || new Date().toISOString().split('T')[0];
     return {
-      data_inicio: synced.data_inicio || new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-      data_fim: synced.data_fim || new Date().toISOString().split('T')[0],
+      data_inicio: synced.data_inicio || `${hojeCivil.slice(0, 7)}-01`,
+      data_fim: synced.data_fim || hojeCivil,
       status: synced.status || null,
       kpi: synced.kpi || null,
       origem: synced.origem || null,
       periodoLabel: synced.periodoLabel || null,
     };
   });
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
-  const empresaId = empresaAtual?.id || null;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const empresaId = contexto === 'grupo' ? null : (empresaAtual?.id || null);
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || "sem-empresa"}`;
+  const contextKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${groupId || 'sem-grupo'}:${empresaId || 'todas'}`;
   const podeVerRelatorio = hasPermission("Produção", "Relatórios", "visualizar") ||
     hasPermission("Produção", null, "visualizar") ||
     hasPermission("Producao", "Relatorios", "visualizar") ||
@@ -45,59 +130,50 @@ export default function RelatorioProducao() {
     hasPermission("Relatórios", "Produção", "exportar") ||
     hasPermission("Relatorios", "Producao", "exportar");
 
-  const { data: ordens = [] } = useQuery({
+  const {
+    data: ordens = [],
+    isLoading: isLoadingOrdens,
+    isError: isErrorOrdens,
+    error: errorOrdens,
+    refetch: refetchOrdens,
+  } = useQuery({
     queryKey: ['rel-ops', contextKey],
     queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 9999),
     enabled: contextoValido && podeVerRelatorio,
   });
-  const { data: apontamentos = [] } = useQuery({
+  const {
+    data: apontamentos = [],
+    isLoading: isLoadingApontamentos,
+    isError: isErrorApontamentos,
+    error: errorApontamentos,
+    refetch: refetchApontamentos,
+  } = useQuery({
     queryKey: ['rel-apontamentos', contextKey],
     queryFn: () => filterInContext('ApontamentoProducao', {}, '-created_date', 9999),
     enabled: contextoValido && podeVerRelatorio,
   });
 
-  const orsFiltrados = useMemo(() => {
-    return ordens.filter(o => {
-      const hasCivilDate = Boolean(o.data_inicio);
-      const rawDate = hasCivilDate ? o.data_inicio : (o.created_at || o.created_date);
-      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
-    });
-  }, [ordens, filtros]);
+  const isLoading = isLoadingOrdens || isLoadingApontamentos;
+  const isError = isErrorOrdens || isErrorApontamentos;
+  const errorMessage = errorOrdens?.message || errorApontamentos?.message || 'Erro desconhecido';
+  const amostraTruncada =
+    (Array.isArray(ordens) && ordens.length >= PRODUCAO_REL_ENTITY_LIST_CAP) ||
+    (Array.isArray(apontamentos) && apontamentos.length >= PRODUCAO_REL_ENTITY_LIST_CAP);
 
-  const total = orsFiltrados.length;
-  const concluidas = orsFiltrados.filter(o => o.status === 'Concluída' || o.status === 'Finalizado').length;
-  const emAndamento = orsFiltrados.filter(o => ['Em Produção','Em Andamento','Iniciada'].includes(o.status)).length;
-  const atrasadas = orsFiltrados.filter(o => o.status === 'Atrasada' || o.atraso_dias > 0).length;
-
-  const porStatus = useMemo(() => {
-    const m = {};
-    orsFiltrados.forEach(o => { m[o.status||'N/A'] = (m[o.status||'N/A']||0)+1; });
-    return Object.entries(m).map(([name, value]) => ({ name, value }));
-  }, [orsFiltrados]);
-
-  const producaoMensal = useMemo(() => {
-    const m = {};
-    orsFiltrados.forEach(o => {
-      const mes = (o.data_inicio||o.created_date||'').slice(0,7); if(!mes) return;
-      if(!m[mes]) m[mes] = { mes, total: 0, concluidas: 0 };
-      m[mes].total++;
-      if (o.status === 'Concluída' || o.status === 'Finalizado') m[mes].concluidas++;
-    });
-    return Object.values(m).sort((a,b)=>a.mes.localeCompare(b.mes));
-  }, [orsFiltrados]);
-
-  const porProduto = useMemo(() => {
-    const m = {};
-    orsFiltrados.forEach(o => {
-      const p = o.produto_descricao || o.descricao || 'N/A';
-      if(!m[p]) m[p] = { produto: p, quantidade: 0, ops: 0 };
-      m[p].quantidade += o.quantidade_produzida || o.quantidade || 0;
-      m[p].ops++;
-    });
-    return Object.values(m).sort((a,b)=>b.quantidade-a.quantidade).slice(0,10);
-  }, [orsFiltrados]);
-
-  const eficiencia = total > 0 ? Math.round((concluidas / total) * 100) : 0;
+  const {
+    orsFiltrados,
+    total,
+    concluidas,
+    emAndamento,
+    atrasadas,
+    porStatus,
+    producaoMensal,
+    porProduto,
+    eficiencia,
+  } = useMemo(
+    () => computeRelatorioProducao(ordens, { data_inicio: filtros.data_inicio, data_fim: filtros.data_fim }),
+    [ordens, filtros.data_inicio, filtros.data_fim]
+  );
 
   const auditarExportacao = async ({ nomeArquivo, linhas, sucesso = true, motivo = null }) => {
     try {
@@ -123,8 +199,8 @@ export default function RelatorioProducao() {
 
   const handleExportarCSV = async (dados, nomeArquivo) => {
     const linhas = dados?.length || 0;
-    if (!contextoValido || !podeExportarRelatorio) {
-      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Tentativa de exportar relatorio de producao sem contexto grupo/empresa ou permissao RBAC." });
+    if (!contextoValido || !podeExportarRelatorio || isError) {
+      await auditarExportacao({ nomeArquivo, linhas, sucesso: false, motivo: "Tentativa de exportar relatorio de producao sem contexto grupo/empresa, sem permissao RBAC ou com erro de carga." });
       return;
     }
     const confirmado = window.confirm(`Exportar ${linhas} registros de ${nomeArquivo} para CSV?`);
@@ -142,20 +218,63 @@ export default function RelatorioProducao() {
     await auditarExportacao({ nomeArquivo, linhas: dadosComContexto.length });
   };
 
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
   if (!contextoValido || !podeVerRelatorio) {
     return (
       <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="true">
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="p-6 text-amber-800">
-            {!contextoValido ? "Selecione um grupo ou empresa para visualizar relatórios de produção." : "Seu perfil não possui permissão para visualizar relatórios de produção."}
-          </CardContent>
-        </Card>
+        <Alert className={contextoValido ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}>
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription>
+            {!contextoValido
+              ? "Selecione um grupo ou empresa para visualizar relatórios de produção."
+              : "Acesso negado: seu perfil não possui permissão para visualizar relatórios de produção."}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="true">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar relatório de produção: {errorMessage}.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                refetchOrdens();
+                refetchApontamentos();
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Producao.Relatorios.visualizar" data-context-required="true">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada aos primeiros {PRODUCAO_REL_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais.
+          </AlertDescription>
+        </Alert>
+      )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
