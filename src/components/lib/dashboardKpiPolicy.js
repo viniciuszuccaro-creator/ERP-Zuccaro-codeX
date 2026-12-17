@@ -579,14 +579,20 @@ export const computeRealtimeKpisFromStores = ({
   contas = [],
   ops = [],
   entregas = [],
+  fontesIndisponiveis = [],
+  referenceDate = new Date(),
 } = {}) => {
-  const hoje = new Date().toISOString().split('T')[0];
+  // Mesma data civil do filtro "Hoje" do Dashboard (toIsoDate local), nunca o dia UTC.
+  const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+  const hoje = toIsoDate(Number.isNaN(ref.getTime()) ? new Date() : ref);
+  const civilDate = (raw) => toComparableLocalIsoDate(raw, { fieldKind: 'date' });
+  const civilTimestamp = (raw) => toComparableLocalIsoDate(raw, { fieldKind: 'timestamp' });
   const pedidosHoje = (pedidos || []).filter((p) => {
-    const data = String(p.data_pedido || p.created_date || '').split('T')[0];
+    const data = p.data_pedido ? civilDate(p.data_pedido) : civilTimestamp(p.created_date);
     return data === hoje;
   });
   const valorPedidosHoje = pedidosHoje.reduce((sum, p) => sum + (Number(p.valor_total) || 0), 0);
-  const contasVencendoHoje = (contas || []).filter((c) => c.data_vencimento === hoje && c.status === 'Pendente');
+  const contasVencendoHoje = (contas || []).filter((c) => civilDate(c.data_vencimento) === hoje && c.status === 'Pendente');
   const valorAReceberHoje = contasVencendoHoje.reduce((sum, c) => sum + (Number(c.valor) || 0), 0);
   const opsEmAndamento = (ops || []).filter((op) => (
     ['Liberada', 'Em Corte', 'Em Dobra', 'Em Armação', 'Em Produção', 'Produzindo'].includes(op.status)
@@ -597,7 +603,7 @@ export const computeRealtimeKpisFromStores = ({
   const entregasHoje = (entregas || []).filter((e) => {
     const prev = e.data_previsao || e.data_prevista;
     const entrega = e.data_entrega || e.data_entrega_real;
-    return prev === hoje || (entrega && String(entrega).split('T')[0] === hoje);
+    return civilDate(prev) === hoje || (entrega && civilTimestamp(entrega) === hoje);
   });
   const entregasPendentes = entregasHoje.filter((e) => (
     ['Aguardando Separação', 'Em Separação', 'Pronto para Expedir', 'Saiu para Entrega', 'Em Trânsito'].includes(e.status)
@@ -616,7 +622,7 @@ export const computeRealtimeKpisFromStores = ({
       vencendoHoje: contasVencendoHoje.length,
       valorHoje: valorAReceberHoje,
       atrasados: (contas || []).filter((c) => c.status === 'Atrasado').length,
-      recebidosHoje: (contas || []).filter((c) => String(c.data_recebimento || '').split('T')[0] === hoje).length,
+      recebidosHoje: (contas || []).filter((c) => civilTimestamp(c.data_recebimento) === hoje).length,
       amostraLimitada: isCappedListUnreliable(contas, DASHBOARD_REALTIME_LIMIT),
     },
     producao: {
@@ -627,7 +633,7 @@ export const computeRealtimeKpisFromStores = ({
         const previsao = new Date(op.data_prevista_conclusao);
         return previsao < new Date() && !['Finalizada', 'Cancelada'].includes(op.status);
       }).length,
-      opsFinalizadasHoje: (ops || []).filter((op) => String(op.data_conclusao_real || '').split('T')[0] === hoje).length,
+      opsFinalizadasHoje: (ops || []).filter((op) => civilTimestamp(op.data_conclusao_real) === hoje).length,
       amostraLimitada: isCappedListUnreliable(ops, DASHBOARD_REALTIME_LIMIT),
     },
     expedicao: {
@@ -637,6 +643,7 @@ export const computeRealtimeKpisFromStores = ({
       emRota: (entregas || []).filter((e) => ['Saiu para Entrega', 'Em Trânsito'].includes(e.status)).length,
       amostraLimitada: isCappedListUnreliable(entregas, DASHBOARD_REALTIME_LIMIT),
     },
+    fontesIndisponiveis: Array.isArray(fontesIndisponiveis) ? [...fontesIndisponiveis] : [],
     ultimaAtualizacao: new Date().toISOString(),
   };
 };
