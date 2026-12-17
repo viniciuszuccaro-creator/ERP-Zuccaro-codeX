@@ -1,3 +1,9 @@
+## Comercial 360 — concorrência em condições de pagamento em memória (17/12/2026)
+
+Fila #601 (7799127417), base `2de2bbc12`. A inativação repetida gerava duas auditorias. A troca simultânea de padrão podia deixar uma condição inativa como padrão. O repositório em memória revalida atividade, vínculo e uso no momento da escrita. Apenas a operação vencedora gera auditoria. A restauração da #861 continua separada.
+
+Ensaios sintéticos isolados com serviço e repositório reais e guardas simuladas de autorização e empresa. As três regressões passaram de 0/3 para 3/3. Controles adicionais de escopo e uso passaram em 7/7. Com os trechos de memória e serviço da #861, 4/4 incluindo restauração. Próximo passo P0 é conferir CI e revisão do SHA, conciliar STATUS e manter um único import do repositório ao compor com #861. Sem operação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
