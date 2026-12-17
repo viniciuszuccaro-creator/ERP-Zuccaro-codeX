@@ -377,6 +377,40 @@ testInactivationRace('restaurações simultâneas de tabela compartilhada audita
     }]);
   });
 
+for (const linkFirst of [false, true]) {
+  testInactivationRace(`POST de vínculo de empresa e DELETE da tabela de preço, ${linkFirst ? 'POST' : 'DELETE'} primeiro`,
+    async ({ f, api, headers, race }) => {
+      const { groupA, empresaA, empresaA2, runtimeActorA } = SEED_IDS;
+      const id = randomUUID();
+      await f.admin.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [empresaA, runtimeActorA]);
+      await f.admin.query(`INSERT INTO tabelas_preco(id,group_id,empresa_id,codigo,nome,vigencia_inicio)
+        VALUES ($1,$2,$3,'900001','Tabela local','2020-01-01')`, [id, groupA, empresaA]);
+      await f.admin.query('INSERT INTO tabela_preco_empresas(group_id,tabela_preco_id,empresa_id) VALUES ($1,$2,$3)',
+        [groupA, id, empresaA]);
+
+      const path = `${api}/tabelas-preco/${id}`;
+      const link = () => fetch(`${path}/empresas/${empresaA2}`, { method: 'POST', headers });
+      const remove = () => fetch(path, { method: 'DELETE', headers });
+      const { winner, loser } = linkFirst ? await race(link, remove) : await race(remove, link);
+      assert.equal(winner.status, linkFirst ? 201 : 200);
+      assert.equal(loser.status, linkFirst ? 200 : 404);
+      if (!linkFirst) assert.equal((await loser.json()).error.code, 'TABELA_PRECO_NOT_FOUND');
+
+      const table = await f.admin.query('SELECT ativo FROM tabelas_preco WHERE group_id=$1 AND id=$2', [groupA, id]);
+      assert.deepEqual(table.rows, [{ ativo: false }]);
+      const links = await f.admin.query(`SELECT empresa_id, ativo, eh_padrao FROM tabela_preco_empresas
+        WHERE tabela_preco_id=$1 ORDER BY empresa_id=$2 DESC`, [id, empresaA]);
+      assert.deepEqual(links.rows, (linkFirst ? [empresaA, empresaA2] : [empresaA])
+        .map(empresa_id => ({ empresa_id, ativo: true, eh_padrao: false })));
+      const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity, action FROM audit_logs
+        WHERE entity_id=$1 ORDER BY created_at, id`, [id]);
+      const scope = { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA };
+      const creation = { ...scope, entity: 'TabelaPrecoEmpresa', action: 'link' };
+      const deletion = { ...scope, entity: 'TabelaPreco', action: 'inactivate' };
+      assert.deepEqual(audit.rows, linkFirst ? [creation, deletion] : [deletion]);
+    });
+}
+
 test('R08 PostgreSQL: POST de vínculo de preço audita o UUID canônico e recusa outro grupo', { skip: !enabled }, async () => {
   const f = await realCrmFixture(process.env.DATABASE_URL!);
   const { groupA, empresaA, empresaA2, empresaB, runtimeActorA } = SEED_IDS;

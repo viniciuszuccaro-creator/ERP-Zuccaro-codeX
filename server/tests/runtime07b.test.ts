@@ -1096,6 +1096,37 @@ test('preço em memória valida businessDate antes de resolver preços', async (
   }
 });
 
+for (const change of ['inativação da tabela', 'desvinculação da solicitante']) {
+  test(`preço em memória impede vincular empresa após ${change} entre validação e escrita`, async () => {
+    const { groupA, empresaA, empresaA2, runtimeActorA } = SEED_IDS;
+    const target = 'dddddddd-aaaa-4000-8000-000000000003';
+    const { repo, audit, clientes } = memoryPriceFixture();
+    const tenant = new InMemoryTenantGuard();
+    for (const empresa of [empresaA, empresaA2, target]) tenant.link(empresa, groupA);
+    const rbac = new InMemoryRbacGuard();
+    rbac.link({ groupId: groupA, actorId: runtimeActorA, permissions: {
+      Cadastros: { tabela_preco: ['vincular-empresa'] },
+    } });
+    const svc = new TabelaPrecoService(repo, audit, tenant, rbac, clientes);
+    const owner = { groupId: groupA, empresaId: empresaA2 };
+    const { id } = await repo.create(owner, { nome: 'Compartilhada', vigencia_inicio: '2020-01-01', moeda: 'BRL' }, runtimeActorA);
+    await repo.linkEmpresa(owner, id, empresaA, runtimeActorA);
+    const link = repo.linkEmpresa.bind(repo);
+    let snapshot = await repo.get(owner, id);
+    repo.linkEmpresa = async (...args) => {
+      if (change === 'inativação da tabela') assert.ok(await repo.softDelete(owner, id, runtimeActorA));
+      else assert.ok(await repo.unlinkEmpresa(owner, id, empresaA, runtimeActorA));
+      snapshot = await repo.get(owner, id);
+      return link(...args);
+    };
+    await assert.rejects(() => svc.linkEmpresa(ctxA, id, target), { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+    assert.equal(snapshot?.ativo, change !== 'inativação da tabela');
+    assert.equal(snapshot?.empresas.find(e => e.empresa_id === empresaA)?.ativo, change === 'inativação da tabela');
+    assert.deepEqual(await repo.get(owner, id), snapshot);
+    assert.equal(audit.entries.length, 0);
+  });
+}
+
 test('preço em memória respeita NUMERIC(18,6) em item avulso e no corpo da tabela', async () => {
   const { repo, audit, svc, scope } = memoryPriceFixture();
   const { produtoA, unidadeA, groupA, empresaA } = SEED_IDS;
