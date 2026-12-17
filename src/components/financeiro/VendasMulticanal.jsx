@@ -1,18 +1,19 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  ShoppingBag, 
-  Globe, 
-  Store, 
-  Smartphone, 
+import {
+  ShoppingBag,
+  Globe,
+  Store,
+  Smartphone,
   MessageCircle,
   TrendingUp,
   CheckCircle2,
@@ -20,11 +21,86 @@ import {
   XCircle,
   Eye,
   Truck,
-  FileText
+  FileText,
+  AlertTriangle
 } from "lucide-react";
 import { toast } from "sonner";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+
+export const VENDAS_MULTICANAL_ENTITY_LIST_CAP = 500;
+const CANAIS_MULTICANAL = ["E-commerce", "Site", "Marketplace", "Portal", "WhatsApp", "Chatbot", "App"];
+
+function toCents(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.round(num * 100) : 0;
+}
+
+export function computeVendasMulticanal({
+  pedidos = [],
+  canalFiltro = "todos",
+  statusFiltro = "todos",
+  busca = "",
+} = {}) {
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const pedidosMulticanal = listaPedidos.filter((p) =>
+    CANAIS_MULTICANAL.includes(p?.origem_pedido)
+  );
+  const pedidosAtivosMulticanal = pedidosMulticanal.filter((p) => {
+    const st = String(p?.status || "").trim();
+    return st !== "Cancelado" && st !== "Cancelada";
+  });
+
+  const porCanalMap = {};
+  pedidosAtivosMulticanal.forEach((p) => {
+    const canal = p?.origem_pedido || "Outros";
+    if (!porCanalMap[canal]) {
+      porCanalMap[canal] = { total: 0, quantidade: 0, valorCentavos: 0, valor: 0 };
+    }
+    porCanalMap[canal].quantidade += 1;
+    porCanalMap[canal].valorCentavos += toCents(p?.valor_total);
+  });
+
+  const pedidosPorCanal = Object.fromEntries(
+    Object.entries(porCanalMap)
+      .sort(
+        ([canalA, a], [canalB, b]) =>
+          b.valorCentavos - a.valorCentavos ||
+          String(canalA).localeCompare(String(canalB), "pt-BR")
+      )
+      .map(([canal, dados]) => [
+        canal,
+        { ...dados, valor: dados.valorCentavos / 100 },
+      ])
+  );
+
+  const buscaNorm = String(busca || "").trim().toLowerCase();
+  const pedidosFinal = pedidosMulticanal.filter((p) => {
+    const canalMatch = canalFiltro === "todos" || p?.origem_pedido === canalFiltro;
+    const statusMatch = statusFiltro === "todos" || p?.status === statusFiltro;
+    const buscaMatch = !buscaNorm ||
+      String(p?.numero_pedido || "").toLowerCase().includes(buscaNorm) ||
+      String(p?.cliente_nome || "").toLowerCase().includes(buscaNorm);
+    return canalMatch && statusMatch && buscaMatch;
+  });
+
+  const totalPedidos = pedidosAtivosMulticanal.length;
+  const totalValorCentavos = pedidosAtivosMulticanal.reduce((s, p) => s + toCents(p?.valor_total), 0);
+  const totalValor = totalValorCentavos / 100;
+  const pedidosPendentes = pedidosAtivosMulticanal.filter((p) =>
+    ["Aguardando Aprovação", "Aprovado", "Pronto para Faturar"].includes(p?.status)
+  ).length;
+
+  return {
+    pedidosMulticanal,
+    pedidosPorCanal,
+    pedidosFinal,
+    totalPedidos,
+    totalValor,
+    pedidosPendentes,
+  };
+}
 
 export default function VendasMulticanal({ windowMode = false }) {
   const [canalFiltro, setCanalFiltro] = useState("todos");
@@ -32,96 +108,107 @@ export default function VendasMulticanal({ windowMode = false }) {
   const [busca, setBusca] = useState("");
   const { empresaAtual, grupoAtual, estaNoGrupo, filtrarPorContexto, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { user } = useUser();
   const queryClient = useQueryClient();
+
+  const escopoId = (estaNoGrupo ? grupoAtual?.id : empresaAtual?.id) || grupoAtual?.id || "sem-contexto";
   const contextoValido = Boolean(empresaAtual?.id || grupoAtual?.id || estaNoGrupo);
-  const canView = hasPermission('Financeiro', 'Vendas Multicanal', 'ver') || hasPermission('Financeiro', 'Vendas Multicanal', 'visualizar');
-  const canSyncPayment = hasPermission('Financeiro', 'Vendas Multicanal', 'editar') || hasPermission('Financeiro', null, 'editar') || hasPermission('Financeiro', null, 'baixar');
+  const scopeKey = `${user?.id || "anon"}:${estaNoGrupo ? "grupo" : "empresa"}:${escopoId}`;
+  const canView = hasPermission("Financeiro", "Vendas Multicanal", "ver") || hasPermission("Financeiro", "Vendas Multicanal", "visualizar");
+  const canSyncPayment = hasPermission("Financeiro", "Vendas Multicanal", "editar") || hasPermission("Financeiro", null, "editar") || hasPermission("Financeiro", null, "baixar");
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-multicanal', empresaAtual?.id, grupoAtual?.id, estaNoGrupo],
-    queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 9999),
+  const {
+    data: pedidos = [],
+    isLoading: loadingPedidos,
+    isError: errorPedidos,
+    error: pedidosError,
+    refetch: refetchPedidos,
+  } = useQuery({
+    queryKey: ["pedidos-multicanal", scopeKey],
+    queryFn: async () => {
+      const result = await filtrarPorContexto("Pedido", {}, "-created_date", 9999);
+      return Array.isArray(result) ? result : [];
+    },
     enabled: Boolean(contextoValido && canView),
   });
 
-  const { data: pagamentosOmnichannel = [] } = useQuery({
-    queryKey: ['pagamentos-omnichannel', empresaAtual?.id, grupoAtual?.id, estaNoGrupo],
-    queryFn: () => filtrarPorContexto('PagamentoOmnichannel', {}, '-created_date', 9999),
+  const {
+    data: pagamentosOmnichannel = [],
+    isLoading: loadingPagamentos,
+    isError: errorPagamentos,
+    error: pagamentosError,
+    refetch: refetchPagamentos,
+  } = useQuery({
+    queryKey: ["pagamentos-omnichannel", scopeKey],
+    queryFn: async () => {
+      const result = await filtrarPorContexto("PagamentoOmnichannel", {}, "-created_date", 9999);
+      return Array.isArray(result) ? result : [];
+    },
     enabled: Boolean(contextoValido && canView),
   });
 
-  const pedidosFiltrados = pedidos;
+  const isLoading = loadingPedidos || loadingPagamentos;
+  const isError = errorPedidos || errorPagamentos;
+  const queryError = pedidosError || pagamentosError;
+  const amostraTruncada =
+    pedidos.length >= VENDAS_MULTICANAL_ENTITY_LIST_CAP ||
+    pagamentosOmnichannel.length >= VENDAS_MULTICANAL_ENTITY_LIST_CAP;
 
-  const pedidosMulticanal = pedidosFiltrados.filter(p => 
-    ['E-commerce', 'Site', 'Marketplace', 'Portal', 'WhatsApp', 'Chatbot', 'App'].includes(p.origem_pedido)
+  const {
+    pedidosPorCanal,
+    pedidosFinal,
+    totalPedidos,
+    totalValor,
+    pedidosPendentes,
+  } = useMemo(
+    () => computeVendasMulticanal({ pedidos, canalFiltro, statusFiltro, busca }),
+    [pedidos, canalFiltro, statusFiltro, busca]
   );
-
-  const pedidosPorCanal = pedidosMulticanal.reduce((acc, p) => {
-    const canal = p.origem_pedido || 'Outros';
-    if (!acc[canal]) acc[canal] = { total: 0, quantidade: 0, valor: 0 };
-    acc[canal].quantidade += 1;
-    acc[canal].valor += p.valor_total || 0;
-    return acc;
-  }, {});
-
-  const pedidosFinal = pedidosMulticanal.filter(p => {
-    const canalMatch = canalFiltro === "todos" || p.origem_pedido === canalFiltro;
-    const statusMatch = statusFiltro === "todos" || p.status === statusFiltro;
-    const buscaMatch = !busca || 
-      p.numero_pedido?.toLowerCase().includes(busca.toLowerCase()) ||
-      p.cliente_nome?.toLowerCase().includes(busca.toLowerCase());
-    return canalMatch && statusMatch && buscaMatch;
-  });
-
-  const totalPedidos = pedidosMulticanal.length;
-  const totalValor = pedidosMulticanal.reduce((s, p) => s + (p.valor_total || 0), 0);
-  const pedidosPendentes = pedidosMulticanal.filter(p => 
-    ['Aguardando Aprovação', 'Aprovado', 'Pronto para Faturar'].includes(p.status)
-  ).length;
 
   const iconeCanal = (canal) => {
     const icones = {
-      'E-commerce': <ShoppingBag className="w-4 h-4" />,
-      'Site': <Globe className="w-4 h-4" />,
-      'Marketplace': <Store className="w-4 h-4" />,
-      'Portal': <Globe className="w-4 h-4" />,
-      'WhatsApp': <MessageCircle className="w-4 h-4" />,
-      'App': <Smartphone className="w-4 h-4" />,
-      'Chatbot': <MessageCircle className="w-4 h-4" />
+      "E-commerce": <ShoppingBag className="w-4 h-4" />,
+      "Site": <Globe className="w-4 h-4" />,
+      "Marketplace": <Store className="w-4 h-4" />,
+      "Portal": <Globe className="w-4 h-4" />,
+      "WhatsApp": <MessageCircle className="w-4 h-4" />,
+      "App": <Smartphone className="w-4 h-4" />,
+      "Chatbot": <MessageCircle className="w-4 h-4" />,
     };
     return icones[canal] || <ShoppingBag className="w-4 h-4" />;
   };
 
   const corCanal = (canal) => {
     const cores = {
-      'E-commerce': 'bg-blue-100 text-blue-700',
-      'Site': 'bg-green-100 text-green-700',
-      'Marketplace': 'bg-purple-100 text-purple-700',
-      'Portal': 'bg-indigo-100 text-indigo-700',
-      'WhatsApp': 'bg-emerald-100 text-emerald-700',
-      'App': 'bg-orange-100 text-orange-700',
-      'Chatbot': 'bg-pink-100 text-pink-700'
+      "E-commerce": "bg-blue-100 text-blue-700",
+      "Site": "bg-green-100 text-green-700",
+      "Marketplace": "bg-purple-100 text-purple-700",
+      "Portal": "bg-indigo-100 text-indigo-700",
+      "WhatsApp": "bg-emerald-100 text-emerald-700",
+      "App": "bg-orange-100 text-orange-700",
+      "Chatbot": "bg-pink-100 text-pink-700",
     };
-    return cores[canal] || 'bg-slate-100 text-slate-700';
+    return cores[canal] || "bg-slate-100 text-slate-700";
   };
 
   const sincronizarPagamentoMutation = useMutation({
     mutationFn: async (pedidoId) => {
       if (!contextoValido || !canSyncPayment) {
         await base44.entities.AuditLog.create({
-          acao: 'Sincronizacao bloqueada',
-          modulo: 'Financeiro',
-          entidade: 'PagamentoOmnichannel',
-          tipo_auditoria: 'seguranca',
-          descricao: 'Bloqueio ao sincronizar pagamento multicanal',
+          acao: "Sincronizacao bloqueada",
+          modulo: "Financeiro",
+          entidade: "PagamentoOmnichannel",
+          tipo_auditoria: "seguranca",
+          descricao: "Bloqueio ao sincronizar pagamento multicanal",
           group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
           grupo_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
           empresa_id: empresaAtual?.id || null,
-          data_hora: new Date().toISOString()
+          data_hora: new Date().toISOString(),
         });
-        throw new Error('Sem permissao ou contexto para sincronizar pagamento.');
+        throw new Error("Sem permissao ou contexto para sincronizar pagamento.");
       }
-      const pedido = pedidos.find(p => p.id === pedidoId);
-      await createInContext('PagamentoOmnichannel', {
+      const pedido = pedidos.find((p) => p.id === pedidoId);
+      await createInContext("PagamentoOmnichannel", {
         empresa_id: pedido.empresa_id,
         group_id: pedido.group_id || pedido.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id,
         origem_canal: pedido.origem_pedido,
@@ -130,29 +217,76 @@ export default function VendasMulticanal({ windowMode = false }) {
         cliente_nome: pedido.cliente_nome,
         valor_total: pedido.valor_total,
         forma_pagamento: pedido.forma_pagamento,
-        status_conferencia: 'Pendente',
-        data_venda: pedido.data_pedido
+        status_conferencia: "Pendente",
+        data_venda: pedido.data_pedido,
       });
       await base44.entities.AuditLog.create({
-        acao: 'Sincronizar pagamento',
-        modulo: 'Financeiro',
-        entidade: 'PagamentoOmnichannel',
-        tipo_auditoria: 'sensivel',
+        acao: "Sincronizar pagamento",
+        modulo: "Financeiro",
+        entidade: "PagamentoOmnichannel",
+        tipo_auditoria: "sensivel",
         descricao: `Pagamento multicanal sincronizado: ${pedido.numero_pedido || pedido.id}`,
         group_id: pedido.group_id || pedido.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
         grupo_id: pedido.group_id || pedido.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
         empresa_id: pedido.empresa_id || empresaAtual?.id || null,
-        data_hora: new Date().toISOString()
+        data_hora: new Date().toISOString(),
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['pagamentos-omnichannel'] });
+      queryClient.invalidateQueries({ queryKey: ["pagamentos-omnichannel"] });
       toast.success("✅ Pagamento sincronizado!");
-    }
+    },
   });
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!contextoValido || !canView) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.Vendas Multicanal.visualizar" data-context-required="group-or-company">
+        <Alert className={contextoValido ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}>
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription>
+            {!contextoValido
+              ? "Selecione grupo ou empresa para visualizar vendas multicanal."
+              : "Acesso negado: seu perfil não possui permissão para visualizar vendas multicanal."}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.Vendas Multicanal.visualizar" data-context-required="group-or-company">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar vendas multicanal: {queryError?.message || "Erro desconhecido"}.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => { refetchPedidos(); refetchPagamentos(); }}>
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   const content = (
     <div className="space-y-1.5" data-permission="Financeiro.Vendas Multicanal.visualizar">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada aos primeiros {VENDAS_MULTICANAL_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais.
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
