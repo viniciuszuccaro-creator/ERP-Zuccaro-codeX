@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { AppError } from '../api/errors.js';
 import type { DbQueryExecutor } from '../db/client.js';
 import type {
   TabelaPreco,
@@ -396,8 +397,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async softDelete(scope: TabelaPrecoScope, tabelaId: string, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId || !current.ativo) return null;
+    // In memory lock() is a no-op. Recheck scope and usage without yielding before the write.
+    const current = this.require(scope, tabelaId);
+    if (!current?.ativo) return null;
+    if (this.isActiveDefault(current)) {
+      throw new AppError(409, 'TABELA_PRECO_IN_USE', 'Tabela is empresa default; unset padrao first');
+    }
+    if (this.activeClienteEmpresaRefs(scope.groupId, tabelaId) > 0) {
+      throw new AppError(409, 'TABELA_PRECO_IN_USE', 'Tabela referenced by active ClienteEmpresa');
+    }
     const updated = { ...current, ativo: false, ...stamp(actorId, current), empresas: current.empresas };
     this.tabelas.set(tabelaId, updated);
     return this.clone(updated);
@@ -474,7 +482,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
 
   async setPadrao(scope: { groupId: string; empresaId: string }, tabelaId: string, actorId: string | null | undefined) {
     const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId || !current.ativo) throw new Error('TABELA_PRECO_NOT_FOUND');
+    if (!current || current.group_id !== scope.groupId || !current.ativo) throw new AppError(404, 'TABELA_PRECO_NOT_FOUND', 'TabelaPreco not found');
     const link = current.empresas.find((row) => row.empresa_id === scope.empresaId && row.ativo);
     if (!link) throw new Error('TABELA_PRECO_NOT_AUTHORIZED');
     for (const tabela of this.tabelas.values()) {
@@ -563,14 +571,22 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     return { ...updated };
   }
 
-  async countActiveClienteEmpresaRefs(groupId: string, tabelaId: string) {
+  private activeClienteEmpresaRefs(groupId: string, tabelaId: string) {
     return this.clienteEmpresaRefs.get(`${groupId}:${tabelaId}`) ?? 0;
+  }
+
+  async countActiveClienteEmpresaRefs(groupId: string, tabelaId: string) {
+    return this.activeClienteEmpresaRefs(groupId, tabelaId);
+  }
+
+  private isActiveDefault(tabela: TabelaPreco) {
+    return tabela.empresas.some((row) => row.ativo && row.eh_padrao);
   }
 
   async hasActivePadrao(groupId: string, tabelaId: string) {
     const tabela = this.tabelas.get(tabelaId);
     if (!tabela || tabela.group_id !== groupId) return false;
-    return tabela.empresas.some((row) => row.ativo && row.eh_padrao);
+    return this.isActiveDefault(tabela);
   }
 
   async isAuthorizedForEmpresa(groupId: string, tabelaId: string, empresaId: string) {
