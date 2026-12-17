@@ -10,22 +10,157 @@ import { Label } from '@/components/ui/label';
 import useContextoVisual from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { useUser } from '@/components/lib/UserContext';
-import { MapPin, TrendingUp, DollarSign, Users, Package, Award, FileDown } from 'lucide-react';
+import { MapPin, TrendingUp, DollarSign, Users, Package, Award, FileDown, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 
+export const VENDAS_REGIAO_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
 const CORES_GRAFICO = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#EC4899', '#6366F1'];
 
-export default function RelatorioVendasPorRegiao() {
+export function toVendasRegiaoCivilIso(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  const dateOnlyMatch = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyMatch && /^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const iso = dateOnlyMatch[1];
+    const [y, m, d] = iso.split('-').map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (probe.getUTCFullYear() === y && probe.getUTCMonth() === m - 1 && probe.getUTCDate() === d) {
+      return iso;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
+function addDaysCivilIso(civilIso, deltaDays) {
+  const [y, m, d] = civilIso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
+}
+
+function toCents(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.round(num * 100) : 0;
+}
+
+function csvCell(value) {
+  const str = String(value ?? '');
+  if (/[;,"\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function computeRelatorioVendasPorRegiao({
+  regioes = [],
+  pedidos = [],
+  clientes = [],
+  periodoDias = 30,
+  vendedorSelecionado = 'todos',
+  empresaSelecionadaId = null,
+  referenceDate = new Date(),
+} = {}) {
+  const listaRegioes = Array.isArray(regioes) ? regioes : [];
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const listaClientes = Array.isArray(clientes) ? clientes : [];
+
+  const refIso = referenceDate instanceof Date
+    ? referenceDate.toISOString()
+    : String(referenceDate || new Date().toISOString());
+  const hojeCivil = toVendasRegiaoCivilIso(refIso) || toVendasRegiaoCivilIso(new Date().toISOString());
+  const dias = Math.max(1, Number(periodoDias) || 30);
+  const dataLimiteIso = addDaysCivilIso(hojeCivil, -dias);
+
+  const pedidosFiltrados = listaPedidos.filter((p) => {
+    const statusNorm = String(p?.status || '').trim();
+    if (statusNorm === 'Cancelado' || statusNorm === 'Cancelada') return false;
+    if (empresaSelecionadaId && p?.empresa_id !== empresaSelecionadaId) return false;
+    if (vendedorSelecionado !== 'todos' && p?.vendedor_id !== vendedorSelecionado) return false;
+    const civil = toVendasRegiaoCivilIso(p?.data_pedido || p?.created_at || p?.created_date);
+    return Boolean(civil && civil >= dataLimiteIso && civil <= hojeCivil);
+  });
+
+  const dadosPorRegiao = listaRegioes
+    .map((regiao) => {
+      const clientesDaRegiao = listaClientes.filter((c) => c?.regiao_atendimento_id === regiao?.id);
+      const clienteIds = new Set(clientesDaRegiao.map((c) => c?.id));
+      const pedidosDaRegiao = pedidosFiltrados.filter((p) => clienteIds.has(p?.cliente_id));
+
+      const valorCentavos = pedidosDaRegiao.reduce((sum, p) => sum + toCents(p?.valor_total), 0);
+      const valorTotal = valorCentavos / 100;
+      const quantidadePedidos = pedidosDaRegiao.length;
+      const ticketMedio = quantidadePedidos > 0 ? valorTotal / quantidadePedidos : 0;
+      const metaMensal = Number(regiao?.comercial?.meta_vendas_mensal) || 0;
+      const percentualMeta = metaMensal > 0 ? (valorTotal / metaMensal) * 100 : 0;
+
+      return {
+        id: regiao?.id,
+        nome: regiao?.nome_regiao || 'Sem Região',
+        tipo: regiao?.tipo_regiao || '',
+        cor: regiao?.cor_identificacao,
+        totalClientes: clientesDaRegiao.length,
+        quantidadePedidos,
+        valorCentavos,
+        valorTotal,
+        ticketMedio,
+        metaMensal,
+        percentualMeta,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.valorCentavos - a.valorCentavos ||
+        String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR') ||
+        String(a.id || '').localeCompare(String(b.id || ''), 'pt-BR')
+    );
+
+  const totalVendasCentavos = dadosPorRegiao.reduce((sum, r) => sum + r.valorCentavos, 0);
+  const totaisGerais = {
+    totalClientes: dadosPorRegiao.reduce((sum, r) => sum + r.totalClientes, 0),
+    totalPedidos: dadosPorRegiao.reduce((sum, r) => sum + r.quantidadePedidos, 0),
+    totalVendas: totalVendasCentavos / 100,
+  };
+
+  return { dadosPorRegiao, totaisGerais };
+}
+
+export function buildVendasRegiaoCsv({ dadosPorRegiao = [], groupId = '', empresaId = '' } = {}) {
+  const headers = ['Região', 'Tipo', 'Total Clientes', 'Qtd Pedidos', 'Valor Total', 'Ticket Médio', 'Meta Mensal', '% Meta', 'group_id', 'grupo_id', 'empresa_id'];
+  const rows = dadosPorRegiao.map((r) => [
+    r.nome,
+    r.tipo,
+    r.totalClientes,
+    r.quantidadePedidos,
+    Number(r.valorTotal || 0).toFixed(2),
+    Number(r.ticketMedio || 0).toFixed(2),
+    Number(r.metaMensal || 0).toFixed(2),
+    Number(r.percentualMeta || 0).toFixed(1),
+    groupId || '',
+    groupId || '',
+    empresaId || '',
+  ]);
+  return [headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\n');
+}
+
+export default function RelatorioVendasPorRegiao({ empresaId: empresaIdProp = null } = { empresaId: null }) {
   const [periodoSelecionado, setPeriodoSelecionado] = useState('30');
   const [vendedorSelecionado, setVendedorSelecionado] = useState('todos');
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
 
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const empresaId = contexto === 'grupo' ? null : (empresaIdProp || empresaAtual?.id || null);
+  const escopoId = empresaId || groupId || 'sem-contexto';
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${escopoId}`;
   const canViewRelatorio = hasPermission('Comercial', 'Relatorios', 'visualizar') ||
     hasPermission('Comercial', 'Vendas', 'visualizar') ||
     hasPermission('Comercial', null, 'visualizar');
@@ -33,94 +168,96 @@ export default function RelatorioVendasPorRegiao() {
     hasPermission('Comercial', 'Vendas', 'exportar') ||
     hasPermission('Comercial', null, 'exportar');
 
-  const { data: regioes = [] } = useQuery({
+  const {
+    data: regioes = [],
+    isLoading: loadingRegioes,
+    isError: errorRegioes,
+    error: regioesError,
+    refetch: refetchRegioes,
+  } = useQuery({
     queryKey: ['regioes-atendimento', contextKey],
-    queryFn: () => filterInContext('RegiaoAtendimento', {}, 'nome_regiao', 500),
-    enabled: contextoValido && canViewRelatorio
+    queryFn: async () => {
+      const result = await filterInContext('RegiaoAtendimento', {}, 'nome_regiao', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewRelatorio,
   });
 
-  const { data: pedidos = [] } = useQuery({
+  const {
+    data: pedidos = [],
+    isLoading: loadingPedidos,
+    isError: errorPedidos,
+    error: pedidosError,
+    refetch: refetchPedidos,
+  } = useQuery({
     queryKey: ['pedidos-vendas-regiao', contextKey],
-    queryFn: () => filterInContext('Pedido', {}, '-data_pedido', 1000),
-    enabled: contextoValido && canViewRelatorio
+    queryFn: async () => {
+      const result = await filterInContext('Pedido', {}, '-data_pedido', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewRelatorio,
   });
 
-  const { data: clientes = [] } = useQuery({
+  const {
+    data: clientes = [],
+    isLoading: loadingClientes,
+    isError: errorClientes,
+    error: clientesError,
+    refetch: refetchClientes,
+  } = useQuery({
     queryKey: ['clientes-vendas-regiao', contextKey],
-    queryFn: () => filterInContext('Cliente', {}, 'nome', 2000),
-    enabled: contextoValido && canViewRelatorio
+    queryFn: async () => {
+      const result = await filterInContext('Cliente', {}, 'nome', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewRelatorio,
   });
 
-  const { data: colaboradores = [] } = useQuery({
+  const {
+    data: colaboradores = [],
+    isLoading: loadingColab,
+    isError: errorColab,
+    error: colabError,
+    refetch: refetchColab,
+  } = useQuery({
     queryKey: ['colaboradores-comercial-vendas-regiao', contextKey],
-    queryFn: () => filterInContext('Colaborador', { departamento: 'Comercial' }, 'nome_completo', 500),
-    enabled: contextoValido && canViewRelatorio
+    queryFn: async () => {
+      const result = await filterInContext('Colaborador', { departamento: 'Comercial' }, 'nome_completo', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewRelatorio,
   });
 
-  const calcularDataLimite = () => {
-    const hoje = new Date();
-    const diasAtras = parseInt(periodoSelecionado);
-    const dataLimite = new Date(hoje);
-    dataLimite.setDate(dataLimite.getDate() - diasAtras);
-    return dataLimite;
-  };
+  const isLoading = loadingRegioes || loadingPedidos || loadingClientes || loadingColab;
+  const isError = errorRegioes || errorPedidos || errorClientes || errorColab;
+  const queryError = regioesError || pedidosError || clientesError || colabError;
+  const amostraTruncada =
+    regioes.length >= VENDAS_REGIAO_ENTITY_LIST_CAP ||
+    pedidos.length >= VENDAS_REGIAO_ENTITY_LIST_CAP ||
+    clientes.length >= VENDAS_REGIAO_ENTITY_LIST_CAP;
 
-  const dadosPorRegiao = useMemo(() => {
-    const dataLimite = calcularDataLimite();
-    const pedidosFiltrados = pedidos.filter(p => {
-      const dataPedido = new Date(p.data_pedido);
-      const dentroDataLimite = dataPedido >= dataLimite;
-      const vendedorMatch = vendedorSelecionado === 'todos' || p.vendedor_id === vendedorSelecionado;
-      return dentroDataLimite && vendedorMatch && p.status !== 'Cancelado';
-    });
+  const { dadosPorRegiao, totaisGerais } = useMemo(
+    () => computeRelatorioVendasPorRegiao({
+      regioes,
+      pedidos,
+      clientes,
+      periodoDias: parseInt(periodoSelecionado, 10) || 30,
+      vendedorSelecionado,
+      empresaSelecionadaId: empresaId,
+    }),
+    [regioes, pedidos, clientes, periodoSelecionado, vendedorSelecionado, empresaId]
+  );
 
-    const dados = regioes.map(regiao => {
-      const clientesDaRegiao = clientes.filter(c => c.regiao_atendimento_id === regiao.id);
-      const pedidosDaRegiao = pedidosFiltrados.filter(p => 
-        clientesDaRegiao.some(c => c.id === p.cliente_id)
-      );
-
-      const valorTotal = pedidosDaRegiao.reduce((sum, p) => sum + (p.valor_total || 0), 0);
-      const quantidadePedidos = pedidosDaRegiao.length;
-      const ticketMedio = quantidadePedidos > 0 ? valorTotal / quantidadePedidos : 0;
-
-      return {
-        id: regiao.id,
-        nome: regiao.nome_regiao,
-        tipo: regiao.tipo_regiao,
-        cor: regiao.cor_identificacao,
-        totalClientes: clientesDaRegiao.length,
-        quantidadePedidos,
-        valorTotal,
-        ticketMedio,
-        metaMensal: regiao.comercial?.meta_vendas_mensal || 0,
-        percentualMeta: regiao.comercial?.meta_vendas_mensal > 0 
-          ? (valorTotal / regiao.comercial.meta_vendas_mensal) * 100 
-          : 0
-      };
-    });
-
-    return dados.sort((a, b) => b.valorTotal - a.valorTotal);
-  }, [regioes, pedidos, clientes, periodoSelecionado, vendedorSelecionado]);
-
-  const totaisGerais = useMemo(() => {
-    return dadosPorRegiao.reduce((acc, regiao) => ({
-      totalClientes: acc.totalClientes + regiao.totalClientes,
-      totalPedidos: acc.totalPedidos + regiao.quantidadePedidos,
-      totalVendas: acc.totalVendas + regiao.valorTotal
-    }), { totalClientes: 0, totalPedidos: 0, totalVendas: 0 });
-  }, [dadosPorRegiao]);
-
-  const dadosGraficoBarras = dadosPorRegiao.map(r => ({
+  const dadosGraficoBarras = dadosPorRegiao.map((r) => ({
     nome: r.nome,
     Vendas: r.valorTotal,
     Meta: r.metaMensal,
-    Pedidos: r.quantidadePedidos
+    Pedidos: r.quantidadePedidos,
   }));
 
-  const dadosGraficoPizza = dadosPorRegiao.map(r => ({
+  const dadosGraficoPizza = dadosPorRegiao.map((r) => ({
     name: r.nome,
-    value: r.valorTotal
+    value: r.valorTotal,
   }));
 
   const auditarExportacao = async (sucesso = true, motivo = null) => {
@@ -143,10 +280,10 @@ export default function RelatorioVendasPorRegiao() {
           vendedorSelecionado,
           quantidadeRegioes: dadosPorRegiao.length,
           totalVendas: totaisGerais.totalVendas,
-          contextKey
+          contextKey,
         },
         sucesso,
-        data_hora: new Date().toISOString()
+        data_hora: new Date().toISOString(),
       });
     } catch (error) {
       console.warn('Falha ao auditar exportacao de vendas por regiao:', error);
@@ -154,8 +291,13 @@ export default function RelatorioVendasPorRegiao() {
   };
 
   const exportarCSV = async () => {
-    if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar vendas por regiao sem contexto grupo/empresa ou permissao RBAC.');
+    if (!contextoValido || !canExportRelatorio || isError || amostraTruncada) {
+      await auditarExportacao(
+        false,
+        amostraTruncada
+          ? 'Bloqueio de exportacao: amostra limitada aos primeiros 500 registros.'
+          : 'Tentativa de exportar vendas por regiao sem contexto grupo/empresa ou permissao RBAC.'
+      );
       return;
     }
 
@@ -165,29 +307,69 @@ export default function RelatorioVendasPorRegiao() {
       return;
     }
 
-    const headers = ['Região', 'Tipo', 'Total Clientes', 'Qtd Pedidos', 'Valor Total', 'Ticket Médio', 'Meta Mensal', '% Meta', 'group_id', 'grupo_id', 'empresa_id'];
-    const rows = dadosPorRegiao.map(r => [
-      r.nome,
-      r.tipo,
-      r.totalClientes,
-      r.quantidadePedidos,
-      r.valorTotal.toFixed(2),
-      r.ticketMedio.toFixed(2),
-      r.metaMensal.toFixed(2),
-      r.percentualMeta.toFixed(1),
-      groupId || '',
-      groupId || '',
-      empresaId || ''
-    ]);
-
-    const csv = [headers, ...rows].map(row => row.join(';')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const csv = buildVendasRegiaoCsv({ dadosPorRegiao, groupId, empresaId });
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `vendas_por_regiao_${new Date().toISOString().split('T')[0]}.csv`;
+    link.href = url;
+    const hojeCivil = toVendasRegiaoCivilIso(new Date().toISOString()) || new Date().toISOString().slice(0, 10);
+    link.download = `vendas_por_regiao_${hojeCivil}.csv`;
     link.click();
+    URL.revokeObjectURL(url);
     await auditarExportacao(true);
   };
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!contextoValido || !canViewRelatorio) {
+    return (
+      <div
+        className="space-y-4 w-full"
+        data-permission="Comercial.Relatorios.visualizar"
+        data-context-required="group-or-company"
+      >
+        <Alert className={contextoValido ? 'border-red-300 bg-red-50 text-red-900' : 'border-amber-300 bg-amber-50 text-amber-900'}>
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription>
+            {!contextoValido
+              ? 'Selecione grupo ou empresa para visualizar vendas por regiao.'
+              : 'Acesso negado: seu perfil não possui permissão para visualizar vendas por regiao.'}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        className="space-y-4 w-full"
+        data-permission="Comercial.Relatorios.visualizar"
+        data-context-required="group-or-company"
+      >
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar vendas por região: {queryError?.message || 'Erro desconhecido'}.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => { refetchRegioes(); refetchPedidos(); refetchClientes(); refetchColab(); }}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -195,10 +377,11 @@ export default function RelatorioVendasPorRegiao() {
       data-permission="Comercial.Relatorios.visualizar"
       data-context-required="group-or-company"
     >
-      {(!contextoValido || !canViewRelatorio) && (
-        <Alert className="border-amber-300 bg-amber-50">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertTriangle className="w-4 h-4 text-amber-600" />
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar vendas por regiao.
+            Amostra limitada aos primeiros {VENDAS_REGIAO_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais e a exportação CSV está bloqueada.
           </AlertDescription>
         </Alert>
       )}
@@ -213,7 +396,8 @@ export default function RelatorioVendasPorRegiao() {
         <Button
           onClick={exportarCSV}
           variant="outline"
-          disabled={!contextoValido || !canExportRelatorio}
+          disabled={!contextoValido || !canExportRelatorio || isError || amostraTruncada}
+          title={amostraTruncada ? 'Exportação bloqueada: amostra limitada aos primeiros 500 registros.' : 'Exportar CSV'}
           data-action="RelatorioVendasPorRegiao.exportarCSV"
           data-permission="Comercial.Relatorios.exportar"
           data-context-required="group-or-company"
