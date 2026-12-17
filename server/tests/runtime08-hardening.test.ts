@@ -3,6 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import type { AuditEntry } from '../src/audit/types.ts';
+import { InMemoryCondicaoPagamentoRepository } from '../src/repositories/inMemoryCondicaoPagamentoRepository.ts';
+import { CondicaoPagamentoService } from '../src/services/condicaoPagamentoService.ts';
 import { PGlite } from '@electric-sql/pglite';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -116,3 +119,62 @@ test('R08 E2E PostgreSQL payload uses the six-digit codigo contract and valid re
     assert.equal(await count(db, '999999'), 0);
   } finally { await db.close(); }
 });
+
+for (const [winner, loser] of [
+  ['softDelete', 'softDelete'],
+  ['softDelete', 'setPadrao'],
+  ['setPadrao', 'softDelete'],
+] as const) {
+  test(`R08 memória: ${winner} vence e ${loser} revalida antes da escrita`, { timeout: 5000 }, async () => {
+    const repo = new InMemoryCondicaoPagamentoRepository();
+    const scope = { groupId: group, empresaId: empresa };
+    const create = (nome: string) => repo.create(scope, {
+      nome, parcelas: [{ ordem: 1, dias: 0, percentual: '100.000000' }],
+    }, null);
+    const previous = await create('Anterior');
+    const { id } = await create('Candidata');
+    await repo.setPadrao(scope, previous.id, null);
+
+    const events: AuditEntry[] = [];
+    const service = new CondicaoPagamentoService(repo, {
+      async append(entry) { events.push(entry); },
+      async listByEntity(entity, entityId) {
+        return events.filter(e => e.entity === entity && e.entityId === entityId);
+      },
+    }, { async assertEmpresaInGroup() {} }, { async assertAllowed() {} });
+
+    // Pause only the first write, after the service has checked the old state.
+    let reached!: () => void, release!: () => void;
+    const atWrite = new Promise<void>(resolve => { reached = resolve; });
+    const resume = new Promise<void>(resolve => { release = resolve; });
+    function delayFirst<T extends unknown[], R>(write: (...args: T) => Promise<R>) {
+      let first = true;
+      return async (...args: T) => {
+        if (first) {
+          first = false;
+          reached();
+          await resume;
+        }
+        return write(...args);
+      };
+    }
+    if (loser === 'softDelete') repo.softDelete = delayFirst(repo.softDelete.bind(repo));
+    else repo.setPadrao = delayFirst(repo.setPadrao.bind(repo));
+    const delayed = service[loser]({ ...scope, requestId: 'delayed' }, id);
+    await atWrite;
+    const result = await service[winner]({ ...scope, requestId: 'winner' }, id);
+    release();
+    const isDefault = winner === 'setPadrao';
+    await assert.rejects(delayed, isDefault
+      ? { statusCode: 409, code: 'CONDICAO_PAGAMENTO_IN_USE' }
+      : { statusCode: 404, code: 'CONDICAO_PAGAMENTO_NOT_FOUND' });
+    assert.equal(result.ativo, isDefault);
+    const candidate = await repo.get(scope, id);
+    assert.equal(candidate?.ativo, isDefault);
+    assert.equal(candidate?.empresas[0]?.eh_padrao, isDefault);
+    assert.equal((await repo.get(scope, previous.id))?.empresas[0]?.eh_padrao, !isDefault);
+    assert.deepEqual(events.map(e => [e.requestId, e.entityId, e.action]), [
+      ['winner', id, isDefault ? 'update' : 'inactivate'],
+    ]);
+  });
+}
