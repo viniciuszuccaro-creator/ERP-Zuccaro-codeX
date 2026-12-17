@@ -140,7 +140,14 @@ function DashboardTempoReal({ empresaId = null, windowMode: _windowMode = false 
             </AlertDescription>
           </Alert>
         )}
-        {semDadosKPI && !kpiQuery.error && (
+        {Array.isArray(kpis.fontesIndisponiveis) && kpis.fontesIndisponiveis.length > 0 && (
+          <Alert className="border-amber-300 bg-amber-50" data-realtime-sources-unavailable={kpis.fontesIndisponiveis.join(',')}>
+            <AlertDescription>
+              Fonte indisponível: {kpis.fontesIndisponiveis.join(', ')}. Os valores desses blocos não são zero confirmado.
+            </AlertDescription>
+          </Alert>
+        )}
+        {semDadosKPI && !kpiQuery.error && !(kpis.fontesIndisponiveis?.length > 0) && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span>Nenhum dado recente por enquanto.</span>
