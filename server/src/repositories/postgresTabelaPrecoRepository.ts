@@ -327,15 +327,24 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ) {
+    const params: unknown[] = [scope.groupId, tabelaId, actorId ?? null];
+    let empresaSql = '';
+    if (scope.empresaId) {
+      params.push(scope.empresaId);
+      empresaSql = ` AND EXISTS (
+        SELECT 1 FROM tabela_preco_empresas te
+        WHERE te.group_id=$1 AND te.tabela_preco_id=$2 AND te.empresa_id=$4 AND te.ativo=true
+      )`;
+    }
     const result = await this.exec(executor).query(
       `UPDATE tabelas_preco
        SET ativo=true, updated_by=$3
-       WHERE group_id=$1 AND id=$2 AND ativo=false
+       WHERE group_id=$1 AND id=$2 AND ativo=false${empresaSql}
        RETURNING id`,
-      [scope.groupId, tabelaId, actorId ?? null],
+      params,
     );
     if (!result.rows[0]) return null;
-    return this.get({ groupId: scope.groupId }, tabelaId, executor);
+    return this.get(scope, tabelaId, executor);
   }
 
   async linkEmpresa(

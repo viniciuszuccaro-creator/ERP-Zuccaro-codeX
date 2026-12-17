@@ -1,3 +1,9 @@
+## Comercial 360 — restauração de tabela de preço compartilhada (17/12/2026)
+
+Fila #601 (7795482379), base `2de2bbc12`. Se a proprietária desvinculava a solicitante e inativava a tabela depois da autorização inicial, a solicitante ainda conseguia restaurar o cabeçalho e gerar auditoria. A transação agora trava o cabeçalho, relê por Grupo e Empresa e exige vínculo ativo também na escrita em memória e PostgreSQL.
+
+Ensaio isolado dos trechos revisados com dados sintéticos em memória, de 1/3 para 3/3. Os três passaram também com os trechos comuns de #860 e #862–868. Sem vínculo, 404 e nenhuma restauração. Com vínculo, uma única auditoria de restauração mesmo com reenvio. Próximo P0 é conferir o CI com R08 em PostgreSQL 16 e conciliar STATUS na composição. Sem operação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
