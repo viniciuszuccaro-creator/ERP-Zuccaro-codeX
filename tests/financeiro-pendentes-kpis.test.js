@@ -1269,7 +1269,7 @@ test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio
   const dados = { forma_pagamento: 'PIX', observacoes: '', usuario_id: 'u1' };
   const live = {
     'CaixaOrdemLiquidacao:ord-30': ordem,
-    'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente' },
+    'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
   };
   const filterFrom = (rows) => async (entity, criterios = {}) => {
     const row = rows[`${entity}:${criterios.id}`];
@@ -1298,11 +1298,11 @@ test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio
   await executeOrdensPendentesLiquidacao({
     ordem: { ...ordem, titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }] },
     filterInContext: filterFrom({
-      ...live,
       'CaixaOrdemLiquidacao:ord-30': {
         ...ordem,
-        titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 30 }],
+        titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }],
       },
+      'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
     }),
     updateInContext: async (...args) => { liveAmount.push(args); },
     user,
@@ -1312,6 +1312,24 @@ test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio
     nowIso: '2026-12-19T00:00:00.000Z',
   });
   assert.equal(liveAmount[0][2].valor_recebido, 30);
+
+  const closedWrites = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem: { ...ordem, status: 'Cancelado', status_ordem: 'Pendente' },
+      filterInContext: filterFrom({
+        ...live,
+        'CaixaOrdemLiquidacao:ord-30': { ...ordem, status: 'Cancelado', status_ordem: 'Pendente' },
+      }),
+      updateInContext: async (...args) => { closedWrites.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados,
+    }),
+    /lista pendente visível|não está pendente/,
+  );
+  assert.deepEqual(closedWrites, []);
 
   for (const listed of [
     { ...ordem, titulos_vinculados: [] },

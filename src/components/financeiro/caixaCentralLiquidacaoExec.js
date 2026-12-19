@@ -40,6 +40,18 @@ function orderTenant(ordem) {
   };
 }
 
+/** `status` canônico manda; `status_ordem` só vale se `status` estiver vazio. */
+function orderIsPending(ordem) {
+  const status = String(ordem?.status || '').trim();
+  if (status) return status === 'Pendente';
+  return String(ordem?.status_ordem || '').trim() === 'Pendente';
+}
+
+function liveTitleAmount(titulo) {
+  const amount = roundMoney(titulo?.valor);
+  return amount > 0 ? amount : 0;
+}
+
 function resolveTitleFace(ordem, titulo, titulos) {
   const explicit = Number(titulo?.valor_titulo);
   if (Number.isFinite(explicit) && explicit > 0) return roundMoney(explicit);
@@ -251,7 +263,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
       !loadedOrder
       || !sameTenantId(loadedTenant.groupId, tenant.groupId)
       || !sameTenantId(loadedTenant.empresaId, tenant.empresaId)
-      || (loadedOrder.status !== 'Pendente' && loadedOrder.status_ordem !== 'Pendente')
+      || !orderIsPending(loadedOrder)
     ) {
       throw new Error('Seleção divergente: ordem não está pendente.');
     }
@@ -379,7 +391,7 @@ export async function executeCaixaOrdemCancelamento({
   empresaId,
   nowIso,
 } = {}) {
-  if (!ordem?.id || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {
+  if (!ordem?.id || !orderIsPending(ordem)) {
     throw new Error('Ordem fora da lista pendente visível.');
   }
   if (typeof filterInContext !== 'function') {
@@ -397,7 +409,7 @@ export async function executeCaixaOrdemCancelamento({
     !loadedOrder
     || !sameTenantId(loadedTenant.groupId, resolvedGroup)
     || !sameTenantId(loadedTenant.empresaId, resolvedEmpresa)
-    || (loadedOrder.status !== 'Pendente' && loadedOrder.status_ordem !== 'Pendente')
+    || !orderIsPending(loadedOrder)
   ) {
     throw new Error('Ordem fora da lista pendente visível.');
   }
@@ -460,7 +472,7 @@ export async function executeOrdensPendentesLiquidacao({
   dados,
   nowIso,
 } = {}) {
-  if (!ordem?.id || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {
+  if (!ordem?.id || !orderIsPending(ordem)) {
     throw new Error('Ordem fora da lista pendente visível.');
   }
   if (!dados?.forma_pagamento) {
@@ -481,7 +493,7 @@ export async function executeOrdensPendentesLiquidacao({
     !loadedOrder
     || !sameTenantId(loadedTenant.groupId, resolvedGroup)
     || !sameTenantId(loadedTenant.empresaId, resolvedEmpresa)
-    || (loadedOrder.status !== 'Pendente' && loadedOrder.status_ordem !== 'Pendente')
+    || !orderIsPending(loadedOrder)
     || loadedOrder.tipo_operacao !== ordem.tipo_operacao
   ) {
     throw new Error('Seleção divergente: ordem não está pendente.');
@@ -522,7 +534,7 @@ export async function executeOrdensPendentesLiquidacao({
     if (titleBlocksCancel(loaded)) {
       throw new Error('Ordem com título já baixado.');
     }
-    const amount = roundMoney(titulo.valor_titulo);
+    const amount = liveTitleAmount(loaded);
     if (!(amount > 0)) {
       throw new Error('Não foi possível ratear os títulos da ordem.');
     }

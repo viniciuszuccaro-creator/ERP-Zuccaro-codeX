@@ -142,7 +142,7 @@ function orderEnvironment(type = 'Recebimento', patch = {}) {
     podeLiquidarOrdem: () => true, groupId: 'group-a', empresaId: 'company-a', user: { id: 'user-a', full_name: 'Synthetic user' },
     filterInContext: async (entity, criterios = {}) => {
       if (entity === 'CaixaOrdemLiquidacao') return [{ ...ordem }];
-      return [{ id: criterios.id, group_id: 'group-a', empresa_id: 'company-a', status: 'Pendente' }];
+      return [{ id: criterios.id, group_id: 'group-a', empresa_id: 'company-a', status: 'Pendente', valor: 10 }];
     },
     executeOrdensPendentesLiquidacao,
     updateInContext: async (...args) => { writes.push(args); }, auditarOrdem: async data => audits.push(data),
