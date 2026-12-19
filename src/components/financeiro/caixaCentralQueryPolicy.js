@@ -70,39 +70,51 @@ function titleEntity(titulo) {
   return null;
 }
 
-function resolveTitleAmounts(ordem, { orderCount, batchNet }) {
-  const titulos = ordem?.titulos_vinculados;
-  if (!Array.isArray(titulos)) {
-    throw new Error('Seleção divergente: ordem sem títulos vinculados.');
-  }
-  if (titulos.length === 0) return [];
+function sameIdSet(left, right) {
+  const a = Array.isArray(left) ? left.filter(Boolean) : [];
+  const b = Array.isArray(right) ? right.filter(Boolean) : [];
+  if (a.length !== b.length) return false;
+  const seen = new Set(a);
+  return seen.size === b.length && b.every((id) => seen.has(id));
+}
 
-  const explicit = titulos.map((titulo) => {
-    const value = Number(titulo?.valor_titulo);
-    return Number.isFinite(value) && value > 0 ? roundMoney(value) : null;
-  });
-  const allExplicit = explicit.every((value) => value != null);
-
-  if (orderCount === 1 && titulos.length === 1) {
-    return [roundMoney(batchNet)];
-  }
-
-  if (allExplicit) {
-    const sum = roundMoney(explicit.reduce((acc, value) => acc + value, 0));
-    if (orderCount === 1 && Math.abs(sum - batchNet) > 0.009) {
-      if (sum <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
-      return explicit.map((value) => roundMoney(batchNet * (value / sum)));
-    }
-    return explicit;
-  }
-
+function resolveTitleFace(ordem, titulo, titulos) {
+  const explicit = Number(titulo?.valor_titulo);
+  if (Number.isFinite(explicit) && explicit > 0) return roundMoney(explicit);
   if (titulos.length === 1) {
     const total = roundMoney(ordem?.valor_total);
-    if (total <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
-    return [orderCount === 1 ? roundMoney(batchNet) : total];
+    return total > 0 ? total : 0;
   }
-
   throw new Error('Não foi possível ratear os títulos da ordem.');
+}
+
+/** Rateia o líquido confirmado; soma dos títulos = batchNet. */
+function allocateBatchNet(faces, batchNet) {
+  if (!faces.length) return [];
+  if (faces.length === 1) return [roundMoney(batchNet)];
+  if (faces.some((value) => value <= 0)) {
+    throw new Error('Não foi possível ratear os títulos da ordem.');
+  }
+  const sum = roundMoney(faces.reduce((acc, value) => acc + value, 0));
+  if (sum <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
+  if (Math.abs(sum - batchNet) <= 0.009) return faces.map((value) => roundMoney(value));
+
+  const allocated = [];
+  let used = 0;
+  for (let i = 0; i < faces.length; i += 1) {
+    if (i === faces.length - 1) {
+      allocated.push(roundMoney(batchNet - used));
+    } else {
+      const part = roundMoney(batchNet * (faces[i] / sum));
+      allocated.push(part);
+      used = roundMoney(used + part);
+    }
+  }
+  const written = roundMoney(allocated.reduce((acc, value) => acc + value, 0));
+  if (allocated.some((value) => value < 0) || Math.abs(written - roundMoney(batchNet)) > 0.009) {
+    throw new Error('Não foi possível ratear os títulos da ordem.');
+  }
+  return allocated;
 }
 
 /**
@@ -113,6 +125,7 @@ function resolveTitleAmounts(ordem, { orderCount, batchNet }) {
  *   contextoValido?: boolean,
  *   podeLiquidar?: boolean,
  *   selectedIds?: string[],
+ *   expectedIds?: string[],
  *   visibleOrders?: Array<Record<string, any>>,
  *   dados?: Record<string, any>,
  * }} [opts]
@@ -122,6 +135,7 @@ export function planCaixaCentralLiquidacao({
   contextoValido = false,
   podeLiquidar = false,
   selectedIds = [],
+  expectedIds,
   visibleOrders = [],
   dados = {},
 } = {}) {
@@ -141,6 +155,9 @@ export function planCaixaCentralLiquidacao({
   const ids = Array.isArray(selectedIds) ? selectedIds.filter(Boolean) : [];
   if (ids.length === 0) {
     throw new Error('Selecione ao menos uma ordem para liquidar');
+  }
+  if (expectedIds != null && !sameIdSet(ids, expectedIds)) {
+    throw new Error('Seleção divergente: ordem fora da lista visível.');
   }
 
   const visible = Array.isArray(visibleOrders) ? visibleOrders : [];
@@ -162,9 +179,22 @@ export function planCaixaCentralLiquidacao({
     throw new Error('Valor líquido deve ser maior que zero');
   }
 
+  const faces = [];
+  for (const ordem of orders) {
+    const titulos = ordem?.titulos_vinculados;
+    if (!Array.isArray(titulos)) {
+      throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+    }
+    for (const titulo of titulos) {
+      faces.push(resolveTitleFace(ordem, titulo, titulos));
+    }
+  }
+  const allocated = allocateBatchNet(faces, batchNet);
+  let slot = 0;
   const items = orders.map((ordem) => {
-    const amounts = resolveTitleAmounts(ordem, { orderCount: orders.length, batchNet });
-    const titulos = ordem.titulos_vinculados.map((titulo, index) => ({
+    const source = ordem.titulos_vinculados;
+    const amounts = source.map(() => allocated[slot++] ?? 0);
+    const titulos = source.map((titulo, index) => ({
       titulo,
       entity: titleEntity(titulo),
       titulo_id: titulo?.titulo_id,
@@ -175,6 +205,16 @@ export function planCaixaCentralLiquidacao({
       : (orders.length === 1 ? batchNet : roundMoney(ordem.valor_total));
     return { ordem, titulos, valor_liquido: valorLiquido };
   });
+  if (allocated.length) {
+    const written = roundMoney(allocated.reduce((acc, value) => acc + value, 0));
+    if (Math.abs(written - batchNet) > 0.009) {
+      throw new Error('Não foi possível ratear os títulos da ordem.');
+    }
+    const mapped = items.reduce((acc, item) => acc + item.titulos.length, 0);
+    if (mapped !== allocated.length) {
+      throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+    }
+  }
 
   return { items, batchNet };
 }

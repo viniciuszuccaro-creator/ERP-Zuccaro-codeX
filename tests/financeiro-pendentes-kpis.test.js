@@ -226,6 +226,8 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(caixa, /planCaixaCentralLiquidacao/);
   assert.match(caixa, /executeCaixaCentralLiquidacaoPlan/);
   assert.match(caixa, /caixaPodeLiquidar/);
+  assert.match(caixa, /selecaoModalIds/);
+  assert.match(caixa, /expectedIds: selecaoModalIds/);
   assert.match(caixa, /caixaCoverage\.badge/);
   assert.match(central, /historicoLinhas\.map/);
   assert.match(central, /resolveCentralAprovacoesHistoryRows/);
@@ -683,4 +685,44 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     /indisponível/,
   );
   assert.deepEqual(unavailableWrites, []);
+
+  const discounted = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-30', 'ord-70'],
+    expectedIds: ['ord-30', 'ord-70'],
+    visibleOrders: [ordem30, ordem70],
+    dados: { ...dados, desconto: 10 },
+  });
+  assert.equal(discounted.items[0].titulos[0].valor_pago, 27);
+  assert.equal(discounted.items[1].titulos[0].valor_pago, 63);
+  assert.equal(
+    discounted.items[0].titulos[0].valor_pago + discounted.items[1].titulos[0].valor_pago,
+    90,
+  );
+
+  const prunedWrites = [];
+  await assert.rejects(
+    async () => {
+      const bad = planCaixaCentralLiquidacao({
+        listState: 'ready',
+        contextoValido: true,
+        podeLiquidar: true,
+        selectedIds: ['ord-30'],
+        expectedIds: ['ord-30', 'ord-70'],
+        visibleOrders: [ordem30],
+        dados,
+      });
+      await executeCaixaCentralLiquidacaoPlan({
+        plan: bad,
+        updateInContext: async (...args) => { prunedWrites.push(args); },
+        createAudit: async () => {},
+        user,
+        dados,
+      });
+    },
+    /Seleção divergente/,
+  );
+  assert.deepEqual(prunedWrites, []);
 });

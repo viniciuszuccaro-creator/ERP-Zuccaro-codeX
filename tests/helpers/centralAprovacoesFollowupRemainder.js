@@ -189,6 +189,10 @@ const CAIXA_HUNKS = [
     'import React, { useState } from "react";\n',
   ],
   [
+    '  const [selecaoModalIds, setSelecaoModalIds] = useState([]);\n',
+    '',
+  ],
+  [
     `import { toast } from "sonner";
 import {
   CAIXA_CENTRAL_LIST_LIMIT,
@@ -216,14 +220,26 @@ import {
     });
   }, [ordensLiquidacao, caixaListaState]);
 
+  useEffect(() => {
+    if (!modalLiquidacao) return;
+    const atual = new Set(ordensSelecionadas);
+    const congelada = selecaoModalIds.length === ordensSelecionadas.length
+      && selecaoModalIds.every((id) => atual.has(id));
+    if (congelada) return;
+    setModalLiquidacao(false);
+    setSelecaoModalIds([]);
+    toast.error("Seleção divergente: ordem fora da lista visível.");
+  }, [modalLiquidacao, ordensSelecionadas, selecaoModalIds]);
+
   // Mutation para liquidar ordens
   const liquidarOrdens = useMutation({
-    mutationFn: async ({ ordensIds, dados }) => {
+    mutationFn: async ({ ordensIds, dados, expectedIds }) => {
       const plan = planCaixaCentralLiquidacao({
         listState: caixaListaState,
         contextoValido,
         podeLiquidar,
         selectedIds: ordensIds,
+        expectedIds,
         visibleOrders: ordensLiquidacao,
         dados,
       });
@@ -238,6 +254,7 @@ import {
     onSuccess: () => {
       queryClient.invalidateQueries(['caixa-ordens']);
       setOrdensSelecionadas([]);
+      setSelecaoModalIds([]);
       setModalLiquidacao(false);
       setDadosLiquidacao({
         forma_pagamento: "",
@@ -343,6 +360,45 @@ ${' '.repeat(8)}
 `,
     `  const iniciarLiquidacao = () => {
     if (ordensSelecionadas.length === 0) {
+`,
+  ],
+  [
+    `    setSelecaoModalIds([...ordensSelecionadas]);
+    setModalLiquidacao(true);
+`,
+    `    setModalLiquidacao(true);
+`,
+  ],
+  [
+    `    const atual = new Set(ordensSelecionadas);
+    const congelada = selecaoModalIds.length > 0
+      && selecaoModalIds.length === ordensSelecionadas.length
+      && selecaoModalIds.every((id) => atual.has(id));
+    if (!congelada) {
+      toast.error("Seleção divergente: ordem fora da lista visível.");
+      return;
+    }
+
+    liquidarOrdens.mutate({
+      ordensIds: selecaoModalIds,
+      expectedIds: selecaoModalIds,
+      dados: dadosLiquidacao
+    });
+`,
+    `${' '.repeat(4)}
+    liquidarOrdens.mutate({
+      ordensIds: ordensSelecionadas,
+      dados: dadosLiquidacao
+    });
+`,
+  ],
+  [
+    `                  onClick={() => {
+                    setModalLiquidacao(false);
+                    setSelecaoModalIds([]);
+                  }}
+`,
+    `                  onClick={() => setModalLiquidacao(false)}
 `,
   ],
   [

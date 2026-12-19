@@ -61,6 +61,7 @@ export default function CaixaCentral({ windowMode = false }) {
     status: "Pendente"
   });
   const [ordensSelecionadas, setOrdensSelecionadas] = useState([]);
+  const [selecaoModalIds, setSelecaoModalIds] = useState([]);
   const [modalLiquidacao, setModalLiquidacao] = useState(false);
   const [dadosLiquidacao, setDadosLiquidacao] = useState({
     forma_pagamento: "",
@@ -113,14 +114,26 @@ export default function CaixaCentral({ windowMode = false }) {
     });
   }, [ordensLiquidacao, caixaListaState]);
 
+  useEffect(() => {
+    if (!modalLiquidacao) return;
+    const atual = new Set(ordensSelecionadas);
+    const congelada = selecaoModalIds.length === ordensSelecionadas.length
+      && selecaoModalIds.every((id) => atual.has(id));
+    if (congelada) return;
+    setModalLiquidacao(false);
+    setSelecaoModalIds([]);
+    toast.error("Seleção divergente: ordem fora da lista visível.");
+  }, [modalLiquidacao, ordensSelecionadas, selecaoModalIds]);
+
   // Mutation para liquidar ordens
   const liquidarOrdens = useMutation({
-    mutationFn: async ({ ordensIds, dados }) => {
+    mutationFn: async ({ ordensIds, dados, expectedIds }) => {
       const plan = planCaixaCentralLiquidacao({
         listState: caixaListaState,
         contextoValido,
         podeLiquidar,
         selectedIds: ordensIds,
+        expectedIds,
         visibleOrders: ordensLiquidacao,
         dados,
       });
@@ -135,6 +148,7 @@ export default function CaixaCentral({ windowMode = false }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['caixa-ordens']);
       setOrdensSelecionadas([]);
+      setSelecaoModalIds([]);
       setModalLiquidacao(false);
       setDadosLiquidacao({
         forma_pagamento: "",
@@ -178,6 +192,7 @@ export default function CaixaCentral({ windowMode = false }) {
       desconto: 0,
       observacoes: ""
     });
+    setSelecaoModalIds([...ordensSelecionadas]);
     setModalLiquidacao(true);
   };
 
@@ -194,9 +209,18 @@ export default function CaixaCentral({ windowMode = false }) {
       toast.error("Valor recebido deve ser maior que zero");
       return;
     }
-    
+    const atual = new Set(ordensSelecionadas);
+    const congelada = selecaoModalIds.length > 0
+      && selecaoModalIds.length === ordensSelecionadas.length
+      && selecaoModalIds.every((id) => atual.has(id));
+    if (!congelada) {
+      toast.error("Seleção divergente: ordem fora da lista visível.");
+      return;
+    }
+
     liquidarOrdens.mutate({
-      ordensIds: ordensSelecionadas,
+      ordensIds: selecaoModalIds,
+      expectedIds: selecaoModalIds,
       dados: dadosLiquidacao
     });
   };
@@ -533,7 +557,10 @@ export default function CaixaCentral({ windowMode = false }) {
 
               <div className="flex gap-3">
                 <Button 
-                  onClick={() => setModalLiquidacao(false)}
+                  onClick={() => {
+                    setModalLiquidacao(false);
+                    setSelecaoModalIds([]);
+                  }}
                   variant="outline"
                   className="flex-1"
                 >
