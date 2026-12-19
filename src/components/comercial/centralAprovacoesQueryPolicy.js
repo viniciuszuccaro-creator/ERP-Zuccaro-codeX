@@ -36,6 +36,15 @@ export function resolveCentralAprovacoesHistoryState({
   return Number(rowCount) > 0 ? 'ready' : 'empty';
 }
 
+/** Linhas do histórico só com as duas consultas confirmadas. Cache/atraso/erro → []. */
+export function resolveCentralAprovacoesHistoryRows({
+  historyState = 'unavailable',
+  rows = [],
+} = {}) {
+  if (historyState !== 'ready') return [];
+  return Array.isArray(rows) ? rows : [];
+}
+
 export function resolveCentralAprovacoesCoverage({
   rowCount = 0,
   listLimit = CENTRAL_APROVACOES_LIST_LIMIT,

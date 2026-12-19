@@ -6,6 +6,7 @@ import {
   formatCentralAprovacoesKpi,
   invalidateCentralAprovacoesQueries,
   resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesHistoryRows,
   resolveCentralAprovacoesHistoryState,
   resolveCentralAprovacoesListState,
 } from "./centralAprovacoesQueryPolicy";
@@ -196,6 +197,10 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
   const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
     .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
     .slice(0, 20);
+  const historicoLinhas = resolveCentralAprovacoesHistoryRows({
+    historyState: historicoState,
+    rows: historicoAprovacoesDesconto,
+  });
 
   // V21.6: APROVAÇÃO COM FECHAMENTO AUTOMÁTICO OPCIONAL
   const aprovarPedidoMutation = useMutation({
@@ -646,7 +651,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {historicoAprovacoesDesconto.map(pedido => (
+                  {historicoLinhas.map(pedido => (
                     <TableRow key={pedido.id} className="hover:bg-slate-50">
                       <TableCell className="font-semibold">{pedido.numero_pedido}</TableCell>
                       <TableCell>{pedido.cliente_nome}</TableCell>
@@ -679,6 +684,12 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                 </TableBody>
               </Table>
 
+              {historicoState === 'loading' && (
+                <div className="text-center py-12 text-slate-500">
+                  <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Carregando histórico…</p>
+                </div>
+              )}
               {historicoState === 'unavailable' && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />

@@ -12,6 +12,7 @@ import {
   formatCentralAprovacoesKpi,
   invalidateCentralAprovacoesQueries,
   resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesHistoryRows,
   resolveCentralAprovacoesHistoryState,
   resolveCentralAprovacoesListState,
 } from "./centralAprovacoesQueryPolicy";
@@ -82,6 +83,30 @@ import {
     queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
     enabled: consultaHabilitada,
   });
+`,
+  ],
+  [
+    `  const historicoLinhas = resolveCentralAprovacoesHistoryRows({
+    historyState: historicoState,
+    rows: historicoAprovacoesDesconto,
+  });
+`,
+    '',
+  ],
+  [
+    '{historicoLinhas.map(pedido => (',
+    '{historicoAprovacoesDesconto.map(pedido => (',
+  ],
+  [
+    `              {historicoState === 'loading' && (
+                <div className="text-center py-12 text-slate-500">
+                  <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Carregando histórico…</p>
+                </div>
+              )}
+              {historicoState === 'unavailable' && (
+`,
+    `              {historicoState === 'unavailable' && (
 `,
   ],
   [
@@ -160,6 +185,17 @@ import {
 
 const CAIXA_HUNKS = [
   [
+    `import { toast } from "sonner";
+import {
+  CAIXA_CENTRAL_LIST_LIMIT,
+  formatCaixaCentralTipoContador,
+  resolveCaixaCentralCoverage,
+  resolveCaixaCentralListState,
+} from "@/components/financeiro/caixaCentralQueryPolicy";
+`,
+    'import { toast } from "sonner";\n',
+  ],
+  [
     `  // Buscar ordens: status + tipo + origem no servidor antes do limite 200.
   const { data: ordensLiquidacao = [], isLoading, isError, isSuccess } = useQuery({
     queryKey: ['caixa-ordens', filtros, contextKey],
@@ -168,7 +204,7 @@ const CAIXA_HUNKS = [
       if (filtros.status !== 'todos') serverFilter.status = filtros.status;
       if (filtros.tipo !== 'todos') serverFilter.tipo_operacao = filtros.tipo;
       if (filtros.origem !== 'todos') serverFilter.origem = filtros.origem;
-      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', CAIXA_CENTRAL_LIST_LIMIT);
       return ordens.filter(o => {
         if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
         if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
@@ -178,6 +214,16 @@ const CAIXA_HUNKS = [
     enabled: contextoValido
   });
   const caixaListaIndisponivel = !contextoValido || isError || (!isLoading && !isSuccess);
+  const caixaListaState = resolveCaixaCentralListState({
+    contextoValido,
+    isLoading,
+    isError,
+    isSuccess,
+    rows: ordensLiquidacao,
+  });
+  const caixaCoverage = resolveCaixaCentralCoverage({ rowCount: ordensLiquidacao.length });
+  const recebimentosPendentes = ordensLiquidacao.filter(o => o.tipo_operacao === "Recebimento" && o.status === "Pendente").length;
+  const pagamentosPendentes = ordensLiquidacao.filter(o => o.tipo_operacao === "Pagamento" && o.status === "Pendente").length;
 `,
     `  // Buscar ordens: status no servidor antes do limite 200 (pendente após liquidadas não some).
   const { data: ordensLiquidacao = [], isLoading } = useQuery({
@@ -210,6 +256,41 @@ const CAIXA_HUNKS = [
 `,
     `      {ordensLiquidacao.length === 0 && !isLoading && (
 `,
+  ],
+  [
+    `        <div className="flex flex-col items-end gap-1">
+          <div className="flex gap-2">
+            <Badge className="bg-green-100 text-green-800">
+              <ArrowDownCircle className="w-3 h-3 mr-1" />
+              {formatCaixaCentralTipoContador({
+                state: caixaListaState,
+                tipoCount: recebimentosPendentes,
+                rowCount: ordensLiquidacao.length,
+              })} recebimentos
+            </Badge>
+            <Badge className="bg-red-100 text-red-800">
+              <ArrowUpCircle className="w-3 h-3 mr-1" />
+              {formatCaixaCentralTipoContador({
+                state: caixaListaState,
+                tipoCount: pagamentosPendentes,
+                rowCount: ordensLiquidacao.length,
+              })} pagamentos
+            </Badge>
+          </div>
+          {caixaCoverage.amostraLimitada && caixaListaState === 'ready' && (
+            <p className="text-xs text-slate-600">{caixaCoverage.badge}</p>
+          )}
+        </div>`,
+    `        <div className="flex gap-2">
+          <Badge className="bg-green-100 text-green-800">
+            <ArrowDownCircle className="w-3 h-3 mr-1" />
+            {ordensLiquidacao.filter(o => o.tipo_operacao === "Recebimento" && o.status === "Pendente").length} recebimentos
+          </Badge>
+          <Badge className="bg-red-100 text-red-800">
+            <ArrowUpCircle className="w-3 h-3 mr-1" />
+            {ordensLiquidacao.filter(o => o.tipo_operacao === "Pagamento" && o.status === "Pendente").length} pagamentos
+          </Badge>
+        </div>`,
   ],
 ];
 

@@ -222,6 +222,11 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(caixa, /serverFilter\.tipo_operacao = filtros\.tipo/);
   assert.match(caixa, /serverFilter\.origem = filtros\.origem/);
   assert.match(caixa, /caixaListaIndisponivel/);
+  assert.match(caixa, /formatCaixaCentralTipoContador/);
+  assert.match(caixa, /caixaCoverage\.badge/);
+  assert.match(central, /historicoLinhas\.map/);
+  assert.match(central, /resolveCentralAprovacoesHistoryRows/);
+  assert.match(central, /Carregando histórico/);
 });
 
 test('histórico: leitura local real 500/501 — decisão recente e fallback created_date', async () => {
@@ -407,6 +412,7 @@ test('Central KPIs: falha ≠ vazio; 499 confirmado; 500/501 amostra', async () 
   const {
     resolveCentralAprovacoesListState,
     resolveCentralAprovacoesHistoryState,
+    resolveCentralAprovacoesHistoryRows,
     resolveCentralAprovacoesCoverage,
     formatCentralAprovacoesKpi,
     invalidateCentralAprovacoesQueries,
@@ -435,6 +441,16 @@ test('Central KPIs: falha ≠ vazio; 499 confirmado; 500/501 amostra', async () 
   assert.equal(resolveCentralAprovacoesHistoryState({
     aprovadosState: 'empty', negadosState: 'empty', rowCount: 0,
   }), 'empty');
+  const cachedRows = [{ id: 'cache-1' }, { id: 'cache-2' }];
+  assert.deepEqual(resolveCentralAprovacoesHistoryRows({
+    historyState: 'loading', rows: cachedRows,
+  }), []);
+  assert.deepEqual(resolveCentralAprovacoesHistoryRows({
+    historyState: 'unavailable', rows: cachedRows,
+  }), []);
+  assert.deepEqual(resolveCentralAprovacoesHistoryRows({
+    historyState: 'ready', rows: cachedRows,
+  }), cachedRows);
 
   const keys = [];
   invalidateCentralAprovacoesQueries({
@@ -485,4 +501,78 @@ test('Caixa: tipo/origem no servidor encontra a 201ª; filtro depois do corte pe
   }, '-created_date', 200);
   assert.equal(beforeCut.length, 1);
   assert.equal(beforeCut[0].id, 'target-201');
+});
+
+test('Caixa Central: falha ≠ zero; vazio 0; 199 confirmado; 200/201 amostra', async () => {
+  const {
+    CAIXA_CENTRAL_LIST_LIMIT,
+    formatCaixaCentralTipoContador,
+    resolveCaixaCentralCoverage,
+    resolveCaixaCentralListState,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
+
+  assert.equal(CAIXA_CENTRAL_LIST_LIMIT, 200);
+  assert.equal(resolveCaixaCentralListState({
+    contextoValido: true, isLoading: false, isError: true, isSuccess: false, rows: undefined,
+  }), 'unavailable');
+  assert.equal(formatCaixaCentralTipoContador({
+    state: 'unavailable', tipoCount: 0, rowCount: 0,
+  }), '—');
+  assert.equal(resolveCaixaCentralListState({
+    contextoValido: true, isLoading: false, isError: false, isSuccess: true, rows: [],
+  }), 'empty');
+  assert.equal(formatCaixaCentralTipoContador({
+    state: 'empty', tipoCount: 0, rowCount: 0,
+  }), '0');
+
+  const makeRows = (n, tipo) => Array.from({ length: n }, (_, i) => ({
+    id: `${tipo}-${i}`,
+    status: 'Pendente',
+    tipo_operacao: tipo,
+    origem: 'Pedido',
+    created_date: `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}.000Z`,
+  }));
+  const depsFor = (rows) => ({
+    loadDb: () => ({ CaixaOrdemLiquidacao: rows }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, list) => list,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords: (list) => [...list].sort((a, b) => String(b.created_date).localeCompare(String(a.created_date))),
+    listeners: new Map(),
+  });
+
+  const page199 = await createLocalEntityReadApi('CaixaOrdemLiquidacao', depsFor([
+    ...makeRows(198, 'Pagamento'),
+    { id: 'rec-199', status: 'Pendente', tipo_operacao: 'Recebimento', origem: 'Pedido', created_date: '2020-01-01T00:00:00.000Z' },
+  ])).filter({ status: 'Pendente' }, '-created_date', 200);
+  assert.equal(page199.length, 199);
+  assert.equal(resolveCaixaCentralCoverage({ rowCount: page199.length }).amostraLimitada, false);
+  assert.equal(formatCaixaCentralTipoContador({
+    state: 'ready',
+    tipoCount: page199.filter((row) => row.tipo_operacao === 'Recebimento').length,
+    rowCount: page199.length,
+  }), '1');
+
+  const mixed201 = [
+    ...makeRows(200, 'Pagamento'),
+    { id: 'rec-201', status: 'Pendente', tipo_operacao: 'Recebimento', origem: 'Pedido', created_date: '2020-01-01T00:00:00.000Z' },
+  ];
+  const page200 = await createLocalEntityReadApi('CaixaOrdemLiquidacao', depsFor(mixed201))
+    .filter({ status: 'Pendente' }, '-created_date', 200);
+  assert.equal(page200.length, 200);
+  assert.equal(page200.some((row) => row.id === 'rec-201'), false);
+  assert.equal(resolveCaixaCentralCoverage({ rowCount: page200.length }).titleCount, '—');
+  assert.equal(resolveCaixaCentralCoverage({ rowCount: page200.length }).badge, 'amostra ≤200');
+  assert.equal(formatCaixaCentralTipoContador({
+    state: 'ready',
+    tipoCount: page200.filter((row) => row.tipo_operacao === 'Recebimento').length,
+    rowCount: page200.length,
+  }), '—');
+  assert.equal(formatCaixaCentralTipoContador({
+    state: 'ready',
+    tipoCount: page200.filter((row) => row.tipo_operacao === 'Pagamento').length,
+    rowCount: page200.length,
+  }), '—');
 });
