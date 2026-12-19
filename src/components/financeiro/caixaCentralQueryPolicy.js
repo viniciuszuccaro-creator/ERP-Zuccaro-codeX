@@ -296,14 +296,29 @@ export async function executeCaixaCentralLiquidacaoPlan({
     if (!tenant.groupId || !tenant.empresaId) {
       throw new Error('Título fora do contexto da ordem.');
     }
+    const loadedOrder = await loadScopedRecord(filterInContext, 'CaixaOrdemLiquidacao', item.ordem.id);
+    const loadedTenant = orderTenant(loadedOrder);
+    if (
+      !loadedOrder
+      || !sameTenantId(loadedTenant.groupId, tenant.groupId)
+      || !sameTenantId(loadedTenant.empresaId, tenant.empresaId)
+      || (loadedOrder.status !== 'Pendente' && loadedOrder.status_ordem !== 'Pendente')
+    ) {
+      throw new Error('Seleção divergente: ordem não está pendente.');
+    }
+    const liveTitleIds = new Set(
+      (Array.isArray(loadedOrder.titulos_vinculados) ? loadedOrder.titulos_vinculados : [])
+        .map((titulo) => String(titulo?.titulo_id || ''))
+        .filter(Boolean),
+    );
     for (const titulo of item.titulos) {
       if (!titulo?.entity || !titulo?.titulo_id || !(Number(titulo.valor_pago) > 0)) {
         throw new Error('Não foi possível ratear os títulos da ordem.');
       }
-      const rows = await filterInContext(titulo.entity, { id: titulo.titulo_id }, undefined, 1);
-      const loaded = Array.isArray(rows)
-        ? rows.find((row) => String(row?.id) === String(titulo.titulo_id))
-        : null;
+      if (!liveTitleIds.has(String(titulo.titulo_id))) {
+        throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+      }
+      const loaded = await loadScopedRecord(filterInContext, titulo.entity, titulo.titulo_id);
       const titleTenant = orderTenant(loaded);
       if (
         !loaded
@@ -311,6 +326,9 @@ export async function executeCaixaCentralLiquidacaoPlan({
         || !sameTenantId(titleTenant.empresaId, tenant.empresaId)
       ) {
         throw new Error('Título fora do contexto da ordem.');
+      }
+      if (titleBlocksCancel(loaded)) {
+        throw new Error('Ordem com título já baixado.');
       }
     }
   }
