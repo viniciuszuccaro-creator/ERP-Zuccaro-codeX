@@ -7,6 +7,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { financialUiBoundaryHunks, financialUiBoundaryRemainder } from './helpers/financialUiBoundaryRemainder.js';
 import {consolidation80Hunks} from './helpers/consolidation80Remainder.js';
 import { invalidateCaixaOrdensLiquidacaoQueries } from '../src/components/financeiro/financeiroLaunchpadAccess.js';
+import { executeOrdensPendentesLiquidacao } from '../src/components/financeiro/caixaCentralQueryPolicy.js';
 
 const prefix = 'src/components/financeiro/';
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
@@ -135,10 +136,15 @@ test('actual manual card mutation blocks missing context, permission, ID and non
 
 function orderEnvironment(type = 'Recebimento', patch = {}) {
   const writes = [], audits = [], events = [];
-  const ordem = { id: 'order-a', tipo_operacao: type, group_id: 'group-a', empresa_id: 'company-a', titulos_vinculados: [{ titulo_id: 'title-a', valor_titulo: 10 }] };
+  const ordem = { id: 'order-a', status: 'Pendente', tipo_operacao: type, group_id: 'group-a', empresa_id: 'company-a', titulos_vinculados: [{ titulo_id: 'title-a', valor_titulo: 10 }] };
   const env = {
     contextoValido: true, podeReceber: true, podePagar: true, ordensLiquidacao: [ordem],
     podeLiquidarOrdem: () => true, groupId: 'group-a', empresaId: 'company-a', user: { id: 'user-a', full_name: 'Synthetic user' },
+    filterInContext: async (entity, criterios = {}) => {
+      if (entity === 'CaixaOrdemLiquidacao') return [{ ...ordem }];
+      return [{ id: criterios.id, group_id: 'group-a', empresa_id: 'company-a', status: 'Pendente' }];
+    },
+    executeOrdensPendentesLiquidacao,
     updateInContext: async (...args) => { writes.push(args); }, auditarOrdem: async data => audits.push(data),
     queryClient: { invalidateQueries: data => events.push(['invalidate', data]) }, toast: data => events.push(['toast', data]),
     // Função real — cópia local mascarava omissão de caixa-ordens-liquidacao-pendentes.

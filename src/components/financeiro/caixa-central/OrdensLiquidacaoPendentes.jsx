@@ -21,7 +21,7 @@ import {
   resolveOrdensLiquidacaoCoverage,
   resolveOrdensLiquidacaoDetailState,
 } from '@/components/financeiro/financeiroLaunchpadAccess';
-import { executeCaixaOrdemCancelamento } from '@/components/financeiro/caixaCentralQueryPolicy';
+import { executeCaixaOrdemCancelamento, executeOrdensPendentesLiquidacao } from '@/components/financeiro/caixaCentralQueryPolicy';
 
 export default function OrdensLiquidacaoPendentes() {
   const {
@@ -109,47 +109,16 @@ export default function OrdensLiquidacaoPendentes() {
     mutationFn: async ({ ordemId, dados }) => {
       const ordem = (Array.isArray(ordensLiquidacao) ? ordensLiquidacao : []).find(o => o.id === ordemId);
       if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissao para liquidar.");
-      
-      if (ordem.titulos_vinculados && ordem.titulos_vinculados.length > 0) {
-        for (const titulo of ordem.titulos_vinculados) {
-          if (ordem.tipo_operacao === 'Recebimento') {
-            if (!podeReceber) throw new Error("Sem permissao para receber titulo.");
-            await updateInContext('ContaReceber', titulo.titulo_id, {
-              group_id: ordem.group_id || groupId,
-              grupo_id: ordem.grupo_id || ordem.group_id || groupId,
-              empresa_id: ordem.empresa_id || empresaId,
-              status: 'Recebido',
-              data_recebimento: new Date().toISOString(),
-              valor_recebido: titulo.valor_titulo,
-              forma_recebimento: dados.forma_pagamento
-            });
-          } else if (ordem.tipo_operacao === 'Pagamento') {
-            if (!podePagar) throw new Error("Sem permissao para pagar titulo.");
-            await updateInContext('ContaPagar', titulo.titulo_id, {
-              group_id: ordem.group_id || groupId,
-              grupo_id: ordem.grupo_id || ordem.group_id || groupId,
-              empresa_id: ordem.empresa_id || empresaId,
-              status: 'Pago',
-              data_pagamento: new Date().toISOString(),
-              valor_pago: titulo.valor_titulo,
-              forma_pagamento: dados.forma_pagamento
-            });
-          }
-        }
-      }
-
-      await updateInContext('CaixaOrdemLiquidacao', ordemId, {
-        group_id: ordem.group_id || groupId,
-        grupo_id: ordem.grupo_id || ordem.group_id || groupId,
-        empresa_id: ordem.empresa_id || empresaId,
-        status: "Liquidado",
-        data_processamento: new Date().toISOString(),
-        usuario_processou_id: dados.usuario_id,
-        detalhes_processamento: {
-          forma_pagamento: dados.forma_pagamento,
-          observacoes: dados.observacoes,
-          usuario: user?.full_name || user?.email
-        }
+      if (ordem.tipo_operacao === 'Recebimento' && !podeReceber) throw new Error("Sem permissao para receber titulo.");
+      if (ordem.tipo_operacao === 'Pagamento' && !podePagar) throw new Error("Sem permissao para pagar titulo.");
+      await executeOrdensPendentesLiquidacao({
+        ordem,
+        filterInContext,
+        updateInContext,
+        user,
+        groupId,
+        empresaId,
+        dados,
       });
       return ordem;
     },

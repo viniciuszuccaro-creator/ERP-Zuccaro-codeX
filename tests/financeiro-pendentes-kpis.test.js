@@ -196,6 +196,9 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(ordens, /ordens-liquidacao-vazio/);
   assert.match(ordens, /Ordem fora da lista pendente visível/);
   assert.match(ordens, /executeCaixaOrdemCancelamento/);
+  assert.match(ordens, /executeOrdensPendentesLiquidacao/);
+  assert.doesNotMatch(ordens, /valor_recebido: titulo\.valor_titulo/);
+  assert.doesNotMatch(ordens, /valor_pago: titulo\.valor_titulo/);
   assert.doesNotMatch(
     ordens,
     /data:\s*ordensLiquidacao\s*=\s*\[\]/,
@@ -1246,6 +1249,152 @@ test('Caixa Pendentes: cancelar bloqueia ordem com título já baixado', async (
       user,
       groupId: 'g1',
       empresaId: 'e1',
+    }),
+    /fora do contexto/,
+  );
+  assert.deepEqual(foreign, []);
+});
+
+test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio ou stale', async () => {
+  const { executeOrdensPendentesLiquidacao } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const ordem = {
+    id: 'ord-30',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 30 }],
+  };
+  const user = { id: 'u1', full_name: 'Synthetic' };
+  const dados = { forma_pagamento: 'PIX', observacoes: '', usuario_id: 'u1' };
+  const live = {
+    'CaixaOrdemLiquidacao:ord-30': ordem,
+    'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente' },
+  };
+  const filterFrom = (rows) => async (entity, criterios = {}) => {
+    const row = rows[`${entity}:${criterios.id}`];
+    return row ? [row] : [];
+  };
+
+  const writes = [];
+  await executeOrdensPendentesLiquidacao({
+    ordem,
+    filterInContext: filterFrom(live),
+    updateInContext: async (...args) => { writes.push(args); },
+    user,
+    groupId: 'g1',
+    empresaId: 'e1',
+    dados,
+    nowIso: '2026-12-19T00:00:00.000Z',
+  });
+  assert.equal(writes.length, 2);
+  assert.equal(writes[0][0], 'ContaReceber');
+  assert.equal(writes[0][2].status, 'Recebido');
+  assert.equal(writes[0][2].valor_recebido, 30);
+  assert.equal(writes[1][0], 'CaixaOrdemLiquidacao');
+  assert.equal(writes[1][2].status, 'Liquidado');
+
+  const liveAmount = [];
+  await executeOrdensPendentesLiquidacao({
+    ordem: { ...ordem, titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }] },
+    filterInContext: filterFrom({
+      ...live,
+      'CaixaOrdemLiquidacao:ord-30': {
+        ...ordem,
+        titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 30 }],
+      },
+    }),
+    updateInContext: async (...args) => { liveAmount.push(args); },
+    user,
+    groupId: 'g1',
+    empresaId: 'e1',
+    dados,
+    nowIso: '2026-12-19T00:00:00.000Z',
+  });
+  assert.equal(liveAmount[0][2].valor_recebido, 30);
+
+  for (const listed of [
+    { ...ordem, titulos_vinculados: [] },
+    { ...ordem, titulos_vinculados: [{ titulo_id: 't-stale', tipo_titulo: 'ContaReceber', valor_titulo: 30 }] },
+    {
+      ...ordem,
+      titulos_vinculados: [
+        { titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 15 },
+        { titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 15 },
+      ],
+    },
+  ]) {
+    const blocked = [];
+    await assert.rejects(
+      () => executeOrdensPendentesLiquidacao({
+        ordem: listed,
+        filterInContext: filterFrom(live),
+        updateInContext: async (...args) => { blocked.push(args); },
+        user,
+        groupId: 'g1',
+        empresaId: 'e1',
+        dados,
+      }),
+      /sem títulos vinculados/,
+    );
+    assert.deepEqual(blocked, []);
+  }
+
+  const extraLive = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem,
+      filterInContext: filterFrom({
+        ...live,
+        'CaixaOrdemLiquidacao:ord-30': {
+          ...ordem,
+          titulos_vinculados: [
+            { titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 15 },
+            { titulo_id: 't-extra', tipo_titulo: 'ContaReceber', valor_titulo: 15 },
+          ],
+        },
+      }),
+      updateInContext: async (...args) => { extraLive.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados,
+    }),
+    /sem títulos vinculados/,
+  );
+  assert.deepEqual(extraLive, []);
+
+  const settled = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem,
+      filterInContext: filterFrom({
+        ...live,
+        'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Recebido', valor_recebido: 30 },
+      }),
+      updateInContext: async (...args) => { settled.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados,
+    }),
+    /já baixado/,
+  );
+  assert.deepEqual(settled, []);
+
+  const foreign = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem,
+      filterInContext: filterFrom({
+        ...live,
+        'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e2', status: 'Pendente' },
+      }),
+      updateInContext: async (...args) => { foreign.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados,
     }),
     /fora do contexto/,
   );
