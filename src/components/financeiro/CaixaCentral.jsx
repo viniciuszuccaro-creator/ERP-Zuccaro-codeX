@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +33,9 @@ import usePermissions from "@/components/lib/usePermissions";
 import { toast } from "sonner";
 import {
   CAIXA_CENTRAL_LIST_LIMIT,
+  executeCaixaCentralLiquidacaoPlan,
   formatCaixaCentralTipoContador,
+  planCaixaCentralLiquidacao,
   resolveCaixaCentralCoverage,
   resolveCaixaCentralListState,
 } from "@/components/financeiro/caixaCentralQueryPolicy";
@@ -97,69 +99,38 @@ export default function CaixaCentral({ windowMode = false }) {
   const recebimentosPendentes = ordensLiquidacao.filter(o => o.tipo_operacao === "Recebimento" && o.status === "Pendente").length;
   const pagamentosPendentes = ordensLiquidacao.filter(o => o.tipo_operacao === "Pagamento" && o.status === "Pendente").length;
 
+  const caixaPodeLiquidar = podeLiquidar && caixaListaState === 'ready';
+
+  useEffect(() => {
+    setOrdensSelecionadas((prev) => {
+      const visiveis = new Set(
+        caixaListaState === 'ready'
+          ? ordensLiquidacao.filter((ordem) => ordem.status === 'Pendente').map((ordem) => ordem.id)
+          : [],
+      );
+      const next = prev.filter((id) => visiveis.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [ordensLiquidacao, caixaListaState]);
+
   // Mutation para liquidar ordens
   const liquidarOrdens = useMutation({
     mutationFn: async ({ ordensIds, dados }) => {
-      const resultados = [];
-      if (!contextoValido || !podeLiquidar) throw new Error("Sem contexto ou permissÃ£o para liquidar.");
-      
-      for (const ordemId of ordensIds) {
-        const ordem = ordensLiquidacao.find(o => o.id === ordemId);
-        
-        // Calcular valor líquido
-        const valorLiquido = dados.valor_recebido + dados.acrescimo - dados.desconto;
-        
-        // Atualizar ordem
-        await updateInContext('CaixaOrdemLiquidacao', ordemId, {
-          status: "Liquidado",
-          usuario_liquidacao_id: user.id,
-          data_liquidacao: new Date().toISOString()
-        });
-
-        // Baixar títulos vinculados
-        for (const titulo of ordem.titulos_vinculados) {
-          if (titulo.tipo_titulo === "ContaReceber") {
-            await updateInContext('ContaReceber', titulo.titulo_id, {
-              status: "Pago",
-              data_pagamento: new Date().toISOString(),
-              valor_pago: valorLiquido,
-              forma_pagamento: dados.forma_pagamento,
-              usuario_baixa_id: user.id
-            });
-          } else if (titulo.tipo_titulo === "ContaPagar") {
-            await updateInContext('ContaPagar', titulo.titulo_id, {
-              status: "Pago",
-              data_pagamento: new Date().toISOString(),
-              valor_pago: valorLiquido,
-              forma_pagamento: dados.forma_pagamento,
-              usuario_baixa_id: user.id
-            });
-          }
-        }
-
-        // Registrar auditoria
-        await base44.entities.AuditLog.create({
-          group_id: ordem.group_id,
-          empresa_id: ordem.empresa_id,
-          usuario_id: user.id,
-          usuario_nome: user.full_name,
-          acao: `Liquidação no Caixa - ${ordem.tipo_operacao}`,
-          modulo: "Caixa",
-          entidade: "CaixaOrdemLiquidacao",
-          entidade_id: ordemId,
-          detalhes: {
-            tipo_operacao: ordem.tipo_operacao,
-            valor_total: ordem.valor_total,
-            valor_liquido: valorLiquido,
-            forma_pagamento: dados.forma_pagamento,
-            titulos: ordem.titulos_vinculados.length
-          }
-        });
-
-        resultados.push({ ordemId, success: true });
-      }
-
-      return resultados;
+      const plan = planCaixaCentralLiquidacao({
+        listState: caixaListaState,
+        contextoValido,
+        podeLiquidar,
+        selectedIds: ordensIds,
+        visibleOrders: ordensLiquidacao,
+        dados,
+      });
+      return executeCaixaCentralLiquidacaoPlan({
+        plan,
+        updateInContext,
+        createAudit: (row) => base44.entities.AuditLog.create(row),
+        user,
+        dados,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['caixa-ordens']);
@@ -173,7 +144,10 @@ export default function CaixaCentral({ windowMode = false }) {
         observacoes: ""
       });
       toast.success("Liquidação realizada com sucesso!");
-    }
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Não foi possível liquidar.");
+    },
   });
 
   const toggleOrdemSelecionada = (ordemId) => {
@@ -185,6 +159,10 @@ export default function CaixaCentral({ windowMode = false }) {
   };
 
   const iniciarLiquidacao = () => {
+    if (!caixaPodeLiquidar) {
+      toast.error("Consulta de ordens indisponível. Liquidação bloqueada.");
+      return;
+    }
     if (ordensSelecionadas.length === 0) {
       toast.error("Selecione ao menos uma ordem para liquidar");
       return;
@@ -204,6 +182,10 @@ export default function CaixaCentral({ windowMode = false }) {
   };
 
   const confirmarLiquidacao = () => {
+    if (!caixaPodeLiquidar) {
+      toast.error("Consulta de ordens indisponível. Liquidação bloqueada.");
+      return;
+    }
     if (!dadosLiquidacao.forma_pagamento) {
       toast.error("Selecione a forma de pagamento");
       return;
@@ -328,7 +310,7 @@ export default function CaixaCentral({ windowMode = false }) {
                     .toLocaleString('pt-BR', {minimumFractionDigits: 2})}
                 </p>
               </div>
-              <Button onClick={iniciarLiquidacao} disabled={!contextoValido || !podeLiquidar} className="bg-blue-600 hover:bg-blue-700">
+              <Button onClick={iniciarLiquidacao} disabled={!contextoValido || !caixaPodeLiquidar} className="bg-blue-600 hover:bg-blue-700">
                 <CheckCircle2 className="w-4 h-4 mr-2" />
                 Liquidar Selecionadas
               </Button>
@@ -339,7 +321,7 @@ export default function CaixaCentral({ windowMode = false }) {
 
       {/* Lista de Ordens */}
       <div className="space-y-3">
-        {ordensLiquidacao.map(ordem => (
+        {caixaListaState === 'ready' && ordensLiquidacao.map(ordem => (
           <Card 
             key={ordem.id}
             className={`cursor-pointer transition-all hover:shadow-lg ${
@@ -347,7 +329,7 @@ export default function CaixaCentral({ windowMode = false }) {
             } ${
               ordem.status === "Liquidado" ? 'opacity-60' : ''
             }`}
-            onClick={() => ordem.status === "Pendente" && podeLiquidar && toggleOrdemSelecionada(ordem.id)}
+            onClick={() => ordem.status === "Pendente" && caixaPodeLiquidar && toggleOrdemSelecionada(ordem.id)}
           >
             <CardContent className="py-4">
               <div className="flex items-center justify-between">
@@ -454,7 +436,7 @@ export default function CaixaCentral({ windowMode = false }) {
                   <Select 
                     value={dadosLiquidacao.forma_pagamento}
                     onValueChange={(v) => setDadosLiquidacao({...dadosLiquidacao, forma_pagamento: v})}
-                    disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                    disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione" />
@@ -478,7 +460,7 @@ export default function CaixaCentral({ windowMode = false }) {
                     step="0.01"
                     value={dadosLiquidacao.valor_recebido}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, valor_recebido: parseFloat(e.target.value) || 0})}
-                    disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                    disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                   />
                 </div>
               </div>
@@ -491,7 +473,7 @@ export default function CaixaCentral({ windowMode = false }) {
                     step="0.01"
                     value={dadosLiquidacao.acrescimo}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, acrescimo: parseFloat(e.target.value) || 0})}
-                    disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                    disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                   />
                 </div>
                 
@@ -502,7 +484,7 @@ export default function CaixaCentral({ windowMode = false }) {
                     step="0.01"
                     value={dadosLiquidacao.desconto}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, desconto: parseFloat(e.target.value) || 0})}
-                    disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                    disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                   />
                 </div>
               </div>
@@ -545,7 +527,7 @@ export default function CaixaCentral({ windowMode = false }) {
                   value={dadosLiquidacao.observacoes}
                   onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, observacoes: e.target.value})}
                   rows={3}
-                  disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                  disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                 />
               </div>
 
@@ -560,7 +542,7 @@ export default function CaixaCentral({ windowMode = false }) {
                 <Button 
                   onClick={confirmarLiquidacao}
                   className="flex-1 bg-green-600 hover:bg-green-700"
-                  disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
+                  disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}
                 >
                   <CheckCircle2 className="w-4 h-4 mr-2" />
                   Confirmar Liquidação

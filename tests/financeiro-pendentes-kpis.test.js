@@ -223,6 +223,9 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(caixa, /serverFilter\.origem = filtros\.origem/);
   assert.match(caixa, /caixaListaIndisponivel/);
   assert.match(caixa, /formatCaixaCentralTipoContador/);
+  assert.match(caixa, /planCaixaCentralLiquidacao/);
+  assert.match(caixa, /executeCaixaCentralLiquidacaoPlan/);
+  assert.match(caixa, /caixaPodeLiquidar/);
   assert.match(caixa, /caixaCoverage\.badge/);
   assert.match(central, /historicoLinhas\.map/);
   assert.match(central, /resolveCentralAprovacoesHistoryRows/);
@@ -575,4 +578,109 @@ test('Caixa Central: falha ≠ zero; vazio 0; 199 confirmado; 200/201 amostra', 
     tipoCount: page200.filter((row) => row.tipo_operacao === 'Pagamento').length,
     rowCount: page200.length,
   }), '—');
+});
+
+test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou falha = zero escritas', async () => {
+  const {
+    executeCaixaCentralLiquidacaoPlan,
+    planCaixaCentralLiquidacao,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+
+  const ordem30 = {
+    id: 'ord-30',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Contas a Receber',
+    valor_total: 30,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber' }],
+  };
+  const ordem70 = {
+    id: 'ord-70',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Venda Direta',
+    valor_total: 70,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-70', tipo_titulo: 'ContaReceber' }],
+  };
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
+  const user = { id: 'u1', full_name: 'Synthetic' };
+
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-30', 'ord-70'],
+    visibleOrders: [ordem30, ordem70],
+    dados,
+  });
+  assert.equal(plan.items[0].titulos[0].valor_pago, 30);
+  assert.equal(plan.items[1].titulos[0].valor_pago, 70);
+  assert.equal(plan.items[0].valor_liquido + plan.items[1].valor_liquido, 100);
+
+  const writes = [];
+  const audits = [];
+  await executeCaixaCentralLiquidacaoPlan({
+    plan,
+    updateInContext: async (...args) => { writes.push(args); },
+    createAudit: async (row) => { audits.push(row); },
+    user,
+    dados,
+    nowIso: '2026-12-19T00:00:00.000Z',
+  });
+  const titlePays = writes
+    .filter((row) => row[0] === 'ContaReceber')
+    .map((row) => row[2].valor_pago);
+  assert.deepEqual(titlePays, [30, 70]);
+  assert.equal(titlePays.reduce((sum, value) => sum + value, 0), 100);
+  assert.deepEqual(audits.map((row) => row.detalhes.valor_liquido), [30, 70]);
+
+  const divergentWrites = [];
+  await assert.rejects(
+    async () => {
+      const bad = planCaixaCentralLiquidacao({
+        listState: 'ready',
+        contextoValido: true,
+        podeLiquidar: true,
+        selectedIds: ['ord-30', 'ord-70'],
+        visibleOrders: [ordem70],
+        dados: { ...dados, valor_recebido: 70 },
+      });
+      await executeCaixaCentralLiquidacaoPlan({
+        plan: bad,
+        updateInContext: async (...args) => { divergentWrites.push(args); },
+        createAudit: async () => {},
+        user,
+        dados,
+      });
+    },
+    /Seleção divergente/,
+  );
+  assert.deepEqual(divergentWrites, []);
+
+  const unavailableWrites = [];
+  await assert.rejects(
+    async () => {
+      const bad = planCaixaCentralLiquidacao({
+        listState: 'unavailable',
+        contextoValido: true,
+        podeLiquidar: true,
+        selectedIds: ['ord-70'],
+        visibleOrders: [ordem70],
+        dados: { ...dados, valor_recebido: 70 },
+      });
+      await executeCaixaCentralLiquidacaoPlan({
+        plan: bad,
+        updateInContext: async (...args) => { unavailableWrites.push(args); },
+        createAudit: async () => {},
+        user,
+        dados,
+      });
+    },
+    /indisponível/,
+  );
+  assert.deepEqual(unavailableWrites, []);
 });

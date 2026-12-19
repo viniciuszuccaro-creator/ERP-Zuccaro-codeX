@@ -57,3 +57,185 @@ export function formatCaixaCentralTipoContador({
   const count = Number(tipoCount);
   return Number.isFinite(count) ? String(count) : '0';
 }
+
+function roundMoney(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(n * 100) / 100;
+}
+
+function titleEntity(titulo) {
+  if (titulo?.tipo_titulo === 'ContaReceber') return 'ContaReceber';
+  if (titulo?.tipo_titulo === 'ContaPagar') return 'ContaPagar';
+  return null;
+}
+
+function resolveTitleAmounts(ordem, { orderCount, batchNet }) {
+  const titulos = ordem?.titulos_vinculados;
+  if (!Array.isArray(titulos)) {
+    throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+  }
+  if (titulos.length === 0) return [];
+
+  const explicit = titulos.map((titulo) => {
+    const value = Number(titulo?.valor_titulo);
+    return Number.isFinite(value) && value > 0 ? roundMoney(value) : null;
+  });
+  const allExplicit = explicit.every((value) => value != null);
+
+  if (orderCount === 1 && titulos.length === 1) {
+    return [roundMoney(batchNet)];
+  }
+
+  if (allExplicit) {
+    const sum = roundMoney(explicit.reduce((acc, value) => acc + value, 0));
+    if (orderCount === 1 && Math.abs(sum - batchNet) > 0.009) {
+      if (sum <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
+      return explicit.map((value) => roundMoney(batchNet * (value / sum)));
+    }
+    return explicit;
+  }
+
+  if (titulos.length === 1) {
+    const total = roundMoney(ordem?.valor_total);
+    if (total <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
+    return [orderCount === 1 ? roundMoney(batchNet) : total];
+  }
+
+  throw new Error('Não foi possível ratear os títulos da ordem.');
+}
+
+/**
+ * Valida a seleção inteira antes de qualquer escrita.
+ * Falha, cache ou ID oculto pelo filtro = zero liquidação.
+ * @param {{
+ *   listState?: string,
+ *   contextoValido?: boolean,
+ *   podeLiquidar?: boolean,
+ *   selectedIds?: string[],
+ *   visibleOrders?: Array<Record<string, any>>,
+ *   dados?: Record<string, any>,
+ * }} [opts]
+ */
+export function planCaixaCentralLiquidacao({
+  listState = 'unavailable',
+  contextoValido = false,
+  podeLiquidar = false,
+  selectedIds = [],
+  visibleOrders = [],
+  dados = {},
+} = {}) {
+  if (!contextoValido || !podeLiquidar) {
+    throw new Error('Sem contexto ou permissão para liquidar.');
+  }
+  if (listState !== 'ready') {
+    throw new Error('Consulta de ordens indisponível. Liquidação bloqueada.');
+  }
+  if (!dados?.forma_pagamento) {
+    throw new Error('Selecione a forma de pagamento');
+  }
+  const received = Number(dados.valor_recebido);
+  if (!Number.isFinite(received) || received <= 0) {
+    throw new Error('Valor recebido deve ser maior que zero');
+  }
+  const ids = Array.isArray(selectedIds) ? selectedIds.filter(Boolean) : [];
+  if (ids.length === 0) {
+    throw new Error('Selecione ao menos uma ordem para liquidar');
+  }
+
+  const visible = Array.isArray(visibleOrders) ? visibleOrders : [];
+  const byId = new Map(visible.map((ordem) => [ordem?.id, ordem]));
+  const orders = [];
+  for (const id of ids) {
+    const ordem = byId.get(id);
+    if (!ordem) {
+      throw new Error('Seleção divergente: ordem fora da lista visível.');
+    }
+    if (ordem.status !== 'Pendente') {
+      throw new Error('Seleção divergente: ordem não está pendente.');
+    }
+    orders.push(ordem);
+  }
+
+  const batchNet = roundMoney(received + Number(dados.acrescimo || 0) - Number(dados.desconto || 0));
+  if (batchNet <= 0) {
+    throw new Error('Valor líquido deve ser maior que zero');
+  }
+
+  const items = orders.map((ordem) => {
+    const amounts = resolveTitleAmounts(ordem, { orderCount: orders.length, batchNet });
+    const titulos = ordem.titulos_vinculados.map((titulo, index) => ({
+      titulo,
+      entity: titleEntity(titulo),
+      titulo_id: titulo?.titulo_id,
+      valor_pago: amounts[index] ?? 0,
+    })).filter((item) => item.entity && item.titulo_id);
+    const valorLiquido = amounts.length
+      ? roundMoney(amounts.reduce((acc, value) => acc + value, 0))
+      : (orders.length === 1 ? batchNet : roundMoney(ordem.valor_total));
+    return { ordem, titulos, valor_liquido: valorLiquido };
+  });
+
+  return { items, batchNet };
+}
+
+/**
+ * @param {{
+ *   plan?: { items?: Array<Record<string, any>> },
+ *   updateInContext?: (entity: string, id: string, data: Record<string, any>) => Promise<unknown>,
+ *   createAudit?: (row: Record<string, any>) => Promise<unknown>,
+ *   user?: Record<string, any>,
+ *   dados?: Record<string, any>,
+ *   nowIso?: string,
+ * }} [opts]
+ */
+export async function executeCaixaCentralLiquidacaoPlan({
+  plan,
+  updateInContext,
+  createAudit,
+  user,
+  dados,
+  nowIso,
+} = {}) {
+  if (!plan?.items?.length) {
+    throw new Error('Seleção divergente: ordem fora da lista visível.');
+  }
+  const when = nowIso || new Date().toISOString();
+  const resultados = [];
+  for (const item of plan.items) {
+    const ordem = item.ordem;
+    await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
+      status: 'Liquidado',
+      usuario_liquidacao_id: user.id,
+      data_liquidacao: when,
+    });
+    for (const titulo of item.titulos) {
+      await updateInContext(titulo.entity, titulo.titulo_id, {
+        status: 'Pago',
+        data_pagamento: when,
+        valor_pago: titulo.valor_pago,
+        forma_pagamento: dados.forma_pagamento,
+        usuario_baixa_id: user.id,
+      });
+    }
+    await createAudit({
+      group_id: ordem.group_id,
+      empresa_id: ordem.empresa_id,
+      usuario_id: user.id,
+      usuario_nome: user.full_name,
+      acao: `Liquidação no Caixa - ${ordem.tipo_operacao}`,
+      modulo: 'Caixa',
+      entidade: 'CaixaOrdemLiquidacao',
+      entidade_id: ordem.id,
+      detalhes: {
+        tipo_operacao: ordem.tipo_operacao,
+        valor_total: ordem.valor_total,
+        valor_liquido: item.valor_liquido,
+        forma_pagamento: dados.forma_pagamento,
+        titulos: ordem.titulos_vinculados.length,
+      },
+    });
+    resultados.push({ ordemId: ordem.id, success: true });
+  }
+  return resultados;
+}

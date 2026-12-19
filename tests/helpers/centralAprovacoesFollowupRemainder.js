@@ -185,15 +185,194 @@ import {
 
 const CAIXA_HUNKS = [
   [
+    'import React, { useEffect, useState } from "react";\n',
+    'import React, { useState } from "react";\n',
+  ],
+  [
     `import { toast } from "sonner";
 import {
   CAIXA_CENTRAL_LIST_LIMIT,
+  executeCaixaCentralLiquidacaoPlan,
   formatCaixaCentralTipoContador,
+  planCaixaCentralLiquidacao,
   resolveCaixaCentralCoverage,
   resolveCaixaCentralListState,
 } from "@/components/financeiro/caixaCentralQueryPolicy";
 `,
     'import { toast } from "sonner";\n',
+  ],
+  [
+    `  const caixaPodeLiquidar = podeLiquidar && caixaListaState === 'ready';
+
+  useEffect(() => {
+    setOrdensSelecionadas((prev) => {
+      const visiveis = new Set(
+        caixaListaState === 'ready'
+          ? ordensLiquidacao.filter((ordem) => ordem.status === 'Pendente').map((ordem) => ordem.id)
+          : [],
+      );
+      const next = prev.filter((id) => visiveis.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [ordensLiquidacao, caixaListaState]);
+
+  // Mutation para liquidar ordens
+  const liquidarOrdens = useMutation({
+    mutationFn: async ({ ordensIds, dados }) => {
+      const plan = planCaixaCentralLiquidacao({
+        listState: caixaListaState,
+        contextoValido,
+        podeLiquidar,
+        selectedIds: ordensIds,
+        visibleOrders: ordensLiquidacao,
+        dados,
+      });
+      return executeCaixaCentralLiquidacaoPlan({
+        plan,
+        updateInContext,
+        createAudit: (row) => base44.entities.AuditLog.create(row),
+        user,
+        dados,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['caixa-ordens']);
+      setOrdensSelecionadas([]);
+      setModalLiquidacao(false);
+      setDadosLiquidacao({
+        forma_pagamento: "",
+        valor_recebido: 0,
+        acrescimo: 0,
+        desconto: 0,
+        observacoes: ""
+      });
+      toast.success("Liquidação realizada com sucesso!");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Não foi possível liquidar.");
+    },
+  });
+`,
+    `  // Mutation para liquidar ordens
+  const liquidarOrdens = useMutation({
+    mutationFn: async ({ ordensIds, dados }) => {
+      const resultados = [];
+      if (!contextoValido || !podeLiquidar) throw new Error("Sem contexto ou permissÃ£o para liquidar.");
+${' '.repeat(6)}
+      for (const ordemId of ordensIds) {
+        const ordem = ordensLiquidacao.find(o => o.id === ordemId);
+${' '.repeat(8)}
+        // Calcular valor líquido
+        const valorLiquido = dados.valor_recebido + dados.acrescimo - dados.desconto;
+${' '.repeat(8)}
+        // Atualizar ordem
+        await updateInContext('CaixaOrdemLiquidacao', ordemId, {
+          status: "Liquidado",
+          usuario_liquidacao_id: user.id,
+          data_liquidacao: new Date().toISOString()
+        });
+
+        // Baixar títulos vinculados
+        for (const titulo of ordem.titulos_vinculados) {
+          if (titulo.tipo_titulo === "ContaReceber") {
+            await updateInContext('ContaReceber', titulo.titulo_id, {
+              status: "Pago",
+              data_pagamento: new Date().toISOString(),
+              valor_pago: valorLiquido,
+              forma_pagamento: dados.forma_pagamento,
+              usuario_baixa_id: user.id
+            });
+          } else if (titulo.tipo_titulo === "ContaPagar") {
+            await updateInContext('ContaPagar', titulo.titulo_id, {
+              status: "Pago",
+              data_pagamento: new Date().toISOString(),
+              valor_pago: valorLiquido,
+              forma_pagamento: dados.forma_pagamento,
+              usuario_baixa_id: user.id
+            });
+          }
+        }
+
+        // Registrar auditoria
+        await base44.entities.AuditLog.create({
+          group_id: ordem.group_id,
+          empresa_id: ordem.empresa_id,
+          usuario_id: user.id,
+          usuario_nome: user.full_name,
+          acao: \`Liquidação no Caixa - \${ordem.tipo_operacao}\`,
+          modulo: "Caixa",
+          entidade: "CaixaOrdemLiquidacao",
+          entidade_id: ordemId,
+          detalhes: {
+            tipo_operacao: ordem.tipo_operacao,
+            valor_total: ordem.valor_total,
+            valor_liquido: valorLiquido,
+            forma_pagamento: dados.forma_pagamento,
+            titulos: ordem.titulos_vinculados.length
+          }
+        });
+
+        resultados.push({ ordemId, success: true });
+      }
+
+      return resultados;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['caixa-ordens']);
+      setOrdensSelecionadas([]);
+      setModalLiquidacao(false);
+      setDadosLiquidacao({
+        forma_pagamento: "",
+        valor_recebido: 0,
+        acrescimo: 0,
+        desconto: 0,
+        observacoes: ""
+      });
+      toast.success("Liquidação realizada com sucesso!");
+    }
+  });
+`,
+  ],
+  [
+    `  const iniciarLiquidacao = () => {
+    if (!caixaPodeLiquidar) {
+      toast.error("Consulta de ordens indisponível. Liquidação bloqueada.");
+      return;
+    }
+    if (ordensSelecionadas.length === 0) {
+`,
+    `  const iniciarLiquidacao = () => {
+    if (ordensSelecionadas.length === 0) {
+`,
+  ],
+  [
+    `  const confirmarLiquidacao = () => {
+    if (!caixaPodeLiquidar) {
+      toast.error("Consulta de ordens indisponível. Liquidação bloqueada.");
+      return;
+    }
+    if (!dadosLiquidacao.forma_pagamento) {
+`,
+    `  const confirmarLiquidacao = () => {
+    if (!dadosLiquidacao.forma_pagamento) {
+`,
+  ],
+  [
+    'disabled={!contextoValido || !caixaPodeLiquidar || liquidarOrdens.isPending}',
+    'disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}',
+    6,
+  ],
+  [
+    'disabled={!contextoValido || !caixaPodeLiquidar}',
+    'disabled={!contextoValido || !podeLiquidar}',
+  ],
+  [
+    `{caixaListaState === 'ready' && ordensLiquidacao.map(ordem => (`,
+    `{ordensLiquidacao.map(ordem => (`,
+  ],
+  [
+    'onClick={() => ordem.status === "Pendente" && caixaPodeLiquidar && toggleOrdemSelecionada(ordem.id)}',
+    'onClick={() => ordem.status === "Pendente" && podeLiquidar && toggleOrdemSelecionada(ordem.id)}',
   ],
   [
     `  // Buscar ordens: status + tipo + origem no servidor antes do limite 200.
