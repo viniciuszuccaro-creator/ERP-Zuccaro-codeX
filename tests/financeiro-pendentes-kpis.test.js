@@ -195,6 +195,7 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(ordens, /detalheEstado === 'empty'/);
   assert.match(ordens, /ordens-liquidacao-vazio/);
   assert.match(ordens, /Ordem fora da lista pendente visível/);
+  assert.match(ordens, /executeCaixaOrdemCancelamento/);
   assert.doesNotMatch(
     ordens,
     /data:\s*ordensLiquidacao\s*=\s*\[\]/,
@@ -946,4 +947,92 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
   assert.equal(titleFailWrites.some((row) => row[0] === 'CaixaOrdemLiquidacao'), false);
   assert.equal(writes[0][0], 'ContaReceber');
   assert.equal(writes[0][2].empresa_id, 'e1');
+});
+
+test('Caixa Pendentes: cancelar bloqueia ordem com título já baixado', async () => {
+  const { executeCaixaOrdemCancelamento } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const ordem = {
+    id: 'ord-30',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber' }],
+  };
+  const user = { id: 'u1', full_name: 'Synthetic' };
+  const unpaid = {
+    'CaixaOrdemLiquidacao:ord-30': ordem,
+    'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente' },
+  };
+  const filterFrom = (rows) => async (entity, criterios = {}) => {
+    const row = rows[`${entity}:${criterios.id}`];
+    return row ? [row] : [];
+  };
+
+  const writes = [];
+  await executeCaixaOrdemCancelamento({
+    ordem,
+    filterInContext: filterFrom(unpaid),
+    updateInContext: async (...args) => { writes.push(args); },
+    user,
+    groupId: 'g1',
+    empresaId: 'e1',
+    nowIso: '2026-12-19T00:00:00.000Z',
+  });
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0][0], 'CaixaOrdemLiquidacao');
+  assert.equal(writes[0][2].status, 'Cancelado');
+  assert.equal(writes[0][2].empresa_id, 'e1');
+
+  for (const settled of [
+    { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pago', valor_pago: 30 },
+    { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Recebido', valor_recebido: 30 },
+  ]) {
+    const blocked = [];
+    await assert.rejects(
+      () => executeCaixaOrdemCancelamento({
+        ordem,
+        filterInContext: filterFrom({
+          'CaixaOrdemLiquidacao:ord-30': ordem,
+          'ContaReceber:t-30': settled,
+        }),
+        updateInContext: async (...args) => { blocked.push(args); },
+        user,
+        groupId: 'g1',
+        empresaId: 'e1',
+      }),
+      /já baixado/,
+    );
+    assert.deepEqual(blocked, []);
+  }
+
+  const missingLoader = [];
+  await assert.rejects(
+    () => executeCaixaOrdemCancelamento({
+      ordem,
+      updateInContext: async (...args) => { missingLoader.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+    }),
+    /fora do contexto/,
+  );
+  assert.deepEqual(missingLoader, []);
+
+  const foreign = [];
+  await assert.rejects(
+    () => executeCaixaOrdemCancelamento({
+      ordem,
+      filterInContext: filterFrom({
+        'CaixaOrdemLiquidacao:ord-30': ordem,
+        'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e2', status: 'Pendente' },
+      }),
+      updateInContext: async (...args) => { foreign.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+    }),
+    /fora do contexto/,
+  );
+  assert.deepEqual(foreign, []);
 });

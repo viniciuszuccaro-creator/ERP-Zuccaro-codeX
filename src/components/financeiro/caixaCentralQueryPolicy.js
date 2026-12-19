@@ -360,3 +360,103 @@ export async function executeCaixaCentralLiquidacaoPlan({
   }
   return resultados;
 }
+
+const TITLE_OPEN_STATUSES = new Set(['', 'Pendente', 'Aberto', 'Vencido', 'A Vencer', 'Aprovado', 'Em Aberto']);
+
+/** @param {Record<string, any> | null | undefined} titulo */
+function titleBlocksCancel(titulo) {
+  if (Number(titulo?.valor_pago) > 0 || Number(titulo?.valor_recebido) > 0) return true;
+  const status = String(titulo?.status || titulo?.status_titulo || '').trim();
+  return !TITLE_OPEN_STATUSES.has(status);
+}
+
+/**
+ * @param {(entity: string, criterios?: Record<string, any>, order?: string, limit?: number) => Promise<Array<Record<string, any>>>} filterInContext
+ * @param {string} entity
+ * @param {string} id
+ */
+async function loadScopedRecord(filterInContext, entity, id) {
+  const rows = await filterInContext(entity, { id }, undefined, 1);
+  return Array.isArray(rows)
+    ? rows.find((row) => String(row?.id) === String(id))
+    : null;
+}
+
+/**
+ * Cancela só ordem pendente sem título já baixado.
+ * Falha parcial da liquidação deixa título pago e ordem Pendente; cancelar
+ * nesse estado não pode gravar Cancelado.
+ * @param {{
+ *   ordem?: Record<string, any>,
+ *   filterInContext?: (entity: string, criterios?: Record<string, any>, order?: string, limit?: number) => Promise<Array<Record<string, any>>>,
+ *   updateInContext?: (entity: string, id: string, data: Record<string, any>) => Promise<unknown>,
+ *   user?: Record<string, any>,
+ *   groupId?: string | null,
+ *   empresaId?: string | null,
+ *   nowIso?: string,
+ * }} [opts]
+ */
+export async function executeCaixaOrdemCancelamento({
+  ordem,
+  filterInContext,
+  updateInContext,
+  user,
+  groupId,
+  empresaId,
+  nowIso,
+} = {}) {
+  if (!ordem?.id || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {
+    throw new Error('Ordem fora da lista pendente visível.');
+  }
+  if (typeof filterInContext !== 'function') {
+    throw new Error('Título fora do contexto da ordem.');
+  }
+  const tenant = orderTenant(ordem);
+  const resolvedGroup = tenant.groupId || groupId || null;
+  const resolvedEmpresa = tenant.empresaId || empresaId || null;
+  if (!resolvedGroup || !resolvedEmpresa) {
+    throw new Error('Título fora do contexto da ordem.');
+  }
+  const loadedOrder = await loadScopedRecord(filterInContext, 'CaixaOrdemLiquidacao', ordem.id);
+  const loadedTenant = orderTenant(loadedOrder);
+  if (
+    !loadedOrder
+    || !sameTenantId(loadedTenant.groupId, resolvedGroup)
+    || !sameTenantId(loadedTenant.empresaId, resolvedEmpresa)
+    || (loadedOrder.status !== 'Pendente' && loadedOrder.status_ordem !== 'Pendente')
+  ) {
+    throw new Error('Ordem fora da lista pendente visível.');
+  }
+  const titulos = Array.isArray(loadedOrder.titulos_vinculados)
+    ? loadedOrder.titulos_vinculados
+    : [];
+  for (const titulo of titulos) {
+    const entity = titleEntity(titulo);
+    if (!entity || !titulo?.titulo_id) {
+      throw new Error('Título fora do contexto da ordem.');
+    }
+    const loaded = await loadScopedRecord(filterInContext, entity, titulo.titulo_id);
+    const titleTenant = orderTenant(loaded);
+    if (
+      !loaded
+      || !sameTenantId(titleTenant.groupId, resolvedGroup)
+      || !sameTenantId(titleTenant.empresaId, resolvedEmpresa)
+    ) {
+      throw new Error('Título fora do contexto da ordem.');
+    }
+    if (titleBlocksCancel(loaded)) {
+      throw new Error('Ordem com título já baixado.');
+    }
+  }
+  const when = nowIso || new Date().toISOString();
+  await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
+    group_id: resolvedGroup,
+    grupo_id: ordem?.grupo_id || resolvedGroup,
+    empresa_id: resolvedEmpresa,
+    status: 'Cancelado',
+    data_cancelamento: when,
+    usuario_cancelou_id: user?.id || null,
+    usuario_cancelou: user?.full_name || user?.email,
+  });
+  return loadedOrder;
+}

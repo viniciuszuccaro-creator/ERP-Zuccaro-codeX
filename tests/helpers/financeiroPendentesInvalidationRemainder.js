@@ -66,6 +66,10 @@ export const financeiroPendentesInvalidationHunks = {
   ],
   'src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx': [
     [
+      "import { executeCaixaOrdemCancelamento } from '@/components/financeiro/caixaCentralQueryPolicy';\n",
+      '',
+    ],
+    [
       `import {
   buildFinanceiroQueryScopeKey,
   invalidateCaixaOrdensLiquidacaoQueries,
@@ -118,6 +122,10 @@ export const financeiroPendentesInvalidationHunks = {
     [
       "      if (!ordem || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {\n        throw new Error('Ordem fora da lista pendente visível.');\n      }\n",
       '',
+    ],
+    [
+      "      await executeCaixaOrdemCancelamento({\n        ordem,\n        filterInContext,\n        updateInContext,\n        user,\n        groupId,\n        empresaId,\n      });\n",
+      "      await updateInContext('CaixaOrdemLiquidacao', ordemId, {\n        group_id: ordem?.group_id || groupId,\n        grupo_id: ordem?.grupo_id || ordem?.group_id || groupId,\n        empresa_id: ordem?.empresa_id || empresaId,\n        status: \"Cancelado\",\n        data_cancelamento: new Date().toISOString(),\n        usuario_cancelou_id: user?.id || null,\n        usuario_cancelou: user?.full_name || user?.email\n      });\n",
     ],
     [
       `  const listaOrdens = Array.isArray(ordensLiquidacao) ? ordensLiquidacao : [];

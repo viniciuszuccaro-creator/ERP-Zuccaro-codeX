@@ -21,6 +21,7 @@ import {
   resolveOrdensLiquidacaoCoverage,
   resolveOrdensLiquidacaoDetailState,
 } from '@/components/financeiro/financeiroLaunchpadAccess';
+import { executeCaixaOrdemCancelamento } from '@/components/financeiro/caixaCentralQueryPolicy';
 
 export default function OrdensLiquidacaoPendentes() {
   const {
@@ -179,14 +180,13 @@ export default function OrdensLiquidacaoPendentes() {
       if (!ordem || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {
         throw new Error('Ordem fora da lista pendente visível.');
       }
-      await updateInContext('CaixaOrdemLiquidacao', ordemId, {
-        group_id: ordem?.group_id || groupId,
-        grupo_id: ordem?.grupo_id || ordem?.group_id || groupId,
-        empresa_id: ordem?.empresa_id || empresaId,
-        status: "Cancelado",
-        data_cancelamento: new Date().toISOString(),
-        usuario_cancelou_id: user?.id || null,
-        usuario_cancelou: user?.full_name || user?.email
+      await executeCaixaOrdemCancelamento({
+        ordem,
+        filterInContext,
+        updateInContext,
+        user,
+        groupId,
+        empresaId,
       });
       return ordem;
     },
