@@ -306,17 +306,24 @@ export async function executeCaixaCentralLiquidacaoPlan({
     ) {
       throw new Error('Seleção divergente: ordem não está pendente.');
     }
-    const liveTitleIds = new Set(
-      (Array.isArray(loadedOrder.titulos_vinculados) ? loadedOrder.titulos_vinculados : [])
-        .map((titulo) => String(titulo?.titulo_id || ''))
-        .filter(Boolean),
-    );
+    const liveTitles = Array.isArray(loadedOrder.titulos_vinculados) ? loadedOrder.titulos_vinculados : [];
+    const liveTitleIds = liveTitles
+      .map((titulo) => String(titulo?.titulo_id || ''))
+      .filter(Boolean);
+    const plannedTitleIds = item.titulos
+      .map((titulo) => String(titulo?.titulo_id || ''))
+      .filter(Boolean);
+    if (
+      liveTitleIds.length === 0
+      || liveTitleIds.length !== liveTitles.length
+      || plannedTitleIds.length !== item.titulos.length
+      || !sameIdSet(liveTitleIds, plannedTitleIds)
+    ) {
+      throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+    }
     for (const titulo of item.titulos) {
       if (!titulo?.entity || !titulo?.titulo_id || !(Number(titulo.valor_pago) > 0)) {
         throw new Error('Não foi possível ratear os títulos da ordem.');
-      }
-      if (!liveTitleIds.has(String(titulo.titulo_id))) {
-        throw new Error('Seleção divergente: ordem sem títulos vinculados.');
       }
       const loaded = await loadScopedRecord(filterInContext, titulo.entity, titulo.titulo_id);
       const titleTenant = orderTenant(loaded);

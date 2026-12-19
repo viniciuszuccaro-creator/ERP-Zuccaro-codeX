@@ -1065,6 +1065,42 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     overdueWrites.filter((row) => row[0] === 'ContaReceber').map((row) => row[2].valor_pago),
     [30, 70],
   );
+
+  const extraTitleWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan: {
+        items: [{
+          ordem: ordem30,
+          titulos: [{ entity: 'ContaReceber', titulo_id: 't-30', valor_pago: 30 }],
+          valor_liquido: 30,
+        }],
+      },
+      updateInContext: async (...args) => { extraTitleWrites.push(args); },
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          return [{
+            ...ordem30,
+            titulos_vinculados: [
+              { titulo_id: 't-30', tipo_titulo: 'ContaReceber' },
+              { titulo_id: 't-extra', tipo_titulo: 'ContaReceber' },
+            ],
+          }];
+        }
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+        }];
+      },
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /sem títulos vinculados/,
+  );
+  assert.deepEqual(extraTitleWrites, []);
 });
 
 test('Caixa Pendentes: cancelar bloqueia ordem com título já baixado', async () => {
