@@ -1101,6 +1101,51 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     /sem títulos vinculados/,
   );
   assert.deepEqual(extraTitleWrites, []);
+
+  const duplicateTitleWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan: {
+        items: [{
+          ordem: {
+            ...ordem30,
+            titulos_vinculados: [
+              { titulo_id: 't-30', tipo_titulo: 'ContaReceber' },
+              { titulo_id: 't-30', tipo_titulo: 'ContaReceber' },
+            ],
+          },
+          titulos: [
+            { entity: 'ContaReceber', titulo_id: 't-30', valor_pago: 15 },
+            { entity: 'ContaReceber', titulo_id: 't-30', valor_pago: 15 },
+          ],
+          valor_liquido: 30,
+        }],
+      },
+      updateInContext: async (...args) => { duplicateTitleWrites.push(args); },
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          return [{
+            ...ordem30,
+            titulos_vinculados: [
+              { titulo_id: 't-30', tipo_titulo: 'ContaReceber' },
+              { titulo_id: 't-extra', tipo_titulo: 'ContaReceber' },
+            ],
+          }];
+        }
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+        }];
+      },
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /sem títulos vinculados/,
+  );
+  assert.deepEqual(duplicateTitleWrites, []);
 });
 
 test('Caixa Pendentes: cancelar bloqueia ordem com título já baixado', async () => {

@@ -75,7 +75,11 @@ function sameIdSet(left, right) {
   const b = Array.isArray(right) ? right.filter(Boolean) : [];
   if (a.length !== b.length) return false;
   const seen = new Set(a);
-  return seen.size === b.length && b.every((id) => seen.has(id));
+  const seenRight = new Set(b);
+  return seen.size === a.length
+    && seenRight.size === b.length
+    && seen.size === b.length
+    && b.every((id) => seen.has(id));
 }
 
 function sameTenantId(left, right) {
