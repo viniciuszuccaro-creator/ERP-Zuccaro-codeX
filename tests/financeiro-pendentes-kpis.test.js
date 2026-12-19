@@ -984,6 +984,22 @@ test('Caixa Pendentes: cancelar bloqueia ordem com título já baixado', async (
   assert.equal(writes[0][2].status, 'Cancelado');
   assert.equal(writes[0][2].empresa_id, 'e1');
 
+  const overdueWrites = [];
+  await executeCaixaOrdemCancelamento({
+    ordem,
+    filterInContext: filterFrom({
+      'CaixaOrdemLiquidacao:ord-30': ordem,
+      'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Atrasado' },
+    }),
+    updateInContext: async (...args) => { overdueWrites.push(args); },
+    user,
+    groupId: 'g1',
+    empresaId: 'e1',
+    nowIso: '2026-12-19T00:00:00.000Z',
+  });
+  assert.equal(overdueWrites.length, 1);
+  assert.equal(overdueWrites[0][2].status, 'Cancelado');
+
   for (const settled of [
     { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pago', valor_pago: 30 },
     { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Recebido', valor_recebido: 30 },

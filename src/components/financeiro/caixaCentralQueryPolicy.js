@@ -361,13 +361,13 @@ export async function executeCaixaCentralLiquidacaoPlan({
   return resultados;
 }
 
-const TITLE_OPEN_STATUSES = new Set(['', 'Pendente', 'Aberto', 'Vencido', 'A Vencer', 'Aprovado', 'Em Aberto']);
+const TITLE_SETTLED_STATUSES = new Set(['Pago', 'Recebido', 'Liquidado', 'Baixado', 'Parcial']);
 
 /** @param {Record<string, any> | null | undefined} titulo */
 function titleBlocksCancel(titulo) {
   if (Number(titulo?.valor_pago) > 0 || Number(titulo?.valor_recebido) > 0) return true;
   const status = String(titulo?.status || titulo?.status_titulo || '').trim();
-  return !TITLE_OPEN_STATUSES.has(status);
+  return TITLE_SETTLED_STATUSES.has(status);
 }
 
 /**
