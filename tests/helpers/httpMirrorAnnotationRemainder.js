@@ -65,6 +65,21 @@ export const mirrorInputAfter = ` * @param {{ groupId?: string, empresaId?: stri
  * perfilNome?: string | null }} input`;
 
 export function httpMirrorAnnotationRemainder(source) {
+  source = localSortStabilityRemainder(source);
   assert.equal(source.split(mirrorInputAfter).length, 2, 'Exactly one complete mirror input annotation');
   return httpGroupScopeRemainder(source).replace(mirrorInputAfter, mirrorInputBefore);
+}
+
+const LOCAL_ENTITY_SORT_START = '/** Fallbacks alinhados ao histórico da Central (data_aprovacao → updated → created). */\n';
+const LOCAL_ENTITY_SORT_END = '/** @param {unknown} value */\nconst normalizeLocalReadSkip = (value) => {';
+
+/** Peel #724 sort/calendário de localEntityReadApi → bytes stage80. */
+export function localEntityDecisionSortRemainder(source) {
+  const text = source.replace(/\r\n/g, '\n');
+  const start = text.indexOf(LOCAL_ENTITY_SORT_START);
+  const end = text.indexOf(LOCAL_ENTITY_SORT_END);
+  assert.ok(start >= 0 && end > start, 'src/api/localEntityReadApi.js: exact decision sort block');
+  assert.equal(text.indexOf(LOCAL_ENTITY_SORT_START, start + 1), -1, 'src/api/localEntityReadApi.js: unique decision sort block');
+  const peeled = `${text.slice(0, start)}${text.slice(end)}`;
+  return source.includes('\r\n') ? peeled.replace(/\n/g, '\r\n') : peeled;
 }

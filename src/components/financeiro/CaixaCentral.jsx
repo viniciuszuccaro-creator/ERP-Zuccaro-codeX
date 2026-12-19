@@ -62,11 +62,14 @@ export default function CaixaCentral({ windowMode = false }) {
     observacoes: ""
   });
 
-  // Buscar ordens: status no servidor antes do limite 200 (pendente após liquidadas não some).
-  const { data: ordensLiquidacao = [], isLoading } = useQuery({
+  // Buscar ordens: status + tipo + origem no servidor antes do limite 200.
+  const { data: ordensLiquidacao = [], isLoading, isError, isSuccess } = useQuery({
     queryKey: ['caixa-ordens', filtros, contextKey],
     queryFn: async () => {
-      const serverFilter = filtros.status !== 'todos' ? { status: filtros.status } : {};
+      const serverFilter = {};
+      if (filtros.status !== 'todos') serverFilter.status = filtros.status;
+      if (filtros.tipo !== 'todos') serverFilter.tipo_operacao = filtros.tipo;
+      if (filtros.origem !== 'todos') serverFilter.origem = filtros.origem;
       const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
       return ordens.filter(o => {
         if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
@@ -76,6 +79,7 @@ export default function CaixaCentral({ windowMode = false }) {
     },
     enabled: contextoValido
   });
+  const caixaListaIndisponivel = !contextoValido || isError || (!isLoading && !isSuccess);
 
   // Mutation para liquidar ordens
   const liquidarOrdens = useMutation({
@@ -384,7 +388,17 @@ export default function CaixaCentral({ windowMode = false }) {
         ))}
       </div>
 
-      {ordensLiquidacao.length === 0 && !isLoading && (
+      {caixaListaIndisponivel && !isLoading && (
+        <Card className="p-8">
+          <div className="text-center text-slate-500">
+            <Wallet className="w-12 h-12 mx-auto mb-3 text-slate-400" />
+            <p className="text-lg font-medium">Ordens indisponíveis</p>
+            <p className="text-sm">A consulta falhou ou o contexto não está válido. Tente de novo.</p>
+          </div>
+        </Card>
+      )}
+
+      {isSuccess && ordensLiquidacao.length === 0 && !isLoading && (
         <Card className="p-8">
           <div className="text-center text-slate-500">
             <Wallet className="w-12 h-12 mx-auto mb-3 text-slate-400" />

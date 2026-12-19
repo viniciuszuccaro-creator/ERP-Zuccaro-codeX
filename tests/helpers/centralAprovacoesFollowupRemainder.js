@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+
+const CENTRAL = 'src/components/comercial/CentralAprovacoesManager.jsx';
+const CAIXA = 'src/components/financeiro/CaixaCentral.jsx';
+
+/** Peel #724 follow-up (calendário, KPIs, invalidação, Caixa 201) → cfe5581ba. */
+const CENTRAL_HUNKS = [
+  [
+    `import { formatPedidoDecisionDate, pedidoDecisionSortMs } from "@/api/localEntityReadApi";
+import {
+  CENTRAL_APROVACOES_LIST_LIMIT,
+  formatCentralAprovacoesKpi,
+  invalidateCentralAprovacoesQueries,
+  resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesListState,
+} from "./centralAprovacoesQueryPolicy";
+`,
+    'import { pedidoDecisionSortMs } from "@/api/localEntityReadApi";\n',
+  ],
+  [
+    `  const pedidosPendentesQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", CENTRAL_APROVACOES_LIST_LIMIT),
+    enabled: consultaHabilitada,
+  });
+  const pedidosAprovadosQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", CENTRAL_APROVACOES_LIST_LIMIT),
+    enabled: consultaHabilitada,
+  });
+  const pedidosNegadosQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", CENTRAL_APROVACOES_LIST_LIMIT),
+    enabled: consultaHabilitada,
+  });
+  const pedidosPendentes = Array.isArray(pedidosPendentesQuery.data) ? pedidosPendentesQuery.data : [];
+  const pedidosAprovados = Array.isArray(pedidosAprovadosQuery.data) ? pedidosAprovadosQuery.data : [];
+  const pedidosNegados = Array.isArray(pedidosNegadosQuery.data) ? pedidosNegadosQuery.data : [];
+  const pendentesState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosPendentesQuery.isLoading,
+    isError: pedidosPendentesQuery.isError,
+    isSuccess: pedidosPendentesQuery.isSuccess,
+    rows: pedidosPendentesQuery.data,
+  });
+  const aprovadosState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosAprovadosQuery.isLoading,
+    isError: pedidosAprovadosQuery.isError,
+    isSuccess: pedidosAprovadosQuery.isSuccess,
+    rows: pedidosAprovadosQuery.data,
+  });
+  const negadosState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosNegadosQuery.isLoading,
+    isError: pedidosNegadosQuery.isError,
+    isSuccess: pedidosNegadosQuery.isSuccess,
+    rows: pedidosNegadosQuery.data,
+  });
+  const pendentesCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosPendentes.length });
+  const aprovadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosAprovados.length });
+  const negadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosNegados.length });
+  const historicoIndisponivel = aprovadosState === 'unavailable' || negadosState === 'unavailable'
+    || aprovadosState === 'loading' || negadosState === 'loading';
+`,
+    `  const { data: pedidosPendentes = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosAprovados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", 500),
+    enabled: consultaHabilitada,
+  });
+  const { data: pedidosNegados = [] } = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", 500),
+    enabled: consultaHabilitada,
+  });
+`,
+  ],
+  [
+    '      invalidateCentralAprovacoesQueries(queryClient);\n',
+    '      queryClient.invalidateQueries({ queryKey: ["pedidos-aprovacoes-contexto"] });\n',
+    2,
+  ],
+  [
+    `                <div className="text-3xl font-bold text-orange-600">
+                  {formatCentralAprovacoesKpi({ state: pendentesState, rowCount: pedidosPendentes.length })}
+                </div>
+                {pendentesCoverage.amostraLimitada && pendentesState === 'ready' && (
+                  <p className="text-xs text-orange-700 mt-1">{pendentesCoverage.badge}</p>
+                )}
+`,
+    `                <div className="text-3xl font-bold text-orange-600">
+                  {pedidosPendentes.length}
+                </div>
+`,
+  ],
+  [
+    `                <div className="text-3xl font-bold text-green-600">
+                  {formatCentralAprovacoesKpi({ state: aprovadosState, rowCount: pedidosAprovados.length })}
+                </div>
+                {aprovadosCoverage.amostraLimitada && aprovadosState === 'ready' && (
+                  <p className="text-xs text-green-700 mt-1">{aprovadosCoverage.badge}</p>
+                )}
+`,
+    `                <div className="text-3xl font-bold text-green-600">
+                  {pedidosAprovados.length}
+                </div>
+`,
+  ],
+  [
+    `                <div className="text-3xl font-bold text-red-600">
+                  {formatCentralAprovacoesKpi({ state: negadosState, rowCount: pedidosNegados.length })}
+                </div>
+                {negadosCoverage.amostraLimitada && negadosState === 'ready' && (
+                  <p className="text-xs text-red-700 mt-1">{negadosCoverage.badge}</p>
+                )}
+`,
+    `                <div className="text-3xl font-bold text-red-600">
+                  {pedidosNegados.length}
+                </div>
+`,
+  ],
+  [
+    `              {pendentesState === 'unavailable' && (
+                <div className="text-center py-12 text-slate-500">
+                  <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Pendentes indisponíveis. A consulta falhou ou o contexto não está válido.</p>
+                </div>
+              )}
+              {pendentesState === 'empty' && (
+`,
+    `              {pedidosPendentes.length === 0 && (
+`,
+  ],
+  [
+    '{formatPedidoDecisionDate(pedido.data_aprovacao)}',
+    "{pedido.data_aprovacao ? new Date(pedido.data_aprovacao).toLocaleString('pt-BR') : '-'}",
+  ],
+  [
+    `              {historicoIndisponivel && (
+                <div className="text-center py-12 text-slate-500">
+                  <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Histórico indisponível. A consulta falhou ou o contexto não está válido.</p>
+                </div>
+              )}
+              {!historicoIndisponivel && historicoAprovacoesDesconto.length === 0 && (
+`,
+    `              {historicoAprovacoesDesconto.length === 0 && (
+`,
+  ],
+];
+
+const CAIXA_HUNKS = [
+  [
+    `  // Buscar ordens: status + tipo + origem no servidor antes do limite 200.
+  const { data: ordensLiquidacao = [], isLoading, isError, isSuccess } = useQuery({
+    queryKey: ['caixa-ordens', filtros, contextKey],
+    queryFn: async () => {
+      const serverFilter = {};
+      if (filtros.status !== 'todos') serverFilter.status = filtros.status;
+      if (filtros.tipo !== 'todos') serverFilter.tipo_operacao = filtros.tipo;
+      if (filtros.origem !== 'todos') serverFilter.origem = filtros.origem;
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
+      return ordens.filter(o => {
+        if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
+        if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
+        return true;
+      });
+    },
+    enabled: contextoValido
+  });
+  const caixaListaIndisponivel = !contextoValido || isError || (!isLoading && !isSuccess);
+`,
+    `  // Buscar ordens: status no servidor antes do limite 200 (pendente após liquidadas não some).
+  const { data: ordensLiquidacao = [], isLoading } = useQuery({
+    queryKey: ['caixa-ordens', filtros, contextKey],
+    queryFn: async () => {
+      const serverFilter = filtros.status !== 'todos' ? { status: filtros.status } : {};
+      const ordens = await filterInContext('CaixaOrdemLiquidacao', serverFilter, '-created_date', 200);
+      return ordens.filter(o => {
+        if (filtros.tipo !== "todos" && o.tipo_operacao !== filtros.tipo) return false;
+        if (filtros.origem !== "todos" && o.origem !== filtros.origem) return false;
+        return true;
+      });
+    },
+    enabled: contextoValido
+  });
+`,
+  ],
+  [
+    `      {caixaListaIndisponivel && !isLoading && (
+        <Card className="p-8">
+          <div className="text-center text-slate-500">
+            <Wallet className="w-12 h-12 mx-auto mb-3 text-slate-400" />
+            <p className="text-lg font-medium">Ordens indisponíveis</p>
+            <p className="text-sm">A consulta falhou ou o contexto não está válido. Tente de novo.</p>
+          </div>
+        </Card>
+      )}
+
+      {isSuccess && ordensLiquidacao.length === 0 && !isLoading && (
+`,
+    `      {ordensLiquidacao.length === 0 && !isLoading && (
+`,
+  ],
+];
+
+function applyHunks(file, source, hunks) {
+  for (const [current, previous, count = 1] of hunks) {
+    const found = source.split(current).length - 1;
+    assert.equal(found, count, `${file}: exact follow-up hunk`);
+    source = count === 1 ? source.replace(current, previous) : source.split(current).join(previous);
+  }
+  return source;
+}
+
+export function centralAprovacoesFollowupRemainder(file, text) {
+  if (file !== CENTRAL && !file.endsWith('/CentralAprovacoesManager.jsx')
+    && file !== CAIXA && !file.endsWith('/CaixaCentral.jsx')) {
+    return text;
+  }
+  let source = text.replace(/\r\n/g, '\n');
+  const isCentral = file === CENTRAL || file.endsWith('/CentralAprovacoesManager.jsx');
+  // Cadeias de remainder aplicam o peel mais de uma vez.
+  if (isCentral) {
+    if (!source.includes('centralAprovacoesQueryPolicy')) return text;
+    source = applyHunks(CENTRAL, source, CENTRAL_HUNKS);
+  } else {
+    if (!source.includes('status + tipo + origem no servidor')) return text;
+    source = applyHunks(CAIXA, source, CAIXA_HUNKS);
+  }
+  return text.includes('\r\n') ? source.replace(/\n/g, '\r\n') : source;
+}

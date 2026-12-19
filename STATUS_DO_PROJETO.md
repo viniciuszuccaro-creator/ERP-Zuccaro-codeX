@@ -1,3 +1,7 @@
+## Financeiro Aprovações/Liquidações — #724 em 19/12/2026
+
+PR #724, branch `cursor/financeiro-aprovacoes-liquidacoes-3cfd`, base `283178ab0`. CI frontend de `cfe5581ba` falhou nos peels de `localEntityReadApi.js` e `localBase44Client.js`. A Nuvem apontou calendário inválido na coluna Data, corte do Caixa por tipo/origem depois do limite 200, cartões da Central com zero em falha e 500 sem aviso, e invalidação que não atualizava `pedidos-pendentes-aprovacao`. A leitura local rejeita 30/02 e 29/02/2025, mantém 29/02/2024, e a coluna mostra “—” sem usar updated/created. Caixa filtra status, tipo e origem antes do corte. Central distingue falha, vazio e amostra no teto 500, e a decisão invalida a chave do Financeiro. Testes focados e peels ancestrais passaram localmente. Sem HML. Aguarda CI.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.

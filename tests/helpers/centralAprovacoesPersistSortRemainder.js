@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { centralAprovacoesFollowupRemainder } from './centralAprovacoesFollowupRemainder.js';
 
 const CENTRAL = 'src/components/comercial/CentralAprovacoesManager.jsx';
 
@@ -85,7 +86,7 @@ const HISTORICO_STAGE54 = `  // Listas separadas: mesclar e ordenar por data par
 
 export function centralAprovacoesPersistSortRemainder(file, text) {
   if (file !== CENTRAL && !file.endsWith('/CentralAprovacoesManager.jsx')) return text;
-  let source = text.replace(/\r\n/g, '\n');
+  let source = centralAprovacoesFollowupRemainder(file, text).replace(/\r\n/g, '\n');
   assert.equal(source.split(DECISION_IMPORT).length - 1, 1, `${CENTRAL}: exact pedidoDecisionSortMs import`);
   source = source.replace(DECISION_IMPORT, '');
   assert.equal(source.split(HISTORICO_CURRENT).length - 1, 1, `${CENTRAL}: exact historico decision sort`);

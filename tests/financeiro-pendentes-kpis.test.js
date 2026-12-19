@@ -213,7 +213,15 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.doesNotMatch(central, /filterPedidoSemSequestrarSort/);
   assert.match(central, /status_aprovacao:\s*"aprovado".*"-data_aprovacao"/s);
   assert.match(central, /status_aprovacao:\s*"negado".*"-data_aprovacao"/s);
+  assert.match(central, /invalidateCentralAprovacoesQueries/);
+  assert.match(central, /formatPedidoDecisionDate/);
+  assert.match(central, /formatCentralAprovacoesKpi/);
   assert.doesNotMatch(central, /pedidos\.filter\(p => p\.status_aprovacao === "pendente"\)/);
+
+  const caixa = readFileSync('src/components/financeiro/CaixaCentral.jsx', 'utf8');
+  assert.match(caixa, /serverFilter\.tipo_operacao = filtros\.tipo/);
+  assert.match(caixa, /serverFilter\.origem = filtros\.origem/);
+  assert.match(caixa, /caixaListaIndisponivel/);
 });
 
 test('histórico: leitura local real 500/501 — decisão recente e fallback created_date', async () => {
@@ -284,4 +292,184 @@ test('histórico: leitura local real 500/501 — decisão recente e fallback cre
   const historico = [missingNov, juneDated, newest]
     .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a));
   assert.deepEqual(historico.map((r) => r.id), ['newest-decision', 'missing-nov', 'june-dated']);
+});
+
+function extractCentralQueryOrder(source, status) {
+  const match = source.match(new RegExp(
+    `status_aprovacao: "${status}" \\}, "([^"]+)", CENTRAL_APROVACOES_LIST_LIMIT`,
+  ));
+  assert.ok(match, `consulta real ausente para ${status}`);
+  return match[1];
+}
+
+function localPedidoDeps(rows, sortRecords) {
+  return {
+    loadDb: () => ({ Pedido: rows }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, list) => list,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords,
+    listeners: new Map(),
+  };
+}
+
+test('cada consulta real da Central: 500/501 aprovados e negados pela ordem do código', async () => {
+  const { createLocalEntityReadApi, sortLocalEntityRecords } = await import('../src/api/localEntityReadApi.js');
+  const central = readFileSync('src/components/comercial/CentralAprovacoesManager.jsx', 'utf8');
+
+  for (const status of ['aprovado', 'negado']) {
+    const order = extractCentralQueryOrder(central, status);
+    assert.equal(order, '-data_aprovacao', `${status} deve ordenar por data_aprovacao`);
+    const newest = {
+      id: `${status}-newest`,
+      status_aprovacao: status,
+      created_date: '2020-01-01T00:00:00.000Z',
+      data_aprovacao: '2026-12-13T12:00:00.000Z',
+    };
+    const older = Array.from({ length: 500 }, (_, i) => ({
+      id: `${status}-old-${i}`,
+      status_aprovacao: status,
+      created_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+      data_aprovacao: `2026-06-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+    }));
+    const page500 = await createLocalEntityReadApi('Pedido', localPedidoDeps([...older.slice(0, 499), newest], sortLocalEntityRecords))
+      .filter({ status_aprovacao: status }, order, 500);
+    assert.equal(page500[0].id, newest.id);
+    const page501 = await createLocalEntityReadApi('Pedido', localPedidoDeps([...older, newest], sortLocalEntityRecords))
+      .filter({ status_aprovacao: status }, order, 500);
+    assert.equal(page501.length, 500);
+    assert.equal(page501[0].id, newest.id);
+
+    const createdOrderPage = await createLocalEntityReadApi('Pedido', localPedidoDeps([...older, newest], sortLocalEntityRecords))
+      .filter({ status_aprovacao: status }, '-created_date', 500);
+    assert.equal(createdOrderPage.some((row) => row.id === newest.id), false);
+  }
+});
+
+test('calendário: 30/02 e 29/02/2025 inválidos; 29/02/2024 válido; coluna sem fallback', async () => {
+  const {
+    parseStrictCalendarMs,
+    formatPedidoDecisionDate,
+    pedidoDecisionSortMs,
+    createLocalEntityReadApi,
+    sortLocalEntityRecords,
+  } = await import('../src/api/localEntityReadApi.js');
+
+  assert.equal(Number.isNaN(parseStrictCalendarMs('2026-02-30T00:00:00.000Z')), true);
+  assert.equal(Number.isNaN(parseStrictCalendarMs('2025-02-29T00:00:00.000Z')), true);
+  assert.equal(Number.isNaN(parseStrictCalendarMs('2024-02-29T00:00:00.000Z')), false);
+  assert.equal(formatPedidoDecisionDate('2026-02-30T12:00:00.000Z'), '—');
+  assert.equal(formatPedidoDecisionDate(null), '—');
+  assert.notEqual(formatPedidoDecisionDate('2024-02-29T12:00:00.000Z'), '—');
+
+  const impossibleNov = {
+    id: 'impossible-nov',
+    status_aprovacao: 'aprovado',
+    data_aprovacao: '2026-02-30T00:00:00.000Z',
+    updated_date: '2026-11-01T00:00:00.000Z',
+    created_date: '2026-01-01T00:00:00.000Z',
+  };
+  const juneDated = {
+    id: 'june-dated',
+    status_aprovacao: 'aprovado',
+    data_aprovacao: '2026-06-20T00:00:00.000Z',
+    created_date: '2026-01-15T00:00:00.000Z',
+  };
+  assert.ok(pedidoDecisionSortMs(impossibleNov) > pedidoDecisionSortMs(juneDated));
+  assert.equal(formatPedidoDecisionDate(impossibleNov.data_aprovacao), '—');
+
+  const filler = Array.from({ length: 499 }, (_, i) => ({
+    id: `f${i}`,
+    status_aprovacao: 'aprovado',
+    data_aprovacao: `2026-06-${String((i % 28) + 1).padStart(2, '0')}T00:00:00.000Z`,
+    created_date: '2026-01-01T00:00:00.000Z',
+  }));
+  const extraJune = {
+    id: 'extra-june',
+    status_aprovacao: 'aprovado',
+    data_aprovacao: '2026-06-21T00:00:00.000Z',
+    created_date: '2026-01-02T00:00:00.000Z',
+  };
+  const page501 = await createLocalEntityReadApi('Pedido', {
+    loadDb: () => ({ Pedido: [...filler, extraJune, impossibleNov] }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, list) => list,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords: sortLocalEntityRecords,
+    listeners: new Map(),
+  }).filter({ status_aprovacao: 'aprovado' }, '-data_aprovacao', 500);
+  assert.equal(page501.some((row) => row.id === 'impossible-nov'), true);
+});
+
+test('Central KPIs: falha ≠ vazio; 499 confirmado; 500/501 amostra', async () => {
+  const {
+    resolveCentralAprovacoesListState,
+    resolveCentralAprovacoesCoverage,
+    formatCentralAprovacoesKpi,
+    invalidateCentralAprovacoesQueries,
+  } = await import('../src/components/comercial/centralAprovacoesQueryPolicy.js');
+
+  assert.equal(resolveCentralAprovacoesListState({
+    contextoValido: true, isLoading: false, isError: true, isSuccess: false, rows: undefined,
+  }), 'unavailable');
+  assert.equal(resolveCentralAprovacoesListState({
+    contextoValido: true, isLoading: false, isError: false, isSuccess: true, rows: [],
+  }), 'empty');
+  assert.equal(formatCentralAprovacoesKpi({ state: 'unavailable', rowCount: 0 }), '—');
+  assert.equal(formatCentralAprovacoesKpi({ state: 'empty', rowCount: 0 }), '0');
+  assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 499 }).titleCount, '499');
+  assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 500 }).titleCount, '—');
+  assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 500 }).amostraLimitada, true);
+
+  const keys = [];
+  invalidateCentralAprovacoesQueries({
+    invalidateQueries: ({ queryKey }) => keys.push(queryKey[0]),
+  });
+  assert.deepEqual(keys, ['pedidos-aprovacoes-contexto', 'pedidos-pendentes-aprovacao']);
+
+  for (const [before, after] of [[1, 0], [2, 1], [50, 49]]) {
+    const pending = Array.from({ length: before }, (_, i) => ({ id: `p${i}`, status_aprovacao: 'pendente' }));
+    pending[0].status_aprovacao = 'aprovado';
+    assert.equal(pending.filter((row) => row.status_aprovacao === 'pendente').length, after);
+  }
+});
+
+test('Caixa: tipo/origem no servidor encontra a 201ª; filtro depois do corte perde', async () => {
+  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
+  const noise = Array.from({ length: 200 }, (_, i) => ({
+    id: `n${i}`,
+    status: 'Pendente',
+    tipo_operacao: 'Pagamento',
+    origem: 'Outra',
+    created_date: `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}.000Z`,
+  }));
+  const target = {
+    id: 'target-201',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Pedido',
+    created_date: '2020-01-01T00:00:00.000Z',
+  };
+  const deps = {
+    loadDb: () => ({ CaixaOrdemLiquidacao: [...noise, target] }),
+    expandFilter: (_e, filter) => filter,
+    applyReadScope: (_db, _e, list) => list,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter).every(([k, v]) => record[k] === v),
+    sortRecords: (rows) => [...rows].sort((a, b) => String(b.created_date).localeCompare(String(a.created_date))),
+    listeners: new Map(),
+  };
+  const api = createLocalEntityReadApi('CaixaOrdemLiquidacao', deps);
+  const afterCut = (await api.filter({ status: 'Pendente' }, '-created_date', 200))
+    .filter((row) => row.tipo_operacao === 'Recebimento' && row.origem === 'Pedido');
+  assert.equal(afterCut.length, 0);
+  const beforeCut = await api.filter({
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Pedido',
+  }, '-created_date', 200);
+  assert.equal(beforeCut.length, 1);
+  assert.equal(beforeCut[0].id, 'target-201');
 });

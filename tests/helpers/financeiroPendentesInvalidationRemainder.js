@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { centralAprovacoesFollowupRemainder } from './centralAprovacoesFollowupRemainder.js';
 
 const invalidateCall = [
   'invalidateCaixaOrdensLiquidacaoQueries(queryClient);',
@@ -324,7 +325,7 @@ export const financeiroPendentesInvalidationHunks = {
 export function financeiroPendentesInvalidationRemainder(file, text) {
   const hunks = financeiroPendentesInvalidationHunks[file];
   if (!hunks && file !== ACCESS) return text;
-  let source = text.replace(/\r\n/g, '\n');
+  let source = centralAprovacoesFollowupRemainder(file, text).replace(/\r\n/g, '\n');
   for (const entry of hunks || []) {
     const [current, previous, count = 1] = entry;
     const found = source.split(current).length - 1;
