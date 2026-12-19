@@ -140,6 +140,7 @@ export default function CaixaCentral({ windowMode = false }) {
       return executeCaixaCentralLiquidacaoPlan({
         plan,
         updateInContext,
+        filterInContext,
         createAudit: (row) => base44.entities.AuditLog.create(row),
         user,
         dados,

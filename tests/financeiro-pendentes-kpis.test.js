@@ -194,6 +194,7 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(ordens, /ordens-liquidacao-cobertura/);
   assert.match(ordens, /detalheEstado === 'empty'/);
   assert.match(ordens, /ordens-liquidacao-vazio/);
+  assert.match(ordens, /Ordem fora da lista pendente visível/);
   assert.doesNotMatch(
     ordens,
     /data:\s*ordensLiquidacao\s*=\s*\[\]/,
@@ -225,6 +226,7 @@ test('Financeiro.jsx: filtro Pendente em liquidações + derive/badge; Metricas 
   assert.match(caixa, /formatCaixaCentralTipoContador/);
   assert.match(caixa, /planCaixaCentralLiquidacao/);
   assert.match(caixa, /executeCaixaCentralLiquidacaoPlan/);
+  assert.match(caixa, /filterInContext,/);
   assert.match(caixa, /caixaPodeLiquidar/);
   assert.match(caixa, /selecaoModalIds/);
   assert.match(caixa, /expectedIds: selecaoModalIds/);
@@ -610,6 +612,14 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
   };
   const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
   const user = { id: 'u1', full_name: 'Synthetic' };
+  const scopedTitles = {
+    't-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1' },
+    't-70': { id: 't-70', group_id: 'g1', empresa_id: 'e1' },
+  };
+  const filterInContext = async (_entity, criterios = {}) => {
+    const row = scopedTitles[criterios.id];
+    return row ? [row] : [];
+  };
 
   const plan = planCaixaCentralLiquidacao({
     listState: 'ready',
@@ -628,6 +638,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
   await executeCaixaCentralLiquidacaoPlan({
     plan,
     updateInContext: async (...args) => { writes.push(args); },
+    filterInContext,
     createAudit: async (row) => { audits.push(row); },
     user,
     dados,
@@ -654,6 +665,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
       await executeCaixaCentralLiquidacaoPlan({
         plan: bad,
         updateInContext: async (...args) => { divergentWrites.push(args); },
+        filterInContext,
         createAudit: async () => {},
         user,
         dados,
@@ -677,6 +689,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
       await executeCaixaCentralLiquidacaoPlan({
         plan: bad,
         updateInContext: async (...args) => { unavailableWrites.push(args); },
+        filterInContext,
         createAudit: async () => {},
         user,
         dados,
@@ -717,6 +730,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
       await executeCaixaCentralLiquidacaoPlan({
         plan: bad,
         updateInContext: async (...args) => { prunedWrites.push(args); },
+        filterInContext,
         createAudit: async () => {},
         user,
         dados,
@@ -802,6 +816,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
       await executeCaixaCentralLiquidacaoPlan({
         plan: bad,
         updateInContext: async (...args) => { zeroWrites.push(args); },
+        filterInContext,
         createAudit: async () => {},
         user,
         dados,
@@ -832,6 +847,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
       await executeCaixaCentralLiquidacaoPlan({
         plan: bad,
         updateInContext: async (...args) => { emptyWrites.push(args); },
+        filterInContext,
         createAudit: async () => {},
         user,
         dados,
@@ -852,6 +868,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
         }],
       },
       updateInContext: async (...args) => { craftedWrites.push(args); },
+      filterInContext,
       createAudit: async () => {},
       user,
       dados,
@@ -871,6 +888,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
         }],
       },
       updateInContext: async (...args) => { emptyPlanWrites.push(args); },
+      filterInContext,
       createAudit: async () => {},
       user,
       dados,
@@ -878,4 +896,54 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     /sem títulos vinculados/,
   );
   assert.deepEqual(emptyPlanWrites, []);
+
+  const foreignWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (...args) => { foreignWrites.push(args); },
+      filterInContext: async (_entity, criterios = {}) => ([{
+        id: criterios.id,
+        group_id: 'g1',
+        empresa_id: 'e2',
+      }]),
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /fora do contexto/,
+  );
+  assert.deepEqual(foreignWrites, []);
+
+  const missingLoaderWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (...args) => { missingLoaderWrites.push(args); },
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /fora do contexto/,
+  );
+  assert.deepEqual(missingLoaderWrites, []);
+
+  const titleFailWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (entity, id, data) => {
+        titleFailWrites.push([entity, id, data]);
+        if (entity === 'ContaReceber') throw new Error('Permissao negada para baixar em ContaReceber.');
+      },
+      filterInContext,
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /Permissao negada/,
+  );
+  assert.equal(titleFailWrites.some((row) => row[0] === 'CaixaOrdemLiquidacao'), false);
+  assert.equal(writes[0][0], 'ContaReceber');
+  assert.equal(writes[0][2].empresa_id, 'e1');
 });

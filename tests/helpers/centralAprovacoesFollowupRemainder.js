@@ -246,6 +246,7 @@ import {
       return executeCaixaCentralLiquidacaoPlan({
         plan,
         updateInContext,
+        filterInContext,
         createAudit: (row) => base44.entities.AuditLog.create(row),
         user,
         dados,

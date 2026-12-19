@@ -116,6 +116,10 @@ export const financeiroPendentesInvalidationHunks = {
       2,
     ],
     [
+      "      if (!ordem || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {\n        throw new Error('Ordem fora da lista pendente visível.');\n      }\n",
+      '',
+    ],
+    [
       `  const listaOrdens = Array.isArray(ordensLiquidacao) ? ordensLiquidacao : [];
   const ordensPendentes = listaOrdens.filter(
     (o) => o.status === 'Pendente' || o.status_ordem === 'Pendente',

@@ -176,6 +176,9 @@ export default function OrdensLiquidacaoPendentes() {
     mutationFn: async (ordemId) => {
       if (!contextoValido || !podeLiquidar) throw new Error("Sem contexto ou permissÃ£o para cancelar.");
       const ordem = (Array.isArray(ordensLiquidacao) ? ordensLiquidacao : []).find(o => o.id === ordemId);
+      if (!ordem || (ordem.status !== 'Pendente' && ordem.status_ordem !== 'Pendente')) {
+        throw new Error('Ordem fora da lista pendente visível.');
+      }
       await updateInContext('CaixaOrdemLiquidacao', ordemId, {
         group_id: ordem?.group_id || groupId,
         grupo_id: ordem?.grupo_id || ordem?.group_id || groupId,

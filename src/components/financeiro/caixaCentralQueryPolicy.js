@@ -78,6 +78,19 @@ function sameIdSet(left, right) {
   return seen.size === b.length && b.every((id) => seen.has(id));
 }
 
+function sameTenantId(left, right) {
+  const a = String(left || '').trim();
+  const b = String(right || '').trim();
+  return Boolean(a) && a === b;
+}
+
+function orderTenant(ordem) {
+  return {
+    groupId: ordem?.group_id || ordem?.grupo_id || null,
+    empresaId: ordem?.empresa_id || null,
+  };
+}
+
 function resolveTitleFace(ordem, titulo, titulos) {
   const explicit = Number(titulo?.valor_titulo);
   if (Number.isFinite(explicit) && explicit > 0) return roundMoney(explicit);
@@ -253,6 +266,7 @@ export function planCaixaCentralLiquidacao({
  * @param {{
  *   plan?: { items?: Array<Record<string, any>> },
  *   updateInContext?: (entity: string, id: string, data: Record<string, any>) => Promise<unknown>,
+ *   filterInContext?: (entity: string, criterios?: Record<string, any>, order?: string, limit?: number) => Promise<Array<Record<string, any>>>,
  *   createAudit?: (row: Record<string, any>) => Promise<unknown>,
  *   user?: Record<string, any>,
  *   dados?: Record<string, any>,
@@ -262,6 +276,7 @@ export function planCaixaCentralLiquidacao({
 export async function executeCaixaCentralLiquidacaoPlan({
   plan,
   updateInContext,
+  filterInContext,
   createAudit,
   user,
   dados,
@@ -270,13 +285,32 @@ export async function executeCaixaCentralLiquidacaoPlan({
   if (!plan?.items?.length) {
     throw new Error('Seleção divergente: ordem fora da lista visível.');
   }
+  if (typeof filterInContext !== 'function') {
+    throw new Error('Título fora do contexto da ordem.');
+  }
   for (const item of plan.items) {
     if (!item?.ordem?.id || !Array.isArray(item.titulos) || item.titulos.length === 0) {
       throw new Error('Seleção divergente: ordem sem títulos vinculados.');
     }
+    const tenant = orderTenant(item.ordem);
+    if (!tenant.groupId || !tenant.empresaId) {
+      throw new Error('Título fora do contexto da ordem.');
+    }
     for (const titulo of item.titulos) {
       if (!titulo?.entity || !titulo?.titulo_id || !(Number(titulo.valor_pago) > 0)) {
         throw new Error('Não foi possível ratear os títulos da ordem.');
+      }
+      const rows = await filterInContext(titulo.entity, { id: titulo.titulo_id }, undefined, 1);
+      const loaded = Array.isArray(rows)
+        ? rows.find((row) => String(row?.id) === String(titulo.titulo_id))
+        : null;
+      const titleTenant = orderTenant(loaded);
+      if (
+        !loaded
+        || !sameTenantId(titleTenant.groupId, tenant.groupId)
+        || !sameTenantId(titleTenant.empresaId, tenant.empresaId)
+      ) {
+        throw new Error('Título fora do contexto da ordem.');
       }
     }
   }
@@ -284,11 +318,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
   const resultados = [];
   for (const item of plan.items) {
     const ordem = item.ordem;
-    await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
-      status: 'Liquidado',
-      usuario_liquidacao_id: user.id,
-      data_liquidacao: when,
-    });
+    const tenant = orderTenant(ordem);
     for (const titulo of item.titulos) {
       await updateInContext(titulo.entity, titulo.titulo_id, {
         status: 'Pago',
@@ -296,11 +326,22 @@ export async function executeCaixaCentralLiquidacaoPlan({
         valor_pago: titulo.valor_pago,
         forma_pagamento: dados.forma_pagamento,
         usuario_baixa_id: user.id,
+        group_id: tenant.groupId,
+        grupo_id: tenant.groupId,
+        empresa_id: tenant.empresaId,
       });
     }
+    await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
+      status: 'Liquidado',
+      usuario_liquidacao_id: user.id,
+      data_liquidacao: when,
+      group_id: tenant.groupId,
+      grupo_id: tenant.groupId,
+      empresa_id: tenant.empresaId,
+    });
     await createAudit({
-      group_id: ordem.group_id,
-      empresa_id: ordem.empresa_id,
+      group_id: tenant.groupId,
+      empresa_id: tenant.empresaId,
       usuario_id: user.id,
       usuario_nome: user.full_name,
       acao: `Liquidação no Caixa - ${ordem.tipo_operacao}`,
