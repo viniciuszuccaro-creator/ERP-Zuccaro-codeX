@@ -725,4 +725,157 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     /Seleção divergente/,
   );
   assert.deepEqual(prunedWrites, []);
+
+  const six = Array.from({ length: 6 }, (_, index) => ({
+    id: `ord-eq-${index}`,
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Contas a Receber',
+    valor_total: 1,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: `t-eq-${index}`, tipo_titulo: 'ContaReceber', valor_titulo: 1 }],
+  }));
+  const rounded = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: six.map((ordem) => ordem.id),
+    visibleOrders: six,
+    dados: { forma_pagamento: 'PIX', valor_recebido: 0.09, acrescimo: 0, desconto: 0 },
+  });
+  const roundedPays = rounded.items.map((item) => item.titulos[0].valor_pago);
+  assert.equal(roundedPays.every((value) => value > 0), true);
+  assert.equal(Math.round(roundedPays.reduce((sum, value) => sum + value, 0) * 100) / 100, 0.09);
+
+  const four = six.slice(0, 4);
+  const fourPlan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: four.map((ordem) => ordem.id),
+    visibleOrders: six,
+    dados: { forma_pagamento: 'PIX', valor_recebido: 0.06, acrescimo: 0, desconto: 0 },
+  });
+  const fourPays = fourPlan.items.map((item) => item.titulos[0].valor_pago);
+  assert.equal(fourPays.every((value) => value > 0), true);
+  assert.equal(Math.round(fourPays.reduce((sum, value) => sum + value, 0) * 100) / 100, 0.06);
+
+  const tinyFace = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-tiny', 'ord-big'],
+    visibleOrders: [
+      {
+        ...ordem30,
+        id: 'ord-tiny',
+        valor_total: 0.01,
+        titulos_vinculados: [{ titulo_id: 't-tiny', tipo_titulo: 'ContaReceber', valor_titulo: 0.01 }],
+      },
+      {
+        ...ordem70,
+        id: 'ord-big',
+        valor_total: 100,
+        titulos_vinculados: [{ titulo_id: 't-big', tipo_titulo: 'ContaReceber', valor_titulo: 100 }],
+      },
+    ],
+    dados: { forma_pagamento: 'PIX', valor_recebido: 0.02, acrescimo: 0, desconto: 0 },
+  });
+  assert.equal(tinyFace.items.every((item) => item.titulos[0].valor_pago > 0), true);
+  assert.equal(
+    Math.round(tinyFace.items.reduce((sum, item) => sum + item.titulos[0].valor_pago, 0) * 100) / 100,
+    0.02,
+  );
+
+  const zeroWrites = [];
+  await assert.rejects(
+    async () => {
+      const bad = planCaixaCentralLiquidacao({
+        listState: 'ready',
+        contextoValido: true,
+        podeLiquidar: true,
+        selectedIds: six.slice(0, 3).map((ordem) => ordem.id),
+        visibleOrders: six,
+        dados: { forma_pagamento: 'PIX', valor_recebido: 0.02, acrescimo: 0, desconto: 0 },
+      });
+      await executeCaixaCentralLiquidacaoPlan({
+        plan: bad,
+        updateInContext: async (...args) => { zeroWrites.push(args); },
+        createAudit: async () => {},
+        user,
+        dados,
+      });
+    },
+    /ratear/,
+  );
+  assert.deepEqual(zeroWrites, []);
+
+  const emptyWrites = [];
+  await assert.rejects(
+    async () => {
+      const bad = planCaixaCentralLiquidacao({
+        listState: 'ready',
+        contextoValido: true,
+        podeLiquidar: true,
+        selectedIds: ['ord-30', 'ord-empty'],
+        visibleOrders: [
+          ordem30,
+          {
+            ...ordem70,
+            id: 'ord-empty',
+            titulos_vinculados: [],
+          },
+        ],
+        dados,
+      });
+      await executeCaixaCentralLiquidacaoPlan({
+        plan: bad,
+        updateInContext: async (...args) => { emptyWrites.push(args); },
+        createAudit: async () => {},
+        user,
+        dados,
+      });
+    },
+    /sem títulos vinculados/,
+  );
+  assert.deepEqual(emptyWrites, []);
+
+  const craftedWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan: {
+        items: [{
+          ordem: ordem30,
+          titulos: [{ entity: 'ContaReceber', titulo_id: 't-30', valor_pago: 0 }],
+          valor_liquido: 0,
+        }],
+      },
+      updateInContext: async (...args) => { craftedWrites.push(args); },
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /ratear/,
+  );
+  assert.deepEqual(craftedWrites, []);
+
+  const emptyPlanWrites = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan: {
+        items: [{
+          ordem: { ...ordem70, id: 'ord-empty', titulos_vinculados: [] },
+          titulos: [],
+          valor_liquido: 70,
+        }],
+      },
+      updateInContext: async (...args) => { emptyPlanWrites.push(args); },
+      createAudit: async () => {},
+      user,
+      dados,
+    }),
+    /sem títulos vinculados/,
+  );
+  assert.deepEqual(emptyPlanWrites, []);
 });

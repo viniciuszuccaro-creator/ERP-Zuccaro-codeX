@@ -88,30 +88,57 @@ function resolveTitleFace(ordem, titulo, titulos) {
   throw new Error('Não foi possível ratear os títulos da ordem.');
 }
 
-/** Rateia o líquido confirmado; soma dos títulos = batchNet. */
+/** Rateia o líquido confirmado em centavos; cada título recebe valor > 0. */
 function allocateBatchNet(faces, batchNet) {
   if (!faces.length) return [];
-  if (faces.length === 1) return [roundMoney(batchNet)];
+  if (faces.length === 1) {
+    const only = roundMoney(batchNet);
+    if (only <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
+    return [only];
+  }
   if (faces.some((value) => value <= 0)) {
     throw new Error('Não foi possível ratear os títulos da ordem.');
   }
   const sum = roundMoney(faces.reduce((acc, value) => acc + value, 0));
   if (sum <= 0) throw new Error('Não foi possível ratear os títulos da ordem.');
-  if (Math.abs(sum - batchNet) <= 0.009) return faces.map((value) => roundMoney(value));
+  if (Math.abs(sum - batchNet) <= 0.009) {
+    const exact = faces.map((value) => roundMoney(value));
+    if (exact.some((value) => value <= 0)) {
+      throw new Error('Não foi possível ratear os títulos da ordem.');
+    }
+    return exact;
+  }
 
-  const allocated = [];
-  let used = 0;
-  for (let i = 0; i < faces.length; i += 1) {
-    if (i === faces.length - 1) {
-      allocated.push(roundMoney(batchNet - used));
-    } else {
-      const part = roundMoney(batchNet * (faces[i] / sum));
-      allocated.push(part);
-      used = roundMoney(used + part);
+  const totalCents = Math.round(roundMoney(batchNet) * 100);
+  if (totalCents < faces.length) {
+    throw new Error('Não foi possível ratear os títulos da ordem.');
+  }
+  const raw = faces.map((face) => (totalCents * face) / sum);
+  const cents = raw.map((value) => Math.floor(value + 1e-9));
+  let remain = totalCents - cents.reduce((acc, value) => acc + value, 0);
+  const order = raw
+    .map((value, index) => ({ index, frac: value - Math.floor(value + 1e-9) }))
+    .sort((a, b) => b.frac - a.frac || a.index - b.index);
+  for (let i = 0; i < remain; i += 1) {
+    cents[order[i % order.length].index] += 1;
+  }
+  if (cents.some((value) => value <= 0)) {
+    for (let i = 0; i < cents.length; i += 1) {
+      if (cents[i] > 0) continue;
+      let donor = -1;
+      for (let j = 0; j < cents.length; j += 1) {
+        if (cents[j] > 1 && (donor < 0 || cents[j] > cents[donor])) donor = j;
+      }
+      if (donor < 0) {
+        throw new Error('Não foi possível ratear os títulos da ordem.');
+      }
+      cents[donor] -= 1;
+      cents[i] += 1;
     }
   }
+  const allocated = cents.map((value) => roundMoney(value / 100));
   const written = roundMoney(allocated.reduce((acc, value) => acc + value, 0));
-  if (allocated.some((value) => value < 0) || Math.abs(written - roundMoney(batchNet)) > 0.009) {
+  if (allocated.some((value) => value <= 0) || Math.abs(written - roundMoney(batchNet)) > 0.009) {
     throw new Error('Não foi possível ratear os títulos da ordem.');
   }
   return allocated;
@@ -182,10 +209,13 @@ export function planCaixaCentralLiquidacao({
   const faces = [];
   for (const ordem of orders) {
     const titulos = ordem?.titulos_vinculados;
-    if (!Array.isArray(titulos)) {
+    if (!Array.isArray(titulos) || titulos.length === 0) {
       throw new Error('Seleção divergente: ordem sem títulos vinculados.');
     }
     for (const titulo of titulos) {
+      if (!titleEntity(titulo) || !titulo?.titulo_id) {
+        throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+      }
       faces.push(resolveTitleFace(ordem, titulo, titulos));
     }
   }
@@ -239,6 +269,16 @@ export async function executeCaixaCentralLiquidacaoPlan({
 } = {}) {
   if (!plan?.items?.length) {
     throw new Error('Seleção divergente: ordem fora da lista visível.');
+  }
+  for (const item of plan.items) {
+    if (!item?.ordem?.id || !Array.isArray(item.titulos) || item.titulos.length === 0) {
+      throw new Error('Seleção divergente: ordem sem títulos vinculados.');
+    }
+    for (const titulo of item.titulos) {
+      if (!titulo?.entity || !titulo?.titulo_id || !(Number(titulo.valor_pago) > 0)) {
+        throw new Error('Não foi possível ratear os títulos da ordem.');
+      }
+    }
   }
   const when = nowIso || new Date().toISOString();
   const resultados = [];
