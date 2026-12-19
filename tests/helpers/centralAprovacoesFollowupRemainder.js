@@ -12,6 +12,7 @@ import {
   formatCentralAprovacoesKpi,
   invalidateCentralAprovacoesQueries,
   resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesHistoryState,
   resolveCentralAprovacoesListState,
 } from "./centralAprovacoesQueryPolicy";
 `,
@@ -60,8 +61,11 @@ import {
   const pendentesCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosPendentes.length });
   const aprovadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosAprovados.length });
   const negadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosNegados.length });
-  const historicoIndisponivel = aprovadosState === 'unavailable' || negadosState === 'unavailable'
-    || aprovadosState === 'loading' || negadosState === 'loading';
+  const historicoState = resolveCentralAprovacoesHistoryState({
+    aprovadosState,
+    negadosState,
+    rowCount: pedidosAprovados.length + pedidosNegados.length,
+  });
 `,
     `  const { data: pedidosPendentes = [] } = useQuery({
     queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
@@ -141,13 +145,13 @@ import {
     "{pedido.data_aprovacao ? new Date(pedido.data_aprovacao).toLocaleString('pt-BR') : '-'}",
   ],
   [
-    `              {historicoIndisponivel && (
+    `              {historicoState === 'unavailable' && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Histórico indisponível. A consulta falhou ou o contexto não está válido.</p>
                 </div>
               )}
-              {!historicoIndisponivel && historicoAprovacoesDesconto.length === 0 && (
+              {historicoState === 'empty' && (
 `,
     `              {historicoAprovacoesDesconto.length === 0 && (
 `,

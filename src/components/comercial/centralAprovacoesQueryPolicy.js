@@ -22,6 +22,20 @@ export function resolveCentralAprovacoesListState({
   return list.length === 0 ? 'empty' : 'ready';
 }
 
+/**
+ * Histórico: loading ≠ falha. Vazio só depois das duas consultas confirmadas.
+ * @returns {'loading'|'unavailable'|'empty'|'ready'}
+ */
+export function resolveCentralAprovacoesHistoryState({
+  aprovadosState = 'unavailable',
+  negadosState = 'unavailable',
+  rowCount = 0,
+} = {}) {
+  if (aprovadosState === 'unavailable' || negadosState === 'unavailable') return 'unavailable';
+  if (aprovadosState === 'loading' || negadosState === 'loading') return 'loading';
+  return Number(rowCount) > 0 ? 'ready' : 'empty';
+}
+
 export function resolveCentralAprovacoesCoverage({
   rowCount = 0,
   listLimit = CENTRAL_APROVACOES_LIST_LIMIT,

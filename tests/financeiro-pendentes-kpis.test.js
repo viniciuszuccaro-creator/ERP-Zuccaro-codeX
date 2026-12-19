@@ -406,6 +406,7 @@ test('calendário: 30/02 e 29/02/2025 inválidos; 29/02/2024 válido; coluna sem
 test('Central KPIs: falha ≠ vazio; 499 confirmado; 500/501 amostra', async () => {
   const {
     resolveCentralAprovacoesListState,
+    resolveCentralAprovacoesHistoryState,
     resolveCentralAprovacoesCoverage,
     formatCentralAprovacoesKpi,
     invalidateCentralAprovacoesQueries,
@@ -422,6 +423,18 @@ test('Central KPIs: falha ≠ vazio; 499 confirmado; 500/501 amostra', async () 
   assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 499 }).titleCount, '499');
   assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 500 }).titleCount, '—');
   assert.equal(resolveCentralAprovacoesCoverage({ rowCount: 500 }).amostraLimitada, true);
+  assert.equal(resolveCentralAprovacoesHistoryState({
+    aprovadosState: 'loading', negadosState: 'loading', rowCount: 0,
+  }), 'loading');
+  assert.equal(resolveCentralAprovacoesHistoryState({
+    aprovadosState: 'ready', negadosState: 'loading', rowCount: 3,
+  }), 'loading');
+  assert.equal(resolveCentralAprovacoesHistoryState({
+    aprovadosState: 'unavailable', negadosState: 'ready', rowCount: 2,
+  }), 'unavailable');
+  assert.equal(resolveCentralAprovacoesHistoryState({
+    aprovadosState: 'empty', negadosState: 'empty', rowCount: 0,
+  }), 'empty');
 
   const keys = [];
   invalidateCentralAprovacoesQueries({

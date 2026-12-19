@@ -6,6 +6,7 @@ import {
   formatCentralAprovacoesKpi,
   invalidateCentralAprovacoesQueries,
   resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesHistoryState,
   resolveCentralAprovacoesListState,
 } from "./centralAprovacoesQueryPolicy";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -184,8 +185,11 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
   const pendentesCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosPendentes.length });
   const aprovadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosAprovados.length });
   const negadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosNegados.length });
-  const historicoIndisponivel = aprovadosState === 'unavailable' || negadosState === 'unavailable'
-    || aprovadosState === 'loading' || negadosState === 'loading';
+  const historicoState = resolveCentralAprovacoesHistoryState({
+    aprovadosState,
+    negadosState,
+    rowCount: pedidosAprovados.length + pedidosNegados.length,
+  });
 
   // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
   // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
@@ -675,13 +679,13 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                 </TableBody>
               </Table>
 
-              {historicoIndisponivel && (
+              {historicoState === 'unavailable' && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Histórico indisponível. A consulta falhou ou o contexto não está válido.</p>
                 </div>
               )}
-              {!historicoIndisponivel && historicoAprovacoesDesconto.length === 0 && (
+              {historicoState === 'empty' && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Nenhuma aprovação registrada</p>
