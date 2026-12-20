@@ -1,3 +1,9 @@
+## Comercial 360 — pacote oficial repassado ao HD
+
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
+
 ## Acessos e integrações — primeira carga CPA e Grupo CPA
 
 A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
