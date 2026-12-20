@@ -24,6 +24,13 @@ const partesDecimais = (valor) => {
   return { digitos: negativo ? -digitos : digitos, escala: fracao.length };
 };
 
+/** @typedef {{ digitos: bigint, escala: number }} Decimal */
+
+/**
+ * @param {Decimal} atual
+ * @param {Decimal} reservado
+ * @returns {Decimal}
+ */
 const diferencaDecimal = (atual, reservado) => {
   const escala = Math.max(atual.escala, reservado.escala);
   const atualNaEscala = atual.digitos * 10n ** BigInt(escala - atual.escala);
@@ -31,6 +38,10 @@ const diferencaDecimal = (atual, reservado) => {
   return { digitos: atualNaEscala - reservadoNaEscala, escala };
 };
 
+/**
+ * @param {Decimal} quantidade
+ * @param {Decimal} custo
+ */
 const linhaCentavos = (quantidade, custo) => {
   const valor = quantidade.digitos * custo.digitos;
   const negativo = valor < 0n;
