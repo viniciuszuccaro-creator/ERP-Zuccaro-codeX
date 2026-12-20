@@ -51,12 +51,13 @@ const BLOCKED_PAYMENT_STATUSES = new Set([
   'cancelada',
 ]);
 
-/** Pagamento rejeitado ou cancelado não pode ser baixado, mesmo com a ordem ainda Pendente. */
+/** Pagamento ou título rejeitado/cancelado não pode ser baixado, mesmo com a ordem ainda Pendente.
+ * ContaReceber grava o cancelamento em `status`; `status_pagamento` sozinho não cobre esse caso. */
 function paymentBlocksSettlement(record) {
   const payment = String(record?.status_pagamento || '').trim().toLowerCase();
   if (BLOCKED_PAYMENT_STATUSES.has(payment)) return true;
   const status = String(record?.status || '').trim().toLowerCase();
-  return status === 'rejeitado' || status === 'rejeitada';
+  return BLOCKED_PAYMENT_STATUSES.has(status);
 }
 
 function assertConfirmedAmount(confirmed, live) {

@@ -205,3 +205,27 @@ test('actual order mutation blocks context/action/title permissions and propagat
   await assert.rejects(callback(orders, 'liquidarOrdemMutation', 'mutationFn', h.env)(orderCommand()), value => value === error);
   assert.deepEqual(h.events, []); assert.deepEqual(h.audits, []);
 });
+test('Recebimento: título Cancelado em status bloqueia a baixa individual sem escrita nem auditoria', async () => {
+  const ordem = {
+    id: 'order-a',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    group_id: 'group-a',
+    empresa_id: 'company-a',
+    valor_total: 10,
+    titulos_vinculados: [{ titulo_id: 'title-a', valor_titulo: 10 }],
+  };
+  const h = orderEnvironment('Recebimento', {
+    ordensLiquidacao: [ordem],
+    filterInContext: async (entity, criterios = {}) => {
+      if (entity === 'CaixaOrdemLiquidacao') return [ordem];
+      return [{ id: criterios.id, group_id: 'group-a', empresa_id: 'company-a', status: 'Cancelado', valor: 10 }];
+    },
+  });
+  await assert.rejects(
+    callback(orders, 'liquidarOrdemMutation', 'mutationFn', h.env)(orderCommand()),
+    /rejeitado ou cancelado/,
+  );
+  assert.deepEqual(h.writes, []);
+  assert.deepEqual(h.audits, []);
+});
