@@ -24,7 +24,7 @@ export function expedicaoProofPhotoRemainder(file, source) {
   const marker = file === 'server/src/app.ts'
     ? 'options.expedicaoPedidoReader ?? pedidoRepo, options.storagePort'
     : '/comprovante/foto/';
-  if (!source.includes(marker)) return source;
+  if (!source.includes(marker) && !(file === 'server/src/app.ts' && source.includes('const expedicaoPhotoStorage ='))) return source;
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
   if (file === 'server/src/app.ts' && source.includes('const expedicaoPhotoStorage =')) {
     const wiring = wiredStorage.replaceAll('\n', eol);

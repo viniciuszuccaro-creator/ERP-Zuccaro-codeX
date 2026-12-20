@@ -1,3 +1,4 @@
+import { expedicaoProofPhotoRemainder } from './helpers/expedicaoProofPhotoRemainder.js';
 import { organizacionalSourceForPath, organizacionalRemainder, pedidoSummaryRouterHunk } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, readFileSync(file, ...args));
 import assert from 'node:assert/strict';
@@ -70,7 +71,7 @@ test('Pedido summary preserves the full prior router and rejects missing repeate
   const readOnlyMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);';
   const priorMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);';
   assert.equal(raw.split(readOnlyMount).length, 2);
-  assert.equal(raw.replace(hunk.after, () => hunk.before).replace(readOnlyMount, priorMount), prior);
+  assert.equal(expedicaoProofPhotoRemainder(file, raw).replace(hunk.after, () => hunk.before).replace(readOnlyMount, priorMount), prior);
   const historical = organizacionalRemainder(file, prior);
   assert.equal(organizacionalRemainder(file, raw), historical);
   for (const invalid of [raw.replace(hunk.after, ''), raw + hunk.after,

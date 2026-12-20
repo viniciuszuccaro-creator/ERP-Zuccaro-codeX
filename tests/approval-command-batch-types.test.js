@@ -143,9 +143,9 @@ test('proof save calls the current delivery validation before any effect', async
   await assert.rejects(save(), rejected);
   const saveLocalPhoto = new Function(
     'validateBeforeSave', 'contextoValido', 'canConfirmDelivery', 'sanitizeText',
-    'nomeRecebedor', 'fotoComprovante', 'isHttpExpedicaoMode',
+    'nomeRecebedor', 'temFoto', 'uploadando',
     `return (${mutation.getText(ast)});`,
-  )(undefined, true, true, String, 'Recebedor sintético', 'local://proof.png', true);
+  )(undefined, true, true, String, 'Recebedor sintético', false, false);
   await assert.rejects(saveLocalPhoto(), /foto do comprovante/);
 
 });
