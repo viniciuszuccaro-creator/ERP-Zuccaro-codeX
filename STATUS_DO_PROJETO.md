@@ -1,3 +1,9 @@
+## Fiscal — seleções da calculadora de impostos (20/12/2026)
+
+#601, origem 7890899170, base `2de2bbc12`. Em `CalculadoraImpostos.jsx`, os seletores de regime e contribuinte agora usam os nomes de entrada de `calcularImpostosItem`. Editar os dados limpa o resultado. Valor e quantidade precisam ser positivos. A tela identifica o FCP fora do total de impostos do item. A tela avisa e bloqueia o envio se o DIFAL, a carga percentual ou o total tiver valor negativo ou não finito. O motor e suas regras permanecem inalterados.
+
+Em `tests/calculadora-impostos.test.js`, os quatro casos falharam na base e passaram após o ajuste em Node isolado com estado simulado e sem serviços externos. Pendente CI e conferência fiscal dos cenários interestaduais em que o motor local devolve DIFAL negativo. Sem emissão, persistência, alteração de escopo ou permissões, integração ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.

@@ -19,22 +19,44 @@ export default function CalculadoraImpostos({
   valorInicial = 1000,
   regimeInicial = 'Lucro Presumido'
 }) {
-  const [dados, setDados] = useState({
+  const [dados, setDadosFormulario] = useState({
     valor_unitario: valorInicial,
     quantidade: 1,
     ncm: '73089090',
     cfop: '5102',
-    regime_tributario: regimeInicial,
+    regime_tributario_emitente: regimeInicial,
     uf_emitente: 'SP',
     uf_destinatario: 'SP',
-    tipo_contribuinte: '1 - Contribuinte',
+    tipo_contribuinte_destinatario: '1 - Contribuinte',
     incluir_ipi: false
   });
 
   const [resultado, setResultado] = useState(null);
 
+  const [erroCalculo, setErroCalculo] = useState(false);
+
+  const setDados = (novosDados) => {
+    setDadosFormulario(novosDados);
+    setResultado(null);
+    setErroCalculo(false);
+  };
+
   const handleCalcular = async () => {
+    if (!Number.isFinite(dados.valor_unitario) || dados.valor_unitario <= 0 ||
+        !Number.isFinite(dados.quantidade) || dados.quantidade <= 0) {
+      setResultado(null);
+      setErroCalculo(true);
+      return;
+    }
     const calc = await calcularImpostosItem(dados);
+    if (!Number.isFinite(calc?.difal?.valor) || calc.difal.valor < 0 ||
+        !Number.isFinite(calc.total_impostos) || calc.total_impostos < 0 ||
+        !Number.isFinite(calc.carga_tributaria_percentual) || calc.carga_tributaria_percentual < 0) {
+      setResultado(null);
+      setErroCalculo(true);
+      return;
+    }
+    setErroCalculo(false);
     setResultado(calc);
     
     if (onCalculado) {
@@ -69,7 +91,7 @@ export default function CalculadoraImpostos({
               <Input
                 type="number"
                 value={dados.quantidade}
-                onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value) || 1})}
+                onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value, 10) || 0})}
               />
             </div>
           </div>
@@ -97,7 +119,7 @@ export default function CalculadoraImpostos({
 
           <div>
             <Label>Regime Tributário do Emitente</Label>
-            <Select value={dados.regime_tributario} onValueChange={(v) => setDados({...dados, regime_tributario: v})}>
+            <Select value={dados.regime_tributario_emitente} onValueChange={(v) => setDados({...dados, regime_tributario_emitente: v})}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -141,7 +163,7 @@ export default function CalculadoraImpostos({
             </div>
             <div>
               <Label>Tipo Contribuinte</Label>
-              <Select value={dados.tipo_contribuinte} onValueChange={(v) => setDados({...dados, tipo_contribuinte: v})}>
+              <Select value={dados.tipo_contribuinte_destinatario} onValueChange={(v) => setDados({...dados, tipo_contribuinte_destinatario: v})}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -174,6 +196,15 @@ export default function CalculadoraImpostos({
         </CardContent>
       </Card>
 
+      {erroCalculo && (
+        <Alert variant="destructive">
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription>
+            Cálculo indisponível. Informe valor e quantidade positivos e confira o regime, as UFs e o tipo de contribuinte.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {resultado && (
         <Card className="border-2 border-green-300 shadow-lg">
           <CardHeader className="bg-green-50 border-b">
@@ -183,7 +214,7 @@ export default function CalculadoraImpostos({
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            {!operacaoInterna && dados.tipo_contribuinte !== '1 - Contribuinte' && (
+            {!operacaoInterna && dados.tipo_contribuinte_destinatario !== '1 - Contribuinte' && (
               <Alert className="border-orange-300 bg-orange-50">
                 <AlertTriangle className="w-4 h-4 text-orange-600" />
                 <AlertDescription>
@@ -290,7 +321,7 @@ export default function CalculadoraImpostos({
               {resultado.difal.fcp_valor > 0 && (
                 <div className="flex justify-between items-center p-3 bg-orange-50 rounded border border-orange-200">
                   <div>
-                    <p className="font-semibold text-sm">FCP (Fundo Pobreza)</p>
+                    <p className="font-semibold text-sm">FCP (fora do total de impostos)</p>
                     <p className="text-xs text-orange-700">
                       {formatarPercentual(resultado.difal.fcp_aliquota)}
                     </p>
