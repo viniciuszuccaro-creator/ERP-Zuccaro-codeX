@@ -610,3 +610,146 @@ test('Chrome real: duas entregas do mesmo pedido na mesma data exigem escolha ex
     }
   }
 });
+
+test('Chrome real: envia foto privada, registra entrega e reabre após recarga', async () => {
+  const chromeBin = resolveChrome();
+  assert.ok(chromeBin, 'Chrome/Chromium deve estar disponível');
+  const bundle = await esbuild.build({
+    stdin: { resolveDir: ROOT, loader: 'jsx', contents: `
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+      import Comprovante from './src/components/logistica/ComprovanteEntregaDigital.jsx';
+      localStorage.setItem('group_atual_id', 'g1');
+      localStorage.setItem('empresa_atual_id', 'e1');
+      const entrega = await fetch('/fixture').then(r => r.json());
+      const pedido = { id: 'p1', empresa_id: 'e1', group_id: 'g1' };
+      createRoot(document.querySelector('#root')).render(
+        <QueryClientProvider client={new QueryClient()}>
+          <Comprovante pedido={pedido} entrega={entrega} onSuccess={() => { window.__done = true; }} />
+        </QueryClientProvider>);
+    ` },
+    bundle: true, format: 'esm', jsx: 'automatic', write: false,
+    define: { 'import.meta.env': '{}' }, alias: { '@': path.join(ROOT, 'src') },
+    plugins: [{
+      name: 'comprovante-fixture',
+      setup(build) {
+        const stubs = {
+          sonner: 'export const toast = { success() {}, error(message) { window.__toast = message; } };',
+          '@/api/base44Client': 'export const isHttpExpedicaoMode = true; export const base44 = { entities: { AuditLog: { create: async () => ({}) } }, functions: { invoke: async (_, payload) => ({ data: { allowed: payload.group_id === "g1" && payload.empresa_id === "e1" } }) } };',
+          '@/api/httpApiClient': `
+            async function call(path, body) {
+              const response = await fetch('/api/' + path, body === undefined ? {} :
+                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+              if (!response.ok) throw Error('HTTP ' + response.status);
+              return response.json();
+            }
+            export const httpApiClient = { expedicao: {
+              prepararFoto: (id, body) => call(id + '/prepare', body),
+              confirmarFoto: (id, body) => call(id + '/confirm', body),
+              registrar: (id, body) => call(id + '/register', body),
+              reabrirFoto: id => call(id + '/reopen'),
+            }};
+          `,
+          '@/components/lib/useContextoVisual': 'export function useContextoVisual() { return { empresaAtual: { id: "e1" }, grupoAtual: { id: "g1" } }; }',
+          '@/components/lib/usePermissions': 'export default function usePermissions() { return { hasPermission: () => true }; }',
+          '@/components/lib/UserContext': 'export function useUser() { return { user: { id: "u1" } }; }',
+        };
+        build.onResolve({ filter: /^(?:@\/|sonner$)/ }, ({ path: id }) => Object.hasOwn(stubs, id) ? { path: id, namespace: 'fixture' } : null);
+        build.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path: id }) => ({ contents: stubs[id] }));
+      },
+    }],
+  });
+
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR5sAAAAASUVORK5CYII=', 'base64');
+  const events = [];
+  let registered = null;
+  let result = null;
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const json = (data) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
+    if (url.pathname === '/bundle.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      return res.end(bundle.outputFiles[0].text);
+    }
+    if (url.pathname === '/') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end(`<!doctype html><div id="root"></div><script type="module" src="/bundle.js"></script><script>
+        const sleep = () => new Promise(r => setTimeout(r, 35));
+        async function until(select) {
+          for (let i = 0; i < 100; i++) { const value = select(); if (value) return value; await sleep(); }
+          throw Error('Estado esperado ausente: ' + (window.__toast || '') + ' ' + (window.__stage || ''));
+        }
+        const button = label => [...document.querySelectorAll('button')].find(b => b.textContent.includes(label));
+        (async () => {
+          try {
+            window.confirm = () => true;
+            if (!location.search) {
+              const input = await until(() => document.querySelector('input[type=file]'));
+              if (!button('Confirmar Entrega').disabled) throw Error('Registro habilitado antes da foto');
+              const image = await fetch('/sample').then(r => r.blob());
+              const files = new DataTransfer();
+              files.items.add(new File([image], 'comprovante.png', { type: 'image/png' }));
+              input.files = files.files;
+              input.dispatchEvent(new Event('change', { bubbles: true }));
+              await until(() => button('Ver Foto'));
+              const receiver = document.querySelector('input[placeholder="Nome completo"]');
+              Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(receiver, 'Recebedor Sintético');
+              receiver.dispatchEvent(new Event('input', { bubbles: true }));
+              const confirm = await until(() => { const b = button('Confirmar Entrega'); return !b.disabled && b; });
+              window.__stage = 'registro';
+              confirm.click();
+              await until(() => window.__done);
+              location.search = '?reloaded';
+              return;
+            }
+            window.__stage = 'reabrir';
+            (await until(() => button('Ver Foto'))).click();
+            await until(() => document.querySelector('img[alt="Foto do comprovante da entrega"]')?.naturalWidth);
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ ok: true }) });
+          } catch (e) {
+            await fetch('/result', { method: 'POST', body: JSON.stringify({ error: e.message }) });
+          }
+        })();
+      </script>`);
+    }
+    if (url.pathname === '/fixture') {
+      return json({ id: 'd1', empresa_id: 'e1', group_id: 'g1',
+        comprovante_entrega: registered ? { foto_confirmada: 'objeto-sintetico' } : {} });
+    }
+    if (url.pathname === '/sample' || url.pathname === '/image') {
+      res.setHeader('Content-Type', 'image/png');
+      return res.end(png);
+    }
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = Buffer.concat(chunks);
+    if (url.pathname === '/result') { result = JSON.parse(body); return json({}); }
+    events.push(url.pathname);
+    if (url.pathname === '/api/d1/prepare') return json({ url: '/upload', requiredHeaders: { 'Content-Type': 'image/png' }, storageKey: 'objeto-sintetico' });
+    if (url.pathname === '/upload' && req.method === 'PUT' && body.equals(png)) return json({});
+    if (url.pathname === '/api/d1/confirm' && JSON.parse(body).storageKey === 'objeto-sintetico') return json({});
+    if (url.pathname === '/api/d1/register') { registered = JSON.parse(body); return json({ entrega: { id: 'd1' } }); }
+    if (url.pathname === '/api/d1/reopen' && registered) return json({ url: '/image' });
+    res.writeHead(404).end();
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const userDir = await mkdtemp(path.join(tmpdir(), 'erp-comprovante-'));
+  const proc = spawn(chromeBin, ['--headless=new', '--no-sandbox', '--disable-gpu',
+    `--user-data-dir=${userDir}`, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 240 && !result; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(result, 'Resultado do Chrome deve chegar');
+    assert.equal(result.error, undefined, JSON.stringify({error: result.error, events}));
+    assert.deepEqual(events.filter((route) => route !== '/favicon.ico'), ['/api/d1/prepare', '/upload', '/api/d1/confirm', '/api/d1/register', '/api/d1/reopen']);
+    assert.deepEqual(registered.comprovante, { nome_recebedor: 'Recebedor Sintético' });
+  } finally {
+    const exited = new Promise((resolve) => proc.once('exit', resolve));
+    proc.kill();
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 1500))]);
+    server.closeAllConnections();
+    server.close();
+    await rm(userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
