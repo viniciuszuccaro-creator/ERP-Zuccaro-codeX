@@ -131,6 +131,7 @@ function hasProva(comprovante: Record<string, unknown> = {}, tipoFrete = 'ENTREG
   if (String(tipoFrete).toUpperCase().includes('RETIR')) return true;
   return Boolean(
     String(comprovante.foto_comprovante || '').trim()
+    || String(comprovante.foto_confirmada || '').trim()
     || String(comprovante.assinatura_digital || '').trim()
     || String(comprovante.documento_recebedor || '').trim(),
   );
@@ -208,6 +209,19 @@ export class ExpedicaoService {
     const row = await this.repo.getEntrega(scope, id);
     if (!row) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
     return toSpaEntrega(row);
+  }
+
+  async readProofPhoto(ctx: RequestContext, entregaId: string) {
+    const entrega = await this.getEntrega(ctx, entregaId);
+    const storageKey = entrega.comprovante_entrega?.foto_confirmada;
+    if (typeof storageKey !== 'string' || !storageKey) {
+      throw new AppError(404, 'ENTREGA_FOTO_NOT_FOUND', 'Confirmed photo not found');
+    }
+    if (!this.storage) throw new AppError(503, 'ENTREGA_STORAGE_UNAVAILABLE', 'Photo storage unavailable');
+    return this.storage.createSignedDownloadUrl({
+      groupId: entrega.group_id, empresaId: entrega.empresa_id,
+      actorId: ctx.actorId!, entity: 'Entrega', entityId: entrega.id,
+    }, storageKey);
   }
 
   async prepareProofPhotoUpload(ctx: RequestContext, entregaId: string, payload: unknown) {

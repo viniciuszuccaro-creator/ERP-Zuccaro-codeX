@@ -1,4 +1,4 @@
-import type { StorageUploadRequest } from '../src/services/storagePort.ts';
+import type { StorageObjectContext, StorageUploadRequest } from '../src/services/storagePort.ts';
 import {entregaItemSchema,sumQty} from '../src/repositories/expedicaoTypes.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -524,9 +524,15 @@ test('delivery proof upload signs only a server-created key for the authorized d
 
 test('delivery proof confirmation requires the exact object and a clean scanner result', async () => {
   let confirms = 0;
+  const downloads: string[] = [];
   let verdict = 'INFECTED';
   const runtime = fixture({
     storagePort: {
+      async createSignedDownloadUrl(context: StorageObjectContext, key: string) {
+        assert.equal(context.empresaId, empresaId);
+        downloads.push(key);
+        return { url: 'https://storage.example.test/private-photo', expiresAt: '2030-01-01T00:00:00Z' };
+      },
       async confirmUpload(upload: StorageUploadRequest) {
         confirms += 1;
         return { ...upload, version: 1 };
@@ -539,6 +545,24 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
     },
   });
   const { id } = await seedPronto(runtime, 'proof-confirm');
+  const dispatched = await request(runtime.app, '/api/v1/romaneios', {
+    method: 'POST', headers: headers(), body: JSON.stringify({
+      confirmed: true, motorista_nome: 'Motorista Syn', veiculo: 'Truck Syn',
+      placa: 'SYN1A23', checklist_saida: checklistRom, entregas_ids: [id], despachar: true,
+    }),
+  });
+  assert.equal(dispatched.status, 201);
+  const register = (modo: 'total' | 'parcial', comprovante: Record<string, string> = { nome_recebedor: 'Recebedor' }) =>
+    request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+      method: 'POST', headers: headers(), body: JSON.stringify({
+        confirmed: true, modo, comprovante,
+        ...(modo === 'parcial' ? { quantidade_entregue: '4' } : {}),
+      }),
+    });
+  assert.equal((await register('parcial')).status, 422);
+  assert.equal((await register('parcial', {
+    nome_recebedor: 'Recebedor', foto_confirmada: 'referencia-informada-pelo-cliente',
+  })).status, 422);
   const path = `/api/v1/entregas/${id}/comprovante/foto/confirmar`;
   const storageKey = `groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/${groupId}-comprovante.png`;
   const photo = { storageKey, mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
@@ -547,6 +571,10 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   });
   assert.equal((await post({ ...photo, storageKey: storageKey.replace(empresaId, otherEmpresaId) })).status, 422);
   assert.equal(confirms, 0);
+  const readPhoto = (overrides = {}) => request(runtime.app, `/api/v1/entregas/${id}/comprovante/foto`, {
+    headers: headers(overrides),
+  });
+  assert.equal((await readPhoto()).status, 404);
   assert.equal((await post()).status, 422);
   verdict = 'CLEAN';
   const response = await post();
@@ -556,8 +584,22 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   const detail = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
   assert.equal(detail.status, 200);
   assert.equal(detail.body.data.comprovante_entrega.foto_confirmada, storageKey);
+  assert.equal((await readPhoto({ 'x-empresa-id': otherEmpresaId })).status, 404);
+  assert.deepEqual(downloads, []);
+  const opened = await readPhoto();
+  assert.equal(opened.status, 200);
+  assert.equal(opened.body.data.url, 'https://storage.example.test/private-photo');
+  assert.deepEqual(downloads, [storageKey]);
   const events = await runtime.auditRepo.listByEntity('Entrega', id);
   assert.equal((await post()).status, 200);
   assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), events);
+  const partial = await register('parcial');
+  assert.equal(partial.status, 200);
+  assert.equal(partial.body.data.entrega.status, 'Entrega Parcial');
+  const total = await register('total');
+  assert.equal(total.status, 200);
+  assert.equal(total.body.data.entrega.status, 'Entregue');
+  assert.equal(total.body.data.entrega.comprovante_entrega.foto_confirmada, storageKey);
+
 
 });
