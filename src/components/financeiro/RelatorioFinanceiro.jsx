@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +28,13 @@ import {
 import { TrendingUp, TrendingDown, DollarSign, CreditCard, Download, Filter } from "lucide-react";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+import {
+  calcularRelatorioFinanceiro,
+  filtrarTitulosRelatorio,
+  formatarReaisDeCentavos,
+  lerTitulosPaginados,
+} from "./relatorioFinanceiroCalculo";
 
 /**
  * Relatórios Financeiros Avançados
@@ -35,8 +43,9 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
   const [periodoInicio, setPeriodoInicio] = useState("");
   const [periodoFim, setPeriodoFim] = useState("");
   const [filtroCliente, setFiltroCliente] = useState("todos");
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { empresaAtual, grupoAtual, getFiltroContexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
   const contextKey = empresaSelecionadaId || groupId || "sem-contexto";
@@ -48,88 +57,60 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
     hasPermission("Financeiro", "Relatorio Financeiro", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contasReceber-analytics-financeiro', contextKey],
-    queryFn: () => filterInContext('ContaReceber', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-data_vencimento', 5000),
-    enabled: contextoValido && canViewRelatorio,
-  });
-
-  const { data: contasPagar = [] } = useQuery({
-    queryKey: ['contasPagar-analytics-financeiro', contextKey],
-    queryFn: () => filterInContext('ContaPagar', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-data_vencimento', 5000),
-    enabled: contextoValido && canViewRelatorio,
-  });
-
-  // Filtrar por empresa se necessário
-  const receberFiltradas = contasReceber.filter(c => {
-    if (empresaSelecionadaId && c.empresa_id && c.empresa_id !== empresaSelecionadaId) return false;
-    if (groupId && c.group_id && c.group_id !== groupId && c.grupo_id !== groupId) return false;
-    if (periodoInicio && c.data_vencimento < periodoInicio) return false;
-    if (periodoFim && c.data_vencimento > periodoFim) return false;
-    if (filtroCliente !== "todos" && c.cliente_id !== filtroCliente) return false;
-    return true;
-  });
-
-  const pagarFiltradas = contasPagar.filter(c => {
-    if (empresaSelecionadaId && c.empresa_id && c.empresa_id !== empresaSelecionadaId) return false;
-    if (groupId && c.group_id && c.group_id !== groupId && c.grupo_id !== groupId) return false;
-    if (periodoInicio && c.data_vencimento < periodoInicio) return false;
-    if (periodoFim && c.data_vencimento > periodoFim) return false;
-    return true;
-  });
-
-  // Por Forma de Pagamento
-  const porFormaPagamento = {};
-  receberFiltradas.filter(c => c.status === "Recebido").forEach(c => {
-    const forma = c.forma_recebimento || "Outros";
-    if (!porFormaPagamento[forma]) {
-      porFormaPagamento[forma] = { forma, valor: 0, quantidade: 0 };
+  const lerNoContexto = async (entityName) => {
+    const filtroBase = getFiltroContexto('empresa_id', true) || {};
+    if (!filtroBase.group_id) {
+      throw new Error('Grupo obrigatório para o relatório financeiro.');
     }
-    porFormaPagamento[forma].valor += c.valor_recebido || c.valor || 0;
-    porFormaPagamento[forma].quantidade += 1;
-  });
-
-  const dadosFormaPagamento = Object.values(porFormaPagamento);
-
-  // Cobranças Enviadas vs Pagas
-  const cobrancasGeradas = receberFiltradas.filter(c => 
-    c.status_cobranca && c.status_cobranca !== "nao_gerada"
-  ).length;
-
-  const cobrancasPagas = receberFiltradas.filter(c => 
-    c.status_cobranca === "paga" || c.status === "Recebido"
-  ).length;
-
-  const taxaEfetividade = cobrancasGeradas > 0 
-    ? ((cobrancasPagas / cobrancasGeradas) * 100).toFixed(1)
-    : 0;
-
-  // Baixas Automáticas vs Manuais
-  const baixasAutomaticas = receberFiltradas.filter(c => 
-    c.status === "Recebido" && c.webhook_status === "pago"
-  ).length;
-
-  const baixasManuais = receberFiltradas.filter(c => 
-    c.status === "Recebido" && !c.webhook_status
-  ).length;
-
-  // Provisão de Recebimento
-  const hoje = new Date();
-  const em30dias = new Date(hoje.getTime() + 30 * 24 * 60 * 60 * 1000);
-  const em60dias = new Date(hoje.getTime() + 60 * 24 * 60 * 60 * 1000);
-  const em90dias = new Date(hoje.getTime() + 90 * 24 * 60 * 60 * 1000);
-
-  const provisao = {
-    ate30: receberFiltradas
-      .filter(c => c.status === "Pendente" && new Date(c.data_vencimento) <= em30dias)
-      .reduce((sum, c) => sum + (c.valor || 0), 0),
-    ate60: receberFiltradas
-      .filter(c => c.status === "Pendente" && new Date(c.data_vencimento) <= em60dias && new Date(c.data_vencimento) > em30dias)
-      .reduce((sum, c) => sum + (c.valor || 0), 0),
-    ate90: receberFiltradas
-      .filter(c => c.status === "Pendente" && new Date(c.data_vencimento) <= em90dias && new Date(c.data_vencimento) > em60dias)
-      .reduce((sum, c) => sum + (c.valor || 0), 0)
+    const filtro = empresaSelecionadaId
+      ? { ...filtroBase, empresa_id: empresaSelecionadaId }
+      : filtroBase;
+    return lerTitulosPaginados(
+      (paginaFiltro, order, limit, skip) => base44.entities[entityName].filter(paginaFiltro, order, limit, skip),
+      filtro,
+      '-data_vencimento',
+    );
   };
+
+  const receberQuery = useQuery({
+    queryKey: ['contasReceber-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
+    queryFn: () => lerNoContexto('ContaReceber'),
+    enabled: contextoValido && canViewRelatorio,
+  });
+  const pagarQuery = useQuery({
+    queryKey: ['contasPagar-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
+    queryFn: () => lerNoContexto('ContaPagar'),
+    enabled: contextoValido && canViewRelatorio,
+  });
+  const contasReceber = receberQuery.data || [];
+  const contasPagar = pagarQuery.data || [];
+  const leituraFalhou = receberQuery.isError || pagarQuery.isError;
+  const leituraPendente = receberQuery.isPending || pagarQuery.isPending;
+  const leituraPronta = contextoValido && canViewRelatorio && !leituraFalhou && !leituraPendente;
+
+  const receberFiltradas = filtrarTitulosRelatorio(contasReceber, {
+    empresaId: empresaSelecionadaId,
+    groupId,
+    periodoInicio,
+    periodoFim,
+    clienteId: filtroCliente,
+  });
+  const pagarFiltradas = filtrarTitulosRelatorio(contasPagar, {
+    empresaId: empresaSelecionadaId,
+    groupId,
+    periodoInicio,
+    periodoFim,
+  });
+  const {
+    dadosFormaPagamento,
+    cobrancasGeradas,
+    cobrancasPagas,
+    taxaEfetividade,
+    baixasAutomaticas,
+    baixasManuais,
+    provisaoCentavos,
+    provisao,
+  } = calcularRelatorioFinanceiro({ receber: receberFiltradas, pagar: pagarFiltradas });
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
@@ -145,6 +126,23 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
           <AlertDescription>
             Selecione grupo ou empresa e confirme permissao para visualizar relatorios financeiros.
           </AlertDescription>
+        </Alert>
+      )}
+      {contextoValido && canViewRelatorio && leituraFalhou && (
+        <Alert className="border-red-300 bg-red-50" data-estado="erro">
+          <AlertDescription>
+            Não foi possível ler os títulos deste relatório. O total não foi confirmado.
+          </AlertDescription>
+        </Alert>
+      )}
+      {contextoValido && canViewRelatorio && !leituraFalhou && leituraPendente && (
+        <Alert className="border-slate-200 bg-white" data-estado="carregando">
+          <AlertDescription>Carregando títulos do relatório financeiro.</AlertDescription>
+        </Alert>
+      )}
+      {leituraPronta && contasReceber.length === 0 && contasPagar.length === 0 && (
+        <Alert className="border-slate-200 bg-white" data-estado="vazio">
+          <AlertDescription>Nenhum título confirmado neste grupo e empresa.</AlertDescription>
         </Alert>
       )}
       {/* Filtros */}
@@ -184,6 +182,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
         </CardContent>
       </Card>
 
+      {(leituraPronta || !contextoValido || !canViewRelatorio) && (
       <Tabs defaultValue="formas-pagamento">
         <TabsList className="bg-white border flex-wrap h-auto">
           <TabsTrigger value="formas-pagamento">
@@ -215,7 +214,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={({ forma, valor }) => `${forma}: R$ ${valor.toFixed(0)}`}
+                        label={({ forma, centavos }) => `${forma}: R$ ${formatarReaisDeCentavos(centavos)}`}
                         outerRadius={100}
                         dataKey="valor"
                       >
@@ -223,7 +222,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip formatter={(_value, _name, item) => `R$ ${formatarReaisDeCentavos(item?.payload?.centavos)}`} />
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
@@ -254,7 +253,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                         <TableCell className="font-medium">{forma.forma}</TableCell>
                         <TableCell className="text-right">{forma.quantidade}</TableCell>
                         <TableCell className="text-right font-semibold">
-                          R$ {forma.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          R$ {formatarReaisDeCentavos(forma.centavos)}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -327,7 +326,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                   <CardContent className="p-6 text-center">
                     <p className="text-sm text-green-700 mb-2">Até 30 dias</p>
                     <p className="text-3xl font-bold text-green-900">
-                      R$ {provisao.ate30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      R$ {formatarReaisDeCentavos(provisaoCentavos.ate30)}
                     </p>
                   </CardContent>
                 </Card>
@@ -336,7 +335,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                   <CardContent className="p-6 text-center">
                     <p className="text-sm text-yellow-700 mb-2">31 a 60 dias</p>
                     <p className="text-3xl font-bold text-yellow-900">
-                      R$ {provisao.ate60.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      R$ {formatarReaisDeCentavos(provisaoCentavos.ate60)}
                     </p>
                   </CardContent>
                 </Card>
@@ -345,7 +344,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                   <CardContent className="p-6 text-center">
                     <p className="text-sm text-orange-700 mb-2">61 a 90 dias</p>
                     <p className="text-3xl font-bold text-orange-900">
-                      R$ {provisao.ate90.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      R$ {formatarReaisDeCentavos(provisaoCentavos.ate90)}
                     </p>
                   </CardContent>
                 </Card>
@@ -360,7 +359,15 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="periodo" />
                   <YAxis />
-                  <Tooltip formatter={(value) => `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} />
+                  <Tooltip formatter={(_value, _name, item) => {
+                    const periodo = item?.payload?.periodo;
+                    const centavos = periodo === '31-60 dias'
+                      ? provisaoCentavos.ate60
+                      : periodo === '61-90 dias'
+                        ? provisaoCentavos.ate90
+                        : provisaoCentavos.ate30;
+                    return `R$ ${formatarReaisDeCentavos(centavos)}`;
+                  }} />
                   <Bar dataKey="valor" fill="#3b82f6" />
                 </BarChart>
               </ResponsiveContainer>
@@ -368,6 +375,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
           </Card>
         </TabsContent>
       </Tabs>
+      )}
     </div>
   );
 
