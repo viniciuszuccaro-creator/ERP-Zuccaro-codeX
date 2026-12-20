@@ -267,16 +267,22 @@ export default function NotasFiscaisTab({ notasFiscais = [], pedidos = [], onCre
           ? await mockEmitirNFe({ empresa_id: emitenteId, pedido: nfe, ambiente: 'Homologacao' })
           : await emitirNFe({ ...nfe, ambiente: 'Producao' }, emitenteId));
       } catch (error) {
-        await updateInContext('NotaFiscal', nfe.id, withFiscalContext(emitenteId, { status: 'Rejeitada', historico: [...(nfe.historico || []), { data_hora: new Date().toISOString(), evento: 'NF-e rejeitada', detalhes: error instanceof Error ? error.message : 'falha_emissao' }] }));
+        await invalidateNotas();
         throw error;
       }
-      if (resultado.sucesso === false || resultado.success === false || resultado.error) {
-        await updateInContext('NotaFiscal', nfe.id, withFiscalContext(emitenteId, { status: 'Rejeitada' }));
-        throw new Error(String(resultado.error || 'Falha ao emitir NF-e.'));
+      const protocolo = typeof resultado.protocolo === 'string' ? resultado.protocolo.trim() : '';
+      if (resultado.status !== 'Autorizada' || !protocolo || resultado.sucesso === false
+        || resultado.success === false || resultado.error || resultado.erro) {
+        // A função já registrou a situação. Não transformar um recibo em rejeição ou autorização.
+        await invalidateNotas();
+        const mensagem = ['Rejeitada', 'Denegada', 'Cancelada'].includes(resultado.status)
+          ? `NF-e ${resultado.status.toLowerCase()}.`
+          : 'Autorização da NF-e não confirmada. Consulte a situação antes de reenviar.';
+        throw new Error(mensagem);
       }
       const basePayload = withFiscalContext(emitenteId, {
-        status: resultado.status || 'Autorizada', numero: nfe.numero || resultado.numero_nfe, serie: nfe.serie || resultado.serie,
-        chave_acesso: resultado.chave_acesso, protocolo_autorizacao: resultado.protocolo, data_autorizacao: resultado.data_autorizacao,
+        status: resultado.status, numero: nfe.numero || resultado.numero_nfe, serie: nfe.serie || resultado.serie,
+        chave_acesso: resultado.chave_acesso, protocolo_autorizacao: protocolo, data_autorizacao: resultado.data_autorizacao,
         xml_url: resultado.xml_url, danfe_url: resultado.pdf_url,
         ambiente: check.permiteSimulacao ? 'Homologacao' : (resultado.ambiente || nfe.ambiente || 'Producao'),
         historico: [...(nfe.historico || []), { data_hora: new Date().toISOString(), evento: check.permiteSimulacao ? 'NF-e Enviada (Simulacao)' : 'NF-e Autorizada', usuario: user?.full_name || user?.email || 'Sistema' }],

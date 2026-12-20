@@ -54,11 +54,64 @@ async function auditNfeAction(base44, user, { action, empresaId, groupId, nfe, n
       group_id: groupId || null,
       dados_novos: buildNfeAuditPayload({ action, nfe, nfeId, result }),
       data_hora: new Date().toISOString(),
-      sucesso: true,
+      sucesso: action === 'emitir' ? result?.sucesso === true : true,
     });
   } catch (error) {
     reportNfeFailure(error, { empresaId, groupId, action, nfe_id: nfe?.id || nfeId || null });
   }
+}
+
+// Uma resposta HTTP bem-sucedida pode ser apenas um recibo de processamento.
+async function registrarEmissao(base44, user, { nfe, nfeId, empresaId, groupId, resposta, nfeIo }) {
+  // Um 204 ou corpo ilegível após o POST não é motivo para repetir a emissão.
+  const j = (await resposta.json().catch(() => null)) || {};
+  const status = typeof j.status === 'string' ? j.status.trim().toLowerCase() : '';
+  const raw = nfeIo ? (j.protocol ?? j.protocolo) : j.protocolo;
+  const protocolo = typeof raw === 'string' ? raw.trim()
+    : Number.isSafeInteger(raw) && raw > 0 ? String(raw) : '';
+  const confirmada = status === 'autorizada' && Boolean(protocolo)
+    && (j.sucesso == null || j.sucesso === true) && (j.success == null || j.success === true)
+    && !j.error && !j.erro;
+  const situacao = confirmada ? 'Autorizada'
+    : ['rejeitada', 'denegada', 'cancelada'].includes(status)
+      ? status[0].toUpperCase() + status.slice(1) : 'Processando';
+  const data = confirmada ? (nfeIo ? j.authorizedAt : j.dataAutorizacao) || null : null;
+  const patch = {
+    status: situacao,
+    protocolo_autorizacao: confirmada ? protocolo : null,
+    data_autorizacao: data,
+    ...(confirmada ? {
+      numero: (nfeIo && j.number) || j.numero || null,
+      serie: (nfeIo && j.series) || j.serie || null,
+      chave_acesso: (nfeIo ? j.accessKey : j.chaveAcesso) || j.chave || null,
+      pdf_danfe: j.danfeUrl || (nfeIo ? j.pdfUrl : j.pdf_url) || null,
+      xml_nfe: j.xmlUrl || null,
+    } : {}),
+  };
+  const result = confirmada ? {
+    ...j, modo: 'real', sucesso: true, status: situacao, protocolo, data_autorizacao: data,
+    numero_nfe: patch.numero, serie: patch.serie, chave_acesso: patch.chave_acesso,
+    pdf_url: patch.pdf_danfe, xml_url: patch.xml_nfe,
+  } : { id: j.id, modo: 'real', sucesso: false, status: situacao };
+  if (nfe?.id) {
+    try {
+      await base44.asServiceRole.entities.NotaFiscal.update(nfe.id, patch);
+    } catch {
+      await auditNfeAction(base44, user, {
+        action: 'emitir', empresaId, groupId, nfe, nfeId, result: { ...result, sucesso: false },
+        descricao: 'Falha ao gravar retorno da emissão. Conciliar com o provedor antes de reenviar.',
+      });
+      return Response.json({
+        modo: 'real', sucesso: false, status: 'Processando',
+        error: 'Falha ao gravar retorno da emissão. Consulte o provedor antes de reenviar.',
+      }, { status: 502 });
+    }
+  }
+  await auditNfeAction(base44, user, {
+    action: 'emitir', empresaId, groupId, nfe, nfeId: nfeId || j.id, result,
+    descricao: confirmada ? 'NF-e autorizada pelo provedor fiscal' : 'NF-e sem autorização confirmada',
+  });
+  return Response.json(result);
 }
 
 Deno.serve(async (req) => {
@@ -175,17 +228,9 @@ Deno.serve(async (req) => {
           method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Basic ${btoa(apiKey + ':')}` }, body: JSON.stringify(nfe)
         });
         if (!r.ok) return Response.json({ error: await r.text() }, { status: 502 });
-        const j = await r.json();
-        try { if (nfe?.id) {
-          await base44.asServiceRole.entities.NotaFiscal.update(nfe.id, {
-            status: j?.status || 'Autorizada', numero: j?.numero || null, serie: j?.serie || null, chave_acesso: j?.chaveAcesso || j?.chave || null,
-            protocolo_autorizacao: j?.protocolo || null, pdf_danfe: j?.danfeUrl || j?.pdf_url || null, xml_nfe: j?.xmlUrl || null,
-            data_autorizacao: j?.dataAutorizacao || new Date().toISOString()
-          });
-        } } catch (error) { reportNfeFailure(error, { empresaId: empresaIdResolved, groupId: groupIdResolved }); }
-        const result = { ...j, modo: 'real' };
-        await auditNfeAction(base44, user, { action, empresaId: empresaIdResolved, groupId: groupIdResolved, nfe, nfeId, result, descricao: 'NF-e enviada ao provedor fiscal' });
-        return Response.json(result);
+        return await registrarEmissao(base44, user, {
+          nfe, nfeId, empresaId: empresaIdResolved, groupId: groupIdResolved, resposta: r, nfeIo: false,
+        });
       }
       if (action === 'status') {
         const r = await fetch(`${baseUrl}/empresas/${empresaProvId}/nfes/${nfeId}`, { headers: { Authorization: `Basic ${btoa(apiKey + ':')}` } });
@@ -222,16 +267,9 @@ Deno.serve(async (req) => {
       if (action === 'emitir') {
         const r = await fetch(`${baseUrl}/nfe/issue`, { method: 'POST', headers, body: JSON.stringify({ ...nfe, companyId: integracao.empresa_id_provedor }) });
         if (!r.ok) return Response.json({ error: await r.text() }, { status: 502 });
-        const j = await r.json();
-        try { if (nfe?.id) {
-          await base44.asServiceRole.entities.NotaFiscal.update(nfe.id, {
-            status: j?.status || 'Autorizada', numero: j?.number || j?.numero || null, serie: j?.series || j?.serie || null, chave_acesso: j?.accessKey || j?.chave || null,
-            protocolo_autorizacao: j?.protocol || j?.protocolo || null, pdf_danfe: j?.danfeUrl || j?.pdfUrl || null, xml_nfe: j?.xmlUrl || null, data_autorizacao: j?.authorizedAt || new Date().toISOString()
-          });
-        } } catch (error) { reportNfeFailure(error, { empresaId: empresaIdResolved, groupId: groupIdResolved }); }
-        const result = { ...j, modo: 'real' };
-        await auditNfeAction(base44, user, { action, empresaId: empresaIdResolved, groupId: groupIdResolved, nfe, nfeId, result, descricao: 'NF-e enviada ao provedor fiscal' });
-        return Response.json(result);
+        return await registrarEmissao(base44, user, {
+          nfe, nfeId, empresaId: empresaIdResolved, groupId: groupIdResolved, resposta: r, nfeIo: true,
+        });
       }
       if (action === 'status') {
         const r = await fetch(`${baseUrl}/nfe/${nfeId}`, { headers });

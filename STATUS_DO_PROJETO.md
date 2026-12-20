@@ -1,3 +1,9 @@
+## Fiscal — confirmação de autorização da NF-e (20/12/2026)
+
+Fila #601 (7890128481), base `2de2bbc12`. Em eNotas e NFe.io, a emissão exige status explícito Autorizada e protocolo, sem falha contraditória. Retorno inconclusivo fica em Processando. A aba comercial preserva o estado do provedor. Falha de persistência exige conciliação antes de reenviar.
+
+Ensaio sintético em Node 24 com handler, mutação isolada e dependências simuladas. Novos testes passaram de 1/30 para 30/30, políticas fiscais 12/12. Próximo P0 é conferir o CI do SHA da PR e a integração. Sem emissão externa, publicação ou aceite em HML.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.

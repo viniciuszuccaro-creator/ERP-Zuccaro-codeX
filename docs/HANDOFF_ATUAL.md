@@ -1,3 +1,7 @@
+## Fiscal — retorno da emissão no Comercial 360 (20/12/2026)
+
+#601 (7890128481), base `2de2bbc12`. Conferir no CI os testes de emissão e políticas fiscais (42/42 isolados). Rejeição, processamento ou ausência de protocolo não devem gerar autorização nem data. Em caso de falha de gravação após envio, consultar a situação no provedor antes de reenviar. Nenhuma emissão real ou operação do HD neste lote.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
