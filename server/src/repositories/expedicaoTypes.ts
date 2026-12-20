@@ -159,7 +159,9 @@ export const registroFinalSchema = z.object({
   comprovante: z.object({
     nome_recebedor: z.string().trim().min(1).max(200).optional(),
     documento_recebedor: z.string().trim().max(40).optional(),
-    foto_comprovante: z.string().trim().max(2000).optional(),
+    foto_comprovante: z.string().trim().max(2000)
+      .refine((value) => !/^local:/i.test(value), 'Foto do comprovante ainda não foi persistida')
+      .optional(),
     assinatura_digital: z.string().trim().max(2000).optional(),
   }).strict().optional(),
   quantidade_entregue: qty.optional(),

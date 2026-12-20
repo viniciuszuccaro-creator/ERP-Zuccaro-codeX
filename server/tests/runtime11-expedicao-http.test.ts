@@ -157,6 +157,20 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(parcial.status, 200);
   assert.equal(parcial.body.data.entrega.status, 'Entrega Parcial');
 
+  const fotoLocal = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({
+      confirmed: true,
+      modo: 'total',
+      comprovante: { nome_recebedor: 'Recebedor', foto_comprovante: 'local://uploads/prova.png' },
+    }),
+  });
+  assert.equal(fotoLocal.status, 422);
+  const antesDoRegistro = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(antesDoRegistro.body.data.status, 'Entrega Parcial');
+  assert.equal(antesDoRegistro.body.data.comprovante_entrega.foto_comprovante, undefined);
+
   const total = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
     headers: headers(),
