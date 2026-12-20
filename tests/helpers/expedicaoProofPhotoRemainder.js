@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 
 const hunks = {
+  "src/api/httpApiClient.js": ["    prepararFoto(id, payload) {\n      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/upload`, { method: 'POST', body: payload });\n    },\n    confirmarFoto(id, payload) {\n      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/confirmar`, { method: 'POST', body: payload });\n    },\n    reabrirFoto(id) {\n      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto`);\n    },\n", ""],
   "server/src/app.ts": [
     "  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo, options.storagePort, options.malwareScanPort);\n",
     "  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo);\n"
@@ -11,6 +12,8 @@ const hunks = {
   ]
 };
 
+const readPhotoRoute = "  router.get(`${entregas}/:id/comprovante/foto`, requireTenantScope, async (req, res, next) => {\n    try {\n      res.set('Cache-Control', 'no-store');\n      res.json({ data: await service.readProofPhoto(ctxFromReq(req), req.params.id) });\n    } catch (error) { next(error); }\n  });\n";
+
 export function expedicaoProofPhotoRemainder(file, source) {
   const edit = hunks[file];
   if (!edit) return source;
@@ -19,6 +22,11 @@ export function expedicaoProofPhotoRemainder(file, source) {
     : '/comprovante/foto/';
   if (!source.includes(marker)) return source;
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
+  if (file === 'server/src/api/router.ts' && source.includes('service.readProofPhoto(')) {
+    const route = readPhotoRoute.replaceAll('\n', eol);
+    assert.equal(source.split(route).length, 2, `${file}: exact delivery photo read route`);
+    source = source.replace(route, '');
+  }
   const [after, before] = edit.map(value => value.replaceAll('\n', eol));
   assert.equal(source.split(after).length, 2, `${file}: exact delivery proof photo wiring`);
   return source.replace(after, () => before);
