@@ -25,7 +25,7 @@ const provedores = [
   },
 ];
 
-async function emitir({ nome, empresaId }, retorno, permitido = true, falhaGravacao = false) {
+async function emitir({ nome, empresaId }, retorno, permitido = true, falhaGravacao = false, escopoPersistido = {}) {
   const nfe = { id: 'nota-teste', group_id: groupId, empresa_id: empresaId };
   const integracao = {
     ativa: true, ambiente: 'Homologacao', provedor: nome,
@@ -41,7 +41,7 @@ async function emitir({ nome, empresaId }, retorno, permitido = true, falhaGrava
       consultas.push(filtro.empresa_id);
       return [{ integracao_nfe: integracao }];
     } },
-    NotaFiscal: { update: async (id, patch) => {
+    NotaFiscal: { get: async () => ({ ...nfe, ...escopoPersistido }), update: async (id, patch) => {
       if (falhaGravacao) throw new Error("detalhe interno");
       gravacoes.push({ id, ...patch });
     } },
@@ -72,6 +72,14 @@ async function emitir({ nome, empresaId }, retorno, permitido = true, falhaGrava
   }]);
   return { resposta, consultas, envios, gravacoes, auditorias };
 }
+
+test('nfeActions recusa empresa ou grupo divergente da nota persistida antes do provedor', async () => {
+  for (const escopo of [{ empresa_id: 'outra-empresa' }, { group_id: 'outro-grupo' }]) {
+    const { resposta, consultas, envios, gravacoes, auditorias } = await emitir(provedores[0], {}, true, false, escopo);
+    assert.equal(resposta.status, 404);
+    assert.deepEqual([consultas, envios, gravacoes, auditorias], [[], [], [], []]);
+  }
+});
 
 test('nfeActions respeita a recusa do guarda antes de consultar configuração ou enviar', async () => {
   const { resposta, consultas, envios, gravacoes, auditorias } = await emitir(provedores[0], {}, false);

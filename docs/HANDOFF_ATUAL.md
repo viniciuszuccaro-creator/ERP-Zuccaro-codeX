@@ -2,6 +2,12 @@
 
 #601 (7890128481), base `2de2bbc12`. Conferir no CI os testes de emissão e políticas fiscais (42/42 isolados). Rejeição, processamento ou ausência de protocolo não devem gerar autorização nem data. Em caso de falha de gravação após envio, consultar a situação no provedor antes de reenviar. Nenhuma emissão real ou operação do HD neste lote.
 
+## Acessos e integrações — primeira carga CPA e Grupo CPA
+
+A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
+
+HD Externo mantém publicação, cargas e restauração. O recibo da guarda externa comprova 3/3 objetos cifrados e hashes conferidos. A primeira carga ainda aguarda restauração SQL isolada, conciliação SCI no corte correto e prévia autorizada. O ensaio #906 exige executor isolado com armazenamento privado e ClamAV. O HD comprovou leitura via MCP Hostinger e saúde em `283178ab0`. Console/SSH operacional, SFTP, espaço de pico e proteção no host seguem pendentes. O SQLCMD existe e a instância isolada está parada. [Recibo de acessos do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892267387). Responsáveis Fiscal, Financeiro e Comunicação liberam as contas de homologação dos provedores antes de qualquer prova autenticada. [Guarda externa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7891316225)
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.

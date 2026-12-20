@@ -144,6 +144,19 @@ Deno.serve(async (req) => {
     });
     if (guardFailure) return guardFailure;
 
+    if (action === 'emitir') {
+      const targetId = nfe?.id || nfeId;
+      if (!targetId || (nfe?.id && nfeId && nfe.id !== nfeId)) {
+        return Response.json({ error: 'Identidade da nota fiscal inválida.' }, { status: 400 });
+      }
+      const notaFiscal = await base44.asServiceRole.entities.NotaFiscal.get(targetId).catch(() => null);
+      if (!notaFiscal || (notaFiscal.empresa_id || notaFiscal.empresa_faturamento_id) !== empresaIdResolved
+        || (notaFiscal.group_id || notaFiscal.grupo_id) !== groupIdResolved) {
+        return Response.json({ error: 'Nota fiscal indisponível no contexto autorizado.' }, { status: 404 });
+      }
+      nfe = notaFiscal;
+    }
+
     // Carrega integração NF-e da empresa (Integracoes → integracao_nfe)
     let integracao = null;
     try {
