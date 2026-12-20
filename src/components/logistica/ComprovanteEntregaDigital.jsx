@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { base44, isHttpExpedicaoMode } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { httpApiClient } from "@/api/httpApiClient";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,12 +31,17 @@ const toNumber = (value) => Number(value || 0);
  * Comprovante digital de entrega.
  * Registra foto, recebedor, GPS, baixa de estoque e auditoria no contexto grupo/empresa.
  */
-export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, windowMode = false }) {
+export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, validateBeforeSave = undefined, windowMode = false }) {
   const [nomeRecebedor, setNomeRecebedor] = useState("");
   const [documentoRecebedor, setDocumentoRecebedor] = useState("");
   const [cargoRecebedor, setCargoRecebedor] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [fotoComprovante, setFotoComprovante] = useState(null);
+  const [fotoPrivada, setFotoPrivada] = useState(null);
+  const [substituicaoFoto, setSubstituicaoFoto] = useState(null);
+  const envioFoto = useRef(null);
+  const [visualizacao, setVisualizacao] = useState(null);
+  const fotoInputId = useId();
   const [uploadando, setUploadando] = useState(false);
   const [geolocalizacao, setGeolocalizacao] = useState(null);
 
@@ -47,10 +53,25 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
   const effectiveEmpresaId = pedido?.empresa_id || entrega?.empresa_id || empresaAtual?.id || null;
   const effectiveGroupId = pedido?.group_id || pedido?.grupo_id || entrega?.group_id || entrega?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || null;
   const contextoValido = Boolean(pedido?.id && effectiveEmpresaId && effectiveGroupId);
+  const fotoContexto = JSON.stringify([grupoAtual?.id, empresaAtual?.id, entrega?.id]);
+  const escopoFotoValido = Boolean(entrega?.id && empresaAtual?.id
+    && effectiveEmpresaId === empresaAtual.id && effectiveGroupId === (grupoAtual?.id || empresaAtual?.group_id));
+  const temFoto = isHttpExpedicaoMode
+    ? escopoFotoValido && Boolean(fotoPrivada === fotoContexto || (substituicaoFoto !== fotoContexto && entrega?.comprovante_entrega?.foto_confirmada))
+    : Boolean(fotoComprovante);
   const canConfirmDelivery = hasPermission("Expedicao", "Comprovante Digital", "criar")
     || hasPermission("Expedicao", "Entregas", "editar")
     || hasPermission("Expedicao", "Estoque", "baixar")
     || hasPermission("Comercial", "Pedido", "editar");
+
+  useEffect(() => {
+    const cancelar = () => envioFoto.current?.abort();
+    if (isHttpExpedicaoMode) window.addEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+    return () => {
+      cancelar();
+      if (isHttpExpedicaoMode) window.removeEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+    };
+  }, [fotoContexto, canConfirmDelivery]);
 
   const auditComprovante = async ({ acao, sucesso = true, motivo = null, detalhes = {}, failClosed = false }) => {
     try {
@@ -112,7 +133,13 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
   const handleFotoUpload = async (e) => {
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file || envioFoto.current) return;
+    e.target.value = "";
+    if (isHttpExpedicaoMode) {
+      setFotoPrivada(null);
+      setSubstituicaoFoto(fotoContexto);
+      setVisualizacao(null);
+    }
 
     if (!contextoValido || !canConfirmDelivery) {
       await auditComprovante({ acao: "Entrega.comprovante.foto.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
@@ -126,16 +153,51 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
       return;
     }
 
+    if (isHttpExpedicaoMode && !escopoFotoValido) {
+      toast.error("Selecione a empresa da entrega para enviar a foto.");
+      return;
+    }
+
+    const controller = new AbortController();
+    envioFoto.current = controller;
+    const { signal } = controller;
     setUploadando(true);
+    setVisualizacao(null);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      setFotoComprovante(file_url);
+      if (isHttpExpedicaoMode) {
+        const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+        const payload = {
+          mimeType: file.type,
+          sizeBytes: file.size,
+          sha256: [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join(""),
+        };
+        signal.throwIfAborted();
+        validateBeforeSave?.();
+        const reserva = await httpApiClient.expedicao.prepararFoto(entrega.id, payload, { signal });
+        signal.throwIfAborted();
+        const uploaded = await fetch(reserva.url, {
+          method: "PUT", headers: reserva.requiredHeaders, body: file, signal,
+          credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+        });
+        if (!uploaded.ok) throw new Error("Não foi possível enviar a foto.");
+        signal.throwIfAborted();
+        validateBeforeSave?.();
+        await httpApiClient.expedicao.confirmarFoto(entrega.id, { ...payload, storageKey: reserva.storageKey }, { signal });
+        signal.throwIfAborted();
+        setFotoPrivada(fotoContexto);
+        queryClient.invalidateQueries({ queryKey: ["entregas-comercial", effectiveGroupId, effectiveEmpresaId] });
+      } else {
+        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        setFotoComprovante(file_url);
+      }
       await auditComprovante({ acao: "Entrega.comprovante.foto.enviada", detalhes: { nome_arquivo: file.name, tamanho: file.size } });
       toast.success("Foto enviada.");
     } catch (error) {
+      if (signal.aborted) return;
       await auditComprovante({ acao: "Entrega.comprovante.foto.erro", sucesso: false, motivo: error?.message || "erro_upload" });
       toast.error("Erro ao enviar foto: " + (error?.message || "tente novamente"));
     } finally {
+      envioFoto.current = null;
       setUploadando(false);
     }
   };
@@ -192,13 +254,14 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
   const confirmarEntregaMutation = useMutation({
     mutationFn: async () => {
+      validateBeforeSave?.();
       if (!contextoValido || !canConfirmDelivery) {
         await auditComprovante({ acao: "Entrega.comprovante.confirmar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
         throw new Error("Contexto grupo/empresa e permissao sao obrigatorios.");
       }
 
       const recebedorSanitizado = sanitizeText(nomeRecebedor);
-      if (!recebedorSanitizado || !fotoComprovante) {
+      if (!recebedorSanitizado || !temFoto || uploadando) {
         throw new Error("Nome do recebedor e foto do comprovante sao obrigatorios.");
       }
 
@@ -224,26 +287,29 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
       let entregaPersistidaId = entrega?.id || null;
       if (entrega?.id) {
-        const resolved = resolveRegistroEntregaFinal({
-          before: entrega,
-          modo: "total",
-          comprovante: comprovanteData,
-          groupId: effectiveGroupId,
-          empresaId: effectiveEmpresaId,
-          confirmed: true,
-          now: agora,
-          usuario: user?.full_name || user?.email || "Sistema",
-          usuario_id: user?.id,
-        });
         if (isHttpExpedicaoMode) {
           const result = await httpApiClient.expedicao.registrar(entrega.id, {
             confirmed: true,
             modo: "total",
-            comprovante: comprovanteData,
+            comprovante: {
+              nome_recebedor: recebedorSanitizado,
+              documento_recebedor: documentoRecebedor || undefined,
+            },
             idempotency_key: `comp:${entrega.id}:${agora}`,
           });
           entregaPersistidaId = result?.entrega?.id || entrega.id;
         } else {
+          const resolved = resolveRegistroEntregaFinal({
+            before: entrega,
+            modo: "total",
+            comprovante: comprovanteData,
+            groupId: effectiveGroupId,
+            empresaId: effectiveEmpresaId,
+            confirmed: true,
+            now: agora,
+            usuario: user?.full_name || user?.email || "Sistema",
+            usuario_id: user?.id,
+          });
           const historico = Array.isArray(resolved.patch.historico_status) ? [...resolved.patch.historico_status] : [];
           if (historico.length > 0) {
             historico[historico.length - 1] = {
@@ -326,7 +392,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
         acao: "Entrega.comprovante.confirmar",
         failClosed: true,
         detalhes: {
-          possui_foto: Boolean(fotoComprovante),
+          possui_foto: temFoto,
           possui_gps: Boolean(geolocalizacao),
           itens_baixados: isHttpExpedicaoMode ? 0 : (pedido?.itens_revenda?.length || 0),
           entrega_id: entregaPersistidaId,
@@ -350,7 +416,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
     }
   });
 
-  const podeConfirmar = Boolean(sanitizeText(nomeRecebedor) && fotoComprovante && contextoValido && canConfirmDelivery);
+  const podeConfirmar = Boolean(sanitizeText(nomeRecebedor) && temFoto && !uploadando && contextoValido && canConfirmDelivery);
   const containerClass = windowMode ? "w-full h-full overflow-auto" : "w-full";
 
   return (
@@ -380,62 +446,82 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
                 type="button"
                 variant="outline"
                 className="flex-1"
-                onClick={() => document.getElementById("foto-input")?.click()}
+                onClick={() => document.getElementById(fotoInputId)?.click()}
                 disabled={uploadando || !contextoValido || !canConfirmDelivery}
                 data-action="Entrega.comprovante.foto.enviar"
                 data-permission="Expedicao.ComprovanteDigital.criar"
                 data-context-required="true"
               >
                 <Camera className="w-4 h-4 mr-2" />
-                {uploadando ? "Enviando..." : fotoComprovante ? "Foto enviada" : "Tirar/Enviar Foto"}
+                {uploadando ? "Enviando..." : temFoto ? "Foto enviada" : "Tirar/Enviar Foto"}
               </Button>
-              {fotoComprovante && (
-                <Button type="button" variant="outline" onClick={() => /^https?:\/\//i.test(String(fotoComprovante || "")) && window.open(fotoComprovante, "_blank", "noopener,noreferrer")}>
+              {temFoto && (
+                <Button type="button" variant="outline" onClick={async () => {
+                  if (!isHttpExpedicaoMode) {
+                    if (/^https?:\/\//i.test(String(fotoComprovante || ""))) window.open(fotoComprovante, "_blank", "noopener,noreferrer");
+                    return;
+                  }
+                  try {
+                    validateBeforeSave?.();
+                    const { url } = await httpApiClient.expedicao.reabrirFoto(entrega.id);
+                    setVisualizacao({ contexto: fotoContexto, url });
+                  } catch (error) {
+                    toast.error(formatExpedicaoHttpError(error));
+                  }
+                }}>
                   Ver Foto
                 </Button>
               )}
             </div>
-            <input id="foto-input" type="file" accept="image/*" capture="environment" onChange={handleFotoUpload} className="hidden" />
+            <p role="status" className="sr-only">{uploadando ? "Enviando foto" : temFoto ? "Foto do comprovante disponível" : ""}</p>
+            {temFoto && visualizacao?.contexto === fotoContexto && (
+              <img src={visualizacao.url} alt="Foto do comprovante da entrega" referrerPolicy="no-referrer" className="mt-3 max-h-64 rounded object-contain" />
+            )}
+            <input id={fotoInputId} type="file" accept="image/*" capture="environment" onChange={handleFotoUpload} className="hidden" />
           </CardContent>
         </Card>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label className="flex items-center gap-2"><User className="w-4 h-4" /> Nome de quem recebeu *</Label>
-            <Input value={nomeRecebedor} onChange={(e) => setNomeRecebedor(sanitizeText(e.target.value))} placeholder="Nome completo" disabled={!contextoValido || !canConfirmDelivery} />
+            <Input value={nomeRecebedor} onChange={(e) => setNomeRecebedor(sanitizeText(e.target.value))} placeholder="Nome completo" maxLength={isHttpExpedicaoMode ? 200 : undefined} disabled={!contextoValido || !canConfirmDelivery} />
           </div>
           <div>
             <Label className="flex items-center gap-2"><FileText className="w-4 h-4" /> CPF/RG do recebedor</Label>
-            <Input value={documentoRecebedor} onChange={(e) => setDocumentoRecebedor(sanitizeText(e.target.value))} placeholder="000.000.000-00" disabled={!contextoValido || !canConfirmDelivery} />
+            <Input value={documentoRecebedor} onChange={(e) => setDocumentoRecebedor(sanitizeText(e.target.value))} placeholder="000.000.000-00" maxLength={isHttpExpedicaoMode ? 40 : undefined} disabled={!contextoValido || !canConfirmDelivery} />
           </div>
         </div>
 
-        <div>
-          <Label>Cargo/funcao do recebedor</Label>
-          <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
-        </div>
-
-        <div>
-          <Label>Observacoes da entrega</Label>
-          <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
-        </div>
-
-        <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>
-          <CardContent className="p-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <MapPin className={`w-5 h-5 ${geolocalizacao ? "text-green-600" : "text-slate-400"}`} />
-                <div>
-                  <p className="text-sm font-semibold">{geolocalizacao ? "Localizacao capturada" : "Capturar localizacao"}</p>
-                  {geolocalizacao && <p className="text-xs text-slate-600">Lat: {geolocalizacao.latitude.toFixed(6)}, Lng: {geolocalizacao.longitude.toFixed(6)}</p>}
-                </div>
-              </div>
-              <Button type="button" size="sm" variant="outline" onClick={capturarGeolocalizacao} disabled={!contextoValido || !canConfirmDelivery} className={geolocalizacao ? "border-green-300" : ""} data-action="Entrega.comprovante.gps.capturar" data-context-required="true">
-                {geolocalizacao ? "Recapturar" : "Capturar GPS"}
-              </Button>
+        {!isHttpExpedicaoMode && (
+          <>
+            <div>
+              <Label>Cargo/funcao do recebedor</Label>
+              <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
             </div>
-          </CardContent>
-        </Card>
+
+            <div>
+              <Label>Observacoes da entrega</Label>
+              <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
+            </div>
+
+            <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>
+              <CardContent className="p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <MapPin className={`w-5 h-5 ${geolocalizacao ? "text-green-600" : "text-slate-400"}`} />
+                    <div>
+                      <p className="text-sm font-semibold">{geolocalizacao ? "Localizacao capturada" : "Capturar localizacao"}</p>
+                      {geolocalizacao && <p className="text-xs text-slate-600">Lat: {geolocalizacao.latitude.toFixed(6)}, Lng: {geolocalizacao.longitude.toFixed(6)}</p>}
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" onClick={capturarGeolocalizacao} disabled={!contextoValido || !canConfirmDelivery} className={geolocalizacao ? "border-green-300" : ""} data-action="Entrega.comprovante.gps.capturar" data-context-required="true">
+                    {geolocalizacao ? "Recapturar" : "Capturar GPS"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        )}
 
         {!podeConfirmar && (
           <Card className="bg-orange-50 border-orange-300">
@@ -446,7 +532,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
                   <p className="font-semibold">Pendencias para confirmar:</p>
                   <ul className="list-disc list-inside mt-1 space-y-1">
                     {!sanitizeText(nomeRecebedor) && <li>Nome do recebedor</li>}
-                    {!fotoComprovante && <li>Foto do comprovante</li>}
+                    {!temFoto && <li>Foto do comprovante</li>}
                     {!contextoValido && <li>Contexto de grupo/empresa</li>}
                     {!canConfirmDelivery && <li>Permissao RBAC</li>}
                   </ul>

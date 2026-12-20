@@ -446,3 +446,46 @@ test('R11 PGlite: micros persistidos na separacao e parcial sem falso retry',asy
   const below=await post(`/api/v1/entregas/${id}/registrar`,{...body,quantidade_entregue:'999999999998.000001'});assert.equal(below.status,422);
  }finally{await pg.close();}
 });
+
+test('R11 PGlite: confirmação de foto persiste comprovante e auditoria na mesma entrega', async () => {
+  const pg = await bootPglite();
+  try {
+    const ports = {
+      storagePort: {
+        async confirmUpload(upload: import('../src/services/storagePort.ts').StorageUploadRequest) {
+          return { ...upload, version: 1 };
+        },
+      },
+      malwareScanPort: {
+        async scan(upload: import('../src/services/storagePort.ts').StorageUploadRequest) {
+          return { ...upload, version: 1, verdict: 'CLEAN', scanner: 'synthetic', scannedAt: new Date().toISOString() };
+        },
+      },
+    };
+    const runtime = fixture(pg, ports);
+    const { id } = await seedPronto(runtime, 'foto-persistida');
+    const storageKey = `groups/${SEED_IDS.groupA}/companies/${SEED_IDS.empresaA}/deliveries/${id}/images/${id}-comprovante.png`;
+    const path = `/api/v1/entregas/${id}`;
+    const confirm = () => request(runtime.app, `${path}/comprovante/foto/confirmar`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ storageKey, mimeType: 'image/png', sizeBytes: 128, sha256: 'a'.repeat(64) }),
+    });
+    const before = await runtime.auditRepo.listByEntity('Entrega', id);
+    const confirmed = await confirm();
+    assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+    const after = await runtime.auditRepo.listByEntity('Entrega', id);
+    assert.equal(after.length, before.length + 1);
+    assert.equal((await confirm()).status, 200);
+    assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), after);
+
+    const newRuntime = fixture(pg);
+    const reread = await request(newRuntime.app, path, { headers: headers() });
+    assert.equal(reread.status, 200);
+    assert.equal(reread.body.data.comprovante_entrega.foto_confirmada, storageKey);
+    assert.equal((await request(newRuntime.app, path, {
+      headers: headers({ 'x-empresa-id': SEED_IDS.empresaA2 }),
+    })).status, 404);
+  } finally {
+    await pg.close();
+  }
+});

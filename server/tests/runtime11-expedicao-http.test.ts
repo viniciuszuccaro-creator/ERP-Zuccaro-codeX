@@ -1,6 +1,8 @@
-import type { StorageObjectContext, StorageUploadRequest } from '../src/services/storagePort.ts';
+import type { StorageUploadRequest } from '../src/services/storagePort.ts';
 import {entregaItemSchema,sumQty} from '../src/repositories/expedicaoTypes.ts';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { SupabaseStorageAdapter } from '../src/services/supabaseStorageAdapter.ts';
 import test from 'node:test';
 import { createApp } from '../src/app.ts';
 import { loadConfig } from '../src/config/env.ts';
@@ -526,18 +528,29 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   let confirms = 0;
   const downloads: string[] = [];
   let verdict = 'INFECTED';
-  const runtime = fixture({
-    storagePort: {
-      async createSignedDownloadUrl(context: StorageObjectContext, key: string) {
-        assert.equal(context.empresaId, empresaId);
-        downloads.push(key);
-        return { url: 'https://storage.example.test/private-photo', expiresAt: '2030-01-01T00:00:00Z' };
-      },
-      async confirmUpload(upload: StorageUploadRequest) {
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/qZkAAAAASUVORK5CYII=', 'base64');
+  const objects = new Map<string, Buffer>();
+  const storagePort = new SupabaseStorageAdapter({
+    internalUrl: 'https://internal.example.test', publicUrl: 'https://public.example.test',
+    serviceRoleKey: 'synthetic-key', privateBucket: 'private', maxBytes: 1024,
+    async fetchImpl(input) {
+      const path = new URL(String(input)).pathname;
+      if (path.includes('/object/upload/sign/')) {
+        return Response.json({ url: path.replace('/storage/v1', '') + '?token=synthetic' });
+      }
+      if (path.includes('/object/authenticated/private/')) {
         confirms += 1;
-        return { ...upload, version: 1 };
-      },
+        const bytes = objects.get(path.split('/object/authenticated/private/')[1]);
+        return bytes ? new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } })
+          : new Response(null, { status: 404 });
+      }
+      assert.ok(path.includes('/object/sign/private/'));
+      downloads.push(path.split('/object/sign/private/')[1]);
+      return Response.json({ signedURL: path.replace('/storage/v1', '') + '?token=synthetic' });
     },
+  });
+  const runtime = fixture({
+    storagePort,
     malwareScanPort: {
       async scan(upload: StorageUploadRequest) {
         return { ...upload, version: 1, verdict, scanner: 'synthetic', scannedAt: new Date().toISOString() };
@@ -564,8 +577,14 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
     nome_recebedor: 'Recebedor', foto_confirmada: 'referencia-informada-pelo-cliente',
   })).status, 422);
   const path = `/api/v1/entregas/${id}/comprovante/foto/confirmar`;
-  const storageKey = `groups/${groupId}/companies/${empresaId}/deliveries/${id}/images/${groupId}-comprovante.png`;
-  const photo = { storageKey, mimeType: 'image/png', sizeBytes: 123, sha256: 'a'.repeat(64) };
+  const metadata = { mimeType: 'image/png', sizeBytes: image.length, sha256: createHash('sha256').update(image).digest('hex') };
+  const reserved = await request(runtime.app, `/api/v1/entregas/${id}/comprovante/foto/upload`, {
+    method: 'POST', headers: headers(), body: JSON.stringify(metadata),
+  });
+  assert.equal(reserved.status, 200);
+  const storageKey = reserved.body.data.storageKey;
+  assert.ok(reserved.body.data.url.startsWith('https://public.example.test/'));
+  const photo = { ...metadata, storageKey };
   const post = (body = photo) => request(runtime.app, path, {
     method: 'POST', headers: headers(), body: JSON.stringify(body),
   });
@@ -576,11 +595,14 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   });
   assert.equal((await readPhoto()).status, 404);
   assert.equal((await post()).status, 422);
+  objects.set(storageKey, image);
+  assert.equal((await post({ ...photo, sha256: '0'.repeat(64) })).status, 422);
+  assert.equal((await post()).status, 422);
   verdict = 'CLEAN';
   const response = await post();
   assert.equal(response.status, 200);
   assert.equal(response.body.data.storageKey, storageKey);
-  assert.equal(confirms, 2);
+  assert.equal(confirms, 4);
   const detail = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
   assert.equal(detail.status, 200);
   assert.equal(detail.body.data.comprovante_entrega.foto_confirmada, storageKey);
@@ -588,7 +610,7 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   assert.deepEqual(downloads, []);
   const opened = await readPhoto();
   assert.equal(opened.status, 200);
-  assert.equal(opened.body.data.url, 'https://storage.example.test/private-photo');
+  assert.equal(opened.body.data.url, `https://public.example.test/storage/v1/object/sign/private/${storageKey}?token=synthetic`);
   assert.deepEqual(downloads, [storageKey]);
   const events = await runtime.auditRepo.listByEntity('Entrega', id);
   assert.equal((await post()).status, 200);
