@@ -1,3 +1,7 @@
+## KPI — custo médio multiplicado antes do arredondamento (20/12/2026)
+
+Fila #601, revisão da #905 no comentário 4994520266, HEAD anterior `2369288e8`. `custoUnitarioCentavos` arredondava o custo unitário para centavos antes de multiplicar pela quantidade. Com custo médio 10,255, disponível 90 e reservado 10, a regra antiga somava R$ 923,40 e R$ 102,60. Multiplicar a quantidade pelo custo e só então arredondar a linha, como `#876`, resulta em R$ 922,95 e R$ 102,55. Custo médio zero continua zero. A integração avançou para `8f6d3f84` sem alterar os arquivos de KPI deste recorte. Dashboard e relatório financeiro não foram editados. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 em São Paulo e em UTC. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3246 passaram; 2 falhas já presentes na base.
+
 ## KPI — segunda página de estoque e inadimplência (20/12/2026)
 
 Fila #601 (7892540954), integração `eec361dc`, #905 `0206a8127`. A paginação do Dashboard e do relatório financeiro ficou nas PRs já abertas: `Dashboard.jsx` na #894 `0cde8956` e `RelatorioFinanceiro.jsx` na #886 `c825f73e` / #832 `814d9ac1`. Esses arquivos não foram editados. #894 ainda lê Produto e ContaReceber com 9999. #886 e #832 também leem 9999; #886 avisa amostra a partir de 500 e bloqueia CSV, #832 torna totais indisponíveis no teto 500.

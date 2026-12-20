@@ -332,6 +332,24 @@ test('Reservado e Disponível usam custo médio em centavos e preservam custo m�
   assert.match(relatorioEstoqueSrc, /custo_medio \|\| p\.custo_aquisicao/);
 });
 
+test('custo médio com mais de duas casas é multiplicado pela quantidade antes do arredondamento', async () => {
+  const useEstoqueDerivedData = await loadEstoqueDerivedData();
+  const produto = { estoque_atual: 100, estoque_reservado: 10, custo_medio: 10.255, custo_aquisicao: 3 };
+  const arredondarUnidadeAntes = Math.round(10.255 * 100);
+  const antigoDisponivel = Math.round(90 * arredondarUnidadeAntes) / 100;
+  const antigoReservado = Math.round(10 * arredondarUnidadeAntes) / 100;
+  const atual = useEstoqueDerivedData({ produtos: [produto] });
+
+  assert.equal(antigoDisponivel, 923.4);
+  assert.equal(antigoReservado, 102.6);
+  assert.equal(atual.estoqueDisponivel, 922.95);
+  assert.equal(atual.totalReservado, 102.55);
+  assert.equal(Math.round(90 * 10.255 * 100) / 100, 922.95);
+  assert.equal(Math.round(10 * 10.255 * 100) / 100, 102.55);
+  assert.doesNotMatch(estoqueDerivedSrc, /Math\.round\(numero \* 100\)/);
+  assert.match(estoqueDerivedSrc, /Math\.round\(quantidadeLinha \* custo \* 100\)/);
+});
+
 test('valor de estoque da tela passa do teto 500 e não trata falha como lista vazia', async () => {
   const useEstoqueDerivedData = await loadEstoqueDerivedData();
   const { createLocalEntityReadApi, runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
