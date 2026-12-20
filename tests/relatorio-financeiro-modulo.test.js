@@ -32,6 +32,19 @@ test('período civil inclui vencimento com hora no dia final e exclui o dia segu
   assert.equal('2026-12-20T15:00:00.000Z' > '2026-12-20', true);
   assert.equal(tituloNoPeriodo(noDia, '2026-12-01', '2026-12-20'), true);
   assert.equal(tituloNoPeriodo(diaSeguinte, '2026-12-01', '2026-12-20'), false);
+  const viradaUtc = { status: 'Pendente', valor: '10.25', data_vencimento: '2026-12-21T02:00:00.000Z' };
+  assert.equal(dataCivilTitulo(viradaUtc.data_vencimento), '2026-12-20');
+  assert.equal(tituloNoPeriodo(viradaUtc, '2026-12-01', '2026-12-20'), true);
+  assert.equal(filtrarTitulosRelatorio([viradaUtc], { periodoInicio: '2026-12-01', periodoFim: '2026-12-20' }).length, 1);
+});
+
+test('título recebido com valor_recebido zero continua somando o valor do título', () => {
+  const resultado = calcularRelatorioFinanceiro({
+    receber: [{ status: 'Recebido', valor: 100, valor_recebido: 0, forma_recebimento: 'PIX' }],
+  });
+  assert.equal(resultado.dadosFormaPagamento[0].quantidade, 1);
+  assert.equal(resultado.dadosFormaPagamento[0].centavos, 10000n);
+  assert.equal(formatarReaisDeCentavos(resultado.dadosFormaPagamento[0].centavos), '100,00');
 });
 
 test('provisão usa data civil de São Paulo e deixa o vencido fora do aging', () => {

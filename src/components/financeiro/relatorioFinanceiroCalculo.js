@@ -59,7 +59,11 @@ export function formatarReaisDeCentavos(centavos) {
 
 export function tituloNoPeriodo(conta, periodoInicio, periodoFim) {
   if (!periodoInicio && !periodoFim) return true;
-  return isDateInCalendarRange(conta?.data_vencimento, periodoInicio || '', periodoFim || '');
+  const civil = dataCivilTitulo(conta?.data_vencimento);
+  if (!civil) return false;
+  if (periodoInicio && civil < periodoInicio) return false;
+  if (periodoFim && civil > periodoFim) return false;
+  return true;
 }
 
 export function filtrarTitulosRelatorio(lista, {
@@ -91,11 +95,13 @@ export async function lerTitulosPaginados(lerPagina, filtro, order = '-data_venc
   return todos;
 }
 
-const centavosRecebidos = (conta) => valorEmCentavos(
-  conta?.valor_recebido === null || conta?.valor_recebido === undefined || conta?.valor_recebido === ''
-    ? conta?.valor
-    : conta.valor_recebido,
-);
+const centavosRecebidos = (conta) => {
+  const recebido = conta?.valor_recebido;
+  if (recebido === null || recebido === undefined || recebido === '' || valorEmCentavos(recebido) === 0n) {
+    return valorEmCentavos(conta?.valor);
+  }
+  return valorEmCentavos(recebido);
+};
 
 export function calcularRelatorioFinanceiro({
   receber = [],
