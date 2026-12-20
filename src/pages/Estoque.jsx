@@ -185,14 +185,28 @@ export default function Estoque() {
 
   // Buscar produtos simples para KPIs de valor de estoque
   const { data: produtosParaKPIs = [] } = useQuery({
-    queryKey: ['produtos-kpis', contextKey],
+    queryKey: ['produtos-kpis', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: async () => {
-      try {
+      // HTTP continua na leitura contextual vigente; o catálogo HTTP tem teto próprio.
+      if (isHttpBackendMode) {
         return await filtrarPorContexto('Produto', {}, undefined, 5000);
-      } catch (err) {
-        console.error('Erro ao buscar produtos para KPIs:', err);
-        return [];
       }
+      const filtroBase = getFiltroContexto('empresa_id', true);
+      if (!filtroBase.group_id) {
+        throw new Error('Contexto de grupo obrigatório para o valor de estoque.');
+      }
+      // entityListSorted limita a 500; a tela pagina Produto.filter até a página curta.
+      const todosProdutos = [];
+      let skip = 0;
+      const batchSize = 500;
+      for (;;) {
+        const batch = await base44.entities.Produto.filter(filtroBase, undefined, batchSize, skip);
+        if (!batch || batch.length === 0) break;
+        todosProdutos.push(...batch);
+        if (batch.length < batchSize) break;
+        skip += batchSize;
+      }
+      return todosProdutos;
     },
     staleTime: 60000,
     gcTime: 120000,

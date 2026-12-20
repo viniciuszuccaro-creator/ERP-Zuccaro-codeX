@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import ts from 'typescript';
 import {
   buildKpiDrillDownParams,
   computeDashboardDerivedKpis,
@@ -13,6 +14,16 @@ const dashboardSrc = readFileSync(new URL('../src/pages/Dashboard.jsx', import.m
 const relatorioFinanceiroSrc = readFileSync(new URL('../src/components/relatorios/RelatorioFinanceiro.jsx', import.meta.url), 'utf8');
 const relatorioEstoqueSrc = readFileSync(new URL('../src/components/relatorios/RelatorioEstoque.jsx', import.meta.url), 'utf8');
 const relatoriosSrc = readFileSync(new URL('../src/pages/Relatorios.jsx', import.meta.url), 'utf8');
+const estoqueDerivedSrc = readFileSync(new URL('../src/components/estoque/hooks/useEstoqueDerivedData.jsx', import.meta.url), 'utf8');
+const kpisEstoqueSrc = readFileSync(new URL('../src/components/estoque/estoque-launchpad/KPIsEstoque.jsx', import.meta.url), 'utf8');
+
+const loadEstoqueDerivedData = async () => {
+  const emitted = ts.transpileModule(estoqueDerivedSrc, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const loaded = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(emitted)}`);
+  return loaded.default;
+};
 
 const saoPauloToday = () => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Sao_Paulo',
@@ -291,4 +302,114 @@ test('troca CPA para 3Z e de volta não mistura a contagem de estoque baixo', as
   assert.equal(tresZ, 2);
   assert.equal(cpaDeNovo, 1);
   assert.notEqual(tresZ, cpaDeNovo);
+});
+
+test('Reservado e Disponível usam custo médio em centavos e preservam custo médio zero', async () => {
+  const useEstoqueDerivedData = await loadEstoqueDerivedData();
+  const produtos = [
+    { id: 'medio', estoque_atual: 2, estoque_reservado: 1, custo_medio: 10.25, custo_aquisicao: 3 },
+    { id: 'zero', estoque_atual: 1, estoque_reservado: 0, custo_medio: 0, custo_aquisicao: 12 },
+    { id: 'centavo', estoque_atual: 3, estoque_reservado: 1, custo_medio: 0.1, custo_aquisicao: 9 },
+  ];
+  const atual = useEstoqueDerivedData({ produtos });
+  const aquisicao = produtos.reduce((acc, p) => {
+    acc.reservado += (p.estoque_reservado || 0) * (p.custo_aquisicao || 0);
+    acc.disponivel += ((p.estoque_atual || 0) - (p.estoque_reservado || 0)) * (p.custo_aquisicao || 0);
+    return acc;
+  }, { reservado: 0, disponivel: 0 });
+
+  assert.equal(aquisicao.reservado, 12);
+  assert.equal(aquisicao.disponivel, 33);
+  assert.equal(atual.totalReservado, 10.35);
+  assert.equal(atual.estoqueDisponivel, 10.45);
+  assert.equal(useEstoqueDerivedData({ produtos: [produtos[1]] }).estoqueDisponivel, 0);
+  assert.match(estoqueDerivedSrc, /custo_medio/);
+  assert.doesNotMatch(estoqueDerivedSrc, /custo_aquisicao \|\| 0/);
+  assert.match(relatorioEstoqueSrc, /custo_medio \|\| p\.custo_aquisicao/);
+});
+
+test('valor de estoque da tela passa do teto 500 e não trata falha como lista vazia', async () => {
+  const useEstoqueDerivedData = await loadEstoqueDerivedData();
+  const { createLocalEntityReadApi, runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const produtos = Array.from({ length: 501 }, (_, index) => ({
+    id: `p-${index}`,
+    estoque_atual: index === 500 ? 4 : 1,
+    estoque_reservado: index === 500 ? 1 : 0,
+    custo_medio: index === 500 ? 10.25 : 0,
+    custo_aquisicao: 3,
+    created_date: index === 500 ? '2020-01-01T00:00:00.000Z' : '2026-06-01T12:00:00.000Z',
+    group_id: 'grupo-cpa',
+    empresa_id: 'empresa-cpa',
+  }));
+  const api = createLocalEntityReadApi('Produto', {
+    loadDb: () => ({ Produto: produtos }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (rows, order) => {
+      const sorted = [...rows];
+      if (order === '-created_date') {
+        sorted.sort((left, right) => String(right.created_date).localeCompare(String(left.created_date)) || String(right.id).localeCompare(String(left.id)));
+      }
+      return sorted;
+    },
+    listeners: new Map(),
+  });
+  const clipped = await runLocalEntityReadFunction('entityListSorted', {
+    entityName: 'Produto',
+    filter: { group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' },
+    sortField: 'created_date',
+    sortDirection: 'desc',
+    limit: 5000,
+  }, {
+    expandFilter: (_entity, filter) => filter,
+    listEntity: (_entity, filter, order, limit, skip) => api.filter(filter, order, limit, skip),
+  });
+  const todos = [];
+  let skip = 0;
+  for (;;) {
+    const batch = await api.filter({ group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' }, undefined, 500, skip);
+    if (!batch.length) break;
+    todos.push(...batch);
+    if (batch.length < 500) break;
+    skip += 500;
+  }
+
+  assert.equal(clipped.data.length, 500);
+  assert.equal(clipped.data.some((row) => row.id === 'p-500'), false);
+  assert.equal(todos.length, 501);
+  assert.equal(useEstoqueDerivedData({ produtos: clipped.data }).estoqueDisponivel, 0);
+  assert.equal(useEstoqueDerivedData({ produtos: todos }).estoqueDisponivel, 30.75);
+  assert.equal(useEstoqueDerivedData({ produtos: todos }).totalReservado, 10.25);
+  assert.match(estoqueSrc, /queryKey: \['produtos-kpis', contextKey, user\?\.id \|\| 'anon', groupId \|\| 'sem-grupo'\]/);
+  assert.match(estoqueSrc, /Produto\.filter\(filtroBase, undefined, batchSize, skip\)/);
+  assert.doesNotMatch(estoqueSrc, /filtrarPorContexto\('Produto', \{\}, undefined, 5000\)[\s\S]*return \[\]/);
+  assert.match(estoqueSrc, /if \(isHttpBackendMode\) \{\s*return await filtrarPorContexto\('Produto', \{\}, undefined, 5000\);/);
+  assert.match(kpisEstoqueSrc, /totalReservado\.toLocaleString/);
+});
+
+test('troca CPA para 3Z e de volta não mistura o valor disponível', async () => {
+  const useEstoqueDerivedData = await loadEstoqueDerivedData();
+  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
+  const produtos = [
+    { id: 'cpa', estoque_atual: 2, estoque_reservado: 0, custo_medio: 10.25, custo_aquisicao: 3, empresa_id: 'empresa-cpa', group_id: 'grupo-cpa' },
+    { id: '3z', estoque_atual: 1, estoque_reservado: 0, custo_medio: 0, custo_aquisicao: 12, empresa_id: 'empresa-3z', group_id: 'grupo-cpa' },
+  ];
+  const api = createLocalEntityReadApi('Produto', {
+    loadDb: () => ({ Produto: produtos }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (rows) => [...rows],
+    listeners: new Map(),
+  });
+  const valor = async (empresaId) => {
+    const rows = await api.filter({ group_id: 'grupo-cpa', empresa_id: empresaId }, undefined, 500, 0);
+    return useEstoqueDerivedData({ produtos: rows }).estoqueDisponivel;
+  };
+  assert.equal(await valor('empresa-cpa'), 20.5);
+  assert.equal(await valor('empresa-3z'), 0);
+  assert.equal(await valor('empresa-cpa'), 20.5);
 });
