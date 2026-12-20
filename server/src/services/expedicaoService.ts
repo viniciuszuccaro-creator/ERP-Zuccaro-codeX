@@ -210,6 +210,19 @@ export class ExpedicaoService {
     return toSpaEntrega(row);
   }
 
+  async readProofPhoto(ctx: RequestContext, entregaId: string) {
+    const entrega = await this.getEntrega(ctx, entregaId);
+    const storageKey = entrega.comprovante_entrega?.foto_confirmada;
+    if (typeof storageKey !== 'string' || !storageKey) {
+      throw new AppError(404, 'ENTREGA_FOTO_NOT_FOUND', 'Confirmed photo not found');
+    }
+    if (!this.storage) throw new AppError(503, 'ENTREGA_STORAGE_UNAVAILABLE', 'Photo storage unavailable');
+    return this.storage.createSignedDownloadUrl({
+      groupId: entrega.group_id, empresaId: entrega.empresa_id,
+      actorId: ctx.actorId!, entity: 'Entrega', entityId: entrega.id,
+    }, storageKey);
+  }
+
   async prepareProofPhotoUpload(ctx: RequestContext, entregaId: string, payload: unknown) {
     const scope = await this.prepare(ctx, 'entregar', 'entrega');
     this.assertId(entregaId, 'entregaId');
