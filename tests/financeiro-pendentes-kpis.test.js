@@ -1890,3 +1890,31 @@ test('Caixa: valor vivo por título e pagamento rejeitado ou cancelado = zero es
   assert.equal(individualApproved.at(-1)[2].status, 'Liquidado');
   assert.equal(individualApproved.at(-1)[2].valor_total, 100);
 });
+
+test('Caixa Central: rejeita o mesmo título em duas ordens antes de gravar ou auditar', async () => {
+  const { executeCaixaCentralLiquidacaoPlan, planCaixaCentralLiquidacao } =
+    await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const tenant = { group_id: 'g1', empresa_id: 'e1' };
+  const title = { id: 'titulo-compartilhado', ...tenant, status: 'Pendente', valor: 100 };
+  const orders = ['ordem-1', 'ordem-2'].map(id => ({
+    id, ...tenant, status: 'Pendente', tipo_operacao: 'Recebimento', valor_total: 100,
+    titulos_vinculados: [{ titulo_id: title.id, tipo_titulo: 'ContaReceber', valor_titulo: 100 }],
+  }));
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 200 };
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready', contextoValido: true, podeLiquidar: true,
+    selectedIds: orders.map(order => order.id), visibleOrders: orders, dados,
+  });
+  const writes = [];
+  const audits = [];
+  await assert.rejects(executeCaixaCentralLiquidacaoPlan({
+    plan, dados, user: { id: 'u1' },
+    filterInContext: async (entity, { id }) => entity === 'CaixaOrdemLiquidacao'
+      ? orders.filter(order => order.id === id)
+      : id === title.id ? [title] : [],
+    updateInContext: async (...args) => { writes.push(args); },
+    createAudit: async (event) => { audits.push(event); },
+  }), /Título repetido no lote/);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(audits, []);
+});

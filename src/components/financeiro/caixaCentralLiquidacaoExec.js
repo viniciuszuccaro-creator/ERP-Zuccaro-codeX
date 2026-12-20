@@ -93,6 +93,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
     throw new Error('Título fora do contexto da ordem.');
   }
   const ready = [];
+  const batchTitles = new Set();
   let batchTipo = null;
   for (const item of plan.items) {
     if (!item?.ordem?.id || !Array.isArray(item.titulos) || item.titulos.length === 0) {
@@ -147,6 +148,11 @@ export async function executeCaixaCentralLiquidacaoPlan({
       if (titulo?.entity !== expectedEntity || !titulo?.titulo_id) {
         throw new Error('Título fora do contexto da ordem.');
       }
+      const titleKey = JSON.stringify([tenant.groupId, tenant.empresaId, expectedEntity, String(titulo.titulo_id)]);
+      if (batchTitles.has(titleKey)) {
+        throw new Error('Título repetido no lote.');
+      }
+      batchTitles.add(titleKey);
       if (!(Number(titulo.valor_pago) > 0)) {
         throw new Error('Não foi possível ratear os títulos da ordem.');
       }
