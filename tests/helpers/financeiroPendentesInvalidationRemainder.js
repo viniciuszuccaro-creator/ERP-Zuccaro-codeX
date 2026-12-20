@@ -170,6 +170,17 @@ export const financeiroPendentesInvalidationHunks = {
   const contextoValido = contextKey !== "sem-contexto";
 `,
     ],
+    [
+      `    },
+    onError: (error) => {
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
+      queryClient.invalidateQueries({ queryKey: ['contasPagar'] });
+      toast({ title: error?.message || "Não foi possível liquidar.", variant: "destructive" });
+    },
+`,
+      '    }\n',
+    ],
     [...invalidateCall, 2],
     [
       "  // Filtro Pendente no servidor: 100 liquidadas + 1 pendente não pode sumir na página.\n  // Erro/consulta falha ≠ lista vazia (launchpad mostra —; detalhe não inventa “Nenhuma ordem”).\n  const {\n    data: ordensLiquidacao,\n    isLoading,\n    isError: ordensErro,\n    isSuccess: ordensOk,\n  } = useQuery({\n    queryKey: ['caixa-ordens-liquidacao', contextKey, 'Pendente', ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT],\n    queryFn: () => filterInContext(\n      'CaixaOrdemLiquidacao',\n      { status: 'Pendente' },\n      '-created_date',\n      ORDENS_LIQUIDACAO_PENDENTES_LIST_LIMIT,\n      'empresa_id',\n      { persistSort: false },\n    ),\n    enabled: contextoValido,\n  });",

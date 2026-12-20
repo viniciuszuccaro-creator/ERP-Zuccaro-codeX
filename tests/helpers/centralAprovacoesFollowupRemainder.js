@@ -267,6 +267,7 @@ import {
       toast.success("Liquidação realizada com sucesso!");
     },
     onError: (err) => {
+      queryClient.invalidateQueries(['caixa-ordens']);
       toast.error(err?.message || "Não foi possível liquidar.");
     },
   });

@@ -33,7 +33,7 @@ export function sameIdSet(left, right) {
     && b.every((id) => seen.has(id));
 }
 
-function resolveTitleFace(ordem, titulo, titulos) {
+export function resolveTitleFace(ordem, titulo, titulos) {
   const explicit = Number(titulo?.valor_titulo);
   if (Number.isFinite(explicit) && explicit > 0) return roundMoney(explicit);
   if (titulos.length === 1) {

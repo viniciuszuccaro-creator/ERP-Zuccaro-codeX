@@ -7,6 +7,7 @@
 import {
   expectedTitleEntity,
   planCaixaCentralLiquidacao,
+  resolveTitleFace,
   roundMoney,
   sameIdSet,
   titleEntity,
@@ -37,6 +38,31 @@ function orderIsPending(ordem) {
 function liveTitleAmount(titulo) {
   const amount = roundMoney(titulo?.valor);
   return amount > 0 ? amount : 0;
+}
+
+function amountCents(value) {
+  return Math.round(roundMoney(value) * 100);
+}
+
+const BLOCKED_PAYMENT_STATUSES = new Set([
+  'rejeitado',
+  'rejeitada',
+  'cancelado',
+  'cancelada',
+]);
+
+/** Pagamento rejeitado ou cancelado não pode ser baixado, mesmo com a ordem ainda Pendente. */
+function paymentBlocksSettlement(record) {
+  const payment = String(record?.status_pagamento || '').trim().toLowerCase();
+  if (BLOCKED_PAYMENT_STATUSES.has(payment)) return true;
+  const status = String(record?.status || '').trim().toLowerCase();
+  return status === 'rejeitado' || status === 'rejeitada';
+}
+
+function assertConfirmedAmount(confirmed, live) {
+  if (amountCents(confirmed) !== amountCents(live)) {
+    throw new Error('Valores vigentes alterados. Confirme novamente.');
+  }
 }
 
 /**
@@ -94,6 +120,10 @@ export async function executeCaixaCentralLiquidacaoPlan({
     else if (loadedOrder.tipo_operacao !== batchTipo) {
       throw new Error('Seleção divergente: tipos de operação misturados.');
     }
+    if (paymentBlocksSettlement(loadedOrder) || paymentBlocksSettlement(item.ordem)) {
+      throw new Error('Pagamento rejeitado ou cancelado.');
+    }
+    assertConfirmedAmount(item.ordem?.valor_total, loadedOrder.valor_total);
     const liveTitles = Array.isArray(loadedOrder.titulos_vinculados) ? loadedOrder.titulos_vinculados : [];
     const liveTitleIds = liveTitles
       .map((titulo) => String(titulo?.titulo_id || ''))
@@ -131,6 +161,13 @@ export async function executeCaixaCentralLiquidacaoPlan({
       if (titleBlocksCancel(loaded)) {
         throw new Error('Ordem com título já baixado.');
       }
+      if (paymentBlocksSettlement(loaded)) {
+        throw new Error('Pagamento rejeitado ou cancelado.');
+      }
+      const snapshotTitle = (Array.isArray(item.ordem?.titulos_vinculados) ? item.ordem.titulos_vinculados : [])
+        .find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
+      const confirmedFace = resolveTitleFace(item.ordem, snapshotTitle || titulo, item.ordem?.titulos_vinculados || item.titulos);
+      assertConfirmedAmount(confirmedFace, liveTitleAmount(loaded));
     }
     ready.push({ item, loadedOrder, tenant: loadedTenant, expectedEntity });
   }
@@ -160,8 +197,10 @@ export async function executeCaixaCentralLiquidacaoPlan({
         empresa_id: tenant.empresaId,
       });
     }
+    const settledTotal = roundMoney(item.titulos.reduce((sum, titulo) => sum + Number(titulo.valor_pago || 0), 0));
     await updateInContext('CaixaOrdemLiquidacao', loadedOrder.id, {
       status: 'Liquidado',
+      valor_total: settledTotal,
       usuario_liquidacao_id: user.id,
       data_liquidacao: when,
       group_id: tenant.groupId,
@@ -358,6 +397,10 @@ export async function executeOrdensPendentesLiquidacao({
   if (!receiving && !paying) {
     throw new Error('Seleção divergente: ordem não está pendente.');
   }
+  if (paymentBlocksSettlement(loadedOrder) || paymentBlocksSettlement(ordem)) {
+    throw new Error('Pagamento rejeitado ou cancelado.');
+  }
+  assertConfirmedAmount(ordem?.valor_total, loadedOrder.valor_total);
   const expectedEntity = receiving ? 'ContaReceber' : 'ContaPagar';
   const toPay = [];
   for (const titulo of liveTitles) {
@@ -377,12 +420,19 @@ export async function executeOrdensPendentesLiquidacao({
     if (titleBlocksCancel(loaded)) {
       throw new Error('Ordem com título já baixado.');
     }
+    if (paymentBlocksSettlement(loaded)) {
+      throw new Error('Pagamento rejeitado ou cancelado.');
+    }
     const amount = liveTitleAmount(loaded);
     if (!(amount > 0)) {
       throw new Error('Não foi possível ratear os títulos da ordem.');
     }
+    const listed = listedTitles.find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
+    const confirmedFace = resolveTitleFace(ordem, listed || titulo, listedTitles);
+    assertConfirmedAmount(confirmedFace, amount);
     toPay.push({ entity, titulo_id: titulo.titulo_id, amount });
   }
+  const settledTotal = roundMoney(toPay.reduce((sum, titulo) => sum + titulo.amount, 0));
   const when = nowIso || new Date().toISOString();
   for (const titulo of toPay) {
     if (receiving) {
@@ -412,6 +462,7 @@ export async function executeOrdensPendentesLiquidacao({
     grupo_id: loadedOrder.grupo_id || loadedOrder.group_id || resolvedGroup,
     empresa_id: loadedOrder.empresa_id || resolvedEmpresa,
     status: 'Liquidado',
+    valor_total: settledTotal,
     data_processamento: when,
     usuario_processou_id: dados.usuario_id || user?.id || null,
     detalhes_processamento: {

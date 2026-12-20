@@ -139,7 +139,13 @@ export default function OrdensLiquidacaoPendentes() {
       setOrdemSelecionada(null);
       setFormaPagamentoLiquidacao("");
       setObservacoesLiquidacao("");
-    }
+    },
+    onError: (error) => {
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
+      queryClient.invalidateQueries({ queryKey: ['contasPagar'] });
+      toast({ title: error?.message || "Não foi possível liquidar.", variant: "destructive" });
+    },
   });
 
   const cancelarOrdemMutation = useMutation({

@@ -617,8 +617,8 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
   const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
   const user = { id: 'u1', full_name: 'Synthetic' };
   const scopedTitles = {
-    't-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente' },
-    't-70': { id: 't-70', group_id: 'g1', empresa_id: 'e1', status: 'Pendente' },
+    't-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+    't-70': { id: 't-70', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 70 },
   };
   const scopedOrders = {
     'ord-30': ordem30,
@@ -1056,6 +1056,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
         group_id: 'g1',
         empresa_id: 'e1',
         status: 'Atrasado',
+        valor: criterios.id === 't-70' ? 70 : 30,
         valor_pago: 0,
         valor_recebido: 0,
       }];
@@ -1225,7 +1226,7 @@ test('Caixa Central: liquidar lote R$30+R$70 soma 100; seleção divergente ou f
     filterInContext: async (entity, criterios = {}) => {
       if (entity === 'CaixaOrdemLiquidacao') return [ordemPagar];
       if (entity === 'ContaPagar') {
-        return [{ id: criterios.id, group_id: 'g1', empresa_id: 'e1', status: 'Pendente' }];
+        return [{ id: criterios.id, group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 }];
       }
       return [];
     },
@@ -1410,23 +1411,31 @@ test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio
   assert.equal(writes[1][2].status, 'Liquidado');
 
   const liveAmount = [];
-  await executeOrdensPendentesLiquidacao({
-    ordem: { ...ordem, titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }] },
-    filterInContext: filterFrom({
-      'CaixaOrdemLiquidacao:ord-30': {
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem: {
         ...ordem,
+        valor_total: 10,
         titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }],
       },
-      'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+      filterInContext: filterFrom({
+        'CaixaOrdemLiquidacao:ord-30': {
+          ...ordem,
+          valor_total: 10,
+          titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 10 }],
+        },
+        'ContaReceber:t-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+      }),
+      updateInContext: async (...args) => { liveAmount.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados,
+      nowIso: '2026-12-19T00:00:00.000Z',
     }),
-    updateInContext: async (...args) => { liveAmount.push(args); },
-    user,
-    groupId: 'g1',
-    empresaId: 'e1',
-    dados,
-    nowIso: '2026-12-19T00:00:00.000Z',
-  });
-  assert.equal(liveAmount[0][2].valor_recebido, 30);
+    /Confirme novamente/,
+  );
+  assert.deepEqual(liveAmount, []);
 
   const closedWrites = [];
   await assert.rejects(
@@ -1532,4 +1541,262 @@ test('Caixa Pendentes: Liquidar recarrega títulos vivos e recusa snapshot vazio
     /fora do contexto/,
   );
   assert.deepEqual(foreign, []);
+});
+
+test('Caixa: valor vivo por título e pagamento rejeitado ou cancelado = zero escritas', async () => {
+  const {
+    executeCaixaCentralLiquidacaoPlan,
+    executeOrdensPendentesLiquidacao,
+    planCaixaCentralLiquidacao,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+
+  const ordem30 = {
+    id: 'ord-30',
+    status: 'Pendente',
+    tipo_operacao: 'Pagamento',
+    origem: 'Contas a Pagar',
+    valor_total: 30,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-30', tipo_titulo: 'ContaPagar', valor_titulo: 30 }],
+  };
+  const ordem70 = {
+    id: 'ord-70',
+    status: 'Pendente',
+    tipo_operacao: 'Pagamento',
+    origem: 'Contas a Pagar',
+    valor_total: 70,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-70', tipo_titulo: 'ContaPagar', valor_titulo: 70 }],
+  };
+  const user = { id: 'u1', full_name: 'Synthetic' };
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-30', 'ord-70'],
+    visibleOrders: [ordem30, ordem70],
+    dados,
+  });
+
+  const shiftedWrites = [];
+  const shiftedAudits = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (...args) => { shiftedWrites.push(args); },
+      createAudit: async (row) => { shiftedAudits.push(row); },
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          return [criterios.id === 'ord-30' ? { ...ordem30, valor_total: 60 } : { ...ordem70, valor_total: 40 }];
+        }
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+          valor: criterios.id === 't-30' ? 60 : 40,
+        }];
+      },
+      user,
+      dados,
+    }),
+    /Confirme novamente/,
+  );
+  assert.deepEqual(shiftedWrites, []);
+  assert.deepEqual(shiftedAudits, []);
+
+  const individualShiftWrites = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem: {
+        id: 'ord-100',
+        status: 'Pendente',
+        tipo_operacao: 'Pagamento',
+        origem: 'Contas a Pagar',
+        valor_total: 100,
+        group_id: 'g1',
+        empresa_id: 'e1',
+        titulos_vinculados: [
+          { titulo_id: 't-30', tipo_titulo: 'ContaPagar', valor_titulo: 30 },
+          { titulo_id: 't-70', tipo_titulo: 'ContaPagar', valor_titulo: 70 },
+        ],
+      },
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          return [{
+            id: 'ord-100',
+            status: 'Pendente',
+            tipo_operacao: 'Pagamento',
+            origem: 'Contas a Pagar',
+            valor_total: 100,
+            group_id: 'g1',
+            empresa_id: 'e1',
+            titulos_vinculados: [
+              { titulo_id: 't-30', tipo_titulo: 'ContaPagar', valor_titulo: 60 },
+              { titulo_id: 't-70', tipo_titulo: 'ContaPagar', valor_titulo: 40 },
+            ],
+          }];
+        }
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+          valor: criterios.id === 't-30' ? 60 : 40,
+        }];
+      },
+      updateInContext: async (...args) => { individualShiftWrites.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados: { forma_pagamento: 'PIX' },
+    }),
+    /Confirme novamente/,
+  );
+  assert.deepEqual(individualShiftWrites, []);
+
+  for (const statusPagamento of ['Cancelado', 'Rejeitado']) {
+    const blockedWrites = [];
+    const blockedAudits = [];
+    await assert.rejects(
+      () => executeCaixaCentralLiquidacaoPlan({
+        plan,
+        updateInContext: async (...args) => { blockedWrites.push(args); },
+        createAudit: async (row) => { blockedAudits.push(row); },
+        filterInContext: async (entity, criterios = {}) => {
+          if (entity === 'CaixaOrdemLiquidacao') {
+            return [criterios.id === 'ord-30' ? ordem30 : ordem70];
+          }
+          return [{
+            id: criterios.id,
+            group_id: 'g1',
+            empresa_id: 'e1',
+            status: 'Pendente',
+            status_pagamento: criterios.id === 't-30' ? statusPagamento : 'Pendente',
+            valor: criterios.id === 't-30' ? 30 : 70,
+          }];
+        },
+        user,
+        dados,
+      }),
+      /rejeitado ou cancelado/,
+    );
+    assert.deepEqual(blockedWrites, []);
+    assert.deepEqual(blockedAudits, []);
+
+    const individualWrites = [];
+    await assert.rejects(
+      () => executeOrdensPendentesLiquidacao({
+        ordem: ordem30,
+        filterInContext: async (entity, criterios = {}) => {
+          if (entity === 'CaixaOrdemLiquidacao') return [ordem30];
+          return [{
+            id: criterios.id,
+            group_id: 'g1',
+            empresa_id: 'e1',
+            status: 'Pendente',
+            status_pagamento: statusPagamento,
+            valor: 30,
+          }];
+        },
+        updateInContext: async (...args) => { individualWrites.push(args); },
+        user,
+        groupId: 'g1',
+        empresaId: 'e1',
+        dados: { forma_pagamento: 'PIX' },
+      }),
+      /rejeitado ou cancelado/,
+    );
+    assert.deepEqual(individualWrites, []);
+  }
+
+  const approvedWrites = [];
+  await executeCaixaCentralLiquidacaoPlan({
+    plan,
+    updateInContext: async (...args) => { approvedWrites.push(args); },
+    createAudit: async () => {},
+    filterInContext: async (entity, criterios = {}) => {
+      if (entity === 'CaixaOrdemLiquidacao') {
+        return [criterios.id === 'ord-30' ? ordem30 : ordem70];
+      }
+      return [{
+        id: criterios.id,
+        group_id: 'g1',
+        empresa_id: 'e1',
+        status: 'Pendente',
+        status_pagamento: 'Aprovado',
+        valor: criterios.id === 't-30' ? 30 : 70,
+      }];
+    },
+    user,
+    dados,
+    nowIso: '2026-12-20T00:00:00.000Z',
+  });
+  assert.deepEqual(
+    approvedWrites.filter((row) => row[0] === 'ContaPagar').map((row) => row[2].valor_pago),
+    [30, 70],
+  );
+  assert.deepEqual(
+    approvedWrites.filter((row) => row[0] === 'CaixaOrdemLiquidacao').map((row) => row[2].valor_total),
+    [30, 70],
+  );
+  assert.equal(approvedWrites.filter((row) => row[0] === 'ContaPagar').length, 2);
+
+  const individualApproved = [];
+  await executeOrdensPendentesLiquidacao({
+    ordem: {
+      id: 'ord-100',
+      status: 'Pendente',
+      tipo_operacao: 'Pagamento',
+      origem: 'Contas a Pagar',
+      valor_total: 100,
+      group_id: 'g1',
+      empresa_id: 'e1',
+      titulos_vinculados: [
+        { titulo_id: 't-30', tipo_titulo: 'ContaPagar', valor_titulo: 30 },
+        { titulo_id: 't-70', tipo_titulo: 'ContaPagar', valor_titulo: 70 },
+      ],
+    },
+    filterInContext: async (entity, criterios = {}) => {
+      if (entity === 'CaixaOrdemLiquidacao') {
+        return [{
+          id: 'ord-100',
+          status: 'Pendente',
+          tipo_operacao: 'Pagamento',
+          origem: 'Contas a Pagar',
+          valor_total: 100,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          titulos_vinculados: [
+            { titulo_id: 't-30', tipo_titulo: 'ContaPagar', valor_titulo: 30 },
+            { titulo_id: 't-70', tipo_titulo: 'ContaPagar', valor_titulo: 70 },
+          ],
+        }];
+      }
+      return [{
+        id: criterios.id,
+        group_id: 'g1',
+        empresa_id: 'e1',
+        status: 'Pendente',
+        status_pagamento: 'Aprovado',
+        valor: criterios.id === 't-30' ? 30 : 70,
+      }];
+    },
+    updateInContext: async (...args) => { individualApproved.push(args); },
+    user,
+    groupId: 'g1',
+    empresaId: 'e1',
+    dados: { forma_pagamento: 'PIX' },
+    nowIso: '2026-12-20T00:00:00.000Z',
+  });
+  assert.deepEqual(
+    individualApproved.filter((row) => row[0] === 'ContaPagar').map((row) => row[2].valor_pago),
+    [30, 70],
+  );
+  assert.equal(individualApproved.filter((row) => row[0] === 'ContaPagar').length, 2);
+  assert.equal(individualApproved.at(-1)[2].status, 'Liquidado');
+  assert.equal(individualApproved.at(-1)[2].valor_total, 100);
 });
