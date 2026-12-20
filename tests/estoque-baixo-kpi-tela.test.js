@@ -70,7 +70,24 @@ test('clique de inadimplência abre o RelatorioFinanceiro com o mesmo filtro e o
     kind: 'receber',
     referenceDate,
   });
-  const dashboard = computeDashboardDerivedKpis({ contasReceber });
+  const RealDate = Date;
+  const frozen = referenceDate.getTime();
+  global.Date = class extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(frozen);
+      else super(...args);
+    }
+
+    static now() {
+      return frozen;
+    }
+  };
+  let dashboard;
+  try {
+    dashboard = computeDashboardDerivedKpis({ contasReceber });
+  } finally {
+    global.Date = RealDate;
+  }
   const idsRelatorio = relatorio.map((item) => item.id);
   const somaRelatorio = Number(relatorio.reduce((sum, item) => sum + item.valor, 0).toFixed(2));
 
