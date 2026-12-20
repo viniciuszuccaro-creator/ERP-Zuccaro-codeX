@@ -2164,3 +2164,86 @@ test('Caixa: total, tipo, vínculos ou título da vez mudam antes da escrita = z
   await run(2, (state) => { state.titles['t-30'] = { ...state.titles['t-30'], valor: 10 }; }, batch);
   await run(2, (state) => { state.ordem = { ...state.ordem, status: 'Cancelado' }; }, individual);
 });
+
+test('Caixa: troca do título vinculado antes da escrita não baixa o título antigo', async () => {
+  const {
+    executeCaixaCentralLiquidacaoPlan,
+    executeOrdensPendentesLiquidacao,
+    planCaixaCentralLiquidacao,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const ordem = {
+    id: 'ord-a',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    valor_total: 30,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-a', tipo_titulo: 'ContaReceber', valor_titulo: 30 }],
+  };
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 30, acrescimo: 0, desconto: 0 };
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-a'],
+    visibleOrders: [ordem],
+    dados,
+  });
+  const titles = {
+    't-a': { id: 't-a', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+    't-b': { id: 't-b', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+  };
+
+  const settle = async (swap, execute) => {
+    const state = {
+      orderReads: 0,
+      ordem: { ...ordem, titulos_vinculados: ordem.titulos_vinculados.map((row) => ({ ...row })) },
+    };
+    const writes = [];
+    const audits = [];
+    const hooks = {
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          state.orderReads += 1;
+          if (swap && state.orderReads === 2) {
+            state.ordem = {
+              ...state.ordem,
+              titulos_vinculados: [{ titulo_id: 't-b', tipo_titulo: 'ContaReceber', valor_titulo: 30 }],
+            };
+          }
+          return [state.ordem];
+        }
+        return titles[criterios.id] ? [titles[criterios.id]] : [];
+      },
+      updateInContext: async (...args) => { writes.push(args); },
+      createAudit: async (row) => { audits.push(row); },
+    };
+    if (swap) {
+      await assert.rejects(() => execute(hooks), /títulos vinculados/);
+      assert.deepEqual(writes, []);
+      assert.deepEqual(audits, []);
+      return;
+    }
+    await execute(hooks);
+    assert.equal(writes.filter((row) => row[0] === 'ContaReceber' && row[1] === 't-a').length, 1);
+    assert.equal(writes.some((row) => row[1] === 't-b'), false);
+    assert.equal(writes.at(-1)[2].status, 'Liquidado');
+  };
+
+  const batch = (hooks) => executeCaixaCentralLiquidacaoPlan({
+    plan, dados, user: { id: 'u1', full_name: 'Synthetic' }, ...hooks,
+  });
+  const individual = (hooks) => executeOrdensPendentesLiquidacao({
+    ordem,
+    user: { id: 'u1', full_name: 'Synthetic' },
+    groupId: 'g1',
+    empresaId: 'e1',
+    dados: { forma_pagamento: 'PIX' },
+    ...hooks,
+  });
+
+  await settle(true, batch);
+  await settle(true, individual);
+  await settle(false, batch);
+  await settle(false, individual);
+});
