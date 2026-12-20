@@ -35,6 +35,127 @@ const normalizeLocalReadLimit = (value) => {
   return Math.min(limit, 500);
 };
 
+/** Fallbacks alinhados ao histórico da Central (data_aprovacao → updated → created). */
+const SORT_FIELD_FALLBACKS = Object.freeze({
+  data_aprovacao: Object.freeze(['data_aprovacao', 'updated_date', 'created_date']),
+});
+
+/**
+ * Data civil válida. Date.parse('2026-02-30') vira 02/03; 29/02/2024 permanece.
+ * @param {unknown} value
+ * @returns {number}
+ */
+export function parseStrictCalendarMs(value) {
+  if (value == null || value === '') return NaN;
+  const raw = String(value).trim();
+  if (!raw) return NaN;
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/);
+  if (!match) {
+    const ms = Date.parse(raw);
+    return Number.isNaN(ms) ? NaN : ms;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return NaN;
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utc.getUTCFullYear() !== year
+    || utc.getUTCMonth() !== month - 1
+    || utc.getUTCDate() !== day
+  ) {
+    return NaN;
+  }
+  const ms = Date.parse(raw.length === 10 ? `${raw}T00:00:00.000Z` : raw);
+  return Number.isNaN(ms) ? NaN : ms;
+}
+
+/**
+ * Coluna Data da Central: só data_aprovacao válida; senão "—".
+ * Fallback de updated/created fica só na ordenação.
+ * @param {unknown} value
+ */
+export function formatPedidoDecisionDate(value) {
+  const ms = parseStrictCalendarMs(value);
+  if (Number.isNaN(ms)) return '—';
+  return new Date(ms).toLocaleString('pt-BR');
+}
+
+/**
+ * Timestamp de decisão de aprovação (mesma regra do histórico da Central).
+ * Data impossível não conta; usa updated/created só para ordenar.
+ * @param {LocalRecord} [row]
+ * @param {(record: LocalRecord, field: string) => unknown} [getValue]
+ */
+export function pedidoDecisionSortMs(
+  row = {},
+  getValue = (record, field) => (record == null ? undefined : record[field]),
+) {
+  for (const key of SORT_FIELD_FALLBACKS.data_aprovacao) {
+    const raw = getValue(row, key);
+    if (raw == null || raw === '') continue;
+    const ms = parseStrictCalendarMs(raw);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return 0;
+}
+
+/**
+ * Ordenação local estável: datas ausentes/inválidas = mais antigas.
+ * Em `data_aprovacao`, usa a mesma cadeia da Central (updated/created).
+ * @param {LocalRecord[]} records
+ * @param {string} [order]
+ * @param {string} [direction]
+ * @param {(record: LocalRecord, field: string) => unknown} [getValue]
+ */
+export function sortLocalEntityRecords(
+  records,
+  order,
+  direction,
+  getValue = (record, field) => (record == null ? undefined : record[field]),
+) {
+  if (!order) return records;
+  let field = order;
+  let dir = direction || 'asc';
+  if (typeof order === 'string' && order.startsWith('-')) {
+    field = order.slice(1);
+    dir = 'desc';
+  }
+
+  if (field === 'data_aprovacao') {
+    return [...records].sort((a, b) => {
+      const at = pedidoDecisionSortMs(a, getValue);
+      const bt = pedidoDecisionSortMs(b, getValue);
+      if (at === bt) return 0;
+      const result = at > bt ? 1 : -1;
+      return dir === 'desc' ? -result : result;
+    });
+  }
+
+  return [...records].sort((a, b) => {
+    const av = getValue(a, field);
+    const bv = getValue(b, field);
+    const at = av == null || av === '' ? NaN : parseStrictCalendarMs(av);
+    const bt = bv == null || bv === '' ? NaN : parseStrictCalendarMs(bv);
+    const aDate = !Number.isNaN(at);
+    const bDate = !Number.isNaN(bt);
+    if (aDate && bDate) {
+      if (at === bt) return 0;
+      const result = at > bt ? 1 : -1;
+      return dir === 'desc' ? -result : result;
+    }
+    if (aDate !== bDate) {
+      if (aDate) return dir === 'desc' ? -1 : 1;
+      return dir === 'desc' ? 1 : -1;
+    }
+    const left = av == null ? '' : av;
+    const right = bv == null ? '' : bv;
+    if (left === right) return 0;
+    const result = left > right ? 1 : -1;
+    return dir === 'desc' ? -result : result;
+  });
+}
+
 /** @param {unknown} value */
 const normalizeLocalReadSkip = (value) => {
   if (value === undefined || value === null || value === '') return 0;

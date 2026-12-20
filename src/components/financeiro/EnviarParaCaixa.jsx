@@ -6,6 +6,7 @@ import { Send, Wallet, CheckCircle2 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
+import { invalidateCaixaOrdensLiquidacaoQueries } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 /**
  * ETAPA 4 - Componente Enviar Para Caixa
@@ -43,7 +44,7 @@ export default function EnviarParaCaixa({
       return ordens;
     },
     onSuccess: (ordens) => {
-      queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       toast.success(`✅ ${ordens.length} título(s) enviado(s) para o Caixa!`);
       if (onEnviado) onEnviado();
     },

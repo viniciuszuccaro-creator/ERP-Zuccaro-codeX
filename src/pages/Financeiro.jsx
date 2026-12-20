@@ -1,5 +1,6 @@
-import React, { Suspense, useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { resolveHttpPilotEntities } from "@/api/runtimeBackend";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -21,6 +22,10 @@ import {
   canViewFinanceLaunchpadModule,
   buildFinanceiroQueryScopeKey,
   cancelFinanceiroQueriesOnScopeSwitch,
+  FINANCEIRO_PENDENTES_LIST_LIMIT,
+  isFinanceiroPendentesSourceAuthoritative,
+  deriveFinanceiroPendentesCount,
+  formatFinanceiroPendentesBadge,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import useFinanceiroDerivedData from "@/components/financeiro/hooks/useFinanceiroDerivedData";
@@ -59,12 +64,16 @@ export default function Financeiro() {
     adicionarColunasContexto,
     getFiltroContexto
   } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || empresasDoGrupo?.[0]?.group_id || null;
+  // Empresa sem empresa selecionada: não inferir grupo fantasma via empresasDoGrupo[0].
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
   const contextKey = buildFinanceiroQueryScopeKey({
     groupId,
-    empresaId: empresaAtual?.id || null,
+    empresaId,
   });
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = (contexto === 'grupo' || estaNoGrupo)
+    ? Boolean(groupId)
+    : Boolean(groupId && empresaId);
   const previousScopeRef = useRef(contextKey);
   useEffect(() => {
     if (previousScopeRef.current === contextKey) return;
@@ -184,34 +193,54 @@ export default function Financeiro() {
     enabled: canSeeFinanceiro && contextoValido
   });
 
-  const { data: ordensLiquidacao = [] } = useQuery({
-    queryKey: ['caixa-ordens-liquidacao', contextKey],
-    queryFn: async () => {
-      try {
-        return await filtrarPorContexto('CaixaOrdemLiquidacao', {}, '-created_date', 50);
-      } catch (err) {
-        console.error('Erro ao buscar ordens de liquidação:', err);
-        return [];
-      }
-    },
-    staleTime: 120000,
-    retry: 1,
-    enabled: canSeeFinanceiro && contextoValido
+  const httpPilotEntities = useMemo(
+    () => new Set(resolveHttpPilotEntities(import.meta.env)),
+    [],
+  );
+  const liquidacaoSourceOk = isFinanceiroPendentesSourceAuthoritative('CaixaOrdemLiquidacao', {
+    isHttpBackendMode,
+    pilotEntities: httpPilotEntities,
+  });
+  const aprovacaoSourceOk = isFinanceiroPendentesSourceAuthoritative('Pedido', {
+    isHttpBackendMode,
+    pilotEntities: httpPilotEntities,
   });
 
-  const { data: pedidosPendentesAprovacao = [] } = useQuery({
-    queryKey: ['pedidos-pendentes-aprovacao', contextKey],
-    queryFn: async () => {
-      try {
-        return await filtrarPorContexto('Pedido', { status_aprovacao: 'pendente' }, '-created_date', 50);
-      } catch (err) {
-        console.error('Erro ao buscar pedidos pendentes:', err);
-        return [];
-      }
-    },
+  // Filtro Pendente no servidor: 50 liquidadas + 1 pendente não pode sumir na amostra.
+  const {
+    data: ordensLiquidacao = [],
+    isSuccess: ordensLiquidacaoSuccess,
+    isError: ordensLiquidacaoError,
+    isFetching: ordensLiquidacaoFetching,
+  } = useQuery({
+    queryKey: ['caixa-ordens-liquidacao-pendentes', contextKey],
+    queryFn: async () => filtrarPorContexto(
+      'CaixaOrdemLiquidacao',
+      { status: 'Pendente' },
+      '-created_date',
+      FINANCEIRO_PENDENTES_LIST_LIMIT,
+    ),
     staleTime: 120000,
     retry: 1,
-    enabled: canSeeFinanceiro && contextoValido
+    enabled: canSeeFinanceiro && contextoValido && liquidacaoSourceOk,
+  });
+
+  const {
+    data: pedidosPendentesAprovacao = [],
+    isSuccess: pedidosPendentesSuccess,
+    isError: pedidosPendentesError,
+    isFetching: pedidosPendentesFetching,
+  } = useQuery({
+    queryKey: ['pedidos-pendentes-aprovacao', contextKey],
+    queryFn: async () => filtrarPorContexto(
+      'Pedido',
+      { status_aprovacao: 'pendente' },
+      '-created_date',
+      FINANCEIRO_PENDENTES_LIST_LIMIT,
+    ),
+    staleTime: 120000,
+    retry: 1,
+    enabled: canSeeFinanceiro && contextoValido && aprovacaoSourceOk,
   });
 
   // Dados já vêm filtrados do servidor
@@ -232,8 +261,6 @@ export default function Financeiro() {
     empresasComGateway,
     extratosNaoConciliados,
     valorNaoConciliado,
-    ordensLiquidacaoPendentes,
-    totalPendentesAprovacao,
   } = useFinanceiroDerivedData({
     contasReceber: contasReceberFiltradas,
     contasPagar: contasPagarFiltradas,
@@ -242,6 +269,41 @@ export default function Financeiro() {
     ordensLiquidacao,
     pedidosPendentesAprovacao,
   });
+
+  // Sem contexto válido: nunca exibir 0 (consulta desabilitada ≠ zero confirmado).
+  const liquidacaoListStatus = !contextoValido || !liquidacaoSourceOk
+    ? 'unknown'
+    : ordensLiquidacaoSuccess
+      ? (ordensLiquidacaoFetching ? 'refreshing' : 'ok')
+      : ordensLiquidacaoFetching
+        ? 'loading'
+        : ordensLiquidacaoError
+          ? 'error'
+          : 'unknown';
+  const aprovacaoListStatus = !contextoValido || !aprovacaoSourceOk
+    ? 'unknown'
+    : pedidosPendentesSuccess
+      ? (pedidosPendentesFetching ? 'refreshing' : 'ok')
+      : pedidosPendentesFetching
+        ? 'loading'
+        : pedidosPendentesError
+          ? 'error'
+          : 'unknown';
+
+  const liquidacaoPendentesKpi = deriveFinanceiroPendentesCount({
+    sample: ordensLiquidacao,
+    listLimit: FINANCEIRO_PENDENTES_LIST_LIMIT,
+    listStatus: liquidacaoListStatus,
+    authoritativeSource: liquidacaoSourceOk,
+  });
+  const aprovacaoPendentesKpi = deriveFinanceiroPendentesCount({
+    sample: pedidosPendentesAprovacao,
+    listLimit: FINANCEIRO_PENDENTES_LIST_LIMIT,
+    listStatus: aprovacaoListStatus,
+    authoritativeSource: aprovacaoSourceOk,
+  });
+  const ordensLiquidacaoPendentes = liquidacaoPendentesKpi.value;
+  const totalPendentesAprovacao = aprovacaoPendentesKpi.value;
 
   if (loadingPermissions) {
     return (
@@ -262,7 +324,10 @@ export default function Financeiro() {
       windowTitle: '💰 Caixa Central V22.0',
       width: 1600,
       height: 900,
-      badge: ordensLiquidacaoPendentes > 0 ? `${ordensLiquidacaoPendentes} pendentes` : null,
+      badge: formatFinanceiroPendentesBadge(
+        ordensLiquidacaoPendentes,
+        liquidacaoPendentesKpi.state,
+      ),
     },
 
     {
@@ -344,7 +409,10 @@ export default function Financeiro() {
       windowTitle: '⚠️ Aprovações de Descontos',
       width: 1400,
       height: 800,
-      badge: totalPendentesAprovacao > 0 ? `${totalPendentesAprovacao} pendentes` : null,
+      badge: formatFinanceiroPendentesBadge(
+        totalPendentesAprovacao,
+        aprovacaoPendentesKpi.state,
+      ),
     },
     {
       title: 'Conciliação Bancária',
@@ -509,7 +577,9 @@ export default function Financeiro() {
             extratosNaoConciliados={extratosNaoConciliados}
             valorNaoConciliado={valorNaoConciliado}
             ordensLiquidacaoPendentes={ordensLiquidacaoPendentes}
+            ordensLiquidacaoPendentesLabel={liquidacaoPendentesKpi.label}
             totalPendentesAprovacao={totalPendentesAprovacao}
+            totalPendentesAprovacaoLabel={aprovacaoPendentesKpi.label}
           />
           <ModuleTabs
             moduleName="Financeiro"
