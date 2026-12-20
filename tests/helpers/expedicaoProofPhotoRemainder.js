@@ -12,6 +12,10 @@ const hunks = {
   ]
 };
 
+const wiredStorage = "  const expedicaoPhotoStorage = config.expedicaoPhotoStorage\n    ? new SupabaseStorageAdapter(config.expedicaoPhotoStorage)\n    : undefined;\n  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo,\n    options.storagePort ?? expedicaoPhotoStorage, options.malwareScanPort ?? expedicaoPhotoStorage);\n";
+const injectedStorage = "  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo, options.storagePort, options.malwareScanPort);\n";
+const storageImport = "import { SupabaseStorageAdapter } from './services/supabaseStorageAdapter.js';\n";
+
 const readPhotoRoute = "  router.get(`${entregas}/:id/comprovante/foto`, requireTenantScope, async (req, res, next) => {\n    try {\n      res.set('Cache-Control', 'no-store');\n      res.json({ data: await service.readProofPhoto(ctxFromReq(req), req.params.id) });\n    } catch (error) { next(error); }\n  });\n";
 
 export function expedicaoProofPhotoRemainder(file, source) {
@@ -20,8 +24,15 @@ export function expedicaoProofPhotoRemainder(file, source) {
   const marker = file === 'server/src/app.ts'
     ? 'options.expedicaoPedidoReader ?? pedidoRepo, options.storagePort'
     : '/comprovante/foto/';
-  if (!source.includes(marker)) return source;
+  if (!source.includes(marker) && !(file === 'server/src/app.ts' && source.includes('const expedicaoPhotoStorage ='))) return source;
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
+  if (file === 'server/src/app.ts' && source.includes('const expedicaoPhotoStorage =')) {
+    const wiring = wiredStorage.replaceAll('\n', eol);
+    const imported = storageImport.replaceAll('\n', eol);
+    assert.equal(source.split(wiring).length, 2);
+    assert.equal(source.split(imported).length, 2);
+    source = source.replace(wiring, () => injectedStorage.replaceAll('\n', eol)).replace(imported, '');
+  }
   if (file === 'server/src/api/router.ts' && source.includes('service.readProofPhoto(')) {
     const route = readPhotoRoute.replaceAll('\n', eol);
     assert.equal(source.split(route).length, 2, `${file}: exact delivery photo read route`);
