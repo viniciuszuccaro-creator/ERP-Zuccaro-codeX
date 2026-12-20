@@ -55,12 +55,11 @@ export function validarFechamentoNegociacao({
   const add = (chave, titulo, status, detalhe) => checagens.push({ chave, titulo, status, detalhe });
 
   const nome = negociacao?.cliente_nome || cliente?.nome || cliente?.razao_social || cliente?.nome_fantasia;
-  const statusCliente = String(cliente?.status ?? '').trim().toUpperCase();
   const habilitado = Boolean(negociacao?.cliente_id && cliente?.id === negociacao.cliente_id && nome
-    && statusCliente === 'ATIVO' && cliente?.ativo !== false && cliente?.bloqueado !== true);
+    && cliente?.ativo !== false);
   add('cliente', 'Cliente identificado', habilitado ? 'ok' : 'erro', habilitado ? nome : 'Selecione um cliente ativo e habilitado.');
 
-  const doc = cliente?.cpf_cnpj || cliente?.cnpj || cliente?.cpf;
+  const doc = cliente?.documento || cliente?.cpf_cnpj || cliente?.cnpj || cliente?.cpf;
   add('documento', 'CPF/CNPJ', doc ? 'ok' : 'atencao', doc ? 'Documento informado.' : 'Documento ausente (necessário para nota fiscal).');
 
   const contato = [cliente?.celular, cliente?.telefone, cliente?.whatsapp, cliente?.email].find(Boolean);

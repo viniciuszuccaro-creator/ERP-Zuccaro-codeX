@@ -22,9 +22,9 @@ test('fechamento: caso válido não tem erros', () => {
   assert.equal(st(r, 'desconto'), 'ok');
 });
 
-test('fechamento: cliente bloqueado, sem itens e sem pagamento geram erro', () => {
+test('fechamento: cliente inativo, sem itens e sem pagamento geram erro', () => {
   const p = base();
-  p.cliente.status = 'Bloqueado';
+  p.cliente.ativo = false;
   p.negociacao.itens = [];
   p.negociacao.condicao_pagamento = '';
   const r = validarFechamentoNegociacao(p);
@@ -79,13 +79,14 @@ test('fechamento: itens inválidos e desconto fora de faixa', () => {
 });
 
 test('fechamento: exige o mestre do cliente ativo de mesmo ID', () => {
-  for (const cliente of [null, { id: 'c2', status: 'Ativo' }, { id: 'c1', status: 'BLOQUEADO' },
-    { id: 'c1', status: 'Inativo' }, { id: 'c1', status: 'Ativo', ativo: false }]) {
+  for (const cliente of [null, { id: 'c2' }, { id: 'c1', ativo: false }]) {
     assert.equal(st(validarFechamentoNegociacao({ ...base(), cliente }), 'cliente'), 'erro');
   }
-  assert.equal(st(validarFechamentoNegociacao({
-    ...base(), cliente: { id: 'c1', status: ' ATIVO ' },
-  }), 'cliente'), 'ok');
+  const result = validarFechamentoNegociacao({
+    ...base(), cliente: { id: 'c1', ativo: true, status: 'Prospect', documento: '1' },
+  });
+  assert.equal(st(result, 'cliente'), 'ok');
+  assert.equal(st(result, 'documento'), 'ok');
 });
 
 test('fechamento: rejeita datas inexistentes e preserva dia bissexto', () => {

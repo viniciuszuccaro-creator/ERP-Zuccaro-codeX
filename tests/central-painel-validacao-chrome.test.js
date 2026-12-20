@@ -39,7 +39,7 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
           negociacao: { cliente_id: 'cliente-1', cliente_nome: 'Cliente Sintético',
             condicao_pagamento: 'PIX', origem: 'orcamento', registro: { data_validade: '2027-02-30' },
             itens: [{ descricao: 'Item sintético', quantidade: 1, valor_unitario: 10 }] },
-          cliente: { id: 'cliente-1', status: 'BLOQUEADO' },
+          cliente: { id: 'cliente-1', ativo: false },
           agora: new Date('2027-02-25T15:00:00Z'),
         });
 
@@ -181,6 +181,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
           try {
             await open();
             await until(() => panel()?.textContent.includes('Mestre autorizado'));
+            if (!panel().textContent.includes('Documento informado.')) throw Error('Documento oficial ausente');
             if (!panel().textContent.includes('PIX oficial')) throw Error('Condição canônica ausente');
             if (!panel().textContent.includes('Saldo oficial indisponível')) throw Error('Saldo foi presumido');
             window.__renderEmpresa(${JSON.stringify(ids.otherEmpresaId)});
@@ -205,7 +206,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
     if (url.pathname === '/api/v1/orcamentos/' + ids.orcamentoId) return send({ data: quote });
     if (url.pathname === '/api/v1/condicoes-pagamento') return send(page([{ id: ids.condicaoId, codigo: '001', nome: 'PIX oficial', ativo: true }]));
     if (url.pathname === '/api/v1/clientes' && empresa === ids.empresaId) return send(page([{
-      id: ids.clienteId, nome: 'Mestre autorizado', ativo: true, group_id: ids.groupId,
+      id: ids.clienteId, nome: 'Mestre autorizado', status: 'Prospect', documento: '1', ativo: true, group_id: ids.groupId,
       empresa_operacao: { id: ids.linkId, cliente_id: ids.clienteId, group_id: ids.groupId, empresa_id: empresa,
         ativo: true, situacao_comercial: 'ATIVO', habilitado_operacao: true, bloqueado: false, elegivel_operacao: true },
     }]));

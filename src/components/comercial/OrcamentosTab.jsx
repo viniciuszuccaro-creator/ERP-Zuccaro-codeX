@@ -381,10 +381,7 @@ export default function OrcamentosTab({
           ...item, valor_unitario: item.preco_unitario, valor_total: item.total,
         })),
       },
-      cliente: conversionMaster && {
-        ...conversionMaster,
-        status: conversionMaster.status ?? conversionLink?.situacao_comercial,
-      },
+      cliente: conversionMaster,
     }),
     carregando: conversionLoading,
   } : null;
