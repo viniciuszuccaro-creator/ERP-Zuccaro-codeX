@@ -100,3 +100,134 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
     await rm(userDataDir, { recursive: true, force: true });
   }
 });
+
+test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia vínculo indisponível após troca', { timeout: 30000 }, async () => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary));
+  const ids = {
+    groupId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    empresaId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    otherEmpresaId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    actorId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    clienteId: '11111111-1111-4111-8111-111111111111',
+    linkId: '22222222-2222-4222-8222-222222222222',
+    condicaoId: '33333333-3333-4333-8333-333333333333',
+    orcamentoId: '44444444-4444-4444-8444-444444444444',
+  };
+  const stubs = {
+    '@/api/base44Client': 'export const base44 = { functions: { invoke: async () => ({ data: { allowed: true } }) } };',
+    '@/api/erpHttpSession': 'export const readErpHttpSession = () => window.__scope;',
+    '@/components/lib/usePermissions': 'export default () => ({ hasPermissionKey: () => true });',
+    '@/components/lib/exportacaoPDF': 'export const gerarPDFOrcamento = () => true;',
+    './ValidadorEstoquePedido': 'export default () => null; export const conversionStockOkFromAvailability = () => true;',
+    './SeletorEnderecoEntregaPedido': 'export default () => null;',
+    sonner: 'export const toast = { error: message => { window.__toast = message; }, message() {}, success() {}, info() {} };',
+  };
+  const bundle = await build({
+    stdin: { loader: 'jsx', resolveDir: process.cwd(), contents: `
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+      import OrcamentosTab from './src/components/comercial/OrcamentosTab.jsx';
+      const ids = ${JSON.stringify(ids)};
+      const root = createRoot(document.getElementById('root'));
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      window.__renderEmpresa = (empresaId) => {
+        window.__scope = { groupId: ids.groupId, empresaId, actorId: ids.actorId, token: 'sessao-sintetica' };
+        localStorage.setItem('group_atual_id', ids.groupId);
+        localStorage.setItem('empresa_atual_id', empresaId);
+        root.render(<QueryClientProvider client={client}>
+          <OrcamentosTab {...window.__scope} sessionToken={window.__scope.token} hasPermission={() => true}
+            centralLayout selectedCentralId={ids.orcamentoId} />
+        </QueryClientProvider>);
+      };
+      window.__renderEmpresa(ids.empresaId);
+    ` },
+    bundle: true, write: false, format: 'esm', jsx: 'automatic',
+    define: { 'import.meta.env': '{"VITE_ERP_API_SAME_ORIGIN":"true"}' },
+    alias: { '@': join(process.cwd(), 'src') },
+    plugins: [{ name: 'orcamento-fixture', setup(builder) {
+      builder.onResolve({ filter: /.*/ }, ({ path }) => Object.hasOwn(stubs, path) ? { path, namespace: 'fixture' } : null);
+      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: stubs[path] }));
+    } }],
+  });
+  let result;
+  const reads = [];
+  const writes = [];
+  const quote = { id: ids.orcamentoId, cliente_empresa_id: ids.linkId, condicao_pagamento_id: ids.condicaoId,
+    numero: 'ORC-SYN', status: 'EM_ABERTO', validade_em: '2099-01-30', itens: [{
+      id: 'item-sintetico', produto_id: '55555555-5555-4555-8555-555555555555', descricao: 'Produto sintético', quantidade: '1', preco_unitario: '10', total: '10',
+    }] };
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/resultado') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      result = JSON.parse(Buffer.concat(chunks).toString());
+      return res.writeHead(204).end();
+    }
+    if (url.pathname === '/') {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.end(`<!doctype html><div id="root"></div><script type="module">${bundle.outputFiles[0].text}</script><script>
+        const sleep = () => new Promise(resolve => setTimeout(resolve, 40));
+        const until = async (check) => {
+          for (let i = 0; i < 120; i++) { const value = check(); if (value) return value; await sleep(); }
+          throw Error('Controle não encontrado: ' + (window.__toast || '') + ' ' + document.body.innerText.slice(-650));
+        };
+        const action = key => document.querySelector('[data-action="' + key + '"]');
+        const panel = () => document.querySelector('[data-testid="painel-validacao-fechamento"]');
+        const open = async () => (await until(() => { const button = action('central360-fechar-orcamento'); return button && !button.disabled && button; })).click();
+        (async () => {
+          try {
+            await open();
+            await until(() => panel()?.textContent.includes('Mestre autorizado'));
+            if (!panel().textContent.includes('PIX oficial')) throw Error('Condição canônica ausente');
+            if (!panel().textContent.includes('Saldo oficial indisponível')) throw Error('Saldo foi presumido');
+            window.__renderEmpresa(${JSON.stringify(ids.otherEmpresaId)});
+            await until(() => !panel());
+            await open();
+            await until(() => panel()?.querySelector('[role=alert]') && panel().textContent.includes('Selecione um cliente ativo'));
+            if (panel().textContent.includes('Mestre autorizado')) throw Error('Mestre do contexto anterior');
+            if (!action('orcamento-converter-pedido').disabled) throw Error('Conversão liberada sem vínculo');
+            await fetch('/resultado', { method: 'POST', body: JSON.stringify({ ok: true }) });
+          } catch (e) { await fetch('/resultado', { method: 'POST', body: JSON.stringify({ error: e.message }) }); }
+        })();
+      </script>`);
+    }
+    const send = (data, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
+    if (req.method !== 'GET') { writes.push(url.pathname); return send({}, 400); }
+    if (!url.pathname.startsWith('/api/v1/')) return send({}, 404);
+    const empresa = req.headers['x-empresa-id'];
+    reads.push({ path: url.pathname, empresa, link: url.searchParams.get('cliente_empresa_id') });
+    if (req.headers.authorization !== 'Bearer sessao-sintetica') return send({}, 401);
+    const page = (data) => ({ data, meta: { total: data.length, limit: Number(url.searchParams.get('limit') || 1), offset: 0, hasMore: false } });
+    if (url.pathname === '/api/v1/orcamentos') return send(page([quote]));
+    if (url.pathname === '/api/v1/orcamentos/' + ids.orcamentoId) return send({ data: quote });
+    if (url.pathname === '/api/v1/condicoes-pagamento') return send(page([{ id: ids.condicaoId, codigo: '001', nome: 'PIX oficial', ativo: true }]));
+    if (url.pathname === '/api/v1/clientes' && empresa === ids.empresaId) return send(page([{
+      id: ids.clienteId, nome: 'Mestre autorizado', ativo: true, group_id: ids.groupId,
+      empresa_operacao: { id: ids.linkId, cliente_id: ids.clienteId, group_id: ids.groupId, empresa_id: empresa,
+        ativo: true, situacao_comercial: 'ATIVO', habilitado_operacao: true, bloqueado: false, elegivel_operacao: true },
+    }]));
+    return send(page([]));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const profile = await mkdtemp(join(tmpdir(), 'chrome-painel-orcamento-'));
+  const child = spawn(binary, ['--headless=new', '--no-sandbox', '--disable-gpu',
+    `--user-data-dir=${profile}`, `http://127.0.0.1:${server.address().port}/`], { stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 280 && !result; i++) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.ok(result, JSON.stringify(reads));
+    assert.equal(result.error, undefined, result.error);
+    assert.ok(reads.some(row => row.path === '/api/v1/clientes' && row.empresa === ids.empresaId && row.link === ids.linkId));
+    assert.ok(reads.some(row => row.path === '/api/v1/clientes' && row.empresa === ids.otherEmpresaId && row.link === ids.linkId));
+    assert.deepEqual(writes, []);
+  } finally {
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill();
+    await Promise.race([exited, new Promise(resolve => setTimeout(resolve, 1500))]);
+    server.closeAllConnections();
+    server.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+});
