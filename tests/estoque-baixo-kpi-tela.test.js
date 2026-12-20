@@ -6,7 +6,9 @@ import {
   buildKpiDrillDownParams,
   computeDashboardDerivedKpis,
   filterFinancialReportItems,
+  isCappedListUnreliable,
   resolveDashboardReportFiltersFromSearch,
+  resolveIndicatorState,
 } from '../src/components/lib/dashboardKpiPolicy.js';
 
 const estoqueSrc = readFileSync(new URL('../src/pages/Estoque.jsx', import.meta.url), 'utf8');
@@ -16,6 +18,8 @@ const relatorioEstoqueSrc = readFileSync(new URL('../src/components/relatorios/R
 const relatoriosSrc = readFileSync(new URL('../src/pages/Relatorios.jsx', import.meta.url), 'utf8');
 const estoqueDerivedSrc = readFileSync(new URL('../src/components/estoque/hooks/useEstoqueDerivedData.jsx', import.meta.url), 'utf8');
 const kpisEstoqueSrc = readFileSync(new URL('../src/components/estoque/estoque-launchpad/KPIsEstoque.jsx', import.meta.url), 'utf8');
+const widgetEstoqueSrc = readFileSync(new URL('../src/components/estoque/WidgetEstoqueCritico.jsx', import.meta.url), 'utf8');
+const dashboardViewSrc = readFileSync(new URL('../src/components/dashboard/dashboardViewModel.js', import.meta.url), 'utf8');
 
 const loadEstoqueDerivedData = async () => {
   const emitted = ts.transpileModule(estoqueDerivedSrc, {
@@ -412,4 +416,113 @@ test('troca CPA para 3Z e de volta não mistura o valor disponível', async () =
   assert.equal(await valor('empresa-cpa'), 20.5);
   assert.equal(await valor('empresa-3z'), 0);
   assert.equal(await valor('empresa-cpa'), 20.5);
+});
+
+test('produto crítico e título vencido da segunda página não entram na leitura limitada do Dashboard e do relatório', async () => {
+  const { createLocalEntityReadApi, runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const hoje = saoPauloToday();
+  const ontem = shiftCivilDate(hoje, -1);
+  const futuro = shiftCivilDate(hoje, 10);
+  const referenceDate = new Date(`${hoje}T15:00:00-03:00`);
+  const produtos = Array.from({ length: 501 }, (_, index) => ({
+    id: `p-${index}`,
+    status: 'Ativo',
+    estoque_atual: index === 500 ? 2 : 9,
+    estoque_minimo: index === 500 ? 2 : 1,
+    custo_medio: index === 500 ? 0 : 4,
+    created_date: index === 500 ? '2020-01-01T00:00:00.000Z' : '2026-06-01T12:00:00.000Z',
+    group_id: 'grupo-cpa',
+    empresa_id: 'empresa-cpa',
+  }));
+  const titulos = Array.from({ length: 501 }, (_, index) => ({
+    id: `cr-${index}`,
+    status: 'Pendente',
+    valor: index === 500 ? 10.25 : 1,
+    data_vencimento: index === 500 ? ontem : futuro,
+    group_id: 'grupo-cpa',
+    empresa_id: 'empresa-cpa',
+  }));
+  const makeApi = (entityName, rows, sortKey) => createLocalEntityReadApi(entityName, {
+    loadDb: () => ({ [entityName]: rows }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, list) => list,
+    getStore: (db, name) => db[name] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (list, order) => {
+      const sorted = [...list];
+      if (order === `-${sortKey}`) {
+        sorted.sort((left, right) => String(right[sortKey]).localeCompare(String(left[sortKey])) || String(right.id).localeCompare(String(left.id)));
+      }
+      return sorted;
+    },
+    listeners: new Map(),
+  });
+  const readPage = (api, entityName, sortField, limit, skip = 0) => runLocalEntityReadFunction('entityListSorted', {
+    entityName,
+    filter: { group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' },
+    sortField,
+    sortDirection: 'desc',
+    limit,
+    skip,
+  }, {
+    expandFilter: (_entity, filter) => filter,
+    listEntity: (_entity, filter, order, pageLimit, pageSkip) => api.filter(filter, order, pageLimit, pageSkip),
+  });
+
+  const produtoApi = makeApi('Produto', produtos, 'created_date');
+  const tituloApi = makeApi('ContaReceber', titulos, 'data_vencimento');
+  const produtosPagina1 = await readPage(produtoApi, 'Produto', 'created_date', 9999);
+  const produtosPagina2 = await readPage(produtoApi, 'Produto', 'created_date', 500, 500);
+  const titulosPagina1 = await readPage(tituloApi, 'ContaReceber', 'data_vencimento', 9999);
+  const titulosPagina2 = await readPage(tituloApi, 'ContaReceber', 'data_vencimento', 500, 500);
+  const produtosTela = [];
+  let skip = 0;
+  for (;;) {
+    const batch = await produtoApi.filter({ group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' }, undefined, 500, skip);
+    if (!batch.length) break;
+    produtosTela.push(...batch);
+    if (batch.length < 500) break;
+    skip += 500;
+  }
+
+  const dashboardPagina = computeDashboardDerivedKpis({
+    produtos: produtosPagina1.data,
+    contasReceber: titulosPagina1.data,
+  });
+  const relatorioPagina = filterFinancialReportItems(titulosPagina1.data, {
+    kpi: 'inadimplencia',
+    kind: 'receber',
+    referenceDate,
+  });
+  const estadoEstoque = resolveIndicatorState({
+    value: dashboardPagina.produtosBaixoEstoque,
+    isPartial: isCappedListUnreliable(produtosPagina1.data),
+  });
+  const estadoInadimplencia = resolveIndicatorState({
+    value: dashboardPagina.taxaInadimplencia,
+    isPartial: isCappedListUnreliable(titulosPagina1.data),
+  });
+
+  assert.deepEqual(produtosPagina2.data.map((row) => row.id), ['p-500']);
+  assert.equal(produtosPagina1.data.some((row) => row.id === 'p-500'), false);
+  assert.deepEqual(titulosPagina2.data.map((row) => row.id), ['cr-500']);
+  assert.equal(titulosPagina2.data[0].valor, 10.25);
+  assert.equal(titulosPagina1.data.some((row) => row.id === 'cr-500'), false);
+  assert.equal(dashboardPagina.produtosBaixoEstoque, 0);
+  assert.equal(dashboardPagina.valorVencido, 0);
+  assert.equal(estadoEstoque.state, 'parcial');
+  assert.equal(estadoInadimplencia.state, 'parcial');
+  assert.equal(relatorioPagina.length, 0);
+  assert.equal(relatorioPagina.reduce((sum, item) => sum + item.valor, 0), 0);
+  assert.equal(computeDashboardDerivedKpis({ produtos: produtosTela }).produtosBaixoEstoque, 1);
+  assert.equal(filterFinancialReportItems(titulos, { kpi: 'inadimplencia', kind: 'receber', referenceDate })[0].valor, 10.25);
+  assert.match(dashboardSrc, /filterInContext\('Produto', \{\}, '-created_date', 9999\)/);
+  assert.match(dashboardSrc, /filterInContext\('ContaReceber', \{\}, '-data_vencimento', 9999\)/);
+  assert.match(dashboardSrc, /count=\{produtosBaixoEstoque\}/);
+  assert.match(dashboardViewSrc, /if \(st === "parcial"\) return "Parcial"/);
+  assert.match(widgetEstoqueSrc, /\{count\}/);
+  assert.match(relatorioFinanceiroSrc, /filterInContext\('ContaReceber', \{\}, '-data_vencimento', 9999\)/);
+  assert.doesNotMatch(relatorioFinanceiroSrc, /amostraTruncada|amostraLimitada|FINANCEIRO_ENTITY_LIST_CAP/);
+  assert.match(relatorioEstoqueSrc, /filterInContext\('Produto', \{\}, '-estoque_atual', 200\)/);
+  assert.match(estoqueSrc, /computeDashboardDerivedKpis\(\{ produtos: todosProdutos \}\)\.produtosBaixoEstoque/);
 });
