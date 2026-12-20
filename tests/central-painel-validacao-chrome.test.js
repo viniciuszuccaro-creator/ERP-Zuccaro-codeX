@@ -120,7 +120,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
     '@/components/lib/usePermissions': 'export default () => ({ hasPermissionKey: () => true });',
     '@/components/lib/exportacaoPDF': 'export const gerarPDFOrcamento = () => true;',
     './ValidadorEstoquePedido': 'export default () => null; export const conversionStockOkFromAvailability = () => true;',
-    './SeletorEnderecoEntregaPedido': 'export default () => null;',
+    './SeletorEnderecoEntregaPedido': 'import React from "react"; export default ({ onSelect }) => React.createElement("button", { "data-action": "escolher-local-sintetico", onClick: () => onSelect({ id: "66666666-6666-4666-8666-666666666666" }) }, "Escolher local");',
     sonner: 'export const toast = { error: message => { window.__toast = message; }, message() {}, success() {}, info() {} };',
   };
   const bundle = await build({
@@ -148,7 +148,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
     alias: { '@': join(process.cwd(), 'src') },
     plugins: [{ name: 'orcamento-fixture', setup(builder) {
       builder.onResolve({ filter: /.*/ }, ({ path }) => Object.hasOwn(stubs, path) ? { path, namespace: 'fixture' } : null);
-      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: stubs[path] }));
+      builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: stubs[path], resolveDir: process.cwd() }));
     } }],
   });
   let result;
@@ -179,11 +179,27 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
         const open = async () => (await until(() => { const button = action('central360-fechar-orcamento'); return button && !button.disabled && button; })).click();
         (async () => {
           try {
+            const RealDate = window.Date;
+            let instant = '2099-01-31T02:59:59Z';
+            window.Date = class extends RealDate {
+              constructor(...args) { super(...(args.length ? args : [instant])); }
+            };
             await open();
             await until(() => panel()?.textContent.includes('Mestre autorizado'));
             if (!panel().textContent.includes('Documento informado.')) throw Error('Documento oficial ausente');
             if (!panel().textContent.includes('PIX oficial')) throw Error('Condição canônica ausente');
             if (!panel().textContent.includes('Saldo oficial indisponível')) throw Error('Saldo foi presumido');
+            action('escolher-local-sintetico').click();
+            const dateInput = panel().closest('[role=dialog]').querySelector('input[type=date]');
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(dateInput, '2099-02-01');
+            dateInput.dispatchEvent(new Event('input', { bubbles: true }));
+            const confirm = await until(() => {
+              const button = action('orcamento-converter-pedido');
+              return button && !button.disabled && button;
+            });
+            instant = '2099-01-31T03:00:01Z';
+            confirm.click();
+            await until(() => window.__toast?.includes('validade vencida'));
             window.__renderEmpresa(${JSON.stringify(ids.otherEmpresaId)});
             await until(() => !panel());
             await open();
