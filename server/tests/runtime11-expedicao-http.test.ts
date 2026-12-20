@@ -625,3 +625,21 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
 
 
 });
+
+test('private delivery storage is wired only with explicit, complete configuration', () => {
+  const settings = {
+    NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false',
+    SUPABASE_URL: 'https://internal.example.test',
+    SUPABASE_STORAGE_PUBLIC_URL: 'https://public.example.test',
+    SUPABASE_SERVICE_ROLE_KEY: 'synthetic-key',
+    SUPABASE_STORAGE_PRIVATE_BUCKET: 'private',
+    EXPEDICAO_CLAMD_SOCKET: '/run/clamav/clamd.sock',
+  };
+  assert.equal(loadConfig(settings).expedicaoPhotoStorage, undefined);
+  const enabled = { ...settings, ENABLE_EXPEDICAO_PRIVATE_PHOTOS: 'true' };
+  assert.throws(() => loadConfig({ ...enabled, EXPEDICAO_CLAMD_SOCKET: 'relative.sock' }), /absolute ClamAV socket/);
+  assert.throws(() => loadConfig({ ...enabled, SUPABASE_SERVICE_ROLE_KEY: undefined }), /require Supabase storage/);
+  const config = loadConfig(enabled);
+  assert.equal(config.expedicaoPhotoStorage?.clamdSocketPath, settings.EXPEDICAO_CLAMD_SOCKET);
+  assert.ok(fixture({ config }).app);
+});

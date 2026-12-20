@@ -78,6 +78,7 @@ import { PostgresOportunidadeRepository } from './repositories/postgresOportunid
 import { InMemoryOportunidadeRepository } from './repositories/inMemoryOportunidadeRepository.js';
 import type { ComercialCostPort } from './services/comercialMargemAlcadaPolicy.js';
 import type { ComercialAlcadaConfigPort } from './services/comercialCondicaoAvistaPolicy.js';
+import { SupabaseStorageAdapter } from './services/supabaseStorageAdapter.js';
 import type { MalwareScanPort, StoragePort } from './services/storagePort.js';
 
 export type CreateAppOptions = {
@@ -210,7 +211,11 @@ export function createApp(options: CreateAppOptions) {
     costPort,
     alcadaConfig,
   );
-  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo, options.storagePort, options.malwareScanPort);
+  const expedicaoPhotoStorage = config.expedicaoPhotoStorage
+    ? new SupabaseStorageAdapter(config.expedicaoPhotoStorage)
+    : undefined;
+  const expedicaoService = new ExpedicaoService(useMemory ? new InMemoryExpedicaoRepository() : new PostgresExpedicaoRepository(db), auditRepo, tenantGuard, rbacGuard, options.expedicaoPedidoPort, options.expedicaoEstoquePort, options.expedicaoPedidoReader ?? pedidoRepo,
+    options.storagePort ?? expedicaoPhotoStorage, options.malwareScanPort ?? expedicaoPhotoStorage);
   const oportunidadeService = config.crmHttpEnabled===true
     ? new OportunidadeService(useMemory ? new InMemoryOportunidadeRepository() : new PostgresOportunidadeRepository(db),
       auditRepo,tenantGuard,rbacGuard,clienteRepo,orcamentoRepo,pedidoRepo,useMemory?null:pedidoService) : null;

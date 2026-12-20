@@ -1,3 +1,4 @@
+import type { SupabaseStorageOptions } from '../services/supabaseStorageAdapter.js';
 import { z } from 'zod';
 
 const boolFromEnv = (value: string | undefined, fallback: boolean) => {
@@ -18,6 +19,9 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   SUPABASE_STORAGE_PUBLIC_URL: z.string().url().optional(),
   SUPABASE_STORAGE_PRIVATE_BUCKET: z.string().min(1).optional(),
+  ENABLE_EXPEDICAO_PRIVATE_PHOTOS: z.string().optional(),
+  EXPEDICAO_CLAMD_SOCKET: z.string().trim().min(1).optional(),
+  EXPEDICAO_CLAMD_TIMEOUT_MS: z.coerce.number().int().positive().max(60_000).default(10_000),
   SUPABASE_STORAGE_MAX_BYTES: z.coerce.number().int().positive().default(10_000_000),
   CORS_ORIGINS: z.string().default('http://localhost:5173,https://erp-dev.cpaferroeaco.com.br'),
   BODY_LIMIT: z.string().default('1mb'),
@@ -33,6 +37,7 @@ const envSchema = z.object({
 });
 
 export type AppConfig = {
+  expedicaoPhotoStorage?: SupabaseStorageOptions;
   nodeEnv: 'development' | 'test' | 'production';
   authMode: 'dev_headers' | 'supabase_user';
   erpEnv: 'dev' | 'hml' | 'prod';
@@ -93,8 +98,28 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('DATABASE_URL is required when REQUIRE_DATABASE=true');
   }
 
+  let expedicaoPhotoStorage: SupabaseStorageOptions | undefined;
+  if (boolFromEnv(data.ENABLE_EXPEDICAO_PRIVATE_PHOTOS, false)) {
+    const { SUPABASE_URL, SUPABASE_STORAGE_PUBLIC_URL, SUPABASE_SERVICE_ROLE_KEY,
+      SUPABASE_STORAGE_PRIVATE_BUCKET, EXPEDICAO_CLAMD_SOCKET } = data;
+    if (!SUPABASE_URL || !SUPABASE_STORAGE_PUBLIC_URL || !SUPABASE_SERVICE_ROLE_KEY
+      || !SUPABASE_STORAGE_PRIVATE_BUCKET || !EXPEDICAO_CLAMD_SOCKET || !EXPEDICAO_CLAMD_SOCKET.startsWith('/')) {
+      throw new Error('Private delivery photos require Supabase storage and an absolute ClamAV socket path');
+    }
+    expedicaoPhotoStorage = {
+      internalUrl: SUPABASE_URL,
+      publicUrl: SUPABASE_STORAGE_PUBLIC_URL,
+      serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY,
+      privateBucket: SUPABASE_STORAGE_PRIVATE_BUCKET,
+      maxBytes: data.SUPABASE_STORAGE_MAX_BYTES,
+      clamdSocketPath: EXPEDICAO_CLAMD_SOCKET,
+      clamdTimeoutMs: data.EXPEDICAO_CLAMD_TIMEOUT_MS,
+    };
+  }
+
   return {
     nodeEnv: data.NODE_ENV,
+    expedicaoPhotoStorage,
     erpEnv: data.ERP_ENV,
     port: data.PORT,
     databaseUrl: data.DATABASE_URL,
