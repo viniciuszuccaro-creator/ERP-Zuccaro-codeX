@@ -638,15 +638,15 @@ test('Chrome real: envia foto privada, registra entrega e reabre após recarga',
           sonner: 'export const toast = { success() {}, error(message) { window.__toast = message; } };',
           '@/api/base44Client': 'export const isHttpExpedicaoMode = true; export const base44 = { entities: { AuditLog: { create: async () => ({}) } }, functions: { invoke: async (_, payload) => ({ data: { allowed: payload.group_id === "g1" && payload.empresa_id === "e1" } }) } };',
           '@/api/httpApiClient': `
-            async function call(path, body) {
+            async function call(path, body, options = {}) {
               const response = await fetch('/api/' + path, body === undefined ? {} :
-                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: options.signal });
               if (!response.ok) throw Error('HTTP ' + response.status);
               return response.json();
             }
             export const httpApiClient = { expedicao: {
-              prepararFoto: (id, body) => call(id + '/prepare', body),
-              confirmarFoto: (id, body) => call(id + '/confirm', body),
+              prepararFoto: (id, body, options) => call(id + '/prepare', body, options),
+              confirmarFoto: (id, body, options) => call(id + '/confirm', body, options),
               registrar: (id, body) => call(id + '/register', body),
               reabrirFoto: id => call(id + '/reopen'),
             }};
@@ -664,6 +664,8 @@ test('Chrome real: envia foto privada, registra entrega e reabre após recarga',
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR5sAAAAASUVORK5CYII=', 'base64');
   const events = [];
   let registered = null;
+  let reservations = 0;
+  let uploads = 0;
   let result = null;
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -688,14 +690,27 @@ test('Chrome real: envia foto privada, registra entrega e reabre após recarga',
               const input = await until(() => document.querySelector('input[type=file]'));
               if (!button('Confirmar Entrega').disabled) throw Error('Registro habilitado antes da foto');
               const image = await fetch('/sample').then(r => r.blob());
-              const files = new DataTransfer();
-              files.items.add(new File([image], 'comprovante.png', { type: 'image/png' }));
-              input.files = files.files;
-              input.dispatchEvent(new Event('change', { bubbles: true }));
-              await until(() => button('Ver Foto'));
               const receiver = document.querySelector('input[placeholder="Nome completo"]');
               Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(receiver, 'Recebedor Sintético');
               receiver.dispatchEvent(new Event('input', { bubbles: true }));
+              await until(() => !button('Confirmar Entrega').disabled);
+              const selectPhoto = () => {
+                const files = new DataTransfer();
+                files.items.add(new File([image], 'comprovante.png', { type: 'image/png' }));
+                input.files = files.files;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              };
+              selectPhoto();
+              await until(() => window.__toast?.includes('Não foi possível enviar'));
+              if (!button('Confirmar Entrega').disabled || button('Ver Foto')) throw Error('Substituição inválida reutilizou a foto anterior');
+              selectPhoto();
+              await until(() => button('Enviando...'));
+              await fetch('/aguardar-reserva');
+              window.dispatchEvent(new Event('erp-http-context-changed'));
+              await until(() => !button('Enviando...'));
+              if (!button('Confirmar Entrega').disabled) throw Error('Envio cancelado habilitou registro');
+              selectPhoto();
+              await until(() => button('Ver Foto'));
               const confirm = await until(() => { const b = button('Confirmar Entrega'); return !b.disabled && b; });
               window.__stage = 'registro';
               confirm.click();
@@ -715,19 +730,31 @@ test('Chrome real: envia foto privada, registra entrega e reabre após recarga',
     }
     if (url.pathname === '/fixture') {
       return json({ id: 'd1', empresa_id: 'e1', group_id: 'g1',
-        comprovante_entrega: registered ? { foto_confirmada: 'objeto-sintetico' } : {} });
+        comprovante_entrega: { foto_confirmada: registered ? 'objeto-sintetico' : 'foto-anterior' } });
     }
     if (url.pathname === '/sample' || url.pathname === '/image') {
       res.setHeader('Content-Type', 'image/png');
       return res.end(png);
+    }
+    if (url.pathname === '/aguardar-reserva') {
+      while (reservations < 2) await new Promise((resolve) => setTimeout(resolve, 10));
+      return json({});
     }
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const body = Buffer.concat(chunks);
     if (url.pathname === '/result') { result = JSON.parse(body); return json({}); }
     events.push(url.pathname);
-    if (url.pathname === '/api/d1/prepare') return json({ url: '/upload', requiredHeaders: { 'Content-Type': 'image/png' }, storageKey: 'objeto-sintetico' });
-    if (url.pathname === '/upload' && req.method === 'PUT' && body.equals(png)) return json({});
+    if (url.pathname === '/api/d1/prepare') {
+      reservations += 1;
+      if (reservations === 2) await new Promise((resolve) => setTimeout(resolve, 300));
+      return json({ url: '/upload', requiredHeaders: { 'Content-Type': 'image/png' }, storageKey: 'objeto-sintetico' });
+    }
+    if (url.pathname === '/upload' && req.method === 'PUT' && body.equals(png)) {
+      uploads += 1;
+      if (uploads === 1) return res.writeHead(503).end();
+      return json({});
+    }
     if (url.pathname === '/api/d1/confirm' && JSON.parse(body).storageKey === 'objeto-sintetico') return json({});
     if (url.pathname === '/api/d1/register') { registered = JSON.parse(body); return json({ entrega: { id: 'd1' } }); }
     if (url.pathname === '/api/d1/reopen' && registered) return json({ url: '/image' });
@@ -742,7 +769,7 @@ test('Chrome real: envia foto privada, registra entrega e reabre após recarga',
     for (let i = 0; i < 240 && !result; i++) await new Promise((resolve) => setTimeout(resolve, 50));
     assert.ok(result, 'Resultado do Chrome deve chegar');
     assert.equal(result.error, undefined, JSON.stringify({error: result.error, events}));
-    assert.deepEqual(events.filter((route) => route !== '/favicon.ico'), ['/api/d1/prepare', '/upload', '/api/d1/confirm', '/api/d1/register', '/api/d1/reopen']);
+    assert.deepEqual(events.filter((route) => route !== '/favicon.ico'), ['/api/d1/prepare', '/upload', '/api/d1/prepare', '/api/d1/prepare', '/upload', '/api/d1/confirm', '/api/d1/register', '/api/d1/reopen']);
     assert.deepEqual(registered.comprovante, { nome_recebedor: 'Recebedor Sintético' });
   } finally {
     const exited = new Promise((resolve) => proc.once('exit', resolve));

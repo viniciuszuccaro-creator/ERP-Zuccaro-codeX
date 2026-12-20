@@ -336,11 +336,11 @@ export function createHttpApiClient(options = {}) {
     separacao(id, payload, { signal } = /** @type {{signal?: AbortSignal}} */ ({})) {
       return request(`/api/v1/entregas/${encodeURIComponent(id)}/separacao`, { method: 'POST', body: payload, signal });
     },
-    prepararFoto(id, payload) {
-      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/upload`, { method: 'POST', body: payload });
+    prepararFoto(id, payload, { signal } = /** @type {{signal?: AbortSignal}} */ ({})) {
+      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/upload`, { method: 'POST', body: payload, signal });
     },
-    confirmarFoto(id, payload) {
-      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/confirmar`, { method: 'POST', body: payload });
+    confirmarFoto(id, payload, { signal } = /** @type {{signal?: AbortSignal}} */ ({})) {
+      return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto/confirmar`, { method: 'POST', body: payload, signal });
     },
     reabrirFoto(id) {
       return request(`/api/v1/entregas/${encodeURIComponent(id)}/comprovante/foto`);

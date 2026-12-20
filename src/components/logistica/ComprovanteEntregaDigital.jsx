@@ -1,5 +1,6 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { base44, isHttpExpedicaoMode } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { httpApiClient } from "@/api/httpApiClient";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,6 +38,8 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
   const [observacoes, setObservacoes] = useState("");
   const [fotoComprovante, setFotoComprovante] = useState(null);
   const [fotoPrivada, setFotoPrivada] = useState(null);
+  const [substituicaoFoto, setSubstituicaoFoto] = useState(null);
+  const envioFoto = useRef(null);
   const [visualizacao, setVisualizacao] = useState(null);
   const fotoInputId = useId();
   const [uploadando, setUploadando] = useState(false);
@@ -54,12 +57,21 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
   const escopoFotoValido = Boolean(entrega?.id && empresaAtual?.id
     && effectiveEmpresaId === empresaAtual.id && effectiveGroupId === (grupoAtual?.id || empresaAtual?.group_id));
   const temFoto = isHttpExpedicaoMode
-    ? escopoFotoValido && Boolean(fotoPrivada === fotoContexto || entrega?.comprovante_entrega?.foto_confirmada)
+    ? escopoFotoValido && Boolean(fotoPrivada === fotoContexto || (substituicaoFoto !== fotoContexto && entrega?.comprovante_entrega?.foto_confirmada))
     : Boolean(fotoComprovante);
   const canConfirmDelivery = hasPermission("Expedicao", "Comprovante Digital", "criar")
     || hasPermission("Expedicao", "Entregas", "editar")
     || hasPermission("Expedicao", "Estoque", "baixar")
     || hasPermission("Comercial", "Pedido", "editar");
+
+  useEffect(() => {
+    const cancelar = () => envioFoto.current?.abort();
+    if (isHttpExpedicaoMode) window.addEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+    return () => {
+      cancelar();
+      if (isHttpExpedicaoMode) window.removeEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+    };
+  }, [fotoContexto, canConfirmDelivery]);
 
   const auditComprovante = async ({ acao, sucesso = true, motivo = null, detalhes = {}, failClosed = false }) => {
     try {
@@ -121,7 +133,13 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
   const handleFotoUpload = async (e) => {
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file || envioFoto.current) return;
+    e.target.value = "";
+    if (isHttpExpedicaoMode) {
+      setFotoPrivada(null);
+      setSubstituicaoFoto(fotoContexto);
+      setVisualizacao(null);
+    }
 
     if (!contextoValido || !canConfirmDelivery) {
       await auditComprovante({ acao: "Entrega.comprovante.foto.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
@@ -140,6 +158,9 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
       return;
     }
 
+    const controller = new AbortController();
+    envioFoto.current = controller;
+    const { signal } = controller;
     setUploadando(true);
     setVisualizacao(null);
     try {
@@ -150,15 +171,19 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
           sizeBytes: file.size,
           sha256: [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join(""),
         };
+        signal.throwIfAborted();
         validateBeforeSave?.();
-        const reserva = await httpApiClient.expedicao.prepararFoto(entrega.id, payload);
+        const reserva = await httpApiClient.expedicao.prepararFoto(entrega.id, payload, { signal });
+        signal.throwIfAborted();
         const uploaded = await fetch(reserva.url, {
-          method: "PUT", headers: reserva.requiredHeaders, body: file,
+          method: "PUT", headers: reserva.requiredHeaders, body: file, signal,
           credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
         });
         if (!uploaded.ok) throw new Error("Não foi possível enviar a foto.");
+        signal.throwIfAborted();
         validateBeforeSave?.();
-        await httpApiClient.expedicao.confirmarFoto(entrega.id, { ...payload, storageKey: reserva.storageKey });
+        await httpApiClient.expedicao.confirmarFoto(entrega.id, { ...payload, storageKey: reserva.storageKey }, { signal });
+        signal.throwIfAborted();
         setFotoPrivada(fotoContexto);
         queryClient.invalidateQueries({ queryKey: ["entregas-comercial", effectiveGroupId, effectiveEmpresaId] });
       } else {
@@ -168,9 +193,11 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
       await auditComprovante({ acao: "Entrega.comprovante.foto.enviada", detalhes: { nome_arquivo: file.name, tamanho: file.size } });
       toast.success("Foto enviada.");
     } catch (error) {
+      if (signal.aborted) return;
       await auditComprovante({ acao: "Entrega.comprovante.foto.erro", sucesso: false, motivo: error?.message || "erro_upload" });
       toast.error("Erro ao enviar foto: " + (error?.message || "tente novamente"));
     } finally {
+      envioFoto.current = null;
       setUploadando(false);
     }
   };
