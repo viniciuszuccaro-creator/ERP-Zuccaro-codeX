@@ -346,8 +346,21 @@ test('custo médio com mais de duas casas é multiplicado pela quantidade antes 
   assert.equal(atual.totalReservado, 102.55);
   assert.equal(Math.round(90 * 10.255 * 100) / 100, 922.95);
   assert.equal(Math.round(10 * 10.255 * 100) / 100, 102.55);
+  assert.equal(Math.round(1 * 1.005 * 100) / 100, 1);
+  const fronteira = useEstoqueDerivedData({
+    produtos: [{ estoque_atual: 2, estoque_reservado: 1, custo_medio: 1.005, custo_aquisicao: 9 }],
+  });
+  assert.equal(fronteira.totalReservado, 1.01);
+  assert.equal(fronteira.estoqueDisponivel, 1.01);
+  assert.equal(useEstoqueDerivedData({
+    produtos: [{ estoque_atual: 2, estoque_reservado: 1, custo_medio: '1.005', custo_aquisicao: 9 }],
+  }).totalReservado, 1.01);
+  assert.equal(useEstoqueDerivedData({
+    produtos: [{ estoque_atual: 1, estoque_reservado: 0, custo_medio: 0, custo_aquisicao: 12 }],
+  }).estoqueDisponivel, 0);
   assert.doesNotMatch(estoqueDerivedSrc, /Math\.round\(numero \* 100\)/);
-  assert.match(estoqueDerivedSrc, /Math\.round\(quantidadeLinha \* custo \* 100\)/);
+  assert.doesNotMatch(estoqueDerivedSrc, /Math\.round\(quantidadeLinha \* custo \* 100\)/);
+  assert.match(estoqueDerivedSrc, /resto \* 2n >= divisor/);
 });
 
 test('valor de estoque da tela passa do teto 500 e não trata falha como lista vazia', async () => {
