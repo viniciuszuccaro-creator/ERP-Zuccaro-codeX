@@ -48,6 +48,8 @@ EMP04 tem 687 tabelas no catálogo, quatro com linhas, incluindo 36 parâmetros 
 
 ## EXETPS — condições de pagamento e vínculo de Cliente em 14/12/2026
 
+Em 20/12/2026, o HD Externo confirmou a guarda da cópia cifrada do EXETPS no Drive privado e a integridade da leitura de retorno. EMP03 estava em transferência e EMP01 seguia na fila no mesmo recibo. A restauração SQL dessa cópia e a prova nativa de Empresa continuam pendentes. Nenhum registro novo ficou apto ou foi gravado por esse repasse. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7890698039)
+
 Leitura em clone somente leitura do par exato conferido pelo HD Externo. O catálogo contém 69 condições, 2.639 relações Cliente–Condição, 111 ajustes históricos, 24 linhas de fluxo Compra–Condição e 19 relações Fornecedor–Condição. Manter os três últimos conjuntos separados do padrão de Clientes. As tabelas consultadas de Condição–Empresa e de parametrização/forma de cobrança estavam vazias. Empresa de origem, corte e elegibilidade por Empresa e tipo ainda dependem de prova nativa.
 
 Das 2.639 relações do snapshot, 2.639 têm exatamente um Cliente e uma condição na origem. Não houve órfãos, ambiguidades ou pares repetidos. Há 2.617 Clientes com um padrão positivo e 22 sem padrão. Preservar a ausência de padrão sem preencher nem apagar configurações existentes no ERP. O recorte anterior tinha 2.217 candidatos, 2.215 pares exatos e dois códigos de condição divergentes. Comparar os dois recortes por par nativo para confirmar interseção, novos pares e divergências. A diferença entre totais não mede uma carga elegível.
