@@ -38,7 +38,7 @@ import {
 import { gerarPDFOrcamento } from '@/components/lib/exportacaoPDF';
 import { isCanonicalComercialId } from './centralCliente360Navigation';
 import PainelValidacaoFechamento from './PainelValidacaoFechamento';
-import { validarFechamentoNegociacao } from './centralFechamentoValidacao.js';
+import { diasAteSaoPaulo, validarFechamentoNegociacao } from './centralFechamentoValidacao.js';
 import ValidadorEstoquePedido, { conversionStockOkFromAvailability } from './ValidadorEstoquePedido';
 import SeletorEnderecoEntregaPedido from './SeletorEnderecoEntregaPedido';
 import {
@@ -665,6 +665,11 @@ const convertToPedido = async () => {
     if (!assertOrcamentoProntoParaFechar(pendingConversion)) return;
     if (!conversionValidation?.ok || conversionValidation.carregando) {
       toast.error('Revise a validação do fechamento antes de converter.');
+      return;
+    }
+    const diasValidade = diasAteSaoPaulo(pendingConversion.validade_em);
+    if (diasValidade === null || diasValidade < 0) {
+      toast.error('Orçamento com validade vencida ou inválida. Revise a validade antes de converter.');
       return;
     }
     if (!conversion.data_entrega_solicitada) { toast.error('Informe a data solicitada pelo cliente.'); return; }
