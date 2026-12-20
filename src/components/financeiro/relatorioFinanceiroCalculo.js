@@ -97,10 +97,17 @@ export async function lerTitulosPaginados(lerPagina, filtro, order = '-data_venc
 
 const centavosRecebidos = (conta) => {
   const recebido = conta?.valor_recebido;
-  if (recebido === null || recebido === undefined || recebido === '' || valorEmCentavos(recebido) === 0n) {
+  if (recebido === null || recebido === undefined || recebido === '') {
     return valorEmCentavos(conta?.valor);
   }
-  return valorEmCentavos(recebido);
+  const centavos = valorEmCentavos(recebido);
+  if (centavos !== 0n) return centavos;
+  const liquido = valorEmCentavos(conta?.valor)
+    + valorEmCentavos(conta?.juros)
+    + valorEmCentavos(conta?.multa)
+    - valorEmCentavos(conta?.desconto);
+  if (liquido <= 0n) return 0n;
+  return valorEmCentavos(conta?.valor);
 };
 
 export function calcularRelatorioFinanceiro({

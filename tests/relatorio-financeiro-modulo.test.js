@@ -47,6 +47,19 @@ test('título recebido com valor_recebido zero continua somando o valor do títu
   assert.equal(formatarReaisDeCentavos(resultado.dadosFormaPagamento[0].centavos), '100,00');
 });
 
+test('desconto que zera o líquido mantém recebimento zero e não volta ao valor do título', () => {
+  const zerado = calcularRelatorioFinanceiro({
+    receber: [{ status: 'Recebido', valor: 100, valor_recebido: 0, desconto: 100, juros: 0, multa: 0, forma_recebimento: 'PIX' }],
+  });
+  const parcial = calcularRelatorioFinanceiro({
+    receber: [{ status: 'Recebido', valor: 100, valor_recebido: 40, desconto: 60, forma_recebimento: 'PIX' }],
+  });
+  assert.equal(zerado.dadosFormaPagamento[0].centavos, 0n);
+  assert.equal(formatarReaisDeCentavos(zerado.dadosFormaPagamento[0].centavos), '0,00');
+  assert.equal(parcial.dadosFormaPagamento[0].centavos, 4000n);
+  assert.equal(formatarReaisDeCentavos(parcial.dadosFormaPagamento[0].centavos), '40,00');
+});
+
 test('provisão usa data civil de São Paulo e deixa o vencido fora do aging', () => {
   const referencia = new Date('2026-12-20T15:00:00-03:00');
   assert.equal(hojeCivilSaoPaulo(referencia), '2026-12-20');
