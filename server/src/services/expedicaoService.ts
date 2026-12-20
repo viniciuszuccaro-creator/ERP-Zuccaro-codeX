@@ -131,6 +131,7 @@ function hasProva(comprovante: Record<string, unknown> = {}, tipoFrete = 'ENTREG
   if (String(tipoFrete).toUpperCase().includes('RETIR')) return true;
   return Boolean(
     String(comprovante.foto_comprovante || '').trim()
+    || String(comprovante.foto_confirmada || '').trim()
     || String(comprovante.assinatura_digital || '').trim()
     || String(comprovante.documento_recebedor || '').trim(),
   );
