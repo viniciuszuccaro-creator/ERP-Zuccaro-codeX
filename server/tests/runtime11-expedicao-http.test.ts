@@ -146,21 +146,26 @@ test('HTTP Expedicao (mock in-memory): ciclo separacao → romaneio/despacho →
   assert.equal(rom.body.data.estoqueSideEffect, 'reserved');
   assert.equal(rom.body.data.entregas[0].status, 'Saiu para Entrega');
 
-  const auditBeforeLocalPhoto = await runtime.auditRepo.listByEntity('Entrega', id);
-  const localPhoto = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
-    method: 'POST',
-    headers: headers(),
-    body: JSON.stringify({
-      confirmed: true,
-      modo: 'total',
-      comprovante: { nome_recebedor: 'Recebedor', foto_comprovante: 'local://foto.png' },
-      idempotency_key: 'reg-local-photo',
-    }),
-  });
-  assert.equal(localPhoto.status, 422);
-  const afterLocalPhoto = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
-  assert.equal(afterLocalPhoto.body.data.status, 'Saiu para Entrega');
-  assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), auditBeforeLocalPhoto);
+  const auditBeforeInvalidPhotos = await runtime.auditRepo.listByEntity('Entrega', id);
+  for (const [modo, foto] of [
+    ['total', 'local://foto.png'],
+    ['parcial', 'sem-anexo'],
+    ['total', 'https://example.test/foto-nao-confirmada.png'],
+  ]) {
+    const invalid = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({
+        confirmed: true, modo,
+        ...(modo === 'parcial' ? { quantidade_entregue: '7' } : {}),
+        comprovante: { nome_recebedor: 'Recebedor', foto_comprovante: foto },
+      }),
+    });
+    assert.equal(invalid.status, 422, `${modo}: a foto sem confirmação deve ser recusada`);
+    const unchanged = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+    assert.equal(unchanged.body.data.status, 'Saiu para Entrega');
+    assert.equal(unchanged.body.data.comprovante_entrega.foto_comprovante, undefined);
+    assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), auditBeforeInvalidPhotos);
+  }
 
   const parcial = await request(runtime.app, `/api/v1/entregas/${id}/registrar`, {
     method: 'POST',
