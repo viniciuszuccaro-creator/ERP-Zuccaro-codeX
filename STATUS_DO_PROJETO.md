@@ -1,3 +1,11 @@
+## KPI — inadimplência tela × relatório e estoque baixo da tela Estoque (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`. O clique de Inadimplência do Dashboard abre `Relatorios?tab=financeiro&kpi=inadimplencia`. Com a mesma lista e a data civil de São Paulo, `computeDashboardDerivedKpis` e `filterFinancialReportItems` selecionaram 3 títulos e R$ 40,75. Cancelado, Recebido e vencimento de hoje ficaram de fora; `atrasado` e meia-noite UTC do dia anterior entraram. Ressalva: se o agregado HTTP oficial estiver presente, o cartão do Dashboard pode mostrar esse valor, e o relatório continua na lista local. `DashboardInadimplencia` segue em #812/#874.
+
+A tela Estoque contava `estoque_disponivel <= estoque_minimo`. Passou a reutilizar `computeDashboardDerivedKpis` (`Ativo` e `estoque_atual <= estoque_minimo`). A chave da contagem inclui usuário e grupo. Falha, carregamento, revogação ou ausência de contexto mostram `Indisponível` ou `Carregando`, sem zero inventado. No modo HTTP o cartão de estoque baixo continua `—`. `RelatorioEstoque` permanece em #813/#876: ainda usa `<`, limite 200 e ignora `kpi=estoque_baixo`. `ProdutosTab` permanece na #498.
+
+Teste focado: `tests/estoque-baixo-kpi-tela.test.js` e `tests/dashboard-overhaul-contracts.test.js` 30/30 com `TZ=America/Sao_Paulo`. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3237 passaram; 2 falhas já presentes na integração limpa (`publication baseline` no clone raso e `legado-inventario-equivalencia` de mtime), fora deste lote. #724 `daf2cb2a4` fora da integração: a Nuvem pediu bloquear também `ContaReceber.status` Cancelado com zero escritas. Próximo: alinhar o relatório oficial de estoque quando a Nuvem indicar a PR dona, sem abrir terceira versão do arquivo.
+
 ## Obras — reenvio do local principal com vários usos (16/12/2026)
 
 Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
