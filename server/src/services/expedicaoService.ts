@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { assertCleanMalwareScan, type MalwareScanPort, type StoragePort } from './storagePort.js';
+import { assertCleanMalwareScan, type MalwareScanPort, type StoragePort, type StorageObjectMetadata } from './storagePort.js';
 import { AppError } from '../api/errors.js';
 import { sanitizeAuditSnapshot } from '../audit/sanitizeAuditSnapshot.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
@@ -107,6 +107,7 @@ export function entregaAuditSnapshot(row: Entrega) {
     tipo_frete: row.tipo_frete,
     quantidade_total: row.quantidade_total,
     quantidade_itens: row.itens.length,
+    possui_foto_confirmada: Boolean(row.comprovante_entrega?.foto_confirmada),
     ativo: row.ativo,
   });
 }
@@ -251,14 +252,32 @@ export class ExpedicaoService {
       ...scope, actorId: ctx.actorId!, entity: 'Entrega' as const, entityId: row.id,
       storageKey, fileName, mimeType, sizeBytes, sha256,
     };
+    let metadata: StorageObjectMetadata;
     try {
-      const metadata = await this.storage.confirmUpload(upload);
+      metadata = await this.storage.confirmUpload(upload);
       const startedAt = Date.now();
       assertCleanMalwareScan(upload, await this.scanner.scan(upload), startedAt);
-      return metadata;
     } catch {
       throw new AppError(422, 'ENTREGA_FOTO_NAO_VERIFICADA', 'Photo could not be verified');
     }
+
+    return this.repo.withTransaction(async (executor) => {
+      const before = await this.repo.getEntregaForUpdate(scope, entregaId, executor);
+      await this.tenantGuard.assertEmpresaInGroup(scope.groupId, scope.empresaId, executor);
+      await this.rbac.assertAllowed(ctx, 'Expedicao', 'entrega', 'entregar', { allowGlobalWildcard: false, executor });
+      if (!before) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
+      if (['ENTREGUE', 'DEVOLVIDA', 'CANCELADA'].includes(before.status)) {
+        throw new AppError(409, 'ENTREGA_STATE_CONFLICT', 'Entrega finalizada nao pode ser editada');
+      }
+      const comprovante = before.comprovante_entrega || {};
+      if (comprovante.foto_confirmada === storageKey) return metadata;
+      const updated = await this.repo.updateEntregaRow(scope, entregaId, {
+        comprovante_entrega: { ...comprovante, foto_confirmada: storageKey },
+      }, ctx.actorId!, executor);
+      if (!updated) throw new AppError(404, 'ENTREGA_NOT_FOUND', 'Entrega not found');
+      await this.auditRow(ctx, 'Entrega', 'update', before, updated, executor);
+      return metadata;
+    });
   }
 
   async createEntrega(ctx: RequestContext, payload: unknown) {

@@ -553,4 +553,11 @@ test('delivery proof confirmation requires the exact object and a clean scanner 
   assert.equal(response.status, 200);
   assert.equal(response.body.data.storageKey, storageKey);
   assert.equal(confirms, 2);
+  const detail = await request(runtime.app, `/api/v1/entregas/${id}`, { headers: headers() });
+  assert.equal(detail.status, 200);
+  assert.equal(detail.body.data.comprovante_entrega.foto_confirmada, storageKey);
+  const events = await runtime.auditRepo.listByEntity('Entrega', id);
+  assert.equal((await post()).status, 200);
+  assert.deepEqual(await runtime.auditRepo.listByEntity('Entrega', id), events);
+
 });
