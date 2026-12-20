@@ -180,14 +180,13 @@ export async function executeCaixaCentralLiquidacaoPlan({
   }
   const when = nowIso || new Date().toISOString();
   const resultados = [];
-  for (const row of ready) {
+  for (let orderIndex = 0; orderIndex < ready.length; orderIndex += 1) {
+    const row = ready[orderIndex];
     const { item, loadedOrder, tenant, expectedEntity } = row;
     const receiving = expectedEntity === 'ContaReceber';
-    for (const titulo of item.titulos) {
-      const snapshotTitle = (Array.isArray(item.ordem?.titulos_vinculados) ? item.ordem.titulos_vinculados : [])
-        .find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
-      const confirmedFace = resolveTitleFace(item.ordem, snapshotTitle || titulo, item.ordem?.titulos_vinculados || item.titulos);
-      await assertTitleStillSettleable(filterInContext, expectedEntity, titulo.titulo_id, tenant.groupId, tenant.empresaId, confirmedFace);
+    for (let titleIndex = 0; titleIndex < item.titulos.length; titleIndex += 1) {
+      const titulo = item.titulos[titleIndex];
+      await assertRemainingBatchStillSettleable(filterInContext, ready, orderIndex, titleIndex);
       await updateInContext(expectedEntity, titulo.titulo_id, receiving ? {
         status: 'Recebido',
         data_recebimento: when,
@@ -279,6 +278,32 @@ async function assertTitleStillSettleable(filterInContext, entity, id, groupId, 
     throw new Error('Pagamento rejeitado ou cancelado.');
   }
   assertConfirmedAmount(confirmedAmount, liveTitleAmount(loaded));
+}
+
+async function assertRemainingBatchStillSettleable(filterInContext, ready, orderIndex, titleIndex) {
+  for (let index = orderIndex; index < ready.length; index += 1) {
+    const row = ready[index];
+    await assertOrderStillPending(filterInContext, row.loadedOrder.id, row.tenant.groupId, row.tenant.empresaId);
+    const start = index === orderIndex ? titleIndex : 0;
+    for (let title = start; title < row.item.titulos.length; title += 1) {
+      const titulo = row.item.titulos[title];
+      const snapshotTitle = (Array.isArray(row.item.ordem?.titulos_vinculados) ? row.item.ordem.titulos_vinculados : [])
+        .find((item) => String(item?.titulo_id || '') === String(titulo.titulo_id));
+      const confirmedFace = resolveTitleFace(
+        row.item.ordem,
+        snapshotTitle || titulo,
+        row.item.ordem?.titulos_vinculados || row.item.titulos,
+      );
+      await assertTitleStillSettleable(
+        filterInContext,
+        row.expectedEntity,
+        titulo.titulo_id,
+        row.tenant.groupId,
+        row.tenant.empresaId,
+        confirmedFace,
+      );
+    }
+  }
 }
 
 async function assertOrderStillPending(filterInContext, id, groupId, empresaId) {
@@ -479,10 +504,15 @@ export async function executeOrdensPendentesLiquidacao({
   }
   const settledTotal = roundMoney(toPay.reduce((sum, titulo) => sum + titulo.amount, 0));
   const when = nowIso || new Date().toISOString();
-  for (const titulo of toPay) {
-    const listed = listedTitles.find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
-    const confirmedFace = resolveTitleFace(ordem, listed || titulo, listedTitles);
-    await assertTitleStillSettleable(filterInContext, titulo.entity, titulo.titulo_id, resolvedGroup, resolvedEmpresa, confirmedFace);
+  for (let titleIndex = 0; titleIndex < toPay.length; titleIndex += 1) {
+    const titulo = toPay[titleIndex];
+    await assertOrderStillPending(filterInContext, ordem.id, resolvedGroup, resolvedEmpresa);
+    for (let remaining = titleIndex; remaining < toPay.length; remaining += 1) {
+      const pendingTitle = toPay[remaining];
+      const listed = listedTitles.find((row) => String(row?.titulo_id || '') === String(pendingTitle.titulo_id));
+      const confirmedFace = resolveTitleFace(ordem, listed || pendingTitle, listedTitles);
+      await assertTitleStillSettleable(filterInContext, pendingTitle.entity, pendingTitle.titulo_id, resolvedGroup, resolvedEmpresa, confirmedFace);
+    }
     if (receiving) {
       await updateInContext(titulo.entity, titulo.titulo_id, {
         group_id: loadedOrder.group_id || resolvedGroup,
