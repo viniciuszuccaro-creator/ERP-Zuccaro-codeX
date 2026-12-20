@@ -208,7 +208,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
       });
     }
     const settledTotal = roundMoney(item.titulos.reduce((sum, titulo) => sum + Number(titulo.valor_pago || 0), 0));
-    await assertOrderStillPending(filterInContext, loadedOrder.id, tenant.groupId, tenant.empresaId);
+    await assertOrderStillPending(filterInContext, loadedOrder, tenant.groupId, tenant.empresaId);
     await updateInContext('CaixaOrdemLiquidacao', loadedOrder.id, {
       status: 'Liquidado',
       valor_total: settledTotal,
@@ -280,34 +280,49 @@ async function assertTitleStillSettleable(filterInContext, entity, id, groupId, 
   assertConfirmedAmount(confirmedAmount, liveTitleAmount(loaded));
 }
 
-async function assertRemainingBatchStillSettleable(filterInContext, ready, orderIndex, titleIndex) {
-  for (let index = orderIndex; index < ready.length; index += 1) {
-    const row = ready[index];
-    await assertOrderStillPending(filterInContext, row.loadedOrder.id, row.tenant.groupId, row.tenant.empresaId);
-    const start = index === orderIndex ? titleIndex : 0;
-    for (let title = start; title < row.item.titulos.length; title += 1) {
-      const titulo = row.item.titulos[title];
-      const snapshotTitle = (Array.isArray(row.item.ordem?.titulos_vinculados) ? row.item.ordem.titulos_vinculados : [])
-        .find((item) => String(item?.titulo_id || '') === String(titulo.titulo_id));
-      const confirmedFace = resolveTitleFace(
-        row.item.ordem,
-        snapshotTitle || titulo,
-        row.item.ordem?.titulos_vinculados || row.item.titulos,
-      );
-      await assertTitleStillSettleable(
-        filterInContext,
-        row.expectedEntity,
-        titulo.titulo_id,
-        row.tenant.groupId,
-        row.tenant.empresaId,
-        confirmedFace,
-      );
-    }
-  }
+function linkedTitleIds(ordem) {
+  const titles = Array.isArray(ordem?.titulos_vinculados) ? ordem.titulos_vinculados : [];
+  return titles.map((titulo) => String(titulo?.titulo_id || '')).filter(Boolean);
 }
 
-async function assertOrderStillPending(filterInContext, id, groupId, empresaId) {
-  const loaded = await loadScopedRecord(filterInContext, 'CaixaOrdemLiquidacao', id);
+async function assertPlannedTitleStillSettleable(filterInContext, row, titulo) {
+  const snapshotTitle = (Array.isArray(row.item.ordem?.titulos_vinculados) ? row.item.ordem.titulos_vinculados : [])
+    .find((item) => String(item?.titulo_id || '') === String(titulo.titulo_id));
+  const confirmedFace = resolveTitleFace(
+    row.item.ordem,
+    snapshotTitle || titulo,
+    row.item.ordem?.titulos_vinculados || row.item.titulos,
+  );
+  await assertTitleStillSettleable(
+    filterInContext,
+    row.expectedEntity,
+    titulo.titulo_id,
+    row.tenant.groupId,
+    row.tenant.empresaId,
+    confirmedFace,
+  );
+}
+
+async function assertRemainingBatchStillSettleable(filterInContext, ready, orderIndex, titleIndex) {
+  const current = ready[orderIndex];
+  for (let title = titleIndex + 1; title < current.item.titulos.length; title += 1) {
+    await assertPlannedTitleStillSettleable(filterInContext, current, current.item.titulos[title]);
+  }
+  for (let index = orderIndex + 1; index < ready.length; index += 1) {
+    const row = ready[index];
+    for (const titulo of row.item.titulos) {
+      await assertPlannedTitleStillSettleable(filterInContext, row, titulo);
+    }
+    await assertOrderStillPending(filterInContext, row.loadedOrder, row.tenant.groupId, row.tenant.empresaId);
+  }
+  const currentTitle = current.item.titulos[titleIndex];
+  await assertPlannedTitleStillSettleable(filterInContext, current, currentTitle);
+  await assertOrderStillPending(filterInContext, current.loadedOrder, current.tenant.groupId, current.tenant.empresaId);
+  await assertPlannedTitleStillSettleable(filterInContext, current, currentTitle);
+}
+
+async function assertOrderStillPending(filterInContext, confirmed, groupId, empresaId) {
+  const loaded = await loadScopedRecord(filterInContext, 'CaixaOrdemLiquidacao', confirmed.id);
   const tenant = orderTenant(loaded);
   if (
     !loaded
@@ -315,8 +330,27 @@ async function assertOrderStillPending(filterInContext, id, groupId, empresaId) 
     || !sameTenantId(tenant.empresaId, empresaId)
     || !orderIsPending(loaded)
     || paymentBlocksSettlement(loaded)
+    || loaded.tipo_operacao !== confirmed.tipo_operacao
   ) {
     throw new Error('Seleção divergente: ordem não está pendente.');
+  }
+  assertConfirmedAmount(confirmed.valor_total, loaded.valor_total);
+  const expectedEntity = expectedTitleEntity(confirmed.tipo_operacao);
+  const liveTitles = Array.isArray(loaded.titulos_vinculados) ? loaded.titulos_vinculados : [];
+  const liveIds = linkedTitleIds(loaded);
+  const confirmedIds = linkedTitleIds(confirmed);
+  if (
+    !expectedEntity
+    || liveIds.length === 0
+    || liveIds.length !== liveTitles.length
+    || confirmedIds.length === 0
+    || !sameIdSet(liveIds, confirmedIds)
+    || liveTitles.some((titulo) => {
+      const entity = titleEntity(titulo);
+      return entity != null && entity !== expectedEntity;
+    })
+  ) {
+    throw new Error('Seleção divergente: ordem sem títulos vinculados.');
   }
 }
 
@@ -506,13 +540,17 @@ export async function executeOrdensPendentesLiquidacao({
   const when = nowIso || new Date().toISOString();
   for (let titleIndex = 0; titleIndex < toPay.length; titleIndex += 1) {
     const titulo = toPay[titleIndex];
-    await assertOrderStillPending(filterInContext, ordem.id, resolvedGroup, resolvedEmpresa);
-    for (let remaining = titleIndex; remaining < toPay.length; remaining += 1) {
+    for (let remaining = titleIndex + 1; remaining < toPay.length; remaining += 1) {
       const pendingTitle = toPay[remaining];
       const listed = listedTitles.find((row) => String(row?.titulo_id || '') === String(pendingTitle.titulo_id));
       const confirmedFace = resolveTitleFace(ordem, listed || pendingTitle, listedTitles);
       await assertTitleStillSettleable(filterInContext, pendingTitle.entity, pendingTitle.titulo_id, resolvedGroup, resolvedEmpresa, confirmedFace);
     }
+    const currentListed = listedTitles.find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
+    const currentFace = resolveTitleFace(ordem, currentListed || titulo, listedTitles);
+    await assertTitleStillSettleable(filterInContext, titulo.entity, titulo.titulo_id, resolvedGroup, resolvedEmpresa, currentFace);
+    await assertOrderStillPending(filterInContext, loadedOrder, resolvedGroup, resolvedEmpresa);
+    await assertTitleStillSettleable(filterInContext, titulo.entity, titulo.titulo_id, resolvedGroup, resolvedEmpresa, currentFace);
     if (receiving) {
       await updateInContext(titulo.entity, titulo.titulo_id, {
         group_id: loadedOrder.group_id || resolvedGroup,
@@ -535,7 +573,7 @@ export async function executeOrdensPendentesLiquidacao({
       });
     }
   }
-  await assertOrderStillPending(filterInContext, ordem.id, resolvedGroup, resolvedEmpresa);
+  await assertOrderStillPending(filterInContext, loadedOrder, resolvedGroup, resolvedEmpresa);
   await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
     group_id: loadedOrder.group_id || resolvedGroup,
     grupo_id: loadedOrder.grupo_id || loadedOrder.group_id || resolvedGroup,
