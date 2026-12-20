@@ -141,4 +141,154 @@ test('contagem de Estoque isola cache por usuário, revoga o total e não invent
   assert.match(estoqueSrc, /contagensError \|\| !contagensTotais \? "Indisponível"/);
   assert.doesNotMatch(estoqueSrc, /contagensTotais = \{ total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 \}/);
   assert.match(estoqueSrc, /batchSize = 500/);
+  assert.match(estoqueSrc, /const contextKey = empresaAtual\?\.id \|\| groupId \|\| 'sem-contexto'/);
+  assert.match(estoqueSrc, /getFiltroContexto\('empresa_id', true\)/);
+  assert.match(estoqueSrc, /Produto\.filter\(filtroBase, undefined, batchSize, skip\)/);
+});
+
+test('custo médio zero continua no estoque baixo e não altera a contagem', () => {
+  const produtos = [
+    { id: 'zero', status: 'Ativo', estoque_atual: 5, estoque_minimo: 5, custo_medio: 0, custo_aquisicao: 12 },
+    { id: 'acima', status: 'Ativo', estoque_atual: 6, estoque_minimo: 5, custo_medio: 0 },
+  ];
+  assert.equal(computeDashboardDerivedKpis({ produtos }).produtosBaixoEstoque, 1);
+  assert.match(estoqueSrc, /computeDashboardDerivedKpis\(\{ produtos: todosProdutos \}\)\.produtosBaixoEstoque/);
+});
+
+test('paginação acima do teto 500 separa a tela Estoque do Dashboard e do relatório', async () => {
+  const { createLocalEntityReadApi, runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const produtos = Array.from({ length: 501 }, (_, index) => ({
+    id: `p-${index}`,
+    status: 'Ativo',
+    estoque_atual: index === 500 ? 2 : 9,
+    estoque_minimo: index === 500 ? 2 : 1,
+    custo_medio: index === 500 ? 0 : 4,
+    created_date: index === 500 ? '2020-01-01T00:00:00.000Z' : '2026-06-01T12:00:00.000Z',
+    group_id: 'grupo-cpa',
+    empresa_id: 'empresa-cpa',
+  }));
+  const api = createLocalEntityReadApi('Produto', {
+    loadDb: () => ({ Produto: produtos }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (rows, order) => {
+      const sorted = [...rows];
+      if (order === '-created_date') {
+        sorted.sort((left, right) => String(right.created_date).localeCompare(String(left.created_date)) || String(right.id).localeCompare(String(left.id)));
+      }
+      return sorted;
+    },
+    listeners: new Map(),
+  });
+  const dashboardPage = await runLocalEntityReadFunction('entityListSorted', {
+    entityName: 'Produto',
+    filter: { group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' },
+    sortField: 'created_date',
+    sortDirection: 'desc',
+    limit: 9999,
+  }, {
+    expandFilter: (_entity, filter) => filter,
+    listEntity: (_entity, filter, order, limit, skip) => api.filter(filter, order, limit, skip),
+  });
+
+  const todos = [];
+  let skip = 0;
+  const batchSize = 500;
+  for (;;) {
+    const batch = await api.filter({ group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' }, undefined, batchSize, skip);
+    if (!batch.length) break;
+    todos.push(...batch);
+    if (batch.length < batchSize) break;
+    skip += batchSize;
+  }
+
+  assert.equal(dashboardPage.data.length, 500);
+  assert.equal(todos.length, 501);
+  assert.equal(dashboardPage.data.some((row) => row.id === 'p-500'), false);
+  assert.equal(todos.some((row) => row.id === 'p-500'), true);
+  assert.equal(computeDashboardDerivedKpis({ produtos: dashboardPage.data }).produtosBaixoEstoque, 0);
+  assert.equal(computeDashboardDerivedKpis({ produtos: todos }).produtosBaixoEstoque, 1);
+  assert.match(dashboardSrc, /filterInContext\('Produto', \{\}, '-created_date', 9999\)/);
+  assert.match(relatorioFinanceiroSrc, /filterInContext\('ContaReceber', \{\}, '-data_vencimento', 9999\)/);
+  assert.match(estoqueSrc, /skip \+= batchSize/);
+});
+
+test('inadimplência do Dashboard e do relatório omitem o título além do teto 500', async () => {
+  const { createLocalEntityReadApi, runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const hoje = saoPauloToday();
+  const ontem = shiftCivilDate(hoje, -1);
+  const titulos = Array.from({ length: 501 }, (_, index) => ({
+    id: `cr-${index}`,
+    status: 'Pendente',
+    valor: index === 500 ? 10.25 : 1,
+    data_vencimento: index === 500 ? ontem : shiftCivilDate(hoje, 10),
+    group_id: 'grupo-cpa',
+    empresa_id: 'empresa-cpa',
+  }));
+  const api = createLocalEntityReadApi('ContaReceber', {
+    loadDb: () => ({ ContaReceber: titulos }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (rows, order) => {
+      const sorted = [...rows];
+      if (order === '-data_vencimento') {
+        sorted.sort((left, right) => String(right.data_vencimento).localeCompare(String(left.data_vencimento)));
+      }
+      return sorted;
+    },
+    listeners: new Map(),
+  });
+  const page = await runLocalEntityReadFunction('entityListSorted', {
+    entityName: 'ContaReceber',
+    filter: { group_id: 'grupo-cpa', empresa_id: 'empresa-cpa' },
+    sortField: 'data_vencimento',
+    sortDirection: 'desc',
+    limit: 9999,
+  }, {
+    expandFilter: (_entity, filter) => filter,
+    listEntity: (_entity, filter, order, limit, skip) => api.filter(filter, order, limit, skip),
+  });
+  const referenceDate = new Date(`${hoje}T15:00:00-03:00`);
+  const clipped = filterFinancialReportItems(page.data, { kpi: 'inadimplencia', kind: 'receber', referenceDate });
+  const complete = filterFinancialReportItems(titulos, { kpi: 'inadimplencia', kind: 'receber', referenceDate });
+  assert.equal(page.data.length, 500);
+  assert.equal(clipped.length, 0);
+  assert.equal(complete.length, 1);
+  assert.equal(complete[0].valor, 10.25);
+  assert.match(dashboardSrc, /filterInContext\('ContaReceber', \{\}, '-data_vencimento', 9999\)/);
+});
+
+test('troca CPA para 3Z e de volta não mistura a contagem de estoque baixo', async () => {
+  const { createLocalEntityReadApi } = await import('../src/api/localEntityReadApi.js');
+  const produtos = [
+    { id: 'cpa-baixo', status: 'Ativo', estoque_atual: 1, estoque_minimo: 1, empresa_id: 'empresa-cpa', group_id: 'grupo-cpa' },
+    { id: 'cpa-ok', status: 'Ativo', estoque_atual: 8, estoque_minimo: 2, empresa_id: 'empresa-cpa', group_id: 'grupo-cpa' },
+    { id: '3z-baixo-a', status: 'Ativo', estoque_atual: 0, estoque_minimo: 3, empresa_id: 'empresa-3z', group_id: 'grupo-cpa' },
+    { id: '3z-baixo-b', status: 'Ativo', estoque_atual: 3, estoque_minimo: 3, custo_medio: 0, empresa_id: 'empresa-3z', group_id: 'grupo-cpa' },
+    { id: '3z-inativo', status: 'Inativo', estoque_atual: 0, estoque_minimo: 1, empresa_id: 'empresa-3z', group_id: 'grupo-cpa' },
+  ];
+  const api = createLocalEntityReadApi('Produto', {
+    loadDb: () => ({ Produto: produtos }),
+    expandFilter: (_entity, filter) => filter || {},
+    applyReadScope: (_db, _entity, rows) => rows,
+    getStore: (db, entityName) => db[entityName] || [],
+    matchesFilter: (record, filter) => Object.entries(filter || {}).every(([key, value]) => record[key] === value),
+    sortRecords: (rows) => [...rows],
+    listeners: new Map(),
+  });
+  const countFor = async (empresaId) => {
+    const rows = await api.filter({ group_id: 'grupo-cpa', empresa_id: empresaId }, undefined, 500, 0);
+    return computeDashboardDerivedKpis({ produtos: rows }).produtosBaixoEstoque;
+  };
+  const cpa = await countFor('empresa-cpa');
+  const tresZ = await countFor('empresa-3z');
+  const cpaDeNovo = await countFor('empresa-cpa');
+  assert.equal(cpa, 1);
+  assert.equal(tresZ, 2);
+  assert.equal(cpaDeNovo, 1);
+  assert.notEqual(tresZ, cpaDeNovo);
 });

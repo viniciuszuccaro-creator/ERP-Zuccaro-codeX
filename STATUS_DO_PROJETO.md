@@ -1,3 +1,11 @@
+## KPI — teto 500 na leitura do Dashboard e do relatório (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `1db30abc1`. A fórmula de inadimplência e a de estoque baixo continuam compartilhadas quando a lista é a mesma. A leitura não é a mesma acima do teto efetivo: `entityListSorted` limita a 500, e Dashboard e `RelatorioFinanceiro` pedem 9999 sem paginar. Com 501 produtos, o único item no mínimo e com custo médio zero ficou fora da página do Dashboard (contagem 0) e entrou na paginação da tela Estoque (contagem 1). Com 501 títulos a receber, o único vencido de R$ 10,25 ficou fora das duas leituras de 9999. Troca CPA → 3Z → CPA: 1, depois 2, depois 1. Sem permissão, contexto inválido ou erro, a tela Estoque continua `Indisponível`.
+
+`RelatorioEstoque` da integração ainda usa `<` e limite 200. #813 `1c5b768` já conta `Ativo` com `<=`, avisa amostra no teto 500 e ainda valoriza `custo_medio || custo_aquisicao`. #876 `c73cf5d` conta `<=`, preserva custo médio zero e também lê 9999, com aviso de amostra no teto 500. Nenhum desses arquivos foi editado. Dashboard permanece reservado.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 8/8 com `TZ=UTC` e, junto de `tests/dashboard-overhaul-contracts.test.js`, 34/34 com `TZ=America/Sao_Paulo`. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3241 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Próximo: a Nuvem indicar quem pagina Produto e ContaReceber no Dashboard e no relatório, sem terceira versão.
+
 ## KPI — inadimplência tela × relatório e estoque baixo da tela Estoque (20/12/2026)
 
 Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`. O clique de Inadimplência do Dashboard abre `Relatorios?tab=financeiro&kpi=inadimplencia`. Com a mesma lista e a data civil de São Paulo, `computeDashboardDerivedKpis` e `filterFinancialReportItems` selecionaram 3 títulos e R$ 40,75. Cancelado, Recebido e vencimento de hoje ficaram de fora; `atrasado` e meia-noite UTC do dia anterior entraram. Ressalva: se o agregado HTTP oficial estiver presente, o cartão do Dashboard pode mostrar esse valor, e o relatório continua na lista local. `DashboardInadimplencia` segue em #812/#874.
