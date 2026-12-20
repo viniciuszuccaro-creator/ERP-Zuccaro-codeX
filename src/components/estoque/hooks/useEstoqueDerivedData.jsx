@@ -3,11 +3,6 @@ const custoUnitario = (produto) => {
   return medio === null || medio === undefined ? produto?.custo_aquisicao : medio;
 };
 
-const quantidade = (valor) => {
-  const numero = Number(valor || 0);
-  return Number.isFinite(numero) ? numero : 0;
-};
-
 const textoDecimal = (valor) => {
   if (typeof valor === 'string' && valor.trim()) {
     const texto = valor.trim();
@@ -25,19 +20,22 @@ const partesDecimais = (valor) => {
   const negativo = texto.startsWith('-');
   const absoluto = negativo ? texto.slice(1) : texto;
   const [inteiro, fracao = ''] = absoluto.split('.');
-  return {
-    negativo,
-    digitos: BigInt(`${inteiro || '0'}${fracao}`),
-    escala: fracao.length,
-  };
+  const digitos = BigInt(`${inteiro || '0'}${fracao}`);
+  return { digitos: negativo ? -digitos : digitos, escala: fracao.length };
 };
 
-const linhaCentavos = (quantidadeLinha, custo) => {
-  const quantidadeParte = partesDecimais(quantidadeLinha);
-  const custoParte = partesDecimais(custo);
-  const negativo = quantidadeParte.negativo !== custoParte.negativo;
-  const produto = quantidadeParte.digitos * custoParte.digitos;
-  const escala = quantidadeParte.escala + custoParte.escala;
+const diferencaDecimal = (atual, reservado) => {
+  const escala = Math.max(atual.escala, reservado.escala);
+  const atualNaEscala = atual.digitos * 10n ** BigInt(escala - atual.escala);
+  const reservadoNaEscala = reservado.digitos * 10n ** BigInt(escala - reservado.escala);
+  return { digitos: atualNaEscala - reservadoNaEscala, escala };
+};
+
+const linhaCentavos = (quantidade, custo) => {
+  const valor = quantidade.digitos * custo.digitos;
+  const negativo = valor < 0n;
+  const produto = negativo ? -valor : valor;
+  const escala = quantidade.escala + custo.escala;
   let centavos;
   if (escala <= 2) {
     centavos = produto * (10n ** BigInt(2 - escala));
@@ -55,11 +53,11 @@ export default function useEstoqueDerivedData({ movimentacoes = [], produtos = [
   let reservadoCentavos = 0;
   let disponivelCentavos = 0;
   for (const produto of produtos) {
-    const custo = custoUnitario(produto);
-    const reservado = quantidade(produto?.estoque_reservado);
-    const atual = quantidade(produto?.estoque_atual);
+    const custo = partesDecimais(custoUnitario(produto));
+    const reservado = partesDecimais(produto?.estoque_reservado);
+    const atual = partesDecimais(produto?.estoque_atual);
     reservadoCentavos += linhaCentavos(reservado, custo);
-    disponivelCentavos += linhaCentavos(atual - reservado, custo);
+    disponivelCentavos += linhaCentavos(diferencaDecimal(atual, reservado), custo);
   }
   const totalReservado = reservadoCentavos / 100;
   const estoqueDisponivel = disponivelCentavos / 100;

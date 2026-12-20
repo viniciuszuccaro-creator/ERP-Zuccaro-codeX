@@ -557,3 +557,16 @@ test('produto crítico e título vencido da segunda página não entram na leitu
   assert.match(relatorioEstoqueSrc, /filterInContext\('Produto', \{\}, '-estoque_atual', 200\)/);
   assert.match(estoqueSrc, /computeDashboardDerivedKpis\(\{ produtos: todosProdutos \}\)\.produtosBaixoEstoque/);
 });
+
+test('saldo disponível preserva a diferença decimal antes de arredondar a linha', async () => {
+  const useEstoqueDerivedData = await loadEstoqueDerivedData();
+  for (const [estoque_atual, estoque_reservado] of [[0.3, 0.2], ['0.3', '0.2'], [0.1, 0], ['0.1', '0']]) {
+    const { estoqueDisponivel } = useEstoqueDerivedData({
+      produtos: [{ estoque_atual, estoque_reservado, custo_medio: '10.05' }],
+    });
+    assert.equal(estoqueDisponivel, 1.01, `${estoque_atual} - ${estoque_reservado}`);
+  }
+  assert.equal(useEstoqueDerivedData({
+    produtos: [{ estoque_atual: '0.2', estoque_reservado: '0.30', custo_medio: '10.05' }],
+  }).estoqueDisponivel, -1.01);
+});
