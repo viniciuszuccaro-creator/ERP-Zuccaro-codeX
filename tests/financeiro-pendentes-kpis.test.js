@@ -2247,3 +2247,132 @@ test('Caixa: troca do título vinculado antes da escrita não baixa o título an
   await settle(false, batch);
   await settle(false, individual);
 });
+
+test('Caixa: centavo por título com soma do lote igual recusa a baixa antes de gravar', async () => {
+  const {
+    executeCaixaCentralLiquidacaoPlan,
+    executeOrdensPendentesLiquidacao,
+    planCaixaCentralLiquidacao,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const { assertTituloOnUpdate } = await import('../src/components/lib/financeiroTituloPolicy.js');
+
+  const ordemA = {
+    id: 'ord-a',
+    status: 'Pendente',
+    tipo_operacao: 'Pagamento',
+    origem: 'Contas a Pagar',
+    valor_total: 30.10,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-a', tipo_titulo: 'ContaPagar', valor_titulo: 30.10 }],
+  };
+  const ordemB = {
+    id: 'ord-b',
+    status: 'Pendente',
+    tipo_operacao: 'Pagamento',
+    origem: 'Contas a Pagar',
+    valor_total: 69.90,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [{ titulo_id: 't-b', tipo_titulo: 'ContaPagar', valor_titulo: 69.90 }],
+  };
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
+  const user = { id: 'u1', full_name: 'Synthetic' };
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-a', 'ord-b'],
+    visibleOrders: [ordemA, ordemB],
+    dados,
+  });
+  assert.equal(
+    Math.round((plan.items[0].titulos[0].valor_pago + plan.items[1].titulos[0].valor_pago) * 100),
+    10000,
+  );
+
+  const batchWrites = [];
+  const batchAudits = [];
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (...args) => { batchWrites.push(args); },
+      createAudit: async (row) => { batchAudits.push(row); },
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') {
+          return [criterios.id === 'ord-a' ? ordemA : ordemB];
+        }
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+          valor: criterios.id === 't-a' ? 30.11 : 69.89,
+        }];
+      },
+      user,
+      dados,
+    }),
+    /Confirme novamente/,
+  );
+  assert.deepEqual(batchWrites, []);
+  assert.deepEqual(batchAudits, []);
+  assert.equal(Math.round((30.11 + 69.89) * 100), 10000);
+
+  const ordemIndividual = {
+    id: 'ord-100',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Contas a Receber',
+    valor_total: 100,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [
+      { titulo_id: 't-a', tipo_titulo: 'ContaReceber', valor_titulo: 30.10 },
+      { titulo_id: 't-b', tipo_titulo: 'ContaReceber', valor_titulo: 69.90 },
+    ],
+  };
+  const individualWrites = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem: ordemIndividual,
+      filterInContext: async (entity, criterios = {}) => {
+        if (entity === 'CaixaOrdemLiquidacao') return [ordemIndividual];
+        return [{
+          id: criterios.id,
+          group_id: 'g1',
+          empresa_id: 'e1',
+          status: 'Pendente',
+          valor: criterios.id === 't-a' ? 30.11 : 69.89,
+        }];
+      },
+      updateInContext: async (...args) => { individualWrites.push(args); },
+      user,
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados: { forma_pagamento: 'PIX' },
+    }),
+    /Confirme novamente/,
+  );
+  assert.deepEqual(individualWrites, []);
+
+  const settled = {
+    id: 't-a',
+    empresa_id: 'e1',
+    pedido_id: 'ped-1',
+    valor: 30.10,
+    valor_recebido: 30.10,
+    status: 'Recebido',
+    historico_eventos: [{ acao: 'baixa', valor: 30.10 }],
+  };
+  const estorno = assertTituloOnUpdate({
+    before: settled,
+    patch: { status: 'Estornado' },
+  });
+  assert.equal(estorno.estorno, true);
+  assert.equal(estorno.record.valor, 30.10);
+  assert.equal(estorno.record.valor_recebido, 30.10);
+  assert.equal(estorno.record.historico_eventos.at(-1).acao, 'estorno');
+  assert.equal(estorno.record.historico_eventos.at(-1).valor, 30.10);
+  assert.equal(estorno.record.historico_eventos[0].acao, 'baixa');
+});
