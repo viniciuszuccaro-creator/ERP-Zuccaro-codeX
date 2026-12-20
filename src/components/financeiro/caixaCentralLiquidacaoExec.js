@@ -93,6 +93,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
     throw new Error('Título fora do contexto da ordem.');
   }
   const ready = [];
+  const batchTitles = new Set();
   let batchTipo = null;
   for (const item of plan.items) {
     if (!item?.ordem?.id || !Array.isArray(item.titulos) || item.titulos.length === 0) {
@@ -147,6 +148,11 @@ export async function executeCaixaCentralLiquidacaoPlan({
       if (titulo?.entity !== expectedEntity || !titulo?.titulo_id) {
         throw new Error('Título fora do contexto da ordem.');
       }
+      const titleKey = JSON.stringify([tenant.groupId, tenant.empresaId, expectedEntity, String(titulo.titulo_id)]);
+      if (batchTitles.has(titleKey)) {
+        throw new Error('Título repetido no lote.');
+      }
+      batchTitles.add(titleKey);
       if (!(Number(titulo.valor_pago) > 0)) {
         throw new Error('Não foi possível ratear os títulos da ordem.');
       }
@@ -178,6 +184,10 @@ export async function executeCaixaCentralLiquidacaoPlan({
     const { item, loadedOrder, tenant, expectedEntity } = row;
     const receiving = expectedEntity === 'ContaReceber';
     for (const titulo of item.titulos) {
+      const snapshotTitle = (Array.isArray(item.ordem?.titulos_vinculados) ? item.ordem.titulos_vinculados : [])
+        .find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
+      const confirmedFace = resolveTitleFace(item.ordem, snapshotTitle || titulo, item.ordem?.titulos_vinculados || item.titulos);
+      await assertTitleStillSettleable(filterInContext, expectedEntity, titulo.titulo_id, tenant.groupId, tenant.empresaId, confirmedFace);
       await updateInContext(expectedEntity, titulo.titulo_id, receiving ? {
         status: 'Recebido',
         data_recebimento: when,
@@ -199,6 +209,7 @@ export async function executeCaixaCentralLiquidacaoPlan({
       });
     }
     const settledTotal = roundMoney(item.titulos.reduce((sum, titulo) => sum + Number(titulo.valor_pago || 0), 0));
+    await assertOrderStillPending(filterInContext, loadedOrder.id, tenant.groupId, tenant.empresaId);
     await updateInContext('CaixaOrdemLiquidacao', loadedOrder.id, {
       status: 'Liquidado',
       valor_total: settledTotal,
@@ -249,6 +260,39 @@ async function loadScopedRecord(filterInContext, entity, id) {
   return Array.isArray(rows)
     ? rows.find((row) => String(row?.id) === String(id))
     : null;
+}
+
+async function assertTitleStillSettleable(filterInContext, entity, id, groupId, empresaId, confirmedAmount) {
+  const loaded = await loadScopedRecord(filterInContext, entity, id);
+  const titleTenant = orderTenant(loaded);
+  if (
+    !loaded
+    || !sameTenantId(titleTenant.groupId, groupId)
+    || !sameTenantId(titleTenant.empresaId, empresaId)
+  ) {
+    throw new Error('Título fora do contexto da ordem.');
+  }
+  if (titleBlocksCancel(loaded)) {
+    throw new Error('Ordem com título já baixado.');
+  }
+  if (paymentBlocksSettlement(loaded)) {
+    throw new Error('Pagamento rejeitado ou cancelado.');
+  }
+  assertConfirmedAmount(confirmedAmount, liveTitleAmount(loaded));
+}
+
+async function assertOrderStillPending(filterInContext, id, groupId, empresaId) {
+  const loaded = await loadScopedRecord(filterInContext, 'CaixaOrdemLiquidacao', id);
+  const tenant = orderTenant(loaded);
+  if (
+    !loaded
+    || !sameTenantId(tenant.groupId, groupId)
+    || !sameTenantId(tenant.empresaId, empresaId)
+    || !orderIsPending(loaded)
+    || paymentBlocksSettlement(loaded)
+  ) {
+    throw new Error('Seleção divergente: ordem não está pendente.');
+  }
 }
 
 /**
@@ -436,6 +480,9 @@ export async function executeOrdensPendentesLiquidacao({
   const settledTotal = roundMoney(toPay.reduce((sum, titulo) => sum + titulo.amount, 0));
   const when = nowIso || new Date().toISOString();
   for (const titulo of toPay) {
+    const listed = listedTitles.find((row) => String(row?.titulo_id || '') === String(titulo.titulo_id));
+    const confirmedFace = resolveTitleFace(ordem, listed || titulo, listedTitles);
+    await assertTitleStillSettleable(filterInContext, titulo.entity, titulo.titulo_id, resolvedGroup, resolvedEmpresa, confirmedFace);
     if (receiving) {
       await updateInContext(titulo.entity, titulo.titulo_id, {
         group_id: loadedOrder.group_id || resolvedGroup,
@@ -458,6 +505,7 @@ export async function executeOrdensPendentesLiquidacao({
       });
     }
   }
+  await assertOrderStillPending(filterInContext, ordem.id, resolvedGroup, resolvedEmpresa);
   await updateInContext('CaixaOrdemLiquidacao', ordem.id, {
     group_id: loadedOrder.group_id || resolvedGroup,
     grupo_id: loadedOrder.grupo_id || loadedOrder.group_id || resolvedGroup,

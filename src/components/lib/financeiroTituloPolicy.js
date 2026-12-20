@@ -159,6 +159,16 @@ export const assertTituloOnUpdate = ({ before = {}, patch = {} } = {}) => {
 
   const nextStatus = firstText(patch.status) || before.status;
   const becomingLiquidado = !isTituloLiquidado(before) && isTituloLiquidado({ status: nextStatus });
+  const blockedBefore = ['cancelado', 'cancelada', 'rejeitado', 'rejeitada'];
+  if (
+    becomingLiquidado
+    && (
+      blockedBefore.includes(normalizeTituloStatus(before.status))
+      || blockedBefore.includes(normalizeTituloStatus(before.status_pagamento))
+    )
+  ) {
+    throw new Error('Titulo cancelado ou rejeitado nao pode ser baixado.');
+  }
   const becomingEstorno = isTituloLiquidado(before) && isTituloEstorno({ status: nextStatus });
   const becomingConciliado = isTituloLiquidado(before)
     && !isTituloConciliado(before)

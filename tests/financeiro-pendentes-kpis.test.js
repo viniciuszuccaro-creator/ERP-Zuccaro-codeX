@@ -1890,3 +1890,114 @@ test('Caixa: valor vivo por título e pagamento rejeitado ou cancelado = zero es
   assert.equal(individualApproved.at(-1)[2].status, 'Liquidado');
   assert.equal(individualApproved.at(-1)[2].valor_total, 100);
 });
+
+test('Caixa Central: rejeita o mesmo título em duas ordens antes de gravar ou auditar', async () => {
+  const { executeCaixaCentralLiquidacaoPlan, planCaixaCentralLiquidacao } =
+    await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const tenant = { group_id: 'g1', empresa_id: 'e1' };
+  const title = { id: 'titulo-compartilhado', ...tenant, status: 'Pendente', valor: 100 };
+  const orders = ['ordem-1', 'ordem-2'].map((id) => ({
+    id, ...tenant, status: 'Pendente', tipo_operacao: 'Recebimento', valor_total: 100,
+    titulos_vinculados: [{ titulo_id: title.id, tipo_titulo: 'ContaReceber', valor_titulo: 100 }],
+  }));
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 200 };
+  assert.throws(
+    () => planCaixaCentralLiquidacao({
+      listState: 'ready', contextoValido: true, podeLiquidar: true,
+      selectedIds: orders.map((order) => order.id), visibleOrders: orders, dados,
+    }),
+    /Título repetido no lote/,
+  );
+  const writes = [];
+  const audits = [];
+  await assert.rejects(executeCaixaCentralLiquidacaoPlan({
+    plan: {
+      items: orders.map((ordem) => ({
+        ordem,
+        titulos: [{ entity: 'ContaReceber', titulo_id: title.id, valor_pago: 100 }],
+        valor_liquido: 100,
+      })),
+    },
+    dados,
+    user: { id: 'u1' },
+    filterInContext: async (entity, { id }) => entity === 'CaixaOrdemLiquidacao'
+      ? orders.filter((order) => order.id === id)
+      : id === title.id ? [title] : [],
+    updateInContext: async (...args) => { writes.push(args); },
+    createAudit: async (event) => { audits.push(event); },
+  }), /Título repetido no lote/);
+  assert.deepEqual(writes, []);
+  assert.deepEqual(audits, []);
+});
+
+test('Caixa: título cancelado durante a leitura do seguinte não baixa nem audita', async () => {
+  const {
+    executeCaixaCentralLiquidacaoPlan,
+    executeOrdensPendentesLiquidacao,
+    planCaixaCentralLiquidacao,
+  } = await import('../src/components/financeiro/caixaCentralQueryPolicy.js');
+  const ordem = {
+    id: 'ord-100',
+    status: 'Pendente',
+    tipo_operacao: 'Recebimento',
+    origem: 'Contas a Receber',
+    valor_total: 100,
+    group_id: 'g1',
+    empresa_id: 'e1',
+    titulos_vinculados: [
+      { titulo_id: 't-30', tipo_titulo: 'ContaReceber', valor_titulo: 30 },
+      { titulo_id: 't-70', tipo_titulo: 'ContaReceber', valor_titulo: 70 },
+    ],
+  };
+  const dados = { forma_pagamento: 'PIX', valor_recebido: 100, acrescimo: 0, desconto: 0 };
+  const titles = {
+    't-30': { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 },
+    't-70': { id: 't-70', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 70 },
+  };
+  const filterThatCancelsFirst = async (entity, criterios = {}) => {
+    if (entity === 'CaixaOrdemLiquidacao') return [ordem];
+    if (criterios.id === 't-70') titles['t-30'] = { ...titles['t-30'], status: 'Cancelado' };
+    return titles[criterios.id] ? [titles[criterios.id]] : [];
+  };
+
+  const batchWrites = [];
+  const batchAudits = [];
+  const plan = planCaixaCentralLiquidacao({
+    listState: 'ready',
+    contextoValido: true,
+    podeLiquidar: true,
+    selectedIds: ['ord-100'],
+    visibleOrders: [ordem],
+    dados,
+  });
+  await assert.rejects(
+    () => executeCaixaCentralLiquidacaoPlan({
+      plan,
+      updateInContext: async (...args) => { batchWrites.push(args); },
+      createAudit: async (row) => { batchAudits.push(row); },
+      filterInContext: filterThatCancelsFirst,
+      user: { id: 'u1', full_name: 'Synthetic' },
+      dados,
+    }),
+    /rejeitado ou cancelado/,
+  );
+  assert.deepEqual(batchWrites, []);
+  assert.deepEqual(batchAudits, []);
+
+  titles['t-30'] = { id: 't-30', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 30 };
+  titles['t-70'] = { id: 't-70', group_id: 'g1', empresa_id: 'e1', status: 'Pendente', valor: 70 };
+  const individualWrites = [];
+  await assert.rejects(
+    () => executeOrdensPendentesLiquidacao({
+      ordem,
+      filterInContext: filterThatCancelsFirst,
+      updateInContext: async (...args) => { individualWrites.push(args); },
+      user: { id: 'u1', full_name: 'Synthetic' },
+      groupId: 'g1',
+      empresaId: 'e1',
+      dados: { forma_pagamento: 'PIX' },
+    }),
+    /rejeitado ou cancelado/,
+  );
+  assert.deepEqual(individualWrites, []);
+});

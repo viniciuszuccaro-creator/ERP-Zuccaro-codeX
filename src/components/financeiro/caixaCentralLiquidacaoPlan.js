@@ -171,6 +171,7 @@ export function planCaixaCentralLiquidacao({
   }
 
   const faces = [];
+  const batchTitleIds = new Set();
   for (const ordem of orders) {
     const titulos = ordem?.titulos_vinculados;
     if (!Array.isArray(titulos) || titulos.length === 0) {
@@ -181,6 +182,11 @@ export function planCaixaCentralLiquidacao({
       if (titleEntity(titulo) !== expected || !titulo?.titulo_id) {
         throw new Error('Título fora do contexto da ordem.');
       }
+      const titleId = String(titulo.titulo_id);
+      if (batchTitleIds.has(titleId)) {
+        throw new Error('Título repetido no lote.');
+      }
+      batchTitleIds.add(titleId);
       faces.push(resolveTitleFace(ordem, titulo, titulos));
     }
   }
