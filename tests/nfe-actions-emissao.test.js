@@ -26,7 +26,7 @@ const provedores = [
 ];
 
 async function emitir({ nome, empresaId }, retorno, permitido = true, falhaGravacao = false, escopoPersistido = {}) {
-  const nfe = { id: 'nota-teste', group_id: groupId, empresa_id: empresaId };
+  const nfe = { id: 'nota-teste', group_id: groupId, empresa_id: empresaId, status: 'Pendente', ambiente: 'Homologacao' };
   const integracao = {
     ativa: true, ambiente: 'Homologacao', provedor: nome,
     api_url: 'https://fiscal.invalid', empresa_id_provedor: 'emitente',
@@ -78,6 +78,17 @@ test('nfeActions recusa empresa ou grupo divergente da nota persistida antes do 
     const { resposta, consultas, envios, gravacoes, auditorias } = await emitir(provedores[0], {}, true, false, escopo);
     assert.equal(resposta.status, 404);
     assert.deepEqual([consultas, envios, gravacoes, auditorias], [[], [], [], []]);
+  }
+});
+
+test('nfeActions recusa nota já processada e ambiente divergente antes do provedor', async () => {
+  for (const provedor of provedores) {
+    for (const estado of [{ status: 'Processando' }, { status: 'Autorizada' }, { ambiente: 'Producao' }]) {
+      const { resposta, consultas, envios, gravacoes, auditorias } = await emitir(provedor, {}, true, false, estado);
+      assert.equal(resposta.status, 409);
+      assert.deepEqual(consultas, estado.ambiente ? [provedor.empresaId] : []);
+      assert.deepEqual([envios, gravacoes, auditorias], [[], [], []]);
+    }
   }
 });
 

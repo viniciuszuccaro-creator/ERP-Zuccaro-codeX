@@ -144,6 +144,7 @@ Deno.serve(async (req) => {
     });
     if (guardFailure) return guardFailure;
 
+    const ambienteSolicitado = nfe?.ambiente;
     if (action === 'emitir') {
       const targetId = nfe?.id || nfeId;
       if (!targetId || (nfe?.id && nfeId && nfe.id !== nfeId)) {
@@ -153,6 +154,9 @@ Deno.serve(async (req) => {
       if (!notaFiscal || (notaFiscal.empresa_id || notaFiscal.empresa_faturamento_id) !== empresaIdResolved
         || (notaFiscal.group_id || notaFiscal.grupo_id) !== groupIdResolved) {
         return Response.json({ error: 'Nota fiscal indisponível no contexto autorizado.' }, { status: 404 });
+      }
+      if (notaFiscal.status !== 'Pendente') {
+        return Response.json({ error: 'Somente nota fiscal pendente pode ser enviada. Consulte a situação da nota.' }, { status: 409 });
       }
       nfe = notaFiscal;
     }
@@ -166,7 +170,11 @@ Deno.serve(async (req) => {
     } catch (error) { reportNfeFailure(error, { empresaId: empresaIdResolved, groupId: groupIdResolved }); }
 
     const ambienteNfe = String(nfe?.ambiente || integracao?.ambiente || 'Homologacao');
-    const producao = /^prod/i.test(ambienteNfe.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    const isProducao = (ambiente) => /^prod/i.test(String(ambiente).trim());
+    const producao = isProducao(ambienteNfe);
+    if (action === 'emitir' && ambienteSolicitado && isProducao(ambienteSolicitado) !== producao) {
+      return Response.json({ error: 'Ambiente de emissão difere do ambiente da nota fiscal.' }, { status: 409 });
+    }
     const autorizada = integracao?.autoriza_emissao_producao === true;
     if (action === 'emitir' && producao && !autorizada) {
       return Response.json({ error: 'Emissao em producao exige autorizacao explicita.', sucesso: false }, { status: 409 });
@@ -186,7 +194,11 @@ Deno.serve(async (req) => {
     // Simulado quando não configurado — so homologacao. Producao exige autorizacao e provedor.
     if (!integracao || integracao.ativa === false) {
       const ambienteNfe = String(nfe?.ambiente || integracao?.ambiente || 'Homologacao');
-      const producao = /^prod/i.test(ambienteNfe.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+      const isProducao = (ambiente) => /^prod/i.test(String(ambiente).trim());
+    const producao = isProducao(ambienteNfe);
+    if (action === 'emitir' && ambienteSolicitado && isProducao(ambienteSolicitado) !== producao) {
+      return Response.json({ error: 'Ambiente de emissão difere do ambiente da nota fiscal.' }, { status: 409 });
+    }
       const autorizada = integracao?.autoriza_emissao_producao === true;
       if (producao) {
         return Response.json({
