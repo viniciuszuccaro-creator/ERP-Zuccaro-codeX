@@ -365,7 +365,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
         acao: "Entrega.comprovante.confirmar",
         failClosed: true,
         detalhes: {
-          possui_foto: Boolean(fotoComprovante),
+          possui_foto: temFoto,
           possui_gps: Boolean(geolocalizacao),
           itens_baixados: isHttpExpedicaoMode ? 0 : (pedido?.itens_revenda?.length || 0),
           entrega_id: entregaPersistidaId,
