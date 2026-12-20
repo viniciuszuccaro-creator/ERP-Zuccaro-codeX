@@ -14,7 +14,12 @@ const SP_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo',
 /** Dia civil (YYYY-MM-DD) de America/Sao_Paulo. */
 export function diaCivilSaoPaulo(valor) {
   if (!valor) return null;
-  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+  const literal = typeof valor === 'string' ? valor.match(/^\d{4}-\d{2}-\d{2}(?=$|T)/)?.[0] : null;
+  if (literal) {
+    const calendarDay = new Date(literal);
+    if (!Number.isFinite(calendarDay.getTime()) || calendarDay.toISOString().slice(0, 10) !== literal) return null;
+    if (valor === literal) return literal;
+  }
   const d = valor instanceof Date ? valor : new Date(valor);
   return Number.isNaN(d.getTime()) ? null : SP_FMT.format(d);
 }
@@ -50,7 +55,9 @@ export function validarFechamentoNegociacao({
   const add = (chave, titulo, status, detalhe) => checagens.push({ chave, titulo, status, detalhe });
 
   const nome = negociacao?.cliente_nome || cliente?.nome || cliente?.razao_social || cliente?.nome_fantasia;
-  const habilitado = !!negociacao?.cliente_id && !!nome && !['Inativo', 'Bloqueado'].includes(cliente?.status);
+  const statusCliente = String(cliente?.status ?? '').trim().toUpperCase();
+  const habilitado = Boolean(negociacao?.cliente_id && cliente?.id === negociacao.cliente_id && nome
+    && statusCliente === 'ATIVO' && cliente?.ativo !== false && cliente?.bloqueado !== true);
   add('cliente', 'Cliente identificado', habilitado ? 'ok' : 'erro', habilitado ? nome : 'Selecione um cliente ativo e habilitado.');
 
   const doc = cliente?.cpf_cnpj || cliente?.cnpj || cliente?.cpf;

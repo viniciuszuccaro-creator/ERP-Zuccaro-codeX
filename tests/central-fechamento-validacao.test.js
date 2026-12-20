@@ -8,7 +8,7 @@ const base = () => ({
     registro: { data_validade: '2026-12-30' },
     itens: [{ produto_id: 'p1', descricao: 'Vergalhão', quantidade: 10, valor_unitario: 5, valor_total: 50 }],
   },
-  cliente: { status: 'Ativo', cpf_cnpj: '1', email: 'a@b.c' },
+  cliente: { id: 'c1', status: 'Ativo', cpf_cnpj: '1', email: 'a@b.c' },
   produtosPorId: { p1: { estoque_atual: 20 } },
   limiteDescontoPercentual: 10,
   agora: new Date('2026-12-20T12:00:00Z'),
@@ -76,4 +76,22 @@ test('fechamento: itens inválidos e desconto fora de faixa', () => {
   p.negociacao.itens = [{ descricao: '', quantidade: 'x', valor_unitario: 0, desconto_percentual: 120 }];
   const r = validarFechamentoNegociacao(p);
   assert.ok(['dados_itens', 'faixa_desconto', 'quantidade', 'preco'].every((k) => st(r, k) === 'erro'));
+});
+
+test('fechamento: exige o mestre do cliente ativo de mesmo ID', () => {
+  for (const cliente of [null, { id: 'c2', status: 'Ativo' }, { id: 'c1', status: 'BLOQUEADO' },
+    { id: 'c1', status: 'Inativo' }, { id: 'c1', status: 'Ativo', ativo: false }]) {
+    assert.equal(st(validarFechamentoNegociacao({ ...base(), cliente }), 'cliente'), 'erro');
+  }
+  assert.equal(st(validarFechamentoNegociacao({
+    ...base(), cliente: { id: 'c1', status: ' ATIVO ' },
+  }), 'cliente'), 'ok');
+});
+
+test('fechamento: rejeita datas inexistentes e preserva dia bissexto', () => {
+  const agora = new Date('2027-02-25T12:00:00Z');
+  for (const data of ['2027-02-30', '2027-02-29', '2027-04-31', '2027-02-30T12:00:00Z']) {
+    assert.equal(diasAteSaoPaulo(data, agora), null);
+  }
+  assert.equal(diasAteSaoPaulo('2028-02-29', new Date('2028-02-28T12:00:00Z')), 1);
 });
