@@ -34,21 +34,20 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
         import { createRoot } from 'react-dom/client';
         import PainelValidacaoFechamento from './src/components/comercial/PainelValidacaoFechamento.jsx';
 
-        const validacao = {
-          checagens: [
-            { chave: 'cliente', titulo: 'Cliente identificado', status: 'ok', detalhe: 'Cliente A' },
-            { chave: 'pagamento', titulo: 'Condição de pagamento', status: 'erro', detalhe: 'Sem condição de pagamento.', acao: 'Informar condição de pagamento' },
-            { chave: 'estoque', titulo: 'Disponibilidade em estoque', status: 'atencao', detalhe: 'Saldo oficial indisponível.' },
-          ],
-          erros: [{ chave: 'pagamento' }],
-          avisos: [{ chave: 'estoque' }],
-          carregando: false,
-        };
+        import { validarFechamentoNegociacao } from './src/components/comercial/centralFechamentoValidacao.js';
+        const validacao = validarFechamentoNegociacao({
+          negociacao: { cliente_id: 'cliente-1', cliente_nome: 'Cliente Sintético',
+            condicao_pagamento: 'PIX', origem: 'orcamento', registro: { data_validade: '2027-02-30' },
+            itens: [{ descricao: 'Item sintético', quantidade: 1, valor_unitario: 10 }] },
+          cliente: { id: 'cliente-1', status: 'BLOQUEADO' },
+          agora: new Date('2027-02-25T15:00:00Z'),
+        });
 
         function App() {
           useEffect(() => {
             const btn = document.querySelector('[data-testid="painel-validacao-toggle"]');
             if (btn) btn.click();
+            setTimeout(() => fetch('/resultado', { method: 'POST', body: document.querySelector('#root').innerHTML }), 100);
           }, []);
           return <PainelValidacaoFechamento validacao={validacao} />;
         }
@@ -63,7 +62,15 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
   });
 
   const html = `<!doctype html><html><body><div id="root"></div><script type="module">${bundle.outputFiles[0].text}</script></body></html>`;
-  const server = createServer((req, res) => {
+  let dom;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/resultado') {
+      const parts = [];
+      for await (const chunk of req) parts.push(chunk);
+      dom = Buffer.concat(parts).toString('utf8');
+      res.writeHead(204).end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   });
@@ -71,31 +78,24 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
   const { port } = server.address();
   const userDataDir = await mkdtemp(join(tmpdir(), 'chrome-painel-val-'));
 
+  const child = spawn(binary, [
+    '--headless=new', '--no-sandbox', '--disable-gpu',
+    `--user-data-dir=${userDataDir}`, `http://127.0.0.1:${port}/`,
+  ], { stdio: 'ignore' });
   try {
-    const dom = await new Promise((resolve, reject) => {
-      const child = spawn(binary, [
-        '--headless=new',
-        '--no-sandbox',
-        '--disable-gpu',
-        `--user-data-dir=${userDataDir}`,
-        '--virtual-time-budget=3000',
-        '--dump-dom',
-        `http://127.0.0.1:${port}/`,
-      ]);
-      let out = '';
-      let err = '';
-      child.stdout.on('data', (d) => { out += d; });
-      child.stderr.on('data', (d) => { err += d; });
-      child.on('error', reject);
-      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
-    });
-
-    assert.match(dom, /Fechamento: 1 bloqueio\(s\)/);
+    for (let i = 0; i < 160 && !dom; i++) await new Promise(resolve => setTimeout(resolve, 50));
+    assert.ok(dom, 'Chrome deve devolver o painel renderizado');
+    assert.match(dom, /Fechamento: 2 bloqueio\(s\)/);
     assert.match(dom, /aria-expanded="true"/);
     assert.match(dom, /data-testid="painel-validacao-lista"/);
     assert.match(dom, /data-status="erro"/);
-    assert.match(dom, /Ação necessária: Informar condição de pagamento/);
+    assert.match(dom, /Selecione um cliente ativo e habilitado/);
+    assert.match(dom, /Proposta sem data de validade/);
   } finally {
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill();
+    await Promise.race([exited, new Promise(resolve => setTimeout(resolve, 1500))]);
+    server.closeAllConnections();
     server.close();
     await rm(userDataDir, { recursive: true, force: true });
   }
