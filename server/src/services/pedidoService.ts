@@ -33,6 +33,7 @@ import type { PedidoListOptions, PedidoListResult, PedidoResumoEmpresa } from '.
 
 export const conversionSchema = z.object({
   tipo_operacao: z.enum(['ENTREGA', 'RETIRADA']),
+  revisao: z.number().int().positive().optional(),
   data_entrega_solicitada: z.string().datetime(),
   cliente_local_id: z.string().uuid().nullable().optional(),
   obra_id: z.string().uuid().nullable().optional(),
@@ -123,12 +124,17 @@ export class PedidoService {
         if (!quote) throw new AppError(404, 'ORCAMENTO_NOT_FOUND', 'Orcamento not found');
         if (await this.repo.getByOrcamento(scope, orcamentoId, executor)) this.convertedConflict();
         if (!quote.ativo || quote.status !== 'EM_ABERTO') throw new AppError(409, 'ORCAMENTO_STATE_CONFLICT', 'Orcamento is not open');
+        const { revisao, ...conversion } = parsed.data;
+        if (revisao !== undefined && revisao !== quote.revisao) {
+          throw new AppError(409, 'ORCAMENTO_REVISAO_CONFLITO',
+            'O orçamento mudou. Reabra o orçamento antes de converter.');
+        }
         if (parsed.data.tabela_preco_id && parsed.data.tabela_preco_id !== quote.tabela_preco_id) {
           throw new AppError(422, 'PEDIDO_TABELA_PRECO_DIVERGENTE', 'Price table differs from quotation snapshot');
         }
         // Não-retroatividade: preserva preco_unitario já snapshotado no Orçamento.
         const draft = {
-          ...parsed.data,
+          ...conversion,
           orcamento_id: quote.id,
           cliente_empresa_id: quote.cliente_empresa_id,
           condicao_pagamento_id: quote.condicao_pagamento_id,

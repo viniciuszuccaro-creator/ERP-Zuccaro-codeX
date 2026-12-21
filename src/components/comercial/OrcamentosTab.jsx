@@ -690,6 +690,7 @@ const convertToPedido = async () => {
     try {
       const convertPayload = {
         tipo_operacao: conversion.tipo_operacao,
+        revisao: pendingConversion.revisao,
         data_entrega_solicitada: new Date(`${conversion.data_entrega_solicitada}T12:00:00`).toISOString(),
         ...(conversion.tipo_operacao === 'ENTREGA' && conversion.cliente_local_id
           ? { cliente_local_id: conversion.cliente_local_id }

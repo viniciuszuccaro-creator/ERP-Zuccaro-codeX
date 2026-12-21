@@ -183,3 +183,26 @@ test('HTTP conversão exige local para Entrega e permite Retirada sem local', as
   assert.equal(pickup.status, 201);
   assert.equal(pickup.body.data.cliente_local_id, null);
 });
+
+test('HTTP converte apenas a revisão conferida quando informada pelo cliente', async () => {
+  const { app } = fixture();
+  const write = (path: string, payload: unknown, method = 'POST') => request(app, path, {
+    method, headers: headers(), body: JSON.stringify(payload),
+  });
+  const quote = await write('/api/v1/orcamentos', orcamentoPayload);
+  assert.equal(quote.status, 201);
+  const path = `/api/v1/orcamentos/${quote.body.data.id}`;
+  const revisao = quote.body.data.revisao;
+  const edited = await write(path, { ...orcamentoPayload, revisao,
+    itens: [{ ...orcamentoPayload.itens[0], quantidade: '3', requer_producao: true }] }, 'PATCH');
+  assert.equal(edited.status, 200);
+  const conversion = { tipo_operacao: 'RETIRADA', data_entrega_solicitada: '2027-03-10T00:00:00.000Z' };
+  const stale = await write(path + '/converter-pedido', { ...conversion, revisao });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.error.code, 'ORCAMENTO_REVISAO_CONFLITO');
+  assert.equal((await request(app, '/api/v1/pedidos', { headers: headers() })).body.meta.total, 0);
+  const current = await write(path + '/converter-pedido', { ...conversion, revisao: edited.body.data.revisao });
+  assert.equal(current.status, 201);
+  assert.equal(current.body.data.itens[0].quantidade, '3.000000');
+  assert.equal(current.body.data.itens[0].requer_producao, true);
+});
