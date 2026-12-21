@@ -32,10 +32,13 @@ export default function SaldoItemNegociacao({
   const unidade = saldo.unidade || 'UN';
   const numero = (valor) => {
     if (valor == null) return 'Sem vínculo verificável';
-    const decimal = typeof valor === 'number' || (typeof valor === 'string' && /^-?\d+(?:\.\d+)?$/.test(valor.trim()));
-    const quantidade = decimal ? Number(valor) : NaN;
-    if (!Number.isFinite(quantidade)) return 'Quantidade indisponível';
-    return `${quantidade.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${unidade}`;
+    const decimal = typeof valor === 'string' || typeof valor === 'number' ? String(valor).trim() : '';
+    if (decimal.length > 128 || !/^\d+(?:\.\d{1,6})?$/.test(decimal)) return 'Quantidade indisponível';
+    const [parteInteira, parteDecimal = ''] = decimal.split('.');
+    const inteiro = BigInt(parteInteira);
+    if (inteiro > 999_999_999_999n) return 'Quantidade indisponível';
+    const fracao = parteDecimal.replace(/0+$/, '');
+    return `${inteiro.toLocaleString('pt-BR')}${fracao ? `,${fracao}` : ''} ${unidade}`;
   };
   const moeda = (valor) => (valor == null ? 'Sem vínculo verificável' : formatCentral360Money(valor));
 

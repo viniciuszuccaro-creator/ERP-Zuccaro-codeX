@@ -69,8 +69,12 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
                 />
               </section>
               <section id="c-so-entregas">
-                <SaldoItemNegociacao saldo={{ ...saldo, entregue: 'inválido' }}
+                <SaldoItemNegociacao saldo={{ ...saldo, entregue: '-1', saldo_atender: 'inválido' }}
                   permissoes={{ entregas: true, financeiro: 'false', producao: '0' }} fabricacao={true} />
+              </section>
+              <section id="c-decimais">
+                <SaldoItemNegociacao saldo={{ ...saldo, entregue: '999999999999.999998', saldo_atender: '999999999999.999999' }}
+                  permissoes={{ entregas: true }} />
               </section>
               <section id="c-indisponivel">
                 <SaldoItemNegociacao saldo={null} />
@@ -130,7 +134,11 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
     for (const label of ['Valor faturado', 'Cobrado', 'Saldo a cobrar', 'Cobrança rateada', 'saldo-item-divergencia']) {
       assert.ok(allowed.includes(label), `Seção autorizada sem ${label}`);
     }
-    assert.match(delivery, /Quantidade indisponível/);
+    assert.equal((delivery.match(/Quantidade indisponível/g) || []).length, 2);
+    assert.doesNotMatch(delivery, /-1 KG/);
+    const decimals = section('c-decimais');
+    assert.match(decimals, /999\.999\.999\.999,999998 KG/);
+    assert.match(decimals, /999\.999\.999\.999,999999 KG/);
     assert.match(delivery, /0 KG/);
     assert.doesNotMatch(delivery, /NaN/);
     assert.match(section('c-indisponivel'), /saldo-item-indisponivel/);
