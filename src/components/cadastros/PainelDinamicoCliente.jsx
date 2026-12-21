@@ -28,8 +28,11 @@ import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
 import TimelineCliente, { ResumoHistorico } from "@/components/cliente/TimelineCliente";
 import Top10ProdutosCliente from "@/components/comercial/Top10ProdutosCliente";
+import HistoricoComprasCliente from "@/components/comercial/HistoricoComprasCliente";
 import HistoricoOrigemCliente from "@/components/comercial/HistoricoOrigemCliente";
 import { Link } from "react-router-dom";
 import { useWindow } from "@/components/lib/useWindow";
@@ -37,6 +40,28 @@ import CadastroClienteCompleto from "@/components/cadastros/CadastroClienteCompl
 import HistoricoProdutosCliente from "@/components/comercial/HistoricoProdutosCliente";
 import GerenciarContatosClienteForm from "@/components/cadastros/GerenciarContatosClienteForm";
 import { toast } from "sonner";
+
+/**
+ * Escopo vivo do painel Contatos — tenant + cliente + ator/sessão.
+ * Sem ator/sessão, save do ator A concluía no rascunho do ator B (Codex P1 a9948387).
+ */
+export function buildPainelContatosScopeKey({
+  groupId = null,
+  empresaId = null,
+  contexto = null,
+  clienteId = null,
+  actorId = null,
+  sessionKey = null,
+} = {}) {
+  return JSON.stringify([
+    groupId ?? null,
+    empresaId ?? null,
+    contexto ?? null,
+    clienteId ?? null,
+    actorId ?? null,
+    sessionKey ?? null,
+  ]);
+}
 
 /**
  * Contrato escalar HTTP: contatos[] canônico ausente/vazio e só há
@@ -165,16 +190,49 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
   const [clienteLive, setClienteLive] = useState(clienteProp);
   const [contatosDraft, setContatosDraft] = useState(() => seedContatosPainelDraft(clienteProp));
   const [contatosSaving, setContatosSaving] = useState(false);
+  /** pending|ok|error — gravação bloqueada até GET bem-sucedido (Codex #4417291529/#4417291538). */
+  const [contatosHydrateStatus, setContatosHydrateStatus] = useState(
+    clienteProp?.id ? "pending" : "ok",
+  );
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
   const { openWindow } = useWindow();
   const { updateInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = contexto === "empresa" ? empresaAtual?.id : null;
-  const painelScopeKey = JSON.stringify([groupId, empresaId, contexto, clienteProp?.id ?? null]);
+  const sessionSnapshot = readErpHttpSession();
+  const sessionActorId = typeof sessionSnapshot?.actorId === "string" && sessionSnapshot.actorId.trim()
+    ? sessionSnapshot.actorId.trim()
+    : null;
+  const sessionCacheKey = central360SessionKey(sessionSnapshot?.token);
+  const painelScopeKey = buildPainelContatosScopeKey({
+    groupId,
+    empresaId,
+    contexto,
+    clienteId: clienteProp?.id ?? null,
+    actorId: sessionActorId,
+    sessionKey: sessionCacheKey,
+  });
   const contatosPersistQueueRef = useRef(null);
+  /** Escopo vivo — conclusão de save antiga não aplica rascunho/epoch no contexto/ator novo (Codex #4425429376 / P1 a9948387). */
+  const painelScopeKeyRef = useRef(painelScopeKey);
+  /**
+   * Geração de escopo: A→B→A incrementa mesmo quando a chave final volta.
+   * Save antigo não pode bump epoch só porque scopeAtStart === key atual (Codex P2 3a80e0ffe).
+   */
+  const contatosScopeGenerationRef = useRef(0);
+  const painelScopeKeySeenRef = useRef(painelScopeKey);
+  if (painelScopeKeySeenRef.current !== painelScopeKey) {
+    painelScopeKeySeenRef.current = painelScopeKey;
+    contatosScopeGenerationRef.current += 1;
+  }
+  painelScopeKeyRef.current = painelScopeKey;
   /** Trava contrato escalar na abertura — não promover rascunho a contatos[] após save (Codex #4413059634). */
   const scalarContractLockedRef = useRef(usesContatosScalarHttpContract(clienteProp));
+  /** Epoch de hidratação: GET atrasado após mutação não sobrescreve rascunho confirmado (Codex #4414641595). */
+  const contatosHydrateEpochRef = useRef(0);
+  /** Dialog `isOpen` OU janela `windowMode` (IconeAcessoCliente não passa isOpen). */
+  const painelAberto = Boolean(isOpen || windowMode);
   if (!contatosPersistQueueRef.current) {
     contatosPersistQueueRef.current = createContatosPersistQueue();
   }
@@ -183,29 +241,45 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
     setClienteLive(clienteProp);
     setContatosDraft(seedContatosPainelDraft(clienteProp));
     scalarContractLockedRef.current = usesContatosScalarHttpContract(clienteProp);
-  }, [clienteProp?.id, clienteProp?.contatos, clienteProp?.contatos_escalares, clienteProp?.email, clienteProp?.telefone, clienteProp?.celular, painelScopeKey]);
+    if (clienteProp?.id && painelAberto) setContatosHydrateStatus("pending");
+  }, [clienteProp?.id, clienteProp?.contatos, clienteProp?.contatos_escalares, clienteProp?.email, clienteProp?.telefone, clienteProp?.celular, painelScopeKey, painelAberto]);
 
   // Reabertura: recarregar registro persistido (não reutilizar só o snapshot do pai).
   useEffect(() => {
-    if (!isOpen || !clienteProp?.id) return undefined;
+    if (!painelAberto || !clienteProp?.id) return undefined;
+    const epoch = ++contatosHydrateEpochRef.current;
     let cancelled = false;
+    setContatosHydrateStatus("pending");
     (async () => {
       try {
         const fresh = await base44.entities.Cliente.get(clienteProp.id);
-        if (cancelled || !fresh) return;
+        if (cancelled || !fresh || epoch !== contatosHydrateEpochRef.current) return;
         setClienteLive(fresh);
         setContatosDraft(seedContatosPainelDraft(fresh));
         scalarContractLockedRef.current = usesContatosScalarHttpContract(fresh);
-      } catch {
-        // Mantém snapshot atual; não inventar contatos.
+        setContatosHydrateStatus("ok");
+      } catch (error) {
+        if (cancelled || epoch !== contatosHydrateEpochRef.current) return;
+        // Fail-closed: não tratar snapshot do pai como base válida para wipe (Codex #4417291538).
+        setContatosHydrateStatus("error");
+        toast.error(error?.message || "Falha ao carregar contatos do cliente. Reabra o painel.");
       }
     })();
     return () => { cancelled = true; };
-  }, [isOpen, clienteProp?.id, painelScopeKey]);
+  }, [painelAberto, clienteProp?.id, painelScopeKey]);
 
   const persistContatosPainel = (next) => {
     const incoming = Array.isArray(next) ? next.map((row) => ({ ...row })) : [];
     const previousDraft = contatosDraft;
+    if (contatosHydrateStatus !== "ok") {
+      const err = new Error(
+        contatosHydrateStatus === "pending"
+          ? "Aguarde o carregamento dos contatos antes de salvar."
+          : "Contatos não carregados. Reabra o painel e tente novamente.",
+      );
+      toast.error(err.message);
+      return Promise.reject(err);
+    }
     const scalarContract = scalarContractLockedRef.current
       || usesContatosScalarHttpContract(clienteLive || clienteProp);
     // Persistência: lista do operador vence — não re-hidratar escalares apagados
@@ -219,14 +293,20 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
     } catch (error) {
       toast.error(error?.message || "Contatos não representáveis no contrato escalar.");
       setContatosDraft(previousDraft);
-      return Promise.resolve({ skipped: true, lista: previousDraft, error });
+      // Rejeita para o formulário não fechar/limpar (Codex #4415656862).
+      return Promise.reject(error);
     }
     return contatosPersistQueueRef.current(async () => {
       const live = clienteLive || clienteProp;
-      if (!live?.id) return { skipped: true, lista };
+      if (!live?.id) {
+        const err = new Error("Cliente indisponível para salvar contatos.");
+        toast.error(err.message);
+        throw err;
+      }
       if (!groupId && !empresaId) {
-        toast.error("Selecione grupo ou empresa antes de salvar contatos.");
-        return { skipped: true, lista };
+        const err = new Error("Selecione grupo ou empresa antes de salvar contatos.");
+        toast.error(err.message);
+        throw err;
       }
       const hasScalars = Boolean(
         (typeof live?.email === "string" && live.email.trim())
@@ -236,13 +316,27 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
       );
       // Wipe total sem lista: ainda exige cadastro completo (proteção parcial HTTP).
       if (hasScalars && lista.length === 0 && scalarContract) {
-        toast.error("Contatos incompletos neste painel. Abra o cadastro completo antes de limpar canais.");
-        return { skipped: true, lista };
+        const err = new Error("Contatos incompletos neste painel. Abra o cadastro completo antes de limpar canais.");
+        toast.error(err.message);
+        throw err;
       }
+      const scopeAtStart = painelScopeKeyRef.current;
+      const generationAtStart = contatosScopeGenerationRef.current;
       setContatosSaving(true);
       try {
         // P1 #4410761980: não carimbar empresa_id no mestre — só group_id de escopo.
         const updated = await updateInContext("Cliente", live.id, { contatos: lista }, "group_id");
+        // Contexto/ator/sessão trocou (ou A→B→A com geração nova): não bump epoch nem reaplicar
+        // rascunho — senão invalida o GET atual (Codex #4425429376 / P2 3a80e0ffe).
+        if (
+          scopeAtStart !== painelScopeKeyRef.current
+          || generationAtStart !== contatosScopeGenerationRef.current
+        ) {
+          toast.error("Contexto alterado durante a gravação de contatos. Reabra o painel no contexto atual.");
+          return { skipped: true, reason: "CONTEXT_CHANGED" };
+        }
+        // Invalida GET de abertura em voo — não reaplicar snapshot pré-save.
+        contatosHydrateEpochRef.current += 1;
         const nextDraft = Array.isArray(updated?.contatos) && updated.contatos.length > 0 && !scalarContract
           ? updated.contatos.map((row) => ({ ...row }))
           : lista;
@@ -262,9 +356,14 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
         toast.success("Contatos atualizados.");
         return { skipped: false, lista: nextDraft };
       } catch (error) {
-        // P2 #4410875120: reverter rascunho / manter base confirmada.
-        setContatosDraft(previousDraft);
-        toast.error(error?.message || "Falha ao salvar contatos.");
+        // P2 #4410875120: reverter rascunho só se o escopo/geração ainda forem os da gravação.
+        if (
+          scopeAtStart === painelScopeKeyRef.current
+          && generationAtStart === contatosScopeGenerationRef.current
+        ) {
+          setContatosDraft(previousDraft);
+          toast.error(error?.message || "Falha ao salvar contatos.");
+        }
         throw error;
       } finally {
         setContatosSaving(false);
@@ -275,21 +374,21 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
   const cliente = clienteLive || clienteProp;
 
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-cliente', clienteProp?.id],
+    queryKey: ['pedidos-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
     queryFn: () => base44.entities.Pedido.filter({ cliente_id: clienteProp.id }, '-data_pedido', 10),
-    enabled: !!clienteProp?.id && isOpen,
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   const { data: entregas = [] } = useQuery({
-    queryKey: ['entregas-cliente', clienteProp?.id],
+    queryKey: ['entregas-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
     queryFn: () => base44.entities.Entrega.filter({ cliente_id: clienteProp.id }, '-created_date', 5),
-    enabled: !!clienteProp?.id && isOpen,
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contas-receber-cliente', clienteProp?.id],
+    queryKey: ['contas-receber-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
     queryFn: () => base44.entities.ContaReceber.filter({ cliente_id: clienteProp.id }, '-data_vencimento', 5),
-    enabled: !!clienteProp?.id && isOpen,
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   if (!cliente) return null;
@@ -659,17 +758,25 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                 <TabsContent value="contatos" className="mt-4" data-action="painel-cliente-contatos">
                   {/* Capacidade recuperada: GerenciarContatosClienteForm já existia no cadastro completo;
                       aba do Painel estava ausente — fluxo diário Cliente→contatos sem abrir form inteiro. */}
+                  {contatosHydrateStatus === "error" ? (
+                    <p className="text-sm text-destructive mb-3" role="alert" data-action="contatos-hydrate-error">
+                      Falha ao carregar contatos. Reabra o painel antes de editar.
+                    </p>
+                  ) : null}
                   <GerenciarContatosClienteForm
                     contatos={contatosDraft}
                     onChange={persistContatosPainel}
-                    persistBusy={contatosSaving}
+                    persistBusy={contatosSaving || contatosHydrateStatus !== "ok"}
                     assertScopeCurrent={() => {
-                      const live = JSON.stringify([
-                        grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
-                        contexto === "empresa" ? empresaAtual?.id : null,
+                      // Codex P1 #4425981924: mesma chave 6-campos (ator+sessão) que painelScopeKey.
+                      const live = buildPainelContatosScopeKey({
+                        groupId: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+                        empresaId: contexto === "empresa" ? empresaAtual?.id : null,
                         contexto,
-                        cliente?.id ?? null,
-                      ]);
+                        clienteId: cliente?.id ?? null,
+                        actorId: sessionActorId,
+                        sessionKey: sessionCacheKey,
+                      });
                       if (live !== painelScopeKey) {
                         throw new Error("Contexto alterado. Reabra o painel do cliente.");
                       }
@@ -677,8 +784,10 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                   />
                 </TabsContent>
 
-                <TabsContent value="produtos" className="mt-4">
+                <TabsContent value="produtos" className="mt-4 space-y-4">
                   <Top10ProdutosCliente clienteId={cliente.id} />
+                  {/* Keep-both: agregação compras (leitura; Adicionar só no Pedido). */}
+                  <HistoricoComprasCliente clienteId={cliente.id} />
                 </TabsContent>
 
                 <TabsContent value="canais" className="mt-4">
