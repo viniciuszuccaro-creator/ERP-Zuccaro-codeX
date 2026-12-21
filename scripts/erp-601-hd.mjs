@@ -15,17 +15,26 @@ const issue = 'https://api.github.com/repos/' + repo + '/issues/601';
 const origin = 'https://hml-erp.cpaferroeaco.com.br';
 const owner = 251593534;
 const day = 86400000;
-const signed = c => c.user?.id === owner && c.user.type === 'User' &&
-  c.issue_url === issue && typeof c.body === 'string' && Number.isSafeInteger(c.id);
+const fromOwner = c => c.user?.id === owner && c.user.type === 'User';
+const onQueue = c => c.issue_url === issue && typeof c.body === 'string' && Number.isSafeInteger(c.id);
 
-export function pending(comments, now) {
-  const trusted = comments.filter(signed);
-  const requests = trusted.filter(c => {
+export function readCoordinator(value) {
+  if (value === undefined) return null;
+  const match = /^(User|Bot):([1-9][0-9]*)$/.exec(value);
+  const id = Number(match?.[2]);
+  if (!Number.isSafeInteger(id) || id === owner) throw Error('Identidade de coordenação inválida');
+  return { type: match[1], id };
+}
+
+export function pending(comments, now, coordinator = null) {
+  const queue = comments.filter(onQueue);
+  const requests = queue.filter(c => {
+    if (!fromOwner(c) && !(coordinator && c.user?.id === coordinator.id && c.user?.type === coordinator.type)) return false;
     const age = now - Date.parse(c.created_at);
     return c.created_at === c.updated_at && age >= 0 && age < day && c.body.split(/\r?\n/)[0] === '[ERP-601 HD SAUDE]';
   }).sort((a,b) => b.id - a.id);
   const req = requests[0];
-  if (!req || trusted.some(c => c.id > req.id && c.body.startsWith('[HD-601 ' + req.id + '] '))) return null;
+  if (!req || queue.some(c => fromOwner(c) && c.id > req.id && c.body.startsWith('[HD-601 ' + req.id + '] '))) return null;
   return req.id;
 }
 
@@ -46,14 +55,14 @@ async function gh(...args) {
     { timeout: 30000, maxBuffer: 8388608, windowsHide: true, env: {...process.env, GH_PROMPT_DISABLED:'1'} });
   return JSON.parse(r.stdout);
 }
-async function latest() {
+async function latest(coordinator) {
   const since = new Date(Date.now() - day - 60000).toISOString();
   const comments = [];
   for (let page = 1; ; page++) {
     const rows = await gh(route + '?per_page=100&since=' + encodeURIComponent(since) + '&page=' + page);
     if (!Array.isArray(rows)) throw Error('PR');
     comments.push(...rows);
-    if (rows.length < 100) return pending(comments,Date.now());
+    if (rows.length < 100) return pending(comments,Date.now(),coordinator);
   }
 }
 export async function tick(check = latest, probe = health, post = body => gh(route,'-f','body=' + body)) {
@@ -99,12 +108,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (startup !== undefined && (mode !== '--watch' || !/^[a-f0-9]{32}$/.test(startup))) {
     throw Error('Identificador de inicialização inválido');
   }
+  const coordinator = readCoordinator(process.env.ERP_601_HD_COORDINATOR);
+  const check = () => latest(coordinator);
   const result = await runMode(mode, async () => {
     try {
       if ((await gh('user')).id !== owner) throw Error('conta');
-      if (mode === '--check') console.log('pendência', await latest(), 'API HML', await health());
+      if (mode === '--check') console.log('pendência', await check(), 'API HML', await health());
       else {
-        console.log(await tick());
+        console.log(await tick(check));
         if (startup) {
           await writeFile(join(tmpdir(), 'erp-601-' + startup + '.ready'), String(process.pid), { flag:'wx', mode:0o600 });
           startup = undefined;
