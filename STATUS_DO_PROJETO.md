@@ -18312,3 +18312,26 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #455
+
+## CURSOR — VIGENTE (#455 tip 6f1540626 CI SUCCESS) (2026-10-31 America/Sao_Paulo)
+| **Tip** | `6f1540626` — CI SUCCESS 6/6 (Parametro* sky+idOnly + PG16) |
+| **Código** | sky `a57628c5c` · fix pin+CI `6f1540626` |
+| Fora | merge · deploy · seed · Roteirizacao |
+| Irmãos | #456/#457 também SUCCESS |
+**Próximo:** Filial/Catálogo/RotaPadrao sky ou cadastros transversal; Codex #446.
+## CURSOR — VIGENTE (#455 CI fix pin+PG16) (2026-10-31 America/Sao_Paulo)
+| **Fix** | OrigemPedido `groupId` ≡ pin residual; CI `ubuntu-24.04` + toolchain CRM (port #453) |
+| **Causa** | residual-independent pin; backend `3F000` por client PG no `ubuntu-latest` |
+| Fora | merge · alterar #342 além do port CI autorizado |
+## CURSOR — VIGENTE (Parametro* sky+ID #portal) (2026-10-31 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-param-portal-sky-id-392b` |
+| **Base** | `cursor/comercial360-proposta-347-evolucao-392b` |
+| **Delta** | Portal/Caixa/Conciliação/NFe: sky+idOnly pin-safe; Origem: sky+idOnly+aliases |
+| **Fonte** | #402 (CI SUCCESS); pin RecordState e36231b3; **fora** Roteirizacao/ApiExterna/ChatbotCanal |
+| **UX≠dados** | ID técnico ≠ registros recuperados (#451/#452) |
+| Fora | merge · deploy · seed · #446 mount |
+**Teste:** `cadastros-param-portal-sky-id.test.js`
+**Evidência:** `docs/evidence/cadastros-param-portal-sky-id-20261031.txt`
+**Próximo:** CI deste tip; indep. Gateway/TabelaFiscal/ConfigNFe sky; aguardar Codex #446.
