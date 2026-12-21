@@ -11662,3 +11662,10 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #229
+
+## CODEX — gate único de mestres organizacionais após #226 (2026-10-07)
+- Base #226 `566d4552` (que já consolida conteúdo #227); #228 `9ab5ec5a` mantém recorte alternativo em base Expedição e não foi mesclada. Causa comprovada: o helper/Bloco5 liberavam Empresa e GrupoEmpresarial por aliases `Sistema.*` ou Cadastros amplo, enquanto o cliente local exige `Cadastros.Organizacional`, gerando botão acionável e gravação negada.
+- Corrigidos helper e cartão existentes para usar somente o gate efetivo, preservando os demais cadastros. Teste cobre negação de aliases, autorização Organizacional, abertura completa, falha/retentativa e troca de contexto: 19/19 focados. Não houve alteração de CNPJ real, migration, VPS ou importação.
+- Próximo P0: CI e revisão independente deste HEAD; homologação visual com sessão administrativa legítima e API/PostgreSQL isolados permanecem gates antes de merge/deploy.
