@@ -25,18 +25,23 @@ export default function SaldoItemNegociacao({
     );
   }
 
-  const p = { ...PERMISSOES_PADRAO, ...(permissoes || {}) };
-  const unidade = saldo.unidade || 'UN';
-  const numero = (valor) => (
-    valor == null
-      ? 'Sem vínculo verificável'
-      : `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${unidade}`
+  const p = Object.fromEntries(Object.keys(PERMISSOES_PADRAO).map((dominio) => [dominio, permissoes?.[dominio] === true]));
+  const possuiDivergenciaVisivel = Object.keys(p).some((dominio) =>
+    p[dominio] && (dominio !== 'producao' || fabricacao === true) && saldo.divergencias_por_dominio?.[dominio] === true
   );
+  const unidade = saldo.unidade || 'UN';
+  const numero = (valor) => {
+    if (valor == null) return 'Sem vínculo verificável';
+    const decimal = typeof valor === 'number' || (typeof valor === 'string' && /^-?\d+(?:\.\d+)?$/.test(valor.trim()));
+    const quantidade = decimal ? Number(valor) : NaN;
+    if (!Number.isFinite(quantidade)) return 'Quantidade indisponível';
+    return `${quantidade.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${unidade}`;
+  };
   const moeda = (valor) => (valor == null ? 'Sem vínculo verificável' : formatCentral360Money(valor));
 
   const campos = [
     ...(p.separacao ? [['Separada', numero(saldo.separada)], ['Conferida', numero(saldo.conferida)]] : []),
-    ...(p.producao && fabricacao ? [['Produzida', numero(saldo.produzida)]] : []),
+    ...(p.producao && fabricacao === true ? [['Produzida', numero(saldo.produzida)]] : []),
     ...(p.entregas ? [
       ['Entregue', numero(saldo.entregue)],
       ['Retirada', numero(saldo.retirada)],
@@ -74,7 +79,7 @@ export default function SaldoItemNegociacao({
           Cobrança rateada pelos títulos do pedido, na proporção da quantidade faturada de cada item.
         </p>
       )}
-      {saldo.divergencia && (
+      {possuiDivergenciaVisivel && (
         <p role="alert" data-testid="saldo-item-divergencia" className="mt-1 font-medium text-red-700">
           Divergência nas quantidades oficiais. Revise os vínculos no módulo responsável.
         </p>
