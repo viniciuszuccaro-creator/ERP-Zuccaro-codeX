@@ -1,15 +1,23 @@
 import { Router, type Request } from 'express';
+import { z } from 'zod';
+import { AppError } from './errors.js';
 import type { AppConfig } from '../config/env.js';
 import { publicConfigView } from '../config/env.js';
 import type { DbClient } from '../db/client.js';
 import { getAuthFoundation } from '../auth/foundation.js';
 import { requireTenantScope } from '../middleware/requestContext.js';
 import type { ClienteService } from '../services/clienteService.js';
+import type { ClienteCentral360Service } from '../services/clienteCentral360Service.js';
 import type { ClienteLocalService } from '../services/clienteLocalService.js';
 import type { ObraService } from '../services/obraService.js';
+import type { TabelaPrecoService } from '../services/tabelaPrecoService.js';
+import type { CondicaoPagamentoService } from '../services/condicaoPagamentoService.js';
+import type { OrcamentoService } from '../services/orcamentoService.js';
+import type { PedidoService } from '../services/pedidoService.js';
 import type { MarcaService } from '../services/marcaService.js';
 import type { ProdutoService } from '../services/produtoService.js';
 import type { TenantCrudService } from '../services/tenantCrudService.js';
+import { createPasswordAuthSession, resolveBearerAuthSession, resolveSessionEntityGuard } from '../services/authSessionService.js';
 
 type CrudLike = {
   list: (ctx: ReturnType<typeof ctxFromReq>, options?: { ativo?: boolean; search?: string; limit?: number }) => Promise<unknown>;
@@ -28,8 +36,13 @@ export type ApiDeps = {
   setorService: TenantCrudService<any, any, any>;
   produtoService: ProdutoService;
   clienteService: ClienteService;
+  clienteCentral360Service: ClienteCentral360Service;
   clienteLocalService: ClienteLocalService;
   obraService: ObraService;
+  tabelaPrecoService: TabelaPrecoService;
+  condicaoPagamentoService: CondicaoPagamentoService;
+  orcamentoService: OrcamentoService;
+  pedidoService: PedidoService;
 };
 
 function ctxFromReq(req: Request) {
@@ -98,6 +111,90 @@ function mountCrud(router: Router, basePath: string, service: CrudLike) {
 }
 
 function mountProdutoRoutes(router: Router, service: ProdutoService) {
+  router.get('/api/v1/produtos/outbox', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.listPublicationEvents(ctxFromReq(req), {
+        status: req.query.status != null ? String(req.query.status) : undefined,
+        produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
+        limit: req.query.limit != null ? Number(req.query.limit) : undefined,
+        offset: req.query.offset != null ? Number(req.query.offset) : undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.get('/api/v1/produtos/outbox/metrics', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.getOutboxMetrics(ctxFromReq(req), {
+        produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/claim', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.claimPublicationEvents(ctxFromReq(req), {
+        limit: req.body?.limit != null ? Number(req.body.limit) : undefined,
+        leaseMs: req.body?.leaseMs != null ? Number(req.body.leaseMs) : undefined,
+      });
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/process', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.processOutboxBatch(ctxFromReq(req), {
+        limit: req.body?.limit != null ? Number(req.body.limit) : undefined,
+        leaseMs: req.body?.leaseMs != null ? Number(req.body.leaseMs) : undefined,
+      });
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/confirm', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.confirmPublicationEvent(
+        ctxFromReq(req), req.params.eventId, String(req.body?.leaseToken || ''),
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/fail', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.failPublicationEvent(
+        ctxFromReq(req), req.params.eventId, String(req.body?.leaseToken || ''),
+        String(req.body?.errorMessage || 'delivery_failed'),
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/reprocess', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.reprocessPublicationEvent(
+        ctxFromReq(req),
+        req.params.eventId,
+        req.body?.reason != null ? String(req.body.reason) : undefined,
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/discard', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.discardPublicationEvent(
+        ctxFromReq(req),
+        req.params.eventId,
+        req.body?.reason != null ? String(req.body.reason) : undefined,
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
   router.get('/api/v1/produtos', requireTenantScope, async (req, res, next) => {
     try {
       const ativoParam = req.query.ativo;
@@ -116,6 +213,131 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
     } catch (error) {
       next(error);
     }
+  });
+
+  router.get('/api/v1/produtos/:id/variantes', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.listVariants(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/:id/variantes', requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.createVariant(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.patch('/api/v1/produtos/:id/variantes/:variantId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.updateVariant(ctxFromReq(req), req.params.id, req.params.variantId, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.delete('/api/v1/produtos/:id/variantes/:variantId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.deactivateVariant(ctxFromReq(req), req.params.id, req.params.variantId) }); }
+    catch (error) { next(error); }
+  });
+
+  router.get('/api/v1/produtos/:id/equivalentes', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.listEquivalents(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/:id/equivalentes', requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.createEquivalent(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.patch('/api/v1/produtos/:id/equivalentes/:equivalentId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.updateEquivalent(ctxFromReq(req), req.params.id, req.params.equivalentId, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.delete('/api/v1/produtos/:id/equivalentes/:equivalentId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.deactivateEquivalent(ctxFromReq(req), req.params.id, req.params.equivalentId) }); }
+    catch (error) { next(error); }
+  });
+
+  router.get('/api/v1/produtos/:id/canais', requireTenantScope, async (req, res, next) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data: await service.listCanais(ctxFromReq(req), req.params.id) });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/:id/canais', requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.createCanal(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.patch('/api/v1/produtos/:id/canais/:canalId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.updateCanal(ctxFromReq(req), req.params.id, req.params.canalId, req.body) }); }
+    catch (error) { next(error); }
+  });
+
+  router.delete('/api/v1/produtos/:id/canais/:canalId', requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.deactivateCanal(ctxFromReq(req), req.params.id, req.params.canalId) }); }
+    catch (error) { next(error); }
+  });
+
+  router.get('/api/v1/produtos/:id/midias', requireTenantScope, async (req, res, next) => {
+    try {
+      const page = z.object({ limit: z.coerce.number().int().min(1).max(200), offset: z.coerce.number().int().min(0).max(1000000) })
+        .safeParse({ limit: req.query.limit ?? 50, offset: req.query.offset ?? 0 });
+      if (!page.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media pagination');
+      const rows = await service.listMidias(ctxFromReq(req), req.params.id, page.data);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data: rows.map((row) => ({
+        id: row.id,
+        categoria: row.categoria,
+        nome_arquivo: row.nome_arquivo,
+        mime_type: row.mime_type,
+        tamanho_bytes: row.tamanho_bytes,
+        versao: row.versao,
+        status: row.status,
+        principal: row.principal,
+        scan_verdict: row.scan_sha256 === row.sha256 && ['CLEAN', 'INFECTED'].includes(row.scan_verdict ?? '') ? row.scan_verdict : null,
+      })), meta: page.data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/:id/midias/reservas', requireTenantScope, async (req, res, next) => {
+    try {
+      const result = await service.reserveMidia(ctxFromReq(req), req.params.id, req.body);
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(201).json({ data: result });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/:id/midias/:mediaId/confirmar', requireTenantScope, async (req, res, next) => {
+    try {
+      const parsed = z.object({ attemptId: z.string().uuid() }).strict().safeParse(req.body);
+      if (!parsed.success) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media confirmation payload');
+      const result = await service.confirmMidia(
+        ctxFromReq(req), req.params.id, req.params.mediaId, parsed.data.attemptId,
+      );
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data: { id: result.id, status: result.status, categoria: result.categoria, versao: result.versao } });
+    } catch (error) { next(error); }
+  });
+  router.post('/api/v1/produtos/:id/midias/reservas/:mediaId/rejeitar', requireTenantScope, async (req, res, next) => {
+    try {
+      if (!z.object({}).strict().safeParse(req.body ?? {}).success) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media rejection payload');
+      }
+      const result = await service.rejectExpiredMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data: { id: result.mediaId, status: result.status } });
+    } catch (error) { next(error); }
+  });
+
+
+  router.post('/api/v1/produtos/:id/midias/:mediaId/verificar', requireTenantScope, async (req, res, next) => {
+    try {
+      if (!z.object({}).strict().safeParse(req.body ?? {}).success) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'Invalid media scan payload');
+      }
+      const result = await service.scanMidia(ctxFromReq(req), req.params.id, req.params.mediaId);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data: result });
+    } catch (error) { next(error); }
   });
 
   router.get('/api/v1/produtos/:id', requireTenantScope, async (req, res, next) => {
@@ -145,6 +367,15 @@ function mountProdutoRoutes(router: Router, service: ProdutoService) {
     }
   });
 
+  router.patch('/api/v1/produtos/:id/workflow', requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.changeWorkflowStatus(ctxFromReq(req), req.params.id, req.body?.status);
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.delete('/api/v1/produtos/:id', requireTenantScope, async (req, res, next) => {
     try {
       const row = await service.softDelete(ctxFromReq(req), req.params.id);
@@ -160,8 +391,34 @@ function parseAtivoQuery(ativoParam: unknown): boolean | undefined {
   return ['1', 'true', 'yes'].includes(String(ativoParam).toLowerCase());
 }
 
-function mountClienteRoutes(router: Router, service: ClienteService) {
+function mountClienteRoutes(
+  router: Router,
+  service: ClienteService,
+  central360: ClienteCentral360Service,
+) {
   const relationshipPath = '/api/v1/clientes/:clienteId/empresas';
+
+  router.get('/api/v1/clientes/:id/central-360', requireTenantScope, async (req, res, next) => {
+    try {
+      const parsePage = (value: unknown) => (value == null ? undefined : Number(value));
+      const data = await central360.get(ctxFromReq(req), req.params.id, {
+        orcamentosLimit: parsePage(req.query.orcamentos_limit),
+        orcamentosOffset: parsePage(req.query.orcamentos_offset),
+        pedidosLimit: parsePage(req.query.pedidos_limit),
+        pedidosOffset: parsePage(req.query.pedidos_offset),
+        empresasLimit: parsePage(req.query.empresas_limit),
+        empresasOffset: parsePage(req.query.empresas_offset),
+        locaisLimit: parsePage(req.query.locais_limit),
+        locaisOffset: parsePage(req.query.locais_offset),
+        obrasLimit: parsePage(req.query.obras_limit),
+        obrasOffset: parsePage(req.query.obras_offset),
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.get(relationshipPath, requireTenantScope, async (req, res, next) => {
     try {
@@ -284,6 +541,16 @@ function mountClienteRoutes(router: Router, service: ClienteService) {
         offset: req.query.offset ? Number(req.query.offset) : undefined,
       });
       res.json(page);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/api/v1/clientes/sugestao-vinculo', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.sugerirVinculo(ctxFromReq(req), { documento: req.query.documento });
+      res.set('cache-control', 'no-store');
+      res.json({ data });
     } catch (error) {
       next(error);
     }
@@ -609,6 +876,302 @@ function mountObraRoutes(router: Router, service: ObraService) {
   });
 }
 
+function mountTabelaPrecoRoutes(router: Router, service: TabelaPrecoService) {
+  const basePath = '/api/v1/tabelas-preco';
+
+  router.get(`${basePath}/preco-cliente`, requireTenantScope, async (req, res, next) => {
+    try {
+      const allowed = new Set(['clienteEmpresaId', 'produtoId', 'unidadeMedidaId', 'businessDate']);
+      if (Object.keys(req.query).some((key) => !allowed.has(key))) {
+        throw new AppError(422, 'VALIDATION_ERROR', 'Unexpected price query field');
+      }
+      const price = await service.resolveClientPrice(ctxFromReq(req), {
+        clienteEmpresaId: req.query.clienteEmpresaId,
+        produtoId: req.query.produtoId,
+        unidadeMedidaId: req.query.unidadeMedidaId,
+        businessDate: req.query.businessDate,
+      });
+      res.json({ data: price });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get(basePath, requireTenantScope, async (req, res, next) => {
+    try {
+      const orderByRaw = req.query.order_by ? String(req.query.order_by) : undefined;
+      const orderBy = ['nome', 'codigo', 'created_at'].includes(orderByRaw ?? '')
+        ? orderByRaw as 'nome' | 'codigo' | 'created_at'
+        : undefined;
+      const orderDirRaw = req.query.order_dir ? String(req.query.order_dir).toLowerCase() : undefined;
+      const orderDir = orderDirRaw === 'asc' || orderDirRaw === 'desc' ? orderDirRaw : undefined;
+      const page = await service.list(ctxFromReq(req), {
+        ativo: parseAtivoQuery(req.query.ativo),
+        vigente: parseAtivoQuery(req.query.vigente),
+        ehPadrao: parseAtivoQuery(req.query.eh_padrao),
+        search: req.query.search ? String(req.query.search) : undefined,
+        orderBy,
+        orderDir,
+        limit: req.query.limit ? Number(req.query.limit) : undefined,
+        offset: req.query.offset ? Number(req.query.offset) : undefined,
+      });
+      res.json(page);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(basePath, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.create(ctxFromReq(req), req.body);
+      res.status(201).json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get(`${basePath}/:tabelaId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.get(ctxFromReq(req), req.params.tabelaId);
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch(`${basePath}/:tabelaId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.update(ctxFromReq(req), req.params.tabelaId, req.body);
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.delete(`${basePath}/:tabelaId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.softDelete(ctxFromReq(req), req.params.tabelaId);
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/restore`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.restore(ctxFromReq(req), req.params.tabelaId);
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get(`${basePath}/:tabelaId/empresas`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.get(ctxFromReq(req), req.params.tabelaId);
+      res.json({ data: row.empresas });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/empresas/:empresaId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.linkEmpresa(
+        ctxFromReq(req), req.params.tabelaId, req.params.empresaId,
+      );
+      res.status(201).json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.delete(`${basePath}/:tabelaId/empresas/:empresaId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.unlinkEmpresa(
+        ctxFromReq(req), req.params.tabelaId, req.params.empresaId,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/empresas/:empresaId/restore`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.restoreEmpresa(
+        ctxFromReq(req), req.params.tabelaId, req.params.empresaId,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/empresas/:empresaId/padrao`, requireTenantScope, async (req, res, next) => {
+    try {
+      const ctx = ctxFromReq(req);
+      if (ctx.empresaId && ctx.empresaId !== req.params.empresaId) {
+        res.status(403).json({ error: { code: 'PERMISSION_DENIED', message: 'Permission denied' } });
+        return;
+      }
+      const row = await service.setPadrao(
+        { ...ctx, empresaId: req.params.empresaId },
+        req.params.tabelaId,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get(`${basePath}/:tabelaId/itens`, requireTenantScope, async (req, res, next) => {
+    try {
+      const page = await service.listItens(ctxFromReq(req), req.params.tabelaId, {
+        ativo: parseAtivoQuery(req.query.ativo),
+        limit: req.query.limit ? Number(req.query.limit) : undefined,
+        offset: req.query.offset ? Number(req.query.offset) : undefined,
+      });
+      res.json(page);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/itens`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.createItem(ctxFromReq(req), req.params.tabelaId, req.body);
+      res.status(201).json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch(`${basePath}/:tabelaId/itens/:itemId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.updateItem(
+        ctxFromReq(req), req.params.tabelaId, req.params.itemId, req.body,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.delete(`${basePath}/:tabelaId/itens/:itemId`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.softDeleteItem(
+        ctxFromReq(req), req.params.tabelaId, req.params.itemId,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post(`${basePath}/:tabelaId/itens/:itemId/restore`, requireTenantScope, async (req, res, next) => {
+    try {
+      const row = await service.restoreItem(
+        ctxFromReq(req), req.params.tabelaId, req.params.itemId,
+      );
+      res.json({ data: row });
+    } catch (error) {
+      next(error);
+    }
+  });
+}
+
+function mountCondicaoPagamentoRoutes(router: Router, service: CondicaoPagamentoService) {
+  const base = '/api/v1/condicoes-pagamento';
+  router.get(base, requireTenantScope, async (req,res,next)=>{try { res.json(await service.list(ctxFromReq(req),{ativo:parseAtivoQuery(req.query.ativo),ehPadrao:parseAtivoQuery(req.query.eh_padrao),search:req.query.search?String(req.query.search):undefined,limit:req.query.limit?Number(req.query.limit):undefined,offset:req.query.offset?Number(req.query.offset):undefined})); } catch(e){next(e);} });
+  router.post(base, requireTenantScope, async (req,res,next)=>{try{res.status(201).json({data:await service.create(ctxFromReq(req),req.body)});}catch(e){next(e);}});
+  router.get(`${base}/:id`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.get(ctxFromReq(req),req.params.id)});}catch(e){next(e);}});
+  router.patch(`${base}/:id`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.update(ctxFromReq(req),req.params.id,req.body)});}catch(e){next(e);}});
+  router.delete(`${base}/:id`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.softDelete(ctxFromReq(req),req.params.id)});}catch(e){next(e);}});
+  router.post(`${base}/:id/restore`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.restore(ctxFromReq(req),req.params.id)});}catch(e){next(e);}});
+  router.put(`${base}/:id/parcelas`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.replaceParcelas(ctxFromReq(req),req.params.id,req.body)});}catch(e){next(e);}});
+  router.post(`${base}/:id/empresas/:empresaId`, requireTenantScope, async(req,res,next)=>{try{res.status(201).json({data:await service.linkEmpresa(ctxFromReq(req),req.params.id,req.params.empresaId)});}catch(e){next(e);}});
+  router.delete(`${base}/:id/empresas/:empresaId`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.unlinkEmpresa(ctxFromReq(req),req.params.id,req.params.empresaId)});}catch(e){next(e);}});
+  router.post(`${base}/:id/empresas/:empresaId/restore`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.restoreEmpresa(ctxFromReq(req),req.params.id,req.params.empresaId)});}catch(e){next(e);}});
+  router.post(`${base}/:id/padrao`, requireTenantScope, async(req,res,next)=>{try{res.json({data:await service.setPadrao(ctxFromReq(req),req.params.id)});}catch(e){next(e);}});
+}
+
+function mountOrcamentoRoutes(router: Router, service: OrcamentoService) {
+  const base = '/api/v1/orcamentos';
+  router.get(base, requireTenantScope, async (req, res, next) => {
+    try {
+      res.json(await service.list(ctxFromReq(req), {
+        limit: req.query.limit === undefined ? undefined : Number(req.query.limit),
+        offset: req.query.offset === undefined ? undefined : Number(req.query.offset),
+        search: typeof req.query.search === 'string' ? req.query.search : undefined,
+        status: typeof req.query.status === 'string' ? req.query.status : undefined,
+        clienteEmpresaId: typeof req.query.clienteEmpresaId === 'string' ? req.query.clienteEmpresaId : undefined,
+        validadeDe: typeof req.query.validadeDe === 'string' ? req.query.validadeDe : undefined,
+        validadeAte: typeof req.query.validadeAte === 'string' ? req.query.validadeAte : undefined,
+      }));
+    } catch (error) { next(error); }
+  });
+  router.post(base, requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.create(ctxFromReq(req), req.body) }); }
+    catch (error) { next(error); }
+  });
+  router.get(`${base}/:id`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.get(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+  router.patch(`${base}/:id`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.update(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+  router.post(`${base}/:id/cancelar`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.cancel(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+}
+
+function mountPedidoRoutes(router: Router, service: PedidoService) {
+  const base = '/api/v1/pedidos';
+  router.get(base, requireTenantScope, async (req, res, next) => {
+    try {
+      res.json(await service.list(ctxFromReq(req), {
+        limit: req.query.limit === undefined ? undefined : Number(req.query.limit),
+        offset: req.query.offset === undefined ? undefined : Number(req.query.offset),
+        search: typeof req.query.search === 'string' ? req.query.search : undefined,
+        status: typeof req.query.status === 'string' ? req.query.status : undefined,
+        clienteEmpresaId: typeof req.query.clienteEmpresaId === 'string' ? req.query.clienteEmpresaId : undefined,
+        tipoOperacao: typeof req.query.tipoOperacao === 'string' ? req.query.tipoOperacao : undefined,
+      }));
+    } catch (error) { next(error); }
+  });
+  router.post(base, requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.create(ctxFromReq(req), req.body) }); }
+    catch (error) { next(error); }
+  });
+  router.get(`${base}/:id`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.get(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+  router.patch(`${base}/:id`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.update(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+  router.get(`${base}/:id/historico`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.history(ctxFromReq(req), req.params.id) }); }
+    catch (error) { next(error); }
+  });
+  router.post(`${base}/:id/status`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.transition(ctxFromReq(req), req.params.id, req.body?.status, req.body?.motivo) }); }
+    catch (error) { next(error); }
+  });
+  router.post(`${base}/:id/cancelar`, requireTenantScope, async (req, res, next) => {
+    try { res.json({ data: await service.cancel(ctxFromReq(req), req.params.id, req.body?.motivo) }); }
+    catch (error) { next(error); }
+  });
+  router.post('/api/v1/orcamentos/:id/converter-pedido', requireTenantScope, async (req, res, next) => {
+    try { res.status(201).json({ data: await service.convert(ctxFromReq(req), req.params.id, req.body) }); }
+    catch (error) { next(error); }
+  });
+}
 export function createApiRouter(deps: ApiDeps) {
   const router = Router();
 
@@ -641,21 +1204,103 @@ export function createApiRouter(deps: ApiDeps) {
     });
   });
 
+  router.post('/api/v1/auth/session', async (req, res, next) => {
+    try {
+      const session = await createPasswordAuthSession({
+        config: deps.config,
+        db: deps.db,
+        body: req.body,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json({
+        data: {
+          access_token: session.accessToken,
+          token_type: session.tokenType,
+          expires_in: session.expiresIn,
+          user: session.user,
+          profiles: session.profiles.map((p) => ({
+            id: p.id,
+            group_id: p.groupId,
+            empresa_id: p.empresaId,
+            role: p.role,
+            full_name: p.fullName,
+            permissoes: p.permissoes,
+            group_name: p.groupName,
+            empresas: p.empresas,
+          })),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** Revalida Bearer + devolve perfil/permissões server-side (restore SPA fail-closed). */
+  router.get('/api/v1/auth/session', async (req, res, next) => {
+    try {
+      const session = await resolveBearerAuthSession({
+        config: deps.config,
+        db: deps.db,
+        authorizationHeader: req.header('authorization') || undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      if (req.query.guard !== undefined) {
+        if (typeof req.query.guard !== 'string' || req.query.guard.length > 4096) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request');
+        let guard: unknown;
+        try { guard = JSON.parse(req.query.guard); } catch { throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request'); }
+        res.status(200).json({ data: { allowed: resolveSessionEntityGuard(session.profiles, guard) } });
+        return;
+      }
+      res.status(200).json({
+        data: {
+          access_token: session.accessToken,
+          token_type: session.tokenType,
+          user: session.user,
+          profiles: session.profiles.map((p) => ({
+            id: p.id,
+            group_id: p.groupId,
+            empresa_id: p.empresaId,
+            role: p.role,
+            full_name: p.fullName,
+            permissoes: p.permissoes,
+            group_name: p.groupName,
+            empresas: p.empresas,
+          })),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get('/api/v1/meta', (_req, res) => {
     res.json({
-      runtime: 'ERP-RUNTIME-06B',
-      auth: getAuthFoundation(),
+      runtime: 'ERP-RUNTIME-08B',
+      auth: getAuthFoundation(deps.config.authMode),
       config: publicConfigView(deps.config),
-      httpPilotEntities: ['Marca', 'UnidadeMedida', 'GrupoProduto', 'SetorAtividade'],
-      preparedEntities: ['Produto', 'Cliente', 'ClienteEmpresa', 'ClienteLocal', 'Obra'],
-      httpEntities: ['Marca', 'UnidadeMedida', 'GrupoProduto', 'SetorAtividade', 'Produto', 'Cliente', 'ClienteEmpresa', 'ClienteLocal'],
+      httpPilotEntities: ['Marca', 'UnidadeMedida', 'GrupoProduto', 'SetorAtividade', 'Orcamento', 'Pedido'],
+      preparedEntities: ['Produto', 'Cliente', 'ClienteEmpresa', 'ClienteLocal', 'Obra', 'TabelaPreco', 'CondicaoPagamento', 'Orcamento', 'Pedido'],
+      httpEntities: ['Marca', 'UnidadeMedida', 'GrupoProduto', 'SetorAtividade', 'Produto', 'Cliente', 'ClienteEmpresa', 'ClienteLocal', 'Orcamento', 'Pedido'],
       rlsModel: 'ENABLE+FORCE fail-closed; BFF uses privileged DB role; JWT policies planned with Auth',
-      note: 'Obra prepared in backend; NOT in frontend HTTP_PILOT_ENTITIES; Pedido.obra_id remains optional and unimplemented',
+      note: 'TabelaPreco and CondicaoPagamento prepared in backend; Orcamento and Pedido use the canonical frontend HTTP client; Pedido backend HTTP is active',
+      authSession: {
+        passwordLoginPath: '/api/v1/auth/session',
+        browserLogin: deps.config.authMode === 'supabase_user',
+      },
       produto: {
         masterData: true,
         pagination: true,
         tenantFkIntegrity: true,
         frontendHttp: false,
+        outboxClaimLease: true,
+        outboxFakeBatch: true,
+        outboxCatalogProjection: true,
+        outboxConsumerPrepared: true,
+        outboxDeadLetterReprocess: true,
+        outboxConfirmIdempotent: true,
+        outboxListRead: true,
+        outboxMetrics: true,
+        outboxDeadLetterDiscard: true,
       },
       cliente: {
         masterData: true,
@@ -663,6 +1308,7 @@ export function createApiRouter(deps: ApiDeps) {
         sequentialCodigo: true,
         documentoUniqueness: true,
         softDeleteRestore: true,
+        central360ReadModel: true,
         frontendHttp: false,
       },
       clienteEmpresa: {
@@ -670,6 +1316,7 @@ export function createApiRouter(deps: ApiDeps) {
         pagination: true,
         tenantIntegrity: true,
         softDeleteRestore: true,
+        tabelaPrecoLink: true,
         frontendHttp: false,
       },
       clienteLocal: {
@@ -689,6 +1336,37 @@ export function createApiRouter(deps: ApiDeps) {
         frontendHttp: false,
         optionalOnPedido: true,
       },
+      tabelaPreco: {
+        masterData: true,
+        companyAuthorization: true,
+        productUnitPricing: true,
+        sequentialCodigo: true,
+        pagination: true,
+        transactionalAudit: true,
+        frontendHttp: false,
+      },
+      condicaoPagamento: { masterData: true, companyAuthorization: true, parcelasAtomicas: true, frontendHttp: false },
+      orcamento: {
+        backendHttp: true,
+        frontendHttp: true,
+        pagination: true,
+        tenantIntegrity: true,
+        sequentialNumero: true,
+        transactionalAudit: true,
+        rbacFailClosed: true,
+        cancelByState: true,
+      },
+      pedido: {
+        backendHttp: true,
+        frontendHttp: true,
+        pagination: true,
+        tenantIntegrity: true,
+        sequentialNumero: true,
+        transactionalAudit: true,
+        rbacFailClosed: true,
+        idempotentConversion: true,
+        statusHistory: true,
+      },
     });
   });
 
@@ -697,9 +1375,13 @@ export function createApiRouter(deps: ApiDeps) {
   mountCrud(router, '/api/v1/grupos-produto', deps.grupoProdutoService);
   mountCrud(router, '/api/v1/setores-atividade', deps.setorService);
   mountProdutoRoutes(router, deps.produtoService);
-  mountClienteRoutes(router, deps.clienteService);
+  mountClienteRoutes(router, deps.clienteService, deps.clienteCentral360Service);
   mountClienteLocalRoutes(router, deps.clienteLocalService);
   mountObraRoutes(router, deps.obraService);
+  mountTabelaPrecoRoutes(router, deps.tabelaPrecoService);
+  mountCondicaoPagamentoRoutes(router, deps.condicaoPagamentoService);
+  mountOrcamentoRoutes(router, deps.orcamentoService);
+  mountPedidoRoutes(router, deps.pedidoService);
 
   return router;
 }

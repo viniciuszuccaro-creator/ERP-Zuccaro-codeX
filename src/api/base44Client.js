@@ -10,6 +10,7 @@ import {
   HTTP_PILOT_ENTITIES,
   resolveErpApiBaseUrl,
   resolveErpBackendMode,
+  resolveHttpPilotEntities,
 } from './runtimeBackend.js';
 
 const { appId, serverUrl, token, functionsVersion } = appParams;
@@ -26,6 +27,8 @@ export const isLocalOnlyMode = erpBackendMode === 'local'
 export const isHttpBackendMode = erpBackendMode === 'http';
 export const isApiKeyMode = isLocalOnlyMode || isHttpBackendMode || !!apiKey;
 
+export const isHttpProdutoEnabled = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_PRODUTO === 'true';
+export const isHttpCliente360Enabled = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_CLIENTE_360 === 'true';
 export const localApiUser = (isLocalOnlyMode || isHttpBackendMode) ? localOnlyUser : {
   id: 'local-api-key-user',
   email: 'local-api@erp-integra.local',
@@ -60,10 +63,12 @@ const remoteBase44 = (isLocalOnlyMode || isHttpBackendMode || !hasRemoteBase44Co
     functionsVersion,
     requiresAuth: interactiveAuth.allowed ? Boolean(token) : true,
   });
+/** @type {ReturnType<typeof createHttpApiClient> | null} */
+let httpHybridClient = null;
 
 /**
  * Modo http: entidades piloto no BFF; demais no localBase44 (migracao incremental).
- * Auth/functions/integrations permanecem no fallback local neste lote.
+ * Auth e entityGuard usam o BFF; demais functions/integrations preservam o fluxo existente.
  */
 function createHttpHybridClient() {
   const http = createHttpApiClient({
@@ -72,26 +77,107 @@ function createHttpHybridClient() {
       if (typeof window === 'undefined') return {};
       try {
         const raw = window.localStorage?.getItem('erp_runtime_scope');
-        return raw ? JSON.parse(raw) : {};
+        const scope = raw ? JSON.parse(raw) : {};
+        const token = typeof scope.token === 'string' && scope.token.trim()
+          ? scope.token.trim()
+          : (typeof window.localStorage?.getItem === 'function'
+            ? String(window.localStorage.getItem('base44_access_token') || '').trim()
+            : '');
+        return token ? { ...scope, token } : scope;
       } catch {
         return {};
       }
     },
   });
 
-  const pilotSet = new Set(HTTP_PILOT_ENTITIES);
+  httpHybridClient = http;
+  const pilotSet = new Set(resolveHttpPilotEntities(import.meta.env));
   const entities = new Proxy(localBase44.entities || {}, {
     get(target, prop, receiver) {
-      if (typeof prop === 'string' && pilotSet.has(prop) && http.entities[prop]) {
-        return http.entities[prop];
+      if (typeof prop === 'string' && pilotSet.has(prop)) {
+        if (http.entities[prop]) return http.entities[prop];
       }
       return Reflect.get(target, prop, receiver);
     },
   });
 
+  // Auth no modo HTTP: sessão Bearer do BFF — não o auth.me local (senão GuardRails
+  // acusa "não autenticado" enquanto o header mostra o usuário HTTP).
+  const httpAuth = {
+    async me() {
+      const {
+        refreshErpHttpSessionFromServer,
+        buildHttpSessionUser,
+        ensureHttpTenantLocalMirror,
+        clearErpHttpSession,
+      } = await import('./erpHttpSession.js');
+      // Sempre revalida no BFF — não monta usuário só com localStorage fabricável.
+      const session = await refreshErpHttpSessionFromServer({});
+      if (!session?.token) {
+        clearErpHttpSession();
+        throw createAuthDeniedError({ reason: 'http_session_missing' });
+      }
+      try {
+        await ensureHttpTenantLocalMirror({
+          groupId: session.groupId,
+          empresaId: session.empresaId,
+          groupName: session.groupName,
+          empresas: session.empresas,
+          perfilAcessoId: `http_perfil_${session.actorId}`,
+          permissoes: session.permissoes || {},
+          perfilNome: session.fullName || session.email,
+        });
+      } catch {
+        /* espelho best-effort */
+      }
+      const user = buildHttpSessionUser(session);
+      if (!user) {
+        clearErpHttpSession();
+        throw createAuthDeniedError({ reason: 'http_session_incomplete' });
+      }
+      return user;
+    },
+    async isAuthenticated() {
+      try {
+        await this.me();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async updateMe() {
+      return this.me();
+    },
+    async logout() {
+      const { clearErpHttpSession } = await import('./erpHttpSession.js');
+      clearErpHttpSession();
+      if (typeof window !== 'undefined') {
+        window.location.assign('/');
+      }
+      return true;
+    },
+    redirectToLogin() {
+      return import('./erpHttpSession.js').then(({ clearErpHttpSession }) => {
+        clearErpHttpSession();
+        if (typeof window !== 'undefined') {
+          window.location.assign('/');
+        }
+        return true;
+      });
+    },
+  };
+
   return {
     ...localBase44,
+    auth: httpAuth,
     entities,
+    functions: {
+      ...localBase44.functions,
+      async invoke(name, payload = {}) {
+        if (name === 'entityGuard') return http.entityGuard(payload);
+        return localBase44.functions.invoke(name, payload);
+      },
+    },
     _http: http,
     _backend: 'http',
   };
@@ -102,12 +188,20 @@ function resolveBase44Client() {
   if (isLocalOnlyMode || !remoteBase44) return localBase44;
   return remoteBase44;
 }
+const resolvedBase44 = resolveBase44Client();
+
+export function getHttpProdutoApi() {
+  if (!isHttpProdutoEnabled || !httpHybridClient) {
+    throw new Error('Produto HTTP indisponivel');
+  }
+  return httpHybridClient.preparedEntities.Produto;
+}
 
 /**
  * Contrato publico unico para os clientes remoto, local e http.
  * @type {import('@base44/sdk').Base44Client}
  */
-export const base44 = /** @type {import('@base44/sdk').Base44Client} */ (resolveBase44Client());
+export const base44 = /** @type {import('@base44/sdk').Base44Client} */ (resolvedBase44);
 
 if (!isLocalOnlyMode && !isHttpBackendMode && isApiKeyMode && base44?.auth) {
   const originalMe = base44.auth.me?.bind(base44.auth);

@@ -4,18 +4,56 @@ import type { DbClient } from './client.js';
 
 export type RbacAction =
   | 'visualizar'
+  | 'dados-sensiveis.visualizar'
   | 'criar'
   | 'editar'
+  | 'cancelar'
   | 'inativar'
   | 'restaurar'
   | 'bloquear'
   | 'principal'
   | 'vincular-empresa'
   | 'vincular-local'
+  | 'gerenciar-parcelas'
+  | 'gerenciar-itens'
+  | 'definir-padrao'
   | 'importar'
-  | 'exportar';
+  | 'exportar'
+  | 'converter-pedido'
+  | 'aprovar'
+  | 'aprovar-conteudo'
+  | 'publicar'
+  | 'reprocessar'
+  | 'descartar'
+  | 'alterar-status';
 
 export type PermissionTree = Record<string, unknown>;
+
+/** Mirrors the existing UI vocabulary; never changes canonical mutation permissions. */
+export function permissionViewAllows(tree: PermissionTree, module: string, section: string | string[] | null, action: string): boolean {
+  const key = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const aliases: Record<string, string> = {
+    comercialevendas: 'comercial', financeiroecontabil: 'financeiro', comprasesuprimentos: 'compras',
+    estoqueealmoxarifado: 'estoque', expedicaologistica: 'expedicao', producaoemanufatura: 'producao',
+    fiscaletributario: 'fiscal', recursoshumanos: 'rh', cadastrosgerais: 'cadastros',
+    dashboardcorporativo: 'dashboard', relatorioseanalises: 'relatorios',
+    administracaosistema: 'sistema', configuracoesdosistema: 'sistema',
+    controledeacesso: 'acessos', configuracoesgerais: 'configuracoes',
+  };
+  const normalized = (value: string) => aliases[key(value)] ?? key(value);
+  const actions: Record<string, string> = { ver: 'visualizar', view: 'visualizar', read: 'visualizar', listar: 'visualizar', consultar: 'visualizar', create: 'criar', edit: 'editar', update: 'editar', approve: 'aprovar', delete: 'excluir', export: 'exportar' };
+  const desired = actions[action.toLowerCase()] ?? action.toLowerCase();
+  const allows = (node: unknown): boolean => Array.isArray(node)
+    ? node.some(a => typeof a === 'string' && (actions[a.toLowerCase()] ?? a.toLowerCase()) === desired)
+    : !!node && typeof node === 'object' && Object.entries(node).some(([k, v]) => k !== '*' && allows(v));
+  let node: unknown = tree[Object.keys(tree).find(k => k !== '*' && normalized(k) === normalized(module)) ?? ''];
+  for (const segment of (Array.isArray(section) ? section : section?.split('.').filter(Boolean) ?? [])) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) return false;
+    const current = node as Record<string, unknown>;
+    node = current[Object.keys(current).find(k => k !== '*' && normalized(k) === normalized(segment)) ?? ''];
+  }
+  return allows(node);
+}
 
 export interface RbacGuard {
   assertAllowed(
@@ -23,6 +61,7 @@ export interface RbacGuard {
     moduleName: string,
     section: string,
     action: RbacAction,
+    options?: { allowGlobalWildcard?: boolean },
   ): Promise<void>;
 }
 
@@ -47,8 +86,9 @@ export function permissionTreeAllows(
   moduleName: string,
   section: string,
   action: RbacAction,
+  options: { allowGlobalWildcard?: boolean } = {},
 ): boolean {
-  if (nodeAllows(permissions['*'], action)) return true;
+  if (options.allowGlobalWildcard !== false && nodeAllows(permissions['*'], action)) return true;
   const moduleNode = permissions[moduleName];
   if (!moduleNode || typeof moduleNode !== 'object' || Array.isArray(moduleNode)) return false;
   return nodeAllows((moduleNode as Record<string, unknown>)[section], action);
@@ -68,6 +108,7 @@ export class PostgresRbacGuard implements RbacGuard {
     moduleName: string,
     section: string,
     action: RbacAction,
+    options?: { allowGlobalWildcard?: boolean },
   ): Promise<void> {
     if (!ctx.actorId || !UUID_RE.test(ctx.actorId)) denied();
 
@@ -85,7 +126,7 @@ export class PostgresRbacGuard implements RbacGuard {
       [ctx.actorId, ctx.groupId, ctx.empresaId ?? null],
     );
     const permissions = result.rows[0]?.permissoes;
-    if (!permissions || !permissionTreeAllows(permissions, moduleName, section, action)) denied();
+    if (!permissions || !permissionTreeAllows(permissions, moduleName, section, action, options)) denied();
   }
 }
 
@@ -109,6 +150,7 @@ export class InMemoryRbacGuard implements RbacGuard {
     moduleName: string,
     section: string,
     action: RbacAction,
+    options?: { allowGlobalWildcard?: boolean },
   ): Promise<void> {
     if (!ctx.actorId) denied();
     const profile = this.profiles.get(ctx.actorId);
@@ -118,6 +160,6 @@ export class InMemoryRbacGuard implements RbacGuard {
       ? profile.empresaId == null || profile.empresaId === ctx.empresaId
       : profile.empresaId == null;
     if (!empresaAllowed) denied();
-    if (!permissionTreeAllows(profile.permissions, moduleName, section, action)) denied();
+    if (!permissionTreeAllows(profile.permissions, moduleName, section, action, options)) denied();
   }
 }

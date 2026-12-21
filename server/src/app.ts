@@ -12,7 +12,7 @@ import {
 import { InMemoryRbacGuard, PostgresRbacGuard } from './db/rbacGuard.js';
 import { InMemoryTenantGuard, PostgresTenantGuard } from './db/tenantGuard.js';
 import { createErrorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { requestIdMiddleware, scopeMiddleware } from './middleware/requestContext.js';
+import { createSupabaseAuthMiddleware, requestIdMiddleware, scopeMiddleware } from './middleware/requestContext.js';
 import {
   createInMemoryGrupoProdutoRepo,
   createInMemorySetorRepo,
@@ -42,12 +42,28 @@ import {
   unidadeUpdateSchema,
 } from './repositories/cadastroTypes.js';
 import { ClienteService } from './services/clienteService.js';
+import { ClienteCentral360Service } from './services/clienteCentral360Service.js';
 import { ClienteLocalService } from './services/clienteLocalService.js';
 import { ObraService } from './services/obraService.js';
+import { TabelaPrecoService } from './services/tabelaPrecoService.js';
 import { MarcaService } from './services/marcaService.js';
 import { ProdutoService } from './services/produtoService.js';
 import { TenantCrudService } from './services/tenantCrudService.js';
 import { createApiRouter } from './api/router.js';
+import { InMemoryTabelaPrecoRepository } from './repositories/inMemoryTabelaPrecoRepository.js';
+import { PostgresTabelaPrecoRepository } from './repositories/postgresTabelaPrecoRepository.js';
+import { InMemoryCondicaoPagamentoRepository } from './repositories/inMemoryCondicaoPagamentoRepository.js';
+import { PostgresCondicaoPagamentoRepository } from './repositories/postgresCondicaoPagamentoRepository.js';
+import { CondicaoPagamentoService } from './services/condicaoPagamentoService.js';
+import { InMemoryOrcamentoRepository } from './repositories/inMemoryOrcamentoRepository.js';
+import { PostgresOrcamentoRepository } from './repositories/postgresOrcamentoRepository.js';
+import { OrcamentoService } from './services/orcamentoService.js';
+import { InMemoryPedidoRepository } from './repositories/inMemoryPedidoRepository.js';
+import { PostgresPedidoRepository } from './repositories/postgresPedidoRepository.js';
+import { PedidoService } from './services/pedidoService.js';
+import type { ComercialCostPort } from './services/comercialMargemAlcadaPolicy.js';
+import type { ComercialAlcadaConfigPort } from './services/comercialCondicaoAvistaPolicy.js';
+import type { MalwareScanPort, StoragePort } from './services/storagePort.js';
 
 export type CreateAppOptions = {
   config: AppConfig;
@@ -59,6 +75,13 @@ export type CreateAppOptions = {
   produtoRelationGuard?: InMemoryProdutoRelationGuard | PostgresProdutoRelationGuard;
   /** Optional RBAC guard using the canonical entityGuard permission tree (tests). */
   rbacGuard?: InMemoryRbacGuard | PostgresRbacGuard;
+  authFetchImpl?: typeof fetch;
+  storagePort?: StoragePort;
+  malwareScanPort?: MalwareScanPort;
+  /** Porta de custo para alçada de margem (Onda 2). Null/omitido = skip (não inventa custo). */
+  costPort?: ComercialCostPort | null;
+  /** Config de alçada (à vista). Null/omitido = fail-closed (não libera desconto). */
+  alcadaConfig?: ComercialAlcadaConfigPort | null;
 };
 
 export function createApp(options: CreateAppOptions) {
@@ -83,6 +106,12 @@ export function createApp(options: CreateAppOptions) {
     ? new InMemoryClienteLocalRepository()
     : new PostgresClienteLocalRepository(db);
   const obraRepo = useMemory ? new InMemoryObraRepository() : new PostgresObraRepository(db);
+  const tabelaPrecoRepo = useMemory
+    ? new InMemoryTabelaPrecoRepository()
+    : new PostgresTabelaPrecoRepository(db);
+  const condicaoPagamentoRepo = useMemory ? new InMemoryCondicaoPagamentoRepository() : new PostgresCondicaoPagamentoRepository(db);
+  const orcamentoRepo = useMemory ? new InMemoryOrcamentoRepository() : new PostgresOrcamentoRepository(db);
+  const pedidoRepo = useMemory ? new InMemoryPedidoRepository() : new PostgresPedidoRepository(db);
 
   const marcaService = new MarcaService(marcaRepo, auditRepo, tenantGuard);
   const unidadeService = new TenantCrudService(unidadeRepo, auditRepo, tenantGuard, {
@@ -117,8 +146,41 @@ export function createApp(options: CreateAppOptions) {
     auditRepo,
     tenantGuard,
     produtoRelationGuard,
+    rbacGuard,
+    options.storagePort,
+    options.malwareScanPort,
   );
-  const clienteService = new ClienteService(clienteRepo, auditRepo, tenantGuard, rbacGuard);
+  const clienteService = new ClienteService(
+    clienteRepo,
+    auditRepo,
+    tenantGuard,
+    rbacGuard,
+    tabelaPrecoRepo,
+    condicaoPagamentoRepo,
+  );
+  const tabelaPrecoService = new TabelaPrecoService(
+    tabelaPrecoRepo,
+    auditRepo,
+    tenantGuard,
+    rbacGuard,
+    clienteRepo,
+  );
+  const condicaoPagamentoService = new CondicaoPagamentoService(condicaoPagamentoRepo, auditRepo, tenantGuard, rbacGuard);
+  const costPort = options.costPort ?? null;
+  const alcadaConfig = options.alcadaConfig ?? null;
+  const orcamentoService = new OrcamentoService(
+    orcamentoRepo, auditRepo, tenantGuard, rbacGuard, clienteRepo, produtoRepo, unidadeRepo, condicaoPagamentoRepo,
+    tabelaPrecoService,
+    costPort,
+    alcadaConfig,
+  );
+  const pedidoService = new PedidoService(
+    pedidoRepo, orcamentoRepo, auditRepo, tenantGuard, rbacGuard, clienteRepo, produtoRepo,
+    unidadeRepo, condicaoPagamentoRepo, clienteLocalRepo, obraRepo, tabelaPrecoRepo,
+    tabelaPrecoService,
+    costPort,
+    alcadaConfig,
+  );
   const obraService = new ObraService(
     obraRepo,
     clienteRepo,
@@ -134,6 +196,14 @@ export function createApp(options: CreateAppOptions) {
     tenantGuard,
     rbacGuard,
     obraService,
+  );
+  const clienteCentral360Service = new ClienteCentral360Service(
+    clienteService,
+    orcamentoService,
+    pedidoService,
+    clienteLocalService,
+    obraService,
+    rbacGuard,
   );
 
   const app = express();
@@ -151,7 +221,9 @@ export function createApp(options: CreateAppOptions) {
         callback(null, true);
         return;
       }
-      callback(new Error('CORS_ORIGIN_DENIED'));
+      // Não lança Error (vira 500 "Internal server error" em produção).
+      // Origem fora da allowlist: rejeita CORS sem derrubar a request com 500.
+      callback(null, false);
     },
     credentials: true,
   }));
@@ -163,8 +235,16 @@ export function createApp(options: CreateAppOptions) {
     legacyHeaders: false,
   }));
   app.use(requestIdMiddleware);
-  app.use(scopeMiddleware);
+  if (config.authMode === 'supabase_user') {
+    if (!config.supabaseUrl || !config.supabaseAnonKey) {
+      throw new Error('Supabase Auth configuration missing');
+    }
+    app.use(createSupabaseAuthMiddleware({
+      supabaseUrl: config.supabaseUrl, anonKey: config.supabaseAnonKey, db, fetchImpl: options.authFetchImpl,
+    }));
+  }
 
+  app.use(scopeMiddleware);
   app.use(createApiRouter({
     config,
     db,
@@ -174,8 +254,13 @@ export function createApp(options: CreateAppOptions) {
     setorService,
     produtoService,
     clienteService,
+    clienteCentral360Service,
     clienteLocalService,
     obraService,
+    tabelaPrecoService,
+    condicaoPagamentoService,
+    orcamentoService,
+    pedidoService,
   }));
   app.use(notFoundHandler);
   app.use(createErrorHandler(config));
@@ -188,8 +273,13 @@ export function createApp(options: CreateAppOptions) {
     setorService,
     produtoService,
     clienteService,
+    clienteCentral360Service,
     clienteLocalService,
     obraService,
+    tabelaPrecoService,
+    condicaoPagamentoService,
+    orcamentoService,
+    pedidoService,
     auditRepo,
     tenantGuard,
     produtoRelationGuard,

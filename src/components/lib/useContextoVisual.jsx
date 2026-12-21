@@ -1,9 +1,16 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useUser } from "./UserContext";
 import useContextoGrupoEmpresa from "./useContextoGrupoEmpresa";
-import { buildMultiempresaReadFilter, entityRequiresEmpresaOnWrite, normalizeMultiempresaContext, resolveEmpresaIdOnWrite, validateMultiempresaContext } from "./contextoMultiempresaPolicy";
+import {
+  buildMultiempresaReadFilter,
+  entityRequiresEmpresaOnWrite,
+  normalizeMultiempresaContext,
+  resolveEmpresaIdOnWrite,
+  TENANT_MASTER_ENTITIES,
+  validateMultiempresaContext,
+} from "./contextoMultiempresaPolicy";
 
 export function useContextoVisual() {
   const { user, isLoading: loadingUser } = useUser();
@@ -31,8 +38,8 @@ export function useContextoVisual() {
 
   const groupIdForEmpresas = grupoAtual?.id || empresaContexto?.group_id || empresaContexto?.grupo_id;
   const { data: empresas = [], isLoading: loadingEmpresas } = useQuery({
-    queryKey: ['empresas', groupIdForEmpresas],
-    queryFn: () => groupIdForEmpresas
+    queryKey: ['empresas', user?.id, groupIdForEmpresas, empresasDoGrupoContexto],
+    queryFn: () => isHttpBackendMode ? Promise.resolve(empresasDoGrupoContexto) : groupIdForEmpresas
       ? base44.entities.Empresa.filter({
           $or: [
             { group_id: groupIdForEmpresas },
@@ -56,7 +63,7 @@ export function useContextoVisual() {
     }
   }, [empresaContexto]);
 
-  const empresaAtual = (contexto === 'grupo') ? null : (empresas.find(empresa => empresa.id === empresaAtualId) || empresaContexto || null);
+  const empresaAtual = (contexto === 'grupo') ? null : (isHttpBackendMode ? empresaContexto : (empresas.find(empresa => empresa.id === empresaAtualId) || empresaContexto || null));
   const empresasDoGrupo = empresas.filter(empresa => empresa.group_id === grupoAtual?.id);
   const estaNoGrupo = contexto === 'grupo';
   const contextoCanonico = normalizeMultiempresaContext({
@@ -251,10 +258,12 @@ export function useContextoVisual() {
     const empresaId = contextoCanonico.scopeType === 'empresa'
       ? contextoCanonico.empresaId
       : (filtroEmpresa !== 'todas' ? filtroEmpresa : null);
+    // Nunca usar group_id/grupo_id como "campo de empresa" — sobrescreveria o grupo.
+    const stampEmpresaField = Boolean(campo && campo !== 'group_id' && campo !== 'grupo_id');
     return {
       ...dados,
       ...(!dados?.group_id ? { group_id: contextoCanonico.groupId } : {}),
-      ...(empresaId && !dados?.[campo] ? { [campo]: empresaId } : {}),
+      ...(stampEmpresaField && empresaId && !dados?.[campo] ? { [campo]: empresaId } : {}),
     };
   };
 
@@ -406,6 +415,39 @@ export function useContextoVisual() {
                    const SHARED_SET = new Set(['Cliente','Fornecedor','Transportadora']);
                    const ctxCampo = ENTITY_CONTEXT_FIELD[entityName] || campo || 'empresa_id';
 
+                   // Cadastro mestre de Empresa/Grupo: sempre ler pelo groupId canônico.
+                   // Nunca usar getFiltroContexto('group_id') — em escopo empresa isso
+                   // sobrescreve group_id com o UUID da empresa e esvazia a lista.
+                   if (TENANT_MASTER_ENTITIES.includes(entityName)) {
+                     const masterGroupId = contextoCanonico.groupId;
+                     if (!masterGroupId) return [];
+                     let sortField;
+                     let sortDirection;
+                     if (typeof order === 'string' && order.length) {
+                       sortDirection = order.startsWith('-') ? 'desc' : 'asc';
+                       sortField = normalizeSortField(entityName, order.replace(/^-/, ''));
+                       setLastSort(entityName, { sortField, sortDirection });
+                     } else {
+                       const last = getLastSort(entityName);
+                       sortField = normalizeSortField(entityName, last?.sortField || DEFAULT_SORTS[entityName]?.field || 'updated_date');
+                       sortDirection = last?.sortDirection || DEFAULT_SORTS[entityName]?.direction || 'desc';
+                     }
+                     const res = await base44.functions.invoke('entityListSorted', {
+                       entityName,
+                       filter: {
+                         ...criterios,
+                         $or: [
+                           { group_id: masterGroupId },
+                           { grupo_id: masterGroupId },
+                         ],
+                       },
+                       sortField,
+                       sortDirection,
+                       limit: limit || 100,
+                     });
+                     return Array.isArray(res?.data) ? res.data : [];
+                   }
+
                    const scope = getFiltroContexto(ctxCampo, true) || {};
                    const groupId = scope.group_id;
                    const empresaId = scope[ctxCampo];
@@ -461,6 +503,41 @@ export function useContextoVisual() {
                    return Array.isArray(res?.data) ? res.data : [];
                  };
 
+  const getInContext = async (entityName, id, campo = 'empresa_id') => {
+    if (!entityName || !id) {
+      throw new Error('Entidade e ID obrigatorios para carregar cadastro.');
+    }
+    if (!validacaoContexto.valid) {
+      throw new Error(validacaoContexto.error || 'Contexto multiempresa obrigatorio para carregar cadastro.');
+    }
+    const record = await base44.entities[entityName].get(id);
+    if (!record || !record.id) {
+      return null;
+    }
+    const ENTITY_CONTEXT_FIELD = {
+      Fornecedor: 'empresa_dona_id',
+      Transportadora: 'empresa_dona_id',
+      Colaborador: 'empresa_alocada_id',
+    };
+    const ctxCampo = ENTITY_CONTEXT_FIELD[entityName] || campo || 'empresa_id';
+    const scopedGroupId = contextoCanonico.groupId;
+    const scopedEmpresaId = contextoCanonico.empresaId;
+    if (scopedGroupId && record.group_id && String(record.group_id) !== String(scopedGroupId)) {
+      throw new Error('Registro fora do grupo ativo — carga bloqueada.');
+    }
+    if (
+      entityName !== 'Empresa'
+      && entityName !== 'GrupoEmpresarial'
+      && scopedEmpresaId
+      && record[ctxCampo]
+      && String(record[ctxCampo]) !== String(scopedEmpresaId)
+      && contextoCanonico.scopeType === 'empresa'
+    ) {
+      throw new Error('Registro fora da empresa ativa — carga bloqueada.');
+    }
+    return record;
+  };
+
   return {
     contexto,
     contextoCanonico,
@@ -477,6 +554,7 @@ export function useContextoVisual() {
     createInContext,
     bulkCreateInContext,
     filterInContext,
+    getInContext,
     adicionarColunasContexto,
     alternarContexto,
     selecionarEmpresa,
