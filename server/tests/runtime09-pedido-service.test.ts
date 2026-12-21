@@ -360,6 +360,16 @@ test('conversão preserva Produção e a modalidade final do orçamento', async 
     });
     assert.equal(order.tipo_operacao, tipo);
     assert.equal(order.itens[0].requer_producao, true);
+    for (const requer_producao of [false, undefined]) {
+      const edited = await f.service.update(ctx, order.id, {
+        ...direct,
+        orcamento_id: created.id,
+        tipo_operacao: tipo,
+        itens: [{ ...quote.itens[0], preco_unitario: order.itens[0].preco_unitario, requer_producao }],
+      });
+      assert.equal(edited.itens[0].requer_producao, true);
+    }
+    assert.equal((await f.service.get(ctx, order.id)).itens[0].requer_producao, true);
     await assert.rejects(f.service.transition(ctx, order.id, pronto), { statusCode: 409 });
     await f.service.transition(ctx, order.id, 'EM_PRODUCAO');
     assert.equal((await f.service.transition(ctx, order.id, pronto)).status, pronto);

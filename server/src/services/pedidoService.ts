@@ -337,7 +337,14 @@ export class PedidoService {
       await this.validateReferences(scope, data, executor);
       // Pedido originado de Orçamento: não reconsultar tabela (não-retroatividade).
       const priced = before.orcamento_id
-        ? { ...data, tabela_preco_id: before.tabela_preco_id }
+        ? {
+          ...data,
+          tabela_preco_id: before.tabela_preco_id,
+          itens: data.itens.map((item, index) => ({
+            ...item,
+            requer_producao: before.itens[index].requer_producao,
+          })),
+        }
         : await this.applyServerPriceSnapshots(ctx, data,executor);
       const criador = await this.resolveCriadorActorId('Pedido', id,executor);
       const alcada = await this.assertDescontoAlcada(ctx, scope, priced, criador, executor);

@@ -376,3 +376,20 @@ test('Orcamento get/list preservam o tenant e ator capturados na reabertura', as
   assert.equal(reopened.id, row.id);
   assert.equal(page.data[0].id, row.id);
 });
+
+test('edição incompleta não apaga classificação de Produção do orçamento', async () => {
+  const { service } = fixture();
+  const created = await service.create(ctx, {
+    ...payload,
+    itens: [{ ...payload.itens[0], requer_producao: true }],
+  });
+  await assert.rejects(service.update(ctx, created.id, payload), {
+    code: 'ORCAMENTO_PRODUCAO_CLASSIFICACAO_OBRIGATORIA',
+  });
+  assert.equal((await service.get(ctx, created.id)).itens[0].requer_producao, true);
+  const edited = await service.update(ctx, created.id, {
+    ...payload,
+    itens: [{ ...payload.itens[0], requer_producao: false }],
+  });
+  assert.equal(edited.itens[0].requer_producao, false);
+});

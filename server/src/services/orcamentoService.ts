@@ -136,6 +136,11 @@ export class OrcamentoService {
       await this.prepare(ctx, 'editar', executor);
       const before = await this.requireOrcamento(scope, id, executor);
       this.requireOpen(before);
+      if (before.itens.some((item) => item.requer_producao === true)
+        && data.itens.some((item) => item.requer_producao === undefined)) {
+        throw new AppError(422, 'ORCAMENTO_PRODUCAO_CLASSIFICACAO_OBRIGATORIA',
+          'Indique se cada item requer produção antes de salvar.');
+      }
       await this.validateReferences(scope, data, executor);
       const priced = await this.applyServerPriceSnapshots(ctx, data,executor);
       await this.validateTabelaPreco(scope, priced.tabela_preco_id, executor);

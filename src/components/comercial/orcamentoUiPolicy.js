@@ -87,7 +87,7 @@ export function buildOrcamentoPayload(form) {
       quantidade: microsToDecimal(decimalToMicros(item.quantidade)),
       preco_unitario: microsToDecimal(decimalToMicros(item.preco_unitario)),
       desconto: microsToDecimal(decimalToMicros(item.desconto || '0')),
-      ...(item.requer_producao === true ? { requer_producao: true } : {}),
+      ...(typeof item.requer_producao === 'boolean' ? { requer_producao: item.requer_producao } : {}),
     })),
   };
 }
