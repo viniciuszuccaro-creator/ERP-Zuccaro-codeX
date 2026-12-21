@@ -8350,3 +8350,13 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #385
+
+## CURSOR — TransferenciaEntreEmpresasForm useConfirm (erp-integra) (2026-10-25)
+`TransferenciaEntreEmpresasForm` confirmação: `window.confirm` → `useConfirm`; fail-closed.
+Contraprova 3/3. Branch `cursor/estoque-transferenciaempresas-confirm-392b` sobre
+`0a67aa4b`. Sem merge/deploy. Publication-baseline BLOCKED herdado (Codex/#344).
+Cadastros useConfirm coorte tipada (#361–#382); estoque InventarioForm #383,
+InventarioContagem #384, TransferenciaEntreEmpresas em tip. Aguardando tip Codex
+publication; remarge tips verdes na candidata #353. Sem merge/deploy/#344.
