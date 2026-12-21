@@ -20,10 +20,39 @@ test('Layout e pages.config expõem rota Financeiro', async () => {
   assert.match(pages, /["']Financeiro["']\s*:\s*Financeiro/);
 });
 
-test('Consultas do launchpad usam contextKey e filtro multiempresa', async () => {
+test('LaunchpadCard preserva gradiente por cor (sem override primary) e cobre violet/teal/rose', async () => {
+  const source = await readFile(new URL('../src/components/financeiro/LaunchpadCard.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /bg-\[hsl\(var\(--primary\)\)\]/);
+  assert.match(source, /bg-transparent/);
+  for (const color of ['violet', 'teal', 'rose', 'green', 'red', 'blue']) {
+    assert.match(source, new RegExp(`${color}:\\s*'from-${color}-`));
+  }
+  assert.match(source, /data-launchpad-color/);
+  // Padrão azul aprovado: default do card é blue (não primary genérico).
+  assert.match(source, /color = 'blue'/);
+  assert.match(source, /COLOR_CLASSES\.blue/);
+});
+
+/** Referência visual aprovada (spa-ui / #251): CR verde ≠ Régua violeta; sem colapsar cores. */
+test('regressão visual Financeiro: Contas a Receber green ≠ Régua violet', async () => {
   const source = await readFile(new URL('../src/pages/Financeiro.jsx', import.meta.url), 'utf8');
-  assert.match(source, /const contextKey = empresaAtual\?\.id \|\| groupId \|\| 'sem-contexto'/);
+  assert.match(source, /title:\s*['"]Contas a Receber['"][\s\S]*?color:\s*['"]green['"]/);
+  assert.match(source, /title:\s*['"]Régua de Cobrança IA['"][\s\S]*?color:\s*['"]violet['"]/);
+  const cr = source.match(/title:\s*['"]Contas a Receber['"][\s\S]{0,200}?color:\s*['"](\w+)['"]/);
+  const rg = source.match(/title:\s*['"]Régua de Cobrança IA['"][\s\S]{0,200}?color:\s*['"](\w+)['"]/);
+  assert.equal(cr?.[1], 'green');
+  assert.equal(rg?.[1], 'violet');
+  assert.notEqual(cr?.[1], rg?.[1]);
+});
+
+test('Consultas do launchpad usam contextKey grupo:empresa e filtro multiempresa', async () => {
+  const source = await readFile(new URL('../src/pages/Financeiro.jsx', import.meta.url), 'utf8');
+  assert.match(source, /buildFinanceiroQueryScopeKey/);
+  assert.match(source, /contextKey = buildFinanceiroQueryScopeKey\(/);
   assert.match(source, /enabled:\s*canSeeFinanceiro && contextoValido/);
+  assert.match(source, /!contextoValido/);
+  assert.match(source, /Selecione um grupo ou empresa/);
+  assert.match(source, /uniqueKey:.*\$\{contextKey\}/);
   for (const key of [
     'contasReceber',
     'contas-receber-count',
