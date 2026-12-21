@@ -12298,3 +12298,12 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #176
+
+## Onda 15 - contrato interno de lease da outbox (2026-09-29)
+- Branch `codex/onda15-outbox-lease` parte de `main` d02cd012; sem alteração da candidata #155, do mapeador #48 ou da VPS.
+- `PostgresProdutoOutboxRepository` reutiliza `integration_events` (001/018). Claim é limitado a `produto.publicado`, Grupo/Empresa explícitos e `FOR UPDATE SKIP LOCKED`; tentativas e lease impedem processamento concorrente. Confirmação e retry exigem o mesmo lease e contador, barrando resultado atrasado; lease esgotado vai para dead-letter. Nenhum worker, canal ou envio externo foi ativado.
+- Teste R15 PostgreSQL sintético cobre concorrência, tenant, resposta atrasada, retry/dead-letter e recuperação de lease expirado; incluído em `test:postgres`. Sem `DATABASE_URL` local, a execução real fica para o runner efêmero da CI. Backend local: 281 pass/0 fail/18 skip; typecheck, build frontend, lint e audit baseline passaram.
+- Complemento do mesmo lote: contexto de ator e request obrigatório; claim, confirmação, retry e exaustão do lease gravam somente status/tentativas na auditoria canônica, dentro da transação. Teste PostgreSQL sintético verifica rollback da mutação quando `audit.append` falha. Nenhum payload ou credencial é copiado para auditoria.
+- Próximo gate: identidade/RBAC de serviço, política de retry, recibo idempotente por canal e reconciliação antes de ativar qualquer consumidor. Migration existente não foi aplicada na VPS.
