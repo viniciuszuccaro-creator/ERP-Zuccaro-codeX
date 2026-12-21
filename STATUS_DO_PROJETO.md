@@ -1,57 +1,38 @@
-## CURSOR — #216/#217 histórico vs ao vivo (2026-10-06)
-
-| Classe | Estado |
-| --- | --- |
-| Histórico | VPS `runtime07b-main-ca0bc5f3` / meta 07B / mig 001–015 / APPLY abortado — **não** renovar como live |
-| Ao vivo 2026-10-06 | Hostinger MCP `vps_virtual-machines_list` **timeout**; 3080/5173 `curl` 000; `DATABASE_URL` ausente |
-| Relacionados | parecer [#218](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/218) #215; Comercial/Legado retomados |
-
-Não corrigir layout/flag cego: causa = versão/opt-in/RBAC até preflight live.
-
-## CURSOR — cruzamento #216 × Comercial `65fe8fba` × Legado (2026-10-05)
-
-| Fonte | SHA / PR | Nota |
-| --- | --- | --- |
-| Cursor inventário | [#216](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/216) `0b70e0ee` | D1–D9 + flags `.env.example` |
-| Comercial diagnóstico | `65fe8fba` · espelho `cursor/erp-novo-vps-layout-diff-392b` | R07B vs 08B; mig 015/024/037; flags OFF |
-| Legado coordenação | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) pós-`b6691189` | §8 plano: não culpar importação sem diff VPS |
-
-Consenso: reconciliar Legado só no schema VPS comprovado; gaps de versão/config/RBAC ficam com Comercial/deploy.
-
-## CURSOR — inventário ERP novo × VPS (layouts/flags; ≠ Legado) (2026-10-05)
+## CURSOR — parecer HEAD integrado `06ed1141` (2026-10-06)
 
 | Campo | Valor |
 | --- | --- |
-| Branch | `cursor/erp-vps-diff-layouts-392b` |
-| Instrução | chat principal → Legado + Comercial; ausência de tela ≠ importação |
-| Agentes | [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · [Comercial](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
+| PR | [#213](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/213) |
+| SHA Codex | `06ed1141` (#219 CLI + unidade + #215) |
+| Parecer | `docs/PARECER_CURSOR_213_SHA_06ed1141.md` — **APPROVED COM RESSALVAS** |
+| `7cbe3a30` / #218 / #220 | **não** transferem |
+| Testes locais | recon+CLI **10/10**; outbox retry/idempotência **10/10** |
+| Remoto | erp-dev health/ready/meta/SPA 200; Expedição 401; runtime `ERP-RUNTIME-08B` (sem ledger flags) |
+| BLOCKED | Bearer/telas autenticadas; snapshots privados; MCP VPS; PG isolado |
 
-### Diferenças comprovadas (repo; VPS live BLOCKED neste VM)
+## CURSOR — parecer HEAD integrado `7cbe3a30` (2026-10-06)
 
-| ID | Diferença | Evidência | Não é importação? |
-| --- | --- | --- | --- |
-| D1 | `main` `d02cd012` ≪ candidata Comercial (~179 commits) | `git rev-list --count main..candidata` | Sim — lag de versão |
-| D2 | VPS historicamente em SHAs antigos (ex. owner `56dae696`, SPA login `d696c00b`) vs tip atual | `docs/OPERACAO_DEV_VPS.md` / STATUS paste | Sim — imagem/checkout |
-| D3 | `VITE_ERP_BACKEND=local` (.env.example) vs `http` (compose `erp-web`) | `.env.example` / `docker-compose.erp.yml` | Sim — flag SPA |
-| D4 | Opt-ins HTTP Expedição / Cliente360 / Produto off por default | `runtimeBackend.js`, `base44Client.js` | Sim — layout/BFF |
-| D5 | `EXPEDICAO_PERSISTENT_PORTS` default false; exige `DATABASE_URL` | `server/src/config/env.ts` | Sim — config API |
-| D6 | Migrations 025–037 + gap 032 só em candidata; `main` para em 024 | migrations + STATUS candidata | Sim — schema versão |
-| D7 | RBAC fail-closed esconde Cadastros/Expedição/Comercial | `Cadastros.jsx`, `Expedicao.jsx` | Sim — permissão |
-| D8 | `EXPECTED_RUNTIME` deve ser `ERP-RUNTIME-08B` (não default legado canário) | `comercial360-canary.sh` / contrato | Sim — meta/deploy |
-| D9 | Hostinger VPS list MCP timeout neste agente | MCP `vps_virtual-machines_list` | Live digest pendente |
+| Campo | Valor |
+| --- | --- |
+| PR | [#213](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/213) |
+| SHA Codex | `7cbe3a30` (#215 + #219 comparator + unidade canônica) |
+| Parecer | `docs/PARECER_CURSOR_213_SHA_7cbe3a30.md` — **APPROVED COM RESSALVAS** |
+| #218/#220 | **não** transferem automaticamente |
+| Unidade | PK ledger sem coluna; porta `ESTOQUE_UNIDADE_CANONICA_*`; comparador `DUPLICATE_KEY` não soma |
+| CLI #219 `b6864875` | **fora** deste HEAD |
+| Testes locais | recon 9/9 · PGlite 6/6 · CI tip SUCCESS |
+| BLOCKED | B1 DATABASE_URL / B2 PG real / B3 telas / B4 VPS / B5 snapshots reais |
 
-### Correções nesta branch
+## CURSOR — parecer HEAD integrado `f514c2e3` (2026-10-06)
 
-- `.env.example` + comentários `docker-compose.erp.yml`: documentar opt-ins HTTP
-- `docs/OPERACAO_DEV_VPS.md`: seção diagnóstico versão×VPS + checklist sanitizado
-
-### Coordenação Legado
-
-Só após D1–D8: tratar contagem/cadastro ausente como staging. Manter `importAuthorized=false`.
-
-### BLOCKED operacional
-
-Probe live VPS (digest/SHA containers) — MCP timeout / sem SSH autorizado neste turno. Comercial deve completar lista com meta 3080 quando gate permitir.
+| Campo | Valor |
+| --- | --- |
+| PR | [#213](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/213) |
+| SHA Codex | `f514c2e3` (#215 `5837b6e5`/`7f0dc127` + PGlite reconciliação) |
+| Parecer | `docs/PARECER_CURSOR_213_SHA_f514c2e3.md` — **APPROVED COM RESSALVAS** |
+| #218/#215 isolado | **não** transfere automaticamente |
+| PGlite | multi-item rollback + `CONFLICT_LEDGER_ABSENT` sem INSERT |
+| BLOCKED | B1 DATABASE_URL / B2 PG real / B3 telas / B4 VPS live |
 
 ## CURSOR — fechamento pacote candidata @ `899ec9b3` (2026-10-05)
 
@@ -186,6 +167,59 @@ PENDENTE humano: merge stacks; DATABASE_URL runtime11; gate Onda 25 Legado; VPS/
 | Parecer | APPROVED + decimal/estados + asserts gap 032 |
 | PGlite ledger | 12 pass / 1 skip (`DATABASE_URL`) |
 | PENDENTE | runtime11 PG real; VPS |## CODEX — consolidação #212 na candidata #207+#209 (2026-10-05)
+## CODEX — parecer Cursor 7cbe3a30 + CLI #219 (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Parecer | `docs/PARECER_CURSOR_213_SHA_7cbe3a30.md` — **APPROVED COM RESSALVAS** (espelho #213 tip `42980d2e`; sem tip-port cego) |
+| #218/#220 | **não** transferem |
+| Unidade | contrato runtime OK; PK sem 038 aceitável |
+| CLI #219 | `b6864875` → `npm run reconcile:stock` (offline, saída agregada) incorporada |
+| Snapshots/PG/telas/VPS | continuam **BLOCKED** |
+| Extração privada | sem acesso a origem/destino neste ambiente — fixture `NOT_EXTRACTED`; não inventar abertura |
+| Status | Parecer registrado; CLI na candidata; bloqueios B1/B3/B4/B5 abertos |
+
+## CODEX — unidade canônica + #219 após revisão Cursor (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Recebido | sim — continuar nesta sessão |
+| Branch | `codex/comercial-expedicao-cliente360-207-209-20261005` |
+| Base | `f514c2e3` (#215 já ancestral) |
+| #215 | validada na candidata; parecer #218 APPROVED COM RESSALVA unidade — **endereçada** |
+| #219 | cherry-pick `20793df9`/`d8ca9488`/`ec8fe57a` (comparador offline). Revisão Cursor humana ainda em curso no momento da incorporação; bot Codex COMMENTED sem findings |
+| Unidade | PK ledger permanece (group,empresa,produto); unidade canônica = `produtos.unidade_medida_id`; 017 já trava pedido_itens; porta `ESTOQUE_UNIDADE_CANONICA_*`; comparador `DUPLICATE_KEY` não soma unidades |
+| Snapshots reais | **BLOCKED** — DATABASE_URL ausente + VPS MCP timeout. Fixture sanitizada `server/tests/fixtures/expedicao-stock-reconciliation-sanitized.json` (compared=0, NOT_EXTRACTED) |
+| Testes | reconciliação+PGlite+skip: 16 pass / 0 fail / 1 skip (PG real) |
+| Migrations | 001–031, gap 032, 033–037; 026 intacta; **sem** 038 para unidade |
+| VPS | leitura ao vivo **BLOCKED** (MCP timeout); R07B/001–015 **históricos** |
+| Fora | tip-port #213; outbox/DAM; merge main; promoção 3080; inventar saldo/032 |
+| Status | CONSOLIDADO código; extração real e PG isolado BLOCKED |
+| Próximo | CI; Cursor APPROVED #219 no SHA da candidata; URL isolada + extração privada |
+
+## CODEX — incorporar #215 multi-item na candidata (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Recebido | sim — continuar nesta sessão; sem tarefa duplicada |
+| Branch | `codex/comercial-expedicao-cliente360-207-209-20261005` |
+| Base | tip `72c9dba9` / código `899ec9b3` |
+| #215 | cherry-pick `5837b6e5` + `7f0dc127` (rollback 2º item; CI PG real já SUCCESS na PR) |
+| #213 | espelho Cursor — **não** tip-port |
+| Reconciliação | ensaio PGlite: JOIN cadastro×`expedicao_estoque_saldos` por group/empresa/produto + unidade do produto; `CONFLICT_LEDGER_ABSENT` sem INSERT abertura |
+| Testes | PGlite ledger (+multi-item+#215+#recon): 7 pass / 0 fail; persistent PG skip sanitizado (DATABASE_URL ausente) |
+| DATABASE_URL | ausente → PG real **BLOCKED** (não inventar sucesso); prova PG da #215 ficou na CI `37341406770` da PR |
+| VPS | preflight ao vivo **BLOCKED** (Hostinger MCP timeout). R07B `ca0bc5f3`, migrations 001–015, APPLY `pg_read_file` = **históricos**, não observação ao vivo |
+| Migrations | 001–031, **gap 032**, 033–037; trava 026 intacta |
+| Pacote DEV | smoke/backup/reversão só sob gates; sem promoção 3080 |
+| Fora | outbox/DAM tip-*; merge main; inventar 032/saldo |
+| Status | CONSOLIDADO na candidata; PG E2E local BLOCKED; VPS leitura BLOCKED |
+| Próximo | CI tip; revisão Cursor SHA; DATABASE_URL isolado; gate leitura VPS |
+
+## CODEX — consolidação #212 na candidata #207+#209 (2026-10-05)
 
 | Campo | Valor |
 |---|---|
@@ -13245,3 +13279,57 @@ Base #178 `0596a763`, CIs `erp-runtime-ci` 36765676571 e `omnicanal-postgres` 36
 ## Comercial 360 — validade futura do fixture R08C PostgreSQL (2026-10-01)
 
 O HEAD `790e4be1` da #178 passou nas CIs `erp-runtime-ci` 36769412407 e `omnicanal-postgres` 36769412099 e foi revisado pelo Cursor; merge/VPS/importação não liberados. A CI da candidata integrada #185 `3e10bf4a` reportou que o R08C de rollback de auditoria esperava o erro forçado, mas o fixture `validade_em: 2026-10-01T00:00:00Z` já estava vencido quando o serviço validou o Orçamento. Os dois inputs deste arquivo agora usam validade calculada 30 dias após a execução do teste; nenhuma regra de validade de produção mudou. Testes focados locais: 8 pass, 0 fail, 2 skip por ausência de `DATABASE_URL`, incluindo casos que continuam rejeitando validade expirada. Backend completo 456 pass/0 fail/46 skip, typecheck/build servidor e diff-check passaram. A correção está nesta branch Comercial e não foi aplicada à branch #185 ou à VPS. Gate seguinte: CI PostgreSQL do novo SHA e composição explícita antes de afirmar que #185 está corrigida.
+## 2026-10-05 — complemento multi-item da candidata funcional
+
+Objetivo: complementar a branch funcional autoritativa `codex/comercial-expedicao-cliente360-207-209-20261005` (base `72c9dba9`) em branch própria e provar falha multi-item do ledger 037. Causa: a prova R11 da #212 cobria falta de baseline em um item, mas não o rollback da dedução anterior quando o item seguinte falha. Reutilizados `PostgresExpedicaoEstoquePort`, `PostgresExpedicaoPedidoPort`, teste R11 e contratos de modo HTTP existentes. Alterados teste PostgreSQL e contrato/handoff; nenhum runtime operacional ativado. Grupo/Empresa e RBAC permanecem na implementação base; teste cobre transação, auditoria, retry e compensação. Testes locais: foco PGlite 7 pass/0 fail/1 skip PostgreSQL por ausência de URL; servidor isolado 483 pass/0 fail/50 skip; servidor typecheck, audit:baseline, lint raiz e build raiz passaram. A primeira execução paralela da suíte teve timeout por contenção; os 19 testes afetados e a suíte completa passaram ao repetir sem checks concorrentes. Typecheck raiz falha em arquivos fora do diff. Commit de código `5837b6e5` na #215; `erp-runtime-ci` 37341406770 SUCCESS incluiu R11 PostgreSQL real 2/2 sem skip e `omnicanal-postgres` 37341407276 SUCCESS. Pendências P0: comprovar reconciliação do estoque Base44/local para ledger HTTP por empresa/produto/unidade, grants/RLS da role operacional, preflight histórico 026, backup/restore e gate DEV. Gap 032 não é migration a criar. Próximo item independente: gate isolado de reconciliação e revisão Cursor do HEAD exato antes de integrar #215.
+## CODEX — gate offline de reconciliação de estoque (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Objetivo | Preparar comparação segura entre fonte anterior e ledger HTTP 037 antes de qualquer saldo de abertura |
+| Causa | A migration 037 não cria saldo e o estoque legado pode diferir em unidade/local/lote; ausência não equivale a zero |
+| Branch | `codex/comercial-ledger-reconciliacao-20261006`, separada da candidata Comercial |
+| Estruturas | Reutiliza chave canônica Grupo/Empresa/produto e escala `numeric(18,6)` do ledger; sem migration ou writer novo |
+| Arquivos | `server/src/services/expedicaoStockReconciliation.ts`, teste focado e documentação da Expedição |
+| Mudança | Comparador puro e offline com corte UTC, evidência por linha, precisão decimal, detecção de duplicidade, falta, unidade, quantidade, snapshots vazios e cruzamento de empresas; falha fechado |
+| Segurança | Nenhum dado real, credencial ou identificador de infraestrutura no código/teste; sem acesso ao banco, sem ativação de flag |
+| Testes | Focado final 7/7 (inclui correção do parecer #219 para timestamps UTC válidos sem milissegundos); server `npm test` 488 pass/0 fail/50 skip antes dos pequenos follow-ups fail-closed; server typecheck final, audit, lint (1 warning preexistente), build e diff-check PASS. Typecheck raiz falha em páginas JSX fora do lote; `npm test` raiz falha em guards de VPS sob Windows (ex.: `vps-owner-provision-guard.test.js:478`, esperado 2/obtido null). CI Linux necessária para confirmar SHA remoto |
+| Pendência | Exportação comprovada do estoque anterior, cobertura local/lote e corte sem writers, backup/restore e aprovação humana antes de carga ou ativação |
+| Próximo P0 | Extrair snapshots sanitizados em staging isolado, reconciliar contagens por empresa/unidade e ensaiar rollback; não importar no operacional |
+
+## Notas preservadas da PR #216
+
+## CURSOR — #216/#217 histórico vs ao vivo (2026-10-06)
+| Classe | Estado |
+| Histórico | VPS `runtime07b-main-ca0bc5f3` / meta 07B / mig 001–015 / APPLY abortado — **não** renovar como live |
+| Ao vivo 2026-10-06 | Hostinger MCP `vps_virtual-machines_list` **timeout**; 3080/5173 `curl` 000; `DATABASE_URL` ausente |
+| Relacionados | parecer [#218](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/218) #215; Comercial/Legado retomados |
+Não corrigir layout/flag cego: causa = versão/opt-in/RBAC até preflight live.
+## CURSOR — cruzamento #216 × Comercial `65fe8fba` × Legado (2026-10-05)
+| Fonte | SHA / PR | Nota |
+| Cursor inventário | [#216](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/216) `0b70e0ee` | D1–D9 + flags `.env.example` |
+| Comercial diagnóstico | `65fe8fba` · espelho `cursor/erp-novo-vps-layout-diff-392b` | R07B vs 08B; mig 015/024/037; flags OFF |
+| Legado coordenação | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) pós-`b6691189` | §8 plano: não culpar importação sem diff VPS |
+Consenso: reconciliar Legado só no schema VPS comprovado; gaps de versão/config/RBAC ficam com Comercial/deploy.
+## CURSOR — inventário ERP novo × VPS (layouts/flags; ≠ Legado) (2026-10-05)
+| Branch | `cursor/erp-vps-diff-layouts-392b` |
+| Instrução | chat principal → Legado + Comercial; ausência de tela ≠ importação |
+| Agentes | [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · [Comercial](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
+### Diferenças comprovadas (repo; VPS live BLOCKED neste VM)
+| ID | Diferença | Evidência | Não é importação? |
+| D1 | `main` `d02cd012` ≪ candidata Comercial (~179 commits) | `git rev-list --count main..candidata` | Sim — lag de versão |
+| D2 | VPS historicamente em SHAs antigos (ex. owner `56dae696`, SPA login `d696c00b`) vs tip atual | `docs/OPERACAO_DEV_VPS.md` / STATUS paste | Sim — imagem/checkout |
+| D3 | `VITE_ERP_BACKEND=local` (.env.example) vs `http` (compose `erp-web`) | `.env.example` / `docker-compose.erp.yml` | Sim — flag SPA |
+| D4 | Opt-ins HTTP Expedição / Cliente360 / Produto off por default | `runtimeBackend.js`, `base44Client.js` | Sim — layout/BFF |
+| D5 | `EXPEDICAO_PERSISTENT_PORTS` default false; exige `DATABASE_URL` | `server/src/config/env.ts` | Sim — config API |
+| D6 | Migrations 025–037 + gap 032 só em candidata; `main` para em 024 | migrations + STATUS candidata | Sim — schema versão |
+| D7 | RBAC fail-closed esconde Cadastros/Expedição/Comercial | `Cadastros.jsx`, `Expedicao.jsx` | Sim — permissão |
+| D8 | `EXPECTED_RUNTIME` deve ser `ERP-RUNTIME-08B` (não default legado canário) | `comercial360-canary.sh` / contrato | Sim — meta/deploy |
+| D9 | Hostinger VPS list MCP timeout neste agente | MCP `vps_virtual-machines_list` | Live digest pendente |
+### Correções nesta branch
+- `.env.example` + comentários `docker-compose.erp.yml`: documentar opt-ins HTTP
+- `docs/OPERACAO_DEV_VPS.md`: seção diagnóstico versão×VPS + checklist sanitizado
+### Coordenação Legado
+Só após D1–D8: tratar contagem/cadastro ausente como staging. Manter `importAuthorized=false`.
+### BLOCKED operacional
+Probe live VPS (digest/SHA containers) — MCP timeout / sem SSH autorizado neste turno. Comercial deve completar lista com meta 3080 quando gate permitir.
