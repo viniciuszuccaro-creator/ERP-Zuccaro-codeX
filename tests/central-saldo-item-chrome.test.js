@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -30,7 +31,7 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
       loader: 'jsx',
       resolveDir: process.cwd(),
       contents: `
-        import React from 'react';
+        import React, { useEffect } from 'react';
         import { createRoot } from 'react-dom/client';
         import SaldoItemNegociacao from './src/components/comercial/SaldoItemNegociacao.jsx';
 
@@ -48,9 +49,13 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
           cobrado: 250,
           saldo_cobrar: 250,
           divergencia: true,
+          divergencias_por_dominio: { financeiro: true },
         };
 
         function App() {
+          useEffect(() => {
+            fetch('/resultado', { method: 'POST', body: document.getElementById('root').innerHTML });
+          }, []);
           return (
             <div>
               <section id="c-sem-rbac">
@@ -62,6 +67,14 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
                   fabricacao={true}
                   permissoes={{ separacao: true, producao: true, entregas: true, fiscal: true, financeiro: true }}
                 />
+              </section>
+              <section id="c-so-entregas">
+                <SaldoItemNegociacao saldo={{ ...saldo, entregue: '-1', saldo_atender: 'inválido' }}
+                  permissoes={{ entregas: true, financeiro: 'false', producao: '0' }} fabricacao={true} />
+              </section>
+              <section id="c-decimais">
+                <SaldoItemNegociacao saldo={{ ...saldo, entregue: '999999999999.999998', saldo_atender: '999999999999.999999' }}
+                  permissoes={{ entregas: true }} />
               </section>
               <section id="c-indisponivel">
                 <SaldoItemNegociacao saldo={null} />
@@ -80,39 +93,60 @@ test('Chrome real: SaldoItemNegociacao respeita RBAC fail-closed, vínculo nulo 
   });
 
   const html = `<!doctype html><html><body><div id="root"></div><script type="module">${bundle.outputFiles[0].text}</script></body></html>`;
-  const server = createServer((req, res) => {
+  let received;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/resultado' && req.method === 'POST') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      received = Buffer.concat(chunks).toString('utf8');
+      res.writeHead(204).end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const userDataDir = await mkdtemp(join(tmpdir(), 'chrome-saldo-item-'));
-
+  const child = spawn(binary, [
+    '--headless=new', '--no-sandbox', '--disable-gpu',
+    `--user-data-dir=${userDataDir}`, `http://127.0.0.1:${port}/`,
+  ], { stdio: 'ignore' });
+  const exited = once(child, 'close').catch(() => null);
   try {
-    const dom = await new Promise((resolve, reject) => {
-      const child = spawn(binary, [
-        '--headless=new',
-        '--no-sandbox',
-        '--disable-gpu',
-        `--user-data-dir=${userDataDir}`,
-        '--virtual-time-budget=3000',
-        '--dump-dom',
-        `http://127.0.0.1:${port}/`,
-      ]);
-      let out = '';
-      let err = '';
-      child.stdout.on('data', (d) => { out += d; });
-      child.stderr.on('data', (d) => { err += d; });
-      child.on('error', reject);
-      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
-    });
-
-    assert.match(dom, /data-testid="saldo-item-sem-permissao"/);
-    assert.match(dom, /Sem vínculo verificável/);
-    assert.match(dom, /data-testid="saldo-item-divergencia"/);
-    assert.match(dom, /data-testid="saldo-item-indisponivel"/);
+    for (let i = 0; i < 160 && !received && child.exitCode === null; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.ok(received, 'Chrome deve devolver as seções renderizadas');
+    const section = id => {
+      const markup = received.match(new RegExp(`<section id="${id}">([\\s\\S]*?)</section>`))?.[1];
+      assert.ok(markup, `Seção ausente: ${id}`);
+      return markup;
+    };
+    const restricted = section('c-sem-rbac');
+    const allowed = section('c-com-rbac');
+    const delivery = section('c-so-entregas');
+    assert.match(restricted, /saldo-item-sem-permissao/);
+    for (const markup of [restricted, delivery]) {
+      assert.doesNotMatch(markup, /Valor faturado|Cobrado|Saldo a cobrar|Cobrança rateada|saldo-item-divergencia|Produzida/);
+    }
+    assert.match(allowed, /Sem vínculo verificável/);
+    for (const label of ['Valor faturado', 'Cobrado', 'Saldo a cobrar', 'Cobrança rateada', 'saldo-item-divergencia']) {
+      assert.ok(allowed.includes(label), `Seção autorizada sem ${label}`);
+    }
+    assert.equal((delivery.match(/Quantidade indisponível/g) || []).length, 2);
+    assert.doesNotMatch(delivery, /-1 KG/);
+    const decimals = section('c-decimais');
+    assert.match(decimals, /999\.999\.999\.999,999998 KG/);
+    assert.match(decimals, /999\.999\.999\.999,999999 KG/);
+    assert.match(delivery, /0 KG/);
+    assert.doesNotMatch(delivery, /NaN/);
+    assert.match(section('c-indisponivel'), /saldo-item-indisponivel/);
   } finally {
+    child.kill();
+    await exited;
+    server.closeAllConnections();
     server.close();
-    await rm(userDataDir, { recursive: true, force: true });
+    await rm(userDataDir, { recursive: true, force: true, maxRetries: 3 });
   }
 });
