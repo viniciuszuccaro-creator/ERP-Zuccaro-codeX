@@ -87,6 +87,10 @@ export async function persistirEnderecoClienteGrupoLegado(source, options = {}) 
     if (action === 'revert') {
       if (!known) failure('WORKER_REVERSAL_SCOPE_DENIED');
       if (source.payload.legacy_id !== known.snapshot?.legacy_id) failure('LEGACY_ADDRESS_IDENTITY_CHANGED');
+      if ((source.payload.source_system ?? null) !== (known.snapshot.source_system ?? null)
+          || (source.payload.migration_batch ?? null) !== (known.snapshot.migration_batch ?? null)) {
+        failure('WORKER_REVERSAL_SCOPE_DENIED');
+      }
       if (known.state === 'REVERTED') return { reverted: false };
     } else if (known?.state === 'REVERTED') failure('WORKER_RECORD_REVERTED');
     const payloadHash = fingerprintEnderecoLegado(source.payload);
