@@ -12298,3 +12298,18 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #2
+
+### PROVISIONAMENTO-HML-01 / Fase 1 - Descoberta + Nucleo HML
+- Objetivo: descobrir runtime/endpoint/env canonicos para Site CPA ↔ ERP HML, sem Opcao B e sem alterar o Site.
+- Diagnostico: GO-LIVE-HML-01 Opcao A esta na main, mas URL/creds/entidades HML reais nao existem no Git.
+- Causa raiz: S2S vive em `legacyIntegrationsMirror` (Deno/Base44); secrets via `Deno.env`; endpoint = `/apps/{APP_ID}/functions/legacyIntegrationsMirror`.
+- Arquivos alterados: `docs/PROVISIONAMENTO_HML_01.md`, `.env.site-cpa.hml.example`, `STATUS`.
+- Reutilizado: `siteCpaS2SPolicy`, dataset/harness HML, suites `site-cpa-*`, `GO_LIVE_HML_01_ERP.md`.
+- Decisao Fase 1: `HML_CORE_BLOCKED_CONFIGURATION` (codigo pronto; faltam Base44 HML + secrets + Grupo/Empresa + dataset no runtime).
+- Blockers: `SITE_HML_CONNECTION`, `S2S_REAL_CREDENTIAL`, `HML_GROUP_EMPRESA_ENTITIES`, `HML_DATASET_MATERIALIZATION`.
+- Nao executado: Fases 2-7, Opcao B, pagamento, ERP-SITE-13, merge em main.
+- Segredos: nenhum real; example so placeholders.
+- Validacoes: go-live-hml-01 13/13; site-cpa 199/199; s2s+hml 12/12; lint/audit:baseline/build/`git diff --check` OK.
+- Proximo passo: acoes humanas do checklist em `docs/PROVISIONAMENTO_HML_01.md`; depois FASE 2 no repositorio do Site CPA.
