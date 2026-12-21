@@ -3,6 +3,8 @@ import { selectFunctionalRows, projectionDifferences } from './pilot-functional-
 import { persistirClienteGrupoLegado } from './consumir-lote-staging.mjs';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+// PostgreSQL returns UUIDs in lowercase. Keep the approved manifest byte-for-byte intact.
+const sameUuid = (a,b) => uuid(a) && uuid(b) && a.toLowerCase()===b.toLowerCase();
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => Array.isArray(value) ? '[' + value.map(json).join(',') + ']'
   : value && typeof value === 'object' ? '{' + Object.keys(value).filter(key => value[key] !== undefined).sort()
@@ -91,9 +93,9 @@ async function physicalTarget(q,target) {
   need(fingerprint(row)===fingerprint(target),'LEGACY_PHYSICAL_TARGET_MISMATCH');
 }
 async function receiptFor(audit,ctx,id,q,ledgerEntity=entity) {
-  const history=(await audit.listByEntity(ledgerEntity,id,q)).filter(e=>e.groupId===ctx.groupId&&e.empresaId==null);
+  const history=(await audit.listByEntity(ledgerEntity,id,q)).filter(e=>sameUuid(e.groupId,ctx.groupId)&&e.empresaId==null);
   const receipts=history.filter(e=>e.afterData?.kind===kind);
-  need(receipts.every(e=>e.actorId===ctx.actorId),'LEGACY_RECEIPT_ACTOR_MISMATCH');
+  need(receipts.every(e=>sameUuid(e.actorId,ctx.actorId)),'LEGACY_RECEIPT_ACTOR_MISMATCH');
   need(receipts.filter(e=>e.action==='create').length<=1 && receipts.filter(e=>e.action==='inactivate').length<=1,
     'LEGACY_RECEIPT_AMBIGUOUS');
   return {applied:receipts.find(e=>e.action==='create')?.afterData,
@@ -123,8 +125,16 @@ function reconcileReceipt(receipt,batch) {
 
 async function bindRun(audit,ctx,plan,q,mustExist=false) {
   const runEntity='LegacyClientImportRun';
-  await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId}:run:${plan.manifest.runId}`]);
-  const stored=await receiptFor(audit,ctx,plan.manifest.runId,q,runEntity);
+  const runKey=plan.manifest.runId.toLowerCase();
+  await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId.toLowerCase()}:run:${runKey}`]);
+  // Audit keys are text. Resolve the original spelling under the UUID lock,
+  // preserving both the approved manifest and the repository's exact lookup.
+  const {rows}=await q.query(`SELECT DISTINCT entity_id FROM audit_logs
+    WHERE entity=$1 AND group_id=$2 AND empresa_id IS NULL AND lower(entity_id)=$3
+    LIMIT 2`,[runEntity,ctx.groupId,runKey]);
+  need(rows.length<=1,'LEGACY_RECEIPT_AMBIGUOUS');
+  const stored=await receiptFor(audit,ctx,rows[0]?.entity_id ?? plan.manifest.runId,q,runEntity);
+  need(!rows.length || stored.applied,'LEGACY_RECEIPT_AMBIGUOUS');
   if(stored.applied) need(stored.applied.manifestSha256===plan.manifestSha256,'LEGACY_MANIFEST_CHANGED');
   else {
     need(!mustExist,'LEGACY_RUN_NOT_FOUND');
@@ -135,7 +145,7 @@ async function bindRun(audit,ctx,plan,q,mustExist=false) {
 }
 const snapshot = async (repo,ctx,id,q) => {
   const row=await repo.getBulkSnapshot({groupId:ctx.groupId,empresaId:null},id,q);
-  need(row && row.group_id===ctx.groupId && row.empresa_id==null,'LEGACY_RECORD_SCOPE_MISMATCH');
+  need(row && sameUuid(row.group_id,ctx.groupId) && row.empresa_id==null,'LEGACY_RECORD_SCOPE_MISMATCH');
   return row;
 };
 
@@ -156,7 +166,7 @@ export async function persistirLoteClientesLegado(input,deps) {
   const result=await db.withTenantContext(ctx,()=>db.withTransaction(async q=>{
     await physicalTarget(q,plan.manifest.target);await authorize(q);
     await bindRun(audit,ctx,plan,q);
-    await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId}:${batch.id}`]);
+    await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId.toLowerCase()}:${batch.id}`]);
     const stored=await receiptFor(audit,ctx,batch.id,q);
     need(!stored.reversed,'LEGACY_BATCH_REVERSED');
     if(stored.applied) {
@@ -217,7 +227,7 @@ export async function reverterLoteClientesLegado(input,deps) {
       await rbac.assertAllowed(ctx,'Cadastros','cliente',action,{executor:q,allowGlobalWildcard:false});};
     await authorize();
     await bindRun(audit,ctx,plan,q,true);
-    await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId}:${batch.id}`]);
+    await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId.toLowerCase()}:${batch.id}`]);
     const stored=await receiptFor(audit,ctx,batch.id,q);
     need(stored.applied?.manifestSha256===plan.manifestSha256,'LEGACY_BATCH_NOT_FOUND');
     const evidence=reconcileReceipt(stored.reversed||stored.applied,batch);
