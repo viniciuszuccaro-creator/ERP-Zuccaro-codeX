@@ -18282,3 +18282,12 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #356
+
+## CURSOR — RegiaoAtendimento: confirm-dialog (erp-integra) (2026-10-25)
+| lacuna | vs erp-integra-novo: exclusão usava `window.confirm` |
+| tip | branch `cursor/cadastros-regiao-confirm-392b` · base `8e68484b` |
+| correção | `useConfirm` preservando loadReady/scope/RBAC superiores |
+| testes | `cadastros-regiao-confirm-behavioral.test.js` 3 PASS local |
+| irmãos CLEAN | #354 `1e2d6c92` · #355 `0f709456` |
