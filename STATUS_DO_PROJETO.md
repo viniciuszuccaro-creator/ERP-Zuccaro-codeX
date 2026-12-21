@@ -1,10 +1,298 @@
-## Produção launchpad — KPIs amostra≠total fail-closed (13/12/2026)
+## KPI — subtração decimal do saldo disponível (20/12/2026)
 
-Branch `cursor/producao-kpis-amostra-total-3cfd`. Cartões do launchpad Produção passam a usar `countEntities` (filtro `buildMultiempresaReadFilter`) + `deriveProducaoStatusCounts` (teto 100 sem confirmar zeros no limite; total autoritativo quando count ok). Erro de lista não vira `[]` nem zero. Testes: `tests/producao-kpis-amostra-total.test.js` (8/8). Próximo: integrar na composição com Expedição/Fiscal/CRM e aceite HML com cenário 101 OPs.
+Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
+
+## KPI — centavo de fronteira no custo médio 1,005 (20/12/2026)
+
+Fila #601, revisão independente da #905 em `a42a6eb8`, HEAD anterior `b0ca5cc80`, integração `8f6d3f84`. Com custo médio 1,005, estoque atual 2 e reservado 1, `Math.round(quantidade * custo * 100)` usava o produto binário `100.49999999999999` e devolvia R$ 1,00 em Reservado e em Disponível. A linha decimal arredondada ao centavo é R$ 1,01 nos dois cartões. O hook passou a multiplicar a quantidade pelo custo em dígitos decimais e só então arredondar a metade para cima. Custo médio zero continua zero e não cai para a aquisição. O controle 10,255 × 90 permanece R$ 922,95, e 10,255 × 10 permanece R$ 102,55. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro e relatório de estoque não foram editados. Próximo: a Nuvem conferir o SHA corrigido e o CI antes de integrar.
+
+## KPI — leitura de grupo da tela Estoque e leitor contextual (20/12/2026)
+
+Revisão 4994520260 da #905, HEAD `a42a6eb8b`, integração `8f6d3f84`. A revisão 4994520260 afirmou que a visão de grupo da tela omite produto gravado só com `empresa_id`, porque `Produto.filter` não recebe os ids das empresas. No cliente local, `Produto.filter` e `entityListSorted` expandem o filtro de novo e exigem o alias do grupo. Com o mesmo banco sintético, a visão de grupo devolveu `com-grupo` e `outra-empresa` nos dois leitores. O produto `so-empresa`, sem campo de grupo, ficou de fora dos dois. `outro-grupo` ficou de fora. Na visão da empresa, os dois leitores devolveram só `com-grupo`. A leitura paginada da #905 não divergiu do leitor contextual. `Estoque.jsx` não foi alterado neste retorno. Dashboard e relatório financeiro permaneceram nas PRs reservadas.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. O arquivo novo existe só para extrair a prova do cliente local, porque o contrato anterior passou de 600 linhas. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard e relatório financeiro não foram editados. Próximo: a Nuvem conferir a revisão 4994520260. A paginação do Dashboard e do relatório financeiro continua nas PRs #894, #886 e #832.
+
+## KPI — custo médio multiplicado antes do arredondamento (20/12/2026)
+
+Fila #601, revisão da #905 no comentário 4994520266, HEAD anterior `2369288e8`. `custoUnitarioCentavos` arredondava o custo unitário para centavos antes de multiplicar pela quantidade. Com custo médio 10,255, disponível 90 e reservado 10, a regra antiga somava R$ 923,40 e R$ 102,60. Multiplicar a quantidade pelo custo e só então arredondar a linha, como `#876`, resulta em R$ 922,95 e R$ 102,55. Custo médio zero continua zero. A integração avançou para `8f6d3f84` sem alterar os arquivos de KPI deste recorte. Dashboard e relatório financeiro não foram editados. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 em São Paulo e em UTC. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3246 passaram; 2 falhas já presentes na base.
+
+## KPI — segunda página de estoque e inadimplência (20/12/2026)
+
+Fila #601 (7892540954), integração `eec361dc`, #905 `0206a8127`. A paginação do Dashboard e do relatório financeiro ficou nas PRs já abertas: `Dashboard.jsx` na #894 `0cde8956` e `RelatorioFinanceiro.jsx` na #886 `c825f73e` / #832 `814d9ac1`. Esses arquivos não foram editados. #894 ainda lê Produto e ContaReceber com 9999. #886 e #832 também leem 9999; #886 avisa amostra a partir de 500 e bloqueia CSV, #832 torna totais indisponíveis no teto 500.
+
+Comparação com 501 registros, data civil 20/12/2026 em São Paulo. O único produto ativo no mínimo, custo médio zero, ficou só na segunda página da leitura do Dashboard (`p-500`). O único título vencido de R$ 10,25 ficou só na segunda página (`cr-500`). Na primeira página o derivado do Dashboard contou estoque baixo 0 e valor vencido R$ 0,00; o cartão, com amostra de 500 e teto de confiabilidade 200, fica `parcial` e mostra `Parcial`. O widget de estoque crítico recebe a contagem crua 0. O `RelatorioFinanceiro` da integração, aberto pelo mesmo clique, soma 0 títulos e R$ 0,00, sem aviso de amostra. Com a lista completa, estoque baixo é 1 e a inadimplência é 1 título de R$ 10,25. A tela Estoque da #905 pagina e conta 1. O `RelatorioEstoque` da integração lê 200 e ordena por estoque; o produto crítico ficou na terceira página, e a regra ainda é `<`.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 12/12 com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3245 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Próximo: a Nuvem conferir a paginação nas PRs #894, #886 e #832. A #905 permanece sem alterar Dashboard e relatório financeiro.
+
+## KPI — valor reservado e disponível da tela Estoque (20/12/2026)
+
+Fila #601, integração `eec361dc`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `e80c073fe`. O hook livre `useEstoqueDerivedData` valorizava Reservado e Disponível só com `custo_aquisicao`. Com três produtos sintéticos, a regra antiga somava R$ 12,00 reservados e R$ 33,00 disponíveis. Com `custo_medio ?? custo_aquisicao` em centavos, custo médio zero permanece zero: R$ 10,35 e R$ 10,45. O produto de custo médio 10,25 deixou de valer 3, e o de custo médio 0 deixou de cair para a aquisição 12.
+
+A leitura desses cartões pedia `filtrarPorContexto('Produto', {}, undefined, 5000)`, e `entityListSorted` devolve no máximo 500. Com 501 produtos, o único saldo valorizado ficou fora da página: disponível R$ 0,00 na leitura limitada e R$ 30,75 na paginação local de `Produto.filter` em lotes de 500. A chave passou a incluir usuário e grupo. Falha da leitura deixa de virar lista vazia. O cartão vigente `KPIsEstoque` ainda chama `toLocaleString` e está reservado em #796; por isso erro, carga e falta de permissão ainda não podem mostrar `Indisponível` nesses dois valores sem alterar o cartão. No modo HTTP a leitura contextual antiga permanece, com o teto do catálogo. `RelatorioEstoque` da integração continua em `custo_medio || custo_aquisicao` e limite 200, reservado em #813/#876. #876 `c73cf5d` já preserva custo médio zero no valor em estoque.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 11/11 com `TZ=America/Sao_Paulo` e, junto dos contratos de Dashboard, tipo de produto e cartão protegido, 67/67 com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3244 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Dashboard, relatório de estoque e cartão não foram editados. Próximo: a Nuvem indicar o dono do cartão e do relatório oficial antes de fechar o estado de erro e a fórmula do relatório.
+
+## KPI — teto 500 na leitura do Dashboard e do relatório (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `1db30abc1`. A fórmula de inadimplência e a de estoque baixo continuam compartilhadas quando a lista é a mesma. A leitura não é a mesma acima do teto efetivo: `entityListSorted` limita a 500, e Dashboard e `RelatorioFinanceiro` pedem 9999 sem paginar. Com 501 produtos, o único item no mínimo e com custo médio zero ficou fora da página do Dashboard (contagem 0) e entrou na paginação da tela Estoque (contagem 1). Com 501 títulos a receber, o único vencido de R$ 10,25 ficou fora das duas leituras de 9999. Troca CPA → 3Z → CPA: 1, depois 2, depois 1. Sem permissão, contexto inválido ou erro, a tela Estoque continua `Indisponível`.
+
+`RelatorioEstoque` da integração ainda usa `<` e limite 200. #813 `1c5b768` já conta `Ativo` com `<=`, avisa amostra no teto 500 e ainda valoriza `custo_medio || custo_aquisicao`. #876 `c73cf5d` conta `<=`, preserva custo médio zero e também lê 9999, com aviso de amostra no teto 500. Nenhum desses arquivos foi editado. Dashboard permanece reservado.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 8/8 com `TZ=UTC` e, junto de `tests/dashboard-overhaul-contracts.test.js`, 34/34 com `TZ=America/Sao_Paulo`. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3241 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Próximo: a Nuvem indicar quem pagina Produto e ContaReceber no Dashboard e no relatório, sem terceira versão.
+
+## KPI — inadimplência tela × relatório e estoque baixo da tela Estoque (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`. O clique de Inadimplência do Dashboard abre `Relatorios?tab=financeiro&kpi=inadimplencia`. Com a mesma lista e a data civil de São Paulo, `computeDashboardDerivedKpis` e `filterFinancialReportItems` selecionaram 3 títulos e R$ 40,75. Cancelado, Recebido e vencimento de hoje ficaram de fora; `atrasado` e meia-noite UTC do dia anterior entraram. Ressalva: se o agregado HTTP oficial estiver presente, o cartão do Dashboard pode mostrar esse valor, e o relatório continua na lista local. `DashboardInadimplencia` segue em #812/#874.
+
+A tela Estoque contava `estoque_disponivel <= estoque_minimo`. Passou a reutilizar `computeDashboardDerivedKpis` (`Ativo` e `estoque_atual <= estoque_minimo`). A chave da contagem inclui usuário e grupo. Falha, carregamento, revogação ou ausência de contexto mostram `Indisponível` ou `Carregando`, sem zero inventado. No modo HTTP o cartão de estoque baixo continua `—`. `RelatorioEstoque` permanece em #813/#876: ainda usa `<`, limite 200 e ignora `kpi=estoque_baixo`. `ProdutosTab` permanece na #498.
+
+Teste focado: `tests/estoque-baixo-kpi-tela.test.js` e `tests/dashboard-overhaul-contracts.test.js` 30/30 com `TZ=America/Sao_Paulo`. A prova de inadimplência também passou com `TZ=UTC`: o relógio do Dashboard fica no mesmo instante civil de São Paulo usado pelo relatório. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3236 passaram; 3 falhas do clone (baseline de publicação e inventário legado), fora deste lote. #724 segue fora da integração. Próximo: alinhar o relatório oficial de estoque quando a Nuvem indicar a PR dona, sem abrir terceira versão do arquivo.
+
+## Obras — reenvio do local principal com vários usos (16/12/2026)
+
+Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
+
+Ensaios isolados com dados sintéticos e dependências simuladas sobre a #855. Serviço e memória passaram de 11/18 para 18/18. O ensaio com o handler passou de 2/10 para 10/10, incluindo reenvio simultâneo. Regressões de UUID e escopo mantidas (9/9). Próximo passo P0 é conferir R06b e R08 em PostgreSQL 16 no CI e a revisão da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Obras — UUID do local principal (16/12/2026)
+
+Fila #601 (7780307146), base `5b66e89a9`. Em `obraService.ts`, o validador aceitava maiúsculas, mas a comparação literal com o vínculo ativo devolvia 404. Após validar, `setPrincipal` usa o UUID em minúsculas na busca e no repositório, como na restauração. Mantidos o escopo por Grupo, Cliente e Empresa, a autorização e a auditoria na transação.
+
+Ensaios sintéticos isolados com dependências simuladas, sem servidor HTTP ou banco. Serviço e memória passaram de 10/13 para 13/13, incluindo reversão por falha de auditoria. O ensaio do handler com serviço e memória passou de 7/9 para 9/9. Regressões em `runtime06b.test.ts` e `runtime08-postgres-e2e.test.ts`. Próximo passo P0 é conferir o CI com HTTP e PostgreSQL 16 e a revisão da PR antes de integrar. Sem alteração de HML ou aceite.
+
+## Obras — desvinculação de endereço com vários usos (16/12/2026)
+
+Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.
+
+Ensaio isolado dos métodos com dados sintéticos e dependências simuladas, 3/11 antes e 11/11 depois. R06b e R08 ampliados para cobrir falha na segunda auditoria, reversão, reenvio e repetição sem novo registro. Próximo passo P0 é conferir o CI HTTP/PostgreSQL e a revisão da composição antes de integrar a cadeia uma única vez. Sem mudança de schema, HML ou aceite.
+
+## Obras — reversão em memória (16/12/2026)
+
+Fila #601 (7771223494), integração `375cd47b1`, candidata cumulativa sobre #847 `45f7df082`. Em memória, as transações da mesma instância passam a executar em sequência com cópia profunda das obras. Se a primeira auditoria falhar, o vínculo de ENTREGA permanece inativo e pode ser restaurado novamente sem alterar o principal.
+
+Ensaio sintético isolado de métodos do serviço e repositório com dependências simuladas, 2/4 antes e 4/4 depois. R06b ampliado para validar reversão, reenvio e disputa. Conferir o CI da candidata antes de integrar a cadeia uma vez. Sem alteração de PostgreSQL, HML ou aceite.
+
+## Obras — restauração de local de entrega (16/12/2026)
+
+Fila #601 (7769652073), base `375cd47b1`, preserva #845 `b62eddd08`. A restauração de local agora verifica a empresa vinculada à obra e o estado inativo antes de gravar. A auditoria registra cada uso efetivamente reativado. O principal permanece intacto. Ausência ou repetição retorna 404.
+
+Ensaio sintético isolado com guardas simuladas, adaptador HTTP reduzido e PostgreSQL 16.16. Antes passaram 3/8 e depois 8/8. Duas requisições concorrentes produziram 200/404 e uma única auditoria de ENTREGA. Um nono teste confirmou a reversão transacional no PostgreSQL ao falhar a segunda auditoria de usos distintos. Conferir a API e as fixtures completas no CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — código da tabela de preço (16/12/2026)
+
+Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.
+
+Em grupo sem tabelas, o ensaio sintético isolado passou de 3/6 para 6/6, sem testes ignorados, com serviço em memória e adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. O código explícito `000042` precede o automático `000043`. Repetir o primeiro com outro nome retorna 409, mantendo duas tabelas e duas auditorias de criação. Conferir CI da candidata com a API completa e a fixture R08 já populada antes de integrar. Sem operação em HML.
+
+## Comercial 360 — UUID do produto na criação de item de preço (16/12/2026)
+
+Fila #601 (7766507093), base `375cd47b1`, preserva #831 `32a1c7e8f`. O serviço em memória retornava 404 ao receber em maiúsculas o UUID de um produto cadastrado em minúsculas. O schema de criação agora normaliza o UUID do produto antes de consultar, gravar e auditar, como já fazia para a unidade.
+
+Ensaio sintético isolado com adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. Antes, 14/15 passaram, com falha em memória. Depois, 15/15 passaram. Em tabelas distintas, ambas as grafias resultaram no mesmo ID canônico. A repetição em caixa inversa retornou 409, com um item e uma auditoria por tabela. Produto de outra empresa retornou 404 sem item nem auditoria. Conferir CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — UUIDs na consulta de preço (16/12/2026)
+
+Fila #601 (7764586073), base `375cd47b1`, inclui #829 `2c9e8f973`. Em memória, mudar só a caixa do UUID da tabela do cliente trocava R$ 80 por R$ 100. Com o UUID do produto ou da unidade em maiúsculas, a consulta perdia o preço. A busca em resolvePrice agora preserva a chave exata e consulta também a chave canônica de UUID. Grupo e empresa continuam com comparação estrita.
+
+O teste novo falhou em memória e passou no PostgreSQL 16.16 antes do ajuste. Depois passaram 13/13 testes sintéticos focados e 13/13 com as três travas de Preços da #815 `c6f680329`. Nas três variações, preço do cliente até o último dia, padrão após o vencimento e nenhum preço na empresa sem tabela aplicável. Ensaio isolado com adaptador HTTP reduzido e RBAC em memória. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — origem da tabela de preço (16/12/2026)
+
+Fila #601 (7763228391), base `375cd47b1`, inclui #828 `8f81bc8ff`. O POST aceitava em memória uma origem só com espaços ou fora da lista da migração 013. O PostgreSQL 16.16 recusava ambas com 23514. O schema agora valida as dez origens após aparar espaços, antes da reserva do código. Omitir a origem mantém ERP.
+
+Antes do ajuste, os dois testes novos falharam. Depois passaram 11/11 testes focados e 11/11 com as travas do serviço de Preços da #815 `c6f680329`. Ensaio sintético local em memória e PostgreSQL com adaptador HTTP reduzido e RBAC em memória. As recusas retornaram 422 sem mudar tabelas, sequência ou auditoria. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — nome da tabela de preço (16/12/2026)
+
+Fila #601 (7761932305), base `375cd47b1`, inclui #827 `ec2d51b02`. O mínimo de um caractere era validado antes da limpeza do nome. A memória aceitou um nome vazio e o PostgreSQL 16.16 recusou a gravação com 23514. O schema compartilhado de criação e edição agora valida o mínimo no texto limpo e mantém o limite de 160 caracteres na entrada aparada.
+
+Os dois testes novos falharam antes da correção. Depois passaram 9/9 testes focados e 9/9 com o serviço de Preços combinado com #815 `c6f680329`. Ensaio local com memória, adaptador HTTP reduzido, RBAC em memória e PostgreSQL sintético. POST e PATCH inválidos retornaram 422 sem alterar tabela, sequência ou auditoria. Nome válido é limpo e o PATCH sem nome mantém o valor. Conferir o CI da PR e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — data da consulta de preço (16/12/2026)
+
+Fila #601 (7760735437), base `375cd47b1`, inclui #826 `ae348318e`. A conversão por Date aceitava ano zero em três consultas e o PostgreSQL recusava a data com 22008. As consultas direta, de cliente e de venda agora reutilizam a regra de calendário do cadastro antes de buscar preço. Datas inválidas retornam 422. A omissão mantém o dia de São Paulo.
+
+Os dois testes novos falharam antes da correção. Depois passaram 6/6 testes focados em isolamento local e 6/6 com o serviço de Preços combinado com #815 `c6f680329`. O ensaio usou memória e o handler GET preco-cliente em adaptador HTTP reduzido com RBAC em memória e PostgreSQL 16.16 sintético. Conferir CI da PR e da composição completa antes de integrar. Sem alteração de acesso, operação ou aceite em HML.
+
+## Comercial 360 — limite e precisão dos preços (16/12/2026)
+
+Fila #601 (7759631302), base `375cd47b1`, inclui #825 `544cb57cb`. O schema comum dos itens avulsos e em lote limita a parte inteira a 12 dígitos após desconsiderar zeros à esquerda, conforme NUMERIC(18,6). Preserva a representação decimal recebida sem passar por toFixed. Para o máximo exato, enviar a string `"999999999999.999999"`.
+
+Antes, a memória aceitou 1000000000000 e o PostgreSQL 16.16 retornou 22003. O número 999999999999.99 virava 999999999999.98999. Após o ajuste passaram 21/21 testes sintéticos locais e 21/21 com o serviço de Preços da #815 `c6f680329`. Houve dez recusas com 422 sem alteração em tabelas, itens, sequência ou auditoria. O ensaio local usa serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e o da composição completa antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — calendário da vigência de preços (16/12/2026)
+
+Fila #601 (7758495422), base `375cd47b1`, inclui #824 `d2168816c`. POST e PATCH validam o calendário no início e no fim da vigência. Datas inexistentes retornam 422 antes de reservar código, gravar ou auditar. Permanecem válidos 29/02/2028 e fim nulo.
+
+Antes do ajuste, a memória aceitou 29/02/2026 e o PostgreSQL 16.16 retornou 22008. Passaram 18/18 testes sintéticos locais após o ajuste e 18/18 com o serviço de Preços da #815 `c6f680329`. O ensaio usa o serviço em memória e um adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e da composição completa com #815 antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — vigência parcial da tabela de preço (15/12/2026)
+
+Fila #601 (7757408410), base `375cd47b1`, inclui #823 `16517bcd6`. O PATCH compara as datas resultantes da edição com os valores persistidos para os campos omitidos. Informar somente um fim anterior ao início agora retorna 422 antes da gravação e da auditoria. Fim igual ao início e remoção explícita com null continuam válidos.
+
+Antes do ajuste, a memória aceitava o intervalo invertido e o PostgreSQL 16.16 disparava 23514. Após o ajuste, 16/16 testes locais passaram, também com os arquivos de Preços da #815 `c6f680329`. Ensaio sintético com serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir CI da PR e da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — item repetido no PATCH da tabela de preço (15/12/2026)
+
+Fila #601 (7756200218), base `375cd47b1`. Inclui #822 `3c5440a21` e sua cadeia. O schema normaliza os UUIDs validados nas listas de atualização e inativação antes da verificação de duplicidade.
+
+No PostgreSQL 16.16 sintético da #822, duas grafias do mesmo item permitiam mudar o cabeçalho e o preço duas vezes, com três eventos. Repetir o ID entre listas ou em inativar resultava em 404. Após o ajuste, os três casos retornaram 422 sem escrita nem auditoria. Com dois itens distintos, a atualização e a inativação retornaram 200 com os eventos esperados.
+
+Passaram 14/14 testes locais com HTTP reduzido e RBAC simulado, também com os arquivos de Preços da #815 `c6f680329`. Conferir CI da PR e da composição antes de integrar, sem reaplicar antecessoras. Sem alteração de HML ou aceite.
+
+## Comercial 360 — UUID da unidade principal no item de preço (15/12/2026)
+
+Fila #601 (7755028062), base `375cd47b1`. Inclui a #821 `f281038bb` e suas antecessoras. A validação do item normaliza o UUID da unidade após validar o formato, antes da consulta e da gravação. Preserva a regra de unidades permitidas.
+
+No ensaio sintético com PostgreSQL 16.16, adaptador HTTP reduzido e RBAC simulado, a #821 devolvia 422 para o UUID principal em maiúsculas. Após o ajuste, ambas as grafias retornaram 201 em tabelas distintas com um item e um evento cada. Unidade ativa não permitida manteve 422 sem escrita adicional. Passaram 11/11 casos locais (8 PostgreSQL e 3 em memória), também na composição local dos arquivos de Preços com #815 `c6f680329`. Conferir o CI da PR e validar a composição em CI antes da integração. Sem mudança de HML ou aceite.
+
+## Comercial 360 — UUID da empresa no vínculo de preço (15/12/2026)
+
+Fila #601 (7753741724), base `375cd47b1`. Inclui #820 (`ae2fb958a`) e #817–#819. Com UUID de destino em maiúsculas, o POST de vínculo falhava na auditoria ao comparar o texto recebido com o UUID devolvido pelo PostgreSQL. O serviço agora normaliza o destino validado antes de conferir o grupo, gravar e localizar o vínculo ativo. Mantém as permissões e a transação existentes.
+
+Em PostgreSQL 16.16 isolado com HTTP reduzido, guarda de grupo real e RBAC simulado, reproduzido 500 na #820. Após o ajuste, ambas as grafias retornaram 201 com um vínculo de destino e um evento por tabela. Empresa de outro grupo retornou 409 sem escrita adicional. Sete casos PostgreSQL e dois em memória passaram em duas rodadas e na composição local dos arquivos de Preços com #815 (`c6f680329`). Validar o CI conjunto antes de integrar, sem reaplicar antecessoras. Sem alteração na HML.
+
+## Comercial 360 — restauração do vínculo de tabela de preço (15/12/2026)
+
+Fila #601 (7752449522), base `375cd47b1`. Inclui #819 (`186212a93`), #818 e #817. Duas restaurações simultâneas retornavam 200 e gravavam dois eventos sem estado anterior. Agora o serviço relê o vínculo sob trava e os repositórios reativam apenas um vínculo inativo existente. A segunda operação e a tentativa sobre vínculo ausente retornam 404 sem criar vínculo ou evento.
+
+Ensaio isolado com PostgreSQL 16.16, duas conexões, HTTP reduzido e guardas simuladas. Seis casos R08 e um em memória passaram, também na composição local dos arquivos de Preços com #815 (`c6f680329`). Uma transição auditada, proprietária e padrão preservados. Validar o CI conjunto antes da integração sem reaplicar antecessoras. Sem operação de HML.
+
+## Comercial 360 — desvinculação concorrente de tabela de preço (15/12/2026)
+
+Fila #601 (7750972718), base `375cd47b1`. Inclui #818 (`ba399d9de`) e #817. Quando a troca de B para A confirmava primeiro, a auditoria da desvinculação ainda indicava B como padrão. Em `tabelaPrecoService.ts`, `unlinkEmpresa` agora aguarda a trava do cabeçalho e do vínculo da filial de destino antes de reler no contexto original. O contrato de TabelaPrecoRepository e `postgresTabelaPrecoRepository.ts` usam a transação existente, sem mudanças de schema ou RBAC.
+
+O R08 reproduziu a leitura antiga na #818 em PostgreSQL 16.16 com duas conexões, HTTP reduzido e guardas simuladas. Com a correção, 5/5 em três rodadas e 5/5 na composição local com #815 (`c6f680329`). Nas duas ordens, A ficou como único padrão, a filial proprietária de B permaneceu intacta e houve só dois eventos. A remoção da proprietária de A retornou 409 e a repetição da desvinculação de B retornou 404. Validar o CI conjunto com #815 antes de integrar, sem reaplicar #817 ou #818. Sem operação na HML.
+
+## Comercial 360 — auditoria da troca de tabela padrão (15/12/2026)
+
+Fila #601 (7749375901), base `375cd47b1`. Este lote inclui a proteção da #817 (`cf50b92fa`). Na troca A → B → A, os dois eventos de TabelaPrecoEmpresa ficavam sem `before_data`. Ler antes da trava também gravava um valor desatualizado para A. Agora `setPadrao` trava o cabeçalho e os vínculos ativos da filial em ordem de ID antes de ler o vínculo e auditar a troca na mesma transação.
+
+No PostgreSQL 16.16 isolado, com duas conexões, HTTP reduzido e guardas simuladas, o novo teste R08 reproduziu as duas falhas em ensaios separados. Com a correção, passaram 3/3 em três rodadas e 3/3 na composição local com a #815 (`c6f680329`). As duas trocas registraram falso → verdadeiro, só A ficou padrão, a outra filial permaneceu intacta e a recusa não gerou evento. Conferir o CI conjunto com a #815 antes da integração, sem reaplicar a #817. HML e aceite seguem separados.
+
+## Comercial 360 — tabela de preço padrão e inativação (15/12/2026)
+
+Fila #601 (7747729774), base `375cd47b1`. A definição de padrão travava apenas os vínculos. Em disputa com a inativação, as duas operações retornavam 200 e deixavam a tabela padrão inativa. Em `tabelaPrecoService.ts`, a definição agora trava o cabeçalho antes de revalidar o estado, como faz a inativação. Sem alteração de RBAC ou schema.
+
+Em `runtime08-postgres-e2e.test.ts`, duas ordens verificam 409 se a definição vencer, 404 e preservação do padrão anterior se a inativação vencer, outra Empresa preservada e auditoria apenas da vencedora. No ensaio isolado com HTTP reduzido, guardas simuladas e PostgreSQL 16.16, passaram 2/2 em três rodadas e 2/2 na combinação local com #815 `c6f680329`. Próximo passo é conferir R08 no CI da PR antes da integração. Sem operação na HML.
+
+## HML — sucessora com correção de Condições de Pagamento
+
+A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — PATCH concorrente
+
+O PATCH preserva campos omitidos no servidor e obtém a imagem anterior de auditoria após aguardar a gravação concorrente. No ensaio sintético com duas conexões, editar nome e descrição em ordens distintas preserva as duas mudanças e o código legado. Sem alteração de schema ou instalação em HML.
+
+## Primeira onda — candidata de Cadastros, legado e condições
+
+A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.
+
+## Comercial 360 — trocas simultâneas de condição padrão (15/12/2026)
+
+Fila #601 (7732252838), sobre #791. Com A padrão, uma troca para B seguida de outra para A antes do primeiro commit registrava A como verdadeiro → verdadeiro. A operação agora trava, em ordem de ID, os vínculos da empresa antes de ler o valor anterior. Preservada a trava contra inativação. Em PostgreSQL 16.16 isolado com duas conexões, métodos extraídos, migrações 014/015, tabelas auxiliares sintéticas e guardas simuladas, passaram 19/24 antes e 24/24 em três execuções após o ajuste. Acrescentada prova HTTP ao R08. Integração e aceite pendentes.
+
+## Comercial 360 — auditoria da condição padrão (15/12/2026)
+
+Fila #601 (7730624903), sobre #790. Ao trocar o padrão da empresa, o registro de auditoria repetia os dados da condição. Agora registra somente o vínculo ativo da empresa, com os identificadores de condição e empresa, ativo e eh_padrao. Em PostgreSQL 16.16 isolado, três casos falharam antes e os 16 passaram após a correção. Prova com métodos extraídos, repositório de auditoria PostgreSQL, tabelas auxiliares sintéticas e guardas simuladas. O R08 HTTP verifica a transição e a preservação da segunda filial. Integração e aceite pendentes.
+
+## Condição de pagamento — definição do padrão e inativação concorrente (15/12/2026)
+
+Fila #601 (7729075233), sobre #789. Em três de quatro disputas, as duas transações confirmavam e a empresa ficava com uma condição inativa como padrão. A definição do padrão agora trava a condição na mesma transação antes de ler seu estado e trocar o padrão. PostgreSQL 16.16 isolado com métodos extraídos, migrações 014/015 e dados sintéticos passou em quatro disputas e nove controles, incluindo isolamento entre empresas e rollback em falha de auditoria. Acrescentados dois casos HTTP ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — condição de pagamento e inativação concorrente (15/12/2026)
+
+Fila #601 (7727703901), sobre #788. Em nove disputas sintéticas com duas conexões PostgreSQL 16.16, os métodos extraídos permitiram confirmar a gravação do vínculo e a inativação da condição. Agora a restauração e o POST/PATCH com condição explícita bloqueiam a condição e seu compartilhamento na transação. A inativação bloqueia a condição antes de recontar referências. Nas 12 disputas corrigidas houve um sucesso, um 409 e uma auditoria por disputa. Mais 24 controles isolados passaram. Seis cenários HTTP adicionados ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — concorrência no POST e PATCH com tabela de preço (15/12/2026)
+
+Fila #601 (7726339667), sobre #787. A criação e a edição com tabela explícita agora revalidam sua autorização na transação, após bloquear a tabela usada pela inativação. Mantida a validação inicial de permissão. Em PostgreSQL 16.16 isolado, métodos extraídos e gatilho 013 com dados sintéticos reproduziram oito confirmações duplas na versão anterior. Os oito casos corrigidos registraram apenas o vencedor. Mais dois casos cobriram a inativação entre a validação inicial e a transação. Testes HTTP adicionados ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — concorrência com inativação de tabela de preço (15/12/2026)
+
+Sobre #786, com duas conexões PostgreSQL 16.16 e dados sintéticos, restaurar o vínculo e inativar a tabela podiam confirmar juntas, deixando um vínculo ativo com tabela inativa. Os dois serviços agora travam a mesma tabela antes de revalidar ou contar referências. Prova isolada com métodos extraídos e gatilho 013, nas duas ordens, antes da escrita e antes do commit. Quatro reproduções antes e quatro casos corrigidos com um sucesso, um conflito 409 e só uma auditoria. Testes HTTP em R08 para as duas ordens. Integração e HML pendentes.
+
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Fila #601 (7723897055), sobre #785. O gatilho 013 verifica o compartilhamento, que pode permanecer ativo após a inativação da tabela. ClienteEmpresaOperations.restore agora consulta a autorização existente na mesma transação e devolve 409 antes de gravar ou auditar sucesso. Mantidos escopo, permissões e preferência nula. Passaram 36 verificações isoladas em PGlite com trechos do serviço e repositórios, incluindo reprodução na #785. O R08 cobre a restauração por HTTP em PostgreSQL 16. Sem prova de inativação concorrente.
+
+## Cliente–Empresa — reativação com tabela compartilhada em 15/12/2026
+
+Fila #601 (7722708210), sobre #784. Restaurar e desbloquear podiam devolver elegibilidade após a revogação da tabela na filial. O repositório PostgreSQL agora inclui as duas preferências no UPDATE dessas transições para disparar 013 e 014. O mesmo tratamento do PATCH devolve 409 sem gravar ou auditar sucesso. Bloquear continua possível. Sem mudança de permissões. Passaram 28 provas isoladas com trechos do repositório e gatilhos em PGlite, incluindo a reprodução anterior. Conferir R08 HTTP/PG16 e CI da composição antes da HML.
+
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Fila #601 (7721571891). Após a revogação da tabela compartilhada com a filial, editar a observação disparava o gatilho 013. O PATCH cadastral agora preserva a tabela e a condição omitidas. Alterar situação, habilitação ou uma das preferências revalida ambas. Tabela revogada explícita continua retornando 404 e o conflito operacional da tabela retorna 409.
+
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Fila #601 (7720383519). O POST agora valida a leitura e a autorização da tabela ativa na empresa como o PATCH e grava a escolha no PostgreSQL. Repetir a criação mantém o vínculo. Omissão e nulo em um vínculo novo mantêm o padrão da empresa.
+
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Fila #601 (7719358380). Em postgresClienteRepository.ts, o desbloqueio agora revalida a condição pelo gatilho 014. Se a condição estiver inativa ou sem autorização na empresa, o conflito 409 preserva o bloqueio, o motivo e a preferência. O vínculo continua podendo ser bloqueado mesmo após a revogação. Permissões, escopo e auditoria permanecem no serviço existente.
+
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Na fila #601 (7717858148), a restauração revalida a condição armazenada na mesma atualização do vínculo. Condição inativa ou sem autorização na empresa gera conflito 409 e mantém o vínculo inativo, com a preferência preservada. Condição válida ou nula permite restaurar. A composição inclui a #778.
+
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Editar apenas observação comercial do vínculo Cliente–Empresa pode preservar uma condição antes cadastrada mesmo quando ela ficou indisponível. Mudanças de situação, habilitação ou tabela de preço continuam sujeitas à validação da condição e retornam conflito se ela perdeu a autorização. Validado com PostgreSQL descartável, sem carga ou mudança em HML.
+
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+No Dashboard Corporativo sobre #763, o cartão de Clientes Ativos substitui a amostra HTTP pela contagem oficial no Grupo autorizado. A consulta usa `ativo=true&limit=0`, preserva zero confirmado e mantém a lista no modo legado. A seleção de Empresa no modo HTTP exibe indisponibilidade enquanto faltar contagem oficial por filial.
+
+## Baixas históricas — identidade do fornecedor em 14/12/2026
+
+Na #601 (7701314209), a comparação do UUID do fornecedor agora aceita variação de caixa no manifesto, no bloco e no retorno SQL. Preserva origem, código literal e snapshots. Com a mesma suíte sintética e SQL simulado, passaram 7/11 na integração, 9/11 na #761 e 11/11 na composição. Próximo passo é conferir o CI e integrar a correção uma só vez.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Na #601 (7701174406), a prévia de baixas históricas de Fornecedores agora reconhece a mesma Empresa quando o UUID varia em maiúsculas e minúsculas. IDs em listas são recusados antes de qualquer consulta. A grafia original e o hash do manifesto são preservados. A contraprova sintética reproduziu duas falhas antes e passou após o ajuste.
+
+## Endereços do legado e UUID do cliente — 14/12/2026
+
+Na #601 (7699430945), a retomada e a reversão recusavam o mesmo cliente quando o UUID vinha com letras maiúsculas. Sobre `283178ab0`, a composição preserva a #731 e compara apenas UUIDs válidos sem distinguir caixa. `legacy_id` e os demais identificadores continuam literais. Em memória, seis casos falharam na #731 e os dez passaram com a correção. A regressão PostgreSQL segue para o CI antes da integração.
+
+## Reversão de endereços legados — 13/12/2026
+
+#601 (7673457478), base `283178ab0`. A reversão usava a chave e o cliente sem confrontar o identificador legado. Em `persistencia-endereco-legado.mjs`, comparar o `legacy_id` com o registro salvo antes de inativar, cancelar uma pendência ou reconhecer uma repetição. Dois testes sintéticos em memória falharam na base e passaram após o ajuste. A suíte `legacy-address-postgres.test.ts` cobre a divergência e a auditoria dentro da transação existente.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Na composição #757 (`4e0d010e8`), a grafia do UUID podia separar os recibos de uma execução entre lotes. A trava agora usa o UUID em minúsculas e a consulta recupera a grafia original por Grupo, sem alterar o manifesto. Em PGlite isolado com auditoria SQL e Clientes simulados, seis de sete cenários falharam antes e os sete passaram depois.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade já gravada. O modo exclusivo de reversão conserva os bytes originais e bloqueia vínculos ambíguos. As cinco regressões falharam antes e a suíte de Unidades passou em 21/21 com PGlite após o ajuste. Próximo passo P0 em código é conferir o CI da composição corrigida e integrar uma única vez.
+
+## Retomada do legado — 14/12/2026
+
+Composição de revisão sobre `283178ab0` com #748 (Unidades), #750 (Marcas, inclui #746/#749) e #751 (Clientes, inclui #732). Passaram 21 testes sintéticos no conjunto.
+
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+O inventário legado revalida os arquivos e diretórios após o último hash. Em ensaio sintético, recusou o manifesto quando o MDF mudou durante o hash do LDF com tamanho e mtime preservados. Também recusou inclusão tardia e aceitou o par estável. São 15 testes locais. A conferência usa metadados e não substitui uma captura atômica.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+A leitura do inventário rejeita mudança de ctime ou dispositivo durante o cálculo do hash, além das verificações existentes. A regressão sintética altera os bytes sem mudar tamanho ou data de modificação e impede a emissão de manifesto completo com o hash anterior.
 
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
+
+## Legado de Fornecedores — 14/12/2026, #601 (7703011109)
+
+No ensaio de baixas históricas, valores acima de 2147483647 passavam pela validação JavaScript e podiam falhar no PostgreSQL após a confirmação de blocos anteriores. A prévia e a aplicação verificam os quatro campos inteiros de todo o manifesto antes da primeira transação. Oito regressões falharam na base `283178ab0`. Passaram 18/18 testes com SQL simulado e 22/22 na combinação local dos dois arquivos com #763 `0fb377ffe`.
 
 ## Edição de endereços em lote — 12/12/2026
 
@@ -2657,3 +2945,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #723
+
+## Produção launchpad — KPIs amostra≠total fail-closed (13/12/2026)
+Branch `cursor/producao-kpis-amostra-total-3cfd`. Cartões do launchpad Produção passam a usar `countEntities` (filtro `buildMultiempresaReadFilter`) + `deriveProducaoStatusCounts` (teto 100 sem confirmar zeros no limite; total autoritativo quando count ok). Erro de lista não vira `[]` nem zero. Testes: `tests/producao-kpis-amostra-total.test.js` (8/8). Próximo: integrar na composição com Expedição/Fiscal/CRM e aceite HML com cenário 101 OPs.
