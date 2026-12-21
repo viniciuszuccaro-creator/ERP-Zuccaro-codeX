@@ -137,6 +137,39 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         assert.equal(results.filter(r => r && typeof r === 'object' && 'created' in r && r.created === true).length, 1);
         assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
       });
+      await t.test('reversal rejects a different source or batch without writes and is idempotent', async () => {
+        const original = source();
+        const created = await apply(original);
+        assert.equal(created.created, true);
+        const revert = (value: ReturnType<typeof source>) =>
+          persistirEnderecoClienteGrupoLegado(value, { transaction: factory(), action: 'revert' });
+        const snapshot = async () => (await f.admin.query(`SELECT
+          (SELECT to_jsonb(l) FROM cliente_locais l WHERE id=$1) AS address,
+          (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.finalidade)
+            FROM cliente_local_finalidades p WHERE cliente_local_id=$1) AS purposes,
+          (SELECT to_jsonb(m) FROM pilot_worker_map m WHERE group_id=$2 AND source_key=$3) AS ledger,
+          (SELECT count(*)::int FROM audit_logs WHERE request_id=$4) AS audits`,
+        [created.id, original.groupId, original.key, ctx.requestId])).rows[0];
+        const assertRefusals = async (before: Awaited<ReturnType<typeof snapshot>>) => {
+          for (const change of [{ migration_batch: randomUUID() }, { source_system: 'OTHER_SYNTHETIC_SOURCE' }]) {
+            await assert.rejects(revert({ ...original, payload: { ...original.payload, ...change } }),
+              { code: 'WORKER_REVERSAL_SCOPE_DENIED' });
+            assert.deepEqual(await snapshot(), before);
+          }
+        };
+        const before = await snapshot();
+        assert.equal(before.address.ativo, true);
+        assert.equal(before.ledger.state, 'APPLIED');
+        await assertRefusals(before);
+        assert.deepEqual(await revert(original), { reverted: true });
+        const after = await snapshot();
+        assert.equal(after.address.ativo, false);
+        assert.equal(after.ledger.state, 'REVERTED');
+        assert.equal(after.audits, before.audits + 1);
+        assert.deepEqual(await revert(original), { reverted: false });
+        assert.deepEqual(await snapshot(), after);
+        await assertRefusals(after);
+      });
       await t.test('partial fiscal address preserves its sole purpose and reverses without activating it', async () => {
         const base = source();
         const fiscal = { ...base, payload: { ...base.payload, nome: '', numero: '', pais: '',
