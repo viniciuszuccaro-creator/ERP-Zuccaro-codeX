@@ -1,26 +1,40 @@
-## CURSOR — VIGENTE (P2 Produto sky + remainder CRLF) (2026-10-30 America/Sao_Paulo)
+## CURSOR — VIGENTE (#432 merge #431 get+draft keep-both) (2026-10-30 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **PR** | **#433** `cursor/recuperacao-produto-sky-window-392b` |
-| **Fix** | sky+ID V22/Completo; `produtoWindowSkyRemainder` peels + **preserva CRLF** (query-v5) / LF (stage46) |
-| **Pins** | product-query `67a27312…` · stage46 product `c26ca71d…` — sem pin cego |
-| **#431/#432** | tip docs CI SUCCESS 6/6 — residual Codex HTTP `Cliente.get` em pacote #431 |
-| Preferir | fechar residual #431 get-by-id; #401 intacta |
+| **PR** | **#432** `cursor/cadastros-audit-restante-392b` |
+| **Merge** | #431 tip `2b523fdf8` CI SUCCESS 6/6 (Cliente.get + draft≠save + remainder) |
+| **Keep-both** | Forms: persistInFlightRef #432 + commitMode draft #431 |
+| **Codex** | tip 3769dc7 sem achados major; ator/ausência/counts ENCERRADOS |
+| **#401** | tip `686ae322` estável — prep incorporação sem merge oficial |
+| Preferir | CI deste tip → prep #401 |
 
-**Evidência:** `docs/evidence/recuperacao-produto-sky-window-20261030.txt`
+**Evidência:** `docs/evidence/prep-merge-431-into-432-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
 
-## CURSOR — VIGENTE (P2 Produto sky window) (2026-10-30 America/Sao_Paulo)
+## CURSOR — VIGENTE (#431 Cliente.get + Completo draft≠save) (2026-10-30 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **Branch** | `cursor/recuperacao-produto-sky-window-392b` |
-| **Base** | #432 tip (cadeia CI verde) — ortogonal |
-| **Fix** | Produto V22 windowMode sky+ID; Completo legado keep-both |
-| **#431/#432** | tip código CI SUCCESS — não reabrir |
-| Preferir | #409 · Funil #408 já aberto |
+| **PR** | **#431** `cursor/cadastros-count-erro-vazio-392b` |
+| **Sobre** | tip docs `2451d91c0` CI SUCCESS 6/6 — **não atribuir** a este HEAD |
+| **Fix** | Contatos `Cliente.get` canônico; Completo `commitMode=draft` ≠ `saveMutation` |
+| **Codex** | residual HTTP filter→get; ator/ausência/counts ENCERRADOS |
+| **#432** | herdar via merge após CI deste tip |
+| Preferir | CI tip → merge #432 → prep #401 sem merge oficial |
 
-**Evidência:** `docs/evidence/recuperacao-produto-sky-window-20261030.txt`
+**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
+
+## CURSOR — VIGENTE (#431 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | **#431** tip **`884012ed5`** / código `2277c5a33` — CI SUCCESS 6/6 |
+| **Provas** | actorId · ausência pós-refetch · counts safe-int · erro≠Form |
+| **#432** | tip `7941f984a` CI SUCCESS (cadeia) · docs `1cb967a83` |
+| **#401** | tip `686ae322` estável · harness BLOCKED |
+| Preferir | #409 · revisão; P2 só arquivos independentes |
+
+**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
 
 ## CURSOR — VIGENTE (#431+#432 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
 
@@ -16066,3 +16080,19 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #433
+
+## CURSOR — VIGENTE (P2 Produto sky + remainder CRLF) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#433** `cursor/recuperacao-produto-sky-window-392b` |
+| **Fix** | sky+ID V22/Completo; `produtoWindowSkyRemainder` peels + **preserva CRLF** (query-v5) / LF (stage46) |
+| **Pins** | product-query `67a27312…` · stage46 product `c26ca71d…` — sem pin cego |
+| **#431/#432** | tip docs CI SUCCESS 6/6 — residual Codex HTTP `Cliente.get` em pacote #431 |
+| Preferir | fechar residual #431 get-by-id; #401 intacta |
+**Evidência:** `docs/evidence/recuperacao-produto-sky-window-20261030.txt`
+## CURSOR — VIGENTE (P2 Produto sky window) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-produto-sky-window-392b` |
+| **Base** | #432 tip (cadeia CI verde) — ortogonal |
+| **Fix** | Produto V22 windowMode sky+ID; Completo legado keep-both |
+| **#431/#432** | tip código CI SUCCESS — não reabrir |
+| Preferir | #409 · Funil #408 já aberto |
