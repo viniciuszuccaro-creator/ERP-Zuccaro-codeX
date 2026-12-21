@@ -142,7 +142,7 @@ export class PedidoService {
             quantidade: item.quantidade,
             preco_unitario: item.preco_unitario,
             desconto: item.desconto ?? '0',
-            requer_producao: false,
+            requer_producao: item.requer_producao === true,
           })),
         };
         const dataParsed = pedidoCreateSchema.safeParse(draft);

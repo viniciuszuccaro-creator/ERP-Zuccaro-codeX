@@ -344,3 +344,24 @@ test('Pedido Group summary: post-snapshot permission revocation and changed comp
       {code:revoked?'PERMISSION_DENIED':'PEDIDO_SCOPE_CHANGED'});
   }
 });
+
+test('conversão preserva Produção e a modalidade final do orçamento', async () => {
+  for (const [tipo, pronto] of [['ENTREGA', 'PRONTO_ENTREGA'], ['RETIRADA', 'PRONTO_RETIRADA']] as const) {
+    const f = fixture();
+    const scope = { groupId, empresaId };
+    const created = await f.orcamentos.create(scope, {
+      ...quote,
+      itens: [{ ...quote.itens[0], requer_producao: true }],
+    });
+    assert.equal((await f.orcamentos.get(scope, created.id))?.itens[0].requer_producao, true);
+    const order = await f.service.convert(ctx, created.id, {
+      tipo_operacao: tipo,
+      data_entrega_solicitada: direct.data_entrega_solicitada,
+    });
+    assert.equal(order.tipo_operacao, tipo);
+    assert.equal(order.itens[0].requer_producao, true);
+    await assert.rejects(f.service.transition(ctx, order.id, pronto), { statusCode: 409 });
+    await f.service.transition(ctx, order.id, 'EM_PRODUCAO');
+    assert.equal((await f.service.transition(ctx, order.id, pronto)).status, pronto);
+  }
+});
