@@ -13221,3 +13221,7 @@ Objetivo: complementar a branch funcional autoritativa `codex/comercial-expedica
 | Testes | VM HTTP com retries sem efeitos, inclusive NF; foco fiscal+legado 50/50. Audit, lint (1 warning preexistente), build, diff-check PASS no diff final; CI Linux do SHA publicado é gate. `npm test` raiz falha em guards VPS sob Windows e typecheck raiz falha em JSX fora do diff |
 | Pendências | Snapshots privados comparáveis e homologação operacional continuam BLOCKED; sem saldo de abertura, importação ou VPS |
 | Próximo P0 | Prova HTTP integrada por fluxo completo em PostgreSQL isolado e mapeamento de origem/unidade/corte antes da ativação |
+
+## Notas preservadas da PR #221
+
+| Testes | Focado final 4/4, audit PASS, lint PASS com 1 warning preexistente, build PASS, diff-check PASS. `npm test` raiz e typecheck raiz falham em baseline Windows/JSX fora deste diff; CI Linux do SHA publicado é gate |
