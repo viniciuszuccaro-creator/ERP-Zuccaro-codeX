@@ -10,7 +10,7 @@ O servidor retorna um agregado de uma leitura consistente, com resultado complet
 
 ## Interface versionada proposta
 
-`GET /api/v1/financeiro/relatorios/resumo` no roteador autorizado existente. Filtros permitidos: `periodoInicio`, `periodoFim` (opcionais, dia civil `YYYY-MM-DD`), `clienteId` (opcional, só para Receber), e `formaRecebimento` (opcional, só para Receber). Datas inválidas, ordem invertida, filtros desconhecidos ou cliente fora do escopo são recusados. Grupo, empresa e identidade vêm da sessão/contexto canônico, sem confiar em IDs livres na consulta.
+`GET /api/v1/financeiro/relatorios/resumo` no roteador autorizado existente. Filtros permitidos: `periodoInicio`, `periodoFim` (opcionais, dia civil `YYYY-MM-DD`), `clienteId` (opcional, só para Receber), `formaRecebimento` (opcional, só para Receber) e `formaPagamento` (opcional, só para Pagar, após comprovação do campo canônico). Datas inválidas, ordem invertida, filtros desconhecidos ou cliente fora do escopo são recusados. Grupo, empresa e identidade vêm da sessão/contexto canônico, sem confiar em IDs livres na consulta.
 
 - Empresa: somente títulos da empresa selecionada e ativa, com autorização específica.
 - Grupo: consolidar somente empresas ativas e explicitamente autorizadas do grupo selecionado. Uma carteira de outra empresa nunca aparece por correspondência parcial de ID ou ausência de proprietário.
@@ -25,7 +25,7 @@ O servidor retorna um agregado de uma leitura consistente, com resultado complet
 | Formas de recebimento | Receber, estado Recebido, agrupado por forma oficial, ausente como Outros. Paridade com `centavosRecebidos` da #921, incluindo zero líquido por desconto integral. Validar quais registros usam fallback histórico antes de considerar valor nominal como recebido. O corte dessa tela é por vencimento, inclusive. | `src/components/financeiro/RelatorioFinanceiro.jsx` |
 | Efetividade e tipos de baixa | Contagem de cobrança gerada e paga e indicadores automática/manual conforme `calcularRelatorioFinanceiro` da #921. Manter numerador e denominador explícitos. | Mesmo relatório do módulo |
 | Aging de provisão | Receber pendente, por vencimento civil, com intervalos de hoje até +30, +31 até +60 e +61 até +90. A referência do servidor é o dia civil de São Paulo. Vencidos e acima de 90 não entram nessas faixas. | Mesmo relatório do módulo |
-| Carteira a Pagar | Totais autorizados para os filtros de período, pela fonte canônica separada. Cliente e forma de recebimento nunca filtram essa carteira. | Mesmo relatório, preservando finalidade |
+| Carteira a Pagar | Totais autorizados para os filtros de período, pela fonte canônica separada. Agrupar por forma oficial de pagamento quando esse campo estiver comprovado. Cliente e forma de recebimento nunca filtram essa carteira. | Mesmo relatório, preservando finalidade |
 | Inadimplência e seu detalhamento | Receber vencido segundo `isDashboardReceivableOverdue`, mesma empresa/grupo, período e universo completado. A provisão futura e a inadimplência têm fórmulas próprias. Quando migrados ao mesmo contrato, cartão e detalhamento reutilizam a função autorizada de inadimplência. | Dashboard e rota `Relatorios?tab=financeiro&kpi=inadimplencia`, sem mudar link ou permissão |
 | Estoque | Usar a fonte e regra já integradas quando indicador e escopo forem equivalentes. Estoque baixo e valor disponível/reservado são métricas distintas. | Estoque, Dashboard e detalhamento atual, com paridade comprovada antes de compartilhar componente |
 
