@@ -1,5 +1,5 @@
 import { HTTP_PILOT_ENTITIES, resolveErpApiBaseUrl } from './runtimeBackend.js';
-import { toClienteMasterHttpPayload } from './clienteHttpPayload.js';
+import { toClienteMasterHttpPayload, withHydratedContatos } from './clienteHttpPayload.js';
 import { readErpHttpSession } from './erpHttpSession.js';
 import { parseA1CertificateMetadata } from './a1CertificateContract.js';
 import { createBankStatementApi } from './bankStatementHttp.js';
@@ -466,11 +466,22 @@ SeparacaoConferencia: {
       });
       return {
         ...base,
+        async get(id) {
+          return withHydratedContatos(await base.get(id));
+        },
+        async list(orderBy, limit = 100) {
+          const rows = await base.list(orderBy, limit);
+          return Array.isArray(rows) ? rows.map(withHydratedContatos) : rows;
+        },
+        async filter(query = {}, orderBy, limit = 100, skip = 0) {
+          const rows = await base.filter(query, orderBy, limit, skip);
+          return Array.isArray(rows) ? rows.map(withHydratedContatos) : rows;
+        },
         async create(data) {
-          return base.create(toClienteMasterHttpPayload(data));
+          return withHydratedContatos(await base.create(toClienteMasterHttpPayload(data)));
         },
         async update(id, data) {
-          return base.update(id, toClienteMasterHttpPayload(data));
+          return withHydratedContatos(await base.update(id, toClienteMasterHttpPayload(data)));
         },
       };
     })(),
@@ -615,6 +626,39 @@ SeparacaoConferencia: {
         },
       };
     })(),
+  };
+
+  const comercialMasters = {
+    /** @param {{clienteSearch?:string,produtoSearch?:string,clienteEmpresaId?:string,signal?:AbortSignal}} [options] */
+    async list({ clienteSearch = '', produtoSearch = '', clienteEmpresaId, signal } = {}) {
+      const before = Object.freeze({ ...(getScope() || {}) });
+      const matches = current => current.token === before.token && current.groupId === before.groupId
+        && current.empresaId === before.empresaId && current.actorId === before.actorId;
+      const failure = (status, code) => createHttpError(status, { error: { code } }, undefined);
+      if (!before.token || !before.groupId || !before.empresaId || !before.actorId) throw failure(401, 'AUTH_COMPANY_REQUIRED');
+      if ([clienteSearch, produtoSearch].some(value => typeof value !== 'string' || value.length > 200 || value !== value.trim())) {
+        throw failure(422, 'VALIDATION_ERROR');
+      }
+      if (signal?.aborted) throw failure(409, 'CONTEXT_CHANGED');
+      if (clienteEmpresaId !== undefined && (typeof clienteEmpresaId !== 'string'
+        || clienteEmpresaId.length !== 36 || clienteEmpresaId !== clienteEmpresaId.trim() || clienteSearch)) {
+        throw failure(422, 'VALIDATION_ERROR');
+      }
+      let pages, caught;
+      try {
+        pages = await Promise.all([
+          request('/api/v1/clientes', { query: { operacao: true, ativo: true, cliente_empresa_id: clienteEmpresaId, search: clienteSearch, limit: clienteEmpresaId ? 1 : 50, offset: 0, order_by: 'codigo' }, signal, unwrap: false }, before),
+          request('/api/v1/produtos', { query: { operacao: true, ativo: true, search: produtoSearch, limit: 50, offset: 0 }, signal, unwrap: false }, before),
+          request('/api/v1/condicoes-pagamento', { query: { ativo: true, limit: 200, offset: 0 }, signal, unwrap: false }, before),
+          request('/api/v1/unidades-medida', { query: { ativo: true, limit: 200 }, signal, unwrap: false }, before),
+          request('/api/v1/tabelas-preco', { query: { ativo: true, limit: 200, offset: 0 }, signal, unwrap: false }, before),
+        ]);
+      } catch (error) { caught = error; }
+      if (signal?.aborted || !matches(getScope() || {})) throw failure(409, 'CONTEXT_CHANGED');
+      if (caught) throw caught;
+      if (!pages) throw failure(502, 'COMERCIAL_MASTERS_INVALID');
+      return { clientes: pages[0], produtos: pages[1], condicoes: pages[2], unidades: pages[3], tabelas: pages[4] };
+    },
   };
 
   const orcamentos = {
@@ -883,6 +927,7 @@ SeparacaoConferencia: {
         unwrap: false,
       });
     },
+    comercialMasters,
     orcamentos,
     pedidos,
     expedicao,
