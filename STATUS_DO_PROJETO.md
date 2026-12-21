@@ -18312,3 +18312,21 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #459
+
+## CURSOR — VIGENTE (#459 tip 0c127b034 CI SUCCESS) (2026-10-31 America/Sao_Paulo)
+| **Tip** | `0c127b034` — CI SUCCESS 6/6 (CentroResultado sky; Usuario/Grupo pin) |
+| Fora | merge · allowlist ID-only sem parecer |
+| **Pacote A** | #446 `900a3fcc9` CI SUCCESS — **BLOCKED** até mount Codex; #401 `34c4c0ee` + port #453 `cda612186` aguardam aceite |
+| **Sky fila** | #455–#458 SUCCESS |
+**Próximo:** Pacote B C360 Pedido persist/reabrir; Pacote C/D lacunas sem reinventário.
+## CURSOR — VIGENTE (#459 pin ID-only: só CentroResultado) (2026-10-31 America/Sao_Paulo)
+| **Fix** | Reverte Usuario/GrupoEmpresarial (pin ID-only emit≡e36231b3); mantém CentroResultado sky |
+| **Causa** | `cursor-identidade-consolidacao` exige emit golden; sky só com allowlist (Webhook) |
+| Fora | merge · inventar allowlist sem parecer |
+## CURSOR — VIGENTE (Usuario/Grupo/CentroResultado sky) (2026-10-31 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-usuario-grupo-centro-sky-392b` |
+| **Delta** | Usuario + GrupoEmpresarial + CentroResultado: sky + ID técnico |
+| **CI** | PG16 ubuntu-24 incluso |
+| Fora | merge · #451 (Cargo/Depto/Marca/Setor — pacote distinto) |
