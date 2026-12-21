@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
 
+const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+const clienteIdComparavel = id => uuid(id) ? id.toLowerCase() : id;
+
 const stable = value => {
   if (Array.isArray(value)) return value.map(stable);
   if (value && typeof value === 'object') return Object.fromEntries(
@@ -78,10 +81,16 @@ export async function persistirEnderecoClienteGrupoLegado(source, options = {}) 
         || !service || !rbacGuard || !registry) failure('LEGACY_ADDRESS_SCOPE_INVALID');
     await rbacGuard.assertAllowed(ctx, 'Cadastros', 'cliente', 'importar', { allowGlobalWildcard: false });
     const known = await registry.load(source.key);
-    if (known && known.clienteId !== source.clienteId) failure('WORKER_PARENT_CHANGED');
+    if (known && clienteIdComparavel(known.clienteId) !== clienteIdComparavel(source.clienteId)) {
+      failure('WORKER_PARENT_CHANGED');
+    }
     if (action === 'revert') {
       if (!known) failure('WORKER_REVERSAL_SCOPE_DENIED');
       if (source.payload.legacy_id !== known.snapshot?.legacy_id) failure('LEGACY_ADDRESS_IDENTITY_CHANGED');
+      if ((source.payload.source_system ?? null) !== (known.snapshot.source_system ?? null)
+          || (source.payload.migration_batch ?? null) !== (known.snapshot.migration_batch ?? null)) {
+        failure('WORKER_REVERSAL_SCOPE_DENIED');
+      }
       if (known.state === 'REVERTED') return { reverted: false };
     } else if (known?.state === 'REVERTED') failure('WORKER_RECORD_REVERTED');
     const payloadHash = fingerprintEnderecoLegado(source.payload);
@@ -145,12 +154,21 @@ function validarPatchEndereco(patch, payload) {
   return structuredClone(patch);
 }
 
+// O banco ordena por finalidade. Preserve a ordem original nos hashes de origem e no snapshot.
+function ordenarFinalidades(rows) {
+  if (new Set(rows.map(row => row.finalidade)).size !== rows.length) {
+    failure('LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED');
+  }
+  return [...rows].sort((a, b) => a.finalidade.localeCompare(b.finalidade));
+}
+
 function reconcile(actual, payload) {
   for (const [field, value] of Object.entries(payload)) {
     const found = field === 'finalidades'
-      ? actual.finalidades.map(item => ({ finalidade: item.finalidade, principal: item.principal }))
+      ? ordenarFinalidades(actual.finalidades.map(item => ({ finalidade: item.finalidade, principal: item.principal })))
       : actual[field] ?? null;
-    if (fingerprintEnderecoLegado(found) !== fingerprintEnderecoLegado(value ?? null)) {
+    const expected = field === 'finalidades' ? ordenarFinalidades(value) : value ?? null;
+    if (fingerprintEnderecoLegado(found) !== fingerprintEnderecoLegado(expected)) {
       failure('LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED');
     }
   }
@@ -158,7 +176,6 @@ function reconcile(actual, payload) {
 
 /** Binds canonical service, audit and map to one transaction; serializes the first map insertion on its parent. */
 export function criarTransacaoEnderecoPilotoPostgres({ db, ctx, criarServico, rbacGuard } = {}) {
-  const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
   if (!db?.withTenantContext || !db.withTransaction || typeof criarServico !== 'function'
       || !rbacGuard?.assertAllowed || !uuid(ctx?.groupId) || !uuid(ctx?.actorId)
       || ctx.empresaId != null || ctx.scopeType === 'empresa') failure('LEGACY_ADDRESS_TRANSACTION_CONTRACT_REQUIRED');
