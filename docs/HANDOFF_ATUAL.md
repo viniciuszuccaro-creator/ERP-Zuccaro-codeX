@@ -904,3 +904,47 @@ Branch isolada `codex/comercial-expedicao-fechamento-20261004`: #201 `59c4f506` 
 ## CODEX — complemento da candidata funcional autoritativa (2026-10-05)
 
 Branch própria `codex/comercial-ledger-multiitem-20261005` derivada da funcional autoritativa `codex/comercial-expedicao-cliente360-207-209-20261005` HEAD `72c9dba9`; #213 é espelho Cursor e não foi editada. #210 `cdc47456`, #212 `a37dca55`, #213 `b0b983aa` no precheck (depois avançou), #214 `1932b868` tinham CI verde; #214 homologou a #212 exata. A autoritativa já incorporou a prova de baseline da #212; este lote acrescenta dois itens: falha no segundo após dedução do primeiro, rollback integral, retry e compensação idempotente. Commit de código `5837b6e5` publicado na #215; `erp-runtime-ci` run 37341406770 SUCCESS (R11 PostgreSQL real 2/2, zero skips) e `omnicanal-postgres` run 37341407276 SUCCESS. O contrato de fonte oficial fica limitado ao HTTP/BFF opt-in; Base44/local continua separado e sem reconciliação comprovada. Cursor foi solicitado a revisar o HEAD exato da #215. Sem merge/main/VPS/importação/migration operacional. Próximo item executável: após parecer, integrar semanticamente #215 na branch funcional e executar gate isolado de reconciliação de saldos/unidades; não ativar ports antes disso.
+
+## Notas preservadas da PR #222
+
+## CURSOR — ACK tip `d21f97cb` B3/B4/B5 (2026-10-06)
+| Frente | Responsável | Arquivos quentes | Não tocar |
+|---|---|---|---|
+| Estoque B3/B5/B6 | [Comercial B2 useFluxoPedido](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | staging privado; gates homolog | outbox/DAM #203 |
+| SFTP export→04_REPORTS | [Legado: CADESP + staging](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | FileZilla no PC | **não** refazer export |
+| Revisão + outbox | Cursor | #222; #203 | router |
+- Tip candidata `d21f97cb` (docs). B2 parecer `2c6e898e` vigente. B4 **CI R11_STOCK** aceito; local `DATABASE_URL` BLOCKED.
+- Bloqueios: `docs/BLOQUEIOS_CANDIDATA_ESTOQUE_d21f97cb.md` · ACK `docs/PARECER_CURSOR_CANDIDATA_d21f97cb.md`.
+- Abertos: B3 snapshots · B5 Bearer · B6 gates · R2 adiado.
+- Legado SFTP: HUMAN_NEXT FileZilla (sha256 `18e2ab9a…3d7e`).
+## CURSOR — 3 pacotes + parecer B2 `2c6e898e` (2026-10-06)
+| Estoque B3–B6 PG/snapshots/homolog | [Comercial B2 useFluxoPedido](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | candidata tip `b8492074`+ | outbox/DAM #203 |
+| SFTP export→04_REPORTS + staging | [Legado: CADESP + staging](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | VPS `/root/erp-private/…153440Z.json` → HD `04_REPORTS` | **não** refazer export; mapper #48 |
+| Revisão B2 + outbox/DAM | Cursor | pareceres #222; #203 | router candidata |
+- B2 **fechado** — tip vigente `d21f97cb` (ver bloco acima).
+- Parecer B2: `docs/PARECER_CURSOR_B2_SHA_2c6e898e.md`.
+- Outbox #203 in-repo OK; publisher real BLOCKED.
+## CURSOR — revalidação candidata `f5591d55` (2026-10-06)
+| Estoque B2 `useFluxoPedido` | [Comercial: #221 estoque HTTP](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | candidata tip `f5591d55`+ | outbox/DAM #203 |
+| Identidade/CADESP/staging | [Legado: CADESP + staging](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | scripts/legado, SFTP privado | mapper #48; PII Git |
+| Revisão + outbox/DAM | Cursor | pareceres #222; #203 | router |
+- Histórico pré-B2; tip vigente `b8492074` — ver bloco acima.
+- Parecer consolidado pré-B2: `docs/PARECER_CURSOR_CANDIDATA_f5591d55.md`.
+- Outbox #203 `5f41e644` in-repo OK; publisher BLOCKED. Telas/PG: Bearer / DATABASE_URL.
+## CURSOR — parecer #221 tip `48bce2f7` + bloqueios candidata (2026-10-06)
+| Estoque/ledger/#219/#221/#223 | [Comercial](https://cursor.com/agents/bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | candidata tip, cherry-pick Automacao, `useFluxoPedido` | outbox/DAM #203 |
+| Automacao HTTP guard PR | [Bloqueio automação HTTP](https://cursor.com/agents/bc-3ef2d75e-cc3f-44bb-8c05-ba999a42f0cd) (#223) | só branch `codex/comercial-automacao-http-guard-20261006` | candidata tip (Comercial consolida) |
+| Identidade/CADESP/staging | [Legado](https://cursor.com/agents/bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | scripts/legado, SFTP privado | mapper #48; publicar PII |
+| Revisão + outbox/DAM | Cursor (este chat) | pareceres; #203 | router/candidata |
+- Parecer #221 tip: `docs/PARECER_CURSOR_221_SHA_48bce2f7.md` — **APPROVED COM RESSALVAS** @ `48bce2f7` (entrega+retirada+Automacao). Parecer `690e44c7` **não** transfere.
+- Candidata avançou para `f5591d55` (B1 fechado) — ver bloco acima.
+- Bloqueios legados `e242564f`: histórico; usar `f5591d55`.
+- Outbox #203 tip Cursor: limpeza métricas na troca de Empresa (`1dc83941`/`5f41e644`).
+- Telas autenticadas / PG real: **BLOCKED** Bearer + `DATABASE_URL`.
+## CURSOR — divisão 3 pacotes + parecer #221 (2026-10-06)
+| Estoque/ledger/#219/#221 | [Comercial](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | candidata, ports, Pedidos*Tab após merge | outbox/DAM Cursor |
+| Identidade/CADESP/staging | [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | scripts/legado, fixtures sintéticas | mapper #48 |
+| Revisão #221 + outbox/DAM | Cursor | pareceres; #203 `ProdutoRelationsDamSection` | router candidata |
+- Parecer #221: `docs/PARECER_CURSOR_221_SHA_690e44c7.md` — APPROVED COM RESSALVAS @ `690e44c7` (**superseded** pelo tip `48bce2f7`).
+- Base #221 = `7cbe3a30` (sem CLI `06ed1141`) — consolidar sobre tip candidata sem perder reconcile:stock.
+- Residuais: `useFluxoPedido`, Comprovante/LogisticaReversa (parcial).

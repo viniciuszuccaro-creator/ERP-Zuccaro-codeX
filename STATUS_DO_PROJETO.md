@@ -13221,3 +13221,48 @@ Objetivo: complementar a branch funcional autoritativa `codex/comercial-expedica
 | Testes | VM HTTP com retries sem efeitos, inclusive NF; foco fiscal+legado 50/50. Audit, lint (1 warning preexistente), build, diff-check PASS no diff final; CI Linux do SHA publicado é gate. `npm test` raiz falha em guards VPS sob Windows e typecheck raiz falha em JSX fora do diff |
 | Pendências | Snapshots privados comparáveis e homologação operacional continuam BLOCKED; sem saldo de abertura, importação ou VPS |
 | Próximo P0 | Prova HTTP integrada por fluxo completo em PostgreSQL isolado e mapeamento de origem/unidade/corte antes da ativação |
+
+## Notas preservadas da PR #222
+
+## CURSOR — ACK candidata `d21f97cb` B3/B4/B5 (2026-10-06)
+| Tip | `d21f97cb` (docs; B2 código `2c6e898e` inalterado) |
+| ACK | `docs/PARECER_CURSOR_CANDIDATA_d21f97cb.md` |
+| Bloqueios | `docs/BLOQUEIOS_CANDIDATA_ESTOQUE_d21f97cb.md` |
+| B4 | **CI R11_STOCK** aceito; local `DATABASE_URL` BLOCKED |
+| B3/B5/B6 | BLOCKED (staging privado / Bearer / gates) |
+| CI tip | SUCCESS |
+| Comercial | [Comercial B2 useFluxoPedido](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) — B2 não reabrir |
+| Legado | HUMAN_NEXT FileZilla 153440Z |
+## CURSOR — parecer B2 `2c6e898e` + 3 pacotes (2026-10-06)
+| Candidata tip | histórico `b8492074` → vigente `d21f97cb` |
+| Parecer B2 | `docs/PARECER_CURSOR_B2_SHA_2c6e898e.md` — **APPROVED COM RESSALVAS** (vigente) |
+| Bloqueios | histórico `b8492074`; vigente `d21f97cb` |
+| Telas | `/api/meta` **401 AUTH_REQUIRED** |
+| Outbox | #203 in-repo; publisher BLOCKED |
+## CURSOR — revalidação candidata `f5591d55` pós #219+#221+#223 (2026-10-06)
+| Candidata tip | histórico `f5591d55` — vigente `b8492074` (ver bloco B2 acima) |
+| Incorporado | #219 CLI · #221 Entrega/Retirada · #223 Automacao (B1 fechado) |
+| Parecer | `docs/PARECER_CURSOR_CANDIDATA_f5591d55.md` — **APPROVED COM RESSALVAS** |
+| Testes Cursor | writer-guard **5/5 PASS**; CLI ancestral OK |
+| CI tip | frontend/backend/compose/concurrency SUCCESS |
+| Bloqueios | histórico `f5591d55`; vigente `b8492074` |
+| Telas / PG | BLOCKED Bearer / DATABASE_URL |
+## CURSOR — parecer #221 tip `48bce2f7` + bloqueios candidata (2026-10-06)
+| PR | [#221](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/221) tip `48bce2f7` (+ [#223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/223) Automacao rebased) |
+| Parecer | `docs/PARECER_CURSOR_221_SHA_48bce2f7.md` — **APPROVED COM RESSALVAS** (não transfere `690e44c7`) |
+| Testes | writer-guard **4/4 PASS** (entrega+retirada+Automacao); CI #221/#223 SUCCESS |
+| Candidata | avançou para `f5591d55` (B1 fechado) — ver bloco acima |
+| Bloqueios | histórico `e242564f`; vigente `f5591d55` |
+| Outbox | #203 `5f41e644` in-repo claim/lease OK; publisher real BLOCKED |
+## CURSOR — parecer #221 @ `690e44c7` + divisão pacotes (2026-10-06)
+| PR | [#221](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/221) |
+| Parecer | `docs/PARECER_CURSOR_221_SHA_690e44c7.md` — **APPROVED COM RESSALVAS** (superseded pelo tip `48bce2f7`) |
+| Testes | writer-guard **3/3 PASS** |
+| Consolidar em | candidata tip `7ea1519a`/`06ed1141` (preservar CLI) |
+| Residuais | useFluxoPedido · Comprovante · LogisticaReversa local |
+| Outbox paralelo | #203 limpeza tenant `5f41e644` |
+| Telas autenticadas / PG | BLOCKED Bearer / DATABASE_URL |
+| Objetivo | Impedir baixa duplicada de `MovimentacaoEstoque` nas telas legadas de entrega e retirada quando Expedição usa ledger HTTP |
+| Causa | `PedidosEntregaTab` e `PedidosRetiradaTab` criavam movimentos locais sem consultar opt-in HTTP |
+| Arquivos | `src/components/comercial/PedidosEntregaTab.jsx`, `PedidosRetiradaTab.jsx`; `tests/pedido-entrega-http-writer-guard.test.js` |
+| Testes | Focado final 3/3, audit PASS, lint PASS com 1 warning preexistente, build PASS, diff-check PASS. `npm test` raiz e typecheck raiz falham em baseline Windows/JSX fora deste diff; CI Linux do SHA publicado é gate |
