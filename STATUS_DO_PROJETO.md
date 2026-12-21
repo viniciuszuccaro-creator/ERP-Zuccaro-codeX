@@ -18312,3 +18312,23 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #457
+
+## CURSOR — VIGENTE (#457 tip 5dc9784dd CI SUCCESS) (2026-10-31 America/Sao_Paulo)
+| **Tip** | `5dc9784dd` — CI SUCCESS 6/6 (Config/WhatsApp/Modelo/Evento sky + PG16) |
+| **Código** | sky `2c8f5559c` · CI fix `5dc9784dd` |
+| Fora | merge · deploy · seed |
+| Irmãos | #455/#456 SUCCESS |
+**Próximo:** Filial/Catálogo/RotaPadrao sky; Codex #446.
+## CURSOR — VIGENTE (#457 CI PG16) (2026-10-31 America/Sao_Paulo)
+| **Fix** | CI `ubuntu-24.04` + toolchain CRM (port #453) — frontend já PASS |
+| **Causa** | backend `3F000` client PG no `ubuntu-latest` |
+| Fora | merge |
+## CURSOR — VIGENTE (Config/WhatsApp/Modelo/Evento sky) (2026-10-31 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-config-notif-sky-392b` |
+| **Base** | `cursor/comercial360-proposta-347-evolucao-392b` |
+| **Delta** | ConfiguracaoIntegracao, WhatsApp, ModeloDocumento, EventoNotificacao: sky+ID |
+| Fora | merge · deploy · seed · alterar declarações RecordState |
+**Paralelo:** #455 Parametro* · #456 Gateway/Fiscal/NFe
+**Próximo:** CI destes tips; aguardar Codex #446.
