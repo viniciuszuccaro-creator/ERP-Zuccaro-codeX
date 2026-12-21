@@ -1196,3 +1196,144 @@ Lote concluido em 2026-09-15 no dispatcher e prompt 2FA existentes, sem criar au
 
 Proxima frente P0: endurecer o `verifyTotp` backend existente, removendo segredo fallback e exigindo verificacao e auditoria seguras e fail-closed.
 
+### Seguranca P0 - Verificacao MFA backend segura e contextual
+
+Lote concluido em 2026-09-16 na funcao `verifyTotp` existente, sem criar endpoint, entidade ou autenticacao paralela.
+
+- Segredos genericos de backup/deploy e o fallback embutido foram removidos; o backend exige provedor e segredo MFA dedicados no ambiente.
+- A prova usa HMAC-SHA-256, comparacao constante e vinculo ao usuario, modulo, secao, Grupo, Empresa e janela de tempo.
+- Ownership Grupo/Empresa e `Sistema.Seguranca.executar` sao validados antes da verificacao; empresa externa ao Grupo falha fechada.
+- Auditoria obrigatoria registra somente resultado, motivo controlado, provedor e escopo, sem codigo ou segredo.
+- A suite completa passou 543/543; auditoria baseline, lint, build e verificacao de diff passaram. Os arquivos do lote possuem zero diagnosticos e o baseline global permaneceu em 1.603.
+- Implementacao registrada no commit `5959fdd0`.
+
+Proxima frente P0: integrar emissao e entrega do desafio ao fluxo MFA existente por e-mail/WhatsApp, com expiracao, idempotencia e rate limit distribuido antes da producao.
+
+### Seguranca P0 - Emissao e entrega do desafio MFA
+
+Lote concluido em 2026-09-16 nas funcoes e no prompt MFA existentes, sem criar endpoint, entidade, tela ou provedor paralelo.
+
+- O mesmo `verifyTotp` passou a emitir e verificar o desafio, com destino obtido somente do usuario autenticado.
+- E-mail reutiliza `Core.SendEmail`; WhatsApp reutiliza `whatsappSend` com handoff HMAC curto e bloqueio de modo simulado.
+- `AuditLog` sustenta cooldown, limite persistente de solicitacoes e bloqueio de tentativas, sem armazenar codigo, segredo ou contato completo.
+- O prompt solicita o desafio ao abrir e oferece reenvio controlado; o modo local preserva a prova MFA de sessao sem simular entrega.
+- Testes focados passaram 13/13 e a suite completa passou 547/547; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos e o baseline global permaneceu em 1.603.
+- Implementacao registrada no commit `adedd239`.
+- Implantacao remota permanece pendente porque `base44/config.jsonc` nao existe; provedor e segredo MFA devem ser configurados somente no ambiente seguro.
+
+Proxima frente P0: implementar recuperacao de acesso no fluxo de autenticacao existente, com token de uso unico, expiracao, revogacao de sessoes e auditoria.
+
+### Diagnostico da recuperacao de acesso - 2026-09-16
+
+- O SDK Base44 instalado confirma `resetPasswordRequest` e `resetPassword`, com rate limit, politica de senha e rejeicao de token invalido ou expirado.
+- O mesmo contrato nao expoe revogacao global das sessoes apos a troca de senha, callback confiavel do reset nem controle de expiracao/refresh dos tokens.
+- `logout` limpa apenas a sessao corrente; portanto ele nao comprova o requisito de invalidar sessoes antigas.
+- O modo local nao usa senha e nao recebera um fluxo ficticio de recuperacao.
+- O subgate permanece aberto e bloqueado por contrato externo. Nao criar tela ou token paralelo antes de confirmar revogacao e auditoria no provedor ou concluir a migracao de autenticacao planejada.
+
+### Auditoria de negativas de autenticacao local - 2026-09-16
+
+- O login local bem-sucedido ja auditado foi preservado; recusas agora tambem criam `AuditLog` pela persistencia local estrita existente.
+- Motivos de logout, conta inativa/desativada, contexto ausente, sessao revogada/expirada e ownership divergente sao reduzidos a allowlists.
+- O registro inclui identidade e escopo Grupo/Empresa somente quando confiaveis; erro bruto, stack, senha, token e payload nao entram na auditoria.
+- Eventos identicos da mesma sessao recebem deduplicacao curta contra loops, sem mudar a decisao fail-closed.
+- Testes focados passaram 10/10 e a suite completa 549/549; baseline, lint, build e diff check passaram. Typecheck do lote ficou em zero e o passivo global permaneceu em 1.603.
+- Commit: `f7d9e174`.
+- Pendente no Gate 1: logs remotos anteriores a autenticacao exigem evento/callback server-side do provedor; nao sera criado endpoint anonimo confiando em dados enviados pelo navegador.
+
+### Diagnostico de eventos remotos de autenticacao - 2026-09-16
+
+- O contrato instalado do SDK Base44 nao oferece listener, webhook ou callback para sucesso/falha de login; `onAuthStateChanged` nao existe.
+- `appLogs` e `analytics` cobrem atividade posterior a inicializacao/autenticacao, nao a tentativa recusada pelo provedor.
+- `securityAlerts` analisa registros existentes e exige usuario/escopo; nao deve ser transformado em coletor anonimo de login.
+- `base44/config.jsonc` permanece ausente, portanto o clone nao possui configuracao remota oficial para consultar ou publicar.
+- Nenhum endpoint anonimo ou evento informado pelo navegador sera aceito como auditoria confiavel.
+- Proxima frente P0: consolidar testes do Gate 1 para login local, logout, expiracao, conta inativa/desativada, contexto ausente e sessao revogada; manter recuperacao e logs remotos explicitamente bloqueados.
+
+### Matriz local de autenticacao do Gate 1 - 2026-09-16
+
+- A matriz executavel cobre usuario ativo/ausente, conta desativada/inativa/desligada, Grupo/Empresa ausentes, ownership divergente, sessao revogada e sessao expirada.
+- O ownership foi centralizado em `evaluateLocalUserSession`; o cliente nao repete a decisao e o MFA preserva seu motivo publico legado.
+- Tentativa anonima agora resolve Grupo/Empresa como `null` e pode ser auditada sem erro ou contexto fabricado.
+- Cada negativa produz motivo e tipo allowlisted, sem senha, token, stack ou payload bruto.
+- Testes focados passaram 22/22 e a suite completa 556/556; baseline, lint, build e diff check passaram. Typecheck do lote ficou em zero e o passivo global permaneceu em 1.603.
+- Commit: `913a536c`.
+- Proxima frente P0: invalidar sessao local antiga apos alteracao do perfil/permissoes; depois validar a configuracao existente de sessao unica. Recuperacao e logs remotos continuam bloqueados pelo provedor.
+
+### Seguranca P0 - Sessao vinculada ao perfil de acesso
+
+Lote concluido em 2026-09-16 no fluxo local existente, sem criar entidade, tela, rota ou autenticacao paralela.
+
+- Cada sessao nova recebe uma versao deterministica do usuario, perfil, permissoes e vinculos Grupo/Empresa vigentes.
+- Alteracao de perfil, permissao, vinculo, nivel, estado da conta ou ownership do perfil revoga a sessao antes do proximo acesso.
+- Sessao legada sem versao de acesso falha fechada, e o usuario precisa autenticar novamente para receber o contrato atual.
+- Perfil ausente, inativo ou pertencente a outro Grupo nao permite criar ou renovar sessao.
+- Usuario comum sem perfil nao e mais reidratado como administrador local; somente a conta mestre preserva essa recuperacao controlada.
+- A negativa usa motivos controlados e permanece auditada no `AuditLog`, sem persistir a arvore de permissoes.
+- Testes focados passaram 24/24 e a suite completa passou 558/558; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos de TypeScript; o passivo global permaneceu em 1.603.
+
+Proxima frente P0: aplicar a configuracao existente `seg_sessao_unica` ao login local, revogando sessoes simultaneas do mesmo usuario com auditoria e preservacao de Grupo/Empresa.
+
+### Seguranca P0 - Sessao unica local efetiva
+
+Lote concluido em 2026-09-16 no fluxo e nas configuracoes existentes, sem criar tela, entidade, rota ou armazenamento paralelo.
+
+- O login e a renovacao consultam `ConfiguracaoSeguranca.sessao_unica` e o espelho `ConfiguracaoSistema/seg_sessao_unica`.
+- Configuracao de Empresa prevalece sobre Grupo; a fonte principal prevalece sobre o espelho no mesmo escopo.
+- Quando ativa, a sessao atual revoga concorrentes do mesmo usuario e Grupo, inclusive sessao legada sem escopo.
+- Sessoes de outro usuario ou explicitamente vinculadas a outro Grupo permanecem intocadas.
+- A revogacao e persistida antes da liberacao e gera auditoria resumida com quantidade, regra e origem da configuracao.
+- Testes focados passaram 26/26 e a suite completa passou 560/560; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos de TypeScript; o passivo global permaneceu em 1.603.
+
+Proxima frente P0: substituir o limite local fixo pela configuracao existente de timeout por inatividade e duracao absoluta da sessao, mantendo precedencia Empresa/Grupo e auditoria fail-closed.
+
+### Seguranca P0 - Timeouts configuraveis de sessao
+
+Lote concluido em 2026-09-16 no fluxo local existente, sem criar tela, entidade ou configuracao paralela.
+
+- `timeout_inatividade_minutos` e `timeout_absoluto_horas` agora governam sessoes novas e ja abertas.
+- Configuracao da Empresa prevalece sobre a do Grupo; ausencia ou valor invalido usa os padroes existentes de 60 minutos e 24 horas.
+- Expiracao absoluta encerra a sessao mesmo com atividade recente; expiracao por inatividade continua independente.
+- Sessao vencida e revogada antes da negativa, com motivo controlado e auditoria no `AuditLog` existente.
+- Os limites efetivos e a origem da configuracao ficam na `SessaoUsuario`, sem token, segredo ou dado sensivel.
+- Testes focados passaram 28/28 e a suite completa passou 562/562; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos de TypeScript; o passivo global permaneceu em 1.603.
+
+Proxima frente P0: manter os dois bloqueios remotos do Gate 1 explicitamente abertos e iniciar o Gate 2 pela matriz RBAC da Administracao, validando pagina, aba, botao e acao backend sem criar estrutura paralela.
+
+### Gate 2 - Acesso granular a Administracao do Sistema
+
+Lote concluido em 2026-09-16 na pagina e nas guardas existentes, sem criar rota, tela, perfil ou mecanismo de autorizacao paralelo.
+
+- A pagina deixou de exigir exclusivamente `role=admin`; usuario comum com `Sistema.*.visualizar` pode abrir somente as abas concedidas ao seu perfil.
+- Administradores preservam a compatibilidade atual, enquanto usuarios nao administrativos continuam sujeitos ao `ProtectedSection` e ao `entityGuard` backend.
+- Perfil sem permissao de visualizacao em `Sistema` falha fechado e gera auditoria de bloqueio, sem redirecionamento silencioso para o Portal do Cliente.
+- O carregamento aguarda a resolucao do perfil antes de decidir acesso, evitando liberacao temporaria durante a consulta.
+- A regressao automatizada impede o retorno do bloqueio exclusivo por papel e exige a permanencia da guarda backend.
+- Testes focados passaram 17/17 e a suite completa passou 563/563; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos de TypeScript; o passivo global conhecido ficou em 1.600.
+
+Proxima frente P0: normalizar e auditar o acesso direto por `?tab=` para a primeira aba autorizada e alinhar os marcadores `data-permission` das abas com as chaves RBAC canonicas ja utilizadas.
+
+### Gate 2 - Abas administrativas fail-closed
+
+Lote concluido em 2026-09-16 na navegacao administrativa existente.
+
+- A aba solicitada por `?tab=` agora e validada contra a lista efetivamente autorizada antes de se tornar ativa.
+- Alias valido e normalizado para a URL canonica; aba inexistente ou sem permissao gera auditoria de seguranca e seleciona somente a primeira aba liberada.
+- Perfil com acesso exclusivo a `Ferramentas` recebe `ferramentas` como fallback; `gerais` nao e mais usado como acesso implicito.
+- Perfil sem nenhuma aba reconhecida nao recebe conteudo administrativo e ve um estado vazio controlado.
+- Os marcadores `data-permission` usam as mesmas secoes canonicas consultadas por `hasPermission` e `ProtectedSection`.
+- Refatoracao obrigatoria: o componente existente `AdminFerramentas` foi extraido de `AdminTabs.jsx`, reduzindo o orquestrador de 589 para aproximadamente 300 linhas sem alterar props, botoes, backend ou comportamento.
+- Testes focados passaram 17/17 e a suite completa passou 563/563; auditoria baseline, lint, build e verificacao de diff passaram.
+- Os arquivos do lote possuem zero diagnosticos de TypeScript; o passivo global conhecido ficou em 1.598.
+
+Proxima frente P0: revisar os botoes e persistencias da Gestao de Acessos, comecando por criar/editar perfil e vincular usuario, confirmando permissao granular no frontend, `entityGuard` backend, contexto Grupo/Empresa e auditoria antes/depois.
+
+### Gate 2 - Convite de usuario protegido
+
+Concluido em 2026-09-21. O convite existente passou a usar `adminInviteUser` com `entityGuard`, escopo Grupo/Empresa validado, persistencia local real e auditoria minimizada. Nenhum dado pessoal bruto de convite e registrado no log. Proximo item: revisar criacao/edicao de Perfil de Acesso e vinculos de usuarios existentes.
+

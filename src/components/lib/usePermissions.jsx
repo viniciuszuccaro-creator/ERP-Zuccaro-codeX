@@ -1,6 +1,6 @@
 import { useUser } from "./UserContext";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { normalizeGuardAction } from "../../../base44/functions/_lib/security/entityGuardPolicy/entry.ts";
 
 export default function usePermissions() {
@@ -13,7 +13,7 @@ export default function usePermissions() {
       if (!user?.perfil_acesso_id) return null;
       return await base44.entities.PerfilAcesso.get(user.perfil_acesso_id);
     },
-    enabled: !!(user?.perfil_acesso_id && user.perfil_acesso_id !== ""),
+    enabled: !isHttpBackendMode && !!(user?.perfil_acesso_id && user.perfil_acesso_id !== ""),
     staleTime: 300000,  // 5 min — evita re-fetches que causam flicker no RBAC
     gcTime: 600000,
     retry: 1,
@@ -140,7 +140,10 @@ export default function usePermissions() {
 
   const hasPermission = (module, section, action = "visualizar") => {
     if (!user) return false;
-    const perms = perfilAcesso?.permissoes;
+    // Fail-closed: admin HTTP/ERP usa a árvore explícita do perfil (sem bypass de role).
+    // Apenas mestre local DEV mantém acesso total na UI local-only.
+    if (user.mestre_local === true && (user.role === "admin" || user._app_role === "admin")) return true;
+    const perms = isHttpBackendMode ? user?.permissoes : (perfilAcesso?.permissoes || user?.permissoes);
     if (!perms) return false;
     if (!section && typeof module === "string" && module.includes(".")) {
       const parsed = parsePermissionKey(module, action);
@@ -192,7 +195,8 @@ export default function usePermissions() {
   };
 
   const isAdmin = () => {
-    return user?.role === "admin";
+    // Flag informativa — NÃO autoriza ações sensíveis sozinha.
+    return user?.mestre_local === true || user?.role === "admin";
   };
 
   // Expor resolvedor de módulo para uso externo (ex.: DataTableERP permission prop)
@@ -237,7 +241,7 @@ export default function usePermissions() {
     canExport,
     canCancel,
     resolveModuleKey,
-    isLoading: loadingUser || loadingPerfil,
+    isLoading: loadingUser || (!isHttpBackendMode && loadingPerfil),
     user,
     perfilAcesso
   };
