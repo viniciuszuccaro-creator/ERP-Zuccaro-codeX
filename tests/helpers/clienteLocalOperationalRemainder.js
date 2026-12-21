@@ -27,7 +27,24 @@ export const clienteDocumentoHunks = [
 `, ''],
 ];
 
+const inativacaoAnchor = '      const payload = buildPayload(data);\n      if (isHttpBackendMode) {\n';
+const inativacaoHunk = `        if (clienteBoundId && data.status === 'Inativo' && cliente?.status !== 'Inativo') {
+          payload.ativo = false;
+        }
+`;
+
+export function clienteInativacaoRemainder(text) {
+  const newline = text.includes('\r\n') ? '\r\n' : '\n';
+  const anchor = inativacaoAnchor.replace(/\n/g, newline);
+  const hunk = inativacaoHunk.replace(/\n/g, newline);
+  if (!text.includes(hunk)) return text;
+  assert.equal(text.split(hunk).length, 2, 'exact cliente inactivation hunk');
+  assert.equal(text.split(anchor + hunk).length, 2, 'cliente inactivation hunk must stay at its anchor');
+  return text.replace(anchor + hunk, anchor);
+}
+
 export function clienteDocumentoRemainder(text) {
+  text = clienteInativacaoRemainder(text);
   let source = text.replace(/\r\n/g, '\n');
   if (source.includes('cliente-endereco-cadastral')) {
     for (const [after, before] of cadastralAddressHunks) {

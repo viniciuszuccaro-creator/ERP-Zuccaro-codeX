@@ -9,22 +9,11 @@ import {
   resolveClientesParaNovoPedido,
 } from '../src/components/acoesRapidasScope.js';
 
-test('AcoesRapidasGlobal: filterInContext + actor/session na queryKey + STALE + fail-closed novoPedido', () => {
+test('Ações Rápidas não abre formulário externo nem consulta Clientes', () => {
   const src = readFileSync('src/components/AcoesRapidasGlobal.jsx', 'utf8');
-  assert.match(src, /filterInContext\(\s*'Cliente'/);
-  assert.match(src, /useState\(false\)/);
-  assert.match(src, /<DropdownMenu open=\{menuOpen\} onOpenChange=\{setMenuOpen\}>/);
-  assert.match(src, /enabled:\s*menuOpen && podeNovoPedido && contextoValido && Boolean\(actorId\)/);
-  assert.match(src, /ACOES_RAPIDAS_STALE_SCOPE/);
-  assert.match(src, /buildAcoesRapidasClientesQueryKey/);
-  assert.match(src, /resolveClientesParaNovoPedido/);
-  assert.match(src, /isHttpBackendMode/);
-  assert.match(src, /erro de carga ≠ zero/);
-  assert.doesNotMatch(src, /entities\.Cliente\.list\(/);
-  assert.doesNotMatch(src, /base44\.auth\.me\(/);
-  assert.doesNotMatch(src, /data:\s*clientes\s*=\s*\[\]/);
-  // queryKey legado sem ator/sessão
-  assert.doesNotMatch(src, /queryKey:\s*\[\s*'clientes'\s*,\s*empresaAtual/);
+  const moduleMap = readFileSync('src/components/lib/ModuleMap.jsx', 'utf8');
+  assert.doesNotMatch(src, /PedidoFormCompleto|novoPedido|filterInContext/);
+  assert.doesNotMatch(moduleMap, /novoPedido/);
 });
 
 test('KPI e resolveClientesParaNovoPedido: loading/erro/stale ≠ lista pronta', () => {

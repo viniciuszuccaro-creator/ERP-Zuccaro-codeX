@@ -78,6 +78,16 @@ export class FornecedorService {
     });
   }
 
+  async count(ctx: RequestContext) {
+    ctx = Object.freeze({ ...ctx });
+    return this.repo.db.withTransaction(async q => {
+      await this.authorize(ctx, 'visualizar', q);
+      const counts = await this.repo.count(ctx.groupId, q);
+      await this.authorize(ctx, 'visualizar', q);
+      return counts;
+    });
+  }
+
   async get(ctx: RequestContext, id: string) {
     ctx = Object.freeze({ ...ctx });
     await this.authorize(ctx, 'visualizar'); uuid.parse(id);
