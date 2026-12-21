@@ -393,7 +393,15 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ) {
-    return this.linkEmpresa(scope, tabelaId, empresaId, actorId, executor);
+    const result = await this.exec(executor).query(
+      `UPDATE tabela_preco_empresas
+       SET ativo=true, updated_by=$4
+       WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3 AND ativo=false
+       RETURNING id`,
+      [scope.groupId, tabelaId, empresaId, actorId ?? null],
+    );
+    if (!result.rows[0]) return null;
+    return this.get(scope, tabelaId, executor);
   }
 
   async setPadrao(
