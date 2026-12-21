@@ -37,14 +37,14 @@ function readSessionCacheKey() {
  * @typedef {{ counts: Record<string, number>, missing: string[] }} CadastrosCountsPayload
  */
 
-export default function useCadastrosAllCounts(openBlocks = []) {
+export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
   const { empresaAtual, grupoAtual, empresasDoGrupo } = useContextoVisual();
   const empresaId = empresaAtual?.id || null;
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const actorId = readSessionActorId();
   const sessionKey = readSessionCacheKey();
   const contextoValido = Boolean(empresaId || groupId);
-  const entitiesKey = [...new Set(openBlocks.flatMap(block => BLOCOS_ENTITIES[block] || []))].sort().join(",");
+  const entitiesKey = [...new Set(openBlocks.flatMap(block => BLOCOS_ENTITIES[block] || []).filter(entity => entity === selectedEntity))].sort().join(",");
   const enabled = contextoValido && Boolean(entitiesKey);
   const queryClient = useQueryClient();
   const grupoEmpIds = (Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [])
