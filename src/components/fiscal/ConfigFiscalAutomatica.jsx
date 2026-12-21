@@ -59,7 +59,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
     groupId: groupId || empresa?.group_id || empresa?.grupo_id, empresaId });
 
   const [fiscalFormData, setFormData] = useState({
-    ambiente_nfe: config?.ambiente || "Homologação",
+    ambiente_nfe: config?.ambiente_nfe ?? config?.ambiente ?? "Homologação",
     provedor_nf: config?.provedor_nf || "Nenhum",
     api_url: config?.api_url || "",
     api_key: config?.api_key || "",
@@ -73,11 +73,11 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
     data_validade_certificado: config?.data_validade_certificado || "",
     cfop_padrao_dentro_estado: config?.cfop_padrao_dentro_estado || "5102",
     cfop_padrao_fora_estado: config?.cfop_padrao_fora_estado || "6102",
-    aliquota_padrao_icms: config?.aliquota_padrao_icms || 18,
-    aliquota_padrao_pis: config?.aliquota_padrao_pis || 1.65,
-    aliquota_padrao_cofins: config?.aliquota_padrao_cofins || 7.6,
-    aliquota_padrao_ipi: config?.aliquota_padrao_ipi || 0,
-    aliquota_padrao_iss: config?.aliquota_padrao_iss || 5,
+    aliquota_padrao_icms: config?.aliquota_padrao_icms ?? 18,
+    aliquota_padrao_pis: config?.aliquota_padrao_pis ?? 1.65,
+    aliquota_padrao_cofins: config?.aliquota_padrao_cofins ?? 7.6,
+    aliquota_padrao_ipi: config?.aliquota_padrao_ipi ?? 0,
+    aliquota_padrao_iss: config?.aliquota_padrao_iss ?? 5,
     observacoes_padrao_nfe: config?.observacoes_padrao_nfe || "",
     emite_nfe: config?.emite_nfe !== false,
     emite_nfce: config?.emite_nfce || false,
@@ -90,7 +90,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
   React.useEffect(() => {
     if (config) {
       setFormData({
-        ambiente_nfe: config.ambiente || "Homologação",
+        ambiente_nfe: config.ambiente_nfe ?? config.ambiente ?? "Homologação",
         provedor_nf: config.provedor_nf || "Nenhum",
         api_url: config.api_url || "",
         api_key: config.api_key || "",
@@ -104,11 +104,11 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
         data_validade_certificado: config.data_validade_certificado || "",
         cfop_padrao_dentro_estado: config.cfop_padrao_dentro_estado || "5102",
         cfop_padrao_fora_estado: config.cfop_padrao_fora_estado || "6102",
-        aliquota_padrao_icms: config.aliquota_padrao_icms || 18,
-        aliquota_padrao_pis: config.aliquota_padrao_pis || 1.65,
-        aliquota_padrao_cofins: config.aliquota_padrao_cofins || 7.6,
-        aliquota_padrao_ipi: config.aliquota_padrao_ipi || 0,
-        aliquota_padrao_iss: config.aliquota_padrao_iss || 5,
+        aliquota_padrao_icms: config.aliquota_padrao_icms ?? 18,
+        aliquota_padrao_pis: config.aliquota_padrao_pis ?? 1.65,
+        aliquota_padrao_cofins: config.aliquota_padrao_cofins ?? 7.6,
+        aliquota_padrao_ipi: config.aliquota_padrao_ipi ?? 0,
+        aliquota_padrao_iss: config.aliquota_padrao_iss ?? 5,
         observacoes_padrao_nfe: config.observacoes_padrao_nfe || "",
         emite_nfe: config.emite_nfe !== false,
         emite_nfce: config.emite_nfce || false,

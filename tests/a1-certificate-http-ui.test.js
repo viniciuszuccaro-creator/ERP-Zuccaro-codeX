@@ -97,14 +97,16 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const path = 'src/components/fiscal/ConfigFiscalAutomatica.jsx';
   const source = readFileSync(path, 'utf8');
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
-  let initial, derived, mutation;
+  let initial, reloaded, derived, mutation;
   function visit(node) {
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === '[fiscalFormData, setFormData]') initial = node.initializer.arguments[0].getText(ast);
+    if (ts.isCallExpression(node) && node.expression.getText(ast) === 'setFormData'
+      && ts.isObjectLiteralExpression(node.arguments[0]) && !reloaded) reloaded = node.arguments[0].getText(ast);
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'formData') derived = node.initializer.getText(ast);
     if (ts.isPropertyAssignment(node) && node.name.getText(ast) === 'mutationFn') mutation = node.initializer.getText(ast);
     ts.forEachChild(node, visit);
   }
-  visit(ast); assert.ok(initial && derived && mutation);
+  visit(ast); assert.ok(initial && reloaded && derived && mutation);
   const config = { id: 'fixture', senha_certificado: 'SYNTHETIC_PASSWORD_NOT_OPERATIONAL', api_key: 'SYNTHETIC_API_KEY_NOT_OPERATIONAL', data_validade_certificado: '2000-01-01' };
   const state = new Function('config', `return (${initial});`)(config);
   assert.equal(Object.hasOwn(state, 'senha_certificado'), false);
@@ -134,6 +136,27 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const history = JSON.stringify(saved.historico_alteracoes.at(-1));
   assert.equal(history.includes('SYNTHETIC_PASSWORD_NOT_OPERATIONAL'), false);
   assert.equal(history.includes('SYNTHETIC_API_KEY_NOT_OPERATIONAL'), false);
+  const fiscalValues = {
+    ambiente_nfe: 'Produção',
+    aliquota_padrao_icms: 0,
+    aliquota_padrao_pis: 0,
+    aliquota_padrao_cofins: 0,
+    aliquota_padrao_iss: 0,
+  };
+  env.formData = { ...formData, ...fiscalValues };
+  const create = env.base44.entities.ConfigFiscalEmpresa.update;
+  env.base44.entities.ConfigFiscalEmpresa.create = data => create(undefined, data);
+  env.config = null;
+  await run();
+  const created = { id: 'reopened', ...saved, ambiente: 'Homologação' };
+  env.config = created;
+  for (const hydration of [initial, reloaded]) {
+    const reopened = new Function('config', `return (${hydration});`)(created);
+    env.formData = new Function('fiscalFormData', 'certificate', `return (${derived});`)(reopened, metadata);
+    await run();
+    assert.deepEqual(Object.fromEntries(Object.keys(fiscalValues).map(key => [key, saved[key]])), fiscalValues);
+  }
+
 });
 
 function panelUpload(env) {
