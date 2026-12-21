@@ -801,3 +801,13 @@ criar migration 016, não promover a API R08 e não fazer merge neste gate.
 - A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
 - Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
 - Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).
+
+## Notas preservadas da PR #103
+
+## Checkpoint de continuidade — Comercial 360 e legado (2026-09-28)
+- Worktree canônico confirmado em `C:\Users\cpaba\ERP-Zuccaro-comercial-360-20260928`; leitura e escrita local foram verificadas com arquivo temporário exclusivo removido em seguida. O worktree em `D:` não foi usado.
+- `origin/main` confirmado em `d02cd012948a597a734573ab0a5a7aed6d604a3b`. A candidata de Produto/Publicação por Empresa permanece separada no commit `8d9ce6e544b802528aea79ae843e6df4e69bf9f8`; não foi alterada neste checkpoint.
+- Teste focado de política de tipo comercial passou: `node --test tests/produto-tipo-policy.test.js` — 10 PASS, 0 FAIL. Não houve alteração de código, migration, dado real, canal, merge, implantação ou operação na VPS.
+- A decisão de descarte dos três Pedidos DEV permanece bloqueada até identificação privada exata, vínculos e efeitos, backup restaurável isolado, reconciliação, auditoria, revisão e gate explícito. Não executar `DELETE` nem a migration 026 como atalho; classificação histórica não pode ser inferida do Produto atual.
+- A preparação do mapeamento legado já em trabalho do Cursor (PR #48) não será duplicada nem sua branch será editada. A descoberta de backup limita-se a metadados e relatórios estruturais sanitizados; importação real exige staging isolado e gate próprio.
+- Estados de PR/CI devem ser reconferidos por API estruturada antes de revisão, merge ou novo lote dependente. Este checkpoint não declara PR, revisão, CI, merge, implantação ou importação como concluídos.
