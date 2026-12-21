@@ -12298,3 +12298,19 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #4
+
+### COMPARATIVO DE PLATAFORMAS / Decisao de arquitetura (pre-RUNTIME-01)
+- Objetivo: escolher a plataforma-alvo do ERP empresarial real antes de ERP-RUNTIME-01, sem migrar codigo, sem criar banco/conta, sem deploy, sem HML e sem alterar Site CPA.
+- Base: `docs/DIAGNOSTICO_RUNTIME_ERP.md` (`HYBRID_TRANSITION`) + inventário real (~900 entities, ~70 functions, facade `localBase44`, sem Postgres proprio).
+- Documento: `docs/COMPARATIVO_PLATAFORMAS_ERP.md` (Supabase, OCI, GCP, AWS, Appwrite; scores, custos USD/BRL, fontes oficiais 2026-09-15).
+- Vencedor: **Supabase (PostgreSQL + Auth + Storage) + BFF/facade** — score **86/100**.
+- Plano B: Google Cloud (Cloud Run + Cloud SQL PostgreSQL em SP).
+- Custos aprox. (FX USD/BRL 5,15): DEV ~R$ 0; HML ~R$ 129; PROD pequeno ~R$ 180.
+- Premissa preservada: UI → facade `base44` → HttpApiClient → API/Postgres; nao reescrever call sites.
+- Gate 0: destino Supabase permanece valido; este lote apenas revalida com comparativo amplo.
+- Runtime: nenhuma dependencia, tela, entidade, funcao ou comportamento alterado. Base44 nao removido.
+- Validacao: lote documental; `git diff --check`.
+- Proximo passo (somente apos aprovacao humana): **ERP-RUNTIME-01** na plataforma vencedora. PARAR sem executar.
+- Branch: `cursor/comparativo-plataformas-erp-392b`.
