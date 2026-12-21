@@ -1,3 +1,86 @@
+## CODEX — B3/B4/B5 pós-B2 (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Recebido | sim — follow-up pós parecer APPROVED COM RESSALVAS @ `2c6e898e` / tip `b8492074` (#222); sem reabrir B2; sem executor duplicado |
+| Branch | `codex/comercial-expedicao-cliente360-207-209-20261005` |
+| B2 | **FECHADO** — não reabrir |
+| B4 PG real | **CI PROVADO** — tip `b8492074` `test:postgres` `POSTGRES_E2E_R11_STOCK_TOTAL_TESTS=2` (despacho/retry/parcial/devolução/cancel/rollback). **Local agente BLOCKED** (`DATABASE_URL` ausente) + skip sanitizado PASS |
+| B3 snapshots | **BLOCKED** — sem URL privada/extração; fixture `NOT_EXTRACTED`; `readyMeansLoad=false`; CLI `reconcile:stock` offline OK (agregados) |
+| B5/B6 homolog | **PREPARADO / execução BLOCKED** — checklist `EXPEDICAO_PORTAS`; probe `api-erp-dev` health/ready 200; VPS MCP timeout; sem Bearer/promoção 3080 |
+| R2 residual | **adiado** — não disputar PG/snapshots |
+| Testes locais | R11 skip+reconcile+CLI: 11 pass / 0 fail / 1 skip |
+| CLI | `reconcile:stock` preservada |
+| Fora | tip-port outbox/DAM; inventar abertura; merge main |
+
+## CODEX — B2 useFluxoPedido anti-dupla HTTP (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Recebido | sim — follow-up Cursor pós-revalidação; sem executor duplicado |
+| Branch | `codex/comercial-expedicao-cliente360-207-209-20261005` |
+| Base tip | `f5591d55` (#223 Automacao/B1 FECHADO; writer-guard 5/5; CI SUCCESS) |
+| Tip B2 | `83c95f0e` (código `2c6e898e` + harness `28dee1da`; CI SUCCESS `37495276405`) |
+| B2 | `useFluxoPedido`: writers `reservarEstoqueItemAprovacao` / `baixarEstoqueItem` / `baixarMaterialProducao` / `liberarReservaEstoque` → `assertEscritaEstoqueLocalPermitida()`; orquestração HTTP omite reserva/baixa/liberação e segue aprovação/faturamento/cancelamento/OP; `executarFechamentoCompleto` aborta |
+| Teste local | writer-guard **6/6** + faturamento-policy **38/38** (sandbox VM com HTTP=false) |
+| Produto | Baixa física no HTTP = despacho ledger (não faturamento SPA). Consumo OP omitido no mesmo opt-in (fail-closed); se Produção precisar writer local com Expedição HTTP → decisão separada |
+| Cobertos | PedidosEntrega/Retirada, Automacao, Comprovante, LogisticaReversa, useFluxoPedido (4 writers + fechamento) |
+| Residuais | Módulo Estoque/Compras; `GerarOPModal`/`ApontamentoProducao`/`OtimizadorCorte` (produção fora do hook); `AutomacaoFluxoPedido.baixarEstoque` morto; reservas SPA pré-flag |
+| Teste | `pedido-entrega-http-writer-guard` estendido (useFluxoPedido) |
+| CLI #219 | preservada (`reconcile:stock`) |
+| BLOCKED | DATABASE_URL / snapshots / Bearer / VPS MCP / gates homolog |
+| Fora | tip-port outbox/DAM; merge main; promoção 3080 |
+
+## CODEX — consolidar #219+#221 + anti-dupla HTTP (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Recebido | sim — continuar nesta sessão (sem tarefa duplicada) |
+| Branch | `codex/comercial-expedicao-cliente360-207-209-20261005` |
+| Base tip | `7ea1519a` (parecer `06ed1141`) |
+| #219 | já ancestral na candidata (`ec8fe57a`/`06ed1141`); PR CONFLICTING vs tip avançado — código na candidata; bot COMMENTED; CI SUCCESS no tip da PR |
+| #221 | cherry-pick `a24c743b`/`690e44c7` (PedidosEntregaTab + PedidosRetiradaTab + teste); CI frontend/compose SUCCESS no tip `690e44c7`; revisão humana Cursor ainda sem APPROVED |
+| Auditoria writers | HTTP: PedidosEntrega/Retirada **guardados**; ComprovanteEntregaDigital e LogisticaReversa **já** pulam `MovimentacaoEstoque`; DetalhesEntrega/Ocorrência usam BFF. Legado preservado. Residual: `useFluxoPedido` reserva/faturamento/liberação e módulo Estoque/Compras/Produção (fora do caminho entrega/devolução Expedição) |
+| Teste | `tests/pedido-entrega-http-writer-guard.test.js` 4/4 (entrega+retirada+comprovante+reversa) |
+| Snapshots privados | **BLOCKED** — sem origem/destino; fixture `NOT_EXTRACTED`; `ready ≠ carga` |
+| PG real | **BLOCKED** (`DATABASE_URL` ausente). Prova sintética PGlite/CI ledger permanece; não inventar sucesso E2E local |
+| Probe erp-dev | `api-erp-dev` `/health`+`/ready` **200** (`0.1.0-runtime-01`); `/meta` **AUTH_REQUIRED**; Hostinger VPS MCP **timeout** |
+| Homologação DEV | checklist em `docs/EXPEDICAO_PORTAS_PEDIDO_ESTOQUE.md` — execução **BLOCKED** até gate (backup/restore/Bearer/promoção) |
+| Fora | tip-port outbox/DAM; inventar abertura; promoção 3080; merge main |
+| Status | #219+#221 na candidata; anti-dupla entrega/retirada/devolução HTTP fechada; PG/snapshots/homolog BLOCKED |
+| Próximo | CI deste HEAD; Cursor APPROVED #221; URL isolada + extração privada + Bearer para prova PG/telas |
+
+## CODEX — parecer 06ed1141 + staging privado BLOCKED (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Parecer vigente | `docs/PARECER_CURSOR_213_SHA_06ed1141.md` — **APPROVED COM RESSALVAS** (espelho #213 `0f941c69`) |
+| Parecer `7cbe3a30` | **não** se transfere sozinho |
+| Probe remoto | `erp-dev`/`api-erp-dev` health/ready/meta **200**; runtime `ERP-RUNTIME-08B`; `auth.mode=supabase_user`; `/expedicoes` **401** sem Bearer; flags ledger candidata **ausentes** no meta público |
+| Snapshots privados | **BLOCKED** — sem origem/destino neste ambiente; fixture `NOT_EXTRACTED`; `readyMeansLoad=false` |
+| PG isolado | **BLOCKED** (`DATABASE_URL` ausente) |
+| VPS MCP | **BLOCKED** (timeout) |
+| Telas autenticadas | **BLOCKED** — intervenção: Bearer proprietário/sintético autorizado |
+| Fora | tip-port outbox/DAM; inventar abertura; promoção 3080 |
+| Status | Parecer 06ed1141 na candidata; pacote restante aguarda staging privado + Bearer/URL |
+
+## CODEX — parecer Cursor 7cbe3a30 + CLI #219 (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Destinatário | CODEX COMERCIAL 360 |
+| Parecer | `docs/PARECER_CURSOR_213_SHA_7cbe3a30.md` — **APPROVED COM RESSALVAS** (espelho #213 tip `42980d2e`; sem tip-port cego) |
+| #218/#220 | **não** transferem |
+| Unidade | contrato runtime OK; PK sem 038 aceitável |
+| CLI #219 | `b6864875` → `npm run reconcile:stock` (offline, saída agregada) incorporada |
+| Snapshots/PG/telas/VPS | continuam **BLOCKED** |
+| Extração privada | sem acesso a origem/destino neste ambiente — fixture `NOT_EXTRACTED`; não inventar abertura |
+| Status | Parecer registrado; CLI na candidata; bloqueios B1/B3/B4/B5 abertos |
+
 ## CODEX — unidade canônica + #219 após revisão Cursor (2026-10-06)
 
 | Campo | Valor |
@@ -13122,6 +13205,23 @@ Objetivo: complementar a branch funcional autoritativa `codex/comercial-expedica
 | Estruturas | Reutiliza `isHttpExpedicaoEnabled` de `runtimeBackend`; modo legado preservado, modo HTTP direcionado ao fluxo existente de Expedição |
 | Arquivos | `src/components/comercial/PedidosEntregaTab.jsx`, `PedidosRetiradaTab.jsx`, `AutomacaoFluxoPedido.jsx`; `tests/pedido-entrega-http-writer-guard.test.js` |
 | Segurança | Visibilidade e handler bloqueiam writer local em HTTP; sem alteração em saldo, migration, VPS ou RBAC existente |
-| Testes | Focado final 4/4, audit PASS, lint PASS com 1 warning preexistente, build PASS, diff-check PASS. `npm test` raiz e typecheck raiz falham em baseline Windows/JSX fora deste diff; CI Linux do SHA publicado é gate |
+| Testes | Focado integrado final 5/5 após preservar teste de Comprovante/Reversa da candidata, audit PASS, lint PASS com 1 warning preexistente, build PASS, diff-check PASS. `npm test` raiz e typecheck raiz falham em baseline Windows/JSX fora deste diff; CI Linux do SHA publicado é gate |
 | Pendência | Fluxo local multi-item ainda não oferece transação entre movimentos; não afirmar atomicidade fora do ledger HTTP. Snapshots reais comparáveis seguem indisponíveis |
 | Próximo P0 | Homologar tela HTTP com PostgreSQL isolado e comprovar que somente o ledger registra cada efeito; não ativar sem reconciliação e backup |
+## CODEX — B2 entrada direta de fluxo local HTTP (2026-10-06)
+
+| Campo | Valor |
+|---|---|
+| Objetivo | Fechar entradas diretas e retries de aprovação, faturamento, OP, cancelamento e emissão fiscal local que poderiam avançar efeitos no modo Expedição HTTP |
+| Causa | Guard B2 anterior protegia writers de estoque, mas entradas públicas omitiam estoque e continuavam financeiro/Entrega/status |
+| Branch | `codex/comercial-b2-direct-failclosed-20261006`, da candidata `b8492074`, sem editar branch Cursor |
+| Reuso | `assertEscritaEstoqueLocalPermitida` existente; `useFluxoPedido` amplo não foi dividido neste gate porque extração de fluxos fiscais/financeiros mudaria contrato e ampliaria risco |
+| Arquivos | `src/components/lib/useFluxoPedido.jsx`, `src/components/comercial/FechamentoFinanceiroTab.jsx`; `tests/pedido-http-direct-failclosed.test.js`, harness fiscal legado |
+| Contrato | Quatro entradas públicas revalidam o modo antes de contexto, consulta, estoque, financeiro, logística e status; tela fiscal bloqueia antes de criar NF pendente; fechamento automático sinaliza callback de erro uma vez por tentativa; legado permanece no ramo anterior |
+| Testes | VM HTTP com retries sem efeitos, inclusive NF; foco fiscal+legado 50/50. Audit, lint (1 warning preexistente), build, diff-check PASS no diff final; CI Linux do SHA publicado é gate. `npm test` raiz falha em guards VPS sob Windows e typecheck raiz falha em JSX fora do diff |
+| Pendências | Snapshots privados comparáveis e homologação operacional continuam BLOCKED; sem saldo de abertura, importação ou VPS |
+| Próximo P0 | Prova HTTP integrada por fluxo completo em PostgreSQL isolado e mapeamento de origem/unidade/corte antes da ativação |
+
+## Notas preservadas da PR #221
+
+| Testes | Focado final 4/4, audit PASS, lint PASS com 1 warning preexistente, build PASS, diff-check PASS. `npm test` raiz e typecheck raiz falham em baseline Windows/JSX fora deste diff; CI Linux do SHA publicado é gate |
