@@ -123,6 +123,10 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       if (!empresaId) {
         throw new Error("Selecione uma empresa antes de salvar a configuracao fiscal.");
       }
+      const regimeTributario = empresa?.regime_tributario;
+      if (!['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI'].includes(regimeTributario)) {
+        throw new Error('Confirme o regime tributário no cadastro oficial da empresa antes de salvar.');
+      }
       if (formData.certificado_tipo === 'A1' && (!certificateQuery.isSuccess || certificateQuery.isFetching)) {
         throw new Error('Consulte o cofre A1 antes de salvar a configuracao.');
       }
@@ -157,7 +161,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
         cnpj: empresa?.cnpj,
         inscricao_estadual: empresa?.inscricao_estadual,
         inscricao_municipal: empresa?.inscricao_municipal,
-        regime_tributario: empresa?.regime_tributario || "Simples Nacional",
+        regime_tributario: regimeTributario,
         cnpj_emitente: empresa?.cnpj,
         uf_emitente: empresa?.endereco?.estado || "",
         ...formData,
