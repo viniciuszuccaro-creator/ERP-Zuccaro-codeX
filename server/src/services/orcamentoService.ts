@@ -8,7 +8,7 @@ import type { UnidadeMedida } from '../repositories/cadastroTypes.js';
 import type { ClienteRepository } from '../repositories/inMemoryClienteRepository.js';
 import type { CondicaoPagamentoRepository } from '../repositories/inMemoryCondicaoPagamentoRepository.js';
 import type { ProdutoRepository } from '../repositories/inMemoryProdutoRepository.js';
-import { orcamentoCreateSchema, type Orcamento, type OrcamentoCreate, type OrcamentoRepository, type OrcamentoScope } from '../repositories/orcamentoTypes.js';
+import { orcamentoCreateSchema, orcamentoUpdateSchema, type Orcamento, type OrcamentoCreate, type OrcamentoRepository, type OrcamentoScope } from '../repositories/orcamentoTypes.js';
 import type { TenantEntityRepository } from './tenantCrudService.js';
 import {
   assertDescontoDentroDaAlcadaOuAprovar,
@@ -130,14 +130,22 @@ export class OrcamentoService {
     ctx = Object.freeze({ ...ctx });
     const scope = await this.prepare(ctx, 'editar');
     this.assertId(id);
-    const data = this.parse(payload);
+    const parsed = orcamentoUpdateSchema.safeParse(payload);
+    if (!parsed.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid Orcamento payload');
+    const { revisao, ...data } = parsed.data;
     return this.repo.withTransaction(async (executor) => {
       if(executor)await executor.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)",[scope.groupId,scope.empresaId]);
       await this.prepare(ctx, 'editar', executor);
       const before = await this.requireOrcamento(scope, id, executor, true);
       this.requireOpen(before);
-      if (before.itens.some((item) => item.requer_producao === true)
-        && data.itens.some((item) => item.requer_producao === undefined)) {
+      const producaoMarcada = before.itens.some((item) => item.requer_producao === true);
+      if ((revisao !== undefined && revisao !== before.revisao)
+        || (revisao === undefined && producaoMarcada
+          && data.itens.every((item) => item.requer_producao !== undefined))) {
+        throw new AppError(409, 'ORCAMENTO_REVISAO_CONFLITO',
+          'O orçamento mudou. Reabra o cadastro antes de editar.');
+      }
+      if (producaoMarcada && data.itens.some((item) => item.requer_producao === undefined)) {
         throw new AppError(422, 'ORCAMENTO_PRODUCAO_CLASSIFICACAO_OBRIGATORIA',
           'Indique se cada item requer produção antes de salvar.');
       }

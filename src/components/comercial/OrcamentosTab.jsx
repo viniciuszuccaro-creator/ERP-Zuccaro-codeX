@@ -63,6 +63,7 @@ const errorMessage = (error) => {
   if (error?.status === 401) return 'Sua sessao expirou. Entre novamente.';
   if (error?.status === 403) return 'Seu perfil não possui permissão para esta ação.';
   if (error?.status === 404) return 'Orçamento não encontrado neste contexto.';
+  if (error?.body?.error?.code === 'ORCAMENTO_REVISAO_CONFLITO') return 'O orçamento mudou em outra sessão. Reabra o orçamento antes de editar.';
   if (error?.status === 409) return 'O orçamento foi alterado e não está mais em aberto.';
   if (error?.status === 422) return error?.body?.error?.message || 'Revise os dados informados.';
   if (error?.status === 400) return 'Contexto ou identificador inválido.';
@@ -577,7 +578,9 @@ export default function OrcamentosTab({
     if (!ticket) return;
     try {
       const payload = buildOrcamentoPayload(form);
-      const saved = editing ? await api.update(editing.id, payload) : await api.create(payload);
+      const saved = editing
+        ? await api.update(editing.id, { ...payload, revisao: editing.revisao })
+        : await api.create(payload);
       if (!actionCurrent(ticket)) return;
       toast.success(editing ? 'Orçamento atualizado.' : 'Orçamento criado.');
       // Reabertura real: fecha form e abre detalhe com o gravado (inclui tabela_preco_id).

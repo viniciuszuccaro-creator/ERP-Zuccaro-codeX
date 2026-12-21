@@ -27,11 +27,13 @@ test('R08C PostgreSQL real: orcamento create get list update cancel e isolamento
     assert.equal(reloaded?.itens[0].descricao, 'R08C sintetico');
     assert.equal(reloaded?.itens[0].unidade_sigla, 'UN');
     assert.equal(reloaded?.itens[0].requer_producao, true);
+    assert.equal(reloaded?.revisao, 1);
     assert.equal((await repo.get(other, id)), null);
     const page = await repo.list(scope, 1, 0); assert.ok(page.total >= 1); assert.ok(page.rows.every((x) => x.itens.length >= 1));
     const updated = await repo.update(scope, id, { ...input, itens: [{ ...input.itens[0], quantidade: '3.000000' }] });
     assert.equal(updated?.total, '30.000000'); assert.equal(updated?.itens.length, 1);
     assert.equal(updated?.itens[0].requer_producao, true);
+    assert.equal(updated?.revisao, 2);
     // Uma edição esperando a trava deve reler os itens após o commit concorrente.
     let waiting: Promise<boolean | undefined> | undefined;
     try {
@@ -42,6 +44,7 @@ test('R08C PostgreSQL real: orcamento create get list update cancel e isolamento
         waiting = db.withTransaction(async (reader) =>
           (await repo.get(scope, id!, reader, true))?.itens[0].requer_producao);
         for (let attempts = 0; ; attempts++) {
+          await writer.query("SELECT pg_stat_clear_snapshot()");
           const observed = await writer.query<{ waiting: boolean }>(
             "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND query LIKE 'SELECT id FROM orcamentos%FOR UPDATE') AS waiting",
           );

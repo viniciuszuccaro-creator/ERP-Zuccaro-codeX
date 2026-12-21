@@ -389,7 +389,30 @@ test('edição incompleta não apaga classificação de Produção do orçamento
   assert.equal((await service.get(ctx, created.id)).itens[0].requer_producao, true);
   const edited = await service.update(ctx, created.id, {
     ...payload,
+    revisao: created.revisao,
     itens: [{ ...payload.itens[0], requer_producao: false }],
   });
+  assert.equal(edited.itens[0].requer_producao, false);
+});
+
+test('aba antiga não apaga Produção e edição explícita após releitura é aceita', async () => {
+  const { service } = fixture();
+  const created = await service.create(ctx, payload);
+  const current = await service.update(ctx, created.id, {
+    ...payload, revisao: created.revisao,
+    itens: [{ ...payload.itens[0], requer_producao: true }],
+  });
+  const stale = { ...payload, observacoes: 'Aba antiga',
+    itens: [{ ...payload.itens[0], requer_producao: false }] };
+  for (const revisao of [created.revisao, undefined]) {
+    await assert.rejects(service.update(ctx, created.id, { ...stale, revisao }), {
+      code: 'ORCAMENTO_REVISAO_CONFLITO',
+    });
+  }
+  const reloaded = await service.get(ctx, created.id);
+  assert.equal(reloaded.revisao, current.revisao);
+  assert.equal(reloaded.itens[0].requer_producao, true);
+  assert.equal(reloaded.observacoes, current.observacoes);
+  const edited = await service.update(ctx, created.id, { ...stale, revisao: reloaded.revisao });
   assert.equal(edited.itens[0].requer_producao, false);
 });
