@@ -190,10 +190,12 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
   let api: ReturnType<ReturnType<typeof createApp>['app']['listen']> | undefined;
   let schemaCreated = false, dataCreated = false, authCreated = false, revoked = false;
   const authUser = randomUUID();
+  const limitedAuthUser = randomUUID();
+  let groupReadHook: (() => Promise<void>) | undefined;
   const provider = createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
     if (revoked) { res.statusCode = 401; res.end('{}'); return; }
-    const user = { id: authUser, email: 'entry.synthetic@example.test' };
+    const user = { id: req.headers.authorization === 'Bearer synthetic-limited-token' ? limitedAuthUser : authUser, email: 'entry.synthetic@example.test' };
     res.end(JSON.stringify(req.method === 'POST'
       ? { access_token: 'synthetic-entry-token', token_type: 'bearer', expires_in: 3600, user } : user));
   }).listen(0);
@@ -239,13 +241,21 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     assert.equal(membership.n, 0);
     await assert.rejects(clients.db.query('CREATE TABLE entry_forbidden_ddl(id uuid)'), /permission denied/i);
     await assert.rejects(clients.db.query(`SET ROLE ${authRole}`), /permission denied/i);
+    const originalTransaction = clients.db.withTransaction.bind(clients.db);
+    clients.db.withTransaction = async (fn, options) => {
+      const result = await originalTransaction(fn, options);
+      if (options?.readOnlySnapshot && groupReadHook) {
+        const hook = groupReadHook; groupReadHook = undefined; await hook();
+      }
+      return result;
+    };
     const mounted = createApp({ config, db: clients.db, authDb: clients.authDb, tenantContextEnabled: true });
     api = mounted.app.listen(0); await new Promise<void>(resolve => api!.once('listening', resolve));
     const address = api.address(); assert(address && typeof address !== 'string');
     const base = 'http://127.0.0.1:' + address.port;
     const groupHeaders = { authorization: 'Bearer synthetic-entry-token', 'x-group-id': ID.groupA, 'Content-Type': 'application/json' };
     const companyHeaders = { ...groupHeaders, 'x-empresa-id': ID.empresaA };
-    type Row = { id: string; codigo?: string; cliente_id?: string; empresa_id?: string | null; status?: string; orcamento_id?: string; itens?: unknown[] };
+    type Row = { id: string; total?: string; codigo?: string; cliente_id?: string; empresa_id?: string | null; status?: string; orcamento_id?: string; itens?: unknown[] };
     const request = async <T = Row>(method: string, path: string, expected: number, body?: unknown, headers: Record<string, string> = companyHeaders) => {
       const response = await fetch(base + path, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
       const result = await response.json() as { data: T; error?: { code?: string }; };
@@ -353,6 +363,78 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     assert.equal((await request('GET', '/api/v1/pedidos/' + order.id, 200)).id, order.id);
     await request('GET', '/api/v1/pedidos/' + order.id, 404, undefined, { ...companyHeaders, 'x-empresa-id': ID.empresaA2 });
     await request('GET', '/api/v1/pedidos/' + order.id, 403, undefined, { ...companyHeaders, 'x-group-id': ID.groupB });
+    // Canonical authenticated HTTP + restricted PostgreSQL LOGIN, not the in-memory fallback.
+    const summaryQuery = 'incluir_resumo=true&periodo_inicio=2000-01-01T00%3A00%3A00.000Z&periodo_fim=2100-01-01T00%3A00%3A00.000Z&excluir_cancelados=true&limit=1';
+    const summaryResponse = await fetch(base + '/api/v1/pedidos?' + summaryQuery, { headers: companyHeaders });
+    assert.equal(summaryResponse.status, 200);
+    assert.equal(summaryResponse.headers.get('cache-control'), 'no-store');
+    const summary = await summaryResponse.json() as { data: Row[]; meta: { total: number; resumo: { quantidade: number; valor_total: string; ticket_medio: string } } };
+    assert.equal(summary.data.length, 1);
+    assert.equal(summary.meta.total, 1);
+    assert.equal(summary.meta.resumo.quantidade, 1);
+    assert.equal(summary.meta.resumo.valor_total, order.total);
+    assert.equal(summary.meta.resumo.ticket_medio, order.total);
+    for (const bad of ['&unknown_filter=discard-me', '&status[]=EM_ABERTO', '&offset=not-a-number', '&clienteId=a&cliente_id=b']) {
+      const denied = await fetch(base + '/api/v1/pedidos?' + summaryQuery + bad, { headers: companyHeaders });
+      assert.equal(denied.status, 422, bad);
+    }
+    const groupSummary = await fetch(base + '/api/v1/pedidos?' + summaryQuery, { headers: groupHeaders });
+    assert.equal(groupSummary.status, 400, 'Group summary is not silently a confirmed zero');
+    console.log('PEDIDO_SUMMARY_HTTP_RESTRICTED_LOGIN_VERIFIED');
+
+    const groupQuery = '/api/v1/pedidos?' + summaryQuery.replace('limit=1','limit=0');
+    const readGroup = async (path=groupQuery,headers=groupHeaders,expected=200) => {
+      const response=await fetch(base+path,{headers});assert.equal(response.status,expected);
+      if(expected===200)assert.equal(response.headers.get('cache-control'),'no-store');
+      return response.json();
+    };
+    const beforeGroup=(await admin.query("SELECT (SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM pedidos p) AS pedidos, (SELECT count(*) FROM pedido_itens)::int AS itens, (SELECT count(*) FROM pedido_historico)::int AS historico, (SELECT count(*) FROM audit_logs)::int AS audits")).rows;
+    assert.equal((await clients.db.withTenantContext!({groupId:ID.groupA},()=>clients!.db.query('SELECT id FROM empresas'))).rows.length,0,
+      'Data RLS deliberately cannot enumerate Group companies; only verified Auth can');
+    const groupPage=await readGroup();
+    assert.deepEqual(groupPage.data,[]);assert.equal(groupPage.meta.limit,0);
+    assert.equal(groupPage.meta.modo,'somente_resumo');assert.equal(groupPage.meta.total,1);
+    assert.equal(groupPage.meta.resumo.valor_total,order.total);
+    assert.equal(groupPage.meta.resumo.ticket_medio,order.total);
+    assert.equal(groupPage.meta.resumo.consistencia,'snapshot_unico');
+    assert.equal(groupPage.meta.resumo.escopo,'grupo');
+    assert.deepEqual(groupPage.meta.resumo.empresas.map((row:{empresa_id:string})=>row.empresa_id).sort(),[ID.empresaA,ID.empresaA2].sort());
+    assert.equal(groupPage.meta.resumo.empresas.find((row:{empresa_id:string})=>row.empresa_id===ID.empresaA2).quantidade,0);
+    const emptyGroup=await readGroup(groupQuery+'&search=SYNTHETIC_NO_ORDER_MATCH_9087');
+    assert.equal(emptyGroup.meta.total,0);assert.equal(emptyGroup.meta.resumo.valor_total,'0.000000');
+    await readGroup(groupQuery+'&offset=1',groupHeaders,422);
+    await readGroup(groupQuery+'&unknown=1',groupHeaders,422);
+    await readGroup(groupQuery,companyHeaders,422);
+    await readGroup(groupQuery,{...groupHeaders,'x-group-id':ID.groupB},403);
+    const limitedProfile=randomUUID();
+    await admin.query("INSERT INTO profiles SELECT (jsonb_populate_record(NULL::profiles,to_jsonb(p)||jsonb_build_object('id',$1::text,'empresa_id',$2::text,'auth_user_id',$3::text,'role','admin','full_name','Synthetic restricted company','email','restricted.synthetic@example.test'))).* FROM profiles p WHERE id=$4",
+      [limitedProfile,ID.empresaA,limitedAuthUser,ID.runtimeActorA]);
+    await readGroup(groupQuery,{...groupHeaders,authorization:'Bearer synthetic-limited-token'},403);
+    const restrictedCompany=await fetch(base+'/api/v1/pedidos?'+summaryQuery,{headers:{...companyHeaders,authorization:'Bearer synthetic-limited-token'}});
+    assert.equal(restrictedCompany.status,200);assert.equal((await restrictedCompany.json()).meta.total,1);
+    const permissionBefore=(await admin.query('SELECT permissoes FROM profiles WHERE id=$1',[ID.runtimeActorA])).rows[0].permissoes;
+    groupReadHook=async()=>{await admin.query("UPDATE profiles SET permissoes='{}'::jsonb WHERE id=$1",[ID.runtimeActorA]);};
+    const rejectedGroup=await readGroup(groupQuery,groupHeaders,403);
+    assert.equal(rejectedGroup.error.code,'PERMISSION_DENIED');assert.equal(rejectedGroup.data,undefined);
+    await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',[JSON.stringify(permissionBefore),ID.runtimeActorA]);
+    groupReadHook=async()=>{await admin.query("UPDATE empresas SET status='Inativa' WHERE id=$1",[ID.empresaA2]);};
+    const changedGroup=await readGroup(groupQuery,groupHeaders,409);
+    assert.equal(changedGroup.error.code,'PEDIDO_SCOPE_CHANGED');assert.equal(changedGroup.data,undefined);
+    await admin.query("UPDATE empresas SET status='Ativa' WHERE id=$1",[ID.empresaA2]);
+    assert.deepEqual((await admin.query("SELECT (SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM pedidos p) AS pedidos, (SELECT count(*) FROM pedido_itens)::int AS itens, (SELECT count(*) FROM pedido_historico)::int AS historico, (SELECT count(*) FROM audit_logs)::int AS audits")).rows,beforeGroup);
+    assert.equal((await clients.db.query("SELECT NULLIF(current_setting('app.empresa_id',true),'') AS empresa")).rows[0].empresa,null);
+    console.log('PEDIDO_GROUP_SUMMARY_AUTH_SCOPE_RLS_READONLY_VERIFIED');
+
+    const { createHttpApiClient } = await import('../../src/api/httpApiClient.js');
+    const sdk = createHttpApiClient({baseUrl:base,getScope:()=>({token:'synthetic-entry-token',actorId:ID.runtimeActorA,groupId:ID.groupA,empresaId:null})});
+    const sdkGroup=await sdk.pedidos.list({limit:0,offset:0,incluirResumo:true,excluirCancelados:true,
+      periodoInicio:'2000-01-01T00:00:00.000Z',periodoFim:'2100-01-01T00:00:00.000Z'});
+    assert.equal(sdkGroup.meta.total,1);assert.equal(sdkGroup.meta.resumo.valor_total,order.total);
+    assert.equal(sdkGroup.meta.modo,'somente_resumo');
+    assert.deepEqual((await admin.query("SELECT (SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM pedidos p) AS pedidos, (SELECT count(*) FROM pedido_itens)::int AS itens, (SELECT count(*) FROM pedido_historico)::int AS historico, (SELECT count(*) FROM audit_logs)::int AS audits")).rows,beforeGroup);
+    console.log('PEDIDO_SUMMARY_ADAPTER_HTTP_AUTH_PG_VERIFIED');
+
+
     const ctx = { groupId: ID.groupA, empresaId: null, actorId: ID.runtimeActorA, requestId: randomUUID() };
     const supplier = new FornecedorService(new PostgresFornecedorRepository(clients.db), new PostgresAuditRepository(clients.db), new PostgresRbacGuard(clients.db));
     const payload = { tipo_pessoa: 'Pessoa Juridica', cpf_cnpj: SEED_DOCS.clientePjA, razao_social: 'SYNTHETIC ENTRY SUPPLIER',
@@ -425,6 +507,28 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
       const reversed = await supplier.softDelete(ctx, row.id, row.revision, row.source_system, row.migration_batch, fingerprintFornecedor(row));
       assert.equal(reversed.ativo, false); assert.equal(reversed.id, row.id); assert.equal(reversed.codigo, row.codigo);
       await assert.rejects(supplier.importar(ctx, payload), { code: 'LEGACY_RECONCILIATION_REQUIRED' });
+      const { rows: [previousProfile] } = await admin.query(
+        'SELECT permissoes FROM profiles WHERE id=$1', [ID.runtimeActorA]);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2', [
+        JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'editar'] } }), ID.runtimeActorA,
+      ]);
+      const patch = { expectedRevision: reversed.revision, changes: { email: 'updated@synthetic.invalid' } };
+      await request('PATCH', supplierPath + '/' + row.id, 403, patch, groupHeaders);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2', [
+        JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'] } } } }), ID.runtimeActorA,
+      ]);
+      // Only the edited column is writable beyond the fixture's existing metadata grants.
+      await admin.query(`GRANT UPDATE(email) ON fornecedores TO "${dataRole}"`);
+      const edited = await request<{ email: string; revision: number; codigo: string; ativo: boolean }>(
+        'PATCH', supplierPath + '/' + row.id, 200, patch, groupHeaders);
+      assert.equal(edited.email, patch.changes.email);
+      assert.equal(edited.revision, reversed.revision + 1);
+      assert.equal(edited.codigo, row.codigo);
+      assert.equal(edited.ativo, false);
+      await request('PATCH', supplierPath + '/' + row.id, 409, patch, groupHeaders);
+      await admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify(previousProfile.permissoes), ID.runtimeActorA]);
       assert.equal((await clients!.db.query('SELECT count(*)::int AS n FROM fornecedores')).rows[0].n, 1);
     });
     const before = (await admin.query<{ n: number }>('SELECT count(*)::int AS n FROM orcamentos')).rows[0].n;
@@ -449,7 +553,7 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     await assert.rejects(clients.authDb.withAuthIdentity!(authUser, q => q.query("UPDATE profiles SET role='admin'")), /read-only|permission denied/i);
     const audits = (await admin.query<{ entity: string; n: number }>('SELECT entity,count(*)::int AS n FROM audit_logs GROUP BY entity')).rows;
     for (const entity of ['Cliente', 'Orcamento', 'Pedido', 'Fornecedor']) assert.ok(audits.some(row => row.entity === entity && row.n > 0), entity);
-    assert.equal(audits.find(row => row.entity === 'Fornecedor')?.n, 5); // create + concurrent replay + sequential replay + HTTP replay + reversal.
+    assert.equal(audits.find(row => row.entity === 'Fornecedor')?.n, 6); // create + concurrent replay + sequential replay + HTTP replay + reversal + edit.
   } finally {
     if (api) await new Promise<void>(resolve => api!.close(() => resolve()));
     await new Promise<void>(resolve => provider.close(() => resolve()));
@@ -458,5 +562,39 @@ if (process.env.DATABASE_URL) test('Entrada PostgreSQL: login Grupo Cliente Orca
     if (authCreated) await admin.query(`DROP ROLE ${authRole}`);
     if (dataCreated) await admin.query(`DROP ROLE ${dataRole}`);
     admin.release(true); await adminPool.end();
+  }
+});
+
+
+if(process.env.DATABASE_URL)test('Tenant read snapshot: actual RLS across companies is repeatable read and forbids writes despite grants',async()=>{
+  assertCrmIsolatedUrl(process.env.DATABASE_URL);
+  const suffix=randomUUID().replaceAll('-',''),schema='read_snapshot_'+suffix,role='read_snapshot_'+suffix;
+  const admin=new pg.Pool({connectionString:process.env.DATABASE_URL});
+  let db:ReturnType<typeof createPoolDbClient>|undefined;
+  const group='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',a='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',b='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  try{
+    const password=randomUUID();
+    await admin.query("CREATE ROLE "+role+" LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '"+password+"';CREATE SCHEMA "+schema+";GRANT USAGE ON SCHEMA "+schema+" TO "+role);
+    await admin.query("CREATE TABLE "+schema+".probe(group_id uuid,empresa_id uuid,value integer);INSERT INTO "+schema+".probe VALUES('"+group+"','"+a+"',1),('"+group+"','"+b+"',2);ALTER TABLE "+schema+".probe ENABLE ROW LEVEL SECURITY;ALTER TABLE "+schema+".probe FORCE ROW LEVEL SECURITY;GRANT SELECT,UPDATE ON "+schema+".probe TO "+role+";CREATE POLICY scope ON "+schema+".probe USING(group_id=NULLIF(current_setting('app.group_id',true),'')::uuid AND empresa_id=NULLIF(current_setting('app.empresa_id',true),'')::uuid)");
+    const url=new URL(process.env.DATABASE_URL!);url.username=role;url.password=password;url.searchParams.set('options','-c search_path='+schema+',pg_catalog');
+    db=createPoolDbClient(new pg.Pool({connectionString:url.toString()}));
+    const seen=await db.withTenantContext!({groupId:group},()=>db!.withTransaction(async q=>{
+      assert.equal((await q.query('SHOW transaction_read_only')).rows[0].transaction_read_only,'on');
+      assert.equal((await q.query('SHOW transaction_isolation')).rows[0].transaction_isolation,'repeatable read');
+      await q.query("SELECT set_config('app.empresa_id',$1,true)",[a]);
+      const first=(await q.query('SELECT value FROM probe')).rows[0].value;
+      await admin.query("UPDATE "+schema+".probe SET value=20 WHERE empresa_id=$1",[b]);
+      await q.query("SELECT set_config('app.empresa_id',$1,true)",[b]);
+      return [first,(await q.query('SELECT value FROM probe')).rows[0].value];
+    },{readOnlySnapshot:true}));
+    assert.deepEqual(seen,[1,2],'Company B must not switch to a later committed snapshot');
+    assert.equal((await db.withTenantContext!({groupId:group,empresaId:b},()=>db!.query('SELECT value FROM probe'))).rows[0].value,20);
+    await assert.rejects(db.withTenantContext!({groupId:group,empresaId:a},()=>db!.withTransaction(q=>q.query('UPDATE probe SET value=9'),{readOnlySnapshot:true})),/read-only/i);
+    await assert.rejects(db.withTenantContext!({groupId:group,empresaId:a},()=>db!.withTransaction(()=>db!.withTransaction(async()=>undefined,{readOnlySnapshot:true}))),/READ_SNAPSHOT_REQUIRES_OUTER_TRANSACTION/);
+    assert.equal((await admin.query('SELECT value FROM '+schema+'.probe WHERE empresa_id=$1',[a])).rows[0].value,1);
+    assert.equal((await db.query("SELECT NULLIF(current_setting('app.empresa_id',true),'') AS empresa")).rows[0].empresa,null);
+    console.log('TENANT_READONLY_REPEATABLE_SNAPSHOT_VERIFIED');
+  }finally{
+    await db?.end();await admin.query('DROP SCHEMA IF EXISTS '+schema+' CASCADE;DROP ROLE IF EXISTS '+role);await admin.end();
   }
 });

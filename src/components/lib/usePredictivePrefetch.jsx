@@ -22,10 +22,13 @@ export function usePredictivePrefetch() {
   const { prefetch } = usePrefetchModuleData();
   const { empresaAtual, grupoAtual } = useContextoVisual();
   const lastRunRef = useRef(0);
-  const timerRef = useRef(null);
 
   useEffect(() => {
+    if (/^\/cadastros\/?$/i.test(location.pathname)) return;
+    let cancelled = false;
+    const pendingModules = [];
     const run = () => {
+      if (cancelled) return;
       const now = Date.now();
       if (now - lastRunRef.current < PREDICTIVE_INTERVAL_MS) return;
       if (!empresaAtual?.id && !grupoAtual?.id) return;
@@ -37,29 +40,26 @@ export function usePredictivePrefetch() {
 
       // Prefetch em sequência com delay para não sobrecarregar
       predicted.forEach((module, idx) => {
-        setTimeout(() => {
+        pendingModules.push(setTimeout(() => {
           try {
             prefetch(module);
           } catch (error) {
             console.warn('[usePredictivePrefetch] Prefetch opcional indisponivel', error);
           }
-        }, idx * 800); // 800ms entre cada módulo
+        }, idx * 800)); // 800ms entre cada módulo
       });
     };
 
-    // Agenda para rodar durante inatividade
-    if (timerRef.current) clearTimeout(timerRef.current);
-
-    if ('requestIdleCallback' in window) {
-      timerRef.current = setTimeout(() => {
-        window.requestIdleCallback(run, { timeout: 5000 });
-      }, IDLE_DELAY_MS);
-    } else {
-      timerRef.current = setTimeout(run, IDLE_DELAY_MS + 2000);
-    }
+    let idleCallback;
+    const timer = 'requestIdleCallback' in window
+      ? setTimeout(() => { idleCallback = window.requestIdleCallback(run, { timeout: 5000 }); }, IDLE_DELAY_MS)
+      : setTimeout(run, IDLE_DELAY_MS + 2000);
 
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      cancelled = true;
+      clearTimeout(timer);
+      if (idleCallback != null) window.cancelIdleCallback(idleCallback);
+      pendingModules.forEach(clearTimeout);
     };
   }, [location.pathname, empresaAtual?.id, grupoAtual?.id]);
 }

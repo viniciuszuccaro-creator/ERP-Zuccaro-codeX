@@ -1,0 +1,12 @@
+HML Cadastros precheck — 2026-11-29, read-only existing Hostinger Web Console
+Host confirmed srv1982741; root session existing; no keys/grants changed.
+API/web served SHA a305a143883d497e5d54c996dd711d6ed674d19b; health OK.
+Free bytes at precheck:27713908736. Existing HML containers and operational containers preserved.
+Code package439 ZIP4445770bytes SHA2562d9a940c1cba70f427fb38cdd759c2cbf9fec41cf2c5c5f56e30f4d05d629b10.
+Code package439 tar4113486bytes SHA256f40c80a7eb03281e12328bc45c20da0db143c6a192ca8e0672ea7f86343c2154.
+Receipt:2239files/17998269bytes; deployment=false/databaseWrites=false.
+Latest backup:hml-20261129T063407Z-1e3ff97a/47790080bytes/26tables/restoreVerified=true/externalVerified=false.
+External current backup confirmation remains required; no inferred destination or ack.
+Own receive lock absent; writer process names codex/npm/rsync/pg_dump/pg_restore absent in bounded check.
+No operational SQL, load, migration, grant, deployment or artifact received in this precheck.
+Private legacy area present; no inventory/transfer repeated. No task files on C:.

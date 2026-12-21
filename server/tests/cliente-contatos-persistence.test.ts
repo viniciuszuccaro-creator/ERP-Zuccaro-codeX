@@ -109,6 +109,25 @@ test('contacts canonical persistence, CAS and legacy receipts: isolated syntheti
       assert.deepEqual((history.at(-1)?.beforeData as any).contatos, channels);
       assert.deepEqual((history.at(-1)?.afterData as any).contatos, []);
     });
+    await t.test('restore and soft delete need only UPDATE on active status and preserve master extensions', async () => {
+      const before = await snapshot(); assert.ok(before);
+      const count = await audits();
+      const localPermissions = { Cadastros: { cliente: [...permissions.Cadastros.cliente, 'inativar', 'restaurar'] } };
+      await setPermissions(localPermissions);
+      await f.exec(`REVOKE UPDATE ON clientes FROM "${ROLE}"; GRANT UPDATE(ativo,status) ON clientes TO "${ROLE}"`);
+      try {
+        await service().softDelete(ctx, ID.clientePfA);
+        const inactive = await snapshot(); assert.ok(inactive);
+        assert.deepEqual(inactive, { ...before, ativo: false, status: 'Inativo', updated_at: inactive.updated_at });
+        await service().restore(ctx, ID.clientePfA);
+        const restored = await snapshot(); assert.ok(restored);
+        assert.deepEqual(restored, { ...before, ativo: true, status: 'Ativo', updated_at: restored.updated_at });
+        assert.equal(await audits(), count + 2);
+      } finally {
+        await f.exec(`REVOKE UPDATE(ativo,status) ON clientes FROM "${ROLE}"; GRANT UPDATE ON clientes TO "${ROLE}"`);
+        await setPermissions(permissions);
+      }
+    });
     await t.test('200/201, duplicates, unknown links and SQL array checks fail closed', async () => {
       const many = Array.from({ length: 200 }, (_, i) => ({ id: `synthetic-${i}`, tipo: 'Telefone', valor: '0001' }));
       const changed = await service().update(ctx, ID.clientePfA, { contatos: many, expectedVersion: version(await get()) });
@@ -472,6 +491,31 @@ test('pure native mapper delegates to the canonical contact schema without losin
   const phone = result.contatos?.find(c => c.valor === '001122');
   assert.equal(phone?.cargo, 'SYNTHETIC cargo'); assert.equal(Object.hasOwn(phone!, 'nome'), false);
   assert(result.contatos?.every(c => clienteContatoSchema.safeParse(c).success));
+});
+
+test('native contact replay preserves provenance and distinguishes a later manual edit', () => {
+  const input = {
+    nativeParent: { CODIGOCLIENTE: 7 }, nativeKey: 7, sourceSystem: 'SYNTHETIC',
+    canonical: { id: ID.clientePfA, group_id: ctx.groupId, empresa_id: null, codigo_legado: '7',
+      source_system: 'SYNTHETIC', contatos: null },
+    contacts34: [{ CODIGOCLIENTE: 7, SEQUENCIA: 1, TELEFCLIENTE: '001122' }],
+  };
+  const options = { batchUUID: randomUUID(), validateContact: (value: unknown) => clienteContatoSchema.safeParse(value) };
+  const initial = mapLegadoClienteContatos(input, options);
+  assert.equal(initial.status, 'ready');
+  assert.equal(initial.contatos?.length, 1);
+  const replay = (contatos: typeof initial.contatos) => mapLegadoClienteContatos(
+    { ...input, canonical: { ...input.canonical, contatos } }, { ...options, batchUUID: randomUUID() },
+  );
+  const identical = replay(initial.contatos);
+  assert.equal(identical.status, 'ready');
+  assert.deepEqual(identical.contatos, initial.contatos);
+  assert.deepEqual(identical.quarentena, []);
+  const edited = initial.contatos!.map(contact => ({ ...contact, valor: '004455' }));
+  const conflict = replay(edited);
+  assert.equal(conflict.status, 'partial');
+  assert.deepEqual(conflict.contatos, edited);
+  assert.deepEqual(conflict.quarentena.map(entry => entry.reason), ['CONTACT_EXISTING_CHANNEL_CONFLICT']);
 });
 
 test('master mapper keeps per-field provenance, rejects placeholders, and never clears or guesses a link', () => {

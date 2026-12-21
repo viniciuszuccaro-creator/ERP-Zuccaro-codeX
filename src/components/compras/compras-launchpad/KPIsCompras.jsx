@@ -12,7 +12,7 @@ export default function KPIsCompras({ totalFornecedores, fornecedoresAtivos, tot
         </CardHeader>
         <CardContent className="px-3 pb-2">
           <div className="text-2xl font-bold text-cyan-600">{totalFornecedores}</div>
-          <p className="text-xs text-slate-500">{fornecedoresAtivos} ativos</p>
+          <p className="text-xs text-slate-500">{typeof fornecedoresAtivos === "number" ? `${fornecedoresAtivos} ativos` : "Fornecedores ativos"}</p>
         </CardContent>
       </Card>
 

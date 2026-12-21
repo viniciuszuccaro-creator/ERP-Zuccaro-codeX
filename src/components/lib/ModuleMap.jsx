@@ -1,4 +1,4 @@
-import { ShoppingCart, Users, Package, DollarSign, FileText, Truck, Calendar } from "lucide-react";
+import { Users, Package, DollarSign, FileText, Truck, Calendar } from "lucide-react";
 
 // Centraliza metadados dos módulos e ações rápidas
 // Mantém nomes compatíveis com os módulos existentes para controle de acesso e navegação
@@ -18,7 +18,6 @@ const ModuleMap = {
   },
   // Ações globais (padronizadas) com módulo e permissão requerida
   quickActions: [
-    { key: "novoPedido", label: "Novo Pedido", icon: ShoppingCart, module: "Comercial", perm: "criar" },
     { key: "novoCliente", label: "Novo Cliente", icon: Users, module: "CRM", perm: "criar" },
     { key: "novoProduto", label: "Novo Produto", icon: Package, module: "Estoque", perm: "criar" },
     { key: "novoFornecedor", label: "Novo Fornecedor", icon: Truck, module: "Compras", perm: "criar" },

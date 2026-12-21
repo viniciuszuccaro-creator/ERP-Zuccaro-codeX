@@ -14,13 +14,21 @@ import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
 import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa";
 import { exportarCSV } from "@/components/relatorios/exportUtils";
+import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
 
 export default function RelatorioEstoque() {
-  const [filtros, setFiltros] = useState({
-    data_inicio: new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0],
-    data_fim: new Date().toISOString().split('T')[0],
+  const [filtros, setFiltros] = useState(() => {
+    const synced = resolveDashboardReportFiltersFromSearch(typeof window !== 'undefined' ? window.location.search : '');
+    return {
+      data_inicio: synced.data_inicio || new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0],
+      data_fim: synced.data_fim || new Date().toISOString().split('T')[0],
+      status: synced.status || null,
+      kpi: synced.kpi || null,
+      origem: synced.origem || null,
+      periodoLabel: synced.periodoLabel || null,
+    };
   });
   const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { hasPermission } = usePermissions();
@@ -68,12 +76,11 @@ export default function RelatorioEstoque() {
   }, [produtosAtivos]);
 
   const movMensais = useMemo(() => {
-    const ini = new Date(filtros.data_inicio);
-    const fim = new Date(filtros.data_fim + 'T23:59:59');
     const m = {};
     movimentacoes.filter(mv => {
-      const d = new Date(mv.data_movimentacao || mv.created_date);
-      return d >= ini && d <= fim;
+      const hasCivilDate = Boolean(mv.data_movimentacao);
+      const rawDate = hasCivilDate ? mv.data_movimentacao : (mv.created_at || mv.created_date);
+      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
     }).forEach(mv => {
       const mes = (mv.data_movimentacao||'').slice(0,7); if(!mes) return;
       if(!m[mes]) m[mes] = { mes, entradas: 0, saidas: 0 };

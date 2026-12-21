@@ -12,12 +12,14 @@ export type DbQueryExecutor = {
   ) => Promise<QueryResult<T>>;
 };
 
+export type ReadSnapshotOptions = { readOnlySnapshot?: true };
+
 export type DbClient = {
   query: <T extends QueryResultRow = QueryResultRow>(
     text: string,
     params?: unknown[],
   ) => Promise<QueryResult<T>>;
-  withTransaction: <T>(fn: (client: DbQueryExecutor) => Promise<T>) => Promise<T>;
+  withTransaction: <T>(fn: (client: DbQueryExecutor) => Promise<T>, options?: ReadSnapshotOptions) => Promise<T>;
   checkConnection: () => Promise<boolean>;
   end: () => Promise<void>;
   pool: Pool | null;
@@ -27,7 +29,7 @@ export type DbClient = {
 export type AuthDbClient = Pick<DbClient, 'query' | 'withAuthIdentity'>;
 
 type TenantState = { scope: Readonly<{ groupId: string; empresaId: string | null }>; alive: () => boolean };
-type TransactionState = { executor: DbQueryExecutor; tenant?: TenantState; active: boolean; failed: boolean };
+type TransactionState = { executor: DbQueryExecutor; tenant?: TenantState; active: boolean; failed: boolean; readOnlySnapshot: boolean };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Extends the single pool client; bootstrap queries remain unscoped by default. */
@@ -83,10 +85,14 @@ export function createPoolDbClient(pool: Pool): DbClient {
       if (!tenant) return pool.query(text, params);
       return api.withTransaction(q => q.query(text, params));
     },
-    async withTransaction(fn) {
+    async withTransaction(fn, options) {
       const nested = transactions.getStore();
       if (nested) {
         ensureTransaction(nested);
+        if (options?.readOnlySnapshot && !nested.readOnlySnapshot) {
+          nested.failed = true;
+          throw new Error('READ_SNAPSHOT_REQUIRES_OUTER_TRANSACTION');
+        }
         try { return await fn(nested.executor); }
         catch (error) { nested.failed = true; throw error; }
       }
@@ -95,14 +101,14 @@ export function createPoolDbClient(pool: Pool): DbClient {
       const client = await pool.connect();
       let discard = false;
       let started = false;
-      const tx: TransactionState = { active: true, failed: false, tenant, executor: { query: async (text, params) => {
+      const tx: TransactionState = { active: true, failed: false, tenant, readOnlySnapshot: options?.readOnlySnapshot === true, executor: { query: async (text, params) => {
         ensureTransaction(tx);
         try { return await client.query(text, params); }
         catch (error) { if (tenant) tx.failed = true; throw error; }
       } } };
       try {
         ensureAlive(tenant);
-        await client.query('BEGIN'); started = true;
+        await client.query(options?.readOnlySnapshot ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN'); started = true;
         if (tenant) await client.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [tenant.scope.groupId, tenant.scope.empresaId || '']);
         const result = tenant ? await transactions.run(tx, () => fn(tx.executor)) : await fn(tx.executor);
         ensureTransaction(tx);

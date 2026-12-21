@@ -19,9 +19,6 @@ const MODULE_PREFETCH = {
   'Financeiro e Contábil':     [{ e: 'ContaReceber',   s: 'data_vencimento', d: 'asc' },
                                 { e: 'ContaPagar',     s: 'data_vencimento', d: 'asc' }],
   'Expedição e Logística':     [{ e: 'Entrega',        s: 'updated_date', d: 'desc' }],
-  'Cadastros Gerais':          [{ e: 'Cliente',        s: 'nome',         d: 'asc'  },
-                                { e: 'Produto',        s: 'descricao',    d: 'asc'  },
-                                { e: 'Fornecedor',     s: 'nome',         d: 'asc'  }],
   'Fiscal e Tributário':       [{ e: 'NotaFiscal',     s: 'data_emissao', d: 'desc' }],
   'Recursos Humanos':          [{ e: 'Colaborador',    s: 'nome_completo', d: 'asc' }],
 };

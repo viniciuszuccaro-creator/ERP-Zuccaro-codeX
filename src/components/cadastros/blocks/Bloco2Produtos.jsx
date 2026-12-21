@@ -1,5 +1,8 @@
+import { isHttpProdutoEnabled } from "@/api/base44Client";
+import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
@@ -21,25 +24,39 @@ import TabelaPrecoFormCompleto from "@/components/cadastros/TabelaPrecoFormCompl
 import KitProdutoForm from "@/components/cadastros/KitProdutoForm";
 import CatalogoWebForm from "@/components/cadastros/CatalogoWebForm";
 import UnidadeMedidaForm from "@/components/cadastros/UnidadeMedidaForm";
+import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
-  const q = String(searchTerm || "").trim().toLowerCase();
-  if (!q) return tiles;
-  return tiles.filter(({ k, title }) => `${k} ${title}`.toLowerCase().includes(q));
+  if (!String(searchTerm || "").trim()) return tiles;
+  return tiles.filter(({ k, title }) => matchesCadastroEntitySearch(searchTerm, k, title));
 }
 
 export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido, contexto } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+
+  const canViewEntity = (entidade, modulo = "Cadastros") =>
+    hasPermission("Cadastros", entidade, "visualizar") ||
+    hasPermission("Cadastros", null, "visualizar") ||
+    hasPermission(modulo, entidade, "visualizar") ||
+    hasPermission(modulo, null, "visualizar");
+
+  const podeVerProduto = canViewEntity("Produto", "Estoque");
+  const produtoBloqueado = !contextoValido || !podeVerProduto;
+  const produtoKpi = useCadastroHttpKpi("Produto", {
+    enabled: isHttpProdutoEnabled && !produtoBloqueado && matchesCadastroEntitySearch(searchTerm, "Produto", "Produtos"),
+    groupId,
+    empresaId: contexto === "grupo" ? null : empresaId,
+  }, countHttpCatalogProdutos);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
+    if (isHttpProdutoEnabled && entidade === "Produto") return produtoKpi.data ?? null;
     if (missingSet.has(entidade) || !Object.prototype.hasOwnProperty.call(allCounts || {}, entidade)) return null;
     const n = allCounts[entidade];
     return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
@@ -146,12 +163,6 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
     });
   };
 
-  const canViewEntity = (entidade, modulo = "Cadastros") =>
-    hasPermission("Cadastros", entidade, "visualizar") ||
-    hasPermission("Cadastros", null, "visualizar") ||
-    hasPermission(modulo, entidade, "visualizar") ||
-    hasPermission(modulo, null, "visualizar");
-
   // ATENÇÃO: sempre usar o campo real que a entidade salva (não alias como nome_grupo, nome_marca etc.)
   // getDisplayValue no visualizador faz fallback automático se o campo estiver vazio
   const tiles = [
@@ -166,6 +177,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
     { k: 'UnidadeMedida',  title: 'Unidades de Medida',       Icon: Ruler,     campos: ['codigo','sigla','nome','descricao'],                     form: UnidadeMedidaForm },
   ];
   const filteredTiles = filterTiles(tiles, searchTerm);
+  const showProdutoTile = matchesCadastroEntitySearch(searchTerm, "Produto", "Produtos");
 
   useEffect(() => {
     const termo = String(searchTerm || "").trim().replace(/\s+/g, " ").slice(0, 120);
@@ -173,14 +185,14 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
     void registrarAuditoria("Bloco2Produtos", "Filtro aplicado", contextoValido, {
       termo,
       total_itens_bloco: tiles.length + 1,
-      total_itens_filtrados: filteredTiles.length + 1,
-      entidades_filtradas: ["Produto", ...filteredTiles.map(({ k }) => k)],
+      total_itens_filtrados: filteredTiles.length + (showProdutoTile ? 1 : 0),
+      entidades_filtradas: [...(showProdutoTile ? ["Produto"] : []), ...filteredTiles.map(({ k }) => k)],
       motivo: contextoValido ? null : "contexto_obrigatorio",
     });
-  }, [searchTerm, contextoValido, filteredTiles.length]);
+  }, [searchTerm, contextoValido, filteredTiles.length, showProdutoTile]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" data-cadastros-grid="bloco2">
       <Card className="rounded-sm shadow-sm border bg-white/80 backdrop-blur">
         <CardHeader className="bg-gradient-to-r from-sky-50 to-cyan-50 border-b rounded-t-sm">
           <div className="flex items-center justify-between">
@@ -194,9 +206,22 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         </CardContent>
       </Card>
 
+      {!showProdutoTile && filteredTiles.length === 0 && (
+        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center">
+          Nenhum cadastro de Produtos &amp; Serviços corresponde à busca.
+        </div>
+      )}
+
       {/* Card Produtos (abre VisualizadorProdutos especializado) */}
-      <Card className="rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border"
+      {showProdutoTile && (
+      <Card
+        role="button"
+        tabIndex={0}
+        aria-disabled={produtoBloqueado}
+        data-cadastros-tile="true"
+        className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${produtoBloqueado ? "opacity-75" : ""}`}
         onClick={openProdutos}
+        onKeyDown={(e) => handleCadastroTileKeyDown(e, openProdutos)}
         data-permission="Cadastros.Produto.visualizar"
         data-action="Cadastros.Produto.abrir"
         data-context-required="group-or-company">
@@ -207,11 +232,17 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 <Package className="w-4 h-4 text-sky-600" />
               </div>
               Produtos
-              <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
+              {isHttpProdutoEnabled && produtoKpi.data === undefined
+                ? <Badge variant="outline" className="ml-1">
+                    {podeVerProduto ? produtoKpi.status : "Acesso restrito"}
+                  </Badge>
+                : <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts}
+                    missing={missingCounts} isLoading={!isHttpProdutoEnabled && isLoading}
+                    precomputedTotal={isHttpProdutoEnabled ? produtoKpi.data : undefined} />}
             </CardTitle>
             <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
               onClick={(e) => { e.stopPropagation(); openProdutos(); }}
-              disabled={!contextoValido || !canViewEntity("Produto", "Estoque")}
+              disabled={produtoBloqueado}
               data-permission="Cadastros.Produto.visualizar"
               data-action="Cadastros.Produto.abrir"
               data-context-required="group-or-company">
@@ -219,12 +250,29 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="p-3 text-xs text-slate-500">Listagem e edição completa com filtros avançados.</CardContent>
+        <CardContent className="p-3 text-xs text-slate-500">
+          {!contextoValido
+            ? "Selecione grupo ou empresa para abrir."
+            : !podeVerProduto
+              ? "Sem permissão para visualizar produtos."
+              : "Listagem e edição completa com filtros avançados."}
+        </CardContent>
       </Card>
+      )}
 
-      {filteredTiles.map(({ k, title, Icon, campos, form: FormComp }) => (
-        <Card key={k} className="rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border"
-          onClick={openList(k, title, Icon, campos, FormComp)}
+      {filteredTiles.map(({ k, title, Icon, campos, form: FormComp }) => {
+        const permitido = canViewEntity(k);
+        const bloqueado = !contextoValido || !permitido;
+        const handleOpen = openList(k, title, Icon, campos, FormComp);
+        return (
+        <Card key={k}
+          role="button"
+          tabIndex={0}
+          aria-disabled={bloqueado}
+          data-cadastros-tile="true"
+          className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
+          onClick={handleOpen}
+          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company">
@@ -238,8 +286,8 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
               </CardTitle>
               <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); openList(k, title, Icon, campos, FormComp)(); }}
-                disabled={!contextoValido || !canViewEntity(k)}
+                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+                disabled={bloqueado}
                 data-permission={`Cadastros.${k}.visualizar`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company">
@@ -247,9 +295,16 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-3 text-xs text-slate-500">Clique para listar, criar e editar.</CardContent>
+          <CardContent className="p-3 text-xs text-slate-500">
+            {!contextoValido
+              ? "Selecione grupo ou empresa para abrir."
+              : !permitido
+                ? "Sem permissão para visualizar este cadastro."
+                : "Clique ou pressione Enter para listar, criar e editar."}
+          </CardContent>
         </Card>
-      ))}
+        );
+      })}
     </div>
   );
 }

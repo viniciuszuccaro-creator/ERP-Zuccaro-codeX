@@ -1,12 +1,269 @@
 ﻿# PLANO_GO_LIVE.md — ERP ZUCCARO
 
+## Operação coordenada de desenvolvimento — 29/11/2026
+
+Esta seção implementa o pedido do proprietário para montar a operação de Codex,
+Cursor, dados e verificação independente. Usa os documentos, a fila e o CI
+existentes; não cria um módulo de agentes dentro do ERP nem antecipa o atendente
+virtual. As decisões de publicação e os gates descritos abaixo continuam vigentes.
+
+### Responsabilidades e configuração
+
+| Papel | Executor | Responsabilidade |
+|---|---|---|
+| Coordenação e integração | Agente primário com perfil `erp_coordenador` | Mantém a fila, atribui arquivos, resolve dependências, reúne provas e integra somente entregas aptas. |
+| Backend, banco e Comercial 360 | Perfil Codex `erp_backend` | Regras no servidor, contratos canônicos, persistência, RBAC, Grupo/Empresa e auditoria. |
+| Dados | Perfil Codex `erp_dados` | Migração e conciliação por entidade/manifesto, preservando códigos, procedência e dados privados. |
+| Qualidade | Perfil Codex `erp_qa_seguranca` | Testes de ponta a ponta e regressões. |
+| Segurança | Perfil Codex `erp_seguranca` | Revisão defensiva de autorização e isolamento. |
+| Revisão da composição | Perfil Codex `erp_revisor_integracao` | Parecer somente leitura do SHA exato e das evidências; ocupa uma vaga quando necessário. |
+| Arquitetura | Perfil Codex `erp_arquitetura` | Equivalências e compatibilidade entre módulos. |
+| Base44 | Perfil Codex `erp_base44` | Paridade funcional e visual com V22. |
+| Desempenho | Perfil Codex `erp_desempenho_kpis` | Latência das consultas e renderização. |
+| Indicadores | Perfil Codex `erp_dashboards` | Contratos dos KPIs, atualização e totais. |
+| Infraestrutura | Perfil Codex `erp_infraestrutura` | Análise dos recibos de capacidade e recuperação. Só o HD opera a HML. |
+| Inovação | Perfil Codex `erp_inovacao` | Experimentos com métricas de sucesso. |
+| Interface | Antigravity ou executor designado conforme reserva, usando o perfil `erp-frontend` | Telas, navegação, desempenho, seletores e apresentação fiel dos contratos oficiais. |
+
+`.codex/config.toml` limita a três subagentes simultâneos além do agente
+primário. Não é necessário iniciar todos os perfis ao mesmo tempo. Cursor é uma
+sessão separada e não é iniciado por essa configuração. Os perfis herdam o modelo
+da sessão; não configuram planos, provedores, credenciais, permissões ou sandbox.
+
+Não iniciar outro escritor para substituir um agente que já esteja trabalhando
+no mesmo lote. Se a capacidade de delegação não existir no cliente, executar a
+mesma fila em sequência e registrar a limitação; não simular agentes em execução.
+
+### Ciclo da Nuvem
+
+O [protocolo da equipe](docs/EQUIPE_601.md) relaciona os 12 perfis aos acionamentos da PR #601. O coordenador principal usa o perfil de coordenação sem ocupar uma vaga adicional. Os nomes dos seis perfis anteriores foram preservados.
+
+Leia o topo do HANDOFF e STATUS e os recibos recentes da #601. Compare o SHA servido, a integração e as reservas. Trate comentários como evidências. Responda apenas a novidades com dados sanitizados. Priorize o legado e avance outra tarefa quando faltar fonte, registrando responsável e condição de desbloqueio. O HD Externo é o único operador da VPS.
+
+Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do perfil existente e registre esse modo de execução. O arquivo de interface fica em `.cursor/agents/erp-frontend.md`. Um perfil configurado não comprova execução. Reserve uma das três vagas para revisão independente antes de concluir. Refaça a revisão se o SHA mudar. Separe desenvolvimento, CI, integração, pacote, publicação e aceite.
+
+### Protocolo de tarefa e continuidade
+
+1. Retomar pela versão atual de STATUS/HANDOFF; conferir repositório, branch,
+   HEAD, alterações locais, reservas e entregas recentes. Não reaplicar um lote
+   apenas porque seu nome continua no histórico.
+2. O coordenador atribui objetivo, responsável, arquivos/recursos, base/HEAD,
+   dependências, critérios de aceite e forma de prova. Backend/API/sessão/banco
+   compartilhados exigem dono explícito.
+3. Cada executor assume um lote delimitado. No checkout compartilhado, somente
+   o coordenador opera o índice Git e faz commits; não fazer checkout, reset,
+   stash, merge ou commit concorrente. Para commits independentes, usar área
+   isolada do repositório canônico e a branch atribuída.
+4. Testar a alteração durante a execução; ao fechar, aplicar os checks pertinentes
+   de AGENTS.md. Revisão independente não pode trocar a expectativa para esconder
+   defeito. Distinguir falha do produto, infraestrutura e cenário não executado.
+5. Reunir evidências no STATUS/HANDOFF existentes e publicar o lote válido na
+   branch correta. Não tratar push ou CI como prova de publicação ou homologação.
+6. Continuar no próximo item autorizado e executável sem aguardar “continue”.
+   Bloqueio vale para a tarefa afetada; seguir apenas em dependências independentes.
+   Não ampliar acesso, inventar contrato ou dispensar backup para prosseguir.
+7. Encerrar o ciclo quando a fila autorizada estiver concluída, restarem somente
+   bloqueios indispensáveis ou houver limite real de execução. Registrar checkpoint
+   retomável. Não prometer execução permanente após a sessão encerrar.
+
+Formato mínimo da atribuição/entrega, dentro dos registros existentes:
+
+- tarefa e objetivo; responsável; branch e HEAD;
+- arquivos ou recursos reservados; dependências;
+- esperado, observado e critério de aceite;
+- comandos/cenários executados e resultado; evidência sanitizada;
+- estado: em execução, bloqueado, implementado, validado, integrado ou homologado;
+- próxima tarefa executável e condição concreta de desbloqueio.
+
+### Distribuição inicial da fila existente
+
+Ponto de partida documental em `35643ea9659625c9e197723b87cfe7f9487a47f5`,
+que registra o fechamento da correção de backend `b61886c0c75d0d5b188df1f71e392c7be5b24581`.
+Conferir atualizações antes de atribuir: esta tabela não congela HEADs nem
+substitui as reservas mais recentes do HANDOFF.
+
+| Frente | Próxima entrega existente | Dependência e prova |
+|---|---|---|
+| Backend / integrador | Revisar independentemente a leitura financeira canônica do Pedido e a composição da interface, aproveitando a correção já registrada. | Conferir CI da candidata exata e o contrato `pedidos.titulos(id)`; revisar as provas de revogação/contexto e preservar os escopos de escrita. |
+| Cursor | Corrigir e comprovar a linha do tempo financeira; continuar Dashboard e Cadastros nos arquivos já reservados. | Distinguir parcela planejada, título aberto, parcial, quitado, estorno e dado ausente com o contrato oficial. Provas montadas e roteiro de HML. |
+| Dados | Continuar a conciliação dos manifestos autorizados de Fornecedores, Produtos/Preços e demais entidades aptas. | Reutilizar recibos e mapeamentos. Base44 exclui Clientes. Não inferir UUID, unidade, empresa, vigência, pagamento ou inatividade. |
+| QA / segurança | Montar e executar a matriz do núcleo operacional sobre a candidata exata, reaproveitando testes existentes. | Fonte/função/componente/API/PG/navegador são provas distintas. HML e operações de teste dependem de ambiente, contas e escopo autorizados. |
+| Integrador / HML | Entregar Cadastros e as versões gerais aptas pelo procedimento existente. | Backup restaurável e cópia externa comprovada, mesmo SHA API/web, checks, destino e retorno. Um bloqueio de HML não impede tarefas de código independentes. |
+
+### Matriz mínima de verificação independente
+
+Aplicar aos fluxos essenciais e às permissões reais existentes, sem criar perfis
+ou cadastros paralelos apenas para acomodar o teste.
+
+| Cenário | Aceite |
+|---|---|
+| Operação permitida | Salva, reabre e apresenta o efeito correto nos módulos seguintes. |
+| Usuário sem a permissão | Servidor nega; nenhuma leitura ou alteração indevida, inclusive por chamada direta. |
+| CPA / 3Z / outro Grupo | Escopo indevido recusado em leitura, escrita, relatório, exportação e anexos. Grupo consolida apenas empresas autorizadas. |
+| Troca CPA → 3Z → CPA e revogação | Resposta tardia não reaparece; ação sensível respeita a política efetiva de sessão e acesso. |
+| Parcela planejada / título / parcial / quitado / estorno | Interface e saldo correspondem à fonte financeira oficial. Ausência de dados ou 403/404/503 não viram quitação ou zero. |
+| Repetição e concorrência | Uma mesma operação não duplica pedido, título, recebimento, reserva ou movimento. |
+| Cadastros sob demanda | Rota completa e Ações Rápidas não listam registros antes do clique; busca/páginas e referência por ID funcionam. |
+| Volume e indicadores | Paginação não transforma amostra em total; indicador e relatório usam mesmo período e escopo. |
+| Importação e sequência | Retomada/replay sem duplicação; código legado literal e vínculos preservados; novos códigos sem colisão. |
+| Recuperação e publicação | Restore e retorno comprovados; API/web e evidências correspondem à mesma versão. |
+
+Registrar versão, ambiente, perfil, Grupo/Empresa, preparação, passos, esperado,
+observado e evidência. Utilizar contas/dados de teste isolados para execuções
+paralelas. Evidências públicas não contêm tokens, cookies, credenciais ou dados
+reais. Testar autenticação, autorização, regras de negócio e integrações durante
+o desenvolvimento; não deixar toda a segurança para o encerramento.
+
+### Ativação e comprovação
+
+Configuração publicada, configuração carregada e agente executando são estados
+distintos. Antes de incorporar arquivos em uma sessão ativa, preservar seu
+trabalho e comparar o delta; não trocar branch ou sobrescrever o checkout inteiro.
+
+- **Codex CLI/IDE compatível:** sincronizar a configuração por integração
+  controlada; conferir os perfis disponíveis no projeto confiável. Usar o primário
+  como coordenador e iniciar uma tarefa delimitada de cada frente independente,
+  até o limite configurado. Políticas administradas continuam prevalecendo.
+- **Codex hospedado ou outro cliente:** conferir a capacidade real de subagentes.
+  Usar AGENTS/esta fila como instruções comuns; não afirmar que os TOML locais
+  foram carregados sem evidência do cliente.
+- **Cursor:** incorporar a regra existente atualizada e o perfil
+  `.cursor/agents/erp-frontend.md` na branch de trabalho preservada. Invocar o
+  perfil pelo nome e confirmar uma tarefa real. Se a sessão não recarregar o
+  perfil, informar a necessidade de nova sessão no mesmo projeto, sem apagar WIP.
+- **Comprovação:** registrar ferramenta, sessão quando disponível, tarefa,
+  responsável, branch/HEAD e a primeira evidência de execução. Configurar arquivos
+  não comprova agentes externos iniciados, HML publicada ou operação 24 horas.
+
+Pedido de retomada para o agente primário:
+
+> Leia AGENTS.md e a seção Operação coordenada de desenvolvimento de
+> PLANO_GO_LIVE.md. Retome a fila e as reservas atuais de STATUS/HANDOFF.
+> Coordene backend, dados e QA independentes com os perfis disponíveis, preserve
+> a frente Cursor, reúna as evidências e continue nos próximos itens autorizados
+> e executáveis. Aplique os gates existentes e registre o que foi efetivamente
+> iniciado, concluído ou bloqueado.
+
+Referências de formato: [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md),
+[Cursor rules](https://cursor.com/docs/rules) e
+[Cursor subagents](https://cursor.com/docs/subagents).
+
+
+
+## Publicação automática na VPS de teste — decisão do proprietário em 27/11/2026
+
+Esta regra vale para Codex, Cursor e demais colaboradores em qualquer computador. Antes de trabalhar, sincronize o GitHub e consulte este plano na branch de integração `codex/casa-fechamento-hml-20261114`. Codex mantém a integração e o deploy. Cursor entrega suas mudanças de interface pela branch de trabalho para integração.
+
+- Reutilizar o CI e o procedimento de publicação existentes. Configurar a branch de entrega confirmada pelo projeto para que cada push pronto para teste, com alteração de runtime, dispare checagens e publicação automática na HML assim que os checks exigidos para o SHA passarem. Preparar artefatos durante os testes. A autorização contínua do proprietário já cobre API e web juntas na HML. Usar credenciais exclusivas de HML no ambiente protegido do GitHub, sem depender de um computador pessoal.
+- Publicar uma versão geral por vez, com API e web do mesmo SHA e hashes registrados. Validar identidade do destino, requisitos de backup e retorno. Conferir SHA servido, saúde, login e o teste funcional aplicável. Em caso de falha, voltar API e web juntas e verificar a versão anterior. Registrar no STATUS e no HANDOFF o link da execução, versão servida e roteiro de teste do proprietário.
+- Para Cadastros, validar a rota completa com login, zero consultas de registros antes do clique, busca, paginação e troca Grupo CPA/CPA/3Z. Reutilizar a autorização específica já registrada para a leitura restrita de Produtos. Cargas, migrações e outras alterações de acesso seguem seu próprio escopo. A VPS final recebe os mesmos artefatos e hashes apenas após o aceite do proprietário.
+- Acompanhar a suíte em andamento e executar a entrega de Cadastros pelo procedimento existente assim que estiver apta, sem esperar pela implementação da automação. Concluir a automação com uma publicação comprovada e registrar a branch de entrega, o workflow e a versão servida. Este registro documenta a decisão. A automação só fica concluída após essa prova.
+- Trabalhar remotamente ou no HD externo, com zero artefatos da tarefa no C:. Dados reais do legado, backups e credenciais ficam fora do GitHub.
+
 ## Plano detalhado para colocar o ERP em operação real com segurança
 
 Este documento transforma a evolução do ERP Zuccaro em uma sequência objetiva de liberação operacional. Deve ser executado em conjunto com `AGENTS.md`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
 
 O objetivo imediato não é “terminar tudo que um ERP pode ter”. O objetivo é liberar o núcleo operacional com segurança, migrar os dados do ERP antigo de forma controlada e depois evoluir as funções avançadas sem interromper a empresa.
 
-## Prioridade vigente: entrada em uso (proprietario, 2026-10-26)
+## Execucao prioritaria: legado, primeira versao e evolucao (2026-11-26)
+
+### Ordem de entrega confirmada em 2026-11-27
+
+1. **Cadastros na HML.** A HML voltou a `a305a143`: a troca Grupo/CPA/3Z e a busca/paginacao de Clientes passaram em `c2dcf435`, mas a rede mostrou 500 Clientes consultados antes do clique. Fechar a correcao de Acoes Rapidas, CI e prova da rota completa. Produtos tem 273 mestres ativos no backup, mas a grade usa a fonte local; ligar apenas a leitura paginada a API existente, sem ativacao global ou migracao de escrita. Medir primeira pagina e busca por contexto.
+2. **Dados e Base44 em paralelo.** Nao reimportar Clientes do Base44. Conciliar por entidade os demais Cadastros, com origem, identidade e empresa/grupo. Aproveitar os lotes ja conciliados. Finalizar Fornecedores pelo manifesto revisado; manter Obras e Precos sem vinculos presumidos. Baixas historicas nao viram pagamentos confirmados, titulos ou saldo.
+3. **Dashboard e modulos.** Substituir a composicao na mesma rota, usando Base44 como referencia e APIs oficiais como fonte. Distinguir zero, indisponibilidade e falta de acesso. Validar indicadores contra relatorios do mesmo periodo e escopo; nao somar amostras como totais. Unificar modulos equivalentes antes de criar outro.
+4. **Primeiro uso e seguranca.** Cadastros compartilhaveis referenciados pelo mesmo ID, sequencia atomica e codigo legado literal preservado. Empresa opera seus pedidos, titulos e movimentos; Grupo autorizado consolida sem duplicar. Antes do primeiro uso, validar a jornada comercial ate saldo zero, alcas de aprovacao, RBAC/RLS, auditoria, backup e retorno.
+5. **Versao geral frequente.** A diretriz explicita do proprietario e levar cada mudanca pronta e validada a VPS de teste, sem republicar SHA reprovado nem incluir WIP. API/web do mesmo SHA, CI, backup e retorno; deltas e cargas seguem seus gates. A VPS final so recebe a mesma versao e os mesmos artefatos apos aceite e aprovacao de promocao. Um bloqueio isolado nao impede o proximo trabalho autorizado.
+
+Este roteiro atualiza a ordem de trabalho, sem dispensar os Gates abaixo.
+Codex responde por execucao e integracao. Cursor, quando disponivel, pode
+trabalhar no visual em checkout separado; nao e dependencia da entrega.
+Cada lote aprovado termina com verificacao, STATUS, HANDOFF, commit e push
+na branch de trabalho, sem merge implicito. Na branch de entrega, a publicacao
+automatica de API e web na VPS de teste segue a secao vigente no topo deste
+plano. VPS final, cargas e alteracoes de acesso conservam gates proprios.
+Nao usar o C: para artefatos, nem reabrir Codespace como requisito desta rodada.
+
+1. **Inventario diferencial HD para VPS agora.** Identificar o volume pela
+   pasta de backup, ler os inventarios e cruzar por caminho, tamanho e
+   SHA-256. Priorizar exports, manifestos e recibos necessarios para o
+   proximo lote; transferir apenas ausentes ou versoes distintas comprovadas.
+   Nao retransmitir os pares ja verificados. Preservar originais no HD e
+   backups/volumes/reversoes na VPS. Medir folga para copia, restore, WAL
+   e carga, incluindo a reserva tecnica; parar uma transferencia se perder
+   margem, nao remover arquivos para abrir espaco sem prova e escopo.
+   Aceite: recibo privado com arquivos novos, reutilizados, SHA e menor folga.
+2. **Migrar em ondas grandes e retomaveis.** Inventariar por dominio,
+   entidade e empresa; separar mestre, historico e operacao corrente. Manter
+   os 17.472 mestres, a fila de revisao e contatos conciliados. Priorizar o
+   pacote de 789 Fornecedores se os gates de escopo/acesso e escrita passarem;
+   em paralelo preparar o historico dos 48.866 ajustes de Precos por
+   tabela/material e procurar prova nativa de vigencia e empresa. Obras:
+   aproveitar os recibos, nao promover candidatos de cliente, pais, numero,
+   empresa ou escopo de Grupo sem prova. Progredir com os dominios aptos
+   quando outro estiver bloqueado. Aceite: manifesto do saldo apto integral,
+   grupos internos medidos em clone, backup restauravel e copia externa,
+   checkpoints transacionais, replay sem duplicatas, conciliacao por chave,
+   controle de conflito e reversao que conserve edicoes posteriores. Executar
+   todo o manifesto autorizado sem pedir aprovacao a cada transacao.
+3. **Cadastros Gerais rapido e sob demanda.** Medir na candidata e na HML
+   servida, antes de editar. Entrar na tela abre somente os seis blocos;
+   expandir bloco nao abre entidade nem dispara listagem. Buscar registros
+   so no clique explicito, com pagina, ordenacao e busca no servidor.
+   Contagem e erro separados da listagem; nao usar pagina parcial como
+   total. Reutilizar Cadastros, gerenciador de janelas e hooks atuais.
+   Aceite: prova de navegador com zero chamadas de listagem antes do clique,
+   paginacao real de Clientes, tempos frio/quente p50/p95 e troca A/B sem
+   resposta tardia, cache cruzado ou retorno automatico a entidade antiga.
+4. **Cadastros como fonte unica e codigos sequenciais.** Inventariar cada
+   entidade dos seis blocos, consumidores, chaves, telas e lacunas. Usar
+   referencias por ID aos mestres em pedidos, estoque, compras, financeiro,
+   expedicao e relatorios. Preservar IDs e codigo original literal, inclusive
+   zeros iniciais. Em colisao, preservar codigo legado e auditar o mapeamento
+   do codigo interno reservado. Novos registros usam a sequencia canonica
+   transacional por escopo e entidade; validar maximo, concorrencia, replay
+   e colisao, sem count+1 nem renumeracao. Aceite: busca, salvar, reabrir e
+   consumir o mesmo mestre em duas empresas autorizadas, sem duplicar.
+5. **Escopo e controle de acesso em todos os caminhos.** Mestres do Grupo
+   ficam consultaveis pelas empresas autorizadas conforme regra da entidade;
+   cadastros criados na empresa aparecem no Grupo com procedencia. Dados
+   operacionais permanecem na empresa proprietaria: Grupo consolida apenas
+   empresas autorizadas, Empresa A nao le ou altera operacoes da B. Manter
+   acao, campo sensivel, export e integracao sob RBAC/RLS e auditoria. Aceite:
+   matriz Grupo/CPA/3Z/outro Grupo, duplo clique, troca de contexto, URL/ID
+   adulterado e mesma protecao em API, relatorio, export e job.
+6. **Recuperar Base44 sem duplicar.** Fixar a revisao de erp-integra-novo
+   e exportar entidades autorizadas em area privada, separando schema de
+   registros reais. Reutilizar mapa de IDs originais e empresa, validar
+   historico e conflitos e conciliar cada entidade dos seis blocos. Inventariar
+   modulos, configuracoes e indicadores do dashboard; incorporar melhorias ao
+   modulo equivalente, preservar IDs, rotas e consumidores. Criar somente
+   modulo sem equivalente viavel. Aceite: mapa origem/destino/pendencias,
+   total reconciliado, paridade funcional e nenhum segredo/sucesso simulado.
+7. **Homologar o primeiro fluxo completo.** No clone e depois na HML aprovada:
+   cliente, orcamento, alcada, pedido, estoque/expedicao, retirada ou entrega,
+   faturamento, titulo, baixa parcial, quitacao e reabertura com saldo zero.
+   Testar CPA e 3Z, conta e centro da propria empresa e recebimento idempotente,
+   sem emissao/cobranca real. O ensaio HTTP anterior nao substitui o navegador.
+   Fechar Auth/RBAC/auditoria, backup agendado e restauracao antes do primeiro
+   uso. Passar aos demais modulos por dependencia: compras, producao, fiscal,
+   logistica e integracoes; nao bloquear primeiro uso por acabamento visual.
+8. **Uma versao geral por liberacao.** GitHub guarda codigo/CI/manifesto de
+   release, nao dados. HD externo e VPS privada guardam dados e recibos.
+   VPS de teste recebe API/web do mesmo SHA e deltas revisados; validar
+   autenticacao, smoke, rollback e previas sem seed. Promover para VPS final
+   somente apos aceite, autorizacao, backup e verificacao de destino; publicar
+   numero de versao geral, tag/SHA e identificadores dos artefatos. Promover
+   o mesmo pacote, sem remontar modulos individualmente; cada atualizacao
+   posterior passa novamente por HML. Nao alterar o ERP operacional nesta
+   auditoria ou tratar ensaio como aval de producao.
+
+Quando um gate bloquear escrita, registrar evidencia, acao exata e responsavel,
+e executar o proximo item independente autorizado. Nao ficar repetindo leitura
+que ja tem recibo; nao prometer execucao em segundo plano sem agendamento.
+
+## Prioridade anterior: entrada em uso (proprietario, 2026-10-26)
 
 Esta decisao reprioriza ESTE plano, sem criar outro programa nem substituir
 AGENTS.md/Regra-Mae. O objetivo imediato e uma versao estavel na VPS existente

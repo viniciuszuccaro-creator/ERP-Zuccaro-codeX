@@ -1,5 +1,7 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { produtoCatalogoRemainder } from './produtoCatalogoRemainder.js';
 
 // Exact authorized organizational delta; all historical assertion hashes stay unchanged.
 // Only historical comparisons use this projection; current behavior has separate tests.
@@ -54,6 +56,18 @@ const entries = {
   "src/api/httpApiClient.js": {
     "baseline": "2d01bd57ba79ce0a0bbdfbcc527429fecc930c4b78450b51d67534239f9a62eb",
     "hunks": [
+      {
+        "before": "",
+        "after": "    fornecedores: {\n      /** @param {{search?: string, limit?: number, offset?: number, signal?: AbortSignal}} [options] */\n      list({ search, limit, offset, signal } = {}) {\n        return readFornecedor('/api/v1/fornecedores', { query: { search, limit, offset }, signal });\n      },\n      /** @param {string} id @param {{signal?: AbortSignal}} [options] */\n      get(id, { signal } = {}) {\n        return readFornecedor('/api/v1/fornecedores/' + encodeURIComponent(id), { signal });\n      },\n    },\n"
+      },
+      {
+        "before": "",
+        "after": "  /** @param {string} path @param {Parameters<typeof request>[1]} options */\n  async function readFornecedor(path, options) {\n    const scope = Object.freeze({ ...(getScope() || {}) });\n    const fail = (status, code) => createHttpError(status, { error: { code } }, undefined);\n    if (!scope.token?.trim() || !scope.groupId || !scope.actorId) throw fail(401, 'AUTH_REQUIRED');\n    const assertCurrent = () => {\n      const current = getScope() || {};\n      if (options?.signal?.aborted || current.token !== scope.token || current.actorId !== scope.actorId ||\n          current.groupId !== scope.groupId || (current.empresaId || null) !== (scope.empresaId || null)) {\n        throw fail(409, 'CONTEXT_CHANGED');\n      }\n    };\n    assertCurrent();\n    try {\n      const result = await request(path, options, scope);\n      assertCurrent();\n      return result;\n    } catch (error) {\n      assertCurrent();\n      throw error;\n    }\n  }\n\n"
+      },
+      {
+        "before": "",
+        "after": "export const fornecedorReadApi = createHttpApiClient({ getScope: () => readErpHttpSession() || {} }).fornecedores;\n"
+      },
       {
         "before": "import { MAX_BANK_STATEMENT_BYTES } from './bankStatementContract.js';\nimport { createClienteLocalBatchHttpApi } from './clienteLocalBatchHttp.js';\n\n/**\n",
         "after": "import { MAX_BANK_STATEMENT_BYTES } from './bankStatementContract.js';\nimport { createClienteLocalBatchHttpApi } from './clienteLocalBatchHttp.js';\nimport { createOrganizacionalHttp } from './organizacionalHttp.js';\n\n/**\n"
@@ -177,6 +191,70 @@ const entries = {
   "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx": {
     "baseline": "41b81b733b08e16edd6d1a393ccbeb67e00670f8d8b77c597c882e64c8d85799",
     "hunks": [
+      {
+        "before": "import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';\nimport { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\nimport {\n",
+        "after": "import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';\nimport { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';\nimport { fornecedorReadApi } from '@/api/httpApiClient';\nimport { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\nimport {\n"
+      },
+      {
+        "before": "  const ENTITY   = nomeEntidade || entityName || \"\";\n  const TITULO   = tituloDisplay || ENTITY;\n  const FormComponent = FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null;\n  const _camposPrincipais = camposPrincipais || [];\n  const _extraColors      = extraColors || {};\n",
+        "after": "  const ENTITY   = nomeEntidade || entityName || \"\";\n  const TITULO   = tituloDisplay || ENTITY;\n  const fornecedorHttp = ENTITY === \"Fornecedor\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';\n  const FormComponent = fornecedorHttp ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);\n  const _camposPrincipais = camposPrincipais || [];\n  const _extraColors      = extraColors || {};\n"
+      },
+      {
+        "before": "  const clienteFonteLocal = clienteHttpSemPiloto || clienteFonteLocalOnly;\n  const clientePilotoHttpOff = clienteHttpSemPiloto;\n  const permCheckers = { hasPermission, canCreate, canEdit, canDelete, isLoading: permissionsLoading };\n  const canViewCadastro = hasCadastroEntityPermission(ENTITY, \"visualizar\", permCheckers);\n  const canCreateCadastro = hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n  // Tenant masters: gate efetivo é Cadastros.Organizacional (não Cadastros.Empresa.*).\n  // data-permission do Button/Input deve espelhar o mesmo gate — senão busca/+ Novo ficam \"Acesso negado\".\n",
+        "after": "  const clienteFonteLocal = clienteHttpSemPiloto || clienteFonteLocalOnly;\n  const clientePilotoHttpOff = clienteHttpSemPiloto;\n  const permCheckers = {\n    hasPermission,\n    canCreate: fornecedorHttp ? null : canCreate,\n    canEdit: fornecedorHttp ? null : canEdit,\n    canDelete: fornecedorHttp ? null : canDelete,\n    isLoading: permissionsLoading,\n  };\n  const canViewCadastro = hasCadastroEntityPermission(ENTITY, \"visualizar\", permCheckers);\n  const canCreateCadastro = hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n  const [supplierEpoch, setSupplierEpoch] = useState(0);\n  const [supplierDetail, setSupplierDetail] = useState(null);\n  const supplierSession = fornecedorHttp ? readErpHttpSession() : null;\n  const supplierMatches = Boolean(supplierSession?.actorId && supplierSession.groupId === groupId &&\n    (supplierSession.empresaId || null) === empresaId);\n  const supplierScope = JSON.stringify([supplierSession?.actorId, groupId, empresaId, supplierEpoch]);\n  const assertSupplierScope = () => {\n    const current = readErpHttpSession();\n    if (!supplierMatches || !current?.token || current.token !== supplierSession?.token ||\n        current.actorId !== supplierSession?.actorId || current.groupId !== groupId ||\n        (current.empresaId || null) !== empresaId) throw new Error('CONTEXT_CHANGED');\n  };\n  useEffect(() => {\n    if (!fornecedorHttp) return;\n    const reset = () => { setSupplierEpoch(value => value + 1); setSupplierDetail(null); };\n    window.addEventListener(HTTP_CONTEXT_CHANGED, reset);\n    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, reset);\n  }, [fornecedorHttp]);\n  const showSupplierDetail = fornecedorHttp && supplierMatches && canViewCadastro && supplierDetail?.scope === supplierScope;\n  const supplierDetailQuery = useQuery({\n    queryKey: ['fornecedor-http-detalhe', supplierScope, supplierDetail?.id],\n    enabled: Boolean(showSupplierDetail && supplierDetail?.id),\n    queryFn: ({ signal }) => {\n      assertSupplierScope();\n      return fornecedorReadApi.get(supplierDetail.id, { signal });\n    },\n    retry: false,\n    gcTime: 0,\n  });\n  // Tenant masters: gate efetivo é Cadastros.Organizacional (não Cadastros.Empresa.*).\n  // data-permission do Button/Input deve espelhar o mesmo gate — senão busca/+ Novo ficam \"Acesso negado\".\n"
+      },
+      {
+        "before": "\n  const COLUMNS = useMemo(function() {\n    if (columns && columns.length > 0) return columns;\n    const FIELD_LABELS = {\n",
+        "after": "\n  const COLUMNS = useMemo(function() {\n    if (fornecedorHttp) return [\n      { field: \"codigo\", label: \"Código\", sortable: false },\n      { field: \"nome\", label: \"Nome\", sortable: false },\n      { field: \"razao_social\", label: \"Razão social\", sortable: false },\n      { field: \"nome_fantasia\", label: \"Nome fantasia\", sortable: false },\n      { field: \"status\", label: \"Status\", sortable: false },\n    ];\n    if (columns && columns.length > 0) return columns;\n    const FIELD_LABELS = {\n"
+      },
+      {
+        "before": "    }\n    return [{ field: \"nome\", label: \"Nome\", sortable: true }, { field: \"status\", label: \"Status\", sortable: false }];\n  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais)]);\n\n  // ── estado ──────────────────────────────────────────────────────────────────\n",
+        "after": "    }\n    return [{ field: \"nome\", label: \"Nome\", sortable: true }, { field: \"status\", label: \"Status\", sortable: false }];\n  }, [JSON.stringify(columns), JSON.stringify(_camposPrincipais), fornecedorHttp]);\n\n  // ── estado ──────────────────────────────────────────────────────────────────\n"
+      },
+      {
+        "before": "\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable } = useEntityCounts(ENTITY ? [ENTITY] : []);\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n",
+        "after": "\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !fornecedorHttp ? [ENTITY] : []);\n  const countsUnavailable = fornecedorHttp || legacyCountsUnavailable;\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n"
+      },
+      {
+        "before": "\n  const queryKey = useMemo(\n    function() { return [\"viz-v33\", ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId]; },\n    [ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId]\n  );\n  const visibleScope = JSON.stringify([ENTITY, groupId, empresaId, debouncedSearch]);\n  // Limpa cache no render ao trocar tenant/busca — evita um frame com linhas do contexto anterior.\n  if (lastGoodScope.current !== visibleScope) {\n",
+        "after": "\n  const queryKey = useMemo(\n    function() {\n      const legacyKey = [\"viz-v33\", ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId];\n      return fornecedorHttp ? [...legacyKey, supplierScope] : legacyKey;\n    },\n    [ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId, fornecedorHttp, supplierScope]\n  );\n  const visibleScope = JSON.stringify([ENTITY, groupId, empresaId, debouncedSearch, fornecedorHttp ? supplierScope : null]);\n  // Limpa cache no render ao trocar tenant/busca — evita um frame com linhas do contexto anterior.\n  if (lastGoodScope.current !== visibleScope) {\n"
+      },
+      {
+        "before": "  const { data: rawItems, isFetching, isError, status } = useQuery({\n    queryKey: queryKey,\n    queryFn: async function() {\n      if (!ENTITY) return [];\n      const res = await base44.functions.invoke(\"entityListSorted\", {\n        entityName: ENTITY,\n",
+        "after": "  const { data: rawItems, isFetching, isError, status } = useQuery({\n    queryKey: queryKey,\n    queryFn: async function({ signal }) {\n      if (!ENTITY) return [];\n      if (fornecedorHttp) {\n        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');\n        return result;\n      }\n      const res = await base44.functions.invoke(\"entityListSorted\", {\n        entityName: ENTITY,\n"
+      },
+      {
+        "before": "    refetchOnMount: 'always',\n    placeholderData: function(prev, previousQuery) {\n      return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);\n    },\n    // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).\n    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto,\n  });\n\n  // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão\n  const items = useMemo(function() {\n    const arr = Array.isArray(rawItems) ? rawItems : [];\n    if (arr.length > 0) {\n",
+        "after": "    refetchOnMount: 'always',\n    placeholderData: function(prev, previousQuery) {\n      if (fornecedorHttp) return undefined;\n      return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);\n    },\n    // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).\n    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!fornecedorHttp || supplierMatches),\n  });\n\n  // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão\n  const items = useMemo(function() {\n    if (fornecedorHttp) return supplierMatches && canViewCadastro && Array.isArray(rawItems?.items) ? rawItems.items : [];\n    const arr = Array.isArray(rawItems) ? rawItems : [];\n    if (arr.length > 0) {\n"
+      },
+      {
+        "before": "    lastGoodData.current = [];\n    return [];\n  }, [rawItems, isFetching, isError, status]);\n\n  // Reset do cache quando muda de entidade, empresa, grupo ou busca\n",
+        "after": "    lastGoodData.current = [];\n    return [];\n  }, [rawItems, isFetching, isError, status, fornecedorHttp, supplierMatches, canViewCadastro]);\n\n  // Reset do cache quando muda de entidade, empresa, grupo ou busca\n"
+      },
+      {
+        "before": "                      </button>\n                    )}\n                    {FormComponent && (\n                      <button\n",
+        "after": "                      </button>\n                    )}\n                    {fornecedorHttp && (\n                      <button type=\"button\" title=\"Visualizar fornecedor\" aria-label=\"Visualizar fornecedor\"\n                        onClick={e => { e.stopPropagation(); setSupplierDetail({ id: item.id, scope: supplierScope }); }}\n                        className=\"h-7 w-7 flex items-center justify-center rounded-sm text-slate-600 hover:bg-blue-50\">\n                        <Eye className=\"w-3.5 h-3.5\" />\n                      </button>\n                    )}\n                    {FormComponent && (\n                      <button\n"
+      },
+      {
+        "before": "        </select>\n\n        <select\n          value={sortField + \"|\" + sortDir}\n          onChange={function(e) { handleSortDropdown(e.target.value); }}\n",
+        "after": "        </select>\n\n        {!fornecedorHttp && <select\n          value={sortField + \"|\" + sortDir}\n          onChange={function(e) { handleSortDropdown(e.target.value); }}\n"
+      },
+      {
+        "before": "              ];\n            })}\n        </select>\n\n        <button\n",
+        "after": "              ];\n            })}\n        </select>}\n\n        <button\n"
+      },
+      {
+        "before": "        </div>\n      )}\n      {/* Paginação */}\n      <div className=\"flex items-center justify-between text-xs text-slate-500 shrink-0 flex-wrap gap-1\">\n",
+        "after": "        </div>\n      )}\n      {fornecedorHttp && !supplierMatches && (\n        <p role=\"alert\" className=\"text-sm text-amber-800\">Aguarde a confirmação do contexto para consultar fornecedores.</p>\n      )}\n      {/* Paginação */}\n      <div className=\"flex items-center justify-between text-xs text-slate-500 shrink-0 flex-wrap gap-1\">\n"
+      },
+      {
+        "before": "            type=\"button\"\n            onClick={function() { setPage(function(p) { return p + 1; }); }}\n            disabled={items.length < pageSize || isFetching}\n            className=\"h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40\"\n            data-action={`Cadastros.${ENTITY}.proxima-pagina`}\n",
+        "after": "            type=\"button\"\n            onClick={function() { setPage(function(p) { return p + 1; }); }}\n            disabled={(fornecedorHttp ? !rawItems?.hasMore : items.length < pageSize) || isFetching}\n            className=\"h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40\"\n            data-action={`Cadastros.${ENTITY}.proxima-pagina`}\n"
+      },
+      {
+        "before": "      </div>\n\n      {/* Modal formulário */}\n      {FormComponent && showForm && (\n",
+        "after": "      </div>\n\n      {showSupplierDetail && (\n        <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>\n          <DialogContent>\n            <DialogHeader><DialogTitle>Fornecedor</DialogTitle></DialogHeader>\n            {supplierDetailQuery.isPending && <span>Carregando...</span>}\n            {supplierDetailQuery.isError && <p role=\"alert\">Não foi possível consultar o fornecedor.</p>}\n            {supplierDetailQuery.data && (\n              <dl className=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm\">\n                {[[\"codigo\", \"Código\"], [\"nome\", \"Nome\"], [\"razao_social\", \"Razão social\"],\n                  [\"nome_fantasia\", \"Nome fantasia\"], [\"status\", \"Status\"]].map(([field, label]) => (\n                  <React.Fragment key={field}>\n                    <dt className=\"text-slate-500\">{label}</dt>\n                    <dd className=\"min-w-0 break-words\">{supplierDetailQuery.data[field] || \"—\"}</dd>\n                  </React.Fragment>\n                ))}\n              </dl>\n            )}\n          </DialogContent>\n        </Dialog>\n      )}\n      {/* Modal formulário */}\n      {FormComponent && showForm && (\n"
+      },
       {
         "before": " */\nimport React, { useState, useEffect, useCallback, useMemo, useRef } from \"react\";\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\nimport {\n",
         "after": " */\nimport React, { useState, useEffect, useCallback, useMemo, useRef } from \"react\";\nimport { buildOrganizacionalPatch } from '@/api/organizacionalHttp';\nimport { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';\nimport { useQuery, useQueryClient } from \"@tanstack/react-query\";\nimport {\n"
@@ -670,9 +748,153 @@ const entries = {
   }
 };
 
+
+// Exact Pedido read-summary evolution; historical router bytes and pins remain authoritative.
+export const pedidoSummaryRouterHunk = {
+  "before": "      res.json(await service.list(ctxFromReq(req), {\n        limit: req.query.limit === undefined ? undefined : Number(req.query.limit),\n        offset: req.query.offset === undefined ? undefined : Number(req.query.offset),\n        search: typeof req.query.search === 'string' ? req.query.search : undefined,\n        status: typeof req.query.status === 'string' ? req.query.status : undefined,\n        clienteEmpresaId: typeof req.query.clienteEmpresaId === 'string' ? req.query.clienteEmpresaId : undefined,\n        clienteId: typeof req.query.clienteId === 'string'\n          ? req.query.clienteId\n          : (typeof req.query.cliente_id === 'string' ? req.query.cliente_id : undefined),\n        tipoOperacao: typeof req.query.tipoOperacao === 'string' ? req.query.tipoOperacao : undefined,\n      }));\n",
+  "after": "      if (req.query.incluir_resumo !== undefined) {\n        res.setHeader('Cache-Control', 'no-store');\n        if (req.authVerified !== true) throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');\n        const allowed = new Set(['limit','offset','search','status','clienteEmpresaId','clienteId','cliente_id','tipoOperacao',\n          'group_id','empresa_id','periodo_inicio','periodo_fim','excluir_cancelados','incluir_resumo']);\n        if (Object.entries(req.query).some(([key, value]) => !allowed.has(key) || typeof value !== 'string')) {\n          throw new AppError(422, 'VALIDATION_ERROR', 'Invalid order summary filters');\n        }\n        for (const key of ['limit', 'offset']) {\n          const value = req.query[key];\n          if (value !== undefined && (!/^\\d{1,9}$/.test(String(value)) || (key === 'limit' && Number(value) < 1 && !(value === '0' && !req.empresaId && req.query.incluir_resumo === 'true')))) {\n            throw new AppError(422, 'VALIDATION_ERROR', 'Invalid order summary pagination');\n          }\n        }\n        if ((req.query.group_id !== undefined && req.query.group_id !== req.groupId)\n          || (req.query.empresa_id !== undefined && req.query.empresa_id !== req.empresaId)\n          || (req.query.clienteId !== undefined && req.query.cliente_id !== undefined && req.query.clienteId !== req.query.cliente_id)) {\n          throw new AppError(422, 'VALIDATION_ERROR', 'Conflicting order summary scope or customer');\n        }\n      }\n      res.json(await service.list(ctxFromReq(req), {\n        limit: req.query.limit === undefined ? undefined : Number(req.query.limit),\n        offset: req.query.offset === undefined ? undefined : Number(req.query.offset),\n        search: typeof req.query.search === 'string' ? req.query.search : undefined,\n        status: typeof req.query.status === 'string' ? req.query.status : undefined,\n        clienteEmpresaId: typeof req.query.clienteEmpresaId === 'string' ? req.query.clienteEmpresaId : undefined,\n        clienteId: typeof req.query.clienteId === 'string'\n          ? req.query.clienteId\n          : (typeof req.query.cliente_id === 'string' ? req.query.cliente_id : undefined),\n        tipoOperacao: typeof req.query.tipoOperacao === 'string' ? req.query.tipoOperacao : undefined,\n        periodoInicio: req.query.periodo_inicio, periodoFim: req.query.periodo_fim,\n        excluirCancelados: req.query.excluir_cancelados, incluirResumo: req.query.incluir_resumo,\n      }, undefined, false, req.resolveAuthorizedPedidoEmpresas));\n"
+};
+
+
+export const pedidoSummaryClientHunks = [
+  {
+    "before": "import { readErpHttpSession } from './erpHttpSession.js';",
+    "after": "import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from './erpHttpSession.js';"
+  },
+  {
+    "before": "    /** @param {{ limit?: number, offset?: number, search?: string, status?: string, clienteEmpresaId?: string, clienteId?: string, tipoOperacao?: string, signal?: AbortSignal }} [options] */\n    list({ limit = 50, offset = 0, search, status, clienteEmpresaId, clienteId, tipoOperacao, signal } = {}) {\n      return request('/api/v1/pedidos', { query: { limit, offset, search, status, clienteEmpresaId, clienteId, tipoOperacao }, signal, unwrap: false });\n    },\n",
+    "after": "    /** @param {{ limit?: number, offset?: number, search?: string, status?: string, clienteEmpresaId?: string, clienteId?: string, tipoOperacao?: string, signal?: AbortSignal, incluirResumo?: boolean|'true'|'false', periodoInicio?: string, periodoFim?: string, excluirCancelados?: boolean|'true'|'false' }} [options] */\n    async list(options = {}) {\n      const invalid = () => createHttpError(422, { error: { code: 'VALIDATION_ERROR' } }, undefined);\n      if (!options || typeof options !== 'object' || Array.isArray(options)) throw invalid();\n      const allowed = new Set(['limit','offset','search','status','clienteEmpresaId','clienteId','tipoOperacao','signal',\n        'incluirResumo','periodoInicio','periodoFim','excluirCancelados']);\n      if (Object.keys(options).some(key => !allowed.has(key))) throw invalid();\n      const { limit = 50, offset = 0, search, status, clienteEmpresaId, clienteId, tipoOperacao, signal,\n        incluirResumo, periodoInicio, periodoFim, excluirCancelados } = options;\n      const report = incluirResumo === true || incluirResumo === 'true';\n      for (const value of [incluirResumo, excluirCancelados]) {\n        if (value !== undefined && ![true, false, 'true', 'false'].includes(value)) throw invalid();\n      }\n      if ((periodoInicio !== undefined || periodoFim !== undefined || excluirCancelados !== undefined) && !report) throw invalid();\n      if (report && (typeof periodoInicio !== 'string' || !periodoInicio.trim()\n        || typeof periodoFim !== 'string' || !periodoFim.trim()\n        || !Number.isInteger(limit) || limit < 0 || !Number.isInteger(offset) || offset < 0 || (limit === 0 && offset !== 0))) throw invalid();\n      const query = { limit, offset, search, status, clienteEmpresaId, clienteId, tipoOperacao,\n        incluir_resumo: incluirResumo, periodo_inicio: periodoInicio, periodo_fim: periodoFim, excluir_cancelados: excluirCancelados };\n      if (!report) return request('/api/v1/pedidos', { query, signal, unwrap: false });\n      // Reuse the existing bound-read lifecycle. Canonical context events permanently abort this read, including A->B->A.\n      const controller = new AbortController();\n      const invalidate = () => controller.abort();\n      const target = typeof window === 'undefined' ? null : window;\n      target?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);\n      signal?.addEventListener('abort', invalidate, { once: true });\n      if (signal?.aborted) invalidate();\n      try {\n        const page = await readFornecedor('/api/v1/pedidos', { query, signal: controller.signal, unwrap: false });\n        const meta = page?.meta, value = meta?.resumo;\n        const group = limit === 0;\n        if (!Array.isArray(page?.data) || !value || value.estado !== 'confirmado' || value.fonte !== 'Pedido'\n          || value.escopo !== (group ? 'grupo' : 'empresa') || value.natureza !== 'valor_de_pedidos'\n          || !Number.isSafeInteger(meta.total) || meta.total < 0 || value.quantidade !== meta.total\n          || typeof value.valor_total !== 'string' || !/^\\d{1,30}\\.\\d{6}$/.test(value.valor_total)\n          || typeof value.ticket_medio !== 'string' || !/^\\d{1,30}\\.\\d{6}$/.test(value.ticket_medio)\n          || value.periodo?.inicio !== periodoInicio || value.periodo?.fim !== periodoFim || value.periodo?.fim_exclusivo !== true\n          || value.excluir_cancelados !== (excluirCancelados === true || excluirCancelados === 'true')\n          || (group && (meta.modo !== 'somente_resumo' || meta.limit !== 0 || meta.offset !== 0 || page.data.length !== 0\n            || !Array.isArray(value.empresas) || value.empresas.length > 100 || value.consistencia !== 'snapshot_unico'))) {\n          throw createHttpError(503, { error: { code: 'PEDIDO_RESUMO_UNAVAILABLE' } }, undefined);\n        }\n        if (group) {\n          const companies = value.empresas;\n          if (new Set(companies.map(row => row?.empresa_id)).size !== companies.length\n            || companies.some(row => !row || typeof row.empresa_id !== 'string' || !row.empresa_id\n              || !Number.isSafeInteger(row.quantidade) || row.quantidade < 0\n              || typeof row.valor_total !== 'string' || !/^\\d{1,30}\\.\\d{6}$/.test(row.valor_total)\n              || typeof row.ticket_medio !== 'string' || !/^\\d{1,30}\\.\\d{6}$/.test(row.ticket_medio))\n            || companies.reduce((sum, row) => sum + row.quantidade, 0) !== meta.total\n            || companies.reduce((sum, row) => sum + BigInt(row.valor_total.replace('.', '')), 0n)\n              !== BigInt(value.valor_total.replace('.', ''))) {\n            throw createHttpError(503, { error: { code: 'PEDIDO_RESUMO_UNAVAILABLE' } }, undefined);\n          }\n        }\n        if (controller.signal.aborted) throw createHttpError(409, { error: { code: 'CONTEXT_CHANGED' } }, undefined);\n        return page;\n      } finally {\n        target?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);\n        signal?.removeEventListener('abort', invalidate);\n      }\n    },\n"
+  }
+];
+
+const supplierPageTotalHunks = [
+  [
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'\n          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {\n          throw new Error('FORNECEDOR_PAGE_INVALID');\n        }\n        return result;\n      }\n",
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');\n        return result;\n      }\n"
+  ],
+  [
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp || fornecedorHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const displayedCountUnavailable = pageTotal === undefined && countsUnavailable\n    && (!fornecedorHttp || isError || (!isFetching && status !== 'pending' && supplierMatches && canViewCadastro));\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n",
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n"
+  ],
+  [
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (displayedCountUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={displayedCountUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={displayedCountUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : displayedCountUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n",
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (countsUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={countsUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={countsUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n"
+  ],
+  [
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : displayedCountUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n",
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : countsUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n"
+  ]
+];
+
+// Only the reviewed Cliente–Empresa POST, PATCH, unblock and restore changes are projected onto its pre-#778 source.
+export const clienteEmpresaPatchHunks = [
+  {
+    "after": "          created_by, updated_by, tabela_preco_id\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14,$15",
+    "before": "          created_by, updated_by\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14"
+  },
+  {
+    "after": "          data.imported_at ?? null,\n          actorId ?? null,\n          data.tabela_preco_id ?? null,",
+    "before": "          data.imported_at ?? null,\n          actorId ?? null,"
+  },
+  {
+    "after": "function rethrowEmpresaPreferenceError(error: unknown): never {\n  if (!(error instanceof Error) || (error as { code?: string }).code !== 'P0001') throw error;\n  if (error.message.startsWith('TABELA_PRECO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');\n  }\n  if (error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n  }\n  throw error;\n}\n\nfunction mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n",
+    "before": "function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n"
+  },
+  {
+    "after": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    // PostgreSQL fires UPDATE OF even when SET assigns the previous value.\n    // Revalidate both locked preferences only on operational changes (triggers 013 and 014).\n    const operational = data.situacao_comercial !== undefined || data.habilitado_operacao !== undefined\n      || data.tabela_preco_id !== undefined || data.condicao_pagamento_id !== undefined;\n    const preferenceSql = operational ? ', tabela_preco_id=$14, condicao_pagamento_id=$15' : '';\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=COALESCE($1,situacao_comercial), habilitado_operacao=COALESCE($2,habilitado_operacao), observacao_comercial=$3,\n        origem=$4, legacy_id=$5, legacy_code=$6, source_system=$7,\n        migration_batch=$8, imported_at=$9, updated_by=$10${preferenceSql}\n       WHERE group_id=$11 AND cliente_id=$12 AND empresa_id=$13\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? null,\n        data.habilitado_operacao ?? null,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n          : data.observacao_comercial,\n        data.origem ?? current.origem,\n        data.legacy_id === undefined ? current.legacy_id : data.legacy_id,\n        data.legacy_code === undefined ? current.legacy_code : data.legacy_code,\n        data.source_system === undefined ? current.source_system : data.source_system,\n        data.migration_batch === undefined ? current.migration_batch : data.migration_batch,\n        data.imported_at === undefined ? current.imported_at : data.imported_at,\n        actorId ?? null,\n        scope.groupId,\n        clienteId,\n        empresaId,\n        ...(operational ? [\n          data.tabela_preco_id === undefined ? current.tabela_preco_id : data.tabela_preco_id,\n          data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,\n        ] : []),\n      ],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=$1, habilitado_operacao=$2, observacao_comercial=$3,\n        tabela_preco_id=$4, condicao_pagamento_id=$5,\n        origem=$6, legacy_id=$7, legacy_code=$8, source_system=$9,\n        migration_batch=$10, imported_at=$11, updated_by=$12\n       WHERE group_id=$13 AND cliente_id=$14 AND empresa_id=$15\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? current.situacao_comercial,\n        data.habilitado_operacao ?? current.habilitado_operacao,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n          : data.observacao_comercial,\n        data.tabela_preco_id === undefined\n          ? current.tabela_preco_id\n          : data.tabela_preco_id,\n        data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,\n        data.origem ?? current.origem,\n        data.legacy_id === undefined ? current.legacy_id : data.legacy_id,\n        data.legacy_code === undefined ? current.legacy_code : data.legacy_code,\n        data.source_system === undefined ? current.source_system : data.source_system,\n        data.migration_batch === undefined ? current.migration_batch : data.migration_batch,\n        data.imported_at === undefined ? current.imported_at : data.imported_at,\n        actorId ?? null,\n        scope.groupId,\n        clienteId,\n        empresaId,\n      ],\n    );\n"
+  },
+  {
+    "after": "    // Only unblock must fire the UPDATE OF triggers (013 and 014). Blocking must remain possible.\n    const preferenceSql = blocked ? '' : ', tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id';\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3${preferenceSql}\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
+  },
+  {
+    "after": "    // Revalidate both stored preferences via the UPDATE OF triggers (013 and 014).\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id, updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
+  }
+];
+
+export function clienteEmpresaPatchRemainder(source) {
+ let result = source.replace(/\r\n/g, '\n');
+ for (const {after, before} of clienteEmpresaPatchHunks) {
+  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa POST, PATCH, unblock or restore hunk');
+  result = result.replace(after, () => before);
+ }
+ return result;
+}
+
 export function organizacionalRemainder(file, source) {
+ if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
+  for (const [reviewed, historical] of supplierPageTotalHunks) {
+   assert.equal(source.split(reviewed).length, 2, 'Exact supplier page total hunk');
+   source = source.replace(reviewed, () => historical);
+  }
+ }
+ source=cadastroKpiRemainder(file,source);
+ if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
+  const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
+  for(const {after,before} of pedidoSummaryClientHunks) {
+   assert.equal(source.split(after).length,2,'Exact Pedido summary client hunk');
+   source=source.replace(after,()=>before);
+  }
+  if(crlf) source=source.replace(/\n/g,'\r\n');
+ }
+ if(file==='server/src/api/router.ts' && /incluir_resumo|Invalid order summary/.test(source)) {
+  const normalized=source.replace(/\r\n/g,'\n');
+  assert.equal(normalized.split(pedidoSummaryRouterHunk.after).length,2,'Exact Pedido summary route hunk');
+  const previous=normalized.replace(pedidoSummaryRouterHunk.after,()=>pedidoSummaryRouterHunk.before);
+  source=source.includes('\r\n')?previous.replace(/\n/g,'\r\n'):previous;
+ }
+ source=produtoCatalogoRemainder(file,source);
  const entry=entries[file]; if(!entry) return source;
  let result=source.replace(/\r\n/g,'\n');
+ if(file==='server/src/repositories/postgresClienteRepository.ts' && result.includes('  private async setActive(')){
+  const reviewed="  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {\n    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));\n    const current = await this.getById(scope, id, executor, { forUpdate: true });\n    if (!current) return null;\n    const result = await executor.query(\n      `UPDATE clientes SET ativo=$1, status=$2\n       WHERE group_id=$3 AND id=$4\n       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS cliente_updated_at_canonical`,\n      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapCliente(row) : null;\n  }\n\n  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, false, executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, true, executor);\n  }\n\n";
+  const historical="  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);\n  }\n\n";
+  assert.equal(result.split(reviewed).length,2,'Exact Cliente lifecycle update');
+  result=result.replace(reviewed,()=>historical);
+ }
+
+ const supplierReadOnly = {
+  'server/src/app.ts': [
+   'const fornecedorService = (config.fornecedorHttpEnabled === true || config.fornecedorHttpReadOnly === true) && !useMemory',
+   'const fornecedorService = config.fornecedorHttpEnabled === true && !useMemory',
+  ],
+  'server/src/api/router.ts': [
+   'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);',
+   'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);',
+  ],
+ }[file];
+ if(supplierReadOnly && result.includes(supplierReadOnly[0])){
+  assert.equal(result.split(supplierReadOnly[0]).length,2,'Exact supplier read-only wiring');
+  result=result.replace(...supplierReadOnly);
+ }
+ if(file==='src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx') {
+  const supplierDetailHunks = [
+   [
+    "import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';",
+    "import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';",
+   ],
+   [
+    "      <FornecedorHttpDetalheDialog\n        open={showSupplierDetail}\n        onClose={() => setSupplierDetail(null)}\n        isPending={supplierDetailQuery.isPending}\n        isError={supplierDetailQuery.isError}\n        data={supplierDetailQuery.data}\n      />",
+    "      {showSupplierDetail && (\n        <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>\n          <DialogContent>\n            <DialogHeader><DialogTitle>Fornecedor</DialogTitle></DialogHeader>\n            {supplierDetailQuery.isPending && <span>Carregando...</span>}\n            {supplierDetailQuery.isError && <p role=\"alert\">Não foi possível consultar o fornecedor.</p>}\n            {supplierDetailQuery.data && (\n              <dl className=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm\">\n                {[[\"codigo\", \"Código\"], [\"nome\", \"Nome\"], [\"razao_social\", \"Razão social\"],\n                  [\"nome_fantasia\", \"Nome fantasia\"], [\"status\", \"Status\"]].map(([field, label]) => (\n                  <React.Fragment key={field}>\n                    <dt className=\"text-slate-500\">{label}</dt>\n                    <dd className=\"min-w-0 break-words\">{supplierDetailQuery.data[field] || \"—\"}</dd>\n                  </React.Fragment>\n                ))}\n              </dl>\n            )}\n          </DialogContent>\n        </Dialog>\n      )}",
+   ],
+  ];
+  for (const [reviewed, historical] of supplierDetailHunks) {
+   if (result.includes(reviewed)) {
+    assert.equal(result.split(reviewed).length, 2, 'Exact FornecedorHttpDetalheDialog hunk');
+    result = result.replace(reviewed, () => historical);
+   }
+  }
+ }
+ if(file==='tests/legado-importador-consolidacao.test.js') {
+  const approved="  // Include the reviewed 046 migration, while still rejecting any other catalogue change.\n  assert.equal(execFileSync('git',['diff','7d69e43ab','--','server/migrations'],{encoding:'utf8'}),'');\n";
+  const prior=entry.hunks.at(-1).after.match(/^  \/\/ Baseline[^\n]+\n[^\n]+\n/m)[0];
+  if(result.includes(approved)){
+   assert.equal(result.split(approved).length,2);
+   result=result.replace(approved,prior);
+  }
+ }
  if(createHash('sha256').update(result).digest('hex')===entry.baseline) return result;
  for(const {before,after} of entry.hunks) {
   assert.equal(result.split(after).length,2,`Exact organizational hunk: ${file}: ${after.slice(0,80)}`);
@@ -684,5 +906,6 @@ export function organizacionalSourceForPath(file, source) {
  if(typeof source!=='string') return source;
  const name=decodeURIComponent(String(file)).replaceAll('\\','/');
  const key=Object.keys(entries).find(k=>name===k||name.endsWith('/'+k));
+ if (key === 'server/src/repositories/postgresClienteRepository.ts') source = clienteEmpresaPatchRemainder(source);
  return key?organizacionalRemainder(key,source):source;
 }

@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import vm from 'node:vm';
+
+test('prefetch skips Cadastros Gerais after an Empresa switch', async () => {
+  const source = readFileSync(new URL('../src/components/lib/usePrefetchModuleData.jsx', import.meta.url), 'utf8')
+    .replace(/^import .*;$/gm, '')
+    .replace('export function usePrefetchModuleData', 'function usePrefetchModuleData')
+    .replace('export default usePrefetchModuleData;', 'usePrefetchModuleData;');
+  let empresaId = 'CPA';
+  const requests = [];
+  const pending = [];
+  const usePrefetchModuleData = vm.runInNewContext(source, {
+    useCallback: fn => fn,
+    useContextoVisual: () => ({ empresaAtual: { id: empresaId } }),
+    useQueryClient: () => ({
+      getQueryState: () => undefined,
+      prefetchQuery: ({ queryFn }) => pending.push(queryFn()),
+    }),
+    base44: { functions: { invoke: async (method, params) => {
+      requests.push({ method, ...params });
+      return { data: [] };
+    } } },
+  });
+
+  usePrefetchModuleData().prefetch('Cadastros Gerais');
+  empresaId = '3Z';
+  const { prefetch } = usePrefetchModuleData();
+  prefetch('Cadastros Gerais');
+  await Promise.all(pending);
+  assert.deepEqual(requests, []);
+
+  prefetch('Estoque e Almoxarifado');
+  await Promise.all(pending);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].entityName, 'Produto');
+  assert.equal(requests[0].filter.empresa_id, '3Z');
+});

@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, countHttpClientes, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users, ShoppingCart, FileText, TrendingUp, ShieldCheck, Truck, Package, AlertCircle, LayoutDashboard } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -22,6 +22,8 @@ import KPIsComercial from "@/components/comercial/comercial-launchpad/KPIsComerc
 import ModulosGridComercial from "@/components/comercial/comercial-launchpad/ModulosGridComercial";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import useComercialDerivedData from "@/components/comercial/hooks/useComercialDerivedData";
+
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 
 const ClientesTab = React.lazy(() => import("../components/comercial/ClientesTab"));
 // PedidosTab permanece para deep-link (CentralCliente360 → PedidoCanonicoPanel); launchpad usa o shell v6.
@@ -69,6 +71,15 @@ function ComercialContent() {
   const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
   const contextoValido = Boolean(groupId && (scopeType === 'grupo' || empresaId));
   const contextQueryKey = [scopeType, groupId, empresaId];
+  const clientesKpi = useCadastroHttpKpi('Cliente', {
+    enabled: isHttpBackendMode && canSeeComercial && contextoValido && !propostaIntegrada,
+    groupId, empresaId: estaNoGrupo ? null : empresaId,
+  }, async signal => {
+    const [ativos, inativos] = await Promise.all([
+      countHttpClientes({ ativo: true }, signal), countHttpClientes({ ativo: false }, signal),
+    ]);
+    return { total: ativos + inativos, ativos };
+  });
   const bloqueadoSemEmpresa = !contextoValido;
 
   const auditComercial = async (acao, detalhes = {}, sucesso = true) => {
@@ -102,16 +113,29 @@ function ComercialContent() {
     }
   };
 
-  const { data: clientes = [] } = useQuery({
-    queryKey: ['clientes', ...contextQueryKey],
-    queryFn: async () => {
-      if (!contextoValido) return [];
-      return await filterInContext('Cliente', {}, '-created_date', 100);
-    },
-    staleTime: 30000,
-    retry: 2,
-    enabled: !bloqueadoSemEmpresa && canSeeComercial
-  });
+  const clientesScope = JSON.stringify([user?.id, ...contextQueryKey, canSeeComercial]);
+  const clientesScopeVersion = React.useMemo(() => ({ key: clientesScope }), [clientesScope]);
+  const clientesScopeRef = React.useRef(clientesScopeVersion);
+  clientesScopeRef.current = clientesScopeVersion;
+  React.useEffect(() => {
+    clientesScopeRef.current = clientesScopeVersion;
+    return () => { clientesScopeRef.current = null; };
+  }, [clientesScopeVersion]);
+
+  const loadClientes = async () => {
+    if (!contextoValido || !canSeeComercial) return null;
+    try {
+      const rows = await queryClient.fetchQuery({
+        queryKey: ['comercial-clientes-sob-demanda', clientesScope],
+        queryFn: () => filterInContext('Cliente', {}, '-created_date', 100),
+        staleTime: 30000,
+      });
+      return clientesScopeRef.current === clientesScopeVersion ? rows : null;
+    } catch {
+      if (clientesScopeRef.current === clientesScopeVersion) toast.error('Não foi possível consultar clientes.');
+      return null;
+    }
+  };
 
   const pedidosQuery = useQuery({
     queryKey: ['pedidos', ...contextQueryKey],
@@ -202,17 +226,6 @@ function ComercialContent() {
     enabled: !bloqueadoSemEmpresa && canSeeComercial
   });
 
-  const { data: tabelasPreco = [] } = useQuery({
-    queryKey: ['tabelas-preco', ...contextQueryKey],
-    queryFn: async () => {
-      if (!contextoValido) return [];
-      return await filterInContext('TabelaPreco', {}, '-updated_date', 50);
-    },
-    staleTime: 30000,
-    retry: 1,
-    enabled: !bloqueadoSemEmpresa && canSeeComercial
-  });
-
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas', ...contextQueryKey],
     queryFn: async () => {
@@ -236,50 +249,19 @@ function ComercialContent() {
   });
 
   // Dados já vêm filtrados do servidor
-  const clientesFiltrados = clientes;
   const pedidosFiltrados = pedidos;
   const notasFiscaisFiltradas = notasFiscais;
 
   const {
     pedidosExternosPendentes,
-    totalVendas,
-    ticketMedio,
-    clientesAtivos,
     pedidosPendentesAprovacao,
     pedidosEntrega,
     pedidosRetirada,
-  } = useComercialDerivedData({ pedidos: pedidosFiltrados, clientes: clientesFiltrados, pedidosExternos });
+  } = useComercialDerivedData({ pedidos: pedidosFiltrados, pedidosExternos });
 
-  const handleCreateNewPedido = () => {
-    let pedidoCriado = false;
-    openWindow(
-      PedidoFormCompleto,
-      {
-        clientes,
-        windowMode: true,
-        pedido: { status: 'Rascunho' },
-        onSubmit: async (formData) => {
-          if (pedidoCriado) return;
-          pedidoCriado = true;
-          try {
-            const created = await createInContext('Pedido', {
-              ...formData,
-              vendedor: formData.vendedor || user?.full_name,
-              vendedor_id: formData.vendedor_id || user?.id
-            });
-            toast.success("Pedido criado!");
-            await pedidosQuery.refetch();
-          } catch (error) {
-            pedidoCriado = false;
-            toast.error("Erro: " + error.message);
-          }
-        }
-      },
-      { title: ' Novo Pedido', width: 1400, height: 800 }
-    );
-  };
-
-  const handleEditPedido = (pedido) => {
+  const handleEditPedido = async (pedido) => {
+    const clientes = await loadClientes();
+    if (!clientes) return;
     let atualizacaoEmAndamento = false;
     let windowIdRef = openWindow(
       PedidoFormCompleto,
@@ -335,7 +317,7 @@ function ComercialContent() {
       windowTitle: ' Clientes',
       width: 1500,
       height: 850,
-      props: { clientes, isLoading: false }
+      props: {}
     },
     {
       // Decisão 10/11: Pedidos → Central de Vendas360°; Orçamentos deixa de ser tile separado
@@ -407,7 +389,7 @@ function ComercialContent() {
       windowTitle: ' Notas Fiscais',
       width: 1500,
       height: 850,
-      props: { notasFiscais: notasFiscaisFiltradas, pedidos: pedidosFiltrados, clientes: clientesFiltrados }
+      props: { notasFiscais: notasFiscaisFiltradas, pedidos: pedidosFiltrados }
     },
     {
       title: 'Aprovações',
@@ -428,8 +410,7 @@ function ComercialContent() {
       component: TabelasPrecoTab,
       windowTitle: ' Tabelas de Preço',
       width: 1400,
-      height: 800,
-      props: { tabelasPreco }
+      height: 800
     },
     {
       title: 'Canais Realtime',
@@ -468,6 +449,8 @@ function ComercialContent() {
         ? hasPermission('Comercial', m.sectionKey, 'visualizar')
         : canViewComercial(m.sectionKey || m.title);
     });
+
+  const centralVendasModule = allowedModules.find((module) => module.component === CentralVendas360Shell);
 
    const handleModuleClick = (module) => {
     // Proposta visual: só Central de Vendas360° (hospeda orçamentos sintéticos). Demais = operacional.
@@ -514,18 +497,13 @@ function ComercialContent() {
               title="Comercial e Vendas"
               subtitle={propostaIntegrada ? "Proposta visual Comercial360: Central de Vendas360° · Orçamentos A lista → B edição → C acompanhamento (sintético, sem gravação)." : "Vendas, clientes e canais"}
               actions={<div className="flex items-center gap-2" data-block={propostaIntegrada ? 'proposta-acoes-topo' : undefined}>
-                <ProtectedSection module="Comercial" section="Pedidos" action="criar">
+                {centralVendasModule && (
                   <Button
-                    data-permission="Comercial.Pedidos.criar"
-                    data-sensitive
-                    data-action={propostaIntegrada ? 'proposta-pedido-bloqueado' : undefined}
-                    disabled={propostaIntegrada}
-                    aria-disabled={propostaIntegrada || undefined}
-                    title={propostaIntegrada ? 'Proposta visual — sem criar pedido operacional' : undefined}
-                    onClick={handleCreateNewPedido}
+                    data-action="comercial-abrir-central-vendas"
+                    onClick={() => handleModuleClick(centralVendasModule)}
                     className="bg-indigo-600 hover:bg-indigo-700"
-                  >Novo Pedido</Button>
-                </ProtectedSection>
+                  >Abrir Comercial 360</Button>
+                )}
                 <ProtectedSection module="Comercial" section="Pedidos" action="visualizar">
                   <Button
                     data-permission="Comercial.Pedidos.visualizar"
@@ -556,11 +534,13 @@ function ComercialContent() {
                 ) : (
                   <>
                     <KPIsComercial
-                      totalClientes={clientesFiltrados.length}
-                      clientesAtivos={clientesAtivos}
-                      totalPedidos={pedidosFiltrados.length}
-                      totalVendas={totalVendas}
-                      ticketMedio={ticketMedio}
+                      totalClientes={clientesKpi.data?.total ?? clientesKpi.status}
+                      clientesAtivos={clientesKpi.data?.ativos ?? clientesKpi.status}
+                      groupId={groupId}
+                      empresaId={estaNoGrupo ? null : empresaId}
+                      scopeType={scopeType}
+                      hasPermission={hasPermission}
+                      loadingPermissions={loadingPermissions}
                     />
                     {pedidosExternosPendentes > 0 && (
                       <Badge className="bg-orange-100 text-orange-700 px-3 py-2 text-sm font-medium">
