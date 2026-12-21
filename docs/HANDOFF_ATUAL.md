@@ -1,3 +1,24 @@
+## Comercial 360 — pacote oficial repassado ao HD
+
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
+
+## Acessos e integrações — primeira carga CPA e Grupo CPA
+
+A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
+
+HD Externo mantém publicação, cargas e restauração. O recibo da guarda externa comprova 3/3 objetos cifrados e hashes conferidos. A primeira carga ainda aguarda restauração SQL isolada, conciliação SCI no corte correto e prévia autorizada. O ensaio #906 exige executor isolado com armazenamento privado e ClamAV. O HD comprovou leitura via MCP Hostinger e saúde em `283178ab0`. Console/SSH operacional, SFTP, espaço de pico e proteção no host seguem pendentes. O SQLCMD existe e a instância isolada está parada. [Recibo de acessos do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892267387). Responsáveis Fiscal, Financeiro e Comunicação liberam as contas de homologação dos provedores antes de qualquer prova autenticada. [Guarda externa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7891316225)
+
+## HML — sucessora com correção de Condições de Pagamento
+
+Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — edição concorrente
+
+Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.
 
 ## Primeira onda — entrega e reconciliação
 
@@ -54,39 +75,6 @@ Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3,
 ## Cliente–Empresa — edição com condição indisponível em 14/12/2026
 
 Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.
-
-## Comercial 360 — baixa após alternar parcelas em 14/12/2026
-
-Nuvem — fila da #601 (7706742730), sobre #775 `1a2c819df`. Validar o SHA que mantém os eventos de baixa por parcela/valor e preserva pendências quando muda apenas a permissão de estorno. Compor a cadeia financeira apenas depois da regressão e do CI. HD Externo aguarda a candidata oficial, sem operação nesta rodada.
-
-## Comercial 360 — nova baixa após estorno em 14/12/2026
-
-Nuvem — contraprova da #601 (7705444477), sobre #773 em `b672ae54b`. Guardar o identificador na falha de leitura e encerrar a pendência após estorno confirmado do evento correspondente. Validar revisão e CI do recorte antes de compor a sequência #768 → #771 → #772 → #773 e a correção do estorno. HD Externo aguarda candidata integrada. R2 segue em decisão própria.
-
-## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
-
-Nuvem — contraprova da #601 (7704991271), sobre #772 em `d9c3d69f`. Preservar o identificador da baixa quando a leitura de títulos falhar, mantendo a limpeza da grade e a invalidação em troca de contexto. A regressão falhou antes e passou após a correção no Chromium com API simulada. Próximo passo da Nuvem é revisar e validar o CI da composição. HD Externo aguarda uma candidata integrada antes de operar na HML.
-
-## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
-
-Nuvem — estorno pela tela sobre o cliente #771 `def1aca3`. Chromium sintético cobriu baixa, repetição, releitura após estorno, ausência de permissão, troca de contexto e falha de releitura após confirmação. A API do teste é simulada. Próximo: integrar após revisão, verificar o DDL candidato e provar o percurso completo em clone autorizado antes do aceite HML. HD Externo — sem operação nesta rodada.
-
-## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
-
-Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela, limite, cursor, signal })` e `pedidos.estornarBaixa(id, { parcela, evento, valor, motivo }, { signal })`. O cursor pertence à parcela e ao contexto atual. Reconsultar `titulos` após o comprovante e preservar os deltas de interface da #601, inclusive as funções de estado financeiro. HD Externo — sem operação nesta entrega.
-
-## Comercial 360 — regressão Unicode do estorno em 14/12/2026
-
-Nuvem — #601, origem 7703717395. Composição cumulativa de #764 e #766 (`1caf0b4a6`) com correção no motivo. Conferir no CI o teste de composição com PostgreSQL, incluindo 422 sem UPDATE para `A😀`, saldo e auditoria intactos, aceite de `AB😀` e repetição no limite de 500 pontos. Integrar a composição uma única vez, sem reaplicar as duas PRs. HD Externo — sem operação nesta entrega.
-
-## Comercial 360 — consulta das baixas da parcela em 14/12/2026
-
-Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `parcela`, usa `limite` até 50 e aceita `cursor`. Devolve `baixas` com pedido, parcela, evento, valor decimal e indicação de estorno, além de `proximo_cursor`. Interface liga o seletor existente ao contrato, apresenta o motivo no comando de estorno e relê o saldo oficial pela consulta autorizada. HD Externo — sem operação nesta rodada.
-
-## Comercial 360 — estorno de baixa em 14/12/2026
-
-Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
-
 
 ## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
 
@@ -4400,3 +4388,22 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - HD Externo recebeu `15830208045` diretamente no D:. ZIP de 4.485.465 bytes conferido contra digest GitHub. Tar SHA-256 `c5703bb3b7d65a79692ed84e9f379f53a21bcf5f41fc56498fefcc982829c992` bateu com o checksum interno; manifestos interno/externo idênticos, 2.240 arquivos e 18.129.288 bytes reconferidos. Marcador web `e7697fa8`; bootstrap da API coincide com o blob do mesmo commit. Ausente `api/fornecedor-read.json`. Prova de recebimento e integridade, não aceite geral nem substituto dos dois pacotes de clone. Sem instalação.
 
+
+## Notas preservadas da PR #794
+
+## Comercial 360 — baixa após alternar parcelas em 14/12/2026
+Nuvem — fila da #601 (7706742730), sobre #775 `1a2c819df`. Validar o SHA que mantém os eventos de baixa por parcela/valor e preserva pendências quando muda apenas a permissão de estorno. Compor a cadeia financeira apenas depois da regressão e do CI. HD Externo aguarda a candidata oficial, sem operação nesta rodada.
+## Comercial 360 — nova baixa após estorno em 14/12/2026
+Nuvem — contraprova da #601 (7705444477), sobre #773 em `b672ae54b`. Guardar o identificador na falha de leitura e encerrar a pendência após estorno confirmado do evento correspondente. Validar revisão e CI do recorte antes de compor a sequência #768 → #771 → #772 → #773 e a correção do estorno. HD Externo aguarda candidata integrada. R2 segue em decisão própria.
+## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
+Nuvem — contraprova da #601 (7704991271), sobre #772 em `d9c3d69f`. Preservar o identificador da baixa quando a leitura de títulos falhar, mantendo a limpeza da grade e a invalidação em troca de contexto. A regressão falhou antes e passou após a correção no Chromium com API simulada. Próximo passo da Nuvem é revisar e validar o CI da composição. HD Externo aguarda uma candidata integrada antes de operar na HML.
+## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
+Nuvem — estorno pela tela sobre o cliente #771 `def1aca3`. Chromium sintético cobriu baixa, repetição, releitura após estorno, ausência de permissão, troca de contexto e falha de releitura após confirmação. A API do teste é simulada. Próximo: integrar após revisão, verificar o DDL candidato e provar o percurso completo em clone autorizado antes do aceite HML. HD Externo — sem operação nesta rodada.
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela, limite, cursor, signal })` e `pedidos.estornarBaixa(id, { parcela, evento, valor, motivo }, { signal })`. O cursor pertence à parcela e ao contexto atual. Reconsultar `titulos` após o comprovante e preservar os deltas de interface da #601, inclusive as funções de estado financeiro. HD Externo — sem operação nesta entrega.
+## Comercial 360 — regressão Unicode do estorno em 14/12/2026
+Nuvem — #601, origem 7703717395. Composição cumulativa de #764 e #766 (`1caf0b4a6`) com correção no motivo. Conferir no CI o teste de composição com PostgreSQL, incluindo 422 sem UPDATE para `A😀`, saldo e auditoria intactos, aceite de `AB😀` e repetição no limite de 500 pontos. Integrar a composição uma única vez, sem reaplicar as duas PRs. HD Externo — sem operação nesta entrega.
+## Comercial 360 — consulta das baixas da parcela em 14/12/2026
+Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `parcela`, usa `limite` até 50 e aceita `cursor`. Devolve `baixas` com pedido, parcela, evento, valor decimal e indicação de estorno, além de `proximo_cursor`. Interface liga o seletor existente ao contrato, apresenta o motivo no comando de estorno e relê o saldo oficial pela consulta autorizada. HD Externo — sem operação nesta rodada.
+## Comercial 360 — estorno de baixa em 14/12/2026
+Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
