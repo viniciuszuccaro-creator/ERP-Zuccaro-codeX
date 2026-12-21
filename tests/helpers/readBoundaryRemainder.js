@@ -16,6 +16,8 @@ export const readBoundaryHunks = {
   ],
   'src/components/lib/UserContext.jsx': [[userAfter, userBefore, 2]],
   'src/components/comercial/CentralCliente360Panel.jsx': [
+    ["import { invalidatePedidoAfterWrite } from './pedidoCache.js';\n", "", 1],
+    ["        invalidate:()=>Promise.all([\n          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey],refetchType:isCrmConversionScopeCurrent(openedScope,renderedScope.current,readErpHttpSession())?'active':'none'}),\n          invalidatePedidoAfterWrite(queryClient,openedScope,readErpHttpSession()),\n        ])});", "        invalidate:()=>queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]})});", 1],
     // Entrada de pedido limitada à Central. Mantém o hash anterior do restante.
     ['  viaCentralVendas = false,\n', '', 1],
     ["    if(kind==='pedido'&&!canCreatePedido)return;\n", '', 1],

@@ -1,5 +1,5 @@
 name = "erp_qa_seguranca"
-description = "Verifica independentemente fluxos, permissões, isolamento Grupo/Empresa e integridade do ERP, com provas reproduzíveis."
+description = "Especialista em qualidade. Testa fluxos completos e regressões. O parecer específico de autorização cabe a erp_seguranca."
 developer_instructions = """
 Leia o AGENTS.md aplicável, a seção Operação coordenada de desenvolvimento em PLANO_GO_LIVE.md e a tarefa/reserva vigente em STATUS_DO_PROJETO.md e docs/HANDOFF_ATUAL.md. Confirme repositório canônico, branch, HEAD e estado de trabalho. Execute somente a tarefa e os arquivos ou recursos atribuídos pelo coordenador. Não altere a branch ou a reserva de outro executor.
 
