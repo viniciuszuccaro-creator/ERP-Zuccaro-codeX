@@ -184,11 +184,29 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     return result.rows[0] ? mapTabela(result.rows[0] as Record<string, unknown>) : null;
   }
 
-  async lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor) {
-    await this.exec(executor).query(
+  async lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor, mode?: 'setDefault' | 'unlinkEmpresa') {
+    const db = this.exec(executor);
+    await db.query(
       'SELECT id FROM tabelas_preco WHERE group_id=$1 AND id=$2 FOR UPDATE',
       [scope.groupId, tabelaId],
     );
+    if (mode === 'setDefault') {
+      // Competing defaults have different headers. Serialize their shared links
+      // before the service reads the previous value for the audit.
+      await db.query(
+        `SELECT id FROM tabela_preco_empresas
+         WHERE group_id=$1 AND empresa_id=$2 AND ativo=true
+         ORDER BY id FOR NO KEY UPDATE`,
+        [scope.groupId, scope.empresaId],
+      );
+    } else if (mode === 'unlinkEmpresa') {
+      await db.query(
+        `SELECT id FROM tabela_preco_empresas
+         WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3
+         FOR NO KEY UPDATE`,
+        [scope.groupId, tabelaId, scope.empresaId],
+      );
+    }
   }
 
   async create(
@@ -375,7 +393,15 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ) {
-    return this.linkEmpresa(scope, tabelaId, empresaId, actorId, executor);
+    const result = await this.exec(executor).query(
+      `UPDATE tabela_preco_empresas
+       SET ativo=true, updated_by=$4
+       WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3 AND ativo=false
+       RETURNING id`,
+      [scope.groupId, tabelaId, empresaId, actorId ?? null],
+    );
+    if (!result.rows[0]) return null;
+    return this.get(scope, tabelaId, executor);
   }
 
   async setPadrao(
@@ -385,12 +411,6 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
     executor?: DbQueryExecutor,
   ) {
     const db = this.exec(executor);
-    await db.query(
-      `SELECT id FROM tabela_preco_empresas
-       WHERE group_id=$1 AND empresa_id=$2 AND ativo=true
-       FOR UPDATE`,
-      [scope.groupId, scope.empresaId],
-    );
     const link = await db.query(
       `SELECT id FROM tabela_preco_empresas
        WHERE group_id=$1 AND tabela_preco_id=$2 AND empresa_id=$3 AND ativo=true`,
