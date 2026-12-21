@@ -214,3 +214,48 @@ test('Client import keeps the approved UUID spelling across SQL replay and rever
     }
   } finally { await f.close(); }
 });
+
+test('Client import binds every batch to one run UUID, including historical mixed-case receipts (PGlite)', async () => {
+  const f = await localCrmFixture();
+  try {
+    const deps = batchDependencies(nestedPgliteClient(f.admin));
+    const runEntity = 'LegacyClientImportRun';
+    for (const [offset,runId] of [[7000,'abcdef01-abcd-4000-8000-abcdefabcdef'],
+      [7002,'ABCDEF02-ABCD-4000-8000-ABCDEFABCDEF'],[7004,'AbCDef03-AbCd-4000-8000-ABCdefABCdef']] as const) {
+      const source = {...await syntheticBatch(deps,2,offset),runId,batchSize:1};
+      const plan = prepararPersistenciaClientesLegado(source,deps.schemas);
+      const input = {...source,manifestSha256:plan.manifestSha256};
+      assert.equal(plan.manifest.runId,runId);
+      // Older versions wrote the literal UUID to entity_id. Keep that receipt intact.
+      const audit = deps.audit;
+      const historical = {
+        listByEntity: audit.listByEntity.bind(audit),
+        append: (entry: Parameters<typeof audit.append>[0], q?: Parameters<typeof audit.append>[1]) =>
+          audit.append(entry.entity === runEntity ? {...entry,entityId:runId} : entry,q),
+      };
+      const first = await persistirLoteClientesLegado(input,{...deps,audit:historical});
+      assert.equal(first.items[0].outcome,'INSERTED');
+      const alias = {...input,batchIndex:1,runId:runId === runId.toLowerCase() ? runId.toUpperCase() : runId.toLowerCase()};
+      const changed = prepararPersistenciaClientesLegado(alias,deps.schemas);
+      assert.notEqual(changed.manifestSha256,input.manifestSha256);
+      assert.equal(changed.batches[1].id,plan.batches[1].id);
+      let writes = 0;
+      await assert.rejects(persistirLoteClientesLegado({...alias,manifestSha256:changed.manifestSha256},
+        {...deps,hooks:{afterWrite:()=>{writes++;}}}),/LEGACY_MANIFEST_CHANGED/);
+      assert.equal(writes,0);
+      assert.deepEqual(await audit.listByEntity('LegacyClientImportBatch',plan.batches[1].id),[]);
+      assert.equal((await persistirLoteClientesLegado(input,deps)).replayed,true);
+      const next = {...input,batchIndex:1};
+      assert.equal((await persistirLoteClientesLegado(next,deps)).items[0].outcome,'INSERTED');
+      for (const batch of [next,input]) {
+        const reversal = await reverterLoteClientesLegado(batch,deps);
+        assert.equal(reversal.manifestSha256,input.manifestSha256);
+        assert.equal((await reverterLoteClientesLegado(batch,deps)).replayed,true);
+      }
+      const receipts = await f.admin.query(
+        'SELECT entity_id FROM audit_logs WHERE group_id=$1 AND entity=$2 AND lower(entity_id)=$3',
+        [input.ctx.groupId,runEntity,runId.toLowerCase()]);
+      assert.deepEqual(receipts.rows,[{entity_id:runId}]);
+    }
+  } finally { await f.close(); }
+});
