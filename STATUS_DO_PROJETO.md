@@ -1,3 +1,7 @@
+## KPI — #921 alinhada à integração da #920 (21/12/2026)
+
+A integração avançou para `24d89386d` com a #920. O conflito da #921 ficou só em `STATUS_DO_PROJETO.md`. Os registros do relatório financeiro e da subtração decimal do Disponível foram preservados. O cálculo do relatório não mudou neste alinhamento e continua aguardando a opção B, porque o filtro textual ainda exclui vencimentos válidos do dia civil de São Paulo. Sem merge da #921 e sem HML/VPS.
+
 ## KPI — desconto que zera o recebimento no relatório financeiro (20/12/2026)
 
 Revisão Bugbot 4994754940 da #921, HEAD anterior `1947b80eb`, integração `935de651`. A baixa múltipla grava o líquido: valor + juros + multa − desconto. Com valor 100 e desconto 100, `valor_recebido` fica 0 e o relatório somava R$ 100,00, porque todo zero voltava ao valor do título. O zero continua caindo no valor só quando o líquido ainda é positivo, como no padrão da baixa em lote. Líquido zerado pelo desconto permanece R$ 0,00. Recebimento parcial de R$ 40,00 com desconto de R$ 60,00 continua R$ 40,00. Dashboard, relatório de Relatórios e hook de Estoque não foram editados.
@@ -9,6 +13,10 @@ Fila #601, integração `935de651`. O relatório montado em Financeiro lia `Cont
 Revisão da #921: `2026-12-21T02:00:00.000Z` é 20/12 em São Paulo. Em UTC o filtro antigo excluía esse título do período até 20/12, enquanto a provisão o mantinha em R$ 10,25. O filtro passou a usar o mesmo dia civil. Título recebido com `valor_recebido` 0, padrão da baixa em lote, voltou a somar o valor do título: R$ 100,00. A leitura paginada permanece porque `countEntities` não soma por forma nem por aging, e o relatório precisa do recorte além da primeira página.
 
 Prova focada: `tests/relatorio-financeiro-modulo.test.js` 6/6 em São Paulo e em UTC. O arquivo novo extrai o cálculo do relatório existente para o teste importar a regra sem duplicar a tela. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3263 passaram; 3 falhas nesta execução — baseline de publicação e inventário legado, já presentes na base, e limpeza de perfil do Chrome (`ENOTEMPTY`), que passou na reexecução isolada 2/2. Próximo: a Nuvem conferir o SHA e o CI. Paginação do Dashboard e do relatório de Relatórios permanece nas PRs #894, #886 e #832. A agregação por forma e aging continua na leitura paginada porque `countEntities` e `countEntitiesOptimized` só contam.
+
+## KPI — subtração decimal do saldo disponível (20/12/2026)
+
+Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
 
 ## KPI — centavo de fronteira no custo médio 1,005 (20/12/2026)
 
