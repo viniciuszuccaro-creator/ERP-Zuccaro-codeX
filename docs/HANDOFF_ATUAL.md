@@ -1,3 +1,161 @@
+## CURSOR — #401 tip `76cd4e299` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `76cd4e299`: Integrações reconnect + `initialTab={null}` (typecheck).
+- Base `912bc7b0f` P1/Dashboard. Pacote Codex: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Fornecedor WIP · Banco #462 rebase · Homolog BLOCKED. Sem merge/deploy/VPS.
+
+## CURSOR — #401 pacote Codex + Integrações (2026-11-06 America/Sao_Paulo)
+- Ref HEAD docs `c63f5047e`; tip código CI `912bc7b0f` SUCCESS. Pacote: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Não refazer P1 sem achado. Integrações: página vazia → `IntegracoesIndex` canônico + rota.
+- Fornecedor #467 CONFLICTING/#580 WIP — sem port. Banco #462 = cadastro mestre ≠ infra DB.
+- Cadastros servido = `pages/Cadastros.jsx`. Homolog/registros BLOCKED. Sem merge/deploy/VPS.
+- `1cd06d087` FAIL typecheck → `76cd4e299`.
+
+## CURSOR — #401 tip `912bc7b0f` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `912bc7b0f`: P1 remainder 6684093828 + #518 Grupo + WidgetFechamento recuperado + peel Dashboard.
+- P1 isolado `730d41398` também CI SUCCESS. Fornecedor #467 WIP. Banco #462 base desalinhada. Homolog BLOCKED.
+- Sem merge/deploy/VPS/dados reais.
+
+## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
+- P1 `730d41398` + path-checkout #518 GrupoEmpresarial InContext + WidgetFechamento no Dashboard / página wrapper.
+- Fornecedor #467 NÃO integrado (WIP). Banco #462 base desalinhada. Homolog BLOCKED.
+- Visual Cadastros: cores por bloco já em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico.
+- Sem merge/deploy/VPS/dados reais.
+
+## CURSOR — #401 P1 remainder 6684093828 (2026-11-06 America/Sao_Paulo)
+- Parecer Codex: STAGE44 full-swap escondia append fora do escopo.
+- Fix: igualdade exacta tip autorizado → STAGE44; vulnerable export só para contraprova.
+- Negativos: append/alter/omit/repeat/extra/markers+smuggle. Homolog BLOCKED.
+- Sem merge/deploy/VPS. Fornecedor WIP intocado.
+
+## CURSOR — #401 composto CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- Tip `d44ad52cb` **CI SUCCESS** 3/3. Integra #542+#544+#545 sobre `b888b2c00` (path-checkout).
+- Remainder Monitoramento autorizado (pré-P1). Fornecedor WIP intocado. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #580–#590 publicada ≠ integrada.
+
+## CURSOR — #401 remainder Monitoramento adversarial (2026-11-06 America/Sao_Paulo)
+- `dc4570234` FAIL: remainder full-swap ocultava fórmula ausente. Agora exige contagem exata stage45 antes do swap.
+- Homolog BLOCKED.
+
+## CURSOR — #401 remainder Monitoramento (2026-11-06 America/Sao_Paulo)
+- CI composto FAIL: stage44/date-arithmetic em MonitoramentoCanaisRealtime.
+- Remainder autorizado + fixture stage44; testes #545 intactos. Sem FF fraco. Homolog BLOCKED.
+
+## CURSOR — fila #580–#590 (2026-11-06 America/Sao_Paulo)
+- Todas CI SUCCESS na origem; **não** integradas no composto #401 `4f76d3de3`.
+- #580 Fornecedor: WIP reservado — não editar. Admin/audit/users: contratos próprios, sem fallback global.
+
+## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
+- Base `b888b2c00` confirmada. Path-checkout dos tips `3c6c855bb` / `b3b450539` / `6c6827bed` (CI SUCCESS; Codex 11 montados).
+- #544/#545 sem ancestral comum com #401 → sem FF cego. Fornecedor WIP intocado.
+- Negativos locais 20 PASS. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #543/#546–#590 publicada ≠ integrada; admin/audit preservam contratos próprios.
+
+## CURSOR — #401 composto recebido e publicado (2026-10-31 America/Sao_Paulo)
+- Recebido coordenação Codex: aceite #446/`900a3fcc`/6545437006; port #453/`cda612`/6545449667; #454/`b4d8`/6545487624; ação #401/6547965046.
+- Incorporação **FF-only** na MESMA branch #401 `cursor/composicao-397-342-prep-392b` até tip `80d1393ee` (inclui pedido-detail espelho #454, CI SUCCESS prévia).
+- Sem merge main/deploy. Backend produto/`src/api` intactos vs `34c4c0ee` (só fixture CI PG16 seletiva autorizada).
+- Testes 56 PASS. CI própria do tip exigida; Codex revisa deltas do composto.
+- Nenhuma edição Codex em branches Cursor.
+
+## CURSOR — Pacote B Pedido detail reopen (2026-10-31 America/Sao_Paulo)
+- Branch `cursor/comercial360-pedido-detail-reopen-392b` ← tip orc-pedido `b4d8c1e02`.
+- Espelho #454: salvar Pedido → fecha form → abre detalhe com gravado + histórico no mesmo ticket.
+- Detalhe: cliente, condição, tabela de preço (`pedido-detalhe-tabela-preco` / `tabelaLabel` Não informada|Desconhecida).
+- Testes: `pedido-ui-policy` 28 PASS. Sem merge/deploy.
+- Pacote A: #446 `900a3fcc9` e #401 `34c4c0ee` CI SUCCESS; BLOCKED até Codex montar tip #446 e aceitar hunks antes de portar à candidata.
+- Próximo indep.: sky residual Empresa/PerfilAcesso (fora coorte ID-only CadastroFiscal/CentroOperacao/GrupoEmpresarial/Usuario/Boletos/Webhook).
+
+## Estado vigente - codigo composto e testes revisados (2026-10-29)
+
+Publicacao funcional concluida em `87db6618cb3d6198ecdc185cc59d8ca48eeafa83`,
+branch `codex/consolidacao-infra-20261017`, PR342, remoto confirmado e checkout limpo.
+Os 13 blobs sao identicos ao manifesto C8A/patch B78 e a arvore `266b1ebf` validada.
+Delta dessa arvore para o commit publicado: SOMENTE STATUS/HANDOFF. Nao reaplicar
+o patch na implementacao ou confundir esse commit com o deposito anterior eead.
+
+CI5265/run40940232207 SUCCESS no SHA funcional. Frontend123681367223: 2419 PASS/
+0 FAIL/0 SKIP; backend123681367377: 565 PASS/0 FAIL/26 SKIP (591 testes).
+Audit/lint/typecheck/build/diff aprovados; nao repetir suites sem novo delta.
+Testes PG dirigidos: entrada/tenant6/0/0. Suite composicao3/0/0 inclui um percurso
+PostgreSQL real e dois PGlite (nova negativa de contexto e PGlite). Job separado
+expedicao-comercial-compose123681367493:1/0/0. Os 26 skips da suite unitaria nao
+viram aprovacao por existir outra prova PG. Nao e homologacao browser/operacional.
+Revisao automatizada por SHA:342/6506459572, sem achados maiores.
+
+Coordenacao6506537537 e mapa6506547493 recebidos: Cursor confirmou reserva limpa e
+incorporacao na MESMA401 no recibo6506970793. Codigo composto646ec43f80b884abe1589bb4a888650cfdeac927;
+HEAD posterior de testes/docs77c0eacd304d50da58b30b1e1bd83ca58229adbc. Prova mecanica
+independente:11blobs backend exatos87db; PedidoService INTEIRO=baseCursor7460+freeze;
+runtime09 INTEIRO=baseCursor+2testesCodex exatos;8paths contatos/testes iguais0aca;
+25paths alterados na allowlist,0extras. Canonicalizacao LF somente para comparacao
+dos hunks. Recibo privado code-only review401-composition-preservation.mjs.
+Preservados getEmpresaLink,clienteId/historico inativo/paginacao E contexto/contraprovas.
+Codex somente revisou objetos Git, sem checkout/edit da branch Cursor ou nova composicao.
+
+CI do77c0/run40946256544 SUCCESS:frontend123702286702=2641PASS/0FAIL/0SKIP;
+backend123702286119=574PASS/0FAIL/26SKIP(600total);compose123702286651SUCCESS.
+O wrapper de workflows lista somente eventosPR e pode retornar vazio para push;
+diagnostico nativo porHEAD confirmou a CI, sem rerun ou herdar resultado do646/parents.
+Runtime src/server/scripts/.github identico646->77; evidencias PG/HTTP desse runtime
+na CI sao separadas do navegador e nao convertem os26skips unitarios em aprovacao.
+
+#424abde6294339584b33cf18dab60b7c3622dd7e2a6/run40946134492 SUCCESS. Novo arquivo0aca
+anunciava callbacks reais, mas4testes usavam replicas; mutacoes somente emmemoria
+desabilitaram guards reais de epoch/skipped e os6testes continuaram PASS. P2 de
+COBERTURA6506994897 (nao novo defeito do produto) corrigido por Cursor via TypeScript
+AST no MESMO arquivo e incorporado no77. Blobteste8a8f21cd igual em424abde e40177.
+Repeti a MESMA contraprova:baseline6PASS; mutacoes agora geram1/2/4FAIL por rascunho
+sobrescrito/dialogo fechado. P2 encerrado6507247848. AfterSaveBump modela conclusao
+do save, nao orquestra toda persistencia; efeito/handler/auditoria sao extraidos do
+produto. Alcance de seams/AST, nao React montado/TanStack/auditoria transacional PG.
+Provas reais anteriores de persistContatosPainel e guardas integrais reutilizadas,
+pois o runtime nao mudou. Nenhuma assertion/teste removido para obter verde.
+
+Pendencia documental precisa: OPDEV da401 ainda blobc7176ef4; falta prefixo da342118f
+que suspende propostaPUBLIC e prioriza consulta fixaREADONLY/ROLLBACK. Nesta342 o
+prefixo foi atualizado para os gates POSIX/transporte/publicacaojaencerrados;
+Cursor deve portar o delta preservando corpo historico, nao substituir manual inteiro.
+Reserva OPDEV/STATUS/HANDOFF342 registrada6507263463; nenhum SQL/autorizacao alterado.
+Controle Chrome recuperado no MESMO agente, recebimento do ajuste comprovado na
+transcricao; nao foi criado executor/ambiente. Precheck somente leitura de binarios
+nativos PG/Chrome/harness solicitado, sem instalar/provisionar Auth/VPS ou presumir
+que NO_DOCKER/5432down bastem. Harness EXISTENTE segue no caminho privado documentado
+no OPERACAO; nao criar paralelo ou afrouxar guardas para contornar falta do arquivo.
+Sem mergeMain,DDL,grant,carga ou deploy. Browser com gravacao ainda nao homologado.
+
+Legado: busca SOMENTE de metadados Drive pelo nome exato do arquivo congelado100
+nao retornou resultado na conexao acessivel. Nao prova inexistencia global, nenhum
+conteudo lido/download/sharing. Recibos nao substituem bytes/pins finais, nao houve
+nova selecao, transferencia do HD ou consulta/carga real. Preparacao independente
+de consulta/classificacao/rejeicoes esta publicada no87db; executar so com fonte,
+destino, canal e escopo comprovados. Lista unica de gates/responsaveis no STATUS.
+
+## CURSOR — porta delta 1a03 OPDEV/STATUS (2026-10-29 17:30 America/Sao_Paulo)
+- OPDEV: prefixo vigente da 342/`1a03e6b2` sobre corpo histórico `c7176ef44` (prova endsWith do marker).
+- STATUS/HANDOFF: bloco «Estado vigente» 342 prepend + histórico Cursor 401 preservado.
+- Runtime intocado vs `77c0eacd3`. Prova browser sintética em andamento no mesmo checkout.
+
+## CURSOR — #401 composição 87db+424 (2026-10-29 17:00 America/Sao_Paulo)
+- Incorpora `87db6618` (backend) + #424 `0aca05c65` na candidata `7460c3a26`.
+- Pedido: freeze prepare + getEmpresaLink/clienteId/inativo preservados (mapa 6506547493).
+- Sem merge oficial/deploy. CI + @codex review no tip composto.
+
+## CURSOR — #414 tip 532ac595a CI SUCCESS + Codex limpo (2026-10-29 12:48 America/Sao_Paulo)
+
+- Tip `532ac595a`/`05a09e667` CI SUCCESS 6/6. Codex tip `05a09e667`: sem major/findings.
+- P1/P2 fechados. Próximo: compose #401 ← #414. Sem merge main/deploy/VPS write.
+
+## CURSOR — #414 P1/P2 N+1 + fila (2026-10-29 12:40 America/Sao_Paulo)
+
+- Fecha Codex P1/P2 tip `af1a86048`: `resolveClienteEmpresa` (1×/clientes) + catálogo acumula lotes.
+- Base `238dd7f38` CI5195. Incorporar #401 só após parecer deste tip. Sem merge/VPS write.
+
+## CURSOR — #414 tip 238dd7f38 CI SUCCESS (2026-10-29 12:23 America/Sao_Paulo)
+
+- Tip `238dd7f38` CI SUCCESS 6/6 — union catalog + merge fail-safe + useQueries mock + tipagem.
+- #415 `a3d37ad7b` SUCCESS. #401 estável; demo persistência isolada pedida ao Codex.
+- Sem merge/deploy/carga/VPS write.
+
 ## CURSOR — #401 demo escopo/bloqueios + P2 label (2026-10-29 12:03 America/Sao_Paulo)
 
 - HEAD `41728cbe6` / código `094cb4b7e`. Demo sintética ≠ persistência E2E.

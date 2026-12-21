@@ -348,11 +348,14 @@ export default function VisualizadorUniversalEntidadeV24({
   const previousScopeRef = useRef(scopeKey);
   activeScopeRef.current = scopeKey;
 
-  // Troca de empresa/grupo: fecha form, limpa seleção e invalida carga em voo (fail-closed multiempresa).
+  // Troca de empresa/grupo: fecha form, limpa seleção/cache de lista e invalida carga em voo.
+  // lastGoodData zerado: erro/vazio do novo escopo não reutiliza linhas do tenant anterior.
   useEffect(function() {
     if (previousScopeRef.current === scopeKey) return;
     previousScopeRef.current = scopeKey;
     formScopeRef.current = null;
+    lastGoodData.current = [];
+    everLoadedRef.current = false;
     const reset = buildCadastroScopeSwitchReset({ formKey: 0 });
     if (reset.bumpEditRequest) editRequestRef.current += 1;
     setIsLoadingEdit(reset.isLoadingEdit);
@@ -377,9 +380,24 @@ export default function VisualizadorUniversalEntidadeV24({
     return function() { clearTimeout(debRef.current); };
   }, [search]);
 
-  // Contagem
-  const { counts, isLoading: countsLoading } = useEntityCounts(ENTITY ? [ENTITY] : []);
-  const totalCount = Number((counts && counts[ENTITY]) || 0);
+  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).
+  const { counts, isLoading: countsLoading, countsUnavailable } = useEntityCounts(ENTITY ? [ENTITY] : []);
+  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)
+    ? counts[ENTITY]
+    : undefined;
+  const countKnown = !countsUnavailable
+    && typeof rawEntityCount === "number"
+    && Number.isSafeInteger(rawEntityCount)
+    && rawEntityCount >= 0;
+  const totalCount = countKnown ? rawEntityCount : null;
+
+  useEffect(function() {
+    if (countsUnavailable && crossPageAll) {
+      setCrossPageAll(false);
+      setDeselectedIds(new Set());
+      setSelectedIds(new Set());
+    }
+  }, [countsUnavailable, crossPageAll]);
 
   const buildAuditPayload = useCallback(function(extra) {
     return Object.assign({
@@ -849,6 +867,11 @@ export default function VisualizadorUniversalEntidadeV24({
       alert("Sem permissao para excluir.");
       return;
     }
+    if (crossPageAll && !countKnown) {
+      await auditCadastroEvent("Bloqueio", "Exclusao em lote bloqueada: contagem indisponivel", { sucesso: false, acao_sensivel: true });
+      alert("Contagem indisponivel — nao e possivel excluir todas as paginas sem total confirmado.");
+      return;
+    }
     const effCount = crossPageAll
       ? Math.max(0, totalCount - deselectedIds.size)
       : selectedIds.size;
@@ -911,7 +934,7 @@ export default function VisualizadorUniversalEntidadeV24({
     setCrossPageAll(false);
     setPage(1);
     invalidateAll(queryClient, ENTITY);
-  }, [ENTITY, TITULO, crossPageAll, totalCount, selectedIds, deselectedIds, readFilter, queryClient, items.length, deleteInContext, canDeleteCadastro, contextoValido, auditCadastroEvent]);
+  }, [ENTITY, TITULO, crossPageAll, totalCount, countKnown, selectedIds, deselectedIds, readFilter, queryClient, items.length, deleteInContext, canDeleteCadastro, contextoValido, auditCadastroEvent]);
 
   // ── seleção ──────────────────────────────────────────────────────────────────
   const isItemSelected = useCallback(function(id) {
@@ -953,8 +976,9 @@ export default function VisualizadorUniversalEntidadeV24({
   }, [crossPageAll, allPageSelected, items]);
 
   const handleActivateCrossPage = useCallback(function() {
+    if (!countKnown) return;
     setCrossPageAll(true); setDeselectedIds(new Set()); setSelectedIds(new Set());
-  }, []);
+  }, [countKnown]);
   const handleCancelSelection = useCallback(function() {
     setCrossPageAll(false); setDeselectedIds(new Set()); setSelectedIds(new Set());
   }, []);
@@ -965,8 +989,8 @@ export default function VisualizadorUniversalEntidadeV24({
     return <ChevronUp className="w-3.5 h-3.5 text-blue-500" />;
   }
 
-  const effSelectedCount = crossPageAll ? Math.max(0, totalCount - deselectedIds.size) : selectedIds.size;
-  const showCrossPageBanner = !crossPageAll && selectedIds.size > 0 && allPageSelected && totalCount > items.length;
+  const effSelectedCount = (crossPageAll && countKnown) ? Math.max(0, totalCount - deselectedIds.size) : selectedIds.size;
+  const showCrossPageBanner = countKnown && !crossPageAll && selectedIds.size > 0 && allPageSelected && totalCount > items.length;
 
   // ─── RENDER ───────────────────────────────────────────────────────────────────
   if (!canViewCadastro) {
@@ -1152,10 +1176,17 @@ export default function VisualizadorUniversalEntidadeV24({
       <div className="flex items-center gap-2 flex-wrap shrink-0">
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-sm font-semibold text-slate-700 truncate max-w-[160px]">{TITULO}:</span>
-          <Badge variant="outline" className="rounded-sm bg-blue-50 text-blue-700 border-blue-200 font-bold tabular-nums min-w-[32px] text-center">
-            {(countsLoading && totalCount === 0)
-              ? <span className="animate-pulse text-[10px]">···</span>
-              : totalCount.toLocaleString("pt-BR")}
+          <Badge
+            variant="outline"
+            className={"rounded-sm font-bold tabular-nums min-w-[32px] text-center " + (countsUnavailable ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}
+            title={countsUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
+            data-counts-unavailable={countsUnavailable ? "true" : "false"}
+          >
+            {countsUnavailable
+              ? <span aria-label="Contagem indisponível">—</span>
+              : !countKnown
+                ? <span className="animate-pulse text-[10px]" data-counts-unknown-during-load="true" aria-label="Contagem carregando">···</span>
+                : totalCount.toLocaleString("pt-BR")}
           </Badge>
         </div>
 
@@ -1320,7 +1351,14 @@ export default function VisualizadorUniversalEntidadeV24({
       )}
       {/* Paginação */}
       <div className="flex items-center justify-between text-xs text-slate-500 shrink-0 flex-wrap gap-1">
-        <span>Pág. {page} · {items.length} exibidos · {totalCount} total</span>
+        <span>
+          Pág. {page} · {items.length} exibidos ·{" "}
+          {countsUnavailable
+            ? "total indisponível"
+            : !countKnown
+              ? "total …"
+              : (totalCount + " total")}
+        </span>
         <div className="flex gap-1">
           <button
             type="button"
