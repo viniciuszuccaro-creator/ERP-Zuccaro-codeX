@@ -48,7 +48,7 @@ const precoSchema = z.union([z.number(), z.string().trim()]).transform(String).s
 });
 
 export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
+  produto_id: canonicalUuid,
   unidade_medida_id: canonicalUuid,
   preco: precoSchema,
 }).strict();
@@ -61,7 +61,8 @@ export const tabelaPrecoCreateSchema = z.object({
   vigencia_fim: dateOnly.nullable().optional(),
   moeda: z.literal('BRL').optional().default('BRL'),
   /** Código de registro (importação); novos sem código usam reserva concorrente. */
-  codigo: nullableText(80),
+  codigo: z.string().trim().regex(/^(?:[0-9]{6})?$/, 'invalid_codigo')
+    .transform((value) => value || null).nullable().optional(),
   codigo_tabela_legado: nullableText(64),
   origem: z.string().trim().max(40).pipe(z.enum([
     'ERP', 'MIGRACAO', 'SITE_CPA', 'B2B', 'PORTAL', 'CHATBOT',
