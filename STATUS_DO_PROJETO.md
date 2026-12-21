@@ -12298,3 +12298,25 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #27
+
+### ERP-RUNTIME-07A — ESPECIFICAÇÃO TabelaPreco (documental)
+- Branch documental: `cursor/erp-runtime-07a-especificacao-preco-392b`.
+- Baseline 06B / `origin/main` de referência:
+  `67686298be2fa125966e714b1cf20759a7991765`.
+- Diagnóstico 07: `docs/ERP_RUNTIME_07_DIAGNOSTICO.md` (PR #26 Draft; fonte
+  sem merge).
+- Status: **`ESPECIFICAÇÃO DOCUMENTAL — AGUARDANDO REVIEW HUMANO`**.
+- Software/API DEV: **permanece `ERP-RUNTIME-06B`**. Migration 013 **não**
+  criada nem aplicada. Banco/VPS/API/frontend **não** alterados.
+- Decisões fechadas: ownership Grupo+empresa origem; compartilhamento N:N
+  `tabela_preco_empresas`; padrão único por Empresa; `ClienteEmpresa.tabela_preco_id`
+  NULLABLE; fallback específica→padrão→sem preço; vigência DATE no cabeçalho;
+  item = produto+unidade; `NUMERIC(18,6)` BRL; histórico in-place+audit+snapshot
+  documental; soft delete; RLS FORCE; RBAC fail-closed; `frontendHttp=false`.
+- Documento: `docs/ERP_RUNTIME_07A_ESPECIFICACAO_TABELA_PRECO.md`.
+- Bloqueadores para 07B: **NENHUM** (após review humano).
+- Próximo passo: review humano; **não** iniciar RUNTIME-07B; **não** criar
+  `013_tabelas_preco.sql`; **não** merge automático; **não** promover API;
+  **não** frontend HTTP.
