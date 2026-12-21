@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
 
 /**
  * V21.0 - TABELA DE PREÇO RECONSTRUÍDA
@@ -505,6 +506,13 @@ RETORNE:
             <Card className="border-blue-200 bg-blue-50">
               <CardContent className="p-4 space-y-4">
                 <h3 className="font-bold text-blue-900">⚙️ Identificação da Tabela</h3>
+
+                <CadastroCodigoRegistroField
+                  hasId={Boolean(tabela?.id)}
+                  entityId={tabela?.id}
+                  value={tabela?.codigo}
+                  action="codigo-registro-tabela-preco"
+                />
 
                 <div>
                   <Label>Nome da Tabela *</Label>
