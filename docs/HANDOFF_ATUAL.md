@@ -8350,3 +8350,11 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #370
+
+## CURSOR — ChatbotIntents useConfirm (erp-integra) (2026-10-25)
+`ChatbotIntentsForm` desativação: `window.confirm` → `useConfirm`;
+fail-closed sem contexto. Contraprova 3/3. Branch
+`cursor/cadastros-chatbotintents-confirm-392b` sobre `0a67aa4b`. Sem
+merge/deploy. Publication-baseline BLOCKED herdado (Codex/#344).
