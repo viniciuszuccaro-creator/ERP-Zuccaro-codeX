@@ -6,6 +6,37 @@ import { z } from 'zod';
 import { AppError } from '../api/errors.js';
 import type { AppConfig } from '../config/env.js';
 import type { DbClient } from '../db/client.js';
+import { permissionViewAllows } from '../db/rbacGuard.js';
+
+const sessionGuardSchema = z.object({
+  profile_id: z.string().uuid(),
+  group_id: z.string().uuid(),
+  empresa_id: z.string().uuid().nullable(),
+  scope_type: z.enum(['group', 'company', 'grupo', 'empresa']).optional(),
+  module: z.string().trim().min(1).max(80),
+  section: z.union([z.string().max(200), z.array(z.string().min(1).max(80)).max(12)]).nullable().optional(),
+  action: z.string().trim().min(1).max(80),
+  // Existing Layout hints: bounded metadata only, never identity or authority.
+  entity_name: z.string().trim().min(1).max(120).optional(),
+  operation: z.string().trim().min(1).max(80).optional(),
+  function_name: z.string().trim().min(1).max(120).optional(),
+}).strict();
+
+/** Advisory UI check only. Mutations still require the domain RBAC/RLS guards. */
+export function resolveSessionEntityGuard(profiles: AuthSessionProfile[], payload: unknown): boolean {
+  const parsed = sessionGuardSchema.safeParse(payload);
+  if (!parsed.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request');
+  const guard = parsed.data;
+  const profile = profiles.find(p => p.id === guard.profile_id && p.groupId === guard.group_id);
+  if (!profile) return false;
+  const groupView = guard.empresa_id === null;
+  if (guard.scope_type && ['group', 'grupo'].includes(guard.scope_type) !== groupView) return false;
+  if (groupView) {
+    if (profile.empresaId !== null || profile.role !== 'admin') return false;
+  } else if (!profile.empresas.some(e => e.id === guard.empresa_id)
+    || (profile.empresaId !== null && profile.empresaId !== guard.empresa_id)) return false;
+  return permissionViewAllows(profile.permissoes, guard.module, guard.section ?? null, guard.action);
+}
 
 const loginBodySchema = z.object({
   email: z.string().trim().email().max(320),
@@ -26,7 +57,7 @@ export type AuthSessionProfile = {
   groupName: string | null;
   /**
    * Empresas autorizadas no grupo do perfil.
-   * Admin / perfil sem empresa_id explícito → todas Ativas do grupo.
+   * Perfil sem empresa_id explícito → todas Ativas do grupo; role não amplia tenant.
    * Perfil vinculado a uma empresa → somente essa (se Ativa).
    */
   empresas: Array<{
@@ -34,6 +65,7 @@ export type AuthSessionProfile = {
     group_id: string;
     razao_social: string;
     nome_fantasia: string | null;
+    cnpj: string | null;
     status: string;
   }>;
 };
@@ -63,6 +95,7 @@ type EmpresaRow = {
   group_id: string;
   razao_social: string;
   nome_fantasia: string | null;
+  cnpj: string | null;
   status: string;
 };
 
@@ -90,14 +123,13 @@ async function loadEmpresasForProfile(
   profile: AuthSessionProfile,
   empresaIdRaw: string | null,
 ): Promise<AuthSessionProfile['empresas']> {
-  const role = String(profile.role || 'user').trim().toLowerCase();
   const lockedToEmpresa = Boolean(empresaIdRaw && UUID_RE.test(empresaIdRaw));
-  // Admin ou perfil de grupo (sem empresa_id na coluna) → todas Ativas do grupo.
-  const listAll = role === 'admin' || !lockedToEmpresa;
+  // Role não amplia tenant; mesmo contrato do middleware.
+  const listAll = !lockedToEmpresa;
   try {
     if (listAll) {
       const result = await db.query<EmpresaRow>(
-        `SELECT id, group_id, razao_social, nome_fantasia, status
+        `SELECT id, group_id, razao_social, nome_fantasia, cnpj, status
          FROM empresas
          WHERE group_id = $1 AND status = 'Ativa'
          ORDER BY COALESCE(nome_fantasia, razao_social) ASC`,
@@ -108,11 +140,12 @@ async function loadEmpresasForProfile(
         group_id: row.group_id,
         razao_social: row.razao_social,
         nome_fantasia: row.nome_fantasia,
+        cnpj: row.cnpj == null ? null : String(row.cnpj),
         status: row.status,
       }));
     }
     const result = await db.query<EmpresaRow>(
-      `SELECT id, group_id, razao_social, nome_fantasia, status
+      `SELECT id, group_id, razao_social, nome_fantasia, cnpj, status
        FROM empresas
        WHERE group_id = $1 AND id = $2 AND status = 'Ativa'
        LIMIT 1`,
@@ -123,6 +156,7 @@ async function loadEmpresasForProfile(
       group_id: row.group_id,
       razao_social: row.razao_social,
       nome_fantasia: row.nome_fantasia,
+      cnpj: row.cnpj == null ? null : String(row.cnpj),
       status: row.status,
     }));
   } catch {
@@ -138,13 +172,7 @@ async function loadActiveProfiles(
     const result = await db.query<ProfileRow>(
       `SELECT p.id, p.group_id, p.role, p.full_name, COALESCE(p.permissoes, '{}'::jsonb) AS permissoes,
               p.empresa_id AS empresa_id_raw,
-              COALESCE(
-                p.empresa_id,
-                (SELECT e.id FROM empresas e
-                  WHERE e.group_id = p.group_id AND e.status = 'Ativa'
-                  ORDER BY e.id
-                  LIMIT 1)
-              ) AS empresa_id,
+              p.empresa_id AS empresa_id,
               g.nome_do_grupo AS group_name
        FROM profiles p
        LEFT JOIN groups g ON g.id = p.group_id
@@ -156,7 +184,7 @@ async function loadActiveProfiles(
     const mapped = mapProfileRows(result.rows);
     const enriched: AuthSessionProfile[] = [];
     for (let i = 0; i < mapped.length; i += 1) {
-      const raw = result.rows[i];
+      const raw = result.rows.find((row) => row.id === mapped[i].id && row.group_id === mapped[i].groupId);
       const empresas = await loadEmpresasForProfile(db, mapped[i], raw?.empresa_id_raw ?? null);
       enriched.push({ ...mapped[i], empresas });
     }

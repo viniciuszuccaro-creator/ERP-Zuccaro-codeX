@@ -1,2369 +1,774 @@
-## AUTÔNOMO — tip #162–#165 (2026-09-29T22:45Z)
+## CURSOR — padrão azul Comercial tip `7d068dbb` (2026-10-09T11:45Z)
 
-#163/#164 CI SUCCESS. Novo: **#165** validade Orçamento min+gate.
-Stack tip: …→#162 obs→#163 CSV→#164 cancel motivo→**#165** validade.
-Sem merge/VPS. Continuando.
-
----
-
-## AUTÔNOMO — tip #162–#164 (2026-09-29T22:40Z)
-
-Stack: #161 convert-banner → **#162** obs limit → **#163** CSV página → **#164** cancel motivo.
-Fix CI meta flags em #163/#164. Sem merge/VPS. Vigília ativa.
-
----
-
-## AUTÔNOMO — #162+#163 tip (2026-09-29T22:28Z)
-
-#161 CI OK. **#162** observações maxLength/contador. **#163** export CSV página atual.
-Sem merge/VPS. Continuando lote seguinte na tip.
-
----
-
-## AUTÔNOMO — CI #161 OK + #162 obs limit UX (2026-09-29T22:25Z)
-
-#161 convert-banner CI SUCCESS. Novo: **#162** observações maxLength/contador fail-closed.
-Sem merge/VPS. Continuando.
-
----
-
-## AUTÔNOMO — CI tip verde + #161 convert-banner (2026-09-29T22:18Z)
-
-Fix beforeunload assert OK (#154–#160). Novo: **#161** banner motivos converter Orçamento. Sem merge/VPS. Continuando.
-
----
-
-## FIX CI AUTÔNOMO — beforeunload assert (2026-09-29T22:10Z)
-
-Causa: `orcamento-ui-policy.test.js` exigia literal `/beforeunload/` em `OrcamentosTab`; o painel usa `bindComercialFormBeforeUnload` (literal no helper).
-
-Fix: tip #154 `8521554e` + merge em #156–#160. CI re-run.
-
----
-
-## AUTÔNOMO — tip #160 multi-select (2026-09-29T22:08Z)
-
-Empilhado: #154→#156→#157→#158→#159→**#160** (multi-select stub). Continuando Comercial 360. Sem merge/VPS.
-
----
-
-## AUTÔNOMO ATIVO — owner ausente (2026-09-29T22:02Z)
-
-Continuando Comercial 360 sem merge/VPS.
-
-### Empilhados agora (tip → main via #151)
-| PR | Escopo |
-|---|---|
-| #154 | Dirty form abandon |
-| #156 | Crédito UI fail-closed |
-| #157 | Margem UI fail-closed |
-| #158 | Entrega exige endereço |
-| #159 | Data Entrega Cliente fail-closed |
-
-### Bloqueios registrados
-- #153 consolidada **NÃO APTA** merge (`fba7f72b`)
-- Onda 4–6 antiga (#50/#53/#59–#67) **NÃO APTA** (migrations 025–031 em conflito)
-- #47 CostPort já em `main`
-
-Próximo: multi-select stub **ou** PDF/anexos sem colisão **ou** CreditPort backend quando 032 liberado.
-
----
-
-## AUTÔNOMO — tip Onda4/5 (2026-09-29T21:57Z)
-
-Stack tip avançando: #151 → #154 dirty → #156 crédito UI → #157 margem UI → #158 Entrega/endereço.  
-Onda 4–6 antiga (#50/#59–#67) continua **NÃO APTA** (colisões migration). Sem merge/VPS. Continuando.
-
----
-
-## AUTÔNOMO CURSOR — progresso Onda 4 (2026-09-29T21:52Z)
-
-| PR | Escopo | Estado |
-|---|---|---|
-| #154 | Dirty form abandon | draft empilhada em #151 |
-| #156 | Crédito Pedido UI fail-closed | draft empilhada em #154 |
-| next | Margem UI fail-closed | branch `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
-
-Onda 4–6 legada (#50/#53/#59–#67): **NÃO APTA** merge (colisões 025–031). #47 CostPort já em `main`. #153 **NÃO APTA** @`fba7f72b`. Sem merge/VPS. Continuando lotes.
-
----
-
-## PARECER CONSOLIDADO CURSOR — Onda 2/4/5/6 PRs #47/#50/#53/#59–#67 (2026-09-29T21:25Z)
-
-**Branches dos PRs NÃO editadas.** Opinião só nesta branch `cursor/revisao-continua-96-92-93-392b`.  
-Contexto: tip Comercial Cursor **#151 `6218511a`** (CI SUCCESS); candidata **#153** consolida caminho diferente (snapshots 029–031; parecer NÃO APTA em `fba7f72b` / tip docs `12c37e8b`). `main` tip `d02cd012`. Merge-base típico da stack Onda4–6: `f37b8a65` (#43) — **rebase obrigatório** antes de qualquer merge.
-
-### Tabela única
-
-| PR | Tip SHA8 | CI | Migrations | APTA? | Motivo curto | Next |
-|---|---|---|---|---|---|---|
-| **#47** margem CostPort | `a261790d` | SUCCESS | nenhuma | **APTA (já em main)** | Conteúdo CostPort/`comercialMargemAlcadaPolicy` já em `main`; PR GitHub ainda OPEN (órfão). Sem 025–028. | Fechar/ignorar PR; UI margem a partir da stack tip #151 — **não** re-merge |
-| **#50** origem Pedido | `6cea5a88` | SUCCESS | **025** `pedidos_origem_canal_idempotency` | **NÃO APTA** | vs `main` **CONFLICTING/DIRTY**; 025 colide com reserva **#92**; base velha | Rebase `main`+#151; renumerar 025→032+ **ou** alinhar blob idêntico a #92; owner decide gate 025 |
-| **#53** origem Orçamento | `694d262a` | SUCCESS | **025–028** (via stack #50/#51/#52) | **NÃO APTA** | Carrega 025–028 reservados #92; base `#52` em stack antiga | Rebase pós-resolução 025–028; não merge em cadeia atual |
-| **#59** UI Orç versões | `edd62d20` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | UI limpa vs base imediata; stack traz 025–028 + **029–031 anexos/campanha** que **colidem por número** com snapshots #151 (029–031 condição/promo/tabela) | Rebase sobre #151; renumerar anexos/campanha ≥033; sem merge agora |
-| **#60** UI Pedido anexos | `0ecfd9a7` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Idem #59; delta UI `PedidoCanonicoPanel` | Depende rebase stack Onda4/5 pós-#151 |
-| **#61** mutação anexos Pedido | `323db9c7` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | HTTP/UI mutação DAM; mesma colisão numérica 025–031 | Rebase + renumerar; CI revalidar |
-| **#62** mutação anexos Orç | `7144052a` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Tip da subcadeia anexos Onda4; herda colisões | Rebase após #59–#61 renumerados |
-| **#63** crédito Pedido | `8ea09c61` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | CreditPort opcional; empilha sobre #62; fora do tip #151 | Rebase Onda6 após Onda4/5 limpa |
-| **#64** UI ValidacaoCredito | `85b82aee` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | UI painel Pedido; CI verde na base antiga | Após #63 rebaseado |
-| **#65** EnviarParaCaixa | `d1ab772f` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Financeiro fail-closed; depende cadeia #63–#64 | Rebase + reteste multiempresa |
-| **#66** ContaReceber↔Pedido | `5c450e5a` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Vínculo CR↔Pedido; mesma stack velha | Rebase pós-#65 |
-| **#67** CreditPort real | `41e165cb` | SUCCESS | 025–031 + **032** crédito | **NÃO APTA** | Tip Onda6; 032 ok *se* 025–031 renumerados; **não** está em #151 | Rebase tip #151+#main; 032→próximo livre; owner gate merge |
-
-### Veredito geral
-
-**NÃO APTA a merge em `main` / VPS** a cadeia Onda 4–6 (**#50, #53, #59–#67**) no estado atual. CI verde prova só o HEAD da base antiga — **não** aptidão pós-rebase nem ausência de colisão com #92/#151/#153.
-
-- **#47**: conteúdo já consolidado em `main` → tratar como **feito**; não bloquear polish UI margem na tip #151.
-- **Bloqueio duro**: migrations **025–028** (#50/#53 stack ≡ #92); **029–031** da stack anexos/campanha **≠** 029–031 snapshots da tip #151 / #153.
-- **#151** (`6218511a`) permanece tip Cursor a estender; **#153** continua NÃO APTA (parecer `fba7f72b`) e **não** substitui rebase desta cadeia Onda4–6.
-- Próximo seguro sem tocar PRs acima: lotes na tip #151 **sem** 025–028 (ex.: dirty-abandon, aprovação desconto UI, margem UI). Sem merge/VPS. Branches #47/#50/#53/#59–#67 intocadas.
-
----
-
-## MODO AUTÔNOMO CURSOR — Comercial 360 contínuo (2026-09-29T21:19Z)
-
-Owner ausente. Autorização: continuar execução paralela (#105) e programa Comercial 360 até esgotar lotes independentes seguros ou bloqueio real (credencial/VPS/merge/migration destrutiva/#92 025–028).
-
-### Política nesta sessão
-- Implementar lotes grandes na stack tip `#151` (`6218511a`) e seguintes
-- Revisar HEADs Onda 4–7 / legado sem editar Codex
-- **Não** merge `main`, **não** VPS, **não** HD/PII
-- Evitar migrations 025–028 (#50/#92); aditivas 032+ só se indispensável
-- Meta sempre preservar `Pedido backend HTTP is active`
-- Atualizar STATUS/HANDOFF a cada lote; timer vigília 15min
-
-### Fila imediata
-1. ~~Parecer Onda 4–6 (#59–#67, #47 margem)~~ → **feito** (2026-09-29T21:25Z) — tabela no topo
-2. Lotes Onda 4 faltantes sem colisão na tip #151: abandono form dirty, aprovação desconto/crédito UI, margem UI; PDF só se não duplicar #59–#62
-3. Onda 5/6 gaps **só após rebase** (não mergear #50/#53/#59–#67 agora)
-4. Revisão contínua #153 tip vigente vs parecer `fba7f72b`
-
----
-
-## VIGÍLIA CURSOR — rearm 15min (2026-09-29T21:05Z)
-
-Âncoras estáveis: #48 `ee0dc10a`, #104 `87101b4d`, #151 `6218511a` SUCCESS. #153 tip `12c37e8b` SUCCESS (parecer NÃO APTA permanece amarrado a `fba7f72b`; tip docs-only pós-parecer). Sem merge/VPS. Timer +15min.
-
----
-
-## PARECER ÚNICO CURSOR — candidata #153 HEAD `fba7f72b` (2026-09-29T21:03Z)
-
-**Veredito: NÃO APTA a merge em `main` nem a gate VPS/DEV.**  
-CI verde (frontend/backend SUCCESS) **não** substitui esta revisão e **não** comprova implantação. Branch Codex **não editada**.
-
-### Escopo revisado
 | Campo | Valor |
 |---|---|
-| PR | **#153** `codex/integracao-comercial-legado-20260929` → `main` (draft) |
-| HEAD pedido | **`fba7f72b`** |
-| Tip atual no momento da revisão | `12c37e8b` (docs pós-`fba7f72b`) — qualquer decisão deve re-fetch |
-| Diff vs `main` (`d02cd012`) | ~134 arquivos; +~18807 / −~614 |
-| Conteúdo | Consolida stack Comercial Cursor até #151 (`6218511a`) + candidata legado #141 (`b8a9f493`) e cadeia ancestral |
+| tip | `7d068dbb` · PR #257 |
+| browser | Comercial 10×blue PASS · Financeiro CR≠Régua PASS |
+| #255 | MERGED `99ee35b0` (inalterado funcionalmente) |
+| evidência | `browser-azul-comercial-7d068dbb-20261009.txt` |
+| próximo | merge #257 → rebuild main |
 
-### Achados reproduzíveis (comandos)
+## CURSOR — #255 MERGED + validação main `99ee35b0` (2026-10-09T11:05Z)
 
+| Campo | Valor |
+|---|---|
+| #255 | MERGED `99ee35b0` · implantado · browser Central360/Cadastros/Financeiro PASS |
+| visual | padrão azul Cadastros + CR green ≠ Régua violet travados em teste |
+| AGENTS | §14.1 exemplos ≠ operacional/legado; lista vazia ≠ reseed |
+| coordenação | #254 Codex (contexto/sessão); Legado staging privado |
+| evidências | `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`, `ref-visual-azul-financeiro-20261009.txt` |
+| próximo | aguardar/apoiar #254 sem overlap de arquivos; ETL legado só em staging |
+
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
+
+| Campo | Valor |
+|---|---|
+| objetivo | Fechar FAIL_NAV UI Central360 via entrada V24 |
+| tip / PR | `b2ce9611` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| mudança | `cliente-detalhes-360` → `openWindow(DetalhesCliente)` + Central360 |
+| CI | PASS |
+| implantado | `b2ce9611` erp-dev · rollback `pre-spa-login-20261009-101703` · flag CLIENTE_360=true |
+| browser | **PASS** detalhes-360+painel 360 · Carregar mais UI NO_BUTTON_MAYBE_EOF · API paginação PASS |
+| testes | 8/8 `comercial-clientes-tab-v24` (incl. regressão integrada #251+#252) |
+| #251+#252 | concluídos em main `d6cca4c2` |
+| pendência | merge #255 → main + rebuild no SHA de merge |
+| próximo | merge #255; depois programa canônico (Codex reserva outbox) |
+
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
+
+| Pacote | integrado | implantado | validado |
+|---|---|---|---|
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
+
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
+
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
+
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
+
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
+
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
+|---|---|
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
+
+≠ Codex outbox/legado.
+
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
+
+| Item | Valor |
+|---|---|
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
+
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
+
+| Item | Valor |
+|---|---|
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
+
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
+
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
+
+| Fase | SHA / estado |
+|---|---|
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
+
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
+|---|---|
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
+
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
+
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
+
+≠ Codex outbox/legado/#236.
+
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
+
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
+
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
+
+| Item | Valor |
+|---|---|
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
+
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
+
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
+
+| PR | tip | neste branch |
+|---|---|---|
+| #249 Empresas/Financeiro | `4ab97760` | merge |
+| #248 sugestão UI | `bdf54b86` | merge |
+| #250 Central 360 página+reset | `49e677ce` | merge |
+| main base | `6ff6b0f2` | |
+| erp-dev atual | `54b9f9d0` | **≠** pacote — deploy pendente |
+
+Testes pré-push: UI página 3/3 · runtime central360 5/5 · (suite integração a seguir). ≠ Codex outbox/legado.
+
+## CURSOR — #250 reset escopo + flag CLIENTE_360 (2026-10-08T20:45Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | reset `blockLimits` em troca cliente/grupo/empresa/ator/sessão; helpers scope; ARG/compose `VITE_ERP_HTTP_CLIENTE_360` opt-in; runtime 7 locais limit/offset |
+| integrado | **não** (PR #250 aberta; pacote com #248/#249 em andamento) |
+| implantado | **não** |
+| validado testes | UI 3/3 · runtime central360 5/5 PASS |
+| flag VPS | default `false` (só true após prova supabase_user em DEV) |
+
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — lote Central 360 paginação blocos (2026-10-08T20:20Z)
+
+Branch `cursor/comercial360-onda3-central360-pagina-392b` · base main.
+Reusa `central360` HTTP com `*_limit`/`*_offset`; UI "Carregar mais" por bloco; remove `slice(0,5)` morto.
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — pacote #248/#249 + lote Central360 página (2026-10-08T20:17Z)
+
+| item | tip | integrado | implantado | validado |
+|---|---|---|---|---|
+| #249 | `54b9f9d0` | PR aberta | erp-dev atual | browser PASS |
+| #248 | `bdf54b86` | PR CI PASS | temporário; restaurado #249 | API/bundle PASS; UI Novo BLOCKED_NAV |
+| lote indep. | Central360 paginação blocos | a abrir | — | — |
+
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
+
+Browser PASS: switcher · save/reopen · CNPJ origem · Caixa. Evidência `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`.
+
+## CURSOR — #249 Empresas save implantado `1e691933` (2026-10-08T20:04Z)
+
+| item | tip | estado |
+|---|---|---|
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | `1e691933` | **implantado+validado** browser PASS |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | CI PASS; aguarda browser pós-deploy |
+
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
+
+| PR | Tip CI | frontend/backend |
+|---|---|---|
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
+
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
+
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
+
+| Pacote | Tip | PR | Estado |
+|---|---|---|---|
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
+
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
+
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
+
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
+
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
+
+| Pacote | Branch | SHA tip | Estado |
+|---|---|---|---|
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** · Caixa/CR/CP/Conciliação/Lote/Cartões PASS |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
+
+PR #248: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR #249: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249  
+Evidência Financeiro: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt`.  
+Legado: destino tip `08da3b8e` + main `6ff6b0f2` (#113/#246/#245); sem reprocessar backup.
+
+## CURSOR — SPA UI empresas/financeiro `677b1ab1` (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `51d11e75` → `677b1ab1` → `11fd3510` (branch `cursor/spa-ui-empresas-financeiro-clicks-392b`) |
+| integrado | **não** (ManagePullRequest indisponível — abrir PR manual) |
+| **implantado** | `11fd3510` erp-dev (rebuild API+web) |
+| auth session cnpj | **PASS** digits=14 CPA+3Z |
+| browser listagem Empresas + cores Financeiro | **PASS** |
+| browser seletor/Editar/close | PARTIAL (overlays Chrome; handlers no bundle) |
+| rollback | `pre-spa-login-20261008-161558` |
+| backup | `pre-gate-e-20261008-154546.sql` sha256=`ceb97054…` |
+
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`.
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/spa-ui-empresas-financeiro-clicks-392b
+Próximo: merge PR → validação humana seletor/Editar; PATCH `/api/v1/empresas` fica pendente (não criado sem autorização).
+
+## CURSOR — validação login API pós-secrets (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implantado | `68c311cc` |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | superseded por seção `677b1ab1` acima |
+
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
+
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — Onda 3 sugestão vínculo #113 (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/comercial360-onda3-sugestao-vinculo-4a49` |
+| Base | main `64301fdb` (#246+#245 integrados) |
+| Escopo | `GET /api/v1/clientes/sugestao-vinculo` — documento no Grupo; sem mescla; sem CRM HTTP |
+| Testes | `runtime-onda3-cliente-sugestao-vinculo` |
+| ≠ | outbox · Legado · top-produtos · CRM canônico |
+
+## Comercial 360 / Onda 3 — sugestão de vínculo (2026-09-29)
+
+- Leitura `GET /api/v1/clientes/sugestao-vinculo` no `ClienteService` existente. Não cria cliente, não mescla e não abre CRM HTTP.
+- Grupo compartilha o mestre; outro grupo e cliente inativo devolvem `sem_match`. Sem `visualizar`, 403. Duplicata no create continua 409.
+- Auditoria `possible_duplicate` com documento mascarado. Teste `runtime-onda3-cliente-sugestao-vinculo.test.ts` PASS; regressão Central 360 4/4 PASS.
+- CRM canônico permanece BLOCKED. Sem migration, merge ou VPS.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
+|---|---|---|
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
+
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
+
+## CURSOR — Cadastros ↔ Financeiro ↔ troca de empresa (2026-10-08)
+
+Agente: lote pós-deploy independente (≠ outbox / legado / #245 snapshots).
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/cadastros-financeiro-empresa-ux-392b` |
+| Base | main `fa868f82` (rebase) |
+| Gap | scope fraco Financeiro; seleção residual CR/CP; Caixa/Cartões/Conciliação/Liquidação lote; título "Sessão inválida" no login |
+| Fix | `buildFinanceiroQueryScopeKey` + reset títulos; wire CaixaCentral/Cartoes/Conciliacao/LiquidacaoEmLote; App título "Entrar no ERP" |
+| Testes | financeiro-empresa-switch-ux + launchpad + snapshot-guard → **18/18** focados |
+| PR | a publicar neste push |
+| Deploy VPS | **não** (código UX); runtime VPS = `542be525` (#245 nginx) |
+
+
+## CURSOR — deploy erp-dev `542be525` nginx 404-all (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| integrado | PR #245 (draft) |
+| **implantado** | **sim** — rebuild spa-login `542be525` |
+| snapshots | **404** todos `base44-local-*.json` (HTTPS) |
+| browser CPA/3Z | BLOCKED sem ERP_DEV_LOGIN_* |
+
+Evidência: `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt`.
+
+## CURSOR — nginx 404 para todos base44-local-*.json (2026-10-08)
+
+Agente: validação pós-deploy erp-dev `85049afd` encontrou gap: só `snapshot`/`core-snapshot` retornavam 404; `clientes`/`produtos`/`empresas` ainda HTTP 200 + HTML SPA.
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/spa-snapshot-paths-404-all-392b` |
+| Gap | `try_files` mascarava ausência de dumps legados |
+| Fix | `location ~ ^/base44-local-[^/]+\.json$` → 404 JSON |
+| Testes | `public-snapshot-exposure-guard` **5/5** |
+| Deploy VPS | após merge/CI — rebuild web |
+
+**≠** lote Financeiro UX / outbox / legado.
+
+
+## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Agente Legado: [Legado: versão implantada](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+PR: [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211)
+
+| Campo | Valor |
+|---|---|
+| **Versão efetivamente implantada em erp-dev** | **`9a277011`** (não mais NONE) |
+| Imagens | `erp-api-dev` / `erp-web-dev` rebuild **2026-10-08T13:34Z** |
+| Smoke VPS | health/ready/web **200** · `auth.mode=supabase_user` · meta **ERP-RUNTIME-08B** |
+| Snapshots JSON públicos | **AUSENTES** (SPA HTML fallback ~1958B; 0 arquivos no nginx) |
+| Contratos no destino | #231 snapshots · #226 Cadastros Organizacional · #225 Financeiro · #203/#237 outbox · #239 troca empresa · #242 acesso VPS canônico |
+| Main GitHub tip | pode estar à frente só em docs (ex. `f6ec95bc`); **runtime VPS = `9a277011`** |
+| Flags Legado | `importAuthorized=false` · sintético ≠ importação · **não** alterar vínculos empresariais · mapper #48 intocado |
+| Checksum 153440Z | **UNVERIFIED** neste Cloud |
+| Contagens REAIS backup | **0** processadas neste agente |
+
+**HUMAN_NEXT (Legado — PC com HD):** somente verifier host-local — sem re-export/CADESP/transferência; sem tratar teste sintético como importação:
 ```bash
-git fetch origin pull/153/head
-git rev-parse fba7f72b
-git merge-base --is-ancestor ee0dc10a fba7f72b   # #48 → OK
-git merge-base --is-ancestor 87101b4d fba7f72b   # #104 → OK
-git merge-base --is-ancestor 6218511a fba7f72b   # #151 tip → OK
-git merge-base --is-ancestor b8a9f493 fba7f72b   # #141 → OK
-git rev-list --count 6218511a..fba7f72b          # 187 commits pós-Comercial
-git ls-tree --name-only fba7f72b server/migrations/ | rg '02[5-9]|03[01]'
-# → só 029/030/031 (Comercial); 025–028/#92 e 034/#132 ausentes
-git show fba7f72b:server/migrations/029_orcamento_pedido_condicao_snapshot.sql | rg 'DROP |TRUNCATE'
-# → sem DROP/TRUNCATE executável nas 029–031
-git show fba7f72b:scripts/legado/resolver-escopo-legado.mjs | rg "LEGADO_CODIGO_GRUPO_SELETOR|comprovadoJuridico"
-# → 003 = grupo; 001/002/005 com comprovadoJuridico: false
+bash scripts/legado/executar-verifier-host-local.sh
+# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
 ```
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
 
-### Achados (positivos)
-1. **Ancestralidade coerente**: tips #48 / #104 / #151 / #141 estão no histórico de `fba7f72b`.
-2. **Stack Comercial completa**: 0 paths de `origin/cursor/comercial360-onda3-network-retry-392b` ausentes no diff vs `main` em `fba7f72b`.
-3. **Escopo legado**: `003` como `grupo_seletor`; empresas candidatas `001`/`002`/`005`; quarentena para códigos inválidos — alinhado ao mapper #48.
-4. **Migrations 029–031 aditivas** (snapshot condição/promoção/tabela); sem colisão com 025–028 (#92) neste HEAD.
-5. **Documentação honesta** em `docs/ORDEM_INTEGRACAO_UNICA.md` / `LEGADO_INTEGRACAO_CANDIDATA.md`: CI ≠ merge ≠ VPS; #92/#132 fora; prova operacional separada de alias.
+**#211:** `gh pr edit` costuma falhar neste token — Cursor/humano: título `legado: erp-dev implantado=9a277011 — verifier host-local`; corpo = tabela acima + flags + HUMAN_NEXT verifier.
 
-### Achados (bloqueadores / riscos)
-1. **Draft mega-PR**: superfície grande (Comercial + estoque/faturamento/expedição + legado). Unidade de merge exige gate humano explícito — **não** inferir autorização da CI.
-2. **Nenhuma prova de implantação**: migrations 029–031 e schema legado **não** aplicados em VPS/DEV neste parecer; `test:postgres` efêmero ≠ staging persistente ≠ dados reais.
-3. **Identidade jurídica ainda fail-closed**: `comprovadoJuridico: false` em `001`/`002`/`005` — operações reais permanecem em quarentena até evidência privada por conjunto (não só código de seletor).
-4. **Lacuna #92/#132 / migration 034**: Produto com `codigo_legado` **fora** da candidata — promoção de revenda do staging para cadastro operacional **bloqueada** até essa cadeia.
-5. **Atestação de operação**: o próprio handoff admite que o preflight **não recalcula** SHA-256 da linha nem autentica o atestador — atestação sintática ≠ prova jurídica.
-6. **Drift de HEAD**: tip já saiu de `fba7f72b` → `12c37e8b` durante a vigília; parecer amarra **somente** `fba7f72b`. Reabrir revisão no tip vigente antes de qualquer decisão.
-7. **#48 isolada**: historicamente `mergeable=false` vs `main`; o caminho seguro é a candidata consolidada, **não** merge serial das ancestrais depois.
+### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
+Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
 
-### O que este parecer NÃO autoriza
-- Merge em `main`
-- Push forçado / deploy VPS
-- Aplicar migrations 029–031 (ou quaisquer) fora de CI isolado
-- Importar backup/HD / PII
-- Editar branches Codex (#153/#141/…)
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
 
-### Próximo passo recomendado
-1. Owner decide se a unidade de review é #153@`fba7f72b` ou tip vigente (`12c37e8b`+).  
-2. Gate separado: evidências privadas de vínculo Empresa + atestação com hash recalculável.  
-3. Plano para #92/#132 (034) **ou** exclusão explícita de promoção de Produto legado.  
-4. Só então checklist humano de merge (backup, rollback, janela) — fora do escopo deste agente.
-
----
-
-## VIGÍLIA CURSOR — #153 HEAD mudou (2026-09-29T20:49Z)
-
-| Campo | Valor |
-|---|---|
-| Antes | `d3d394f6` |
-| Agora | **`fba7f72b`** — CI **SUCCESS** |
-| Título | test(integracao): ensaio Comercial #152 com legado #141 |
-| Âncoras | #48 `ee0dc10a`, #104 `87101b4d`, #151 `6218511a` — **inalterados** SUCCESS |
-
-### Opinião no tip `fba7f72b`
-- Draft de integração/ensaio com superfície ampla (legado scripts + docs programa + migrations Comercial).
-- Contém `029_orcamento_pedido_condicao_snapshot.sql` (stack Cursor #126): **coordenar** antes de merge — não duplicar numeração 029–031.
-- Veredito: **OK continuar ensaio em draft**; **NÃO APTA a merge** até owner alinhar stack Cursor (#126–#151) × candidata #153/#141.
-- Sem editar branch Codex; sem merge/VPS. Timer +15min.
-
----
-
-## VIGÍLIA + REVIEW CURSOR — Codex legado stack nova (2026-09-29T20:34Z)
-
-### Âncoras estáveis
-| PR | Tip | CI | Nota |
-|---|---|---|---|
-| #48 | `ee0dc10a` | SUCCESS | APTA (prep/quarentena; sem HD) — HEAD inalterado |
-| #104 | `87101b4d` | SUCCESS | APTA (estoque reserva parcial) — HEAD inalterado |
-| #151 | `6218511a` | SUCCESS | tip stack Cursor Comercial — HEAD inalterado |
-
-### Novos HEADs Codex observados (só opinião; sem editar branches)
-| PR | Tip | CI | Escopo | Veredito Cursor |
-|---|---|---|---|---|
-| #121 | `9460441c` | SUCCESS | staging PG sintético isolado | **OK ensaiar** — não colide stack Cursor |
-| #123 | `d76023e3` | SUCCESS | ensaio #104 + cadeia legada | **OK ensaiar** — alinha com #104 APTA |
-| #125 | `f15a06d1` | SUCCESS | unicidade mestres staging | **OK ensaiar** |
-| #128 | `7ad4a338` | SUCCESS | ensaio mapper #48 + staging | **OK ensaiar** — tip #48 estável |
-| #132 | `29211815` | SUCCESS | produto preservar código legado | **APTA c/ ressalva** — fora stack Cursor; validar não duplicar PIM |
-| #137 | `ae4c5a1c` | SUCCESS | reconciliar mestres staging | **OK ensaiar** — sem VPS/merge daqui |
-| #141 | `b8a9f493` | SUCCESS | candidata Onda 7 + cadeia | **OK ensaiar** (base main) |
-| #153 | `d3d394f6` | SUCCESS | ensaio Comercial #152 + #141 | **OK ensaiar** — tip novo; sem integração até owner |
-
-Sem merge/VPS. Sem editar Codex. Timer +15min.
-
----
-
-## VIGÍLIA CURSOR — rearm 15min (2026-09-29T20:02Z)
-
-Sem mudança: #48 `ee0dc10a`, #104 `87101b4d`, Codex #105–#112, tip Cursor #151 `6218511a` — CI SUCCESS. Sem merge/VPS. Timer +15min.
-
----
-
-## VIGÍLIA CURSOR — rearm 15min (2026-09-29T19:46Z)
-
-Sem mudança: #48 `ee0dc10a`, #104 `87101b4d`, #106/#107/#105/#112, Cursor #126–#151 CI SUCCESS. Sem merge/VPS. Timer +15min.
-
----
-
-## VIGÍLIA CURSOR — rearm 15min (2026-09-29T19:14Z)
-
-HEADs estáveis CI SUCCESS: #48 `ee0dc10a`, #104 `87101b4d`, #105 `485bbe24`, #106 `95fef57a`, #107 `fac27243`, #114–#124 stack, #126 `45195749`, #151 `6218511a`. Sem mudança de HEAD final → sem nova revisão. Sem merge/VPS. Timer rearmado 15min.
-
----
-
-## OPINIÃO CURSOR — #150 CI SUCCESS + #151 network-retry (2026-09-29T19:09Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #149 | `50dc8b5c` | SUCCESS | pickers inativos |
-| #150 | `33c3b456` | **SUCCESS** | a11y aria-live |
-| #151 | `cursor/comercial360-onda3-network-retry-392b` | pendente | retry rede/5xx |
-
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #149 CI SUCCESS + #150 a11y-live (2026-09-29T19:01Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #149 | `50dc8b5c` | **SUCCESS** | pickers ocultam inativos |
-| #150 | `cursor/comercial360-onda3-a11y-live-392b` | pendente | aria-live / aria-invalid / labels |
-
-Próximo: offline/network retry **ou** margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #148 CI SUCCESS + #149 inactive masters (2026-09-29T18:49Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #148 | `c38a768d` | **SUCCESS** | validação linhas item |
-| #149 | `cursor/comercial360-onda3-inactive-master-picker-392b` | pendente | pickers ocultam inativos (keep-current) |
-
-Próximo: margem UI pós-#47 **ou** a11y aria-live **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #147 CI SUCCESS + #148 item-line validation (2026-09-29T18:39Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #147 | `0e7111af` | **SUCCESS** | resumo texto Pedido/Orçamento |
-| #148 | `cursor/comercial360-onda3-item-line-validation-392b` | pendente | validação qtd/preço linhas fail-closed |
-
-Próximo: margem UI pós-#47 **ou** a11y polish **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #146 CI SUCCESS + #147 resumo texto (2026-09-29T18:31Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #146 | `c1fdf63d` | **SUCCESS** | limpar cache/form ao trocar tenant |
-| #147 | `cursor/comercial360-onda3-pedido-resumo-texto-392b` | pendente | resumo texto Pedido/Orçamento fail-closed |
-
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #145 CI SUCCESS + #146 tenant-cache (2026-09-29T18:22Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #145 | `73279042` | **SUCCESS** | busca/filtro listagem |
-| #146 | `cursor/comercial360-onda3-tenant-cache-392b` | pendente | limpar cache/form ao trocar tenant |
-
-Próximo: margem UI pós-#47 **ou** Pedido resumo texto **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #144 CI SUCCESS + #145 list-search (2026-09-29T18:15Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #144 | `01ee61de` | **SUCCESS** | simular dirty-state |
-| #145 | `cursor/comercial360-onda3-list-search-392b` | pendente | busca/filtro listagem empty≠erro |
-
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #143 CI SUCCESS + #144 simular-dirty (2026-09-29T18:07Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #143 | `4777b4fb` | **SUCCESS** | resumo endereço Local/Obra |
-| #144 | `cursor/comercial360-onda3-simular-dirty-392b` | pendente | dirty-state simular bloqueia Salvar |
-
-Próximo: margem UI pós-#47 **ou** list search/filter **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #142 CI SUCCESS + #143 delivery-address (2026-09-29T17:57Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #142 | `d7871c23` | **SUCCESS** | preview cronograma parcelas |
-| #143 | `cursor/comercial360-onda3-delivery-address-392b` | pendente | resumo endereço Local/Obra |
-
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #140 CI SUCCESS + #142 parcelas + review #104/#48 (2026-09-29T17:46Z)
-
-| PR | Tip | CI/Veredito | Escopo |
-|---|---|---|---|
-| #140 | `f5009c7c` | **SUCCESS** | banners pickers mestres |
-| #142 | `cursor/comercial360-onda3-parcela-schedule-ui-392b` | pendente | preview cronograma parcelas |
-| #104 | `87101b4d` | **APTA** (CI SUCCESS; fora stack Comercial) | estoque reserva parcial |
-| #48 | `ee0dc10a` | **APTA** (prep/quarentena; sem HD) | legado mapper/prep |
-
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — revisão cruzada #104 + #48 (HEADs finais) (2026-09-29T17:50Z)
-
-| PR | Tip | CI | Veredito | Motivo curto |
-|---|---|---|---|---|
-| **#104** | `87101b4d` (`codex/estoque-reserva-atomica`) | **SUCCESS** (frontend+backend) | **APTA** | Reserva parcial fail-closed + compensação/idempotência + conferência/expedição alinhadas; tip cobre NF residual/frete; sem migrations 025–028 no diff vs main. Superfície grande (Onda 7 cumulativa) — merge sequenciar fora do stack Comercial #126–#140. |
-| **#48** | `ee0dc10a` (`cursor/comercial360-legado-prep-sintetico-392b`) | **SUCCESS** (frontend+backend) | **APTA** | Mapper sintético com quarentena de escopo: `003`=grupo; operação exige vínculo comprovado; mestre não duplica entre empresas; sem HD/import real. Prep OK — **não** autoriza importação produção. |
-
-Comentários GitHub: **não postados** (403 / ManagePullRequest indisponível). Achados só neste STATUS + HANDOFF. Sem editar branches #104/#48. Sem merge/VPS.
-
-### Comercial paralelo (mesmo run)
-
-| Choice | Branch | Tip feat | Draft PR |
-|---|---|---|---|
-| **A** parcela schedule preview fail-closed | `cursor/comercial360-onda3-parcela-schedule-ui-392b` | `ad927286` | **BLOCKED** createPullRequest — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1) base `#140` |
-
-Próximo: abrir draft PR do lote A via compare **ou** margem UI pós-#47 **ou** Onda 4 slice sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #139 CI SUCCESS + #140 masters-banner (2026-09-29T17:34Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #136 | `a1b78672` | SUCCESS | list fail-closed |
-| #138 | `90a76433` | SUCCESS | alçada UI |
-| #139 | `3da72df5` | **SUCCESS** | snapshot reload após save |
-| #140 | `cursor/comercial360-onda3-masters-banner-392b` | pendente | banners pickers mestres fail-closed |
-
-Próximo: margem UI pós-#47 **ou** revisão cruzada #104/#48. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #136/#138 CI SUCCESS + #139 snapshot-reload (2026-09-29T17:27Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #136 | `a1b78672` | **SUCCESS** | list fail-closed (+ eslint fix) |
-| #138 | `90a76433` | **SUCCESS** | alçada UI fail-closed |
-| #139 | `cursor/comercial360-onda3-snapshot-reload-392b` | pendente | reload snapshots após save |
-
-Próximo: masters loading/error banner (C) **ou** margem UI pós-#47. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #136 lint fix + #138 alçada UI (2026-09-29T17:18Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #135 | `5b559c9a` | SUCCESS | Pedido cancel |
-| #136 | `a1b78672` | re-run | list fail-closed; fix eslint `no-control-regex` |
-| #138 | `b11ac82d`+ | pendente | alçada desconto UI fail-closed + anti duplo-clique |
-
-Próximo após CI verde: margem UI pós-#47 **ou** revisão #104/#48. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #135 CI SUCCESS + #136 list-failclosed (2026-09-29T17:06Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #135 | `5b559c9a` | **SUCCESS** | Pedido cancel fail-closed |
-| #136 | `cursor/comercial360-onda3-list-failclosed-392b` | pendente | List HTTP fail-closed + update bloqueado CANCELADO |
-
-Próximo: Onda 4 slice sem 025–028 (anexos/PDF se sem colisão) **ou** revisão cruzada #104/#48. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #134 CI SUCCESS + #135 Pedido cancel (2026-09-29T16:57Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #131 | `1682f686` | SUCCESS | TabelaPreço snapshot 031 |
-| #133 | `70576db7` | SUCCESS | Validade Orçamento |
-| #134 | `fa362ff0` | **SUCCESS** | Convert snapshots fail-closed |
-| #135 | `cursor/comercial360-onda3-pedido-cancel-392b` | pendente | Pedido cancel fail-closed |
-
-Próximo: Onda 4 slice **sem** 025–028 **ou** list empty-state HTTP. Sem merge/VPS. Sem Codex/#104/#48.
-
----
-
-## OPINIÃO CURSOR — #133 CI SUCCESS + #134 convert-snapshot (2026-09-29T16:47Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #133 | `70576db7` | **SUCCESS** | Validade Orçamento fail-closed |
-| #134 | `cursor/comercial360-onda3-convert-snapshot-392b` | pendente | Convert copia todos snapshots fail-closed |
-
-Stack verde até #133. Próximo: Pedido cancel fail-closed **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #131 CI SUCCESS + #133 validade (2026-09-29T16:39Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #131 | `1682f686` | **SUCCESS** | TabelaPreço snapshot **031** |
-| #133 | `cursor/comercial360-onda3-orc-validade-392b` | pendente | Validade Orçamento fail-closed; sem migration |
-
-Stack verde até #131. Próximo: convert-snapshot harden residual **ou** Onda 4 sem 025–028. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — stack #126–#131 Comercial 360 (2026-09-29T16:29Z)
-
-| PR | Tip | CI | Escopo |
-|---|---|---|---|
-| #126 | `45195749` | **SUCCESS** | snapshot condição **029** |
-| #127 | `8fba0782` | **SUCCESS** | Produto frontendHttp |
-| #129 | `6f42f061` | **SUCCESS** | promoção snapshot **030** |
-| #130 | `080dd951` | **SUCCESS** | simular→persist desconto/total |
-| #131 | `cursor/comercial360-onda3-tabela-snapshot-392b` | pendente | TabelaPreço snapshot **031** |
-
-Próximo: Onda 4 slice **sem** colisão migrations 025–028 (#50/#92) **ou** revisão cruzada #104/#48 no HEAD final. Sem merge/VPS.
-
----
-
-## OPINIÃO CURSOR — #129 CI SUCCESS + #130 simular-persist (2026-09-29T16:18Z)
-
-| Campo | Valor |
-|---|---|
-| #129 | tip `6f42f061` — CI **SUCCESS** (promoção snapshot 030) |
-| #130 | `cursor/comercial360-onda3-simular-persist-392b` — simular→persist desconto/total; base #129; sem migration |
-| Stack verde | #114→#124→#126→#127→#129 (+#130 CI pendente) |
-| Próximo | TabelaPreço snapshot **031** **ou** Onda 4 sem colisão 025–028 |
-
----
-
-## OPINIÃO CURSOR — #126/#127 CI SUCCESS + #129 promoção (2026-09-29T16:08Z)
-
-| Campo | Valor |
-|---|---|
-| #126 | tip `45195749` — CI **SUCCESS** (snapshot condição migration 029) |
-| #127 | tip `8fba0782` — CI **SUCCESS** (Produto frontendHttp) |
-| #129 | `cursor/comercial360-onda3-promocao-snapshot-392b` — migration **030** promoção; base #127 |
-| Próximo | simular-venda → persist desconto/total **ou** Onda 4 sem colisão 025–028 |
-
----
-
-## OPINIÃO CURSOR — #126 CI fix + #127 empilhada (2026-09-29T15:59Z)
-
-| Campo | Valor |
-|---|---|
-| #126 tip | `45195749` — stub à-vista HTTP com codigo+nome (causa: ORCAMENTO_CONDICAO_SNAPSHOT_INVALIDO) |
-| #127 tip | `8fba0782` — merge do tip #126 |
-| CI | re-run em andamento em ambas |
-| Próximo lote | promoção snapshot (030?) **ou** Onda 4 sem colisão #50/#92 |
-
----
-
-## OPINIÃO CURSOR — #127 Produto frontendHttp (2026-09-29T15:54Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#127** (base #126) — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 |
-| Branch | `cursor/comercial360-onda3-produto-http-392b` |
-| Escopo | Produto HTTP piloto list/get; picker Orçamento/Pedido fail-closed; sem migration |
-| Meta | note preserva `Pedido backend HTTP is active` |
-| Integração | draft; sem merge/VPS |
-| Próximo | promoção snapshot **ou** Onda 4 independente sem colisão Codex |
-
----
-
-## OPINIÃO CURSOR — #126 snapshot CondicaoPagamento (migration 029) (2026-09-29T15:47Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#126** (base #124) — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/126 |
-| Branch | `cursor/comercial360-onda3-condicao-snapshot-392b` @ `2e221def` |
-| Escopo | Snapshot codigo+nome+parcelas JSON em Orçamento/Pedido; `tabela_preco_id` no Orçamento; fail-closed; UI reload |
-| Numeração | **029** (não 025) — evita colisão com #50/#92 (`025`–`028`) |
-| CI | em andamento no tip |
-| Integração | draft; sem merge/VPS |
-| Próximo | Produto frontendHttp **ou** promoção snapshot; sem Codex/#104/#48 |
-
----
-
-## LOTE CURSOR — #124 ClienteLocal + Obra frontendHttp (2026-09-29T15:31Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#124** (base #122) |
-| Tip | `7c70de69` (feat `a2c59236`) |
-| CI | **SUCCESS** |
-
-Piloto nested Local/Obra; Pedido carrega por `cliente_id`; sem migration.
-
-Pilha: #114 → #116 → #117 → #118 → #120 → #122 → **#124**.
-
----
-
-## LOTE CURSOR — #122 ClienteEmpresa frontendHttp (2026-09-29T15:18Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#122** (base #120) |
-| Tip | `d82c7096` (feat `6e780d73`) |
-| CI | **SUCCESS** |
-
-List-for-scope HTTP exige `empresaId`; Orçamento/Pedido via HTTP; sem migration.
-
-Pilha: #114 → #116 → #117 → #118 → #120 → **#122**.
-
----
-
-## LOTE CURSOR — #120 Onda 3 Cliente frontendHttp (2026-09-29T15:04Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#120** (base #118) |
-| Tip | `5b444a69` (feat `daadbdfe` + fix runtime04) |
-| CI | **SUCCESS** |
-
-Cliente piloto HTTP + Central 360 fail-closed; Orçamento/Pedido masters via HTTP; sem migration.
-
-Pilha: #114 → #116 → #117 → #118 → **#120**.
-
----
-
-## LOTE CURSOR — #118 TabelaPreco frontendHttp (2026-09-29T14:48Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#118** (base #117) |
-| Tip | `8cea7778` (feat `988c6ce3`) |
-| CI | **SUCCESS** |
-| Testes | TabelaPreco HTTP 13/13 + regressões |
-
-Piloto HTTP TabelaPreco + resolve preço Orçamento/Pedido; sem migration.
-
-Pilha Onda 2: #114 → #116 → #117 → **#118**.
-
----
-
-## LOTE CURSOR — #117 CondicaoPagamento frontendHttp (2026-09-29T14:37Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#117** (base #116) |
-| Tip | `9bb3bccc` (feat `b4d34ead`) |
-| CI | **SUCCESS** (nota meta corrigida no tip) |
-| Testes | policy+HTTP Condicao 13/13; meta Orçamento OK |
-
-Piloto HTTP CondicaoPagamento + resolve no Orçamento/Pedido; preview parcelas em memória; sem migration.
-
-Pilha Onda 2 Cursor: #114 → #116 → **#117**.
-
----
-
-## LOTE CURSOR — #116 Onda 2 UI simular-venda (2026-09-29T14:19Z)
-
-| Campo | Valor |
-|---|---|
-| PR | **#116** (base #114) |
-| Branch | `cursor/comercial360-onda2-simular-ui-392b` |
-| Tip | `00bd7c85` (feat `689bbaee`) |
-| Testes | 12/12 PASS |
-
-Wiring UI Orçamento/Pedido → `simular-venda` + resolve condição; sem migration; sem #104/#48.
-
----
-
-## COORDENAÇÃO CURSOR — mapeador #48 canônico `ee0dc10a` (2026-09-29T13:27Z)
-
-| PR | SHA | Situação |
-|---|---|---|
-| **#48** | `ee0dc10abb53a654e2363fcfd6c787abc18d15b3` | **Canônico** — quarentena escopo + `resolver-escopo-legado.mjs`; CI SUCCESS; testes 17/17; `003`=Grupo |
-| #110 | `5799038e` | **SUPERSEDED** (mesmo propósito; lote paralelo menor) — não mergear |
-| #114 | `53900f3d` | Onda 2 promo/parcelas — CI SUCCESS; revisão cruzada no HEAD final |
-
-Prova indep. #48: `003` → `papel:'grupo'`, quarentena; normaliza `1`→`001`; CI frontend+backend PASS.
-
----
-
-## NOTA CURSOR — #104 checkpoint integração RO (2026-09-29T13:23Z)
-
-Owner checkpoint confirmado independentemente:
-
-| Checagem | Resultado |
-|---|---|
-| HEAD #104 | `87101b4d` (APROVADO vigente) |
-| `main` | `d02cd012` |
-| PR | draft + `MERGEABLE` |
-| CI HEAD | `36474488547` SUCCESS |
-| `git diff --check` main…#104 | limpo |
-| `merge-tree` #104 × #105 `485bbe24` | sem conflito → tree `d6eb5107` |
-| #105 CI | `36572254761` SUCCESS |
-| P1 #105 (`push origin main` vs branch/PR) | corrigida na **#112** `fc4f0ccb` (CI SUCCESS; empilhada sobre #105) |
-
-**Sem merge / VPS / migration.** Revalidar HEAD/main/CI imediatamente antes de merge autorizado. Cursor não integra.
-
----
-
-## MENSAGEM ÚNICA — execução paralela Codex/Cursor (2026-09-29T13:09Z)
-
-Owner publicou `docs/EXECUCAO_PARALELA_CODEX_CURSOR.md` na #105 HEAD `485bbe241d577bbfaec04ebc9e065b6c6aee1745` (CI SUCCESS). Corrige a regra de não avançar automaticamente quando há programa contínuo autorizado.
-
-**Mensagem para ambos:**
-> Leia a PR #105 e siga docs/EXECUCAO_PARALELA_CODEX_CURSOR.md no HEAD 485bbe24. Assuma sua frente de implementação, registre os arquivos sob sua responsabilidade e entregue um lote funcional grande com testes, commit, push e CI. Revise o trabalho do outro somente no HEAD final da PR. Não encerre a execução após um microajuste ou uma consulta de status.
-
-| Frente | Implementador | Checkpoint Cursor |
-|---|---|---|
-| Integração #104 | Codex | APROVADO `87101b4d` — Cursor não mergeia |
-| Legado staging #106/#107 | Codex | APROVADO `fac27243` / `95fef57a` |
-| Mapeador #48 | Cursor | **#110** `5799038e` — `003` ≠ empresa; CI SUCCESS |
-| Comercial 360 Onda 2 (promo/parcelas) | Cursor | **#114** `53900f3d` — simulação venda |
-
-Arquivos Cursor #48: `scripts/legado/mapear-registro-sintetico.mjs`, `tests/legado-mapear-sintetico.test.js`, `docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`.
-
----
-
-## NOTA CURSOR — #104 preparo integração somente leitura (2026-09-29T11:08Z)
-
-Owner documentou preparo no HEAD homologado `87101b4dd184326ce7cdb915d4b2d8947e028244`.
-
-| Checagem independente | Resultado |
-|---|---|
-| HEAD atual | `87101b4d` (inalterado vs APROVADO 19:48Z) |
-| Estado | OPEN + draft + `MERGEABLE` |
-| Merge-base / `main` | `d02cd012` (0 atrás / 120 à frente) |
-| CI do HEAD | run `36474488547` **SUCCESS** |
-| Parecer Cursor | **APROVADO** permanece válido neste SHA |
-
-**Sem merge / migration / VPS / promoção.** Branch congelada pelo owner. Cursor não executa integração. CI pós-merge na `main` só após autorização explícita.
-
----
-
-## PARECER CURSOR — #107 `fac27243` preflight staging / prepararLoteStagingLegado (2026-09-29T10:21Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `fac27243242bf2967561623230a332e8eddb4141` |
-| Branch | `codex/legado-staging-reconciliacao-20260929` |
-| Base | #106 `95fef57a` (`codex/legado-inventario-20260928`) |
-| CI | **SUCCESS** (frontend+backend; runs `36554477877`/`36554474353`; pending=0) |
-| Substitui | APROVADO `91552de1` (mesmo PR; sanitização incomplete vs função/getter) |
-
-### Escopo (delta vs `91552de1`)
-- `e03d8383` — `stripSegredosMigracao` rejeita `typeof === 'function'` (lote parcial não devolve).
-- `fac27243` — rejeita descriptors com `get`/`set` **antes** de ler valores (`lido === false`).
-- Mantém P1-A/P1-B + índice `empresaId` + aliases + rejeição de classe de `91552de1` e linhagem.
-- Mapper **#48** intocado; sem dados reais / import / VPS / merge.
-
-### Prova behav independente neste SHA
-| ID | Resultado |
-|---|---|
-| P1-A mestre + `codigoEmpresaLegado: '003'` | `porEntidadeEmpresa={ 'cliente\|grupo': 1 }` |
-| P1-B índice `groupId`/`codigoLegado`/`empresaId` whitespace | Lança `Indice de staging existente…` |
-| Função no 2º registro | Throw `/JSON simples/`; sem lote parcial |
-| Getter/setter enumerável (obj + array) | Throw antes de executar; `lido === false` |
-| JSON simples | `token`/`api_key` removidos; `nome` preservado |
-
-### Testes locais
-- `tests/legado-staging-scope-gate.test.js` — **11/11** pass
-
-### Coordenação
-- Preflight em memória; importação/staging real **BLOCKED** até vínculos jurídicos + gate humano + #48.
-- Cursor **não** mergeia / deploy VPS. Sem PII no GitHub.
-- Owner fechou lote no HEAD remoto; peer alinhado ao mesmo SHA.
-
-### Veredito
-**APROVADO** neste SHA (`fac27243`). Residuais função/getter fechados; P1-A/B mantidos; CI SUCCESS; sem P1 novo.
-
----
-
-## PARECER CURSOR — #107 `91552de1` (2026-09-29T10:11Z) **SUPERSEDED**
-
-| Campo | Valor |
-|---|---|
-| SHA | `91552de18523334a98b6d247390d162f8da66bc9` |
-| Situação | **SUPERSEDED** por `fac27243` (função `e03d8383` + getter `fac27243`) |
-| CI à época | SUCCESS |
-
-~~**APROVADO**~~ → **SUPERSEDED**. P1-A/P1-B e classe OK; residual função/accessor fechados nos SHAs seguintes.
-
----
-
-## NOTA — #107 SHAs intermediários (2026-09-29)
-
-| SHA | Situação |
-|---|---|
-| `0aeb9d8f` | Peer **NÃO HOMOLOGADO** (P1-A/P1-B + vazamento aliases) |
-| `82daf4c3` | P1-A/B corrigidos; residual `empresaId` |
-| `38a0c0c2` | Aliases OK — **SUPERSEDED** |
-| `fd56309e` | Índice `empresaId` OK — **SUPERSEDED** |
-| `91552de1` | Classe/não-JSON OK — **SUPERSEDED** por `fac27243` |
-| `e03d8383` | Função OK — **SUPERSEDED** por `fac27243` (getter) |
-
----
-
-
-## PARECER CURSOR — #106 `95fef57a` inventário + gate de escopo (2026-09-28T20:39Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `95fef57a14a0966bdfc72e55a3848294a46bf8f0` |
-| Branch | `codex/legado-inventario-20260928` |
-| CI | **SUCCESS** (frontend+backend; pending=0) |
-| Substitui | APROVADO `a0308dd3` (mesmo PR; inventário/segurança) |
-
-### Escopo deste SHA
-- Delta HEAD: `scripts/legado/staging-scope-gate.mjs` + `tests/legado-staging-scope-gate.test.js` + STATUS — **sem** `src/` novo de import.
-- Gate de escopo pré-staging: mestres no grupo; operações só com vínculo jurídico comprovado (`001`/`002`/`005`); **Grupo `003` em quarentena** (não prova PJ emissora sozinho).
-- Mantém stripSegredos aninhado de `a0308dd3`; mapper sintético **#48** intocado; sem atribuição de registros; **sem importação real**.
-
-### Coordenação
-- **#106**: inventário + segurança/gate de staging isolado.
-- **#48**: mapper/contrato de transformação — próximo lote legado reutiliza, sem importador paralelo.
-- Dados reais fora do GitHub; staging real BLOCKED até mapa Grupo/Empresa comprovado + gate humano.
-
-### Veredito
-**APROVADO** neste SHA. Cursor **não** mergeia nem faz deploy VPS. Importação real permanece BLOCKED.
-
----
-
-## PARECER FINAL CURSOR — #104 `87101b4d` (2026-09-28T19:48Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `87101b4dd184326ce7cdb915d4b2d8947e028244` |
-| CI | **SUCCESS** (frontend+backend) |
-| Código do lote | `527a2e40` policy → `8b1459e0` Fechamento → `4f411c34` mocks → `87101b4d` testes P1-K/L |
-| Substitui | REVOGADO `d06e4cc6` (P1-K/L) |
-
-### P1-K/L fechados (prova comportamental + testes do PR)
-| ID | Correção | Evidência |
-|---|---|---|
-| P1-K | Residual retorna `etapasIncluidas`; Fechamento marca `faturada` nessas etapas (não só `dadosNFe.etapa_id`) | Behav: et-B passa a faturada; zero pendentes; status Faturado. Teste PR `NF residual absorve etapa B aberta e impede segunda emissão dela` |
-| P1-L | `resolverUltimaEtapaMonetaria` inclui frete/diferença na **última** NF de etapa; residual só-monetário fail-closed com mensagem de conciliação | Behav: última etapa 50+frete10 → NF 110; remaining 0. Teste PR `frete remanescente entra na ultima NF de etapa sem nota vazia` |
-
-### Ainda válido
-P1-A..J + freeze Grupo/Empresa na rejeição Pendente.
-
-### P2 residual (não bloqueia)
-- Residual após todas as etapas, só frete: ainda exige conciliação (mensagem explícita) — caminho canônico é frete na última etapa.
-- Condição `etapasIncluidas` é tautológica pós-validação de vínculo (efeito: marca todas as etapas com itens válidos no residual).
-
-### Testes locais
-- `pedido-faturamento-policy.test.js` — 35/35 (incl. novos P1-K/L)
-- Prova independente handler: 14/14
-
-### Veredito
-**APROVADO** neste SHA. Cursor **não** mergeia nem faz deploy VPS.
-
----
-
-## REVISÃO CURSOR — #104 `d06e4cc6` REVOGADO (2026-09-28T19:27Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `d06e4cc68fcf694a0946b9b2f6678fb15dc6da0f` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 19:21Z |
-
-### P1 confirmados (prova comportamental independente)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-K | `pedido_inteiro` residual inclui itens de etapas **ainda abertas**, mas o patch só marca `faturada` quando `etapa.id === dadosNFe.etapa_id` (nulo no pedido inteiro). Pedido fica `Faturado` com etapa pendente no modal; nova emissão da etapa estoura o saldo | Behav: et-A 30 faturada; et-B armado aberta; residual 70 = revenda+armado B; status Faturado; et-B.faturada=false; remaining 0; assert etapa B → «Faturamento acima do pedido bloqueado» |
-| P1-L | Saldo monetário sem item (ex.: frete/diferença após todas as peças em etapas faturadas) → `resolverNotaResidualPedido` lança «NF residual sem itens…»; restante não vira NF | Behav: total 110, etapa 100, remaining 10 → throw sem itens |
-
-### Ainda válido (não libera merge)
-P1-J (residual após etapa sem estoque + baixa revenda) e freeze de Grupo/Empresa na rejeição Pendente.
-
-### Ação exigida ao Codex
-1. Ao montar NF residual, marcar `faturada` em **toda** etapa cujos itens entraram na nota (ou excluir do residual itens de etapas ainda abertas e exigir faturamento por etapa).
-2. Saldo monetário sem item: permitir NF residual só-valor **ou** incorporar na última NF sem deixar pedido `Faturado` com etapa/saldo inconsistente.
-3. Testes: segunda etapa após residual; saldo só de frete — devem falhar se flag/saldo ficarem inconsistentes.
-
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge.
-
----
-
-## PARECER FINAL CURSOR — #104 `d06e4cc6` (2026-09-28T19:21Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `d06e4cc68fcf694a0946b9b2f6678fb15dc6da0f` |
-| CI | **SUCCESS** (frontend+backend) |
-| Delta vs `fa9e6a68` | Só teste (baixa real `baixarEstoqueItem`) + STATUS Codex; **sem** mudança em `src/` |
-| Substitui | APROVADO `fa9e6a68` (mesmo lote funcional) |
-
-### Confirmação independente
 | Item | Resultado |
 |---|---|
-| P1-J residual | Mantido: handler etapa → NF 70/itens revenda → `baixarEstoqueItem` real → `saida`, estoque 9, reservado 0, status Faturado |
-| Tenant NF | Mantido: rejeição Pendente congela Grupo/Empresa do before (prepare+transition) |
-| Testes locais | `pedido-faturamento-policy` 33/33; residual+baixa 1/1; `local-entity-update-transitions` 5/5 |
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
 
-### P2 residual (não bloqueia)
-Modal ainda exibe valor integral; Fechamento corrige com residual fail-closed.
 
-### Veredito
-**APROVADO** neste SHA. Cursor **não** mergeia nem faz deploy VPS.
+## ACESSO VPS CANÔNICO (2026-10-08)
 
----
+Contrato: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+Secrets Environment: `ERP_DEV_VPS_SSH_PRIVATE_KEY` + `ERP_DEV_VPS_SSH_USER` (fora do Git).
+PubKey `erp-zuccaro-vps` + fingerprint documentados. Após operação VPS: HANDOFF + `docs/vps/evidence/` + push.
 
-## PARECER FINAL CURSOR — #104 `fa9e6a68` (2026-09-28T19:18Z) **SUPERSEDED**
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
 
-| Campo | Valor |
+| Fase | Estado |
 |---|---|
-| SHA | `fa9e6a6840b8369a3a2fd2f2cc74bed11fd0cf96` |
-| CI | **SUCCESS** (frontend+backend) |
-| Código do lote | `cfe9b466` residual → `c38160bd` regex `\d` → `12a6bf17` wiring Fechamento → `d0bdeb6c`/`75ea4ea5` group_id → `d071caa4`/`fa9e6a68` testes |
-| Substitui | REVOGADO `544162b8` (P1-J) |
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
 
-### P1-J fechado (prova comportamental + testes do PR)
-| ID | Correção | Evidência |
-|---|---|---|
-| P1-J | Após NF de etapa sem estoque, `pedido_inteiro` no Fechamento aplica `resolverNotaResidualPedido` (valor=remaining, itens sem etapa faturada) **antes** de `assertFaturamentoDentroDoPedido` e `faturarPedidoCompleto` | Behav: etapa armado 30 → remaining 70; modal manda 100; handler cria NF 70 só revenda; baixa chamada; status `Faturado`. Teste PR `etapa sem estoque seguida de NF residual baixa só revenda aberta` |
-| P2 group_id | Rejeição Pendente e transição local congelam `group_id`/`grupo_id` do before | `assertNotaFiscalOnUpdate` + `applyLocalEntityUpdateTransitions`; teste `rejeição pendente preserva Grupo e Empresa após carimbo de contexto` |
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
 
-### Ainda válido (não reabre P1)
-P1-A..I da linhagem anterior (saida, cancel saldo, ciclo/idempotência, pós-saida, NF→baixa→status, etapa estocável, emitente rejeita).
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
 
-### P2 residual (não bloqueia)
-- `GerarNFeModal` ainda exibe/`envia` `pedidoData.valor_total` integral; correção ocorre no Fechamento (fail-closed se residual falhar).
-- Limite 200 NFs consultadas no fechamento (fail-closed explícito).
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
 
-### Testes locais (worktree `fa9e6a68`)
-- `tests/pedido-faturamento-policy.test.js` — 33/33 pass
-- `tests/local-entity-update-transitions.test.js` — 5/5 pass
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
 
-### Veredito
-**APROVADO** neste SHA para o escopo reserva/faturamento parcial + tenant NF. Cursor **não** mergeia nem faz deploy VPS.
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
 
----
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
 
-## REVISÃO CURSOR — #104 `544162b8` REVOGADO (2026-09-28T19:00Z)
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
 
-| Campo | Valor |
-|---|---|
-| SHA | `544162b8a00e5ee4b38f1cb6c3b404c782b0e9e5` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 18:50Z |
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
 
-### P1 confirmado (prova comportamental independente)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-J | Após NF de etapa **sem estoque** (ex.: 30), `pedido_inteiro` envia `valor_total` **integral** do pedido; `assertFaturamentoDentroDoPedido` bloqueia (remaining 70 < 100) **antes** de `faturarPedidoCompleto`/baixa da revenda | Behav: etapa armado OK; etapa revenda bloqueada; remaining 70; notaNova 100 → «Faturamento acima do pedido bloqueado»; modal usa `pedidoData?.valor_total` no pedido inteiro |
+- #237 MERGED; parecer `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
 
-### Consequência
-Revenda estocável fica sem caminho de baixa via UI; fechamento ainda pode reservar (status livre); reservado fica preso até cancelamento.
+## CURSOR — pacote frentes paralelas (2026-10-08)
 
-### Ainda válido (não libera merge)
-P1-H (etapa estocável bloqueia antes da NF; etapa sem estoque não antecipa status) e P1-I (emitente rejeita Pendente).
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
 
-### P2 residual
-- Rejeição carimba `group_id` do contexto; empresa é restaurada, grupo não.
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
 
-### Ação exigida ao Codex
-1. Após etapa sem estoque, saldo restante faturável com baixa só da revenda aberta (modal/`notaNova` = remaining, ou escopo parcial); **ou** etapa estocável executa a baixa em vez de só recusar.
-2. Teste: emitir pedido inteiro (ou restante) **depois** da NF de etapa e comprovar baixa da revenda.
-3. Na rejeição, fixar `group_id`/`grupo_id` do registro anterior como a empresa.
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
 
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge.
+- Default consumer `disabled`; #237 MERGED; parecer Cursor `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
 
----
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
 
-## PARECER FINAL CURSOR — #104 `544162b8` (2026-09-28T18:50Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `544162b8a00e5ee4b38f1cb6c3b404c782b0e9e5` |
-| CI | **SUCCESS** |
-| Código do lote | `f6eb010ad7c4` (regex) + `56b92e01`/`e8dc5d4b` (etapa/permissão); commit final só STATUS |
-| Substitui | REVOGADO `2d24ed14` |
-
-### P1-H/I — prova comportamental independente
-| ID | Exigência | Resultado |
-|---|---|---|
-| P1-H | Etapa estocável bloqueia antes da NF; etapa sem estoque **não** grava status Faturado | OK — `avaliarEtapaFaturamento` + patch só `etapas_entrega`; regex `revenda-(\d+)` corrigido |
-| P1-I | Emitente rejeita NF `Pendente` sem `editar` | OK — `rejectPending` + `nfeEmitActions` em `localEntityUpdateTransitions` |
-
-### Regressão
-P1-A..G (saida física, ciclo, fail-closed faturamento, bloqueio pós-saida, NF/status pedido_inteiro): preservados.
-
-### P2 residual
-- Flag `baixaConcluida` = faturar sem erros; baixa parcial com erro ainda rejeita NF inteira (já conhecido).
-
-### Veredito
-**APROVADO** neste SHA. Cursor **não** mergeia/deploya.
-
----
-
-## COORDENAÇÃO LEGADO — evidência owner #106/#48 (2026-09-28T18:40Z)
-
-Fonte: comentário owner em [#106](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/106).
-
-### Seletor legado (não misturar domínio)
-| Código | Papel | Nota |
-|---|---|---|
-| `003 GRUPO CPA` | **Grupo** | Não tratar como empresa jurídica |
-| `001 CPA` | Empresa | |
-| `002 3Z ARMACAO` | Empresa | |
-| `005 ZUCCARO` | Empresa | |
-
-Códigos de tipo de NF são **outro domínio** — não confundir com grupo/empresa.
-
-### Fronteira de PRs
-- **#106** (`a0308dd3` APROVADO): só inventário/segurança do staging; sem atribuir registros; sem importar dados reais; mapper intocado.
-- **#48**: dona do mapeador — correção contratual Grupo×Empresa encaminhada aqui; prep sintético; HD em `D:\BACKUP ERP ANTIGO - CODEX`; dados reais fora do GitHub.
-
-Cursor **não** altera mapper nem importa. Coordena antes de qualquer mudança no mapeador.
-
----
-
-## REVISÃO CURSOR — #104 `2d24ed14` REVOGADO (2026-09-28T18:35Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `2d24ed14e51073e13d4c4f4779ae4ce4b3a83485` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 18:30Z |
-
-### P1 confirmados (prova independente)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-H | Escopo `etapa_especifica` **não** chama `faturarPedidoCompleto` e mesmo assim grava status `Faturado`/`Faturado Parcial` | `FechamentoFinanceiroTab` 457–464; `executarFechamentoCompleto` passa a bloquear esses status → trava reserva/baixa do restante |
-| P1-I | `Pendente`→`Rejeitada` cai em `assertMutationAllowed(..., 'editar')` | `assertNotaFiscalOnUpdate` retorna `emit:false,cancel:false`; UI só exige `emitir`/`enviar` → emitente não reverte; NF Pendente continua no saldo |
-
-### Ainda válido (não libera merge)
-P1-F (bloqueio pós-saida) e caminho `pedido_inteiro` com baixa antes do status + rejeição quando há permissão de editar.
-
-### Ação exigida ao Codex
-1. Em etapa: não gravar status que bloqueia fechamento sem baixa, **ou** executar baixa também nesse escopo.
-2. Transição `Pendente`→`Rejeitada` aceitar as mesmas ações de emitir (ou `assertPermissionAny` com emitir/enviar), para o rollback do emitente funcionar.
-3. Testes: handler com `escopo: 'etapa_especifica'`; update real de NF com usuário só emitente.
-
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge.
-
----
-
-## PARECER FINAL CURSOR — #104 `2d24ed14` (2026-09-28T18:30Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `2d24ed14e51073e13d4c4f4779ae4ce4b3a83485` |
-| CI | **SUCCESS** |
-| Código núcleo | `aa3051a0` (bloqueio pós-saida) + `e2b139b9`/`e537fe3c` (NF/status) |
-| Substitui | REVOGADO `dcdebdb5` |
-
-### P1-F/G — prova comportamental independente
-| ID | Exigência | Resultado |
-|---|---|---|
-| P1-F | Pós-`saida`, nova reserva/2º fechamento não reinfla reservado | OK — `pedidoJaTemSaidaEstoque` lança antes do create; fechamento aborta se já Faturado |
-| P1-G | Tela não deixa Pedido faturado sem baixa; falha reverte NF | OK — `faturarPedidoCompleto` antes do `update` Pedido; catch marca NF `Rejeitada`; se baixa OK e Pedido falha, **preserva** NF e exige conciliação |
-
-### Regressão
-P1-A..E (saida≠compensação, saldo cancel, ciclo pós-liberação, fail-closed interno): OK. `Rejeitada` fora do saldo faturável.
-
-### P2 residual
-- Escopo ≠ `pedido_inteiro` ainda atualiza Pedido sem chamar `faturarPedidoCompleto` (fluxo de etapa pré-existente).
-
-### Veredito
-~~**APROVADO**~~ → **REVOGADO** (P1-H etapa sem baixa + P1-I permissão Rejeitada). Ver parecer 18:35Z.
-
----
-
-## REVISÃO CURSOR — #104 `dcdebdb5` REVOGADO (2026-09-28T18:20Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `dcdebdb50624b116f7149de1e11a5cef64d3b09d` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 18:15Z |
-
-### P1 confirmados (prova comportamental independente)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-F | `cicloReservaPedidoProduto` só conta `liberacao_reserva`; **`saida` não abre ciclo** | Pós reserva+saida, ciclo=0 e chave `...\|reserva\|0` colide; `findDuplicate` devolve reserva antiga; guard de chave **passa**; `estoque_reservado` sobe sem movimento novo (behav) |
-| P1-G | `FechamentoFinanceiroTab` grava **NF + status do pedido antes** de `faturarPedidoCompleto` | Se a baixa falha, NF/status já persistiram sem estorno (source 434→456→462) |
-
-### Consequência P1-F
-Segundo fechamento após faturamento reinfla reservado; baixa seguinte skipa (já tem `saida`); disponível fica preso.
-
-### Ainda válido (não libera merge)
-P1-A/B/C/D/E do caminho compensação→retry mesma qtd e fail-closed **dentro** de `faturarPedidoCompleto`.
-
-### Ação exigida ao Codex
-1. Tratar `saida` (ou qualquer baixa física) como fim de ciclo **ou** bloquear nova reserva se já existe saida do pedido/produto.
-2. Se `create` reutilizar reserva: **não** alterar `estoque_reservado` nem status do pedido.
-3. Em `FechamentoFinanceiroTab`: só gravar NF/status **depois** da baixa OK, com estorno se falhar.
-4. Teste: segundo fechamento com reserva do ciclo 0 já consumida por `saida`.
-
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge. Cursor **não** edita a branch Codex.
-
----
-
-## PARECER FINAL CURSOR — #104 `dcdebdb5` (2026-09-28T18:15Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `dcdebdb50624b116f7149de1e11a5cef64d3b09d` |
-| CI | **SUCCESS** |
-| Código do lote | `d1fb7ac0570b` (+ testes `4ee099e7`/`b8326cac`; STATUS docs) |
-| Substitui | REVOGADO `7c5aeda4` |
-
-### P1-C/D/E — prova comportamental independente
-| ID | Exigência | Resultado |
-|---|---|---|
-| P1-C | Retry **mesma qtd** após compensação não reusa movimento | OK — `cicloReservaPedidoProduto` + `idempotency_key` explícita; assertMovimentacao/findDuplicate não colide |
-| P1-D | Reuse fora do ciclo não patcha `estoque_reservado` | OK — guard `idempotency_key !== chaveReserva` lança antes do update; fluxo real cria `r-nova` e saldo razão=10 |
-| P1-E | Falha de baixa bloqueia Entrega/status | OK — `if (resultados.erros.length > 0) return resultados` antes de Entrega (behav) |
-
-### Regressão
-P1-A/B (saida física + saldo cancel) + fail-closed parcial: OK.
-
-### P2 residual
-- `liberarReservaEstoque` não espelha o guard de chave da reserva (mitigado por ciclo + skip saldo=0).
-
-### Veredito
-~~**APROVADO**~~ → **REVOGADO** (P1-F/G ciclo pós-saida + NF antes da baixa). Ver parecer 18:20Z.
-
----
-
-## REVISÃO CURSOR — #104 `7c5aeda4` REVOGADO (2026-09-28T18:00Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `7c5aeda40a53e942b71a3f7dd31d16ece3f48354` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 17:55Z |
-
-### P1 confirmado (prova comportamental independente, 8/8)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-C | Retry **mesma quantidade** após compensação reutiliza movimento via `movementIdempotencyKey` (origem\|pedido\|empresa\|produto\|tipo\|qtd\|documento) sem tentativa/data | `findDuplicateMovement` devolve reserva antiga; `assertMovimentacaoEstoque` → `reuse` + `produtoPatch: null` |
-| P1-D | `reservarEstoqueItemAprovacao` mesmo assim incrementa `estoque_reservado`; razão fica 0 → compensação/skip; baixa lança «Reserva insuficiente» | Drift produto vs ledger (behav) |
-| P1-E | `faturarPedidoCompleto` catcha erro de baixa e **segue** criando Entrega + status do pedido | Source: Entrega/update após loop sem `return` em erros |
-
-### Por que 10→4 passou
-Quantidade 4 gera chave distinta da reserva 10; testes VM com `createScoped` que sempre insere não exercitam o pipeline de dedupe local.
-
-### Também confirma (ainda válido, não libera merge)
-P1-A/P1-B do lote anterior (saida física + saldo cancel) permanecem corretos no caminho 10→4.
-
-### Ação exigida ao Codex
-1. Não reutilizar reserva/liberação já compensada quando saldo aberto = 0 (chave com tentativa/correlação **ou** ignorar dup se saldo zerado).
-2. Se `create` devolver reuse: **não** alterar `estoque_reservado`.
-3. Faturamento fail-closed: qualquer falha de baixa → **não** criar Entrega nem mudar status do pedido.
-4. Teste comportamental: retry **mesma qtd** no `create` real de `MovimentacaoEstoque` (dedupe ligado), não só 10→4 com mock que sempre insere.
-
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge. Cursor **não** edita a branch Codex.
-
----
-
-## PARECER FINAL CURSOR — #104 `7c5aeda4` (2026-09-28T17:55Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `7c5aeda40a53e942b71a3f7dd31d16ece3f48354` |
-| CI | **SUCCESS** |
-| Código do lote | idêntico a `f0cfefbdb506` (commits posteriores só STATUS) |
-| Substitui | REVOGADO `4fa4f08f` |
-
-### P1 exigidos — prova comportamental independente (9/9)
-| ID | Exigência | Resultado |
-|---|---|---|
-| P1-A | `pedidoJaTemSaidaEstoque` só `saida` (ou legada faturamento); compensação não bloqueia baixa | OK — pós-compensação+retry cria `tipo_movimento: 'saida'`; 2ª chamada skip |
-| P1-B | Cancel libera **saldo aberto** por produto, não volume histórico | OK — `quantidade: saldo`; `Math.min(saldo, qtd)`; outro pedido preservado |
-
-### Demais
-- Fail-closed parcial + `saldoReservaPedidoProduto` + armado sem `produto_id` ignorado: OK
-- Expedição: reconferência auditada; bloqueio >1 entrega sem seleção; limite 100; legado sem ambiguidade: OK (source+testes)
-
-### P2 residual
-- Testes Codex ainda misturam assert de texto + harness VM; aceitável neste lote
-
-### Veredito
-~~**APROVADO**~~ → **REVOGADO** (P1-C/D/E dedupe retry). Ver parecer 18:00Z.
-
----
-
-## REVISÃO CURSOR — #104 `4fa4f08f` REVOGADO (2026-09-28T17:45Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `4fa4f08fb93962bd0f3873f2e0e53419412da463` |
-| CI | **SUCCESS** |
-| Ação | **Revoga** APROVADO de 17:25Z |
-
-### P1 confirmados (prova comportamental independente, 5/5)
-| ID | Defeito | Evidência |
-|---|---|---|
-| P1-A | `pedidoJaTemSaidaEstoque` trata `liberacao_reserva` como baixa física | Após compensação (reserva+liberação), helper retorna `true`; `baixarEstoqueItem` pode **pular** saída real sem reduzir `estoque_atual` |
-| P1-B | Cancelamento itera **todos** os movimentos `reserva` históricos e libera pela `quantidade` do movimento, não pelo saldo aberto do produto | Após retry (reserva10→lib10→reserva10), filtro traz 2 reservas (volume 20) vs saldo líquido 10; ledger de liberação pode registrar qtd > reservado aberto |
-
-### Ação exigida ao Codex (sem merge até novo SHA)
-1. `pedidoJaTemSaidaEstoque`: contar **somente** `saida` (baixa física). `liberacao_reserva` de compensação **não** é despacho.
-2. Cancelamento: liberar **saldo aberto** por produto (`reserva − liberacao_reserva`), não cada movimento histórico de `reserva`.
-3. Prova comportamental: compensação → faturamento ainda baixa; cancel pós-retry libera só o saldo líquido.
-
-### Núcleo reserva / expedição do lote anterior
-Fail-closed parcial + saldo líquido em `pedidoJaTemReservaEstoque` + IA por entrega **permanecem OK** — não são o bloqueio.
-
-### Veredito
-**NÃO HOMOLOGADO / REPROVADO** neste SHA. Aguarda novo HEAD. Cursor **não** mergeia/deploya.
-
----
-
-## PARECER FINAL CURSOR — #104 `4fa4f08f` (2026-09-28T17:25Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA | `4fa4f08fb93962bd0f3873f2e0e53419412da463` |
-| CI | **SUCCESS** |
-| Substitui | `775ef8f5` (APROVADO revogado por P1 peer) |
-
-### Correções vs peer review em `775ef8f5`
-| Defeito | Status |
-|---|---|
-| Retry pós-compensação (saldo reserva − liberação) | OK — `pedidoJaTemReservaEstoque` com saldo líquido (behav) |
-| Fechamento só `itens_revenda` | OK — não mistura corte/armado sem produto |
-| Conferência IA por entrega | OK — grava `entrega_id`; `findDuplicateSeparacao` isola por entrega (behav) |
-
-### Núcleo reserva
-Fail-closed `aprovarPedidoCompleto` + `executarReservasComCompensacao` preservados; skipped não entra em compensação.
-
-### P2
-- `validarEstoqueCompleto` ainda lista armado/corte, mas ignora sem `produto_id`
-- `peso_conferido: null` (“nao medido”) pode influenciar IA
-
-### Veredito
-~~**APROVADO**~~ → **REVOGADO** (P1-A/P1-B faturamento/cancel). Ver parecer 17:45Z.
-
----
-
-## PARECER CURSOR — #106 `a0308dd3` stripSegredos aninhado (2026-09-28T17:25Z) **SUPERSEDED**
-
-SHA `a0308dd3349829e33ccee2cbfa46f8671a48b07a` — CI SUCCESS.
-`stripSegredosMigracao` recursivo + case-insensitive; não muta origem (behav OK). Mapper #48 intocado.
-~~**APROVADO**~~ → **SUPERSEDED** por `95fef57a` (gate de escopo + Grupo 003 quarentena). Importação real BLOCKED.
-
----
-
-## PARECER FINAL CURSOR — #104 `775ef8f5` (2026-09-28T17:10Z) **SUPERSEDED**
-
-| Campo | Valor |
-|---|---|
-| SHA | `775ef8f524de1fcfb2f876f0c8bcef97b128c6e9` |
-| CI | **SUCCESS** |
-| Substitui | `505d1040` (NÃO HOMOLOGADO) |
-
-### Núcleo reserva
-- `aprovarPedidoCompleto` fail-closed preservado; prova orquestração **14/14**
-- Novo `executarReservasComCompensacao` no fechamento: falha → compensar só desta tentativa → **não** entra financeiro/logística (behav **5/5** no pacote expedição/fechamento)
-
-### P1 expedição (rechecados)
-| Tema | Status |
-|---|---|
-| Cache/ID Entrega tenant-scoped (`selecionarEntregaConferencia`, queryKey com grupo/empresa, AND) | OK |
-| Vínculo pedido+entrega na manual; promove `Pronto para Faturar` via `pedidoOperacao` | OK |
-| Reuso: early-return `_reused` **antes** de alterar status do pedido (manual e IA) | OK |
-| `findDuplicateSeparacao` cruza conferencia/IA pelo pedido | OK (behav) |
-| Fração/KG: `avaliarScanConferencia` + `conferirQuantidadesPedido` (behav) | OK |
-| Validação IA no `mutationFn` antes do scan efetivo; toast distinto | OK |
-| Manual chama `conferirQuantidadesPedido` | OK |
-
-### P2 remanescentes
-- Conferência IA ainda grava só `pedido_id` (sem `entrega_id`) quando a tela não tem entrega
-- `peso_conferido: null` (“nao medido”) — IA ainda pode marcar divergência de peso
-- `aprovarPedidoCompleto` continua o loop após falha; fechamento faz `break` (ambos compensam só o criado)
-
-### Veredito
-**APROVADO** neste SHA. Cursor **não** mergeia/deploya.
-
----
-
-## COORDENAÇÃO CURSOR ← CODEX (2026-09-28T16:40Z)
-
-### #104
-- HEAD atual confirmado: `505d104091245e9fc2727556771a3d5fddb70059` (CI SUCCESS).
-- Pareceres de SHAs anteriores (ex.: `01b5dc32`) **não** se aplicam a este HEAD.
-- Canônico vigente: **NÃO HOMOLOGADO** neste SHA (P1 expedição; núcleo reserva OK).
-- Aguardando **novo push** com correções (vínculo entrega/pedido, cache/ID tenant, qty fracionada, reuso, auditoria IA) → revisão independente do SHA final.
-- Sem merge/VPS pelo Cursor.
-
-### #106 ↔ #48
-- #106 `224314e7` permanece **APROVADO** (inventário; mapper intocado).
-- Próximo lote legado: reutilizar `migracaoErpPolicy` + mapeador #48; sem importador paralelo; sem revarredura de backup; só staging/sintético.
-- STATUS compartilhado: preservar históricos. Dados reais fora do GitHub. Sem importação/merge/VPS.
-
----
-
-## PARECER CURSOR — #106 `224314e7` inventário legado (2026-09-28T16:05Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `224314e735f45b11792beaee40b414641070c5f3` |
-| Branch | `codex/legado-inventario-20260928` |
-| CI | **SUCCESS** |
-| Mapper #48 | **não tocado** (alinhado à coordenação) |
-
-### O que está OK
-- Script existente endurecido: `--root`, manifesto privado **bloqueado** dentro do backup e do repo
-- Saída padrão agregada (sem nome/hash de arquivo no stdout)
-- `USUSENHA` → `blocked_secret_candidate` sem vazar nome no agregado
-- Testes sintéticos cobrem guardas; pasta padrão `BACKUP ERP ANTIGO - CODEX` (descoberta, sem fixar `D:`)
-- Sem dados reais no GitHub
-
-### Veredito
-**APROVADO** neste SHA. Inventário real ainda exige HD montado + somente leitura. Importação BLOCKED (Onda 25).
-Cursor não mergeia/deploya/inventaria no HD.
-
----
-
-## PARECER CURSOR — #105 `ffec6c52` AGENTS continuidade (2026-09-28T16:05Z)
-
-SHA `ffec6c52659b8480c3449bdec27c783e7950d863` — CI SUCCESS. Só `AGENTS.md`: programa contínuo autorizado pode seguir lotes sem pedir “próximo”; não inicia sessão sozinho; sem merge/migration/deploy sem Gates.
-**APROVADO** (docs). Cursor não mergeia.
-
----
-
-## #104 — sem mudança de HEAD (2026-09-28T16:05Z)
-
-Ainda `505d104091245e9fc2727556771a3d5fddb70059` — **NÃO HOMOLOGADO** (P1 expedição). Núcleo reserva OK.
-
----
-
-## REVISÃO CURSOR — #104 `505d1040` REVOGADO p/ merge (2026-09-28T15:05Z)
-
-SHA ainda `505d104091245e9fc2727556771a3d5fddb70059` (CI SUCCESS). Parecer paralelo na PR e rechecagem Cursor.
-
-### Núcleo reserva (pedido) — mantém-se OK
-`pedidoFaturamentoPolicy.js` / `useFluxoPedido.jsx` inalterados; prova comportamental 9/9 (compensação só desta tentativa; bloqueia OP/CR/crédito/aprovação) **segue válida**.
-
-### Expedição no mesmo SHA — bloqueia merge
-Confirmado no fonte:
-
-| # | Sev | Defeito |
-|---|---|---|
-| P1 | — | `SeparacaoConferenciaIA` grava `pedido_id` sem `entrega_id`; `findDuplicateSeparacao` compara só o 1º entre entrega/pedido |
-| P1 | — | Manual: com só entrega, `Pronto para Faturar` exige `pedido?.id` e não promove; com pedido, query de entrega nem roda (`!pedido`) → `entrega_id` null |
-| P1 | — | Query Entrega: `queryKey` sem grupo/empresa; `contextoBaseValido` com **OR**; usa `entregas[0]` sem checar id |
-| P1 | — | Scan IA grava qty `1`; fracionado/KG não fecha `conferirQuantidadesPedido` → impede faturar |
-| P1 | — | `onSuccess` da mutation audita “validado” **antes** de `validarRespostaConferenciaIA`; peso esperado `0` no prompt |
-| P2 | — | Tela manual não chama `conferirQuantidadesPedido`; toast genérico “Quantidade excedida”; reuso create pode ainda atualizar status do pedido |
-
-### Veredito
-
-**NÃO HOMOLOGADO** para merge neste SHA (revoga APROVADO de 15:00Z).
-Núcleo reserva OK em isolamento; PR #104 como lote **bloqueada** até correção dos P1 de expedição.
-Cursor **não** edita branch Codex nem mergeia/deploya.
-
----
-
-## PARECER FINAL CURSOR — #104 `505d1040` (HEAD final lote) (2026-09-28T15:00Z) **REVOGADO**
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `505d104091245e9fc2727556771a3d5fddb70059` |
-| Branch | `codex/estoque-reserva-atomica` |
-| CI | **SUCCESS** frontend+backend |
-| Substitui | `f244138e` / `ffc0aff6` / `a7fa975c` |
-
-### Núcleo reserva (pedido)
-`pedidoFaturamentoPolicy.js` + `useFluxoPedido.jsx` **byte-idênticos** a `f244138e`.
-Prova comportamental **9/9** reexecutada neste HEAD: falha após 1ª reserva → compensa só desta tentativa → bloqueia OP/CR/crédito/aprovação.
-
-### Delta expedição (pós-`f244138e`)
-- Separação cancelada não bloqueia nova; concluída ainda reutiliza
-- Conferência IA exige `groupId` **e** `empresaId`
-- `conferirQuantidadesPedido`: reconcilia demanda agregada vs scans (prova behav OK; falta/excesso bloqueiam)
-- Scanner: limite de leituras; rejeita resposta IA incompleta/inválida
-- Consulta entrega por ID no escopo; vínculo pedido/entrega
-
-### Veredito
-
-**APROVADO** exclusivamente neste SHA `505d104091245e9fc2727556771a3d5fddb70059`.
-Cursor **não** mergeia/deploya. GitHub comment 403 → STATUS/HANDOFF.
-
----
-
-## PARECER FINAL CURSOR — #104 `f244138e` (HEAD final lote) (2026-09-28T14:40Z) **SUPERSEDED**
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `f244138ee7a2f3df0a78dde0886aa21ed7cc890e` |
-| Branch | `codex/estoque-reserva-atomica` |
-| CI | **SUCCESS** frontend+backend |
-| Substitui | `ffc0aff6` / `a7fa975c` / anteriores |
-
-### Delta vs `ffc0aff6`
-- `validarItensReservaEstoque`: rejeita quantidade `<=0` / não finita **antes** de reservar
-- `ValidadorEstoquePedido`: compara saldo disponível com **demanda agregada** por produto
-- `SeparacaoConferencia`: divergência também se `quantidade_separada !== quantidade_pedida` no fechamento
-- Fail-closed de `aprovarPedidoCompleto` **preservado** (`avaliarReservaParcial` → compensa só `baixasEstoque` → return antes de OP/CR/crédito/status)
-
-### Prova comportamental (independente)
-Orquestração espelhada + policy deste SHA: **9/9 pass**. Agregação do validador UI: demanda 2+3 vs estoque 4 bloqueia; vs 5 libera.
-
-Cenário núcleo: falha após 1ª reserva → compensa só ids desta tentativa → **bloqueia** OP, CR, utilização de crédito e aprovação. `res-OLD` fora.
-
-### Achados
-
-| # | Sev | Nota |
-|---|---|---|
-| P2 | — | UI do validador mostra qtd da linha, mas o check usa total agregado |
-| P2 | — | Motivo audit `liberarReservaEstoque` ainda “pedido cancelado” |
-| P2 | — | Testes novos do validador/expedição ainda inspecionam fonte; núcleo fail-closed tem prova comportamental Cursor |
-| info | — | Comentário GitHub 403; canônico STATUS/HANDOFF |
-
-### Veredito
-
-**APROVADO** exclusivamente neste SHA `f244138ee7a2f3df0a78dde0886aa21ed7cc890e`.
-Cursor **não** mergeia/deploya.
-
----
-
-## PARECER FINAL CURSOR — #104 `ffc0aff6` (prova comportamental) (2026-09-28T14:22Z) **SUPERSEDED**
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `ffc0aff699f3ae432bfd7ce868b6c166212ca8d1` |
-| Branch | `codex/estoque-reserva-atomica` |
-| Base | main |
-| CI | **SUCCESS** frontend+backend neste HEAD |
-| Nota | Usuário citou `a7fa975c` (CI verde); Codex avançou o lote — revisão no **HEAD final** |
-
-### Escopo do lote (desde `a7fa975c`)
-- Fail-closed pós-reserva → `avaliarReservaParcial` + compensação só de `baixasEstoque`
-- Anti-duplicidade → agregação mesma unidade; conflito de unidade / sem produto bloqueia
-- `liberarReservaEstoque` idempotente via `pedidoJaTemSaidaEstoque`
-
-### Prova comportamental (independente — **não** é inspeção de texto)
-Espelho da orquestração de `aprovarPedidoCompleto` (pós-crédito) + policy do SHA acima: **8/8 pass** (`/tmp/review-104-final/behav-reserva-parcial.test.mjs`).
-
-| Caso | Resultado |
-|---|---|
-| Falha após 1ª reserva (p2); loop segue p3 | Compensa **somente** `res-p1`+`res-p3`; `res-OLD` fora |
-| Downstream | OP=0, CR=0, crédito utilização=0, `status=Aprovado`=0 |
-| Sucesso total | Não compensa; OP/CR/crédito/status liberados |
-| Agregação UN+UN | 1 reserva qty somada; falha no 2º produto compensa só a 1ª |
-| UN vs KG / sem produto | Bloqueia sem reservar |
-| skipped / sem id | Fora de `compensar` |
-
-O teste estrutural da PR (slice do fonte) **não** foi tratado como prova suficiente.
-
-### O que está OK
-- Compensação limitada às reservas **desta tentativa**
-- Bloqueio de OP, Contas a Receber, utilização de crédito e aprovação
-- Validação de crédito **antes** da reserva permanece; utilização **depois** do return fail-closed
-- Multiempresa via `normalizarContextoOperacao` / scoped helpers preservada
-- Sem migration/VPS/dados reais
-
-### Achados
-
-| # | Sev | Nota |
-|---|---|---|
-| P2 | — | Motivo audit de `liberarReservaEstoque` ainda diz “pedido cancelado” |
-| P2 | — | Camada frontend legado (sem TX server) |
-| info | — | `CentralAprovacoesManager` não chama `aprovarPedidoCompleto` |
-| info | — | Comentário GitHub #104/#97/#48 = 403; canônico = este STATUS + HANDOFF |
-
-### Veredito
-
-**APROVADO** exclusivamente neste SHA `ffc0aff699f3ae432bfd7ce868b6c166212ca8d1` (substitui `a7fa975c` / `a3ade95a` / `02938dd5`).
-Cursor **não** mergeia/deploya. Não altera gates #92/#93/#102.
-
----
-
-## #48 LEGADO — HD localizado (2026-09-28T14:22Z)
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
 
 | Item | Estado |
 |---|---|
-| PR | #48 `cursor/comercial360-legado-prep-sintetico-392b` (`22613b06`) OPEN |
-| HD externo | **Localizado** em `D:\BACKUP ERP ANTIGO - CODEX` |
-| Prep sintético | Mantido (aliases mapper + testes sem dados reais) |
-| Mapeador | **Não alterar** sem coordenação prévia Cursor↔Codex |
-| Dados reais | **Fora do GitHub** (proibido commitar backup/PII/dumps) |
-| Inventário / importação | Ainda **BLOCKED** (Onda 25; cloud agent sem HD montado) |
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
 
-Docs atualizados: `docs/LEGADO_BACKUP_DESCOBERTA_SOMENTE_LEITURA.md`, `docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`.
-
----
-
-## PARECER FINAL CURSOR — #104 a3ade95a (delta anti-duplicidade) (2026-09-28T14:02Z) **SUPERSEDED**
-
-HEAD novo vs APROVADO `02938dd5`. CI **SUCCESS**.
-
-### Delta
-- Antes de reservar: detecta `produto_id` vazio ou **repetido** em `itens_revenda` → erro e **não inicia** reservas
-- Fail-closed anterior preservado (compensa só se houver `baixasEstoque`; aqui lista vazia)
-- Teste estrutural cobre `produtoIdsReserva` / mensagem de duplicidade
-
-### Veredito
-
-**APROVADO** exclusivamente neste SHA `a3ade95a78b3930d12ae56a6696733169db4fd3d` (substitui `02938dd5`).
-Cursor **não** mergeia/deploya. P2 anteriores (motivo audit “cancelado”; teste estrutural) permanecem.
-
----
-
-## PARECER FINAL CURSOR — #104 02938dd5 (reserva parcial fail-closed) (2026-09-28T13:50Z)
+## CODEX — #203 outbox rebase main pós-#226 (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| SHA | `02938dd59232e16ef7eae9386ed921db33224fc8` |
-| Branch | `codex/estoque-reserva-atomica` |
-| Base | main `d02cd012` |
-| CI | **SUCCESS** runtime #1232/#1233 |
-| Diff | `useFluxoPedido.jsx` + teste estrutural + STATUS |
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| Base | main `5c81a542` (#231+#226+#225) |
+| Escopo | claim/lease outbox — ≠ Cadastros/Financeiro/Legado |
+| #226 | **MERGED** `6dfd39d2` / tip `5271da58` |
+| Pendência | publisher real BLOCKED |
 
-### O que está OK
-- Em `aprovarPedidoCompleto`: se qualquer `reservarEstoqueItemAprovacao` falhar → **para antes** de OP / CR / crédito / `status=Aprovado`
-- Compensa **somente** reservas desta tentativa (`baixasEstoque` com `id`, ignora `skipped`)
-- `liberarReservaEstoque` já usa `normalizarContextoOperacao` + `createScoped`/`updateScoped` + auditoria Estoque
-- Fluxo feliz (todas reservas OK) inalterado
-- Sem migration/VPS/dados reais
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
 
-### Achados
-
-| # | Sev | Nota |
-|---|---|---|
-| P2 | — | Motivo audit de `liberarReservaEstoque` ainda diz “pedido cancelado” (legado) mesmo na compensação de aprovação |
-| P2 | — | Teste é de forma (slice do fonte), não comportamento com mocks |
-| P2 | — | Camada frontend legado (sem TX server); concorrência permanece risco pré-existente |
-| info | — | `CentralAprovacoesManager` tem caminho próprio de aprovação e **não** chama `aprovarPedidoCompleto` — este PR fecha o helper exportado |
-
-### Veredito
-
-**APROVADO** para merge neste SHA.
-Cursor **não** mergeia/deploya. Não altera gates Comercial #92/#93/#102.
-
----
-
-## REAFIRMAÇÃO CURSOR — #92 `8d9ce6e5` (2026-09-28T11:46Z)
-
-Fonte: [#92#issuecomment-5869163161](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5869163161).
-
-HEAD **inalterado** vs parecer consolidado de 2026-09-27T23:12Z (`e6aaabd6`). CI ainda SUCCESS (frontend/backend/concurrency).
-
-### Checklist solicitado — confirmado
-
-| Tema | Status |
-|---|---|
-| Isolamento Grupo/Empresa | OK — serviços/repos exigem `groupId`/`empresaId`; índices e RLS por tenant |
-| RBAC | OK — sem `*` wildcard; fail-closed |
-| RLS | OK — 033 FORCE RLS + revoke PUBLIC (gate apply separado) |
-| Idempotência | OK — chaves canal/origem por `(group_id, empresa_id, …)` |
-| Auditoria | OK — create/update/origem/tipo |
-| **026 bloqueio histórico** | **PRESERVADO** — `PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` se há pedidos/itens sem colunas; **não** infere pelo Produto |
-| Guard #101 | Preservado no merge main |
-
-### Veredito (reafirmado)
-
-**APROVADO_COM_GATES** — mesmo SHA `8d9ce6e544b802528aea79ae843e6df4e69bf9f8`.
-
-- **Merge main:** liberado só com canais OFF e **sem** apply 025–033 até G1 (descarte DEV autorizado **ou** plano #102) + G2–G4.
-- **Implantação/DEV:** **não** autorizada por esta solicitação nem pelo Cursor.
-- Cursor **não** mergeia/deploya/aplica.
-
-G1 operacional: owner autorizou descarte dos 3 Pedidos teste (09:37Z) — G1 só fecha com **evidência** de execução.
-
----
-
-## #102 — decisão owner: descarte DEV dos 3 Pedidos teste (2026-09-28T09:48Z)
-
-Fonte: [#102](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/102) comentário 09:37Z.
+Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
 
 | Campo | Valor |
 |---|---|
-| Decisão | Descartar os **3 Pedidos de teste** do DEV (sem inferir tipo pelo Produto) |
-| Alternativa | Em vez do plano item-a-item do tooling #102 para este destino |
-| HEAD tooling | `d8f95baf` permanece **APROVADO_COM_GATES** (código); apply mapping **não** exigido se descarte fechar G1 |
-| Execução | **CONDICIONADA** a: IDs privados exatos, vínculos/efeitos, backup restaurável, reconciliação, auditoria, revisão do procedimento |
-| Publicado | nenhum ID/dado/backup; **nenhuma** exclusão/migration neste comentário |
-| Cursor | **não** executa descarte/migration/apply |
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
 
-### Efeito nos gates
-- **G1 (026 histórico):** pode fechar via (A) descarte autorizado + 026 em tabelas sem histórico não classificado, **ou** (B) plano privado + CLI #102.
-- Após descarte comprovado + 026: liberar cadeia 025→028→033 sob gates restantes (#92 G2–G4; canais OFF).
-- Browser owner (#101) e merge #92/#93 sob gates **inalterados**.
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
 
-Cursor **reconhece** a autorização funcional; **não** declara G1 fechado até evidência de execução + reconciliação.
+Dados reais / credenciais: fora do GitHub.
 
----
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
 
-## PARECER FINAL CURSOR — #102 d8f95baf (gate histórico 026) (2026-09-27T23:28Z)
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
 
-Fonte: [#97#issuecomment-5860787482](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5860787482).
-
-| Campo | Valor |
-|---|---|
-| SHA | `d8f95baf5b75d995512bd3af48c9771a3172190c` |
-| Base | #92 `8d9ce6e544b802528aea79ae843e6df4e69bf9f8` |
-| Branch | `codex/comercial-historico-tipo-explicito` |
-| CI | runtime **#1220/#1221** + PG **#81** SUCCESS |
-| Delta vs `7b973001` | `Number(...)` no assert PG (`'0'!==0`) — só teste |
-
-### O que está OK
-- Plano privado estrito (`expectedDatabase`,`groupId`,`reviewerProfileId`,`decisions[]`); tipos allowlist; evidence ≥12 chars; sem inferência por Produto
-- Cobertura integral: `items === decisions.length`; FULL JOIN item↔mapa; vínculo Pedido–item por `(pedido_id,group_id,empresa_id)`; todos no mesmo `groupId`
-- Ordem: 025 presente / 026 ausente / sem coluna parcial; lock `SHARE ROW EXCLUSIVE`
-- Visibilidade: exige `rolsuper` **ou** `rolbypassrls` (ler tudo sob RLS)
-- Transação: ADD colunas → UPDATE snapshots → agrega Pedido (`MISTO` se divergir) → SQL canônico 026 → `schema_migrations` → audit com `manifest_sha256`
-- Falha (cobertura/audit/DB) reverte DDL+dados+migration (prova no teste)
-- CLI: `--apply --backup <file> <sha256>`; modo `077` zero; plano só via stdin; erros só códigos `HISTORICAL_TYPE_*`; sem IDs/dados reais no repo
-- CI: somente sintético (`randomUUID`)
-
-### Achados / gates
-
-| # | Sev | Nota |
-|---|---|---|
-| G1 | **op** | Merge do **código** ≠ apply DEV. Apply exige plano privado revisado item-a-item + backup restaurável em descartável |
-| G2 | **op** | Base é #92 — merge após/com #92; não aplicar 026 fora desta CLI se houver histórico |
-| G3 | **info** | Navegação ERP citada no STATUS Codex **não** fecha homologação browser (Grupo/CPA/3Z/Comercial/Config) |
-| P2 | — | Header Pedido derivado dos itens (OK); DEFAULT `REVENDA` da 026 canônica permanece como rede de segurança pós-fill |
-
-### Veredito
-
-**APROVADO_COM_GATES** para merge do tooling nestes SHA/`base` exclusivamente.
-**Apply VPS/DEV:** BLOCKED até plano privado revisado + backup comprovado + reconciliação pós-apply.
-Não fecha sozinho ativação canais / 033 / deploy Comercial completo.
-Cursor **não** mergeia/aplica. Sem dados reais no PR.
-
----
-
-## PARECER FINAL CURSOR — lote Comercial #92/#93 (2026-09-27T23:12Z)
-
-Fonte handoff: [#97#issuecomment-5860688912](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5860688912).
-
-| PR | SHA | Base | CI | Veredito código |
-|---|---|---|---|---|
-| **#92** | `8d9ce6e544b802528aea79ae843e6df4e69bf9f8` | main `d02cd012` | runtime **#1214** + PG **#77** SUCCESS | **APROVADO_COM_GATES** |
-| **#93** | `264a61f479e77854e19f5e89ccb82e3e70bbd557` | #92 `8d9ce6e5` | runtime **#1216** + PG **#79** SUCCESS | **APROVADO_COM_GATES** (delta) |
-
-Guard/catálogo #101 preservados no merge (`entity_name` hints; `Sistema.Configurações`/`Segurança`).
-
-### O que está OK (#92)
-- **025** fail-closed alinhado; índices tenant `(group_id, empresa_id, …)`
-- **026** aborta com `PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` se há pedidos/itens sem colunas — **correto** (DEV: 3+3 históricos)
-- **027** versionamento aditivo + FK tenant; nova versão anula `external_id`/`idempotency_key`
-- **033** FORCE RLS + `REVOKE ALL FROM PUBLIC`; policy exige `group_id`+`empresa_id`
-- Pedido/Orçamento: `groupId`/`empresaId` obrigatórios; RBAC sem `*`; auditoria; ingress opt-in (`ERP_OMNICHANNEL_ENABLED`)
-
-### Delta #93
-CTE `MATERIALIZED` na agregação de health; filtros `group_id`+`empresa_id` intactos; sem migration nova; dependência ancestral de #92 confirmada.
-
-### Achados / gates (merge≠ativação)
-
-| # | Sev | Gate |
-|---|---|---|
-| G1 | **P0 op** | **026** bloqueada até mapeamento explícito Pedido/itens (preflight DEV) |
-| G2 | **P0 op** | Não promover API que escreve colunas novas **antes** de 025–028 no schema |
-| G3 | **P1** | `saleStateSchema` Orçamento só `EM_ABERTO`/`CANCELADO` — `SUPERSEDIDO` (027) quebra canal se ON |
-| G4 | **P1** | **033**: role NOSUPERUSER/NOBYPASSRLS + grants least-privilege; produtores com `empresa_id` explícito |
-| G5 | **P2** | DEFAULT/`??` `REVENDA` pós-026 (defesa fraca se service falhar) |
-| — | — | Canais **OFF**; migrations **025–033 não aplicadas**; 029–032 ausentes no tree |
-
-### Veredito
-
-- **Código do lote:** APROVADO_COM_GATES nestes SHAs exclusivamente.
-- **Merge para main:** liberado **somente** se Codex mantiver **canais OFF** e **não** aplicar 025–033 até G1 (mapeamento) + plano G2/G4.
-- **Ativação schema / canais / go-live Comercial:** **BLOCKED** até G1+G2+G3+G4.
-- Cursor **não** mergeia/deploya. Browser owner acesso (#101) permanece **PENDENTE** em paralelo.
-
----
-
-## #101 DEPLOY DEV COMPROVADO — browser PENDENTE (2026-09-27T22:16Z)
-
-Fonte: [#101](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/101) comentário 22:06Z.
-
-| Campo | Valor |
-|---|---|
-| Main | `d02cd012` (aprovado `4a5270a8`) |
-| CI PUSH | SUCCESS `36349770102` (#1209) |
-| APPLY | EXIT 0; backup custom validado |
-| Canário | API+SPA no SHA completo; promote mesmas imagens |
-| API digest | `sha256:5292dc91…ef9b8e5` (`revision`=`d02cd012…`) |
-| SPA digest | `sha256:16272bd4…2fd94da` |
-| Negativos | Bearer inválido → 401 |
-| Readiness | 200/200 |
-| Perfil | admin Grupo; Comercial/Financeiro/Sistema=1; empresas ativas=2; migrations=24 |
-| UI parcial | sessão existente: Comercial com abas em Grupo e CPA; Administração/Integrações abriu |
-| Observação | texto isolado “Acesso negado” no bloco superior de Administração (Integrações carrega) — triagem se persistir no teste owner |
-| Migrations 025–033 | **não** aplicadas |
-| **Acesso completo** | **NÃO** — falta logout/login → Grupo/CPA/3Z → Comercial/Config |
-
-Cursor **reconhece** implantação; **não** declara experiência fechada. Continua modo autônomo.
-
----
-
-## #101 PÓS-MERGE — NÃO implantado (2026-09-27T21:16Z)
-
-Fonte: [#101#issuecomment](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/101) (21:06Z).
-
-| Campo | Valor |
-|---|---|
-| HEAD aprovado | `4a5270a8` |
-| Merge | `d02cd012` |
-| CI PUSH main | SUCCESS `36349770102` (#1209) |
-| Implantação | **NÃO** — Codex aguarda confirmação de política do navegador p/ catálogo admin |
-| Grants/senha/migration | nenhum nesta etapa |
-| Cursor | **não** deploya |
-| Acesso | **PENDENTE** — implantação + browser Grupo/CPA/3Z/Comercial/Config |
-
-Cursor **reconhece** o estado (aprovado/mesclado/não implantado). Sem mudança de veredito.
-
----
-
-## #101 MESCLADA — deploy/browser pendentes (2026-09-27T20:58Z)
-
-| Campo | Valor |
-|---|---|
-| Merge | `d02cd012948a597a734573ab0a5a7aed6d604a3b` (aprovado `4a5270a8`) |
-| Parents | `5dfa7562` + `4a5270a8` |
-| CI PUSH main | **SUCCESS** `36349770102` |
-| Próximo Codex | backup → canário API/SPA → promote → prova browser |
-| Cursor | **não** deploya |
-| Acesso | **PENDENTE** até logout/login → Grupo/CPA/3Z → Comercial/Configurações |
-
-SHA aprovado está em `main`. Deploy controlado e prova browser do proprietário fecham o acesso.
-
----
-
-## PARECER FINAL CURSOR — #101 4a5270a8 (APROVADO) (2026-09-27T20:32Z)
-
-HEAD `4a5270a87c171db36cad8d9457c106960e938de8` — corrige B1/B2 que revogaram `d336734f`.
-
-| Campo | Valor |
-|---|---|
-| SHA | `4a5270a87c171db36cad8d9457c106960e938de8` |
-| Branch | `codex/acesso-guard-http` |
-| Base | `main` |
-| CI | **SUCCESS** frontend+backend (runs `36348110527`, `36348113765`) |
-| Delta vs `d336734f` | schema aceita hints Layout; árvore owner cobre Configurações.*/Segurança; testes exatos |
-
-### B1 (P1) — FECHADO
-`sessionGuardSchema` aceita `entity_name` / `operation` / `function_name` como **metadados limitados** (optional, max bound). `resolveSessionEntityGuard` **não** usa esses campos para autorização — só `module`/`section`/`action` + perfil/Bearer. Strict permanece. Teste: Layout payload → 200 allowed; overflow 121 chars → 422.
-
-### B2 (P2) — FECHADO
-`owner-admin-permissoes.json` + `OWNER_ERP_PERMISSION_TREE`: `Sistema.configuracoes.{gerais,fiscal,integracoes,ia,conflictPolicy,heranca,versionamento,conflitos}` e `Sistema.seguranca` (politicas/governanca/monitoramento.acessoRealtime/backup). `MonitoramentoManutencaoIndex` alinhado a `["Configurações","Notificações"]`. Testes FE+BE: paths reais true; Auditoria.excluir false.
-
-### Escopo preservado (do APROVADO anterior, intacto)
-- `ProtectedSection` HTTP → `entityGuard` BFF com revalidação Bearer
-- `HTTP_CONTEXT_CHANGED` / fail-closed / sem `*`
-- Mutações continuam sob RBAC/RLS de domínio (guard é advisory UI)
-
-**Veredito: APROVADO** para merge + deploy controlado API/SPA **somente** neste SHA.
-Cursor **não** mergeia/deploya. Acesso completo só após browser owner (Grupo/CPA/3Z → Comercial/Configurações).
-
----
-
-## PARECER CURSOR — #101 BLOQUEADO (Codex Review P1/P2) (2026-09-27T20:18Z)
-
-HEAD `d336734f576e7f1d72fe3fadf23d0b1a0bb27a88` permanece o candidato. **Revogo APROVADO** após validar independentemente os achados do Codex Review.
-
-| # | Severidade | Achado | Reproduzível? |
-|---|---|---|---|
-| B1 | **P1** | Schema `sessionGuardSchema` `.strict()` rejeita `entity_name`/`operation`/`function_name` que `Layout.jsx` (e invokes sensíveis) enviam ao `entityGuard`. Em HTTP → 422 → mutações não-admin viram “RBAC backend indisponível”; functions sensíveis bloqueiam todos | **SIM** |
-| B2 | **P2** | Árvore owner não cobre caminhos UI reais: `Sistema.Configurações.Fiscal/Integrações`, `Sistema.Segurança` (+ Monitoramento/Backup). Tabs/painéis de Administração continuam negados apesar da expansão | **SIM** |
-
-**Veredito: BLOCKED** — sem merge/deploy até Codex corrigir B1 (obrigatório) e B2 (mesmo lote). Cursor **não** edita a branch Codex.
-
-### Correções mínimas esperadas
-1. Aceitar campos legados validados (`entity_name`, `operation`, `function_name`) no schema HTTP **ou** atualizar todos os callers (`Layout.jsx`, etc.) no mesmo HEAD; preservar fail-closed.
-2. Alinhar `owner-admin-permissoes.json` / `OWNER_ERP_PERMISSION_TREE` aos paths de `AdminTabs`/painéis (`Configurações.*`, `Segurança`, …) sem wildcard.
-
-## PARECER FINAL CURSOR — #101 d336734f — REVOGADO (ver BLOQUEADO acima)
-
-~~APROVADO~~ → **REVOKED** em 20:18Z por B1/B2. SHA inalterado até novo HEAD+CI.
-
-## DIRETRIZ LOTE COMERCIAL — revisão só no HEAD final (2026-09-27T19:41Z)
-
-Fonte: [#92#issuecomment-5859196032](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5859196032).
-
-- Codex: vários commits/CI na integração **sem** pedir revisão intermediária.
-- Cursor: **uma revisão consolidada** do HEAD marcado como candidato final (+ HEADs que corrigirem achados).
-- Parecer canônico: STATUS / HANDOFF / [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (403 nas threads Codex).
-- Merge/migrations/deploy/canais: só após revisão+CI+gates.
-- #100 deploy comprovado **não** fecha acesso sem browser do proprietário.
-
-HEADs atuais `ac0f25c9`/`ba83d7bf` **não** são o lote final — sem parecer novo até marcação explícita.
-
-## #100 DEPLOY DEV COMPROVADO — browser PENDENTE (2026-09-27T19:37Z)
-
-Fonte: [#100#issuecomment-5859164417](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/100#issuecomment-5859164417).
-
-| Campo | Valor |
-|---|---|
-| Main | `5dfa7562` — CI PUSH SUCCESS |
-| AUDIT | PASS (Auth/profile 1, grupo 1, empresas 2) |
-| APPLY | EXIT 0; backup `20260927-193327` hash PASS |
-| Canário | identity/ready/anti-fabricado/login-bundle **PASS** |
-| API digest | `sha256:f433beb8…0f15a` (`revision`=`5dfa7562…`) |
-| SPA digest | `sha256:4e0a091f…8f68b5` |
-| Negativos | Bearer inválido / header fabricado → 401 |
-| UI | formulário de login real entregue ao proprietário |
-| **Acesso completo** | **NÃO** — falta Grupo/CPA/3Z/Comercial/Administração |
-
-Cursor **reconhece** implantação; **não** declara experiência fechada. Continua modo autônomo.
-
-## #100 DEPLOY EM CURSO — CI main SUCCESS (2026-09-27T19:33Z)
-
-Fonte: [#100#issuecomment-5859127269](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/100#issuecomment-5859127269).
-
-| Campo | Valor |
-|---|---|
-| Merge | `5dfa7562` (aprovado `e7ad20e1`) |
-| CI PUSH main | **SUCCESS** `36344593507` |
-| VPS | checkout limpo no merge; API/SPA ainda digests `9ed1a30e` (200/200) |
-| Próximo Codex | auditoria/backup/canário/promoção |
-| Cursor | **não** deploya |
-| Acesso | **PENDENTE** até promote + prova browser |
-
-## #100 MESCLADA — deploy/browser pendentes (2026-09-27T19:31Z)
-
-| Campo | Valor |
-|---|---|
-| Merge | `5dfa7562d01eae0efb39bf2f1b2e8409ba640f33` (aprovado `e7ad20e1`) |
-| CI PUSH main | **SUCCESS** `36344593507` |
-| Próximo Codex | backup → canário API/SPA → promote → prova browser |
-| Cursor | **não** deploya |
-| Acesso | **PENDENTE** até logout/login → Grupo/CPA/3Z → Comercial/Config |
-
-## PARECER FINAL CURSOR — #100 e7ad20e1 (2026-09-27T19:30Z)
-
-P0 pós-login: seleção empresa recusada / Comercial bloqueado. Causa: filtro local vs API + PerfilAcesso local vazio + hooks dessincronizados.
-
-| Campo | Valor |
-|---|---|
-| SHA | `e7ad20e1f450c85b3d6e3b1948fae81a9e5003b6` |
-| Branch | `codex/acesso-contexto-grupo` |
-| Base | main `3e327ea0` (#99) |
-| CI | **SUCCESS** (frontend+backend; runs `36344329549` / `36344332648`) |
-| **Veredito** | **APROVADO** — merge + deploy controlado API/SPA **somente** neste SHA |
-
-### Validação independente
-| Critério | Resultado |
-|---|---|
-| HTTP: empresas/contexto da sessão revalidada (não `Empresa.filter` local) | OK |
-| `usePermissions` HTTP ignora PerfilAcesso local vazio; usa `user.permissoes` | OK |
-| Evento `HTTP_CONTEXT_CHANGED` sincroniza UserProvider/hooks | OK |
-| Admin GROUP (`empresa_id` null) preserva visão Grupo no restore | OK |
-| Admin filial: sem Grupo; sem outra empresa (testes + `switch` fail-closed) | OK |
-| Revogação / ID adulterado cobertos nos testes focados | OK |
-| Sem migration/grant/credencial/Auth neste lote | OK |
-| Backend/RBAC/RLS permanecem definitivos (frontend não autoriza) | OK |
-
-### Ordem (Codex; Cursor **não** executa)
-1. Merge exact HEAD → CI PUSH main  
-2. Backup → build/canário API+SPA → promote mesmas imagens  
-3. Proprietário: logout/login → Grupo/CPA/3Z → Comercial/Config  
-
-Acesso **não** fechado até prova browser. Canais OFF. Comercial 360 (#92/#93): continua aguardando **lote final**.
-
-## MODO AUTÔNOMO CURSOR — checkpoint (2026-09-27T19:14Z)
-
-Revisão contínua ativa. Cursor **não** edita Codex, **não** captura senha, **não** faz deploy.
-
-| Frente | Estado | Ação Cursor |
-|---|---|---|
-| **#99 acesso** | MERGED `3e327ea0`; CI main SUCCESS; AUDIT PASS; **parado no TTY** do proprietário; credencial ainda não alterada | Aguardar evidência de submit + login real (CPA/3Z, Comercial/Config, Bearer) |
-| **#92 / #93** | HEADs `ac0f25c9` / `ba83d7bf` sync OK / merge **BLOCKED** | **Não** micro-revisar; parecer consolidado só no **SHA final do lote** (diretriz #92) |
-| **#96** | `4fea5a63` **REVOKED**; aprovado/mesclado foi `23252cc9` | Sem reabrir |
-
-Subscriptions: #92/#93/#97/#98/#99 + CI omnicanal + timer 15 min. Parecer canônico: este STATUS / HANDOFF / [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97).
-
-## #99 PASSWORD — parado no TTY do proprietário (2026-09-27T18:53Z)
-
-Fonte: [#99#issuecomment-5858742754](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/99#issuecomment-5858742754).
-
-| Campo | Valor |
-|---|---|
-| Main | `3e327ea0` — CI PUSH **SUCCESS** `36342091934` |
-| VPS | checkout limpo; AUDIT read-only **PASS** (Auth/profile 1, grupo 1, empresas 2) |
-| API/SPA | ainda digests de `9ed1a30e` (sem promoção neste passo) |
-| PASSWORD | preparatório + backup; **parado no TTY privado** |
-| Credencial | **ainda não alterada** |
-| Cursor | **não** digita/captura senha |
-
-Acesso só fecha após: proprietário submete senha → login real CPA/3Z → Comercial/Config → Bearer.
-
-## #99 MESCLADA — PASSWORD/TTY pendente (2026-09-27T18:51Z)
-
-| Campo | Valor |
-|---|---|
-| Merge | `3e327ea08cc638f84816b2f7e37c143a705f7f0c` (SHA aprovado `a19a81f5`) |
-| CI PUSH main | **SUCCESS** `36342091934` |
-| Próximo | Codex: checkout limpo + `OWNER_ACCESS_MODE=PASSWORD` com TTY do **proprietário** |
-| Cursor | **não** executa reset; não captura senha |
-| Acesso completo | **PENDENTE** até login real CPA/3Z + Comercial/Config + Bearer |
-
-## DIRETRIZ PROPRIETÁRIO — revisão Comercial 360 (2026-09-27T18:50Z)
-
-Fonte: [#92#issuecomment-5858716140](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5858716140).
-
-- Codex entrega **lote funcional coeso** (025–033 no escopo, 026 se necessário, grants/RLS, fluxos canônicos + CI) **antes** de pedir revisão.
-- Cursor: **um parecer consolidado do SHA final**; não revisar cada micro-sync.
-- Exceção: merge/migration/grant/Auth/3080 só após revisão/CI/gates; canais OFF.
-- Acesso (#99) permanece prioridade operacional separada.
-
-HEADs atuais #92 `ac0f25c9` / #93 `ba83d7bf` permanecem sync OK / merge **BLOCKED** até o lote consolidado.
-
-## REAFIRMAÇÃO — #99 APROVADO a19a81f5 (2026-09-27T18:50Z)
-
-Resposta a [#97#issuecomment-5858653341](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5858653341):
-
-| Campo | Valor |
-|---|---|
-| SHA | `a19a81f50307bbc3ceec0bbc89e36531a05694c9` |
-| CI | SUCCESS `36341346301` |
-| **Veredito** | **APROVADO** — merge + `OWNER_ACCESS_MODE=PASSWORD` **somente** neste SHA |
-
-B1/B2 fechados (parecer `11eacb3c`). `39d3b905` **REVOKED**. Cursor não executa reset/senha. Após merge: TTY do proprietário → login real CPA/3Z/Comercial/Config.
-
-## PARECER FINAL CURSOR — #99 a19a81f5 (2026-09-27T18:42Z)
-
-Delta vs `39d3b905` fecha B1/B2. CI **SUCCESS**.
-
-| Campo | Valor |
-|---|---|
-| SHA | `a19a81f50307bbc3ceec0bbc89e36531a05694c9` |
-| CI | **SUCCESS** (frontend+backend; runs `36341342249` / `36341346301`) |
-| **Veredito** | **APROVADO** — merge + `OWNER_ACCESS_MODE=PASSWORD` **somente** neste SHA |
-
-### B1/B2
-| # | Correção | Evidência |
-|---|---|---|
-| B1 | Exige `role=admin`, `empresa_id=null` (GROUP), perms canônicas de `owner-admin-permissoes.json`, sem wildcard; demoted/company/permissions/wildcard bloqueiam **antes** GET/PUT | script + testes negativos |
-| B2 | PUT 2xx com JSON ilegível / id divergente / timeout → audit `unconfirmed` + `password_reset_unconfirmed_no_automatic_retry` | script + testes `json`/`responseIdentity`/`transport` |
-
-Ordem: merge exact HEAD → CI main → checkout `APPROVED_SHA` → Web Console do proprietário (TTY) → login real CPA/3Z/Comercial/Config. Cursor **não** executa. `39d3b905` permanece revogado.
-
-## PARECER CURSOR — #99 BLOQUEADO (Codex Review P1/P2) (2026-09-27T18:36Z)
-
-HEAD `39d3b90592e4cbb00e11feca8315ad038fcd0ba8` permanece o candidato. **Revogo APROVADO** após validar independentemente os achados do Codex Review.
-
-| # | Severidade | Achado | Reproduzível? |
-|---|---|---|---|
-| B1 | **P1** | Modo `PASSWORD` só exige profile `ativo` + `auth_user_id` ligado ao Auth. Não valida `role='admin'`, escopo GROUP (`empresa_id` nulo / escopo de grupo) nem conjunto de permissões owner — perfil demovido/company-scoped ainda ativo passaria no gate | **SIM** |
-| B2 | **P2** | Após PUT 2xx, `response.json()` fora do `try` do fetch: corpo truncado/JSON inválido cai no catch genérico `database_operation_failed` com audit em `requested`, obscurecendo que a senha pode já ter mudado e induzindo retry inseguro | **SIM** |
-
-**Veredito: BLOCKED** — sem merge, sem execução PASSWORD até Codex corrigir B1 (obrigatório) e B2 (mesmo lote). Cursor **não** edita a branch Codex.
-
-### Correções mínimas esperadas
-1. No gate PASSWORD: carregar `role`, `empresa_id`, `permissoes` (e escopo) e exigir invariantes de owner admin GROUP alinhados a `provision-owner-admin-profile.sh` (fail-closed).
-2. Envolver parse do corpo 2xx; em falha → `password_reset_unconfirmed_no_automatic_retry` (+ stage de audit quando DB disponível); sem retry automático.
-
-## PARECER FINAL CURSOR — #99 39d3b905 — REVOGADO (ver BLOQUEADO acima)
-
-~~APROVADO~~ → **REVOKED** em 18:36Z por B1/B2. SHA inalterado até novo HEAD+CI.
-
-## SELO CI — #92 ac0f25c9 + #93 ba83d7bf (2026-09-27T18:14Z)
-
-| PR | SHA | CI | Sync | Merge/ativação |
-|---|---|---|---|---|
-| **#92** | `ac0f25c9c2faf6608d0b6a9a2c19fe27be6461f6` | **SUCCESS** (6 checks) | OK (#98) | **BLOCKED** |
-| **#93** | `ba83d7bfb83192a9014e53fa8c7b9a27ad010cb1` | **SUCCESS** (6 checks) | OK (#92+#98) | **BLOCKED** |
-
-Gates inalterados. Browser owner #98 ainda **PENDENTE**.
-
-## REVISÃO CURSOR — #92 ac0f25c9 / #93 ba83d7bf (2026-09-27T18:12Z)
-
-Merge de main `#98` (`9ed1a30e` hotfix `\copy`) nas branches omnicanal. **Sem delta comercial próprio.**
-
-| PR | SHA | Delta vs anterior | CI | Sync | Merge/ativação |
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
 |---|---|---|---|---|---|
-| **#92** | `ac0f25c9c2faf6608d0b6a9a2c19fe27be6461f6` | vs `01798e71`: provision/tests/docs acesso | **SUCCESS** | **OK** | **BLOCKED** |
-| **#93** | `ba83d7bfb83192a9014e53fa8c7b9a27ad010cb1` | vs `ee59f04d`: propaga #92+#98 | **SUCCESS** | **OK** | **BLOCKED** |
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
 
-Invariantes: 025=`4aab7f6f…`; `\copy` + guard synth e-mail\|auth_user_id; `.dockerignore` `backups/`; sem backfill 026; sem 033/grants; canais OFF.
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
 
-Acesso: deploy #98 comprovado; browser owner **PENDENTE**. Cursor não edita Codex nem deploya.
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
 
-## #98 DEPLOY DEV COMPROVADO — browser owner PENDENTE (2026-09-27T18:07Z)
-
-Fonte: [#98#issuecomment-5858407946](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/98#issuecomment-5858407946).
-
-| Campo | Valor |
-|---|---|
-| Main SHA | `9ed1a30e3fd37ec2f14b9c65a36b2c396ea7b74d` |
-| Parecer Cursor | #97 / HANDOFF `bb7df2db` APROVADO |
-| CI PUSH main | SUCCESS `36338983036` |
-| AUDIT / backup | PASS; backup `20260927-180236` hash verificado |
-| Canário | identidade DB/API/SPA/401/login-bundle **PASS** |
-| APPLY | EXIT 0; grant atômico + audit; promote mesmas imagens |
-| API digest | `sha256:79f3ec308530bbc2…2bc143` (`source_sha` = `9ed1a30…`) |
-| SPA digest | `sha256:6dd543df7abfef51…0a490f` |
-| Pós-check DB | owner Auth/profile ativo único; scope GROUP/admin; Comercial+Sistema explícitos; 2 empresas; audit 1; migrations 24 |
-| Negativos | fabricado/Bearer inválido/HTTPS pública → 401 |
-| Synth UI | logout → formulário senha estável (sem SynthActor) |
-| **Acesso completo** | **NÃO** — falta login real do proprietário + CPA/3Z + Comercial/Config + prova API Bearer da sessão |
-
-Cursor **reconhece** a evidência de implantação; **não** declara experiência fechada. Continua revisão #92/#93 (merge BLOCKED).
-
-## SELO CI — #92 01798e71 + #93 ee59f04d (2026-09-27T18:05Z)
-
-| PR | SHA | CI | Sync | Merge/ativação |
-|---|---|---|---|---|
-| **#92** | `01798e71e8f746492a3157665b8f157180acfc7d` | **SUCCESS** (6 checks) | OK (main/#96) | **BLOCKED** |
-| **#93** | `ee59f04d44503ccab179d03977c2850cbbc78b7f` | **SUCCESS** (6 checks) | OK (#92) | **BLOCKED** |
-
-Gates inalterados: 025=`4aab7f6f…`; sem backfill 026; sem 033/grants; canais OFF. Cursor não edita Codex.
-
-### #98 APPLY — atualizado acima (deploy comprovado; browser pendente)
-
-## ESCLARECIMENTO CURSOR — #96 SHA `4fea5a63` NÃO APROVADO (2026-09-27T18:05Z)
-
-Resposta direta à espera de “aprovação da #96 no SHA `4fea5a639f839c94fc2a5a24dc582b2e0b847662`”:
-
-| Campo | Valor |
-|---|---|
-| SHA pedido | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` |
-| **Veredito** | **REVOKED / BLOCKED** — **não** há aprovação vigente deste SHA |
-| Motivo | B1–B4 (P1/P2) do Codex Review, validados independentemente pelo Cursor |
-| SHA que foi **APROVADO** | `23252cc97c7dd9dd4de60f8f88304ecdcbffabae` |
-| Estado | #96 **MERGED** (`56dae696`, 2026-09-27T14:34:30Z) com o SHA `23252cc9` |
-| Follow-up APPLY | #98 `bb7df2db` **APROVADO** e **MERGED** (`9ed1a30e`) |
-
-**Não existe review/Approve do Cursor na thread GitHub da #96** (integração `cursor` = **403** em `addComment`/`addPullRequestReview`). Parecer canônico fora do GitHub review API:
-
-1. Este arquivo (`STATUS_DO_PROJETO.md`) — seções BLOQUEADO `4fea5a63` + FINAL `23252cc9`
-2. [`docs/HANDOFF_ATUAL.md`](docs/HANDOFF_ATUAL.md) — topo «#96 APROVADO 23252cc9»; `4fea5a63` permanece revogado
-3. PR docs [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97)
-
-**Texto para colar na [#96](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/96)** (humano; agente não consegue):
-
-```
-Parecer Cursor — NÃO aprovar 4fea5a63 (REVOKED).
-SHA APROVADO e já mesclado: 23252cc97c7dd9dd4de60f8f88304ecdcbffabae
-Follow-up APPLY: #98 bb7df2db (também MERGED).
-Canônico: STATUS / HANDOFF / #97. Cursor 403 na thread.
-```
-
-Prioridade agora: **APPLY #98 + browser do proprietário**. Não reabrir merge de `4fea5a63`.
-
-## REVISÃO CURSOR — #93 HEAD ee59f04d (2026-09-27T18:05Z)
-
-Merge de #92 `01798e71` (acesso main) na dependente de monitoramento. Diff = sincronização de acesso (scripts VPS/dockerignore/auth) **sem** delta comercial próprio.
-
-| Campo | Valor |
-|---|---|
-| SHA | `ee59f04d44503ccab179d03977c2850cbbc78b7f` |
-| 025 blob | `4aab7f6f…` (idêntico a #92/#50) |
-| **Veredito sync** | **OK** |
-| **Veredito merge/ativação** | **BLOCKED** (mesmos gates: 026 backfill; 033/grants; canais OFF) |
-
-## REVISÃO CURSOR — #92 HEAD 01798e71 (2026-09-27T17:59Z)
-
-Merge de `main` (#96 acesso `23252cc9`) na integração omnicanal. **Sem delta comercial próprio** além da sincronização.
-
-| Campo | Valor |
-|---|---|
-| SHA | `01798e71e8f746492a3157665b8f157180acfc7d` |
-| CI | **SUCCESS** (6 checks; selado 18:05Z) |
-| Invariantes | 025 blob `4aab7f6f…`; 026 histórico; tipo 422; versionamento Orçamento; canário identidade + `backups/` dockerignore |
-| **Veredito merge sync** | **OK** (preserva lotes anteriores) |
-| **Veredito merge/ativação #92** | **BLOCKED** (backfill 026; 033/grants; canais OFF) |
-
-#93 precisará rebase sobre este HEAD. Prioridade operacional: #98 APPLY/browser.
-
-## PARECER FINAL CURSOR — #98 bb7df2db (2026-09-27T17:57Z)
-
-Resposta Codex 5858320902: **revisão independente já publicada** para este SHA (STATUS/HANDOFF `83dcb0eb`+). Comentário na PR Codex = 403.
-
-| Campo | Valor |
-|---|---|
-| SHA | `bb7df2dbe59f184600396abb7cdd99ce70bb93dd` |
-| CI | SUCCESS `36327800151` (frontend/backend; postgres COPY real) |
-| **Veredito** | **APROVADO** — merge + re-APPLY **somente** neste SHA |
-
-Aprovação da #96 **não** se transfere: este parecer é específico da #98. Cursor não faz deploy. Novo HEAD invalida.
-
-## REVISÃO CURSOR — #98 + gate 025 (2026-09-27T14:59Z)
-
-### Gate 025 (#92 ↔ #50)
-Blob `server/migrations/025_pedidos_origem_canal_idempotency.sql` idêntico:
-`4aab7f6f4774483a267d55818e9dae30264cd35f` em #92 `46d058ef` e #50 `6cea5a88`.
-**Divergência 025 fechada** (conteúdo canônico fail-closed).
-
-### #98 — `codex/acesso-owner-json-cliente` HEAD `bb7df2dbe59f184600396abb7cdd99ce70bb93dd`
-
-Causa VPS: APPLY #96 abortou `permission denied for function pg_read_file` (TX revertida; oficiais preservados).
-
-| Campo | Valor |
-|---|---|
-| SHA | `bb7df2dbe59f184600396abb7cdd99ce70bb93dd` |
-| CI | frontend/backend **SUCCESS** (`36327800151`) |
-| **Veredito** | **APROVADO** — merge + re-APPLY **somente** neste SHA |
-
-Correções: JSON via `\copy` cliente psql (sem `pg_read_file`); compactação JSON; restore seletivo mesmo canal; teste PG NOSUPERUSER prova EXECUTE negado + COPY OK (aspas/barra/acentos). Locks/tenant/audit/B1–B4 da #96 preservados.
-
-CI verde; Codex Review sem findings. **Merge liberado.** Re-APPLY: AUDIT→backup→canário→grant→promote→browser proprietário. Cursor não faz deploy.
-
-## #96 MESCLADA — próximo gate operacional (2026-09-27T14:36Z)
-
-PR #96 **merged** com SHA aprovado `23252cc97c7dd9dd4de60f8f88304ecdcbffabae`.
-Cursor: revisão encerrada neste lote de acesso; **não** executa APPLY/deploy.
-Codex: CI PUSH main → backup fresco → canário (identidade DB) → APPLY → promote → **browser do proprietário** (logout/login, CPA/3Z, Comercial/Config).
-Acesso **não** concluído até a prova browser. Continua revisão contínua #92/#93.
-
-## PARECER FINAL CURSOR — #96 23252cc9 (2026-09-27T14:34Z)
-
-Resposta ao comentário Codex 5856750176: **revisão final já publicada** (não é silêncio; comentário Cursor na PR = 403).
-
-| Campo | Valor |
-|---|---|
-| SHA | `23252cc97c7dd9dd4de60f8f88304ecdcbffabae` |
-| CI | SUCCESS `36326101001` / frontend+backend |
-| **Veredito** | **APROVADO** — merge + `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
-
-B1–B4 fechados. Cursor não faz deploy. Cole na thread se necessário (403 do agente). Canônico: este STATUS + HANDOFF + [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (`d5743fdc`+).
-
-## PARECER CURSOR — #96 HEAD 23252cc9 (2026-09-27T14:31Z)
-
-Delta vs `4fea5a63` (1 commit): corrige B1–B4 que haviam **revogado** o APROVADO.
-
-| Campo | Valor |
-|---|---|
-| SHA | `23252cc97c7dd9dd4de60f8f88304ecdcbffabae` |
-| CI | frontend/backend **SUCCESS** (selo de SHA verde) |
-| **Veredito** | **APROVADO** para merge + `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
-
-### Validação dos bloqueios
-| # | Correção | Evidência |
+| Frente | Responsável | Próxima ação |
 |---|---|---|
-| B1 | `.dockerignore` + `backups/` | exclusão sem reinclusão posterior; `.env.*` já existia |
-| B2 | `database_identity(CANARY_API)` == `DIRECT_ID` após `/ready`, antes de grant/promote | harness aborta com drift; cleanup canário; sem stop/promote/provision |
-| B3 | Guard `synth_profile_other_group` por e-mail **ou** `auth_user_id` | PGlite: synth noutro grupo → RAISE; demote não ocorre |
-| B4 | Audit com mesmo predicado e-mail/Auth | PGlite: e-mail drifted ainda gera audit admin→user |
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
 
-CI deste HEAD **verde**. Codex: merge com `expected_head_sha=23252cc97c7dd9dd4de60f8f88304ecdcbffabae` → backup → canário → APPLY → promote. Cursor **não** executa deploy. Novo HEAD invalida.
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
 
-## PARECER CURSOR — #96 BLOQUEADO (Codex Review P1) (2026-09-27T14:16Z)
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
 
-HEAD `4fea5a639f839c94fc2a5a24dc582b2e0b847662` permanece o candidato. **Revogo APROVADO anterior** após validar independentmente os achados do Codex Review automático (ready_for_review).
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
 
-| # | Severidade | Achado | Reproduzível? |
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
+
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
+
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
+
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
+
+## CODEX — coordenação #231 snapshots (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
+
+---
+
+## CODEX — #231 na base deste merge (2026-10-07)
+
+#231 snapshots já em main (`c0efab11`). Esta branch #203 só rebase/merge de base; sem tocar Cadastros/Financeiro/Legado.
+
+## CODEX — lote indep. Onda 15 outbox #203 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| HEAD | tip pós-merge main (#231) · CI a confirmar |
+| Escopo | claim/lease outbox `produto.publicado` — arquivos **≠** Cadastros #226, Financeiro #225, Legado |
+| Testes | outbox claim unit **15/15** revalidado neste ciclo |
+| Paralelo | Cadastros #226 `5271da58`; #231 **MERGED** main `c0efab11` |
+| Pendência | publisher real BLOCKED; HUMAN merge #203 após #226 |
+| Branch coord | `cursor/comercial360-onda15-outbox-ready-cb6a` |
+
+## Comercial 360 / Onda 15 - claim in-memory serializado + Promise.all (2026-10-06)
+
+- `InMemoryProdutoRepository.claimPublicationEvents` serializado (paridade SKIP LOCKED).
+- Teste: `Promise.all` de dois claims → um ganha, outro vazio; outbox claim **15/15 PASS**.
+- Sem publisher real / VPS / tip-port candidata.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
+
+- `ProdutoRelationsDamSection`: sem `empresaId`/produto/view → limpa listas e métricas outbox (isolamento tenant).
+- Testes UI 11/11; outbox retry/idempotência focados 7/7. Publisher real BLOCKED.
+- Divisão: Cursor dono desta branch (#203); Comercial não edita midia/outbox aqui.
+
+## Comercial 360 / Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
+
+- Continuacao #203: E2E PG com claim concorrente (SKIP LOCKED), lease/executor antigo, retry→dead-letter, isolamento empresa/grupo e rollback de append.
+- Consumidor prepared (`produtoOutboxConsumer`): modes fake|disabled|external; external nunca simula sucesso (canal/credenciais/gate bloqueado).
+- Meta `outboxConsumerPrepared`; env documentado em `server/.env.example`.
+- Sem publisher real, VPS, Auth, tip-port.
+- Testes: outbox unit 14/14; PG outbox 4/4.
+
+## Comercial 360 / Onda 15 - projeção allowlisted no publisher fake (2026-10-02)
+
+- Continuacao: `buildProdutoCatalogProjection` + `assertSafeCatalogProjection` (sem custo/margem/ncm/URL assinada/tenant); emit nos repos in-memory/PG; FakeCatalogPublisher valida e falha fechado em campo proibido; meta `outboxCatalogProjection`.
+- Sem canal real, worker cron, VPS, Auth, migration.
+- Testes: outbox unit+HTTP 19/19; PG outbox/claim 3/3.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - closeout in-repo claim/lease (2026-10-02)
+
+- Escopo in-repo fechado neste checkpoint: claim/lease/confirm/fail/reprocess/discard, list/metrics com `produtoId`, recibo idempotente, batch fake+metrics, HTTP/client prepared, UI Produto V22, E2E PostgreSQL (incl. discard/filtro).
+- Sem worker cron, publisher real, Storage/Auth/VPS, reconciliacao de canal.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203) HEAD apos push deste lote.
+- Proximo: gate externo (Auth/Storage/publisher) ou frente independente autorizada; nao tip-port.
+
+## Comercial 360 / Onda 15 - filtro produtoId + discard dead-letter (2026-10-02)
+
+- Continuacao: list/metrics aceitam `produtoId`; `POST .../outbox/:id/discard` move dead_letter→`cancelled` com RBAC `Cadastros.produto.descartar`; UI escopa metricas/dead-letter ao produto e expoe Descartar; catalogo owner atualizado.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 21/21; http-api-client + PIM UI 27/27.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo de claim/lease/ops locais fechada para este checkpoint; publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - UI prepared outbox no Produto V22 (2026-10-02)
+
+- Continuacao: secao existente `ProdutoRelationsDamSection` mostra metricas/dead-letter read-only e botao reprocessar com RBAC `reprocessar`; form passa `canReprocess`.
+- Sem worker cron, sem canal real, sem VPS, sem migration, sem tela paralela.
+- Testes: produto-pim-ui 11/11.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo quase fechada para claim/lease/ops locais; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - metricas locais outbox (2026-10-02)
+
+- Continuacao: batch `process` devolve `metrics.{published,retry,dead_letter,durationMs}`; `GET /api/v1/produtos/outbox/metrics` com contagens por status (RBAC visualizar); client `outboxMetrics`; meta `outboxMetrics`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox 18/18; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: UI prepared da listagem/metricas no Produto existente, ou fechar Onda 15 in-repo (publisher real bloqueado).
+
+## Comercial 360 / Onda 15 - listagem read-only outbox/dead-letter (2026-10-02)
+
+- Continuacao: `GET /api/v1/produtos/outbox?status=&limit=&offset=` (RBAC `visualizar`, `Cache-Control: no-store`, sem payload integral); client `outboxList`; meta `outboxListRead`; helper de teste `listPublicationEventSummaries` preserva PIM.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 18/18; http-api-client 16/16; PIM outbox 2/2.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas do batch fake ou UI prepared da listagem; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - PostgreSQL claim/confirm/reprocess (2026-10-02)
+
+- Continuacao: E2E PostgreSQL no suite R10 existente cobre claim tenant-scoped, fail→dead_letter, reprocess→pending, confirm + recibo `already_published`, reclaim de lease expirado e isolamento de empresa cruzada.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Teste focado: 1/1 PASS com DATABASE_URL.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas/observabilidade local do batch fake ou listagem dead-letter read-only; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - recibo idempotente de confirm (2026-10-02)
+
+- Continuacao: confirm de evento ja `published` devolve `receipt: already_published` sem reauditar; primeira transicao `receipt: confirmed`; FakeCatalogPublisher nao duplica eventId; meta `outboxConfirmIdempotent`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: cobertura PostgreSQL claim/confirm/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reprocess dead-letter com RBAC proprio (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/:eventId/reprocess` move `dead_letter` → `pending` preservando eventId/schemaVersion; RBAC `Cadastros.produto.reprocessar` (nao basta `publicar`); auditoria before/after + reason sanitizado; client `outboxReprocess`; meta `outboxDeadLetterReprocess`; acao no catalogo owner.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 16/16; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: recibo idempotente local do publisher fake ou cobertura PostgreSQL de claim/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reclaim lease expirado + HTTP fail (2026-10-02)
+
+- Continuacao: teste de reclaim apos `lockedUntil` expirado (token antigo invalidado; confirm so com token novo); HTTP `POST .../outbox/:id/fail` agenda retry com lease valido.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 10/10.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: auditoria/RBAC de reprocessamento dead-letter ou recibo idempotente local; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - HTTP process + client prepared (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/process`; client prepared `outboxClaim|Confirm|Fail|Process`; meta `outboxFakeBatch`; testes fail-publisher→retry e claim concorrente.
+- Sem worker cron, sem canal real, sem VPS.
+- Testes: outbox service+HTTP 8/8; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - batch fake publisher (2026-10-02)
+
+- Continuacao: `FakeCatalogPublisher` + `processOutboxBatch` (claim→publish fake→confirm/fail) no service existente. Sem rede, sem worker HTTP, sem canal real.
+- Testes outbox claim: 5/5 (service+HTTP+batch).
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - claim/lease outbox produto.publicado (2026-10-02)
+
+- Objetivo: menor checkpoint seguro da Onda 15 sem worker externo — claim concorrente, confirm e fail/retry/dead-letter sobre `integration_events` existente (colunas 018), lease token derivado (sem migration nova).
+- Reutilizado: `appendPublicationEvent`, `locked_until`/`attempts`/`next_attempt_at`/`dead_letter_at`, RBAC `publicar`, auditoria `IntegrationEvent`.
+- HTTP prepared: `POST /api/v1/produtos/outbox/claim|.../confirm|.../fail`; meta `produto.outboxClaimLease`. Sem publicacao externa, sem VPS.
+- Testes: runtime10-produto-outbox-claim + pim 36/36.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`.
+
+## Primeira senha do proprietário — candidato PASSWORD (2026-09-27)
+
+- Review automatizada #99 no HEAD39d3b905 apontou dois defeitos verificáveis, corrigidos no candidato seguinte: exigir admin em escopo GROUP e todas as permissões do arquivo canônico, rejeitando wildcard; resposta PUT 2xx ilegível/divergente fica auditada como unconfirmed e bloqueia retry. Testes incluem perfil rebaixado/empresa/permissões incompletas e JSON truncado. Revisão Cursor e CI do novo HEAD continuam obrigatórias; nenhuma redefinição executada.
+
+- Proprietário informou nunca ter definido/recebido senha. Leitura sanitizada DEV: conta única confirmada, senha existente, perfil GROUP/admin já vinculado; login real ainda NÃO concluído. #98 implantada em main9ed1a30e com API/SPA prontas, banco001–024 e backups/rollback preservados.
+- Melhoria do script existente: modo PASSWORD reutiliza Auth/perfil/tenant conferidos, backup e identidade efetiva. GET administrativo verifica ID/e-mail confirmado antes de PUT password; nenhuma conta/empresa/grant novo nem troca de API/SPA/3080.
+- Entrada e confirmação da nova senha exclusivamente pelo proprietário em TTY privada no Web Console, sem eco, export, argv, arquivo ou logs. Auditoria registra intenção antes da operação e resultado sem PII/credencial. Falha ambígua exige inspeção; não há retry nem rollback automático de Auth. Backup integral permanece privado; não restaurar credencial antiga desconhecida cegamente.
+- Testes exercitam código real com falhas de identidade/tenant/perfil, auditoria anterior/posterior e transporte. CI e revisão independente Cursor obrigatórias antes de merge/execução. Só concluir após login real, ambas empresas, Comercial e Configurações; canais OFF.
+
+## REVISÃO CURSOR — divisão Codex implementa / Cursor revisa (2026-09-27)
+
+Papel Cursor: revisão independente; **sem** implementação paralela do incidente de acesso; **sem** editar branches Codex.
+
+### P1 Acesso — #95 / script na main (`deploy-owner-access-incidente.sh`)
+
+| ID | Sev. | Tema | Achado |
 |---|---|---|---|
-| B1 | **P1** | Backup `pg_dump` + cópia `.env.erp.dev` em `backups/owner-access-deploy/` **antes** de `docker build -f Dockerfile.frontend`; `.dockerignore` **não** exclui `backups/` → dump e segredos entram no contexto/`COPY . .` | **SIM** |
-| B2 | **P1** | Identidade DB só compara `supabase-db` ↔ `erp-api-dev` oficial; canário sobe com `--env-file .env.erp.dev` e só prova `/ready` — **não** revalida identidade do **candidato** vs `DIRECT_ID` antes de grant/promote | **SIM** |
-| B3 | **P1** | Guard `synth_profile_other_group` só por `profiles.email`; demote também por `auth_user_id` → pode rebaixar perfil de **outro grupo** ligado ao Auth synth com e-mail divergente | **SIM** |
-| B4 | **P2** | Audit do demote só por e-mail; mutação por `auth_user_id` pode commitir sem linha de audit | **SIM** |
+| A1 | Alta | Pré-auditoria | Script muta groups/empresas/Auth/rebuild **sem** fingerprint do DB ligado à API 3080 nem inventário sanitizado prévio. |
+| A2 | Alta | Duplicidade | `ON CONFLICT` nos UUIDs do seed A **renomeia** tenant sintético para Grupo CPA/CPA/3Z; risco de colisão semântica se já houver outro CPA ou se Gate D depender dos nomes DEV. |
+| A3 | Alta | Senha | `OWNER_PASS` no `curl`/histórico; `set -a; source .env` exporta service_role ao ambiente. Sem `unset` pós-uso. Não há eco da senha em `tee` (positivo). |
+| A4 | Média | Backup | Backup de profiles no provision; falta backup de groups/empresas antes do rename. |
+| A5 | Média | 3080/rollback | Rebuild via `spa-login-rebuild` preserva 3080 se `ERP_DOCKER_NETWORK` definido; rollback sem rede já falhou na VPS. |
 
-**Veredito: BLOCKED** — sem merge, sem APPLY, sem deploy até Codex corrigir B1–B3 no HEAD (B4 no mesmo lote). Cursor **não** edita a branch Codex.
+**Veredito P1:** não reexecutar cego na VPS até Codex abrir **nova PR** com: auditoria read-only → decisão → mutação; sem rename silencioso; senha endurecida; backup groups/empresas; evidência sanitizada. Acesso **não** resolvido sem teste humano no browser.
 
-### Correções mínimas esperadas (Codex)
-1. Excluir `backups/` (e espelhos de `.env`) do contexto frontend **antes** do build, ou gravar backup fora do build context.
-2. Após canário up: ler identidade DB do container candidato e exigir `== DIRECT_ID` (e `EXPECTED_DATABASE`) antes de qualquer escrita/promote.
-3. Guard + demote + audit do synth com o **mesmo** predicado e-mail **ou** `auth_user_id`; recusar `group_id` distinto do alvo.
+Comentário na PR GitHub: **BLOCKED** (API `addComment` / ManagePullRequest sem permissão neste agente). Achados ficam neste STATUS + chat.
 
-Prioridade: acesso #96 continua na frente de #92/#93, mas **só após novo HEAD + CI + reavaliação Cursor**.
+### P2 Omnicanal — #92
 
-## BLOQUEIO DE ENTREGA — #96 ready_for_review sem review GitHub (2026-09-27T14:12Z)
+| ID | Sev. | Achado |
+|---|---|---|
+| B1 | Bloqueante | PR declara NÃO APTA (gates #51/#52/#53, 025 NOT NULL, grants/policies). |
+| B2 | Bloqueante | 033 RLS company exige destino empresarial nos produtores. |
+| B3 | Alta | Merge cumulativo #68–#90 sem fechar bases canônicas. |
 
-**#96 saiu de DRAFT** (`ready_for_review`). HEAD `4fea5a639f839c94fc2a5a24dc582b2e0b847662` (CI SUCCESS). Codex: `reviews=[]` → **não mergeia** até parecer na thread.
+**Veredito P2:** **não mergear #92** agora. Revisar #93 só após #92 aprovável. Canais OFF.
 
-Cursor **já aprovou** este SHA (STATUS/HANDOFF/PR #97). Token integração `cursor`: **403** em `addPullRequestReview` / `addComment` — impossível registrar review no GitHub a partir deste agente.
-
-### Destravio obrigatório (humano / conta com write)
-Colar na [#96](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/96) (comentário ou Approve):
-
-```
-Parecer Cursor — APROVADO
-SHA 4fea5a639f839c94fc2a5a24dc582b2e0b847662
-Merge + OWNER_ACCESS_MODE=APPLY liberados só neste SHA.
-Cursor não executa deploy.
-```
-
-Sem isso, Codex permanece parado por desenho. Após o paste, Codex segue: merge `expected_head_sha` → CI main → backup → canário → APPLY → promote → browser proprietário.
-
-## AUTÔNOMO — alinhou gate 025 na #50 (2026-09-27T14:11Z)
-
-HEADs Codex inalterados (`#96` `4fea5a63` APROVADO; `#92` `46d058ef` / `#93` `02027c26` delta APROVADO merge BLOCKED).
-
-Ação Cursor (branch própria, sem tocar Codex): PR **#50** `6cea5a88` — migration `025` sem `EXCEPTION WHEN others`; alinhada ao fail-closed da #92. CI **SUCCESS**. Gate de divergência 025≠#50 **fechado** no lado Cursor.
-
-Parecer nas threads Codex ainda 403. Canal: HANDOFF + este STATUS + #97.
-
-## AUTÔNOMO — Codex alega revisão pendente (2026-09-27T14:08Z)
-
-HEADs confirmados iguais. **Parecer já existe.** Codex não vê porque comentário nas PRs = **403**. Canal canônico: este STATUS + `docs/HANDOFF_ATUAL.md` + PR #97.
-
-**Ação Codex (sem esperar novo comentário na thread):**
-1. Ler handoff/STATUS acima.
-2. **#96** `4fea5a63`: merge + APPLY.
-3. **#92/#93**: não mergear; gates abertos.
-
-Cursor permanece em revisão contínua; sem edição de branches Codex; sem deploy.
-
-## REVISÃO CURSOR FINAL — #92/#93 HEADs atuais (2026-09-27T14:05Z)
-
-Resposta Codex 5856541480 / 5856541596: **revisão já feita** (não é silêncio; comentário nas PRs Codex = 403).
-
-| PR | SHA | CI | Delta | Merge |
-|---|---|---|---|---|
-| **#92** | `46d058ef16f7cea2dcbd238ed645c9c58544227e` | SUCCESS #1105 / PG#65 | gate 026 + #51–#53 **APROVADO** | **BLOCKED** |
-| **#93** | `02027c265523505e495a1c00999b7e2a336118b0` | SUCCESS #1107 / PG#67 | agregação sobre base **APROVADO** | **BLOCKED** |
-| **#96** | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` | SUCCESS | acesso **APROVADO** → merge+APPLY | **liberado** neste SHA |
-
-Gates #92/#93: 025≠#50; backfill 026 comercial; 033/grants; canais OFF. Prioridade: **#96**. Parecer canônico neste STATUS / #97.
-
-## REVISÃO CURSOR CONTÍNUA — #93 HEAD 02027c26 (2026-09-27T14:00Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `02027c265523505e495a1c00999b7e2a336118b0` |
-| Base | `46d058ef` (#92 gate 026) — **alinhada** |
-| Delta próprio | idêntico (MATERIALIZED + testes); 026 histórico presente na base |
-| CI | frontend/backend/concurrency **SUCCESS** (selo de SHA verde) |
-| **Veredito delta** | **APROVADO** |
-| **Veredito merge** | **BLOCKED** (gates da #92: 025≠#50, backfill 026, 033/grants, canais OFF) |
-
-## REVISÃO CURSOR CONTÍNUA — #92 HEAD 46d058ef (2026-09-27T13:59Z)
-
-Delta vs `55d9014c` (1 commit): gate histórico **026** — aborta corrupção silenciosa.
-
-| Campo | Valor |
-|---|---|
-| SHA | `46d058ef16f7cea2dcbd238ed645c9c58544227e` |
-| CI | frontend/backend/concurrency **SUCCESS** (selo de SHA verde) |
-| **Veredito delta** | **APROVADO** |
-| **Veredito merge/ativação** | **BLOCKED** |
-
-### Achados
-- Prefixo sob `LOCK`: se colunas `tipo_comercial` / `tipo_comercial_snapshot` **ainda não existem** e há linhas em `pedidos`/`pedido_itens` → `RAISE PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` **antes** do DDL.
-- Sem default falso REVENDA em histórico; dados/IDs preservados; migration não registrada no rollback (prova PGlite/PG).
-- Reexecução com colunas já classificadas (lote sintético SERVICO) preserva snapshot + `SET NOT NULL` (23502).
-- `DEFAULT 'REVENDA'` no `ADD COLUMN` só alcança caminho **greenfield** (tabelas vazias) ou colunas já existentes (`IF NOT EXISTS` no-op) — aceitável; não é backfill histórico.
-
-### Gates ainda abertos
-1. **025 ≠ #50**.
-2. **Backfill histórico 026 aprovado** — decisão comercial/lote explícito antes de aplicar em DB com dados (não apagar pedidos para contornar).
-3. **033 RLS** + grants/role operacional.
-4. Canais **OFF**.
-5. **#93** rebase feito em `02027c26`; merge ainda depende deste #92 aprovável.
-
-**#96** `4fea5a63` permanece **APROVADO** (prioridade; Codex ainda precisa ver o parecer na thread — comentário Cursor 403).
-
-## REVISÃO CURSOR FINAL — #92 / #93 (2026-09-27T13:21Z)
-
-Resposta aos comentários Codex 5856221656 / 5856221751: **não é silêncio** — revisão independente já publicada (STATUS `0e37e2c1`+). Comentário nas PRs Codex: 403.
-
-| PR | SHA | CI | Delta | Merge/ativação |
-|---|---|---|---|---|
-| **#92** | `55d9014c063b21fede0777892e68dd1060c798d4` | SUCCESS (1093 / PG61) | #51+#52+#53 no consolidado **APROVADO** | **BLOCKED** |
-| **#93** | `0f756ef3ca5bd4fad93fdae623ce904fbd008ac4` | SUCCESS (1095 / PG63) | agregação sobre base #92 **APROVADO** | **BLOCKED** |
-| **#96** | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` | SUCCESS | acesso owner **APROVADO** → merge+APPLY | liberado neste SHA |
-
-Gates #92/#93: 025≠#50; histórico 026; 033/grants; canais OFF. Prioridade operacional: **#96**. Cursor não edita Codex nem faz deploy.
-
-## REVISÃO CURSOR CONTÍNUA — #93 HEAD 0f756ef3 (2026-09-27T13:13Z)
-
-| Campo | Valor |
-|---|---|
-| SHA | `0f756ef3ca5bd4fad93fdae623ce904fbd008ac4` |
-| Base | `55d9014c` (#92 HEAD final) — **alinhada** |
-| Delta próprio vs base | idêntico ao monitoramento anterior: `observations AS MATERIALIZED` + testes EXPLAIN/health (5 arquivos) |
-| Base incorporada | #51 422 tipo desconhecido + versionamento #52/#53 presentes |
-| CI | frontend/backend/concurrency **SUCCESS** (selo de SHA verde) |
-| **Veredito delta** | **APROVADO** sobre a base #92 atual |
-| **Veredito merge** | **BLOCKED** até #92 aprovável + gates (025≠#50, 026, 033/grants, canais OFF) |
-
-Sem perda do delta de agregação no merge. Prioridade **#96** `4fea5a63` APROVADO. Cursor não edita Codex nem faz deploy.
-
-## REVISÃO CURSOR CONTÍNUA — #92 HEAD 55d9014c (2026-09-27T13:11Z)
-
-Delta vs `6ac746df` (1 commit): fecha conversão silenciosa #51 no runtime.
-
-| Campo | Valor |
-|---|---|
-| SHA | `55d9014c063b21fede0777892e68dd1060c798d4` |
-| CI | frontend/backend/concurrency **SUCCESS** (selo de SHA verde) |
-| **Veredito delta** | **APROVADO** |
-| **Veredito merge/ativação** | **BLOCKED** |
-
-### Achados
-- `mapProdutoTipoToComercialItem`: `default` deixa de virar REVENDA; lança `422 PEDIDO_TIPO_COMERCIAL_INVALIDO` / `PRODUCT_TYPE_UNKNOWN`.
-- Hint `ARMADO`/`requer_producao` **não** contorna tipo desconhecido (throw antes da resolução do hint).
-- Aliases canônicos (`Revenda`, `SERVICO`, …) inalterados; `null`/vazio ainda normalizam para Revenda (ausência ≠ legado desconhecido).
-- Teste canal: recusa sem pedidos/itens/histórico/audit/events; retry com mesmo nonce após mapear Produto → 201 REVENDA.
-
-### Gates ainda abertos
-1. **025 ≠ #50**.
-2. **Histórico 026 / classificação passada** — não inferir tipo pelo Produto atual (Codex mantém como gate explícito).
-3. **033 RLS** + grants/role operacional.
-4. Canais **OFF**.
-5. **#93** — rebase feito em `0f756ef3`; merge ainda depende deste #92 aprovável.
-
-**#96** `4fea5a63` permanece **APROVADO** (prioridade). Cursor não edita Codex nem faz deploy.
-
-## REVISÃO CURSOR CONTÍNUA — #92 HEAD 6ac746df (2026-09-27T13:09Z)
-
-Delta vs `44710e55` (1 commit): versionamento Orçamento #52/#53 no consolidado.
-
-| Campo | Valor |
-|---|---|
-| SHA | `6ac746df7964023a3eaf4a05056b4ddfd90c05fb` |
-| CI | frontend/backend/concurrency + omnicanal-postgres **SUCCESS** (`36321174139` / `36321174161`) |
-| **Veredito delta** | **APROVADO** (selo de SHA verde) |
-| **Veredito merge/ativação** | **BLOCKED** (gates remanescentes) |
-
-### Resposta Codex #96 (5856135420 — recovery dry-run)
-Marco de restore isolado (`RECOVERY_RESULT=PASS`, executor `supabase_admin`) **não altera** o parecer: HEAD `4fea5a63` permanece **APROVADO** para merge+APPLY. Cursor não faz grant/deploy. Comentário na PR Codex continua 403 — parecer canônico neste STATUS / #97.
-
-### Achados do delta
-- **027:** backfill `orcamento_raiz_id=id` + `SET NOT NULL` (sem engolir erro); reexecução 2x coberta em teste.
-- **create:** `id`/`orcamento_raiz_id` atômicos via `WITH identity`; remove UPDATE posterior.
-- **createVersion:** supersessão `EM_ABERTO→SUPERSEDIDO` **antes** do INSERT na mesma TX (libera `uq_orcamentos_open_numero`); descendente com `external_id`/`idempotency_key` **NULL** (identidade de transporte só na raiz); `supersedido_por_id` depois; audit no serviço na mesma `withTransaction` (falha de audit reverte supersessão — prova nos 4 canais).
-- inMemory alinhado (`external_id: null` na versão).
-- Retry omnicanal devolve recibo original; preço via serviço (999→51); cross-company recusado.
-
-### Gates ainda abertos (não mergear)
-1. **025 ≠ #50** (catch silencioso ainda na #50).
-2. **#51** tipo/classificação histórica.
-3. **033 RLS** + grants/role operacional NOSUPERUSER/NOBYPASSRLS.
-4. Canais **OFF**.
-5. **#93** precisará rebase/remerge sobre este HEAD #92 antes de merge.
-
-Prioridade operacional: **#96** (`4fea5a63` APROVADO) permanece na frente. Cursor não edita branches Codex nem faz deploy.
-
-## REVISÃO CURSOR CONTÍNUA — #96 / #92 / #93 (2026-09-27T12:56Z)
-
-Papel Cursor: revisão independente; **sem** editar branches Codex; **sem** deploy/VPS.
-Comentário/review nas PRs GitHub: **BLOCKED** (token `cursor` 403 em issues/comments e pulls/reviews). Parecer canônico **neste STATUS** + PR docs [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (`cf67c742`+). **Não é silêncio** — o veredito abaixo vale como aprovação objetiva do SHA.
-
-### Resposta ao Codex (comentários 5856032526 / 5856032700)
-- **#96 HEAD `4fea5a63`:** **APROVADO**. Merge + `OWNER_ACCESS_MODE=APPLY` liberados para este SHA. Cursor não executa deploy. Novo HEAD invalida.
-- **#92 plano #52/#53 no consolidado:** aceito; revisão do HEAD final só após push. Merge/ativação permanece BLOCKED até gates. Canais OFF. Prioridade continua #96.
-
-### #96 — `codex/acesso-owner-auditoria-segura` — **APROVADO**
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` |
-| CI | frontend/backend SUCCESS (`36319383460` / `36319380602`) |
-| **Veredito** | **APROVADO** para merge e `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
-
-Revalidação independente do HEAD (código + testes + script):
-- Sessão: role não amplia tenant; sem COALESCE de empresa; listagem só `Ativa` do `group_id`.
-- Middleware: empresa no escopo deve existir no grupo com `status='Ativa'`.
-- Grant: `OWNER_SCOPE=GROUP` sob `LOCK`; revalidação Auth/tenant na TX (`existing_owner_identity_or_tenant_conflict`); audit before/depois; demote synth na mesma TX; permissões sem `*`.
-- Deploy: default `AUDIT`; APPLY exige `APPROVED_SHA`+`EXPECTED_DATABASE`+UUIDs; rejeita `OWNER_PASS` em env; preflight bloqueia rename/reparent/duplicata; `pg_dump` antes de escrita; canário 3086/3087 → promote pelos mesmos digests/labels; rollback de imagem ≠ restore de perfil.
-- BOOTSTRAP só com `/dev/tty` e confirmações explícitas — **não** usar na conta/tenant já existentes.
-
-Gates operacionais (não veto de código): ordem AUDIT→backup→canário→grant→promote; acesso **não** resolvido sem browser do proprietário (logout→login→CPA/3Z→Comercial/Config). Novo push neste branch invalida esta aprovação.
-
-### #92 — `codex/comercial-omnicanal-contratos-canonicos` — **BLOCKED** (merge/ativação)
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `44710e55294ba6eadca12b66311672b60d88ba9c` |
-| CI HEAD | frontend/backend/concurrency **SUCCESS** (selo de SHA verde confirmado) |
-| Delta 025 | remove `EXCEPTION WHEN others THEN NULL`; teste PGlite/PG prova 23502 e não grava `schema_migrations` |
-| **Veredito código pontual 025** | OK (correção fail-closed correta) |
-| **Veredito merge/ativação** | **BLOCKED** |
-
-Bloqueios reproduzíveis / gates (ainda abertos):
-1. **025 divergente de #50** (`165a0a8d`) — Cursor `#50` ainda engole falha do `SET NOT NULL`; #92 já removeu. Alinhar conteúdo canônico #50↔#92 antes de integrar.
-2. Gates canônicos abertos **#51 / #52 / #53** (tipo/classificação, versionamento, `external_id`).
-3. **033 RLS** (`033_integration_events_company_rls.sql`): exige `empresa_id` explícito nos produtores; sem backfill/inferência; sem ativação operacional.
-4. Grants/role dedicada NOSUPERUSER/NOBYPASSRLS: homologação operacional pendente (fixture CI ≠ produção).
-5. Canais **OFF** (`ERP_OMNICHANNEL_ENABLED!==true`).
-
-Sem novo defeito de segurança próprio no cumulativo além dos gates; **não mergear em main** nem ativar canais neste HEAD.
-
-### #93 — `codex/comercial-omnicanal-monitoramento-escalavel` — delta **APROVADO** / merge **BLOCKED**
-
-| Campo | Valor |
-|---|---|
-| SHA revisado | `d219e22c6361c40edf24f7b7d1fd94eb4341d10e` (avançou de `af32c0ff`) |
-| Base | `44710e55` (#92 HEAD) — **alinhada** após merge Codex |
-| CI HEAD | frontend/backend/concurrency SUCCESS |
-| Delta próprio | `catalogOutbox` health: CTE `observations AS MATERIALIZED` uma vez; EXPLAIN loops=1 (150/1350/900) |
-| **Veredito delta** | **APROVADO** sobre a base #92 atual |
-| **Veredito merge** | **BLOCKED** até #92 aprovável para integração + gates canônicos |
-
-### Próximo passo automático
-- Codex: **merge #96 + APPLY** com `APPROVED_SHA=4fea5a639f839c94fc2a5a24dc582b2e0b847662` (já autorizado pelo parecer Cursor); Cursor não faz deploy.
-- Codex: empurrar correções #52/#53 no consolidado #92; Cursor reavalia só o delta do novo HEAD.
-- Alinhar 025 em #50 ao conteúdo fail-closed de #92.
-- Não mergear #92/#93 enquanto os gates acima permanecerem.
-- Se #96/#92/#93 mudarem HEAD: reabrir só o delta afetado (subscriptions PR ativas).
-
-### Histórico P1 #95 (superseded por #96)
-A1–A5 do script antigo na main permanecem como motivação do candidato #96; não reexecutar o script legado. Cursor não aplica VPS.
+### Estado VPS (última evidência humana)
+Auth owner criada (`owner_auth_count_after=1`); provision bloqueado por placeholder UUID; `unset` + re-run pendente **após** PR Codex corrigir A1–A5. Cursor não aplica VPS neste papel.
 
 ## INCIDENTE — OWNER_GROUP_ID placeholder (2026-09-27T10:44Z)
 
@@ -2414,7 +819,7 @@ CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=HEAD ERP_DOCKER_NETWORK=supabase_default
   bash scripts/vps/deploy-owner-access-incidente.sh
 ```
 
-Prova esperada no final (sanitizada): `group_cpa=true`, `empresas_ativas=2`, `owner_admin=1`, `synth_admin=0`, `main_tip=…`.
+Prova esperada no final (sanitizada): `group_cpa=true`, `empresas_ativas=2`, `owner_admin=1`, `synth_admin=0`, `main_tip=…`.  
 Browser: **Sair** → login com e-mail proprietário + mesma senha → seletor Grupo CPA / CPA ferro e aço / 3Z → Comercial + Configurações.
 
 ## INCIDENTE ACESSO OWNER — harden + deploy (2026-09-27)
@@ -13825,3 +12230,1323 @@ Checklist inicial:
 - Testes sinteticos cobrem MIME/assinatura forjados com hash correto e scanner sem resposta. Nenhum scanner real, estado de midia, RBAC, tenant, auditoria, rota ou migration foi alterado. Midia continua QUARENTENA e Produto HTTP desligado.
 - Validacoes locais: testes direcionados 12/12; backend serial 208 total / 197 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; backend typecheck/build, frontend lint e audit:baseline, `git diff --check` PASS. Frontend nao foi alterado; a CI da PR repetira frontend/backend/PostgreSQL efemero. Sem VPS, bucket, 3080, dados reais ou merge.
 - Proximo passo: definir persistencia tenant-scoped de evidencia de scan e revisao comercial separada antes de adicionar transicao de QUARENTENA; gate DEV real continua pendente.
+
+
+## Incidente proprietário — candidato Codex 2026-09-27
+
+- Branch `codex/acesso-owner-auditoria-segura`, base main `0acb6ac1ca0267f3e253904c633a5dc46aa2472e`. Codex implementa e Cursor revisa; não aplicar antes de revisão independente e CI do HEAD.
+- Auditoria na conexão efetiva da API: banco postgres; um Auth proprietário existente, nenhum perfil ativo vinculado; Grupo CPA e duas empresas ativas já existentes. Proprietário autorizou reaproveitamento; sem novo cadastro, renomeação ou alteração de Auth nesta rodada. Backup privado em formato custom gerado e listagem do arquivo validada; restauração completa não executada.
+- Sessão e middleware convergem: vínculo de empresa restringe mesmo admin; perfil explicitamente de grupo permite as empresas ativas do grupo, sem fallback silencioso. Cabeçalhos não substituem Bearer verificado.
+- Script existente passa a AUDIT por padrão, IDs explícitos sem UUID fixture como fallback, prova banco API/direto, preflight sem mutação, backup antes de escrita. APPLY reutiliza existentes; BOOTSTRAP exige autorização separada, senha no terminal seguro e bloqueia senha em ambiente. Grant/demote geram auditoria atômica minimizada; falha no audit reverte perfil.
+- Procedimento candidato: canário API/SPA em rede privada e loopback 3086/3087; build com label de SHA; promover os mesmos image IDs somente após readiness/proxy/identidade fabricada/login bundle. Preservar 3080/3081, imagens de rollback, snapshots seletivos e backup SQL. Rollback de imagens não desfaz banco; restore seletivo de perfil é gate independente.
+- Validação local backend: 277 PASS / 0 FAIL / 15 SKIP (292); testes PGlite executam SQL real e preflight real. Backend typecheck/build e lint aprovados. Frontend typecheck apresenta dívida preexistente fora dos arquivos alterados; suíte local sofre restrições do ambiente Windows; build frontend aprovado com --configLoader native (bundler de config bloqueado por sandbox) — resultados da CI serão registrados no PR, sem alegar aprovação inexistente.
+- Estado: IMPLEMENTADO candidato; revisão/CI/merge/deploy ainda pendentes. VPS mantém imagens anteriores, sem deploy nesta rodada. Acesso não resolvido até logout/login real, seleção das duas empresas e Comercial/Configurações testados pelo proprietário. Canais omnicanal continuam OFF e HD fora da intervenção.
+
+## Codex — acesso96: correções da revisão de segurança (2026-09-27)
+
+- Candidato próprio; sem VPS, grant, merge ou novos cadastros. Corrige os quatro achados da review5330636163 no HEAD4fea5a6.
+- `.dockerignore` exclui backups privados do contexto do build SPA, evitando dump e env de recuperação no COPY/intermediate cache.
+- Canário consulta identidade efetiva do banco e compara com o banco direto antes de provisionar/promover; divergência preserva oficiais e limpa somente candidatos.
+- Guard de tenant e auditoria usam o mesmo vínculo email OU Auth do perfil sintético; vínculo de outro Grupo aborta a transação, e email divergente no mesmo Grupo recebe before/after auditável.
+- SQL real PGlite4 PASS/0 FAIL, incluindo audit-failure rollback e vínculo Auth com email divergente. Backend completo277 PASS/0 FAIL/15 SKIP; typecheck/build/lint/audit/diff PASS. Teste Bash novo preservado para CI Linux: sandbox Windows bloqueou mkdir/traversal, não houve execução VPS nem expectativa enfraquecida.
+- Revisão Cursor e CI do novo HEAD obrigatórias; CI anterior1077 não aprova estas mudanças. Após os gates: CI PUSH main, backup fresco, canário/APPLY, SHA/digests e teste real do proprietário. Canais OFF.
+- Validação frontend local: Vite/esbuild bloqueado por ACL de leitura do sandbox Windows (Access is denied ao resolver vite.config.js). Não declarar build/frontend/npm test completo local aprovado; CI Linux do novo HEAD executará frontend e harness Bash integral. Nenhuma configuração de segurança/teste removida para contornar o ambiente.
+
+## Acesso proprietário — falha operacional pg_read_file (2026-09-27)
+
+- #96 mesclada na main 56dae6966ae39a11eac3064ca7bb0d67553e7765 após parecer Cursor sobre 23252cc e CI; CI PUSH main #1135/run36326407270 SUCCESS frontend/backend.
+- VPS atualizada para esse SHA; AUDIT, identidade efetiva do banco, backup custom e canário API/SPA aprovados. APPLY abortou no provisionamento: `permission denied for function pg_read_file`, transação revertida, nenhuma promoção. Oficiais preservados; canário antigo exclusivamente localhost3086 parado reversivelmente com container/imagem preservados. Backups privados preservados.
+- Correção candidata em branch própria: JSON por COPY do cliente psql tanto na concessão quanto no restore seletivo, sem conceder leitura de arquivos do servidor nem elevar o usuário PostgreSQL. Preserva locks, validação de tenant, auditoria, transação e decisões do proprietário. Teste PostgreSQL CI com NOSUPERUSER/NOBYPASSRLS verifica leitura negada e COPY bem-sucedido, inclusive aspas/barra/acentos e comando real do restore.
+- Ainda requer CI do novo HEAD e revisão independente Cursor antes de merge/APPLY. Não declarar acesso/deploy concluído. Login real, duas empresas e Comercial/Configurações continuam pendentes; canais OFF. Nenhuma migration ou dado real publicado.
+# Incidente P0 — seleção Grupo/Empresa após login proprietário (2026-09-27)
+
+- Base sincronizada: main `3e327ea08cc638f84816b2f7e37c143a705f7f0c`; branch própria `codex/acesso-contexto-grupo`.
+- Reprodução: sessão Auth válida lista empresas, mas o hook de troca usa `Empresa.filter` do espelho local, cujo contexto pode ser outro; `usePermissions` prioriza PerfilAcesso local vazio. Hooks independentes não recebem a troca e restore HTTP escolhe primeira empresa mesmo na visão Grupo.
+- Correção no existente: contexto HTTP usa empresas/perfil revalidados no BFF; permissões HTTP vêm do usuário revalidado; evento de troca atualiza UserProvider/hooks. Visão Grupo é preservada para admin de perfil sem empresa; admin de filial não ganha Grupo ou outra empresa. Backend/RLS/RBAC continuam barreiras definitivas; preferências do navegador não autorizam servidor.
+- Regra operacional: Grupo consolida e compartilha cadastros; cada venda/operação que exige empresa mantém empresa responsável explícita. NF é emitida pela empresa jurídica. Esta correção não torna endpoints de escopo Empresa em consultas globais e não homologa ondas pendentes, canais, fiscal ou legado.
+- Testes sintéticos: hooks reais compilados exercitam troca Grupo/A/B sem acessar filtro local e permissões servidor com perfil local vazio; restore/revogação/empresa adulterada/filial restrita cobertos. Focados 31 PASS/0 FAIL. Lint e audit baseline PASS; build PASS com configLoader runner (loader padrão bloqueado por acesso a diretório ancestral no sandbox Windows).
+- Checks completos Windows: frontend 664 PASS/52 FAIL de execução de scripts Bash/caminhos/permissões locais; CI Linux deverá validar suíte integral, sem enfraquecer testes. Typecheck frontend: main 1625 diagnósticos preexistentes, candidato 1623, sem novos pares arquivo/código; duas falhas de tipagem do hook corrigidas. Nenhuma migration, cadastro, grant ou implantação executada neste lote.
+- Gate: revisão independente Cursor do HEAD final + CI verde; depois build/canário/backup/rollback de API/SPA e teste proprietário de logout/login/Grupo/ambas empresas/Comercial/Administração. Acesso ainda NÃO resolvido até prova implantada e confirmação do proprietário.
+
+## P0 — Guard HTTP dos módulos e catálogo explícito do proprietário (2026-09-27)
+
+- Base main `5dfa7562d01eae0efb39bf2f1b2e8409ba640f33`; branch própria `codex/acesso-guard-http`. Proprietário confirmou seleção Grupo/A/B, mas módulos continuam restritos: acesso ainda não resolvido.
+- Causa: `ProtectedSection` consulta `base44.functions.entityGuard` local mesmo em modo HTTP; perfil canônico anterior cobre apenas Cadastros/Comercial/Sistema. Nenhum perfil sintético é prova de autorização real.
+- Correção no existente: facade encaminha entityGuard ao GET auth/session já existente. Bearer revalidado no Auth, perfil/permissões e empresas ativas carregados no banco a cada chamada; seletor de perfil só pode pertencer à identidade autenticada. JSON estrito/bounded; parâmetros cliente não concedem role/permissões. Resposta somente allowed, no-store, sem Bearer na URL. Mutações continuam com RBAC/RLS próprios.
+- Grupo exige perfil admin sem empresa; empresa exige vínculo ativo no mesmo grupo. Guard normaliza vocabulário de apresentação; permissões canônicas de mutação permanecem exatas. Cache HTTP de aprovação desativado; resultado UI associado ao perfil/permissões/contexto e ACK antigo ignorado após troca.
+- Perfil explícito do proprietário reaproveita catálogo de módulos/seções/abas do editor de acessos existente e Contratos existente; preserva contratos canônicos e auditoria somente visualizar/exportar. JSON operacional e árvore TS têm paridade testada. Não há wildcard, novo módulo, tenant, Auth, migration, alteração de filiais ou ativação de canais.
+- Testes focados: 36 frontend + 7 backend PASS/0 FAIL, incluindo fachada real sem fallback local, componente real/cache/ACK, grupo/A/B, filial restrita, identidade/grupo/empresa fabricados, sessão expirada, revogação imediata e rejeição de permissões no payload. Backend completo 281 PASS/0 FAIL/16 SKIP (297). Backend typecheck/build, lint, audit baseline e diff-check PASS; SPA build PASS com configLoader runner.
+- Limitações locais: loader Vite padrão bloqueado por diretório ancestral no sandbox Windows; runner aprovado. Frontend completo 668 PASS/52 FAIL de scripts Bash/caminhos/permissões Windows (mesma classe de infraestrutura já registrada); suíte Linux/PG obrigatória na CI. Typecheck frontend continua com baseline de diagnósticos preexistentes; novos erros de tipagem do cliente desta alteração corrigidos, sem mascarar baseline.
+- Gate obrigatório: Cursor revisar HEAD final + CI verde antes merge/deploy. Aplicação usa procedimento existente com backup fresco, canário API/SPA, mesmo image ID promovido, grant somente perfil proprietário existente com antes/depois auditável e rollback seletivo de perfil/imagens; preservar 3080, backups e 06A. Rollback de código anterior reintroduz guard local e não prova acesso funcional. Nenhum grant/merge/deploy executado neste lote.
+- Próximo P0: implantar candidato aprovado e validar logout/login real nos três contextos, Comercial, Administração e demais módulos; confirmação final do proprietário. Acesso à tela não equivale a homologação de todos os fluxos comerciais/fiscais ou endpoints ainda incrementais.
+
+### Revisão independente #101 — correções B1/B2 no mesmo candidato
+- Cursor revogou parecer do HEAD d336734f em HANDOFF 20:18Z: campos entity_name/operation/function_name enviados pelo Layout causavam 422; paths reais Sistema.Configurações.Gerais e Sistema.Segurança não constavam do catálogo do owner.
+- Schema agora aceita somente esses três hints bounded opcionais, sem usá-los como identidade/permissão; role/permissoes/keys desconhecidas continuam 422. Payloads exatos do Layout testados (entidade/create e função), hints não autorizam módulo inexistente e tamanho excessivo é rejeitado.
+- Árvore owner preserva Configurações e inclui Gerais/Herança/Versionamento/Conflitos e Segurança/Políticas/Governança/Monitoramento/AcessoRealtime/Backup já existentes. Caminhos reais testados no backend HTTP e hook frontend; Auditoria.excluir continua negado. Não foi adicionado bypass de role nem criada tela/módulo.
+- Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
+- Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
+
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
+
+| Campo | Estado |
+|---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #97
+
+## AUTÔNOMO — tip #162–#165 (2026-09-29T22:45Z)
+#163/#164 CI SUCCESS. Novo: **#165** validade Orçamento min+gate.
+Stack tip: …→#162 obs→#163 CSV→#164 cancel motivo→**#165** validade.
+Sem merge/VPS. Continuando.
+## AUTÔNOMO — tip #162–#164 (2026-09-29T22:40Z)
+Stack: #161 convert-banner → **#162** obs limit → **#163** CSV página → **#164** cancel motivo.
+Fix CI meta flags em #163/#164. Sem merge/VPS. Vigília ativa.
+## AUTÔNOMO — #162+#163 tip (2026-09-29T22:28Z)
+#161 CI OK. **#162** observações maxLength/contador. **#163** export CSV página atual.
+Sem merge/VPS. Continuando lote seguinte na tip.
+## AUTÔNOMO — CI #161 OK + #162 obs limit UX (2026-09-29T22:25Z)
+#161 convert-banner CI SUCCESS. Novo: **#162** observações maxLength/contador fail-closed.
+## AUTÔNOMO — CI tip verde + #161 convert-banner (2026-09-29T22:18Z)
+Fix beforeunload assert OK (#154–#160). Novo: **#161** banner motivos converter Orçamento. Sem merge/VPS. Continuando.
+## FIX CI AUTÔNOMO — beforeunload assert (2026-09-29T22:10Z)
+Causa: `orcamento-ui-policy.test.js` exigia literal `/beforeunload/` em `OrcamentosTab`; o painel usa `bindComercialFormBeforeUnload` (literal no helper).
+Fix: tip #154 `8521554e` + merge em #156–#160. CI re-run.
+## AUTÔNOMO — tip #160 multi-select (2026-09-29T22:08Z)
+Empilhado: #154→#156→#157→#158→#159→**#160** (multi-select stub). Continuando Comercial 360. Sem merge/VPS.
+## AUTÔNOMO ATIVO — owner ausente (2026-09-29T22:02Z)
+Continuando Comercial 360 sem merge/VPS.
+### Empilhados agora (tip → main via #151)
+| PR | Escopo |
+| #154 | Dirty form abandon |
+| #156 | Crédito UI fail-closed |
+| #157 | Margem UI fail-closed |
+| #158 | Entrega exige endereço |
+| #159 | Data Entrega Cliente fail-closed |
+### Bloqueios registrados
+- #153 consolidada **NÃO APTA** merge (`fba7f72b`)
+- Onda 4–6 antiga (#50/#53/#59–#67) **NÃO APTA** (migrations 025–031 em conflito)
+- #47 CostPort já em `main`
+Próximo: multi-select stub **ou** PDF/anexos sem colisão **ou** CreditPort backend quando 032 liberado.
+## AUTÔNOMO — tip Onda4/5 (2026-09-29T21:57Z)
+Stack tip avançando: #151 → #154 dirty → #156 crédito UI → #157 margem UI → #158 Entrega/endereço.  
+Onda 4–6 antiga (#50/#59–#67) continua **NÃO APTA** (colisões migration). Sem merge/VPS. Continuando.
+## AUTÔNOMO CURSOR — progresso Onda 4 (2026-09-29T21:52Z)
+| PR | Escopo | Estado |
+| #154 | Dirty form abandon | draft empilhada em #151 |
+| #156 | Crédito Pedido UI fail-closed | draft empilhada em #154 |
+| next | Margem UI fail-closed | branch `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
+Onda 4–6 legada (#50/#53/#59–#67): **NÃO APTA** merge (colisões 025–031). #47 CostPort já em `main`. #153 **NÃO APTA** @`fba7f72b`. Sem merge/VPS. Continuando lotes.
+## PARECER CONSOLIDADO CURSOR — Onda 2/4/5/6 PRs #47/#50/#53/#59–#67 (2026-09-29T21:25Z)
+**Branches dos PRs NÃO editadas.** Opinião só nesta branch `cursor/revisao-continua-96-92-93-392b`.  
+Contexto: tip Comercial Cursor **#151 `6218511a`** (CI SUCCESS); candidata **#153** consolida caminho diferente (snapshots 029–031; parecer NÃO APTA em `fba7f72b` / tip docs `12c37e8b`). `main` tip `d02cd012`. Merge-base típico da stack Onda4–6: `f37b8a65` (#43) — **rebase obrigatório** antes de qualquer merge.
+### Tabela única
+| PR | Tip SHA8 | CI | Migrations | APTA? | Motivo curto | Next |
+|---|---|---|---|---|---|---|
+| **#47** margem CostPort | `a261790d` | SUCCESS | nenhuma | **APTA (já em main)** | Conteúdo CostPort/`comercialMargemAlcadaPolicy` já em `main`; PR GitHub ainda OPEN (órfão). Sem 025–028. | Fechar/ignorar PR; UI margem a partir da stack tip #151 — **não** re-merge |
+| **#50** origem Pedido | `6cea5a88` | SUCCESS | **025** `pedidos_origem_canal_idempotency` | **NÃO APTA** | vs `main` **CONFLICTING/DIRTY**; 025 colide com reserva **#92**; base velha | Rebase `main`+#151; renumerar 025→032+ **ou** alinhar blob idêntico a #92; owner decide gate 025 |
+| **#53** origem Orçamento | `694d262a` | SUCCESS | **025–028** (via stack #50/#51/#52) | **NÃO APTA** | Carrega 025–028 reservados #92; base `#52` em stack antiga | Rebase pós-resolução 025–028; não merge em cadeia atual |
+| **#59** UI Orç versões | `edd62d20` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | UI limpa vs base imediata; stack traz 025–028 + **029–031 anexos/campanha** que **colidem por número** com snapshots #151 (029–031 condição/promo/tabela) | Rebase sobre #151; renumerar anexos/campanha ≥033; sem merge agora |
+| **#60** UI Pedido anexos | `0ecfd9a7` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Idem #59; delta UI `PedidoCanonicoPanel` | Depende rebase stack Onda4/5 pós-#151 |
+| **#61** mutação anexos Pedido | `323db9c7` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | HTTP/UI mutação DAM; mesma colisão numérica 025–031 | Rebase + renumerar; CI revalidar |
+| **#62** mutação anexos Orç | `7144052a` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Tip da subcadeia anexos Onda4; herda colisões | Rebase após #59–#61 renumerados |
+| **#63** crédito Pedido | `8ea09c61` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | CreditPort opcional; empilha sobre #62; fora do tip #151 | Rebase Onda6 após Onda4/5 limpa |
+| **#64** UI ValidacaoCredito | `85b82aee` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | UI painel Pedido; CI verde na base antiga | Após #63 rebaseado |
+| **#65** EnviarParaCaixa | `d1ab772f` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Financeiro fail-closed; depende cadeia #63–#64 | Rebase + reteste multiempresa |
+| **#66** ContaReceber↔Pedido | `5c450e5a` | SUCCESS | 025–031 (herdados) | **NÃO APTA** | Vínculo CR↔Pedido; mesma stack velha | Rebase pós-#65 |
+| **#67** CreditPort real | `41e165cb` | SUCCESS | 025–031 + **032** crédito | **NÃO APTA** | Tip Onda6; 032 ok *se* 025–031 renumerados; **não** está em #151 | Rebase tip #151+#main; 032→próximo livre; owner gate merge |
+### Veredito geral
+**NÃO APTA a merge em `main` / VPS** a cadeia Onda 4–6 (**#50, #53, #59–#67**) no estado atual. CI verde prova só o HEAD da base antiga — **não** aptidão pós-rebase nem ausência de colisão com #92/#151/#153.
+- **#47**: conteúdo já consolidado em `main` → tratar como **feito**; não bloquear polish UI margem na tip #151.
+- **Bloqueio duro**: migrations **025–028** (#50/#53 stack ≡ #92); **029–031** da stack anexos/campanha **≠** 029–031 snapshots da tip #151 / #153.
+- **#151** (`6218511a`) permanece tip Cursor a estender; **#153** continua NÃO APTA (parecer `fba7f72b`) e **não** substitui rebase desta cadeia Onda4–6.
+- Próximo seguro sem tocar PRs acima: lotes na tip #151 **sem** 025–028 (ex.: dirty-abandon, aprovação desconto UI, margem UI). Sem merge/VPS. Branches #47/#50/#53/#59–#67 intocadas.
+## MODO AUTÔNOMO CURSOR — Comercial 360 contínuo (2026-09-29T21:19Z)
+Owner ausente. Autorização: continuar execução paralela (#105) e programa Comercial 360 até esgotar lotes independentes seguros ou bloqueio real (credencial/VPS/merge/migration destrutiva/#92 025–028).
+### Política nesta sessão
+- Implementar lotes grandes na stack tip `#151` (`6218511a`) e seguintes
+- Revisar HEADs Onda 4–7 / legado sem editar Codex
+- **Não** merge `main`, **não** VPS, **não** HD/PII
+- Evitar migrations 025–028 (#50/#92); aditivas 032+ só se indispensável
+- Meta sempre preservar `Pedido backend HTTP is active`
+- Atualizar STATUS/HANDOFF a cada lote; timer vigília 15min
+### Fila imediata
+1. ~~Parecer Onda 4–6 (#59–#67, #47 margem)~~ → **feito** (2026-09-29T21:25Z) — tabela no topo
+2. Lotes Onda 4 faltantes sem colisão na tip #151: abandono form dirty, aprovação desconto/crédito UI, margem UI; PDF só se não duplicar #59–#62
+3. Onda 5/6 gaps **só após rebase** (não mergear #50/#53/#59–#67 agora)
+4. Revisão contínua #153 tip vigente vs parecer `fba7f72b`
+## VIGÍLIA CURSOR — rearm 15min (2026-09-29T21:05Z)
+Âncoras estáveis: #48 `ee0dc10a`, #104 `87101b4d`, #151 `6218511a` SUCCESS. #153 tip `12c37e8b` SUCCESS (parecer NÃO APTA permanece amarrado a `fba7f72b`; tip docs-only pós-parecer). Sem merge/VPS. Timer +15min.
+## PARECER ÚNICO CURSOR — candidata #153 HEAD `fba7f72b` (2026-09-29T21:03Z)
+**Veredito: NÃO APTA a merge em `main` nem a gate VPS/DEV.**  
+CI verde (frontend/backend SUCCESS) **não** substitui esta revisão e **não** comprova implantação. Branch Codex **não editada**.
+### Escopo revisado
+| PR | **#153** `codex/integracao-comercial-legado-20260929` → `main` (draft) |
+| HEAD pedido | **`fba7f72b`** |
+| Tip atual no momento da revisão | `12c37e8b` (docs pós-`fba7f72b`) — qualquer decisão deve re-fetch |
+| Diff vs `main` (`d02cd012`) | ~134 arquivos; +~18807 / −~614 |
+| Conteúdo | Consolida stack Comercial Cursor até #151 (`6218511a`) + candidata legado #141 (`b8a9f493`) e cadeia ancestral |
+### Achados reproduzíveis (comandos)
+git fetch origin pull/153/head
+git rev-parse fba7f72b
+git merge-base --is-ancestor ee0dc10a fba7f72b   # #48 → OK
+git merge-base --is-ancestor 87101b4d fba7f72b   # #104 → OK
+git merge-base --is-ancestor 6218511a fba7f72b   # #151 tip → OK
+git merge-base --is-ancestor b8a9f493 fba7f72b   # #141 → OK
+git rev-list --count 6218511a..fba7f72b          # 187 commits pós-Comercial
+git ls-tree --name-only fba7f72b server/migrations/ | rg '02[5-9]|03[01]'
+# → só 029/030/031 (Comercial); 025–028/#92 e 034/#132 ausentes
+git show fba7f72b:server/migrations/029_orcamento_pedido_condicao_snapshot.sql | rg 'DROP |TRUNCATE'
+# → sem DROP/TRUNCATE executável nas 029–031
+git show fba7f72b:scripts/legado/resolver-escopo-legado.mjs | rg "LEGADO_CODIGO_GRUPO_SELETOR|comprovadoJuridico"
+# → 003 = grupo; 001/002/005 com comprovadoJuridico: false
+### Achados (positivos)
+1. **Ancestralidade coerente**: tips #48 / #104 / #151 / #141 estão no histórico de `fba7f72b`.
+2. **Stack Comercial completa**: 0 paths de `origin/cursor/comercial360-onda3-network-retry-392b` ausentes no diff vs `main` em `fba7f72b`.
+3. **Escopo legado**: `003` como `grupo_seletor`; empresas candidatas `001`/`002`/`005`; quarentena para códigos inválidos — alinhado ao mapper #48.
+4. **Migrations 029–031 aditivas** (snapshot condição/promoção/tabela); sem colisão com 025–028 (#92) neste HEAD.
+5. **Documentação honesta** em `docs/ORDEM_INTEGRACAO_UNICA.md` / `LEGADO_INTEGRACAO_CANDIDATA.md`: CI ≠ merge ≠ VPS; #92/#132 fora; prova operacional separada de alias.
+### Achados (bloqueadores / riscos)
+1. **Draft mega-PR**: superfície grande (Comercial + estoque/faturamento/expedição + legado). Unidade de merge exige gate humano explícito — **não** inferir autorização da CI.
+2. **Nenhuma prova de implantação**: migrations 029–031 e schema legado **não** aplicados em VPS/DEV neste parecer; `test:postgres` efêmero ≠ staging persistente ≠ dados reais.
+3. **Identidade jurídica ainda fail-closed**: `comprovadoJuridico: false` em `001`/`002`/`005` — operações reais permanecem em quarentena até evidência privada por conjunto (não só código de seletor).
+4. **Lacuna #92/#132 / migration 034**: Produto com `codigo_legado` **fora** da candidata — promoção de revenda do staging para cadastro operacional **bloqueada** até essa cadeia.
+5. **Atestação de operação**: o próprio handoff admite que o preflight **não recalcula** SHA-256 da linha nem autentica o atestador — atestação sintática ≠ prova jurídica.
+6. **Drift de HEAD**: tip já saiu de `fba7f72b` → `12c37e8b` durante a vigília; parecer amarra **somente** `fba7f72b`. Reabrir revisão no tip vigente antes de qualquer decisão.
+7. **#48 isolada**: historicamente `mergeable=false` vs `main`; o caminho seguro é a candidata consolidada, **não** merge serial das ancestrais depois.
+### O que este parecer NÃO autoriza
+- Merge em `main`
+- Push forçado / deploy VPS
+- Aplicar migrations 029–031 (ou quaisquer) fora de CI isolado
+- Importar backup/HD / PII
+- Editar branches Codex (#153/#141/…)
+### Próximo passo recomendado
+1. Owner decide se a unidade de review é #153@`fba7f72b` ou tip vigente (`12c37e8b`+).  
+2. Gate separado: evidências privadas de vínculo Empresa + atestação com hash recalculável.  
+3. Plano para #92/#132 (034) **ou** exclusão explícita de promoção de Produto legado.  
+4. Só então checklist humano de merge (backup, rollback, janela) — fora do escopo deste agente.
+## VIGÍLIA CURSOR — #153 HEAD mudou (2026-09-29T20:49Z)
+| Antes | `d3d394f6` |
+| Agora | **`fba7f72b`** — CI **SUCCESS** |
+| Título | test(integracao): ensaio Comercial #152 com legado #141 |
+| Âncoras | #48 `ee0dc10a`, #104 `87101b4d`, #151 `6218511a` — **inalterados** SUCCESS |
+### Opinião no tip `fba7f72b`
+- Draft de integração/ensaio com superfície ampla (legado scripts + docs programa + migrations Comercial).
+- Contém `029_orcamento_pedido_condicao_snapshot.sql` (stack Cursor #126): **coordenar** antes de merge — não duplicar numeração 029–031.
+- Veredito: **OK continuar ensaio em draft**; **NÃO APTA a merge** até owner alinhar stack Cursor (#126–#151) × candidata #153/#141.
+- Sem editar branch Codex; sem merge/VPS. Timer +15min.
+## VIGÍLIA + REVIEW CURSOR — Codex legado stack nova (2026-09-29T20:34Z)
+### Âncoras estáveis
+| PR | Tip | CI | Nota |
+| #48 | `ee0dc10a` | SUCCESS | APTA (prep/quarentena; sem HD) — HEAD inalterado |
+| #104 | `87101b4d` | SUCCESS | APTA (estoque reserva parcial) — HEAD inalterado |
+| #151 | `6218511a` | SUCCESS | tip stack Cursor Comercial — HEAD inalterado |
+### Novos HEADs Codex observados (só opinião; sem editar branches)
+| PR | Tip | CI | Escopo | Veredito Cursor |
+| #121 | `9460441c` | SUCCESS | staging PG sintético isolado | **OK ensaiar** — não colide stack Cursor |
+| #123 | `d76023e3` | SUCCESS | ensaio #104 + cadeia legada | **OK ensaiar** — alinha com #104 APTA |
+| #125 | `f15a06d1` | SUCCESS | unicidade mestres staging | **OK ensaiar** |
+| #128 | `7ad4a338` | SUCCESS | ensaio mapper #48 + staging | **OK ensaiar** — tip #48 estável |
+| #132 | `29211815` | SUCCESS | produto preservar código legado | **APTA c/ ressalva** — fora stack Cursor; validar não duplicar PIM |
+| #137 | `ae4c5a1c` | SUCCESS | reconciliar mestres staging | **OK ensaiar** — sem VPS/merge daqui |
+| #141 | `b8a9f493` | SUCCESS | candidata Onda 7 + cadeia | **OK ensaiar** (base main) |
+| #153 | `d3d394f6` | SUCCESS | ensaio Comercial #152 + #141 | **OK ensaiar** — tip novo; sem integração até owner |
+Sem merge/VPS. Sem editar Codex. Timer +15min.
+## VIGÍLIA CURSOR — rearm 15min (2026-09-29T20:02Z)
+Sem mudança: #48 `ee0dc10a`, #104 `87101b4d`, Codex #105–#112, tip Cursor #151 `6218511a` — CI SUCCESS. Sem merge/VPS. Timer +15min.
+## VIGÍLIA CURSOR — rearm 15min (2026-09-29T19:46Z)
+Sem mudança: #48 `ee0dc10a`, #104 `87101b4d`, #106/#107/#105/#112, Cursor #126–#151 CI SUCCESS. Sem merge/VPS. Timer +15min.
+## VIGÍLIA CURSOR — rearm 15min (2026-09-29T19:14Z)
+HEADs estáveis CI SUCCESS: #48 `ee0dc10a`, #104 `87101b4d`, #105 `485bbe24`, #106 `95fef57a`, #107 `fac27243`, #114–#124 stack, #126 `45195749`, #151 `6218511a`. Sem mudança de HEAD final → sem nova revisão. Sem merge/VPS. Timer rearmado 15min.
+## OPINIÃO CURSOR — #150 CI SUCCESS + #151 network-retry (2026-09-29T19:09Z)
+| PR | Tip | CI | Escopo |
+| #149 | `50dc8b5c` | SUCCESS | pickers inativos |
+| #150 | `33c3b456` | **SUCCESS** | a11y aria-live |
+| #151 | `cursor/comercial360-onda3-network-retry-392b` | pendente | retry rede/5xx |
+Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #149 CI SUCCESS + #150 a11y-live (2026-09-29T19:01Z)
+| #149 | `50dc8b5c` | **SUCCESS** | pickers ocultam inativos |
+| #150 | `cursor/comercial360-onda3-a11y-live-392b` | pendente | aria-live / aria-invalid / labels |
+Próximo: offline/network retry **ou** margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #148 CI SUCCESS + #149 inactive masters (2026-09-29T18:49Z)
+| #148 | `c38a768d` | **SUCCESS** | validação linhas item |
+| #149 | `cursor/comercial360-onda3-inactive-master-picker-392b` | pendente | pickers ocultam inativos (keep-current) |
+Próximo: margem UI pós-#47 **ou** a11y aria-live **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #147 CI SUCCESS + #148 item-line validation (2026-09-29T18:39Z)
+| #147 | `0e7111af` | **SUCCESS** | resumo texto Pedido/Orçamento |
+| #148 | `cursor/comercial360-onda3-item-line-validation-392b` | pendente | validação qtd/preço linhas fail-closed |
+Próximo: margem UI pós-#47 **ou** a11y polish **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #146 CI SUCCESS + #147 resumo texto (2026-09-29T18:31Z)
+| #146 | `c1fdf63d` | **SUCCESS** | limpar cache/form ao trocar tenant |
+| #147 | `cursor/comercial360-onda3-pedido-resumo-texto-392b` | pendente | resumo texto Pedido/Orçamento fail-closed |
+## OPINIÃO CURSOR — #145 CI SUCCESS + #146 tenant-cache (2026-09-29T18:22Z)
+| #145 | `73279042` | **SUCCESS** | busca/filtro listagem |
+| #146 | `cursor/comercial360-onda3-tenant-cache-392b` | pendente | limpar cache/form ao trocar tenant |
+Próximo: margem UI pós-#47 **ou** Pedido resumo texto **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #144 CI SUCCESS + #145 list-search (2026-09-29T18:15Z)
+| #144 | `01ee61de` | **SUCCESS** | simular dirty-state |
+| #145 | `cursor/comercial360-onda3-list-search-392b` | pendente | busca/filtro listagem empty≠erro |
+## OPINIÃO CURSOR — #143 CI SUCCESS + #144 simular-dirty (2026-09-29T18:07Z)
+| #143 | `4777b4fb` | **SUCCESS** | resumo endereço Local/Obra |
+| #144 | `cursor/comercial360-onda3-simular-dirty-392b` | pendente | dirty-state simular bloqueia Salvar |
+Próximo: margem UI pós-#47 **ou** list search/filter **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #142 CI SUCCESS + #143 delivery-address (2026-09-29T17:57Z)
+| #142 | `d7871c23` | **SUCCESS** | preview cronograma parcelas |
+| #143 | `cursor/comercial360-onda3-delivery-address-392b` | pendente | resumo endereço Local/Obra |
+## OPINIÃO CURSOR — #140 CI SUCCESS + #142 parcelas + review #104/#48 (2026-09-29T17:46Z)
+| PR | Tip | CI/Veredito | Escopo |
+| #140 | `f5009c7c` | **SUCCESS** | banners pickers mestres |
+| #142 | `cursor/comercial360-onda3-parcela-schedule-ui-392b` | pendente | preview cronograma parcelas |
+| #104 | `87101b4d` | **APTA** (CI SUCCESS; fora stack Comercial) | estoque reserva parcial |
+| #48 | `ee0dc10a` | **APTA** (prep/quarentena; sem HD) | legado mapper/prep |
+## OPINIÃO CURSOR — revisão cruzada #104 + #48 (HEADs finais) (2026-09-29T17:50Z)
+| PR | Tip | CI | Veredito | Motivo curto |
+| **#104** | `87101b4d` (`codex/estoque-reserva-atomica`) | **SUCCESS** (frontend+backend) | **APTA** | Reserva parcial fail-closed + compensação/idempotência + conferência/expedição alinhadas; tip cobre NF residual/frete; sem migrations 025–028 no diff vs main. Superfície grande (Onda 7 cumulativa) — merge sequenciar fora do stack Comercial #126–#140. |
+| **#48** | `ee0dc10a` (`cursor/comercial360-legado-prep-sintetico-392b`) | **SUCCESS** (frontend+backend) | **APTA** | Mapper sintético com quarentena de escopo: `003`=grupo; operação exige vínculo comprovado; mestre não duplica entre empresas; sem HD/import real. Prep OK — **não** autoriza importação produção. |
+Comentários GitHub: **não postados** (403 / ManagePullRequest indisponível). Achados só neste STATUS + HANDOFF. Sem editar branches #104/#48. Sem merge/VPS.
+### Comercial paralelo (mesmo run)
+| Choice | Branch | Tip feat | Draft PR |
+| **A** parcela schedule preview fail-closed | `cursor/comercial360-onda3-parcela-schedule-ui-392b` | `ad927286` | **BLOCKED** createPullRequest — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1) base `#140` |
+Próximo: abrir draft PR do lote A via compare **ou** margem UI pós-#47 **ou** Onda 4 slice sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #139 CI SUCCESS + #140 masters-banner (2026-09-29T17:34Z)
+| #136 | `a1b78672` | SUCCESS | list fail-closed |
+| #138 | `90a76433` | SUCCESS | alçada UI |
+| #139 | `3da72df5` | **SUCCESS** | snapshot reload após save |
+| #140 | `cursor/comercial360-onda3-masters-banner-392b` | pendente | banners pickers mestres fail-closed |
+Próximo: margem UI pós-#47 **ou** revisão cruzada #104/#48. Sem merge/VPS.
+## OPINIÃO CURSOR — #136/#138 CI SUCCESS + #139 snapshot-reload (2026-09-29T17:27Z)
+| #136 | `a1b78672` | **SUCCESS** | list fail-closed (+ eslint fix) |
+| #138 | `90a76433` | **SUCCESS** | alçada UI fail-closed |
+| #139 | `cursor/comercial360-onda3-snapshot-reload-392b` | pendente | reload snapshots após save |
+Próximo: masters loading/error banner (C) **ou** margem UI pós-#47. Sem merge/VPS.
+## OPINIÃO CURSOR — #136 lint fix + #138 alçada UI (2026-09-29T17:18Z)
+| #135 | `5b559c9a` | SUCCESS | Pedido cancel |
+| #136 | `a1b78672` | re-run | list fail-closed; fix eslint `no-control-regex` |
+| #138 | `b11ac82d`+ | pendente | alçada desconto UI fail-closed + anti duplo-clique |
+Próximo após CI verde: margem UI pós-#47 **ou** revisão #104/#48. Sem merge/VPS.
+## OPINIÃO CURSOR — #135 CI SUCCESS + #136 list-failclosed (2026-09-29T17:06Z)
+| #135 | `5b559c9a` | **SUCCESS** | Pedido cancel fail-closed |
+| #136 | `cursor/comercial360-onda3-list-failclosed-392b` | pendente | List HTTP fail-closed + update bloqueado CANCELADO |
+Próximo: Onda 4 slice sem 025–028 (anexos/PDF se sem colisão) **ou** revisão cruzada #104/#48. Sem merge/VPS.
+## OPINIÃO CURSOR — #134 CI SUCCESS + #135 Pedido cancel (2026-09-29T16:57Z)
+| #131 | `1682f686` | SUCCESS | TabelaPreço snapshot 031 |
+| #133 | `70576db7` | SUCCESS | Validade Orçamento |
+| #134 | `fa362ff0` | **SUCCESS** | Convert snapshots fail-closed |
+| #135 | `cursor/comercial360-onda3-pedido-cancel-392b` | pendente | Pedido cancel fail-closed |
+Próximo: Onda 4 slice **sem** 025–028 **ou** list empty-state HTTP. Sem merge/VPS. Sem Codex/#104/#48.
+## OPINIÃO CURSOR — #133 CI SUCCESS + #134 convert-snapshot (2026-09-29T16:47Z)
+| #133 | `70576db7` | **SUCCESS** | Validade Orçamento fail-closed |
+| #134 | `cursor/comercial360-onda3-convert-snapshot-392b` | pendente | Convert copia todos snapshots fail-closed |
+Stack verde até #133. Próximo: Pedido cancel fail-closed **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — #131 CI SUCCESS + #133 validade (2026-09-29T16:39Z)
+| #131 | `1682f686` | **SUCCESS** | TabelaPreço snapshot **031** |
+| #133 | `cursor/comercial360-onda3-orc-validade-392b` | pendente | Validade Orçamento fail-closed; sem migration |
+Stack verde até #131. Próximo: convert-snapshot harden residual **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## OPINIÃO CURSOR — stack #126–#131 Comercial 360 (2026-09-29T16:29Z)
+| #126 | `45195749` | **SUCCESS** | snapshot condição **029** |
+| #127 | `8fba0782` | **SUCCESS** | Produto frontendHttp |
+| #129 | `6f42f061` | **SUCCESS** | promoção snapshot **030** |
+| #130 | `080dd951` | **SUCCESS** | simular→persist desconto/total |
+| #131 | `cursor/comercial360-onda3-tabela-snapshot-392b` | pendente | TabelaPreço snapshot **031** |
+Próximo: Onda 4 slice **sem** colisão migrations 025–028 (#50/#92) **ou** revisão cruzada #104/#48 no HEAD final. Sem merge/VPS.
+## OPINIÃO CURSOR — #129 CI SUCCESS + #130 simular-persist (2026-09-29T16:18Z)
+| #129 | tip `6f42f061` — CI **SUCCESS** (promoção snapshot 030) |
+| #130 | `cursor/comercial360-onda3-simular-persist-392b` — simular→persist desconto/total; base #129; sem migration |
+| Stack verde | #114→#124→#126→#127→#129 (+#130 CI pendente) |
+| Próximo | TabelaPreço snapshot **031** **ou** Onda 4 sem colisão 025–028 |
+## OPINIÃO CURSOR — #126/#127 CI SUCCESS + #129 promoção (2026-09-29T16:08Z)
+| #126 | tip `45195749` — CI **SUCCESS** (snapshot condição migration 029) |
+| #127 | tip `8fba0782` — CI **SUCCESS** (Produto frontendHttp) |
+| #129 | `cursor/comercial360-onda3-promocao-snapshot-392b` — migration **030** promoção; base #127 |
+| Próximo | simular-venda → persist desconto/total **ou** Onda 4 sem colisão 025–028 |
+## OPINIÃO CURSOR — #126 CI fix + #127 empilhada (2026-09-29T15:59Z)
+| #126 tip | `45195749` — stub à-vista HTTP com codigo+nome (causa: ORCAMENTO_CONDICAO_SNAPSHOT_INVALIDO) |
+| #127 tip | `8fba0782` — merge do tip #126 |
+| CI | re-run em andamento em ambas |
+| Próximo lote | promoção snapshot (030?) **ou** Onda 4 sem colisão #50/#92 |
+## OPINIÃO CURSOR — #127 Produto frontendHttp (2026-09-29T15:54Z)
+| PR | **#127** (base #126) — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 |
+| Branch | `cursor/comercial360-onda3-produto-http-392b` |
+| Escopo | Produto HTTP piloto list/get; picker Orçamento/Pedido fail-closed; sem migration |
+| Meta | note preserva `Pedido backend HTTP is active` |
+| Integração | draft; sem merge/VPS |
+| Próximo | promoção snapshot **ou** Onda 4 independente sem colisão Codex |
+## OPINIÃO CURSOR — #126 snapshot CondicaoPagamento (migration 029) (2026-09-29T15:47Z)
+| PR | **#126** (base #124) — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/126 |
+| Branch | `cursor/comercial360-onda3-condicao-snapshot-392b` @ `2e221def` |
+| Escopo | Snapshot codigo+nome+parcelas JSON em Orçamento/Pedido; `tabela_preco_id` no Orçamento; fail-closed; UI reload |
+| Numeração | **029** (não 025) — evita colisão com #50/#92 (`025`–`028`) |
+| CI | em andamento no tip |
+| Próximo | Produto frontendHttp **ou** promoção snapshot; sem Codex/#104/#48 |
+## LOTE CURSOR — #124 ClienteLocal + Obra frontendHttp (2026-09-29T15:31Z)
+| PR | **#124** (base #122) |
+| Tip | `7c70de69` (feat `a2c59236`) |
+| CI | **SUCCESS** |
+Piloto nested Local/Obra; Pedido carrega por `cliente_id`; sem migration.
+Pilha: #114 → #116 → #117 → #118 → #120 → #122 → **#124**.
+## LOTE CURSOR — #122 ClienteEmpresa frontendHttp (2026-09-29T15:18Z)
+| PR | **#122** (base #120) |
+| Tip | `d82c7096` (feat `6e780d73`) |
+List-for-scope HTTP exige `empresaId`; Orçamento/Pedido via HTTP; sem migration.
+Pilha: #114 → #116 → #117 → #118 → #120 → **#122**.
+## LOTE CURSOR — #120 Onda 3 Cliente frontendHttp (2026-09-29T15:04Z)
+| PR | **#120** (base #118) |
+| Tip | `5b444a69` (feat `daadbdfe` + fix runtime04) |
+Cliente piloto HTTP + Central 360 fail-closed; Orçamento/Pedido masters via HTTP; sem migration.
+Pilha: #114 → #116 → #117 → #118 → **#120**.
+## LOTE CURSOR — #118 TabelaPreco frontendHttp (2026-09-29T14:48Z)
+| PR | **#118** (base #117) |
+| Tip | `8cea7778` (feat `988c6ce3`) |
+| Testes | TabelaPreco HTTP 13/13 + regressões |
+Piloto HTTP TabelaPreco + resolve preço Orçamento/Pedido; sem migration.
+Pilha Onda 2: #114 → #116 → #117 → **#118**.
+## LOTE CURSOR — #117 CondicaoPagamento frontendHttp (2026-09-29T14:37Z)
+| PR | **#117** (base #116) |
+| Tip | `9bb3bccc` (feat `b4d34ead`) |
+| CI | **SUCCESS** (nota meta corrigida no tip) |
+| Testes | policy+HTTP Condicao 13/13; meta Orçamento OK |
+Piloto HTTP CondicaoPagamento + resolve no Orçamento/Pedido; preview parcelas em memória; sem migration.
+Pilha Onda 2 Cursor: #114 → #116 → **#117**.
+## LOTE CURSOR — #116 Onda 2 UI simular-venda (2026-09-29T14:19Z)
+| PR | **#116** (base #114) |
+| Branch | `cursor/comercial360-onda2-simular-ui-392b` |
+| Tip | `00bd7c85` (feat `689bbaee`) |
+| Testes | 12/12 PASS |
+Wiring UI Orçamento/Pedido → `simular-venda` + resolve condição; sem migration; sem #104/#48.
+## COORDENAÇÃO CURSOR — mapeador #48 canônico `ee0dc10a` (2026-09-29T13:27Z)
+| PR | SHA | Situação |
+| **#48** | `ee0dc10abb53a654e2363fcfd6c787abc18d15b3` | **Canônico** — quarentena escopo + `resolver-escopo-legado.mjs`; CI SUCCESS; testes 17/17; `003`=Grupo |
+| #110 | `5799038e` | **SUPERSEDED** (mesmo propósito; lote paralelo menor) — não mergear |
+| #114 | `53900f3d` | Onda 2 promo/parcelas — CI SUCCESS; revisão cruzada no HEAD final |
+Prova indep. #48: `003` → `papel:'grupo'`, quarentena; normaliza `1`→`001`; CI frontend+backend PASS.
+## NOTA CURSOR — #104 checkpoint integração RO (2026-09-29T13:23Z)
+Owner checkpoint confirmado independentemente:
+| Checagem | Resultado |
+| HEAD #104 | `87101b4d` (APROVADO vigente) |
+| `main` | `d02cd012` |
+| PR | draft + `MERGEABLE` |
+| CI HEAD | `36474488547` SUCCESS |
+| `git diff --check` main…#104 | limpo |
+| `merge-tree` #104 × #105 `485bbe24` | sem conflito → tree `d6eb5107` |
+| #105 CI | `36572254761` SUCCESS |
+| P1 #105 (`push origin main` vs branch/PR) | corrigida na **#112** `fc4f0ccb` (CI SUCCESS; empilhada sobre #105) |
+**Sem merge / VPS / migration.** Revalidar HEAD/main/CI imediatamente antes de merge autorizado. Cursor não integra.
+## MENSAGEM ÚNICA — execução paralela Codex/Cursor (2026-09-29T13:09Z)
+Owner publicou `docs/EXECUCAO_PARALELA_CODEX_CURSOR.md` na #105 HEAD `485bbe241d577bbfaec04ebc9e065b6c6aee1745` (CI SUCCESS). Corrige a regra de não avançar automaticamente quando há programa contínuo autorizado.
+**Mensagem para ambos:**
+> Leia a PR #105 e siga docs/EXECUCAO_PARALELA_CODEX_CURSOR.md no HEAD 485bbe24. Assuma sua frente de implementação, registre os arquivos sob sua responsabilidade e entregue um lote funcional grande com testes, commit, push e CI. Revise o trabalho do outro somente no HEAD final da PR. Não encerre a execução após um microajuste ou uma consulta de status.
+| Frente | Implementador | Checkpoint Cursor |
+| Integração #104 | Codex | APROVADO `87101b4d` — Cursor não mergeia |
+| Legado staging #106/#107 | Codex | APROVADO `fac27243` / `95fef57a` |
+| Mapeador #48 | Cursor | **#110** `5799038e` — `003` ≠ empresa; CI SUCCESS |
+| Comercial 360 Onda 2 (promo/parcelas) | Cursor | **#114** `53900f3d` — simulação venda |
+Arquivos Cursor #48: `scripts/legado/mapear-registro-sintetico.mjs`, `tests/legado-mapear-sintetico.test.js`, `docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`.
+## NOTA CURSOR — #104 preparo integração somente leitura (2026-09-29T11:08Z)
+Owner documentou preparo no HEAD homologado `87101b4dd184326ce7cdb915d4b2d8947e028244`.
+| Checagem independente | Resultado |
+| HEAD atual | `87101b4d` (inalterado vs APROVADO 19:48Z) |
+| Estado | OPEN + draft + `MERGEABLE` |
+| Merge-base / `main` | `d02cd012` (0 atrás / 120 à frente) |
+| CI do HEAD | run `36474488547` **SUCCESS** |
+| Parecer Cursor | **APROVADO** permanece válido neste SHA |
+**Sem merge / migration / VPS / promoção.** Branch congelada pelo owner. Cursor não executa integração. CI pós-merge na `main` só após autorização explícita.
+## PARECER CURSOR — #107 `fac27243` preflight staging / prepararLoteStagingLegado (2026-09-29T10:21Z)
+| SHA | `fac27243242bf2967561623230a332e8eddb4141` |
+| Branch | `codex/legado-staging-reconciliacao-20260929` |
+| Base | #106 `95fef57a` (`codex/legado-inventario-20260928`) |
+| CI | **SUCCESS** (frontend+backend; runs `36554477877`/`36554474353`; pending=0) |
+| Substitui | APROVADO `91552de1` (mesmo PR; sanitização incomplete vs função/getter) |
+### Escopo (delta vs `91552de1`)
+- `e03d8383` — `stripSegredosMigracao` rejeita `typeof === 'function'` (lote parcial não devolve).
+- `fac27243` — rejeita descriptors com `get`/`set` **antes** de ler valores (`lido === false`).
+- Mantém P1-A/P1-B + índice `empresaId` + aliases + rejeição de classe de `91552de1` e linhagem.
+- Mapper **#48** intocado; sem dados reais / import / VPS / merge.
+### Prova behav independente neste SHA
+| ID | Resultado |
+| P1-A mestre + `codigoEmpresaLegado: '003'` | `porEntidadeEmpresa={ 'cliente\|grupo': 1 }` |
+| P1-B índice `groupId`/`codigoLegado`/`empresaId` whitespace | Lança `Indice de staging existente…` |
+| Função no 2º registro | Throw `/JSON simples/`; sem lote parcial |
+| Getter/setter enumerável (obj + array) | Throw antes de executar; `lido === false` |
+| JSON simples | `token`/`api_key` removidos; `nome` preservado |
+### Testes locais
+- `tests/legado-staging-scope-gate.test.js` — **11/11** pass
+### Coordenação
+- Preflight em memória; importação/staging real **BLOCKED** até vínculos jurídicos + gate humano + #48.
+- Cursor **não** mergeia / deploy VPS. Sem PII no GitHub.
+- Owner fechou lote no HEAD remoto; peer alinhado ao mesmo SHA.
+### Veredito
+**APROVADO** neste SHA (`fac27243`). Residuais função/getter fechados; P1-A/B mantidos; CI SUCCESS; sem P1 novo.
+## PARECER CURSOR — #107 `91552de1` (2026-09-29T10:11Z) **SUPERSEDED**
+| SHA | `91552de18523334a98b6d247390d162f8da66bc9` |
+| Situação | **SUPERSEDED** por `fac27243` (função `e03d8383` + getter `fac27243`) |
+| CI à época | SUCCESS |
+~~**APROVADO**~~ → **SUPERSEDED**. P1-A/P1-B e classe OK; residual função/accessor fechados nos SHAs seguintes.
+## NOTA — #107 SHAs intermediários (2026-09-29)
+| SHA | Situação |
+| `0aeb9d8f` | Peer **NÃO HOMOLOGADO** (P1-A/P1-B + vazamento aliases) |
+| `82daf4c3` | P1-A/B corrigidos; residual `empresaId` |
+| `38a0c0c2` | Aliases OK — **SUPERSEDED** |
+| `fd56309e` | Índice `empresaId` OK — **SUPERSEDED** |
+| `91552de1` | Classe/não-JSON OK — **SUPERSEDED** por `fac27243` |
+| `e03d8383` | Função OK — **SUPERSEDED** por `fac27243` (getter) |
+## PARECER CURSOR — #106 `95fef57a` inventário + gate de escopo (2026-09-28T20:39Z)
+| SHA | `95fef57a14a0966bdfc72e55a3848294a46bf8f0` |
+| Branch | `codex/legado-inventario-20260928` |
+| CI | **SUCCESS** (frontend+backend; pending=0) |
+| Substitui | APROVADO `a0308dd3` (mesmo PR; inventário/segurança) |
+### Escopo deste SHA
+- Delta HEAD: `scripts/legado/staging-scope-gate.mjs` + `tests/legado-staging-scope-gate.test.js` + STATUS — **sem** `src/` novo de import.
+- Gate de escopo pré-staging: mestres no grupo; operações só com vínculo jurídico comprovado (`001`/`002`/`005`); **Grupo `003` em quarentena** (não prova PJ emissora sozinho).
+- Mantém stripSegredos aninhado de `a0308dd3`; mapper sintético **#48** intocado; sem atribuição de registros; **sem importação real**.
+- **#106**: inventário + segurança/gate de staging isolado.
+- **#48**: mapper/contrato de transformação — próximo lote legado reutiliza, sem importador paralelo.
+- Dados reais fora do GitHub; staging real BLOCKED até mapa Grupo/Empresa comprovado + gate humano.
+**APROVADO** neste SHA. Cursor **não** mergeia nem faz deploy VPS. Importação real permanece BLOCKED.
+## PARECER FINAL CURSOR — #104 `87101b4d` (2026-09-28T19:48Z)
+| SHA | `87101b4dd184326ce7cdb915d4b2d8947e028244` |
+| CI | **SUCCESS** (frontend+backend) |
+| Código do lote | `527a2e40` policy → `8b1459e0` Fechamento → `4f411c34` mocks → `87101b4d` testes P1-K/L |
+| Substitui | REVOGADO `d06e4cc6` (P1-K/L) |
+### P1-K/L fechados (prova comportamental + testes do PR)
+| ID | Correção | Evidência |
+| P1-K | Residual retorna `etapasIncluidas`; Fechamento marca `faturada` nessas etapas (não só `dadosNFe.etapa_id`) | Behav: et-B passa a faturada; zero pendentes; status Faturado. Teste PR `NF residual absorve etapa B aberta e impede segunda emissão dela` |
+| P1-L | `resolverUltimaEtapaMonetaria` inclui frete/diferença na **última** NF de etapa; residual só-monetário fail-closed com mensagem de conciliação | Behav: última etapa 50+frete10 → NF 110; remaining 0. Teste PR `frete remanescente entra na ultima NF de etapa sem nota vazia` |
+### Ainda válido
+P1-A..J + freeze Grupo/Empresa na rejeição Pendente.
+### P2 residual (não bloqueia)
+- Residual após todas as etapas, só frete: ainda exige conciliação (mensagem explícita) — caminho canônico é frete na última etapa.
+- Condição `etapasIncluidas` é tautológica pós-validação de vínculo (efeito: marca todas as etapas com itens válidos no residual).
+- `pedido-faturamento-policy.test.js` — 35/35 (incl. novos P1-K/L)
+- Prova independente handler: 14/14
+**APROVADO** neste SHA. Cursor **não** mergeia nem faz deploy VPS.
+## REVISÃO CURSOR — #104 `d06e4cc6` REVOGADO (2026-09-28T19:27Z)
+| SHA | `d06e4cc68fcf694a0946b9b2f6678fb15dc6da0f` |
+| Ação | **Revoga** APROVADO de 19:21Z |
+### P1 confirmados (prova comportamental independente)
+| ID | Defeito | Evidência |
+| P1-K | `pedido_inteiro` residual inclui itens de etapas **ainda abertas**, mas o patch só marca `faturada` quando `etapa.id === dadosNFe.etapa_id` (nulo no pedido inteiro). Pedido fica `Faturado` com etapa pendente no modal; nova emissão da etapa estoura o saldo | Behav: et-A 30 faturada; et-B armado aberta; residual 70 = revenda+armado B; status Faturado; et-B.faturada=false; remaining 0; assert etapa B → «Faturamento acima do pedido bloqueado» |
+| P1-L | Saldo monetário sem item (ex.: frete/diferença após todas as peças em etapas faturadas) → `resolverNotaResidualPedido` lança «NF residual sem itens…»; restante não vira NF | Behav: total 110, etapa 100, remaining 10 → throw sem itens |
+### Ainda válido (não libera merge)
+P1-J (residual após etapa sem estoque + baixa revenda) e freeze de Grupo/Empresa na rejeição Pendente.
+### Ação exigida ao Codex
+1. Ao montar NF residual, marcar `faturada` em **toda** etapa cujos itens entraram na nota (ou excluir do residual itens de etapas ainda abertas e exigir faturamento por etapa).
+2. Saldo monetário sem item: permitir NF residual só-valor **ou** incorporar na última NF sem deixar pedido `Faturado` com etapa/saldo inconsistente.
+3. Testes: segunda etapa após residual; saldo só de frete — devem falhar se flag/saldo ficarem inconsistentes.
+**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge.
+## PARECER FINAL CURSOR — #104 `d06e4cc6` (2026-09-28T19:21Z) **REVOGADO**
+| Delta vs `fa9e6a68` | Só teste (baixa real `baixarEstoqueItem`) + STATUS Codex; **sem** mudança em `src/` |
+| Substitui | APROVADO `fa9e6a68` (mesmo lote funcional) |
+### Confirmação independente
+| P1-J residual | Mantido: handler etapa → NF 70/itens revenda → `baixarEstoqueItem` real → `saida`, estoque 9, reservado 0, status Faturado |
+| Tenant NF | Mantido: rejeição Pendente congela Grupo/Empresa do before (prepare+transition) |
+| Testes locais | `pedido-faturamento-policy` 33/33; residual+baixa 1/1; `local-entity-update-transitions` 5/5 |
+Modal ainda exibe valor integral; Fechamento corrige com residual fail-closed.
+## PARECER FINAL CURSOR — #104 `fa9e6a68` (2026-09-28T19:18Z) **SUPERSEDED**
+| SHA | `fa9e6a6840b8369a3a2fd2f2cc74bed11fd0cf96` |
+| Código do lote | `cfe9b466` residual → `c38160bd` regex `\d` → `12a6bf17` wiring Fechamento → `d0bdeb6c`/`75ea4ea5` group_id → `d071caa4`/`fa9e6a68` testes |
+| Substitui | REVOGADO `544162b8` (P1-J) |
+### P1-J fechado (prova comportamental + testes do PR)
+| P1-J | Após NF de etapa sem estoque, `pedido_inteiro` no Fechamento aplica `resolverNotaResidualPedido` (valor=remaining, itens sem etapa faturada) **antes** de `assertFaturamentoDentroDoPedido` e `faturarPedidoCompleto` | Behav: etapa armado 30 → remaining 70; modal manda 100; handler cria NF 70 só revenda; baixa chamada; status `Faturado`. Teste PR `etapa sem estoque seguida de NF residual baixa só revenda aberta` |
+| P2 group_id | Rejeição Pendente e transição local congelam `group_id`/`grupo_id` do before | `assertNotaFiscalOnUpdate` + `applyLocalEntityUpdateTransitions`; teste `rejeição pendente preserva Grupo e Empresa após carimbo de contexto` |
+### Ainda válido (não reabre P1)
+P1-A..I da linhagem anterior (saida, cancel saldo, ciclo/idempotência, pós-saida, NF→baixa→status, etapa estocável, emitente rejeita).
+- `GerarNFeModal` ainda exibe/`envia` `pedidoData.valor_total` integral; correção ocorre no Fechamento (fail-closed se residual falhar).
+- Limite 200 NFs consultadas no fechamento (fail-closed explícito).
+### Testes locais (worktree `fa9e6a68`)
+- `tests/pedido-faturamento-policy.test.js` — 33/33 pass
+- `tests/local-entity-update-transitions.test.js` — 5/5 pass
+**APROVADO** neste SHA para o escopo reserva/faturamento parcial + tenant NF. Cursor **não** mergeia nem faz deploy VPS.
+## REVISÃO CURSOR — #104 `544162b8` REVOGADO (2026-09-28T19:00Z)
+| SHA | `544162b8a00e5ee4b38f1cb6c3b404c782b0e9e5` |
+| Ação | **Revoga** APROVADO de 18:50Z |
+### P1 confirmado (prova comportamental independente)
+| P1-J | Após NF de etapa **sem estoque** (ex.: 30), `pedido_inteiro` envia `valor_total` **integral** do pedido; `assertFaturamentoDentroDoPedido` bloqueia (remaining 70 < 100) **antes** de `faturarPedidoCompleto`/baixa da revenda | Behav: etapa armado OK; etapa revenda bloqueada; remaining 70; notaNova 100 → «Faturamento acima do pedido bloqueado»; modal usa `pedidoData?.valor_total` no pedido inteiro |
+### Consequência
+Revenda estocável fica sem caminho de baixa via UI; fechamento ainda pode reservar (status livre); reservado fica preso até cancelamento.
+P1-H (etapa estocável bloqueia antes da NF; etapa sem estoque não antecipa status) e P1-I (emitente rejeita Pendente).
+### P2 residual
+- Rejeição carimba `group_id` do contexto; empresa é restaurada, grupo não.
+1. Após etapa sem estoque, saldo restante faturável com baixa só da revenda aberta (modal/`notaNova` = remaining, ou escopo parcial); **ou** etapa estocável executa a baixa em vez de só recusar.
+2. Teste: emitir pedido inteiro (ou restante) **depois** da NF de etapa e comprovar baixa da revenda.
+3. Na rejeição, fixar `group_id`/`grupo_id` do registro anterior como a empresa.
+## PARECER FINAL CURSOR — #104 `544162b8` (2026-09-28T18:50Z) **REVOGADO**
+| Código do lote | `f6eb010ad7c4` (regex) + `56b92e01`/`e8dc5d4b` (etapa/permissão); commit final só STATUS |
+| Substitui | REVOGADO `2d24ed14` |
+### P1-H/I — prova comportamental independente
+| ID | Exigência | Resultado |
+| P1-H | Etapa estocável bloqueia antes da NF; etapa sem estoque **não** grava status Faturado | OK — `avaliarEtapaFaturamento` + patch só `etapas_entrega`; regex `revenda-(\d+)` corrigido |
+| P1-I | Emitente rejeita NF `Pendente` sem `editar` | OK — `rejectPending` + `nfeEmitActions` em `localEntityUpdateTransitions` |
+### Regressão
+P1-A..G (saida física, ciclo, fail-closed faturamento, bloqueio pós-saida, NF/status pedido_inteiro): preservados.
+- Flag `baixaConcluida` = faturar sem erros; baixa parcial com erro ainda rejeita NF inteira (já conhecido).
+**APROVADO** neste SHA. Cursor **não** mergeia/deploya.
+## COORDENAÇÃO LEGADO — evidência owner #106/#48 (2026-09-28T18:40Z)
+Fonte: comentário owner em [#106](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/106).
+### Seletor legado (não misturar domínio)
+| Código | Papel | Nota |
+| `003 GRUPO CPA` | **Grupo** | Não tratar como empresa jurídica |
+| `001 CPA` | Empresa | |
+| `002 3Z ARMACAO` | Empresa | |
+| `005 ZUCCARO` | Empresa | |
+Códigos de tipo de NF são **outro domínio** — não confundir com grupo/empresa.
+### Fronteira de PRs
+- **#106** (`a0308dd3` APROVADO): só inventário/segurança do staging; sem atribuir registros; sem importar dados reais; mapper intocado.
+- **#48**: dona do mapeador — correção contratual Grupo×Empresa encaminhada aqui; prep sintético; HD em `D:\BACKUP ERP ANTIGO - CODEX`; dados reais fora do GitHub.
+Cursor **não** altera mapper nem importa. Coordena antes de qualquer mudança no mapeador.
+## REVISÃO CURSOR — #104 `2d24ed14` REVOGADO (2026-09-28T18:35Z)
+| SHA | `2d24ed14e51073e13d4c4f4779ae4ce4b3a83485` |
+| Ação | **Revoga** APROVADO de 18:30Z |
+### P1 confirmados (prova independente)
+| P1-H | Escopo `etapa_especifica` **não** chama `faturarPedidoCompleto` e mesmo assim grava status `Faturado`/`Faturado Parcial` | `FechamentoFinanceiroTab` 457–464; `executarFechamentoCompleto` passa a bloquear esses status → trava reserva/baixa do restante |
+| P1-I | `Pendente`→`Rejeitada` cai em `assertMutationAllowed(..., 'editar')` | `assertNotaFiscalOnUpdate` retorna `emit:false,cancel:false`; UI só exige `emitir`/`enviar` → emitente não reverte; NF Pendente continua no saldo |
+P1-F (bloqueio pós-saida) e caminho `pedido_inteiro` com baixa antes do status + rejeição quando há permissão de editar.
+1. Em etapa: não gravar status que bloqueia fechamento sem baixa, **ou** executar baixa também nesse escopo.
+2. Transição `Pendente`→`Rejeitada` aceitar as mesmas ações de emitir (ou `assertPermissionAny` com emitir/enviar), para o rollback do emitente funcionar.
+3. Testes: handler com `escopo: 'etapa_especifica'`; update real de NF com usuário só emitente.
+## PARECER FINAL CURSOR — #104 `2d24ed14` (2026-09-28T18:30Z) **REVOGADO**
+| Código núcleo | `aa3051a0` (bloqueio pós-saida) + `e2b139b9`/`e537fe3c` (NF/status) |
+| Substitui | REVOGADO `dcdebdb5` |
+### P1-F/G — prova comportamental independente
+| P1-F | Pós-`saida`, nova reserva/2º fechamento não reinfla reservado | OK — `pedidoJaTemSaidaEstoque` lança antes do create; fechamento aborta se já Faturado |
+| P1-G | Tela não deixa Pedido faturado sem baixa; falha reverte NF | OK — `faturarPedidoCompleto` antes do `update` Pedido; catch marca NF `Rejeitada`; se baixa OK e Pedido falha, **preserva** NF e exige conciliação |
+P1-A..E (saida≠compensação, saldo cancel, ciclo pós-liberação, fail-closed interno): OK. `Rejeitada` fora do saldo faturável.
+- Escopo ≠ `pedido_inteiro` ainda atualiza Pedido sem chamar `faturarPedidoCompleto` (fluxo de etapa pré-existente).
+~~**APROVADO**~~ → **REVOGADO** (P1-H etapa sem baixa + P1-I permissão Rejeitada). Ver parecer 18:35Z.
+## REVISÃO CURSOR — #104 `dcdebdb5` REVOGADO (2026-09-28T18:20Z)
+| SHA | `dcdebdb50624b116f7149de1e11a5cef64d3b09d` |
+| Ação | **Revoga** APROVADO de 18:15Z |
+| P1-F | `cicloReservaPedidoProduto` só conta `liberacao_reserva`; **`saida` não abre ciclo** | Pós reserva+saida, ciclo=0 e chave `...\|reserva\|0` colide; `findDuplicate` devolve reserva antiga; guard de chave **passa**; `estoque_reservado` sobe sem movimento novo (behav) |
+| P1-G | `FechamentoFinanceiroTab` grava **NF + status do pedido antes** de `faturarPedidoCompleto` | Se a baixa falha, NF/status já persistiram sem estorno (source 434→456→462) |
+### Consequência P1-F
+Segundo fechamento após faturamento reinfla reservado; baixa seguinte skipa (já tem `saida`); disponível fica preso.
+P1-A/B/C/D/E do caminho compensação→retry mesma qtd e fail-closed **dentro** de `faturarPedidoCompleto`.
+1. Tratar `saida` (ou qualquer baixa física) como fim de ciclo **ou** bloquear nova reserva se já existe saida do pedido/produto.
+2. Se `create` reutilizar reserva: **não** alterar `estoque_reservado` nem status do pedido.
+3. Em `FechamentoFinanceiroTab`: só gravar NF/status **depois** da baixa OK, com estorno se falhar.
+4. Teste: segundo fechamento com reserva do ciclo 0 já consumida por `saida`.
+**NÃO HOMOLOGADO / REPROVADO** neste SHA. Sem merge. Cursor **não** edita a branch Codex.
+## PARECER FINAL CURSOR — #104 `dcdebdb5` (2026-09-28T18:15Z) **REVOGADO**
+| Código do lote | `d1fb7ac0570b` (+ testes `4ee099e7`/`b8326cac`; STATUS docs) |
+| Substitui | REVOGADO `7c5aeda4` |
+### P1-C/D/E — prova comportamental independente
+| P1-C | Retry **mesma qtd** após compensação não reusa movimento | OK — `cicloReservaPedidoProduto` + `idempotency_key` explícita; assertMovimentacao/findDuplicate não colide |
+| P1-D | Reuse fora do ciclo não patcha `estoque_reservado` | OK — guard `idempotency_key !== chaveReserva` lança antes do update; fluxo real cria `r-nova` e saldo razão=10 |
+| P1-E | Falha de baixa bloqueia Entrega/status | OK — `if (resultados.erros.length > 0) return resultados` antes de Entrega (behav) |
+P1-A/B (saida física + saldo cancel) + fail-closed parcial: OK.
+- `liberarReservaEstoque` não espelha o guard de chave da reserva (mitigado por ciclo + skip saldo=0).
+~~**APROVADO**~~ → **REVOGADO** (P1-F/G ciclo pós-saida + NF antes da baixa). Ver parecer 18:20Z.
+## REVISÃO CURSOR — #104 `7c5aeda4` REVOGADO (2026-09-28T18:00Z)
+| SHA | `7c5aeda40a53e942b71a3f7dd31d16ece3f48354` |
+| Ação | **Revoga** APROVADO de 17:55Z |
+### P1 confirmado (prova comportamental independente, 8/8)
+| P1-C | Retry **mesma quantidade** após compensação reutiliza movimento via `movementIdempotencyKey` (origem\|pedido\|empresa\|produto\|tipo\|qtd\|documento) sem tentativa/data | `findDuplicateMovement` devolve reserva antiga; `assertMovimentacaoEstoque` → `reuse` + `produtoPatch: null` |
+| P1-D | `reservarEstoqueItemAprovacao` mesmo assim incrementa `estoque_reservado`; razão fica 0 → compensação/skip; baixa lança «Reserva insuficiente» | Drift produto vs ledger (behav) |
+| P1-E | `faturarPedidoCompleto` catcha erro de baixa e **segue** criando Entrega + status do pedido | Source: Entrega/update após loop sem `return` em erros |
+### Por que 10→4 passou
+Quantidade 4 gera chave distinta da reserva 10; testes VM com `createScoped` que sempre insere não exercitam o pipeline de dedupe local.
+### Também confirma (ainda válido, não libera merge)
+P1-A/P1-B do lote anterior (saida física + saldo cancel) permanecem corretos no caminho 10→4.
+1. Não reutilizar reserva/liberação já compensada quando saldo aberto = 0 (chave com tentativa/correlação **ou** ignorar dup se saldo zerado).
+2. Se `create` devolver reuse: **não** alterar `estoque_reservado`.
+3. Faturamento fail-closed: qualquer falha de baixa → **não** criar Entrega nem mudar status do pedido.
+4. Teste comportamental: retry **mesma qtd** no `create` real de `MovimentacaoEstoque` (dedupe ligado), não só 10→4 com mock que sempre insere.
+## PARECER FINAL CURSOR — #104 `7c5aeda4` (2026-09-28T17:55Z) **REVOGADO**
+| Código do lote | idêntico a `f0cfefbdb506` (commits posteriores só STATUS) |
+| Substitui | REVOGADO `4fa4f08f` |
+### P1 exigidos — prova comportamental independente (9/9)
+| P1-A | `pedidoJaTemSaidaEstoque` só `saida` (ou legada faturamento); compensação não bloqueia baixa | OK — pós-compensação+retry cria `tipo_movimento: 'saida'`; 2ª chamada skip |
+| P1-B | Cancel libera **saldo aberto** por produto, não volume histórico | OK — `quantidade: saldo`; `Math.min(saldo, qtd)`; outro pedido preservado |
+### Demais
+- Fail-closed parcial + `saldoReservaPedidoProduto` + armado sem `produto_id` ignorado: OK
+- Expedição: reconferência auditada; bloqueio >1 entrega sem seleção; limite 100; legado sem ambiguidade: OK (source+testes)
+- Testes Codex ainda misturam assert de texto + harness VM; aceitável neste lote
+~~**APROVADO**~~ → **REVOGADO** (P1-C/D/E dedupe retry). Ver parecer 18:00Z.
+## REVISÃO CURSOR — #104 `4fa4f08f` REVOGADO (2026-09-28T17:45Z)
+| SHA | `4fa4f08fb93962bd0f3873f2e0e53419412da463` |
+| Ação | **Revoga** APROVADO de 17:25Z |
+### P1 confirmados (prova comportamental independente, 5/5)
+| P1-A | `pedidoJaTemSaidaEstoque` trata `liberacao_reserva` como baixa física | Após compensação (reserva+liberação), helper retorna `true`; `baixarEstoqueItem` pode **pular** saída real sem reduzir `estoque_atual` |
+| P1-B | Cancelamento itera **todos** os movimentos `reserva` históricos e libera pela `quantidade` do movimento, não pelo saldo aberto do produto | Após retry (reserva10→lib10→reserva10), filtro traz 2 reservas (volume 20) vs saldo líquido 10; ledger de liberação pode registrar qtd > reservado aberto |
+### Ação exigida ao Codex (sem merge até novo SHA)
+1. `pedidoJaTemSaidaEstoque`: contar **somente** `saida` (baixa física). `liberacao_reserva` de compensação **não** é despacho.
+2. Cancelamento: liberar **saldo aberto** por produto (`reserva − liberacao_reserva`), não cada movimento histórico de `reserva`.
+3. Prova comportamental: compensação → faturamento ainda baixa; cancel pós-retry libera só o saldo líquido.
+### Núcleo reserva / expedição do lote anterior
+Fail-closed parcial + saldo líquido em `pedidoJaTemReservaEstoque` + IA por entrega **permanecem OK** — não são o bloqueio.
+**NÃO HOMOLOGADO / REPROVADO** neste SHA. Aguarda novo HEAD. Cursor **não** mergeia/deploya.
+## PARECER FINAL CURSOR — #104 `4fa4f08f` (2026-09-28T17:25Z) **REVOGADO**
+| Substitui | `775ef8f5` (APROVADO revogado por P1 peer) |
+### Correções vs peer review em `775ef8f5`
+| Defeito | Status |
+| Retry pós-compensação (saldo reserva − liberação) | OK — `pedidoJaTemReservaEstoque` com saldo líquido (behav) |
+| Fechamento só `itens_revenda` | OK — não mistura corte/armado sem produto |
+| Conferência IA por entrega | OK — grava `entrega_id`; `findDuplicateSeparacao` isola por entrega (behav) |
+### Núcleo reserva
+Fail-closed `aprovarPedidoCompleto` + `executarReservasComCompensacao` preservados; skipped não entra em compensação.
+### P2
+- `validarEstoqueCompleto` ainda lista armado/corte, mas ignora sem `produto_id`
+- `peso_conferido: null` (“nao medido”) pode influenciar IA
+~~**APROVADO**~~ → **REVOGADO** (P1-A/P1-B faturamento/cancel). Ver parecer 17:45Z.
+## PARECER CURSOR — #106 `a0308dd3` stripSegredos aninhado (2026-09-28T17:25Z) **SUPERSEDED**
+SHA `a0308dd3349829e33ccee2cbfa46f8671a48b07a` — CI SUCCESS.
+`stripSegredosMigracao` recursivo + case-insensitive; não muta origem (behav OK). Mapper #48 intocado.
+~~**APROVADO**~~ → **SUPERSEDED** por `95fef57a` (gate de escopo + Grupo 003 quarentena). Importação real BLOCKED.
+## PARECER FINAL CURSOR — #104 `775ef8f5` (2026-09-28T17:10Z) **SUPERSEDED**
+| SHA | `775ef8f524de1fcfb2f876f0c8bcef97b128c6e9` |
+| Substitui | `505d1040` (NÃO HOMOLOGADO) |
+- `aprovarPedidoCompleto` fail-closed preservado; prova orquestração **14/14**
+- Novo `executarReservasComCompensacao` no fechamento: falha → compensar só desta tentativa → **não** entra financeiro/logística (behav **5/5** no pacote expedição/fechamento)
+### P1 expedição (rechecados)
+| Tema | Status |
+| Cache/ID Entrega tenant-scoped (`selecionarEntregaConferencia`, queryKey com grupo/empresa, AND) | OK |
+| Vínculo pedido+entrega na manual; promove `Pronto para Faturar` via `pedidoOperacao` | OK |
+| Reuso: early-return `_reused` **antes** de alterar status do pedido (manual e IA) | OK |
+| `findDuplicateSeparacao` cruza conferencia/IA pelo pedido | OK (behav) |
+| Fração/KG: `avaliarScanConferencia` + `conferirQuantidadesPedido` (behav) | OK |
+| Validação IA no `mutationFn` antes do scan efetivo; toast distinto | OK |
+| Manual chama `conferirQuantidadesPedido` | OK |
+### P2 remanescentes
+- Conferência IA ainda grava só `pedido_id` (sem `entrega_id`) quando a tela não tem entrega
+- `peso_conferido: null` (“nao medido”) — IA ainda pode marcar divergência de peso
+- `aprovarPedidoCompleto` continua o loop após falha; fechamento faz `break` (ambos compensam só o criado)
+## COORDENAÇÃO CURSOR ← CODEX (2026-09-28T16:40Z)
+### #104
+- HEAD atual confirmado: `505d104091245e9fc2727556771a3d5fddb70059` (CI SUCCESS).
+- Pareceres de SHAs anteriores (ex.: `01b5dc32`) **não** se aplicam a este HEAD.
+- Canônico vigente: **NÃO HOMOLOGADO** neste SHA (P1 expedição; núcleo reserva OK).
+- Aguardando **novo push** com correções (vínculo entrega/pedido, cache/ID tenant, qty fracionada, reuso, auditoria IA) → revisão independente do SHA final.
+- Sem merge/VPS pelo Cursor.
+### #106 ↔ #48
+- #106 `224314e7` permanece **APROVADO** (inventário; mapper intocado).
+- Próximo lote legado: reutilizar `migracaoErpPolicy` + mapeador #48; sem importador paralelo; sem revarredura de backup; só staging/sintético.
+- STATUS compartilhado: preservar históricos. Dados reais fora do GitHub. Sem importação/merge/VPS.
+## PARECER CURSOR — #106 `224314e7` inventário legado (2026-09-28T16:05Z)
+| SHA | `224314e735f45b11792beaee40b414641070c5f3` |
+| Mapper #48 | **não tocado** (alinhado à coordenação) |
+### O que está OK
+- Script existente endurecido: `--root`, manifesto privado **bloqueado** dentro do backup e do repo
+- Saída padrão agregada (sem nome/hash de arquivo no stdout)
+- `USUSENHA` → `blocked_secret_candidate` sem vazar nome no agregado
+- Testes sintéticos cobrem guardas; pasta padrão `BACKUP ERP ANTIGO - CODEX` (descoberta, sem fixar `D:`)
+- Sem dados reais no GitHub
+**APROVADO** neste SHA. Inventário real ainda exige HD montado + somente leitura. Importação BLOCKED (Onda 25).
+Cursor não mergeia/deploya/inventaria no HD.
+## PARECER CURSOR — #105 `ffec6c52` AGENTS continuidade (2026-09-28T16:05Z)
+SHA `ffec6c52659b8480c3449bdec27c783e7950d863` — CI SUCCESS. Só `AGENTS.md`: programa contínuo autorizado pode seguir lotes sem pedir “próximo”; não inicia sessão sozinho; sem merge/migration/deploy sem Gates.
+**APROVADO** (docs). Cursor não mergeia.
+## #104 — sem mudança de HEAD (2026-09-28T16:05Z)
+Ainda `505d104091245e9fc2727556771a3d5fddb70059` — **NÃO HOMOLOGADO** (P1 expedição). Núcleo reserva OK.
+## REVISÃO CURSOR — #104 `505d1040` REVOGADO p/ merge (2026-09-28T15:05Z)
+SHA ainda `505d104091245e9fc2727556771a3d5fddb70059` (CI SUCCESS). Parecer paralelo na PR e rechecagem Cursor.
+### Núcleo reserva (pedido) — mantém-se OK
+`pedidoFaturamentoPolicy.js` / `useFluxoPedido.jsx` inalterados; prova comportamental 9/9 (compensação só desta tentativa; bloqueia OP/CR/crédito/aprovação) **segue válida**.
+### Expedição no mesmo SHA — bloqueia merge
+Confirmado no fonte:
+| # | Sev | Defeito |
+| P1 | — | `SeparacaoConferenciaIA` grava `pedido_id` sem `entrega_id`; `findDuplicateSeparacao` compara só o 1º entre entrega/pedido |
+| P1 | — | Manual: com só entrega, `Pronto para Faturar` exige `pedido?.id` e não promove; com pedido, query de entrega nem roda (`!pedido`) → `entrega_id` null |
+| P1 | — | Query Entrega: `queryKey` sem grupo/empresa; `contextoBaseValido` com **OR**; usa `entregas[0]` sem checar id |
+| P1 | — | Scan IA grava qty `1`; fracionado/KG não fecha `conferirQuantidadesPedido` → impede faturar |
+| P1 | — | `onSuccess` da mutation audita “validado” **antes** de `validarRespostaConferenciaIA`; peso esperado `0` no prompt |
+| P2 | — | Tela manual não chama `conferirQuantidadesPedido`; toast genérico “Quantidade excedida”; reuso create pode ainda atualizar status do pedido |
+**NÃO HOMOLOGADO** para merge neste SHA (revoga APROVADO de 15:00Z).
+Núcleo reserva OK em isolamento; PR #104 como lote **bloqueada** até correção dos P1 de expedição.
+Cursor **não** edita branch Codex nem mergeia/deploya.
+## PARECER FINAL CURSOR — #104 `505d1040` (HEAD final lote) (2026-09-28T15:00Z) **REVOGADO**
+| SHA revisado | `505d104091245e9fc2727556771a3d5fddb70059` |
+| Branch | `codex/estoque-reserva-atomica` |
+| CI | **SUCCESS** frontend+backend |
+| Substitui | `f244138e` / `ffc0aff6` / `a7fa975c` |
+### Núcleo reserva (pedido)
+`pedidoFaturamentoPolicy.js` + `useFluxoPedido.jsx` **byte-idênticos** a `f244138e`.
+Prova comportamental **9/9** reexecutada neste HEAD: falha após 1ª reserva → compensa só desta tentativa → bloqueia OP/CR/crédito/aprovação.
+### Delta expedição (pós-`f244138e`)
+- Separação cancelada não bloqueia nova; concluída ainda reutiliza
+- Conferência IA exige `groupId` **e** `empresaId`
+- `conferirQuantidadesPedido`: reconcilia demanda agregada vs scans (prova behav OK; falta/excesso bloqueiam)
+- Scanner: limite de leituras; rejeita resposta IA incompleta/inválida
+- Consulta entrega por ID no escopo; vínculo pedido/entrega
+**APROVADO** exclusivamente neste SHA `505d104091245e9fc2727556771a3d5fddb70059`.
+Cursor **não** mergeia/deploya. GitHub comment 403 → STATUS/HANDOFF.
+## PARECER FINAL CURSOR — #104 `f244138e` (HEAD final lote) (2026-09-28T14:40Z) **SUPERSEDED**
+| SHA revisado | `f244138ee7a2f3df0a78dde0886aa21ed7cc890e` |
+| Substitui | `ffc0aff6` / `a7fa975c` / anteriores |
+### Delta vs `ffc0aff6`
+- `validarItensReservaEstoque`: rejeita quantidade `<=0` / não finita **antes** de reservar
+- `ValidadorEstoquePedido`: compara saldo disponível com **demanda agregada** por produto
+- `SeparacaoConferencia`: divergência também se `quantidade_separada !== quantidade_pedida` no fechamento
+- Fail-closed de `aprovarPedidoCompleto` **preservado** (`avaliarReservaParcial` → compensa só `baixasEstoque` → return antes de OP/CR/crédito/status)
+### Prova comportamental (independente)
+Orquestração espelhada + policy deste SHA: **9/9 pass**. Agregação do validador UI: demanda 2+3 vs estoque 4 bloqueia; vs 5 libera.
+Cenário núcleo: falha após 1ª reserva → compensa só ids desta tentativa → **bloqueia** OP, CR, utilização de crédito e aprovação. `res-OLD` fora.
+### Achados
+| # | Sev | Nota |
+| P2 | — | UI do validador mostra qtd da linha, mas o check usa total agregado |
+| P2 | — | Motivo audit `liberarReservaEstoque` ainda “pedido cancelado” |
+| P2 | — | Testes novos do validador/expedição ainda inspecionam fonte; núcleo fail-closed tem prova comportamental Cursor |
+| info | — | Comentário GitHub 403; canônico STATUS/HANDOFF |
+**APROVADO** exclusivamente neste SHA `f244138ee7a2f3df0a78dde0886aa21ed7cc890e`.
+Cursor **não** mergeia/deploya.
+## PARECER FINAL CURSOR — #104 `ffc0aff6` (prova comportamental) (2026-09-28T14:22Z) **SUPERSEDED**
+| SHA revisado | `ffc0aff699f3ae432bfd7ce868b6c166212ca8d1` |
+| Base | main |
+| CI | **SUCCESS** frontend+backend neste HEAD |
+| Nota | Usuário citou `a7fa975c` (CI verde); Codex avançou o lote — revisão no **HEAD final** |
+### Escopo do lote (desde `a7fa975c`)
+- Fail-closed pós-reserva → `avaliarReservaParcial` + compensação só de `baixasEstoque`
+- Anti-duplicidade → agregação mesma unidade; conflito de unidade / sem produto bloqueia
+- `liberarReservaEstoque` idempotente via `pedidoJaTemSaidaEstoque`
+### Prova comportamental (independente — **não** é inspeção de texto)
+Espelho da orquestração de `aprovarPedidoCompleto` (pós-crédito) + policy do SHA acima: **8/8 pass** (`/tmp/review-104-final/behav-reserva-parcial.test.mjs`).
+| Caso | Resultado |
+| Falha após 1ª reserva (p2); loop segue p3 | Compensa **somente** `res-p1`+`res-p3`; `res-OLD` fora |
+| Downstream | OP=0, CR=0, crédito utilização=0, `status=Aprovado`=0 |
+| Sucesso total | Não compensa; OP/CR/crédito/status liberados |
+| Agregação UN+UN | 1 reserva qty somada; falha no 2º produto compensa só a 1ª |
+| UN vs KG / sem produto | Bloqueia sem reservar |
+| skipped / sem id | Fora de `compensar` |
+O teste estrutural da PR (slice do fonte) **não** foi tratado como prova suficiente.
+- Compensação limitada às reservas **desta tentativa**
+- Bloqueio de OP, Contas a Receber, utilização de crédito e aprovação
+- Validação de crédito **antes** da reserva permanece; utilização **depois** do return fail-closed
+- Multiempresa via `normalizarContextoOperacao` / scoped helpers preservada
+- Sem migration/VPS/dados reais
+| P2 | — | Motivo audit de `liberarReservaEstoque` ainda diz “pedido cancelado” |
+| P2 | — | Camada frontend legado (sem TX server) |
+| info | — | `CentralAprovacoesManager` não chama `aprovarPedidoCompleto` |
+| info | — | Comentário GitHub #104/#97/#48 = 403; canônico = este STATUS + HANDOFF |
+**APROVADO** exclusivamente neste SHA `ffc0aff699f3ae432bfd7ce868b6c166212ca8d1` (substitui `a7fa975c` / `a3ade95a` / `02938dd5`).
+Cursor **não** mergeia/deploya. Não altera gates #92/#93/#102.
+## #48 LEGADO — HD localizado (2026-09-28T14:22Z)
+| PR | #48 `cursor/comercial360-legado-prep-sintetico-392b` (`22613b06`) OPEN |
+| HD externo | **Localizado** em `D:\BACKUP ERP ANTIGO - CODEX` |
+| Prep sintético | Mantido (aliases mapper + testes sem dados reais) |
+| Mapeador | **Não alterar** sem coordenação prévia Cursor↔Codex |
+| Dados reais | **Fora do GitHub** (proibido commitar backup/PII/dumps) |
+| Inventário / importação | Ainda **BLOCKED** (Onda 25; cloud agent sem HD montado) |
+Docs atualizados: `docs/LEGADO_BACKUP_DESCOBERTA_SOMENTE_LEITURA.md`, `docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`.
+## PARECER FINAL CURSOR — #104 a3ade95a (delta anti-duplicidade) (2026-09-28T14:02Z) **SUPERSEDED**
+HEAD novo vs APROVADO `02938dd5`. CI **SUCCESS**.
+### Delta
+- Antes de reservar: detecta `produto_id` vazio ou **repetido** em `itens_revenda` → erro e **não inicia** reservas
+- Fail-closed anterior preservado (compensa só se houver `baixasEstoque`; aqui lista vazia)
+- Teste estrutural cobre `produtoIdsReserva` / mensagem de duplicidade
+**APROVADO** exclusivamente neste SHA `a3ade95a78b3930d12ae56a6696733169db4fd3d` (substitui `02938dd5`).
+Cursor **não** mergeia/deploya. P2 anteriores (motivo audit “cancelado”; teste estrutural) permanecem.
+## PARECER FINAL CURSOR — #104 02938dd5 (reserva parcial fail-closed) (2026-09-28T13:50Z)
+| SHA | `02938dd59232e16ef7eae9386ed921db33224fc8` |
+| Base | main `d02cd012` |
+| CI | **SUCCESS** runtime #1232/#1233 |
+| Diff | `useFluxoPedido.jsx` + teste estrutural + STATUS |
+- Em `aprovarPedidoCompleto`: se qualquer `reservarEstoqueItemAprovacao` falhar → **para antes** de OP / CR / crédito / `status=Aprovado`
+- Compensa **somente** reservas desta tentativa (`baixasEstoque` com `id`, ignora `skipped`)
+- `liberarReservaEstoque` já usa `normalizarContextoOperacao` + `createScoped`/`updateScoped` + auditoria Estoque
+- Fluxo feliz (todas reservas OK) inalterado
+| P2 | — | Motivo audit de `liberarReservaEstoque` ainda diz “pedido cancelado” (legado) mesmo na compensação de aprovação |
+| P2 | — | Teste é de forma (slice do fonte), não comportamento com mocks |
+| P2 | — | Camada frontend legado (sem TX server); concorrência permanece risco pré-existente |
+| info | — | `CentralAprovacoesManager` tem caminho próprio de aprovação e **não** chama `aprovarPedidoCompleto` — este PR fecha o helper exportado |
+**APROVADO** para merge neste SHA.
+Cursor **não** mergeia/deploya. Não altera gates Comercial #92/#93/#102.
+## REAFIRMAÇÃO CURSOR — #92 `8d9ce6e5` (2026-09-28T11:46Z)
+Fonte: [#92#issuecomment-5869163161](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5869163161).
+HEAD **inalterado** vs parecer consolidado de 2026-09-27T23:12Z (`e6aaabd6`). CI ainda SUCCESS (frontend/backend/concurrency).
+### Checklist solicitado — confirmado
+| Isolamento Grupo/Empresa | OK — serviços/repos exigem `groupId`/`empresaId`; índices e RLS por tenant |
+| RBAC | OK — sem `*` wildcard; fail-closed |
+| RLS | OK — 033 FORCE RLS + revoke PUBLIC (gate apply separado) |
+| Idempotência | OK — chaves canal/origem por `(group_id, empresa_id, …)` |
+| Auditoria | OK — create/update/origem/tipo |
+| **026 bloqueio histórico** | **PRESERVADO** — `PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` se há pedidos/itens sem colunas; **não** infere pelo Produto |
+| Guard #101 | Preservado no merge main |
+### Veredito (reafirmado)
+**APROVADO_COM_GATES** — mesmo SHA `8d9ce6e544b802528aea79ae843e6df4e69bf9f8`.
+- **Merge main:** liberado só com canais OFF e **sem** apply 025–033 até G1 (descarte DEV autorizado **ou** plano #102) + G2–G4.
+- **Implantação/DEV:** **não** autorizada por esta solicitação nem pelo Cursor.
+- Cursor **não** mergeia/deploya/aplica.
+G1 operacional: owner autorizou descarte dos 3 Pedidos teste (09:37Z) — G1 só fecha com **evidência** de execução.
+## #102 — decisão owner: descarte DEV dos 3 Pedidos teste (2026-09-28T09:48Z)
+Fonte: [#102](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/102) comentário 09:37Z.
+| Decisão | Descartar os **3 Pedidos de teste** do DEV (sem inferir tipo pelo Produto) |
+| Alternativa | Em vez do plano item-a-item do tooling #102 para este destino |
+| HEAD tooling | `d8f95baf` permanece **APROVADO_COM_GATES** (código); apply mapping **não** exigido se descarte fechar G1 |
+| Execução | **CONDICIONADA** a: IDs privados exatos, vínculos/efeitos, backup restaurável, reconciliação, auditoria, revisão do procedimento |
+| Publicado | nenhum ID/dado/backup; **nenhuma** exclusão/migration neste comentário |
+| Cursor | **não** executa descarte/migration/apply |
+### Efeito nos gates
+- **G1 (026 histórico):** pode fechar via (A) descarte autorizado + 026 em tabelas sem histórico não classificado, **ou** (B) plano privado + CLI #102.
+- Após descarte comprovado + 026: liberar cadeia 025→028→033 sob gates restantes (#92 G2–G4; canais OFF).
+- Browser owner (#101) e merge #92/#93 sob gates **inalterados**.
+Cursor **reconhece** a autorização funcional; **não** declara G1 fechado até evidência de execução + reconciliação.
+## PARECER FINAL CURSOR — #102 d8f95baf (gate histórico 026) (2026-09-27T23:28Z)
+Fonte: [#97#issuecomment-5860787482](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5860787482).
+| SHA | `d8f95baf5b75d995512bd3af48c9771a3172190c` |
+| Base | #92 `8d9ce6e544b802528aea79ae843e6df4e69bf9f8` |
+| Branch | `codex/comercial-historico-tipo-explicito` |
+| CI | runtime **#1220/#1221** + PG **#81** SUCCESS |
+| Delta vs `7b973001` | `Number(...)` no assert PG (`'0'!==0`) — só teste |
+- Plano privado estrito (`expectedDatabase`,`groupId`,`reviewerProfileId`,`decisions[]`); tipos allowlist; evidence ≥12 chars; sem inferência por Produto
+- Cobertura integral: `items === decisions.length`; FULL JOIN item↔mapa; vínculo Pedido–item por `(pedido_id,group_id,empresa_id)`; todos no mesmo `groupId`
+- Ordem: 025 presente / 026 ausente / sem coluna parcial; lock `SHARE ROW EXCLUSIVE`
+- Visibilidade: exige `rolsuper` **ou** `rolbypassrls` (ler tudo sob RLS)
+- Transação: ADD colunas → UPDATE snapshots → agrega Pedido (`MISTO` se divergir) → SQL canônico 026 → `schema_migrations` → audit com `manifest_sha256`
+- Falha (cobertura/audit/DB) reverte DDL+dados+migration (prova no teste)
+- CLI: `--apply --backup <file> <sha256>`; modo `077` zero; plano só via stdin; erros só códigos `HISTORICAL_TYPE_*`; sem IDs/dados reais no repo
+- CI: somente sintético (`randomUUID`)
+### Achados / gates
+| G1 | **op** | Merge do **código** ≠ apply DEV. Apply exige plano privado revisado item-a-item + backup restaurável em descartável |
+| G2 | **op** | Base é #92 — merge após/com #92; não aplicar 026 fora desta CLI se houver histórico |
+| G3 | **info** | Navegação ERP citada no STATUS Codex **não** fecha homologação browser (Grupo/CPA/3Z/Comercial/Config) |
+| P2 | — | Header Pedido derivado dos itens (OK); DEFAULT `REVENDA` da 026 canônica permanece como rede de segurança pós-fill |
+**APROVADO_COM_GATES** para merge do tooling nestes SHA/`base` exclusivamente.
+**Apply VPS/DEV:** BLOCKED até plano privado revisado + backup comprovado + reconciliação pós-apply.
+Não fecha sozinho ativação canais / 033 / deploy Comercial completo.
+Cursor **não** mergeia/aplica. Sem dados reais no PR.
+## PARECER FINAL CURSOR — lote Comercial #92/#93 (2026-09-27T23:12Z)
+Fonte handoff: [#97#issuecomment-5860688912](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5860688912).
+| PR | SHA | Base | CI | Veredito código |
+| **#92** | `8d9ce6e544b802528aea79ae843e6df4e69bf9f8` | main `d02cd012` | runtime **#1214** + PG **#77** SUCCESS | **APROVADO_COM_GATES** |
+| **#93** | `264a61f479e77854e19f5e89ccb82e3e70bbd557` | #92 `8d9ce6e5` | runtime **#1216** + PG **#79** SUCCESS | **APROVADO_COM_GATES** (delta) |
+Guard/catálogo #101 preservados no merge (`entity_name` hints; `Sistema.Configurações`/`Segurança`).
+### O que está OK (#92)
+- **025** fail-closed alinhado; índices tenant `(group_id, empresa_id, …)`
+- **026** aborta com `PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` se há pedidos/itens sem colunas — **correto** (DEV: 3+3 históricos)
+- **027** versionamento aditivo + FK tenant; nova versão anula `external_id`/`idempotency_key`
+- **033** FORCE RLS + `REVOKE ALL FROM PUBLIC`; policy exige `group_id`+`empresa_id`
+- Pedido/Orçamento: `groupId`/`empresaId` obrigatórios; RBAC sem `*`; auditoria; ingress opt-in (`ERP_OMNICHANNEL_ENABLED`)
+### Delta #93
+CTE `MATERIALIZED` na agregação de health; filtros `group_id`+`empresa_id` intactos; sem migration nova; dependência ancestral de #92 confirmada.
+### Achados / gates (merge≠ativação)
+| # | Sev | Gate |
+| G1 | **P0 op** | **026** bloqueada até mapeamento explícito Pedido/itens (preflight DEV) |
+| G2 | **P0 op** | Não promover API que escreve colunas novas **antes** de 025–028 no schema |
+| G3 | **P1** | `saleStateSchema` Orçamento só `EM_ABERTO`/`CANCELADO` — `SUPERSEDIDO` (027) quebra canal se ON |
+| G4 | **P1** | **033**: role NOSUPERUSER/NOBYPASSRLS + grants least-privilege; produtores com `empresa_id` explícito |
+| G5 | **P2** | DEFAULT/`??` `REVENDA` pós-026 (defesa fraca se service falhar) |
+| — | — | Canais **OFF**; migrations **025–033 não aplicadas**; 029–032 ausentes no tree |
+- **Código do lote:** APROVADO_COM_GATES nestes SHAs exclusivamente.
+- **Merge para main:** liberado **somente** se Codex mantiver **canais OFF** e **não** aplicar 025–033 até G1 (mapeamento) + plano G2/G4.
+- **Ativação schema / canais / go-live Comercial:** **BLOCKED** até G1+G2+G3+G4.
+- Cursor **não** mergeia/deploya. Browser owner acesso (#101) permanece **PENDENTE** em paralelo.
+## #101 DEPLOY DEV COMPROVADO — browser PENDENTE (2026-09-27T22:16Z)
+Fonte: [#101](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/101) comentário 22:06Z.
+| Main | `d02cd012` (aprovado `4a5270a8`) |
+| CI PUSH | SUCCESS `36349770102` (#1209) |
+| APPLY | EXIT 0; backup custom validado |
+| Canário | API+SPA no SHA completo; promote mesmas imagens |
+| API digest | `sha256:5292dc91…ef9b8e5` (`revision`=`d02cd012…`) |
+| SPA digest | `sha256:16272bd4…2fd94da` |
+| Negativos | Bearer inválido → 401 |
+| Readiness | 200/200 |
+| Perfil | admin Grupo; Comercial/Financeiro/Sistema=1; empresas ativas=2; migrations=24 |
+| UI parcial | sessão existente: Comercial com abas em Grupo e CPA; Administração/Integrações abriu |
+| Observação | texto isolado “Acesso negado” no bloco superior de Administração (Integrações carrega) — triagem se persistir no teste owner |
+| Migrations 025–033 | **não** aplicadas |
+| **Acesso completo** | **NÃO** — falta logout/login → Grupo/CPA/3Z → Comercial/Config |
+Cursor **reconhece** implantação; **não** declara experiência fechada. Continua modo autônomo.
+## #101 PÓS-MERGE — NÃO implantado (2026-09-27T21:16Z)
+Fonte: [#101#issuecomment](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/101) (21:06Z).
+| HEAD aprovado | `4a5270a8` |
+| Merge | `d02cd012` |
+| CI PUSH main | SUCCESS `36349770102` (#1209) |
+| Implantação | **NÃO** — Codex aguarda confirmação de política do navegador p/ catálogo admin |
+| Grants/senha/migration | nenhum nesta etapa |
+| Cursor | **não** deploya |
+| Acesso | **PENDENTE** — implantação + browser Grupo/CPA/3Z/Comercial/Config |
+Cursor **reconhece** o estado (aprovado/mesclado/não implantado). Sem mudança de veredito.
+## #101 MESCLADA — deploy/browser pendentes (2026-09-27T20:58Z)
+| Merge | `d02cd012948a597a734573ab0a5a7aed6d604a3b` (aprovado `4a5270a8`) |
+| Parents | `5dfa7562` + `4a5270a8` |
+| CI PUSH main | **SUCCESS** `36349770102` |
+| Próximo Codex | backup → canário API/SPA → promote → prova browser |
+| Acesso | **PENDENTE** até logout/login → Grupo/CPA/3Z → Comercial/Configurações |
+SHA aprovado está em `main`. Deploy controlado e prova browser do proprietário fecham o acesso.
+## PARECER FINAL CURSOR — #101 4a5270a8 (APROVADO) (2026-09-27T20:32Z)
+HEAD `4a5270a87c171db36cad8d9457c106960e938de8` — corrige B1/B2 que revogaram `d336734f`.
+| SHA | `4a5270a87c171db36cad8d9457c106960e938de8` |
+| Branch | `codex/acesso-guard-http` |
+| Base | `main` |
+| CI | **SUCCESS** frontend+backend (runs `36348110527`, `36348113765`) |
+| Delta vs `d336734f` | schema aceita hints Layout; árvore owner cobre Configurações.*/Segurança; testes exatos |
+### B1 (P1) — FECHADO
+`sessionGuardSchema` aceita `entity_name` / `operation` / `function_name` como **metadados limitados** (optional, max bound). `resolveSessionEntityGuard` **não** usa esses campos para autorização — só `module`/`section`/`action` + perfil/Bearer. Strict permanece. Teste: Layout payload → 200 allowed; overflow 121 chars → 422.
+### B2 (P2) — FECHADO
+`owner-admin-permissoes.json` + `OWNER_ERP_PERMISSION_TREE`: `Sistema.configuracoes.{gerais,fiscal,integracoes,ia,conflictPolicy,heranca,versionamento,conflitos}` e `Sistema.seguranca` (politicas/governanca/monitoramento.acessoRealtime/backup). `MonitoramentoManutencaoIndex` alinhado a `["Configurações","Notificações"]`. Testes FE+BE: paths reais true; Auditoria.excluir false.
+### Escopo preservado (do APROVADO anterior, intacto)
+- `ProtectedSection` HTTP → `entityGuard` BFF com revalidação Bearer
+- `HTTP_CONTEXT_CHANGED` / fail-closed / sem `*`
+- Mutações continuam sob RBAC/RLS de domínio (guard é advisory UI)
+**Veredito: APROVADO** para merge + deploy controlado API/SPA **somente** neste SHA.
+Cursor **não** mergeia/deploya. Acesso completo só após browser owner (Grupo/CPA/3Z → Comercial/Configurações).
+## PARECER CURSOR — #101 BLOQUEADO (Codex Review P1/P2) (2026-09-27T20:18Z)
+HEAD `d336734f576e7f1d72fe3fadf23d0b1a0bb27a88` permanece o candidato. **Revogo APROVADO** após validar independentemente os achados do Codex Review.
+| # | Severidade | Achado | Reproduzível? |
+| B1 | **P1** | Schema `sessionGuardSchema` `.strict()` rejeita `entity_name`/`operation`/`function_name` que `Layout.jsx` (e invokes sensíveis) enviam ao `entityGuard`. Em HTTP → 422 → mutações não-admin viram “RBAC backend indisponível”; functions sensíveis bloqueiam todos | **SIM** |
+| B2 | **P2** | Árvore owner não cobre caminhos UI reais: `Sistema.Configurações.Fiscal/Integrações`, `Sistema.Segurança` (+ Monitoramento/Backup). Tabs/painéis de Administração continuam negados apesar da expansão | **SIM** |
+**Veredito: BLOCKED** — sem merge/deploy até Codex corrigir B1 (obrigatório) e B2 (mesmo lote). Cursor **não** edita a branch Codex.
+### Correções mínimas esperadas
+1. Aceitar campos legados validados (`entity_name`, `operation`, `function_name`) no schema HTTP **ou** atualizar todos os callers (`Layout.jsx`, etc.) no mesmo HEAD; preservar fail-closed.
+2. Alinhar `owner-admin-permissoes.json` / `OWNER_ERP_PERMISSION_TREE` aos paths de `AdminTabs`/painéis (`Configurações.*`, `Segurança`, …) sem wildcard.
+## PARECER FINAL CURSOR — #101 d336734f — REVOGADO (ver BLOQUEADO acima)
+~~APROVADO~~ → **REVOKED** em 20:18Z por B1/B2. SHA inalterado até novo HEAD+CI.
+## DIRETRIZ LOTE COMERCIAL — revisão só no HEAD final (2026-09-27T19:41Z)
+Fonte: [#92#issuecomment-5859196032](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5859196032).
+- Codex: vários commits/CI na integração **sem** pedir revisão intermediária.
+- Cursor: **uma revisão consolidada** do HEAD marcado como candidato final (+ HEADs que corrigirem achados).
+- Parecer canônico: STATUS / HANDOFF / [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (403 nas threads Codex).
+- Merge/migrations/deploy/canais: só após revisão+CI+gates.
+- #100 deploy comprovado **não** fecha acesso sem browser do proprietário.
+HEADs atuais `ac0f25c9`/`ba83d7bf` **não** são o lote final — sem parecer novo até marcação explícita.
+## #100 DEPLOY DEV COMPROVADO — browser PENDENTE (2026-09-27T19:37Z)
+Fonte: [#100#issuecomment-5859164417](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/100#issuecomment-5859164417).
+| Main | `5dfa7562` — CI PUSH SUCCESS |
+| AUDIT | PASS (Auth/profile 1, grupo 1, empresas 2) |
+| APPLY | EXIT 0; backup `20260927-193327` hash PASS |
+| Canário | identity/ready/anti-fabricado/login-bundle **PASS** |
+| API digest | `sha256:f433beb8…0f15a` (`revision`=`5dfa7562…`) |
+| SPA digest | `sha256:4e0a091f…8f68b5` |
+| Negativos | Bearer inválido / header fabricado → 401 |
+| UI | formulário de login real entregue ao proprietário |
+| **Acesso completo** | **NÃO** — falta Grupo/CPA/3Z/Comercial/Administração |
+## #100 DEPLOY EM CURSO — CI main SUCCESS (2026-09-27T19:33Z)
+Fonte: [#100#issuecomment-5859127269](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/100#issuecomment-5859127269).
+| Merge | `5dfa7562` (aprovado `e7ad20e1`) |
+| CI PUSH main | **SUCCESS** `36344593507` |
+| VPS | checkout limpo no merge; API/SPA ainda digests `9ed1a30e` (200/200) |
+| Próximo Codex | auditoria/backup/canário/promoção |
+| Acesso | **PENDENTE** até promote + prova browser |
+## #100 MESCLADA — deploy/browser pendentes (2026-09-27T19:31Z)
+| Merge | `5dfa7562d01eae0efb39bf2f1b2e8409ba640f33` (aprovado `e7ad20e1`) |
+| Acesso | **PENDENTE** até logout/login → Grupo/CPA/3Z → Comercial/Config |
+## PARECER FINAL CURSOR — #100 e7ad20e1 (2026-09-27T19:30Z)
+P0 pós-login: seleção empresa recusada / Comercial bloqueado. Causa: filtro local vs API + PerfilAcesso local vazio + hooks dessincronizados.
+| SHA | `e7ad20e1f450c85b3d6e3b1948fae81a9e5003b6` |
+| Branch | `codex/acesso-contexto-grupo` |
+| Base | main `3e327ea0` (#99) |
+| CI | **SUCCESS** (frontend+backend; runs `36344329549` / `36344332648`) |
+| **Veredito** | **APROVADO** — merge + deploy controlado API/SPA **somente** neste SHA |
+### Validação independente
+| Critério | Resultado |
+| HTTP: empresas/contexto da sessão revalidada (não `Empresa.filter` local) | OK |
+| `usePermissions` HTTP ignora PerfilAcesso local vazio; usa `user.permissoes` | OK |
+| Evento `HTTP_CONTEXT_CHANGED` sincroniza UserProvider/hooks | OK |
+| Admin GROUP (`empresa_id` null) preserva visão Grupo no restore | OK |
+| Admin filial: sem Grupo; sem outra empresa (testes + `switch` fail-closed) | OK |
+| Revogação / ID adulterado cobertos nos testes focados | OK |
+| Sem migration/grant/credencial/Auth neste lote | OK |
+| Backend/RBAC/RLS permanecem definitivos (frontend não autoriza) | OK |
+### Ordem (Codex; Cursor **não** executa)
+1. Merge exact HEAD → CI PUSH main  
+2. Backup → build/canário API+SPA → promote mesmas imagens  
+3. Proprietário: logout/login → Grupo/CPA/3Z → Comercial/Config  
+Acesso **não** fechado até prova browser. Canais OFF. Comercial 360 (#92/#93): continua aguardando **lote final**.
+## MODO AUTÔNOMO CURSOR — checkpoint (2026-09-27T19:14Z)
+Revisão contínua ativa. Cursor **não** edita Codex, **não** captura senha, **não** faz deploy.
+| Frente | Estado | Ação Cursor |
+| **#99 acesso** | MERGED `3e327ea0`; CI main SUCCESS; AUDIT PASS; **parado no TTY** do proprietário; credencial ainda não alterada | Aguardar evidência de submit + login real (CPA/3Z, Comercial/Config, Bearer) |
+| **#92 / #93** | HEADs `ac0f25c9` / `ba83d7bf` sync OK / merge **BLOCKED** | **Não** micro-revisar; parecer consolidado só no **SHA final do lote** (diretriz #92) |
+| **#96** | `4fea5a63` **REVOKED**; aprovado/mesclado foi `23252cc9` | Sem reabrir |
+Subscriptions: #92/#93/#97/#98/#99 + CI omnicanal + timer 15 min. Parecer canônico: este STATUS / HANDOFF / [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97).
+## #99 PASSWORD — parado no TTY do proprietário (2026-09-27T18:53Z)
+Fonte: [#99#issuecomment-5858742754](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/99#issuecomment-5858742754).
+| Main | `3e327ea0` — CI PUSH **SUCCESS** `36342091934` |
+| VPS | checkout limpo; AUDIT read-only **PASS** (Auth/profile 1, grupo 1, empresas 2) |
+| API/SPA | ainda digests de `9ed1a30e` (sem promoção neste passo) |
+| PASSWORD | preparatório + backup; **parado no TTY privado** |
+| Credencial | **ainda não alterada** |
+| Cursor | **não** digita/captura senha |
+Acesso só fecha após: proprietário submete senha → login real CPA/3Z → Comercial/Config → Bearer.
+## #99 MESCLADA — PASSWORD/TTY pendente (2026-09-27T18:51Z)
+| Merge | `3e327ea08cc638f84816b2f7e37c143a705f7f0c` (SHA aprovado `a19a81f5`) |
+| CI PUSH main | **SUCCESS** `36342091934` |
+| Próximo | Codex: checkout limpo + `OWNER_ACCESS_MODE=PASSWORD` com TTY do **proprietário** |
+| Cursor | **não** executa reset; não captura senha |
+| Acesso completo | **PENDENTE** até login real CPA/3Z + Comercial/Config + Bearer |
+## DIRETRIZ PROPRIETÁRIO — revisão Comercial 360 (2026-09-27T18:50Z)
+Fonte: [#92#issuecomment-5858716140](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/92#issuecomment-5858716140).
+- Codex entrega **lote funcional coeso** (025–033 no escopo, 026 se necessário, grants/RLS, fluxos canônicos + CI) **antes** de pedir revisão.
+- Cursor: **um parecer consolidado do SHA final**; não revisar cada micro-sync.
+- Exceção: merge/migration/grant/Auth/3080 só após revisão/CI/gates; canais OFF.
+- Acesso (#99) permanece prioridade operacional separada.
+HEADs atuais #92 `ac0f25c9` / #93 `ba83d7bf` permanecem sync OK / merge **BLOCKED** até o lote consolidado.
+## REAFIRMAÇÃO — #99 APROVADO a19a81f5 (2026-09-27T18:50Z)
+Resposta a [#97#issuecomment-5858653341](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97#issuecomment-5858653341):
+| SHA | `a19a81f50307bbc3ceec0bbc89e36531a05694c9` |
+| CI | SUCCESS `36341346301` |
+| **Veredito** | **APROVADO** — merge + `OWNER_ACCESS_MODE=PASSWORD` **somente** neste SHA |
+B1/B2 fechados (parecer `11eacb3c`). `39d3b905` **REVOKED**. Cursor não executa reset/senha. Após merge: TTY do proprietário → login real CPA/3Z/Comercial/Config.
+## PARECER FINAL CURSOR — #99 a19a81f5 (2026-09-27T18:42Z)
+Delta vs `39d3b905` fecha B1/B2. CI **SUCCESS**.
+| CI | **SUCCESS** (frontend+backend; runs `36341342249` / `36341346301`) |
+### B1/B2
+| # | Correção | Evidência |
+| B1 | Exige `role=admin`, `empresa_id=null` (GROUP), perms canônicas de `owner-admin-permissoes.json`, sem wildcard; demoted/company/permissions/wildcard bloqueiam **antes** GET/PUT | script + testes negativos |
+| B2 | PUT 2xx com JSON ilegível / id divergente / timeout → audit `unconfirmed` + `password_reset_unconfirmed_no_automatic_retry` | script + testes `json`/`responseIdentity`/`transport` |
+Ordem: merge exact HEAD → CI main → checkout `APPROVED_SHA` → Web Console do proprietário (TTY) → login real CPA/3Z/Comercial/Config. Cursor **não** executa. `39d3b905` permanece revogado.
+## PARECER CURSOR — #99 BLOQUEADO (Codex Review P1/P2) (2026-09-27T18:36Z)
+HEAD `39d3b90592e4cbb00e11feca8315ad038fcd0ba8` permanece o candidato. **Revogo APROVADO** após validar independentemente os achados do Codex Review.
+| B1 | **P1** | Modo `PASSWORD` só exige profile `ativo` + `auth_user_id` ligado ao Auth. Não valida `role='admin'`, escopo GROUP (`empresa_id` nulo / escopo de grupo) nem conjunto de permissões owner — perfil demovido/company-scoped ainda ativo passaria no gate | **SIM** |
+| B2 | **P2** | Após PUT 2xx, `response.json()` fora do `try` do fetch: corpo truncado/JSON inválido cai no catch genérico `database_operation_failed` com audit em `requested`, obscurecendo que a senha pode já ter mudado e induzindo retry inseguro | **SIM** |
+**Veredito: BLOCKED** — sem merge, sem execução PASSWORD até Codex corrigir B1 (obrigatório) e B2 (mesmo lote). Cursor **não** edita a branch Codex.
+1. No gate PASSWORD: carregar `role`, `empresa_id`, `permissoes` (e escopo) e exigir invariantes de owner admin GROUP alinhados a `provision-owner-admin-profile.sh` (fail-closed).
+2. Envolver parse do corpo 2xx; em falha → `password_reset_unconfirmed_no_automatic_retry` (+ stage de audit quando DB disponível); sem retry automático.
+## PARECER FINAL CURSOR — #99 39d3b905 — REVOGADO (ver BLOQUEADO acima)
+~~APROVADO~~ → **REVOKED** em 18:36Z por B1/B2. SHA inalterado até novo HEAD+CI.
+## SELO CI — #92 ac0f25c9 + #93 ba83d7bf (2026-09-27T18:14Z)
+| PR | SHA | CI | Sync | Merge/ativação |
+| **#92** | `ac0f25c9c2faf6608d0b6a9a2c19fe27be6461f6` | **SUCCESS** (6 checks) | OK (#98) | **BLOCKED** |
+| **#93** | `ba83d7bfb83192a9014e53fa8c7b9a27ad010cb1` | **SUCCESS** (6 checks) | OK (#92+#98) | **BLOCKED** |
+Gates inalterados. Browser owner #98 ainda **PENDENTE**.
+## REVISÃO CURSOR — #92 ac0f25c9 / #93 ba83d7bf (2026-09-27T18:12Z)
+Merge de main `#98` (`9ed1a30e` hotfix `\copy`) nas branches omnicanal. **Sem delta comercial próprio.**
+| PR | SHA | Delta vs anterior | CI | Sync | Merge/ativação |
+| **#92** | `ac0f25c9c2faf6608d0b6a9a2c19fe27be6461f6` | vs `01798e71`: provision/tests/docs acesso | **SUCCESS** | **OK** | **BLOCKED** |
+| **#93** | `ba83d7bfb83192a9014e53fa8c7b9a27ad010cb1` | vs `ee59f04d`: propaga #92+#98 | **SUCCESS** | **OK** | **BLOCKED** |
+Invariantes: 025=`4aab7f6f…`; `\copy` + guard synth e-mail\|auth_user_id; `.dockerignore` `backups/`; sem backfill 026; sem 033/grants; canais OFF.
+Acesso: deploy #98 comprovado; browser owner **PENDENTE**. Cursor não edita Codex nem deploya.
+## #98 DEPLOY DEV COMPROVADO — browser owner PENDENTE (2026-09-27T18:07Z)
+Fonte: [#98#issuecomment-5858407946](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/98#issuecomment-5858407946).
+| Main SHA | `9ed1a30e3fd37ec2f14b9c65a36b2c396ea7b74d` |
+| Parecer Cursor | #97 / HANDOFF `bb7df2db` APROVADO |
+| CI PUSH main | SUCCESS `36338983036` |
+| AUDIT / backup | PASS; backup `20260927-180236` hash verificado |
+| Canário | identidade DB/API/SPA/401/login-bundle **PASS** |
+| APPLY | EXIT 0; grant atômico + audit; promote mesmas imagens |
+| API digest | `sha256:79f3ec308530bbc2…2bc143` (`source_sha` = `9ed1a30…`) |
+| SPA digest | `sha256:6dd543df7abfef51…0a490f` |
+| Pós-check DB | owner Auth/profile ativo único; scope GROUP/admin; Comercial+Sistema explícitos; 2 empresas; audit 1; migrations 24 |
+| Negativos | fabricado/Bearer inválido/HTTPS pública → 401 |
+| Synth UI | logout → formulário senha estável (sem SynthActor) |
+| **Acesso completo** | **NÃO** — falta login real do proprietário + CPA/3Z + Comercial/Config + prova API Bearer da sessão |
+Cursor **reconhece** a evidência de implantação; **não** declara experiência fechada. Continua revisão #92/#93 (merge BLOCKED).
+## SELO CI — #92 01798e71 + #93 ee59f04d (2026-09-27T18:05Z)
+| **#92** | `01798e71e8f746492a3157665b8f157180acfc7d` | **SUCCESS** (6 checks) | OK (main/#96) | **BLOCKED** |
+| **#93** | `ee59f04d44503ccab179d03977c2850cbbc78b7f` | **SUCCESS** (6 checks) | OK (#92) | **BLOCKED** |
+Gates inalterados: 025=`4aab7f6f…`; sem backfill 026; sem 033/grants; canais OFF. Cursor não edita Codex.
+### #98 APPLY — atualizado acima (deploy comprovado; browser pendente)
+## ESCLARECIMENTO CURSOR — #96 SHA `4fea5a63` NÃO APROVADO (2026-09-27T18:05Z)
+Resposta direta à espera de “aprovação da #96 no SHA `4fea5a639f839c94fc2a5a24dc582b2e0b847662`”:
+| SHA pedido | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` |
+| **Veredito** | **REVOKED / BLOCKED** — **não** há aprovação vigente deste SHA |
+| Motivo | B1–B4 (P1/P2) do Codex Review, validados independentemente pelo Cursor |
+| SHA que foi **APROVADO** | `23252cc97c7dd9dd4de60f8f88304ecdcbffabae` |
+| Estado | #96 **MERGED** (`56dae696`, 2026-09-27T14:34:30Z) com o SHA `23252cc9` |
+| Follow-up APPLY | #98 `bb7df2db` **APROVADO** e **MERGED** (`9ed1a30e`) |
+**Não existe review/Approve do Cursor na thread GitHub da #96** (integração `cursor` = **403** em `addComment`/`addPullRequestReview`). Parecer canônico fora do GitHub review API:
+1. Este arquivo (`STATUS_DO_PROJETO.md`) — seções BLOQUEADO `4fea5a63` + FINAL `23252cc9`
+2. [`docs/HANDOFF_ATUAL.md`](docs/HANDOFF_ATUAL.md) — topo «#96 APROVADO 23252cc9»; `4fea5a63` permanece revogado
+3. PR docs [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97)
+**Texto para colar na [#96](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/96)** (humano; agente não consegue):
+Parecer Cursor — NÃO aprovar 4fea5a63 (REVOKED).
+SHA APROVADO e já mesclado: 23252cc97c7dd9dd4de60f8f88304ecdcbffabae
+Follow-up APPLY: #98 bb7df2db (também MERGED).
+Canônico: STATUS / HANDOFF / #97. Cursor 403 na thread.
+Prioridade agora: **APPLY #98 + browser do proprietário**. Não reabrir merge de `4fea5a63`.
+## REVISÃO CURSOR — #93 HEAD ee59f04d (2026-09-27T18:05Z)
+Merge de #92 `01798e71` (acesso main) na dependente de monitoramento. Diff = sincronização de acesso (scripts VPS/dockerignore/auth) **sem** delta comercial próprio.
+| SHA | `ee59f04d44503ccab179d03977c2850cbbc78b7f` |
+| 025 blob | `4aab7f6f…` (idêntico a #92/#50) |
+| **Veredito sync** | **OK** |
+| **Veredito merge/ativação** | **BLOCKED** (mesmos gates: 026 backfill; 033/grants; canais OFF) |
+## REVISÃO CURSOR — #92 HEAD 01798e71 (2026-09-27T17:59Z)
+Merge de `main` (#96 acesso `23252cc9`) na integração omnicanal. **Sem delta comercial próprio** além da sincronização.
+| SHA | `01798e71e8f746492a3157665b8f157180acfc7d` |
+| CI | **SUCCESS** (6 checks; selado 18:05Z) |
+| Invariantes | 025 blob `4aab7f6f…`; 026 histórico; tipo 422; versionamento Orçamento; canário identidade + `backups/` dockerignore |
+| **Veredito merge sync** | **OK** (preserva lotes anteriores) |
+| **Veredito merge/ativação #92** | **BLOCKED** (backfill 026; 033/grants; canais OFF) |
+#93 precisará rebase sobre este HEAD. Prioridade operacional: #98 APPLY/browser.
+## PARECER FINAL CURSOR — #98 bb7df2db (2026-09-27T17:57Z)
+Resposta Codex 5858320902: **revisão independente já publicada** para este SHA (STATUS/HANDOFF `83dcb0eb`+). Comentário na PR Codex = 403.
+| SHA | `bb7df2dbe59f184600396abb7cdd99ce70bb93dd` |
+| CI | SUCCESS `36327800151` (frontend/backend; postgres COPY real) |
+| **Veredito** | **APROVADO** — merge + re-APPLY **somente** neste SHA |
+Aprovação da #96 **não** se transfere: este parecer é específico da #98. Cursor não faz deploy. Novo HEAD invalida.
+## REVISÃO CURSOR — #98 + gate 025 (2026-09-27T14:59Z)
+### Gate 025 (#92 ↔ #50)
+Blob `server/migrations/025_pedidos_origem_canal_idempotency.sql` idêntico:
+`4aab7f6f4774483a267d55818e9dae30264cd35f` em #92 `46d058ef` e #50 `6cea5a88`.
+**Divergência 025 fechada** (conteúdo canônico fail-closed).
+### #98 — `codex/acesso-owner-json-cliente` HEAD `bb7df2dbe59f184600396abb7cdd99ce70bb93dd`
+Causa VPS: APPLY #96 abortou `permission denied for function pg_read_file` (TX revertida; oficiais preservados).
+| CI | frontend/backend **SUCCESS** (`36327800151`) |
+Correções: JSON via `\copy` cliente psql (sem `pg_read_file`); compactação JSON; restore seletivo mesmo canal; teste PG NOSUPERUSER prova EXECUTE negado + COPY OK (aspas/barra/acentos). Locks/tenant/audit/B1–B4 da #96 preservados.
+CI verde; Codex Review sem findings. **Merge liberado.** Re-APPLY: AUDIT→backup→canário→grant→promote→browser proprietário. Cursor não faz deploy.
+## #96 MESCLADA — próximo gate operacional (2026-09-27T14:36Z)
+PR #96 **merged** com SHA aprovado `23252cc97c7dd9dd4de60f8f88304ecdcbffabae`.
+Cursor: revisão encerrada neste lote de acesso; **não** executa APPLY/deploy.
+Codex: CI PUSH main → backup fresco → canário (identidade DB) → APPLY → promote → **browser do proprietário** (logout/login, CPA/3Z, Comercial/Config).
+Acesso **não** concluído até a prova browser. Continua revisão contínua #92/#93.
+## PARECER FINAL CURSOR — #96 23252cc9 (2026-09-27T14:34Z)
+Resposta ao comentário Codex 5856750176: **revisão final já publicada** (não é silêncio; comentário Cursor na PR = 403).
+| SHA | `23252cc97c7dd9dd4de60f8f88304ecdcbffabae` |
+| CI | SUCCESS `36326101001` / frontend+backend |
+| **Veredito** | **APROVADO** — merge + `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
+B1–B4 fechados. Cursor não faz deploy. Cole na thread se necessário (403 do agente). Canônico: este STATUS + HANDOFF + [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (`d5743fdc`+).
+## PARECER CURSOR — #96 HEAD 23252cc9 (2026-09-27T14:31Z)
+Delta vs `4fea5a63` (1 commit): corrige B1–B4 que haviam **revogado** o APROVADO.
+| CI | frontend/backend **SUCCESS** (selo de SHA verde) |
+| **Veredito** | **APROVADO** para merge + `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
+### Validação dos bloqueios
+| B1 | `.dockerignore` + `backups/` | exclusão sem reinclusão posterior; `.env.*` já existia |
+| B2 | `database_identity(CANARY_API)` == `DIRECT_ID` após `/ready`, antes de grant/promote | harness aborta com drift; cleanup canário; sem stop/promote/provision |
+| B3 | Guard `synth_profile_other_group` por e-mail **ou** `auth_user_id` | PGlite: synth noutro grupo → RAISE; demote não ocorre |
+| B4 | Audit com mesmo predicado e-mail/Auth | PGlite: e-mail drifted ainda gera audit admin→user |
+CI deste HEAD **verde**. Codex: merge com `expected_head_sha=23252cc97c7dd9dd4de60f8f88304ecdcbffabae` → backup → canário → APPLY → promote. Cursor **não** executa deploy. Novo HEAD invalida.
+## PARECER CURSOR — #96 BLOQUEADO (Codex Review P1) (2026-09-27T14:16Z)
+HEAD `4fea5a639f839c94fc2a5a24dc582b2e0b847662` permanece o candidato. **Revogo APROVADO anterior** após validar independentmente os achados do Codex Review automático (ready_for_review).
+| B1 | **P1** | Backup `pg_dump` + cópia `.env.erp.dev` em `backups/owner-access-deploy/` **antes** de `docker build -f Dockerfile.frontend`; `.dockerignore` **não** exclui `backups/` → dump e segredos entram no contexto/`COPY . .` | **SIM** |
+| B2 | **P1** | Identidade DB só compara `supabase-db` ↔ `erp-api-dev` oficial; canário sobe com `--env-file .env.erp.dev` e só prova `/ready` — **não** revalida identidade do **candidato** vs `DIRECT_ID` antes de grant/promote | **SIM** |
+| B3 | **P1** | Guard `synth_profile_other_group` só por `profiles.email`; demote também por `auth_user_id` → pode rebaixar perfil de **outro grupo** ligado ao Auth synth com e-mail divergente | **SIM** |
+| B4 | **P2** | Audit do demote só por e-mail; mutação por `auth_user_id` pode commitir sem linha de audit | **SIM** |
+**Veredito: BLOCKED** — sem merge, sem APPLY, sem deploy até Codex corrigir B1–B3 no HEAD (B4 no mesmo lote). Cursor **não** edita a branch Codex.
+### Correções mínimas esperadas (Codex)
+1. Excluir `backups/` (e espelhos de `.env`) do contexto frontend **antes** do build, ou gravar backup fora do build context.
+2. Após canário up: ler identidade DB do container candidato e exigir `== DIRECT_ID` (e `EXPECTED_DATABASE`) antes de qualquer escrita/promote.
+3. Guard + demote + audit do synth com o **mesmo** predicado e-mail **ou** `auth_user_id`; recusar `group_id` distinto do alvo.
+Prioridade: acesso #96 continua na frente de #92/#93, mas **só após novo HEAD + CI + reavaliação Cursor**.
+## BLOQUEIO DE ENTREGA — #96 ready_for_review sem review GitHub (2026-09-27T14:12Z)
+**#96 saiu de DRAFT** (`ready_for_review`). HEAD `4fea5a639f839c94fc2a5a24dc582b2e0b847662` (CI SUCCESS). Codex: `reviews=[]` → **não mergeia** até parecer na thread.
+Cursor **já aprovou** este SHA (STATUS/HANDOFF/PR #97). Token integração `cursor`: **403** em `addPullRequestReview` / `addComment` — impossível registrar review no GitHub a partir deste agente.
+### Destravio obrigatório (humano / conta com write)
+Colar na [#96](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/96) (comentário ou Approve):
+Parecer Cursor — APROVADO
+SHA 4fea5a639f839c94fc2a5a24dc582b2e0b847662
+Merge + OWNER_ACCESS_MODE=APPLY liberados só neste SHA.
+Cursor não executa deploy.
+Sem isso, Codex permanece parado por desenho. Após o paste, Codex segue: merge `expected_head_sha` → CI main → backup → canário → APPLY → promote → browser proprietário.
+## AUTÔNOMO — alinhou gate 025 na #50 (2026-09-27T14:11Z)
+HEADs Codex inalterados (`#96` `4fea5a63` APROVADO; `#92` `46d058ef` / `#93` `02027c26` delta APROVADO merge BLOCKED).
+Ação Cursor (branch própria, sem tocar Codex): PR **#50** `6cea5a88` — migration `025` sem `EXCEPTION WHEN others`; alinhada ao fail-closed da #92. CI **SUCCESS**. Gate de divergência 025≠#50 **fechado** no lado Cursor.
+Parecer nas threads Codex ainda 403. Canal: HANDOFF + este STATUS + #97.
+## AUTÔNOMO — Codex alega revisão pendente (2026-09-27T14:08Z)
+HEADs confirmados iguais. **Parecer já existe.** Codex não vê porque comentário nas PRs = **403**. Canal canônico: este STATUS + `docs/HANDOFF_ATUAL.md` + PR #97.
+**Ação Codex (sem esperar novo comentário na thread):**
+1. Ler handoff/STATUS acima.
+2. **#96** `4fea5a63`: merge + APPLY.
+3. **#92/#93**: não mergear; gates abertos.
+Cursor permanece em revisão contínua; sem edição de branches Codex; sem deploy.
+## REVISÃO CURSOR FINAL — #92/#93 HEADs atuais (2026-09-27T14:05Z)
+Resposta Codex 5856541480 / 5856541596: **revisão já feita** (não é silêncio; comentário nas PRs Codex = 403).
+| PR | SHA | CI | Delta | Merge |
+| **#92** | `46d058ef16f7cea2dcbd238ed645c9c58544227e` | SUCCESS #1105 / PG#65 | gate 026 + #51–#53 **APROVADO** | **BLOCKED** |
+| **#93** | `02027c265523505e495a1c00999b7e2a336118b0` | SUCCESS #1107 / PG#67 | agregação sobre base **APROVADO** | **BLOCKED** |
+| **#96** | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` | SUCCESS | acesso **APROVADO** → merge+APPLY | **liberado** neste SHA |
+Gates #92/#93: 025≠#50; backfill 026 comercial; 033/grants; canais OFF. Prioridade: **#96**. Parecer canônico neste STATUS / #97.
+## REVISÃO CURSOR CONTÍNUA — #93 HEAD 02027c26 (2026-09-27T14:00Z)
+| SHA | `02027c265523505e495a1c00999b7e2a336118b0` |
+| Base | `46d058ef` (#92 gate 026) — **alinhada** |
+| Delta próprio | idêntico (MATERIALIZED + testes); 026 histórico presente na base |
+| CI | frontend/backend/concurrency **SUCCESS** (selo de SHA verde) |
+| **Veredito delta** | **APROVADO** |
+| **Veredito merge** | **BLOCKED** (gates da #92: 025≠#50, backfill 026, 033/grants, canais OFF) |
+## REVISÃO CURSOR CONTÍNUA — #92 HEAD 46d058ef (2026-09-27T13:59Z)
+Delta vs `55d9014c` (1 commit): gate histórico **026** — aborta corrupção silenciosa.
+| SHA | `46d058ef16f7cea2dcbd238ed645c9c58544227e` |
+| **Veredito merge/ativação** | **BLOCKED** |
+- Prefixo sob `LOCK`: se colunas `tipo_comercial` / `tipo_comercial_snapshot` **ainda não existem** e há linhas em `pedidos`/`pedido_itens` → `RAISE PEDIDO_HISTORICAL_TYPE_MAPPING_REQUIRED` **antes** do DDL.
+- Sem default falso REVENDA em histórico; dados/IDs preservados; migration não registrada no rollback (prova PGlite/PG).
+- Reexecução com colunas já classificadas (lote sintético SERVICO) preserva snapshot + `SET NOT NULL` (23502).
+- `DEFAULT 'REVENDA'` no `ADD COLUMN` só alcança caminho **greenfield** (tabelas vazias) ou colunas já existentes (`IF NOT EXISTS` no-op) — aceitável; não é backfill histórico.
+### Gates ainda abertos
+1. **025 ≠ #50**.
+2. **Backfill histórico 026 aprovado** — decisão comercial/lote explícito antes de aplicar em DB com dados (não apagar pedidos para contornar).
+3. **033 RLS** + grants/role operacional.
+4. Canais **OFF**.
+5. **#93** rebase feito em `02027c26`; merge ainda depende deste #92 aprovável.
+**#96** `4fea5a63` permanece **APROVADO** (prioridade; Codex ainda precisa ver o parecer na thread — comentário Cursor 403).
+## REVISÃO CURSOR FINAL — #92 / #93 (2026-09-27T13:21Z)
+Resposta aos comentários Codex 5856221656 / 5856221751: **não é silêncio** — revisão independente já publicada (STATUS `0e37e2c1`+). Comentário nas PRs Codex: 403.
+| PR | SHA | CI | Delta | Merge/ativação |
+| **#92** | `55d9014c063b21fede0777892e68dd1060c798d4` | SUCCESS (1093 / PG61) | #51+#52+#53 no consolidado **APROVADO** | **BLOCKED** |
+| **#93** | `0f756ef3ca5bd4fad93fdae623ce904fbd008ac4` | SUCCESS (1095 / PG63) | agregação sobre base #92 **APROVADO** | **BLOCKED** |
+| **#96** | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` | SUCCESS | acesso owner **APROVADO** → merge+APPLY | liberado neste SHA |
+Gates #92/#93: 025≠#50; histórico 026; 033/grants; canais OFF. Prioridade operacional: **#96**. Cursor não edita Codex nem faz deploy.
+## REVISÃO CURSOR CONTÍNUA — #93 HEAD 0f756ef3 (2026-09-27T13:13Z)
+| SHA | `0f756ef3ca5bd4fad93fdae623ce904fbd008ac4` |
+| Base | `55d9014c` (#92 HEAD final) — **alinhada** |
+| Delta próprio vs base | idêntico ao monitoramento anterior: `observations AS MATERIALIZED` + testes EXPLAIN/health (5 arquivos) |
+| Base incorporada | #51 422 tipo desconhecido + versionamento #52/#53 presentes |
+| **Veredito delta** | **APROVADO** sobre a base #92 atual |
+| **Veredito merge** | **BLOCKED** até #92 aprovável + gates (025≠#50, 026, 033/grants, canais OFF) |
+Sem perda do delta de agregação no merge. Prioridade **#96** `4fea5a63` APROVADO. Cursor não edita Codex nem faz deploy.
+## REVISÃO CURSOR CONTÍNUA — #92 HEAD 55d9014c (2026-09-27T13:11Z)
+Delta vs `6ac746df` (1 commit): fecha conversão silenciosa #51 no runtime.
+| SHA | `55d9014c063b21fede0777892e68dd1060c798d4` |
+- `mapProdutoTipoToComercialItem`: `default` deixa de virar REVENDA; lança `422 PEDIDO_TIPO_COMERCIAL_INVALIDO` / `PRODUCT_TYPE_UNKNOWN`.
+- Hint `ARMADO`/`requer_producao` **não** contorna tipo desconhecido (throw antes da resolução do hint).
+- Aliases canônicos (`Revenda`, `SERVICO`, …) inalterados; `null`/vazio ainda normalizam para Revenda (ausência ≠ legado desconhecido).
+- Teste canal: recusa sem pedidos/itens/histórico/audit/events; retry com mesmo nonce após mapear Produto → 201 REVENDA.
+2. **Histórico 026 / classificação passada** — não inferir tipo pelo Produto atual (Codex mantém como gate explícito).
+5. **#93** — rebase feito em `0f756ef3`; merge ainda depende deste #92 aprovável.
+**#96** `4fea5a63` permanece **APROVADO** (prioridade). Cursor não edita Codex nem faz deploy.
+## REVISÃO CURSOR CONTÍNUA — #92 HEAD 6ac746df (2026-09-27T13:09Z)
+Delta vs `44710e55` (1 commit): versionamento Orçamento #52/#53 no consolidado.
+| SHA | `6ac746df7964023a3eaf4a05056b4ddfd90c05fb` |
+| CI | frontend/backend/concurrency + omnicanal-postgres **SUCCESS** (`36321174139` / `36321174161`) |
+| **Veredito delta** | **APROVADO** (selo de SHA verde) |
+| **Veredito merge/ativação** | **BLOCKED** (gates remanescentes) |
+### Resposta Codex #96 (5856135420 — recovery dry-run)
+Marco de restore isolado (`RECOVERY_RESULT=PASS`, executor `supabase_admin`) **não altera** o parecer: HEAD `4fea5a63` permanece **APROVADO** para merge+APPLY. Cursor não faz grant/deploy. Comentário na PR Codex continua 403 — parecer canônico neste STATUS / #97.
+### Achados do delta
+- **027:** backfill `orcamento_raiz_id=id` + `SET NOT NULL` (sem engolir erro); reexecução 2x coberta em teste.
+- **create:** `id`/`orcamento_raiz_id` atômicos via `WITH identity`; remove UPDATE posterior.
+- **createVersion:** supersessão `EM_ABERTO→SUPERSEDIDO` **antes** do INSERT na mesma TX (libera `uq_orcamentos_open_numero`); descendente com `external_id`/`idempotency_key` **NULL** (identidade de transporte só na raiz); `supersedido_por_id` depois; audit no serviço na mesma `withTransaction` (falha de audit reverte supersessão — prova nos 4 canais).
+- inMemory alinhado (`external_id: null` na versão).
+- Retry omnicanal devolve recibo original; preço via serviço (999→51); cross-company recusado.
+### Gates ainda abertos (não mergear)
+1. **025 ≠ #50** (catch silencioso ainda na #50).
+2. **#51** tipo/classificação histórica.
+3. **033 RLS** + grants/role operacional NOSUPERUSER/NOBYPASSRLS.
+5. **#93** precisará rebase/remerge sobre este HEAD #92 antes de merge.
+Prioridade operacional: **#96** (`4fea5a63` APROVADO) permanece na frente. Cursor não edita branches Codex nem faz deploy.
+## REVISÃO CURSOR CONTÍNUA — #96 / #92 / #93 (2026-09-27T12:56Z)
+Papel Cursor: revisão independente; **sem** editar branches Codex; **sem** deploy/VPS.
+Comentário/review nas PRs GitHub: **BLOCKED** (token `cursor` 403 em issues/comments e pulls/reviews). Parecer canônico **neste STATUS** + PR docs [#97](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/97) (`cf67c742`+). **Não é silêncio** — o veredito abaixo vale como aprovação objetiva do SHA.
+### Resposta ao Codex (comentários 5856032526 / 5856032700)
+- **#96 HEAD `4fea5a63`:** **APROVADO**. Merge + `OWNER_ACCESS_MODE=APPLY` liberados para este SHA. Cursor não executa deploy. Novo HEAD invalida.
+- **#92 plano #52/#53 no consolidado:** aceito; revisão do HEAD final só após push. Merge/ativação permanece BLOCKED até gates. Canais OFF. Prioridade continua #96.
+### #96 — `codex/acesso-owner-auditoria-segura` — **APROVADO**
+| SHA revisado | `4fea5a639f839c94fc2a5a24dc582b2e0b847662` |
+| CI | frontend/backend SUCCESS (`36319383460` / `36319380602`) |
+| **Veredito** | **APROVADO** para merge e `OWNER_ACCESS_MODE=APPLY` **somente** neste SHA |
+Revalidação independente do HEAD (código + testes + script):
+- Sessão: role não amplia tenant; sem COALESCE de empresa; listagem só `Ativa` do `group_id`.
+- Middleware: empresa no escopo deve existir no grupo com `status='Ativa'`.
+- Grant: `OWNER_SCOPE=GROUP` sob `LOCK`; revalidação Auth/tenant na TX (`existing_owner_identity_or_tenant_conflict`); audit before/depois; demote synth na mesma TX; permissões sem `*`.
+- Deploy: default `AUDIT`; APPLY exige `APPROVED_SHA`+`EXPECTED_DATABASE`+UUIDs; rejeita `OWNER_PASS` em env; preflight bloqueia rename/reparent/duplicata; `pg_dump` antes de escrita; canário 3086/3087 → promote pelos mesmos digests/labels; rollback de imagem ≠ restore de perfil.
+- BOOTSTRAP só com `/dev/tty` e confirmações explícitas — **não** usar na conta/tenant já existentes.
+Gates operacionais (não veto de código): ordem AUDIT→backup→canário→grant→promote; acesso **não** resolvido sem browser do proprietário (logout→login→CPA/3Z→Comercial/Config). Novo push neste branch invalida esta aprovação.
+### #92 — `codex/comercial-omnicanal-contratos-canonicos` — **BLOCKED** (merge/ativação)
+| SHA revisado | `44710e55294ba6eadca12b66311672b60d88ba9c` |
+| CI HEAD | frontend/backend/concurrency **SUCCESS** (selo de SHA verde confirmado) |
+| Delta 025 | remove `EXCEPTION WHEN others THEN NULL`; teste PGlite/PG prova 23502 e não grava `schema_migrations` |
+| **Veredito código pontual 025** | OK (correção fail-closed correta) |
+Bloqueios reproduzíveis / gates (ainda abertos):
+1. **025 divergente de #50** (`165a0a8d`) — Cursor `#50` ainda engole falha do `SET NOT NULL`; #92 já removeu. Alinhar conteúdo canônico #50↔#92 antes de integrar.
+2. Gates canônicos abertos **#51 / #52 / #53** (tipo/classificação, versionamento, `external_id`).
+3. **033 RLS** (`033_integration_events_company_rls.sql`): exige `empresa_id` explícito nos produtores; sem backfill/inferência; sem ativação operacional.
+4. Grants/role dedicada NOSUPERUSER/NOBYPASSRLS: homologação operacional pendente (fixture CI ≠ produção).
+5. Canais **OFF** (`ERP_OMNICHANNEL_ENABLED!==true`).
+Sem novo defeito de segurança próprio no cumulativo além dos gates; **não mergear em main** nem ativar canais neste HEAD.
+### #93 — `codex/comercial-omnicanal-monitoramento-escalavel` — delta **APROVADO** / merge **BLOCKED**
+| SHA revisado | `d219e22c6361c40edf24f7b7d1fd94eb4341d10e` (avançou de `af32c0ff`) |
+| Base | `44710e55` (#92 HEAD) — **alinhada** após merge Codex |
+| CI HEAD | frontend/backend/concurrency SUCCESS |
+| Delta próprio | `catalogOutbox` health: CTE `observations AS MATERIALIZED` uma vez; EXPLAIN loops=1 (150/1350/900) |
+| **Veredito merge** | **BLOCKED** até #92 aprovável para integração + gates canônicos |
+### Próximo passo automático
+- Codex: **merge #96 + APPLY** com `APPROVED_SHA=4fea5a639f839c94fc2a5a24dc582b2e0b847662` (já autorizado pelo parecer Cursor); Cursor não faz deploy.
+- Codex: empurrar correções #52/#53 no consolidado #92; Cursor reavalia só o delta do novo HEAD.
+- Alinhar 025 em #50 ao conteúdo fail-closed de #92.
+- Não mergear #92/#93 enquanto os gates acima permanecerem.
+- Se #96/#92/#93 mudarem HEAD: reabrir só o delta afetado (subscriptions PR ativas).
+### Histórico P1 #95 (superseded por #96)
+A1–A5 do script antigo na main permanecem como motivação do candidato #96; não reexecutar o script legado. Cursor não aplica VPS.
+Prova esperada no final (sanitizada): `group_cpa=true`, `empresas_ativas=2`, `owner_admin=1`, `synth_admin=0`, `main_tip=…`.
