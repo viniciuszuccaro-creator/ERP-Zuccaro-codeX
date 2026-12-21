@@ -12298,3 +12298,16 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #230
+
+## CURSOR — evidência navegador 2026-10-07
+- Vite `:5174` local: `/Financeiro` 15 cards + Contas a Receber; `/Empresas` lista 2 registros.
+- Artefatos: `docs/PARECER_CURSOR_BROWSER_CADASTROS_FINANCEIRO_20261007.md`.
+- Dependência auth: #230. Sidebar→Financeiro ainda derruba sessão (pendente).
+- VPS implantado: não (MCP timeout).
+## CURSOR — bootstrap auth local browser (2026-10-07)
+- Causa: pós-snapshot, `buildLocalAccessVersion` null (perfil mestre com `group_id` desalinhado) → `session_access_changed`.
+- Fix: `ensureLocalActiveSession` normaliza mestre + realinha `local_perfil_admin`; `reset-local` limpa auth/sessão.
+- Testes: `local-auth-master-bootstrap` 2/2.
+- Branch: `cursor/local-auth-bootstrap-browser-392b`.

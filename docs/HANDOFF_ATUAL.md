@@ -801,3 +801,8 @@ criar migration 016, não promover a API R08 e não fazer merge neste gate.
 - A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
 - Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
 - Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).
+
+## Notas preservadas da PR #230
+
+## CURSOR — browser Cadastros+Financeiro (2026-10-07)
+validado no navegador (parcial): `/Financeiro` 15 cards + `/Empresas` lista via URL em `:5174`. Parecer `docs/PARECER_CURSOR_BROWSER_CADASTROS_FINANCEIRO_20261007.md`. Auth local #230. Sidebar click→logout pendente. Implantado VPS: não.
