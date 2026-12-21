@@ -62,16 +62,20 @@ function parseSeedInserts(sql: string) {
     const valuesMatch = block.match(/VALUES\s*\(([\s\S]*?)\)\s*ON CONFLICT/i);
     if (!valuesMatch) continue;
     const parts = [...valuesMatch[1].matchAll(/'([^']*)'|true|false|([0-9.]+)/g)].map((x) => x[1] ?? x[0]);
+    // Colunas: id, group, empresa, codigo, descricao, nome, tipo_item, eh_bitola,
+    // unidade_medida_id, unidade_principal, [unidades_secundarias?], grupo, marca, setor...
+    const hasSecundarias = valuesMatch[1].includes('::jsonb') || valuesMatch[1].includes('["');
+    const offset = hasSecundarias ? 1 : 0;
     produtos.set(parts[0], {
       id: parts[0],
       groupId: parts[1],
       empresaId: parts[2],
       codigo: parts[3],
       unidadeId: parts[8],
-      grupoId: parts[10],
-      marcaId: parts[11],
-      setorId: parts[12],
-      ativo: parts[16] === 'true' || parts.includes('true'),
+      grupoId: parts[10 + offset],
+      marcaId: parts[11 + offset],
+      setorId: parts[12 + offset],
+      ativo: parts.includes('true'),
     });
   }
 
@@ -145,10 +149,10 @@ test('seed SQL: parents DO NOTHING; Produto A/B e Cliente A/B usam UPSERT conver
   const doNothing = codeOnly.match(/ON CONFLICT \(id\) DO NOTHING/gi)?.length ?? 0;
   const doUpdate = codeOnly.match(/ON CONFLICT \(id\) DO UPDATE SET/gi)?.length ?? 0;
 
-  // Base R06A (25) + obras + obra_empresas + obra_locais = 28.
-  assert.equal(inserts, 28);
-  assert.equal(doNothing, 14, 'parents de R01–04 + Empresa A2 = DO NOTHING');
-  assert.equal(doUpdate, 9, 'Base R05 + cliente_locais + obras usam DO UPDATE por id');
+  // R07B (32) + CondiçãoPagamento, vínculo Empresa e parcelas do R08 = 35.
+  assert.equal(inserts, 35);
+  assert.equal(doNothing, 15, 'parents de R01–04 + Empresa A2 + unidade UN = DO NOTHING');
+  assert.equal(doUpdate, 12, 'R08 acrescenta CondiçãoPagamento ao UPSERT por id');
 
   assert.match(codeOnly, /WHERE produtos\.id = '77777777-aaaa-4aaa-8aaa-777777777777'/);
   assert.match(codeOnly, /WHERE produtos\.id = '88888888-bbbb-4bbb-8bbb-888888888888'/);
@@ -170,6 +174,29 @@ test('seed SQL: parents DO NOTHING; Produto A/B e Cliente A/B usam UPSERT conver
   assert.match(produtoBBlock!, /marca_id = EXCLUDED\.marca_id/);
   assert.ok(produtoBBlock!.includes(SEED_IDS.marcaB));
   assert.ok(!produtoBBlock!.includes(SEED_IDS.marcaLegacyFalselyNamedB));
+});
+
+test('seed R08 mantém condição, vínculos, parcelas e default na mesma transação', () => {
+  const sql = readFileSync(seedPath, 'utf8');
+  const start = sql.indexOf('-- CONDICOES DE PAGAMENTO (ERP-RUNTIME-08B)');
+  assert.ok(start >= 0);
+  const block = sql.slice(start);
+  const begin = block.indexOf('BEGIN;');
+  const commit = block.indexOf('COMMIT;');
+  assert.ok(begin >= 0 && commit > begin, 'R08 seed must have a closed transaction');
+  const transactional = block.slice(begin, commit);
+  assert.match(transactional, /INSERT INTO condicoes_pagamento/);
+  assert.match(transactional, /INSERT INTO condicao_pagamento_empresas/);
+  assert.match(transactional, /INSERT INTO condicao_pagamento_parcelas/);
+  assert.match(transactional, /UPDATE cliente_empresas SET condicao_pagamento_id/);
+});
+
+test('seed R08 concede somente ações granulares de CondicaoPagamento aos actors sintéticos', () => {
+  const sql = readFileSync(seedPath, 'utf8');
+  const profiles = sql.slice(sql.indexOf('-- Perfis sintéticos do BFF'));
+  const expected = /"condicao_pagamento":\["visualizar","criar","editar","inativar","restaurar","vincular-empresa","gerenciar-parcelas","definir-padrao"\]/;
+  assert.match(profiles, expected);
+  assert.doesNotMatch(profiles, /"condicao_pagamento":\[[^\]]*"\*"/);
 });
 
 test('seed SQL: Cliente PJ/PF A e PJ B com tenant e documentos sintéticos', () => {
@@ -290,7 +317,7 @@ function makeServiceWithSeedRelations(legacyMarcaInGroupA = true) {
   relations.linkSetor(SEED_IDS.setorA, SEED_IDS.groupA);
   relations.linkSetor(SEED_IDS.setorB, SEED_IDS.groupB);
   const repo = createInMemoryProdutoRepo();
-  const service = new ProdutoService(repo, audit, tenant, relations);
+  const service = new ProdutoService(repo, audit, tenant, relations, { assertAllowed: async () => undefined });
   return { service, repo };
 }
 

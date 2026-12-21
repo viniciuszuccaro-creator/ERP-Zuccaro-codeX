@@ -43,6 +43,7 @@ export interface ClienteRepository extends TenantEntityRepository<Cliente, Clien
   findByDocumento(groupId: string, documentoNormalizado: string): Promise<Cliente | null>;
   restore(scope: Scope, id: string): Promise<Cliente | null>;
   listEmpresaLinks(filter: ClienteEmpresaListFilter): Promise<{ rows: ClienteEmpresa[]; total: number }>;
+  getEmpresaLinkById(scope: Scope, linkId: string, executor?: DbQueryExecutor): Promise<ClienteEmpresa | null>;
   getEmpresaLink(
     scope: Scope,
     clienteId: string,
@@ -335,6 +336,11 @@ export class InMemoryClienteRepository implements ClienteRepository {
     return { rows: rows.slice(offset, offset + limit), total };
   }
 
+  async getEmpresaLinkById(scope: Scope, linkId: string, _executor?: DbQueryExecutor): Promise<ClienteEmpresa | null> {
+    const row = [...this.empresaLinks.values()].find((item) => item.id === linkId);
+    return row?.group_id === scope.groupId && (!scope.empresaId || row.empresa_id === scope.empresaId) ? structuredClone(row) : null;
+  }
+
   async getEmpresaLink(
     scope: Scope,
     clienteId: string,
@@ -474,6 +480,8 @@ export class InMemoryClienteRepository implements ClienteRepository {
       bloqueado_em: null,
       bloqueado_por: null,
       observacao_comercial: data.observacao_comercial ?? null,
+      tabela_preco_id: data.tabela_preco_id ?? null,
+      condicao_pagamento_id: data.condicao_pagamento_id ?? null,
       origem: data.origem ?? 'ERP',
       legacy_id: data.legacy_id ?? null,
       legacy_code: data.legacy_code ?? null,
