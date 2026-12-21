@@ -34,6 +34,15 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useUser();
+  const saveScope = React.useMemo(() => ({ empresaId, groupId, actorId: user?.id }), [empresaId, groupId, user?.id]);
+  const activeSaveScope = React.useRef(saveScope);
+  activeSaveScope.current = saveScope;
+  React.useEffect(() => {
+    activeSaveScope.current = saveScope;
+    return () => {
+      if (activeSaveScope.current === saveScope) activeSaveScope.current = null;
+    };
+  }, [saveScope]);
 
   const { data: empresa } = useQuery({
     queryKey: ['empresa', empresaId],
@@ -123,7 +132,20 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       if (!empresaId) {
         throw new Error("Selecione uma empresa antes de salvar a configuracao fiscal.");
       }
-      const regimeTributario = empresa?.regime_tributario;
+      let empresaConfirmada;
+      try {
+        empresaConfirmada = await base44.entities.Empresa.get(empresaId);
+      } catch {
+        throw new Error('Não foi possível consultar o cadastro oficial da empresa. Tente novamente.');
+      }
+      if (activeSaveScope.current !== saveScope) {
+        throw new Error('O contexto mudou durante a consulta. Reabra a configuração fiscal.');
+      }
+      const grupoConfirmado = empresaConfirmada?.group_id || empresaConfirmada?.grupo_id;
+      if (empresaConfirmada?.id !== empresaId || (groupId && grupoConfirmado !== groupId)) {
+        throw new Error('Não foi possível confirmar a empresa no grupo selecionado.');
+      }
+      const regimeTributario = empresaConfirmada.regime_tributario;
       if (!['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'MEI'].includes(regimeTributario)) {
         throw new Error('Confirme o regime tributário no cadastro oficial da empresa antes de salvar.');
       }
@@ -154,16 +176,16 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
 
       const dadosCompletos = {
         empresa_id: empresaId,
-        group_id: groupId || empresa?.group_id || empresa?.grupo_id || null,
-        empresa_nome: empresa?.nome_fantasia || empresa?.razao_social,
-        razao_social: empresa?.razao_social,
-        nome_fantasia: empresa?.nome_fantasia,
-        cnpj: empresa?.cnpj,
-        inscricao_estadual: empresa?.inscricao_estadual,
-        inscricao_municipal: empresa?.inscricao_municipal,
+        group_id: grupoConfirmado || null,
+        empresa_nome: empresaConfirmada.nome_fantasia || empresaConfirmada.razao_social,
+        razao_social: empresaConfirmada.razao_social,
+        nome_fantasia: empresaConfirmada.nome_fantasia,
+        cnpj: empresaConfirmada.cnpj,
+        inscricao_estadual: empresaConfirmada.inscricao_estadual,
+        inscricao_municipal: empresaConfirmada.inscricao_municipal,
         regime_tributario: regimeTributario,
-        cnpj_emitente: empresa?.cnpj,
-        uf_emitente: empresa?.endereco?.estado || "",
+        cnpj_emitente: empresaConfirmada.cnpj,
+        uf_emitente: empresaConfirmada.endereco?.estado || "",
         ...formData,
         certificado_expira_em_dias: diasExpiracao,
         alertas,

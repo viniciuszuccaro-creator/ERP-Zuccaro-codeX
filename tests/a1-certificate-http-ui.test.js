@@ -116,18 +116,34 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const exports = {};
   new Function('exports', ts.transpileModule(readFileSync('src/components/lib/sanitizeOnWrite.jsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(exports);
-  let saved;
-  const env = { formData, certificate: metadata, certificateQuery: { isSuccess: true, isFetching: false },
+  let saved, readEmpresa;
+  const saveScope = {};
+  const env = { saveScope, activeSaveScope: { current: saveScope }, formData, certificate: metadata, certificateQuery: { isSuccess: true, isFetching: false },
     config, empresaId: expected.empresaId, groupId: expected.groupId, empresa: {}, sanitizeAuditPayload: exports.sanitizeAuditPayload,
-    base44: { entities: { ConfigFiscalEmpresa: { update: async (_id, data) => { saved = data; return { id: 'fixture' }; } } } } };
+    base44: { entities: { Empresa: { get: id => readEmpresa(id) }, ConfigFiscalEmpresa: { update: async (_id, data) => { saved = data; return { id: 'fixture' }; } } } } };
   const run = () => new Function(...Object.keys(env), `return (${mutation});`)(...Object.values(env))();
+  const currentCompany = regime_tributario => ({ id: env.empresaId, group_id: env.groupId, regime_tributario });
+  readEmpresa = async () => { throw new Error('offline'); };
+  await assert.rejects(run(), /Não foi possível consultar/);
+  assert.equal(saved, undefined);
+  readEmpresa = async () => ({ ...currentCompany('Lucro Real'), group_id: 'other' });
+  await assert.rejects(run(), /confirmar a empresa no grupo/);
+  assert.equal(saved, undefined);
+  readEmpresa = async () => {
+    env.activeSaveScope.current = {};
+    return currentCompany('Lucro Real');
+  };
+  await assert.rejects(run(), /O contexto mudou/);
+  assert.equal(saved, undefined);
+  env.activeSaveScope.current = saveScope;
+  env.empresa = currentCompany('Simples Nacional');
   for (const regime of [undefined, null, '', 'Não informado']) {
-    env.empresa = { regime_tributario: regime };
+    readEmpresa = async () => currentCompany(regime);
     await assert.rejects(run(), /Confirme o regime tributário/);
     assert.equal(saved, undefined);
   }
   for (const regime of ['Lucro Real', 'Lucro Presumido', 'Simples Nacional', 'MEI']) {
-    env.empresa = { regime_tributario: regime };
+    readEmpresa = async id => { assert.equal(id, env.empresaId); return currentCompany(regime); };
     await run();
     assert.equal(saved.regime_tributario, regime);
   }
